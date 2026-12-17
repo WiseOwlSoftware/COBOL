@@ -48,7 +48,7 @@ internal sealed class CharacterOperands(EmitContext ctx, NumericRenderer num)
             BoundAllLiteral all => b.Constant(Text, all.Literal),
             BoundFigurative f => b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, category ?? PicCategory.Alphanumeric)), b.Constant(Int, 1)),
             BoundFieldOperand { Place: RefModPlace slice } => tree.Places.TryRead(slice, out var part) && part.Type is PrimitiveType { Kind: Primitive.String } ? part : null,
-            BoundFieldOperand { Place: MemberPlace or DynTablePlace or OdoGroupPlace, Place.Item.IsGroup: true } group => DisplayNodes.Group(tree.Places, group.Place),
+            BoundFieldOperand { Place: MemberPlace or DynTablePlace or OdoGroupPlace, Place.Item.IsGroup: true } group => DisplayNodes.Group(tree.Places, group.Place, "whole-group image of"),
             BoundFieldOperand { Place: MemberPlace or DynTablePlace } field => Item(b, tree.Places, field.Place, deSign),
             _ => null,
         };

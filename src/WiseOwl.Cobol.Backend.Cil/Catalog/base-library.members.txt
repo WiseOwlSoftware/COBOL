@@ -25,6 +25,7 @@ static [System.Runtime]System.String::Concat(string,string)string
 static [System.Runtime]System.String::Concat(string,string,string)string
 static [System.Runtime]System.String::Concat(string,string,string,string)string
 static [System.Runtime]System.String::Concat(string[])string
+static [System.Runtime]System.String::Concat([System.Runtime]System.Collections.Generic.IEnumerable`1<string>)string
 instance [System.Runtime]System.Action::.ctor(object,i)void
 instance [System.Runtime]System.Func`2::.ctor(object,i)void
 instance [System.Runtime]System.Runtime.CompilerServices.RuntimeCompatibilityAttribute::.ctor()void

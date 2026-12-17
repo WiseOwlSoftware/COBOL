@@ -169,7 +169,7 @@ internal sealed partial class IntrinsicRenderer
     {
         if (place is not (MemberPlace or DynTablePlace or OdoGroupPlace)) return null;
         var item = place.Item;
-        if (item.IsGroup) return place is OdoGroupPlace or MemberPlace or DynTablePlace ? Verbs.DisplayNodes.Group(places, place) : null;
+        if (item.IsGroup) return place is OdoGroupPlace or MemberPlace or DynTablePlace ? Verbs.DisplayNodes.Group(places, place, "intrinsic function argument") : null;
         if (place is OdoGroupPlace || item is not { StoreAsImage: false, FunctionValueSeparator: null, Pic: { Category: PicCategory.Alphanumeric or PicCategory.National } }) return null;
         return places.TryRead(place, out var read) && read.Type is PrimitiveType { Kind: Primitive.String } ? read : null;
     }

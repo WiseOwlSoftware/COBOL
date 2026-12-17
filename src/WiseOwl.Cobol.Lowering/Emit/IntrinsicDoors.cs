@@ -41,14 +41,9 @@ internal static class IntrinsicDoors
     /// <summary>A boolean expression's '0'/'1' image (<see cref="BooleanRenderer.Render"/>).</summary>
     public static EmitExpr Boolean(BoundBoolExpr e, NumericRenderer num) => Text(BooleanRenderer.Render(e, num), Str);
 
-    /// <summary>The raw storage image of a place (<see cref="StorageImage.Of"/>), the characters of its bytes.</summary>
-    public static EmitExpr StorageOf(Place p) => Text(StorageImage.Of(p, transfer: true), Str);
-
     /// <summary>A report counter register's storage image (<see cref="StorageImage.OfCounterRegister"/>).</summary>
     public static EmitExpr StorageOfCounter(BoundComputedOperand c, NumericRenderer num) => Text(StorageImage.OfCounterRegister(c, num), Str);
 
-    /// <summary>A variable-length group's current-extent image (<see cref="PlaceRenderer.VarGroupCurrentImage"/>).</summary>
-    public static EmitExpr VarGroupCurrentImage(Place group, string context) => Text(PlaceRenderer.VarGroupCurrentImage(group, context, transfer: true), Str);
 
     /// <summary>The unit's program collating sequence field (<see cref="ObjectComputerEmit.ProgramCollation"/>, or the national one).</summary>
     public static EmitExpr Collation(bool national) =>
@@ -85,13 +80,8 @@ internal static class IntrinsicDoors
 
     /// <summary>The lambda <c>v =&gt; value</c> of <c>Func&lt;long[], T&gt;</c> over <paramref name="all"/>'s index vector <c>v</c>, its parameter declared to the place tree while
     /// <paramref name="value"/> is built. It is no static lambda: an element of a program's table reads the program's fields.</summary>
-    private static Lambda OverIndices(EmitBuilder b, PlaceTree places, TableAllPlace all, EmitType result, Func<EmitExpr> value)
-    {
-        var parameter = b.Stamp(new ParameterDecl(LocalNames.Of(all.Indices.Local), IndexVector, Nullability.Oblivious, null));
-        EmitExpr body;
-        using (places.DeclareParameter(all.Indices.Local, 0, parameter.Name, IndexVector)) body = Returned(b, value(), result);
-        return b.Lambda(null, [parameter], b.Block(b.Return(body)), new GenericInstance(RuntimeRefs.Types.Func_2, [IndexVector, result]), isStatic: false);
-    }
+    private static Lambda OverIndices(EmitBuilder b, PlaceTree places, TableAllPlace all, EmitType result, Func<EmitExpr> value) =>
+        places.OverIndices(all, result, () => Returned(b, value(), result));
 
     /// <summary>A list of table(ALL) enumerations and written elements in source order (<c>IntrinsicArguments.ArgConcat</c>).</summary>
     public static EmitExpr ArgConcat(EmitType element, IEnumerable<EmitExpr> parts, EmitType result) =>

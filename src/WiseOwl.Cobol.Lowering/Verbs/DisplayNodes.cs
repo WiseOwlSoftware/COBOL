@@ -73,7 +73,7 @@ internal static class DisplayNodes
         BoundNumericLiteral n => b.Constant(Text, n.Image),
         BoundAllLiteral all => b.Constant(Text, all.Literal),
         BoundFigurative f => b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(Int, 1)),
-        BoundFieldOperand { Place: MemberPlace or DynTablePlace or OdoGroupPlace, Place.Item.IsGroup: true } field => Group(places, field.Place),
+        BoundFieldOperand { Place: MemberPlace or DynTablePlace or OdoGroupPlace, Place.Item.IsGroup: true } field => Group(places, field.Place, "DISPLAY of"),
         BoundFieldOperand { Place: MemberPlace or DynTablePlace } field => Item(b, places, field.Place, form, comma),
         BoundComputedOperand { Expr: BoundLinageCounterRef { File.InstanceKeyField: null } counter } =>
             CounterRegister(b, counter, b.Call(RuntimeRefs.CobolFile.LinageCounter, null, b.Constant(Text, counter.File.CobolName))),
@@ -105,11 +105,11 @@ internal static class DisplayNodes
     /// its storage image, a bit group its boolean positions, a national group its national positions (§2023:13.18.29.4 GR1b, GR2b and GR3). An occurs-depending group sends
     /// its current extent (§2023:13.18.38.4 GR8), a bit or national one in its value's positions. Null for a group the place tree refuses (a view, an alias, a variable-length
     /// group in a storage cell, a group with no image: the loud Tier-C island).</summary>
-    internal static EmitExpr? Group(PlaceTree places, Place group)
+    internal static EmitExpr Group(PlaceTree places, Place group, string context)
     {
-        if (PlaceFacts.IsVarGroupOperand(group)) return PlaceTree.TryBuild(() => places.CurrentImage(group, transfer: true), out var current) ? current : null;
+        if (PlaceFacts.IsVarGroupOperand(group)) return places.CurrentImage(group, transfer: true, context);
         bool transferOnly = group is { ImageCapable: false, TransferImageCapable: true };
-        return PlaceTree.TryBuild(() => transferOnly ? places.SendingGroupImage(group, transfer: true) : places.SendingGroupValue(group), out var characters) ? characters : null;
+        return transferOnly ? places.SendingGroupImage(group, transfer: true, context) : places.SendingGroupValue(group);
     }
 
     /// <summary>A folded call's returned value under the decimal form: <c>CobolNum.DeviceFunctionText(unscaled, scale, comma)</c>, the temporary its value describes (DOC-A.1-92),

@@ -24,4 +24,8 @@ internal static class UnconvertedCallerStoreHole
         statement = EmitHole.Text(node);
         return true;
     }
+
+    /// <summary>The C# text <paramref name="value"/> a caller that still composes text hands a hole adapter of <c>PlaceRenderer</c> (a leaf vector, a variable-length group's
+    /// carrier, a record image and its extent table), as unconverted text of the type the node it enters takes: the one thing that text can be, since C# compiled it there.</summary>
+    public static EmitExpr Value(TreeEmission tree, string value, EmitType type) => tree.Builder.Text(value, type);
 }

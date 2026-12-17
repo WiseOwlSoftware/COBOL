@@ -373,10 +373,23 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// in storage order (<c>CobolTable.AllImage</c>, each level's range read as the walk enters it).</para></summary>
     private EmitExpr DataItemImage(Place referenced)
     {
-        if (referenced is TableAllPlace whole) return DebugDoors.WholeTableImage(ctx, whole);
+        if (referenced is TableAllPlace whole) return WholeTableImage(whole);
         var item = WholeItem(referenced);
-        return GroupMove.FieldImage(Tree, item) ?? DebugDoors.ItemImage(ctx, item);
+        return GroupMove.FieldImage(Tree, item, "the DEBUG-CONTENTS of");
     }
+
+    /// <summary>The storage images of every current occurrence of a whole table, in storage order: <c>CobolTable.AllImage</c> of each level's range, read as the walk enters
+    /// it (a lambda over the index vector, so a nested dynamic-capacity table's capacity reads the outer occurrence's), and of the element's image over the vector.</summary>
+    private EmitExpr WholeTableImage(TableAllPlace whole)
+    {
+        var places = Tree.Places;
+        var counts = whole.Counts.Select(c => (EmitExpr)places.OverIndices(whole, WholeTableLong, () => places.LongOf(places.OccurrenceCount(c)))).ToImmutableArray();
+        var range = new GenericInstance(RuntimeRefs.Types.Func_2, [new ArrayType(WholeTableLong), WholeTableLong]);
+        return Tree.Builder.Call(RuntimeRefs.CobolTable.AllImage, null, Tree.Builder.ArrayInit(range, counts),
+            places.OverIndices(whole, new PrimitiveType(Primitive.String), () => places.StorageImage(whole.Element.Undecorated, transfer: false, "the DEBUG-CONTENTS of")));
+    }
+
+    private static readonly PrimitiveType WholeTableLong = new(Primitive.Int64);
 
     /// <summary>The whole item <paramref name="place"/> references, without the window a statement used (a reference modifier, a slice) but WITH the
     /// current-extent wrapper of a variable-length group: its content is the occurrences the OCCURS DEPENDING ON item says it has, "only that part of the

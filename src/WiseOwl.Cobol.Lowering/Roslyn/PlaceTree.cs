@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
@@ -147,6 +148,18 @@ internal sealed partial class PlaceTree
 
     private readonly Dictionary<MethodLocal, (int Index, string Name, EmitType Type)> _parameters = [];
 
+    /// <summary>The lambda <c>v =&gt; value</c> of <c>Func&lt;long[], T&gt;</c> over the index vector <c>v</c> of the table(ALL) enumeration <paramref name="all"/> (a table(ALL)
+    /// argument, §2023:15.3 AR13; a whole table's DEBUG-CONTENTS), its parameter declared to the tree while <paramref name="value"/> is built, so every position over the vector
+    /// reads it. It is no static lambda: an element of a program's table reads the program's fields.</summary>
+    public Lambda OverIndices(TableAllPlace all, EmitType result, Func<EmitExpr> value)
+    {
+        var vector = new ArrayType(Long);
+        var parameter = _b.Stamp(new ParameterDecl(LocalNames.Of(all.Indices.Local), vector, Nullability.Oblivious, null));
+        EmitExpr body;
+        using (DeclareParameter(all.Indices.Local, 0, parameter.Name, vector)) body = value();
+        return _b.Lambda(null, [parameter], _b.Block(_b.Return(body)), new GenericInstance(RuntimeRefs.Types.Func_2, [vector, result]), isStatic: false);
+    }
+
     private sealed class ParameterScope(Dictionary<MethodLocal, (int Index, string Name, EmitType Type)> parameters, MethodLocal identity) : IDisposable
     {
         public void Dispose() => parameters.Remove(identity);
@@ -154,7 +167,25 @@ internal sealed partial class PlaceTree
 
     /// <summary>The variable <paramref name="identity"/> names: the lambda parameter it is declared as (<see cref="DeclareParameter"/>), else the local a family declared.</summary>
     private EmitPlace VariableAt(MethodLocal identity) =>
-        _parameters.TryGetValue(identity, out var parameter) ? _b.ParamAt(parameter.Index, parameter.Name, parameter.Type) : _b.LocalAt(Local(identity));
+        _parameters.TryGetValue(identity, out var parameter) ? _b.ParamAt(parameter.Index, parameter.Name, parameter.Type)
+        : !_locals.ContainsKey(identity) && _adoptingTextLocals > 0 && TextVariableType(identity) is { } type ? _b.LocalAt(Adopted(identity, type))
+        : _b.LocalAt(Local(identity));
+
+    /// <summary>The type of a position variable a caller that still composes C# declared itself (<see cref="AdoptTextLocals"/>): the backend's own loop counter is an <c>int</c>
+    /// (<see cref="CSharpLocal"/>: a leaf, sort or recreation loop), a table(ALL) enumeration's index vector a <c>long[]</c>. Null for every other local, which no text declares
+    /// for a place this tree builds.</summary>
+    private static EmitType? TextVariableType(MethodLocal identity) => identity switch
+    {
+        CSharpLocal => Int,
+        StatementLocal { Role: StatementLocalRole.TableAllIndices or StatementLocalRole.HeldTableAllIndices or StatementLocalRole.WholeTableIndices } => new ArrayType(Long),
+        _ => null,
+    };
+
+    private Local Adopted(MethodLocal identity, EmitType type)
+    {
+        if (!_textLocals.TryGetValue(identity, out var adopted)) _textLocals[identity] = adopted = _b.NewLocal(LocalNames.Of(identity), type);
+        return adopted;
+    }
 
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when the text declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
@@ -181,17 +212,18 @@ internal sealed partial class PlaceTree
             _b.Call(RuntimeRefs.NationalImage.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
         RedefViewPlace { Coding: DynSlotWindow slot } v => _b.Call(RuntimeRefs.CobolDynString.Agree, null, SlotContent(v, slot), _b.Constant(Int, v.ViewItem.DynMaxSize)),
         RedefViewPlace { Coding: SlotWindow slot } v => SlotRead(v, slot),
-        RedefViewPlace v => throw Unbuilt($"a read through a {v.Coding!.GetType().Name} of a REDEFINES view"),
+        // a variable-length group of a cell-backed class read plainly is its contiguous image at its MAXIMUM count (§2023:8.5.1.11.2; the operand's current count is the
+        // occurs-depending wrapper's decision, CurrentImage, §2023:13.18.38.4 GR8)
+        RedefViewPlace { Coding: VarGroupWindow g } v => CellContiguous(v, g, _b.Constant(Int, g.Odo.Max), transfer: false),
         RefModPlace r => _b.Call(RefMod, null, SliceBase(r), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
         // a group read as the unique data item a reference modification forms over it (§2023:8.4.3.3.3 SR1): an alphanumeric group's storage image, a bit or national group's
         // positions (§2023:8.4.3.3.4 GR5a), each sent to its current extent when it is an occurs-depending group (§2023:13.18.38.4 GR8): PlaceRenderer.Read's three arms
-        GroupImagePlace g => SendingGroupImage(g.Inner, transfer: false),
-        BitImagePlace or NatImagePlace => SendingGroupValue(((PlaceDecorator)p).Inner),
+        GroupImagePlace g => SendingGroupImage(g.Inner, transfer: false, "reference modification of group"),
+        BitImagePlace or NatImagePlace => ElementaryAs(((PlaceDecorator)p).Inner, AccessDir.Sending),
         // a numeric item viewed as the bytes it occupies (§2023:8.4.3.3.4 GR6's unique data item over it; a RENAMES span's leaf), and a national item viewed as its
         // UTF-16BE pairs (docs/CONFORMANCE.md D-N1): PlaceRenderer.Read's two arms
         NumericImagePlace n => NumericImage(n.Inner),
         NationalBytesPlace n => _b.Call(RuntimeRefs.NationalImage.Bytes, null, Read(n.Inner)),
-        PlaceDecorator d => throw Unbuilt($"a read of a {d.GetType().Name} over a place (a slice, an image or a depending-count view)"),
         _ => ReadRegister(p),
     };
 
@@ -203,19 +235,19 @@ internal sealed partial class PlaceTree
         if (p is RefModPlace slice) return SliceWrite(slice, rhs, repeat: false);
         // the spliced image or positions of a group a reference modification formed its unique data item over, distributed back (PlaceRenderer.Write's three arms); an
         // occurs-depending group's image takes WriteGroupImage's §2023:13.18.38.4 GR8 direction split, its bit or national positions refuse
-        if (p is GroupImagePlace image) return WriteGroupImage(image.Inner, rhs);
-        if (p is BitImagePlace { Inner: not PlaceDecorator } or NatImagePlace { Inner: not PlaceDecorator }) return WriteGroupValue(((PlaceDecorator)p).Inner, rhs);
+        if (p is GroupImagePlace image) return WriteGroupImage(image.Inner, rhs, "reference modification into group");
+        if (p is BitImagePlace or NatImagePlace) return ElementaryWrite(((PlaceDecorator)p).Inner, rhs, AccessDir.Receiving);
         // the spliced bytes decoded back into the item they view, so a splice round-trips whatever the item's byte form (PlaceRenderer.Write's two arms)
         if (p is NumericImagePlace n) return Write(n.Inner, CarrierOfNumericImage(n.Inner, rhs));
         if (p is NationalBytesPlace nb)
             return Write(nb.Inner, _b.Call(RuntimeRefs.NationalImage.ReadWindow, null, rhs, _b.Constant(Int, 0), _b.Constant(Int, nb.Inner.Item.ImageWidth)));
-        if (p.Item.IsAsIfElementary) return WriteGroupValue(p, rhs);
+        if (p.Item.IsAsIfElementary && p is MemberPlace or DynTablePlace or OdoGroupPlace) return ElementaryWrite(p, rhs, AccessDir.Receiving);
         return p switch
         {
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
             DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
             RedefViewPlace v => WriteView(v, rhs),
-            PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
+            OdoGroupPlace o => Write(o.Inner, rhs),
             _ => WriteRegister(p, rhs),
         };
     }
@@ -227,7 +259,11 @@ internal sealed partial class PlaceTree
     {
         null => WindowWrite(v, rhs),
         BitWindow or NationalWindow or DynSlotWindow or SlotWindow => CodedWindowWrite(v, rhs),
-        _ => throw Unbuilt($"a store through a {v.Coding.GetType().Name} of a REDEFINES view"),
+        // a variable-length group of a cell-backed class receiving a character value: a contiguous image (§2023:8.5.1.11.2), decomposed by the one take step (D-FRA) with each
+        // component's layout code bare of its structure (the contiguous image is the data alone), the cell reached RECEIVING (§2023:8.5.1.9.3)
+        VarGroupWindow g => Received(v, _b.Do(_b.Call(RuntimeRefs.StorageCell.StoreContiguousAt, Value(Walk(g.Cell, AccessDir.Receiving)), Int32Of(v.Offset),
+            _b.Constant(Int, v.Width), Int32Of(g.DynBase), Ints(g.DynFixedAt), Ints(g.DynMax), Ints(g.DynUnitCodes), Ints(g.DynTable), OdoTailOf(g.Odo), rhs,
+            _b.Constant(RuntimeRefs.Types.RecordExtents, null), _b.Constant(Bool, false), _b.Constant(Int, int.MaxValue)))),
     };
 
     /// <summary>The type of the value <see cref="Write"/> stores into <paramref name="p"/>: a data item's own storage type where the place is the item (a native carrier, or the characters of an item stored as
@@ -357,7 +393,8 @@ internal sealed partial class PlaceTree
     /// any other inner item its read.</summary>
     private EmitExpr SpliceBase(RefModPlace r) => r.Inner switch
     {
-        GroupImagePlace { Inner: OdoGroupPlace o } => PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) ? SendingGroupImage(o, transfer: false) : GroupImage(o.Inner, transfer: false),
+        GroupImagePlace g => GroupImageAs(g.Inner, AccessDir.Receiving, "reference modification into group", transfer: false),
+        BitImagePlace or NatImagePlace => ElementaryAs(((PlaceDecorator)r.Inner).Inner, AccessDir.Receiving),
         _ => SliceBase(r),
     };
 
@@ -404,9 +441,13 @@ internal sealed partial class PlaceTree
         return _b.Convert(_b.Call(MaxLong, null, _b.Constant(Long, 0L), rest), Int, ConversionKind.NumericNarrowUnchecked);
     }
 
-    /// <summary>The 1-based leftmost character of a view's window, its 0-based offset plus one narrowed to the runtime's <c>int</c>: <c>PlaceRenderer.RvOffset</c>.</summary>
-    private EmitExpr WindowStart(RedefViewPlace v) =>
-        _b.Convert(_b.Binary(BinaryOp.Add, ToLong(PositionOf(v.Offset)), LongConstant(1)), Int, ConversionKind.NumericNarrowUnchecked);
+    /// <summary>The 1-based leftmost character of a view's window, its 0-based offset plus one narrowed to the runtime's <c>int</c>: <c>PlaceRenderer.RvOffset</c>.
+    /// An offset of <c>int</c> terms alone (a leaf walk's own loop counter, <see cref="CSharpLocal"/>) adds as an <c>int</c> (<see cref="Arithmetic"/>) and needs no narrowing.</summary>
+    private EmitExpr WindowStart(RedefViewPlace v)
+    {
+        var start = Arithmetic(BinaryOp.Add, PositionOf(v.Offset), LongConstant(1));
+        return IsInt(start) ? start : _b.Convert(start, Int, ConversionKind.NumericNarrowUnchecked);
+    }
 
     // ── the walk ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -428,7 +469,7 @@ internal sealed partial class PlaceTree
         RootFieldSegment root => RootField(root),
         // A cell identified again at a store (DebugTriggerIdentification): the cell read through its root, assigned into the local its freeze declared, is the value walked on.
         LocalRootSegment { Local: IdentifyingCell cell } => new Access(null, _b.Store(_b.LocalAt(Local(cell.Into)), RootStorage(cell.Root)), null, segment.Type),
-        LocalRootSegment local => Placed(StorageOf(Local(local.Local)), segment),
+        LocalRootSegment local => Placed(RootVariable(local), segment),
         // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
         MemberSegment member => Placed(_b.FieldAt(_b.AddressOf(Place(at, "a member")),
             new FieldRef(StorageTypes.Of(at.Type), member.MemberClrName, StorageTypes.Of(segment.Type), false)), segment),
@@ -454,7 +495,7 @@ internal sealed partial class PlaceTree
         var storage = root switch
         {
             RootFieldSegment field => RootField(field),
-            LocalRootSegment local => Placed(StorageOf(Local(local.Local)), root),
+            LocalRootSegment local => Placed(RootVariable(local), root),
         };
         var type = StorageTypes.Of(root.Type);
         var presence = Presence(guard.Presence);
@@ -562,6 +603,35 @@ internal sealed partial class PlaceTree
     private Local Local(MethodLocal identity) =>
         _locals.TryGetValue(identity, out var local) ? local : throw Unbuilt($"the local {identity} that no family declared (PlaceTree.Declare)");
 
+    /// <summary>The storage a local root names: the lambda parameter it is declared as (<see cref="DeclareParameter"/>: a recreated table's element cell), the local a family
+    /// declared, or, while a hole adapter builds for a caller that still composes C# (<see cref="AdoptTextLocals"/>), the local that caller's text declared, of the root's type.</summary>
+    private EmitPlace RootVariable(LocalRootSegment root)
+    {
+        if (_parameters.TryGetValue(root.Local, out var parameter)) return _b.ParamAt(parameter.Index, parameter.Name, parameter.Type);
+        if (_locals.ContainsKey(root.Local) || _adoptingTextLocals == 0) return StorageOf(Local(root.Local));
+        return _b.LocalAt(Adopted(root.Local, StorageTypes.Of(root.Type)));
+    }
+
+    private int _adoptingTextLocals;
+    private readonly Dictionary<MethodLocal, Local> _textLocals = [];
+
+    /// <summary>⛔ TEMPORARY INTEROP, DELETED AT THE SWITCHOVER (kb/Work PB7251): while the returned scope lasts, a local root no family declared names the local the text that
+    /// asked for the node declared (a table SORT's element lambda, a recreation's element cell), spelled as the text spells it (<see cref="LocalNames.Of"/>) and of the root's
+    /// type; the node is a hole of that text, so the text's own declaration is in scope where it prints. <c>PlaceRenderer.Hole</c> opens it.</summary>
+    public IDisposable AdoptTextLocals()
+    {
+        _adoptingTextLocals++;
+        return new TextLocalScope(this);
+    }
+
+    private sealed class TextLocalScope(PlaceTree places) : IDisposable
+    {
+        public void Dispose()
+        {
+            if (--places._adoptingTextLocals == 0) places._textLocals.Clear();
+        }
+    }
+
     private static UnbuiltPlaceException Unbuilt(string what) =>
         new($"PlaceTree builds no tree for {what} yet: the family package that first needs it adds the fact and the arm (kb/Work PB6869)");
 
@@ -595,222 +665,193 @@ internal sealed partial class PlaceTree
 
     // ── a group's storage image and leaf vector (the tree twin of PlaceRenderer's group channel, kb/Work PB6873) ───────────────────────────────
 
-    /// <summary>The character image of the group <paramref name="group"/>: <c>PlaceRenderer.GroupImage</c>'s record-struct arm, the struct's <c>AsImage()</c>. The same arms
-    /// refuse in the same order: a REDEFINES view's window, a level-66 alias's span and the DEBUG-ITEM register are their reads, which have no tree; an occurs-depending
-    /// group is its inner's image sliced to its current extent (a decorator); a group with no image is the Tier-C island. <paramref name="transfer"/> asks the one-way capability
-    /// (<see cref="Place.TransferImageCapable"/>), as a MOVE's sending group does.</summary>
-    public EmitExpr GroupImage(Place group, bool transfer) => group switch
+    /// <summary>⛔ THE CHARACTER IMAGE OF A GROUP, WHATEVER ITS STORAGE SHAPE: a record struct's generated <c>AsImage()</c>; a REDEFINES view's window, which is its storage (a
+    /// national group view's byte window, §2023:13.18.60.4 GR8 with D-N1's two bytes a position; a bit group view's boolean positions packed, §2023:13.18.60.4 GR5 and
+    /// §2023:8.5.1.6.3, as a record-struct bit group's <c>AsImage</c> packs them); a level-66 alias's composed span (§2023:13.18.45.4 GR2) and the DEBUG-ITEM register, whose reads are
+    /// their images; an occurs-depending wrapper's inner image (its sending slice is <see cref="SendingGroupImage"/>'s). A group with no image is the Tier-C island, a value that
+    /// fails loud naming the item and <paramref name="context"/>, the operation. <paramref name="transfer"/> asks the one-way capability (<see cref="Place.TransferImageCapable"/>,
+    /// which admits a class pointer or object leaf), as a MOVE's sending group and DISPLAY do; a comparison and every read-back leave it false.</summary>
+    public EmitExpr GroupImage(Place group, bool transfer, string context = "whole-group image of") => group switch
     {
-        RedefViewPlace { Coding: null } v => Read(v),
-        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"the image of a {group.GetType().Name} (its read is the image)"),
-        PlaceDecorator d => throw Unbuilt($"the image of a {d.GetType().Name} (an occurs-depending extent, a slice or an image view)"),
-        _ when !(transfer ? group.TransferImageCapable : group.ImageCapable) => throw Unbuilt("the image of a group that has none (the Tier-C island)"),
+        RedefViewPlace { Coding: NationalWindow, ViewItem.IsGroup: true } v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, v.Width)),
+        RedefViewPlace { Coding: BitWindow bits, ViewItem.IsGroup: true } v => _b.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null, Read(v), _b.Constant(Int, bits.Bits)),
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => Read(group),
+        // the wrapper is unwrapped before the capability guard: a wrapper over a REDEFINES view's window has the window's image
+        OdoGroupPlace o => GroupImage(o.Inner, transfer, context),
+        _ when !(transfer ? group.TransferImageCapable : group.ImageCapable) => Loud(Text, TierCIsland.Reason(group.Item, context)),
         MemberPlace m => StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsImage),
         DynTablePlace d => StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsImage),
-        _ => throw Unbuilt($"the image of a {group.GetType().Name}"),
+        _ => throw new InvalidOperationException($"PlaceTree.GroupImage has no arm for a {group.GetType().Name}"),
     };
 
-    /// <summary>⛔ THE VALUE OF A GROUP OPERAND IN A SENDING CONTEXT: <c>PlaceRenderer.SendingGroupValue</c>'s dispatch over §2023:13.18.29.4's three kinds of group, for the
-    /// record-struct places. An alphanumeric group (GR3) sends its storage image (<see cref="SendingGroupImage"/>, an occurs-depending group's current extent); a bit group
-    /// (GR1b) its boolean positions, the struct's <c>AsBits()</c>; a national group (GR2b) its national positions, the struct's <c>AsNat()</c>. A bit or national
-    /// occurs-depending group sends only the part its data-name-1 names (§2023:13.18.38.4 GR8): its inner's positions cut to its current extent in those positions
-    /// (<see cref="CurrentPositions"/>; <c>PlaceRenderer.ElementaryAs</c>'s sending arm). A REDEFINES view's window, an alias, the DEBUG-ITEM register and every other
-    /// decorator refuse, as <see cref="GroupImage"/>'s arms do.</summary>
-    public EmitExpr SendingGroupValue(Place group) => !group.Item.IsAsIfElementary ? SendingGroupImage(group, transfer: false) : group switch
+    /// <summary>⛔ THE VALUE OF A GROUP OPERAND IN A SENDING CONTEXT, the dispatch over §2023:13.18.29.4's three kinds of group written once: an alphanumeric group (GR3) sends its
+    /// storage image (<see cref="SendingGroupImage"/>); a bit group is "treated as though it were an elementary data item of usage bit … described with PICTURE 1(m)" (GR1b), so
+    /// it sends its boolean positions, the struct's <c>AsBits()</c>; a national group (GR2b) its national positions, the struct's <c>AsNat()</c>; a REDEFINES view of either its
+    /// window, whose coding is the value alphabet. An occurs-depending group sends only the part its data-name-1 names at the start of the operation (§2023:13.18.38.4 GR8).
+    /// <paramref name="transfer"/> is the alphanumeric arm's one-way capability (<see cref="GroupImage"/>); the bit and national arms have no pointer-leaf shape.</summary>
+    public EmitExpr SendingGroupValue(Place group, string context = "whole-group image of", bool transfer = false) =>
+        !group.Item.IsAsIfElementary ? SendingGroupImage(group, transfer, context) : ElementaryAs(group, AccessDir.Sending);
+
+    /// <summary>⛔ THE READ TWIN OF <see cref="WriteGroupValue"/>: the value of a group operand a verb reads, rewrites and stores back in the RECEIVING direction (STRING's
+    /// identifier-3, §2023:14.9.43.4 GR7: every position the transfer does not touch keeps its content). It follows the store's extent law (<see cref="PlaceFacts.UsesCurrentExtent"/>):
+    /// an occurs-depending group whose data-name-1 lies inside it is read at its MAXIMUM length, as §2023:13.18.38.4 GR8b sizes a receiving operand, every other group as
+    /// <see cref="SendingGroupValue"/> reads it.</summary>
+    public EmitExpr ReceivingGroupValue(Place group, string context = "whole-group image of") =>
+        !group.Item.IsAsIfElementary ? GroupImageAs(group, AccessDir.Receiving, context, transfer: false) : ElementaryAs(group, AccessDir.Receiving);
+
+    /// <summary>The character image of the group <paramref name="group"/> as a SENDING operand: an occurs-depending group sends only the part of its table area its data-name-1
+    /// names at the start of the operation (§2023:13.18.38.4 GR8, both arms), its inner's image cut to its current extent in characters (<c>CobolTable.OdoExtentChars</c>); every
+    /// other group is <see cref="GroupImage"/>.</summary>
+    public EmitExpr SendingGroupImage(Place group, bool transfer, string context = "whole-group image of") => GroupImageAs(group, AccessDir.Sending, context, transfer);
+
+    /// <summary>A group operand's character image as seen in direction <paramref name="dir"/>: the current-extent slice when the occurs-depending group uses its current extent
+    /// (<see cref="PlaceFacts.UsesCurrentExtent"/>), else the full (maximum) image.</summary>
+    private EmitExpr GroupImageAs(Place group, AccessDir dir, string context, bool transfer) => group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir)
+        ? _b.Call(RuntimeRefs.String.Substring, GroupImage(o.Inner, transfer, context), _b.Constant(Int, 0), CurrentChars(o))
+        : GroupImage(group, transfer, context);
+
+    /// <summary>⛔ THE ONE READER OF A BIT OR NATIONAL GROUP'S VALUE: its positions (<see cref="GroupPositions"/>), cut to §2023:13.18.38.4 GR8's current extent in direction
+    /// <paramref name="dir"/> when an occurs-depending table lies beneath it.</summary>
+    private EmitExpr ElementaryAs(Place group, AccessDir dir) => group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir)
+        ? _b.Call(RuntimeRefs.String.Substring, GroupPositions(o.Inner, AccessDir.Sending), _b.Constant(Int, 0), CurrentPositions(o))
+        : GroupPositions(group, AccessDir.Sending);
+
+    /// <summary>The positions a bit or national group holds: a REDEFINES view's window read (its coding is the value alphabet), else the struct's generated <c>AsBits()</c> or
+    /// <c>AsNat()</c> on the group's place, a dynamic-table element reached in direction <paramref name="dir"/> (RECEIVING where a store splices into it, §2023:8.5.1.9.3); an
+    /// occurs-depending wrapper read plainly is its inner.</summary>
+    private EmitExpr GroupPositions(Place group, AccessDir dir) => group switch
     {
-        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"the value of a bit or national {group.GetType().Name} (its read is the value)"),
-        OdoGroupPlace o => _b.Call(RuntimeRefs.String.Substring, SendingGroupValue(o.Inner), _b.Constant(Int, 0), CurrentPositions(o)),
-        PlaceDecorator d => throw Unbuilt($"the value of a bit or national {d.GetType().Name} (a slice or an image view)"),
+        RedefViewPlace v => Read(v),
+        OdoGroupPlace o => GroupPositions(o.Inner, dir),
         MemberPlace m => StructCall(m.Path, AccessDir.Sending, ChannelMember(group.Item)),
-        DynTablePlace d => StructCall(d.Path, AccessDir.Sending, ChannelMember(group.Item)),
-        _ => throw Unbuilt($"the value of a bit or national {group.GetType().Name}"),
+        DynTablePlace d => StructCall(d.Path, dir, ChannelMember(group.Item)),
+        _ => throw new InvalidOperationException($"the positions of a bit or national {group.GetType().Name}, which no bit or national group is"),
     };
-
-    /// <summary>The character image of the group <paramref name="group"/> as a SENDING operand: <c>PlaceRenderer.SendingGroupImage</c>. An occurs-depending group sends only the
-    /// part of its table area its data-name-1 names at the start of the operation (§2023:13.18.38.4 GR8), its inner's image cut to its current extent in characters
-    /// (<c>PlaceRenderer.SendingImage</c>: <c>CobolTable.OdoExtentChars</c> over the wrapper's own geometry, <c>PlaceRenderer.CharLengthExpr</c>); every other group is
-    /// <see cref="GroupImage"/>.</summary>
-    public EmitExpr SendingGroupImage(Place group, bool transfer) => group is OdoGroupPlace o
-        ? _b.Call(RuntimeRefs.String.Substring, GroupImage(o.Inner, transfer), _b.Constant(Int, 0), CurrentChars(o))
-        : GroupImage(group, transfer);
 
     /// <summary>An occurs-depending group's current extent in character positions of its storage image (§2023:13.18.38.4 GR8): <c>CobolTable.OdoExtentChars</c> of data-name-1
-    /// over the wrapper's own geometry (<c>PlaceRenderer.CharLengthExpr</c>).</summary>
+    /// over the wrapper's own geometry.</summary>
     private EmitExpr CurrentChars(OdoGroupPlace o) => _b.Call(RuntimeRefs.CobolTable.OdoExtentChars, null, ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs),
         _b.Constant(Int, o.MaxOccurs), _b.Constant(Int, o.FixedUnits), _b.Constant(Int, o.ElemUnits), _b.Constant(Int, o.TrailingUnits), _b.Constant(Int, o.PositionsPerCharacter));
 
-    /// <summary>A bit or national occurs-depending group's current extent (§2023:13.18.38.4 GR8) in the positions of its value channel, <c>PlaceRenderer.Positions</c>' two
-    /// as-if-elementary arms: a bit group's bit positions, <c>CobolTable.OdoExtentTrimmed</c> (<c>PlaceRenderer.LengthExpr</c>: the last occurrence's trailing filler not counted);
-    /// a national group's national positions, its character extent over the bytes per national position (<see cref="RuntimeApi.BytesPerNational"/>).</summary>
+    /// <summary>A bit or national occurs-depending group's current extent (§2023:13.18.38.4 GR8) in the positions of its value channel: a bit group's bit positions,
+    /// <c>CobolTable.OdoExtentTrimmed</c> (the last occurrence's trailing filler not counted); a national group's national positions, its character extent over the bytes per
+    /// national position (<see cref="RuntimeApi.BytesPerNational"/>, D-N1).</summary>
     private EmitExpr CurrentPositions(OdoGroupPlace o) => o.Item.GroupUsage is GroupUsage.Bit
         ? _b.Call(RuntimeRefs.CobolTable.OdoExtentTrimmed, null, ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs), _b.Constant(Int, o.MaxOccurs),
             _b.Constant(Int, o.FixedUnits), _b.Constant(Int, o.ElemUnits), _b.Constant(Int, o.TrailingUnits))
         : _b.Binary(BinaryOp.Divide, CurrentChars(o), _b.Constant(Int, RuntimeApi.BytesPerNational));
 
-    /// <summary>⛔ THE CURRENT-EXTENT IMAGE OF A VARIABLE-LENGTH GROUP (DOC-A.1-57): <c>PlaceRenderer.VarGroupCurrentImage</c>'s struct arm for a group held as a record
-    /// struct, its generated <c>CurrentImage</c> (<see cref="RecordStructMembers.CurrentImage"/>), given the CURRENT count of the OCCURS DEPENDING table it holds
-    /// (§2023:13.18.38.4 GR8: <c>CobolTable.OdoExtent</c> of data-name-1 over a unit element, <c>PlaceRenderer.OdoCountArgument</c>). <paramref name="transfer"/> is the text's: a
-    /// one-way transfer (DISPLAY, a MOVE's sender) asks the transfer capability, a record sent to a file and read back the record's. A group the text composes from a storage
-    /// cell's window or not at all (the Tier-C island) refuses (<see cref="PlaceRenderer.VarGroupStruct"/>, the one decision).</summary>
-    public EmitExpr CurrentImage(Place group, bool transfer)
+    /// <summary>⛔ THE ONE WRITER OF A GROUP OPERAND'S VALUE, the receiving twin of <see cref="SendingGroupValue"/> over the same three kinds of group (§2023:13.18.29.4): a bit group
+    /// takes its boolean positions and a national group its national positions (<see cref="ElementaryWrite"/>, GR1b and GR2b), an alphanumeric group its character image
+    /// (<see cref="WriteGroupImage"/>, GR3), a REDEFINES view its window's own store, whose coding is the value alphabet. A verb that reads a group's value, rewrites it and stores it
+    /// back (INSPECT, STRING's receiver) stores through this, in the alphabet it read. <paramref name="dir"/> is the §2023:13.18.38.4 GR8 extent law of the store: RECEIVING keeps
+    /// GR8b's maximum length for a depending-inside table; SENDING splices over the current extent whatever the depending position, the store of a statement whose rules size the
+    /// operand "as a sending data item" (INSPECT, §2023:14.9.22.4 GR1), so it writes back exactly as much as it read.</summary>
+    public EmitStmt WriteGroupValue(Place group, EmitExpr value, string context, AccessDir dir = AccessDir.Receiving) => group switch
     {
-        if (PlaceRenderer.VarGroupStruct(group, transfer) is not var (inner, odo))
-            throw Unbuilt("the current-extent image of a variable-length group in a storage cell or with no image (a cell window's composition, the Tier-C island)");
-        EmitExpr[] count = odo is null ? [] : [CurrentCount(odo)];
-        Func<ModuleType, MethodRef> member = structType => RecordStructMembers.CurrentImage(structType, odo is not null);
-        return inner switch
-        {
-            MemberPlace m => StructCall(m.Path, AccessDir.Sending, member, count),
-            DynTablePlace d => StructCall(d.Path, AccessDir.Sending, member, count),
-            PlaceDecorator d => throw Unbuilt($"the current-extent image of a {d.GetType().Name} over a variable-length group (a slice or an image view)"),
-            _ => throw Unbuilt($"the current-extent image of a {inner.GetType().Name}"),
-        };
-    }
+        RedefViewPlace => Write(group, value),
+        { Item.IsAsIfElementary: true } => ElementaryWrite(group, value, dir),
+        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, dir) => ReceiveInto(o, value),
+        _ => WriteGroupImage(group, value, context),
+    };
 
-    /// <summary>An occurs-depending group's current occurrence count (§2023:13.18.38.4 GR8): <c>CobolTable.OdoExtent</c> of data-name-1 clamped to the table's bounds,
-    /// <c>PlaceRenderer.OdoCountArgument</c>'s current arm, the count a variable-length group's generated methods take.</summary>
-    private EmitExpr CurrentCount(OdoGroupPlace odo) => _b.Call(RuntimeRefs.CobolTable.OdoExtent, null, ToOccurrence(CountRead(odo.Depending)),
-        _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs), _b.Constant(Int, 0), _b.Constant(Int, 1));
-
-    /// <summary>⛔ A VARIABLE-LENGTH GROUP OPERAND'S §2023:8.5.1.12 CARRIER AT ITS CURRENT EXTENT: <c>PlaceRenderer.VarGroupImage</c>'s record-struct arm, the struct's
-    /// <c>AsVarImage</c> with the operand's current OCCURS DEPENDING count first when it holds the table (§2023:13.18.38.4 GR8) and <c>__agree</c> true (a statement's read asks
-    /// a LINKAGE dynamic-length member to agree with its clause, §2023:14.6.13.2 GR5). A group composed from a storage cell's window, or not at all, refuses (kb/Work PB6894).</summary>
-    public EmitExpr VarGroupImage(Place group)
+    /// <summary>⛔ THE STORE OF A BIT OR NATIONAL GROUP'S VALUE, the receiving twin of <see cref="ElementaryAs"/>. A bit group receiving as "an elementary data item of usage bit …
+    /// described with PICTURE 1(m)" (§2023:13.18.29.4 GR1b) takes its boolean positions through the struct's <c>FromBits</c>, a national group (GR2b) its national positions through
+    /// <c>FromNat</c>, each called on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3); a REDEFINES view takes them through its window's store. When the group
+    /// uses its current extent in direction <paramref name="dir"/> (§2023:13.18.38.4 GR8a, data-name-1 outside the group) only the current extent is stored, spliced over the
+    /// inner's positions, a bit splice padding boolean zero; else (GR8b) the maximum length.</summary>
+    private EmitStmt ElementaryWrite(Place group, EmitExpr value, AccessDir dir) => group switch
     {
-        if (PlaceRenderer.VarGroupOperandStruct(group) is not var (inner, odo))
-            throw Unbuilt("the carrier of a variable-length group in a storage cell or with no image (a cell window's composition, the Tier-C island)");
-        var flag = new PrimitiveType(Primitive.Boolean);
-        EmitExpr[] args = odo is null ? [_b.Constant(flag, true), _b.Constant(flag, false)] : [CurrentCount(odo), _b.Constant(flag, true), _b.Constant(flag, false)];
-        Func<ModuleType, MethodRef> member = structType => RecordStructMembers.AsVarImage(structType, odo is not null);
-        return inner switch
-        {
-            MemberPlace m => StructCall(m.Path, AccessDir.Sending, member, args),
-            DynTablePlace d => StructCall(d.Path, AccessDir.Sending, member, args),
-            _ => throw Unbuilt($"the carrier of a {inner.GetType().Name} over a variable-length group (a slice or an image view)"),
-        };
-    }
-
-    /// <summary>⛔ THE STORE OF A §2023:8.5.1.12 CARRIER INTO A VARIABLE-LENGTH GROUP THAT IS A STATEMENT'S RECEIVING OPERAND (§2023:14.9.25.4 GR9):
-    /// <c>PlaceRenderer.WriteVarGroupImage</c>'s record-struct arm with <c>receivingOperand</c>, the struct's <c>FromVarImage</c> on the receiving accessor of a dynamic-table
-    /// element (§2023:8.5.1.9.3). An occurs-depending receiver whose data-name-1 lies outside it takes its table to the current count (§2023:13.18.38.4 GR8a), every other one
-    /// to the maximum (GR8b, the parameter's default). A group in a storage cell and one with no current-extent image refuse.</summary>
-    public EmitStmt WriteVarGroupImage(Place group, EmitExpr carrier)
-    {
-        EmitExpr? count = group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) ? CurrentCount(o) : null;
-        var inner = group;
-        while (inner is OdoGroupPlace wrapper) inner = wrapper.Inner;
-        if (!inner.Item.CurrentExtentImageCapable) throw Unbuilt("a carrier stored into a variable-length group with no current-extent image (the Tier-C island)");
-        bool odo = DataItem.HasOdoBeneath(inner.Item);
-        EmitExpr storage = _b.Constant(new PrimitiveType(Primitive.Boolean), false);
-        EmitExpr[] args = !odo ? [carrier, storage] : [carrier, storage, count ?? _b.Constant(Int, int.MaxValue)];
-        Func<ModuleType, MethodRef> member = structType => RecordStructMembers.FromVarImage(structType, odo);
-        return inner switch
-        {
-            MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, member, args)),
-            DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, member, args)),
-            _ => throw Unbuilt($"a carrier stored into a {inner.GetType().Name} (a storage cell's window, a slice or an image view)"),
-        };
-    }
-
-    /// <summary>⛔ THE STORE OF A BIT OR NATIONAL GROUP'S VALUE: <c>PlaceRenderer.ElementaryWrite</c>'s record-struct arm, the receiving twin of <see cref="SendingGroupValue"/>. A bit
-    /// group receiving as "an elementary data item of usage bit … described with PICTURE 1(m)" (§2023:13.18.29.4 GR1b) takes its boolean positions through the struct's
-    /// <c>FromBits</c>, a national group (GR2b) its national positions through <c>FromNat</c>, each called on the receiving accessor of a dynamic-table element
-    /// (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>) and on the place otherwise. A REDEFINES view's window, an alias, the DEBUG-ITEM register and a decorator (an
-    /// occurs-depending group, whose store splices the current extent, §2023:13.18.38.4 GR8) refuse, as <see cref="SendingGroupValue"/>'s arms do.</summary>
-    private EmitStmt WriteGroupValue(Place group, EmitExpr value) => group switch
-    {
-        // a REDEFINES view is written through its window, whose coding is the value alphabet (PlaceRenderer.ElementaryStore)
         RedefViewPlace v => WriteView(v, value),
-        // §2023:13.18.38.4 GR8a (data-name-1 outside the group): only the current extent is stored, spliced over the inner's positions, a bit splice padding boolean zero;
-        // GR8b: the maximum length (PlaceRenderer.ElementaryWrite, the receiving direction)
-        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) => WriteGroupValue(o.Inner, _b.Call(WindowInto, null, GroupValueAt(o.Inner), _b.Constant(Int, 1),
-            CurrentPositions(o), value, _b.Constant(Char, o.Item.GroupUsage is GroupUsage.Bit ? '0' : ' '))),
-        OdoGroupPlace o => WriteGroupValue(o.Inner, value),
-        RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name} (its write is a window splice)"),
-        PlaceDecorator d => throw Unbuilt($"a store of the value of a bit or national {d.GetType().Name} (a slice or an image view)"),
+        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, dir) => ElementaryWrite(o.Inner, _b.Call(WindowInto, null, GroupPositions(o.Inner, AccessDir.Receiving),
+            _b.Constant(Int, 1), CurrentPositions(o), value, _b.Constant(Char, o.Item.GroupUsage is GroupUsage.Bit ? '0' : ' ')), AccessDir.Receiving),
+        OdoGroupPlace o => ElementaryWrite(o.Inner, value, AccessDir.Receiving),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, StoreMember(group.Item), value)),
         DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, StoreMember(group.Item), value)),
-        _ => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name}"),
+        _ => throw new InvalidOperationException($"a store of the value of a bit or national {group.GetType().Name}, which no bit or national group is"),
     };
 
-    /// <summary>The positions a bit or national group holds now, which a current-extent store splices into (<c>PlaceRenderer.ElementaryValue</c>): a view's window read, a
-    /// group's own value, an element of a dynamic-capacity table reached RECEIVING (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>).</summary>
-    private EmitExpr GroupValueAt(Place group) => group switch
-    {
-        RedefViewPlace v => Read(v),
-        MemberPlace m => StructCall(m.Path, AccessDir.Sending, ChannelMember(group.Item)),
-        DynTablePlace d => StructCall(d.Path, AccessDir.Receiving, ChannelMember(group.Item)),
-        _ => throw Unbuilt($"the value of a bit or national {group.GetType().Name} a current-extent store splices into"),
-    };
-
-    /// <summary>The struct member that stores a bit or national group's value (<c>PlaceRenderer.ElementaryStore</c>'s two channels).</summary>
+    /// <summary>The struct member that stores a bit or national group's value.</summary>
     private static Func<ModuleType, MethodRef> StoreMember(DataItem group) =>
         group.GroupUsage is GroupUsage.Bit ? RecordStructMembers.FromBits : RecordStructMembers.FromNat;
 
-    /// <summary>The struct member that answers a bit or national group's value (<c>PlaceRenderer.ChannelOf</c>'s two as-if-elementary channels).</summary>
+    /// <summary>The struct member that answers a bit or national group's value.</summary>
     private static Func<ModuleType, MethodRef> ChannelMember(DataItem group) =>
         group.GroupUsage is GroupUsage.Bit ? RecordStructMembers.AsBits : RecordStructMembers.AsNat;
 
-    /// <summary>The statement that distributes <paramref name="image"/> into the group <paramref name="group"/>: <c>PlaceRenderer.WriteGroupImage</c>'s record-struct arm, the
-    /// struct's <c>FromImage</c>, called on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>) and on the place otherwise.
-    /// An occurs-depending group takes the image into its inner, spliced over the inner's image at its current extent when data-name-1 lies outside the group (§2023:13.18.38.4
-    /// GR8a, <c>PlaceRenderer.ReceiveInto</c>: <c>CobolString.WindowInto</c>) and whole otherwise (GR8b; kb/Work PB6894). Its other arms refuse as <see cref="GroupImage"/>'s do
-    /// (a group with no image is the loud Tier-C island).</summary>
-    public EmitStmt WriteGroupImage(Place group, EmitExpr image) => group switch
+    /// <summary>⛔ THE ONE STORE OF A CHARACTER IMAGE INTO A GROUP RECEIVER (§2023:14.9.25.4 GR4: a group receiver is "filled without consideration for the individual elementary or
+    /// group items", no conversion): the generated <c>FromImage</c> distributes the image into the leaves, on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3). A
+    /// REDEFINES view's storage image is its window (a national group view's byte window; a bit group view's packed bits unpacked to its m boolean positions first,
+    /// §2023:13.18.60.4 GR5); a level-66 alias and the DEBUG-ITEM register distribute it through their own stores. An occurs-depending group with data-name-1 OUTSIDE takes only
+    /// its current extent (§2023:13.18.38.4 GR8a, <see cref="ReceiveInto"/>), with data-name-1 inside the maximum length (GR8b). A group with no image is the Tier-C island, a
+    /// statement that fails loud naming the item and <paramref name="context"/>.</summary>
+    public EmitStmt WriteGroupImage(Place group, EmitExpr image, string context = "whole-group image of") => group switch
     {
-        RedefViewPlace { Coding: null } v => WindowWrite(v, image),
-        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a group image stored into a {group.GetType().Name} (its write distributes it)"),
-        _ when !group.ImageCapable => throw Unbuilt("a group image stored into a group that has none (the Tier-C island)"),
-        // §2023:13.18.38.4 GR8a: data-name-1 outside the group, so the image lands in the current extent only, spliced over the inner's image (PlaceRenderer.ReceiveInto)
-        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) =>
-            WriteGroupImage(o.Inner, _b.Call(WindowInto, null, GroupImage(o.Inner, transfer: false), _b.Constant(Int, 1), CurrentChars(o), image, _b.Constant(Char, ' '))),
-        OdoGroupPlace o => WriteGroupImage(o.Inner, image),   // GR8b: data-name-1 inside, the maximum length
-        PlaceDecorator d => throw Unbuilt($"a group image stored into a {d.GetType().Name} (a slice or an image view)"),
+        RedefViewPlace { Coding: NationalWindow, ViewItem.IsGroup: true } v => WindowWrite(v, image),
+        RedefViewPlace { Coding: BitWindow bits, ViewItem.IsGroup: true } v => Write(v, _b.Call(RuntimeRefs.CobolBits.Unpack, null, image, _b.Constant(Int, bits.Bits))),
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => Write(group, image),
+        _ when !group.ImageCapable => LoudStatement(TierCIsland.Reason(group.Item, context)),
+        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) => ReceiveInto(o, image),
+        OdoGroupPlace o => WriteGroupImage(o.Inner, image, context),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
         DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, image)),
-        _ => throw Unbuilt($"a group image stored into a {group.GetType().Name}"),
+        _ => throw new InvalidOperationException($"PlaceTree.WriteGroupImage has no arm for a {group.GetType().Name}"),
     };
 
-    /// <summary>The FULL-image store into the group <paramref name="group"/> at a storage boundary (a FILE STATUS group, kb/Work PB6999): <c>PlaceRenderer.WriteFullGroupImage</c>.
-    /// An occurs-depending group's inner takes the whole image, never the §2023:13.18.38.4 GR8 slice; every other group is <see cref="WriteGroupImage"/>'s.</summary>
-    public EmitStmt WriteFullGroupImage(Place group, EmitExpr image) =>
-        group is OdoGroupPlace o ? WriteFullGroupImage(o.Inner, image) : WriteGroupImage(group, image);
+    /// <summary>A receiving store over an occurs-depending group's CURRENT extent (§2023:13.18.38.4 GR8a, data-name-1 outside): the stored prefix spliced over the live image, the
+    /// positions past the count unmodified. A zero extent is a no-op store, never a reference-modification violation: the window is the compiler's, not a reference modification
+    /// the program wrote (<c>CobolString.WindowInto</c>).</summary>
+    private EmitStmt ReceiveInto(OdoGroupPlace o, EmitExpr image) =>
+        WriteGroupImage(o.Inner, _b.Call(WindowInto, null, GroupImage(o.Inner, transfer: false), _b.Constant(Int, 1), CurrentChars(o), image, _b.Constant(Char, ' ')),
+            "occurs-depending group receive");
 
-    /// <summary>⛔ THE FULL-IMAGE STORE OF A FILE RECORD AREA (kb/Work PB6999): <c>PlaceRenderer.WriteRecordAreaImage</c>, arm for arm. An occurs-depending record's inner takes the
-    /// whole image; a record whose pointer or message-tag leaf gives it no two-way character image (<see cref="Place.ImageCapable"/>) but whose file carried the leaf's TOKEN
-    /// (<see cref="Place.RecordImageCapable"/>) decodes it through the struct's <c>FromImage</c>, on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3); every other
-    /// record is <see cref="WriteGroupImage"/>'s, which refuses what it refuses.</summary>
-    public EmitStmt WriteRecordAreaImage(Place record, EmitExpr image) => record switch
+    /// <summary>The FULL-image store into a group at a storage boundary (a FILE STATUS group, a file record area, an activation's copy-in and copy-out), never the
+    /// §2023:13.18.38.4 GR8 slice: an occurs-depending group's inner takes the whole image; every other group is <see cref="WriteGroupImage"/>'s.</summary>
+    public EmitStmt WriteFullGroupImage(Place group, EmitExpr image, string context = "whole-group image of") =>
+        group is OdoGroupPlace o ? WriteFullGroupImage(o.Inner, image, context) : WriteGroupImage(group, image, context);
+
+    /// <summary>⛔ THE FULL-IMAGE STORE OF A FILE RECORD AREA (kb/Work PB6999). An occurs-depending record's inner takes the whole image; a record whose pointer or message-tag leaf
+    /// gives it no two-way character image (<see cref="Place.ImageCapable"/>) but whose file carried the leaf's TOKEN (<see cref="Place.RecordImageCapable"/>) decodes it through the
+    /// struct's <c>FromImage</c>, on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3); every other record is <see cref="WriteGroupImage"/>'s.</summary>
+    public EmitStmt WriteRecordAreaImage(Place record, EmitExpr image, string context = "whole-group image of") => record switch
     {
-        OdoGroupPlace o => WriteRecordAreaImage(o.Inner, image),
+        OdoGroupPlace o => WriteRecordAreaImage(o.Inner, image, context),
         MemberPlace m when !record.ImageCapable && record.RecordImageCapable => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
         DynTablePlace d when !record.ImageCapable && record.RecordImageCapable => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, image)),
-        _ => WriteGroupImage(record, image),
+        _ => WriteGroupImage(record, image, context),
     };
 
-    /// <summary>⛔ THE STORAGE IMAGE OF A PLACE (kb/Work PB6999): <c>StorageImage.Of</c>, arm for arm, for the places this class builds; the bytes an item occupies, one
-    /// character per byte. A group is its sending image (<see cref="SendingGroupImage"/>: an occurs-depending group's current extent, §2023:13.18.38.4 GR8), or under a one-way
-    /// <paramref name="transfer"/> a variable-length group's current-extent image (<see cref="CurrentImage"/>, §2023:8.5.1.11.2). An elementary item is its characters
-    /// (<see cref="Read"/>) serialized by its usage: a usage-bit item's boolean positions packed (<c>CobolBits.Pack</c>), a usage-national item's characters as UTF-16BE pairs
-    /// (<c>NationalImage.Bytes</c>, docs/CONFORMANCE.md D-N1). A reference-modified slice and a native numeric item (whose bytes are <c>NumericRenderer.ImageOfCarrier</c>'s) refuse,
-    /// as does an item with no storage image (a pointer or an object reference, the Tier-C island).</summary>
-    public EmitExpr StorageImage(Place p, bool transfer)
+    /// <summary>⛔ THE STORAGE IMAGE OF A PLACE (kb/Work PB6999): the bytes an item occupies, one character per byte, each shape through THE mechanism that defines its storage
+    /// (CONVERT's ANY source, §2023:15.19.3 AR7, and every record-area image). A reference-modified slice is its characters (§2023:8.4.3.3.4 GR6), a national slice's as UTF-16BE pairs
+    /// and a usage-bit slice's packed (GR5a gives it bit positions, and §2023:15.19.4 RV2 pads the last byte with zero bits). A group is its sending image
+    /// (<see cref="SendingGroupImage"/>: an occurs-depending group's current extent, §2023:13.18.38.4 GR8), or under a one-way <paramref name="transfer"/> a variable-length group's
+    /// current-extent image (<see cref="CurrentImage"/>, §2023:8.5.1.11.2). An elementary item is its characters serialized by its usage: a usage-bit item's boolean positions packed
+    /// (<c>CobolBits.Pack</c>), a usage-national item's characters as UTF-16BE pairs (<c>NationalImage.Bytes</c>, docs/CONFORMANCE.md D-N1), a numeric item held as its image that
+    /// image, a native numeric item the bytes its byte form gives its carrier (<see cref="NumValue.ImageOfCarrier"/>: zoned digits, radix-2, BCD, the IEEE interchange forms). An item
+    /// with no storage image (a pointer or an object reference) is the Tier-C island, a value that fails loud naming the item and <paramref name="context"/>.</summary>
+    public EmitExpr StorageImage(Place p, bool transfer, string context = "raw-storage image (CONVERT ANY) of")
     {
-        if (p is RefModPlace) throw Unbuilt("the storage image of a reference-modified slice");
+        if (p is RefModPlace slice)
+        {
+            return slice.Inner.Item.OperandPic is { BytesPerPosition: > 1 } ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, Read(p))
+                : slice.Inner.Item.OperandPic is { Category: PicCategory.Boolean, Usage: Usage.Bit } ? _b.Call(RuntimeRefs.CobolBits.Pack_String, null, Read(p))
+                : Read(p);
+        }
         if (p.Item.IsGroup)
-            return transfer && PlaceFacts.IsVarGroupOperand(p) ? CurrentImage(p, transfer: true) : SendingGroupImage(p, transfer);
-        var characters = p.Item.Pic switch
+            return transfer && PlaceFacts.IsVarGroupOperand(p) ? CurrentImage(p, transfer: true, context) : SendingGroupImage(p, transfer, context);
+        EmitExpr? characters = p.Item.Pic switch
         {
             { Category: PicCategory.National } => Read(p),
             { Category: PicCategory.Boolean, Usage: Usage.Bit } when p.Item.IsDynamicLength => _b.Call(RuntimeRefs.CobolBits.Pack_String, null, Read(p)),
             { Category: PicCategory.Boolean, Usage: Usage.Bit } pic => _b.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null, Read(p), _b.Constant(Int, pic.Length)),
             { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.Boolean } => Read(p),
-            { Category: PicCategory.Numeric } when p.Item.StoreAsImage => Read(p) is { Type: PrimitiveType { Kind: Primitive.String } } image ? image
-                : throw Unbuilt("the storage image of a numeric item held as its image whose path the model types as a number"),
-            { HasImageByteForm: true } => throw Unbuilt("the storage image of a native numeric item (NumericRenderer.ImageOfCarrier)"),
-            // a partial function over the PICTURE, StorageImage.Of's: a pointer or an object reference has no storage image
-            _ => throw Unbuilt("the storage image of an item that has none (the Tier-C island)"),
+            // a numeric item held as its image already holds its storage bytes, whatever their byte form; this arm precedes the native one, so a windowed float is its window
+            { Category: PicCategory.Numeric } when p.Item.StoreAsImage => Read(p),
+            { HasImageByteForm: true } => NumValue.ImageOfCarrier(_b, Read(p), p.Item, Profile(p.Item)),
+            // a pointer or an object reference has no storage image
+            _ => null,
         };
+        if (characters is null) return Loud(Text, TierCIsland.Reason(p.Item, context));
         return p.Item.Pic is { Usage: Usage.National } ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, characters) : characters;
     }
 
@@ -867,29 +908,6 @@ internal sealed partial class PlaceTree
         _b.Convert(_b.Call(item.Pic!.IsSingle ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, Profile(item)),
             CarrierTypes.Of(item.Carrier), ConversionKind.Identity);
 
-    /// <summary>The leaf vector of the strongly-typed group <paramref name="group"/>:<c>PlaceRenderer.GroupLeaves</c>' record-struct arm, the struct's <c>AsLeaves()</c>. A group in a
-    /// storage cell composes its vector member by member through windows (<c>PlaceRenderer.CellLeaves</c>), which has no tree.</summary>
-    public EmitExpr GroupLeaves(Place group) => group switch
-    {
-        _ when PlaceFacts.IsCellBacked(group) => throw Unbuilt("the leaf vector of a group in a storage cell (composed member by member, PlaceRenderer.CellLeaves)"),
-        MemberPlace m => StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsLeaves),
-        DynTablePlace d => StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsLeaves),
-        PlaceDecorator d => throw Unbuilt($"the leaf vector of a {d.GetType().Name}"),
-        _ => throw Unbuilt($"the leaf vector of a {group.GetType().Name}"),
-    };
-
-    /// <summary>The statement that makes every field of the strongly-typed group <paramref name="group"/> from <paramref name="leaves"/>: <c>PlaceRenderer.WriteGroupLeaves</c>' record-struct
-    /// arm, the place's <c>WithLeaves</c> stored back through <see cref="Write"/>.</summary>
-    public EmitStmt WriteGroupLeaves(Place group, EmitExpr leaves) => group switch
-    {
-        { Item.IsAsIfElementary: true } => throw Unbuilt("the leaf vector stored into a bit or national group (its store is its value's, FromBits / FromNat)"),
-        _ when PlaceFacts.IsCellBacked(group) => throw Unbuilt("the leaf vector stored into a group in a storage cell (each member through its window)"),
-        MemberPlace m => Write(group, StructCall(m.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
-        DynTablePlace d => Write(group, StructCall(d.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
-        PlaceDecorator d => throw Unbuilt($"the leaf vector stored into a {d.GetType().Name}"),
-        _ => throw Unbuilt($"the leaf vector stored into a {group.GetType().Name}"),
-    };
-
     /// <summary>A call of the record struct's member <paramref name="member"/> on the place <paramref name="path"/> designates in direction <paramref name="dir"/>.</summary>
     private Call StructCall(AccessPath path, AccessDir dir, Func<ModuleType, MethodRef> member, params EmitExpr[] args)
     {
@@ -917,9 +935,10 @@ internal sealed partial class PlaceTree
         PositionNegate n => _b.Unary(UnaryOp.Negate, ToLong(PositionOf(n.Operand))),
         // A written parenthesis keeps the source's order of evaluation: the tree states the structure, and the printer parenthesizes where the structure needs it.
         PositionGroup g => PositionOf(g.Inner),
-        // origin + Σ (index − 1) × stride, outermost level first: PositionRenderer's one form of a computed address (DESIGN-binder-bound-tree.md §3.9.1).
-        PositionOffset o => o.Terms.Aggregate(PositionOf(o.Origin), (at, t) => _b.Binary(BinaryOp.Add, ToLong(at),
-            _b.Binary(BinaryOp.Multiply, _b.Binary(BinaryOp.Subtract, ToLong(TermIndex(t)), LongConstant(1)), LongConstant(t.Stride)))),
+        // origin + Σ (index − 1) × stride, outermost level first: PositionRenderer's one form of a computed address (DESIGN-binder-bound-tree.md §3.9.1), each operation promoted as
+        // C# promotes it (an int loop counter's term stays an int until it meets a long)
+        PositionOffset o => o.Terms.Aggregate(PositionOf(o.Origin), (at, t) => Arithmetic(BinaryOp.Add, at,
+            Arithmetic(BinaryOp.Multiply, Arithmetic(BinaryOp.Subtract, TermIndex(t), LongConstant(1)), LongConstant(t.Stride)))),
         // A pointer's displacement states no type of its own yet: the pointer family adds it (kb/Work PB6878).
         PositionPointerOffset ptr => _b.Call(RuntimeRefs.CobolPtr.OffsetOf, null, Pointer(ptr.PointerField)),
         // the component ordinal base is the runtime's int: it stays an int where it meets an int (Arithmetic), as C# promotes it
@@ -983,11 +1002,11 @@ internal sealed partial class PlaceTree
         };
     }
 
-    /// <summary>C#'s binary numeric promotion of two positions (ECMA-334 clause 12.4.7.3): two <c>int</c> operands (a component ordinal base and a constant) add as <c>int</c>, any other pair
+    /// <summary>C#'s binary numeric promotion of two positions (ECMA-334 clause 12.4.7.3): two <c>int</c> operands (a component ordinal base, a leaf walk's loop counter, a constant) add as <c>int</c>, any other pair
     /// as <c>long</c>, as the text's implicit conversions chose. A constant is written as a <c>long</c> (<see cref="LongConstant"/>), so it narrows back where the other operand is an <c>int</c>.</summary>
     private EmitExpr Arithmetic(BinaryOp op, EmitExpr left, EmitExpr right)
     {
-        if ((IsInt(left) || IsInt(right)) && IntOf(left) is { } l && IntOf(right) is { } r) return _b.Binary(op, l, r);
+        if (IntOf(left) is { } l && IntOf(right) is { } r) return _b.Binary(op, l, r);
         return _b.Binary(op, ToLong(left), ToLong(right));
     }
 
