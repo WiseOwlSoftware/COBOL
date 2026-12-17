@@ -213,14 +213,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         return new PlainIoCheck(null, ran);
     }
 
-    /// <summary>The transfer a declarative's RESUME asks for, read from the selection's <paramref name="result"/> (§2023:14.9.33.4 GR3): nodes where a dispatch method stands
-    /// (<see cref="DispatchState.ResumeLandingNode"/>), else the text transfer the object-oriented unit still writes.</summary>
-    private void EmitResumeLanding(EmitBuilder b, Local result)
-    {
-        var w = ctx.Writer;
-        if (dispatch.HasFrame) w.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(result))));
-        else foreach (var statement in FileDoors.Statements(w, b, dispatch.ResumeTransfer(result.Name))) w.Node(statement);
-    }
+    /// <summary>The transfer a declarative's RESUME asks for, read from the selection's <paramref name="result"/> (§2023:14.9.33.4 GR3): the dispatch frame's landing
+    /// (<see cref="DispatchState.ResumeLandingNode"/>).</summary>
+    private void EmitResumeLanding(EmitBuilder b, Local result) => ctx.Writer.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(result))));
 
     /// <summary>The call of the generated <c>__IoCheck(file, atEnd, invalidKey)</c>: a member of the program class, or the local function of an object's method
     /// (<see cref="DispatchState.UseMachineryCall"/>).</summary>
