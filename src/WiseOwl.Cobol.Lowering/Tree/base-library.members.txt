@@ -156,3 +156,10 @@ instance [System.Runtime]System.UInt128::CompareTo(~[System.Runtime]System.UInt1
 instance [System.Runtime]System.Double::CompareTo(r8)i4
 instance [System.Runtime]System.Single::CompareTo(r4)i4
 instance [System.Runtime]System.Decimal::CompareTo(~[System.Runtime]System.Decimal)i4
+#
+# The REPORT SECTION (Verbs/ReportSectionEmitter.cs): a compose method returns its line buffer's characters (CobolReport's ReportLineImage overrides Object.ToString),
+# and a COBOL-85 index data item CONTROL (§1985:XIII.3.7.4 GR3b) is saved as its occurrence number in the invariant culture and restored by parsing it back.
+instance [System.Runtime]System.Object::ToString()string
+instance [System.Runtime]System.Int64::ToString([System.Runtime]System.IFormatProvider)string
+static [System.Runtime]System.Int64::Parse(string,[System.Runtime]System.IFormatProvider)i8
+static [System.Runtime]System.Globalization.CultureInfo::get_InvariantCulture()[System.Runtime]System.Globalization.CultureInfo

@@ -956,11 +956,13 @@ internal sealed partial class PlaceTree
         AllCount.Odo o => _b.Convert(_b.Call(OdoExtent, null, ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs), _b.Constant(Int, o.MaxOccurs),
             _b.Constant(Int, 0), _b.Constant(Int, 1)), Long, ConversionKind.NumericWiden),
         AllCount.Capacity cap => Capacity(Walk(cap.Register.Table, AccessDir.Sending)),
-        // §2023:13.18.38.4 GR13: data-name-1 inside [integer-1, integer-2 - 1], else integer-2; never clamped, never EC-BOUND-ODO
-        AllCount.ReportDepending d => _b.Convert(_b.Call(RuntimeRefs.CobolReport.DependingCount, null,
-            _b.Call(Position32, null, WideOf(CountRead(d.Depending))),
-            _b.Constant(Int, d.MinOccurs), _b.Constant(Int, d.MaxOccurs)), Long, ConversionKind.NumericWiden),
+        AllCount.ReportDepending d => _b.Convert(ReportDependingCount(d), Long, ConversionKind.NumericWiden),
     };
+
+    /// <summary>A report writer's DEPENDING level's repetition count as the <c>int</c> <c>CobolReport.DependingCount</c> answers (§2023:13.18.38.4 GR13: data-name-1 inside
+    /// [integer-1, integer-2 - 1], else integer-2; never clamped, never EC-BOUND-ODO) — the one reader the report section's presence tests and a table(ALL) argument share.</summary>
+    public EmitExpr ReportDependingCount(AllCount.ReportDepending d) =>
+        _b.Call(RuntimeRefs.CobolReport.DependingCount, null, _b.Call(Position32, null, WideOf(CountRead(d.Depending))), _b.Constant(Int, d.MinOccurs), _b.Constant(Int, d.MaxOccurs));
 
     private EmitExpr Capacity(Access table) => _b.Call(Instance(DynTableCapacity, (GenericInstance)StorageTypes.Of(table.Type)), Loaded(table));
 
