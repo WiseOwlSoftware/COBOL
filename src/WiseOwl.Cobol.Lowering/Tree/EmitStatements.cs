@@ -47,7 +47,13 @@ public sealed record While(EmitExpr Condition, Block Body) : EmitStmt;
 /// element moves, whose bound is a second variable): <paramref name="Init"/> declares the loop's variables in order, one declaration of one type as C# states it, each in scope
 /// in the declarators after it, <paramref name="Condition"/>, <paramref name="Step"/> and <paramref name="Body"/> only; <paramref name="Step"/> runs after each pass of the body.
 /// An IL printer lowers it as C# does: the inits in order, a branch to the condition, the body, the step, and the condition's branch back to the body.</summary>
-public sealed record For(ImmutableArray<LocalDecl> Init, EmitExpr Condition, EmitExpr Step, Block Body) : EmitStmt;
+public sealed record For(ImmutableArray<LocalDecl> Init, EmitExpr Condition, EmitExpr Step, Block Body) : EmitStmt
+{
+    /// <summary>The closure environment the loop's variables are captured in, when a lambda inside the loop reads one (ECMA-334 §12.21.6.2): a for's variables are one variable for
+    /// the whole loop (§13.9.4), so the environment is opened at the for's entry, its fields <see cref="Init"/>'s variables, read and stored through <see cref="CapturedPlace"/>
+    /// (<see cref="Closures"/>). Null when no lambda captures them.</summary>
+    public int? Environment { get; init; }
+}
 
 /// <summary><c>do … while</c>.</summary>
 public sealed record DoWhile(Block Body, EmitExpr Condition) : EmitStmt;
@@ -105,8 +111,8 @@ public sealed record Try(Block Body, ImmutableArray<CatchClause> Catches, Block?
 /// whole block that declares it (a call may precede the declaration) and in no other. Its body reads and writes the enclosing body's locals declared before it (it captures
 /// them: an OO method's dispatcher and USE machinery reach the method's data so, and a local of the method's name shadows a member of the class, §2023:14.9.49.4 GR4a); a
 /// <see cref="ParamPlace"/> in it names one of <paramref name="Parameters"/>, never the enclosing method's. It is an instance function where the enclosing body has an instance.
-/// A call of it is a <see cref="LocalFunctionCall"/>. The C# printer prints it where it stands; the IL printers refuse it (Roslyn's closure conversion of a capturing local
-/// function, a struct display class passed by reference to a method of the containing type, is not reproduced), as they refuse a <see cref="DisplayClassDecl"/>.
+/// A call of it is a <see cref="LocalFunctionCall"/>. The C# printer prints it where it stands; the IL printer writes it as a method of the containing type, the
+/// locals it captures the fields of the body's frame, which it takes by reference (<see cref="LocalFunctionFrames"/>).
 /// </summary>
 public sealed record LocalFunctionDecl(LocalFunction Function, ImmutableArray<ParameterDecl> Parameters, Block Body) : EmitStmt;
 

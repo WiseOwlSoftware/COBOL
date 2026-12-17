@@ -20,12 +20,13 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
 {
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
 
-    /// <summary>⛔ THE ONE WIDENING OF A NATIVE INTEGER CARRIER TO THE <c>Int128</c> A RUNTIME PARAMETER TAKES: a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s implicit
+    /// <summary>⛔ THE ONE WIDENING OF A NATIVE INTEGER CARRIER TO THE <c>Int128</c> A RUNTIME PARAMETER TAKES: an <c>int</c> (a runtime count, a record length), a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s implicit
     /// operator, written explicit as an argument (B2: an argument is no typed target), an <c>Int128</c> as it is; null for any other type (a <c>UInt128</c>, a float, a
     /// <c>decimal</c>), which the caller refuses. The DISPLAY, MOVE and SET families ask it for a carrier they pass to an <c>Int128</c> parameter.</summary>
     public static EmitExpr? Widened(EmitBuilder b, EmitExpr value) => value.Type switch
     {
         PrimitiveType { Kind: Primitive.Int128 } => value,
+        PrimitiveType { Kind: Primitive.Int32 } => b.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32),
         PrimitiveType { Kind: Primitive.Int64 } => b.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64),
         PrimitiveType { Kind: Primitive.UInt64 } => b.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_UInt64),
         _ => null,

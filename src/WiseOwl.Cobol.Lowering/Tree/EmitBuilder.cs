@@ -69,6 +69,9 @@ public sealed class EmitBuilder
     public LocalPlace LocalAt(Local local) => new(local) { Origin = Current };
     /// <summary>A parameter as a place: its index and its declared name.</summary>
     public ParamPlace ParamAt(int index, string name, EmitType type) => new(index, name, type) { Origin = Current };
+
+    /// <summary>The enclosing method's parameter at <paramref name="index"/>, named from inside one of its local functions (<see cref="EnclosingParamPlace"/>).</summary>
+    public EnclosingParamPlace EnclosingParamAt(int index, string name, EmitType type) => new(index, name, type) { Origin = Current };
     /// <summary><c>this</c> as a place.</summary>
     public ThisPlace ThisAt(EmitType self) => new(self) { Origin = Current };
     /// <summary>A field as a place; <paramref name="instance"/> is null for a static field.</summary>
@@ -93,14 +96,29 @@ public sealed class EmitBuilder
     public Load Load(EmitPlace place) => new(place) { Origin = Current };
     /// <summary>The address of a place.</summary>
     public AddressOf AddressOf(EmitPlace place, EmitRefKind kind = EmitRefKind.Ref) => new(place, kind) { Origin = Current };
+
+    /// <summary>An out variable declaration (<c>out var name</c>): the out argument that declares <paramref name="local"/> (<see cref="AddressOf.Declares"/>).</summary>
+    public AddressOf OutDeclaration(Local local) => new(LocalAt(local), EmitRefKind.Out) { Declares = true, Origin = Current };
     /// <summary>An assignment.</summary>
     public Store Store(EmitPlace place, EmitExpr value) => new(place, value) { Origin = Current };
     /// <summary>A call; <paramref name="receiver"/> is null for a static method.</summary>
     public Call Call(MethodTarget target, EmitExpr? receiver, params ImmutableArray<EmitExpr> args) => new(target, receiver, args) { Origin = Current };
+    /// <summary>A base call (<see cref="Lowering.Tree.Call.IsBaseCall"/>): <paramref name="method"/>, declared by a base class of <paramref name="self"/>, run on <c>this</c> as declared.</summary>
+    public Call BaseCall(ModuleType self, MethodTarget method, params ImmutableArray<EmitExpr> args) => new(method, Load(ThisAt(self)), args) { Origin = Current, IsBaseCall = true };
+    /// <summary>A constructor's call of its base class's constructor (<see cref="ConstructorDecl.Base"/>).</summary>
+    public BaseConstructorCall BaseConstructor(CtorRef ctor, params ImmutableArray<EmitExpr> args) => new(ctor, args) { Origin = Current };
+    /// <summary>The <c>System.Type</c> of <paramref name="operand"/> (C# <c>typeof</c>).</summary>
+    public TypeOf TypeOf(EmitType operand) => new(operand) { Origin = Current };
     /// <summary>A construction.</summary>
     public New New(CtorRef ctor, params ImmutableArray<EmitExpr> args) => new(ctor, args) { Origin = Current };
     /// <summary>A new array.</summary>
     public NewArray NewArray(EmitType element, EmitExpr length) => new(element, length) { Origin = Current };
+    /// <summary>The argument at <paramref name="position"/> of a call of <paramref name="target"/>, left out so its parameter's declared default is passed (<see cref="OmittedArgument"/>, rule B20).</summary>
+    public OmittedArgument Omitted(MethodTarget target, int position) =>
+        new(EmitTypeText.Substitute(target.Definition.ParameterTypes[position], EmitTypeText.ArgumentsOf(target.Definition.DeclaringType), target.TypeArguments)) { Origin = Current };
+    /// <summary>The argument at <paramref name="position"/> of a construction by <paramref name="ctor"/>, left out so its parameter's declared default is passed (<see cref="OmittedArgument"/>, rule B20).</summary>
+    public OmittedArgument Omitted(CtorRef ctor, int position) =>
+        new(EmitTypeText.Substitute(ctor.ParameterTypes[position], EmitTypeText.ArgumentsOf(ctor.DeclaringType), [])) { Origin = Current };
     /// <summary>An array of its elements.</summary>
     public SpanInit SpanInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
 
@@ -143,6 +161,12 @@ public sealed class EmitBuilder
     /// <summary>A conditional expression.</summary>
     public Conditional Conditional(EmitExpr condition, EmitExpr whenTrue, EmitExpr whenFalse) => new(condition, whenTrue, whenFalse) { Origin = Current };
     public ArrayLength ArrayLength(EmitExpr array) => new(array) { Origin = Current };
+    public PostIncrement PostIncrement(Local local) => new(LocalAt(local)) { Origin = Current };
+    /// <summary><c>receiver[index] op= value</c> through an indexer's accessors.</summary>
+    public IndexerCompound IndexerCompound(EmitExpr receiver, MethodTarget getter, MethodTarget setter, EmitExpr index, BinaryOp op, EmitExpr value) =>
+        new(receiver, getter, setter, index, op, value) { Origin = Current };
+    /// <summary><c>variable++</c> of a captured variable (or any variable place the checker admits).</summary>
+    public PostIncrement PostIncrement(EmitPlace place) => new(place) { Origin = Current };
     public IsPattern IsPattern(EmitExpr operand, EmitPattern pattern, Local? designation = null) => new(operand, pattern, designation) { Origin = Current };
     public PropertyPattern PropertyPattern(params ImmutableArray<PropertySubpattern> subpatterns) => new(subpatterns) { Origin = Current };
     public VarPattern VarPattern() => new() { Origin = Current };
@@ -248,7 +272,8 @@ public sealed class EmitBuilder
     /// <summary>A COBOL statement boundary.</summary>
     public StatementScope Statement(StatementSpan span, Block body) => new(span, body) { Origin = Current };
     /// <summary>A closure environment around <paramref name="scope"/>.</summary>
-    public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope) => new(id, fields, capturesThis, scope) { Origin = Current };
+    public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope, ImmutableArray<CapturedParameter> parameters = default) =>
+        new(id, fields, capturesThis, scope) { Parameters = parameters.IsDefault ? [] : parameters, Origin = Current };
     /// <summary>A recording of an unconverted emitter's writer calls (the hatch). Made by the recorder, never by a converted member.</summary>
     public UnconvertedStatements Unconverted(ImmutableArray<RecordedOperation> recording, string site) => new(recording, site) { Origin = Current };
 

@@ -687,11 +687,12 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     ///   ParseImageSending raises for content that "would evaluate to false in a numeric class condition"; with
     ///   checking off, or in an exempt context, the decode stays the tolerant deterministic one the standard's
     ///   "undefined" permits.</item>
-    /// </list></summary>
-    internal static NumX WindowedNode(EmitExpr image, DataItem item, PicInfo pic, SendingRef sending, WindowedRead read)
+    /// </list>
+    /// <paramref name="profile"/> is the item's numeric profile as the caller's tree references it (<c>PlaceTree.TryProfile</c>), or null for its name.</summary>
+    internal static NumX WindowedNode(EmitExpr image, DataItem item, PicInfo pic, SendingRef sending, WindowedRead read, EmitExpr? profile = null)
     {
         using var scope = Numeric();
-        var profile = NumericDoors.Profile(item.ProfileName);
+        profile ??= NumericDoors.Profile(item.ProfileName);
         if (pic.IsFloat)
             using (K.B.Family(EmitFamily.FloatingData))
             {

@@ -166,7 +166,7 @@ internal sealed class ActivatedFormalEmitter
             // §2023:14.9.4.4 GR3e runs OUTSIDE this method: the external-conformance check is an activation-ATTEMPT step that precedes GR3g's transfer of control, so the
             // activation boundary calls ICobolProgram.DescribeExternals() before Call(). Keeping it here would make every EC-EXTERNAL raise indistinguishable from an exception
             // escaping the callee's BODY, which is the fact GR3i turns on.
-            if (!unit.Initial && !unit.Recursive) body.AddRange(AutomaticData(b, tree, unit, ctx));
+            if (!unit.Initial && !unit.Recursive) body.AddRange(AutomaticData(b, tree, self, unit, ctx));
             foreach (var (f, place, crossing, _) in formals) body.AddRange(Adoption(b, tree, w, call, self, unit, f, place, crossing, seeds, copyLocals));
             // An ANY LENGTH RETURNING item (§2023:13.18.2.3 SR3b) has no length of its own: §2023:13.18.2.4 GR1b makes it "the length of the corresponding … returning item of
             // the activating runtime element", which only the activator's receiver (__ret) states. The item is seeded with that length before the first statement runs, so
@@ -236,17 +236,17 @@ internal sealed class ActivatedFormalEmitter
     /// fresh instance per activation already IS that state, but a cached singleton re-enters the SAME instance, so its LS roots re-initialize here through the SAME composed
     /// initializers the field declarations carry (§2023:13.18.63 VALUE semantics). An LS table's INDEXED BY cell resets with its table.
     /// <para>⛔ A CELL-BACKED root has no root field — a BASED item's storage is its implicit data-address pointer and an ADDRESS-OF-taken record's is its StorageCell — so those
-    /// channels are re-seeded by the one per-activation seed the method arm uses (<see cref="OoEmitter.ActivationPointerSeedNodes"/>): §2023:14.6.2.3.2 action 5 "The address
+    /// channels are re-seeded by the one per-activation seed the method arm uses (<see cref="OoEmitter.ActivationPointerSeeds"/>): §2023:14.6.2.3.2 action 5 "The address
     /// of each based item is set to null", and the record's cell starts at its initial image. The activation's non-formal LINKAGE roots join it: §2023:8.6.5 ends a
     /// linkage-section based association "at the end of the execution of the runtime element", so the next activation starts with none (a formal's storage is the
     /// activator's, adopted below, and the RETURNING item keeps the last-used state every other program RETURNING item keeps).</para></summary>
-    private IEnumerable<EmitStmt> AutomaticData(EmitBuilder b, TreeEmission tree, BoundUnit unit, EmitContext ctx)
+    private IEnumerable<EmitStmt> AutomaticData(EmitBuilder b, TreeEmission tree, ModuleType self, BoundUnit unit, EmitContext ctx)
     {
         var linkage = unit.Data.Linkage;
         var seeded = unit.Data.Forest.LocalStorageRoots
             .Concat(linkage.Roots.Where(r => !ReferenceEquals(r, linkage.Returning) && !linkage.Formals.Any(f => ReferenceEquals(f.Item, r))));
-        foreach (var (member, type, fresh) in _oo.ActivationPointerSeedNodes(b, unit.Data, seeded))
-            yield return b.Commented(b.Do(b.Store(tree.Places.MemberPlace(member, type), fresh)),
+        foreach (var seed in _oo.ActivationPointerSeeds(b, self, unit.Data, seeded))
+            yield return b.Commented(b.Do(b.Store(seed.At(b), seed.Fresh)),
                 "per-activation data-pointer storage (ISO §2023:14.6.2.3.2 action 5; §2023:8.6.4; §2023:8.6.5)");
         if (unit.Data.Forest.LocalStorageRoots.Count == 0) yield break;
         var fields = new DataEmitter(ctx);

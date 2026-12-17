@@ -39,10 +39,6 @@ internal sealed partial class CallEmitter
 
     private EmitBuilder B => Tree.Builder;
 
-    /// <summary>The closure environment of the activation being built: its identification's captured variables, which the accessor lambdas read (<see cref="EmitCall"/>).
-    /// Null while no activation with an identification is being built.</summary>
-    private int? _environment;
-
     // ── The argument ───────────────────────────────────────────────────────────────────────────
 
     /// <summary>The <c>CobolArg</c> of one bound argument (caller side; design D1/D2): the carrier (<see cref="ArgCarrier"/>), landed for a known numeric formal
@@ -128,6 +124,10 @@ internal sealed partial class CallEmitter
             // rides along, so an area formal of the next activation is laid over the same positions.
             if (forward is { CarrierResident: true } resident)
                 return NewArg(CobolPassMode.Reference, InterProgramDoors.FormalCarrier(b, resident.CarrierField), profile, atoms, ArgumentAreaNode(p));
+            // ...and a carrier-resident METHOD formal's carrier is its method local, which stands for the argument's storage in the same way. It holds a cell of the formal's
+            // initial state when the formal was omitted, so the presence is carried on from the formal's flag (GR1c).
+            if (ResidentMethodFormal(p) is { } local)
+                return NewArg(CobolPassMode.Reference, Forwarded(probe, b.Load(b.LocalAt(local))), profile, atoms, ArgumentAreaNode(p));
             // A NON-resident formal (an AREA formal, a variable-length group's image) is passed on as a fresh view over its storage, and only the PRESENCE is taken from the
             // incoming carrier: rebuilding it unconditionally made an omitted group formal arrive at the next activation as PRESENT.
             return NewArg(CobolPassMode.Reference, Forwarded(probe, RefCarrier(p)), profile, atoms, ArgumentAreaNode(p));
@@ -319,6 +319,14 @@ internal sealed partial class CallEmitter
     /// <summary>Guard a freshly built argument carrier with the FORWARDED formal's presence (§2023:8.8.4.8.4 GR1c — omission is transitive; §2023:14.9.4.4 GR12 — a reference
     /// "as an argument" is exempt, so the built carrier's read must not happen at all when the formal is omitted); <paramref name="built"/> itself when the argument is not a
     /// formal forward. A conditional, not a runtime helper taking a factory: the omitted case allocates nothing and the present case allocates what it did before.</summary>
+    /// <summary>The carrier local of <paramref name="p"/> when it is a whole carrier-resident BY REFERENCE formal of the method being emitted (<c>OoFormal.Carrier</c>), else null:
+    /// the formal's storage is its argument's (§2023:14.2.3 GR8), so a forward passes the carrier on rather than an accessor over it.</summary>
+    private Local? ResidentMethodFormal(Place p) =>
+        p is RefModPlace ? null
+        : ctx.Element.MethodFormals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item)) is { CarrierResident: true, ByValue: false } formal
+            && Tree.Places.TryLocal(formal.Carrier, out var local) ? local
+        : null;
+
     private EmitExpr Forwarded(OmittedProbe? formal, EmitExpr built) =>
         formal is null ? built : B.Conditional(Omitted(formal), B.Load(B.FieldAt(null, RuntimeRefs.ManagedPointer.Null)), AsPointer(built));
 
@@ -514,13 +522,13 @@ internal sealed partial class CallEmitter
         // an object reference's carrier is held as possibly null (StorageTypes.ElementTreeType): the parameter states it by its annotation, the type argument by its type
         var (parameterType, nullability) = carrier is NullableType { Inner: var inner and not PrimitiveType } ? (inner, Nullability.Nullable) : (carrier, Nullability.Oblivious);
         var value = b.Stamp(new ParameterDecl("__v", parameterType, nullability, null));
-        var store = b.Lambda(_environment, [value], b.Block(write(b.Load(b.ParamAt(0, "__v", parameterType)))), Setter(carrier), isStatic: false);
+        var store = b.Lambda(null, [value], b.Block(write(b.Load(b.ParamAt(0, "__v", parameterType)))), Setter(carrier), isStatic: false);
         return b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(carrier), null, Getter(carrier, read), store);
     }
 
     /// <summary><c>() =&gt; value</c>, a <c>Func&lt;T&gt;</c> of the activation's closure environment.</summary>
     private Lambda Getter(EmitType carrier, EmitExpr value) =>
-        B.Lambda(_environment, [], B.Block(B.Return(value)), new GenericInstance(RuntimeRefs.Types.Func_1, [carrier]), isStatic: false);
+        B.Lambda(null, [], B.Block(B.Return(value)), new GenericInstance(RuntimeRefs.Types.Func_1, [carrier]), isStatic: false);
 
     private static EmitType Setter(EmitType carrier) => new GenericInstance(RuntimeRefs.Types.Action_1, [carrier]);
 

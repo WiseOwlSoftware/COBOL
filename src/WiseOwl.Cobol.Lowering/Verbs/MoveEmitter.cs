@@ -157,48 +157,26 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             if (e is not { Move: { } move, SendingCount: { } sc, ReceivingCount: { } rc })
             {
                 string reason = e.Unsupported ?? "the element moves of a variable-length group MOVE (ISO §2023:14.6.9.2)";
-                if (ctx.Tree is { } tree)
-                {
-                    using var family = tree.Builder.Family(Tree.EmitFamily.Move);
-                    w.Node(LoudStmt(tree.Builder, reason));
-                }
-                else ElementMovesText(reason);
+                var tree = ctx.RequiredTree("MoveEmitter");
+                using var family = tree.Builder.Family(Tree.EmitFamily.Move);
+                w.Node(LoudStmt(tree.Builder, reason));
                 continue;
             }
-            if (ElementLoopHeadOf(e.Var, sc, rc) is { } head)
-            {
-                w.Node(ElementLoop(head, StatementDoor.Capture(w, head.Builder, () => Emit(move))));
-                continue;
-            }
-            ElementMovesText(e.Var, sc, rc, move);
+            var head = ElementLoopHeadOf(e.Var, sc, rc);
+            w.Node(ElementLoop(head, StatementDoor.Capture(w, head.Builder, () => Emit(move))));
         }
     }
 
-    /// <summary>⛔ A DOOR (kb/Work PB6906 decision 9, PB6939; <see cref="Tree.EmitFamilies.Doors"/>): an element-move loop as text, for a unit that lowers no tree or a count
-    /// with none (<see cref="ElementLoopHeadOf"/>), each pass the element MOVE; it belongs to no family until those counts convert.</summary>
-    private void ElementMovesText(MethodLocal var, AllCount sending, AllCount receiving, BoundMove move)
+    /// <summary>The head of <see cref="EmitElementMoves"/>'s loop over one pair of tables as nodes of family Move: the loop variable <paramref name="var"/>, declared to
+    /// <see cref="PlaceTree"/> so the element MOVE's places name it, and its bound, the smaller of the two current counts (<c>Math.Min</c>), a second variable of the one
+    /// declaration. A count <see cref="PlaceTree.OccurrenceCount"/> builds no tree for is refused there, by name.</summary>
+    private ElementLoopHead ElementLoopHeadOf(MethodLocal var, AllCount sending, AllCount receiving)
     {
-        string v = LocalNames.Of(var);
-        using (ctx.Writer.Block($"for (long {v} = 1, {v}n = global::System.Math.Min((long)({PlaceRenderer.OccurrenceCount(sending)}), "
-                + $"(long)({PlaceRenderer.OccurrenceCount(receiving)})); {v} <= {v}n; {v}++)"))
-            Emit(move);
-    }
-
-    /// <summary>⛔ A DOOR: the loud statement of an element move no shape compiles, as text, for a unit that lowers no tree.</summary>
-    private void ElementMovesText(string reason) => ctx.Writer.Line(LoudStmt(reason));
-
-    /// <summary>The head of <see cref="EmitElementMoves"/>'s loop over one pair of tables as nodes of family Move, or null when the unit lowers no tree or a count has none (a
-    /// report writer DEPENDING level): the loop variable <paramref name="var"/>, declared to <see cref="PlaceTree"/> so the element MOVE's places name it, and its bound, the
-    /// smaller of the two current counts (<c>Math.Min</c>), a second variable of the one declaration.</summary>
-    private ElementLoopHead? ElementLoopHeadOf(MethodLocal var, AllCount sending, AllCount receiving)
-    {
-        if (ctx.Tree is not { } tree) return null;
+        var tree = ctx.RequiredTree("MoveEmitter");
         var b = tree.Builder;
         Tree.EmitExpr bound;
         using (b.Family(Tree.EmitFamily.Move))
-            if (!PlaceTree.TryBuild(() => b.Call(Tree.RuntimeRefs.Math.Min, null, tree.Places.OccurrenceCount(sending), tree.Places.OccurrenceCount(receiving)), out var min))
-                return null;
-            else bound = min;
+            bound = b.Call(Tree.RuntimeRefs.Math.Min, null, tree.Places.OccurrenceCount(sending), tree.Places.OccurrenceCount(receiving));
         string v = LocalNames.Of(var);
         var index = b.NewLocal(v, ElementIndex);
         tree.Places.Declare(var, index);

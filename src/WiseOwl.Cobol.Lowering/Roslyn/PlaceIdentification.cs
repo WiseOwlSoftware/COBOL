@@ -106,62 +106,25 @@ internal static class PlaceIdentification
         }
     }
 
-    /// <summary>⛔ AN IDENTIFICATION POINT WHOSE LOCALS ARE THE VARIABLES OF A CLOSURE ENVIRONMENT: <see cref="Declare"/>, except that each fragment the tree builds is
-    /// assigned into a captured variable of <paramref name="environment"/> (<see cref="PlaceTree.Capture"/>) rather than declared as a local, and its local is added to
-    /// <paramref name="fields"/>, the environment's variables (<see cref="EmitBuilder.DisplayClass"/>). A statement whose accessors read its identified storage from inside
-    /// lambdas (a CALL's BY REFERENCE carriers, ISO §2023:14.9.4.4 GR3a and §2023:14.2.3 GR8) declares its identification this way, inside the environment's scope; a fragment
-    /// the tree does not build keeps its text declaration, which no node names.</summary>
-    public static void DeclareCaptured(EmitContext ctx, TreeEmission tree, EmitFamily family, BoundIdentify step, int environment, ICollection<Local> fields, Action<string> writeText)
+    /// <summary>⛔ THE SCOPE OF A CLOSURE ENVIRONMENT'S CAPTURED IDENTIFICATION: a statement whose accessors read its identified storage from inside lambdas (a CALL's BY REFERENCE
+    /// carriers, ISO §2023:14.9.4.4 GR3a and §2023:14.2.3 GR8) declares its identification as ordinary locals (<see cref="Declare"/>), and the frame hands the statements it wrote to
+    /// <see cref="Closures.Convert(EmitBuilder, ImmutableArray{EmitStmt})"/>, which makes each local a lambda reads a captured variable of one environment over them. A statement that
+    /// wraps a capturing statement and reads the same identified places after it (the after-statement fires of a debugging section, which read the triggering CALL's identified
+    /// operand, X3.23-1985 USE FOR DEBUGGING GR5 d and §1985:IV.4.3.8) opens the frame first, around both, and the inner statement joins it. When no lambda reads a local, the
+    /// statements stand as they were written.</summary>
+    public static T InCaptureFrame<T>(EmitContext ctx, TreeEmission tree, Func<T> body)
     {
+        if (tree.Places.CaptureFrameOpen) return body();
         var b = tree.Builder;
-        using var scope = b.Family(family);
-        foreach (var fragment in step.Fragments)
-        {
-            string name = LocalNames.Of(fragment.Local);
-            if (step.Again || !PlaceTree.TryBuild(() => fragment.Value is { } position ? tree.Places.PositionOf(position) : tree.Places.RootStorage(fragment.Cell!), out var value))
-            {
-                writeText($"{(step.Again ? "" : "var ")}{name} = {PositionOrRoot(fragment)};");
-                continue;
-            }
-            var local = b.NewLocal(name, value.Type);
-            fields.Add(local);
-            tree.Places.Declare(fragment.Local, local);
-            tree.Places.Capture(local, environment);
-            ctx.Writer.Node(b.Do(b.Store(b.Captured(environment, local), value)));
-        }
-    }
-
-    /// <summary>⛔ THE SCOPE OF A CLOSURE ENVIRONMENT'S CAPTURED IDENTIFICATION: the statements that declare the captured locals (<see cref="DeclareCaptured"/>) and every statement that
-    /// reads them stand in one <see cref="EmitBuilder.DisplayClass"/>. A statement that captures opens the frame around itself; a statement that wraps it and reads the same
-    /// identified places after it (the after-statement fires of a debugging section, which read the triggering CALL's identified operand, X3.23-1985 USE FOR DEBUGGING GR5 d and
-    /// §1985:IV.4.3.8) opens it first, around both, and the inner statement joins it. When nothing was captured, the statements stand as they were written.</summary>
-    public static T InCaptureFrame<T>(EmitContext ctx, TreeEmission tree, Func<CaptureFrame, T> body)
-    {
-        if (tree.Places.Frame is { } open) return body(open);
-        var b = tree.Builder;
-        var frame = new CaptureFrame(b);
         T result = default!;
         ImmutableArray<EmitStmt> scope;
-        tree.Places.Frame = frame;
-        try { scope = StatementDoor.Capture(ctx.Writer, b, () => result = body(frame)); }
-        finally { tree.Places.Frame = null; }
-        if (frame.Fields.Count == 0)
-            foreach (var statement in scope) ctx.Writer.Node(statement);
-        else
-            ctx.Writer.Node(b.DisplayClass(frame.Environment, [.. frame.Fields], capturesThis: true, b.Block(scope)));
+        tree.Places.CaptureFrameOpen = true;
+        try { scope = StatementDoor.Capture(ctx.Writer, b, () => result = body()); }
+        finally { tree.Places.CaptureFrameOpen = false; }
+        // the environment stands in the statement's own scope, as the text declared the locals there: each identification local has the binder's name of its own in the
+        // element (LocalNames.Of), so no name declared after the statement reuses one of its variables, and no block of its own is needed (Closures.NeedsBlock)
+        foreach (var statement in Closures.Convert(b, scope)) ctx.Writer.Node(statement);
         return result;
-    }
-
-    /// <summary>One open capture frame (<see cref="InCaptureFrame"/>): its closure environment, allocated when first named, and the variables captured into it.</summary>
-    public sealed class CaptureFrame(EmitBuilder b)
-    {
-        private int? _environment;
-
-        /// <summary>The frame's closure environment.</summary>
-        public int Environment => _environment ??= b.NewEnvironment();
-
-        /// <summary>The environment's variables, in the order they were captured.</summary>
-        public List<Local> Fields { get; } = [];
     }
 
     private static string PositionOrRoot(IdentifiedFragment fragment) =>
