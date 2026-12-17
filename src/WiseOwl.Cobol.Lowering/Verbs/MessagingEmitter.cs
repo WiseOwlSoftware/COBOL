@@ -116,14 +116,9 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
                 b.Call(RuntimeRefs.String.get_Length, RecordAreaImage.Expr(tree, n.Into, transfer: true)))));
         w.Node(b.If(b.IsNull(Image(), negated: true), b.Block(received.ToImmutable())));
         // GR3 - "the length ... of the message received", when the message carries one (a long? the outcome holds)
-        var held = b.NewLocal($"{m.Name}held", RuntimeRefs.MessageOutcome.get_Length.Definition.ReturnType);
         var length = b.NewLocal($"{m.Name}len", Long);
         var lengthStore = StatementDoor.Capture(w, b, () => arith.StoreArith(n.Length, new NumX(b.Load(b.LocalAt(length)), 0), CobolRounding.Truncation));
-        // the pattern variable's slot comes before the copy the test makes of the value, as the compiler allocates them for `is { } length`
-        w.Node(b.LocalDecl(length));
-        w.Node(b.LocalDecl(held, Read(b, RuntimeRefs.MessageOutcome.get_Length, m)));
-        w.Node(b.If(b.Call(RuntimeRefs.Nullable_1.get_HasValue.On(Long), b.AddressOf(b.LocalAt(held))),
-            b.Block([b.Do(b.Store(b.LocalAt(length), b.Call(RuntimeRefs.Nullable_1.GetValueOrDefault.On(Long), b.AddressOf(b.LocalAt(held))))), .. lengthStore])));
+        foreach (var statement in MessagingDoors.WhenPresent(w, b, Read(b, RuntimeRefs.MessageOutcome.get_Length, m), length, lengthStore)) w.Node(statement);
         // GR1 a) - the tag of the requestor whose message this is
         var tag = MessagingDoors.Write(w, tree, n.From, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m)).Select(store => b.Commented(store, "GR1 a) - the tag of the requestor whose message this is")).ToImmutableArray();
         w.Node(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.MessageTag.get_IsNull, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m))), b.Block(tag)));
