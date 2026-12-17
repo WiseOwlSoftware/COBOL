@@ -103,6 +103,23 @@ internal sealed partial class PlaceTree
     /// declaration is the one its places name.</summary>
     public void Declare(MethodLocal identity, Local local) => _locals[identity] = local;
 
+    /// <summary>⛔ THE LOCAL A METHOD ACTIVATION HOLDS ONE OF ITS OWN ROOTS IN (an OO method's LOCAL-STORAGE or LINKAGE root, ISO §2023:8.6.4, or a carrier-resident
+    /// formal's carrier, §2023:14.2.3 GR8): a local named by its identity (<see cref="LocalNames.Of"/>) and typed as the access path model types the root's storage
+    /// (<see cref="StorageTypes.Of(StorageType)"/>), declared (<see cref="Declare"/>) so every place that starts at it builds. The caller states its declaration.</summary>
+    public Local DeclareRoot(LocalRootSegment root)
+    {
+        var local = _b.NewLocal(LocalNames.Of(root.Local), StorageTypes.Of(root.Type));
+        Declare(root.Local, local);
+        return local;
+    }
+
+    /// <summary>Declare that a method formal's presence parameter <paramref name="name"/> (<see cref="OmittedProbe.MethodFlag"/>, a <c>bool</c> TRUE when the argument was omitted)
+    /// is parameter <paramref name="index"/> of the method being built. Every method declares its own formals' before its body, so a later method's declaration replaces an
+    /// earlier one of the same name.</summary>
+    public void DeclarePresence(int index, string name) => _presence[name] = index;
+
+    private readonly Dictionary<string, int> _presence = [];
+
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when the text declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
 
@@ -389,12 +406,14 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>The boolean that is TRUE when the argument was omitted (<see cref="OmittedProbe"/>, the formal's one presence fact): a program or function formal's presence member
-    /// of the program class (<see cref="OmittedProbe.Carrier.PresenceMember"/>), read through its getter. A method formal's presence is a parameter of the method, which no program
-    /// class's code names, so it refuses until the OO method's signature is a declaration the tree states (<c>OoEmitter.EmitMethod</c> still writes it as text).</summary>
+    /// of the program class (<see cref="OmittedProbe.Carrier.PresenceMember"/>), read through its getter; a method formal's, the parameter of the method its emitter declared
+    /// (<see cref="DeclarePresence"/>).</summary>
     private EmitExpr Presence(OmittedProbe presence) => presence switch
     {
         OmittedProbe.Carrier carrier => _b.Call(new MethodRef(_self, "get_" + carrier.PresenceMember, [], Bool, false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))),
-        OmittedProbe.MethodFlag flag => throw Unbuilt($"the presence parameter {flag.FlagParam} of a method formal (the OO method's signature is still text)"),
+        OmittedProbe.MethodFlag flag => _presence.TryGetValue(flag.FlagParam, out int index)
+            ? _b.Load(_b.ParamAt(index, flag.FlagParam, Bool))
+            : throw new InvalidOperationException($"PlaceTree: the presence parameter {flag.FlagParam} of a method formal, which the method being built did not declare (DeclarePresence)"),
     };
 
     /// <summary>The engine of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>): the program class's instance field <see cref="RuntimeApi.ReportEngineField"/>

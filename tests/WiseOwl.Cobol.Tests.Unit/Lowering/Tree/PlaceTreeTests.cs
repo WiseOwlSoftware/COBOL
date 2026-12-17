@@ -248,9 +248,9 @@ public sealed class PlaceTreeTests
 
     /// <summary>A root guarded by a *-ARG-OMITTED condition (§2023:14.9.4.4 GR12) is the runtime guard around the root's storage, the text's own form: a storage root through the
     /// guard's <c>ref</c> result, a carrier-resident formal's carrier passed through the guard and then read for its value, each reading the presence member its carrier's
-    /// <see cref="OmittedProbe"/> names; a method formal's presence parameter, which no program class can name, refuses.</summary>
+    /// <see cref="OmittedProbe"/> names; a method formal's presence, the parameter its method declared (<see cref="PlaceTree.DeclarePresence"/>), and an undeclared one refuses by name.</summary>
     [Fact]
-    public void AGuardedRoot_IsTheRuntimeGuard_AndAMethodFormalsPresenceRefuses()
+    public void AGuardedRoot_IsTheRuntimeGuard_AndAMethodFormalsPresenceIsItsDeclaredParameter()
     {
         var (tree, _, printer, scope) = Make();
         using var family = scope;
@@ -267,7 +267,9 @@ public sealed class PlaceTreeTests
         Assert.Equal("OmittedFormal.Carrier(__lnk3, __lnk3Omitted, ActivatedElementKind.Function, \"X\").Value", printer.Print(tree.Read(resident)));
 
         var method = new AccessPath([TestSegments.RootField("G", Long, new OmittedFormalGuard(new OmittedProbe.MethodFlag("__omitted2"), ActivatedElementKind.Method, "G"))]);
-        Assert.Contains("presence parameter __omitted2", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(method, AccessDir.Sending)).Message);
+        Assert.Contains("presence parameter __omitted2", Assert.Throws<InvalidOperationException>(() => tree.PathPlace(method, AccessDir.Sending)).Message);
+        tree.DeclarePresence(8, "__omitted2");
+        Assert.Equal("OmittedFormal.Ref(ref G, __omitted2, ActivatedElementKind.Method, \"G\")", printer.Print(tree.PathPlace(method, AccessDir.Sending)));
     }
 
     /// <summary>A BASED item's data-address pointer displaces a window by <c>CobolPtr.OffsetOf</c> of the pointer's field (a <c>long</c>) and a component ordinal by <c>CobolPtr.DynBaseOf</c> (an
