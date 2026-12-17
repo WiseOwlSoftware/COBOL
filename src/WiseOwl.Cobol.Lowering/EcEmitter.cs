@@ -413,7 +413,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
     /// NOTHING — not even its banner — so a unit whose Format-4 declaratives are all class entries carries no
     /// interface-pass scaffolding at all (MEASURED: its whole selector is the GR14 a) banner, one <c>is</c>
     /// test and the tail). Each entry's test is one type pattern per census class, joined by <c>or</c> (rule B13), each typed by
-    /// <see cref="CarrierTypes.OfClass"/>: the object classes and interfaces the module declares as text (<see cref="EmitModule.OoTypes"/>), and the standard
+    /// <see cref="CarrierTypes.OfClass"/>: the object classes and interfaces of the compilation (the module's TypeDecls, or a type it only names, <see cref="EmitModule.OoTypes"/>), and the standard
     /// class BASE's halves, which are the runtime's types. <paramref name="run"/> returns declarative <c>i</c>'s selection, the
     /// <c>return __RunUse(…);</c> of the selector's placement.</summary>
     private static void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls, Func<BoundEoOperand, IReadOnlyList<ClassRef>?> census, string banner,

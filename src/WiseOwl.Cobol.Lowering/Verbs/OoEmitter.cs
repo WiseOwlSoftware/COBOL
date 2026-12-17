@@ -1341,7 +1341,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>
     /// Emit one METHOD-ID as a real typed C# method (slice 2 — deep-dive D3/D6/D7/D8): every formal arrives as its
-    /// argument's carrier, area and presence flag (<see cref="OoSignatureOf"/>) and OCCUPIES the argument's storage
+    /// argument's carrier, area and presence flag (<see cref="OoSignatureNodes"/>) and OCCUPIES the argument's storage
     /// (§2023:14.2.3 GR8) — a resident formal through its carrier, an area formal laid over the argument's
     /// cell; the other LINKAGE/LOCAL-STORAGE roots are locals (LOCAL-STORAGE re-initializes each activation, §2023:8.6.4), the
     /// method's paragraph slice is a LOCAL-FUNCTION dispatcher (<c>__MDispatch</c> — it captures the locals by
@@ -1350,7 +1350,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// slice is the trap-#4 guard.
     /// </summary>
     /// <para>With <paramref name="superTarget"/> the body renders under that NON-virtual name instead, a SUPER TARGET
-    /// (<see cref="OoClassSymbol.SuperTargets"/>), and the method's slot is <see cref="EmitSuperTargetSlot"/>.</para>
+    /// (<see cref="OoClassSymbol.SuperTargets"/>), and the method's slot is <see cref="SuperTargetSlot"/>.</para>
     private void EmitMethod(BoundProgram bound, OoMethodSymbol m, BoundMethod boundMethod, DataEmitter fields, CodeWriter w, MethodRecord? record,
         string? superTarget = null)
     {
@@ -1558,7 +1558,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 var formal = m.Binding!.Formals.FirstOrDefault(f => ReferenceEquals(f.Item, root));
                 if (formal is null && root is { IsAnyLength: true, Pic: { } anyPic })
                     // An ANY LENGTH RETURNING item starts as n repetitions of its picture symbol, n being the activator's
-                    // receiver length (§2023:13.18.2.4 GR1b) — OoSignatureOf's trailing parameter.
+                    // receiver length (§2023:13.18.2.4 GR1b) — OoSignatureNodes's trailing parameter.
                     w.Line($"{type} {local} = new string({RuntimeApi.AnyLengthFill(anyPic)}, {RetLenParam});   "
                         + $"// LINKAGE {root.CobolName} (ANY LENGTH RETURNING — n is the activator's, §2023:13.18.2.4 GR1 b))");
                 else if (formal is null)
@@ -1824,7 +1824,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         OoReturnClrType(m) is var projected && projected != OoCrossingType(ret) ? $"({projected})" : "";
 
     /// <summary>The trailing parameter that carries the INVOKE receiver's length to an ANY LENGTH RETURNING item
-    /// (<see cref="OoSignatureOf"/>; ISO §2023:13.18.2.4 GR1b).</summary>
+    /// (<see cref="OoSignatureNodes"/>; ISO §2023:13.18.2.4 GR1b).</summary>
     internal const string RetLenParam = "__retLen";
 
     /// <summary>True when the method's RETURNING item is described with ANY LENGTH — the one test that adds
@@ -1836,7 +1836,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// specified or a trailing argument is omitted, the omitted-argument condition for that parameter shall be
     /// true in the invoked method" — a C# <c>ref T</c> has no omitted state, so the pair IS the state. Every
     /// caller renders its pair here (the typed INVOKE, the covariant adapter, the universal switch), so the
-    /// signature <see cref="OoSignatureOf"/> builds and the argument lists cannot drift apart.</summary>
+    /// signature <see cref="OoSignatureNodes"/> builds and the argument lists cannot drift apart.</summary>
     private static string OoArgPair(string carrier, string area, string omitted) => $"{carrier}, {area}, {omitted}";
 
     /// <summary>Emit a PARAMETERIZED definition's skeleton (ISO §2023:9.3.12, §2023:9.3.13; DESIGN-external-repository §7.2): a
@@ -2264,7 +2264,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             argExprs.Add(OoArgPair($"ManagedPointer<{crossing}>.Cell({tmp})", "null", fwdTest ?? "false"));
         }
 
-        // The trailing __retLen of an ANY LENGTH RETURNING item (OoSignatureOf; §2023:13.18.2.4 GR1b): the length of the
+        // The trailing __retLen of an ANY LENGTH RETURNING item (OoSignatureNodes; §2023:13.18.2.4 GR1b): the length of the
         // item the result is delivered to — and, when the statement has no RETURNING phrase, GR1 is silent, so the
         // declared PICTURE length (docs/CONFORMANCE.md; the program ABI's CobolArgAdapt.ReturningSeed agrees).
         if (inv.ReturningSource is { IsAnyLength: true, Pic: { } anyRetPic })

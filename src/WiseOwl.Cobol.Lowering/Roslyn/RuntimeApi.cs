@@ -2963,10 +2963,6 @@ internal static class RuntimeApi
         $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.RegisterModule)}({EmitText.CsLiteral(registrarClrName)}, "
         + $"{EmitText.CsLiteral(RuntimeAbi.Version.ToString())}, {RuntimeAbi.CallAbi}, {registerBody})";
 
-    /// <summary>Mint a per-object instance-file connector key (§2023:9.3.1) — <c>CobolFile.MintInstanceKey</c>.</summary>
-    public static string FileMintInstanceKey(string baseKeyLiteral) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.MintInstanceKey)}({baseKeyLiteral})";
-
     // ── Pointers / objects ──
 
     /// <summary>Dereference a data-address pointer to its storage cell (GR3/GR4 loud) — <c>CobolPtr.Deref</c>.</summary>
