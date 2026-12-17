@@ -413,7 +413,7 @@ internal static class CilWitnesses
             END-STRING
             DISPLAY S
             STOP RUN.
-        """), "§2023:14.9.43.4 GR3a, GR3b, GR7, GR8, GR9", "ABCDZZZZZZ\nPQCDZZZZZZ\nOVERFLOW\n0123\nFITS\nAB23\n");
+        """), "§2023:14.9.43.4 GR3a, GR3b, GR7, GR8, GR9", "ABCDZZZZZZ\nPQCDZZZZZZ\nOVERFLOW\n0123\nFITS\nAB23\n") { NestedStatements = true };
 
     /// <summary>UNSTRING (§2023:14.9.48.4): SRC <c>AB,CD,E</c> is examined from the leftmost position (GR11a) to the delimiter "," (GR11b); the characters examined, excluding the
     /// delimiter, move into the receiving area by the MOVE rules (GR11c), so R1 is <c>AB</c> space-filled to four positions; DELIMITER IN receives the delimiting character (GR11d),
@@ -449,7 +449,7 @@ internal static class CilWitnesses
             END-UNSTRING
             DISPLAY R1
             STOP RUN.
-        """), "§2023:14.9.48.4 GR11a, GR11b, GR11c, GR11d, GR11f, GR11g, GR15b, GR16", "AB  |CD  |E   |,|,\nFITS\nQ   \nOVERFLOW\nAB  \n");
+        """), "§2023:14.9.48.4 GR11a, GR11b, GR11c, GR11d, GR11f, GR11g, GR15b, GR16", "AB  |CD  |E   |,|,\nFITS\nQ   \nOVERFLOW\nAB  \n") { NestedStatements = true };
 
     /// <summary>UNSTRING with ALL and contiguous delimiters (§2023:14.9.48.4): with ALL "*", "one occurrence or two or more contiguous occurrences of literal-1 ... are treated as if they
     /// were only one occurrence" (GR7), so <c>A***B</c> gives R1 <c>A</c> and R2 <c>B</c>, space-filled. Without ALL, "when any examination encounters two contiguous delimiters, the
