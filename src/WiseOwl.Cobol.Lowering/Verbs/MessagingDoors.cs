@@ -74,15 +74,6 @@ internal static class MessagingDoors
     /// <summary>The interval of CONTINUE AFTER and RECEIVE ... WITH WAIT as the <c>long</c> the runtime takes (<see cref="StatementEmitter.IntervalCall"/>).</summary>
     public static EmitExpr Interval(EmitBuilder b, NumX seconds) => b.Text(StatementEmitter.IntervalCall(seconds), new PrimitiveType(Primitive.Int64));
 
-    /// <summary><c>if (nullable is { } designation) { body }</c> over a <c>Nullable&lt;T&gt;</c> value: the tree states no pattern test of a value type (<c>EmitBodyChecker</c> holds a property
-    /// pattern to a reference), so the compiler's own lowering of the test stays the text it was until the tree and the IL printers state it.</summary>
-    public static ImmutableArray<EmitStmt> WhenPresent(CodeWriter w, EmitBuilder b, EmitExpr nullable, Local designation, ImmutableArray<EmitStmt> body) =>
-        StatementDoor.Capture(w, b, () =>
-        {
-            using (w.Block($"if ({EmitHole.Text(nullable)} is {{ }} {designation.Name})"))
-                foreach (var statement in body) w.Node(statement);
-        });
-
     /// <summary>The name of a local an unconverted emitter declared, as an <c>int</c> read.</summary>
     public static EmitExpr Number(EmitBuilder b, string local) => b.Text(local, new PrimitiveType(Primitive.Int32));
 }
