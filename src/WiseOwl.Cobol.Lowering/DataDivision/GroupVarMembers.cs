@@ -91,8 +91,8 @@ internal sealed partial class GroupImageCodec
     private static EmitExpr StaticLambda(StructScope s, EmitType element, EmitType result, Func<EmitExpr, EmitExpr> body)
     {
         var b = s.B;
-        var parameter = s.Param("__e", element);
-        return b.Lambda(null, [parameter], b.Block(b.Return(body(b.Load(b.ParamAt(0, "__e", element))))), new GenericInstance(RuntimeRefs.Types.Func_2, [element, result]), isStatic: true);
+        var parameter = s.ElementParam("__e", element);
+        return b.Lambda(null, [parameter], b.Block(b.Return(body(b.Load(b.ParamAt(0, "__e", StructScope.Declared(element)))))), new GenericInstance(RuntimeRefs.Types.Func_2, [element, result]), isStatic: true);
     }
 
     /// <summary>A dynamic-length member's / dynamic-capacity table's current image. <paramref name="agreeAtRun"/>: null — a sending read that agrees with the maximum
@@ -299,7 +299,7 @@ internal sealed partial class GroupImageCodec
             s.Read(s.Place(p.Field)), b.New(RuntimeRefs.VarImageMode.New, agree, b.Constant(Bool, true)), lambda);
     }
 
-    private static ParamPlace ModeElement(StructScope s, EmitType element) => s.B.ParamAt(0, "__e", element);
+    private static ParamPlace ModeElement(StructScope s, EmitType element) => s.B.ParamAt(0, "__e", StructScope.Declared(element));
 
     private static EmitExpr ModeAgree(StructScope s, ParamPlace mode) => s.B.Load(s.B.FieldAt(s.B.Load(mode), RuntimeRefs.VarImageMode.Agree));
 
@@ -310,7 +310,7 @@ internal sealed partial class GroupImageCodec
     {
         var b = s.B;
         var mode = b.ParamAt(1, "__m", RuntimeRefs.Types.VarImageMode);
-        return b.Lambda(null, [s.Param("__e", element), s.Param("__m", RuntimeRefs.Types.VarImageMode)], b.Block(b.Return(body(mode))),
+        return b.Lambda(null, [s.ElementParam("__e", element), s.Param("__m", RuntimeRefs.Types.VarImageMode)], b.Block(b.Return(body(mode))),
             new GenericInstance(RuntimeRefs.Types.Func_3, [element, RuntimeRefs.Types.VarImageMode, result]), isStatic: true);
     }
 
@@ -353,8 +353,8 @@ internal sealed partial class GroupImageCodec
     {
         var b = s.B;
         var element = d.ElementTreeType();
-        var parameters = new[] { s.Param("__e", element), s.Param("__x", SeedNodes.StringType) };
-        EmitExpr E() => b.Load(b.ParamAt(0, "__e", element));
+        var parameters = new[] { s.ElementParam("__e", element), s.Param("__x", SeedNodes.StringType) };
+        EmitExpr E() => b.Load(b.ParamAt(0, "__e", StructScope.Declared(element)));
         EmitExpr X() => b.Load(b.ParamAt(1, "__x", SeedNodes.StringType));
         // A NATIONAL element's image is its UTF-16BE byte pairs (DynElementImage): decode them back to its characters first, then to the carrier (the inverse composition of AsImageNode's, design D-N7).
         EmitExpr x = d.ImageUnit > 1 ? b.Call(RuntimeRefs.NationalImage.FromStorage, null, X()) : X();
@@ -376,8 +376,8 @@ internal sealed partial class GroupImageCodec
         var b = s.B;
         var element = p.Item!.ElementTreeType();
         var group = RuntimeRefs.Types.CobolVarGroup;
-        EmitExpr E() => b.Load(b.ParamAt(0, "__e", element));
-        var lambda = b.Lambda(null, [s.Param("__e", element), s.Param("__x", group), s.Param("__m", Bool)],
+        EmitExpr E() => b.Load(b.ParamAt(0, "__e", StructScope.Declared(element)));
+        var lambda = b.Lambda(null, [s.ElementParam("__e", element), s.Param("__x", group), s.Param("__m", Bool)],
             b.Block(b.Do(b.Call(RecordStructMembers.FromVarImage(StructScope.StructOf(p.Item!), false), b.AddressOf(ElementOf(E())), b.Load(b.ParamAt(1, "__x", group)), b.Load(b.ParamAt(2, "__m", Bool)))),
                 b.Return(E())),
             new GenericInstance(RuntimeRefs.Types.Func_4, [element, group, Bool, element]), isStatic: true);

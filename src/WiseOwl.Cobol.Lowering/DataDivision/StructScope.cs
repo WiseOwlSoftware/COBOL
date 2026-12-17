@@ -110,8 +110,8 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
     /// It captures nothing, so it is static.</summary>
     public EmitExpr ConvertAll(EmitExpr array, EmitType element, EmitType result, Func<EmitExpr, EmitExpr> body)
     {
-        var parameter = b.Stamp(new ParameterDecl("__e", element, Nullability.Oblivious, null));
-        var lambda = b.Lambda(null, [parameter], b.Block(b.Return(body(b.Load(b.ParamAt(0, "__e", element))))),
+        var parameter = ElementParam("__e", element);
+        var lambda = b.Lambda(null, [parameter], b.Block(b.Return(body(b.Load(b.ParamAt(0, "__e", Declared(element)))))),
             new GenericInstance(RuntimeRefs.Types.Converter_2, [element, result]), isStatic: true);
         return b.Call(new MethodInstance(RuntimeRefs.Array.ConvertAll, [element, result]), null, array, lambda);
     }
@@ -128,4 +128,9 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
 
     /// <summary>A parameter of type <paramref name="type"/>.</summary>
     public ParameterDecl Param(string name, EmitType type) => b.Stamp(new ParameterDecl(name, type, Nullability.Oblivious, null));
+
+    /// <summary>The parameter of a lambda over a table's element: an object reference held as possibly null is a nullable annotation on the parameter, never on its type (rule D10); every other element is
+    /// its own type.</summary>
+    public ParameterDecl ElementParam(string name, EmitType element) =>
+        b.Stamp(new ParameterDecl(name, Declared(element), element is NullableType ? Nullability.Nullable : Nullability.Oblivious, null));
 }

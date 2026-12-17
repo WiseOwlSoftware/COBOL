@@ -77,9 +77,9 @@ internal sealed partial class RecordStructEmitter
         {
             // the occurrences at the table's current capacity, each as its vector (a group) or itself
             var type = ElementOf(f);
-            var parameter = b.Stamp(new ParameterDecl("__e", type, Nullability.Oblivious, null));
-            EmitExpr read = b.Load(b.ParamAt(0, "__e", type));
-            EmitExpr body = m.IsGroup ? b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", type), EmitRefKind.In)) : read;
+            var parameter = s.ElementParam("__e", type);
+            EmitExpr read = b.Load(b.ParamAt(0, "__e", StructScope.Declared(type)));
+            EmitExpr body = m.IsGroup ? b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", StructScope.Declared(type)), EmitRefKind.In)) : read;
             var lambda = b.Lambda(null, [parameter], b.Block(b.Return(Nullable(b, body))), new GenericInstance(RuntimeRefs.Types.Func_2, [type, NullableObject]), isStatic: true);
             return ToObject(b, b.Call(new MethodInstance(RuntimeRefs.CobolDynTable_1.CurrentOccurrencesAs_Func_T_TOut.On(type), [NullableObject]), s.Read(field), lambda));
         }
@@ -104,11 +104,11 @@ internal sealed partial class RecordStructEmitter
             // §2023:14.6.9.2's recreation in the receiver's description; the occurrences the sender carried are at least
             // the FROM minimum (the two tables are one type's), so the blank part is never asked for.
             var type = ElementOf(f);
-            var element = b.Stamp(new ParameterDecl("__e", type, Nullability.Oblivious, null));
+            var element = s.ElementParam("__e", type);
             var part = b.Stamp(new ParameterDecl("__p", Obj, Nullability.Nullable, null));
-            EmitExpr e = b.Load(b.ParamAt(0, "__e", type)), p = b.Load(b.ParamAt(1, "__p", Obj));
+            EmitExpr e = b.Load(b.ParamAt(0, "__e", StructScope.Declared(type))), p = b.Load(b.ParamAt(1, "__p", Obj));
             EmitExpr stored = m.IsGroup
-                ? b.Call(RecordStructMembers.WithLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", type), EmitRefKind.In), b.Convert(p, LeafVector, ConversionKind.Reference))
+                ? b.Call(RecordStructMembers.WithLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", StructScope.Declared(type)), EmitRefKind.In), b.Convert(p, LeafVector, ConversionKind.Reference))
                 : b.Convert(p, type, EmitDeclarationChecker.IsValueType(NoTypes, type) ? ConversionKind.Unbox : ConversionKind.Reference);
             var store = b.Lambda(null, [element, part], b.Block(b.Return(b.Conditional(b.IsNull(p), e, stored))),
                 new GenericInstance(RuntimeRefs.Types.Func_3, [type, NullableObject, type]), isStatic: true);
