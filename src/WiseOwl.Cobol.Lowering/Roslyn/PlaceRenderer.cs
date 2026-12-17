@@ -199,8 +199,12 @@ internal static class PlaceRenderer
         _ => throw new System.InvalidOperationException($"unknown DEBUG-ITEM member '{m}'"),
     };
 
-    /// <summary>A C# statement (with trailing <c>;</c>) that stores <paramref name="rhs"/> into <paramref name="p"/>.</summary>
-    public static string Write(Place p, string rhs) => p switch
+    /// <summary>A C# statement (with trailing <c>;</c>) that stores <paramref name="rhs"/> into <paramref name="p"/>: the node <see cref="PlaceTree.Write"/> builds, as a hole (<see cref="UnconvertedCallerStoreHole"/>),
+    /// where the unit has a tree and the place builds; the text below for a form no tree is stated for yet and for a unit that has no tree.</summary>
+    public static string Write(Place p, string rhs) =>
+        TreeEmission.Current is { } tree && UnconvertedCallerStoreHole.TryWrite(tree, p, rhs, out string statement) ? statement : WriteText(p, rhs);
+
+    private static string WriteText(Place p, string rhs) => p switch
     {
         // Splice the new slice back into the inner field, preserving its width. A BOOLEAN receiver pads with
         // boolean-zero (§2023:14.6.8.6; §2023:8.4.3.3.4 GR5a); every other category keeps the space fill.
