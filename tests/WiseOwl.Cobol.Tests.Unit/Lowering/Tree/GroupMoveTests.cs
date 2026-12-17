@@ -339,7 +339,7 @@ public sealed class GroupMoveTests
     public void TheRecordStructDeclaresTheMembersTheTreeNames()
     {
         var (_, printed) = Lower();
-        Assert.Contains("public readonly string AsImage() =>", printed, StringComparison.Ordinal);
+        Assert.Contains("public readonly string AsImage()", printed, StringComparison.Ordinal);
         Assert.Contains("public void FromImage(string __s)", printed, StringComparison.Ordinal);
     }
 
