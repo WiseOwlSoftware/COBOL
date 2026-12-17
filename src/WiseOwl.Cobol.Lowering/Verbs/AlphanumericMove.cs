@@ -137,7 +137,7 @@ internal static class AlphanumericMove
     /// store of both categories): no editing, no dynamic or ANY LENGTH, no stored image. A national group receives as the elementary national item of its as-if PICTURE N(m)
     /// (§2023:13.18.29.4 GR2b), its value stored through <see cref="PlaceTree.Write"/>'s <c>FromNat</c> (kb/Work PB6894).</summary>
     private static bool IsReceiver(Place target) =>
-        target is MemberPlace or DynTablePlace
+        target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
         && target.Item is { IsDynamicLength: false, IsAnyLength: false, StoreAsImage: false } item
         && (!item.IsGroup || item.IsAsIfElementary)
         && item.OperandPic is { Category: PicCategory.Alphanumeric or PicCategory.National, IsCharacterEdited: false };
