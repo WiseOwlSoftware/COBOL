@@ -34,11 +34,17 @@ internal readonly record struct ReferenceRead(Place? Read, IReadOnlyList<BoundSt
 /// the content otherwise. Each simple condition evaluates its references' circumstances when it is itself evaluated, so a simple condition
 /// an AND or OR does not reach evaluates none, and the condition grows by one selection per reference, never by a copy of the simple condition
 /// per combination of circumstances. Each reference's circumstance is a property of the occurrence at that moment, which nothing changes
-/// between the simple conditions of one condition, so selecting for each simple condition alone is the same as selecting for the whole.</para>
-/// <para>A reference is substituted where the condition reads it as an operand: a relation's, class or sign condition's operand, an arithmetic
-/// or boolean expression's term, an intrinsic function's argument, a condition-name's conditional variable. A reference a classifier answers
-/// with a default that sits anywhere else (a subscript, a reference modifier's position, the argument of a function activated ahead of the test)
-/// is answered as unreached, never read as content.</para>
+/// between the simple conditions of one condition, so selecting for each simple condition alone is the same as selecting for the whole. The
+/// functions a condition activates ahead of a test (a <see cref="BoundUdfEvaluated"/>'s activations) read their arguments' selections, filled
+/// ahead of them.</para>
+/// <para><b>Every reference, wherever it sits.</b> The rewrite is the generated <see cref="BoundOperandRewrite"/> under the reference policy of
+/// <see cref="BoundReferences"/>: a place in an operand position is one reference (a decorated or wrapping place the outer one), and inside a
+/// place only the positions it computes are references, a subscript's or a reference modifier's item read (<see cref="PositionItemRead"/>:
+/// <c>T (I)</c> references <c>I</c>); a current occurrence count reads its places for the statement's meaning, so only the positions inside
+/// them are. A reference that reads a default is replaced by its selection, in an operand position by the selection's place and in a position
+/// by a read of it. A receiver of an activation's own step is a compiler temporary, never an element of the operand, so it reads its content.
+/// A selection is the temporary of the item's own description, so every fact a rebuilt node derived from the item's description holds of it.
+/// A selection that cannot stand where the reference stood is answered as unreached, never read as content.</para>
 /// </summary>
 internal static class ValidateDefaultReads
 {
@@ -47,119 +53,138 @@ internal static class ValidateDefaultReads
     /// (<paramref name="unreached"/>, for the caller to report).</summary>
     public static BoundCondition? Substitute(BoundCondition condition, Func<Place, ReferenceRead> readOf, out Place? unreached)
     {
-        unreached = null;
-        var answers = new Dictionary<Place, ReferenceRead>(ReferenceEqualityComparer.Instance);
-        return Rewrite(condition, Classify, ref unreached);
-
-        ReferenceRead Classify(Place p)
+        var answers = new Dictionary<object, ReferenceRead>(ReferenceEqualityComparer.Instance);
+        var state = new State((key, place) =>
         {
-            if (!answers.TryGetValue(p, out var read)) answers[p] = read = readOf(p);
+            if (!answers.TryGetValue(key, out var read)) answers[key] = read = readOf(place);
             return read;
-        }
+        });
+        var rewritten = Rewrite(condition, ref state);
+        unreached = state.Unreached;
+        return state.Failed ? null : rewritten;
     }
 
-    private static BoundCondition? Rewrite(BoundCondition c, Func<Place, ReferenceRead> readOf, ref Place? unreached)
+    private static BoundCondition Rewrite(BoundCondition c, ref State state)
     {
         switch (c)
         {
             case BoundLogical l:
                 var operands = new List<BoundCondition>(l.Operands.Count);
-                foreach (var operand in l.Operands)
-                {
-                    if (Rewrite(operand, readOf, ref unreached) is not { } rewritten) return null;
-                    operands.Add(rewritten);
-                }
+                foreach (var operand in l.Operands) operands.Add(Rewrite(operand, ref state));
                 return l with { Operands = operands };
             case BoundNot n:
-                return Rewrite(n.Operand, readOf, ref unreached) is { } inner ? n with { Operand = inner } : null;
+                return n with { Operand = Rewrite(n.Operand, ref state) };
             case BoundUdfEvaluated u:
-                // The functions a later operand of AND or OR activates run ahead of it: their arguments are not operands of the condition.
-                foreach (var activation in u.Activations)
-                    foreach (var p in BoundReferences.Of(activation).Places)
-                        if (!Reads(p, readOf, ref unreached)) return null;
-                return Rewrite(u.Inner, readOf, ref unreached) is { } evaluated ? u with { Inner = evaluated } : null;
+                // The functions a later operand of AND or OR activates run ahead of it, so their arguments' selections are filled ahead of them.
+                var activations = SelectedAhead(u.Activations, ref state);
+                return u with { Activations = activations, Inner = Rewrite(u.Inner, ref state) };
             default:
-                return Simple(c, readOf, ref unreached);
+                return Selected(c, ref state, static (atom, select) => select.Count == 0 ? atom : new BoundUdfEvaluated(select, atom));
         }
     }
 
-    /// <summary>False when <paramref name="p"/>, a reference outside every operand position, is refused or reads a default (<paramref name="unreached"/>).</summary>
-    private static bool Reads(Place p, Func<Place, ReferenceRead> readOf, ref Place? unreached)
+    /// <summary><paramref name="node"/> rewritten, with the selections its references read gathered and placed ahead of it by
+    /// <paramref name="place"/>.</summary>
+    private static T Selected<T>(T node, ref State state, Func<T, List<BoundStatement>, T> place) where T : class
     {
-        var read = readOf(p);
-        if (read.Refused) return false;
-        if (read.Read is null) return true;
-        unreached = p;
-        return false;
+        var outer = state.Select;
+        state.Select = [];
+        var rewritten = (T)Policy.Rewrite(node, typeof(T), ref state);
+        var select = state.Select;
+        state.Select = outer;
+        return place(rewritten, select);
     }
 
-    /// <summary>One simple condition, reading each reference that can read a default through its selection, filled ahead of the test.</summary>
-    private static BoundCondition? Simple(BoundCondition atom, Func<Place, ReferenceRead> readOf, ref Place? unreached)
+    /// <summary>The <paramref name="activations"/> rewritten, preceded by the selections their references read.</summary>
+    private static IReadOnlyList<BoundStatement> SelectedAhead(IReadOnlyList<BoundStatement> activations, ref State state)
     {
-        // The references in operand positions (a condition-name's conditional variable among them, which the reference walk leaves out as an
-        // implicit operand), then every other reference the simple condition makes: one of those that reads a default is unreached.
-        var direct = new HashSet<Place>(ReferenceEqualityComparer.Instance);
-        Map(atom, p => { direct.Add(p); return p; });
-        var reads = new Dictionary<Place, Place>(ReferenceEqualityComparer.Instance);
-        var select = new List<BoundStatement>();
-        foreach (var p in direct)
+        var outer = state.Select;
+        state.Select = [];
+        var rewritten = new List<BoundStatement>(activations.Count);
+        foreach (var activation in activations) rewritten.Add((BoundStatement)Policy.Rewrite(activation, typeof(BoundStatement), ref state));
+        var select = state.Select;
+        state.Select = outer;
+        return [.. select, .. rewritten];
+    }
+
+    /// <summary>The rewrite's state: the classifier (one answer per reference, by its node), the selections the references read so far, whether
+    /// the walk is inside a place (where only positions are references), and the failure.</summary>
+    private struct State(Func<object, Place, ReferenceRead> classify)
+    {
+        public readonly Func<object, Place, ReferenceRead> Classify = classify;
+        public List<BoundStatement> Select = [];
+        public bool InPlace;
+        public bool Failed;
+        public Place? Unreached;
+    }
+
+    private readonly struct Policy : IBoundMemberRewriter<State>
+    {
+        public static object Rewrite(object value, Type declared, ref State state)
         {
-            var read = readOf(p);
-            if (read.Refused) return null;
-            if (read.Read is not { } selected) continue;
-            reads[p] = selected;
-            select.AddRange(read.Select!);
+            if (state.Failed) return value;
+            switch (value)
+            {
+                case PositionItemRead position:
+                {
+                    var named = new MemberPlace(position.Path, position.Item);
+                    var read = state.Classify(position, named);
+                    if (read.Refused) { state.Failed = true; return value; }
+                    if (read.Read is null) return value;
+                    // The selection is a temporary of the item's own description, read as a position the way the item was.
+                    if (read.Read is not MemberPlace selection) return Unreached(named, value, ref state);
+                    state.Select.AddRange(read.Select!);
+                    return new PositionItemRead(selection.Path, selection.MemberItem, position.Form);
+                }
+                case AllCount:
+                    return Inside(value, ref state);
+                case Place place when !state.InPlace:
+                {
+                    var read = state.Classify(place, place);
+                    if (read.Refused) { state.Failed = true; return value; }
+                    if (read.Read is null) return Inside(value, ref state);
+                    if (!declared.IsInstanceOfType(read.Read)) return Unreached(place, value, ref state);
+                    state.Select.AddRange(read.Select!);
+                    return read.Read;
+                }
+                case BoundMove move:
+                    return Move(move, ref state);
+                default:
+                    return BoundOperandRewrite.Members<Policy, State>(value, ref state);
+            }
         }
-        foreach (var p in BoundReferences.OfOperand(atom).Places)
-            if (!direct.Contains(p) && !Reads(p, readOf, ref unreached)) return null;
-        return reads.Count == 0 ? atom : new BoundUdfEvaluated(select, Map(atom, p => reads.GetValueOrDefault(p, p)));
+
+        /// <summary>The positions inside <paramref name="value"/>, a place or a current occurrence count, rewritten: the places it holds are the
+        /// same reference, or read for the statement's meaning.</summary>
+        private static object Inside(object value, ref State state)
+        {
+            bool outer = state.InPlace;
+            state.InPlace = true;
+            var rewritten = BoundOperandRewrite.Members<Policy, State>(value, ref state);
+            state.InPlace = outer;
+            return rewritten;
+        }
+
+        /// <summary>A function argument's move into its temporary, rebuilt through its constructor so its stores are classified over the operands it
+        /// now moves (<see cref="BoundMove.Retargeted"/>'s rule: a <c>with</c> would keep the stale ones). A move that owes element moves cannot be
+        /// rebuilt: their places carry their own operands.</summary>
+        private static object Move(BoundMove move, ref State state)
+        {
+            var source = (BoundOperand)Rewrite(move.Source, typeof(BoundOperand), ref state);
+            var targets = new List<Place>(move.Targets.Count);
+            foreach (var target in move.Targets) targets.Add((Place)Rewrite(target, typeof(Place), ref state));
+            if (state.Failed || (ReferenceEquals(source, move.Source) && targets.SequenceEqual(move.Targets, ReferenceEqualityComparer.Instance)))
+                return move;
+            if (move.ElementMoves.Count > 0)
+                return Unreached(targets.FirstOrDefault() ?? move.Targets[0], move, ref state);
+            return new BoundMove(source, targets) { ImplicitOf = move.ImplicitOf };
+        }
+
+        private static object Unreached(Place reference, object value, ref State state)
+        {
+            state.Unreached = reference;
+            state.Failed = true;
+            return value;
+        }
     }
-
-    /// <summary>The simple condition with <paramref name="f"/> applied to each reference in an operand position. A simple condition of another
-    /// shape is returned unchanged: its references are then not operand positions, and <see cref="Simple"/> answers one that reads a default as
-    /// unreached.</summary>
-    private static BoundCondition Map(BoundCondition c, Func<Place, Place> f) => c switch
-    {
-        BoundRelational r => r with { Left = Map(r.Left, f), Right = Map(r.Right, f) },
-        BoundRangeMembership r => r with { Left = Map(r.Left, f), Lo = Map(r.Lo, f), Hi = Map(r.Hi, f) },
-        BoundCondition88 n => n with { Parent = f(n.Parent) },
-        BoundSignCondition n => n with { Expr = Map(n.Expr, f) },
-        BoundClassCondition n => n with { Operand = Map(n.Operand, f) },
-        BoundUserClassCondition n => n with { Operand = Map(n.Operand, f) },
-        BoundCodedSetClassCondition n => n with { Operand = Map(n.Operand, f) },
-        BoundPictureConformance n => n with { Operand = new BoundFieldOperand(f(n.Operand.Place)) },
-        BoundBooleanCondition n => n with { Expr = Map(n.Expr, f) },
-        _ => c,
-    };
-
-    private static BoundOperand Map(BoundOperand o, Func<Place, Place> f) => o switch
-    {
-        BoundFieldOperand x => x with { Place = f(x.Place) },
-        BoundComputedOperand x => x with { Expr = Map(x.Expr, f) },
-        BoundBoolOperand x => x with { Expr = Map(x.Expr, f) },
-        _ => o,
-    };
-
-    private static BoundExpr Map(BoundExpr e, Func<Place, Place> f) => e switch
-    {
-        BoundNumRef x => x with { Place = f(x.Place) },
-        BoundBinary x => x with { Left = Map(x.Left, f), Right = Map(x.Right, f) },
-        BoundNegate x => x with { Operand = Map(x.Operand, f) },
-        BoundPower x => x with { Base = Map(x.Base, f), Exp = Map(x.Exp, f) },
-        BoundIntrinsicCall x => Map(x, f),
-        _ => e,
-    };
-
-    private static BoundIntrinsicCall Map(BoundIntrinsicCall call, Func<Place, Place> f) =>
-        call with { Args = [.. call.Args.Select(a => Map(a, f))] };
-
-    private static BoundBoolExpr Map(BoundBoolExpr e, Func<Place, Place> f) => e switch
-    {
-        BoundBoolRef x => x with { Place = f(x.Place) },
-        BoundBoolBinary x => x with { Left = Map(x.Left, f), Right = Map(x.Right, f) },
-        BoundBoolNot x => x with { Operand = Map(x.Operand, f) },
-        BoundBoolCall x => x with { Call = Map(x.Call, f) },
-        BoundBoolShift x => x with { Operand = Map(x.Operand, f), Count = Map(x.Count, f) },
-        _ => e,
-    };
 }
