@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
@@ -91,7 +92,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
     /// it, when it has any: the OPEN steps first unless <see cref="Identify"/> already emitted them, the CLOSE steps after.
     /// <paramref name="sizeErrorFlag"/> is the statement's size-error flag variable while size errors are being checked,
     /// else null.</summary>
-    public void Receive(Place receiver, string? sizeErrorFlag, Action store)
+    public void Receive(Place receiver, Local? sizeErrorFlag, Action store)
     {
         var found = Find(receiver);
         if (found.Count == 0) { store(); return; }
@@ -112,12 +113,16 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         }
         // The flag accumulates over the statement's receivers; this receiver's own outcome needs it clear around its store.
         var w = ctx.Writer;
-        string prior = $"__rb{ctx.Names.NextStoreTmp()}";
-        w.Line($"bool {prior} = {sizeErrorFlag}; {sizeErrorFlag} = false;");
+        var b = ctx.NodeBuilder;
+        using var family = b.Family(EmitFamily.IfAndEvaluate);
+        var bracketBool = new PrimitiveType(Primitive.Boolean);
+        var prior = b.NewLocal($"__rb{ctx.Names.NextStoreTmp()}", bracketBool);
+        EmitExpr Flag() => b.Load(b.LocalAt(sizeErrorFlag));
+        w.Node(b.LocalDecl(prior, Flag()));
+        w.Node(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Constant(bracketBool, false))));
         store();
-        using (w.Block($"if (!{sizeErrorFlag})"))
-            foreach (var step in close) statements.EmitStatement(step);
-        w.Line($"{sizeErrorFlag} |= {prior};");
+        w.Node(b.If(b.Unary(UnaryOp.Not, Flag()), b.Block(StatementNodes.Written(ctx, b, () => { foreach (var step in close) statements.EmitStatement(step); }))));
+        w.Node(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Binary(BinaryOp.Or, Flag(), b.Load(b.LocalAt(prior))))));
     }
 
     /// <summary>Whether <paramref name="receiver"/>'s store has object-property accessors around it (<see cref="Receive(Place, string?, Action)"/> would emit statements
