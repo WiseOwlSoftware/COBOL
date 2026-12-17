@@ -438,14 +438,19 @@ def main() -> int:
         drafts_p.answer_file(A.custom_id("drafts", rid)).write_text(json.dumps({"id": rid, "answer": draft}),
                                                                        encoding="utf-8", newline="\n")
         runs_file = drafts_p.dir / "runs.json"
-        for verdict, planned in (("MISMATCH", []), ("MATCH", [rid])):
-            runs_file.write_text(json.dumps({"runs": {rid: {"verdict": verdict}}}), encoding="utf-8", newline="\n")
+        for verdict, planned, shown in (("NO VERDICT", [], None), ("MISMATCH", [rid], "did NOT give the outcome the draft "
+                                         "expects: error COBOL0001"), ("MATCH", [rid], "gave exactly the outcome")):
+            runs_file.write_text(json.dumps({"runs": {rid: {"verdict": verdict, "reason": "error COBOL0001"}}}),
+                                 encoding="utf-8", newline="\n")
+            shutil.rmtree(A.Pass(imported, "confirm").dir, ignore_errors=True)   # a plan never changes: each arm plans anew
             code, out = run(["plan", "--pass", "confirm", "--state", str(imported)], fake)
-            check(f"the confirm pass plans each draft the compiler matched, not a {verdict}" if not planned else
-                  "the confirm pass plans the matched draft, asked with its rule and draft at its edition",
+            check(f"the confirm pass never asks about a {verdict} draft" if not planned else
+                  f"the confirm pass asks about a {verdict} draft with its rule, its draft at its edition and what the "
+                  f"compiler did",
                   code == 0 and list(A.Pass(imported, "confirm").items()) == [A.custom_id("confirm", r) for r in planned]
                   and all("THE 2002 RULE (§2002:" in A.prompt_text("confirm", it) and "PROGRAM-ID. P." in
                           A.prompt_text("confirm", it) and "X3.23-1985" not in A.prompt_text("confirm", it)
+                          and shown in A.prompt_text("confirm", it)
                           for it in A.Pass(imported, "confirm").items().values()))
         it = next(iter(A.Pass(imported, "confirm").items().values()))
         shapes = {"CONFIRMED": ({"verdict": "CONFIRMED", "basis": "b"}, True),
