@@ -250,6 +250,9 @@ internal static class ReceivingStore
         return booleanPositions && item.OperandPic is { Category: PicCategory.Boolean, Usage: not Usage.Bit } ? b.Call(RuntimeRefs.CobolBool.FromCharacters, null, decoded) : decoded;
     }
 
+    /// <summary>The bytes a FIXED-length item's own positions (<see cref="StoragePositions(DataItem)"/>) occupy, an <c>int</c>: the width its storage area is fitted to.</summary>
+    internal static EmitExpr StorageBytes(EmitBuilder b, DataItem item) => StorageBytes(b, item, b.Constant(NodeInt, StoragePositions(item)));
+
     /// <summary><see cref="StorageBytes(DataItem, string)"/> as nodes: the bytes <paramref name="positions"/> positions of <paramref name="item"/>'s usage occupy, an <c>int</c>.</summary>
     private static EmitExpr StorageBytes(EmitBuilder b, DataItem item, EmitExpr positions) => item.OperandPic switch
     {

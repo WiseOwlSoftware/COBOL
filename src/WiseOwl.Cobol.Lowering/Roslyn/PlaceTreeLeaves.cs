@@ -214,7 +214,7 @@ internal sealed partial class PlaceTree
     private EmitExpr LeafCarrierRead(Place p) => IsNativeImageWindow(p) ? NumValue.CarrierOfImage(_b, Read(p), p.Item, Profile(p.Item)) : Read(p);
 
     /// <summary>The inverse of <see cref="LeafCarrierRead"/>: a record-struct carrier value stored into the member.</summary>
-    private EmitStmt LeafCarrierWrite(Place p, EmitExpr value) => Write(p, IsNativeImageWindow(p) ? NumValue.ImageOfCarrier(_b, value, p.Item, Profile(p.Item)) : value);
+    private EmitStmt LeafCarrierWrite(Place p, EmitExpr value) => IsNativeImageWindow(p) ? WriteCarrier(p, value) : Write(p, value);
 
     /// <summary>True for an identity-coded cell window over a member whose record-struct field is a native numeric carrier (the <c>PhysicalModel</c> numeric-leaf test: not
     /// string-stored, with an image byte form).</summary>

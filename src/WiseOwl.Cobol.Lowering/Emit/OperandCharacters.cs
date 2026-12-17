@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -41,6 +40,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
     private EmitBuilder B => Tree.Builder;
     private PlaceTree Places => Tree.Places;
     private FieldCharacters Fields => new(Tree);
+    private NumNodes K => new(B);
 
     /// <summary>True if an operand is compared as text (an alphanumeric literal, or an alphanumeric, edited, boolean or group field: an alphanumeric group item "has class and category
     /// alphanumeric", §2023:8.5.2.1, and §2023:8.8.4.2.1 treats it as an elementary alphanumeric data item for comparison).</summary>
@@ -173,11 +173,11 @@ internal sealed class OperandCharacters(NumericRenderer num)
         NumX x = num.Render(expr, ReceiverContext.None, keepWide: true);
         var sign = b.Constant(Bool, deSign);
         var comma = b.Constant(Bool, num.UnitDecimalPointIsComma);
-        if (x.Real) return Fields.FloatDisplay(x.Node);
+        if (x.Real) return K.FloatDisplay(x.Node);
         if (x.Dec) return b.Call(RuntimeRefs.CobolDec.ToFunctionText, x.Node, sign, comma);
         if (x.Wide) return b.Call(RuntimeRefs.CobolNum.FormatWideFunctionText, null, x.Node, b.Constant(Int, x.Scale), sign, comma);
         if (x.Exact) return b.Call(RuntimeRefs.CobolNum.FormatExactFunctionText, null, x.Node, sign, comma);
-        return b.Call(RuntimeRefs.CobolNum.FormatFunctionText, null, Fields.Wide(x.Node), b.Constant(Int, x.Scale), sign, comma);
+        return b.Call(RuntimeRefs.CobolNum.FormatFunctionText, null, K.W(x.Node), b.Constant(Int, x.Scale), sign, comma);
     }
 
     /// <summary>The current record (§2023:14.9.30.4 GR4b, §2023:14.9.34.4 GR5b): the record area's image (or, where the RECORD clause sizes the record beyond every description, the
@@ -198,7 +198,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
     {
         using var own = Own();
         var b = B;
-        if (n.Depending is { } depending) return FileRegistrationEmitter.HostInt32(b, Places.CountRead(depending));
+        if (n.Depending is { } depending) return K.HostInt32(Places.CountRead(depending));
         var key = UseTierEmitter.FileKey(b, n.File, Tree.Self);
         return n.File.IsSortMerge
             ? b.Call(RuntimeRefs.CobolSort.LastReturnedLength, null, key)

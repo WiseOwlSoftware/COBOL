@@ -233,10 +233,17 @@ internal sealed partial class PlaceTree
         _ => ReadRegister(p),
     };
 
-    /// <summary>⛔ THE STORE OF A NATIVE CARRIER VALUE (<c>PlaceRenderer.WriteCarrier</c>'s node): a place that holds its storage image (<see cref="PlaceFacts.HoldsNumericImage"/>)
-    /// takes the image the ONE encoder makes of the value (<see cref="NumValue.ImageOfCarrier"/>), every other place the value itself.</summary>
-    public EmitStmt WriteCarrier(Place p, EmitExpr carrier) =>
-        Write(p, PlaceFacts.HoldsNumericImage(p) ? NumValue.ImageOfCarrier(_b, carrier, p.Item, Profile(p.Item)) : carrier);
+    /// <summary>⛔ THE ONE STORE OF A NUMERIC CARRIER VALUE INTO A RECEIVER, for every statement that stores a number (MOVE, the arithmetic statements, ACCEPT, SET, the report
+    /// engine's CONTROL restore, a record struct's cell members): <paramref name="carrier"/> is the value on the receiver's native carrier, or the <c>Int128</c> a store
+    /// returned for a fixed-point receiver. A place that holds its storage image (<see cref="PlaceFacts.HoldsNumericImage"/>) takes the image the ONE encoder makes of the
+    /// value (<see cref="NumValue.ImageOfCarrier"/>), every other place the value on its carrier (<see cref="NumValue.OnCarrier"/>): <see cref="CarrierForm"/>, the one
+    /// answer to the storage question, which no verb asks itself.</summary>
+    public EmitStmt WriteCarrier(Place p, EmitExpr carrier) => Write(p, CarrierForm(p, carrier));
+
+    /// <summary>The form <see cref="WriteCarrier"/> stores <paramref name="carrier"/> in at <paramref name="p"/>: the storage image, or the value on the native carrier. A MOVE
+    /// that evaluates its sender before it identifies the receiver holds this form (<c>PlaceIdentification.SenderFirst</c>).</summary>
+    public EmitExpr CarrierForm(Place p, EmitExpr carrier) =>
+        PlaceFacts.HoldsNumericImage(p) ? NumValue.ImageOfCarrier(_b, carrier, p.Item, Profile(p.Item)) : NumValue.OnCarrier(_b, carrier, p.Item);
 
     /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>: <c>PlaceRenderer.Write</c> of the same two places. A member stores through the sending
     /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3), exactly as the text does; a byte-window view splices into its backing

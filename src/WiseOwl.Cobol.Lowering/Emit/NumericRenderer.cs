@@ -669,6 +669,23 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return new(K.FromAlphanumeric(image, sending.AlphanumericChecked()), 0);
     }
 
+    /// <summary>⛔ A FLOAT ITEM'S CONTENT ON ITS OWN CARRIER — <c>float</c> for binary32, <c>double</c> for
+    /// binary64 — for a COPY of that content, never for arithmetic. The arithmetic read
+    /// (<see cref="FieldNumCore"/>'s float arms) widens to binary64 because D16 evaluates there, and an ISO/IEC
+    /// 60559 widening QUIETS a signaling NaN; a transfer §2023:14.9.25.4 GR6c makes "without change" must not take
+    /// it. A windowed (image-stored) item decodes through the one windowed reader, <see cref="WindowedNode"/>, as a
+    /// <see cref="WindowedRead.Content"/> read (the binary32 carrier lane, <c>CobolNum.ParseImageSingle</c>). The
+    /// §2023:14.6.13.2 GR3 read check is decided by the ONE reader of that rule's exemption list,
+    /// <see cref="SendingRefRules.FloatChecked"/>, exactly as on the arithmetic read.</summary>
+    internal static EmitExpr FloatCarrier(PlaceTree places, Place p, SendingRef sending)
+    {
+        using var scope = Numeric();
+        var pic = p.Item.Pic!;
+        if (p.Item.StoreAsImage) return WindowedNode(places.Read(p), p.Item, pic, sending, WindowedRead.Content, places.Profile(p.Item)).Node;
+        var read = places.Read(p);
+        return sending.FloatChecked(pic) ? K.FloatSending(read) : read;
+    }
+
     /// <summary>⛔ THE ONE WINDOWED NUMERIC READER — the value of a numeric leaf stored as its CHARACTER IMAGE
     /// (<see cref="DataItem.StoreAsImage"/>: whole-group-aliased / Tier-B), decoded from <paramref name="image"/>
     /// through the leaf's own profile. Three lanes, chosen by the PICTURE, and every reader that needs a windowed
