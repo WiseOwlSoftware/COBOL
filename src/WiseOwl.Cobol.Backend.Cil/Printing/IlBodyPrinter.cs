@@ -46,10 +46,21 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private bool _hidden;       // the next statement outside every scope follows code inside one: it starts at a hidden point
     private IlLabel? _returnLabel;
     private IlLocal? _returnLocal;
+    private readonly IlEnvironment? _self;                          // the environment whose lambda this body is (its instance is argument 0), or null
+    private readonly Dictionary<int, IlEnvironment> _environments = [];   // the closure environments in scope, by id
+    private readonly Dictionary<int, IlLocal> _environmentLocals = [];    // the instance of each environment this body made, by id
+    private readonly List<IlEnvironment> _environmentScope = [];          // the environments in scope, innermost last
 
     private IlBodyPrinter(IlReferences refs, bool isStatic, ImmutableArray<ParameterDecl> parameters, EmitType returns, IlLambdaHost lambdas,
-        Func<string, IlDocument> document, Block body)
+        Func<string, IlDocument> document, Block body, IlEnvironment? environment)
     {
+        _self = environment;
+        // a lambda of an environment reaches that environment and every one enclosing it, through argument 0 and the chain of enclosing-environment fields
+        for (var e = environment; e is not null; e = e.Enclosing)
+        {
+            _environments.Add(e.Id, e);
+            _environmentScope.Insert(0, e);
+        }
         _refs = refs;
         _isStatic = isStatic;
         _parameters = parameters;
@@ -62,9 +73,9 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// <summary>The IL of <paramref name="body"/>, a method's whose parameters are <paramref name="parameters"/> and which returns <paramref name="returns"/>.
     /// <paramref name="prologue"/> prints first, outside every scope (a constructor's field initializers and base call); <paramref name="signature"/> is the method's.</summary>
     public static IlBody Print(IlReferences refs, IlLambdaHost lambdas, Func<string, IlDocument> document, bool isStatic, ImmutableArray<ParameterDecl> parameters,
-        EmitType returns, Block body, IlMethodSignature signature, Action<IlBodyPrinter>? prologue = null)
+        EmitType returns, Block body, IlMethodSignature signature, Action<IlBodyPrinter>? prologue = null, IlEnvironment? environment = null)
     {
-        var printer = new IlBodyPrinter(refs, isStatic, parameters, returns, lambdas, document, body);
+        var printer = new IlBodyPrinter(refs, isStatic, parameters, returns, lambdas, document, body, environment);
         prologue?.Invoke(printer);
         bool completes = printer.Statement(body);
         if (completes)
@@ -519,7 +530,88 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _ => false,
     };
 
-    public bool Visit(DisplayClassDecl n) => throw Unprinted(n);
+    /// <summary>⛔ A closure environment (<see cref="DisplayClassDecl"/>), as C# lowers one: its class is made where the statement stands (<see cref="IlLambdaHost.DefineEnvironment"/>),
+    /// its instance held in a local, and filled with the environment it was made in, <c>this</c> when its lambdas capture it, and each captured parameter's value (rule B18), before
+    /// its scope runs. A captured variable is a field of the instance (<see cref="CapturedPlace"/>).</summary>
+    public bool Visit(DisplayClassDecl n)
+    {
+        IlEnvironment? enclosing = _environmentScope.Count == 0 ? null : _environmentScope[^1];
+        IlEnvironment environment = _lambdas.DefineEnvironment(n, enclosing);
+        IlLocal instance = _il.DeclareLocal(environment.Type);
+        _il.Emit(IlOp.Newobj, environment.Constructor);
+        _il.Emit(IlOp.Stloc, instance);
+        if (environment.Outer is { } outer)
+        {
+            _il.Emit(IlOp.Ldloc, instance);
+            PushEnvironment(enclosing!.Id);
+            _il.Emit(IlOp.Stfld, outer);
+        }
+        if (environment.This is { } self)
+        {
+            _il.Emit(IlOp.Ldloc, instance);
+            PushThis();
+            _il.Emit(IlOp.Stfld, self);
+        }
+        foreach (CapturedParameter parameter in n.Parameters)
+        {
+            _il.Emit(IlOp.Ldloc, instance);
+            _il.EmitArgument(IlOp.Ldarg, parameter.Index + (_isStatic ? 0 : 1));
+            _il.Emit(IlOp.Stfld, environment.Fields[parameter.Variable.Id]);
+        }
+        _environments.Add(n.Id, environment);
+        _environmentLocals.Add(n.Id, instance);
+        _environmentScope.Add(environment);
+        bool completes = Statement(n.Scope);
+        _environmentScope.RemoveAt(_environmentScope.Count - 1);
+        _environmentLocals.Remove(n.Id);
+        _environments.Remove(n.Id);
+        return completes;
+    }
+
+    /// <summary>Push the instance of the environment <paramref name="id"/>: the local this body made it in, or argument 0 (the environment whose lambda this body is) followed
+    /// along the chain of enclosing-environment fields.</summary>
+    private void PushEnvironment(int id)
+    {
+        if (_environmentLocals.TryGetValue(id, out IlLocal? local))
+        {
+            _il.Emit(IlOp.Ldloc, local);
+            return;
+        }
+        if (_self is null) throw new IlModelException($"closure environment {id} is not in scope");
+        _il.EmitArgument(IlOp.Ldarg, 0);
+        for (var e = _self; e.Id != id; e = e.Enclosing)
+        {
+            if (e.Outer is not { } outer || e.Enclosing is null) throw new IlModelException($"closure environment {id} does not enclose environment {_self.Id}");
+            _il.Emit(IlOp.Ldfld, outer);
+        }
+    }
+
+    /// <summary>Push <c>this</c>: argument 0, or, in a lambda of an environment, the <c>&lt;&gt;4__this</c> of the nearest environment along its chain that captured it.</summary>
+    private void PushThis()
+    {
+        if (_self is null)
+        {
+            _il.EmitArgument(IlOp.Ldarg, 0);
+            return;
+        }
+        _il.EmitArgument(IlOp.Ldarg, 0);
+        for (var e = _self; ; e = e.Enclosing)
+        {
+            if (e.This is { } self)
+            {
+                _il.Emit(IlOp.Ldfld, self);
+                return;
+            }
+            if (e.Outer is not { } outer || e.Enclosing is null) throw new IlModelException($"a lambda of closure environment {_self.Id} reads `this`, which no environment along its chain captured");
+            _il.Emit(IlOp.Ldfld, outer);
+        }
+    }
+
+    /// <summary>The field of the captured variable <paramref name="place"/> names.</summary>
+    private IlFieldDef CapturedField(CapturedPlace place) =>
+        _environments.TryGetValue(place.EnvironmentId, out IlEnvironment? environment) && environment.Fields.TryGetValue(place.Variable.Id, out IlFieldDef? field)
+            ? field
+            : throw new IlModelException($"closure environment {place.EnvironmentId} holds no variable '{place.Variable.Name}' here");
 
     /// <summary>A local function (kb/Work PB6907) is not printed: Roslyn lowers a capturing one to a method of the containing type that takes a struct display class by
     /// reference, which this printer does not reproduce, so the body that holds one is refused, as a closure environment is.</summary>
@@ -1113,8 +1205,12 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// (ECMA-335 II.14.6). A static lambda's delegate is made once and cached in a static field, as C# caches it.</summary>
     public Unit Visit(Lambda n)
     {
-        if (n.EnvironmentId is not null) throw Unprinted(n);
-        _lambdas.Emit(_il, n);
+        if (n.EnvironmentId is { } id)
+        {
+            if (!_environments.TryGetValue(id, out IlEnvironment? environment)) throw new IlModelException($"a lambda of closure environment {id}, which is not in scope");
+            _lambdas.Emit(_il, n, environment, () => PushEnvironment(id));
+        }
+        else _lambdas.Emit(_il, n, PushThis);
         return default;
     }
 
@@ -1149,8 +1245,12 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 if (IsByRef(p)) LoadIndirect(p.Type);
                 return;
             case ThisPlace t:
-                _il.EmitArgument(IlOp.Ldarg, 0);
+                PushThis();
                 if (IsValueType(t.SelfType)) _il.Emit(IlOp.Ldobj, _refs.Type(t.SelfType));
+                return;
+            case CapturedPlace c:
+                PushEnvironment(c.EnvironmentId);
+                _il.Emit(IlOp.Ldfld, CapturedField(c));
                 return;
             case FieldPlace { Instance: null } f:
                 _il.Emit(IlOp.Ldsfld, _refs.Field(f.Field));
@@ -1187,6 +1287,10 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             case ThisPlace t:
                 if (!IsValueType(t.SelfType)) throw new IlModelException("the address of `this` of a class");
                 _il.EmitArgument(IlOp.Ldarg, 0);
+                return;
+            case CapturedPlace c:
+                PushEnvironment(c.EnvironmentId);
+                _il.Emit(IlOp.Ldflda, CapturedField(c));
                 return;
             case FieldPlace { Instance: null } f:
                 _il.Emit(IlOp.Ldsflda, _refs.Field(f.Field));
@@ -1247,6 +1351,11 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 _il.EmitArgument(IlOp.Ldarg, 0);
                 Value();
                 _il.Emit(IlOp.Stobj, _refs.Type(t.SelfType));
+                break;
+            case CapturedPlace c:
+                PushEnvironment(c.EnvironmentId);
+                Value();
+                _il.Emit(IlOp.Stfld, CapturedField(c));
                 break;
             case FieldPlace { Instance: null } f:
                 Value();
