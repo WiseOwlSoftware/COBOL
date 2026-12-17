@@ -768,8 +768,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // own facts (ElementEmissionScope.OfClassMembers). Byte-identical when no method has F3 (HasF3Perform false ⇒ flag false).
             using (Ctx.EnterElement(Ctx.Element.OfClassMembers(bound, roster)))
             {
-                if (bound.Ec is { HasIoChecked: true } && U.Ec.EmitIoCheckEc([], w, asLocal: false) is { } ioCheck) w.Member(ioCheck);
-                if (bound.Ec is { HasF3Perform: true } && U.Ec.EmitEcPerformMember(w) is { } perform) w.Member(perform);   // the raise-site funnel, once per class (§9.10.1-C1)
+                if (bound.Ec is { HasIoChecked: true } && U.Ec.EmitIoCheckEc([], local: null) is { } ioCheck) w.Member(ioCheck);
+                if (bound.Ec is { HasF3Perform: true } && U.Ec.EmitEcPerformMember(local: null) is { } perform) w.Member(perform);   // the raise-site funnel, once per class (§9.10.1-C1)
             }
             if (bound.Paragraphs.Count > 0)
             {
@@ -1647,8 +1647,11 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 // declarative sections (DeclStartPc), entered only through the method's own __RunUse.
                 // The method's GR4 a) USE BEFORE REPORTING selectors — declared BEFORE the dispatch
                 // local function whose GENERATE/TERMINATE statements capture the cached-delegate slot.
-                // The selectors the report writer and the EC selectors still write are text; each node of the machinery stands among them where it is placed.
+                // The machinery's local functions are named first (DispatchState.MethodUse): the report selectors call __RunUse, the selectors call one another, and
+                // the statements of __MDispatch call them, each through DispatchState.UseMachineryCall.
                 var mdispatch = b.NewLocalFunction("__MDispatch", Int);
+                bool methodIoChecked = mDecls.Count > 0 && bound.Ec is { HasIoChecked: true };
+                using var methodUse = methodSelects ? dispatch.EnterMethodUse(U.Dispatch.MethodUseFunctions(b, mDecls, methodIoChecked, methodF3)) : null;
                 var dispatcher = w.OpenStatements();
                 void PlaceStatement(EmitStmt statement)
                 {
@@ -1656,15 +1659,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     activation.Add(statement);
                     dispatcher = w.OpenStatements();
                 }
-                U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, new ReportWriterEmitter.LocalSelectorText(
-                    Slot: slot => { w.Line(); w.Node(slot); },
-                    LocalFunction: (header, selector) => { w.Line(header); w.Node(selector); },
-                    RunUse: i =>
-                    {
-                        var run = w.OpenStatements();
-                        w.Line($"{dispatch.RunUseCall(i, mDecls[i].Range)};");
-                        return run.Close();
-                    }));
+                U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, PlaceStatement);
                 if (methodSelects)
                     // The ONE selection-machinery emitter, as LOCAL FUNCTIONS of this method (they call the local
                     // __MDispatch and capture the method's data). __useActive is sized to the declaratives plus the
@@ -1675,8 +1670,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     // The local functions themselves may reference __MDispatch before its declaration.
                     U.Dispatch.EmitUseMachinery(mDecls,
                         methodF3 && bound.F3HandlerBasePc is int cb ? bound.Paragraphs.Count - cb : 0,
-                        hasIoChecked: mDecls.Count > 0 && bound.Ec is { HasIoChecked: true },
-                        hasF3Perform: methodF3, w, new DispatchEmitter.LocalUse(b, mdispatch, PlaceStatement));
+                        hasIoChecked: methodIoChecked, hasF3Perform: methodF3, new DispatchEmitter.LocalUse(b, mdispatch, PlaceStatement));
                 var dispatchBody = methodF3
                     ? U.Dispatch.EmitDispatchMethod(bound, w, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
                         m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1, mdispatch)
@@ -1698,10 +1692,15 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 EmitStmt Restore() => b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(baseline))));
                 if (nfInstall)
                 {
-                    // the selector over this method's declaratives: the EC funnel's selection (EcEmitter's text), or none
-                    EmitExpr selector = U.Ec.UnitHasDispatchFunnel
-                        ? b.Text($"new NonfatalSelectorFn(__ec => {U.Ec.EcDispatchExpr("__ec", "\"\"")})", RuntimeRefs.Types.NonfatalSelectorFn)
-                        : b.Load(b.FieldAt(null, RuntimeRefs.NonfatalSelectorFn.None));
+                    // the selector over this method's declaratives: the EC funnel's selection over the raised name and no file, or none
+                    EmitExpr selector = b.Load(b.FieldAt(null, RuntimeRefs.NonfatalSelectorFn.None));
+                    if (U.Ec.UnitHasDispatchFunnel)
+                    {
+                        var ecName = b.Stamp(new ParameterDecl("__ec", Str, Nullability.Oblivious, null));
+                        var select = U.Ec.EcDispatchNode(b, Ctx.RequiredTree("OoEmitter: a method's nonfatal selector").Self, b.Load(b.ParamAt(0, "__ec", Str)), b.Constant(Str, ""));
+                        selector = b.New(RuntimeRefs.NonfatalSelectorFn.New,
+                            b.Lambda(null, [ecName], b.Block(b.Return(select)), new GenericInstance(RuntimeRefs.Types.Func_2, [Str, Int]), isStatic: false));
+                    }
                     activation.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ModuleStack.InstallSelector, Stack(),
                             b.Convert(selector, RuntimeRefs.ModuleStack.InstallSelector.ParameterTypes[0], ConversionKind.Reference))),
                         "this method's USE selection for a runtime-site nonfatal raise (§2023:14.9.49.4 GR4 a))"));

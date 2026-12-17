@@ -26,8 +26,7 @@ internal static class FileDoors
 
     /// <summary>The connector key of <paramref name="file"/> (<c>EmitText.FileKeyExpr</c>) as a node: the literal, or the minted-key field of an object's file.</summary>
     public static EmitExpr Key(EmitContext ctx, EmitBuilder b, FileModel file) =>
-        file.InstanceKeyField is null || ctx.Tree is not { } tree ? (file.InstanceKeyField is { } field ? b.Text($"this.{field}", Str) : b.Constant(Str, file.CobolName))
-            : UseTierEmitter.FileKey(b, file, tree.Self);
+        file.InstanceKeyField is null ? b.Constant(Str, file.CobolName) : UseTierEmitter.FileKey(b, file, ctx.RequiredTree("an object's file key").Self);
 
     /// <summary>An operand an unconverted renderer wrote as C# text, of the type the runtime member takes.</summary>
     public static EmitExpr Expr(EmitBuilder b, string text, EmitType type) => b.Text(text, type);

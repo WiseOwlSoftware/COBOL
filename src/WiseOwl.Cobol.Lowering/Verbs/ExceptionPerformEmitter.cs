@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>The Format-3 (exception-checking) PERFORM emitter, as nodes: the exception-condition statements family's (<c>BoundExceptionPerform</c>), which installs a frame in the
 /// exception machinery. Its EXIT PERFORM jumps are the control-flow family's nodes (<see cref="ControlFlowEmitter.EmitExitPerform"/>), which name the labels it plants by their names
-/// (<see cref="DispatchState.LabelNamed"/>). An object-oriented method, which has no tree, takes the text door (<c>ExceptionPerformDoors.cs</c>).</summary>
-internal sealed partial class ExceptionPerformEmitter(EmitContext ctx, DispatchState dispatch, IStatementSink statements)
+/// (<see cref="DispatchState.LabelNamed"/>).</summary>
+internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dispatch, IStatementSink statements)
 {
     /// <summary>A statement with its comment, except inside a text capture, where a statement stands as one bare line.</summary>
     private EmitStmt Note(EmitBuilder b, EmitStmt statement, string text) => ctx.Writer.IsCapturingText ? statement : b.Commented(statement, text);
@@ -29,12 +29,7 @@ internal sealed partial class ExceptionPerformEmitter(EmitContext ctx, DispatchS
     /// BEFORE FINALLY so imp-5 behaves as if in a Format-2 PERFORM (GR21).</summary>
     public void EmitExceptionPerform(BoundExceptionPerform p)
     {
-        // the matcher calls __RunF3, a member of the unit's class, or in an object-oriented method a local function no node declares yet: that PERFORM is its text
-        if (ctx.Tree is not { } tree || ctx.UseMachineryOwner is null)
-        {
-            EmitTextExceptionPerform(p);
-            return;
-        }
+        var tree = ctx.RequiredTree("ExceptionPerformEmitter: an exception-checking PERFORM");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.ExceptionStatements);
         var w = ctx.Writer;
@@ -111,7 +106,8 @@ internal sealed partial class ExceptionPerformEmitter(EmitContext ctx, DispatchS
             : a.W != c.W ? a.W.CompareTo(c.W) : a.O.CompareTo(c.O));
 
         (int cu, int cpc) = p.CommonPc is int cp ? (HandlerUseId(cp), cp) : (-1, -1);
-        EmitExpr RunF3(int pc) => b.Call(new MethodRef(self, "__RunF3", [IntT, IntT, IntT, IntT], IntT, false, 0), b.Load(b.ThisAt(self)),
+        // the unit's __RunF3, or an object-oriented method's own local function (§2023:14.9.28.4 GR19)
+        EmitExpr RunF3(int pc) => dispatch.UseMachineryCall(b, self, "__RunF3", [IntT, IntT, IntT, IntT], IntT,
             b.Constant(IntT, HandlerUseId(pc)), b.Constant(IntT, pc), b.Constant(IntT, cu), b.Constant(IntT, cpc));
         var body = new List<EmitStmt>();
         foreach (var arm in arms)
@@ -133,7 +129,7 @@ internal sealed partial class ExceptionPerformEmitter(EmitContext ctx, DispatchS
         return MatcherLambda(b, body);
     }
 
-    /// <summary>The matcher's lambda over its two delegate parameters, <c>Func&lt;string, string?, int&gt;</c>; it binds <c>this</c>, whose <c>__RunF3</c> it calls.</summary>
+    /// <summary>The matcher's lambda over its two delegate parameters, <c>Func&lt;string, string?, int&gt;</c>; it binds <c>this</c>, whose <c>__RunF3</c> (or the method's) it calls.</summary>
     private static Lambda MatcherLambda(EmitBuilder b, List<EmitStmt> body) =>
         b.Lambda(null, [b.Stamp(new ParameterDecl("__ec", Str, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__f", Str, Nullability.Nullable, null))], b.Block([.. body]),
             new GenericInstance(RuntimeRefs.Types.Func_3, [Str, Str, IntT]), isStatic: false);
