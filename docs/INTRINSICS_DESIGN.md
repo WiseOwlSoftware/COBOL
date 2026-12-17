@@ -623,8 +623,8 @@ needs no edit: `Value` (the description `cob_alloc_field` derives from the value
 (DATE-OF-INTEGER's eight and DAY-OF-INTEGER's seven digits) and `Literal` (LENGTH / BYTE-LENGTH, the two calls GnuCOBOL folds
 too). The rows that say otherwise agree with the renderer's cases, the binder's fold and DOC-A.1-92.
 
-**One reader**: `DisplayDeviceText.Of` — the entry the `--numeric-display` option is read through, and DISPLAY's alone —
-asks `FunctionDeviceText.Of`. MOVE, STRING, INSPECT and the comparisons ask `OperandText.AsString` and keep DOC-A.1-92's literal
+**One reader**: `OperandCharacters.DeviceImage` — the entry the `--numeric-display` option is read through, and DISPLAY's alone —
+asks `FunctionDeviceText.Node`. MOVE, STRING, INSPECT and the comparisons ask `OperandCharacters.AsString` and keep DOC-A.1-92's literal
 form (a numeric item has two channels the same way: §2023:14.9.25.4 GR6 fixes what a MOVE sends). `FunctionDeviceText` builds, for a
 selecting function, ONE `FunctionValueField` per argument — the value and its description, each argument read once, a nested
 function handing its caller the temporary it made (`ABS(INTEGER(X))` copies INTEGER's SIGNED item) — and the runtime picks

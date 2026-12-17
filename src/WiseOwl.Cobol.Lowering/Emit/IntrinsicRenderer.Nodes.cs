@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using Named = WiseOwl.Cobol.Lowering.Emit.IntrinsicNodes.Named;
@@ -157,20 +156,6 @@ internal sealed partial class IntrinsicRenderer
 
     // ── a data item's characters as an argument ────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The characters of a data item or group argument: <c>OperandText.AsTransferString</c>'s arms for an item held in its own carrier, as the place tree's read (an alphanumeric or
-    /// national elementary item, a group's image), and the text door for every other shape (a numeric item's digit image, an edited item, a reference-modified slice, a view).</summary>
-    private EmitExpr FieldString(BoundFieldOperand n)
-    {
-        if (ctx.Tree is { } tree && NodeField(tree.Places, n.Place) is { } node) return node;
-        return IntrinsicDoors.TransferString(n, num);
-    }
-
-    private static EmitExpr? NodeField(PlaceTree places, Place place)
-    {
-        if (place is not (MemberPlace or DynTablePlace or OdoGroupPlace)) return null;
-        var item = place.Item;
-        if (item.IsGroup) return place is OdoGroupPlace or MemberPlace or DynTablePlace ? Verbs.DisplayNodes.Group(places, place, "intrinsic function argument") : null;
-        if (place is OdoGroupPlace || item is not { StoreAsImage: false, FunctionValueSeparator: null, Pic: { Category: PicCategory.Alphanumeric or PicCategory.National } }) return null;
-        return places.TryRead(place, out var read) && read.Type is PrimitiveType { Kind: Primitive.String } ? read : null;
-    }
+    /// <summary>The characters of a data item or group argument (<see cref="OperandCharacters.AsTransferString"/>).</summary>
+    private EmitExpr FieldString(BoundFieldOperand n) => new OperandCharacters(num).AsTransferString(n, "intrinsic function argument");
 }

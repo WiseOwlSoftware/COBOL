@@ -110,7 +110,6 @@ src/WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs
 src/WiseOwl.Cobol.Lowering/RepositoryAttributeNodes.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitDisplay
 src/WiseOwl.Cobol.Lowering/Verbs/DisplayNodes.cs
-src/WiseOwl.Cobol.Lowering/Emit/DisplayDeviceText.cs
 src/WiseOwl.Cobol.Lowering/Emit/FunctionDeviceText.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitAccept
 src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitAcceptDevice
@@ -173,7 +172,6 @@ src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetFunctionPointer
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetMessageTag
 src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs
-src/WiseOwl.Cobol.Lowering/Emit/CharacterOperands.cs
 src/WiseOwl.Cobol.Lowering/Verbs/InitializeEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitWrite
@@ -272,6 +270,8 @@ src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/ReceiverContext.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs
 src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs
+src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs
+src/WiseOwl.Cobol.Lowering/Emit/FieldCharacters.cs
 src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs

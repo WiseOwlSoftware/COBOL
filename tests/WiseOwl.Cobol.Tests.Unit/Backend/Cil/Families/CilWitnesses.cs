@@ -994,7 +994,7 @@ internal static class CilWitnesses
             DISPLAY R W.
             IF ADDRESS OF R = Q DISPLAY "SAME" END-IF.
             STOP RUN.
-        """), "§2023:14.9.39.4 GR13, §2023:14.9.39.4 GR20, §2023:14.9.3.4 GR4", "ABCD\nCDEF\nWXYZABCDEF\nSAME\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display] };
+        """), "§2023:14.9.39.4 GR13, §2023:14.9.39.4 GR20, §2023:14.9.3.4 GR4", "ABCD\nCDEF\nWXYZABCDEF\nSAME\n");
 
     /// <summary>FREE of a data-pointer that addresses W, storage no ALLOCATE obtained, sets EC-STORAGE-NOT-ALLOC to exist (§2023:14.9.15.4 GR1c), a nonfatal condition
     /// (§2023:14.6.13.1.6, Table 13) whose checking is on, so its declarative runs (§2023:14.6.13.1.4 #3): <c>NOT-ALLOC</c>; it completes normally, and control continues after the
@@ -1054,7 +1054,7 @@ internal static class CilWitnesses
             GOBACK.
         END PROGRAM INNER.
         END PROGRAM EXTGLOB.
-        """), "§2023:13.18.22.4 GR1, §2023:13.18.27.4 GR2", "ABC42\nXYZ43\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display] };
+        """), "§2023:13.18.22.4 GR1, §2023:13.18.27.4 GR2", "ABC42\nXYZ43\n");
 
     // ── CALL and CANCEL ───────
 

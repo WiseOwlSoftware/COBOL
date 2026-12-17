@@ -2131,7 +2131,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         BoundStringLiteral { Category: PicCategory.Boolean } sl => B.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null, Txt(sl.Value), Int(sl.Value.Length)),
         // A COUNTER REGISTER is a data item with a description (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), so its storage is that
         // description's bytes, not the display image Str gives a character argument.
-        BoundComputedOperand c when OperandText.IsCounterRegister(c) => IntrinsicDoors.StorageOfCounter(c, Num),
+        BoundComputedOperand c when OperandCharacters.IsCounterRegister(c) => IntrinsicDoors.StorageOfCounter(c, Num),
         _ => Str(op),
     };
 
@@ -2194,7 +2194,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // The usage screens see the register through IntrinsicArgumentRules.StaticUsageOf (its description's usage), so CONCAT
             // r2/r3 and BASECONVERT r1 refuse LINE-/PAGE-COUNTER (binary) as they refuse a declared BINARY item, and only
             // LINAGE-COUNTER (a DISPLAY item) reaches this arm; it renders.
-            : OperandText.IsCounterRegister(n)
+            : OperandCharacters.IsCounterRegister(n)
                 ? IntrinsicDoors.String(n, owner.Num)
             // ⛔ THE --permissive COERCION OF A COMPOUND ARITHMETIC EXPRESSION AT A CHARACTER POSITION: `TRIM (I2 + 1)`
             // is refused in every strict mode (an arithmetic expression is class numeric where TRIM requires a character class,

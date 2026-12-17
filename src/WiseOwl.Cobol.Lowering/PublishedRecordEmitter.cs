@@ -354,7 +354,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         int bits = BitLayout.WidthBits(group);
         body.Add(b.Do(b.Store(b.FieldAt(b.AddressOf(p.At("__r")), r.Image), BitLayout.IsBitItem(group)
             ? b.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null, b.Call(RuntimeRefs.CobolBits.ReadWindow, null, p["__s"], p["__at"], I(bits)), I(bits))
-            : b.Call(RuntimeRefs.String.Substring, p["__s"], Bytes(p["__at"]), I(width)))));
+            : b.Call(RuntimeRefs.String.Substring_Int32_Int32, p["__s"], Bytes(p["__at"]), I(width)))));
         body.Add(b.LocalDecl(ok, Flag(true)));
         foreach (var m in members) body.AddRange(GetMember(r, root, group, m, p, ok));
         body.Add(b.Return(Ld(ok)));
@@ -464,7 +464,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         var bytes = Bytes(Add(at, I(RelativeBits(root, dep) - RelativeBits(root, group))));
         return Characters(dep, buffer
             ? b.New(RuntimeRefs.String.New_CharArray_Int32_Int32, source, bytes, I(dep.ByteWidth))
-            : b.Call(RuntimeRefs.String.Substring, source, bytes, I(dep.ByteWidth)));
+            : b.Call(RuntimeRefs.String.Substring_Int32_Int32, source, bytes, I(dep.ByteWidth)));
     }
 
     /// <summary>An elementary item's characters as its host decode reads them from <paramref name="storage"/>, the item's own storage characters: a national item's
@@ -822,7 +822,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
                 b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotRead, [carrier]), null, cell, Bytes(at), SeedNodes.DefaultOf(b, pic, pic.Carrier))));
             yield break;
         }
-        var chars = Characters(leaf, b.Call(RuntimeRefs.String.Substring, image, Bytes(at), I(leaf.ByteWidth)));
+        var chars = Characters(leaf, b.Call(RuntimeRefs.String.Substring_Int32_Int32, image, Bytes(at), I(leaf.ByteWidth)));
         switch (type.Kind)
         {
             case HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec:

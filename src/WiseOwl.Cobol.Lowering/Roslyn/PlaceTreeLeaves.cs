@@ -165,7 +165,7 @@ internal sealed partial class PlaceTree
             var k = _b.Load(_b.LocalAt(occurrence));
             var from = _b.Binary(BinaryOp.Multiply, _b.Binary(BinaryOp.Subtract, k, _b.Constant(Int, 1)), _b.Constant(Int, bits));
             statements.Add(_b.For([_b.LocalDecl(occurrence, _b.Constant(Int, 1))], _b.Binary(BinaryOp.LessOrEqual, k, _b.Constant(Int, filler.Gaps)), _b.PostIncrement(occurrence),
-                _b.Block(Write(FillerGap(cur, filler, CSharpLocal.Position(occurrence.Name)).ToPlace(), _b.Call(RuntimeRefs.String.Substring, slot, from, _b.Constant(Int, bits))))));
+                _b.Block(Write(FillerGap(cur, filler, CSharpLocal.Position(occurrence.Name)).ToPlace(), _b.Call(RuntimeRefs.String.Substring_Int32_Int32, slot, from, _b.Constant(Int, bits))))));
         }
         return statements.ToImmutable();
     }

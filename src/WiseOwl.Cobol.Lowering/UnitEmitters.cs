@@ -42,7 +42,7 @@ internal sealed class UnitEmitters
     public InitializeEmitter Initialize { get; }
     public ValidateEmitter Validate { get; }
     public CorrespondingEmitter Corresponding { get; }
-    public CharacterOperands Characters { get; }
+    public OperandCharacters Characters { get; }
     public InspectEmitter Inspect { get; }
     public StringEmitter Strings { get; }
     public PtrEmitter Ptr { get; }
@@ -63,13 +63,14 @@ internal sealed class UnitEmitters
     public UnitEmitters(CodeWriter w, DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
         DispatchState dispatchState, EcState ecState, OoEmitter oo,
         Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
-        IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null)
+        IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
+        IReadOnlyList<DataItem>? classRegisters = null)
     {
         Places = places;
         var containerUnits = containers.ToArray();
         Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,
-                TreeEmission.ProfileOwners(data, selfType, containerUnits), referenceBridges ?? new HashSet<string>(), OoEmitter.CellBackingBridges(data), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], OoEmitter.PointerFieldStatics(data)), unitType);
+                TreeEmission.ProfileOwners(data, selfType, containerUnits, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), OoEmitter.CellBackingBridges(data), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], OoEmitter.PointerFieldStatics(data)), unitType);
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);
@@ -89,7 +90,7 @@ internal sealed class UnitEmitters
         Evaluate = new EvaluateEmitter(Ctx, Cond, Statements, Debug, dispatchState);
         Initialize = new InitializeEmitter(Ctx, Move, Debug, dispatchState);
         Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, Ec, Statements);
-        Characters = new CharacterOperands(Ctx, Num);
+        Characters = new OperandCharacters(Num);
         Inspect = new InspectEmitter(Ctx, Num, Arith, Characters);
         Strings = new StringEmitter(Ctx, Num, Arith, Ec, Move, Brackets, Statements, Characters);
         Set = new SetEmitter(Ctx, Num, Arith, Ptr, Move, Brackets, Debug);

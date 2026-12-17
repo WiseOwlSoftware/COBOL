@@ -278,6 +278,9 @@ internal static class ConstantHoles
             case Constant { Value: long v }: return v < 0 ? $"({v.ToString(CultureInfo.InvariantCulture)}L)" : $"{v.ToString(CultureInfo.InvariantCulture)}L";
             case Constant { Value: int v }: return v < 0 ? $"({v.ToString(CultureInfo.InvariantCulture)})" : v.ToString(CultureInfo.InvariantCulture);
             case Constant { Value: bool v }: return v ? "true" : "false";
+            case Constant { Value: char v }: return CSharpLiteral.Format(v, quote: true);
+            case New { Ctor.DeclaringType: PrimitiveType { Kind: Primitive.String }, Args: [Constant { Value: char fill }, Constant { Value: int count }] }:
+                return $"new string({CSharpLiteral.Format(fill, quote: true)}, {count.ToString(CultureInfo.InvariantCulture)})";   // a figurative constant's one occurrence (§2023:8.3.3.6.4)
             case Constant { Value: string v }: return CSharpLiteral.Format(v, quote: true);
             case Conversion { Operand: { Type: PrimitiveType { Kind: Primitive.Int64 or Primitive.Int32 } } widened, To: PrimitiveType { Kind: Primitive.Int128 }, Kind: ConversionKind.UserDefined }:
                 return Expand(widened);   // a long entering an Int128 parameter folds as the long it is, as the text the call used to be

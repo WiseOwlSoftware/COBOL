@@ -192,8 +192,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     {
         var b = B;
         if (literal is not null) return b.Constant(Text, literal);
-        var value = CharacterOperandDoors.AsString(b, num, dynamic ?? throw new InvalidOperationException("internal: an activation names its program by neither a literal nor an identifier"),
-            deSign: false, category: null);
+        var value = new OperandCharacters(num).AsString(dynamic ?? throw new InvalidOperationException("internal: an activation names its program by neither a literal nor an identifier"));
         int level = ctx.Data.DialectLevel;
         return CobolNames.HasEditionSpelling(level) ? b.Call(RuntimeRefs.ExternalizedNames.FormInEdition, null, value, b.Constant(Int, level)) : value;
     }

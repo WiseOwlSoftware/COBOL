@@ -28,12 +28,12 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// A binary64 result keeps the image a floating-point item has, and a call the binder FOLDED into a literal shows as that
 /// literal when GnuCOBOL folds the same call (<see cref="FunctionDeviceForm.Literal"/>: LENGTH, BYTE-LENGTH) and as the value
 /// of the call it replaced otherwise (the ALGEBRAIC family).
-/// <para>⛔ DISPLAY ONLY, like <see cref="DisplayDeviceText.Of"/> that asks it: <see cref="OperandText.AsString"/> serves MOVE, STRING
+/// <para>⛔ DISPLAY ONLY, like <see cref="OperandCharacters.DeviceImage"/> that asks it: <see cref="OperandCharacters.AsString"/> serves MOVE, STRING
 /// and the comparisons, whose text §2023:14.9.25.4 GR6 fixes, and keeps DOC-A.1-92's literal form there.</para>
 /// <para>The arguments are evaluated ONCE: a selecting function builds one <c>FunctionValueField</c> per argument (its value and
 /// its description) and the runtime picks, so a nested function, a RANDOM argument and a table(ALL) are each read a single time.</para>
 /// </summary>
-internal sealed partial class FunctionDeviceText(NumericRenderer num)
+internal sealed class FunctionDeviceText(NumericRenderer num)
 {
     /// <summary>The C# string expression DISPLAY evaluates for <paramref name="op"/> when it is a numeric function's returned value
     /// (a call, the binder's run-time LENGTH sum, or a folded call GnuCOBOL does not fold), else null.</summary>

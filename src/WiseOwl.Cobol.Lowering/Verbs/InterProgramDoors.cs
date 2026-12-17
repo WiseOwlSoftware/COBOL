@@ -16,7 +16,6 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </summary>
 internal static class InterProgramDoors
 {
-    private static readonly PrimitiveType StringType = new(Primitive.String);
 
     /// <summary>The value at <paramref name="place"/>: <see cref="PlaceTree"/>'s read, or the text <see cref="PlaceRenderer.Read"/> keeps for a place the tree states none for.</summary>
     public static EmitExpr Read(TreeEmission tree, Place place)
@@ -57,9 +56,6 @@ internal static class InterProgramDoors
         var statements = StatementDoor.Capture(w, b, () => w.Line($"{field} = {EmitHole.Text(value)};"));
         return statements is [var one] ? one : b.Block(statements);
     }
-
-    /// <summary>The characters of an item that names a unit (§2023:8.4.3.12.4 GR1 a, §2023:8.4.3.13.4 GR1 a) where <see cref="PlaceTree"/> builds none: <see cref="OperandText.FieldImage"/>.</summary>
-    public static EmitExpr FieldImage(EmitBuilder b, Place name) => b.Text(OperandText.FieldImage(name), StringType);
 
     /// <summary>A value another family still renders as C# text (a MOVE's record, a group move's sender, a boolean value, an activated element's formal carrier), as a hole
     /// of <paramref name="type"/> in the activation's tree.</summary>

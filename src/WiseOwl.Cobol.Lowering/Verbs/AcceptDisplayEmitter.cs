@@ -46,26 +46,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // argument cannot answer "what are this group's characters" differently.
         // A fixed-point numeric item is DISPLAY's GR1 device conversion, in the form the compilation selected
         // (--numeric-display DOC-A.1-56); every other operand is the transfer reader's, as above.
-        // The statement is nodes when every operand is a shape DisplayNodes builds (kb/Work PB6892), and this text otherwise; the option is read
-        // here, once, and handed to both paths.
-        if (DisplayNodes.TryBuild(ctx, num, d, ctx.NumericDisplay, num.UnitDecimalPointIsComma, out var node))
-        {
-            ctx.Writer.Node(node);
-            return;
-        }
-        DisplayText(d);
-    }
-
-    /// <summary>⛔ DISPLAY'S DOOR (kb/Work PB6906 decision 9, PB6939): the statement as text, for an operand <see cref="DisplayNodes"/> does not build (an operand whose
-    /// characters only the unconverted expression, intrinsic-function and place families still write: a computed operand, a reference modification, a view, a numeric
-    /// function's returned value). It records the <see cref="UnconvertedStatements"/> hatch, which admission declines by this site; it belongs to no family until those
-    /// producers convert (<see cref="EmitFamilies.Doors"/>).</summary>
-    private void DisplayText(BoundDisplay d)
-    {
-        var parts = d.Operands.Select(o => DisplayDeviceText.Of(o, num, ctx.NumericDisplay, "DISPLAY of")).ToList();
-        string image = parts.Count == 0 ? "\"\"" : string.Join(" + ", parts);
-        string sink = d.ToStdErr ? "global::System.Console.Error" : "global::System.Console";
-        ctx.Writer.Line(d.NoAdvancing ? $"{sink}.Write({image});" : $"{sink}.WriteLine({image});");
+        ctx.Writer.Node(DisplayNodes.Build(num, d, ctx.NumericDisplay));
     }
 
     /// <summary>ACCEPT (ISO §2023:14.9.1). Format 1 (device) is the GR1–GR4 transfer: 80-character card-image records

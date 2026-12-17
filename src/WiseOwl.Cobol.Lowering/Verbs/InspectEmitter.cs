@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
 /// <summary>The INSPECT verb emitter: the statement as emit-tree nodes of the <see cref="EmitFamily.StringHandling"/> family (DESIGN-emit-tree.md section 4), built from
-/// <see cref="CharacterOperands"/> for every operand, <see cref="PlaceTree"/> for the store and <c>RuntimeRefs</c> for every runtime call. A phrase body or a store another
+/// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.22.4 GR4), <see cref="PlaceTree"/> for the store and <c>RuntimeRefs</c> for every runtime call. A phrase body or a store another
 /// emitter still writes as text enters through <see cref="StatementDoor"/> and <see cref="StringHandlingDoors"/>.</summary>
-internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, CharacterOperands chars)
+internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, OperandCharacters chars)
 {
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -41,7 +41,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     public void Emit(BoundInspect statement)
     {
         var w = ctx.Writer;
-        var b = chars.Builder;
+        var b = ctx.NodeBuilder;
         using var family = b.Family(EmitFamily.StringHandling);
         // ⛔ GR6 — ITEM IDENTIFICATION IS THE FIRST OPERATION, AND IT IS DONE ONCE: the binder identified every operand's
         // subscripts / reference modifier, left to right, in the BoundIdentify step that precedes this statement, so the statement
@@ -51,7 +51,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         var img = b.NewLocal($"__ins{id}", Text);
         // identifier-1 is read as its character image whatever its SHAPE — a field, or (Format 1 only) a
         // function-identifier. The STORE below is what the shape constrains.
-        var readImage = chars.OfItem(ins.Target, deSign: true);
+        var readImage = chars.AsItemCharacters(ins.Target, deSign: true);
         w.Node(b.LocalDecl(img, readImage));
         // ⛔ GR2 — a ZERO-LENGTH identifier-1 (a dynamic-length item at length 0, an occurs-depending group at count
         // 0, a function returning a zero-length value — §2023:8.5.4) leaves identifier-1 AND identifier-2 unchanged and
@@ -85,7 +85,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         EmitExpr Once(BoundOperand? op)
         {
             if (op is null) return b.Constant(Text, null);
-            var read = chars.OfItem(op, deSign: true, cat);
+            var read = chars.AsItemCharacters(op, deSign: true, cat);
             if (op is BoundFieldOperand || !ItemIdentification.IdentifiesAtRunTime(op)) return read;
             var local = b.NewLocal($"__insOp{id}_{onceCount++}", Text);
             w.Node(b.LocalDecl(local, read));

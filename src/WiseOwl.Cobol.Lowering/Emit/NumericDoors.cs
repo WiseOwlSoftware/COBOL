@@ -87,5 +87,5 @@ internal static class NumericDoors
     public static EmitExpr CurrentRecord(BoundCurrentRecord n) => Text(RecordAreaImage.CurrentRecord(n), Str);
 
     /// <summary>The characters of an operand an alphanumeric read decodes (<see cref="OperandText.AsString"/>).</summary>
-    public static EmitExpr OperandString(BoundOperand operand, NumericRenderer num) => Text(OperandText.AsString(operand, num), Str);
+    public static EmitExpr OperandString(BoundOperand operand, NumericRenderer num) => new OperandCharacters(num).AsString(operand);
 }

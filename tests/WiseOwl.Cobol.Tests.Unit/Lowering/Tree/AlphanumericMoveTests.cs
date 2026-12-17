@@ -116,7 +116,7 @@ public sealed class AlphanumericMoveTests
     public void TheOtherMoves_KeepTheirText()
     {
         var (_, printed) = Lower();
-        Assert.Contains("B = CobolString.Store(CobolNum.FormatUnsignedDisplay(N, 3), 8);", printed, StringComparison.Ordinal);
+        Assert.Contains("B = CobolString.Store(CobolNum.FormatUnsignedDisplay((Int128)(N), 3), 8);", printed, StringComparison.Ordinal);
         Assert.Contains("G.FromImage(CobolString.Store(A, 2));", printed, StringComparison.Ordinal);
         Assert.Contains("B = CobolString.Store(G.AsImage(), 8);", printed, StringComparison.Ordinal);
     }

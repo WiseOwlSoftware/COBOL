@@ -111,7 +111,7 @@ public sealed class DisplayNodesTests
             "global::System.Console.Write(CobolNum.DisplayDecimal((Int128)(S), _P_",
             "global::System.Console.Error.WriteLine(X + E + CobolBool.Sending(B) + CobolFloat.Display(F));",
             "global::System.Console.WriteLine(new string(' ', 1) + \"*\" + \"42\");",
-            "global::System.Console.WriteLine(CobolNum.DeviceFunctionText((Int128)(999L), 0, false));",
+            "global::System.Console.WriteLine(\"000000999\");",   // CobolNum.DeviceFunctionText(999, 0, false), evaluated at compile time (ConstantFold)
             "global::System.Console.WriteLine(G.AsImage());",
             "global::System.Console.WriteLine(NG.AsNat());",
             "global::System.Console.WriteLine(OG.AsImage().Substring(0, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(OG.OC, _P_",

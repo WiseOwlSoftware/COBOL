@@ -31,16 +31,17 @@ internal static class ConditionDoors
     /// <summary>A boolean expression an unconverted producer wrote.</summary>
     public static EmitExpr BoolText(string text) => Text(text, Bool);
 
-    /// <summary>An operand's character image (<see cref="OperandText.AsString"/>), a string.</summary>
+    /// <summary>An operand's character image (<see cref="OperandCharacters.AsString"/>), a string.</summary>
     public static EmitExpr OperandString(BoundOperand op, NumericRenderer num, bool deSign = false, SendingRef sending = SendingRef.Normal) =>
-        Text(OperandText.AsString(op, num, deSign, sending), Str);
+        new OperandCharacters(num).AsString(op, deSign, sending);
 
     /// <summary>⛔ THE CHARACTER IMAGE OF AN OPERAND OF A CHARACTER COMPARISON (§1985:VI.6.3.1.1.2 GR1, §2023:8.8.4.2.5): the sending image, except at --std 85 where the numeric operand is the temporary
-    /// <see cref="OperandText.AsComparisonTemporary1985"/> states. A numeric literal is its digits whatever <paramref name="deSign"/> says (§1985:IV.4.2.2.2.2 GR4).</summary>
+    /// <see cref="OperandCharacters.AsComparisonTemporary1985"/> states. A numeric literal is its digits whatever <paramref name="deSign"/> says (§1985:IV.4.2.2.2.2 GR4).</summary>
     public static EmitExpr ComparisonString(BoundOperand op, NumericRenderer num, bool deSign, int dialectLevel)
     {
         deSign |= op is BoundNumericLiteral;
-        return Text(dialectLevel < 2002 ? OperandText.AsComparisonTemporary1985(op, num, deSign) : OperandText.AsString(op, num, deSign), Str);
+        var chars = new OperandCharacters(num);
+        return dialectLevel < 2002 ? chars.AsComparisonTemporary1985(op, deSign) : chars.AsString(op, deSign);
     }
 
     /// <summary>A place's read, typed <paramref name="type"/> (a reference, a pointer or a tag carrier; <c>object</c> for an identity comparison).</summary>
@@ -49,8 +50,8 @@ internal static class ConditionDoors
     /// <summary>A place's read as the characters of a boolean item or an image (a string).</summary>
     public static EmitExpr PlaceImage(Place p) => Text(PlaceRenderer.Read(p), Str);
 
-    /// <summary>A boolean (bit) group's boolean image or an elementary boolean item's read (<see cref="OperandText.FieldImage"/>, <see cref="PlaceRenderer.Read"/>).</summary>
-    public static EmitExpr BooleanItemRead(Place p) => p.Item.IsAsIfElementary ? Text(OperandText.FieldImage(p), Str) : PlaceImage(p);
+    /// <summary>A boolean (bit) group's boolean image or an elementary boolean item's read (<see cref="OperandCharacters.FieldImage"/>, <see cref="PlaceRenderer.Read"/>).</summary>
+    public static EmitExpr BooleanItemRead(NumericRenderer num, Place p) => p.Item.IsAsIfElementary ? new OperandCharacters(num).FieldImage(p) : PlaceImage(p);
 
     /// <summary>The place's read in the type its item's carrier has (a float's own <c>float</c> or <c>double</c>, a numeric image's string).</summary>
     public static EmitExpr CarrierRead(Place p) => NumericDoors.PlaceRead(p);

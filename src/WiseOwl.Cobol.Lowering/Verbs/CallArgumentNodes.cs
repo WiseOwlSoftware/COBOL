@@ -182,7 +182,7 @@ internal sealed partial class CallEmitter
             // ⛔ A CHARACTER-VALUED INTRINSIC FUNCTION-IDENTIFIER CROSSES ON THE STRING CHANNEL: §2023:15.4 puts the returned value in "a temporary elementary data item" of the
             // function's category, so it crosses exactly as a nonnumeric literal of that category does — and into a KNOWN GROUP formal as GR4's unconverted move.
             case BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } } sc:
-                return NewArg(a.Mode, Cell(Text, GroupFormal(a) is not null ? GroupMoveSender(sc) : CharacterOperandDoors.AsString(b, num, sc, deSign: false, category: null)));
+                return NewArg(a.Mode, Cell(Text, GroupFormal(a) is not null ? GroupMoveSender(sc) : new OperandCharacters(num).AsString(sc)));
             // ⛔ A NUMERIC FUNCTION'S VALUE INTO A KNOWN PLAIN-GROUP FORMAL IS GR4's UNCONVERTED MOVE: the digits of its value through the one group-move sender.
             case BoundComputedOperand { IsNumericFunctionValue: true } nf when GroupFormal(a) is not null:
                 return NewArg(a.Mode, Cell(Text, GroupMoveSender(nf)));
@@ -389,7 +389,7 @@ internal sealed partial class CallEmitter
         EmitExpr? description = a.Description is not { } d ? null
             : a.Place is RefModPlace slice
                 ? b.CloneWith(ActivationDescriptionTree.Of(d), b.PropertyInit(RuntimeRefs.ActivationDescription.Positions,
-                    b.Call(RuntimeRefs.String.get_Length, InterProgramDoors.FieldImage(b, slice))))
+                    b.Call(RuntimeRefs.String.get_Length, new OperandCharacters(num).FieldImage(slice))))
                 : ActivationDescriptionTree.Of(d);
         return Described(b, built, length, description);
     }
@@ -454,7 +454,7 @@ internal sealed partial class CallEmitter
     private EmitExpr ElementarySending(BoundOperand op)
     {
         var b = B;
-        var chars = CharacterOperandDoors.AsString(b, num, op, deSign: true, category: null);
+        var chars = new OperandCharacters(num).AsString(op, deSign: true);
         var image = StorageImage.IfDiffers(op, num, "CALL argument") is { } text ? InterProgramDoors.Text(b, text, Text) : null;
         bool numeric = op switch
         {
@@ -542,14 +542,14 @@ internal sealed partial class CallEmitter
         var tree = Tree;
         var b = tree.Builder;
         var places = tree.Places;
-        if (p is RefModPlace slice) return InterProgramDoors.FieldImage(b, slice);
+        if (p is RefModPlace slice) return new OperandCharacters(num).FieldImage(slice);
         if (IsAsIfGroupCrossing(p))
             return PlaceTree.TryBuild(() => places.SendingGroupValue(FullAllocation(p)), out var value) ? value
                 : InterProgramDoors.Text(b, PlaceRenderer.SendingGroupValue(FullAllocation(p)), Text);
         if (p.Item.IsGroup)
             return PlaceTree.TryBuild(() => places.GroupImage(p, transfer: false), out var image) ? image : InterProgramDoors.Text(b, PlaceRenderer.GroupImage(p), Text);
         if (IsImageCarriedNumeric(p)) return InterProgramDoors.Read(tree, p);
-        return InterProgramDoors.FieldImage(b, p);
+        return new OperandCharacters(num).FieldImage(p);
     }
 
     /// <summary>⛔ THE BY CONTENT READ of a character-image argument — <see cref="BoundaryImage"/>, except that an OCCURS DEPENDING group sends only its current extent

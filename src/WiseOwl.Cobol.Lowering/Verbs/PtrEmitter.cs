@@ -102,7 +102,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// literal, or "the content of the data item referenced by identifier-1", formed in the compiled program's edition spelling (<c>ExternalizedNames.FormInEdition</c>; at 2023 the
     /// content as it is), as a literal naming the same program is. The content is the item's characters, never its typed read: SR1 admits an alphanumeric or national GROUP item
     /// (§2023:8.5.2.1), whose value is its characters (<see cref="PlaceTree.SendingGroupValue"/>, §2023:13.18.29.4 GR2b and GR3); a reference-modified item's slice is its read
-    /// (§2023:8.4.3.3.4 GR6), an elementary item held in its own string field its read, and an item stored as its image the image (<see cref="InterProgramDoors.FieldImage"/>).</summary>
+    /// (§2023:8.4.3.3.4 GR6), an elementary item held in its own string field its read, and an item stored as its image the image (<see cref="OperandCharacters.FieldImage"/>).</summary>
     private EmitExpr UnitName(string? literal, Place? place)
     {
         var b = B;
@@ -115,7 +115,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             { Item.IsGroup: true } group => PlaceTree.TryBuild(() => places.SendingGroupValue(group), out var value) ? value : null,
             _ => AlphanumericMove.HoldsItsCharacters(name) && places.TryRead(name, out var read) ? read : null,
         };
-        if (characters is not { Type: PrimitiveType { Kind: Primitive.String } }) characters = InterProgramDoors.FieldImage(b, name);
+        if (characters is not { Type: PrimitiveType { Kind: Primitive.String } }) characters = new OperandCharacters(num).FieldImage(name);
         int level = ctx.Data.DialectLevel;
         return CobolNames.HasEditionSpelling(level) ? b.Call(RuntimeRefs.ExternalizedNames.FormInEdition, null, characters, b.Constant(Int, level)) : characters;
     }
