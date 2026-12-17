@@ -15,6 +15,16 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </summary>
 internal sealed class TreeEmission
 {
+    private static readonly AsyncLocal<TreeEmission?> s_current = new();
+
+    /// <summary>⛔ THE TREE OF THE UNIT BEING EMITTED (<c>ProgramEmitter.Current</c>'s), for the text renderers that have no <see cref="EmitContext"/> to read it from:
+    /// <c>PlaceRenderer.Read</c> answers a hole of the node its <see cref="Places"/> builds. Temporary, like the holes: it dies with the last text renderer at the switchover.</summary>
+    public static TreeEmission? Current
+    {
+        get => s_current.Value;
+        set => s_current.Value = value;
+    }
+
     /// <summary>The qualified name of the program class the unit's code stands in.</summary>
     public string SelfType { get; }
 
@@ -37,13 +47,14 @@ internal sealed class TreeEmission
     /// property over its cell, never a field.</param>
     /// <param name="cellProperties">The cells of the unit's cell-backed classes that are properties, each to whether it is static (<c>OoEmitter.CellProperties</c>).</param>
     /// <param name="containerClasses">The qualified names of the unit's containing programs' classes, nearest first (<see cref="PlaceTree"/>'s walk out of a contained program).</param>
+    /// <param name="pointerFields">The implicit data-address pointer of each BASED item of the unit, each to whether it is static (<c>OoEmitter.PointerFieldStatics</c>).</param>
     public TreeEmission(string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, IReadOnlyDictionary<string, string> profileOwners,
-        IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges, IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses)
+        IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges, IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
     {
         SelfType = selfType;
         Builder = new EmitBuilder();
         Self = new ModuleType(selfType);
-        Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells, profileOwners, referenceBridges, cellBridges, cellProperties, containerClasses);
+        Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells, profileOwners, referenceBridges, cellBridges, cellProperties, containerClasses, pointerFields);
     }
 
     /// <summary>⛔ THE CLASS THAT DECLARES EACH <c>NumProfile</c> A UNIT'S CODE MAY NAME: every profile of the unit's own data (<c>RecordStructEmitter.ProfiledItems</c>, the one

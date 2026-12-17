@@ -59,13 +59,13 @@ internal sealed class UnitEmitters
     public UnitEmitters(CodeWriter w, DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
         DispatchState dispatchState, EcState ecState, OoEmitter oo,
         Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
-        IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null)
+        IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null)
     {
         Places = places;
         var containerUnits = containers.ToArray();
         Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.StaticRootFields, data.StorageTier.StaticIndexCells,
-                TreeEmission.ProfileOwners(data, selfType, containerUnits), referenceBridges ?? new HashSet<string>(), OoEmitter.CellBackingBridges(data), OoEmitter.CellProperties(data), [.. containerUnits.Select(c => c.Class)]), unitType);
+                TreeEmission.ProfileOwners(data, selfType, containerUnits), referenceBridges ?? new HashSet<string>(), OoEmitter.CellBackingBridges(data), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], OoEmitter.PointerFieldStatics(data)), unitType);
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);
@@ -99,5 +99,14 @@ internal sealed class UnitEmitters
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);   // SEARCH with EC-RANGE checking and no AT END dispatches via EcEmitter.EcDispatchExpr (CA36)
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportWriter, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
+    }
+
+    /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="OoEmitter.CellProperties"/>) and the by-value bridges over a
+    /// containing program's cells, which are instance properties (<c>ProgramClassEmitter.CellBridges</c>).</summary>
+    private static IReadOnlyDictionary<string, bool> CellProperties(DataBindResult data, IReadOnlySet<string>? cellBridges)
+    {
+        var properties = new Dictionary<string, bool>(OoEmitter.CellProperties(data), StringComparer.Ordinal);
+        foreach (var bridge in cellBridges ?? new HashSet<string>()) properties[bridge] = false;
+        return properties;
     }
 }
