@@ -62,15 +62,16 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
         il.Emit(IlOp.Newobj, refs.DelegateConstructor(lambda.DelegateType));
     }
 
-    /// <summary>Define the class of the environment <paramref name="declaration"/> states, made where <paramref name="enclosing"/> (or no environment) is in scope.</summary>
-    public IlEnvironment DefineEnvironment(DisplayClassDecl declaration, IlEnvironment? enclosing)
+    /// <summary>Define the class of the environment <paramref name="id"/>, which holds <paramref name="variables"/> (and <c>this</c> when <paramref name="capturesThis"/>), made where
+    /// <paramref name="enclosing"/> (or no environment) is in scope: a <see cref="DisplayClassDecl"/>'s, or a for's (<see cref="For.Environment"/>).</summary>
+    public IlEnvironment DefineEnvironment(int id, IEnumerable<Local> variables, bool capturesThis, IlEnvironment? enclosing)
     {
         IlTypeDef environment = type.DefineNestedType($"<>c__DisplayClass{_environments++}", TypeAttributes.NestedPrivate | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit,
             refs.Type(new PrimitiveType(Primitive.Object)));
         var fields = new Dictionary<int, IlFieldDef>();
-        foreach (Local variable in declaration.Fields.Concat(declaration.Parameters.Select(p => p.Variable)))
+        foreach (Local variable in variables)
             fields.Add(variable.Id, environment.DefineField(variable.Name, FieldAttributes.Public, refs.Type(variable.Type)));
-        IlFieldDef? self = declaration.CapturesThis ? environment.DefineField("<>4__this", FieldAttributes.Public, type) : null;
+        IlFieldDef? self = capturesThis ? environment.DefineField("<>4__this", FieldAttributes.Public, type) : null;
         IlFieldDef? outer = enclosing is null ? null : environment.DefineField("CS$<>8__locals" + enclosing.Depth, FieldAttributes.Public, enclosing.Type);
         var signature = new IlMethodSignature(true, refs.Type(new PrimitiveType(Primitive.Void)), []);
         IlMethodDef constructor = environment.DefineMethod(ConstructorDecl.MetadataName,
@@ -80,7 +81,7 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
             printer.Builder.EmitArgument(IlOp.Ldarg, 0);
             printer.Builder.Emit(IlOp.Call, refs.Imports.Method(RuntimeMembers.Object.New));
         });
-        return new IlEnvironment(declaration.Id, environment, constructor, fields, self, outer, enclosing);
+        return new IlEnvironment(id, environment, constructor, fields, self, outer, enclosing);
     }
 
     private IlMethodDef DefineLambda(IlTypeDef owner, Lambda lambda, string name, bool isStatic, IlEnvironment? environment)

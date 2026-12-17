@@ -208,8 +208,27 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public bool Visit(For n)
     {
-        if (n.Environment is not null) throw Unprinted(n);   // a closure environment is not printed yet (DisplayClassDecl)
+        if (n.Environment is { } id)
+        {
+            // the loop's variables are one variable for the whole loop (ECMA-334 §13.9.4), fields of an environment made at the for's entry, as C# makes it
+            IlEnvironment environment = OpenEnvironment(id, n.Init.Select(i => i.Local), !_isStatic && Closures.CapturesThis(id, n.Body));
+            foreach (var init in n.Init)
+                if (init.Init is { } value)
+                {
+                    PushEnvironment(id);
+                    Emit(value);
+                    _il.Emit(IlOp.Stfld, environment.Fields[init.Local.Id]);
+                }
+            bool loops = ForLoop(n);
+            CloseEnvironment(id);
+            return loops;
+        }
         foreach (var init in n.Init) Statement(init);
+        return ForLoop(n);
+    }
+
+    private bool ForLoop(For n)
+    {
         IlLabel test = _il.DefineLabel(), body = _il.DefineLabel();
         _il.Branch(IlOp.Br, test);
         _il.MarkLabel(body);
@@ -536,8 +555,24 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// its scope runs. A captured variable is a field of the instance (<see cref="CapturedPlace"/>).</summary>
     public bool Visit(DisplayClassDecl n)
     {
+        IlEnvironment environment = OpenEnvironment(n.Id, [.. n.Fields, .. n.Parameters.Select(p => p.Variable)], n.CapturesThis);
+        foreach (CapturedParameter parameter in n.Parameters)
+        {
+            PushEnvironment(n.Id);
+            _il.EmitArgument(IlOp.Ldarg, parameter.Index + (_isStatic ? 0 : 1));
+            _il.Emit(IlOp.Stfld, environment.Fields[parameter.Variable.Id]);
+        }
+        bool completes = Statement(n.Scope);
+        CloseEnvironment(n.Id);
+        return completes;
+    }
+
+    /// <summary>Make the instance of the environment <paramref name="id"/> where the statement that opens it stands, hold it in a local, and fill in the environment it was made in
+    /// and <c>this</c> when its lambdas capture it; the environment is in scope until <see cref="CloseEnvironment"/>.</summary>
+    private IlEnvironment OpenEnvironment(int id, IEnumerable<Local> variables, bool capturesThis)
+    {
         IlEnvironment? enclosing = _environmentScope.Count == 0 ? null : _environmentScope[^1];
-        IlEnvironment environment = _lambdas.DefineEnvironment(n, enclosing);
+        IlEnvironment environment = _lambdas.DefineEnvironment(id, variables, capturesThis, enclosing);
         IlLocal instance = _il.DeclareLocal(environment.Type);
         _il.Emit(IlOp.Newobj, environment.Constructor);
         _il.Emit(IlOp.Stloc, instance);
@@ -553,20 +588,17 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             PushThis();
             _il.Emit(IlOp.Stfld, self);
         }
-        foreach (CapturedParameter parameter in n.Parameters)
-        {
-            _il.Emit(IlOp.Ldloc, instance);
-            _il.EmitArgument(IlOp.Ldarg, parameter.Index + (_isStatic ? 0 : 1));
-            _il.Emit(IlOp.Stfld, environment.Fields[parameter.Variable.Id]);
-        }
-        _environments.Add(n.Id, environment);
-        _environmentLocals.Add(n.Id, instance);
+        _environments.Add(id, environment);
+        _environmentLocals.Add(id, instance);
         _environmentScope.Add(environment);
-        bool completes = Statement(n.Scope);
+        return environment;
+    }
+
+    private void CloseEnvironment(int id)
+    {
         _environmentScope.RemoveAt(_environmentScope.Count - 1);
-        _environmentLocals.Remove(n.Id);
-        _environments.Remove(n.Id);
-        return completes;
+        _environmentLocals.Remove(id);
+        _environments.Remove(id);
     }
 
     /// <summary>Push the instance of the environment <paramref name="id"/>: the local this body made it in, or argument 0 (the environment whose lambda this body is) followed
