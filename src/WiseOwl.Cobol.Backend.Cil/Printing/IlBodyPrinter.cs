@@ -449,13 +449,13 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _il.Emit(IlOp.Dup);
         _il.Branch(IlOp.Brtrue, isType);
         _il.Emit(IlOp.Pop);
-        _il.Emit(IlOp.Ldc_I4_0);
+        _il.Emit(IlOp.Ldc_I4, 0);
         _il.Branch(IlOp.Br, done);
         _il.MarkLabel(isType);
         if (clause.Variable is { } variable) _il.Emit(IlOp.Stloc, LocalOf(variable));
         else _il.Emit(IlOp.Pop);
         Emit(condition);
-        _il.Emit(IlOp.Ldc_I4_0);
+        _il.Emit(IlOp.Ldc_I4, 0);
         _il.Emit(IlOp.Cgt_Un);
         _il.MarkLabel(done);
         _il.Emit(IlOp.Endfilter);
