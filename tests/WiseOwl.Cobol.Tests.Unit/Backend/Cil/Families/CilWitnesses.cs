@@ -576,7 +576,7 @@ internal static class CilWitnesses
             END-STRING
             DISPLAY S
             STOP RUN.
-        """), "§2023:14.9.43.4 GR3a, GR3b, GR7, GR8, GR9", "ABCDZZZZZZ\nPQCDZZZZZZ\nOVERFLOW\n0123\nFITS\nAB23\n") { NestedStatements = true };
+        """), "§2023:14.9.43.4 GR3a, GR3b, GR7, GR8, GR9", "ABCDZZZZZZ\nPQCDZZZZZZ\nOVERFLOW\n0123\nFITS\nAB23\n");
 
     /// <summary>UNSTRING (§2023:14.9.48.4): SRC <c>AB,CD,E</c> is examined from the leftmost position (GR11a) to the delimiter "," (GR11b); the characters examined, excluding the
     /// delimiter, move into the receiving area by the MOVE rules (GR11c), so R1 is <c>AB</c> space-filled to four positions; DELIMITER IN receives the delimiting character (GR11d),
@@ -612,7 +612,7 @@ internal static class CilWitnesses
             END-UNSTRING
             DISPLAY R1
             STOP RUN.
-        """), "§2023:14.9.48.4 GR11a, GR11b, GR11c, GR11d, GR11f, GR11g, GR15b, GR16", "AB  |CD  |E   |,|,\nFITS\nQ   \nOVERFLOW\nAB  \n") { NestedStatements = true };
+        """), "§2023:14.9.48.4 GR11a, GR11b, GR11c, GR11d, GR11f, GR11g, GR15b, GR16", "AB  |CD  |E   |,|,\nFITS\nQ   \nOVERFLOW\nAB  \n");
 
     /// <summary>UNSTRING with ALL and contiguous delimiters (§2023:14.9.48.4): with ALL "*", "one occurrence or two or more contiguous occurrences of literal-1 ... are treated as if they
     /// were only one occurrence" (GR7), so <c>A***B</c> gives R1 <c>A</c> and R2 <c>B</c>, space-filled. Without ALL, "when any examination encounters two contiguous delimiters, the
@@ -763,7 +763,7 @@ internal static class CilWitnesses
             END-PERFORM.
             DISPLAY I.
             STOP RUN.
-        """), "§2023:14.9.28.4 GR10, GR12, GR13", "1\n2\n3\n4\n") { NestedStatements = true };
+        """), "§2023:14.9.28.4 GR10, GR12, GR13", "1\n2\n3\n4\n");
 
     /// <summary>EVALUATE (the IfAndEvaluate family; its comparisons are the conditions family's). §2023:14.9.13.4 GR4: the WHEN phrases are processed left to right and the first satisfied is selected (GR5a),
     /// and the statement ends with its statements (GR5c); N is 2, so <c>TWO</c>; with no WHEN selected, WHEN OTHER (GR5b) selects <c>OTHER</c> (M is 9).</summary>
@@ -787,7 +787,7 @@ internal static class CilWitnesses
                 WHEN OTHER DISPLAY "OTHER"
             END-EVALUATE.
             STOP RUN.
-        """), "§2023:14.9.13.4 GR4, GR5", "TWO\nOTHER\n") { NestedStatements = true };
+        """), "§2023:14.9.13.4 GR4, GR5", "TWO\nOTHER\n");
 
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];

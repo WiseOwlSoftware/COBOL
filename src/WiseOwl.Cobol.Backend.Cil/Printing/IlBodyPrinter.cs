@@ -114,15 +114,17 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private void Resume()
     {
         _resume = false;
-        Point(_scopes.Peek());
+        Point(_scopes.Peek(), resumed: true);
     }
 
-    private void Point(StatementSpan span)
+    /// <summary>A sequence point of the statement at <paramref name="span"/>: its first spans the statement, a later one (<paramref name="resumed"/>, its code after a
+    /// statement nested in it) spans its verb (DESIGN-listing section 6.9).</summary>
+    private void Point(StatementSpan span, bool resumed = false)
     {
         IlDocument document = _document(span.File);
         _lastDocument = document;
-        // The span the binder recorded, its end column exclusive as the portable PDB records it (DESIGN-listing section 6.9).
-        (int endLine, int endColumn) = span.PointEnd;
+        // The span the binder recorded, its end column exclusive as the portable PDB records it.
+        (int endLine, int endColumn) = resumed ? span.ResumedPointEnd : span.PointEnd;
         _il.MarkSequencePoint(document, span.Line, span.Column, endLine, endColumn);
     }
 
