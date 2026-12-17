@@ -50,7 +50,7 @@ internal static class CilWitnesses
                    GOBACK.
 
         """, "§2023:14.9.11.4 GR1, §2023:14.9.25.4 GR6, §2023:14.9.2.4 GR1, §2023:14.9.18.4 GR3",
-        "HELLO WORLD\n000000000000000014+0006\n+0006\n") { Pending = [EmitFamily.Arithmetic] };
+        "HELLO WORLD\n000000000000000014+0006\n+0006\n") { Pending = [EmitFamily.PlaceAccess] };
 
     /// <summary>cil3: ADD 5 TO N forms 1003, further from zero than N's three digits permit: EC-SIZE-TRUNCATION
     /// (§2023:14.7.5), fatal, with checking not enabled, so the implementor defines the disposition (§2023:14.6.13.1.3 GR8):
@@ -79,7 +79,7 @@ internal static class CilWitnesses
                    DISPLAY "NOT REACHED".
 
         """, "§2023:14.7.5, §2023:14.6.13.1.3 GR8 (DOC-A.1-70), §2023:14.9.11.4 GR9, §2023:14.6.8.2, §2023:14.9.42.4 GR6",
-        "N=003 W=-12345678901234567890 x y\nNOADV!\n890\n") { Pending = [EmitFamily.Arithmetic] };
+        "N=003 W=-12345678901234567890 x y\nNOADV!\n890\n") { Pending = [EmitFamily.PlaceAccess] };
 
     private const string Cil5Source = """
                IDENTIFICATION DIVISION.
@@ -260,7 +260,7 @@ internal static class CilWitnesses
             ADD 1 2 3 TO A.
             DISPLAY A.
             STOP RUN.
-        """), "§2023:14.7.7 GR4, §2023:14.9.2.4 GR1", "03 12\n-092\n14\n09\n") { Pending = [EmitFamily.Arithmetic] };
+        """), "§2023:14.7.7 GR4, §2023:14.9.2.4 GR1", "03 12\n-092\n14\n09\n") { Pending = [EmitFamily.PlaceAccess] };
 
     /// <summary>ADD under COBOL 2002, the first edition whose unphrased size error is fatal, so the arm admits it
     /// (DialectBehavior.UnphrasedSizeErrorIsFatal): the initial evaluation is 2 + 3 = 5 (§2002:14.8.2.3 GR1), A 10 becomes
@@ -277,12 +277,122 @@ internal static class CilWitnesses
             ADD 2 3 TO A B.
             DISPLAY A " " B.
             STOP RUN.
-        """), "§2002:14.8.2.3 GR1", "15 +01\n") { Pending = [EmitFamily.Arithmetic] };
+        """), "§2002:14.8.2.3 GR1", "15 +01\n") { Pending = [EmitFamily.PlaceAccess] };
 
     /// <summary>ADD under COBOL 2014, by the 2014 text: the same program gives the same values (§2014:14.9.2.3 GR1):
     /// <c>15 +01</c>.</summary>
     public static readonly CilWitnessProgram AddAt2014 = new("add2014", 2014, AddAt2002.Source.Replace("ADD2002", "ADD2014", StringComparison.Ordinal),
-        "§2014:14.9.2.3 GR1", "15 +01\n") { Pending = [EmitFamily.Arithmetic] };
+        "§2014:14.9.2.3 GR1", "15 +01\n") { Pending = [EmitFamily.PlaceAccess] };
+
+    // ── The arithmetic statements: SIZE ERROR, REMAINDER, ROUNDED, COMPUTE ───────
+
+    /// <summary>ADD with both phrases. 998 + 5 = 1003 does not fit PIC 9(3): the size error condition exists, the resultant keeps 998 and control passes to the ON SIZE
+    /// ERROR imperative (§2023:14.7.5 GR8 rules 2 and 3), so <c>SE 998</c>; SUBTRACT 1 leaves 997, and 997 + 2 = 999 fits, so the NOT ON SIZE ERROR imperative runs after the store: <c>OK 999</c>.</summary>
+    public static readonly CilWitnessProgram AddSizeError = new("addsizeerror", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. ADDSIZEERROR.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9(3) VALUE 998.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            ADD 5 TO N
+                ON SIZE ERROR DISPLAY "SE " N
+                NOT ON SIZE ERROR DISPLAY "OK " N
+            END-ADD.
+            SUBTRACT 1 FROM N.
+            ADD 2 TO N
+                ON SIZE ERROR DISPLAY "SE " N
+                NOT ON SIZE ERROR DISPLAY "OK " N
+            END-ADD.
+            STOP RUN.
+        """), "§2023:14.7.5 GR8", "SE 998\nOK 999\n") { Pending = [EmitFamily.PlaceAccess, EmitFamily.Unconverted] };
+
+    /// <summary>DIVIDE ... REMAINDER. 17 / 5 stores the quotient 3 and the remainder 17 - (3 * 5) = 2 (§2023:14.9.12.4 GR6 c and GR7): <c>3 2</c>.</summary>
+    public static readonly CilWitnessProgram DivideRemainder = new("divremainder", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. DIVREMAINDER.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 Q PIC 9.
+        01 R PIC 9.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            DIVIDE 17 BY 5 GIVING Q REMAINDER R.
+            DISPLAY Q " " R.
+            STOP RUN.
+        """), "§2023:14.9.12.4 GR6c, §2023:14.9.12.4 GR7", "3 2\n");
+
+    /// <summary>A zero divisor is a size error before either store (§2023:14.7.5 GR8 rule 1): the quotient and the remainder keep their content and the ON SIZE ERROR imperative
+    /// runs: <c>SE 3 2</c>.</summary>
+    public static readonly CilWitnessProgram DivideByZeroRemainder = new("divzero", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. DIVZERO.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 Q PIC 9 VALUE 3.
+        01 R PIC 9 VALUE 2.
+        01 Z PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            DIVIDE 17 BY Z GIVING Q REMAINDER R
+                ON SIZE ERROR DISPLAY "SE " Q " " R
+            END-DIVIDE.
+            STOP RUN.
+        """), "§2023:14.7.5 GR8", "SE 3 2\n") { Pending = [EmitFamily.PlaceAccess, EmitFamily.Unconverted] };
+
+    /// <summary>COMPUTE with the phrase and literal operands only. 500 + 600 = 1100 does not fit PIC 999: R keeps 7 and the ON SIZE ERROR imperative runs (§2023:14.7.5 GR8 rules 2
+    /// and 3): <c>SE 007</c>.</summary>
+    public static readonly CilWitnessProgram ComputeSizeError = new("computesizeerror", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. COMPUTESIZEERROR.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 R PIC 999 VALUE 7.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            COMPUTE R = 500 + 600
+                ON SIZE ERROR DISPLAY "SE " R
+                NOT ON SIZE ERROR DISPLAY "OK " R
+            END-COMPUTE.
+            STOP RUN.
+        """), "§2023:14.7.5 GR8", "SE 007\n") { Pending = [EmitFamily.Unconverted] };
+
+    /// <summary>ROUNDED. 7 / 2 = 3.5 into PIC 9 with ROUNDED and no MODE takes the DEFAULT ROUNDED mode, NEAREST-AWAY-FROM-ZERO (§2023:14.7.4.3 GR1, §2023:11.9.6.3 GR2), so the
+    /// value two equally near is the one farther from zero: 4 (GR4). Without ROUNDED the store truncates (GR2): 3. NEAREST-EVEN takes 5 / 2 = 2.5 to the even 2 (GR5).</summary>
+    public static readonly CilWitnessProgram RoundedModes = new("roundedmodes", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. ROUNDEDMODES.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC 9.
+        01 B PIC 9.
+        01 C PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            COMPUTE A ROUNDED = 7 / 2.
+            COMPUTE B = 7 / 2.
+            COMPUTE C ROUNDED MODE IS NEAREST-EVEN = 5 / 2.
+            DISPLAY A " " B " " C.
+            STOP RUN.
+        """), "§2023:14.7.4.3 GR1, §2023:14.7.4.3 GR4, §2023:14.7.4.3 GR5, §2023:14.7.4.3 GR2", "4 3 2\n");
+
+    /// <summary>COMPUTE. The expression <c>2 + 3 * 4</c> is evaluated by the order of precedence, multiplication before addition: 14; <c>(2 + 3) * 4 ** 2</c> raises before it
+    /// multiplies: 5 * 16 = 80 (§2023:8.8.1.2 GR2).</summary>
+    public static readonly CilWitnessProgram ComputeExpressions = new("computeexpr", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. COMPUTEEXPR.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 R PIC 99.
+        01 S PIC 99.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            COMPUTE R = 2 + 3 * 4.
+            COMPUTE S = (2 + 3) * 4 ** 2.
+            DISPLAY R " " S.
+            STOP RUN.
+        """), "§2023:8.8.1.2 GR2", "14 80\n");
 
     // ── GOBACK before the end ────────────────────────────────────────────────────
 
@@ -390,5 +500,5 @@ internal static class CilWitnesses
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
-         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat];
+         AddAt2002, AddAt2014, AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat];
 }

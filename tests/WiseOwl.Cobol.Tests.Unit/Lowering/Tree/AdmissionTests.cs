@@ -110,7 +110,8 @@ public sealed class AdmissionTests
     [Fact]
     public void ARealLoweredProgram_IsDeclined_ByTheEmitterThatStillWritesItsText()
     {
-        EmitModule module = EmitTreeLoweringTests.Lowered();
+        // an ACCEPT is a statement whose emitter still writes its text (the family waits to be converted)
+        EmitModule module = EmitTreeLoweringTests.Lowered(EmitTreeLoweringTests.Source.Replace("ADD 1 TO N.", "ACCEPT N."));
         // auto stops at the first decline: the module header's unit, an empty block of the program shell, a family still unconverted
         AdmissionResult first = Admission.Decide(module, AdmissionPolicy.Auto);
         Assert.False(first.Admitted);
