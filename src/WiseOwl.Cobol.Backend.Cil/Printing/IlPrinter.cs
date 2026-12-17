@@ -93,6 +93,9 @@ internal static class IlPrinter
             {
                 TypeDeclKind.SealedClass => TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit,
                 TypeDeclKind.StaticClass => TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit,
+                // a record struct is a value type of sequential layout (ECMA-335 II.10.1.2), the layout C# gives a struct; the members C# synthesizes for a record
+                // (equality, ToString, the copy constructor) are no COBOL behavior, and no body names one
+                TypeDeclKind.RecordStruct => TypeAttributes.Sealed | TypeAttributes.SequentialLayout | TypeAttributes.BeforeFieldInit,
                 _ => throw new IlModelException($"the IL printer prints no {type.Kind} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)"),
             };
             TypeAttributes visibility = (outer, type.Visibility) switch
@@ -103,10 +106,11 @@ internal static class IlPrinter
                 (_, Visibility.Internal) => TypeAttributes.NestedAssembly,
                 _ => TypeAttributes.NestedPrivate,
             };
-            IlType objectType = refs.Imports.Type(RuntimeMembers.Types.Object);
+            bool isValueType = type.Kind == TypeDeclKind.RecordStruct;
+            IlType baseType = refs.Imports.Type(isValueType ? RuntimeMembers.Types.ValueType : RuntimeMembers.Types.Object);
             IlTypeDef def = outer is null
-                ? refs.Module.DefineType(refs.Namespace, type.Name, kind | visibility, objectType)
-                : outer.DefineNestedType(type.Name, kind | visibility, objectType);
+                ? refs.Module.DefineType(refs.Namespace, type.Name, kind | visibility, baseType, isValueType)
+                : outer.DefineNestedType(type.Name, kind | visibility, baseType, isValueType);
             string qualified = ModuleTypeKeys.Of(type, outerName.Length == 0 ? null : outerName);
             refs.Declare(qualified, type, def);
             made.Add((type, def));

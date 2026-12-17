@@ -234,6 +234,59 @@ internal static class CilWitnesses
             DISPLAY "NOT REACHED".
         """), "§1985:VI.6.19.4 GR4b, §1985:VI.6.24.4 GR1", "-007 007\n");
 
+    // ── Group records ─────────────────────────────────────────────────────────────
+
+    /// <summary>A group MOVE. A move whose operands are groups "is treated exactly as if it were an alphanumeric to alphanumeric elementary move, except that there is no conversion
+    /// of data from one form of internal representation to another" (§2023:14.9.25.4 GR4), so MOVE G TO H places G's four characters, <c>1234</c>, in H's four positions, and
+    /// MOVE H TO M places them in the alphanumeric item M, <c>1234</c> (§2023:14.9.11.4 GR1 transfers its content). MOVE 56 TO D changes H to <c>1256</c>.</summary>
+    public static readonly CilWitnessProgram GroupMove = new("groupmove", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. GROUPMOVE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 G.
+            05 A PIC 9(2) VALUE 12.
+            05 B PIC 9(2) VALUE 34.
+        01 H.
+            05 C PIC 9(2).
+            05 D PIC 9(2).
+        01 M PIC X(4).
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            MOVE G TO H.
+            MOVE H TO M.
+            DISPLAY M.
+            MOVE 56 TO D.
+            MOVE H TO M.
+            DISPLAY M.
+            STOP RUN.
+        """), "§2023:14.9.25.4 GR4; §2023:14.9.11.4 GR1", "1234\n1256\n");
+
+    /// <summary>A bit group and a national group in a MOVE. "Bit group items and national group items are treated as elementary items in the MOVE statement" (§2023:14.9.25.4 GR4,
+    /// NOTE 1), so MOVE BG TO BM is an elementary move of three boolean positions, <c>101</c>, and MOVE NG TO NM an elementary move of three national positions, <c>ABC</c>.</summary>
+    public static readonly CilWitnessProgram BitAndNationalGroups = new("bitnatgroups", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. BITNATGROUPS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 BG.
+            05 B1 PIC 1 USAGE BIT VALUE B"1".
+            05 B2 PIC 1 USAGE BIT VALUE B"0".
+            05 B3 PIC 1 USAGE BIT VALUE B"1".
+        01 BM PIC 1(3) USAGE BIT.
+        01 NG.
+            05 N1 PIC N(2) VALUE N"AB".
+            05 N2 PIC N(1) VALUE N"C".
+        01 NM PIC N(3).
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            MOVE BG TO BM.
+            DISPLAY BM.
+            MOVE NG TO NM.
+            DISPLAY NM.
+            STOP RUN.
+        """), "§2023:14.9.25.4 GR4, NOTE 1", "101\nABC\n");
+
     // ── ADD ───────────────────────────────────────────────────────────────────────
 
     /// <summary>ADD with a receiver that is also an operand: the initial evaluation is done once, before any receiver is
@@ -339,5 +392,5 @@ internal static class CilWitnesses
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
-         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue];
+         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, GroupMove, BitAndNationalGroups];
 }
