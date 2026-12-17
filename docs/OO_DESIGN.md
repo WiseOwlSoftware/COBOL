@@ -67,7 +67,7 @@ via `BinderContext.EnterMethodScope`; the class-unit and owner-class facts (`OoD
 per-binder configuration set by `OoDriver` at construction. P9's feature closes: ANY LENGTH §2023:13.18.2
 (all three unit-kind legs; `IsAnyLength` + the runtime-length store/LENGTH channels + the `CobolArgAdapt.Text`
 width −1 full-string mode; the RETURNING leg takes n from the INVOKE receiver through the
-method's trailing `__retLen` parameter, which `OoEmitter.OoSignatureOf` appends for exactly the methods whose RETURNING
+method's trailing `__retLen` parameter, which `OoSignatureNodes` appends for exactly the methods whose RETURNING
 item is ANY LENGTH: the class method, the interface member and the covariant adapter all read the one builder); the §2023:4.2.2 interface conformance leg proven
 (`oo_interface_conformance` + the 0828 lossy-projection negative); and the class-level ENVIRONMENT DIVISION
 scoping fixed (the DEVLOG-738 latent bug: a half's own env shadowed the class env; `oo_class_env` witnesses
@@ -220,7 +220,7 @@ shall be true in the invoked method" — and a C# `ref T` has no omitted state, 
 EVERY formal's, not only an OPTIONAL one's: §2023:8.8.4.8.4 GR1c makes omission transitive through a forwarded formal
 whatever the receiving formal's own phrase, exactly as the program ABI's null carrier is (the rejected
 alternative, a flag on OPTIONAL formals only, cannot carry that case). The flag is `OoFormal.OmittedFlag`
-(`__omittedN`, positional and outside every word-derived family, so no `__formal_` `ParamName` can collide); `OoSignatureOf` declares the pair and
+(`__omittedN`, positional and outside every word-derived family, so no `__formal_` `ParamName` can collide); `OoSignatureNodes` declares the pair and
 `OoArgPair` renders it at every caller — the typed INVOKE, the covariant adapter, the universal switch and the
 PROPERTY setter — so signature and argument lists cannot drift. In the body an omitted formal's carrier is a placeholder
 cell (an area formal's a blank cell whose pointer answers IsNull) and nothing is stored back; every REFERENCE to it (or to a subordinate) renders through
@@ -511,7 +511,7 @@ method's projected return type and `OoReturnConversion` casts at the `return` (e
 `ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance`). EMISSION: `public interface
 IFOO [: BASES]` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
 cross-unit CONTENT conversions qualify `{IFACE}._P_n`) + the prototypes' signatures through the ONE
-`OoSignatureOf` builder (shared with class methods and adapters — the no-drift rule); the instance base
+`OoSignatureNodes` builder (shared with class methods and adapters — the no-drift rule); the instance base
 list joins direct Implements (the closure arrives transitively at the C# level); the factory half takes
 FactoryImplements (the factory SINGLETON classes make factory IMPLEMENTS emittable, not validate-only).
 A REPEATED interface-name in either IMPLEMENTS clause is legal and absorbed into the set:

@@ -779,9 +779,46 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.Target is MethodRef && method.GenericArity != 0) Report(n, $"generic method '{method.Name}' is called without its type arguments");
         ModuleMethod(n, method);
         ReadOnlyThisCall(n, method, n.Receiver);
-        if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
+        if (n.IsBaseCall) BaseCall(n, method);
+        else if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
         Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams);
         return n.Type;
+    }
+
+    /// <summary>⛔ B17 (kb/Work PB7251 wave D): a base call (<see cref="Call.IsBaseCall"/>, C# <c>base.M(…)</c>) runs an instance method of a proper base class of the enclosing type on
+    /// <c>this</c>, never an abstract one (CS0205), and stands in the method's own body: in a lambda or a local function C# makes a hidden accessor method of the type for it, which no
+    /// printer of the tree makes.</summary>
+    private void BaseCall(Call n, MethodRef method)
+    {
+        if (n.Receiver is not { } receiver) return;   // the instance rule above reported it
+        Value(receiver);
+        if (receiver is not Load { Place: ThisPlace }) Report(n, $"B17: the base call of '{method.Name}' has a receiver other than this");
+        if (_isLambda || _inFunction is not null) Report(n, $"B17: the base call of '{method.Name}' stands in a lambda or a local function");
+        if (_selfType is null || !_types.TryGetValue(_selfType, out var self)) { Report(n, $"B17: the base call of '{method.Name}' stands in no declared type"); return; }
+        if (EmitDeclarationChecker.IsProperBase(_types, self, method.DeclaringType) == false)
+            Report(n, $"B17: the base call names '{method.Name}' of {T(method.DeclaringType)}, which is no base class of {_selfType}");
+        else if (ModuleDeclOf(method.DeclaringType) is { } decl && decl.Methods.Any(m => m.Name == method.Name && m.Slot == MethodSlot.Abstract))
+            Report(n, $"B17: the base call names the abstract method '{method.Name}' (CS0205)");
+    }
+
+    /// <summary>⛔ B18 (kb/Work PB7251 wave D): a <see cref="TypeOf"/> names a type that has a runtime type object of its own: no by-reference type, no nullable annotation (CS8639)
+    /// and no generic parameter, which the node set declares on no method a typeof stands in (<c>typeof(void)</c> is <c>System.Void</c>, as C# and ldtoken both give it).</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(TypeOf n)
+    {
+        if (n.Operand is ByRefType or NullableType or GenericParameter)
+            Report(n, $"B18: typeof names {T(n.Operand)}, which has no runtime type object of its own");
+        return n.Type;
+    }
+
+    /// <summary>A constructor's base call (<see cref="ConstructorDecl.Base"/>, rule D23): a constructor of the module type it names, or of a runtime class, and arguments positional
+    /// against it; this checker is the constructor's parameters' with no instance (a static shape of them), so an argument that reads <c>this</c> is refused (CS0027).</summary>
+    public void CheckBaseConstructorCall(BaseConstructorCall call)
+    {
+        _localScopes.Add([]);
+        _family = call.Origin;
+        ModuleCtor(call, call.Ctor);
+        Arguments(call, "the base constructor of " + T(call.Ctor.DeclaringType), call.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(call.Ctor.DeclaringType), [], call.Args, call.Ctor.IsParams);
+        _localScopes.RemoveAt(_localScopes.Count - 1);
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(New n)
@@ -1234,6 +1271,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             else if (n.Method.DeclaringType is not ModuleType declaring) Report(n, $"B5: the method group {n.Method.Name} is an instance method of {T(n.Method.DeclaringType)}, not of a module type");
             // an object class the OO emitter writes as text may declare the method virtual, which a delegate binds by ldvirtftn: the node binds by ldftn
             else if (_ooTypes.Contains(declaring.QualifiedName)) Report(n, $"B5: the method group {n.Method.Name} is an instance method of the object type {T(declaring)}, which may be virtual");
+            else if (ModuleDeclOf(declaring) is { } decl && decl.Methods.Any(m => m.Name == n.Method.Name && m.Slot != MethodSlot.Direct))
+                Report(n, $"B5: the method group {n.Method.Name} is a virtual slot of {T(declaring)}, which a delegate binds by ldvirtftn");
             else Instance(n, Value(receiver), n.Method.DeclaringType, $"the receiver of the method group {n.Method.Name}");
         }
         if (n.Method.GenericArity != 0) Report(n, $"B5: the method group {n.Method.Name} is generic");
@@ -1282,6 +1321,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         // an array is a System.Array (ECMA-335 I.8.9.1): its Clone, Length and the like are the base class's
         if (EmitTypeText.Unref(actual) is ArrayType && declaring is RuntimeType { Type: { Namespace: "System", Name: "Array" } }) return;
+        // a module class's instance is an instance of each class it derives from and each interface it implements (kb/Work PB7251 wave D: an OO class half calls the
+        // members it inherits, ECMA-335 III.4.2 callvirt on an object of a derived type); a class the module only names is Roslyn's to read
+        if (EmitTypeText.Unref(actual) is ModuleType && EmitDeclarationChecker.ConvertsByReference(_types, EmitTypeText.Unref(actual), declaring) != false) return;
         if (!EmitTypeText.Same(EmitTypeText.Unref(actual), declaring)) Report(at, $"{what} is {T(actual)}, expected {T(declaring)}");
     }
 

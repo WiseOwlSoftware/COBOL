@@ -133,6 +133,121 @@ public sealed class IlPrinterTests
         });
     }
 
+    /// <summary>Local functions (kb/Work PB7251 wave D; <see cref="LocalFunctionFrames"/>): each a method of the type, the locals they capture the fields of one frame each takes by
+    /// reference, as C# lays out a local function no delegate holds.</summary>
+    private static EmitModule LocalFunctions()
+    {
+        EmitExpr L(Local l) => new Load(new LocalPlace(l));
+        EmitStmt Set(Local l, EmitExpr v) => new ExprStmt(new WiseOwl.Cobol.Lowering.Tree.Store(new LocalPlace(l), v));
+        Constant K(int v) => new(Int, v);
+        EmitExpr Add(EmitExpr a, EmitExpr b) => new Binary(BinaryOp.Add, a, b, false);
+        ParameterDecl P(string name) => new(name, Int, Nullability.Oblivious, null);
+        var n = new ParamPlace(0, "n", Int);
+        // static int Tally(int n)
+        // {
+        //     int acc = 0; int step = n; bool seen = n is var m;
+        //     int Add(int x) { int t = x + step + m - step; acc = acc + t; return acc; }   (m == n: the designation lives in the frame too)
+        //     int r = Twice(1);
+        //     return acc * 1000 + r;
+        //     int Twice(int x) => Add(x) + Add(x);   (declared after the return: a call may precede the declaration)
+        // }
+        var acc = new Local(0, "acc", Int);
+        var step = new Local(1, "step", Int);
+        var seen = new Local(2, "seen", new PrimitiveType(Primitive.Boolean));
+        var m = new Local(3, "m", Int);
+        var t = new Local(4, "t", Int);
+        var r = new Local(5, "r", Int);
+        var add = new LocalFunction(0, "Add", Int);
+        var twice = new LocalFunction(1, "Twice", Int);
+        var x = new ParamPlace(0, "x", Int);
+        var tally = new MethodDecl("Tally", [P("n")], Int, Nullability.Oblivious, true, Visibility.Public, new Block([
+            new LocalDecl(acc, K(0)),
+            new LocalDecl(step, new Load(n)),
+            new LocalDecl(seen, new IsPattern(new Load(n), new VarPattern(), m)),
+            new LocalFunctionDecl(add, [P("x")], new Block([
+                new LocalDecl(t, new Binary(BinaryOp.Subtract, Add(Add(new Load(x), L(step)), L(m)), L(step), false)),
+                Set(acc, Add(L(acc), L(t))),
+                new Return(L(acc)),
+            ])),
+            new LocalDecl(r, new LocalFunctionCall(twice, [K(1)])),
+            new Return(Add(new Binary(BinaryOp.Multiply, L(acc), K(1000), false), L(r))),
+            new LocalFunctionDecl(twice, [P("x")], new Block([
+                new Return(Add(new LocalFunctionCall(add, [new Load(x)]), new LocalFunctionCall(add, [new Load(x)]))),
+            ])),
+        ]), []);
+        // static int Echo(int n) { int Id(int x) => x; return Id(n); }   a body whose functions capture nothing: no frame
+        var id = new LocalFunction(0, "Id", Int);
+        var echo = new MethodDecl("Echo", [P("n")], Int, Nullability.Oblivious, true, Visibility.Public, new Block([
+            new LocalFunctionDecl(id, [P("x")], new Block([new Return(new Load(x))])),
+            new Return(new LocalFunctionCall(id, [new Load(n)])),
+        ]), []);
+        var probe = new TypeDecl("Frames", TypeDeclKind.StaticClass, Visibility.Public, [], [tally, echo], []);
+        // int Scaled(int n) { int k = n; int Mul() => Seven() * k; return Mul(); }   an instance body: the function reaches this
+        var counter = new ModuleType("Scaler");
+        var seven = new MethodDecl("Seven", [], Int, Nullability.Oblivious, false, Visibility.Private, new Block([new Return(K(7))]), []);
+        var k = new Local(0, "k", Int);
+        var mul = new LocalFunction(0, "Mul", Int);
+        var scaled = new MethodDecl("Scaled", [P("n")], Int, Nullability.Oblivious, false, Visibility.Public, new Block([
+            new LocalDecl(k, new Load(n)),
+            new LocalFunctionDecl(mul, [], new Block([
+                new Return(new Binary(BinaryOp.Multiply, new Call(new MethodRef(counter, "Seven", [], Int, false, 0), new Load(new ThisPlace(counter)), []), L(k), false)),
+            ])),
+            new Return(new LocalFunctionCall(mul, [])),
+        ]), []);
+        var scaler = new TypeDecl("Scaler", TypeDeclKind.SealedClass, Visibility.Public, [], [seven, scaled], []);
+        return new EmitModule([], new ModuleDecl("IlLocalFunctionProbe", [probe, scaler], []));
+    }
+
+    [Theory]
+    [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
+    public void LocalFunctions_AreMethodsOverAByRefFrame_AndComputeWhatTheTreeSays(string writer)
+    {
+        Emitted emitted = Emitted.Write(Writers.Of(writer),
+            IlPrinter.Print(LocalFunctions(), new BackendOptions("IlLocalFunctionProbe.dll", "IlLocalFunctionProbe", EditionInfo.Latest, EmitPdb: false)));
+        Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
+        emitted.Run(a =>
+        {
+            Type frames = a.GetTypes().Single(t => t.Name == "Frames");
+            // n = 2: Add(1) stores acc = 0 + (1 + 2 + 2 - 2) = 3 and returns 3; Add(1) again stores acc = 6 and returns 6; r = 9; acc * 1000 + r = 6009, the stores
+            // through the frame being the body's own acc
+            Assert.Equal(6009, (int)frames.GetMethod("Tally")!.Invoke(null, [2])!);
+            Assert.Equal(5, (int)frames.GetMethod("Echo")!.Invoke(null, [5])!);
+            Type scaler = a.GetTypes().Single(t => t.Name == "Scaler");
+            Assert.Equal(21, (int)scaler.GetMethod("Scaled")!.Invoke(Activator.CreateInstance(scaler), [3])!);
+            // the frame is a value type nested in the type, the functions private methods taking it by reference
+            Type frame = frames.GetNestedTypes(System.Reflection.BindingFlags.NonPublic).Single();
+            Assert.True(frame.IsValueType);
+            Assert.Equal(["acc", "m", "step"], frame.GetFields().Select(f => f.Name).Order(StringComparer.Ordinal));
+            var add = frames.GetMethods(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Single(mi => mi.Name.Contains("g__Add", StringComparison.Ordinal));
+            Assert.True(add.GetParameters()[^1].ParameterType.IsByRef);
+        });
+    }
+
+    /// <summary>A type initializer (rule D24): <c>static int s = 5; static Init() { s = s * 3; }</c>, read by <c>static int Get() => s;</c>. The static field initializer runs first, then
+    /// the body (ECMA-334 clause 15.12): 15. The type is not beforefieldinit (ECMA-335 II.10.5.3.2).</summary>
+    [Theory]
+    [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
+    public void TypeInitializer_RunsAfterTheStaticFieldInitializers_AndTheTypeIsNotBeforeFieldInit(string writer)
+    {
+        var self = new ModuleType("Init");
+        var s = new FieldRef(self, "s", Int, true);
+        var type = new TypeDecl("Init", TypeDeclKind.StaticClass, Visibility.Public, [], [
+            new FieldDecl("s", Int, Nullability.Oblivious, true, false, Visibility.Private, [], new Constant(Int, 5)),
+            new StaticConstructorDecl(new Block([new ExprStmt(new WiseOwl.Cobol.Lowering.Tree.Store(new FieldPlace(null, s),
+                new Binary(BinaryOp.Multiply, new Load(new FieldPlace(null, s)), new Constant(Int, 3), false)))])),
+            new MethodDecl("Get", [], Int, Nullability.Oblivious, true, Visibility.Public, new Block([new Return(new Load(new FieldPlace(null, s)))]), []),
+        ], []);
+        Emitted emitted = Emitted.Write(Writers.Of(writer),
+            IlPrinter.Print(new EmitModule([], new ModuleDecl("IlTypeInitializerProbe", [type], [])), new BackendOptions("IlTypeInitializerProbe.dll", "IlTypeInitializerProbe", EditionInfo.Latest, EmitPdb: false)));
+        Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
+        emitted.Run(a =>
+        {
+            Type init = a.GetTypes().Single(t => t.Name == "Init");
+            Assert.Equal(15, (int)init.GetMethod("Get")!.Invoke(null, [])!);
+            Assert.False(init.Attributes.HasFlag(System.Reflection.TypeAttributes.BeforeFieldInit));
+        });
+    }
+
     [Theory]
     [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
     public void UnreachableStatement_IsNotPrinted_AndIdentityFloat_RoundsWithConvR4(string writer)

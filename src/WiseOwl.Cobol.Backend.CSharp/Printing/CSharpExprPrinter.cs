@@ -28,6 +28,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// specifier AS WRITTEN, an alias qualifier included (<c>global::N.I.M</c> is the metadata name of <c>int global::N.I.M()</c>), while ECMA-335 II.22.27 names it by
     /// the interface's full name (<c>N.I.M</c>, what the IL printer writes). So the specifier is the interface's simple name when the module imports its namespace
     /// (a module type never spells an imported type's simple name, <c>CsNames.ImportedTypeNames</c>), and its <see cref="CSharpTypeText"/> spelling otherwise.</summary>
+    public string InterfaceSpecifier(EmitType type) => type is RuntimeType runtime ? InterfaceSpecifier(runtime) : CSharpTypeText.Of(type);
+
+    /// <summary>A runtime interface as an explicit implementation names it: by its simple name where its namespace is imported, else in full.</summary>
     public string InterfaceSpecifier(RuntimeType type) =>
         importedNamespaces?.Contains(type.Type.Namespace) == true && !type.Type.Name.Contains('`', StringComparison.Ordinal) && !type.Type.Name.Contains('+', StringComparison.Ordinal)
             ? type.Type.Name : CSharpTypeText.Of(type);
@@ -192,11 +195,12 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     string IEmitExprVisitor<string>.Visit(Call n)
     {
         var method = n.Target.Definition;
-        string callee = n.Receiver is { } receiver ? Receiver(receiver) : StaticQualifier(method.DeclaringType);
+        // a base call (rule B17) names its receiver `base`: C# then binds the base class's member non-virtually, as the CLI's `call` does
+        string callee = n.IsBaseCall ? "base" : n.Receiver is { } receiver ? Receiver(receiver) : StaticQualifier(method.DeclaringType);
         switch (method.Role)
         {
             // a property of `this` prints by its name alone, as a field of `this` does and as every emitter wrote a program member
-            case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: Load { Place: ThisPlace } }:
+            case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: Load { Place: ThisPlace }, IsBaseCall: false }:
                 return PropertyName(method);
             // a static property of the class being printed prints by its name alone, as a static field of it does (a static cell-backed backing's bridge)
             case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: null } && method.DeclaringType is ModuleType self && IsSelf(self):
@@ -228,6 +232,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         _implicitLambdaParameters = outer;
         return text;
     }
+
+    /// <summary>The runtime type object of a type (rule B18): <c>typeof(T)</c>, the type by its C# text with no nullable annotation.</summary>
+    string IEmitExprVisitor<string>.Visit(TypeOf n) => $"typeof({CSharpTypeText.Of(n.Operand)})";
 
     /// <summary>A call of a local function (kb/Work PB6907): its name and every argument, each at its parameter's typed target.</summary>
     string IEmitExprVisitor<string>.Visit(LocalFunctionCall n) => $"{n.Function.Name}({string.Join(", ", n.Args.Select(Target))})";

@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ⛔ SEARCH AND SEARCH ALL AS EMIT-TREE NODES (kb/Work PB7251; DESIGN-emit-tree.md section 4). The statement is a label loop built of <see cref="Label"/> and <see cref="Goto"/> nodes,
 /// the search index a <see cref="PlaceTree.IndexCellPlace"/> store and load, the table bound a <see cref="PlaceTree.CountRead"/> or a dynamic table's <c>Capacity</c>, and the
 /// OCCURS DYNAMIC bracket a <see cref="Try"/> whose <c>finally</c> is the <c>ExitSearch</c> call. What the statement nests (the WHEN and AT END statements, the exception
-/// condition's raise, the VARYING item's step) is written by its own emitter and closed as nodes (<see cref="StatementNodes"/>). A unit with no emit tree (an object-oriented
-/// method) names its index and table through <see cref="SearchDoors"/>.
+/// condition's raise, the VARYING item's step) is written by its own emitter and closed as nodes (<see cref="StatementNodes"/>). An object-oriented method lowers into its class
+/// half's tree, so its SEARCH is the same nodes.
 /// </summary>
 internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, SetEmitter set, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug, EcEmitter ec,
     DispatchState dispatch)
@@ -49,37 +49,28 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
             StatementNodes.Put(ctx, Scan(s, Of(b, s, id, null)));
             return;
         }
-        if (ctx.Tree is { } tree)
-        {
-            var value = tree.Places.PathValue(table, AccessDir.Sending);
-            var local = b.NewLocal($"__searchTbl{id}", value.Type);
-            var type = (GenericInstance)value.Type;
-            EmitExpr Held() => b.Load(b.LocalAt(local));
-            var scan = Scan(s, Of(b, s, id, () => b.Call(PlaceTree.Instance(RuntimeRefs.CobolDynTable_1.get_Capacity, type), Held())));
-            StatementNodes.Put(ctx,
-            [
-                b.LocalDecl(local, value),
-                b.Do(b.Call(PlaceTree.Instance(RuntimeRefs.CobolDynTable_1.EnterSearch, type), Held())),
-                b.Try(b.Block(scan), [], b.Block(b.Do(b.Call(PlaceTree.Instance(RuntimeRefs.CobolDynTable_1.ExitSearch, type), Held())))),
-            ]);
-            return;
-        }
-        var (enter, capacity, exit) = SearchDoors.DynamicTable(ctx, b, table, id);
-        StatementNodes.Put(ctx, [.. enter, b.Try(b.Block(Scan(s, Of(b, s, id, capacity))), [], b.Block(exit))]);
+        var tree = ctx.RequiredTree("SearchEmitter: a SEARCH of a dynamic table");
+        var value = tree.Places.PathValue(table, AccessDir.Sending);
+        var local = b.NewLocal($"__searchTbl{id}", value.Type);
+        var type = (GenericInstance)value.Type;
+        EmitExpr Held() => b.Load(b.LocalAt(local));
+        var scan = Scan(s, Of(b, s, id, () => b.Call(PlaceTree.Instance(RuntimeRefs.CobolDynTable_1.get_Capacity, type), Held())));
+        StatementNodes.Put(ctx,
+        [
+            b.LocalDecl(local, value),
+            b.Do(b.Call(PlaceTree.Instance(RuntimeRefs.CobolDynTable_1.EnterSearch, type), Held())),
+            b.Try(b.Block(scan), [], b.Block(b.Do(b.Call(PlaceTree.Instance(RuntimeRefs.CobolDynTable_1.ExitSearch, type), Held())))),
+        ]);
     }
 
     /// <summary>The statement's frame. The bound is the table's MAXIMUM occurrence count — or an occurs-depending table's CURRENT count, or (D9) a dynamic table's current
     /// <c>Capacity</c> (§2023:13.18.38.4 GR7/§2023:8.5.1.9.1), which <paramref name="capacity"/> is when the table is dynamic.</summary>
     private Frame Of(EmitBuilder b, BoundSearch s, int id, Func<EmitExpr>? capacity)
     {
-        if (ctx.Tree is { } tree)
-        {
-            var cell = tree.Places.IndexCellPlace(s.IndexField);
-            Func<EmitExpr> bound = capacity ?? (s.DependItem is { } dp ? () => AsLong(b, tree.Places.CountRead(dp)) : () => b.Constant(Long, s.Count));
-            return new Frame(b, id, () => b.Load(cell), value => b.Do(b.Store(cell, value)), bound);
-        }
-        return new Frame(b, id, () => SearchDoors.Cell(b, s.IndexField), value => SearchDoors.Assign(ctx, b, s.IndexField, value),
-            capacity ?? (s.DependItem is { } depend ? () => SearchDoors.Count(b, depend) : () => b.Constant(Long, s.Count)));
+        var tree = ctx.RequiredTree("SearchEmitter: a SEARCH");
+        var cell = tree.Places.IndexCellPlace(s.IndexField);
+        Func<EmitExpr> bound = capacity ?? (s.DependItem is { } dp ? () => AsLong(b, tree.Places.CountRead(dp)) : () => b.Constant(Long, s.Count));
+        return new Frame(b, id, () => b.Load(cell), value => b.Do(b.Store(cell, value)), bound);
     }
 
     /// <summary>The count of an OCCURS DEPENDING ON item is read as the runtime's <see cref="Occurrence"/>, which the comparison with the <c>long</c> index takes through its implicit conversion.</summary>

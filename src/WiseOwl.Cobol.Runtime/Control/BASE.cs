@@ -38,6 +38,7 @@ public class BASE : CobolObject
     /// class of the object"). Every emitted BASE-derived class overrides it with its own factory singleton, so the
     /// most-derived override IS the runtime class's factory; a plain BASE object (created by New on BASE's own
     /// factory) is of class BASE.</summary>
+    [GeneratedCodeCallable]
     protected virtual __FACTORY_BASE __FactoryOfClass => __FACTORY_BASE.__Instance;
 
     /// <summary>§2023:9.3.6 match rule 3 d) 5.: the FACTORY type of a plain BASE object's class.</summary>

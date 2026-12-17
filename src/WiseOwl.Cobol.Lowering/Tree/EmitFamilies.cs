@@ -60,14 +60,14 @@ public static class EmitFamilies
                 // every member but the door, ClassBody (kb/Work PB6939, PB6906 decision 9)
                 .. M("ProgramClassEmitter.cs", "ProgramClassEmitter", "ProgramClassEmitter", "EmitProgramClass", "ActivateBody", "QualifiedClassName", "FormalPresence",
                     "GlobalPresence", "ReferenceBridges", "IsByReference", "GlobalBridge", "Anchored", "OutTo", "AreaCarrier", "Note", "ChainHasGlobalUse", "EmitRunGlobalUse"),
-                // every member but the three doors, EmitDispatcher, EmitDispatchMethod and EmitUseMachinery (kb/Work PB6906 decision 9)
-                .. M("DispatchEmitter.cs", "DispatchEmitter", "Dispatcher", "DispatchBody", "UseMachinery", "EmitDebugRunner", "DebugFields", "RunDebugMethod", "DispatchMethod",
-                    "BoundedDispatch", "LastElementPc", "Param", "AddRun", "This", "UnitSelf", "Field", "Set", "ContainsNextSentence", "HasNextSentence", "UseProcedureExitFilter",
-                    "ProgramDoors", "BodyDoors", "UseDoors", "LocalUse"),
+                // every member but the two doors, EmitDispatcher and EmitDispatchMethod (kb/Work PB6906 decision 9)
+                .. M("DispatchEmitter.cs", "DispatchEmitter", "Dispatcher", "DispatchBody", "EmitUseMachinery", "UsePlan", "PlanOf", "MethodUseFunctions", "EmitDebugRunner", "DebugFields",
+                    "RunDebugMethod", "DispatchMethod", "BoundedDispatch", "LastElementPc", "Param", "AddRun", "This", "Field", "Set", "ContainsNextSentence", "HasNextSentence",
+                    "UseProcedureExitFilter", "ProgramDoors", "BodyDoors", "LocalUse"),
                 S("HostEntryEmitter.cs"),
                 // every member but EmitEntryWrapper, the door of a formal the MOVE's record builder writes as text (kb/Work PB6906 decision 9)
                 .. M("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter", "EmitModuleRegistrar", "RegisterUnit", "Registration", "Call", "EmitMain", "EmitEmptyEntry"),
-                S("UnitEmitters.cs"), S("UseTierEmitter.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs"),
+                S("UnitEmitters.cs"), S("UseTierEmitter.cs"), S("MethodUseFunctions.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs"),
             ]).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ContainedAndAttributedPrograms, "contained, COMMON, INITIAL and RECURSIVE programs").At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.FunctionsAndPrototypes, "function definitions and prototypes").At(EmitFamilyStatus.Converted),
@@ -107,7 +107,7 @@ public static class EmitFamilies
                 "StepsOf", "InnerOf", "FieldImage", "UnderPresentingChecking", "RenderChecked", "KeptOnProhibitedInexact", "TransferImage", "FieldReferenceSource", "FieldComputeSource",
                 "EmitReportConstruction", "SumAddition", "RegisterCrossEngineAdditions", "RolledRegistration", "InDependencyOrder", "RegisterInDefinitionOrder", "RegisterRolled")]),
         Unit(EmitFamily.Debugging, "debugging declaratives", S("Verbs/DebugTriggerEmitter.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeRenderer.cs")),
+        Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeNodes.cs")).At(EmitFamilyStatus.Converted),
 
         Row(EmitFamily.Display, "the DISPLAY statement", [typeof(BoundDisplay)],
             S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitDisplay"), S("Verbs/DisplayNodes.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")).At(EmitFamilyStatus.Converted),
@@ -182,7 +182,7 @@ public static class EmitFamilies
             [
                 // the statements and the USE BEFORE REPORTING selectors they hand the engine; the report's own members and compose methods are the REPORT section's text
                 .. M("Verbs/ReportWriterEmitter.cs", "ReportWriterEmitter", "EmitInitiate", "EmitGenerate", "EmitTerminate", "EmitSuppress", "EmitPresenting", "SelectorArgument", "Engine",
-                    "Builder", "ChainSelects", "EmitBeforeReportingSelectors", "EmitMethodBeforeReportingSelectors", "LocalSelectorText", "SelectorBody", "SelectorMethod",
+                    "Builder", "ChainSelects", "EmitBeforeReportingSelectors", "EmitMethodBeforeReportingSelectors", "SelectorBody", "SelectorMethod",
                     "SelectorParameters", "SelectorName", "SelectorField"),
             ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.InterProgramCommunication, "the CALL and CANCEL statements", [typeof(BoundCallProgram), typeof(BoundCancel)], S("Verbs/CallEmitter.cs")),
@@ -235,20 +235,20 @@ public static class EmitFamilies
     /// split that leaves a raw-text member out cannot let it escape conversion unseen.</summary>
     public static ImmutableArray<FamilySource> Doors { get; } =
     [
-        S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatcher"), S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatchMethod"), S("DispatchEmitter.cs", "DispatchEmitter.EmitUseMachinery"),
+        S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatcher"), S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatchMethod"),
         S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"), S("ProgramClassEmitter.cs", "ProgramClassEmitter.ClassBody"),
         S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.DisplayText"), S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.AcceptDeviceText"),
         S("StatementDoor.cs", "StatementDoor.Capture"), S("Roslyn/UnconvertedCallerStoreHole.cs", "UnconvertedCallerStoreHole.TryWrite"),
         .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
             "EmitGroupMove", "VariableLengthGroupMove"),
         S("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter.HoistText"),
-        S("Verbs/StringHandlingDoors.cs"), S("Emit/CharacterOperandDoors.cs"), S("Verbs/SearchDoors.cs"), S("Verbs/InitializeDoors.cs"),
+        S("Verbs/StringHandlingDoors.cs"), S("Emit/CharacterOperandDoors.cs"), S("Verbs/InitializeDoors.cs"),
         S("Verbs/MessagingDoors.cs"), S("Verbs/ReportWriterDoors.cs"), S("Verbs/FileDoors.cs"),
         .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText",
             "LandAmount", "StoreSetTarget", "AugmentSetTargetText"),
         S("Verbs/ControlFlowDoors.cs"),
         S("Verbs/ArithmeticEmitter.Text.cs"),
-        S("Verbs/DebugDoors.cs"), S("EcDoors.cs"), S("ExceptionSelectionDoors.cs"), S("Verbs/ExceptionPerformDoors.cs"),
+        S("Verbs/DebugDoors.cs"), S("EcDoors.cs"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

@@ -32,6 +32,14 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     bool IEmitMemberVisitor<bool>.Visit(ConstructorDecl n) { Constructor(n); return true; }
 
+    /// <summary>A type initializer (rule D24): <c>static C()</c> and its body.</summary>
+    bool IEmitMemberVisitor<bool>.Visit(StaticConstructorDecl n)
+    {
+        writer.Line($"static {_typeNames.Peek()}()");
+        CSharpStmtPrinter.Print(n.Body, writer, expressions);
+        return true;
+    }
+
     /// <summary>A nested type: its members print with it as the type being printed (<see cref="CSharpExprPrinter.Nested"/>).</summary>
     bool IEmitMemberVisitor<bool>.Visit(TypeDecl n) { new CSharpDeclPrinter(writer, expressions.Nested(n.Name)).Type(n); return true; }
 
@@ -104,7 +112,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         string type = (p.Type is ByRefType { Kind: EmitRefKind.Ref } ? "ref " : "") + TypeText(p.Type, p.Nullability);
         string head = p.ExplicitInterface is { } via
             ? $"{type} {expressions.InterfaceSpecifier(via)}.{p.Name}"
-            : $"{Access(p.Visibility)} {(p.IsStatic ? "static " : "")}{(!p.IsStatic && _kinds.TryPeek(out var owner) && owner == TypeDeclKind.RecordStruct ? "readonly " : "")}{type} {p.Name}";
+            : $"{Access(p.Visibility)} {(p.HidesInherited ? "new " : "")}{(p.IsStatic ? "static " : "")}{SlotModifier(p.Slot)}{(!p.IsStatic && _kinds.TryPeek(out var owner) && owner == TypeDeclKind.RecordStruct ? "readonly " : "")}{type} {p.Name}";
         writer.Line(head);
         writer.Line("{");
         writer.Indent();
@@ -128,15 +136,27 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         }
         writer.Line(m.ExplicitInterface is { } via
             ? $"{result} {expressions.InterfaceSpecifier(via)}.{m.Name}({parameters})"
-            : $"{Access(m.Visibility)} {(m.IsStatic ? "static " : "")}{(m.IsReadOnly ? "readonly " : "")}{result} {m.Name}({parameters})");
+            : $"{Access(m.Visibility)} {(m.HidesInherited ? "new " : "")}{(m.IsStatic ? "static " : "")}{SlotModifier(m.Slot)}{(m.IsReadOnly ? "readonly " : "")}{result} {m.Name}({parameters})");
         CSharpStmtPrinter.Print(m.Body, writer, expressions);
     }
 
     private void Constructor(ConstructorDecl c)
     {
-        writer.Line($"{Access(c.Visibility)} {_typeNames.Peek()}({string.Join(", ", c.Parameters.Select(Parameter))})");
+        // a base call (rule D23) follows the parameter list, its arguments each at its parameter's typed target
+        string chained = c.Base is { } call ? $" : base({string.Join(", ", call.Args.Select(expressions.Target))})" : "";
+        writer.Line($"{Access(c.Visibility)} {_typeNames.Peek()}({string.Join(", ", c.Parameters.Select(Parameter))}){chained}");
         CSharpStmtPrinter.Print(c.Body, writer, expressions);
     }
+
+    /// <summary>The C# modifier of a class member's virtual slot (rule D23), with its trailing space, or none for a direct member.</summary>
+    private static string SlotModifier(MethodSlot slot) => slot switch
+    {
+        MethodSlot.Direct => "",
+        MethodSlot.Virtual => "virtual ",
+        MethodSlot.Override => "override ",
+        MethodSlot.SealedOverride => "sealed override ",
+        _ => throw new InvalidOperationException($"the C# printer prints the slot {slot} only as an interface's contract"),
+    };
 
     /// <summary>A parameter: its attributes (<c>[A]</c> before it, kb/Work PB6912), <c>params</c>, <c>ref</c> or <c>out</c>, its type and name, and its default.</summary>
     private string Parameter(ParameterDecl p) => Parameter(p, expressions);
@@ -169,6 +189,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         Visibility.Private => "private",
         Visibility.Internal => "internal",
         Visibility.Public => "public",
+        Visibility.Protected => "protected",
         _ => throw new InvalidOperationException($"the C# printer has no spelling for the visibility {visibility}"),
     };
 }

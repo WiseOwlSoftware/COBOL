@@ -456,19 +456,6 @@ internal static class RuntimeApi
     public static string SetExitStatus(string status) =>
         $"{nameof(RunUnit)}.{nameof(RunUnit.SetExitStatus)}({status})";
 
-    /// <summary>The CURRENT run unit's factory object of a class (ISO §2023:9.3.14.2 — created before its first
-    /// reference by a run unit) — <c>RunUnit.Current.FactoryObject&lt;F&gt;()</c>, where
-    /// <paramref name="factoryCs"/> is the generated factory type.</summary>
-    public static string FactoryObject(string factoryCs) =>
-        $"{nameof(RunUnit)}.{nameof(RunUnit.Current)}.{nameof(RunUnit.FactoryObject)}<{factoryCs}>()";
-
-    /// <summary>The type initializer of a copy of an imported class (docs/OO_DESIGN.md, "A copy of an imported class", R2): it verifies the
-    /// deployed class <paramref name="copiedCs"/> still carries the definition whose digest is <paramref name="digest"/>
-    /// (<see cref="Runtime.Repository.CopiedDefinition.Verify"/>).</summary>
-    public static string CopiedDefinitionCheck(string typeCs, string copiedCs, string digest) =>
-        $"static {typeCs}() => global::{typeof(Runtime.Repository.CopiedDefinition).FullName}.{nameof(Runtime.Repository.CopiedDefinition.Verify)}"
-        + $"(typeof({copiedCs}), \"{digest}\");   // a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b)";
-
     // ── Editing (CobolEdit) ──
 
     /// <summary>Edit a numeric value into a PICTURE mask — <c>CobolEdit.Format</c>. <paramref name="cfgArgs"/> is
@@ -2960,7 +2947,7 @@ internal static class RuntimeApi
 
     // ── The module's one registration member (DESIGN-external-repository §4.5, §11.2). It states the
     //    versions this compiler's runtime declares, as compiled against, as the module's repository record does
-    //    (RepositoryAttributeRenderer.ModuleRecord), so the run unit a module joins can refuse it when its
+    //    (RepositoryAttributes.ModuleAttribute), so the run unit a module joins can refuse it when its
     //    runtime major or call ABI differs (RuntimeAbi.Skew). ──
 
     /// <summary>The body of a module's <c>EnsureRegistered()</c>: <c>ProgramRegistry.RegisterModule(registrar,
@@ -2968,10 +2955,6 @@ internal static class RuntimeApi
     public static string RegisterModule(string registrarClrName, string registerBody) =>
         $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.RegisterModule)}({EmitText.CsLiteral(registrarClrName)}, "
         + $"{EmitText.CsLiteral(RuntimeAbi.Version.ToString())}, {RuntimeAbi.CallAbi}, {registerBody})";
-
-    /// <summary>Mint a per-object instance-file connector key (§2023:9.3.1) — <c>CobolFile.MintInstanceKey</c>.</summary>
-    public static string FileMintInstanceKey(string baseKeyLiteral) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.MintInstanceKey)}({baseKeyLiteral})";
 
     // ── Pointers / objects ──
 
