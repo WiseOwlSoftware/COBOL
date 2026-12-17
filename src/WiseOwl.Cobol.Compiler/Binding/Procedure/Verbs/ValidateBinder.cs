@@ -753,27 +753,17 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (PinnedTables(place, key, operand) is not { } pinned) return null;
         if (BindStatuses(operand, key) is not { } statuses) return null;
         var steps = new List<ValidateStep>();
-        if (pinned.Count > 0) _refills.Push([]);
+        if (pinned.Count > 0) _establishes.Push([]);
         bool expanded = Expand(cursor, steps, operand, key, []);
-        var pinnedRefills = pinned.Count > 0 ? _refills.Pop() : [];
+        var pinnedEstablishes = pinned.Count > 0 ? _establishes.Pop() : [];
         if (!expanded) return null;
         // Innermost first, so each pinned table holds the steps below it; the defaults that read a pinned counter are established in the innermost.
         for (int i = pinned.Count - 1; i >= 0; i--)
         {
             var (occurrence, counters) = pinned[i];
-            steps = [new ValidatePinned(NextLoopVar(), occurrence, counters, i == pinned.Count - 1 ? pinnedRefills : [], steps)];
+            steps = [new ValidatePinned(NextLoopVar(), occurrence, counters, i == pinned.Count - 1 ? pinnedEstablishes : [], steps)];
         }
-        var validate = new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates, VaryingRecordFile(place.Item), statuses, counts);
-        // A default established at each occurrence (ValidateLoop.Refills) is stage one's value in every later stage only while stage two moves
-        // nothing into the storage its DEFAULT identifier reads.
-        foreach (var (item, reads) in operand.State.OccurrenceDefaults)
-            if (validate.Elements().SelectMany(e => e.FromActual ?? []).SelectMany(m => m.Targets).Any(r => StorageExtent.SameStorageLine(r, reads.Item)))
-            {
-                Unbuilt(written, $"the DEFAULT clause of '{item.DisplayName}' names a VARYING counter and '{reads.Item.DisplayName}', which a DESTINATION clause "
-                    + "of the operand moves into at stage two, so the default stage one establishes is not the value a later stage would read again");
-                return null;
-            }
-        return validate;
+        return new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates, VaryingRecordFile(place.Item), statuses, counts);
     }
 
     /// <summary>The statement's hold of the number of occurrences of the occurs-depending table identifier-1 holds (§2023:14.9.50.4 GR7 c), with the
@@ -821,10 +811,17 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private DataItem TempOf(DataItem item, string cobolPrefix, string csPrefix, Operand operand)
     {
         var temp = ctx.Data.Temps.Create(item, cobolPrefix, csPrefix, item.DisplayName);
-        if (DataItem.OdoTableBeneath(item) is { OccursSpec: { } spec } && operand.State.HeldCounts.TryGetValue(spec, out var held)
-            && DataItem.OdoTableBeneath(temp) is { OccursSpec: { } copy })
-            operand.State.HeldCounts[copy] = held;
+        ShareHeldCount(item, temp, operand);
         return temp;
+    }
+
+    /// <summary>Give <paramref name="copy"/>, a temporary of <paramref name="item"/>'s description, the statement's hold of the count of the
+    /// occurs-depending table <paramref name="item"/> holds, for the table's copy (<see cref="OperandState.HeldCounts"/>).</summary>
+    private static void ShareHeldCount(DataItem item, DataItem copy, Operand operand)
+    {
+        if (DataItem.OdoTableBeneath(item) is { OccursSpec: { } spec } && operand.State.HeldCounts.TryGetValue(spec, out var held)
+            && DataItem.OdoTableBeneath(copy) is { OccursSpec: { } copied })
+            operand.State.HeldCounts[copied] = held;
     }
 
     /// <summary>Stage five of the statement (§2002:14.8.46.3 GR6e): every entry whose VALIDATE-STATUS clause has a FOR phrase that references an element of
@@ -926,7 +923,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="BoundValidate.Activates"/>, set by <see cref="BindWhen"/>).</summary>
     private sealed class OperandState
     {
-        public readonly Dictionary<DataItem, (DataItem Temp, Place Held)> ByItem = new(ReferenceEqualityComparer.Instance);
+        public readonly Dictionary<DataItem, HeldDefault> ByItem = new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>The elements whose default is held per occurrence and whose stage-one fill is placed (<see cref="EstablishAt"/>).</summary>
+        public readonly HashSet<DataItem> Established = new(ReferenceEqualityComparer.Instance);
 
         /// <summary>The clause operands of each entry of this element the statement reaches, resolved once (<see cref="OperandsOf"/>): a receiver
         /// identified at its store is one written reference, whose identification the statement places at each of its stores. Null where the
@@ -938,10 +938,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         public readonly Dictionary<OccursSpec, Place> HeldCounts = new(ReferenceEqualityComparer.Instance);
         public readonly List<ValidateDefault> Fills = [];
         public bool Activates;
-
-        /// <summary>Each element whose default is established at each occurrence (<see cref="ValidateLoop.Refills"/>), with the place its DEFAULT
-        /// identifier reads.</summary>
-        public readonly List<(DataItem Item, Place Reads)> OccurrenceDefaults = [];
 
         /// <summary>The elements a VALIDATE-STATUS clause names for stage five (<see cref="BindStatuses"/>), each marked where the expansion reaches it
         /// (<see cref="ExpandMarked"/>).</summary>
@@ -962,8 +958,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private int _loopVar;   // program-unique loop-counter ordinal
 
     /// <summary>The default values of the loop being expanded, innermost on top, whose DEFAULT identifier names a VARYING counter
-    /// (<see cref="ValidateLoop.Refills"/>, <see cref="TryHoldDefault"/>).</summary>
-    private readonly Stack<List<ValidateDefault>> _refills = new();
+    /// (<see cref="ValidateLoop.Establishes"/>, <see cref="TryHoldDefault"/>).</summary>
+    private readonly Stack<List<ValidateDefault>> _establishes = new();
 
     /// <summary>The next per-occurrence loop counter of the unit, by its identity: the backend names it.</summary>
     private MethodLocal NextLoopVar() => new StatementLocal(StatementLocalRole.ValidateOccurrence, _loopVar++);
@@ -1085,12 +1081,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             // GR7b: the counters of the table's VARYING clause, "initially set and implicitly incremented for each occurrence".
             if (BindCounters(child, operand) is not { } counters) return false;
             var body = new List<ValidateStep>();
-            _refills.Push([]);
+            _establishes.Push([]);
             bool expanded = Expand(element, body, operand, inner, below);
-            var refills = _refills.Pop();
+            var establishes = _establishes.Pop();
             if (!expanded) return false;
-            if (body.Count > 0 || hold.Count > 0 || counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
-                steps.Add(new ValidateLoop(v, count, body, counters, refills, hold));
+            if (body.Count > 0 || hold.Count > 0 || establishes.Count > 0 || counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
+                steps.Add(new ValidateLoop(v, count, body, counters, establishes, hold));
         }
         return true;
     }
@@ -1110,6 +1106,16 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         BoundCondition? relation = null;
         if (declared is { Invalid.Count: > 0 } && !TryRelationOf(item, declared, container, operand, out relation)) return false;
         bool distributes = declared is { Destination: not null };
+        // A default that depends on the occurrence (its DEFAULT identifier is or names a VARYING counter) is assigned by stage one at each
+        // occurrence (§2023:13.18.17.4 GR1), where the counters hold that occurrence's values (§2023:13.18.64.4 GR3, GR4), and held there for
+        // every later reference, whichever stage or occurrence makes it: here, at the element's own occurrence in the walk.
+        ClauseOperands? operands = null;
+        HeldDefault? hold = null;
+        if (declared?.Default is { } occurrenceDefault && !IsNone(occurrenceDefault) && DefaultReadsCounter(item))
+        {
+            if ((operands = OperandsOf(declared, container, operand)) is null) return container is null;
+            if (!TryHoldDefault(item, operands, operand, out hold) || !EstablishAt(item, hold, place, operands, operand)) return false;
+        }
         if (!distributes && content.IsEmpty && relation is null)
         {
             if (format is not null) element = new ValidateElement(place, format);
@@ -1125,8 +1131,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             && (declared?.Default is not null && !none || item.IsGroup && item.GroupUsage is GroupUsage.National);
         bool holdsDefault = distributes && !none || contentReadsDefault;
         // A refused operand fails the compile here; one its resolution reported fails it already, and a contained program's refusal is reported.
-        ClauseOperands? operands = null;
-        if (declared is { Default: not null } or { Destination: not null } && (operands = OperandsOf(declared, container, operand)) is null) return container is null;
+        if (operands is null && declared is { Default: not null } or { Destination: not null } && (operands = OperandsOf(declared, container, operand)) is null)
+            return container is null;
         foreach (var (receiver, written) in operands?.Receivers ?? [])
         {
             // GR9: stage two never changes the operand it distributes. "The data item referenced by identifier-1", as subscripted, against the
@@ -1147,8 +1153,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         Place? held = null;
         if (holdsDefault)
         {
-            if (!TryHoldDefault(item, operands, operand, out var hold)) return false;
-            held = hold.Held;
+            if (hold is null && !TryHoldDefault(item, operands, operand, out hold)) return false;
+            if ((held = HeldAt(hold, place, operand)) is null) return false;
         }
 
         // Stage three's test (§2002:14.8.46.3 GR6c), over the default value where GR1's circumstance holds and stage three reads it.
@@ -1173,14 +1179,20 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         return true;
     }
 
-    /// <summary>The temporary that holds <paramref name="item"/>'s default value for this statement (§2002:13.16.16.3 GR2, GR3), made when first
-    /// asked and filled ahead of stage one (<see cref="BoundValidate.Defaults"/>): <paramref name="sender"/>, the DEFAULT clause's literal or
-    /// identifier, moved there; with none (no DEFAULT clause, or DEFAULT NONE, GR4), the implicit INITIALIZE value. False, reported, when the
-    /// default cannot be held or the DEFAULT clause breaks §2002:14.8.46.3 GR10.</summary>
-    private bool TryHoldDefault(DataItem item, ClauseOperands? operands, Operand operand, out (DataItem Temp, Place Held) held)
+    /// <summary>Where one statement holds an element's default value (§2002:13.16.16.3 GR2, GR3; "The data item itself remains unchanged"):
+    /// <paramref name="Whole"/>, one temporary of the element's description for every occurrence, or, when null, <paramref name="Temp"/> is the cell of
+    /// a grid with one cell per occurrence (<c>CompilerTemps.CreateGrid</c>), for a default that depends on the occurrence; <see cref="HeldAt"/>
+    /// addresses it.</summary>
+    private sealed record HeldDefault(DataItem Temp, Place? Whole);
+
+    /// <summary>The hold of <paramref name="item"/>'s default value for this statement (<see cref="HeldDefault"/>), made when first asked. A default
+    /// that does not depend on the occurrence is one temporary, filled ahead of stage one (<see cref="BoundValidate.Defaults"/>): the DEFAULT
+    /// clause's literal or identifier moved there, or with none (no DEFAULT clause, or DEFAULT NONE, GR4) the implicit INITIALIZE value. One whose
+    /// DEFAULT identifier is or names a VARYING counter is a grid, filled by stage one at each occurrence it processes (<see cref="EstablishAt"/>).
+    /// False, reported, when the default cannot be held or the DEFAULT clause breaks §2002:14.8.46.3 GR10.</summary>
+    private bool TryHoldDefault(DataItem item, ClauseOperands? operands, Operand operand, out HeldDefault held)
     {
-        var sender = operands?.DefaultSender;
-        if (operand.State.ByItem.TryGetValue(item, out held)) return true;
+        if (operand.State.ByItem.TryGetValue(item, out held!)) return true;
         string name = item.DisplayName;
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
         {
@@ -1188,12 +1200,69 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             Unbuilt(operand.Written, $"the default value of the variable-length group '{name}' is one this stage does not build");
             return false;
         }
+        if (operands?.DefaultSender is not null && DefaultReadsCounter(item))
+        {
+            // One cell per occurrence of every table the element lies in: the default of each occurrence is the value of identifier-1 with the
+            // counters at that occurrence's values (§2023:13.18.64.4 GR3, GR4), assigned by stage one (§2023:13.18.17.4 GR1).
+            var levels = item.SubscriptLevels();
+            if (levels.FirstOrDefault(level => level.OccursSpec is { IsDynamic: true } || RecordLayout.DeclaredOccurrences(level) <= 0) is { } dynamic)
+            {
+                Unbuilt(operand.Written, $"the default value of '{name}' depends on the occurrence and '{dynamic.DisplayName}' is a dynamic-capacity table, "
+                    + "whose occurrences this stage holds no default for");
+                return false;
+            }
+            ctx.Data.Temps.CreateGrid(item, [.. levels.Select(RecordLayout.DeclaredOccurrences)], "__VALDEF-", "__valdef", name, out var cell);
+            ShareHeldCount(item, cell, operand);
+            held = new HeldDefault(cell, null);
+            operand.State.ByItem[item] = held;
+            return true;
+        }
         var temp = TempOf(item, "__VALDEF-", "__valdef", operand);
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
         {
             Unbuilt(operand.Written, $"the default value of '{name}' has a storage form this stage cannot hold");
             return false;
         }
+        if (DefaultFill(item, operands, operand, tempPlace) is not { } fill) return false;
+        held = new HeldDefault(temp, tempPlace);
+        operand.State.ByItem[item] = held;
+        operand.State.Fills.Add(fill);
+        return true;
+    }
+
+    /// <summary>The place that holds <paramref name="held"/>'s default for the occurrence <paramref name="at"/> names, a reference to the element or the
+    /// element in the walk: the one temporary, or the grid's cell at <paramref name="at"/>'s occurrence numbers. Null, reported, when the reference's
+    /// storage form names no occurrence numbers (<c>PlaceCursor.OccurrencePositions</c>).</summary>
+    private Place? HeldAt(HeldDefault held, Place at, Operand operand)
+    {
+        if (held.Whole is { } whole) return whole;
+        if (PlaceCursor.OccurrencePositions(at) is { } positions && positions.Count == held.Temp.SubscriptArity
+            && ctx.Refs.Places.PlaceForItem(held.Temp, positions) is { } cell)
+            return cell;
+        Unbuilt(operand.Written, $"the default value of '{at.Item.DisplayName}' depends on the occurrence, and this reference names its occurrence in a way "
+            + "this stage cannot address");
+        return null;
+    }
+
+    /// <summary>Place stage one's fill of <paramref name="item"/>'s default at the occurrence <paramref name="place"/>, the element in the walk, when it
+    /// is held per occurrence: in the loop over the element's innermost table, after its counters (<see cref="ValidateLoop.Establishes"/>), once per
+    /// statement. False, reported, when the fill cannot be built.</summary>
+    private bool EstablishAt(DataItem item, HeldDefault held, Place place, ClauseOperands? operands, Operand operand)
+    {
+        if (held.Whole is not null || operand.State.Established.Contains(item)) return true;
+        if (HeldAt(held, place, operand) is not { } cell || DefaultFill(item, operands, operand, cell) is not { } fill) return false;
+        operand.State.Established.Add(item);
+        _establishes.Peek().Add(fill);
+        return true;
+    }
+
+    /// <summary>The steps that fill <paramref name="target"/> with <paramref name="item"/>'s default value: the DEFAULT identifier's identification,
+    /// then the move of literal-1 or identifier-1 (§2023:13.18.17.4 GR2), or the implicit INITIALIZE value (GR3, GR4). Null, reported, when the
+    /// DEFAULT clause breaks §2002:14.8.46.3 GR10 or names an earlier element whose value this stage cannot read.</summary>
+    private ValidateDefault? DefaultFill(DataItem item, ClauseOperands? operands, Operand operand, Place target)
+    {
+        var sender = operands?.DefaultSender;
+        string name = item.DisplayName;
         BoundMove? fromClause = null;
         BoundInitialize? initialize = null;
         IReadOnlyList<BoundStatement> selection = [];
@@ -1207,39 +1276,25 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                         $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', which "
                         + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
                         + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
-                    return false;
+                    return null;
                 }
                 // GR10's exception: the clause follows the description of the element it names, so the default value is "the value of the data
                 // item referenced by identifier-1" (§2023:13.18.17.4 GR2) as this statement reads it, that element's own default where stage one
                 // establishes it (GR1: "any subsequent reference to that data item ... uses the default value") and its content otherwise: the
                 // read a condition makes (ReadOf), whose own default is held first.
                 var read = ReadOf(from, operand, $"the DEFAULT clause of '{name}'");
-                if (read.Refused) return false;
+                if (read.Refused) return null;
                 if (read.Read is { } selected)
                 {
                     sender = new BoundFieldOperand(selected);
                     selection = read.Select!;
                 }
             }
-            fromClause = host.Move.BindMoveOf(sender, [tempPlace], ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true });
+            fromClause = host.Move.BindMoveOf(sender, [target], ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true });
         }
         else
-            initialize = host.Init.BindImplicitDefault(tempPlace);
-        held = (temp, tempPlace);
-        operand.State.ByItem[item] = held;
-        var fill = new ValidateDefault(tempPlace, [.. operands?.DefaultIdentification ?? [], .. selection], fromClause, initialize);
-        if (sender is not null && DefaultReadsCounter(item))
-        {
-            // A DEFAULT identifier that is a VARYING counter or names one (§2023:13.18.64.4 GR4 NOTE: "as a source data item ... or as part of the
-            // identifier in the DEFAULT clause") reads a value of the occurrence, so the default is established again at each occurrence of each
-            // stage, after the counters (ValidateLoop.Refills). The counter's value is the occurrence's in every stage (GR3, GR4); a data item the
-            // identifier reads is stage one's value while no stage-two move changes its storage, which BindOperand asks once the operand's
-            // DESTINATION clauses are bound.
-            _refills.Peek().Add(fill);
-            if (sender is BoundFieldOperand { Place: var reads }) operand.State.OccurrenceDefaults.Add((item, reads));
-        }
-        else operand.State.Fills.Add(fill);
-        return true;
+            initialize = host.Init.BindImplicitDefault(target);
+        return new ValidateDefault(target, [.. operands?.DefaultIdentification ?? [], .. selection], fromClause, initialize);
     }
 
     /// <summary>Whether <paramref name="item"/>'s DEFAULT identifier is or names a VARYING counter of its entry or of an entry above it
@@ -1274,12 +1329,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (!fromClause && format is null && !(item.IsGroup && item.GroupUsage is GroupUsage.National)) return ReferenceRead.Content;
         if (DefaultApplies(read, item, format, none: false) is not { } established) return ReferenceRead.Content;
         string name = item.DisplayName;
-        if (fromClause && DefaultReadsCounter(item))
-        {
-            Unbuilt(operand.Written, $"{phrase} reads '{name}', whose DEFAULT identifier names a VARYING counter, so its default value is one of an "
-                + "occurrence, which this stage reads only in the item's own stages two and three");
-            return ReferenceRead.Refusal;
-        }
         if (read is PlaceDecorator and not OdoGroupPlace)
         {
             Unbuilt(operand.Written, $"{phrase} reads '{name}', whose default value this stage reads only through a reference to the item itself");
@@ -1300,9 +1349,9 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         }
         ClauseOperands? operands = null;
         if (fromClause && (operands = OperandsOf(declared!, container, operand)) is null) return ReferenceRead.Refusal;   // reported by ScreenClauses
-        if (!TryHoldDefault(item, operands, operand, out var held)) return ReferenceRead.Refusal;
+        if (!TryHoldDefault(item, operands, operand, out var held) || HeldAt(held, read, operand) is not { } heldAt) return ReferenceRead.Refusal;
         if (inOperand is not null) established = new BoundLogical(LogicalOperator.And, [inOperand, established]);
-        if (SelectionOf(item, read, established, held.Held, operand) is not { } selected) return ReferenceRead.Refusal;
+        if (SelectionOf(item, read, established, heldAt, operand) is not { } selected) return ReferenceRead.Refusal;
         if (refMod is null) return ReferenceRead.Default(selected.Place, selected.Select);
         // The same reference modification of the selection: a subset of the value read as the reference is a subset of the item (§2023:8.4.3.3.4 GR5).
         if (ctx.Refs.RefMods.RefModView(selected.Temp, selected.Place, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength)) is not { } slice)
