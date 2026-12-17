@@ -58,6 +58,8 @@ src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/NumProfileTree.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs
+src/WiseOwl.Cobol.Lowering/Emit/NumValue.cs
+src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitDisplay
 src/WiseOwl.Cobol.Lowering/Verbs/DisplayNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/DisplayDeviceText.cs
@@ -84,3 +86,4 @@ src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.De
 src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.PendingName
 src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.EmitHoists
 src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs
+src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs

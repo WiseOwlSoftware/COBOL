@@ -45,17 +45,48 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     {
         if (item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.Numeric } pic } || !places.TryProfile(item, out var profile)) return null;
         if (pic.IsFloat) return places.FloatOfImage(image, item);
-        if (NumericMove.NativeCarrier(item) is not { } carrier) return null;
-        var store = carrier.Kind switch
-        {
-            Primitive.Int64 => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int64,
-            Primitive.Int128 => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int128,
-            Primitive.UInt64 => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt64,
-            Primitive.UInt128 => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt128,
-            _ => null,
-        };
-        return store is null ? null : b.Call(store, null, image, profile, b.Default(carrier));
+        return NumericMove.NativeCarrier(item) is null ? null : CarrierOfImage(b, image, item, profile);
     }
+
+    /// <summary>⛔ THE ONE DECODE OF A FIXED-POINT NUMERIC ITEM'S STORAGE IMAGE TO ITS NATIVE CARRIER, for every caller (the tree's, and the text's <see cref="NumericRenderer.CarrierOfImage"/>):
+    /// <c>CobolNum.StoreImage(image, profile, default(carrier))</c>, the overload of the carrier's own type. A floating-point item decodes through <c>CobolNum.ParseImageSingle</c> or
+    /// <c>ParseImageFloat</c> on its own binary32 or binary64 lane. Null for an item with no native carrier.</summary>
+    public static EmitExpr CarrierOfImage(EmitBuilder b, EmitExpr image, DataItem item, EmitExpr profile)
+    {
+        var carrier = CarrierTypes.Of(item.Pic!.Carrier);
+        if (item.Pic.IsFloat)
+            return b.Convert(b.Call(item.Pic.IsSingle ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, profile), carrier, ConversionKind.Identity);
+        var store = carrier switch
+        {
+            PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int64,
+            PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int128,
+            PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt64,
+            PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt128,
+            PrimitiveType { Kind: Primitive.String } => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_String,
+            _ => throw new InvalidOperationException($"item '{item.CobolName}' decodes its image onto a {EmitTypeText.Format(carrier)}, which no CobolNum.StoreImage overload takes"),
+        };
+        return b.Call(store, null, image, profile, b.Default(carrier));
+    }
+
+    /// <summary>⛔ THE ONE ENCODING OF A NUMERIC ITEM'S CARRIER AS ITS STORAGE IMAGE: a floating-point item's IEEE bytes (<c>CobolNum.FormatImageSingle</c> / <c>FormatImageFloat</c>), a
+    /// fixed-point item's <c>CobolNum.FormatImage</c> of the overload C# chooses for the carrier (a <c>long</c> through <c>Int128</c>'s implicit widening, a <c>ulong</c> or <c>UInt128</c> its own).</summary>
+    public static EmitExpr ImageOfCarrier(EmitBuilder b, EmitExpr value, DataItem item, EmitExpr profile)
+    {
+        if (!item.Pic!.IsFloat) return ImageOfNarrowed(b, value, profile);
+        return item.Pic.IsSingle
+            ? b.Call(RuntimeRefs.CobolNum.FormatImageSingle, null, b.Convert(value, new PrimitiveType(Primitive.Single), value.Type is PrimitiveType { Kind: Primitive.Single } ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked), profile)   // the text's (float)(…) cast: conv.r4
+            : b.Call(RuntimeRefs.CobolNum.FormatImageFloat, null, value.Type is PrimitiveType { Kind: Primitive.Double } ? value : b.Convert(value, new PrimitiveType(Primitive.Double), ConversionKind.NumericWiden), profile);
+    }
+
+    /// <summary>A narrowed fixed-point store's <c>CobolNum.FormatImage</c> (the overload of the carrier's own type; a <c>long</c> widens to <c>Int128</c>).</summary>
+    public static EmitExpr ImageOfNarrowed(EmitBuilder b, EmitExpr narrowed, EmitExpr profile) =>
+        narrowed.Type switch
+        {
+            PrimitiveType { Kind: Primitive.UInt64 } => b.Call(RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile, null, narrowed, profile),
+            PrimitiveType { Kind: Primitive.UInt128 } => b.Call(RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile, null, narrowed, profile),
+            PrimitiveType { Kind: Primitive.String } => b.Call(RuntimeRefs.CobolNum.FormatImage_String_RefNumProfile, null, narrowed, profile),
+            _ => b.Call(RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile, null, Widened(b, narrowed) ?? narrowed, profile),
+        };
 
     /// <summary>⛔ THE TREE'S ONE WINDOWED NUMERIC READER, the twin of <see cref="NumericRenderer.WindowedNum"/>'s fixed-point lanes: the value of an elementary
     /// fixed-point numeric item stored as its character image (<see cref="DataItem.StoreAsImage"/>), its image decoded through the item's own profile at its picture's
@@ -102,5 +133,34 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
             || !places.TryProfile(item, out var profile)) return null;
         var real = b.Call(RuntimeRefs.CobolNum.ParseImageFloat, null, image, profile);
         return (sending.FloatChecked(pic) ? b.Call(RuntimeRefs.CobolFloat.Sending_Double, null, real) : real, item.HoldsApproximation);
+    }
+
+    // ── the de-editing of a numeric-edited sender (§2023:14.9.25.4 GR6d.1), the one rule of the MOVE's sender and the arithmetic operand ──
+
+    private static readonly PrimitiveType Text = new(Primitive.String);
+    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
+    private const int DeEditCurrencyParameter = 2;
+
+    /// <summary>⛔ THE DE-EDITING OF A FIXED-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS VALUE AT THE MASK'S SCALE (§2023:14.9.25.4 GR6d.1; the runtime holds the §2023:14.6.13.2 GR4
+    /// test): <c>CobolEdit.DeEdit</c> with the item's mask, DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14), PICTURE EDITING rules, currency string and BLANK WHEN ZERO as typed
+    /// constants, or <c>CobolLocaleEdit.DeEdit</c> under a LOCALE picture's locale (§2023:13.18.40.5 GR11). The MOVE's sender (<c>NumericMove</c>) and the arithmetic operand
+    /// (<see cref="NumericRenderer.FieldNum"/>) take it here; the scale is the picture's (<see cref="PicInfo.ReceiverScale"/>, a locale picture's own).</summary>
+    public static EmitExpr DeEdited(EmitBuilder b, EmitExpr image, DataItem item)
+    {
+        var pic = item.Pic!;
+        if (pic.LocaleEdit is { } locale)
+            return b.Call(RuntimeRefs.CobolLocaleEdit.DeEdit, null, image, b.Constant(Text, locale.Picture), b.Constant(Text, locale.Locale.Tag), b.Constant(Flag, item.BlankWhenZero));
+        var deEdit = RuntimeRefs.CobolEdit.DeEdit;
+        return b.Call(deEdit, null, image, b.Constant(Text, pic.EditMask!), b.Constant(deEdit.ParameterTypes[DeEditCurrencyParameter], deEdit.Defaults.Single(d => d.Position == DeEditCurrencyParameter).Value),
+            b.Constant(Flag, pic.DecimalPointIsComma), NumericMove.EditRules(b, pic), b.Constant(Text, pic.CurrencyString), b.Constant(Flag, item.BlankWhenZero));
+    }
+
+    /// <summary>⛔ THE DE-EDITING OF A FLOATING-POINT NUMERIC-EDITED ITEM'S IMAGE TO ITS EXACT VALUE (§2023:14.9.25.4 GR6d.1): <c>CobolEdit.DeEditFloat</c>, a <c>CobolDec</c>, with the
+    /// item's mask, DECIMAL-POINT IS COMMA, PICTURE EDITING rules and BLANK WHEN ZERO; its picture holds no currency symbol (§2023:13.18.40.6 Table 10).</summary>
+    public static EmitExpr DeEditedFloat(EmitBuilder b, EmitExpr image, DataItem item)
+    {
+        var pic = item.Pic!;
+        return b.Call(RuntimeRefs.CobolEdit.DeEditFloat, null, image, b.Constant(Text, pic.EditMask!), b.Constant(Flag, pic.DecimalPointIsComma), NumericMove.EditRules(b, pic),
+            b.Constant(Flag, item.BlankWhenZero));
     }
 }
