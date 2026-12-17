@@ -468,6 +468,105 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
                 .Append(", typeof(").Append(Display(s)).Append("), ref state);\n");
         }
 
+        // The rewrite: the same members, each handed to a rewriting policy and the node rebuilt (`with`) when one comes back changed.
+        // A node whose invariants a `with` cannot keep (no record, a private constructor, a member derived from the others when the node is built,
+        // as BoundMove.Stores is) rewrites to itself when nothing it holds changes, and throws when something does: a policy that can rebuild one
+        // (BoundMove through its constructor) answers it before the generic arm.
+        var rewriteMethods = new StringBuilder();
+        foreach (var (t, arm) in arms)
+        {
+            var body = new StringBuilder();
+            var assigns = new List<string>();
+            var changes = new List<string>();
+            int n = 0;
+            bool rebuildable = t.IsRecord;
+            foreach (var field in StateFields(t))
+            {
+                if (!Elements(field.Type).ToList().Any(Reads) || !IsReadable(field)) continue;
+                string name = field.AssociatedSymbol is IPropertySymbol p ? p.Name : field.Name;
+                rebuildable &= IsRebuildable(field);
+                string value = Rewrite(body, "        ", "x." + name, field.Type, ref n, out var changed);
+                assigns.Add(name + " = " + value);
+                changes.Add(changed);
+            }
+            rewriteMethods.Append("    private static object R").Append(arm)
+                .Append("<TRewriter, TState>(object node, ref TState state) where TRewriter : IBoundMemberRewriter<TState>\n    {\n")
+                .Append("        var x = (").Append(Display(t)).Append(")node;\n")
+                .Append(body)
+                .Append("        if (!(").Append(string.Join(" || ", changes)).Append(")) return node;\n");
+            if (rebuildable)
+                rewriteMethods.Append("        return x with { ").Append(string.Join(", ", assigns)).Append(" };\n");
+            else
+                rewriteMethods.Append("        throw new global::System.InvalidOperationException(\"the generated rewrite cannot rebuild a \" + node.GetType().Name\n")
+                    .Append("            + \" (its invariants are kept by its constructor): the policy rebuilds it, or refuses the rewrite\");\n");
+            rewriteMethods.Append("    }\n\n");
+        }
+
+        // The C# that rewrites `expr`, a value of declared type `s`, into a local; `changed` names the bool that says whether it differs.
+        string Rewrite(StringBuilder b, string indent, string expr, ITypeSymbol s, ref int n, out string changed)
+        {
+            if (!Elements(s).ToList().Any(Reads)) { changed = "false"; return expr; }
+            string c = "c" + n++;
+            if (NullableOf(s) is { } inner)
+            {
+                string v = "v" + n++, a = "a" + n++;
+                b.Append(indent).Append("var ").Append(v).Append(" = ").Append(expr).Append("; bool ").Append(c).Append(" = false;\n")
+                    .Append(indent).Append("if (").Append(v).Append(" is { } ").Append(a).Append(")\n").Append(indent).Append("{\n");
+                string r = Rewrite(b, indent + "    ", a, inner, ref n, out var cr);
+                b.Append(indent).Append("    if (").Append(cr).Append(") { ").Append(v).Append(" = ").Append(r).Append("; ").Append(c).Append(" = true; }\n")
+                    .Append(indent).Append("}\n");
+                changed = c;
+                return v;
+            }
+            if (s.IsTupleType)
+            {
+                var elements = ((INamedTypeSymbol)s).TupleElements;
+                string tv = "t" + n++;
+                b.Append(indent).Append("var ").Append(tv).Append(" = ").Append(expr).Append(";\n");
+                var parts = new List<string>();
+                var flags = new List<string>();
+                for (int k = 0; k < elements.Length; k++)
+                {
+                    parts.Add(Rewrite(b, indent, tv + ".Item" + (k + 1), elements[k].Type, ref n, out var ck));
+                    flags.Add(ck);
+                }
+                string nv = "n" + n++;
+                b.Append(indent).Append(Annotated(s)).Append(' ').Append(nv).Append(" = (").Append(string.Join(", ", parts)).Append(");\n")
+                    .Append(indent).Append("bool ").Append(c).Append(" = ").Append(string.Join(" || ", flags)).Append(";\n");
+                changed = c;
+                return nv;
+            }
+            if (!IsModelType(s) && TryListElement(s, out var elem))
+            {
+                string l = "l" + n++, nl = "n" + n++, bl = "b" + n++, i = "i" + n++, e = "e" + n++;
+                b.Append(indent).Append("var ").Append(l).Append(" = ").Append(expr).Append("; ").Append(Annotated(s)).Append(' ').Append(nl).Append(" = ").Append(l)
+                    .Append("; bool ").Append(c).Append(" = false;\n")
+                    .Append(indent).Append("if (").Append(l).Append(" is not null)\n").Append(indent).Append("{\n")
+                    .Append(indent).Append("    global::System.Collections.Generic.List<").Append(Annotated(elem)).Append(">? ").Append(bl).Append(" = null; int ").Append(i).Append(" = 0;\n")
+                    .Append(indent).Append("    foreach (var ").Append(e).Append(" in ").Append(l).Append(")\n").Append(indent).Append("    {\n");
+                string r = Rewrite(b, indent + "        ", e, elem, ref n, out var cr);
+                b.Append(indent).Append("        if (").Append(cr).Append(" && ").Append(bl).Append(" is null) { ").Append(bl).Append(" = [.. global::System.Linq.Enumerable.Take(")
+                    .Append(l).Append(", ").Append(i).Append(")]; }\n")
+                    .Append(indent).Append("        ").Append(bl).Append("?.Add(").Append(r).Append(");\n")
+                    .Append(indent).Append("        ").Append(i).Append("++;\n")
+                    .Append(indent).Append("    }\n")
+                    .Append(indent).Append("    if (").Append(bl).Append(" is not null) { ").Append(nl).Append(" = ").Append(bl).Append("; ").Append(c).Append(" = true; }\n")
+                    .Append(indent).Append("}\n");
+                changed = c;
+                return nl;
+            }
+            string lv = "v" + n++, rv = "r" + n++, av = "a" + n++, ov = "o" + n++;
+            string differs = s.IsValueType ? $"!global::System.Object.Equals({ov}, {av})" : $"!global::System.Object.ReferenceEquals({ov}, {av})";
+            b.Append(indent).Append("var ").Append(lv).Append(" = ").Append(expr).Append("; ").Append(Annotated(s)).Append(' ').Append(rv).Append(" = ").Append(lv)
+                .Append("; bool ").Append(c).Append(" = false;\n")
+                .Append(indent).Append("if (").Append(lv).Append(" is { } ").Append(av).Append(")\n").Append(indent).Append("{\n")
+                .Append(indent).Append("    var ").Append(ov).Append(" = TRewriter.Rewrite(").Append(av).Append(", typeof(").Append(Display(s)).Append("), ref state);\n")
+                .Append(indent).Append("    if (").Append(differs).Append(") { ").Append(rv).Append(" = (").Append(Display(s)).Append(')').Append(ov).Append("; ").Append(c).Append(" = true; }\n")
+                .Append(indent).Append("}\n");
+            changed = c;
+            return rv;
+        }
+
         sb.Append("\n/// <summary>The policy a BoundOperandWalk hands a node's state to: each value with the type its position declares, and\n");
         sb.Append("/// each collection the state holds, asked before its elements are handed over (a policy declines one by reference, as a\n");
         sb.Append("/// statement's implicit operands name a whole list).\n");
@@ -481,7 +580,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         sb.Append(GeneratedCodeLine).Append("internal static class BoundOperandWalk\n{\n");
         foreach (var problem in problems.Distinct())
             sb.Append("#error BoundOperandWalk: ").Append(problem.Replace('\n', ' ')).Append('\n');
-        sb.Append("    private static readonly global::System.Collections.Frozen.FrozenDictionary<global::System.Type, int> s_arms =\n");
+        sb.Append("    internal static readonly global::System.Collections.Frozen.FrozenDictionary<global::System.Type, int> Arms =\n");
         sb.Append("        global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.Dictionary<global::System.Type, int>\n        {\n");
         foreach (var (type, arm) in arms)
             sb.Append("            [typeof(").Append(Display(type)).Append(")] = ").Append(arm).Append(",\n");
@@ -489,7 +588,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         sb.Append("    /// <summary>Hand each value <paramref name=\"node\"/>'s state holds to <typeparamref name=\"TVisitor\"/>, in field order, the\n");
         sb.Append("    /// node's own type first: nothing for a node of no walked type, or one whose state holds no model value.</summary>\n");
         sb.Append("    public static void Members<TVisitor, TState>(object node, ref TState state) where TVisitor : IBoundMemberVisitor<TState>\n    {\n");
-        sb.Append("        if (!s_arms.TryGetValue(node.GetType(), out var arm)) return;\n");
+        sb.Append("        if (!Arms.TryGetValue(node.GetType(), out var arm)) return;\n");
         sb.Append("        switch (arm)\n        {\n");
         foreach (var (_, arm) in arms)
             sb.Append("            case ").Append(arm).Append(": W").Append(arm).Append("<TVisitor, TState>(node, ref state); return;\n");
@@ -500,7 +599,42 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         sb.Append("    internal static (global::System.Type Type, (string Name, bool Read)[] Members)[] Manifest() =>\n    [\n");
         sb.Append(manifest);
         sb.Append("    ];\n}\n");
+
+        sb.Append("\n/// <summary>The policy a BoundOperandRewrite hands a node's state to: each value with the type its position declares, answered with\n");
+        sb.Append("/// the value to hold in its place (the same object for none). A policy that rewrites inside a value calls\n");
+        sb.Append("/// <see cref=\"BoundOperandRewrite.Members\"/> on it. The rewrite's own state is the caller's <typeparamref name=\"TState\"/>, passed by reference.</summary>\n");
+        sb.Append(GeneratedCodeLine).Append("internal interface IBoundMemberRewriter<TState>\n{\n");
+        sb.Append("    /// <summary>The value to hold in place of <paramref name=\"value\"/>, which its position declares as <paramref name=\"declared\"/>.</summary>\n");
+        sb.Append("    static abstract object Rewrite(object value, global::System.Type declared, ref TState state);\n}\n\n");
+        sb.Append("/// <summary>⛔ THE REBUILD OF EVERY NODE OF THE OPERAND MODEL, generated beside BoundOperandWalk over the same members: each value a node's\n");
+        sb.Append("/// state holds is handed to the policy, and the node is rebuilt (<c>with</c>) when one comes back changed. A node whose invariants a\n");
+        sb.Append("/// <c>with</c> cannot keep (no record, a private constructor, a member derived when the node is built) throws when a member comes back\n");
+        sb.Append("/// changed, never keeps a stale one: the policy rebuilds such a node itself, or refuses the rewrite.</summary>\n");
+        sb.Append(GeneratedCodeLine).Append("internal static class BoundOperandRewrite\n{\n");
+        sb.Append("    /// <summary><paramref name=\"node\"/> with each value its state holds replaced by <typeparamref name=\"TRewriter\"/>'s answer: the node\n");
+        sb.Append("    /// itself when every answer is the value it was handed, or a node of no walked type.</summary>\n");
+        sb.Append("    public static object Members<TRewriter, TState>(object node, ref TState state) where TRewriter : IBoundMemberRewriter<TState>\n    {\n");
+        sb.Append("        if (!BoundOperandWalk.Arms.TryGetValue(node.GetType(), out var arm)) return node;\n");
+        sb.Append("        switch (arm)\n        {\n");
+        foreach (var (_, arm) in arms)
+            sb.Append("            case ").Append(arm).Append(": return R").Append(arm).Append("<TRewriter, TState>(node, ref state);\n");
+        sb.Append("            default: return node;\n        }\n    }\n\n");
+        sb.Append(rewriteMethods);
+        sb.Append("}\n");
     }
+
+    /// <summary>A member the generated rewrite can set in a <c>with</c> expression: a property with an init or set accessor, or a writable field,
+    /// open to the compiler assembly.</summary>
+    private static bool IsRebuildable(IFieldSymbol f)
+    {
+        static bool Open(Accessibility a) => a is Accessibility.Public or Accessibility.Internal or Accessibility.ProtectedOrInternal;
+        return f.AssociatedSymbol is IPropertySymbol p ? p.SetMethod is { } set && Open(set.DeclaredAccessibility) && Open(p.DeclaredAccessibility)
+            : !f.IsReadOnly && Open(f.DeclaredAccessibility);
+    }
+
+    /// <summary>The type as C# source, nullable annotations kept, for a local the generated rewrite declares.</summary>
+    private static string Annotated(ITypeSymbol t) =>
+        t.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat.AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier));
 
     private static string Display(ITypeSymbol t) =>
         t.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
