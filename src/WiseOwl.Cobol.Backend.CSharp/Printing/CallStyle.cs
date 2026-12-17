@@ -20,7 +20,9 @@ internal static class CallStyle
     /// <summary>Whether a lambda argument of the call is written with implicit parameter types (<c>__e =&gt; …</c>): a call of <c>Array.ConvertAll</c>, whose type arguments the lambda's
     /// parameter and result give (see <see cref="Infers"/>).</summary>
     public static bool InfersLambdaParameters(MethodRef method) =>
-        method.DeclaringType is RuntimeType { Type: { Namespace: "System", Name: "Array" } } && method.Name == "ConvertAll";
+        method.DeclaringType is RuntimeType { Type: { Namespace: "System", Name: "Array" } } && method.Name == "ConvertAll"
+        || method.DeclaringType is GenericInstance { Definition: RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolDynTable`1" } } }
+            && method.Name is "CurrentOccurrencesAs" or "Recreated";
 
     /// <summary>The optional parameters a call of <paramref name="method"/> passes BY NAME, in the order its C# writes them, or empty for a call that passes every argument by
     /// position. A named argument at its default (a constant equal to it) is left out. The order is IL, not style: C# evaluates named arguments in the order written, and when that
@@ -42,5 +44,5 @@ internal static class CallStyle
             && (type.Name, method.Name) is ("CobolTable", "At") or ("OmittedFormal", "Ref") or ("OmittedFormal", "Carrier")
         // A record struct's image members convert a table with <c>Array.ConvertAll(table, __e => …)</c>: the element type is the table's own and the result type the lambda's,
         // and written out the string argument would be a non-null string of the nullable-annotated context, which the inferred one is not (a NullableAttribute on the cached delegate).
-        || method.DeclaringType is RuntimeType { Type: { Namespace: "System", Name: "Array" } } && method.Name == "ConvertAll";
+        || InfersLambdaParameters(method);
 }

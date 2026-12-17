@@ -79,3 +79,6 @@ static [System.Runtime]System.Math::Max(i8,i8)i8
 # converted element by element (a nested struct's image, a numeric leaf's bytes, a pointer's token) by a static lambda.
 static [System.Runtime]System.String::Concat(string[])string
 static [System.Runtime]System.Array::ConvertAll`2(!!0[],[System.Runtime]System.Converter`2<!!0,!!1>)!!1[]
+#
+# The record struct's leaf vector (DataDivision/LeafVectorMembers.cs; kb/Work PB1116): a fixed table is copied by Array.Clone.
+instance [System.Runtime]System.Array::Clone()object

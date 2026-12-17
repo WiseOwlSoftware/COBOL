@@ -312,7 +312,7 @@ public static class EmitTypeText
     public static EmitType Unref(EmitType type) => type is ByRefType b ? b.Element : type;
 
     /// <summary>Whether the type is a primitive of <paramref name="kind"/>.</summary>
-    public static bool Is(EmitType type, Primitive kind) => type is PrimitiveType p && p.Kind == kind;
+    public static bool Is(EmitType type, Primitive kind) => (type is NullableType n ? n.Inner : type) is PrimitiveType p && p.Kind == kind;
 
     /// <summary>Whether a value of the type is a reference the tree may assign to <c>object</c> with no conversion: a string, an array, a type this module or the
     /// runtime declares as a class is unknown here, so only the two sure cases (<c>string</c> and an array) are named.</summary>
