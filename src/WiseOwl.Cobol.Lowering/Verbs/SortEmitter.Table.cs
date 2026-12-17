@@ -329,8 +329,8 @@ internal sealed partial class SortEmitter
             // operands in a relation condition" are §2023:8.8.4.2.4's algebraic value for a numeric key. SendingRef.Normal — a key comparison REFERENCES the
             // content of both operands, so §2023:14.6.13.2 rules 2 and 3 apply to a windowed key exactly as to an arithmetic operand.
             { Category: PicCategory.Numeric } pic when k.StoreAsImage =>
-                CompareTo(NumericRenderer.WindowedNode(pa, k, pic, SendingRef.Normal, WindowedRead.Arithmetic).Node,
-                    NumericRenderer.WindowedNode(pb, k, pic, SendingRef.Normal, WindowedRead.Arithmetic).Node),
+                CompareTo(NumericRenderer.WindowedNode(pa, k, pic, SendingRef.Normal, WindowedRead.Arithmetic, NumericDoors.Profile(ctx, k)).Node,
+                    NumericRenderer.WindowedNode(pb, k, pic, SendingRef.Normal, WindowedRead.Arithmetic, NumericDoors.Profile(ctx, k)).Node),
             { Category: PicCategory.Numeric } => CompareTo(pa, pb),   // by value; COMP-1/2 in IEEE value order
             _ => StrCompare(pa, pb, weights),
         };

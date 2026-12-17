@@ -1098,6 +1098,145 @@ internal static class CilWitnesses
         """), "§2023:13.18.62.4 GR2-GR8, §2023:14.9.50.4 GR6",
         "[A BADB CON E 2VV R]\n[A OK          V VR]\n[A BAD*************]\n[***********E*2****]\n");
 
+    // ── SORT and MERGE: the nodes of the SortAndMerge family ───────────────────────────────────────────────────────────────
+
+    /// <summary>The format 2 SORT of a table. "3C1A5E2B4D" in E's five elements, sorted ASCENDING KEY K: the elements are compared by their keys under the relation
+    /// condition rules (§2023:14.9.40.4 GR19), a numeric key by its value, and placed back in the table (GR24): <c>1A2B3C4D5E</c>. DESCENDING KEY N orders by the
+    /// alphanumeric N in the native collating sequence, E highest: <c>5E4D3C2B1A</c>. DT's keys 2, 1, 2, 1 with WITH DUPLICATES IN ORDER keep the elements of equal key in
+    /// their order before the sort (GR3c): <c>1Y1W2X2Z</c>. SORT WE ASCENDING names no key, so each element is its own key (GR23): "DBEAC" becomes <c>ABCDE</c>.</summary>
+    public static readonly CilWitnessProgram TableSort = new("tabsort", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. TABSORT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 T.
+            05 E OCCURS 5.
+                10 K PIC 9.
+                10 N PIC X.
+        01 D.
+            05 DT OCCURS 4.
+                10 DK PIC 9.
+                10 DN PIC X.
+        01 WT.
+            05 WE PIC X OCCURS 5.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            MOVE "3C1A5E2B4D" TO T.
+            SORT E ASCENDING KEY K.
+            DISPLAY T.
+            SORT E DESCENDING KEY N.
+            DISPLAY T.
+            MOVE "2X1Y2Z1W" TO D.
+            SORT DT ASCENDING KEY DK WITH DUPLICATES IN ORDER.
+            DISPLAY D.
+            MOVE "DBEAC" TO WT.
+            SORT WE ASCENDING.
+            DISPLAY WT.
+            STOP RUN.
+        """), "§2023:14.9.40.4 GR3, GR19, GR23, GR24", "1A2B3C4D5E\n5E4D3C2B1A\n1Y1W2X2Z\nABCDE\n");
+
+    /// <summary>A SORT with an input and an output procedure. The input procedure releases "3CCC", "1AAA", "2BBB" (§2023:14.9.32.4 GR2); the sort orders them DESCENDING KEY SK
+    /// (§2023:14.9.40.4 GR2), and the output procedure returns each in that order (§2023:14.9.34.4 GR3), displaying it, until the at end condition, which moves 1 to EOF: <c>3CCC</c>,
+    /// <c>2BBB</c>, <c>1AAA</c>. Control then passes to the statement after the SORT (§2023:14.9.40.4 GR14): <c>DONE</c>.</summary>
+    public static readonly CilWitnessProgram SortProcedures = new("srtproc", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SRTPROC.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT SF ASSIGN TO "srtproc.wrk".
+        DATA DIVISION.
+        FILE SECTION.
+        SD SF.
+        01 SR.
+            05 SK PIC 9.
+            05 SN PIC X(3).
+        WORKING-STORAGE SECTION.
+        01 I PIC 9.
+        01 SRC PIC X(12) VALUE "3CCC1AAA2BBB".
+        01 SRC-T REDEFINES SRC.
+            05 SE PIC X(4) OCCURS 3.
+        01 EOF PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+        MAIN SECTION.
+        M1.
+            SORT SF DESCENDING KEY SK
+                INPUT PROCEDURE IS IN-P
+                OUTPUT PROCEDURE IS OUT-P.
+            DISPLAY "DONE".
+            STOP RUN.
+        IN-P SECTION.
+        I1.
+            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
+                MOVE SE (I) TO SR
+                RELEASE SR
+            END-PERFORM.
+        OUT-P SECTION.
+        O1.
+            PERFORM VARYING I FROM 1 BY 1 UNTIL EOF = 1
+                RETURN SF
+                    AT END MOVE 1 TO EOF
+                END-RETURN
+                IF EOF = 0
+                    DISPLAY SR
+                END-IF
+            END-PERFORM.
+        """), "§2023:14.9.32.4 GR2, §2023:14.9.40.4 GR2, GR14, §2023:14.9.34.4 GR3", "3CCC\n2BBB\n1AAA\nDONE\n");
+
+    /// <summary>SORT USING and GIVING, then MERGE. IN1 holds "3CCC", "1AAA" and IN2 "2BBB". The SORT transfers both files' records (§2023:14.9.40.4 GR12) and writes them in
+    /// ASCENDING KEY SK order on OUTF, which it then closes (GR15): the CLOSE leaves OUTF's status <c>00</c> (§2023:9.1.13.2 GR1), and OUTF reads back <c>1AAA</c>, <c>2BBB</c>,
+    /// <c>3CCC</c> and then the at end condition, status 10 (§2023:9.1.13.4 GR1). IN1 and IN2 are each in DESCENDING SK order, so MERGE DESCENDING KEY SK writes the merged records (§2023:14.9.24.4
+    /// GR3, GR12): <c>3CCC</c>, <c>2BBB</c>, <c>1AAA</c>.</summary>
+    public static readonly CilWitnessProgram SortUsingGiving = new("srtuse", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SRTUSE.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT IN1 ASSIGN TO "srtuse1.dat".
+            SELECT IN2 ASSIGN TO "srtuse2.dat".
+            SELECT OUTF ASSIGN TO "srtuse3.dat" FILE STATUS IS FS3.
+            SELECT SF ASSIGN TO "srtuse.wrk".
+        DATA DIVISION.
+        FILE SECTION.
+        FD IN1.
+        01 R1 PIC X(4).
+        FD IN2.
+        01 R2 PIC X(4).
+        FD OUTF.
+        01 R3 PIC X(4).
+        SD SF.
+        01 SR.
+            05 SK PIC 9.
+            05 SN PIC X(3).
+        WORKING-STORAGE SECTION.
+        01 FS3 PIC XX.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            OPEN OUTPUT IN1.
+            MOVE "3CCC" TO R1. WRITE R1.
+            MOVE "1AAA" TO R1. WRITE R1.
+            CLOSE IN1.
+            OPEN OUTPUT IN2.
+            MOVE "2BBB" TO R2. WRITE R2.
+            CLOSE IN2.
+            SORT SF ASCENDING KEY SK USING IN1 IN2 GIVING OUTF.
+            DISPLAY "S" FS3.
+            PERFORM SHOW-OUT.
+            MERGE SF DESCENDING KEY SK USING IN2 IN1 GIVING OUTF.
+            DISPLAY "M" FS3.
+            PERFORM SHOW-OUT.
+            STOP RUN.
+        SHOW-OUT.
+            OPEN INPUT OUTF.
+            READ OUTF. DISPLAY R3.
+            READ OUTF. DISPLAY R3.
+            READ OUTF. DISPLAY R3.
+            READ OUTF AT END DISPLAY "EOF" FS3.
+            CLOSE OUTF.
+        """), "§2023:14.9.40.4 GR12, GR15, §2023:14.9.24.4 GR3, GR12, §2023:9.1.13.2 GR1",
+        "S00\n1AAA\n2BBB\n3CCC\nEOF10\nM00\n3CCC\n2BBB\n1AAA\nEOF10\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.FileInputOutput] };
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -1111,5 +1250,6 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext, SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus];
+         RaiseDeclarative, RaiseResumeNext, SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus,
+         TableSort, SortProcedures, SortUsingGiving];
 }
