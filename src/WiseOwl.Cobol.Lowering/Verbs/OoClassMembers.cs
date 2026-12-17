@@ -203,6 +203,6 @@ internal sealed partial class OoEmitter
         var (slot, overridden) = SlotOf(m);
         var call = b.Call(MethodRefOf(self, target, m), b.Load(b.ThisAt(self)), PassThrough(b, parameters));
         return OoSignatureNodes.WithRecord(b, b.Stamp(new MethodDecl(m.ClrName, parameters, returns, nullability, false, Visibility.Public, ForwardingBody(b, call, returns, cast: false), []))
-            with { Slot = slot, Overridden = overridden }, record);
+            with { Slot = slot, Overridden = overridden, Comments = [b.Stamp(new Comment($"METHOD-ID {m.Name}: its SUPER target's body (kb/Work PB5580)", CommentPlacement.OwnLine))] }, record);
     }
 }
