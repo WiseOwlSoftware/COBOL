@@ -202,8 +202,12 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         }
         string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
         var named = CallStyle.NamedArguments(method);
+        bool outer = _implicitLambdaParameters;
+        _implicitLambdaParameters = CallStyle.InfersLambdaParameters(method);
         var args = named.IsEmpty ? Arguments(n.Args, method.ParameterTypes, method.Defaults, method.IsParams) : NamedArguments(n.Args, method, named);
-        return $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
+        string text = $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
+        _implicitLambdaParameters = outer;
+        return text;
     }
 
     /// <summary>A call of a local function (kb/Work PB6907): its name and every argument, each at its parameter's typed target.</summary>
@@ -331,12 +335,19 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// C# makes the display class from what it captures.</summary>
     string IEmitExprVisitor<string>.Visit(Lambda n)
     {
-        string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)}{(p.Nullability == Nullability.Nullable ? "?" : "")} {p.Name}"));
+        // an argument of a call whose method infers its type arguments from the lambda (CallStyle.InfersLambdaParameters) names its parameters and no types: written out, a
+        // reference type is annotated non-null in the nullable-annotated context, which the inferred one is not
+        bool implicitTypes = _implicitLambdaParameters;
+        _implicitLambdaParameters = false;
+        string parameters = string.Join(", ", n.Parameters.Select(p => implicitTypes ? p.Name : $"{CSharpTypeText.Of(p.Type)}{(p.Nullability == Nullability.Nullable ? "?" : "")} {p.Name}"));
         string head = $"{(n.IsStatic ? "static " : "")}({parameters}) => ";
         return n.Body.Statements is [Return { Value: { } value }]
             ? head + Target(value)
             : head + "{ " + string.Concat(n.Body.Statements.Select(s => CSharpStmtPrinter.OneLine(s, this) + " ")) + "}";
     }
+
+    /// <summary>Whether the lambda about to print is an argument of a call that infers its type arguments (see <see cref="CallStyle.InfersLambdaParameters"/>).</summary>
+    private bool _implicitLambdaParameters;
 
     /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902); an instance method's by its receiver unless
     /// the receiver is <c>this</c>, which C# leaves implicit as it does for a call (kb/Work PB6977).</summary>

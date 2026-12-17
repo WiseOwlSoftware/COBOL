@@ -74,3 +74,8 @@ static [System.Runtime]System.Math::Min(i8,i8)i8
 # omitted length's positions to the end too (PlaceRenderer.SliceLength's two Math.Max).
 static [System.Runtime]System.Math::Max(i4,i4)i4
 static [System.Runtime]System.Math::Max(i8,i8)i8
+#
+# The record structs' image members (DataDivision/GroupImageCodec.cs, BitImageCodec.cs; kb/Work PB7251): a table's occurrences are one string concatenated, and each is
+# converted element by element (a nested struct's image, a numeric leaf's bytes, a pointer's token) by a static lambda.
+static [System.Runtime]System.String::Concat(string[])string
+static [System.Runtime]System.Array::ConvertAll`2(!!0[],[System.Runtime]System.Converter`2<!!0,!!1>)!!1[]
