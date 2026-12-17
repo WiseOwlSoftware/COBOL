@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
@@ -49,7 +49,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
                 // A static-channel root is a STATIC field: a RECURSIVE unit's WS (§2023:13.5.4 GR1 — see
                 // RouteStaticUnitStorage).
                 w.Member(Field(f.Name, FieldType(f), fields.InitOf(f), ctx.Data.StorageTier.StaticRootFields.Contains(f.Name), isReadOnly: false, Visibility.Private, f.Comment));
-        if (ctx.Data.EmitsStaticReset) EmitStaticReset(w);
+        if (ctx.Data.EmitsStaticReset) w.Member(StaticReset());
     }
 
     /// <summary>A field of the program's data, stamped with the family that built its initializer, the item's own data family, and its end-of-line comment.</summary>
@@ -94,9 +94,14 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     /// untouched per §2023:14.9.5.4 GR8). Emission and hook registration read THE ONE shared condition
     /// (<c>DataBindResult.EmitsStaticReset</c> — the caller's gate and ProgramEmitter's), so the pair cannot
     /// diverge into a CS0103 in generated code.</summary>
-    private void EmitStaticReset(CodeWriter w)
+    private MethodDecl StaticReset()
     {
-        var stmts = new List<string>();
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.GroupRecords);
+        var unit = new ModuleType(ctx.UnitType ?? throw new InvalidOperationException("__ResetStatics is declared where no unit is open (EmitContext.UnitType)"));
+        EmitStmt Assign(string field, EmitType type, EmitExpr value, string comment) =>
+            b.Commented(b.Do(b.Store(b.FieldAt(null, new FieldRef(unit, field, type, true)), value)), comment);
+        var stmts = new List<EmitStmt>();
         foreach (var root in ctx.Data.Forest.WorkingStorageRoots)
         {
             // §2023:14.6.2.3.2 action 5: "The address of each based item is set to null" — the static bridge
@@ -107,35 +112,43 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             // order is not generated-source-worthy).
             if (root.IsBased && root.Class?.BasedPointerField is { } bp
                 && ctx.Data.StorageTier.StaticBasedBridgeAddrs.Contains(bp))
-                stmts.Add($"{bp} = {RuntimeApi.Access.ManagedPointerNull};   // {root.CobolName ?? "FILLER"} BASED address → NULL (§2023:14.6.2.3.2 #5)");
+                stmts.Add(Assign(bp, RuntimeRefs.Types.ManagedPointer, b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)),
+                    $"{root.CobolName ?? "FILLER"} BASED address → NULL (§2023:14.6.2.3.2 #5)"));
             else if (root.Class is { Tier: RedefinesTier.StringCanonical } cls)
             {
                 // The class's ONE string backing is the storage; members are windows. Reset once, at the canonical.
                 if (ReferenceEquals(cls.Canonical, root) && ctx.Data.StorageTier.StaticRootFields.Contains(cls.BackingClrName))
-                    stmts.Add($"{cls.BackingClrName} = {EmitHole.Text(images.AreaImage(root, cls.Width))};   // {root.CobolName ?? "FILLER"} (Tier-B backing)");
+                    stmts.Add(Assign(cls.BackingClrName, SeedNodes.StringType, images.AreaImage(root, cls.Width), $"{root.CobolName ?? "FILLER"} (Tier-B backing)"));
                 // An ADDRESS-OF-taken record's static StorageCell: re-seeded IN PLACE with the SAME
                 // image its declaration carries (ImageInitializer.ReseedCell, NewCell's twin — one composer), so a
                 // pointer taken before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).
                 else if (ReferenceEquals(cls.Canonical, root)
                          && ctx.Data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell)
                          && ctx.Data.StorageTier.StaticAddressableCells.Contains(cell))
-                    stmts.Add($"{EmitHole.Text(images.ReseedCell(cell, root, cls.Width))};   // {root.CobolName ?? "FILLER"} (ADDRESS-OF cell, §2023:14.6.2.3.2 #2)");
+                    stmts.Add(b.Commented(b.Do(images.ReseedCell(cell, root, cls.Width)), $"{root.CobolName ?? "FILLER"} (ADDRESS-OF cell, §2023:14.6.2.3.2 #2)"));
             }
             else if (!root.IsAliasView   // a Tier-A view has no field
                 && ctx.Data.StorageTier.StaticRootFields.Contains(root.ClrName))
-                stmts.Add($"{root.ClrName} = {EmitHole.Text(fields.FieldInit(root))};   // {root.CobolName ?? "FILLER"}");
+                stmts.Add(AssignField(b, unit, root.ClrName, root.FieldTreeType(), fields.FieldInit(root), root.CobolName ?? "FILLER"));
             foreach (var idx in IndexDeclaration.Under(root))
                 if (ctx.Data.StorageTier.StaticIndexCells.Contains(idx.Cell))
-                    stmts.Add($"{idx.Cell} = 1;   // INDEX-NAME {idx.Name}");
+                    stmts.Add(Assign(idx.Cell, SeedNodes.LongType, b.Constant(SeedNodes.LongType, 1L), $"INDEX-NAME {idx.Name}"));
         }
         // The unit-scoped file-registration guard returns to false on the initial-state cases so the next
         // activation re-registers — §2023:14.6.2.3.2 action 3's "not ... in any open mode" realized as fresh
         // connectors; FileRegistry.Register closes anything it displaces.
         if (ctx.Data.UnitStaticWs && ctx.Data.Files.Declared.Count > 0)
-            stmts.Add("__filesRegistered = false;   // internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 #3; kb/Work PB168)");
-        w.Line();
-        using (w.Block("internal static void __ResetStatics()   // static WS → initial state (ISO §2023:14.6.2.3.2; §2023:14.9.5.4 GR3)"))
-            foreach (var s in stmts) w.Line(s);
+            stmts.Add(Assign("__filesRegistered", SeedNodes.BoolType, b.Constant(SeedNodes.BoolType, false),
+                "internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 #3; kb/Work PB168)"));
+        var method = b.Stamp(new MethodDecl("__ResetStatics", [], new PrimitiveType(Primitive.Void), Nullability.Oblivious, true, Visibility.Internal, b.Block([.. stmts]), []));
+        return method with { BlankLinesBefore = 1, Comments = [b.Stamp(new Comment("static WS → initial state (ISO §2023:14.6.2.3.2; §2023:14.9.5.4 GR3)", CommentPlacement.OwnLine))] };
+    }
+
+    /// <summary>The reset of a static root field: its declared type (an object reference is a possibly-null declaration of its class, which a store into the field is of its class), its initializer.</summary>
+    private static EmitStmt AssignField(EmitBuilder b, ModuleType unit, string field, EmitType type, EmitExpr value, string comment)
+    {
+        EmitType declared = type is NullableType { Inner: var reference } ? reference : type;
+        return b.Commented(b.Do(b.Store(b.FieldAt(null, new FieldRef(unit, field, declared, true)), value)), comment);
     }
 
     /// <summary>The C# (type, initializer) pair for declaring one root as a METHOD LOCAL (the OO slice-2
@@ -170,11 +183,19 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // storage, and PlaceRenderer never calls them for a view (a RedefViewPlace's Read is its window).
         if (item.Class is { Tier: RedefinesTier.StringCanonical }) return;
         foreach (var child in item.Children) EmitStructTypeDecls(child, w);   // nested types first (any order is fine)
-        w.DeclareTextRecord(item.StructName);
-        using (w.Block($"private record struct {item.StructName}"))
+        w.Member(StructDecl(item, w));
+    }
+
+    /// <summary>The record struct of one group (§2023:13.18.38 and the group items' storage, DESIGN §4): a private <c>record struct</c> nested in the unit's class, a public field
+    /// per physical child and the group's image members.</summary>
+    private TypeDecl StructDecl(DataItem item, CodeWriter w)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.GroupRecords);
+        var members = ImmutableArray.CreateBuilder<EmitMember>();
+        foreach (var f in phys.PhysicalChildrenOf(item)) members.Add(StructField(b, f));
+        var run = w.OpenMembers();
         {
-            foreach (var f in phys.PhysicalChildrenOf(item))
-                w.Line($"public {f.Type} {f.Name};   // {f.Comment}");
 
             // An image-capable group gets the whole-group image facility (DESIGN §14.4): AsImage
             // concatenates the leaves' character images — a string-stored leaf its characters, a NATIVE
@@ -211,6 +232,15 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             // (ActivationCrossing.LeafCarried) — so it, and every group struct nested in it, gets the pair.
             if (WithinLeafCarried(item)) EmitLeafMethods(item, w);
         }
+        members.AddRange(run.Close());
+        return b.Stamp(new TypeDecl(item.StructName, TypeDeclKind.RecordStruct, Visibility.Private, [], members.ToImmutable(), []));
+    }
+
+    /// <summary>One physical field of a record struct: a public field of the item's type (an object reference a nullable declaration of its class, rule D10), its COBOL item the end-of-line comment.</summary>
+    private static FieldDecl StructField(EmitBuilder b, PhysicalModel.Physical f)
+    {
+        var (declared, nullability) = f.Type is NullableType { Inner: var reference } ? (reference, Nullability.Nullable) : (f.Type, Nullability.Oblivious);
+        return b.Stamp(new FieldDecl(f.Name, declared, nullability, false, false, Visibility.Public, []) { Comments = [b.Stamp(new Comment(f.Comment, CommentPlacement.EndOfLine))] });
     }
 
     /// <summary>True when <paramref name="item"/> or a group it is subordinate to crosses as a leaf vector.</summary>
@@ -266,8 +296,8 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
                   + (m.IsGroup ? "__e.WithLeaves((object?[])__p)" : $"({m.EmitElementType()})__p") + ");"
                 : (f.IsGroupStruct, f.Occurs > 0) switch
                 {
-                    (false, false) => $"__s.{f.Name} = ({f.Type}){v}!;",
-                    (false, true) => $"__s.{f.Name} = ({f.Type})(({f.Type}){v}!).Clone();",
+                    (false, false) => $"__s.{f.Name} = ({f.TypeText}){v}!;",
+                    (false, true) => $"__s.{f.Name} = ({f.TypeText})(({f.TypeText}){v}!).Clone();",
                     (true, false) => $"__s.{f.Name} = __s.{f.Name}.WithLeaves((object?[]){v}!);",
                     (true, true) => FixedGroupTableIn(f, v),
                 };
@@ -284,7 +314,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     /// <summary>The <c>WithLeaves</c> store of a fixed table of group structs: a copy of the receiver's array whose every
     /// occurrence takes its own vector, so no occurrence is shared with the array the struct was copied from.</summary>
     private static string FixedGroupTableIn(PhysicalModel.Physical f, string v) =>
-        "{ " + $"var __a = ({f.Type})__s.{f.Name}.Clone(); var __v = (object?[]){v}!; "
+        "{ " + $"var __a = ({f.TypeText})__s.{f.Name}.Clone(); var __v = (object?[]){v}!; "
         + "for (int __i = 0; __i < __a.Length; __i++) __a[__i] = __a[__i].WithLeaves((object?[])__v[__i]!); "
         + $"__s.{f.Name} = __a; " + "}";
 
