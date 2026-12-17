@@ -99,8 +99,7 @@ public static class EmitFamilies
         Unit(EmitFamily.ConditionNames, "condition-names", S("Emit/MembershipRenderer.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")),
         Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives",
-            [.. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "EmitImageInto", "EmitStoreFileStatus"), .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "EmitRegistration", "AlternateRegistrations", "ConnectorKeyIndex", "KeyDescriptorOrder", "KeySegments", "KeyWindows", "KeyWindow", "CollationLit"),
-            S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs")]),
+            [.. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "EmitImageInto", "EmitStoreFileStatus"), .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "EmitRegistration", "AlternateRegistrations", "ConnectorKeyIndex", "KeyDescriptorOrder", "KeySegments", "KeyWindows", "KeyWindow", "CollationLit")]),
         Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("ExceptionSelectionEmitter.cs")),
         Unit(EmitFamily.ReportScreenCommunicationSections, "the REPORT, SCREEN and COMMUNICATION sections",
             // the report's engine construction, presence probes and compose methods: every member of the report writer's file but the statements' (the ReportWriter row)
@@ -175,7 +174,7 @@ public static class EmitFamilies
              typeof(BoundKeyedWrite), typeof(BoundKeyedRewrite), typeof(BoundKeyedDelete), typeof(BoundKeyedStart), typeof(BoundKeyedDeleteFile)],
             // the sequential WRITE and REWRITE; the rest of the input-output emitters are the files' text until their members convert (the FilesAndDeclaratives unit)
             [.. M("Verbs/WriteEmitter.cs", "WriteEmitter", "EmitWrite", "EmitRewrite", "AdvanceArg", "RewriteLengthArg", "LinesExpr"),
-             .. M("Verbs/ReadEmitter.cs", "ReadEmitter", "EmitRead", "FlagName"), S("Verbs/OpenCloseEmitter.cs"), S("Verbs/ReleasedRecordEmitter.cs"),
+             .. M("Verbs/ReadEmitter.cs", "ReadEmitter", "EmitRead", "FlagName"), S("Verbs/OpenCloseEmitter.cs"), S("Verbs/ReleasedRecordEmitter.cs"), S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs"),
              .. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "OpenClose", "Write", "Read", "Released", "Registration", "EmitUseHook", "EmitPlainIoCheck", "IoCheckCall", "EmitIoCheckEc", "EmitItem8Question", "CheckingEnabled", "EmitItem8Rollback", "Item8Applies", "EmitForeignFileIoCheck", "ForeignFileCheckedApart", "EmitUncoveredFatalTermination", "EmitNotPhrase", "InvalidPhrase", "LinageOpExpr", "RuntimeSharing", "RenderRetry", "RetryTimes", "RetrySeconds", "RuntimeRecordLock", "VaryingDepending", "VaryingLengthArg", "FloorLengthArg", "EmitRecordAreaStore", "AreaCharacterViewFor", "UseHookResult", "UncoveredFatal", "PlainIoCheck"),
              .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "EmitRead", "EmitWrite", "EmitRewrite", "EmitDelete", "EmitDeleteFile", "EmitStart", "StartLength", "Rrn")]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.SortAndMerge, "the SORT, MERGE, RELEASE and RETURN statements",

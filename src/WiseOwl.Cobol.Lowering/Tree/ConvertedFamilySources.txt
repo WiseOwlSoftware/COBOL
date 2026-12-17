@@ -197,6 +197,8 @@ src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.Area
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.UseHookResult
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.UncoveredFatal
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.PlainIoCheck
+src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs
+src/WiseOwl.Cobol.Lowering/Verbs/RecordAreaStore.cs
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.SetEmitter
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetTo
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.WriteNodes
