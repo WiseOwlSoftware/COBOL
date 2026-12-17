@@ -87,6 +87,7 @@ src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructMembers.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumValue.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/BitImageCodec.cs
+src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitDisplay
 src/WiseOwl.Cobol.Lowering/Verbs/DisplayNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/DisplayDeviceText.cs
@@ -113,4 +114,7 @@ src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.De
 src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.PendingName
 src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.EmitHoists
 src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs
+src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs
+src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs
+src/WiseOwl.Cobol.Lowering/Emit/ConditionNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs
