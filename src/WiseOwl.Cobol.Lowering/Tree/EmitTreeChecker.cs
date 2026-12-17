@@ -158,7 +158,7 @@ public static class EmitTreeChecker
 
     private static void Declare(TypeDecl type, string? outer, Dictionary<string, TypeDecl> into, List<EmitTreeFinding> findings)
     {
-        string qualified = outer is null ? type.Name : outer + "." + type.Name;
+        string qualified = ModuleTypeKeys.Of(type, outer);
         if (!into.TryAdd(qualified, type)) findings.Add(new(type.Origin, null, qualified, "D1: two types of the module have this name"));
         foreach (var nested in type.Nested) Declare(nested, qualified, into, findings);
     }

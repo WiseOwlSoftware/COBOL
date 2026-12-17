@@ -84,3 +84,11 @@ static [System.Runtime]System.Int128::op_UnaryNegation(~[System.Runtime]System.I
 static [System.Runtime]System.UInt128::Parse(string)~[System.Runtime]System.UInt128
 # A precision argument the runtime takes as int? (CobolExact.From, FromWide, FromDec) is the nullable's constructor of the value (Emit/NumNodes.cs).
 instance [System.Runtime]System.Nullable`1::.ctor(!0)void
+#
+# The record structs' image members (DataDivision/GroupImageCodec.cs, BitImageCodec.cs; kb/Work PB7251): a table's occurrences are one string concatenated, and each is
+# converted element by element (a nested struct's image, a numeric leaf's bytes, a pointer's token) by a static lambda.
+static [System.Runtime]System.String::Concat(string[])string
+static [System.Runtime]System.Array::ConvertAll`2(!!0[],[System.Runtime]System.Converter`2<!!0,!!1>)!!1[]
+#
+# The record struct's leaf vector (DataDivision/LeafVectorMembers.cs; kb/Work PB1116): a fixed table is copied by Array.Clone.
+instance [System.Runtime]System.Array::Clone()object

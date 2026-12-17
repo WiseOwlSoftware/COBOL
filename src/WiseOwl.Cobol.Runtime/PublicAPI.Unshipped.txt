@@ -1935,3 +1935,12 @@ static WiseOwl.Cobol.Runtime.CobolEdit.SimpleInsertionConforms(string! image, st
 static WiseOwl.Cobol.Runtime.CobolLocaleEdit.ConformsToPicture(string! content, string! picture, string? localeTag, bool blankWhenZero = false) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.FilledBeyond(string! image, long length, bool national) -> string!
 static readonly WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.SizeErrorNames -> string![]!
+WiseOwl.Cobol.Runtime.CobolDynTable<T>.CreatedAs<TState>(TState state, System.Func<T, TState, WiseOwl.Cobol.Runtime.CobolVarGroup!>! carrierOf) -> System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>?
+WiseOwl.Cobol.Runtime.CobolDynTable<T>.CurrentOccurrencesAs<TState, TOut>(TState state, System.Func<T, TState, TOut>! map) -> TOut[]!
+WiseOwl.Cobol.Runtime.CobolVarGroup.StoreGroupTableComponent<T, TState>(int i, WiseOwl.Cobol.Runtime.CobolDynTable<T>! table, TState state, System.Func<T, WiseOwl.Cobol.Runtime.CobolVarGroup!, TState, T>! store) -> void
+WiseOwl.Cobol.Runtime.VarImageMode
+readonly WiseOwl.Cobol.Runtime.VarImageMode.Agree -> bool
+readonly WiseOwl.Cobol.Runtime.VarImageMode.ByReference -> bool
+WiseOwl.Cobol.Runtime.VarImageMode.VarImageMode() -> void
+WiseOwl.Cobol.Runtime.VarImageMode.VarImageMode(bool agree, bool byReference) -> void
+static WiseOwl.Cobol.Runtime.CobolVarGroup.Join(WiseOwl.Cobol.Runtime.VarComponent[]![]! runs) -> WiseOwl.Cobol.Runtime.VarComponent[]!

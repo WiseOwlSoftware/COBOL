@@ -182,7 +182,8 @@ public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nulla
 
 /// <summary>A get-only property: its getter is the method <c>get_</c><see cref="Name"/> of no parameters returning <see cref="Type"/>, with the property's staticness
 /// and visibility and <see cref="Getter"/> as its body. A body calls it as that method (<see cref="Getter"/> is the accessor's whole definition, so no accessor names
-/// another method). <paramref name="ExplicitInterface"/> is the interface whose property this implements explicitly (C# <c>bool ICobolProgram.IsCobol85 =&gt; true;</c>), as
+/// another method). ⛔ AN INSTANCE PROPERTY OF A RECORD STRUCT IS READONLY (C# <c>public readonly T P =&gt; …</c>): its getter writes nothing through <c>this</c>, as a record struct's
+/// <see cref="MethodDecl.IsReadOnly"/> members, so the type kind says it and the node holds no flag. <paramref name="ExplicitInterface"/> is the interface whose property this implements explicitly (C# <c>bool ICobolProgram.IsCobol85 =&gt; true;</c>), as
 /// for <see cref="MethodDecl"/>; the property then has no access of its own and its getter is no member a body can name (kb/Work PB6879, rules D16, D17).</summary>
 public sealed record PropertyDecl(
     string Name, EmitType Type, Nullability Nullability, bool IsStatic, Visibility Visibility, Block Getter, RuntimeType? ExplicitInterface = null) : EmitMember

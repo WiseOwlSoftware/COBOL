@@ -655,9 +655,10 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     public Unit Visit(New n)
     {
         IlType type = _refs.Type(n.Ctor.DeclaringType);
-        if (type.IsValueType && n.Args.IsEmpty && _refs.DeclarationOf(n.Ctor.DeclaringType) is null)
+        if (type.IsValueType && n.Args.IsEmpty && _refs.DeclarationOf(n.Ctor.DeclaringType) is not { Constructors.IsEmpty: false })
         {
-            // `new S()` of a runtime struct is its default value: a struct declares no parameterless constructor in metadata (ECMA-335 II.10.5.1).
+            // `new S()` of a runtime struct, or of a record struct the module declares with no constructor, is its default value: such a struct declares no parameterless
+            // constructor in metadata (ECMA-335 II.10.5.1).
             IlLocal temp = _il.DeclareLocal(type);
             _il.Emit(IlOp.Ldloca, temp);
             _il.Emit(IlOp.Initobj, type);
@@ -711,7 +712,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         // A struct is built in a temporary: created, each member set through its address, then read (as C# lowers an object initializer of a struct).
         IlLocal temp = _il.DeclareLocal(type);
         _il.Emit(IlOp.Ldloca, temp);
-        if (n.New.Args.IsEmpty && _refs.DeclarationOf(n.New.Ctor.DeclaringType) is null) _il.Emit(IlOp.Initobj, type);
+        if (n.New.Args.IsEmpty && _refs.DeclarationOf(n.New.Ctor.DeclaringType) is not { Constructors.IsEmpty: false }) _il.Emit(IlOp.Initobj, type);
         else
         {
             foreach (EmitExpr arg in n.New.Args) Emit(arg);
