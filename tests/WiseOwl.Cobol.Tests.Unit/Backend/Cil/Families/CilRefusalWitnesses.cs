@@ -100,7 +100,7 @@ internal static class CilRefusalWitnesses
         R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is refused at admission, before any statement)", ExceptionStatements),
         R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE"),
         R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE", ObjectOrientedStatements),
-        R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT (the foreign-file check it makes is the input-output statements' text)", FileInputOutput),
+        R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT (the foreign-file check it makes is the input-output statements' text, which enters through the statement door)", Unconverted),
         R("rmovecorr", 2023, Program("RMOVECORR", "01 G1.\n    05 A PIC 9.\n01 G2.\n    05 A PIC 9.", "    MOVE CORRESPONDING G1 TO G2."),
             "MOVE CORRESPONDING"),
         // ── Data ──
