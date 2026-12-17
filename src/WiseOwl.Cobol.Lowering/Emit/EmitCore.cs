@@ -275,7 +275,8 @@ internal readonly record struct NumX(EmitExpr Node, int Scale, bool Dec = false,
     /// consumers' conversion (the switchover).</summary>
     public string Expr
     {
-        get => EmitHole.Text(Node);
+        // a node that is only a consumer's own text goes back out as that text, so text passing through the value is the text it was
+        get => Node is UnconvertedExpr { Recording: [{ Kind: RecordedKind.Line, Text: { } plain } line] } && line.Holes.IsDefaultOrEmpty ? plain : EmitHole.Text(Node);
         init => Node = NumXText.Wrap(value, Dec, Real, U, Wide, Exact);
     }
 
