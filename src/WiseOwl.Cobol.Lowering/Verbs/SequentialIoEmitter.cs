@@ -221,7 +221,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     private EmitExpr IoCheckCall(EmitBuilder b, EmitExpr key, bool atEnd, bool invalidKey)
     {
         EmitType returns = ecState.Active ? Int : Flag;
-        if (ctx.Tree?.Self is not { } self)
+        if (ctx.UseMachineryOwner is not { } self)
             return b.CallLocal(dispatch.IoCheckFunction(b, returns), key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey));
         return b.Call(new MethodRef(self, "__IoCheck", [Str, Flag, Flag], returns, false, 0), b.Load(b.ThisAt(self)), key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey));
     }
@@ -250,7 +250,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             ? (b.Constant(Str, ecState.Info!.StatementName), b.Constant(Str, ecState.Info!.Location))
             : (b.Constant(Str, null), b.Constant(Str, null));
         var result = b.NewLocal($"__ior{id}", Int);
-        if (ctx.Tree?.Self is { } self)
+        if (ctx.UseMachineryOwner is { } self)
             w.Node(b.LocalDecl(result, b.Call(new MethodRef(self, "__IoCheckEc", [Str, Flag, Flag, Flag, Int, Int, Str, Str, Flag], Int, false, 0), b.Load(b.ThisAt(self)),
                 key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey), b.Constant(Flag, onException), b.Constant(Int, mask), b.Constant(Int, locMask), stmt, loc,
                 b.Constant(Flag, verbDisposes))));

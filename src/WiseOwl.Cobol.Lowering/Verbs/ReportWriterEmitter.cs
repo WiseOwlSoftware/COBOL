@@ -1231,8 +1231,7 @@ internal sealed class ReportWriterEmitter(
     private EmitExpr SelectorArgument(EmitBuilder b, ReportModel r)
     {
         if (!dispatch.BeforeReportingSelectors.Contains(r)) return b.Constant(SelectorDelegate, null);
-        if (ctx.Tree is not { } tree) return ReportWriterDoors.CachedSelector(b, SelectorField(r), SelectorName(r), SelectorDelegate);   // an OO method's local function and slot
-        var self = tree.Self;
+        if (ctx.UseMachineryOwner is not { } self) return ReportWriterDoors.CachedSelector(b, SelectorField(r), SelectorName(r), SelectorDelegate);   // an OO method's local function and slot
         EmitPlace Field() => b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, SelectorField(r), SelectorDelegate, false));
         var gi = b.Stamp(new ParameterDecl("__gi", SelectorInt, Nullability.Oblivious, null));
         var delegateBody = b.Block(b.Return(b.Call(SelectorMethod(self, r), b.Load(b.ThisAt(self)), b.Load(b.ParamAt(0, "__gi", SelectorInt)), b.Constant(SelectorBool, false))));
