@@ -96,7 +96,7 @@ public static class EmitFamilies
         Unit(EmitFamily.FloatingData, "floating-point data items").At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.NationalAndBooleanData, "national, boolean and bit data items", S("DataDivision/BitImageCodec.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ConditionNames, "condition-names", S("Emit/MembershipRenderer.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")),
+        Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives",
             [.. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "EmitImageInto", "EmitStoreFileStatus"), .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "EmitRegistration", "AlternateRegistrations", "ConnectorKeyIndex", "KeyDescriptorOrder", "KeySegments", "KeyWindows", "KeyWindow", "CollationLit")]),
         Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("EcRaiseSites.cs"), S("ExceptionSelectionEmitter.cs")).At(EmitFamilyStatus.Converted),
@@ -251,7 +251,7 @@ public static class EmitFamilies
         S("Verbs/ArithmeticEmitter.Text.cs"), .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "EmitPair", "EmitNot"),
         S("Verbs/DebugDoors.cs"), S("EcDoors.cs"), S("ExceptionSelectionDoors.cs"), S("Verbs/ExceptionPerformDoors.cs"),
         // the pointer, CALL, CANCEL and activation families' doors (wave D2)
-        S("Verbs/InterProgramDoors.cs"), S("Verbs/PtrEmitter.Doors.cs"),
+        S("Verbs/InterProgramDoors.cs"), S("Verbs/PtrEmitter.Doors.cs"), S("EmitterState.Doors.cs"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as
