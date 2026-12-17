@@ -572,9 +572,6 @@ internal static class PlaceRenderer
     /// callers that still compose C# text (the activation crossing of OoEmitter and the SORT area of SortEmitter).</summary>
     public static string GroupLeaves(Place group) => Hole(places => places.GroupLeaves(group));
 
-    /// <summary>The leaf vector of a group whose storage image was just written, tags decoded: a hole adapter over <see cref="PlaceTree.ImagedGroupLeaves"/>.</summary>
-    public static string ImagedGroupLeaves(Place group) => Hole(places => places.ImagedGroupLeaves(group));
-
     /// <summary>The store of the leaf vector <paramref name="leaves"/>, C# text of an <c>object?[]</c>, into <paramref name="group"/>: a hole adapter over
     /// <see cref="PlaceTree.WriteGroupLeaves"/>.</summary>
     public static string WriteGroupLeaves(Place group, string leaves) =>
@@ -705,10 +702,6 @@ internal static class PlaceRenderer
 
     private static readonly EmitType StringType = new PrimitiveType(Primitive.String);
 
-    /// <summary>The carrier of a variable-length group OPERAND of a statement (<see cref="PlaceTree.VarGroupImage"/>): an OCCURS DEPENDING table it holds contributes its CURRENT
-    /// count (§2023:13.18.38.4 GR8).</summary>
-    public static string VarGroupImage(Place group, string context = "variable-length group image of") => Hole(places => places.VarGroupImage(group, context));
-
     /// <summary>The carrier of a variable-length group at an ACTIVATION BOUNDARY (<see cref="PlaceTree.VarGroupBoundaryImage"/>): an OCCURS DEPENDING table crosses at its
     /// MAXIMUM (§2023:14.8.2.2, "the maximum length is used").</summary>
     public static string VarGroupBoundaryImage(Place group, string context = "activation-boundary image of", bool byReference = false) =>
@@ -739,9 +732,6 @@ internal static class PlaceRenderer
     /// <summary>A §2023:8.5.1.12 carrier of shape <paramref name="from"/> seen in shape <paramref name="to"/> (<see cref="PlaceTree.VarGroupInShape"/>).</summary>
     public static string VarGroupInShape(string carrier, GroupAtom[] from, GroupAtom[] to, GroupAtomTable atoms) =>
         Hole(places => places.VarGroupInShape(UnconvertedCallerStoreHole.Value(TreeOf(), carrier, RuntimeRefs.Types.CobolVarGroup), from, to, atoms));
-
-    /// <summary>The EXTENT TABLE that travels beside <see cref="VarGroupCurrentImage"/> (determination D-FRA (v), <see cref="PlaceTree.CurrentExtents"/>).</summary>
-    public static string VarGroupCurrentExtents(Place group, bool transfer = false) => Hole(places => places.CurrentExtents(group, transfer));
 
     /// <summary>The inverse of <see cref="VarGroupCurrentImage"/>: a record read into a variable-length record (<see cref="PlaceTree.WriteVarGroupContiguous"/>), the record and
     /// its extent table C# text.</summary>
