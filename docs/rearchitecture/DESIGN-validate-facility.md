@@ -62,7 +62,11 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   the statement's end (GR5: the statement changes no content). A VARYING counter (§2002:13.16.62) is a `ValidateCounter` of its table's
   `ValidateLoop`: identified per declaration (`ValidateVaryingModel`, a `VaryingCounterModel` beside report writer's, named through the
   one counter scope `ReferenceResolver.VaryingScope`), declared by each stage's loop and set at the start of each occurrence, FROM for
-  the first and BY added after (§2023:13.18.64.4 GR3), before the default values that read it (`ValidateLoop.Refills`). The value lands
+  the first and BY added after (§2023:13.18.64.4 GR3), before the default values that read it (`ValidateLoop.Establishes`). Such a default
+  depends on the occurrence, so it is held in a grid with one cell per occurrence of every table the element lies in
+  (`CompilerTemps.CreateGrid`, `ValidateBinder.HeldDefault`) and assigned by stage one to the cell of each occurrence it processes
+  (§2023:13.18.17.4 GR1); every later reference, the element's own stages and a condition's reference to any occurrence alike, reads the
+  cell of the occurrence it names (`ValidateBinder.HeldAt`), and a stage-two move into the identifier's storage changes no default. The value lands
   through `VaryingCounters.Integer` (the runtime's one noninteger test, shared with report writer's EC-REPORT-VARYING); a noninteger
   value raises EC-VALIDATE-VARYING and jumps to the statement's end (GR6). A table identifier-1 is one occurrence of (GR7 a) whose entry
   writes the clause is a `ValidatePinned` step: each stage sets its counters for occurrences 1 through the one identifier-1's subscript
