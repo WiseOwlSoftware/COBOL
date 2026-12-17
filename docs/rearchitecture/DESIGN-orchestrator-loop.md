@@ -63,11 +63,6 @@ tools' result files and the telemetry sink's day file. `scripts/selftests/_tree/
 holds the tree to it: it reads every live tool's syntax tree and fails on a file opened for appending any other way
 unless its table names the append.
 
-**One reader of GitHub's facts about the merge queue.** `scripts/orchestrator/queue_facts.py` is the only code that
-asks GitHub about the open pull requests into `main` and the merge queue: `read` (each open pull request's head, queue
-state and required checks), `live_heads` (the head of every current queue entry, which `cancel_superseded.py` reads) and
-`fetch_bounce_results` (a merge-queue bounce's test results, which the gate's host reads, `gate_host.py`).
-
 ## 6. The allocator (`alloc.py`)
 
 `python scripts/orchestrator/alloc.py devlog | pb N | code N | wave` prints the allocated value or the range
