@@ -81,6 +81,7 @@ src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.GroupRoute
 src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AlphanumericMove.cs
 src/WiseOwl.Cobol.Lowering/Verbs/NumericMove.cs
+src/WiseOwl.Cobol.Lowering/Verbs/ComputedNumericMove.cs
 src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ZeroLengthItemMove.cs
 src/WiseOwl.Cobol.Lowering/Verbs/MovedRecordBuilder.cs
