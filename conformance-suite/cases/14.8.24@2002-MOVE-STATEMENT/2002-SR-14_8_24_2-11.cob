@@ -1,0 +1,30 @@
+      *>--- conformance-case
+      *> id: 2002-SR-14_8_24_2-11
+      *> rules: [2002-SR-14.8.24.2-11]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:14.8.24.2 SR11 (MOVE statement). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MCORR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 SRC.
+           05 A PIC X(3) VALUE "AAA".
+           05 B PIC 9(3) VALUE 123.
+           05 C PIC X(3) VALUE "CCC".
+       01 DST.
+           05 B PIC 9(5) VALUE 0.
+           05 A PIC X(3) VALUE SPACES.
+           05 D PIC X(3) VALUE "DDD".
+       PROCEDURE DIVISION.
+           MOVE CORRESPONDING SRC TO DST
+           DISPLAY A OF DST
+           DISPLAY B OF DST
+           DISPLAY D OF DST
+           STOP RUN.

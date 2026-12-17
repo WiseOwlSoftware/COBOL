@@ -1,0 +1,30 @@
+      *>--- conformance-case
+      *> id: 2002-GR-13_16_38_4-14
+      *> rules: [2002-GR-13.16.38.4-14]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.38.4 GR14 (PICTURE clause). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-LOCALE-SIZE CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCSZ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 SRC PIC 9(5) VALUE 12345.
+       01 ED PICTURE $9(5) LOCALE SIZE 3.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       LS-ERR SECTION.
+           USE AFTER EXCEPTION CONDITION EC-LOCALE-SIZE.
+       LS-PARA.
+           DISPLAY "EC SET".
+       END DECLARATIVES.
+       MAIN SECTION.
+       M1.
+           MOVE SRC TO ED.
+           STOP RUN.

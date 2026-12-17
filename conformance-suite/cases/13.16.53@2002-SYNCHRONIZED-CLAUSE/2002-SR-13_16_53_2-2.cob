@@ -1,0 +1,25 @@
+      *>--- conformance-case
+      *> id: 2002-SR-13_16_53_2-2
+      *> rules: [2002-SR-13.16.53.2-2]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.53.2 SR2 (SYNCHRONIZED clause). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SYNCABBR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A-ITEM PIC X(5) SYNC VALUE "HELLO".
+       01  B-ITEM PIC 9(4) USAGE BINARY SYNC LEFT VALUE 1234.
+       01  C-ITEM PIC 9(4) USAGE BINARY SYNCHRONIZED RIGHT
+               VALUE 5678.
+       PROCEDURE DIVISION.
+           DISPLAY A-ITEM
+           DISPLAY B-ITEM
+           DISPLAY C-ITEM
+           STOP RUN.

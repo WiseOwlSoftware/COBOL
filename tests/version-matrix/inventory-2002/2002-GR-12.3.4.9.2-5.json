@@ -3,6 +3,6 @@
  "rule-digest": "3d7f127de96a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
- "test-ref": "conformance:cases/12.3.4.9@2002-ORGANIZATION-CLAUSE/g2org01_sequential_default_and_order",
+ "test-ref": "conformance:cases/12.3.4.9@2002-ORGANIZATION-CLAUSE/g2org01_sequential_default_and_order; conformance:cases/12.3.4.9@2002-ORGANIZATION-clause/2002-GR-12_3_4_9_2-5",
  "notes": "§2002:12.3.4.9.2 GR5: no ORGANIZATION clause implies sequential organization. F0 (no clause) creates the file; it reads back through an ORGANIZATION IS SEQUENTIAL connector (SEQ 1-4), and by GR1 plus §2002:14.8.26.3 GR8 and the implementor's validated set (DOC-A.1-129 (3): a RELATIVE OPEN of a file that is not a keyed store) a RELATIVE connector conflicts: REL OPEN 39. run at --std 2002 on the pinned build: exit 0, 6 lines equal the derived .out (MATCH). Built from the reader's org_default.cob and seq_bytes.cob."
 }

@@ -1,0 +1,1 @@
+       01 XX-NAME PIC X(5) VALUE "HELLO".

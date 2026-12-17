@@ -1,0 +1,40 @@
+      *>--- conformance-case
+      *> id: 2002-GR-9_1_12-p4
+      *> rules: [2002-GR-9.1.12-p4]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:9.1.12 p4 (Files). An output test: the program must
+      *> translate and run at 2002 and DISPLAY exactly the lines its
+      *> .out holds, the outcome the rule requires. Placed from the
+      *> confirmation pass's redraft (WEAK original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+000100 IDENTIFICATION DIVISION.
+000200 PROGRAM-ID. IOSTAT1.
+000300 ENVIRONMENT DIVISION.
+000400 INPUT-OUTPUT SECTION.
+000500 FILE-CONTROL.
+000600     SELECT MISSING-FILE ASSIGN TO "NOSUCHF9.DAT"
+000700         ORGANIZATION IS SEQUENTIAL
+000800         FILE STATUS IS WS-STAT.
+000900 DATA DIVISION.
+001000 FILE SECTION.
+001100 FD  MISSING-FILE.
+001200 01  MISSING-REC PIC X(10).
+001300 WORKING-STORAGE SECTION.
+001400 01  WS-STAT PIC XX.
+001500 PROCEDURE DIVISION.
+001600 DECLARATIVES.
+001700 IO-ERR SECTION.
+001800     USE AFTER EXCEPTION CONDITION EC-I-O-PERMANENT-ERROR.
+001900 IO-ERR-PARA.
+002000     DISPLAY "PERM " WS-STAT
+002100     STOP RUN.
+002200 END DECLARATIVES.
+002300 MAIN-LOGIC SECTION.
+002400 MAIN-PARA.
+002500     >>TURN EC-I-O CHECKING ON
+002600     OPEN INPUT MISSING-FILE
+002700     DISPLAY "NOT RAISED"
+002800     STOP RUN.

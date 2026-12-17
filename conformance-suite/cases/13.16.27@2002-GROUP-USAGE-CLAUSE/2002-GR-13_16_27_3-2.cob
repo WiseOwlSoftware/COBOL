@@ -1,0 +1,28 @@
+      *>--- conformance-case
+      *> id: 2002-GR-13_16_27_3-2
+      *> rules: [2002-GR-13.16.27.3-2]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.27.3 GR2 (GROUP-USAGE clause). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GUNAT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 NG GROUP-USAGE NATIONAL.
+          05 N1 PIC N(3).
+          05 N2 PIC N(3).
+       01 CNT PIC 99 VALUE 0.
+       PROCEDURE DIVISION.
+           MOVE N"AB" TO NG.
+           INSPECT NG TALLYING CNT FOR ALL N" ".
+           DISPLAY CNT.
+           MOVE 0 TO CNT.
+           INSPECT N2 TALLYING CNT FOR ALL N" ".
+           DISPLAY CNT.
+           STOP RUN.

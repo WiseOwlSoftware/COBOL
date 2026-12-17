@@ -1,0 +1,34 @@
+      *>--- conformance-case
+      *> id: 2002-GR-A_2_6_3-6
+      *> rules: [2002-GR-A.2.6.3-6]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:A.2.6.3 GR6 (SEND statement). An output test: the program
+      *> must translate and run at 2002 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> confirmation pass's redraft (WRONG original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SNDTST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 MSG PIC X(5) VALUE "HELLO".
+       COMMUNICATION SECTION.
+       CD OUT-CD FOR OUTPUT.
+       01 OUT-REC.
+          05 OUT-COUNT PIC 9(4).
+          05 OUT-LEN PIC 9(4).
+          05 OUT-STAT PIC XX.
+          05 OUT-ERR PIC X.
+          05 OUT-DEST PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MOVE 1 TO OUT-COUNT
+           MOVE 5 TO OUT-LEN
+           MOVE "TERM1" TO OUT-DEST
+           SEND OUT-CD FROM MSG WITH ESI
+           SEND OUT-CD FROM MSG WITH EMI
+           DISPLAY "SENT"
+           STOP RUN.
