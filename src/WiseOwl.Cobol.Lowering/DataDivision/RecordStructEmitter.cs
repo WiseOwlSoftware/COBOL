@@ -194,6 +194,10 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         using var family = b.Family(EmitFamily.GroupRecords);
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var f in phys.PhysicalChildrenOf(item)) members.Add(StructField(b, f));
+        var scope = new StructScope(ctx, b, item);
+        // An image-capable group gets the whole-group image facility (DESIGN §14.4), as members the tree holds; the variable-length group's
+        // current-extent members below are still a run of text that names those nodes through holes.
+        if (item.ElementTransferImageCapable) members.AddRange(codec.ImageMembers(scope, item));
         var run = w.OpenMembers();
         {
 
@@ -211,7 +215,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             // every consumer, so no dynamic group joins a record window; methods emitted ⊇ methods used.
             // A group with a class pointer/object leaf gets the ONE-WAY AsImage only (the
             // DISPLAY / MOVE-sender transfer image; EmitImageMethods withholds FromImage).
-            if (item.ElementTransferImageCapable) codec.EmitImageMethods(item, w);
+            if (item.ElementTransferImageCapable) { }
             // A VARIABLE-LENGTH group instead carries CurrentImage() — the §2023:14.9.11.4 GR7 documented DISPLAY
             // format (A.1 item 57): fixed members by the ONE member-image law, dynamic members
             // at their current extent. DISPLAY-only — such a group stays out of the static record codec (D9).
@@ -225,8 +229,8 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             // is withheld exactly as FromImage is for a fixed group (DataItem.CurrentExtentTransferImageCapable).
             else if (item.CurrentExtentTransferImageCapable)
             {
-                codec.EmitCurrentImageMethod(item, w);
-                if (item.CurrentExtentImageCapable || item.CurrentExtentMessageImageCapable) codec.EmitVarImageMethods(item, w);
+                codec.EmitCurrentImageMethod(item, w, scope);
+                if (item.CurrentExtentImageCapable || item.CurrentExtentMessageImageCapable) codec.EmitVarImageMethods(item, w, scope);
             }
             // A strong group with no character image crosses an activation boundary as its LEAF VECTOR
             // (ActivationCrossing.LeafCarried) — so it, and every group struct nested in it, gets the pair.

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
@@ -13,11 +14,11 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// variable-length group's current-extent image, activation-boundary carrier (<c>AsVarImage</c>/<c>FromVarImage</c>) and
 /// record layout. The compile-time INITIAL image a byte-addressed area starts at is <see cref="ImageInitializer"/>'s
 /// (DESIGN-architecture-review §8.3). Wired by <see cref="DataEmitter"/>.</summary>
-internal sealed class GroupImageCodec(PhysicalModel phys)
+internal sealed partial class GroupImageCodec(PhysicalModel phys)
 {
     /// <summary>Emit a variable-length group's <c>CurrentImage()</c> — the §2023:14.9.11.4 GR7 implementor-defined
     /// DISPLAY format, documented as CONFORMANCE.md A.1 item 57: the members' images in
-    /// declaration order, each FIXED member contributing exactly its <see cref="AsImageOf"/> recipe (the ONE
+    /// declaration order, each FIXED member contributing exactly its <see cref="AsImageNode"/> recipe (the ONE
     /// member-image law — no second copy), each dynamic-length leaf its CURRENT content, each dynamic-capacity
     /// table every occurrence at its CURRENT capacity, each nested SCALAR variable-length group its own
     /// <c>CurrentImage()</c>, each FIXED-OCCURS table of variable-length group elements the concatenation of its
@@ -28,11 +29,11 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// capacity contributes each occurrence's own current image (<see cref="VarPartKind.OdoTable"/> and the
     /// dynamic-table element lane). DISPLAY and LENGTH read it; the static record codec
     /// (<c>AsImage</c>/<c>FromImage</c>) still excludes these groups (D9 — no fixed record window).</summary>
-    public void EmitCurrentImageMethod(DataItem group, CodeWriter w)
+    public void EmitCurrentImageMethod(DataItem group, CodeWriter w, StructScope s)
     {
         // ONE classification (VarParts) feeds this composer, the boundary carrier and the record layout, so the
         // DISPLAY format, the crossing and the file image cannot disagree about what a member is.
-        var parts = VarParts(group).Select(CurrentPartImage).ToList();
+        var parts = VarParts(group).Select(p => CurrentPartImage(s, p)).ToList();
         w.Line($"public readonly string {RecordStructMembers.CurrentImageName}({OdoParameter(group)}) => "
             + $"{(parts.Count > 0 ? string.Join(" + ", parts) : "\"\"")};");
     }
@@ -85,13 +86,16 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     }
 
     /// <summary>The image of a member holding the OCCURS DEPENDING table, truncated to the table's current count.</summary>
-    private static string OdoPrefixImage(VarPart p) =>
-        $"{AsImageOf(p.Field)}.Substring(0, {OdoMemberTail.Of(p).CurrentChars("__odo")})";
+    private static string OdoPrefixImage(StructScope s, VarPart p) =>
+        $"{AsImageHole(s, p.Field)}.Substring(0, {OdoMemberTail.Of(p).CurrentChars("__odo")})";
 
-    private string CurrentPartImage(VarPart p) => p.Kind switch
+    /// <summary>A member's image as the node <see cref="AsImageNode"/> builds, standing in the text of the member that composes it.</summary>
+    private static string AsImageHole(StructScope s, PhysicalModel.Physical f) => EmitHole.Text(AsImageNode(s, f));
+
+    private string CurrentPartImage(StructScope s, VarPart p) => p.Kind switch
     {
-        VarPartKind.Fixed => AsImageOf(p.Field),
-        VarPartKind.OdoFixed => OdoPrefixImage(p),
+        VarPartKind.Fixed => AsImageHole(s, p.Field),
+        VarPartKind.OdoFixed => OdoPrefixImage(s, p),
         VarPartKind.DynLeaf or VarPartKind.DynTable or VarPartKind.DynGroupTable => CurrentMemberImage(p.Item!, agree: "true"),
         VarPartKind.Nested => $"{p.Field.Name}.{RecordStructMembers.CurrentImageName}({OdoArgument(p.Item!)})",
         VarPartKind.NestedTable =>
@@ -137,7 +141,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         d.IsDynamicTable ? $"{d.ClrName}.CurrentImage({DynElementImage(d)})"
         // §2023:15.50.4 RV7b — a dynamic-length leaf's current content at its current length, as the image it occupies: a
         // NATIONAL leaf's characters are its UTF-16BE byte pairs (D-N1), exactly as a fixed national member's are
-        // (AsImageOf), so the group's image is its storage and DISPLAY, LENGTH and CONVERT ANY agree.
+        // (AsImageNode), so the group's image is its storage and DISPLAY, LENGTH and CONVERT ANY agree.
         : d.ImageUnit > 1 ? RuntimeApi.NatBytes(DynLeafContent(d, agree))
         : DynLeafContent(d, agree);
 
@@ -157,7 +161,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         d.IsGroup ? d.ElementTransferImageCapable ? "static __e => __e.AsImage()" : $"static __e => __e.{RecordStructMembers.CurrentImageName}()"
         // A class pointer/object ELEMENT (a strong variable-length group's dynamic-capacity table of
         // them reaches the one-way CurrentImage only): each occurrence is its 8 positions exactly as a fixed table's
-        // are (SlotImageOf) - the pointer's storage image of DOC-A.1-216, or the object's reserved placeholder. The
+        // are (SlotImage) - the pointer's storage image of DOC-A.1-216, or the object's reserved placeholder. The
         // carrier never asks this arm: CurrentExtentImageCapable refuses a slot-carried element.
         : SlotWindow.CarriedBySlot(d)
             ? SlotWindow.CarriesTokenImage(d) ? $"static __e => {RuntimeApi.SlotImageOf(d, "__e")}"
@@ -170,7 +174,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         // which FromCurrentImage divides the carried content by.
         : BitLayout.IsBitLeaf(d) ? $"__e => {RuntimeApi.BitsPack("__e", $"{d.Pic!.Length}")}"
         // A NATIONAL element is its characters' UTF-16BE byte pairs, the ElementWidth bytes the table's
-        // elements are divided by (FromCurrentImage); the national-form NUMERIC composes the two as AsImageOf does (D-N7).
+        // elements are divided by (FromCurrentImage); the national-form NUMERIC composes the two as AsImageNode does (D-N7).
         : !d.StoreAsImage && d.Pic is { HasImageByteForm: true }
             ? $"__e => {NationalImage(d, NumericRenderer.ImageOfCarrier("__e", d))}"
         : d.ImageUnit > 1 ? $"static __e => {RuntimeApi.NatBytes("__e")}"
@@ -329,10 +333,10 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// no fixed record window. Gated on <see cref="DataItem.CurrentExtentImageCapable"/>, THE ONE capability:
     /// a group whose extent DISPLAY can compose is a group whose extent a crossing can carry,
     /// and giving the crossing its own gate would be the second copy this repo's two-arm rule forbids.
-    /// <para>The fixed members ride exactly the <see cref="AsImageOf"/> / <see cref="EmitMemberFromImage"/>
+    /// <para>The fixed members ride exactly the <see cref="AsImageNode"/> / <see cref="MemberFromImage"/>
     /// member-image law the record codec uses — the ONE recipe, no second spelling — at offsets computed with
     /// the variable-length components contributing ZERO, which is §2023:8.5.1.12.3's own convention.</para></summary>
-    public void EmitVarImageMethods(DataItem group, CodeWriter w)
+    public void EmitVarImageMethods(DataItem group, CodeWriter w, StructScope s)
     {
         var parts = VarParts(group);
         int totalFixed = parts.Sum(p => p.FixedWidth);
@@ -352,12 +356,12 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
                 switch (p.Kind)
                 {
                     case VarPartKind.Fixed:
-                        if (p.Field.Width > 0 || p.Field.BitRun is not null) fixedParts.Add(AsImageOf(p.Field));
+                        if (p.Field.Width > 0 || p.Field.BitRun is not null) fixedParts.Add(AsImageHole(s, p.Field));
                         break;
                     case VarPartKind.OdoFixed:
                         // Rides the fixed run at the table's CURRENT count (the maximum at a boundary — the
                         // caller passes it): the carrier's fixed run is then as long as the sender's group is.
-                        fixedParts.Add(OdoPrefixImage(p));
+                        fixedParts.Add(OdoPrefixImage(s, p));
                         break;
                     case VarPartKind.DynLeaf:
                         componentParts.Add(CurrentMemberImage(p.Item!, agree: "__agree"));
@@ -458,11 +462,11 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
                             // §2023:13.18.38.4 GR8a: only the first __odo occurrences are used, so the table's remaining
                             // occurrences keep the content they have (the carrier's fixed run is spliced over the member's
                             // CURRENT image from the first unused occurrence on).
-                            w.Line(OdoMemberTail.Of(p).KeepUnusedOccurrences(off, AsImageOf(p.Field)));
+                            w.Line(OdoMemberTail.Of(p).KeepUnusedOccurrences(off, AsImageHole(s, p.Field)));
                         }
                         // A message tag decodes its token positions as every token leaf does, so a variable-length message area decomposes like any
                         // other; a RECEIVE then resolves a token of the sending run unit against the message's slots (AsyncMessaging.Resolved).
-                        EmitMemberFromImage(p.Field, off, w);
+                        foreach (var statement in MemberFromImage(s, p.Field, off)) w.Node(statement);
                         off = RecordLayout.Advance(off, p.Field.Width);
                         break;
                     case VarPartKind.NestedTable:
@@ -564,7 +568,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     private static string TableElementFromImage(DataItem d)
     {
         // A NATIONAL element's image is its UTF-16BE byte pairs (DynElementImage): decode them back to its characters first,
-        // then to the carrier (the inverse composition of AsImageOf's, design D-N7).
+        // then to the carrier (the inverse composition of AsImageNode's, design D-N7).
         string x = d.ImageUnit > 1 ? RuntimeApi.NatFromStorage("__x") : "__x";
         return d.IsGroup ? "(__e, __x) => { __e.FromImage(__x); return __e; }"
             : BitLayout.IsBitLeaf(d) ? $"(__e, __x) => {RuntimeApi.BitsUnpack("__x", $"{d.Pic!.Length}")}"
@@ -579,211 +583,9 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// class-object leaf has no image: <paramref name="width"/> RESERVED placeholder positions, spaces. A POINTER or
     /// MESSAGE-TAG leaf's positions hold the token image <c>PointerImage</c> / <c>MessageTagImage</c> define
     /// (DOC-A.1-216, DOC-A.1-212 - the address or identifier in the implementation's binary order, NULL as zero):
-    /// <c>ImageInitializer.SlotSeedOf</c> is its seed, the NULL image, and <see cref="SlotImageOf"/> its live value in
+    /// <c>ImageInitializer.SlotSeedOf</c> is its seed, the NULL image, and <see cref="SlotImage"/> its live value in
     /// a record struct. A shared cell keeps the same positions equal to its slot through <c>CobolPtr.SlotWrite</c> and
     /// ALLOCATE's seed, so a strongly-typed group DISPLAYs the same characters whether it lives in a record struct or
-    /// in a BASED/ADDRESS-OF storage cell, and a file record carries the token and reads it back (<see cref="EmitMemberFromImage"/>).</summary>
+    /// in a BASED/ADDRESS-OF storage cell, and a file record carries the token and reads it back (<see cref="MemberFromImage"/>).</summary>
     internal static string SlotPlaceholder(int width) => $"new string(' ', {width})";
-
-    /// <summary>A slot-carried leaf field's slice of a record struct's one-way transfer image (<see cref="AsImageOf"/>),
-    /// every occurrence of a fixed table at once: the field's current pointer image, or the placeholder.</summary>
-    private static string SlotImageOf(PhysicalModel.Physical f, DataItem slot) =>
-        !SlotWindow.CarriesTokenImage(slot) ? SlotPlaceholder(f.Width)
-        : f.Occurs == 0 ? RuntimeApi.SlotImageOf(slot, f.Name)
-        : $"string.Concat(global::System.Array.ConvertAll({f.Name}, __e => {RuntimeApi.SlotImageOf(slot, "__e")}))";
-
-    /// <summary>The whole-group image facility of a record struct. <c>AsImage()</c> is emitted for every
-    /// <see cref="DataItem.ElementTransferImageCapable"/> group; <c>FromImage</c> (and the bit / national faces)
-    /// only for the two-way <see cref="DataItem.ElementRecordImageCapable"/> ones - a group with a class-object leaf has a
-    /// one-way image and no inverse (see <see cref="DataItem.TransferImageCapable"/>), while a pointer or
-    /// message-tag leaf decodes its token.</summary>
-    public void EmitImageMethods(DataItem group, CodeWriter w)
-    {
-        var members = phys.PhysicalChildrenOf(group);
-        // ⛔ A BIT GROUP'S BYTE FACE IS ITS BIT FACE PACKED (§2023:13.18.29.4 GR1b): the bit codec emits both
-        // faces from the one §2023:8.5.1.6.3 area; the member-by-member run packing below is for every other group.
-        if (group.GroupUsage is GroupUsage.Bit && group.ElementImageCapable)
-        {
-            BitImageCodec.EmitBitGroupFaces(group, w);
-            return;
-        }
-        w.Line($"public readonly string {RecordStructMembers.AsImageName}() => {(members.Count > 0 ? string.Join(" + ", members.Select(AsImageOf)) : "\"\"")};");
-        // ⛔ A RECEIVED MESSAGE IS STORED BY THIS SAME FromImage (§2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the
-        // message"): a tag's positions decode as a file record's do, and a token of the SENDING run unit, which this one cannot decode, is resolved against the
-        // slots the message carries beside its image afterwards (AsyncMessaging.Resolved), so there is no second receiving half to skip it.
-        if (!group.ElementRecordImageCapable) return;   // one-way: no FromImage over an object leaf, which has no token
-        using (w.Block($"public void {RecordStructMembers.FromImageName}(string __s)"))
-        {
-            w.Line($"__s = {RuntimeApi.StrStore("__s", $"{members.Sum(f => f.Width)}")};");   // pad/truncate to the image width
-            int off = 0;
-            foreach (var f in members)
-            {
-                EmitMemberFromImage(f, off, w);
-                off = RecordLayout.Advance(off, f.Width);
-            }
-        }
-        if (group.GroupUsage is GroupUsage.Bit) BitImageCodec.EmitBitMethods(group, w);
-        if (group.GroupUsage is GroupUsage.National) EmitNatMethods(group, w);
-    }
-
-    /// <summary>A NATIONAL GROUP's elementary face (ISO §2023:13.18.29.4 GR2b — "a national group is treated as though
-    /// it were an elementary data item of usage national and class and category national described with PICTURE
-    /// N(m), where m is the length of the group"; D20): <c>AsNat()</c> is the group's m
-    /// national CHARACTER positions and <c>FromNat</c> stores m of them back. The BYTE form stays
-    /// <c>AsImage()</c>/<c>FromImage()</c> (the record / REDEFINES / file image), exactly as it does for a bit
-    /// group — two faces of ONE composition, so they cannot disagree.
-    /// <para>⛔ DERIVED FROM THE IMAGE, never a second walk over the children: §2023:13.18.29.3 SR3 requires that "all
-    /// elementary items subordinate to the subject of the entry shall be explicitly or implicitly described as
-    /// usage national", so every byte pair of a national group's image IS a national character position and the
-    /// two faces are exactly <c>NationalImage.Bytes</c> and its inverse. That is why this needs no <c>BitImageCodec.BitAreaOf</c>
-    /// analogue: the bit face exists because §2023:8.5.1.6.3 lets same-level bit items SHARE a byte, and national
-    /// positions never share one.</para>
-    /// <para>The receiving side fits in POSITIONS before serializing (<c>CobolString.Store</c> then
-    /// <c>NatBytes</c>): padding the BYTES with 0x20 would manufacture U+2020 characters instead of the national
-    /// spaces §2023:14.9.25.4's national move requires — the identical trap <c>NationalImage.WriteWindow</c> documents.</para></summary>
-    private static void EmitNatMethods(DataItem group, CodeWriter w)
-    {
-        // m — the as-if PICTURE N(m) length, THE ONE reader of it (DataItem.AsIfPic reads the same ImageWidth,
-        // which stays the CARRIER width: national leaves contribute character positions to it, never bytes).
-        int m = group.ImageWidth;
-        w.Line($"public readonly string {RecordStructMembers.AsNatName}() => {RuntimeApi.NatReadWindow($"{RecordStructMembers.AsImageName}()", "0", $"{m}")};");
-        w.Line($"public void {RecordStructMembers.FromNatName}(string __n) => {RecordStructMembers.FromImageName}({RuntimeApi.NatBytes(RuntimeApi.StrStore("__n", $"{m}"))});");
-    }
-
-    /// <summary>One member's AsImage sub-expression: a scalar string field directly, a nested group's
-    /// <c>AsImage()</c>, a NATIVE fixed-point leaf the BYTES it occupies (<c>CobolNum.FormatImage</c> with the
-    /// leaf's own profile — its zoned digits for USAGE DISPLAY, its radix-2 / BCD bytes for BINARY / PACKED,
-    /// §2023:13.18.60.4 GR4/GR11), or — for a fixed-OCCURS table — the concatenation of every occurrence's image
-    /// (ISO §2023:14.9: a group move treats the whole group, INCLUDING every OCCURS position, as one alphanumeric
-    /// item).</summary>
-    private static string AsImageOf(PhysicalModel.Physical f) =>
-        // D19 — a USAGE BIT run images as its PACKED bits (§2023:13.18.60.4 GR5), high-order first, and a run may
-        // span several FIELDS because §2023:8.5.1.6.3 puts same-level bit items at successive bit positions. The run's
-        // leader packs every member's carrier concatenated; a continuation contributed Width 0 and images as "".
-        // ⛔ THE RUN'S TRAILING FILLER IS PART OF THE PACK (§2023:8.5.1.6.3): the positions after the last member,
-        // up to the byte the next item starts on, are "a filler elementary bit data item" of the group and have a field
-        // of their own (BitLayout.FillersOf), so the image carries what the last group move wrote there. Without it the
-        // pack zero-filled them and MOVE "AB" TO G read back as NUL,B.
-        f.BitRun is { } run ? BitImageCodec.PackedRunOf(run)
-        : f.Width == 0 ? "\"\""
-        // A class pointer/object leaf contributes its slice of the one-way transfer image, every
-        // occurrence at once: the pointer's storage image or the object's reserved placeholder
-        // positions. Reached through the AsImage of a TransferImageCapable group; FromImage inverts it for a token leaf
-        // (EmitMemberFromImage) and is never emitted over an object leaf.
-        : f.SlotLeaf is { } slot ? SlotImageOf(f, slot)
-        // ⛔ A NATIONAL LEAF IMAGES AS ITS BYTES: two per character position, high-order first
-        // (ISO §2023:13.18.60.4 GR8 leaves the size to the implementor — D-N1 pins two, UTF-16BE), through the ONE
-        // serializer NationalImage.Bytes that the Tier-B window, the EXTERNAL/BASED cell seed and CONVERT's
-        // raw-storage channel already ride. Concatenating the occurrences BEFORE serializing is the same string
-        // as serializing each and concatenating, so the OCCURS arm needs no separate spelling.
-        // ⛔ IT IS A TRANSFORM OVER THE CARRIER'S OWN CHARACTER IMAGE, NOT AN ALTERNATIVE TO IT (design D-N7). A
-        // national leaf's category decides what its characters ARE — for the category-national and boolean forms the
-        // carrier IS those characters, and for the national-form NUMERIC of §2023:13.18.60.3 SR12 they are the zoned
-        // digit run CobolNum.FormatImage writes from the native carrier — while the USAGE decides only how a character
-        // is SERIALIZED. Composing the two lets SR12's numeric shapes land without a second numeric byte form: the
-        // national-form numeric reaches emit as a carrier like any other.
-        : f.NatLeaf is not null ? RuntimeApi.NatBytes(CarrierImageOf(f)) : CarrierImageOf(f);
-
-    /// <summary>The field's contribution to its group's image in its own CHARACTER alphabet — a nested group's
-    /// <c>AsImage()</c>, a native fixed-point leaf's zoned/radix-2/BCD/IEEE image through its own profile, else the
-    /// carrier string verbatim. <see cref="AsImageOf"/> serializes the result (a national leaf's characters become
-    /// UTF-16BE byte pairs; every other leaf's are its bytes already).</summary>
-    private static string CarrierImageOf(PhysicalModel.Physical f) =>
-        f.Occurs == 0
-            ? (f.IsGroupStruct ? $"{f.Name}.AsImage()"
-               // A FLOAT leaf encodes through the IEEE lane (distinctly named so
-               // integer call sites stay unambiguous).
-               : f.NumLeaf is { } leaf ? NumericRenderer.ImageOfCarrier(f.Name, leaf)
-               : f.Name)
-        : f.IsGroupStruct ? $"string.Concat(global::System.Array.ConvertAll({f.Name}, __e => __e.AsImage()))"
-        : f.NumLeaf is { } l ? $"string.Concat(global::System.Array.ConvertAll({f.Name}, __e => {NumericRenderer.ImageOfCarrier("__e", l)}))"
-        : $"string.Concat({f.Name})";
-
-    /// <summary>Distribute the slice of the image at <paramref name="off"/> into one member: a scalar string field
-    /// gets its substring; a nested group gets <c>FromImage</c>; a NATIVE fixed-point leaf decodes its byte slice
-    /// (<c>CobolNum.ParseImage</c> with the leaf's own profile, cast to its CLR storage type — an incompatible
-    /// position, e.g. the spaces a short record's pad legitimately deposits, decodes deterministically per ISO
-    /// §2023:14.6.13.2, see CobolNum); a fixed-OCCURS table loops its occurrences, each taking its per-occurrence width
-    /// in source order (the array elements are value-type structs/strings, mutated in place).
-    /// <para>ONE profile, never an image-specific override: since the image IS the item's bytes, a BINARY/PACKED
-    /// leaf's sign lives in those bytes (two's complement / the sign nibble) and its <c>SignKind</c> — a DISPLAY
-    /// concern — is not consulted at all. The former <c>ImageProfileOf</c> sign rewrite existed only because the
-    /// image was a zoned digit run that had to carry a fixed-width sign.</para></summary>
-    private static void EmitMemberFromImage(PhysicalModel.Physical f, int off, CodeWriter w)
-    {
-        // D19 — a USAGE BIT run's slice is unpacked once at its leader (BitImageCodec.EmitRunFromImage); the
-        // continuations have Width 0 and consume no slice.
-        if (f.BitRun is { } run)
-        {
-            BitImageCodec.EmitRunFromImage(run, off, f.Width, w);
-            return;
-        }
-        if (f.Width == 0) return;   // a run continuation — its value came from the leader's unpack
-        // ⛔ A POINTER OR MESSAGE-TAG LEAF DECODES ITS TOKEN: the inverse of SlotImageOf, through the decoder of the
-        // leaf's own category (RuntimeApi.SlotFromImage), every occurrence of a fixed table in turn. Reached only through a group
-        // whose every slot leaf CarriesTokenImage (DataItem.ElementRecordImageCapable) - an object leaf never gets a FromImage.
-        if (f.SlotLeaf is { } slot)
-        {
-            if (f.Occurs == 0)
-            {
-                w.Line($"{f.Name} = {RuntimeApi.SlotFromImage(slot, $"__s.Substring({off}, {f.Width})")};");
-                return;
-            }
-            int unit = f.Width / f.Occurs;
-            using (w.Block($"for (int __i = 0; __i < {f.Occurs}; __i++)"))
-                w.Line($"{f.Name}[__i] = {RuntimeApi.SlotFromImage(slot, $"__s.Substring({off} + __i * {unit}, {unit})")};");
-            return;
-        }
-        // ⛔ THE INVERSE OF AsImageOf's national arm: decode the UTF-16BE byte pairs back to the
-        // leaf's character positions through NationalImage.ReadWindow — the inverse NationalImage.Bytes names, never
-        // a second decoder. A pair the image is too short to hold decodes as the NATIONAL space, which is exactly
-        // §2023:14.9.30.4 GR15's fill for a national record area ("a trailing space is defined to be the national space
-        // character") — the connector's byte-level pad and this decode agree on it by construction.
-        if (f.NatLeaf is { } nat)
-        {
-            // ⛔ THE INVERSE COMPOSITION OF AsImageOf's national arm (design D-N7): the byte
-            // pairs decode to the leaf's CHARACTER positions, and the carrier decoder below turns those
-            // characters into the carrier — a string for the category-national/national-edited/boolean forms,
-            // the native fixed-point value for §2023:13.18.60.3 SR12's national-form NUMERIC. Reading the window and
-            // then NOT decoding the digits is what a single mutually-exclusive arm did, and it stored a string
-            // into a `long` field (uncompilable generated C#, unreachable only while the category was staged).
-            int pos = NationalWindow.PositionsOf(nat)!.Value;
-            if (f.Occurs == 0)
-            {
-                w.Line($"{f.Name} = {CarrierFromChars(f, RuntimeApi.NatReadWindow("__s", $"{off}", $"{pos}"))};");
-                return;
-            }
-            using (w.Block($"for (int __i = 0; __i < {f.Occurs}; __i++)"))
-                w.Line($"{f.Name}[__i] = {CarrierFromChars(f, RuntimeApi.NatReadWindow("__s",
-                    $"{off} + __i * {RecordLayout.ItemSize(RecordLayout.Product(RuntimeApi.BytesPerNational, pos))}", $"{pos}"))};");
-            return;
-        }
-        if (f.Occurs == 0)
-        {
-            w.Line(f.IsGroupStruct
-                ? $"{f.Name}.FromImage(__s.Substring({off}, {f.Width}));"
-                : $"{f.Name} = {CarrierFromChars(f, $"__s.Substring({off}, {f.Width})")};");
-            return;
-        }
-        int elem = f.Width / f.Occurs;   // per-occurrence width (Width = elem × Occurs, exact by construction)
-        using (w.Block($"for (int __i = 0; __i < {f.Occurs}; __i++)"))
-            w.Line(f.IsGroupStruct
-                ? $"{f.Name}[__i].FromImage(__s.Substring({off} + __i * {elem}, {elem}));"
-                : $"{f.Name}[__i] = {CarrierFromChars(f, $"__s.Substring({off} + __i * {elem}, {elem})")};");
-    }
-
-    /// <summary>⛔ THE ONE carrier decoder — the inverse of <see cref="CarrierImageOf"/>: the member's CHARACTER
-    /// image (<paramref name="chars"/>) as its stored carrier. A native fixed-point leaf decodes through its own
-    /// profile and is cast to its CLR storage type; a FLOAT leaf takes the IEEE bit-reinterpretation lane, because
-    /// the Int128 lane's cast would numerically CONVERT the parsed integer; every
-    /// string-shaped field is its characters already. An incompatible position — e.g. the spaces a short record's
-    /// pad legitimately deposits — decodes deterministically per ISO §2023:14.6.13.2 (see CobolNum).
-    /// <para>It is ONE function because it was three copies, and the national arm was a fourth that decoded
-    /// nothing.</para></summary>
-    private static string CarrierFromChars(PhysicalModel.Physical f, string chars) =>
-        f.NumLeaf is { } leaf
-            ? $"({leaf.Pic!.EmitType()}){(leaf.Pic!.IsFloat
-                    ? RuntimeApi.NumParseImageFloat(chars, leaf.ProfileName, binary32Carrier: leaf.Pic.IsSingle)
-                    : RuntimeApi.NumParseImage(chars, leaf.ProfileName, sending: false))}"
-            : chars;
 }
