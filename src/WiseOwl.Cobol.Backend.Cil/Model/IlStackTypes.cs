@@ -91,7 +91,13 @@ internal static class IlStackTypes
         a.Kind == StackKind.Unknown || b.Kind == StackKind.Unknown || (a.Kind == b.Kind && (a.Kind != StackKind.ValueType || SameType(a.Type!, b.Type!)))
         || Assignable(a, b) && Assignable(b, a);
 
-    private static bool SameType(IlType a, IlType b) => ReferenceEquals(a, b) || a.ToString() == b.ToString();
+    /// <summary>Whether two types are one: the same text, or generic instances of one definition whose arguments agree where both are named. A member signature of a generic type states
+    /// its own parameters open (<c>ReadOnlySpan&lt;!0&gt;</c> of <c>op_Implicit</c>); the declaring instance's arguments close them, which the stack model does not track (the open
+    /// parameter stands for any type, as <see cref="Of"/> treats a bare one).</summary>
+    private static bool SameType(IlType a, IlType b) =>
+        ReferenceEquals(a, b) || a.ToString() == b.ToString()
+        || a is IlGenericInstanceType x && b is IlGenericInstanceType y && x.Definition.ToString() == y.Definition.ToString() && x.Arguments.Length == y.Arguments.Length
+            && x.Arguments.Zip(y.Arguments, static (l, r) => l is IlGenericParameterType || r is IlGenericParameterType || SameType(l, r)).All(static same => same);
 
     /// <summary>The result of a binary numeric operation (Table 2), or null when the operands are not ones it accepts. <paramref name="pointerArithmetic"/> admits the
     /// managed-pointer rows of <c>add</c> and <c>sub</c>.</summary>

@@ -390,5 +390,5 @@ internal static class CilWitnesses
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
-         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat];
+         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, .. IntrinsicCilWitnesses.All];
 }
