@@ -314,7 +314,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     string IEmitExprVisitor<string>.Visit(Binary n) =>
         $"{Operand(n.Left)} {(n.Checked ? throw Unbuilt(n) : BinarySymbol(n.Op))} {Operand(n.Right)}";
 
-    string IEmitExprVisitor<string>.Visit(Logical n) => $"{Operand(n.Left)} {(n.Op == LogicalOp.AndAlso ? "&&" : "||")} {Operand(n.Right)}";
+    string IEmitExprVisitor<string>.Visit(Logical n) => string.Join(n.Op == LogicalOp.AndAlso ? " && " : " || ", n.Operands.Select(Operand));
 
     string IEmitExprVisitor<string>.Visit(Conditional n) => $"{Operand(n.Condition)} ? {Arm(n.WhenTrue)} : {Arm(n.WhenFalse)}";
 
