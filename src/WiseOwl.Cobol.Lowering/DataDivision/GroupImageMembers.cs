@@ -188,12 +188,13 @@ internal sealed partial class GroupImageCodec
     /// width in source order (the array elements are value-type structs/strings, mutated in place).
     /// <para>ONE profile, never an image-specific override: since the image IS the item's bytes, a BINARY/PACKED leaf's sign lives in those bytes (two's complement / the sign nibble) and its
     /// <c>SignKind</c> — a DISPLAY concern — is not consulted at all.</para></summary>
-    private static IEnumerable<EmitStmt> MemberFromImage(StructScope s, PhysicalModel.Physical f, int off)
+    private static IEnumerable<EmitStmt> MemberFromImage(StructScope s, PhysicalModel.Physical f, int off, Func<EmitExpr>? imageRead = null)
     {
         var b = s.B;
-        EmitExpr image() => b.Load(s.Parameter(0, "__s", Str));
+        // the image is the method's parameter __s, or the local a variable-length group's FromVarImage keeps it in
+        Func<EmitExpr> image = imageRead ?? (() => b.Load(s.Parameter(0, "__s", Str)));
         // D19 — a USAGE BIT run's slice is unpacked once at its leader (BitImageCodec.RunFromImage); the continuations have Width 0 and consume no slice.
-        if (f.BitRun is { } run) return BitImageCodec.RunFromImage(s, run, off, f.Width);
+        if (f.BitRun is { } run) return BitImageCodec.RunFromImage(s, run, off, f.Width, image);
         if (f.Width == 0) return [];   // a run continuation — its value came from the leader's unpack
         // ⛔ A POINTER OR MESSAGE-TAG LEAF DECODES ITS TOKEN: the inverse of SlotImage, through the decoder of the leaf's own category, every occurrence of a fixed table in turn. Reached
         // only through a group whose every slot leaf CarriesTokenImage (DataItem.ElementRecordImageCapable) - an object leaf never gets a FromImage.

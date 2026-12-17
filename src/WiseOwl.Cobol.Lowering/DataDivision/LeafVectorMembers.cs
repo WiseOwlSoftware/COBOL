@@ -81,7 +81,7 @@ internal sealed partial class RecordStructEmitter
             EmitExpr read = b.Load(b.ParamAt(0, "__e", type));
             EmitExpr body = m.IsGroup ? b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", type), EmitRefKind.In)) : read;
             var lambda = b.Lambda(null, [parameter], b.Block(b.Return(Nullable(b, body))), new GenericInstance(RuntimeRefs.Types.Func_2, [type, NullableObject]), isStatic: true);
-            return ToObject(b, b.Call(new MethodInstance(RuntimeRefs.CobolDynTable_1.CurrentOccurrencesAs.On(type), [NullableObject]), s.Read(field), lambda));
+            return ToObject(b, b.Call(new MethodInstance(RuntimeRefs.CobolDynTable_1.CurrentOccurrencesAs_Func_T_TOut.On(type), [NullableObject]), s.Read(field), lambda));
         }
         return (f.IsGroupStruct, f.Occurs > 0) switch
         {

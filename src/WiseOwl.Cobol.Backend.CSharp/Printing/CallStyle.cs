@@ -22,7 +22,11 @@ internal static class CallStyle
     public static bool InfersLambdaParameters(MethodRef method) =>
         method.DeclaringType is RuntimeType { Type: { Namespace: "System", Name: "Array" } } && method.Name == "ConvertAll"
         || method.DeclaringType is GenericInstance { Definition: RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolDynTable`1" } } }
-            && method.Name is "CurrentOccurrencesAs" or "Recreated";
+            && method.Name is "CurrentOccurrencesAs" or "Recreated" or "CreatedAs" or "CurrentImage"
+        || method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolVarGroup" } }
+            && method.Name is "StoreTableComponent" or "StoreGroupTableComponent"
+        || method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolTable" } }
+            && method.Name is "ConcatImages" or "ConcatVarImages";
 
     /// <summary>The optional parameters a call of <paramref name="method"/> passes BY NAME, in the order its C# writes them, or empty for a call that passes every argument by
     /// position. A named argument at its default (a constant equal to it) is left out. The order is IL, not style: C# evaluates named arguments in the order written, and when that

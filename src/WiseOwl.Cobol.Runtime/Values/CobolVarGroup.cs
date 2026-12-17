@@ -155,6 +155,15 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
         else table.SpaceFillElements(Empty, store);
     }
 
+    /// <summary><see cref="StoreGroupTableComponent{T}"/> with the state the store needs handed to it, so the emitted store is a static lambda that captures nothing (a record
+    /// struct's <c>FromVarImage</c> passes its <c>__storage</c>).</summary>
+    [GeneratedCodeCallable]
+    public void StoreGroupTableComponent<T, TState>(int i, CobolDynTable<T> table, TState state, Func<T, CobolVarGroup, TState, T> store)
+    {
+        if (HasDyn(i)) table.Recreate(ElementCarriersAt(i), Empty, (element, carrier) => store(element, carrier, state));
+        else table.SpaceFillElements(Empty, (element, carrier) => store(element, carrier, state));
+    }
+
     /// <summary>The window a NESTED variable-length group occupies inside this carrier:
     /// <paramref name="fixedWidth"/> character positions of <see cref="Fixed"/> starting at
     /// <paramref name="fixedAt"/> (space-padded when the sender's fixed run was shorter — the same store rule
@@ -172,6 +181,10 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
         int count = Math.Clamp(Components.Length - dynAt, 0, dynCount);
         return new CobolVarGroup(f, count == 0 ? [] : Components[dynAt..(dynAt + count)]);
     }
+
+    /// <summary>The components of a carrier that splices a nested group's own components between its siblings': <paramref name="runs"/> end to end, in order.</summary>
+    [GeneratedCodeCallable]
+    public static VarComponent[] Join(VarComponent[][] runs) => [.. runs.SelectMany(run => run)];
 
     /// <summary>The carrier of a fixed-OCCURS table of variable-length group elements: each
     /// occurrence's fixed run and components, in occurrence order — the same flattening a nested scalar group
