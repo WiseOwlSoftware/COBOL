@@ -172,6 +172,7 @@ internal sealed partial class PlaceTree
             DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
             RedefViewPlace { Coding: null } v => WindowWrite(v, rhs),
             RedefViewPlace { Coding: BitWindow or NationalWindow or DynSlotWindow } v => CodedWindowWrite(v, rhs),
+            RedefViewPlace { Coding: SlotWindow slot } v => Received(v, SlotWrite(v, slot, rhs)),
             RedefViewPlace v => throw Unbuilt($"a store through a {v.Coding!.GetType().Name} of a REDEFINES view"),
             PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
             _ => WriteRegister(p, rhs),
@@ -950,8 +951,14 @@ internal sealed partial class PlaceTree
     /// member that takes a profile declares it, named by the program class that declares it: the unit's own, or for a GLOBAL item of a containing program
     /// (§2023:13.18.27.4 GR2) the container's, which the text reaches by C#'s lookup through the enclosing class (kb/Work PB6886). A profile no class of the unit's chain
     /// declares (an item outside the program's data) is refused (<see cref="UnbuiltPlaceException"/>).</summary>
-    public EmitExpr Profile(DataItem item) => _profileOwners.TryGetValue(item.ProfileName, out var owner)
-        ? _b.AddressOf(_b.FieldAt(null, new FieldRef(owner == _self.QualifiedName ? _self : new ModuleType(owner), item.ProfileName, NumProfileType, true)), EmitRefKind.In)
+    public EmitExpr Profile(DataItem item) => _b.AddressOf(ProfileField(item), EmitRefKind.In);
+
+    /// <summary>The numeric profile of <paramref name="item"/> as a value, for the one runtime member that holds it by value: a SORT or MERGE key descriptor
+    /// (<c>CobolSort.Key</c>, whose numeric key decodes through it).</summary>
+    public EmitExpr ProfileValue(DataItem item) => _b.Load(ProfileField(item));
+
+    private EmitPlace ProfileField(DataItem item) => _profileOwners.TryGetValue(item.ProfileName, out var owner)
+        ? _b.FieldAt(null, new FieldRef(owner == _self.QualifiedName ? _self : new ModuleType(owner), item.ProfileName, NumProfileType, true))
         : throw Unbuilt($"the profile of {item.CobolName}, which no program class of the unit's containment chain declares");
 
     /// <summary><see cref="Profile"/> of <paramref name="item"/>, or false for a profile the class does not declare (<see cref="TryRead"/>).</summary>

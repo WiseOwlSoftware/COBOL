@@ -182,7 +182,14 @@ src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.AdvanceArg
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.RewriteLengthArg
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.LinesExpr
 src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitRead
-src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.FlagName
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitRecordLanding
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.StoreLandedRecord
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.JudgeLandedRecord
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitSuccessfulLanding
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitReadLengthStore
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.StoresRelativeKey
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitRelativeKeyStore
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.OdoRecordExceedsMaximum
 src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs
@@ -212,7 +219,7 @@ src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.Retr
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.RuntimeRecordLock
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.VaryingDepending
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.VaryingLengthArg
-src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.FloorLengthArg
+src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.FloorLength
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.EmitRecordAreaStore
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.AreaCharacterViewFor
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.UseHookResult
@@ -226,6 +233,8 @@ src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.EmitDeleteFile
 src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.EmitStart
 src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.StartLength
 src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.Rrn
+src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitInitiate
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitGenerate
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitTerminate

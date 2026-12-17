@@ -66,6 +66,10 @@ internal sealed class DispatchState
     /// the method in a COBOL-class method body), which <see cref="ElementEmissionScope.InGlobalDeclarativeRangeTest"/> and its tree twin (<c>TerminationNodes</c>) read.</summary>
     public const string UseActiveField = "__useActive";
 
+    /// <summary>The guard array of the COBOL-class method whose body is being emitted, a local of the method (<c>DispatchEmitter.UseMachinery</c> declares it before the
+    /// method's dispatcher); null in a program, whose guards are the <see cref="UseActiveField"/> field. A format 1 SORT registers it for §2023:14.9.40.4 GR17.</summary>
+    public Local? UseActiveLocal { get; set; }
+
     /// <summary>The program class's <c>bool</c> field that is true during a CALL activation (declared by <c>ProgramClassEmitter</c>, whose line the traceability inventory cites as written): EXIT PROGRAM is CONTINUE otherwise
     /// (§2023:14.9.14.4 GR2), and a GOBACK passes its status only when it is false (§2023:14.9.18.4 GR3).</summary>
     public const string AsCalledField = "__asCalled";

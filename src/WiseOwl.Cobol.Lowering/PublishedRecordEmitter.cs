@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
@@ -405,20 +406,10 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     }
 
     /// <summary>A layout argument, the read-only span of the integers (constant data: no allocation at the call).</summary>
-    private EmitExpr Span(IEnumerable<int> values) => b.SpanInit(Int, [.. values.Select(v => (EmitExpr)I(v))]);
+    private EmitExpr Span(IEnumerable<int> values) => CellLayoutNodes.Span(b, values);
 
     /// <summary>The element shapes of a table of variable-length elements (<c>CellGroupShape?[]</c>), or null when no component has one.</summary>
-    private EmitExpr Shapes(IReadOnlyList<CellGroupShape?>? shapes) =>
-        shapes is null || shapes.All(s => s is null) ? b.Constant(new ArrayType(RuntimeRefs.Types.CellGroupShape), null)
-        : b.ArrayInit(RuntimeRefs.Types.CellGroupShape, [.. shapes.Select(Shape)]);
-
-    private EmitExpr Shape(CellGroupShape? s) => s is null ? b.Constant(RuntimeRefs.Types.CellGroupShape, null)
-        : b.New(RuntimeRefs.CellGroupShape.New, I(s.Width), Ints(s.DynFixedAt), Ints(s.DynTable), Ints(s.DynMax), Ints(s.DynLayout), Shapes(s.Elems));
-
-    /// <summary>An <c>int[]</c> of constants: a collection expression <c>[]</c> of none is <c>Array.Empty&lt;int&gt;()</c>, as C# compiles it.</summary>
-    private EmitExpr Ints(int[] values) => values.Length == 0
-        ? b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [Int]), null)
-        : b.ArrayInit(Int, [.. values.Select(v => (EmitExpr)I(v))]);
+    private EmitExpr Shapes(IReadOnlyList<CellGroupShape?>? shapes) => CellLayoutNodes.Shapes(b, shapes);
 
     /// <summary>The image of a record the host constructed, before its members are landed: spaces, the content a group MOVE SPACES leaves — as national spaces in a
     /// national group, and zero bits in a bit group.</summary>
@@ -749,7 +740,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     {
         PicInfo pic = leaf.Pic!;
         EmitStmt Copy(EmitExpr chars) => b.Do(b.Call(RuntimeRefs.String.CopyTo, NationalWindow.PositionsOf(leaf) is not null ? b.Call(RuntimeRefs.NationalImage.Bytes, null, chars) : chars,
-            b.Call(new MethodInstance(RuntimeRefs.MemoryExtensions.AsSpan, [Char]), null, buffer, Bytes(at))));
+            b.Call(new MethodInstance(RuntimeRefs.MemoryExtensions.AsSpan_TArray_Int32, [Char]), null, buffer, Bytes(at))));
         switch (type.Kind)
         {
             case HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec:

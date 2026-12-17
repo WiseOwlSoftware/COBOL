@@ -300,14 +300,14 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 // operation conflict condition arises, so the governed entry has to own the retrieval and decide
                 // BEFORE it, for EVERY connector — §2023:9.1.16's inaccessibility is not conditioned on the
                 // reading connector's own LOCK MODE clause.
-                string keyImage = seqIo.Released.RecordAreaSendImage(file) ?? "\"\"";   // the WHOLE area
-                string? keyExtents = area is not null ? RecordAreaImage.SendExtents(area) : null;
+                var keyImage = seqIo.Released.RecordAreaSendImage(file) ?? b.Constant(Str, "");   // the WHOLE area
+                var keyExtents = area is not null ? seqIo.Released.SentExtents(area) : null;
                 var read = RuntimeRefs.CobolFile.ReadKeyedShared;
                 var types = read.Definition.ParameterTypes;
-                w.Node(b.Do(b.Store(b.LocalAt(st), b.Call(read, null, key, b.Constant(types[1], ConnectorKeyIndex(file, rd.KeyIndex)), FileDoors.Image(b, keyImage),
+                w.Node(b.Do(b.Store(b.LocalAt(st), b.Call(read, null, key, b.Constant(types[1], ConnectorKeyIndex(file, rd.KeyIndex)), keyImage,
                     FileDoors.EnumArg(b, read, 3, FileDoors.Lock(rd.Locks.Lock)), b.Constant(types[4], rd.Locks.IgnoringLock),
                     FileDoors.EnumArg(b, read, 5, FileDoors.RetryKindOf(rd.Locks.Retry)), FileDoors.Amount(b, retryAmount), b.AddressOf(b.LocalAt(img), EmitRefKind.Out),
-                    keyExtents is null ? b.Constant(types[8], null) : FileDoors.Expr(b, keyExtents, types[8])))));
+                    keyExtents ?? b.Constant(types[8], null)))));
                 break;
             }
         }
@@ -321,7 +321,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // posture is for the denials that come BEFORE the landing (a '51', above), and ReadEmitter.EmitRead states
             // the exception. The success-only steps (the DEPENDING length, GR25's RELATIVE KEY store for a READ that
             // retrieves sequentially) follow the verdict.
-            bool judged = seqIo.Read.EmitRecordLanding(file, img.Name, new ReadEmitter.ReadVerdict.StatusLocal(st.Name));
+            bool judged = seqIo.Read.EmitRecordLanding(file, b.Load(b.LocalAt(img)), new ReadEmitter.ReadVerdict.StatusLocal(st));
             bool sequentialRetrieval = rd.Kind != ReadKind.Random;
             if (!judged) seqIo.Read.EmitSuccessfulLanding(file, sequentialRetrieval);
             else w.Node(b.If(IoStatusClass.Successful(b, Status()), b.Block(StatementDoor.Capture(w, b, () => seqIo.Read.EmitSuccessfulLanding(file, sequentialRetrieval)))));
@@ -398,27 +398,27 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         int id = ctx.Names.NextKeyedSeq();
         var st = b.NewLocal($"__kst{id}", Str);
-        string wimg = seqIo.Released.SentRecordImage(file, wr.Record);   // THE ONE record-area channel (D-WRT1, PB1907)
+        var wimg = seqIo.Released.SentRecordImage(file, wr.Record);   // THE ONE record-area channel (D-WRT1, PB1907)
         // §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): EVERY keyed WRITE routes through the governed entry — single
         // locking releases the connector's prior lock, WITH LOCK locks the record written. Unconditional:
         // only the runtime can see an OPEN's own SHARING phrase (§2023:9.1.15), and it governs
         // every connector. §2023:13.18.43.4 GR13a rides in `lenArg`.
         var (_, retryAmount) = seqIo.RenderRetry(wr.Retry);
-        string lenArg = seqIo.VaryingLengthArg(file) ?? SequentialIoEmitter.FloorLengthArg(ctx.Tree, file, wr.Record) ?? "-1";   // an 85 format 3 record no shorter than its keys
+        var lenArg = LengthArg(b, file, wr.Record);   // an 85 format 3 record no shorter than its keys
         // The LINAGE page rides the governed entry through the SAME helper the sequential surface uses; for a
         // keyed FD it renders `null` because ISO §2023:13.4.5.2 Format 2 (relative-or-indexed) carries no
         // linage-clause — derived from the file model, never a hand-written null here.
         // §2023:14.9.51.4 GR4 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
-        string? released = seqIo.Released.BeginReleasedRecord(file, wr.Record, ref wimg);
+        var released = seqIo.Released.BeginReleasedRecord(file, wr.Record, ref wimg);
         var write = RuntimeRefs.CobolFile.WriteShared;
         var types = write.Definition.ParameterTypes;
-        string? extents = RecordAreaImage.SendExtents(wr.Record);
+        var extents = seqIo.Released.SentExtents(wr.Record);
         // A keyed WRITE has no ADVANCING phrase, so the call leaves `advance` out: a record with an extent table passes `areaExtents` after the omitted argument, by name
         // (OmittedArgument), and one without leaves both to their defaults.
-        w.Node(b.LocalDecl(st, b.Call(write, null, key, FileDoors.Image(b, wimg), FileDoors.Number(b, lenArg),
+        w.Node(b.LocalDecl(st, b.Call(write, null, key, wimg, lenArg,
             FileDoors.EnumArg(b, write, 3, FileDoors.Lock(wr.Lock)), FileDoors.EnumArg(b, write, 4, FileDoors.RetryKindOf(wr.Retry)), FileDoors.Amount(b, retryAmount),
-            seqIo.Registration.LinageArg(b, file), b.Omitted(write, 7), extents is null ? b.Omitted(write, 8) : FileDoors.Expr(b, extents, types[8]),
+            seqIo.Registration.LinageArg(b, file), b.Omitted(write, 7), extents ?? b.Omitted(write, 8),
             b.Omitted(write, 9), b.Omitted(write, 10))));
         seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg);
         // §2023:14.9.51.4 GR29a/GR30 — sequential access (incl. EXTEND): the released RRN is MOVEd into the RELATIVE KEY
@@ -454,22 +454,22 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         int id = ctx.Names.NextKeyedSeq();
         var st = b.NewLocal($"__kst{id}", Str);
-        string rimg = seqIo.Released.SentRecordImage(file, rw.Record);   // THE ONE record-area channel (D-WRT1, PB1907)
+        var rimg = seqIo.Released.SentRecordImage(file, rw.Record);   // THE ONE record-area channel (D-WRT1, PB1907)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY keyed REWRITE routes through the governed entry —
         // another connector's lock on the target blocks it (RETRY re-checks, else 51; the record is unrewritten).
         // Unconditional: the OPEN's own SHARING phrase (§2023:9.1.15) is invisible here, and the
         // runtime body (§2023:13.18.43.4 GR13a / §2023:14.9.35.4 GR20) governs every connector, opted in or not.
         var (_, retryAmount) = seqIo.RenderRetry(rw.Retry);
-        string lenArg = seqIo.VaryingLengthArg(file) ?? SequentialIoEmitter.FloorLengthArg(ctx.Tree, file, rw.Record) ?? "-1";   // an 85 format 3 record no shorter than its keys
+        var lenArg = LengthArg(b, file, rw.Record);   // an 85 format 3 record no shorter than its keys
         // §2023:14.9.35.4 GR6 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
-        string? released = seqIo.Released.BeginReleasedRecord(file, rw.Record, ref rimg);
+        var released = seqIo.Released.BeginReleasedRecord(file, rw.Record, ref rimg);
         var rewrite = RuntimeRefs.CobolFile.RewriteShared;
         var types = rewrite.Definition.ParameterTypes;
-        string? extents = RecordAreaImage.SendExtents(rw.Record);
-        w.Node(b.LocalDecl(st, b.Call(rewrite, null, key, FileDoors.Image(b, rimg), FileDoors.Number(b, lenArg),
+        var extents = seqIo.Released.SentExtents(rw.Record);
+        w.Node(b.LocalDecl(st, b.Call(rewrite, null, key, rimg, lenArg,
             FileDoors.EnumArg(b, rewrite, 3, FileDoors.Lock(rw.Lock)), FileDoors.EnumArg(b, rewrite, 4, FileDoors.RetryKindOf(rw.Retry)), FileDoors.Amount(b, retryAmount),
-            extents is null ? b.Constant(types[6], null) : FileDoors.Expr(b, extents, types[6]), b.Constant(types[7], false), b.Constant(types[8], RecordFormat.BySelectWhen))));
+            extents ?? b.Constant(types[6], null), b.Constant(types[7], false), b.Constant(types[8], RecordFormat.BySelectWhen))));
         seqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg);
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "REWRITE", invalidKeyHandled: rw.InvalidKey?.Invalid is not null);
@@ -502,8 +502,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // GR3 — multi-01 FDs share one area; a READ makes the record available in the WHOLE area, so a shorter Records[0] must not
         // truncate the splice — RL106A's 56/102-char pair left a stale tail).
         Place? area = places.RecordArea(file);
-        string image = seqIo.Released.RecordAreaSendImage(file) ?? "\"\"";   // the WHOLE area
-        string? areaExtents = area is not null ? RecordAreaImage.SendExtents(area) : null;
+        var image = seqIo.Released.RecordAreaSendImage(file) ?? b.Constant(Str, "");   // the WHOLE area
+        var areaExtents = area is not null ? seqIo.Released.SentExtents(area) : null;
         int id = ctx.Names.NextKeyedSeq();
         var st = b.NewLocal($"__kst{id}", Str);
         // §2023:9.1.16/§2023:14.9.10.4 GR6-GR7 (P10 Step 8): EVERY DELETE routes through the governed entry — a record
@@ -512,8 +512,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var (_, retryAmount) = seqIo.RenderRetry(del.Retry);
         var delete = RuntimeRefs.CobolFile.DeleteShared;
         var types = delete.Definition.ParameterTypes;
-        w.Node(b.LocalDecl(st, b.Call(delete, null, key, FileDoors.Image(b, image), FileDoors.EnumArg(b, delete, 2, FileDoors.RetryKindOf(del.Retry)), FileDoors.Amount(b, retryAmount),
-            areaExtents is null ? b.Constant(types[4], null) : FileDoors.Expr(b, areaExtents, types[4]))));
+        w.Node(b.LocalDecl(st, b.Call(delete, null, key, image, FileDoors.EnumArg(b, delete, 2, FileDoors.RetryKindOf(del.Retry)), FileDoors.Amount(b, retryAmount),
+            areaExtents ?? b.Constant(types[4], null))));
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "DELETE", invalidKeyHandled: del.InvalidKey?.Invalid is not null);
         using (debug.OweAfterAction()) foreach (var statement in seqIo.InvalidPhrase(b, st, del.InvalidKey, hook)) w.Node(statement);
@@ -624,13 +624,13 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             string len = sta.Length is { } le
                 ? StartLength(num.LandedAmount(num.Render(le, ReceiverContext.None)), natBytes)
                 : RuntimeApi.StartKeyLengthWidth(sta.NamedKey?.ByteWidth ?? sta.Operand!.Item.ByteWidth);
-            string areaImage = seqIo.Released.RecordAreaSendImage(file) ?? "\"\"";   // THE ONE record-area channel, the WHOLE area
-            string? areaExtents = places.RecordArea(file) is { } extentArea
-                ? RecordAreaImage.SendExtents(extentArea) : null;   // its extent table (D-FRA (v))
+            var areaImage = seqIo.Released.RecordAreaSendImage(file) ?? b.Constant(Str, "");   // THE ONE record-area channel, the WHOLE area
+            var areaExtents = places.RecordArea(file) is { } extentArea
+                ? seqIo.Released.SentExtents(extentArea) : null;   // its extent table (D-FRA (v))
             var start = RuntimeRefs.CobolFile.StartIndexed;
             var types = start.Definition.ParameterTypes;
-            w.Node(b.LocalDecl(st, b.Call(start, null, key, b.Constant(Int, ConnectorKeyIndex(file, sta.KeyIndex)), b.Constant(Str, Emit.CSharpOperators.Spell(sta.Op)), FileDoors.Image(b, areaImage),
-                FileDoors.Expr(b, len, types[4]), areaExtents is null ? b.Constant(types[5], null) : FileDoors.Expr(b, areaExtents, types[5]))));
+            w.Node(b.LocalDecl(st, b.Call(start, null, key, b.Constant(Int, ConnectorKeyIndex(file, sta.KeyIndex)), b.Constant(Str, Emit.CSharpOperators.Spell(sta.Op)), areaImage,
+                FileDoors.Expr(b, len, types[4]), areaExtents ?? b.Constant(types[5], null))));
         }
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "START", invalidKeyHandled: sta.InvalidKey?.Invalid is not null);
@@ -658,4 +658,11 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         if (places.RelativeKeyOf(file) is not { } place) return null;
         return RuntimeApi.HostInt64(NumericRenderer.Align(num.FieldNum(place), 0));
     }
+
+    /// <summary>The record-length argument of a keyed WRITE or REWRITE of <paramref name="record"/>: the DEPENDING item's count for a RECORD VARYING … DEPENDING file
+    /// (§2023:13.18.43.4 GR13a, <see cref="SequentialIoEmitter.VaryingLengthArg"/>), the 1985 format 3 floor (<see cref="SequentialIoEmitter.FloorLength"/>), else -1, the
+    /// image's own length.</summary>
+    private EmitExpr LengthArg(EmitBuilder b, FileModel file, Place record) =>
+        seqIo.VaryingLengthArg(file) is { } varying ? FileDoors.Number(b, varying)
+        : SequentialIoEmitter.FloorLength(ctx.Tree!, file, record) ?? b.Constant(Int, -1);
 }

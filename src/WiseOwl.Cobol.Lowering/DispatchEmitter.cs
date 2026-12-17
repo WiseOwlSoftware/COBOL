@@ -612,6 +612,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var self = asLocal ? null : ctx.Tree!.Self;
         using var shell = b.Family(EmitFamily.ProgramShell);
         var guards = asLocal ? b.NewLocal(DispatchState.UseActiveField, Flags) : null;
+        dispatchState.UseActiveLocal = guards;
         LocalFunction? runUse = null;   // an OO method's local __RunUse, which its __IoCheck's cases call
         EmitPlace UseActive() => guards is { } local ? b.LocalAt(local) : Field(b, self!, DispatchState.UseActiveField, Flags);
         // The exception-checking (Format-3) PERFORM handler bodies (imp-2/3/4) are appended pc-ranges invoked by the
