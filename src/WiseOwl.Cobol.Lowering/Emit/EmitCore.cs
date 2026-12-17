@@ -29,6 +29,10 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// family writes its nodes through it and keeps its text where it is null.</summary>
     public TreeEmission? Tree { get; } = tree;
 
+    /// <summary>The builder of the object-oriented method body being emitted (<c>OoEmitter</c> sets it as the body begins), where <see cref="Tree"/> is null: the statements of that body
+    /// write their nodes with it, so every local of the body takes its id from the one builder the body's own locals do.</summary>
+    public EmitBuilder? MethodBuilder { get; set; }
+
     /// <summary>The C# output writer.</summary>
     public CodeWriter Writer { get; } = writer;
 

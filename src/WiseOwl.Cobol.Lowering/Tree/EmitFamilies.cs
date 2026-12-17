@@ -117,7 +117,9 @@ public static class EmitFamilies
             [typeof(BoundAddTo), typeof(BoundAddGiving), typeof(BoundSubtractFrom), typeof(BoundSubtractGiving),
              typeof(BoundMultiplyBy), typeof(BoundMultiplyGiving), typeof(BoundDivideInto), typeof(BoundDivideGiving),
              typeof(BoundDivideRemainder), typeof(BoundCompute), typeof(BoundComputeBoolean), typeof(BoundPositionValue)],
-            S("Verbs/ArithmeticEmitter.cs"), S("Verbs/ConditionalPhrase.cs")),
+            [S("Verbs/ArithmeticEmitter.cs"), S("Verbs/ArithmeticEmitter.SizeError.cs"), S("Verbs/ArithmeticEmitter.Stores.cs"), S("Verbs/ArithmeticEmitter.Remainder.cs"),
+            // the node pair and its private statement run; EmitPair and EmitNot are the text twins the unconverted verbs still call (Doors)
+            .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "Pair", "Not", "Imperative")]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.Termination, "the STOP, GOBACK and EXIT PROGRAM statements",
             [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)], S("Verbs/TerminationNodes.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.IfAndEvaluate, "the IF and EVALUATE statements",
@@ -224,6 +226,7 @@ public static class EmitFamilies
         .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText", "SetLocaleText", "SaveLocaleText",
             "LandAmount", "StoreSetTarget", "AugmentSetTarget"),
         S("Verbs/ControlFlowDoors.cs"), S("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter.Receive"),
+        S("Verbs/ArithmeticEmitter.Text.cs"), .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "EmitPair", "EmitNot"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

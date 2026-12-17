@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// and hash are stable, and the C# printed from it is the text the recording replays, with each converted statement it holds printed where it stands.</summary>
 public sealed class EmitTreeLoweringTests
 {
-    private const string Source =
+    internal const string Source =
         "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TREEPROBE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
         + "       01 N PIC 9(3) VALUE 7.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           ADD 1 TO N.\n           DISPLAY \"N=\" N.\n           STOP RUN.\n";
 

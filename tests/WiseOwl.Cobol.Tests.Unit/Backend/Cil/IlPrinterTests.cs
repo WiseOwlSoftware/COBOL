@@ -67,7 +67,19 @@ public sealed class IlPrinterTests
         var w = new Local(0, "w", Int);
         var holds = new MethodDecl("Holds", [new ParameterDecl("n", Int, Nullability.Oblivious, null)], new PrimitiveType(Primitive.Boolean), Nullability.Oblivious, true,
             Visibility.Public, new Block([new Return(new IsPattern(new Load(n), new VarPattern(), w))]), []);
-        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round, sum, twice, holds], []);
+        // try { throw new OverflowException(); } catch (OverflowException e) when (n > 0) { r = 1; } catch (OverflowException) { r = 2; } return r;
+        // the catch filter the size error statements of the arithmetic family use (kb/Work PB7251): a filtered handler, then an unfiltered one of the same type
+        var invalid = RuntimeRefs.Types.OverflowException;
+        var r = new Local(0, "r", Int);
+        var caught = new Local(1, "e", invalid);
+        var filtered = new MethodDecl("Filtered", [new ParameterDecl("n", Int, Nullability.Oblivious, null)], Int, Nullability.Oblivious, true, Visibility.Public, new Block([
+            new LocalDecl(r, K(0)),
+            new Try(new Block([new Throw(new New(new CtorRef(invalid, []), []))]),
+                [new CatchClause(invalid, caught, new Binary(BinaryOp.Greater, new Load(n), K(0), false), new Block([Set(r, K(1))])),
+                 new CatchClause(invalid, null, null, new Block([Set(r, K(2))]))], null),
+            new Return(L(r)),
+        ]), []);
+        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round, sum, twice, holds, filtered], []);
         // an instance method as a delegate bound to this (kb/Work PB6977): Func<int> Bind() => Seven;, the receiver, ldftn, newobj
         var counter = new ModuleType("Counter");
         var funcOfInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Int]);
@@ -99,6 +111,8 @@ public sealed class IlPrinterTests
             Assert.Equal(0, (int)probe.GetMethod("Sum")!.Invoke(null, [0])!);
             Assert.Equal(10, (int)probe.GetMethod("Twice")!.Invoke(null, [4])!);   // (4 + 1) captured once, read twice
             Assert.True((bool)probe.GetMethod("Holds")!.Invoke(null, [4])!);      // a var pattern always matches
+            Assert.Equal(1, (int)probe.GetMethod("Filtered")!.Invoke(null, [3])!);    // the filter holds: the first handler
+            Assert.Equal(2, (int)probe.GetMethod("Filtered")!.Invoke(null, [0])!);    // the filter declines: the next handler of the type
             Type counter = a.GetTypes().Single(t => t.Name == "Counter");
             var bound = (Func<int>)counter.GetMethod("Bind")!.Invoke(Activator.CreateInstance(counter), [])!;
             Assert.Equal(7, bound());   // the delegate binds the instance method itself

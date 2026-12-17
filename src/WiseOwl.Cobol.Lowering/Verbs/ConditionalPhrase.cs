@@ -29,6 +29,21 @@ internal readonly record struct NotPhraseCondition(string? Success, bool Complem
     public string Header(string keyword) => $"{keyword} ({Test}){(Why is null ? "" : $"   // {Why}")}";
 }
 
+/// <summary>⛔ <see cref="NotPhraseCondition"/> AS NODES: the tests of a statement that is built as an emit tree (<see cref="ConditionalPhrase.Pair"/>). The same three facts,
+/// each a boolean expression: <paramref name="Success"/> (null when reaching the NOT phrase is the success), whether it <paramref name="ComplementsPhrase"/>, and the
+/// <paramref name="Gate"/> of §2023:14.6.13.1.4 GR3.</summary>
+internal readonly record struct NotPhraseNodes(EmitExpr? Success, bool ComplementsPhrase, EmitExpr? Gate)
+{
+    /// <summary>The NOT phrase's whole test, or null when it runs unconditionally.</summary>
+    public EmitExpr? Test(EmitBuilder b) => (Success, Gate) switch
+    {
+        (null, null) => null,
+        ({ } s, null) => s,
+        (null, { } g) => g,
+        ({ } s, { } g) => b.Logical(LogicalOp.AndAlso, s, g),
+    };
+}
+
 /// <summary>
 /// ⛔ THE ONE RENDERING OF A STATEMENT'S CONDITIONAL PHRASE AND ITS NOT PHRASE.
 /// ON SIZE ERROR, ON OVERFLOW, INVALID KEY, AT END, ON EXCEPTION and their NOT twins all follow one rule: the conditional
@@ -41,6 +56,32 @@ internal readonly record struct NotPhraseCondition(string? Success, bool Complem
 /// </summary>
 internal static class ConditionalPhrase
 {
+
+    /// <summary>⛔ THE PAIR AS NODES (<see cref="EmitPair"/>'s tree form, the one an arithmetic statement's ON SIZE ERROR uses): <paramref name="phrase"/> under
+    /// <paramref name="phraseCond"/>, then <paramref name="notPhrase"/> under <paramref name="not"/>, an <c>else</c> when the NOT test is the bare complement of the phrase test
+    /// and an <c>else if</c> otherwise. The imperative statements come from the statement sink, whatever family each still is (<see cref="StatementDoor"/>).</summary>
+    public static ImmutableArray<EmitStmt> Pair(CodeWriter w, EmitBuilder b, IStatementSink statements, EmitExpr phraseCond,
+        IReadOnlyList<BoundStatement>? phrase, IReadOnlyList<BoundStatement>? notPhrase, NotPhraseNodes not)
+    {
+        if (phrase is null) return notPhrase is null ? [] : Not(w, b, statements, notPhrase, not);
+        var then = b.Block(Imperative(w, b, statements, phrase));
+        if (notPhrase is null) return [b.If(phraseCond, then)];
+        if (not is { ComplementsPhrase: true, Gate: null })
+            return [b.If(phraseCond, then, b.Block(Imperative(w, b, statements, notPhrase)))];
+        if (not.Test(b) is not { } test)
+            throw new InvalidOperationException("a NOT phrase beside its conditional phrase needs a success test that is not the complement");
+        return [b.If(phraseCond, then, b.Block(b.If(test, b.Block(Imperative(w, b, statements, notPhrase)))))];
+    }
+
+    /// <summary>A NOT phrase alone as nodes (<see cref="EmitNot"/>'s tree form).</summary>
+    public static ImmutableArray<EmitStmt> Not(CodeWriter w, EmitBuilder b, IStatementSink statements, IReadOnlyList<BoundStatement> notPhrase, NotPhraseNodes not) =>
+        not.Test(b) is not { } test
+            ? Imperative(w, b, statements, notPhrase)
+            : [b.If(test, b.Block(Imperative(w, b, statements, notPhrase)))];
+
+    private static ImmutableArray<EmitStmt> Imperative(CodeWriter w, EmitBuilder b, IStatementSink statements, IReadOnlyList<BoundStatement> list) =>
+        StatementDoor.Capture(w, b, () => statements.EmitStatementList(list));
+
     /// <summary>The pair: <paramref name="phrase"/> under <paramref name="phraseCond"/>, then <paramref name="notPhrase"/> under
     /// <paramref name="not"/> — an <c>else</c> when the NOT test is the bare complement of the phrase test, an <c>else if</c>
     /// otherwise; either phrase may be absent.</summary>

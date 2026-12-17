@@ -1421,6 +1421,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // activation (its formals' adaptation and its locals), the dispatcher with its selection machinery (DispatchEmitter.EmitDispatchMethod), the copy-out
             // and the RETURNING delivery.
             var b = new EmitBuilder();
+            Ctx.MethodBuilder = b;
             using var family = b.Family(EmitFamily.ObjectOrientedStatements);
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             // ⛔ THE METHOD IS ITS OWN SOURCE ELEMENT: its declaratives, handlers,
