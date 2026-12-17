@@ -132,15 +132,18 @@ public sealed class ProcedureRangeEmptinessDriftTests
     public void DispatchCallRefusesAnEmptyRange()
     {
         var state = new DispatchState();
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.PerformAndGoTo);
+        var @int = new PrimitiveType(Primitive.Int32);
+        state.BeginTransferScope("__xfer", b, b.NewLocal("__pc", @int), b.NewLocal("__atExit", new PrimitiveType(Primitive.Boolean)), b.NewLocalFunction("__MDispatch", @int));
 
-        // A non-empty range renders the bounded call — inverted included.
-        Assert.Equal("if (__Dispatch(2, 6, __direct) == ElementReturn.Returned) return ElementReturn.Returned;", state.DispatchCall(ElementEmissionScope.None, PcRange.Of(2, 6)));
-        Assert.Equal("if (__Dispatch(5, 4, __direct) == ElementReturn.Returned) return ElementReturn.Returned;", state.DispatchCall(ElementEmissionScope.None, PcRange.Of(5, 4)));
-        Assert.Equal("if (__Dispatch(2, 6, __direct) == ElementReturn.Returned) return ElementReturn.Returned;   // x", state.DispatchCall(ElementEmissionScope.None, PcRange.Of(2, 6), "   // x"));
+        // A non-empty range is the bounded call and its return test — inverted included.
+        Assert.IsType<If>(Assert.Single(state.DispatchCallNodes(ElementEmissionScope.None, null, PcRange.Of(2, 6))));
+        Assert.IsType<If>(Assert.Single(state.DispatchCallNodes(ElementEmissionScope.None, null, PcRange.Of(5, 4))));
 
         // An empty one is an emitter bug: the generated dispatcher's return test (__atExit && __pc == __exitPc+1)
         // cannot fire on it, so the program would run to the end of the pc space. Fail at COMPILE time instead.
-        var ex = Assert.Throws<InvalidOperationException>(() => state.DispatchCall(ElementEmissionScope.None, PcRange.EmptyAt(5)));
+        var ex = Assert.Throws<InvalidOperationException>(() => state.DispatchCallNodes(ElementEmissionScope.None, null, PcRange.EmptyAt(5)));
         Assert.Contains("EMPTY procedure range", ex.Message);
     }
 

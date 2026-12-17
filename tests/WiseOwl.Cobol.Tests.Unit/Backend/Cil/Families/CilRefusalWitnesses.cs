@@ -91,12 +91,54 @@ internal static class CilRefusalWitnesses
                 STOP RUN.
             """), "ALTER and the GO TO it alters"),
         R("rinitialize", 2023, Program("RINITIALIZE", "", "    INITIALIZE N."), "INITIALIZE"),
-        R("rcall", 2023, Program("RCALL", "", "    CALL \"SUBPROG\"."), "CALL", InterProgramCommunication),
+        R("rcall", 2023, Program("RCALL", "", "    CALL \"SUBPROG\"."), "CALL"),
+        // §2023:14.2.3 GR8 and GR9, §2023:14.9.4.4 GR4: the callee shows ABC 42 X7, the caller then ZZZ 42 X7 123. A BY REFERENCE argument's area is the place access
+        // family's positions (CallEmitter.AreaNode), recorded as text until that family converts.
+        R("rcallusing", 2023, CilWitnesses.Fixed("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. CALLFORMALS.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 A PIC X(3) VALUE "ABC".
+            01 N PIC 9(2) VALUE 42.
+            01 G.
+               05 G1 PIC X VALUE "X".
+               05 G2 PIC 9 VALUE 7.
+            01 RV PIC 9(3) VALUE 0.
+            PROCEDURE DIVISION.
+            MAIN-P.
+                CALL "SUBF" USING BY REFERENCE A
+                    BY CONTENT N BY CONTENT G
+                    RETURNING RV.
+                DISPLAY A " " N " " G1 G2 " " RV.
+                STOP RUN.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. SUBF.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 P PIC X(3).
+            01 Q PIC 9(2).
+            01 H.
+               05 H1 PIC X.
+               05 H2 PIC 9.
+            01 R PIC 9(3).
+            PROCEDURE DIVISION USING P Q H RETURNING R.
+            SUB-P.
+                DISPLAY P " " Q " " H1 H2.
+                MOVE "ZZZ" TO P.
+                MOVE 9 TO Q.
+                MOVE "Y" TO H1.
+                MOVE 123 TO R.
+                GOBACK.
+            END PROGRAM SUBF.
+            END PROGRAM CALLFORMALS.
+        
+            """), "CALL USING BY REFERENCE and BY CONTENT, and the activated program's formals and RETURNING item", InterProgramCommunication, StringHandling, Display, Unconverted),
         R("rset", 2023, Program("RSET", "", "    SET SW1 TO ON.",
             "ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    SWITCH-1 IS SW1 ON STATUS IS SW1-ON."),
             "SET of a switch"),
         R("rinspect", 2023, Program("RINSPECT", "01 K PIC 9(3) VALUE 0.", "    INSPECT N TALLYING K FOR ALL \"1\"."), "INSPECT TALLYING into a counter (the counter is read and stored through the place text until place access converts)"),
-        R("rpointer", 2023, Program("RPOINTER", "01 P USAGE POINTER.", "    SET P TO NULL."), "SET of a pointer", PointersAndAllocation),
+        R("rpointer", 2023, Program("RPOINTER", "01 P USAGE POINTER.", "    SET P TO NULL."), "SET of a pointer"),
         R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is a tree)"),
         R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE"),
         R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE", ObjectOrientedStatements),
@@ -142,7 +184,18 @@ internal static class CilRefusalWitnesses
                 MOVE 1 TO R.
                 GOBACK.
             END FUNCTION RFUNCTION.
-            """), "a FUNCTION-ID", ParametersAndLinkage, Unconverted),
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. RFUNCMAIN.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                FUNCTION RFUNCTION.
+            PROCEDURE DIVISION.
+            MAIN-PARA.
+                DISPLAY FUNCTION RFUNCTION.
+                STOP RUN.
+            END PROGRAM RFUNCMAIN.
+            """), "a FUNCTION-ID and its activation"),
         R("rnested", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RNESTED.
@@ -187,9 +240,9 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION USING P.
             MAIN-PARA.
                 GOBACK.
-            """), "a parameter", ParametersAndLinkage, Unconverted),
-        // a group formal: the host entry class publishes its record struct (the Repository family, DESIGN-external-repository §6.2), which the IL printer takes; the
-        // formal's adaptation and its pointer cells are what it waits on
+            """), "a parameter"),
+        // a group formal: the host entry class publishes its record struct (the Repository family, DESIGN-external-repository §6.2), which the IL printer takes, and the
+        // formal's adaptation and pointer cells are nodes; its copy-in into the group's storage is the place renderer's text still (InterProgramDoors.TextStatement)
         R("rpubgroup", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RPUBGROUP.
@@ -201,7 +254,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION USING G.
             MAIN-PARA.
                 GOBACK.
-            """), "a group parameter, whose record the host entry publishes", ParametersAndLinkage, PointersAndAllocation, Unconverted),
+            """), "a group parameter, whose record the host entry publishes", Unconverted),
         R("rlocal", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RLOCAL.
@@ -211,9 +264,9 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "LOCAL-STORAGE", Unconverted),
+            """), "LOCAL-STORAGE"),
         R("rtypedef", 2023, Program("RTYPEDEF", "01 T TYPEDEF PIC 9.", ""), "a TYPEDEF"),
-        R("rexternal", 2023, Program("REXTERNAL", "01 A PIC 9 EXTERNAL.", ""), "an EXTERNAL item's backing", ExternalAndGlobalData),
+        R("rexternal", 2023, Program("REXTERNAL", "01 A PIC 9 EXTERNAL.", ""), "an EXTERNAL item's backing"),
         R("rreport", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RREPORT.

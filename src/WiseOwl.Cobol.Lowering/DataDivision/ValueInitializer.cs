@@ -81,7 +81,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         int min = s.InitialCap ?? 0;
         var nullableInt = new GenericInstance(RuntimeRefs.Types.Nullable_1, [SeedNodes.IntType]);
         EmitExpr expected = s.ExpectedMax is int e
-            ? b.New(new CtorRef(nullableInt, [SeedNodes.IntType]), SeedNodes.Int(b, e))
+            ? b.New(RuntimeRefs.Nullable_1.New.On(SeedNodes.IntType), SeedNodes.Int(b, e))
             : b.Constant(nullableInt, null);
         bool openingKeyed = valuesSeedInitialState && item.ContainsTableValue;
         // The INITIALIZED seed is passed exactly when the phrase is written, even when it composes the opening element:

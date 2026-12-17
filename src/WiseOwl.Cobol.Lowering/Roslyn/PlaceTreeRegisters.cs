@@ -66,12 +66,7 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>A BASED item's data-address pointer, the <c>ManagedPointer</c> field of the program class its binder named (<c>OoEmitter.PointerFieldStatics</c> says whether it is static).</summary>
-    private EmitExpr Pointer(string field)
-    {
-        bool isStatic = _pointerFields.TryGetValue(field, out bool declaredStatic) ? declaredStatic
-            : throw Unbuilt($"the data-address pointer {field}, which no BASED item of the unit's class declares");
-        return _b.Load(_b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, field, RuntimeRefs.Types.ManagedPointer, isStatic)));
-    }
+    private EmitExpr Pointer(string field) => _b.Load(PointerFieldPlace(field));
 
     /// <summary>A pointer-class member's managed slot of a shared storage area (§2023:14.9.3.4 GR9): <c>CobolPtr.SlotRead</c> of the area's cell at the member's byte offset, its
     /// null state the item's own default.</summary>

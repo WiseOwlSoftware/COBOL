@@ -39,6 +39,15 @@ internal static class CallStyle
     public static ImmutableArray<string> NamedArguments(MethodRef method) =>
         method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "ProgramRegistry" } } && method.Name == "Register" ? RegisterOptions : [];
 
+    /// <summary>The optional parameters a construction of <paramref name="ctor"/> passes BY NAME, in the order its C# writes them (<see cref="NamedArguments(MethodRef)"/>'s rule),
+    /// or empty. A CALL argument's sending operand (<c>MoveSending</c>, §2023:14.2.3 GR9) names its options after the characters in the order every module was compiled with
+    /// them: an option past <c>Unscaled</c> or <c>Real</c> left at its default is evaluated before the defaults C# fills in, which Roslyn spills to a temporary.</summary>
+    public static ImmutableArray<string> NamedArguments(CtorRef ctor) =>
+        ctor.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "MoveSending" } } ? MoveSendingOptions : [];
+
+    private static readonly ImmutableArray<string> MoveSendingOptions =
+        ["StorageImage", "Group", "Fill", "Numeric", "Unscaled", "Scale", "Real", "Approximate", "Computed"];
+
     private static readonly ImmutableArray<string> RegisterOptions =
         ["staticReset", "formalCount", "requiredCount", "argMismatchChecking", "returning", "formals", "isFunction", "externalizedName"];
 

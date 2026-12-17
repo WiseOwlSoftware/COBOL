@@ -56,6 +56,8 @@ src/WiseOwl.Cobol.Lowering/MethodUseFunctions.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/CollationEmit.cs
 src/WiseOwl.Cobol.Lowering/Emit/RangeCollationFields.cs
+src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs
+src/WiseOwl.Cobol.Lowering/ActivationDescriptionTree.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/NumProfileTree.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs
@@ -93,6 +95,7 @@ src/WiseOwl.Cobol.Lowering/Emit/NumValue.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/BitImageCodec.cs
 src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs
+src/WiseOwl.Cobol.Lowering/EmitterState.cs
 src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.ImageInto
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.EmitStoreFileStatus
@@ -171,6 +174,13 @@ src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.Data
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.SetSizeCall
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.LandingNames
 src/WiseOwl.Cobol.Lowering/Verbs/SetNodes.cs
+src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeAddresses.cs
+src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetPointer
+src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.PointerAmountName
+src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetProgramPointer
+src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetFunctionPointer
+src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetMessageTag
 src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs
 src/WiseOwl.Cobol.Lowering/Emit/CharacterOperands.cs
@@ -251,6 +261,8 @@ src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.Sele
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.SelectorParameters
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.SelectorName
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.SelectorField
+src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/CallArgumentNodes.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ExceptionPerformEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/CommunicationEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/MessagingEmitter.cs

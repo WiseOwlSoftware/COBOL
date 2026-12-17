@@ -16,9 +16,13 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </summary>
 internal sealed partial class OoEmitter
 {
-    /// <summary>The getter of the factory singleton <c>F.__Instance</c> (§2023:9.3.14.2) of the factory type <paramref name="factory"/>.</summary>
-    private static MethodRef FactoryInstanceGetter(ModuleType factory) =>
-        new(factory, "get_" + NamingConvention.FactoryInstanceField, [], factory, true, 0, MethodRole.Getter, [], false);
+    /// <summary>The getter of the factory singleton <c>F.__Instance</c> (§2023:9.3.14.2) of the factory class named <paramref name="factoryClr"/>: the runtime's
+    /// <c>__FACTORY_BASE.__Instance</c> for the standard class BASE's factory (§2023:16.1, a type the runtime declares, as <see cref="ClassNamed"/> names it), else the
+    /// module's factory class's.</summary>
+    private static MethodRef FactoryInstanceGetter(string factoryClr) =>
+        ClassNamed(factoryClr) is ModuleType factory ? new(factory, "get_" + NamingConvention.FactoryInstanceField, [], factory, true, 0, MethodRole.Getter, [], false)
+        : factoryClr == OoStandardClasses.BaseFactoryClrName ? RuntimeRefs.__FACTORY_BASE.get___Instance
+        : throw new InvalidOperationException($"OoEmitter: '{factoryClr}' names no factory class");
 
     /// <summary>The instance half's override of <c>CobolObject.__FactoryClassType</c>: the factory half's type (§2023:9.3.6 match rule 3 d) 5.).</summary>
     private static PropertyDecl FactoryClassTypeOverride(EmitBuilder b, string factoryClr) =>
@@ -34,9 +38,8 @@ internal sealed partial class OoEmitter
     /// singleton, so the most derived override is the runtime class's factory.</summary>
     private static PropertyDecl FactoryOfClassOverride(EmitBuilder b, string factoryClr)
     {
-        var factory = new ModuleType(factoryClr);
         return b.Stamp(new PropertyDecl("__FactoryOfClass", RuntimeRefs.Types.__FACTORY_BASE, Nullability.Oblivious, false, Visibility.Protected,
-                b.Block(b.Return(b.Convert(b.Call(FactoryInstanceGetter(factory), null), RuntimeRefs.Types.__FACTORY_BASE, ConversionKind.Reference, isImplicit: true)))))
+                b.Block(b.Return(b.Convert(b.Call(FactoryInstanceGetter(factoryClr), null), RuntimeRefs.Types.__FACTORY_BASE, ConversionKind.Reference, isImplicit: true)))))
             with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.BASE.get___FactoryOfClass };
     }
 
