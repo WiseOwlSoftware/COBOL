@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
@@ -10,10 +11,10 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// <summary>
 /// ⛔ THE ONE COMPILE-TIME FOLD OF AN INTRINSIC-FUNCTION CALL (the compiler folds anything it can at
 /// compile time, rather than at runtime; <c>docs/INTRINSICS_DESIGN.md</c> section "Compile-time fold").
-/// <para>The renderer has already decided everything about a call: which runtime body, at which argument carrier, with which arguments. The text
-/// it writes for the call (<see cref="RuntimeApi.Intrinsic"/>, <see cref="RuntimeApi.DateFn"/>) is parsed (<see cref="ConstantExpressionParser"/>),
+/// <para>The renderer has already decided everything about a call: which runtime body, at which argument carrier, with which arguments. The call node
+/// it builds (<see cref="IntrinsicNodes"/>) is read as the C# a constant call is written in (<see cref="ConstantHoles"/>) and parsed (<see cref="ConstantExpressionParser"/>),
 /// and when every part of it is a constant it is EVALUATED BY THE RUNTIME BODY ITSELF, by reflection over the runtime assembly the program will
-/// run against, and the call is replaced by the literal of the same static type. There is no second implementation of any function in the
+/// run against, and the call is replaced by the constant node of the same static type (<see cref="Fold"/>). There is no second implementation of any function in the
 /// compiler, and a function added to the runtime folds with no edit here.</para>
 /// <para>What keeps a fold the run-time behaviour, not an approximation of it:
 /// (1) the body runs with NO ambient run unit (<see cref="RunUnit.TryRunAmbientFree"/>), so a body that reads the clock, the random sequence, the
@@ -69,19 +70,20 @@ internal static class ConstantFold
         public void Dispose() => s_disabledHere.Value = prior;
     }
 
-    /// <summary>The text of <paramref name="callText"/>, a runtime call the renderer wrote, folded to its literal when it is a constant call;
+    /// <summary>⛔ THE TEXT TWIN OF <see cref="Fold"/> (dies with its last text caller, <c>RuntimeApi.Intrinsic</c>, at the switchover): the text of <paramref name="callText"/>, a runtime call the renderer wrote, folded to its literal when it is a constant call;
     /// otherwise <paramref name="callText"/> itself.</summary>
     public static string Call(string callText)
     {
         if (!Enabled) return callText;
         string? folded = null;
+        FoldedValue? foldedValue = null;
         string? reason = null;
         try
         {
             var node = ConstantExpressionParser.Parse(ConstantHoles.Expand(callText));
             bool constant = RunUnit.TryRunAmbientFree(() =>
             {
-                try { folded = EvaluateAcrossCultures(node); }
+                try { foldedValue = EvaluateAcrossCultures(node); folded = foldedValue.Value.Text; }
                 catch (FoldDeclined d) { reason = d.Message; throw; }
             });
             if (!constant && reason is null) reason = "the body touched the run unit or raised";
@@ -101,12 +103,77 @@ internal static class ConstantFold
         return callText;
     }
 
-    private static string EvaluateAcrossCultures(ConstantNode node)
+    /// <summary><paramref name="call"/>, a runtime call the renderer built, folded to the constant node of its value when it is a constant call; otherwise <paramref name="call"/> itself.</summary>
+    public static EmitExpr Fold(EmitBuilder b, EmitExpr call)
+    {
+        if (!Enabled) return call;
+        FoldedValue? folded = null;
+        string? reason = null;
+        string? callText = ConstantHoles.TextOf(call);
+        if (callText is null) reason = "an argument is not a constant";
+        else
+        {
+            try
+            {
+                var node = ConstantExpressionParser.Parse(callText);
+                bool constant = RunUnit.TryRunAmbientFree(() =>
+                {
+                    try { folded = EvaluateAcrossCultures(node); }
+                    catch (FoldDeclined d) { reason = d.Message; throw; }
+                });
+                if (!constant && reason is null) reason = "the body touched the run unit or raised";
+            }
+            catch (FoldDeclined d)
+            {
+                reason = d.Message;
+            }
+        }
+        if (folded is { } value && reason is null && Constant(b, value.Value, value.Type) is { } literal)
+        {
+            Interlocked.Increment(ref s_folded);
+            if (s_mode == Mode.Trace) Console.Error.WriteLine($"FOLD   {callText} => {value.Text}");
+            return literal;
+        }
+        Interlocked.Increment(ref s_declined);
+        if (s_mode == Mode.Trace) Console.Error.WriteLine($"KEEP   {callText}   ({reason ?? "the result has no constant node"})");
+        return call;
+    }
+
+    /// <summary>A folded value: the value, its static type, and its literal text (the culture comparison's witness).</summary>
+    private readonly record struct FoldedValue(object Value, Type Type, string Text);
+
+    /// <summary>The constant node of <paramref name="value"/> in the static type <paramref name="type"/> the call declared, or null when the type has no literal: the node
+    /// <see cref="Render"/>'s text spells.</summary>
+    private static EmitExpr? Constant(EmitBuilder b, object value, Type type)
+    {
+        var k = new NumNodes(b);
+        if (type == typeof(long)) return b.Constant(NumNodes.Long, (long)value);
+        if (type == typeof(int)) return b.Constant(NumNodes.Int, (int)value);
+        if (type == typeof(bool)) return b.Constant(NumNodes.Bool, (bool)value);
+        if (type == typeof(string)) return b.Constant(NumNodes.Str, (string)value);
+        if (type == typeof(Int128)) return Wide(b, k, (Int128)value);
+        if (type == typeof(CobolDec))
+        {
+            var d = (CobolDec)value;
+            return b.Call(RuntimeRefs.CobolDec.From, null, Wide(b, k, d.Sig), b.Constant(NumNodes.Int, -d.Exp));
+        }
+        if (type == typeof(double)) return b.Constant(NumNodes.Dbl, (double)value);
+        return null;
+    }
+
+    private static EmitExpr Wide(EmitBuilder b, NumNodes k, Int128 v)
+    {
+        if (v >= long.MinValue + 1 && v <= long.MaxValue) return k.W(b.Constant(NumNodes.Long, (long)v));
+        var bits = (UInt128)v;
+        return b.New(RuntimeRefs.Int128.New, b.Constant(NumNodes.ULong, (ulong)(bits >> 64)), b.Constant(NumNodes.ULong, (ulong)bits));
+    }
+
+    private static FoldedValue EvaluateAcrossCultures(ConstantNode node)
     {
         var thread = Thread.CurrentThread;
         var culture = thread.CurrentCulture;
         var uiCulture = thread.CurrentUICulture;
-        string? first = null;
+        FoldedValue? first = null;
         try
         {
             foreach (string name in s_cultures)
@@ -118,8 +185,8 @@ internal static class ConstantFold
                 thread.CurrentUICulture = c;
                 var (value, type) = ConstantEvaluator.Evaluate(node);
                 string text = Render(value, type) ?? throw new FoldDeclined($"result type {type?.Name} has no literal");
-                if (first is null) first = text;
-                else if (first != text) throw new FoldDeclined("the value depends on the culture");
+                if (first is null) first = new FoldedValue(value!, type!, text);
+                else if (first.Value.Text != text) throw new FoldDeclined("the value depends on the culture");
             }
         }
         finally
@@ -195,6 +262,9 @@ internal static class ConstantFold
 /// </summary>
 internal static class ConstantHoles
 {
+    /// <summary>The C# a constant call node is written as (the grammar <see cref="ConstantExpressionParser"/> reads), or null when any part of it is no constant.</summary>
+    public static string? TextOf(EmitExpr call) => Constant(call);
+
     /// <summary>The text with every constant hole replaced by the literal it stands for.</summary>
     public static string Expand(string text) => EmitHole.Has(text) ? EmitHole.Replace(text, Constant) : text;
 
@@ -204,6 +274,7 @@ internal static class ConstantHoles
         {
             case Constant { ConstantType: RuntimeType enumType, Value: { } enumValue } when Enumerator(enumType, enumValue) is { } members:
                 return string.Join(" | ", members.Select(member => enumType.Type.Name + "." + member));
+            case Constant { Value: null, ConstantType: PrimitiveType { Kind: Primitive.String } }: return "null";
             case Constant { Value: long v }: return v < 0 ? $"({v.ToString(CultureInfo.InvariantCulture)}L)" : $"{v.ToString(CultureInfo.InvariantCulture)}L";
             case Constant { Value: int v }: return v < 0 ? $"({v.ToString(CultureInfo.InvariantCulture)})" : v.ToString(CultureInfo.InvariantCulture);
             case Constant { Value: bool v }: return v ? "true" : "false";
