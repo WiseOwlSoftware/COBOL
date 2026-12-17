@@ -410,7 +410,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         public NumX Visit(BoundIndexRef n)
     {
         using var scope = Numeric();
-        return new(NumericDoors.Index(n.IndexField), 0);   // an index IS its 1-based occurrence number (§2023:3.5)
+        return new(NumericDoors.Index(ctx, n.IndexField), 0);   // an index IS its 1-based occurrence number (§2023:3.5)
     }
     // The LINAGE-COUNTER register (ISO §2023:8.4.3.14.4 GR1): an unsigned INTEGER read from the file connector —
     // runtime-sourced (only the I-O control system modifies it, §2023:13.18.34.4 GR7b), scale 0.
@@ -444,7 +444,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         public NumX Visit(BoundPositionRead n)
     {
         using var scope = Numeric();
-        return new(NumericDoors.Position(n.Value), 0);
+        return new(NumericDoors.Position(ctx, n.Value), 0);
     }
     public NumX Visit(BoundOdoExtent n)
     {
