@@ -447,6 +447,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// names its own verb so the diagnostic reads as the user's statement, not as "SET".</param>
     public void AugmentSetTarget(BoundSetTarget t, bool down, NumX amount, string detail)
     {
+        if (SetNodes.TryAugment(ctx, t, down, amount, detail, out var nodes)) WriteNodes(nodes);
+        else AugmentSetTargetText(t, down, amount, detail);
+    }
+
+    /// <summary>⛔ SET'S DOOR: <see cref="AugmentSetTarget"/> as text, for a receiver <see cref="SetNodes.TryAugment"/> does not build (a numeric data item, a windowed index item, a unit with no tree).</summary>
+    private void AugmentSetTargetText(BoundSetTarget t, bool down, NumX amount, string detail)
+    {
         string op = down ? "-" : "+";
         // Int128, not long: see the remarks — a 31-digit BY operand must reach the guard unwrapped.
         string by = $"(Int128)({NumericRenderer.Align(amount, 0)})";

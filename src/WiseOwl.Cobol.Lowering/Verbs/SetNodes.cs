@@ -128,6 +128,44 @@ internal static class SetNodes
         return true;
     }
 
+    /// <summary>⛔ THE AUGMENT OF A SET-STYLE TARGET BY ±<paramref name="amount"/> AS NODES (§2023:14.9.39.4 GR4a; <c>SetEmitter.AugmentSetTarget</c>'s index arms, which PERFORM VARYING and SEARCH
+    /// ride too): an index-name's cell, or a native index data item, becomes <c>CobolIndex.Augment(index, (Int128)amount, down, detail)</c>, the guarded augment that raises EC-RANGE-INDEX
+    /// rather than wrap. False for a receiver whose shape this does not build (a numeric data item's PICTURE store, a windowed index item), which the caller writes.</summary>
+    public static bool TryAugment(EmitContext ctx, BoundSetTarget t, bool down, NumX amount, string detail, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
+    {
+        statements = default;
+        if (ctx.Tree is not { } tree) return false;
+        var b = tree.Builder;
+        EmitPlace? cell = null;
+        EmitExpr current;
+        switch (t)
+        {
+            case SetIndexTarget ix:
+                cell = tree.Places.IndexCellPlace(ix.IndexField);
+                current = b.Load(cell);
+                break;
+            case SetPlaceTarget { Place: var p } when p.Item is { StoreAsImage: false, Pic.Usage: Usage.Index } && tree.Places.TryRead(p, out var read) && EmitTypeText.Is(read.Type, Primitive.Int64):
+                current = read;
+                break;
+            default:
+                return false;
+        }
+        using var family = b.Family(EmitFamily.Set);
+        var aligned = NumericRenderer.AlignNode(amount, 0);
+        // Int128, not long: a 31-digit BY operand must reach the guard unwrapped.
+        var by = aligned.Type switch
+        {
+            PrimitiveType { Kind: Primitive.Int128 } => aligned,
+            PrimitiveType { Kind: Primitive.Int32 } => b.Convert(aligned, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32),
+            PrimitiveType { Kind: Primitive.Int64 } => Widen(b, aligned),
+            _ => null,
+        };
+        if (by is null) return false;
+        var result = b.Call(RuntimeRefs.CobolIndex.Augment, null, current, by, b.Constant(Bool, down), b.Constant(Text, detail));
+        statements = [Store(b, tree.Places, t, cell, result)];
+        return true;
+    }
+
     /// <summary>The store of one receiver: an index-name's cell or an index data item takes the occurrence number unchanged (§2023:14.9.39.4 GR2a, GR2b); a numeric data
     /// item "is set to the occurrence number of the table element referenced by index-name-2" (GR2c), the integer stored through its PICTURE as the MOVE's store
     /// (<see cref="NumericMove.Stored"/>, <c>ArithmeticEmitter.StoreArith</c>'s truncating store as nodes), encoded as the item's image when the item holds one
