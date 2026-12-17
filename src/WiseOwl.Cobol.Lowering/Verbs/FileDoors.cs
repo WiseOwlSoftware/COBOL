@@ -40,10 +40,6 @@ internal static class FileDoors
     /// <summary>A <c>long</c> operand written as text.</summary>
     public static EmitExpr Amount(EmitBuilder b, string text) => b.Text(text, Long);
 
-    /// <summary>The statements an unconverted renderer wrote as the one line <paramref name="text"/>, as nodes (or their hatch).</summary>
-    public static System.Collections.Immutable.ImmutableArray<EmitStmt> Statements(CodeWriter w, EmitBuilder b, string text) =>
-        StatementDoor.Capture(w, b, () => w.Line(text));
-
     /// <summary>The gate of a statement's NOT phrase (<see cref="SequentialIoEmitter.UseHookResult.NotPhraseGate"/>) as a node, or null when no hook can interrupt a success.</summary>
     public static EmitExpr? Gate(EmitBuilder b, SequentialIoEmitter.UseHookResult hook) => hook.NotPhraseGate;
 

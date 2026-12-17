@@ -192,10 +192,9 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         var b = B;
         var signal = b.NewLocal("__srtSig", RuntimeRefs.Types.SortTerminationSignal);
         var file = b.Call(RuntimeRefs.SortTerminationSignal.get_File, b.Load(b.LocalAt(signal)));
-        // RESUME AT procedure-name (§2023:14.9.33.4 GR3) from this statement's dispatcher: nodes where a dispatch method stands, else the text transfer an object's method still writes.
+        // RESUME AT procedure-name (§2023:14.9.33.4 GR3) from this statement's dispatch frame
         ImmutableArray<EmitStmt> landing = !ownDeclaratives ? []
-            : dispatch.HasFrame ? [dispatch.ResumeLandingNode(b.Call(RuntimeRefs.SortTerminationSignal.get_Action, b.Load(b.LocalAt(signal))))]
-            : FileDoors.Statements(ctx.Writer, b, dispatch.ResumeTransfer($"{signal.Name}.Action", ""));
+            : [dispatch.ResumeLandingNode(b.Call(RuntimeRefs.SortTerminationSignal.get_Action, b.Load(b.LocalAt(signal))))];
         return b.Catch(RuntimeRefs.Types.SortTerminationSignal, signal, b.Call(RuntimeRefs.String.op_Equality, null, file, Key(sd)),
             b.Block([.. landing.Select((s, i) => i == 0 ? b.Commented(s, "§2023:14.9.40.4 GR17 — a USE procedure invoked while the SORT was active did not complete normally: the SORT is terminated") : s)]));
     }
