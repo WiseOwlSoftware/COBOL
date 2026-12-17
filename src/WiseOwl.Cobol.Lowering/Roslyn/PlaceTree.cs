@@ -199,7 +199,7 @@ internal sealed partial class PlaceTree
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
             DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
             RedefViewPlace { Coding: null } v => WindowWrite(v, rhs),
-            RedefViewPlace { Coding: BitWindow or NationalWindow or DynSlotWindow } v => CodedWindowWrite(v, rhs),
+            RedefViewPlace { Coding: BitWindow or NationalWindow or DynSlotWindow or SlotWindow } v => CodedWindowWrite(v, rhs),
             RedefViewPlace v => throw Unbuilt($"a store through a {v.Coding!.GetType().Name} of a REDEFINES view"),
             PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
             _ => WriteRegister(p, rhs),
@@ -207,13 +207,15 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>The type of the value <see cref="Write"/> stores into <paramref name="p"/>: a data item's own storage type where the place is the item (a native carrier, or the characters of an item stored as
-    /// its image), the characters of every other place (a slice, an image, a window, a group's value).</summary>
+    /// its image) and a pointer-class member of a shared area (its slot holds the value), the characters of every other place (a slice, an image, a window, a group's value).</summary>
     public EmitType StoredType(Place p) => p switch
     {
         // PAGE-COUNTER is stored as the integer its register describes (§2023:8.4.3.15.3 SR1)
         ReportPageCounterPlace pc => CarrierTypes.Of(pc.RegisterItem.Pic!.Carrier),
         MemberPlace { Item.IsAsIfElementary: false } m => StorageTypes.Of(m.Path.Segments[^1].Type),
         DynTablePlace { Item.IsAsIfElementary: false } d => StorageTypes.Of(d.Path.Segments[^1].Type),
+        // a pointer-class member of a shared area is stored as its value in the area's managed slot (CodedWindowWrite)
+        RedefViewPlace { Coding: SlotWindow } v => v.ViewItem.ElementTreeType(),
         _ => new PrimitiveType(Primitive.String),
     };
 
@@ -278,6 +280,11 @@ internal sealed partial class PlaceTree
             var content = v.ViewItem.ImageUnit > 1 ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, rhs) : rhs;
             return Received(v, _b.Do(_b.Call(RuntimeRefs.StorageCell.SetDynAt, Value(Walk(slot.Cell, AccessDir.Receiving)), Int32Of(slot.Ordinal), content)));
         }
+        // a pointer-class member's managed slot of the shared area, its own positions given the value's pointer image by the runtime's one store beside the slot and no other
+        // member's positions touched (§2023:13.18.44.4 GR1; §2023:14.9.3.4 GR9): CobolPtr.SlotWrite, the twin of SlotRead
+        if (v.Coding is SlotWindow pointerSlot)
+            return Received(v, _b.Do(_b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotWrite, [v.ViewItem.ElementTreeType()]), null,
+                Value(Walk(pointerSlot.Cell, AccessDir.Receiving)), Int32Of(v.Offset), rhs)));
         var backing = Value(Walk(v.Backing, AccessDir.Receiving));
         var spliced = v.Coding switch
         {
