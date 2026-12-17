@@ -27,8 +27,8 @@ public sealed record EmitTreeCensus(ImmutableSortedDictionary<EmitFamily, Family
 /// <summary>
 /// THE CENSUS OF A LOWERED MODULE (kb/Work PB6861; the Cecil parity plan's section 4.1 W1-5, section 2.5): which families built the nodes of the tree that would be printed, and how
 /// many of the nodes are still raw text. It is the same walk <see cref="Admission"/> makes (the shape walk reads each node's own <see cref="EmitNode.Origin"/>), never a pre-scan
-/// of the bound tree, so the families reported are the families the printer would meet. <c>scripts/arch/cil_census.py</c> reads it through the architecture oracle's
-/// <c>cil-census</c> verb.
+/// of the bound tree, so the families reported are the families the printer would meet. The backend writes <c>FamiliesUsed</c> beside a compile, which
+/// the architecture oracle's observation reads.
 /// </summary>
 public static class EmitCensus
 {

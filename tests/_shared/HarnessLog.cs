@@ -7,10 +7,9 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <summary>
 /// THE test harness's observation log: one line per event a test run cannot show as a verdict but a reader must be able
 /// to count afterwards (a retried or unobserved child process, <c>ProcessObserver</c>; a scratch directory that
-/// could not be removed, <c>ScratchDirectory</c>). The local gate (<c>scripts/gate.py</c>) and every CI test
-/// step set <c>WISEOWL_COBOL_HARNESS_LOG</c> to a file in their results directory, which CI uploads with the TRX (<c>scripts/test_linux_gate.py</c>). The Linux gate (<c>scripts/linux-gate.sh</c>) sets it to a file on the Linux
-/// filesystem and copies that into its results directory as it ends: the log is read beside its writers
-/// (<see cref="ReadAll"/>), and on a Windows drive mounted over 9P (WSL's <c>/mnt/e</c>) an append beside a reader lost
+/// could not be removed, <c>ScratchDirectory</c>). Every CI test step sets
+/// <c>WISEOWL_COBOL_HARNESS_LOG</c> to a file in its results directory, which CI uploads with the TRX. A Linux run keeps
+/// it on the Linux filesystem: the log is read beside its writers (<see cref="ReadAll"/>), and on a Windows drive mounted over 9P (WSL's <c>/mnt/e</c>) an append beside a reader lost
 /// lines and the read failed with ENODATA.
 /// </summary>
 internal static class HarnessLog

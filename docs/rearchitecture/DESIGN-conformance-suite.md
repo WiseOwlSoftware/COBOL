@@ -1971,15 +1971,6 @@ bucketed by cause), the second compiler's unrecorded verdicts, and the documente
 wait on. No slice blocks another: the records every slice writes (the baselines, the measurements, the status reads and the
 points) are one file per test (§4), so two slices that record different tests merge with plain git, and two that record one
 test differently conflict on that test's file alone, a real conflict, resolved by recording that test again on the merged tree.
-**A branch that still writes a record's single file** (`baselines/gnucobol.json`, `measurements/gnucobol.json`,
-`wiseowl/status-reads/<edition>.json`) meets a modify/delete conflict on it at its merge of main: main deleted the file and
-the branch changed entries in it. The usual case is a branch that ADDED tests: in the conflicted worktree,
-`python scripts/carry_retired_registers.py` writes each entry the branch added as that test's file, exactly as the branch
-recorded it, removes the single file, and prints for each record the entries it added, changed and removed and the conflicts.
-It carries an entry the branch changed or removed the same way when main's file still holds the merge base's entry; a test
-whose entry main changed too is a conflict it names, with the branch's entry and main's file, leaving the single file
-unmerged so the merge cannot be committed until that file is resolved, `git add`ed, and the single file `git rm`ed. It
-re-records nothing: it runs no test and no compiler, and every file it writes holds an entry as one side recorded it.
 
 **At 85 the portable suite flags only obsolete elements and nonstandard extensions.** 1985 requires those two warning
 mechanisms (§1985:I.1.5.2.3, §1985:I.1.5.2.5.2) and no diagnosis of a syntax-rule violation, so a test of a violation at
