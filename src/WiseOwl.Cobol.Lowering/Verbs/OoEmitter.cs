@@ -369,32 +369,37 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 b.Block(body.ToImmutable()), []));
     }
 
-    private void EmitFileMembers(string csName, DataBindResult data, BoundProgram bound, CodeWriter w)
+    /// <summary>⛔ THE FILE CONNECTORS OF AN OBJECT OR FACTORY (M2-OO-1i; ISO §2023:9.3.1, one connector per object; §2023:9.1.4, closed when the object is deleted): a minted-key
+    /// field for each instance file, initialized once per object (a field initializer runs before the constructor's base call and body, so the registration sees it live), and
+    /// the constructor that registers each host file under its key (<see cref="UseTierEmitter.FileKey"/>), then constructs the report engines AFTER their FDs register
+    /// (REPORT_WRITER_DESIGN §4), then tracks each instance file for the implicit CLOSE. An EXTERNAL file has a static literal key and no field; an SD is the runtime's sort work,
+    /// never a host connector. The registration and the report construction are their emitters' text (doors), each a run of it.</summary>
+    /// <para>⛔ Nothing else installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21) and the LINAGE operand values (§2023:13.18.34.4 GR6b) travel with
+    /// the OPEN/WRITE statements that read them, so this constructor and DispatchEmitter's <c>__Activate</c> cannot drift apart on them.</para>
+    private ImmutableArray<EmitMember> FileMembers(string csName, DataBindResult data, CodeWriter w)
     {
-        var hostFiles = data.Files.Declared.Where(f => !f.IsSortMerge).ToList();   // an SD is the runtime's sort work, never a host connector
-        if (hostFiles.Count == 0) return;
-        w.Line();
-        // A per-object minted-key field for each instance file (§2023:9.3.1 — one connector per object): initialized once
-        // per object (field initializers run before the ctor body), so the ctor's Register/track see it live. An
-        // EXTERNAL file has a static literal key (InstanceKeyField null) and emits no field.
+        var hostFiles = data.Files.Declared.Where(f => !f.IsSortMerge).ToList();
+        if (hostFiles.Count == 0) return [];
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.ObjectOrientedUnits);
+        var self = new ModuleType(csName);
+        var members = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))
-            w.Line($"private readonly string {f.InstanceKeyField} = {RuntimeApi.FileMintInstanceKey(CsLiteral(f.CobolName))};");
-        using (w.Block($"public {csName}()"))
+            members.Add(b.Stamp(new FieldDecl(f.InstanceKeyField!, Str, Nullability.Oblivious, false, true, Visibility.Private, [],
+                b.Call(RuntimeRefs.CobolFile.MintInstanceKey, null, b.Constant(Str, f.CobolName)))));
+        UnconvertedStatements Text(Action write)
         {
-            U.SeqIo.Registration.EmitFileRegistration(w, U.KeyedIo);   // each file registers under FileKeyExpr(f): a factory literal, or this.__fkey_X
-            // ⛔ Nothing else installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21 — Annex
-            // D.19.9.2's own worked example is an instance file, "SELECT EMPLOYEE-FILE ASSIGN USING FILE-REF")
-            // and the LINAGE operand values (§2023:13.18.34.4 GR6b) now travel with the OPEN/WRITE statements that read
-            // them, so this ctor and DispatchEmitter.__Activate cannot drift apart on them: the LINAGE half is installed on the
-            // class path as on the program path, so a class's LINAGE FD has a page model.
-            // A REPORT SECTION in this object/factory (Report Writer is a complete subsystem — the class emit path
-            // just has to CALL it, the same class-emit-gap shape as inc 3/5): the engines construct AFTER their FDs
-            // register (REPORT_WRITER_DESIGN §4). Early-returns when Reports.Count == 0.
-            U.ReportWriter.EmitReportConstruction(w);
-            foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))
-                w.Line($"__TrackInstanceFile({FileKeyExpr(f)});");   // closed + dropped when the object is deleted (§2023:9.1.4)
+            var run = w.OpenStatements();
+            write();
+            return run.Close();
         }
-        w.Line();
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        body.Add(Text(() => U.SeqIo.Registration.EmitFileRegistration(w, U.KeyedIo)));   // each file registers under its key: a literal, or this.__fkey_X
+        body.Add(Text(() => U.ReportWriter.EmitReportConstruction(w)));   // a REPORT SECTION's engines, after their FDs register
+        foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))   // closed and dropped when the object is deleted (§2023:9.1.4)
+            body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__TrackInstanceFile, b.Load(b.ThisAt(self)), UseTierEmitter.FileKey(b, f, self))));
+        members.Add(b.Stamp(new ConstructorDecl([], Visibility.Public, b.Block(body.ToImmutable()))));   // the base class's parameterless constructor runs first, implicitly
+        return members.ToImmutable();
     }
 
     /// <summary>
@@ -754,7 +759,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 w.Member(ExternalDescribes(members, data, describerPath, classHalf: true));
             foreach (var member in PointerBackings(members, data, self)) w.Member(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data
             foreach (var member in U.ReportWriter.EmitReportMembers(w)) w.Member(member);   // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
-            EmitFileMembers(csName, data, bound, w);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
+            foreach (var member in FileMembers(csName, data, w)) w.Member(member);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
             // A method file verb under >>TURN EC-I-O … CHECKING emits an __IoCheckEc call (§2023:9.1.13.1 fatal-status
             // default); the class type must declare it. A class has no USE declaratives (Declaratives == null), so
             // EcEmitIoCheckEc reduces to the status→EC bridge — no __RunUse/__EcDispatch needed (M2-OO-1i review).
