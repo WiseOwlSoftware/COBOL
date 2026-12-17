@@ -248,6 +248,8 @@ public sealed class EmitDeclarationRulesTests
         { "D23i", "has no accessible parameterless one for the implicit constructor to call (CS1729)" },
         { "D23j", "which converts to int by no implicit reference conversion (CS0508)" },
         { "D23k", "D23: the virtual slot 'M' is private (CS0621)" },
+        { "D24", "D24: an interface declares a type initializer" },
+        { "D24b", "D24: the type declares 2 type initializers (CS0111)" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -511,6 +513,8 @@ public sealed class EmitDeclarationRulesTests
         "D23j" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class, methods: [MethodOf(b, "M", Int) with { Slot = MethodSlot.Virtual }]),
             TypeOf(b, "C", methods: [MethodOf(b, "M", Long) with { Slot = MethodSlot.Override, Overridden = new MethodRef(M("Base"), "M", [], Int, false, 0) }]) with { BaseType = M("Base") }]),
         "D23k" => Module(b => [TypeOf(b, "C", TypeDeclKind.Class, methods: [MethodOf(b, "M", visibility: Visibility.Private) with { Slot = MethodSlot.Virtual }])]),
+        "D24" => Module(b => [TypeOf(b, "I", TypeDeclKind.Interface) with { Members = [b.Stamp(new StaticConstructorDecl(b.Block()))] }]),
+        "D24b" => Module(b => [TypeOf(b, "C") with { Members = [b.Stamp(new StaticConstructorDecl(b.Block())), b.Stamp(new StaticConstructorDecl(b.Block()))] }]),
         "B16b" => Wrap(b => b.Block(b.Return(b.IsPattern(K(b, 1), b.AndPattern(b.VarPattern(), b.RelationalPattern(BinaryOp.Greater, K(b, 0)))))), ret: Bool),
         "B15" => Wrap(b => b.Block(b.Do(b.CallLocal(b.NewLocalFunction("f", Int))))),
         "B15b" => Wrap(b =>
@@ -718,6 +722,7 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D23i", "CS7036")]   // C# reports the implicit constructor's missing argument as CS7036 where an explicit `: base()` would be CS1729
     [InlineData("D23j", "CS0508")]
     [InlineData("D23k", "CS0621")]
+    [InlineData("D24b", "CS0111")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 

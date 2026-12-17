@@ -141,6 +141,8 @@ public sealed record TypeDecl(
     public ImmutableArray<TypeDecl> Nested => [.. Members.OfType<TypeDecl>()];
     /// <summary>The constructors of <see cref="Members"/>, in order.</summary>
     public ImmutableArray<ConstructorDecl> Constructors => [.. Members.OfType<ConstructorDecl>()];
+    /// <summary>The type initializers of <see cref="Members"/> (rule D24: at most one).</summary>
+    public ImmutableArray<StaticConstructorDecl> StaticConstructors => [.. Members.OfType<StaticConstructorDecl>()];
     /// <summary>Whether some of the type's members are still text (<see cref="UnconvertedMembers"/>), which the checker cannot see.</summary>
     public bool HasUnconvertedMembers => Members.Any(m => m is UnconvertedMembers);
 }

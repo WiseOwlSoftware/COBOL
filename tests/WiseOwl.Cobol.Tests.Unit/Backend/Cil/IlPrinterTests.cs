@@ -223,6 +223,31 @@ public sealed class IlPrinterTests
         });
     }
 
+    /// <summary>A type initializer (rule D24): <c>static int s = 5; static Init() { s = s * 3; }</c>, read by <c>static int Get() => s;</c>. The static field initializer runs first, then
+    /// the body (ECMA-334 clause 15.12): 15. The type is not beforefieldinit (ECMA-335 II.10.5.3.2).</summary>
+    [Theory]
+    [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
+    public void TypeInitializer_RunsAfterTheStaticFieldInitializers_AndTheTypeIsNotBeforeFieldInit(string writer)
+    {
+        var self = new ModuleType("Init");
+        var s = new FieldRef(self, "s", Int, true);
+        var type = new TypeDecl("Init", TypeDeclKind.StaticClass, Visibility.Public, [], [
+            new FieldDecl("s", Int, Nullability.Oblivious, true, false, Visibility.Private, [], new Constant(Int, 5)),
+            new StaticConstructorDecl(new Block([new ExprStmt(new WiseOwl.Cobol.Lowering.Tree.Store(new FieldPlace(null, s),
+                new Binary(BinaryOp.Multiply, new Load(new FieldPlace(null, s)), new Constant(Int, 3), false)))])),
+            new MethodDecl("Get", [], Int, Nullability.Oblivious, true, Visibility.Public, new Block([new Return(new Load(new FieldPlace(null, s)))]), []),
+        ], []);
+        Emitted emitted = Emitted.Write(Writers.Of(writer),
+            IlPrinter.Print(new EmitModule([], new ModuleDecl("IlTypeInitializerProbe", [type], [])), new BackendOptions("IlTypeInitializerProbe.dll", "IlTypeInitializerProbe", EditionInfo.Latest, EmitPdb: false)));
+        Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
+        emitted.Run(a =>
+        {
+            Type init = a.GetTypes().Single(t => t.Name == "Init");
+            Assert.Equal(15, (int)init.GetMethod("Get")!.Invoke(null, [])!);
+            Assert.False(init.Attributes.HasFlag(System.Reflection.TypeAttributes.BeforeFieldInit));
+        });
+    }
+
     [Theory]
     [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
     public void UnreachableStatement_IsNotPrinted_AndIdentityFloat_RoundsWithConvR4(string writer)

@@ -92,7 +92,8 @@ public static class EmitTreeChecker
         }
         foreach (var (qualified, type) in types)
         {
-            foreach (var method in type.Methods.Where(m => m.Slot != MethodSlot.Abstract).Concat(type.Properties.Select(EmitDeclarationChecker.Getter)).Concat(type.Constructors.Select(EmitDeclarationChecker.AsMethod)))
+            foreach (var method in type.Methods.Where(m => m.Slot != MethodSlot.Abstract).Concat(type.Properties.Select(EmitDeclarationChecker.Getter)).Concat(type.Constructors.Select(EmitDeclarationChecker.AsMethod))
+                .Concat(type.StaticConstructors.Select(EmitDeclarationChecker.AsMethod)))
                 new EmitBodyChecker(types, findings, qualified + "." + method.Name, qualified, method, ooTypes).CheckBody(method.Body);
             // a constructor's base call reads its parameters and no instance (rule D23): checked against a static method of them
             foreach (var ctor in type.Constructors.Where(c => c.Base is not null))

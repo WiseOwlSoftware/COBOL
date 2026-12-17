@@ -640,16 +640,14 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             List<EmitMember> adapterExtras = factory ? [] : [.. implementedHere.SelectMany(c => Adapters(members, cls, new ModuleType(type), c))];
             // A copy of an imported class: its factory type, initialized before any of its methods runs (RunUnit.FactoryObject), verifies the
             // deployed class still carries the definition the copy was made from (docs/OO_DESIGN.md, "A copy of an imported class", R2).
-            string? typeInitializer = factory && copied.CopyOf is { } imported
-                ? RuntimeApi.CopiedDefinitionCheck(NamingConvention.FactoryClassName(type), imported.ClrName, imported.Record!.Class!.Definition!.Digest)
-                : null;
+            StaticConstructorDecl? typeInitializer = factory && copied.CopyOf is { } imported ? CopiedDefinitionCheck(members, imported) : null;
             _frame = new(cls, k + 1, factory, publishes);
             try
             {
                 halves.Add(EmitTypeHalf(copied.Name, factory ? NamingConvention.FactoryClassName(type) : type, copied.HalfKey(factory), copyBase, copyFaces,
                     factory ? of.FactoryData : of.Data, factory ? of.FactoryPlaces : of.Places, factory ? of.FactoryBound : of.Bound,
                     factory ? copied.FactoryMethods : copied.Methods, w,
-                    headerMembers: adapterExtras, typeInitializerText: typeInitializer,
+                    headerMembers: adapterExtras, typeInitializer: typeInitializer,
                     sealedType: false, typeAttributes: [], methodRecords: null, emits: m => cls.CopyRenders(k + 1, m)));
             }
             finally { _frame = null; }
@@ -727,7 +725,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         DataBindResult data, PlaceTable places, BoundProgram bound, IReadOnlyList<OoMethodSymbol> roster,
         CodeWriter w, IReadOnlyList<EmitMember> headerMembers, bool sealedType,
         IReadOnlyList<AttributeApplication> typeAttributes, IReadOnlyList<MethodRecord>? methodRecords, Func<OoMethodSymbol, bool>? emits = null,
-        string? typeInitializerText = null)
+        StaticConstructorDecl? typeInitializer = null)
     {
         if (methodRecords is not null && methodRecords.Count != roster.Count)
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
@@ -739,7 +737,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         // The class's members, in declaration order: the nodes the converted producers write and the text the rest still writes between them (the class-body door).
         var run = w.OpenMembers();
         {
-            if (typeInitializerText is not null) w.Line(typeInitializerText);
+            if (typeInitializer is not null) w.Member(typeInitializer);
             foreach (var member in headerMembers) w.Member(member);
             var fields = new DataEmitter(Ctx);
             fields.Emit();   // WS → INSTANCE fields (D3/D11); method WS → statics; VALUE inits = field initializers (D4)
