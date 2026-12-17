@@ -78,7 +78,7 @@ internal static class NumericMove
             _ => null,
         };
         if (image is null) return false;
-        if (PlaceRenderer.HoldsNumericImage(target)) return tree.Places.TryWrite(target, image, out statement);
+        if (PlaceFacts.HoldsNumericImage(target)) return tree.Places.TryWrite(target, image, out statement);
         if (target.Item.OperandPic is not { Category: PicCategory.Numeric, IsFloat: false }
             || NumValue.CarrierOfImage(b, tree.Places, image, target.Item) is not { } carrier) return false;
         return tree.Places.TryWrite(target, carrier, out statement);
@@ -620,7 +620,7 @@ internal static class NumericMove
     /// A sender's <c>long</c> or <c>ulong</c> enters the <c>Int128</c> parameter through <c>Int128</c>'s implicit widening, written explicit as an argument (B2).</summary>
     internal static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier) => Narrowed(b, Truncated(b, value, profile), carrier);
 
-    /// <summary>The store of a scaled value into a fixed-point receiver that holds its storage image (<see cref="PlaceRenderer.HoldsNumericImage"/>): the <c>Int128</c>
+    /// <summary>The store of a scaled value into a fixed-point receiver that holds its storage image (<see cref="PlaceFacts.HoldsNumericImage"/>): the <c>Int128</c>
     /// <see cref="Stored"/> lands, encoded by the receiver's own profile (<c>CobolNum.FormatImage</c>), <c>PlaceRenderer.WriteCarrier</c>'s image arm over
     /// <c>ArithmeticEmitter.StoreArith</c>'s truncating store, as nodes. A SET statement's numeric receiver stored as its image takes it (<see cref="SetNodes"/>).</summary>
     internal static EmitExpr StoredImage(EmitBuilder b, NumValue value, EmitExpr profile) =>

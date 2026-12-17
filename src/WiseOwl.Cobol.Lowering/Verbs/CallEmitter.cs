@@ -40,7 +40,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // §2023:14.9.4.4 GR12 + GR3a: RETURNING identifier-3 is an ordinary reference, not an argument, so when it is
         // (part of) a formal parameter whose argument was omitted the reference raises EC-PROGRAM-ARG-OMITTED right here, in this
         // CALL's own checking scope; the activated program's delivery of the result is outside it.
-        if (c.Returning is { } returned && PlaceRenderer.RootGuard(returned) is { } omittedGuard)
+        if (c.Returning is { } returned && PlaceFacts.RootGuard(returned) is { } omittedGuard)
             w.Line(PlaceRenderer.OmittedReferenceRaise(omittedGuard));
         // ⛔ The same identification for an object-property receiver -- its object, and the GET of a BY
         // REFERENCE argument -- here; its SET runs at the return (Settle below), before either EXCEPTION phrase reads it.
@@ -1487,7 +1487,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// alias — is <see cref="Place.DescribedItem"/>'s.</summary>
     internal static bool IsImageCarriedNumeric(Place p) =>
         p.DescribedItem is { IsGroup: false, Pic.Category: PicCategory.Numeric } item
-        && PlaceRenderer.HoldsNumericImage(p);
+        && PlaceFacts.HoldsNumericImage(p);
 
     /// <summary>⛔ THE BY CONTENT READ of a character-image argument — <see cref="CallStringRead"/>, except that an
     /// OCCURS DEPENDING group sends only its current extent. ISO §2023:14.8.2.2 states the two lengths apart: "For an

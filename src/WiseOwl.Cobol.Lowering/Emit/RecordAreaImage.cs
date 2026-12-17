@@ -28,7 +28,7 @@ internal static class RecordAreaImage
     private static bool UsesWholeTable(this AreaUse use, OdoGroupPlace o) => use switch
     {
         AreaUse.Whole => true,
-        AreaUse.Receiving => !PlaceRenderer.UsesCurrentExtent(o, AccessDir.Receiving),
+        AreaUse.Receiving => !PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving),
         _ => false,
     };
 

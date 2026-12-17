@@ -167,7 +167,7 @@ internal static class SetNodes
     };
 
     /// <summary>A fixed-point numeric data item a SET stores the occurrence number into (§2023:14.9.39.4 GR2c) as its storage image: an elementary item stored as its image
-    /// (<see cref="DataItem.StoreAsImage"/>) or the byte window of a REDEFINES view, the two places of <see cref="PlaceRenderer.HoldsNumericImage"/> a SET receiver names; an
+    /// (<see cref="DataItem.StoreAsImage"/>) or the byte window of a REDEFINES view, the two places of <see cref="PlaceFacts.HoldsNumericImage"/> a SET receiver names; an
     /// index data item and a floating-point item are not.</summary>
     private static bool IsImageReceiver(Place p) =>
         HoldsImage(p) && p.Item is { IsGroup: false, Pic: { Category: PicCategory.Numeric, IsFloat: false, Usage: not Usage.Index } };
@@ -178,8 +178,8 @@ internal static class SetNodes
     private static bool IsImageIndexItem(Place p) => HoldsImage(p) && p.Item is { IsGroup: false, Pic.Usage: Usage.Index };
 
     /// <summary>A place of an elementary item whose storage is its image that SET reads and writes as that image: <see cref="NumValue.IsImagePlace"/>'s places
-    /// that <see cref="PlaceRenderer.HoldsNumericImage"/> answers for.</summary>
-    private static bool HoldsImage(Place p) => NumValue.IsImagePlace(p) && PlaceRenderer.HoldsNumericImage(p);
+    /// that <see cref="PlaceFacts.HoldsNumericImage"/> answers for.</summary>
+    private static bool HoldsImage(Place p) => NumValue.IsImagePlace(p) && PlaceFacts.HoldsNumericImage(p);
 
     /// <summary>The native carrier of a numeric data item a SET stores the occurrence number into (§2023:14.9.39.4 GR2c), <see cref="NumericMove.NativeCarrier"/>'s rule;
     /// null for an index data item and for every item the MOVE's store refuses.</summary>

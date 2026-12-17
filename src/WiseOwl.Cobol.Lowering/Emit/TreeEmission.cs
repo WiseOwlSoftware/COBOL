@@ -58,15 +58,27 @@ internal sealed class TreeEmission
 
     /// <summary>⛔ THE CLASS THAT DECLARES EACH <c>NumProfile</c> A UNIT'S CODE MAY NAME: every profile of the unit's own data (<c>RecordStructEmitter.ProfiledItems</c>, the one
     /// answer for the declarations) is a field of <paramref name="selfType"/>, and every profile of a GLOBAL item of a containing program (§2023:13.18.27.4 GR2: a contained
-    /// program references it, the container holds it) is a field of the nearest container whose data declares it, named by that container's class.</summary>
+    /// program references it, the container holds it) is a field of the nearest container whose data declares it, named by that container's class. The registers a report
+    /// declares outside the storage forest, each SUM entry's (§2023:13.18.54.4 GR1) and PAGE-COUNTER's (§2023:8.4.3.15.4 GR1), are fields of the class of the program whose RD
+    /// declares the report (<c>ReportWriterEmitter.EmitReportMembers</c>), a GLOBAL report's those of its container's.</summary>
     /// <param name="containers">The unit's containing programs' data, nearest first, each with its class's qualified name.</param>
     public static IReadOnlyDictionary<string, string> ProfileOwners(DataBindResult data, string selfType, IEnumerable<(DataBindResult Data, string Class)> containers)
     {
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var item in RecordStructEmitter.ProfiledItems(data)) owners[item.ProfileName] = selfType;
+        foreach (var register in ReportRegisters(data, globalOnly: false)) owners[register.ProfileName] = selfType;
         foreach (var (containerData, containerClass) in containers)
+        {
             foreach (var item in RecordStructEmitter.ProfiledItems(containerData))
                 if (item.IsGlobalName) owners.TryAdd(item.ProfileName, containerClass);
+            foreach (var register in ReportRegisters(containerData, globalOnly: true)) owners.TryAdd(register.ProfileName, containerClass);
+        }
         return owners;
     }
+
+    /// <summary>The numeric registers the reports of <paramref name="data"/> declare (every one, or a GLOBAL report's only), whose profiles the report writer emits.</summary>
+    private static IEnumerable<DataItem> ReportRegisters(DataBindResult data, bool globalOnly) =>
+        data.Reports.Declared.Where(r => !globalOnly || r.IsGlobal)
+            .SelectMany(r => r.SumFamilies.Select(f => f.Register).Append(r.PageCounterRegister))
+            .Where(static register => register.Pic is not null);
 }

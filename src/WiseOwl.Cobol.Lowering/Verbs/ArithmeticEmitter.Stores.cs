@@ -142,10 +142,10 @@ internal sealed partial class ArithmeticEmitter
     }
 
     /// <summary>⛔ THE ONE STORE OF AN <c>Int128</c> A STORE RETURNED INTO ITS RECEIVER (<c>PlaceRenderer.WriteCarrier</c>): a place that holds its storage image
-    /// (<see cref="PlaceRenderer.HoldsNumericImage"/>) takes the image the ONE encoder makes of that value (<see cref="NumValue.ImageOfCarrier"/>), every other place the
+    /// (<see cref="PlaceFacts.HoldsNumericImage"/>) takes the image the ONE encoder makes of that value (<see cref="NumValue.ImageOfCarrier"/>), every other place the
     /// carrier, narrowed (<see cref="Narrow(EmitBuilder, EmitExpr, DataItem)"/>). No verb asks the storage question itself.</summary>
     private void WriteCarrier(Place target, EmitExpr wide) =>
-        WritePlace(target, PlaceRenderer.HoldsNumericImage(target)
+        WritePlace(target, PlaceFacts.HoldsNumericImage(target)
             ? NumValue.ImageOfCarrier(B, wide, target.Item, NumericDoors.Profile(ctx, target.Item))
             : Narrow(B, wide, target.Item));
 
@@ -167,7 +167,7 @@ internal sealed partial class ArithmeticEmitter
         void Store(EmitExpr landed)
         {
             var cast = B.Convert(landed, carrier, carrier.Kind == Primitive.Double ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked);
-            WritePlace(target, PlaceRenderer.HoldsNumericImage(target) ? NumValue.ImageOfCarrier(B, cast, target.Item, NumericDoors.Profile(ctx, target.Item)) : cast);
+            WritePlace(target, PlaceFacts.HoldsNumericImage(target) ? NumValue.ImageOfCarrier(B, cast, target.Item, NumericDoors.Profile(ctx, target.Item)) : cast);
         }
         var (entry, tryEntry, leading) = FloatResultantEntry(value);
         if (_scope is { LandingFlag: not null } scope)

@@ -106,5 +106,5 @@ internal static class PlaceIdentification
     }
 
     private static string PositionOrRoot(IdentifiedFragment fragment) =>
-        fragment.Value is { } at ? PositionRenderer.Render(at) : PlaceRenderer.RootStorage(fragment.Cell!);
+        fragment.Value is { } at ? PositionRenderer.Render(at) : PlaceFacts.RootStorage(fragment.Cell!);
 }

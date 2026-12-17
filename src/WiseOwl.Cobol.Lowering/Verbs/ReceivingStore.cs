@@ -330,7 +330,7 @@ internal static class ReceivingStore
     internal static EmitExpr? CharacterPositions(EmitBuilder b, PlaceTree places, Place target) => target switch
     {
         RefModPlace => b.Call(RuntimeRefs.String.get_Length, places.Read(target)),
-        OdoGroupPlace odo when PlaceRenderer.UsesCurrentExtent(odo, AccessDir.Receiving) => null,
+        OdoGroupPlace odo when PlaceFacts.UsesCurrentExtent(odo, AccessDir.Receiving) => null,
         _ when target.Item.IsGroup => b.Constant(NodeInt, target.Item.AsIfPic?.Length ?? target.Item.ImageWidth),
         _ when target.Item.IsDynamicLength => b.Constant(NodeInt, DynamicReceivingSize(target.Item)),
         _ when target.Item.IsAnyLength => AnyLengthWidth(b, places, target),
@@ -364,7 +364,7 @@ internal static class ReceivingStore
         // to its CURRENT extent, so "the size of the current receiving area" (UNSTRING GR11b) is that extent, the one
         // PlaceRenderer.CurrentPositionsExpr measures, in the positions of the group's own channel (character, national
         // or bit, as the store is read and written); data-name-1 inside takes the maximum (GR8b).
-        OdoGroupPlace odo when PlaceRenderer.UsesCurrentExtent(odo, AccessDir.Receiving) => PlaceRenderer.CurrentPositionsExpr(odo),
+        OdoGroupPlace odo when PlaceFacts.UsesCurrentExtent(odo, AccessDir.Receiving) => PlaceRenderer.CurrentPositionsExpr(odo),
         _ when target.Item.IsGroup => $"{target.Item.AsIfPic?.Length ?? target.Item.ImageWidth}",
         _ when target.Item.IsDynamicLength => $"{DynamicReceivingSize(target.Item)}",
         _ when target.Item.IsAnyLength => AnyLengthWidth(target),

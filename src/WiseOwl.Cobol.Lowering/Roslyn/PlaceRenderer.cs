@@ -101,7 +101,7 @@ internal static class PlaceRenderer
         // through ITS DYNAMIC LENGTH clause, so §2023:14.6.13.2 GR5's agreement with THIS one is asked at every sending
         // read. Every other dynamic-length item was stored only through its own description, whose store truncates
         // to the maximum, so it always agrees and renders the plain field (no scaffolding).
-        MemberPlace m when ReadsForeignDynamicLength(m.Item) =>
+        MemberPlace m when PlaceFacts.ReadsForeignDynamicLength(m.Item) =>
             RuntimeApi.DynAgree(RenderPath(m.Path, AccessDir.Sending), m.Item.DynMaxSize),
         // A direct member/fixed-table access — the structural path rendered as a C# lvalue.
         MemberPlace m => RenderPath(m.Path, AccessDir.Sending),
@@ -310,15 +310,9 @@ internal static class PlaceRenderer
     /// bare statements would leave the record outside the loop, naming the loop's variable out of its scope (CS0103 on
     /// legal source: the 2002 table-SORT goldens over a BASED table).</summary>
     private static string Received(RedefViewPlace v, string store) =>
-        RecordsReceipt(v) && v is { Cell.Segments: [RootSegment area, ..] cell }
+        PlaceFacts.RecordsReceipt(v) && v is { Cell.Segments: [RootSegment area, ..] cell }
             ? $"{{ {store} {RenderPath(new AccessPath([area]), AccessDir.Sending)}.{nameof(StorageCell.Received)}({ReceivedScope(cell)}{PositionRenderer.Render(v.Offset)}, {v.Width}); }}"
             : store;
-
-    /// <summary>Whether a store through the view <paramref name="v"/> is recorded on its cell (<see cref="Received"/>): a view of a class located by a data-address
-    /// pointer whose description holds a table of a fixed or DEPENDING occurrence count. The one rule; <c>PlaceTree</c>'s window store asks it too.</summary>
-    internal static bool RecordsReceipt(RedefViewPlace v) =>
-        v is { Cell.Segments: [RootSegment, ..], ViewItem.Root: { Class.BasedPointerField: not null } root }
-        && DataItem.DescendantsOf(root).Any(static d => d.Occurs is not null && !d.IsDynamicTable);
 
     /// <summary>The scope argument of <see cref="Received"/>: empty for a store into the area's own cell, else the
     /// collection of (component ordinal, one-based occurrence number) pairs, outermost first, that the window's cell path
@@ -430,7 +424,7 @@ internal static class PlaceRenderer
     }
 
     /// <summary>⛔ THE ONE RENDERING of a guarded root: <paramref name="rootText"/> — the root's
-    /// storage, <see cref="RootStorage"/> — wrapped in the runtime guard, which raises the kind's condition when the
+    /// storage, <see cref="RootStorage(RootSegment)"/> — wrapped in the runtime guard, which raises the kind's condition when the
     /// argument was omitted and yields the SAME storage (by <c>ref</c>, or the carrier passed through), so the wrapped
     /// text is still an lvalue for a store, a member access or a table accessor. A carrier-resident formal's root IS its
     /// carrier, so the step to the carrier's value (<see cref="CarrierValueSegment"/>) applies to what the guard hands
@@ -446,27 +440,6 @@ internal static class PlaceRenderer
             : $"{nameof(OmittedFormal)}.{nameof(OmittedFormal.Ref)}(ref {rootText}, {tail}";
     }
 
-    /// <summary>The *-ARG-OMITTED guard on the root <paramref name="place"/>'s storage is reached through, or
-    /// null when the place is no part of a formal parameter that the compilation group can check. Asked of the finished
-    /// place's own access paths, so a subitem, a subscripted element and a redefinition view of a formal answer as the
-    /// formal does (§2023:14.9.4.4 GR12 raises at any reference "to" the parameter).</summary>
-    /// <para>⛔ ONE ARM PER Place KIND, NO DISCARD (DESIGN-architecture-review §8.5 wave 2): a new kind is a
-    /// compile error here, never a dropped guard.</para>
-    internal static OmittedFormalGuard? RootGuard(Place place) => place switch
-    {
-        TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace
-            or RefModPlace or OdoGroupPlace => RootGuard(((PlaceDecorator)place).Inner),
-        MemberPlace m => RootGuardOf(m.Path),
-        DynTablePlace t => RootGuardOf(t.Path),
-        RedefViewPlace v => RootGuardOf(v.Backing),
-        // A level-66 alias reaches the formal through its leaves, all items of one record, so the first guarded leaf answers.
-        RenamesPlace n => n.Leaves.Select(RootGuard).FirstOrDefault(g => g is not null),
-        // The special registers and the report counters are no part of a formal parameter.
-        CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace or ExceptionObjectPlace => null,
-    };
-
-    private static OmittedFormalGuard? RootGuardOf(AccessPath path) => path.Segments is [RootSegment root, ..] ? root.Guard : null;
-
     /// <summary>⛔ A REFERENCE THAT HAPPENS WITHOUT AN ACCESS: the statement that raises <paramref name="guard"/>'s
     /// condition when its formal's argument was omitted, spelled with the same runtime raise as <see cref="GuardedRoot"/>. A
     /// CALL's RETURNING item is identified "at the beginning of the execution of the CALL statement" (§2023:14.9.4.4 GR3a),
@@ -475,17 +448,11 @@ internal static class PlaceRenderer
     internal static string OmittedReferenceRaise(OmittedFormalGuard guard) =>
         $"if ({guard.PresenceName}) {nameof(OmittedFormal)}.{nameof(OmittedFormal.Raise)}({nameof(ActivatedElementKind)}.{guard.Kind}, \"{guard.FormalName}\");";
 
-    /// <summary>⛔ THE ONE SPELLING OF A ROOT MEMBER'S STORAGE, unguarded: the member's name (a containing program's member
-    /// is the contained class's own by its bridge, ISO §2023:13.18.27.4 GR2). The path renderer's root and the
-    /// statement-local hoist of a cell root (<c>ItemIdentification.Freeze</c>) both read it, so the two cannot reach
-    /// different storage.</summary>
-    internal static string RootStorage(RootFieldSegment root) => root.MemberClrName;
-
-    /// <summary>The storage of any root, unguarded: a member's (<see cref="RootStorage(RootFieldSegment)"/>), or a method
+    /// <summary>The storage of any root, unguarded: a member's (<see cref="PlaceFacts.RootStorage(RootFieldSegment)"/>), or a method
     /// local's, spelled from its identity (<see cref="LocalNames.Of"/>).</summary>
     private static string RootStorage(RootSegment root) => root switch
     {
-        RootFieldSegment member => RootStorage(member),
+        RootFieldSegment member => PlaceFacts.RootStorage(member),
         LocalRootSegment local => LocalNames.Of(local.Local),
     };
 
@@ -614,10 +581,6 @@ internal static class PlaceRenderer
     /// and the vector is the neutral carrier between their storage forms.</para></summary>
     public static string GroupLeaves(Place group) =>
         PlaceCursor.Over(group) is ViewCursor view ? CellLeaves(view, 0, slotsFromPositions: false) : $"{Read(group)}.AsLeaves()";
-
-    /// <summary>Whether <paramref name="group"/> lives in a storage cell: a Tier-B class with no record struct, whose leaf vector
-    /// <see cref="GroupLeaves"/> and <see cref="WriteGroupLeaves"/> compose member by member. The one test, asked by the text and by <c>GroupMove</c> (kb/Work PB6873).</summary>
-    public static bool IsCellBacked(Place group) => PlaceCursor.Over(group) is ViewCursor;
 
     /// <summary>The <see cref="GroupLeaves"/> vector of a group whose storage IMAGE was just written, with each pointer or message-tag leaf the value its
     /// positions now hold (the token decode of DOC-A.1-212 and DOC-A.1-216): a RECEIVE's area, whose tags it then resolves against the message's
@@ -767,15 +730,7 @@ internal static class PlaceRenderer
     /// item's description), every other place the carrier itself, or <paramref name="native"/> when the native carrier spells the
     /// value differently (a narrowing cast, <c>ArithmeticEmitter.Narrow</c>). No verb asks the storage question itself.</summary>
     public static string WriteCarrier(Place target, string carrier, string? native = null) =>
-        Write(target, HoldsNumericImage(target) ? NumericRenderer.ImageOfCarrier(carrier, target.Item) : native ?? carrier);
-
-    /// <summary>True when a numeric place's storage is its character or byte IMAGE rather than a native carrier: an image-stored
-    /// leaf (<see cref="DataItem.StoreAsImage"/>), an identity-coded window over a class's backing (a Tier-B REDEFINES view, a
-    /// cell window), or a numeric item viewed as its storage bytes (<see cref="NumericImagePlace"/>). The one answer the carrier
-    /// store above, the in-place MOVE stores and the activation boundary's image channel (<c>CallEmitter.IsImageCarriedNumeric</c>)
-    /// read.</summary>
-    public static bool HoldsNumericImage(Place p) =>
-        p is RedefViewPlace { Coding: null } or NumericImagePlace || p.Item.StoreAsImage;
+        Write(target, PlaceFacts.HoldsNumericImage(target) ? NumericRenderer.ImageOfCarrier(carrier, target.Item) : native ?? carrier);
 
     /// <summary>
     /// ⛔ THE ONE STORE OF A CHARACTER IMAGE INTO A GROUP RECEIVER (ISO §2023:14.9.25.4 GR4 — a group receiver is
@@ -813,7 +768,7 @@ internal static class PlaceRenderer
         // The DEBUG-ITEM group has no record struct: its image IS the register's, and the Write arm distributes it.
         DebugRegisterPlace => Write(group, image),
         _ when !group.ImageCapable => EmitText.LoudStmt(TierCIsland.Reason(group.Item, context)),   // the OPERAND's capability
-        OdoGroupPlace odo when UsesCurrentExtent(odo, AccessDir.Receiving) => ReceiveInto(odo, image),   // GR8a
+        OdoGroupPlace odo when PlaceFacts.UsesCurrentExtent(odo, AccessDir.Receiving) => ReceiveInto(odo, image),   // GR8a
         OdoGroupPlace odo => WriteGroupImage(odo.Inner, image, context),   // GR8b — the maximum length, whatever the inner's storage shape
         _ => $"{GroupTarget(group)}.FromImage({image});",
     };
@@ -995,7 +950,7 @@ internal static class PlaceRenderer
     public static string WriteVarGroupImage(Place group, string value, string context, bool formalStorage = false,
                                             bool receivingOperand = false) =>
         WriteVarGroupImageAt(group, value, context, formalStorage,
-            receivingOperand && group is OdoGroupPlace o && UsesCurrentExtent(o, AccessDir.Receiving)
+            receivingOperand && group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving)
                 ? OdoCountArgument(o, maximum: false)
                 : null);
 
@@ -1061,13 +1016,7 @@ internal static class PlaceRenderer
     /// is CS1061) except the cell-backed <see cref="VarGroupWindow"/>, whose view composes the
     /// same image from its cell.</summary>
     public static string? VarGroupOperandImage(Place p, string context) =>
-        IsVarGroupOperand(p) ? VarGroupCurrentImage(p, context, transfer: true) : null;
-
-    /// <summary>True when <paramref name="p"/> is the variable-length group operand whose one-way character image is <see cref="VarGroupOperandImage"/>'s current-extent image:
-    /// the one test its text and <c>PlaceTree.CurrentImage</c>'s callers ask.</summary>
-    internal static bool IsVarGroupOperand(Place p) =>
-        p is { Item.IsGroup: true, ImageCapable: false, Item.CurrentExtentTransferImageCapable: true }
-            && (p is not RedefViewPlace || p is RedefViewPlace { Coding: VarGroupWindow });
+        PlaceFacts.IsVarGroupOperand(p) ? VarGroupCurrentImage(p, context, transfer: true) : null;
 
     /// <summary>⛔ THE ONE §2023:8.5.1.12 CARRIER OF A GROUP OPERAND THAT MEETS A VARIABLE-LENGTH GROUP, IN ITS OWN SHAPE —
     /// for every statement that takes a compatible pair component by component: the §2023:14.9.25.4 GR9 MOVE's sending
@@ -1183,18 +1132,10 @@ internal static class PlaceRenderer
     public static string SendingGroupImage(Place group, string context = "whole-group image of", bool transfer = false) =>
         GroupImageAs(group, AccessDir.Sending, context, transfer);
 
-    /// <summary>⛔ THE §2023:13.18.38.4 GR8 DIRECTION LAW, written once: an occurs-depending group
-    /// operand uses only its CURRENT-count part when it is SENDING (GR8a and GR8b agree) or when data-name-1 lies
-    /// OUTSIDE it (GR8a, either direction); only a depending-INSIDE group as a RECEIVING operand takes the maximum
-    /// length (GR8b's second sentence). Every channel reader below — image, bit, national — asks THIS, so the two
-    /// directions cannot drift apart per channel again.</summary>
-    internal static bool UsesCurrentExtent(OdoGroupPlace o, AccessDir dir) =>
-        dir == AccessDir.Sending || !o.DependingInside;
-
     /// <summary>A group operand's character image as seen in direction <paramref name="dir"/> — the GR8
     /// current-extent slice when <see cref="UsesCurrentExtent"/>, otherwise the full (maximum) image.</summary>
     private static string GroupImageAs(Place group, AccessDir dir, string context, bool transfer = false) =>
-        group is OdoGroupPlace o && UsesCurrentExtent(o, dir) ? SendingImage(o, context, transfer) : GroupImage(group, context, transfer);
+        group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir) ? SendingImage(o, context, transfer) : GroupImage(group, context, transfer);
 
     /// <summary>⛔ <b>THE ONE READER OF A GROUP OPERAND'S SENDING VALUE</b> — the dispatch over ISO §2023:13.18.29.4's
     /// three kinds of group, written once. A BIT group is "treated as though it were an elementary data item of
@@ -1263,7 +1204,7 @@ internal static class PlaceRenderer
     /// §2023:13.18.44.3 SR5 bars an occurs-depending table on either side of a REDEFINES, so an
     /// <c>OdoGroupPlace</c> over a view cannot carry one beyond a BASED record's.</summary>
     private static string ElementaryAs(Place group, GroupValueChannel channel, AccessDir dir) =>
-        group is OdoGroupPlace o && UsesCurrentExtent(o, dir)
+        group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir)
             ? $"{ElementaryValue(o.Inner, channel, Read(o.Inner))}.Substring(0, {Positions(o, channel)})"
             : ElementaryValue(group, channel, Read(group));
 
@@ -1282,7 +1223,7 @@ internal static class PlaceRenderer
     /// inside) keeps the maximum length, the plain arm. <paramref name="dir"/> is the extent law
     /// (<see cref="UsesCurrentExtent"/>).</summary>
     private static string ElementaryWrite(Place group, string value, GroupValueChannel channel, AccessDir dir) =>
-        group is OdoGroupPlace o && UsesCurrentExtent(o, dir)
+        group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir)
             ? ElementaryStore(o.Inner, RuntimeApi.StrWindowInto(ElementaryValue(o.Inner, channel, GroupTarget(o.Inner)), "1",
                 Positions(o, channel), value, channel == GroupValueChannel.Bits ? "'0'" : null), channel)
             : ElementaryStore(group, value, channel);
@@ -1315,7 +1256,7 @@ internal static class PlaceRenderer
     public static string WriteGroupValue(Place group, string value, string context, AccessDir dir = AccessDir.Receiving) =>
         group is RedefViewPlace ? Write(group, value)
         : !group.Item.IsAsIfElementary
-            ? (group is OdoGroupPlace o && UsesCurrentExtent(o, dir) ? ReceiveInto(o, value) : WriteGroupImage(group, value, context))
+            ? (group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir) ? ReceiveInto(o, value) : WriteGroupImage(group, value, context))
         : ElementaryWrite(group, value, ChannelOf(group.Item), dir);
 
     /// <summary>⛔ THE CURRENT SIZE, IN REFERENCE-MODIFICATION POSITIONS, OF AN OCCURS-DEPENDING GROUP OPERAND — the
@@ -1372,14 +1313,6 @@ internal static class PlaceRenderer
     public static string CharLengthExpr(OdoGroupPlace p) =>
         RuntimeApi.TableOdoExtentChars(CountRead(p.Depending), p.MinOccurs, p.MaxOccurs,
             p.FixedUnits, p.ElemUnits, p.TrailingUnits, p.PositionsPerCharacter);
-
-    /// <summary>True for an elementary DYNAMIC-LENGTH item described in the LINKAGE SECTION — whose storage the
-    /// activating element owns and wrote through its own DYNAMIC LENGTH clause (ISO §2023:14.2.3 GR8), so a sending read
-    /// asks §2023:14.6.13.2 GR5's agreement. A dynamic-length item cannot be BASED (§2023:13.18.5.3 SR2)
-    /// or redefined (§2023:13.18.44.3 SR17), so a LINKAGE one is a formal parameter's storage; the cell-backed twin is
-    /// the <c>DynSlotWindow</c> read arm.</summary>
-    internal static bool ReadsForeignDynamicLength(DataItem item) =>
-        item is { IsDynamicLength: true, IsGroup: false, Section: EntrySection.Linkage };
 
     /// <summary>⛔ THE ONE RENDERER OF A TABLE'S OCCURRENCE COUNT (the <see cref="AllCount"/> model): the fixed
     /// OCCURS count (ISO §2023:13.18.38.4 GR4); an occurs-depending table's data-name-1 value CLAMPED to
