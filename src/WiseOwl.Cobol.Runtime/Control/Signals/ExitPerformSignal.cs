@@ -19,5 +19,6 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 public sealed class ExitPerformSignal(int id) : Exception
 {
     /// <summary>The <c>PerformId</c> of the owning Format-3 PERFORM whose boundary catches this signal.</summary>
+    [GeneratedCodeCallable]
     public int Id { get; } = id;
 }
