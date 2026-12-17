@@ -709,7 +709,7 @@ internal sealed partial class ReportSectionEmitter(
                 source = operand;
                 break;
             case FieldReferenceSource bad:
-                return (Loud(Str, $"report {r.Name}: SOURCE '{bad.Written}' was rejected at bind (ISO §2023:13.18.53.3 SR4)"), rounding, false);
+                return (K.Loud(Str, $"report {r.Name}: SOURCE '{bad.Written}' was rejected at bind (ISO §2023:13.18.53.3 SR4)"), rounding, false);
             case FieldSumSource s:
                 // The SUM counter is the printable entry's source item (§2023:13.18.54.4 GR4 — "the content of the
                 // sum counter is moved, according to the general rules of the MOVE statement, to the printable
@@ -738,9 +738,9 @@ internal sealed partial class ReportSectionEmitter(
                 // every other operand takes — with the clause's rounding mode.
                 return (ReportWriterDoors.ConvertSource(b, converter, new BoundComputedOperand(expr), f.PrintItem, cs.Rounding, raiseOnSizeError), cs.Rounding, true);
             case FieldComputeSource bad:
-                return (Loud(Str, $"report {r.Name}: SOURCE '{bad.Written}' was rejected at bind (ISO §2023:13.18.53.3 SR4)"), rounding, false);
+                return (K.Loud(Str, $"report {r.Name}: SOURCE '{bad.Written}' was rejected at bind (ISO §2023:13.18.53.3 SR4)"), rounding, false);
             default:
-                return (Loud(Str, $"report {r.Name}: SOURCE operand not resolvable to storage (ISO §2023:13.18.53.3 SR4)"), rounding, false);
+                return (K.Loud(Str, $"report {r.Name}: SOURCE operand not resolvable to storage (ISO §2023:13.18.53.3 SR4)"), rounding, false);
         }
         // §1985:VI.6.19.4 GR5 / §2023:14.9.25.4 GR4: a GROUP sender's implicit MOVE converts nothing.
         return (MoveClassifier.IsGroupSender(source)
@@ -755,7 +755,4 @@ internal sealed partial class ReportSectionEmitter(
     // so a raw-text→BoundOperand recognition chain would be a SECOND, DIVERGENT copy of the decode
     // `ValueInitializer` already owns (its figurative/ALL/edited arms, the CCVS alphanumeric-on-numeric
     // leniency, the LOCALE compose). `FieldImage` calls that one recipe.
-
-    /// <summary><c>NotImplemented.Value&lt;T&gt;(feature)</c>: the value of a construct the binder refused, which fails loud when it is reached (DESIGN §1.4).</summary>
-    private EmitExpr Loud(EmitType type, string feature) => B.Call(RuntimeRefs.NotImplemented.Value.On(type), null, B.Constant(Str, feature));
 }

@@ -34,7 +34,7 @@ internal sealed partial class ReportSectionEmitter
         foreach (var r in reports)
         {
             if (r.File is null) continue;   // diagnosed at bind (§2023:13.18.46) — compile already failed
-            statements.Add(b.Do(b.Store(EngineField(r), b.ObjectInit(
+            statements.Add(b.Do(b.Store(Tree.Places.ReportEnginePlace(r.CsIndex, 0), b.ObjectInit(
                 b.New(RuntimeRefs.CobolReport.New, b.Constant(Str, r.Name), UseTierEmitter.FileKey(b, r.File, Tree.Self), I(r.LineWidth), I(r.EnginePageWidth), b.Constant(Bool, r.Paged),
                     I(r.PageLimit), I(r.Heading), I(r.FirstDetail), I(r.LastControlHeading), I(r.LastDetail), I(r.Footing)),
                 b.PropertyInit(RuntimeRefs.CobolReport.Edition, I(ctx.Data.DialectLevel))))));
@@ -51,13 +51,6 @@ internal sealed partial class ReportSectionEmitter
         // declaring program would run the declaring program's NON-global declaratives for a contained program's
         // GENERATE of a GLOBAL report, and could never run the contained program's own.
         return statements.ToImmutable();
-    }
-
-    /// <summary>The engine field of <paramref name="r"/> in the program that declares it (the store of its construction).</summary>
-    private EmitPlace EngineField(ReportModel r)
-    {
-        var self = Tree.Self;
-        return B.FieldAt(B.Load(B.ThisAt(self)), new FieldRef(self, RuntimeApi.ReportEngineField(r.CsIndex), RuntimeRefs.Types.CobolReport, false));
     }
 
     /// <summary>The instance method <paramref name="name"/> of the unit's class as a delegate of <paramref name="delegateType"/> over <c>this</c>.</summary>
@@ -177,7 +170,7 @@ internal sealed partial class ReportSectionEmitter
             // the invariant culture as the IFormatProvider it implements (an argument's interface conversion, written explicit, B2)
             EmitExpr Invariant() => b.Convert(b.Call(RuntimeRefs.CultureInfo.get_InvariantCulture, null), RuntimeRefs.Types.IFormatProvider, ConversionKind.Reference, isImplicit: false);
             return b.Commented(AddControl(false, Getter([], b.Call(RuntimeRefs.Int64.ToString_, index, Invariant())),
-                Setter(v => [StoreCarrier(place, b.Call(RuntimeRefs.Int64.Parse, null, v, Invariant()))]), null),
+                Setter(v => [Tree.Places.WriteCarrier(place, b.Call(RuntimeRefs.Int64.Parse, null, v, Invariant()))]), null),
                 "index data item CONTROL (§1985:XIII.3.7.4 GR3b)");
         }
         // ⛔ A FLOATING-POINT CONTROL ITEM SAVES AND RESTORES ITS BIT PATTERN. No syntax
@@ -195,7 +188,7 @@ internal sealed partial class ReportSectionEmitter
             var carrier = ReportWriterDoors.FloatCarrierRead(b, place, fpic.IsSingle);
             var key = b.Call(fpic.IsSingle ? RuntimeRefs.CobolReport.FloatControlKey_Single : RuntimeRefs.CobolReport.FloatControlKey_Double, null, carrier);
             return b.Commented(AddControl(false, Getter([], key),
-                Setter(v => [StoreCarrier(place, b.Call(fpic.IsSingle ? RuntimeRefs.CobolReport.FloatControlSingle : RuntimeRefs.CobolReport.FloatControlDouble, null, v))]),
+                Setter(v => [Tree.Places.WriteCarrier(place, b.Call(fpic.IsSingle ? RuntimeRefs.CobolReport.FloatControlSingle : RuntimeRefs.CobolReport.FloatControlDouble, null, v))]),
                 b.MethodGroup(RuntimeRefs.CobolReport.FloatControlEqual, ImagesEqual)), "floating-point CONTROL (§2023:13.18.16.4 GR3/GR4)");
         }
         // The prior-control save/compare/restore key is the item's CHARACTER IMAGE (§2023:13.18.16.4 GR3 —
@@ -250,16 +243,6 @@ internal sealed partial class ReportSectionEmitter
         PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_UInt128,
         _ => throw new InvalidOperationException($"a CONTROL item carried as {EmitTypeText.Format(carrier)} has no CobolNum.StoreDisplay overload"),
     };
-
-    /// <summary>A store of a native carrier value into <paramref name="place"/>: through its storage image when the place holds one (<see cref="PlaceFacts.HoldsNumericImage"/>),
-    /// else the value itself — <c>PlaceRenderer.WriteCarrier</c>'s rule.</summary>
-    private EmitStmt StoreCarrier(Place place, EmitExpr carrier)
-    {
-        var places = Tree.Places;
-        return places.Write(place, PlaceFacts.HoldsNumericImage(place)
-            ? NumValue.ImageOfCarrier(B, carrier, place.Item, places.Profile(place.Item))
-            : carrier);
-    }
 
     /// <summary>The SUM counters of <paramref name="r"/> (§2023:13.18.54): each counter's registration with the group that prints it and its generate-driven terms.
     /// ⛔ ONE CARRIER, NEVER A NARROWING CAST. The counter, every addend and
@@ -352,7 +335,7 @@ internal sealed partial class ReportSectionEmitter
         foreach (var a in list) body.AddRange(Steps(StepsOf(a)));
         var addendExprs = list.OfType<BoundExpr>().Select(a => InnerOf(a)).ToList();
         var apply = list.Any(a => a is null)
-            ? Loud(Wide, rejected)
+            ? K.Loud(Wide, rejected)
             : addendExprs.Count == 0
                 ? Read(counter)
                 : NumericRenderer.StoreNode(num.Combine(new NumX(Read(counter), family.Scale), "+", num.Fold(addendExprs, rcv), rcv),

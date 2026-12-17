@@ -232,6 +232,11 @@ internal sealed partial class PlaceTree
         _ => ReadRegister(p),
     };
 
+    /// <summary>⛔ THE STORE OF A NATIVE CARRIER VALUE (<c>PlaceRenderer.WriteCarrier</c>'s node): a place that holds its storage image (<see cref="PlaceFacts.HoldsNumericImage"/>)
+    /// takes the image the ONE encoder makes of the value (<see cref="NumValue.ImageOfCarrier"/>), every other place the value itself.</summary>
+    public EmitStmt WriteCarrier(Place p, EmitExpr carrier) =>
+        Write(p, PlaceFacts.HoldsNumericImage(p) ? NumValue.ImageOfCarrier(_b, carrier, p.Item, Profile(p.Item)) : carrier);
+
     /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>: <c>PlaceRenderer.Write</c> of the same two places. A member stores through the sending
     /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3), exactly as the text does; a byte-window view splices into its backing
     /// (<see cref="WindowWrite"/>). A bit or national group receiving as an elementary item takes its value through <see cref="WriteGroupValue"/>.</summary>
@@ -529,10 +534,13 @@ internal sealed partial class PlaceTree
     /// (§2023:13.14.4 GR1), so a contained program references them (§2023:8.4.6.2.1): the report is one engine, a field of the program that declares it,
     /// <paramref name="depth"/> programs out (<c>BoundReportCounterRef.Depth</c>), read through that program's instance (<see cref="Outer"/>), as
     /// <c>RuntimeApi.ReportEngine</c>'s <c>OuterChain</c> reads it.</summary>
-    public EmitExpr ReportEngine(int reportIndex, int depth)
+    public EmitExpr ReportEngine(int reportIndex, int depth) => _b.Load(ReportEnginePlace(reportIndex, depth));
+
+    /// <summary>The engine field <see cref="ReportEngine"/> reads, as the place the declaring program's report construction stores (depth 0).</summary>
+    public EmitPlace ReportEnginePlace(int reportIndex, int depth)
     {
         var (declaring, instance) = Outer(depth);
-        return _b.Load(_b.FieldAt(instance, new FieldRef(declaring, RuntimeApi.ReportEngineField(reportIndex), RuntimeRefs.Types.CobolReport, false)));
+        return _b.FieldAt(instance, new FieldRef(declaring, RuntimeApi.ReportEngineField(reportIndex), RuntimeRefs.Types.CobolReport, false));
     }
 
     /// <summary>The instance of the program class <paramref name="depth"/> programs out of the unit (0, the unit's own) and its type: <c>this</c> read through each contained
