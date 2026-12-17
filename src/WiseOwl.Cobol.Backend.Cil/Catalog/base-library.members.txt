@@ -146,3 +146,4 @@ static [System.Runtime]System.UInt128::op_Explicit(i4)~[System.Runtime]System.UI
 static [System.Runtime]System.UInt128::op_Explicit(i8)~[System.Runtime]System.UInt128
 static [System.Runtime]System.UInt128::op_Explicit(~[System.Runtime]System.UInt128)r8
 instance [System.Runtime]System.ReadOnlySpan`1::.ctor(void*,i4)void
+instance [System.Runtime]System.OverflowException::.ctor()void

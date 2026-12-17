@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
@@ -37,6 +38,15 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         // a block of one-line statements is one line too, a scope for its locals (ECMA-334 clause 13.3): an operand's evaluation step that a captured
         // text holds (a variable-length group MOVE, which names its sending image in a local before the store)
         Block b => b.Statements.IsEmpty ? "{ }" : "{ " + string.Join(" ", b.Statements.Select(inner => OneLine(inner, expressions))) + " }",
+        // the text a converted family's door captured inside a captured text (StatementDoor): lines of C# with the holes in them, which stand in the text as they are
+        UnconvertedStatements { Recording: var lines } when lines.All(o => o.Kind == RecordedKind.Line) => string.Join("\n", lines.Select(o => HolePrinter.Splice(o, expressions))),
+        // an if and a try are the statements of a size error's two phases (kb/Work PB6863: an arithmetic statement standing in an operand's evaluation step): C# reads
+        // their braces and keywords on one line as on several
+        If s => $"if ({expressions.Print(s.Condition)}) " + OneLine(s.Then, expressions) + (s.Else is { } otherwise ? " else " + OneLine(otherwise, expressions) : ""),
+        Try t => "try " + OneLine(t.Body, expressions)
+            + string.Concat(t.Catches.Select(c => $" catch ({CSharpTypeText.Of(c.ExceptionType)}{(c.Variable is { } v ? " " + v.Name : "")})"
+                + (c.Filter is { } f ? $" when ({expressions.Print(f)})" : "") + " " + OneLine(c.Body, expressions)))
+            + (t.Finally is { } final ? " finally " + OneLine(final, expressions) : ""),
         _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand inside a text (kb/Work PB6863)"),
     };
 

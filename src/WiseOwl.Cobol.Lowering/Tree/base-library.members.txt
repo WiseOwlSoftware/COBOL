@@ -84,3 +84,8 @@ static [System.Runtime]System.Int128::op_UnaryNegation(~[System.Runtime]System.I
 static [System.Runtime]System.UInt128::Parse(string)~[System.Runtime]System.UInt128
 # A precision argument the runtime takes as int? (CobolExact.From, FromWide, FromDec) is the nullable's constructor of the value (Emit/NumNodes.cs).
 instance [System.Runtime]System.Nullable`1::.ctor(!0)void
+#
+# The arithmetic statements (Verbs/ArithmeticEmitter*.cs, kb/Work PB6872): the unsigned subsidiary quotient of DIVIDE ... REMAINDER is Int128.Abs, and the size error
+# catch of a statement that checks a store's Int128 range names OverflowException (the C# the text wrote as global::System.OverflowException).
+static [System.Runtime]System.Int128::Abs(~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+instance [System.Runtime]System.OverflowException::.ctor()void

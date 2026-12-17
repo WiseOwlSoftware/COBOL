@@ -512,14 +512,6 @@ internal sealed class EcState
     /// instead of a compile-time <see cref="SizeChecks"/>.</summary>
     public Scoped<bool> ComposeSizeChecking { get; } = new();
 
-    /// <summary>The conditions the arithmetic statement being emitted TAKES — set with
-    /// <see cref="SizeErrVar"/> by the two-phase wrapper (<c>ArithmeticEmitter.EmitArith</c>) and clear outside it.
-    /// <see cref="SizeChecks.All"/> for a statement with a SIZE ERROR phrase (§2023:14.7.5: the phrase enables checking of
-    /// every condition its operations meet); the <see cref="EnabledChecks"/> of a statement without one. A store takes the
-    /// CHECKED landing (leaving the receiver unchanged on a size error) only when <see cref="SizeChecks.Truncation"/> is
-    /// taken, and stores the low-order digits otherwise (DOC-A.1-70).</summary>
-    public SizeChecks SizeErrChecks { get; set; }
-
     /// <summary>True while the statement being emitted has EC-SIZE-TRUNCATION specifically enabled (ISO
     /// §2023:7.3.25's TURN directive; §2023:14.6.13.1.1 — "if checking for an exception condition is enabled", which is
     /// per level-3 NAME, not per family). One bit of <see cref="EnabledChecks"/>, read by the ONE
@@ -528,31 +520,6 @@ internal sealed class EcState
     /// (<c>CallEmitter.LandedForFormal</c>) and the INVOKE lane (<c>OoEmitter</c>'s BY CONTENT arms). It lives HERE rather than in either emitter because those two lanes are one rule, and a
     /// per-emitter copy of the enablement test is how they would come to disagree.</summary>
     public bool SizeTruncationChecking => (EnabledChecks & SizeChecks.Truncation) != 0;
-
-    /// <summary>The current <c>__sizeErr</c> flag while emitting a checked arithmetic body (else null) —
-    /// statement-scoped scratch set/cleared by the ON SIZE ERROR two-phase wrapper and read by the checked
-    /// arithmetic stores (the EC↔arithmetic interlock).</summary>
-    public string? SizeErrVar { get; set; }
-
-    /// <summary>The <c>__sizeErr</c> flag for a store that takes the CHECKED LANDING: <see cref="SizeErrVar"/>
-    /// while the statement takes EC-SIZE-TRUNCATION (<see cref="SizeErrChecks"/>), else null - the store is then the
-    /// plain one, which keeps the result's low-order digits (§2023:14.6.13.1.3 GR8; docs/CONFORMANCE.md DOC-A.1-70). An enabled EC-SIZE name other than
-    /// truncation must not make the store a Try store: a truncation that is NOT enabled would leave the
-    /// receiver unchanged as if a SIZE ERROR phrase had run.</summary>
-    public string? SizeErrLandingVar => (SizeErrChecks & SizeChecks.Truncation) != 0 ? SizeErrVar : null;
-
-    /// <summary>The EC-SIZE names a NO-PHRASE arithmetic statement's size-error catches take, or null
-    /// for a statement with a SIZE ERROR phrase, whose catches take everything (§2023:14.7.5).</summary>
-    public IReadOnlyList<string>? SizeErrOnlyNames { get; set; }
-
-    /// <summary>The current EC-SIZE name local while emitting a checked arithmetic body (else null) — the
-    /// <c>&gt;&gt;TURN EC-SIZE</c> half of the interlock.</summary>
-    public string? SizeErrEcVar { get; set; }
-
-    /// <summary>The statement's outer size-error try while its header still waits for a line of code outside a receiver's own try
-    /// (<see cref="CodeWriter.DeferBlock"/>), else null: a receiver's guarded store suspends it, so a COBOL-85 statement whose
-    /// every evaluation sits inside its receivers' tries writes no outer one.</summary>
-    public CodeWriter.DeferredBlock? SizeErrOuterTry { get; set; }
 }
 
 /// <summary>How an element compiled under <c>&gt;&gt;PROPAGATE ON</c> performs the "as if a GOBACK statement with the

@@ -85,5 +85,12 @@ src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.De
 src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.DeferralRegion
 src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.PendingName
 src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.EmitHoists
+src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.SizeError.cs
+src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.Stores.cs
+src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.Remainder.cs
+src/WiseOwl.Cobol.Lowering/Verbs/ConditionalPhrase.cs#ConditionalPhrase.Pair
+src/WiseOwl.Cobol.Lowering/Verbs/ConditionalPhrase.cs#ConditionalPhrase.Not
+src/WiseOwl.Cobol.Lowering/Verbs/ConditionalPhrase.cs#ConditionalPhrase.Imperative
 src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs

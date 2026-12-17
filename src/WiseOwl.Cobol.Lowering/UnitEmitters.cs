@@ -78,7 +78,7 @@ internal sealed class UnitEmitters
         Converter = new ElementaryMoveConverter(Ctx, Num);
         Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);
         Records = new MovedRecordBuilder(Ctx, Num, Converter);
-        Arith = new ArithmeticEmitter(Ctx, Num, ecState, Ec, Brackets, Debug, Statements);
+        Arith = new ArithmeticEmitter(Ctx, Num, Ec, Brackets, Debug, Statements);
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState);
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
         Evaluate = new EvaluateEmitter(Ctx, Cond, Statements, Debug);
