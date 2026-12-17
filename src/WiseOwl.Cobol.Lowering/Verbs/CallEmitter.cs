@@ -172,7 +172,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         var callerPath = b.Constant(Text, ctx.Element.SelfPath);
         var args = ArgsArray(c, describe);
         var returning = c.Returning is { } rp
-            ? (EmitExpr)b.New(new CtorRef(NullableArg, [ArgType]), ReturningArg(rp, describe ? c.ReturningDescription : null))
+            ? (EmitExpr)b.New(RuntimeRefs.Nullable_1.New.On(ArgType), ReturningArg(rp, describe ? c.ReturningDescription : null))
             : b.Constant(NullableArg, null);
         bool landsAtRunTime = LandsAtRunTime(c);
         var siteArgMismatch = b.Constant(Bool, argMismatchChecking);
@@ -528,7 +528,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary><c>new BoundaryItem(profile, length, description, landing)</c>, every argument positional (the C# printer drops the trailing ones at their defaults).</summary>
     private static EmitExpr BoundaryItemNew(EmitBuilder b, EmitExpr? profile, int length, EmitExpr? description, EmitExpr? landing) =>
         b.New(RuntimeRefs.BoundaryItem.New,
-            profile is null ? b.Constant(NullableProfile, null) : b.New(new CtorRef(NullableProfile, [RuntimeRefs.Types.NumProfile]), profile),
+            profile is null ? b.Constant(NullableProfile, null) : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.NumProfile), profile),
             b.Constant(new PrimitiveType(Primitive.Int32), length),
             description ?? b.Constant(RuntimeRefs.Types.ActivationDescription, null),
             landing ?? b.Constant(RuntimeRefs.Types.CarrierLanding, null));

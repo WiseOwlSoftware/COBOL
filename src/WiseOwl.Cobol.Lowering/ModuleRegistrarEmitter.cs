@@ -158,7 +158,7 @@ internal static class ModuleRegistrarEmitter
             b.Constant(Str, u.RegistryKey), b.Constant(Str, u.Name), b.Constant(Str, u.Parent?.RegistryKey),
             b.Constant(Bool, u.Initial), b.Constant(Bool, u.Common), b.Constant(Bool, u.Recursive), factory, reset,
             b.Constant(Int, fc), b.Constant(Int, rq), b.Constant(Bool, describe), b.Constant(Bool, u.IsFunction), b.Constant(Str, extName),
-            retItem is null ? b.Constant(NullableItem, null) : b.New(new CtorRef(NullableItem, [RuntimeRefs.Types.BoundaryItem]), retItem),
+            retItem is null ? b.Constant(NullableItem, null) : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.BoundaryItem), retItem),
             formalItems.Any(f => f.States)
                 ? b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [.. formalItems.Select(f => f.Node ?? CallEmitter.UnstatedFormal(b))])
                 : b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null)));

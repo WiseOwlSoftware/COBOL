@@ -2354,11 +2354,6 @@ internal static class RuntimeApi
     public static string SortTerminateAfterActivation(string taken) =>
         $"global::WiseOwl.Cobol.Runtime.IO.{nameof(CobolSort)}.{nameof(CobolSort.TerminateAfterActivation)}({taken})";
 
-    /// <summary>The declining filter an activation's end notes a SORT termination with —
-    /// <c>SortTerminationSignal.EndsActivation</c> over the local <paramref name="flag"/>.</summary>
-    public static string SortTerminationEndsActivation(string flag) =>
-        $"{SortTerminationSignalType}.{nameof(Runtime.Exceptions.SortTerminationSignal.EndsActivation)}(ref {flag})";
-
     /// <summary>The C# type a format 1 SORT statement's landing catches — <c>SortTerminationSignal</c> (§2023:14.9.40.4 GR17),
     /// fully qualified so the emission does not depend on the conditional <c>using</c>.</summary>
     public static string SortTerminationSignalType { get; } =
@@ -2583,24 +2578,6 @@ internal static class RuntimeApi
 
     // ── Inter-program ABI (CobolArgAdapt / CobolPassMode; interprogram design D1/D2) — Step 9-final sweep ──
 
-    /// <summary>A LINKAGE formal's numeric carrier adoption — <c>CobolArgAdapt.Num&lt;T&gt;</c> over the
-    /// formal's OWN carrier type (kb/Work R12 — the cell type is the field type, so a wide or unsigned formal's
-    /// carrier-typed reads compile and carry the full container range).</summary>
-    public static string ArgAdaptNum(string args, int position, string profile, string scale, string carrier = "long") =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Num)}<{carrier}>({args}, {position}, {profile}, {scale})";
-
-    /// <summary>A LINKAGE formal's text carrier adoption — <c>CobolArgAdapt.Text</c>. <paramref name="groupAtoms"/>
-    /// is a GROUP formal's §2023:8.5.1.12 atoms expression, null for any other formal;
-    /// <paramref name="unbound"/> is the factory of the formal's unbound value, which an OMITTED argument's carrier
-    /// reads.</summary>
-    public static string ArgAdaptText(string args, int position, string width, string? groupAtoms, string unbound) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Text)}({args}, {position}, {width}, {groupAtoms ?? "null"}, {unbound})";
-
-    /// <summary>A DYNAMIC LENGTH formal's text carrier adoption — <c>CobolArgAdapt.DynText</c> (ISO §2023:13.18.19;
-    /// §2023:14.2.3 GR9's second-regime dynamic-length record).</summary>
-    public static string ArgAdaptDynText(string args, int position, string limit) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.DynText)}({args}, {position}, {limit})";
-
     // ── The VARIABLE-LENGTH GROUP boundary carrier (ISO §2023:8.5.1.12). A third crossing form
     //    beside the native cell and the character image, because a variable-length group has neither a fixed
     //    record window nor an invertible flat image — see CobolVarGroup.
@@ -2741,47 +2718,9 @@ internal static class RuntimeApi
     public static string VarGroupOverField(string get, string set) =>
         $"ManagedPointer<{VarGroupType}>.OverField(() => {get}, __v => {{ {set} }})";
 
-    /// <summary>A LINKAGE formal's variable-length carrier adoption — <c>CobolArgAdapt.VarGroup</c>.</summary>
-    public static string ArgAdaptVarGroup(string args, int position, string formalAtoms) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.VarGroup)}({args}, {position}, {formalAtoms})";
-
-    /// <summary>The BY VALUE / BY CONTENT twin — <c>CobolArgAdapt.VarGroupValue</c> (§2023:14.2.3 GR9/GR10).</summary>
-    public static string ArgAdaptVarGroupValue(string args, int position, string formalAtoms) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.VarGroupValue)}({args}, {position}, {formalAtoms})";
-
     // ── The MANAGED-SLOT boundary carrier (class pointer / class object-reference). The FOURTH
     //    crossing form: its value is a managed reference with no byte image, so neither the native numeric cell
     //    nor the character image can carry it — see CobolArgAdapt.Slot.
-
-    /// <summary>A LINKAGE formal of class pointer or object-reference adopting the caller's carrier —
-    /// <c>CobolArgAdapt.Slot&lt;T&gt;</c> over the formal's OWN <c>PicInfo.Carrier</c> (ISO §2023:14.2.3 GR8's
-    /// "same storage area"; §2023:14.8.2.3.2 forces the same category/class on both sides, so T matches).</summary>
-    public static string ArgAdaptSlot(string args, int position, string carrier) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Slot)}<{carrier}>({args}, {position})";
-
-    /// <summary>The BY VALUE / BY CONTENT twin — <c>CobolArgAdapt.SlotValue&lt;T&gt;</c> (ISO §2023:14.2.3 GR10's
-    /// detached record, filled by "a SET statement" when the formal is of class object or pointer).</summary>
-    public static string ArgAdaptSlotValue(string args, int position, string carrier) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.SlotValue)}<{carrier}>({args}, {position})";
-
-    /// <summary>A BY VALUE numeric formal's DETACHED value-copy cell (ISO §2023:14.2.3 GR10 — stores never reach
-    /// the caller) — <c>CobolArgAdapt.NumValue&lt;T&gt;</c> over the formal's carrier (see
-    /// <see cref="ArgAdaptNum"/>).</summary>
-    public static string ArgAdaptNumValue(string args, int position, string profile, string scale, string carrier = "long") =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.NumValue)}<{carrier}>({args}, {position}, {profile}, {scale})";
-
-    /// <summary>A BY VALUE image-carried formal's DETACHED value-copy cell (§2023:14.2.3 GR10, image form) —
-    /// <c>CobolArgAdapt.TextValue</c>. <paramref name="profile"/> / <paramref name="scale"/> are the FORMAL's
-    /// description (the record GR10's COMPUTE fills), <c>"null"</c> / <c>"0"</c> for a formal
-    /// with no numeric description; <paramref name="unbound"/> is the factory of the formal's unbound value, which an
-    /// OMITTED argument's carrier reads.</summary>
-    public static string ArgAdaptTextValue(string args, int position, string width, string profile, string scale,
-        string? groupAtoms, string unbound) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.TextValue)}({args}, {position}, {width}, {profile}, {scale}, {groupAtoms ?? "null"}, {unbound})";
-
-    /// <summary>The §2023:8.5.1.12 atoms argument of a TABLE-LESS group formal — the empty array, which the adapter
-    /// reads as <c>GroupCompatibility.FixedRun(width)</c>; allocation-free at every activation.</summary>
-    public const string NoTableGroupAtoms = "global::System.Array.Empty<GroupAtom>()";
 
     /// <summary>The ACTIVATING element's §2023:14.2.3 GR9/GR10 argument crossing — <c>CobolArgAdapt.LandForFormal</c>
     /// wrapped around a built <c>CobolArg</c>. <paramref name="carrier"/> is the FORMAL's
@@ -2793,15 +2732,6 @@ internal static class RuntimeApi
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.LandForFormal)}<{carrier}>({arg}, {profile}, {scale}, "
         + $"checking: {(checking ? "true" : "false")})";
 
-    /// <summary>The argument-present probe (OMITTED handling, §2023:14.2.3) — <c>CobolArgAdapt.Present</c>.</summary>
-    public static string ArgAdaptPresent(string args, int position) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Present)}({args}, {position})";
-
-    /// <summary>The storage of an AREA formal (§2023:14.2.3 GR8) — <c>CobolArgAdapt.Area</c>: the argument's
-    /// own cell area when it can hold <paramref name="areaWidth"/> positions BY REFERENCE, else a fresh cell.</summary>
-    public static string ArgAdaptArea(string args, int position, int areaWidth, bool byValueFormal, string formalShape, string fresh) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Area)}({args}, {position}, {areaWidth}, {(byValueFormal ? "true" : "false")}, {formalShape}, {fresh})";
-
     /// <summary>The storage of a METHOD's area formal (§2023:14.2.3 GR8) — <c>CobolArgAdapt.Area</c>'s one
     /// decision over the method ABI's area parameter and presence: the argument's own area when it can hold
     /// <paramref name="areaWidth"/> positions and the formal can be laid over it, else a fresh cell.
@@ -2810,15 +2740,6 @@ internal static class RuntimeApi
     /// over its argument (<c>DataEmitter.AreaFormalShape</c>).</summary>
     public static string ArgAdaptAreaOf(string sharedArea, string present, int areaWidth, string formalShape, string fresh) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Area)}({sharedArea}, {present}, {areaWidth}, {formalShape}, {fresh})";
-
-    /// <summary>The storage area a carrier-resident BY REFERENCE formal occupies (§2023:14.2.3 GR8) —
-    /// <c>CobolArgAdapt.ArgumentArea</c>: its argument's <c>CobolArg.Area</c>, or null.</summary>
-    public static string ArgAdaptArgumentArea(string args, int position) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.ArgumentArea)}({args}, {position})";
-
-    /// <summary>Is an area formal's storage its argument's own? — <c>CobolArgAdapt.Aliased</c>.</summary>
-    public static string ArgAdaptAliased(string args, int position, string area) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Aliased)}({args}, {position}, {area})";
 
     /// <summary>The storage area of a cell-backed argument: a data pointer at <paramref name="offset"/>
     /// characters into <paramref name="cell"/> — the <c>CobolArg.Area</c> an area formal is laid over. A variable-length
@@ -2848,33 +2769,12 @@ internal static class RuntimeApi
     public static string ArgAdaptContentRecord(string area, int width, int components) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.ContentRecord)}({area}, {width}, {components})";
 
-    /// <summary>The RETURNING delivery of a group whose values ride managed slots (§2023:14.6.5) —
-    /// <c>CobolArgAdapt.StoreReturnArea</c>: the returning item's area <paramref name="source"/> — its positions and its
-    /// <paramref name="components"/> variable-length components — into the receiver's.</summary>
-    public static string ArgAdaptStoreReturnArea(string ret, string source, int width, int components) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.StoreReturnArea)}({ret}, {source}, {width}, {components})";
+    /// <summary>The C# char literal of an ANY LENGTH item's initial character (<see cref="AnyLengthFillChar"/>), for the method ABI's <c>__retLen</c> seed.</summary>
+    public static string AnyLengthFill(PicInfo pic) => $"'{AnyLengthFillChar(pic)}'";
 
-    /// <summary>RETURNING delivery into the caller's item (§2023:14.6.5) — <c>CobolArgAdapt.StoreReturn</c>.
-    /// <paramref name="description"/> is the SENDING item's description when it has one — its
-    /// <c>NumProfile</c> field, or a variable-length group's atoms array.</summary>
-    public static string ArgAdaptStoreReturn(string ret, string value, string? description = null) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.StoreReturn)}({ret}, {value}{(description is null ? "" : $", {description}")})";
-
-    /// <summary>The initial image of an ANY LENGTH RETURNING item (§2023:13.18.2.4 GR1b) — <c>CobolArgAdapt.ReturningSeed</c>:
-    /// The initial character is <see cref="AnyLengthFill"/>; the PICTURE length is used when the activation has no
-    /// receiver.</summary>
-    public static string ArgAdaptReturningSeed(string ret, PicInfo pic) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.ReturningSeed)}({ret}, {AnyLengthFill(pic)}, {pic.Length})";
-
-    /// <summary>The C# char literal of an ANY LENGTH item's initial character — a clear bit for a boolean item, a
-    /// space otherwise (the alphanumeric and national initial state). ONE spelling for the program ABI's
-    /// <see cref="ArgAdaptReturningSeed"/> and the method ABI's <c>__retLen</c> seed.</summary>
-    public static string AnyLengthFill(PicInfo pic) => pic.Category is PicCategory.Boolean ? "'0'" : "' '";
-
-    /// <summary>A fixed-length group returning item with a table — <c>CobolArgAdapt.StoreReturnGroup</c>: its
-    /// image plus its §2023:8.5.1.12 atoms.</summary>
-    public static string ArgAdaptStoreReturnGroup(string ret, string image, string atoms) =>
-        $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.StoreReturnGroup)}({ret}, {image}, {atoms})";
+    /// <summary>An ANY LENGTH item's initial character — a clear bit for a boolean item, a space otherwise (the alphanumeric and national initial state). ONE answer
+    /// for the program ABI's <c>CobolArgAdapt.ReturningSeed</c> (<c>ActivatedFormalEmitter</c>) and the method ABI's <c>__retLen</c> seed.</summary>
+    public static char AnyLengthFillChar(PicInfo pic) => pic.Category is PicCategory.Boolean ? '0' : ' ';
 
     /// <summary>The emitted-text reference to a <see cref="CobolPassMode"/> value — <c>nameof</c>-anchored like
     /// <see cref="RoundingText"/>, so a member rename breaks HERE, never the generated text.</summary>

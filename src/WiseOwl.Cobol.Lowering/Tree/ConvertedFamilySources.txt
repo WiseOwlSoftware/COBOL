@@ -54,6 +54,8 @@ src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/CollationEmit.cs
 src/WiseOwl.Cobol.Lowering/Emit/RangeCollationFields.cs
+src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs
+src/WiseOwl.Cobol.Lowering/ActivationDescriptionTree.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/NumProfileTree.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs

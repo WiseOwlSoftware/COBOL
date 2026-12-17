@@ -293,6 +293,20 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         }
     }
 
+    /// <summary>The node twin of <see cref="ActivationPointerSeeds"/> for the program arm (<c>ActivatedFormalEmitter.EmitCallMethod</c>): each seed's member, its type and
+    /// its fresh value, a NULL data-address pointer or a fresh cell holding the root's initial image.</summary>
+    internal IEnumerable<(string Member, EmitType Type, EmitExpr Fresh)> ActivationPointerSeedNodes(EmitBuilder b, DataBindResult data, IEnumerable<DataItem> roots)
+    {
+        foreach (var root in roots)
+        {
+            if (root.Class is not { IsCellBacked: true } cls || !ReferenceEquals(cls.Canonical, root)) continue;
+            if (cls.BasedPointerField is { } addr)
+                yield return (addr, RuntimeRefs.Types.ManagedPointer, b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)));
+            else if (data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell))
+                yield return (cell, CellType, new DataEmitter(Ctx).NewCellNode(root, cls.Width));
+        }
+    }
+
     /// <summary>True when this unit must emit a <c>DescribeExternals()</c> activation-entry registration
     /// (ISO §2023:14.8.4): the compilation group has an enabling EC-EXTERNAL <c>&gt;&gt;TURN</c> somewhere AND the
     /// unit describes any external record or external file connector. False keeps the generated source
@@ -336,7 +350,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // (CallExternalBacking.Descriptor); its VALUE identity is the RECORD NAME's own VALUE clause
             // specification, not the subordinate items' clauses.
             var d = ext.Descriptor;
-            EmitExpr byteCount = d.ByteCount is { } bc ? b.New(new CtorRef(nullableInt, [int32]), b.Constant(int32, bc)) : b.Constant(nullableInt, null);
+            EmitExpr byteCount = d.ByteCount is { } bc ? b.New(RuntimeRefs.Nullable_1.New.On(int32), b.Constant(int32, bc)) : b.Constant(nullableInt, null);
             body.Add(Describe(ext.ExternalName, b.New(RuntimeRefs.ExternalRecordDescriptor.New, byteCount, Text(d.ValueImage), Text(d.StrongTypeKey), b.Constant(flag, d.ConstantRecord)),
                 "§2023:14.8.4.3 / §2023:13.18.22.4 GR6"));
         }
@@ -1294,7 +1308,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// — what <c>VarGroupConversion.FromImage</c> / <c>OverlaidImage</c> convert between; null when the
     /// argument is itself variable-length (it composes its own carrier) or is not a group place a shape can be stated for.
     /// A redefinition or cell VIEW of a group is that group's storage and has its shape like any other (a group passed BY
-    /// REFERENCE is claimed onto a cell — the INVOKE twin of <c>CallEmitter.BoundaryAtoms</c>); a
+    /// REFERENCE is claimed onto a cell — the INVOKE twin of <c>CallEmitter.BoundaryAtomsNode</c>); a
     /// reference-modified operand denotes no item, so it has none. Bind has already run the §2023:8.5.1.12 relation, so the
     /// pair is compatible here, as it is for a MOVE.</summary>
     private static (GroupAtom[] Argument, GroupAtom[] Formal)? FixedArgumentShapes(Place arg, DataItem formal) =>

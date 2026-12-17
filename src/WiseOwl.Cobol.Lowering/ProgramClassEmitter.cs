@@ -169,7 +169,7 @@ internal sealed class ProgramClassEmitter
             }
 
             // the opaque-ABI Call method, a blank line after the formals' members
-            w.Member(_formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, w, self, ActivateBody(unit)) with { BlankLinesBefore = 1 });
+            w.Member(_formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, w, self, ActivateBody(unit), _owner.Current.Call) with { BlankLinesBefore = 1 });
             // ⛔ THE MAIN-PROGRAM ENTRY BINDS NO FORMAL (ISO §2023:13.7.4 GR3 and GR5; docs/CONFORMANCE.md DOC-A.1-116):
             // an AREA formal no earlier Call laid over an argument still holds its class's never-set NULL
             // data-address pointer, so it takes the same category-default cell an omitted argument gives it
@@ -393,7 +393,8 @@ internal sealed class ProgramClassEmitter
 
     /// <summary>An AREA formal's carrier, the class's implicit data-address pointer: static on a static channel exactly as <c>OoEmitter.PointerBackings</c>
     /// declares it (<see cref="StorageTierSlice.StaticBasedBridgeAddrs"/>).</summary>
-    private static FieldPlace AreaCarrier(EmitBuilder b, DataBindResult data, ModuleType self, LinkageFormal f)
+    /// <summary>An AREA formal's carrier: its class's data-address pointer field, static when the class's based bridge is (a RECURSIVE unit's static storage).</summary>
+    internal static FieldPlace AreaCarrier(EmitBuilder b, DataBindResult data, ModuleType self, LinkageFormal f)
     {
         bool isStatic = data.StorageTier.StaticBasedBridgeAddrs.Contains(f.CarrierField);
         return b.FieldAt(isStatic ? null : b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, RuntimeRefs.Types.ManagedPointer, isStatic));
