@@ -43,7 +43,10 @@ internal static class NumericDoors
     public static EmitExpr GroupImage(Place p) => Text(PlaceRenderer.SendingGroupValue(p, "numeric use of group item", transfer: true), Str);
 
     /// <summary>The numeric profile named <paramref name="name"/> (<c>_P_n</c>), passed by <c>in</c> reference.</summary>
-    public static EmitExpr Profile(string name) => Text(name, ProfileType);
+    public static EmitExpr Profile(string name) =>
+        // a profile written as a bare hole of the profile VALUE (a profile another file builds in place, an object initializer) is no by-reference argument: it goes as the text
+        // of an in argument, which C# allows for a value
+        EmitHole.TryExpression(name, out var node) && node.Type is not ByRefType ? Text($"({name})", ProfileType) : Text(name, ProfileType);
 
     /// <summary>The numeric profile of <paramref name="item"/>: the tree's own reference where the unit has one, else its name.</summary>
     public static EmitExpr Profile(EmitContext? ctx, DataItem item) =>

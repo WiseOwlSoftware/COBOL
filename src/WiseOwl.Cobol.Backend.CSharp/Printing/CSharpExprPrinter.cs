@@ -66,8 +66,8 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     private static bool IsAtom(EmitExpr expression, string text) => expression switch
     {
         Constant c => !IsNegativeNumber(c.Value),
-        // a call of an operator method that prints as an infix or prefix operator (a string's ==, Int128's + - * and unary -) is no atom
-        Call { Target.Definition.Role: MethodRole.Operator, Receiver: null } call when EqualitySymbol(call.Target.Definition.Name) is not null || ArithmeticSymbol(call.Target.Definition.Name) is not null
+        // a call of an operator method that prints as an infix or prefix arithmetic operator (Int128's + - * and unary -) is no atom
+        Call { Target.Definition.Role: MethodRole.Operator, Receiver: null } call when ArithmeticSymbol(call.Target.Definition.Name) is not null
             || call.Target.Definition.Name == "op_UnaryNegation" => false,
         DefaultValue or Load or Call or New or NewArray or ArrayInit or SpanInit or ObjectInit or ArrayLength => true,
         UnconvertedExpr => IsPrimaryText(text),
