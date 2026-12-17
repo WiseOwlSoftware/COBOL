@@ -192,7 +192,7 @@ internal static class BitImageCodec
         // ⛔ THAT FILLER IS STORED (§2023:8.5.1.6.3 "implicitly described as a filler elementary bit data item"): the
         // table's TablePad field holds the positions between the occurrences, so a group move that wrote them is read back.
         return !BitLayout.HasTablePad(m)
-            ? b.Call(RuntimeRefs.String.Concat, null, occurrences)
+            ? b.Call(RuntimeRefs.String.Concat_StringArray, null, occurrences)
             : b.Call(RuntimeRefs.CobolBits.Strided, null, occurrences, s.I(BitLayout.StrideBits(m)),
                 s.Read(s.StringPlace((BitLayout.TablePadOf(m) ?? throw new InvalidOperationException(
                     $"the strided bit table '{m.CobolName}' has no stored filler field (kb/Work PB3564)")).ClrName)));

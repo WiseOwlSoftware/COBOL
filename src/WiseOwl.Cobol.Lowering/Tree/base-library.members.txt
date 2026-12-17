@@ -157,6 +157,10 @@ instance [System.Runtime]System.Double::CompareTo(r8)i4
 instance [System.Runtime]System.Single::CompareTo(r4)i4
 instance [System.Runtime]System.Decimal::CompareTo(~[System.Runtime]System.Decimal)i4
 #
+# The leaf vector of a strongly-typed group in a storage cell (Roslyn/PlaceTreeLeaves.cs, PlaceTree.GroupLeaves): a table member is the array of its occurrences,
+# Enumerable.ToArray of Enumerable.Select over Enumerable.Range(1, count) (above), and a bit group's padded table filler the concatenation of its gaps' boolean positions.
+static [System.Runtime]System.String::Concat([System.Runtime]System.Collections.Generic.IEnumerable`1<string>)string
+#
 # The REPORT SECTION (Verbs/ReportSectionEmitter.cs): a compose method returns its line buffer's characters (CobolReport's ReportLineImage overrides Object.ToString),
 # and a COBOL-85 index data item CONTROL (§1985:XIII.3.7.4 GR3b) is saved as its occurrence number in the invariant culture and restored by parsing it back.
 instance [System.Runtime]System.Object::ToString()string

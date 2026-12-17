@@ -64,9 +64,6 @@ internal static class GroupMove
     private static readonly CtorRef StringOfFill = new(StringType, [CharType, IntType]);
     private static readonly MethodRef NationalBytes = RuntimeRefs.NationalImage.Bytes;
     private static readonly MethodRef BitsPack = RuntimeRefs.CobolBits.Pack_String_Int32;
-    private static readonly MethodRef BitsPackAll = RuntimeRefs.CobolBits.Pack_String;
-    private static readonly MethodRef FormatImageWide = RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile;
-    private static readonly MethodRef FormatImageULong = RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile;
 
     /// <summary>The statement that moves <paramref name="sender"/> into the group <paramref name="target"/> by <paramref name="route"/>'s arm, or false when the move is not
     /// this class or a place has no tree.</summary>
@@ -127,7 +124,7 @@ internal static class GroupMove
         {
             var moved = GroupCompatibility.SameShape(sendShape, receiveShape) ? value
                 : b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, value, ctx.Atoms.RefNode(b, sendShape), ctx.Atoms.RefNode(b, receiveShape));
-            return PlaceTree.TryBuild(() => variable ? tree.Places.WriteVarGroupImage(target, moved)
+            return PlaceTree.TryBuild(() => variable ? tree.Places.WriteVarGroupImage(target, moved, "the receiving variable-length group", receivingOperand: true)
                 : tree.Places.WriteGroupImage(target, AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolVarGroup.get_Fixed, moved), receiver.ImageWidth, justified: false)),
                 out var store) ? store : null;
         });
@@ -140,7 +137,7 @@ internal static class GroupMove
     {
         if (VariableLengthCompatibility.GroupAtoms(group.Item) is not { } shape) return null;
         if (VariableLengthCompatibility.IsVariableLength(group.Item))
-            return group.Item.CurrentExtentImageCapable ? (PlaceTree.TryBuild(() => tree.Places.VarGroupImage(group), out var carrier) ? carrier : null, shape) : null;
+            return group.Item.CurrentExtentImageCapable ? (PlaceTree.TryBuild(() => tree.Places.VarGroupImage(group, "the sending variable-length group"), out var carrier) ? carrier : null, shape) : null;
         if (!group.ImageCapable) return null;
         var b = tree.Builder;
         return (PlaceTree.TryBuild(() => tree.Places.SendingGroupImage(group, transfer: false), out var image)
@@ -237,14 +234,13 @@ internal static class GroupMove
     // ── the arms ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The leaf vector of two record structs of one strong type: <c>T = T.WithLeaves(S.AsLeaves())</c> (<c>PlaceRenderer.WriteGroupLeaves</c> of
-    /// <c>PlaceRenderer.GroupLeaves</c>, <see cref="PlaceTree.GroupLeaves"/> and <see cref="PlaceTree.WriteGroupLeaves"/>). A group in a storage cell is composed member by
-    /// member, which stays text.</summary>
+    /// <c>PlaceRenderer.GroupLeaves</c>, <see cref="PlaceTree.GroupLeaves"/> and <see cref="PlaceTree.WriteGroupLeaves"/>); a group in a storage cell is composed member by
+    /// member.</summary>
     private static bool TryLeaves(TreeEmission tree, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;
-        if (sender is not BoundFieldOperand { Place: var from } || !PlaceTree.TryBuild(() => tree.Places.GroupLeaves(from), out var leaves)) return false;
-        statement = PlaceIdentification.SenderFirst(tree.Builder, senderFirst, sender, target, leaves, LeafVector,
-            value => PlaceTree.TryBuild(() => tree.Places.WriteGroupLeaves(target, value), out var store) ? store : null);
+        if (sender is not BoundFieldOperand { Place: var from }) return false;
+        statement = PlaceIdentification.SenderFirst(tree.Builder, senderFirst, sender, target, tree.Places.GroupLeaves(from), LeafVector, value => tree.Places.WriteGroupLeaves(target, value));
         return statement is not null;
     }
 
@@ -286,7 +282,7 @@ internal static class GroupMove
         switch (sender)
         {
             case BoundFieldOperand { Place: var place }:
-                return FieldImage(tree, place);
+                return FieldImage(tree, place, "group MOVE into");
             case BoundNumericLiteral literal:
                 return b.Constant(StringType, RuntimeApi.NumGroupDigitsOf(literal.Text));
             case BoundStringLiteral s when !StorageImage.RepresentationDiffersFromText(sender):
@@ -299,74 +295,14 @@ internal static class GroupMove
         }
     }
 
-    /// <summary><c>StorageImage.Of</c> of a field operand (a one-way transfer) as nodes, for the places this class builds: a group's image, or an elementary item's
-    /// characters in its own alphabet (<c>StorageImage.ElementaryCharacterImage</c>, arm for arm) serialized by its usage, a national item's as UTF-16BE pairs
-    /// (<c>NationalImage.Bytes</c>, D-N1).</summary>
-    internal static EmitExpr? FieldImage(TreeEmission tree, Place place)
-    {
-        var item = place.Item;
-        // A reference-modified slice is §2023:8.4.3.3.4 GR6's elementary item over identifier-1's positions, of a run-time length: its storage is the slice's characters,
-        // serialized by identifier-1's usage (StorageImage.Of's slice arm): two bytes a position for a national usage, every position it holds packed for usage bit.
-        if (place is RefModPlace slice)
-        {
-            if (Read(tree, slice) is not { } read) return null;
-            var b0 = tree.Builder;
-            return slice.Inner.Item.OperandPic switch
-            {
-                { BytesPerPosition: > 1 } => b0.Call(NationalBytes, null, read),
-                { Category: PicCategory.Boolean, Usage: Usage.Bit } => b0.Call(BitsPackAll, null, read),
-                _ => read,
-            };
-        }
-        if (item.IsGroup)
-        {
-            // StorageImage.Of reads a variable-length group's current extent (PlaceRenderer.VarGroupOperandImage); every other group is its one-way sending image
-            // (an occurs-depending group's current extent, §2023:13.18.38.4 GR8)
-            return PlaceTree.TryBuild(() => PlaceFacts.IsVarGroupOperand(place) ? tree.Places.CurrentImage(place, transfer: true) : tree.Places.SendingGroupImage(place, transfer: true),
-                out var image) ? image : null;
-        }
-        var b = tree.Builder;
-        EmitExpr? characters = item.Pic switch
-        {
-            { Category: PicCategory.National } => Read(tree, place),
-            // a run-time-length bit carrier packs every position it holds (CobolBits.Pack of one argument): a dynamic-length bit item, which has no legal source (§2023:13.18.19.3 SR1, COBOL1561)
-            { Category: PicCategory.Boolean, Usage: Usage.Bit } when item.IsDynamicLength => null,
-            // §2023:8.5.1.6.3: a usage-bit item is its positions packed eight to a byte (an elementary operand is a run of one)
-            { Category: PicCategory.Boolean, Usage: Usage.Bit } pic => Read(tree, place) is { } bits ? b.Call(BitsPack, null, bits, b.Constant(IntType, pic.Length)) : null,
-            { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.Boolean } => Read(tree, place),
-            // a numeric item stored as its image: its string already holds the storage bytes, whatever their byte form (its access path states the image, kb/Work PB6890)
-            { Category: PicCategory.Numeric } when item.StoreAsImage => Read(tree, place),
-            { HasImageByteForm: true } => NativeImage(tree, place),
-            _ => null,   // a pointer or object item has no image (the Tier-C island)
-        };
-        return characters is not null && item.Pic is { Usage: Usage.National } ? b.Call(NationalBytes, null, characters) : characters;
-    }
+    /// <summary><c>StorageImage.Of</c> of a field operand under a one-way transfer (<see cref="PlaceTree.StorageImage"/>): a group's image, or an elementary item's characters in
+    /// its own alphabet serialized by its usage; <paramref name="context"/> names the operation in the loud message of an item with no image (the Tier-C island).</summary>
+    internal static EmitExpr FieldImage(TreeEmission tree, Place place, string context) => tree.Places.StorageImage(place, transfer: true, context);
 
     /// <summary>The storage image of an elementary operand an overlapping MOVE lays over another (<c>MoveEmitter.StorageImageOf</c> as nodes): a REDEFINES view's byte window is
     /// its storage as it stands, every other elementary place <see cref="FieldImage"/>'s image. Null for a group and for a place with no tree.</summary>
     internal static EmitExpr? StorageImageOf(TreeEmission tree, Place place) =>
-        place is RedefViewPlace { Coding: null } ? Read(tree, place) : place.Item.IsGroup ? null : FieldImage(tree, place);
+        place is RedefViewPlace { Coding: null } ? Read(tree, place) : place.Item.IsGroup ? null : FieldImage(tree, place, "overlapping MOVE operand");
 
     private static EmitExpr? Read(TreeEmission tree, Place place) => tree.Places.TryRead(place, out var value) ? value : null;
-
-    /// <summary>The bytes a native numeric item occupies, <c>NumericRenderer.ImageOfCarrier</c> as nodes: a fixed-point item's <c>CobolNum.FormatImage</c> through its own
-    /// profile, a <c>long</c> carrier widened to the <c>Int128</c> overload C# binds (B2: an argument is no typed target), an <c>Int128</c>, <c>ulong</c> or <c>UInt128</c>
-    /// carrier its own; a floating-point item's IEEE interchange bytes (§2023:13.18.60.4 GR15; kb/Work PB6886), <c>CobolNum.FormatImageFloat</c> of a binary64 carrier or
-    /// <c>FormatImageSingle</c> of a binary32 one, under the explicit identity cast the text writes (<c>(float)(…)</c>, which C# keeps as a precision narrowing).</summary>
-    private static EmitExpr? NativeImage(TreeEmission tree, Place place)
-    {
-        var b = tree.Builder;
-        if (!tree.Places.TryRead(place, out var value) || !tree.Places.TryProfile(place.Item, out var profile)) return null;
-        return value.Type switch
-        {
-            PrimitiveType { Kind: Primitive.Int64 } => b.Call(FormatImageWide, null,
-                b.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64), profile),
-            PrimitiveType { Kind: Primitive.Int128 } => b.Call(FormatImageWide, null, value, profile),
-            PrimitiveType { Kind: Primitive.UInt64 } => b.Call(FormatImageULong, null, value, profile),
-            PrimitiveType { Kind: Primitive.UInt128 } => b.Call(RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile, null, value, profile),
-            PrimitiveType { Kind: Primitive.Double } => b.Call(RuntimeRefs.CobolNum.FormatImageFloat, null, value, profile),
-            PrimitiveType { Kind: Primitive.Single } carrier => b.Call(RuntimeRefs.CobolNum.FormatImageSingle, null, b.Convert(value, carrier, ConversionKind.Identity), profile),
-            _ => null,
-        };
-    }
 }

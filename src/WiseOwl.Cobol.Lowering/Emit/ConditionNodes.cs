@@ -54,7 +54,7 @@ internal readonly struct ConditionNodes(EmitBuilder b)
     /// <summary>A <c>char</c> constant.</summary>
     public EmitExpr C(char value) => b.Constant(Chr, value);
     /// <summary><c>NotImplemented.Value&lt;T&gt;(feature)</c>: the value of a construct the compiler does not give a number, which fails loud when it is reached (§1.4).</summary>
-    public EmitExpr Loud(EmitType type, string feature) => b.Call(RuntimeRefs.NotImplemented.Value.On(type), null, S(feature));
+    public EmitExpr Loud(EmitType type, string feature) => b.Call(new MethodInstance(RuntimeRefs.NotImplemented.Value, [type]), null, S(feature));
 
     // ── boolean composition ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

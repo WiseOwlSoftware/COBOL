@@ -2266,13 +2266,7 @@ internal static class RuntimeApi
     public static string TableConcatImages(string tableExpr, string countExpr, string imageLambda) =>
         $"{nameof(CobolTable)}.{nameof(CobolTable.ConcatImages)}({tableExpr}, {countExpr}, {imageLambda})";
 
-    /// <summary>A dynamic-length ELEMENTARY RECORD's image framed by its DYNAMIC LENGTH STRUCTURE — ISO §2023:12.3.7.4 GR18
-    /// length field, data, GR19 delimiter (<c>CobolDynStructure.FrameWith</c>). A group record frames
-    /// each member through its layout (<c>RecordExtents.MediumImage</c>) instead.</summary>
-    public static string DynStructureFrame(int code, string contentExpr) =>
-        $"{nameof(CobolDynStructure)}.{nameof(CobolDynStructure.FrameWith)}({code}, {contentExpr})";
-
-    /// <summary>The inverse of <see cref="DynStructureFrame"/> — the data of the READ record
+    /// <summary>The inverse of <c>CobolDynStructure.FrameWith</c> (<see cref="RecordAreaImage.SendImageExpr"/>, ISO §2023:12.3.7.4 GR18, GR19) — the data of the READ record
     /// (<c>CobolDynStructure.UnframeWith</c>).</summary>
     public static string DynStructureUnframe(int code, string recordExpr) =>
         $"{nameof(CobolDynStructure)}.{nameof(CobolDynStructure.UnframeWith)}({code}, {recordExpr})";

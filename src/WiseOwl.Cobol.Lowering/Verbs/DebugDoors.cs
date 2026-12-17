@@ -26,17 +26,6 @@ internal static class DebugDoors
     public static EmitExpr CounterImage(EmitContext ctx, BoundComputedOperand register, NumericRenderer num) =>
         ctx.NodeBuilder.Text(StorageImage.OfCounterRegister(register, num), Str);
 
-    /// <summary>The storage image of an item <c>GroupMove.FieldImage</c> builds no node for (<see cref="StorageImage.Of"/>).</summary>
-    public static EmitExpr ItemImage(EmitContext ctx, Place item) =>
-        ctx.NodeBuilder.Text(StorageImage.Of(item, "the DEBUG-CONTENTS of"), Str);
-
-    /// <summary>The storage images of every current occurrence of a whole table, in storage order (<c>CobolTable.AllImage</c>, each level's range read as the walk enters it).</summary>
-    public static EmitExpr WholeTableImage(EmitContext ctx, TableAllPlace whole)
-    {
-        string element = StorageImage.Of(whole.Element.Undecorated, "the DEBUG-CONTENTS of");
-        return ctx.NodeBuilder.Text(RuntimeApi.TableAllImage(PlaceRenderer.AllCountLambdas(whole), $"{LocalNames.Of(whole.Indices.Local)} => {element}"), Str);
-    }
-
     /// <summary>The <c>long</c> a position computes, for a position <see cref="PlaceTree.PositionOf"/> refuses (<see cref="PositionRenderer.Render"/>).</summary>
     public static EmitExpr Position(EmitContext ctx, Position position) => ctx.NodeBuilder.Text(PositionRenderer.Render(position), Long);
 

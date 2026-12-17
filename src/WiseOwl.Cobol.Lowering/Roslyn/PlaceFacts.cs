@@ -71,6 +71,72 @@ internal static class PlaceFacts
     internal static bool UsesCurrentExtent(OdoGroupPlace o, AccessDir dir) =>
         dir == AccessDir.Sending || !o.DependingInside;
 
+    /// <summary>What a variable-length group operand is composed for (<see cref="ComposeVarGroup"/>): the statement operand's carrier at its current extent, the activation
+    /// boundary's carrier at its maximum (§2023:14.8.2.2), the record image (and its extent table) that is read back, the one-way transfer image, and the record store that
+    /// decomposes a record read back.</summary>
+    internal enum VarGroupUse { Operand, Boundary, Image, TransferImage, Store }
+
+    /// <summary>The OCCURS DEPENDING count a variable-length group's composing method or cell helper takes: none when the group holds no such table, the CURRENT count of the
+    /// operand's occurs-depending wrapper (§2023:13.18.38.4 GR7's clamped value, GR8), or the table's MAXIMUM, which an activation boundary carries ("the maximum length is used",
+    /// §2023:14.8.2.2).</summary>
+    internal closed record OdoCount
+    {
+        /// <summary>The group holds no OCCURS DEPENDING table.</summary>
+        public sealed record NoTable : OdoCount;
+
+        /// <summary>The current count data-name-1 of <paramref name="Odo"/> names, clamped to the table's bounds.</summary>
+        public sealed record Current(OdoGroupPlace Odo) : OdoCount;
+
+        /// <summary>The table's maximum occurrence count.</summary>
+        public sealed record Maximum(int Occurs) : OdoCount;
+    }
+
+    /// <summary>How a variable-length group operand is composed (<see cref="ComposeVarGroup"/>): from its CELL's window, with the count the cell's helpers take (null for zero:
+    /// the group holds no table, or a store, which takes its count from the record); by its record struct's generated method, with the count that method takes; or not at all
+    /// (the Tier-C island, naming the item).</summary>
+    internal closed record VarGroupComposition
+    {
+        public sealed record Cell(RedefViewPlace View, VarGroupWindow Window, OdoCount? Count) : VarGroupComposition;
+        public sealed record Struct(Place Inner, OdoCount Odo) : VarGroupComposition;
+        public sealed record Loud(DataItem Item) : VarGroupComposition;
+    }
+
+    /// <summary>⛔ THE ONE DECISION OF WHICH STORAGE SHAPE COMPOSES A VARIABLE-LENGTH GROUP OPERAND: peel the occurs-depending wrapper (<see cref="PeelOdo"/>), then a
+    /// cell-backed window composes when its count is known (or the group holds no table) and the current-extent composer admits it (the window cuts its fixed run, so the table
+    /// has to be its trailing storage, §2023:13.18.38.3 SR22), else the Tier-C island when the count has no source, the window did not compose or the struct lacks the method,
+    /// else the struct's method. The image, its extent table, the carriers and the record store all read it, so a record is never sent with a table computed from another shape
+    /// than its image.</summary>
+    internal static VarGroupComposition ComposeVarGroup(Place group, VarGroupUse use)
+    {
+        var (inner, odo) = PeelOdo(group, maximum: use == VarGroupUse.Boundary);
+        bool countKnown = use == VarGroupUse.Store || odo is not null;
+        bool holdsNoTable = use != VarGroupUse.Store && odo is OdoCount.NoTable;
+        return inner.Undecorated switch
+        {
+            RedefViewPlace { Coding: VarGroupWindow g } v when holdsNoTable || (countKnown && Composes(v.Item, use, window: true)) =>
+                new VarGroupComposition.Cell(v, g, odo is OdoCount.NoTable ? null : odo),
+            _ when !countKnown || inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow } || !Composes(inner.Item, use, window: false) =>
+                new VarGroupComposition.Loud(inner.Item),
+            _ => new VarGroupComposition.Struct(inner, odo ?? new OdoCount.NoTable()),
+        };
+    }
+
+    /// <summary>The operand's storage place with the occurs-depending wrapper peeled, and the count its current-extent methods take: none when the group holds no such table, the
+    /// wrapper's count (current, or the maximum at a boundary), and null when the group holds the table but nothing names its count (a LINKAGE formal's own root, a method's root
+    /// group: the maximum is a fact of the declaration, so a boundary needs no data-name-1, while a current count has no source, the Tier-C island and never a guessed extent).</summary>
+    private static (Place Inner, OdoCount? Count) PeelOdo(Place group, bool maximum) =>
+        group is OdoGroupPlace o ? (o.Inner, maximum ? new OdoCount.Maximum(o.MaxOccurs) : new OdoCount.Current(o))
+        : DataItem.OdoTableBeneath(group.Item) is { } table ? (group, maximum ? new OdoCount.Maximum(RecordLayout.Occurrences(table)) : null)
+        : (group, new OdoCount.NoTable());
+
+    /// <summary>The capability a use asks of the group: the one-way transfer admits a class pointer/object leaf (<see cref="DataItem.CurrentExtentTransferImageCapable"/>); a
+    /// record read back through the struct may also hold a message-tag leaf its <c>FromContiguousImage</c> decodes, which a cell's slots never hold; every other use asks
+    /// <see cref="DataItem.CurrentExtentImageCapable"/>.</summary>
+    private static bool Composes(DataItem item, VarGroupUse use, bool window) =>
+        use == VarGroupUse.TransferImage ? item.CurrentExtentTransferImageCapable
+        : use == VarGroupUse.Store ? item.CurrentExtentImageCapable || (!window && item.CurrentExtentMessageImageCapable)
+        : item.CurrentExtentImageCapable;
+
     /// <summary>True for an elementary DYNAMIC-LENGTH item described in the LINKAGE SECTION — whose storage the
     /// activating element owns and wrote through its own DYNAMIC LENGTH clause (ISO §2023:14.2.3 GR8), so a sending read
     /// asks §2023:14.6.13.2 GR5's agreement. A dynamic-length item cannot be BASED (§2023:13.18.5.3 SR2)
