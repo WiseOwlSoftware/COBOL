@@ -26,7 +26,7 @@ public sealed class CilConsoleCollection
 /// only as main programs; here a program the srm or cecil back end compiles is activated from outside its module:
 /// <list type="bullet">
 /// <item>by a main program the C# back end compiles into the same directory, which CALLs it twice, CANCELs it and CALLs it
-/// again. The callee adds 1 to an item with VALUE 0 and displays it. Its data is static (no INITIAL or RECURSIVE clause),
+/// again. The callee displays an item with VALUE 1, then moves 2 to it. Its data is static (no INITIAL or RECURSIVE clause),
 /// so it is in the last-used state on other than the first activation (§2023:8.6.6), and in the initial state the first
 /// time it is activated and the first time after a CANCEL referencing it (§2023:14.6.2.3.2; §2023:14.9.5.4 GR3): 001,
 /// 002, then 001. GOBACK returns control to the calling statement (§2023:14.9.18.4 GR2);</item>
@@ -56,22 +56,22 @@ public sealed class CilCalleeTests
     /// <summary>Three activations' displays: first activation, last-used state, initial state after the CANCEL.</summary>
     private const string Expected = "SUB 001\nSUB 002\nSUB 001\n";
 
-    /// <summary>The callee: static data, an ADD and a DISPLAY, and GOBACK to its caller.</summary>
+    /// <summary>The callee: static data, a DISPLAY and a MOVE, and GOBACK to its caller.</summary>
     private static string Callee(string name) => CilWitnesses.Fixed($"""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. {name}.
         DATA DIVISION.
         WORKING-STORAGE SECTION.
-        01 N PIC 9(3) VALUE 0.
+        01 N PIC 9(3) VALUE 1.
         PROCEDURE DIVISION.
         MAIN-PARA.
-            ADD 1 TO N.
             DISPLAY "SUB " N.
+            MOVE 2 TO N.
             GOBACK.
         """);
 
     /// <summary>A program with an item, so the shell emits every method it can (the profiles' <c>.cctor</c> included), in
-    /// the statements every edition lowers: MOVE, DISPLAY and STOP RUN (COBOL-85 has no GOBACK, and its ADD is refused).</summary>
+    /// the statements every edition lowers: MOVE, DISPLAY and STOP RUN (COBOL-85 has no GOBACK).</summary>
     private static readonly string Shell = CilWitnesses.Fixed("""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. METHODS.
@@ -185,7 +185,8 @@ public sealed class CilCalleeTests
     private static bool Executed(string type, string method, int edition) => (type, method) switch
     {
         (ModuleNamespace.RegistrarClass, "EnsureRegistered" or "Register") => true,
-        (ModuleNamespace.RegistrarClass, _) => method.StartsWith("__New", StringComparison.Ordinal),
+        // the factory: a lambda of Register the IL printer hosts as a method of the registrar (IlLambdaHost), which the run unit calls to make the instance
+        (ModuleNamespace.RegistrarClass, _) => method.StartsWith("<Register>b__", StringComparison.Ordinal),
         ("Program", "Main") => true,
         ("METHODS", "Call" or "Cancel") => true,                                  // the host entry
         (_, ".ctor" or ".cctor" or "Call" or "__Activate" or "__Dispatch" or "CloseFiles") => true,

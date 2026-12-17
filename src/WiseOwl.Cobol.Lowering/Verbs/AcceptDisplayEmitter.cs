@@ -53,6 +53,15 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
             ctx.Writer.Node(node);
             return;
         }
+        DisplayText(d);
+    }
+
+    /// <summary>⛔ DISPLAY'S DOOR (kb/Work PB6906 decision 9, PB6939): the statement as text, for an operand <see cref="DisplayNodes"/> does not build (an operand whose
+    /// characters only the unconverted expression, intrinsic-function and place families still write: a computed operand, a reference modification, a view, a numeric
+    /// function's returned value). It records the <see cref="UnconvertedStatements"/> hatch, which admission declines by this site; it belongs to no family until those
+    /// producers convert (<see cref="EmitFamilies.Doors"/>).</summary>
+    private void DisplayText(BoundDisplay d)
+    {
         var parts = d.Operands.Select(o => DisplayDeviceText.Of(o, num, ctx.NumericDisplay, "DISPLAY of")).ToList();
         string image = parts.Count == 0 ? "\"\"" : string.Join(" + ", parts);
         string sink = d.ToStdErr ? "global::System.Console.Error" : "global::System.Console";

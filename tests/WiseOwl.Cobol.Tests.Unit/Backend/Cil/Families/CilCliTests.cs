@@ -20,8 +20,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 /// <item>a refused witness: exit status 69 (the status a back end's refusal maps to, <c>Program.ExitCode</c>), CIL0001 on
 /// standard error, and no assembly and no PDB;</item>
 /// <item>the image is not Roslyn's: Roslyn applies <c>[assembly: CompilationRelaxations(8)]</c> to every assembly it
-/// compiles whose source states none (the generated C# states none), and the CIL lowering's assembly attributes are only
-/// <c>RuntimeCompatibility</c> and the repository's (<c>ProgramLowering</c>); it is asserted present in the C# back
+/// compiles whose source states none (the generated C# states none), and the IL printer's assembly attributes are only
+/// <c>RuntimeCompatibility</c> and the repository's; it is asserted present in the C# back
 /// end's image, so its absence from srm's and cecil's is evidence and not an accident of the probe.</item>
 /// </list>
 /// </summary>
@@ -36,7 +36,7 @@ public sealed class CilCliTests
     [MemberData(nameof(CilBackEnds))]
     public void TheCommand_CompilesAnAcceptedWitness_ToAnAssemblyThatRuns_AndIsNotRoslyns(string backend)
     {
-        CilWitnessProgram witness = CilWitnesses.Cil2;
+        CilWitnessProgram witness = CilWitnesses.DisplayForms;
         string dir = ScratchDirectory.Create($"cil-cli-{backend}-");
         try
         {

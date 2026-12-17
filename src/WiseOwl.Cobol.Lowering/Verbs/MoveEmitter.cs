@@ -86,15 +86,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 ctx.Writer.Node(zlNode);
                 return;
             }
-            string len = zlSend.CurrentRecord is { } curRec ? RecordAreaImage.CurrentRecordLength(curRec)   // §2023:8.5.4 GR5 — the record length is §2023:13.18.43.4 GR16's byte count
-                : zlSend.Place.Item.IsGroup
-                ? $"{PlaceRenderer.SendingGroupValue(zlSend.Place, "zero-length-item test of")}.Length"
-                : $"{PlaceRenderer.Read(zlSend.Place)}.Length";
-            ctx.Writer.Line($"if ({len} == 0) {{");
-            EmitStore(identified, fig, figKind, MoveSenderOrigin.ZeroLengthItem, senderFirst);
-            ctx.Writer.Line("} else {");
-            EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap);
-            ctx.Writer.Line("}");
+            ZeroLengthItemText(zlSend, identified, fig, figKind, source, kind, origin, senderFirst, m.Stores[i].Overlap);
             return;
         }
         // The elementary alphanumeric to alphanumeric store (kb/Work PB6871), the fixed-point numeric store into a native carrier (kb/Work PB6872, which states why
@@ -115,6 +107,23 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         else
             EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap);
         EmitElementMoves(m, i);
+    }
+
+    /// <summary>⛔ A DOOR (kb/Work PB6906 decision 9, PB6939; <see cref="Tree.EmitFamilies.Doors"/>): §2023:14.9.25.4 GR1's zero-length-item test as text, for a test or a store
+    /// <see cref="ZeroLengthItemMove"/> does not build: the sending operand's current length read once, the substituted figurative's store when it is zero and the statement's
+    /// own store otherwise (<see cref="EmitReceiver"/> states the rule). It belongs to no family until the places and stores it renders convert.</summary>
+    private void ZeroLengthItemText(MoveClassifier.ZeroLengthSender zlSend, Place identified, BoundOperand fig, MoveKind figKind, BoundOperand source, MoveKind kind,
+        MoveSenderOrigin origin, bool senderFirst, OverlapStore overlap)
+    {
+        string len = zlSend.CurrentRecord is { } curRec ? RecordAreaImage.CurrentRecordLength(curRec)   // §2023:8.5.4 GR5 — the record length is §2023:13.18.43.4 GR16's byte count
+            : zlSend.Place.Item.IsGroup
+            ? $"{PlaceRenderer.SendingGroupValue(zlSend.Place, "zero-length-item test of")}.Length"
+            : $"{PlaceRenderer.Read(zlSend.Place)}.Length";
+        ctx.Writer.Line($"if ({len} == 0) {{");
+        EmitStore(identified, fig, figKind, MoveSenderOrigin.ZeroLengthItem, senderFirst);
+        ctx.Writer.Line("} else {");
+        EmitStore(identified, source, kind, origin, senderFirst, overlap);
+        ctx.Writer.Line("}");
     }
 
     /// <summary>The store of <paramref name="source"/> into <paramref name="target"/> as emit-tree nodes, by the kind's family package, or null when the store is none of
@@ -152,22 +161,30 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                     using var family = tree.Builder.Family(Tree.EmitFamily.Move);
                     w.Node(LoudStmt(tree.Builder, reason));
                 }
-                else w.Line(LoudStmt(reason));
+                else ElementMovesText(reason);
                 continue;
             }
             if (ElementLoopHeadOf(e.Var, sc, rc) is { } head)
             {
-                var run = w.OpenStatements();
-                Emit(move);
-                w.Node(ElementLoop(head, run.CloseAsNodes(head.Builder)));
+                w.Node(ElementLoop(head, StatementDoor.Capture(w, head.Builder, () => Emit(move))));
                 continue;
             }
-            string v = LocalNames.Of(e.Var);
-            using (w.Block($"for (long {v} = 1, {v}n = global::System.Math.Min((long)({PlaceRenderer.OccurrenceCount(sc)}), "
-                    + $"(long)({PlaceRenderer.OccurrenceCount(rc)})); {v} <= {v}n; {v}++)"))
-                Emit(move);
+            ElementMovesText(e.Var, sc, rc, move);
         }
     }
+
+    /// <summary>⛔ A DOOR (kb/Work PB6906 decision 9, PB6939; <see cref="Tree.EmitFamilies.Doors"/>): an element-move loop as text, for a unit that lowers no tree or a count
+    /// with none (<see cref="ElementLoopHeadOf"/>), each pass the element MOVE; it belongs to no family until those counts convert.</summary>
+    private void ElementMovesText(MethodLocal var, AllCount sending, AllCount receiving, BoundMove move)
+    {
+        string v = LocalNames.Of(var);
+        using (ctx.Writer.Block($"for (long {v} = 1, {v}n = global::System.Math.Min((long)({PlaceRenderer.OccurrenceCount(sending)}), "
+                + $"(long)({PlaceRenderer.OccurrenceCount(receiving)})); {v} <= {v}n; {v}++)"))
+            Emit(move);
+    }
+
+    /// <summary>⛔ A DOOR: the loud statement of an element move no shape compiles, as text, for a unit that lowers no tree.</summary>
+    private void ElementMovesText(string reason) => ctx.Writer.Line(LoudStmt(reason));
 
     /// <summary>The head of <see cref="EmitElementMoves"/>'s loop over one pair of tables as nodes of family Move, or null when the unit lowers no tree or a count has none (a
     /// report writer DEPENDING level): the loop variable <paramref name="var"/>, declared to <see cref="PlaceTree"/> so the element MOVE's places name it, and its bound, the

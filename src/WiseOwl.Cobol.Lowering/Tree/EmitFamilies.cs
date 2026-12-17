@@ -43,10 +43,10 @@ public sealed record EmitFamilyRow(EmitFamily Family, string Title, EmitFamilySt
 /// <summary>
 /// THE CONSTRUCT FAMILIES, AS DATA (kb/Work PB6838 plan section 2.4, PB6855; docs/rearchitecture/DESIGN-emit-tree.md): one row per <see cref="EmitFamily"/>, the CIL back ends'
 /// former coverage table moved here and split. A row says what a family owns (the bound-statement kinds, the lowering's source) and how far it has left the migration hatch
-/// (<see cref="EmitFamilyStatus"/>). <see cref="Admission"/> reads the statuses, the <c>UnconvertedCSharpRatchetDriftTests</c> reads <see cref="Sources"/>, and a program's
-/// back-end composition keys <see cref="EmitFamilyStatuses.Fingerprint"/>. A family moves up one row flip at a time; demotion is one flip back.
-/// <c>EmitFamiliesDriftTests</c> holds the table: every concrete bound statement is in exactly one row, every source exists, and a converted family's witnesses compile
-/// under both writers. A shared renderer no row names (<c>PlaceRenderer</c>'s siblings in <c>Roslyn/RuntimeApi.cs</c>, <c>Roslyn/LocalNames.cs</c>) is partitioned by member
+/// (<see cref="EmitFamilyStatus"/>). <see cref="Admission"/> reads the statuses, analyzer WOCA0006 reads the Converted and Lowered rows' <see cref="Sources"/> (as
+/// <c>Tree/ConvertedFamilySources.txt</c>), and a program's back-end composition keys <see cref="EmitFamilyStatuses.Fingerprint"/>. A family moves up one row flip at a
+/// time; demotion is one flip back. The CIL witnesses (<c>CilWitnesses</c>, <c>CilRefusalWitnesses</c>) prove a Converted family's programs run under both writers as
+/// they run under the C# back end, and that a program waiting on a family is refused naming it. A shared renderer no row names (<c>PlaceRenderer</c>'s siblings in <c>Roslyn/RuntimeApi.cs</c>, <c>Roslyn/LocalNames.cs</c>) is partitioned by member
 /// as each family's package converts its members.
 /// </summary>
 public static class EmitFamilies
@@ -56,7 +56,10 @@ public static class EmitFamilies
     [
         Unit(EmitFamily.ProgramShell, "program definitions",
             [
-                S("ProgramEmitter.cs"), S("ProgramClassEmitter.cs"),
+                S("ProgramEmitter.cs"),
+                // every member but the door, ClassBody (kb/Work PB6939, PB6906 decision 9)
+                .. M("ProgramClassEmitter.cs", "ProgramClassEmitter", "ProgramClassEmitter", "EmitProgramClass", "ActivateBody", "QualifiedClassName", "FormalPresence",
+                    "GlobalPresence", "ReferenceBridges", "IsByReference", "GlobalBridge", "Anchored", "OutTo", "AreaCarrier", "Note", "ChainHasGlobalUse", "EmitRunGlobalUse"),
                 // every member but the three doors, EmitDispatcher, EmitDispatchMethod and EmitUseMachinery (kb/Work PB6906 decision 9)
                 .. M("DispatchEmitter.cs", "DispatchEmitter", "Dispatcher", "DispatchBody", "UseMachinery", "EmitDebugRunner", "DebugFields", "RunDebugMethod", "DispatchMethod",
                     "BoundedDispatch", "LastElementPc", "Param", "AddRun", "This", "UnitSelf", "Field", "Set", "ContainsNextSentence", "HasNextSentence", "UseProcedureExitFilter",
@@ -65,13 +68,13 @@ public static class EmitFamilies
                 // every member but EmitEntryWrapper, the door of a formal the MOVE's record builder writes as text (kb/Work PB6906 decision 9)
                 .. M("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter", "EmitModuleRegistrar", "RegisterUnit", "Registration", "Call", "EmitMain", "EmitEmptyEntry"),
                 S("UnitEmitters.cs"), S("UseTierEmitter.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs"),
-            ]),
+            ]).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ContainedAndAttributedPrograms, "contained, COMMON, INITIAL and RECURSIVE programs"),
         Unit(EmitFamily.FunctionsAndPrototypes, "function definitions and prototypes"),
         Unit(EmitFamily.ObjectOrientedUnits, "class, interface and method definitions"),
         Unit(EmitFamily.ParametersAndLinkage, "parameters, RETURNING, LINKAGE and LOCAL-STORAGE data", S("ActivatedFormalEmitter.cs"), S("ActivationDescriptionTree.cs")),
-        Unit(EmitFamily.ZonedIntegerData, "numeric DISPLAY integer data items", S("DataDivision/ValueInitializer.cs"), S("DataDivision/NumProfileTree.cs")),
-        Unit(EmitFamily.AlphanumericData, "alphanumeric data items", S("DataDivision/FieldInitializer.cs"), S("Roslyn/FigurativeLiterals.cs")),
+        Unit(EmitFamily.ZonedIntegerData, "numeric DISPLAY integer data items", S("DataDivision/ValueInitializer.cs"), S("DataDivision/NumProfileTree.cs")).At(EmitFamilyStatus.Converted),
+        Unit(EmitFamily.AlphanumericData, "alphanumeric data items", S("DataDivision/FieldInitializer.cs"), S("Roslyn/FigurativeLiterals.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.GroupRecords, "group items and records",
             S("DataDivision/RecordStructEmitter.cs"), S("DataDivision/GroupImageCodec.cs"), S("DataDivision/PhysicalModel.cs"), S("DataDivision/GroupValueSlicer.cs"), S("DataDivision/SeedNodes.cs"),
             S("DataDivision/ImageInitializer.cs"), S("DataDivision/InitialStateBackground.cs"), S("DataDivision/DataEmitter.cs"), S("GroupAtomTable.cs"),
@@ -90,19 +93,27 @@ public static class EmitFamilies
         Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeRenderer.cs")),
 
         Row(EmitFamily.Display, "the DISPLAY statement", [typeof(BoundDisplay)],
-            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitDisplay"), S("Verbs/DisplayNodes.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")),
+            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitDisplay"), S("Verbs/DisplayNodes.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.Accept, "the ACCEPT statement", [typeof(BoundAccept)],
             S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAccept"), S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptDevice"),
             S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptTemporal")),
         Row(EmitFamily.Move, "the MOVE statement", [typeof(BoundMove), typeof(BoundCorresponding)],
-            S("Verbs/MoveEmitter.cs"), S("Verbs/ElementaryMoveConverter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/ZeroLengthItemMove.cs"), S("Verbs/MovedRecordBuilder.cs"), S("Verbs/CorrespondingEmitter.cs")),
+            [
+                // every member but the doors, the text stores of the shapes the unconverted place and data families still render (kb/Work PB6939, PB6906 decision 9)
+                .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "Emit", "EmitReceiver", "TryNode", "EmitElementMoves", "ElementLoopHeadOf", "ElementLoop", "ElementLoopHead",
+                    "TryOverlapPrefill", "TryInPlaceStore", "GroupRoute"),
+                S("Verbs/ElementaryMoveConverter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/ZeroLengthItemMove.cs"),
+                S("Verbs/MovedRecordBuilder.cs"),
+                // every member but the doors DeferredText and HoistText
+                .. M("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter", "Emit", "Deferred", "DeferralRegion", "PendingName", "EmitHoists"),
+            ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.Arithmetic, "the arithmetic statements",
             [typeof(BoundAddTo), typeof(BoundAddGiving), typeof(BoundSubtractFrom), typeof(BoundSubtractGiving),
              typeof(BoundMultiplyBy), typeof(BoundMultiplyGiving), typeof(BoundDivideInto), typeof(BoundDivideGiving),
              typeof(BoundDivideRemainder), typeof(BoundCompute), typeof(BoundComputeBoolean), typeof(BoundPositionValue)],
             S("Verbs/ArithmeticEmitter.cs"), S("Verbs/ConditionalPhrase.cs")),
         Row(EmitFamily.Termination, "the STOP, GOBACK and EXIT PROGRAM statements",
-            [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)], S("Verbs/TerminationNodes.cs")),
+            [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)], S("Verbs/TerminationNodes.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.IfAndEvaluate, "the IF and EVALUATE statements",
             [typeof(BoundIf), typeof(BoundEvaluate), typeof(BoundNextSentence), typeof(BoundNop), typeof(BoundContinueAfter), typeof(BoundSequence),
              typeof(BoundImplicitSeries), typeof(BoundReceiverBrackets)],
@@ -166,7 +177,7 @@ public static class EmitFamilies
             : throw new ArgumentOutOfRangeException(nameof(family), family, "no construct family has this value");
 
     /// <summary>The family that owns the bound statement <paramref name="statement"/>. A statement kind no row owns is a defect of this table, and it throws: the lowering
-    /// never guesses a family (<c>EmitFamiliesDriftTests</c> proves none exists).</summary>
+    /// never guesses a family.</summary>
     public static EmitFamilyRow Of(BoundStatement statement) =>
         s_byNode.TryGetValue(statement.GetType(), out EmitFamilyRow? row) ? row
             : throw new InvalidOperationException($"the bound statement {statement.GetType().Name} belongs to no construct family (EmitFamilies.All)");
@@ -181,7 +192,11 @@ public static class EmitFamilies
     public static ImmutableArray<FamilySource> Doors { get; } =
     [
         S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatcher"), S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatchMethod"), S("DispatchEmitter.cs", "DispatchEmitter.EmitUseMachinery"),
-        S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"),
+        S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"), S("ProgramClassEmitter.cs", "ProgramClassEmitter.ClassBody"),
+        S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.DisplayText"), S("StatementDoor.cs", "StatementDoor.Capture"),
+        .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "ElementMovesText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
+            "EmitGroupMove", "VariableLengthGroupMove"),
+        .. M("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter", "DeferredText", "HoistText"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as
@@ -195,6 +210,9 @@ public static class EmitFamilies
         new(family, title, EmitFamilyStatus.Unconverted, nodes, sources);
 
     private static FamilySource S(string file, string? member = null) => new(file, member);
+
+    /// <summary>The row <paramref name="row"/> moved to <paramref name="status"/>: a row flip (the evidence for it is its family's tests under both IL writers).</summary>
+    private static EmitFamilyRow At(this EmitFamilyRow row, EmitFamilyStatus status) => row with { Status = status };
 }
 
 /// <summary>

@@ -87,11 +87,17 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
         string pending = PendingName(ctx.Names.NextEc());
         if (ctx.Tree is { } tree)
         {
-            var run = w.OpenStatements();
-            emitPairs();
-            foreach (var statement in DeferralRegion(tree.Builder, pending, run.CloseAsNodes(tree.Builder))) w.Node(statement);
+            foreach (var statement in DeferralRegion(tree.Builder, pending, StatementDoor.Capture(w, tree.Builder, emitPairs))) w.Node(statement);
             return;
         }
+        DeferredText(pending, emitPairs);
+    }
+
+    /// <summary>⛔ A DOOR (kb/Work PB6906 decision 9, PB6939; <see cref="EmitFamilies.Doors"/>): the deferral region as text, for a unit that lowers no tree. It belongs to no
+    /// family until such units lower one.</summary>
+    private void DeferredText(string pending, Action emitPairs)
+    {
+        var w = ctx.Writer;
         w.Line($"string? {pending} = null;");
         w.Line($"{RuntimeApi.Access.ExceptionStateDataIncompatibleDeferBegin}();");
         using (w.Block("try")) emitPairs();
@@ -135,13 +141,18 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
                 ctx.Writer.Node(anchor);
                 continue;
             }
-            ctx.Writer.Line(h switch
-            {
-                { RefGroup: { } g } => $"ref var {LocalNames.Of(h.Local)} = ref {PlaceRenderer.Read(g)};",
-                { ViewOffset: { } offset } => $"long {LocalNames.Of(h.Local)} = (long)({PositionRenderer.Render(offset)});",
-                _ => throw new System.InvalidOperationException(
-                    $"CorrespondingHoist '{LocalNames.Of(h.Local)}' sets neither RefGroup nor ViewOffset — exactly one is set by construction"),
-            });
+            HoistText(h);
         }
     }
+
+    /// <summary>⛔ A DOOR (kb/Work PB6906 decision 9, PB6939; <see cref="EmitFamilies.Doors"/>): a hoist <see cref="GroupMove.TryAnchor"/> does not build (a view's offset, a
+    /// group with no tree), as text. It belongs to no family until those places convert.</summary>
+    private void HoistText(CorrespondingHoist h) =>
+        ctx.Writer.Line(h switch
+        {
+            { RefGroup: { } g } => $"ref var {LocalNames.Of(h.Local)} = ref {PlaceRenderer.Read(g)};",
+            { ViewOffset: { } offset } => $"long {LocalNames.Of(h.Local)} = (long)({PositionRenderer.Render(offset)});",
+            _ => throw new System.InvalidOperationException(
+                $"CorrespondingHoist '{LocalNames.Of(h.Local)}' sets neither RefGroup nor ViewOffset — exactly one is set by construction"),
+        });
 }

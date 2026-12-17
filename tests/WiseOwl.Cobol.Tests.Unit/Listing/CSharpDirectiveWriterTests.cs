@@ -219,11 +219,11 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
         {
             w.Line("static int G;");
             using (w.Block("static void M()"))
-            using (w.MapStatement(outer))
+            using (w.MapStatement(outer, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display))
             {
                 w.Line("G = 0;");
                 using (w.Block(header))
-                using (w.MapStatement(inner))
+                using (w.MapStatement(inner, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display))
                     w.Line("G = 1;");
                 if (trailer.Length > 0) w.Line(trailer);
             }
@@ -270,13 +270,13 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
             w.Line("static void F() { G++; }");
             using (w.Block("static void M()"))
             {
-                using (w.MapStatement(before)) w.Line("F();");   // call: 5 bytes of IL
-                using (w.MapStatement(statement))
+                using (w.MapStatement(before, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display)) w.Line("F();");   // call: 5 bytes of IL
+                using (w.MapStatement(statement, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display))
                 {
                     if (resumed)
                     {
                         w.Line("F();");                              // the statement's own first code: 5 bytes
-                        using (w.MapStatement(nested)) w.Line("F();");   // the nested statement's: 5 bytes
+                        using (w.MapStatement(nested, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display)) w.Line("F();");   // the nested statement's: 5 bytes
                     }
                     w.Line("bool e = false;");
                     foreach (string line in lines.Split('|')) w.Line(line);

@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.CSharp" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.Cil" />
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
   </ItemGroup>
 

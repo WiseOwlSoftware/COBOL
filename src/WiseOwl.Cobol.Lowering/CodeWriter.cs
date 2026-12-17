@@ -354,14 +354,15 @@ public sealed class CodeWriter
     /// <summary>Map the C# a statement emits to where the statement is written (<paramref name="span"/>; null: a statement with no
     /// position of its own, whose code belongs to the statement enclosing it), until the scope is disposed (the printer's
     /// <c>CodeWriter.BeginStatement</c> does the mapping, DESIGN-listing.md section 6.9). A nested node at the same span (a wrapper's inner
-    /// node) is the same statement and maps nothing of its own.</summary>
-    public StatementScope MapStatement(StatementSpan? span)
+    /// node) is the same statement and maps nothing of its own. <paramref name="family"/> is the statement's construct family, recorded with the span, so a run of text
+    /// the statement writes is declined in its family's name (<see cref="Tree.Admission"/>), not in the name of the member that opened the run.</summary>
+    public StatementScope MapStatement(StatementSpan? span, EmitFamily family)
     {
         if (span is null || (_mappings.Count > 0 && _mappings[^1] == span)) return default;
         _mappings.Add(span);
         // Recorded inside a captured text too: the captured lines are the printer's no line, but a statement that ends there resumes the
         // statement enclosing it (CodeWriter.EndStatement), as it always did.
-        Record(new RecordedOperation(RecordedKind.BeginStatement, Span: span));
+        Record(new RecordedOperation(RecordedKind.BeginStatement, Span: span, Family: family));
         return new StatementScope(this);
     }
 
@@ -465,5 +466,6 @@ public enum RecordedKind : byte
 /// <param name="Holes">The converted nodes a <see cref="RecordedKind.Line"/>'s text stands for: the marker numbered n in the text is hole n (<see cref="EmitHole"/>); default when none.</param>
 /// <param name="Node">The converted statement of a <see cref="RecordedKind.Statement"/>.</param>
 /// <param name="Member">The converted member of a <see cref="RecordedKind.Member"/>.</param>
+/// <param name="Family">The construct family of the statement a <see cref="RecordedKind.BeginStatement"/> begins.</param>
 public readonly record struct RecordedOperation(RecordedKind Kind, string? Text = null, StatementSpan? Span = null, ImmutableArray<EmitNode> Holes = default,
-    EmitStmt? Node = null, EmitMember? Member = null);
+    EmitStmt? Node = null, EmitMember? Member = null, EmitFamily Family = EmitFamily.None);
