@@ -56,6 +56,7 @@ instance [System.Runtime]System.Nullable`1::.ctor(!0)void
 instance [System.Runtime]System.Nullable`1::GetValueOrDefault()!0
 instance [System.Runtime]System.Nullable`1::get_HasValue()bool
 instance [System.Runtime]System.Object::ToString()string
+static [System.Runtime]System.Object::ReferenceEquals(object,object)bool
 instance [System.Runtime]System.ParamArrayAttribute::.ctor()void
 instance [System.Runtime]System.ReadOnlySpan`1::.ctor(!0&)void
 instance [System.Runtime]System.ReadOnlySpan`1::.ctor(!0[])void

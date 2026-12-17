@@ -189,7 +189,9 @@ public static class CobolBool
     /// operand's length (the ALL side is positionless, rule 10).</summary>
     [GeneratedCodeCallable]
     public static string AndAll(string? concrete, string bits) => CombineAll(concrete, bits, And);
+    [GeneratedCodeCallable]
     public static string OrAll(string? concrete, string bits) => CombineAll(concrete, bits, Or);
+    [GeneratedCodeCallable]
     public static string XorAll(string? concrete, string bits) => CombineAll(concrete, bits, Xor);
 
     /// <summary>Equality against a figurative <c>ALL "bits"</c> operand: the pattern materializes to the
@@ -225,7 +227,9 @@ public static class CobolBool
     public static CobolBoolSized Xor(CobolBoolSized a, CobolBoolSized b) => new(Xor(a.Bits, b.Bits), System.Math.Max(a.ItemWidth, b.ItemWidth));
     [GeneratedCodeCallable]
     public static CobolBoolSized AndAll(CobolBoolSized concrete, string bits) => new(AndAll(concrete.Bits, bits), concrete.ItemWidth);
+    [GeneratedCodeCallable]
     public static CobolBoolSized OrAll(CobolBoolSized concrete, string bits) => new(OrAll(concrete.Bits, bits), concrete.ItemWidth);
+    [GeneratedCodeCallable]
     public static CobolBoolSized XorAll(CobolBoolSized concrete, string bits) => new(XorAll(concrete.Bits, bits), concrete.ItemWidth);
     [GeneratedCodeCallable]
     public static CobolBoolSized Not(CobolBoolSized a) => new(Not(a.Bits), a.ItemWidth);

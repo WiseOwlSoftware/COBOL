@@ -1178,7 +1178,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         else if (!n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)).SequenceEqual(signature.Value.Parameters))
             Report(n, $"B4: the lambda's parameters ({string.Join(", ", n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)))}) are not its delegate's ({string.Join(", ", signature.Value.Parameters)})");
         var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments,
-            lambdaReturn: signature?.Return, ooTypes: _ooTypes, functionScopes: _functionScopes);
+            open: _open, lambdaReturn: signature?.Return, ooTypes: _ooTypes, functionScopes: _functionScopes);
         // what the lambda reads of any environment in scope, its own or an enclosing one, is what is definitely assigned where it is made (C#: CS0165 at the lambda;
         // a lambda of an inner environment reads an outer one's variable)
         foreach (var captures in _environments.Values)

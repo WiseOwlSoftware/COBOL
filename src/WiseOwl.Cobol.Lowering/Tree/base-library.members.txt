@@ -84,3 +84,14 @@ static [System.Runtime]System.Int128::op_UnaryNegation(~[System.Runtime]System.I
 static [System.Runtime]System.UInt128::Parse(string)~[System.Runtime]System.UInt128
 # A precision argument the runtime takes as int? (CobolExact.From, FromWide, FromDec) is the nullable's constructor of the value (Emit/NumNodes.cs).
 instance [System.Runtime]System.Nullable`1::.ctor(!0)void
+# The conditions (Emit/ConditionNodes.cs; the Conditions and ConditionNames families): a scaled comparison beside an Int128 is Int128's operator method over both sides widened,
+# the SDIDI's sign test is Int128.Sign of its significand, a standard float's sign bit is Double.IsNegative, and object references are equal when ReferenceEquals says so (§2023:8.8.4.2.15).
+static [System.Runtime]System.Int128::op_Equality(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static [System.Runtime]System.Int128::op_Inequality(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static [System.Runtime]System.Int128::op_LessThan(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static [System.Runtime]System.Int128::op_LessThanOrEqual(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static [System.Runtime]System.Int128::op_GreaterThan(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static [System.Runtime]System.Int128::op_GreaterThanOrEqual(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static [System.Runtime]System.Int128::Sign(~[System.Runtime]System.Int128)i4
+static [System.Runtime]System.Double::IsNegative(r8)bool
+static [System.Runtime]System.Object::ReferenceEquals(object,object)bool

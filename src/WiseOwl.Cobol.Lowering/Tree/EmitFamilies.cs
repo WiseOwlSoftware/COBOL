@@ -84,7 +84,7 @@ public static class EmitFamilies
         Unit(EmitFamily.BinaryPackedData, "binary and packed-decimal data items", S("Emit/NumNodes.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.FloatingData, "floating-point data items").At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.NationalAndBooleanData, "national, boolean and bit data items", S("DataDivision/BitImageCodec.cs"), S("Emit/BooleanRenderer.cs")),
-        Unit(EmitFamily.ConditionNames, "condition-names"),
+        Unit(EmitFamily.ConditionNames, "condition-names", S("Emit/MembershipRenderer.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")),
         Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives"),
         Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("ExceptionSelectionEmitter.cs")),
@@ -158,7 +158,7 @@ public static class EmitFamilies
         Row(EmitFamily.Locale, "the SET LOCALE statement", [typeof(BoundSetLocale), typeof(BoundSaveLocale)]),
         Row(EmitFamily.BinderResidue, "a statement the binder refused or deferred", [typeof(BoundUnsupported), typeof(BoundDeferredToExpansion), typeof(BoundRejected)]),
 
-        Unit(EmitFamily.Conditions, "conditions", S("Emit/ConditionRenderer.cs")),
+        Unit(EmitFamily.Conditions, "conditions", S("Emit/ConditionRenderer.cs"), S("Emit/ClassConditionRenderer.cs"), S("Emit/ConditionNodes.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.IntrinsicFunctions, "intrinsic functions", S("Emit/IntrinsicRenderer.cs"), S("Emit/IntrinsicCarrierBodies.cs")),
         Unit(EmitFamily.PlaceAccess, "data place access",
             S("Roslyn/PlaceRenderer.cs"), S("Roslyn/ReceiverContext.cs"), S("Roslyn/PlaceIdentification.cs"), S("Emit/OperandText.cs"), S("Emit/SendingRef.cs"),

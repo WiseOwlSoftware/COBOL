@@ -66,9 +66,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     private static bool IsAtom(EmitExpr expression, string text) => expression switch
     {
         Constant c => !IsNegativeNumber(c.Value),
-        // a call of an operator method that prints as an infix or prefix arithmetic operator (Int128's + - * and unary -) is no atom
+        // a call of an operator method that prints as an infix or prefix operator (Int128's + - * and unary -, a comparison) is no atom
         Call { Target.Definition.Role: MethodRole.Operator, Receiver: null } call when ArithmeticSymbol(call.Target.Definition.Name) is not null
-            || call.Target.Definition.Name == "op_UnaryNegation" => false,
+            || EqualitySymbol(call.Target.Definition.Name) is not null || call.Target.Definition.Name == "op_UnaryNegation" => false,
         DefaultValue or Load or Call or New or NewArray or ArrayInit or SpanInit or ObjectInit or ArrayLength => true,
         UnconvertedExpr => IsPrimaryText(text),
         _ => false,
@@ -217,8 +217,8 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// <summary>A call of a local function (kb/Work PB6907): its name and every argument, each at its parameter's typed target.</summary>
     string IEmitExprVisitor<string>.Visit(LocalFunctionCall n) => $"{n.Function.Name}({string.Join(", ", n.Args.Select(Target))})";
 
-    /// <summary>The C# symbol of an equality operator method of <c>string</c>, or null.</summary>
-    private static string? EqualitySymbol(string name) => name switch { "op_Equality" => "==", "op_Inequality" => "!=", _ => null };
+    /// <summary>The C# symbol of an equality or comparison operator method of <c>string</c> or <c>Int128</c> (the condition families' scaled comparisons), or null.</summary>
+    private static string? EqualitySymbol(string name) => name switch { "op_Equality" => "==", "op_Inequality" => "!=", "op_LessThan" => "<", "op_LessThanOrEqual" => "<=", "op_GreaterThan" => ">", "op_GreaterThanOrEqual" => ">=", _ => null };
 
     /// <summary>The C# symbol of an arithmetic operator method of <c>Int128</c>, or null.</summary>
     private static string? ArithmeticSymbol(string name) => name switch { "op_Addition" => "+", "op_Subtraction" => "-", "op_Multiply" => "*", _ => null };
