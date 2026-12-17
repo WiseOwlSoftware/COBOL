@@ -229,14 +229,26 @@ internal static class EmitDeclarationChecker
         return false;
     }
 
-    /// <summary>Whether the class <paramref name="type"/> derives from <paramref name="ancestor"/> (a covariant return, D23): a module class through its base chain, a runtime class by
-    /// the runtime's metadata; null where the answer lies in a class the module only names (<see cref="IsProperBase"/>).</summary>
-    internal static bool? DerivesFrom(Dictionary<string, TypeDecl> types, EmitType type, EmitType ancestor) => type switch
+    /// <summary>⛔ Whether a value of <paramref name="type"/> converts to <paramref name="target"/> by an implicit reference conversion (a covariant return, D23; ECMA-334 clause
+    /// 10.2.8): to <c>object</c>; a class to a base class or to an interface it or a base implements; an interface to an interface it inherits; a runtime type by the runtime's
+    /// metadata. Null where the answer lies in a type the module only names (an OO class or interface of another assembly, EmitModule.OoTypes).</summary>
+    internal static bool? ConvertsByReference(Dictionary<string, TypeDecl> types, EmitType type, EmitType target)
     {
-        ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) ? IsProperBase(types, decl, ancestor) : null,
-        RuntimeType r => ancestor is RuntimeType a && RuntimeClassMembers.DerivesFrom(r.Type, a.Type),
-        _ => false,
-    };
+        if (EmitTypeText.Same(type, target) || EmitTypeText.Is(target, Primitive.Object)) return true;
+        if (type is RuntimeType r) return target is RuntimeType t && RuntimeClassMembers.ConvertsByReference(r.Type, t.Type);
+        if (type is not ModuleType m) return false;
+        bool unknown = false;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        bool Reaches(EmitType at)
+        {
+            if (EmitTypeText.Same(at, target)) return true;
+            if (at is RuntimeType runtime) return target is RuntimeType t && RuntimeClassMembers.ConvertsByReference(runtime.Type, t.Type);
+            if (at is not ModuleType module || !seen.Add(module.QualifiedName)) return false;
+            if (!types.TryGetValue(module.QualifiedName, out var decl)) { unknown = true; return false; }
+            return decl.Interfaces.Any(Reaches) || (decl.BaseType is { } up && Reaches(up));
+        }
+        return Reaches(m) ? true : unknown ? null : false;
+    }
 
     /// <summary>The access of the virtual, non-final method <paramref name="method"/> names, as an override states it (<see cref="Overridable.Access"/> null when it names no method
     /// that may be overridden): a module class's virtual slot or override, or a runtime class's virtual member (a runtime <c>protected internal</c> member is overridden as
@@ -590,8 +602,8 @@ internal static class EmitDeclarationChecker
             // a class the module only names (EmitModule.OoTypes) answers none of these here: Roslyn reads it, and the IL printer refuses a module that names one
             bool? isBase = IsProperBase(types, type, overridden.DeclaringType);
             if (isBase == false) { Report(member, where, $"D23: the override '{name}' names a method of {EmitTypeText.Format(overridden.DeclaringType)}, which is no base class of {qualified}"); return; }
-            if (!EmitTypeText.Same(returns, overridden.ReturnType) && DerivesFrom(types, returns, overridden.ReturnType) == false)
-                Report(member, where, $"D23: the override '{name}' returns {EmitTypeText.Format(returns)}, neither {EmitTypeText.Format(overridden.ReturnType)} nor a class derived from it (CS0508)");
+            if (ConvertsByReference(types, returns, overridden.ReturnType) == false)
+                Report(member, where, $"D23: the override '{name}' returns {EmitTypeText.Format(returns)}, which converts to {EmitTypeText.Format(overridden.ReturnType)} by no implicit reference conversion (CS0508)");
             var overridable = OverridableAccess(types, overridden);
             if (!overridable.Known) return;
             if (overridable.Access is not { } access) Report(member, where, $"D23: the override '{name}' names {EmitTypeText.Format(overridden.DeclaringType)}.{overridden.Name}, which is no virtual method that may be overridden (CS0506, CS0239)");

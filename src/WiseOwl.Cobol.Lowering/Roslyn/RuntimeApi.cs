@@ -2954,7 +2954,7 @@ internal static class RuntimeApi
 
     // ── The module's one registration member (DESIGN-external-repository §4.5, §11.2). It states the
     //    versions this compiler's runtime declares, as compiled against, as the module's repository record does
-    //    (RepositoryAttributeRenderer.ModuleRecord), so the run unit a module joins can refuse it when its
+    //    (RepositoryAttributes.ModuleAttribute), so the run unit a module joins can refuse it when its
     //    runtime major or call ABI differs (RuntimeAbi.Skew). ──
 
     /// <summary>The body of a module's <c>EnsureRegistered()</c>: <c>ProgramRegistry.RegisterModule(registrar,

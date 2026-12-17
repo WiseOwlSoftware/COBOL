@@ -659,20 +659,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         ? f.Stack.BaseCallReach(f.Position, m.RosterKey, m.IsFactory) is not null
         : m.OverrideOf is not null;
 
-    /// <summary>The C# modifiers of a method slot (D7's TOTAL modifier table, the OVERRIDE/FINAL wave): virtual by default (§2023:9.3.6
-    /// runtime-class dispatch); an override emits <c>override</c>, <c>sealed override</c> when it is FINAL and the class is not
-    /// already sealed; a FINAL root method (or ANY fresh slot in a FINAL class) emits NON-virtual, because a <c>virtual</c> member
-    /// inside a <c>sealed</c> class is Roslyn CS0549 on EMITTED code. COBOL never expresses C# <c>new</c>/hiding (SR4a), so the set
-    /// is total. Empty, or the modifiers followed by a space.</summary>
-    private string MethodModifiers(OoMethodSymbol m)
-    {
-        string modifier = Overrides(m)
-            ? (m.IsFinal && !m.Owner.IsFinal ? "sealed override" : "override")
-            : (m.IsFinal || m.Owner.IsFinal) ? ""
-            : "virtual";
-        return modifier.Length == 0 ? "" : modifier + " ";
-    }
-
     /// <summary>⛔ THE CLASS INTERFACES OF A CARRIED CLASS: the type of every reference to the class that admits a
     /// subclass (<see cref="ObjectRefDescriptor.ClrTypeName"/>), implemented by the class and by every copy of it, so an object of
     /// a class that carries it as a copy is an object of it (§2023:9.3.9). The instance interface declares every method of the
@@ -1363,10 +1349,17 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     private void EmitMethod(BoundProgram bound, OoMethodSymbol m, BoundMethod boundMethod, DataEmitter fields, CodeWriter w, MethodRecord? record,
         string? superTarget = null)
     {
-        var (retType, sig) = OoSignatureOf(m, record);
-        EmitMethodRecord(record, w);
         string name = superTarget ?? m.ClrName;
-        string mods = superTarget is null ? MethodModifiers(m) : "";
+        // The method's declaration (kb/Work PB7251 wave D): the one method ABI's signature (OoSignatureNodes), its slot in the type (SlotOf; a SUPER target is a direct,
+        // non-virtual method), and with the method's repository record its attributes (DESIGN-external-repository §6.2).
+        var (slot, overridden) = superTarget is null ? SlotOf(m) : (MethodSlot.Direct, (MethodRef?)null);
+        MethodDecl Declared(EmitBuilder b, Block body)
+        {
+            using var unitFamily = b.Family(EmitFamily.ObjectOrientedUnits);
+            var (returns, nullability) = OoSignatureNodes.Return(m);
+            return OoSignatureNodes.WithRecord(b, b.Stamp(new MethodDecl(name, OoSignatureNodes.Parameters(b, m, record), returns, nullability, false, Visibility.Public, body, []))
+                with { Slot = slot, Overridden = overridden }, record);
+        }
         if (m.PropertySubject is { } subject)
         {
             // A PROPERTY-clause-synthesized accessor (D-P1): a DIRECT field body — identical descriptions
@@ -1380,11 +1373,11 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // An accessor is a method activation too (§2023:14.9.23.4 GR7d) — its external-item check precedes its body.
             var checks = new EmitBuilder();
             using var family = checks.Family(EmitFamily.ObjectOrientedStatements);
-            string check = MethodExternalCheck(checks, m) is { } mx ? EmitHole.Text(mx) + "; " : "";
+            var accessor = ImmutableArray.CreateBuilder<EmitStmt>();
+            if (MethodExternalCheck(checks, m) is { } check) accessor.Add(checks.Do(check));
             if (m.Accessor == 'G')
-                w.Line(check.Length == 0
-                    ? $"public {mods}{retType} {name}() => {getExpr};   // PROPERTY {m.PropertyName} GET (§2023:13.18.42.4 GR1)"
-                    : $"public {mods}{retType} {name}() {{ {check}return {getExpr}; }}   // PROPERTY {m.PropertyName} GET (§2023:13.18.42.4 GR1)");
+                // PROPERTY GET (§2023:13.18.42.4 GR1): the subject's value
+                accessor.Add(checks.Return(checks.Text(getExpr, OoSignatureNodes.Return(m).Type)));
             else
             {
                 // The setter's one formal (§2023:11.7.3 SR7) crosses through the SAME signature builder as every
@@ -1394,12 +1387,15 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 // subject is the containing class's reference, so the store narrows it (GR22 e)).
                 string value = OoIsActiveClassFormal(m.Binding!.Formals[0].Item) ? $"({subject.EmitElementType()}){param}.Value" : $"{param}.Value";
                 string store = subjPlace is null ? $"{subject.ClrName} = {value};" : PlaceRenderer.Write(subjPlace, value);
-                w.Line($"public {mods}void {name}({sig}) {{ {check}{store} }}   // PROPERTY {m.PropertyName} SET (GR2)");
+                // PROPERTY SET (GR2): the subject receives the formal's value, through the subject's place (D4's text, a run of it)
+                var stored = w.OpenStatements();
+                w.Line(store);
+                accessor.Add(stored.Close());
             }
-            w.Line();
+            w.Member(Declared(checks, checks.Block(accessor.ToImmutable())));
             return;
         }
-        w.Line($"public {mods}{retType} {name}({sig})   // METHOD-ID {m.Name} (ISO §2023:11.7)");
+        // METHOD-ID (ISO §2023:11.7)
         {
             // The body is nodes of the object-oriented statements family (kb/Work PB7003). What the formals, the data pointers, the boundary values and the
             // statements still write as text stands in it as runs of that text: the per-activation data-pointer seeds and their restore, the storage of the
@@ -1770,9 +1766,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             ending.Add(b.Do(b.Call(RuntimeRefs.ModuleStack.Pop, Stack())));
             body.Add(b.Commented(b.Try(b.Block(activation.ToImmutable()), [], b.Block(ending.ToImmutable())),
                 "§2023:15.65.4 — the activation ends with the method, and its frame's facts with it (kb/Work PB6294)", CommentPlacement.OwnLine));
-            w.Node(b.Block(body.ToImmutable()));
+            w.Member(Declared(b, b.Block(body.ToImmutable())));
         }
-        w.Line();
     }
 
     /// <summary>The method activation's §2023:14.8.4 external-item check (§2023:14.9.23.4 GR7d): the containing
@@ -1789,39 +1784,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         return b.Call(describe, null,
             b.MethodGroup(new MethodRef(half, "__DescribeExternals", [Int], Void, isStatic: true, genericArity: 0), describe.ParameterTypes[0]),
             b.Constant(Int, m.Checking.ExternalCheckMask));
-    }
-
-    /// <summary>The C# (return-type, parameter-list) of a method or prototype — ONE builder shared by class
-    /// method emission, interface member emission, and the covariant adapters, so the three can never drift
-    /// (the same reasoning as the ONE pair-mode relation, <c>OoConformance.SignatureDifference</c>). With the method's
-    /// repository <paramref name="record"/> each formal's attributes sit on its CARRIER, the triple's first parameter, the
-    /// one that names the formal; the area, the omitted flag and the trailing receiver length carry nothing (DESIGN-external-
-    /// repository §2023:6.2 "Anchoring": each is a function of the formal's or the RETURNING item's description).</summary>
-    private static (string RetType, string Sig) OoSignatureOf(OoMethodSymbol m, MethodRecord? record)
-    {
-        string retType = OoReturnClrType(m);
-        var formals = m.Binding!.Formals;
-        if (record is not null && (record.Formals.Count != formals.Count || record.Formals.Where((r, i) => r.Position != formals[i].Position).Any()))
-            throw new InvalidOperationException($"OoEmitter: the record of '{m.SourceName}' does not state its formals by position");
-        var parameters = formals.Select((f, i) =>
-            $"{(record is null ? "" : RepositoryAttributeRenderer.FormalRecord(record.Formals[i]) + " ")}"
-            + $"ManagedPointer<{OoFormalCrossingType(f.Item)}> {f.ParamName}, CellPointer? {f.AreaParam}, bool {f.OmittedFlag}").ToList();
-        // ⛔ AN ANY LENGTH RETURNING ITEM'S LENGTH IS THE ACTIVATOR'S: §2023:13.18.2.4 GR1b makes n "the
-        // length of the corresponding … returning item of the activating runtime element", and a C# return value
-        // carries no receiver length, so the activator passes it as one trailing parameter — only for a method whose
-        // returning item needs it, so every other signature is unchanged.
-        if (OoReturnsAnyLength(m)) parameters.Add($"int {RetLenParam}");
-        return (retType, string.Join(", ", parameters));
-    }
-
-    /// <summary>A method's repository attributes, on the lines before its declaration: its <c>[CobolMethod]</c> and its
-    /// RETURNING item's <c>[return: CobolReturning, CobolDescription…]</c> (DESIGN-external-repository §6.2). Nothing without
-    /// a record (a module built with <c>--repository-update off</c>).</summary>
-    private static void EmitMethodRecord(MethodRecord? record, CodeWriter w)
-    {
-        if (record is null) return;
-        w.Line(RepositoryAttributeRenderer.MethodRecord(record));
-        if (record.Returning is { } returning) w.Line(RepositoryAttributeRenderer.ReturningRecord(returning));
     }
 
     /// <summary>⛔ THE C# RETURN TYPE OF A METHOD — <see cref="OoCrossingType"/> of its RETURNING item,
