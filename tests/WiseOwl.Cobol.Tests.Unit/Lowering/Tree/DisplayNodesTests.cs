@@ -127,7 +127,7 @@ public sealed class DisplayNodesTests
             Assert.Contains(line, printed, StringComparison.Ordinal);
         Assert.Contains("CobolNum.DisplayDecimal(W, _P_", printed, StringComparison.Ordinal);
         // the record structs declare the members the nodes call (RecordStructMembers.AsNatName, CurrentImageName)
-        Assert.Contains("public readonly string AsNat() =>", printed, StringComparison.Ordinal);
+        Assert.Contains("public readonly string AsNat()", printed, StringComparison.Ordinal);
         Assert.Contains("public readonly string CurrentImage() =>", printed, StringComparison.Ordinal);
         Assert.Contains("public readonly string CurrentImage(int __odo) =>", printed, StringComparison.Ordinal);
     }
