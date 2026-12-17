@@ -683,6 +683,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             throw new IlModelException($"{method.Name} takes {method.ParameterTypes.Length} argument(s) and the call passes {args.Length}");
         for (int i = 0; i < args.Length; i++)
         {
+            if (args[i] is OmittedArgument omitted) { EmitDefault(omitted, method.Defaults, i, method.Name); continue; }
             Emit(args[i]);
             if (method.IsParams && i == args.Length - 1 && args[i] is ArrayInit elements
                 && method.ParameterTypes[i] is GenericInstance { Definition: RuntimeType { Type.Name: "ReadOnlySpan`1" } span })
@@ -704,7 +705,11 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             _il.Emit(IlOp.Ldloc, temp);
             return default;
         }
-        foreach (EmitExpr arg in n.Args) Emit(arg);
+        for (int i = 0; i < n.Args.Length; i++)
+        {
+            if (n.Args[i] is OmittedArgument omitted) EmitDefault(omitted, n.Ctor.Defaults, i, "the constructor of " + n.Ctor.DeclaringType);
+            else Emit(n.Args[i]);
+        }
         _il.Emit(IlOp.Newobj, _refs.Constructor(n.Ctor));
         return default;
     }
@@ -743,6 +748,18 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     /// <summary>A call of a local function, refused with its declaration (<see cref="Visit(LocalFunctionDecl)"/>).</summary>
     public Unit Visit(LocalFunctionCall n) => throw Unprinted(n);
+
+    /// <summary>The declared default of the parameter at <paramref name="position"/>, which C# passes for an argument left out (ECMA-335 II.22.9 holds it in metadata; rule B17).</summary>
+    private void EmitDefault(OmittedArgument omitted, ImmutableArray<ParameterDefault> defaults, int position, string callee)
+    {
+        var declared = (defaults.IsDefaultOrEmpty ? null : defaults.FirstOrDefault(d => d.Position == position))
+            ?? throw new IlModelException($"argument {position + 1} of {callee} is omitted, and its parameter declares no default");
+        if (declared.Value is null) Visit(new DefaultValue(omitted.ParameterType));
+        else EmitConstant(omitted.ParameterType, declared.Value);
+    }
+
+    /// <summary>An omitted argument is pushed by its call (<see cref="Arguments"/>), which reads the parameter's default; anywhere else it is a defect of the tree (rule B17).</summary>
+    public Unit Visit(OmittedArgument n) => throw new IlModelException("an omitted argument stands outside a call's argument list (rule B17)");
 
     public Unit Visit(ObjectInit n)
     {

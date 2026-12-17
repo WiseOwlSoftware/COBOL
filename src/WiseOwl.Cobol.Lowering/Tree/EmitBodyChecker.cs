@@ -777,24 +777,32 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         ModuleMethod(n, method);
         ReadOnlyThisCall(n, method, n.Receiver);
         if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
-        Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams);
+        Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams, method.Defaults);
         return n.Type;
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(New n)
     {
         ModuleCtor(n, n.Ctor);
-        Arguments(n, "constructor of " + T(n.Ctor.DeclaringType), n.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(n.Ctor.DeclaringType), [], n.Args, n.Ctor.IsParams);
+        Arguments(n, "constructor of " + T(n.Ctor.DeclaringType), n.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(n.Ctor.DeclaringType), [], n.Args, n.Ctor.IsParams, n.Ctor.Defaults);
         return n.Type;
     }
 
     /// <summary>Each argument's type equals its parameter's, a by-ref parameter taking a by-ref argument of the same element (an <c>in</c> parameter also takes a <c>ref</c>).</summary>
-    private void Arguments(EmitNode node, string callee, ImmutableArray<EmitType> parameters, ImmutableArray<EmitType> typeArgs, ImmutableArray<EmitType> methodArgs, ImmutableArray<EmitExpr> args, bool isParams)
+    private void Arguments(EmitNode node, string callee, ImmutableArray<EmitType> parameters, ImmutableArray<EmitType> typeArgs, ImmutableArray<EmitType> methodArgs, ImmutableArray<EmitExpr> args, bool isParams,
+        ImmutableArray<ParameterDefault> defaults = default)
     {
         if (parameters.Length != args.Length) { Report(node, $"'{callee}' takes {parameters.Length} argument(s), {args.Length} given"); foreach (var a in args) Value(a); return; }
         for (int i = 0; i < args.Length; i++)
         {
             var expected = EmitTypeText.Substitute(parameters[i], typeArgs, methodArgs);
+            if (args[i] is OmittedArgument omitted)
+            {
+                // B17: an omitted argument passes its parameter's declared default, so the parameter has one, and the node states the parameter's type
+                if (defaults.IsDefaultOrEmpty || !defaults.Any(d => d.Position == i)) Report(omitted, $"B17: argument {i + 1} of '{callee}' is omitted, and its parameter declares no default");
+                if (!EmitTypeText.Same(omitted.ParameterType, expected)) Report(omitted, $"B17: the omitted argument {i + 1} of '{callee}' states {T(omitted.ParameterType)}, the parameter is {T(expected)}");
+                continue;
+            }
             if (isParams && i == args.Length - 1 && args[i] is ArrayInit expanded)
             {
                 // B3: the expanded form of a params call: the elements of the last parameter's element type
@@ -833,8 +841,16 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
+    /// <summary>B17: an omitted argument is no value of its own; <see cref="Arguments"/> takes it where it stands as an argument of a call, and anywhere else it is refused.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(OmittedArgument n)
+    {
+        Report(n, "B17: an omitted argument stands only as an argument of a call whose parameter declares a default");
+        return n.Type;
+    }
+
     /// <summary>A collection expression read as a span: each element is a value of the element type (B10, kb/Work PB6912: constants of a primitive integral type in the published record's layout
     /// arguments, whose elements the C# compiler keeps in static data; any value of the element type where the elements are computed, the intrinsic functions' variadic lists, which it keeps on the stack).</summary>
+
     EmitType IEmitExprVisitor<EmitType>.Visit(SpanInit n)
     {
         foreach (var element in n.Elements) Same(element, TargetValue(element), n.Element, "B10: a span element");

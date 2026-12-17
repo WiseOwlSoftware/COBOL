@@ -101,6 +101,12 @@ public sealed class EmitBuilder
     public New New(CtorRef ctor, params ImmutableArray<EmitExpr> args) => new(ctor, args) { Origin = Current };
     /// <summary>A new array.</summary>
     public NewArray NewArray(EmitType element, EmitExpr length) => new(element, length) { Origin = Current };
+    /// <summary>The argument at <paramref name="position"/> of a call of <paramref name="target"/>, left out so its parameter's declared default is passed (<see cref="OmittedArgument"/>, rule B17).</summary>
+    public OmittedArgument Omitted(MethodTarget target, int position) =>
+        new(EmitTypeText.Substitute(target.Definition.ParameterTypes[position], EmitTypeText.ArgumentsOf(target.Definition.DeclaringType), target.TypeArguments)) { Origin = Current };
+    /// <summary>The argument at <paramref name="position"/> of a construction by <paramref name="ctor"/>, left out so its parameter's declared default is passed (<see cref="OmittedArgument"/>, rule B17).</summary>
+    public OmittedArgument Omitted(CtorRef ctor, int position) =>
+        new(EmitTypeText.Substitute(ctor.ParameterTypes[position], EmitTypeText.ArgumentsOf(ctor.DeclaringType), [])) { Origin = Current };
     /// <summary>An array of its elements.</summary>
     public SpanInit SpanInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
 

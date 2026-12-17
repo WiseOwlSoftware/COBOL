@@ -50,6 +50,20 @@ public sealed class RuntimeRefsPrinterTests
         Assert.Equal("CobolString.Store(v, w, false, '0')", Print(padded));
     }
 
+    /// <summary>An omitted argument (rule B17) is left out of the list, and C# then requires every later argument passed to be named (ECMA-334 12.6.2.2): the alternate key's
+    /// suppress value after the collation it leaves out, and the trailing ones dropped.</summary>
+    [Fact]
+    public void AnOmittedArgument_IsLeftOut_AndEveryLaterArgumentPassedIsNamed()
+    {
+        var b = Builder(out var family);
+        using var scope = family;
+        var add = RuntimeRefs.CobolFile.AddAlternateKey;
+        var suppressed = b.Call(add, null, Name(b, "f", Str), Name(b, "k", add.ParameterTypes[1]), b.Constant(Bool, true), b.Omitted(add, 3), Name(b, "s", Str));
+        Assert.Equal("global::WiseOwl.Cobol.Runtime.IO.CobolFile.AddAlternateKey(f, k, true, suppress: s)", Print(suppressed));
+        var plain = b.Call(add, null, Name(b, "f", Str), Name(b, "k", add.ParameterTypes[1]), b.Constant(Bool, false), b.Omitted(add, 3), b.Omitted(add, 4));
+        Assert.Equal("global::WiseOwl.Cobol.Runtime.IO.CobolFile.AddAlternateKey(f, k, false)", Print(plain));
+    }
+
     [Fact]
     public void AnInstanceMethod_OnAStructReceiverStatedAsItsAddress_PrintsTheReceiverPlace()
     {

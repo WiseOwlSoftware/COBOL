@@ -338,7 +338,6 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var b = FileDoors.Builder(ctx);
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = wr.File;
-        string name = FileKeyExpr(file);
         var key = FileDoors.Key(ctx, b, file);
         if (wr.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
         debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
@@ -371,16 +370,12 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var write = RuntimeRefs.CobolFile.WriteShared;
         var types = write.Definition.ParameterTypes;
         string? extents = RecordAreaImage.SendExtents(wr.Record);
-        if (extents is null)
-            w.Node(b.LocalDecl(st, b.Call(write, null, key, FileDoors.Image(b, wimg), FileDoors.Number(b, lenArg),
-                FileDoors.EnumArg(b, write, 3, FileDoors.Lock(wr.Lock)), FileDoors.EnumArg(b, write, 4, FileDoors.RetryKindOf(wr.Retry)), FileDoors.Amount(b, retryAmount),
-                FileDoors.Expr(b, seqIo.Registration.LinageArg(file), types[6]), b.Default(types[7]), b.Constant(types[8], null),
-                b.Constant(types[9], false), b.Constant(types[10], RecordFormat.BySelectWhen))));
-        else
-            // ⛔ A record with an extent table names it by `areaExtents:` after the skipped WriteAdvance default: a call whose argument list leaves a gap before a named argument makes Roslyn
-            // keep that argument in a temporary, so the IL's locals are the call text's own; the tree has no named argument, so the call is the door's text.
-            w.Node(b.LocalDecl(st, FileDoors.Expr(b, RuntimeApi.FileWriteShared(name, wimg, lenArg, SequentialIoEmitter.RuntimeRecordLock(wr.Lock), seqIo.RenderRetry(wr.Retry).Kind, retryAmount,
-                seqIo.Registration.LinageArg(file), areaExtents: extents), Str)));
+        // A keyed WRITE has no ADVANCING phrase, so the call leaves `advance` out: a record with an extent table passes `areaExtents` after the omitted argument, by name
+        // (OmittedArgument), and one without leaves both to their defaults.
+        w.Node(b.LocalDecl(st, b.Call(write, null, key, FileDoors.Image(b, wimg), FileDoors.Number(b, lenArg),
+            FileDoors.EnumArg(b, write, 3, FileDoors.Lock(wr.Lock)), FileDoors.EnumArg(b, write, 4, FileDoors.RetryKindOf(wr.Retry)), FileDoors.Amount(b, retryAmount),
+            FileDoors.Expr(b, seqIo.Registration.LinageArg(file), types[6]), b.Omitted(write, 7), extents is null ? b.Omitted(write, 8) : FileDoors.Expr(b, extents, types[8]),
+            b.Omitted(write, 9), b.Omitted(write, 10))));
         seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg);
         // §2023:14.9.51.4 GR29a/GR30 — sequential access (incl. EXTEND): the released RRN is MOVEd into the RELATIVE KEY
         // item during execution of the WRITE.

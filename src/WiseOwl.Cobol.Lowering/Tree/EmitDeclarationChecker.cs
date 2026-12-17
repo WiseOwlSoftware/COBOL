@@ -61,6 +61,7 @@ internal static class EmitDeclarationChecker
         new("B14", "the temporary that holds a value (a ValuePlace) is used other than by its read-only address: it is loaded, stored to, or taken by ref or out", "CS0131, CS1510", "none: IL spills the value to a local of its own, whose writes no reader sees"),
         new("B15", "a local function is declared twice, two of one block share a name, or its name is no C# identifier; a call names one no enclosing block declares, or not by its declared name and return; its body reads a local of the enclosing body declared after it, or uses this of a record struct; or a call stands where a local its callee reads, directly or through the local functions it calls, is not definitely assigned", "CS0128, CS1002, CS0103, CS0841, CS1673, CS0165", "none: Roslyn lowers a local function to a method of its type and its captures to a display class, which the IL printers do not reproduce: they refuse the node"),
         new("B16", "a var pattern (VarPattern) has no designation, or stands other than as the whole pattern of a pattern test (IsPattern): inside a conjunction, a disjunction, a property subpattern or a switch arm (kb/Work PB7244)", "CS0103", "none: Roslyn stores the subject into the designation's local, stloc, and the always-true test drops its branch, as the IL printer does"),
+        new("B17", "an omitted argument (OmittedArgument) stands other than as an argument of a call or construction, or its parameter declares no default, or it states a type other than the parameter's", "CS7036, CS1503", "II.22.9 (the parameter's default is a Constant row of its Param, which the caller pushes: the callee has none of its own)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -100,11 +101,11 @@ internal static class EmitDeclarationChecker
         ["MethodRef.IsStatic"] = "B1 B5",
         ["MethodRef.GenericArity"] = "none: the call's own check (type arguments given as the arity states), not a declaration rule",
         ["MethodRef.Role"] = "none: presentation for the C# printer (accessor, init accessor, operator); no declaration states it",
-        ["MethodRef.Defaults"] = "none: the runtime metadata's optional parameters; the call states every argument and the printer drops the defaults",
+        ["MethodRef.Defaults"] = "B17",
         ["MethodRef.IsParams"] = "B3",
         ["CtorRef.DeclaringType"] = "B1",
         ["CtorRef.ParameterTypes"] = "B1 B3",
-        ["CtorRef.Defaults"] = "none: the runtime metadata's optional parameters; the call states every argument and the printer drops the defaults",
+        ["CtorRef.Defaults"] = "B17",
         ["CtorRef.IsParams"] = "B3",
         ["FieldDecl.Visibility"] = "D14",
         ["FieldDecl.Attributes"] = "D15",
