@@ -110,8 +110,8 @@ public sealed class AdmissionTests
     [Fact]
     public void ARealLoweredProgram_IsDeclined_ByTheEmitterThatStillWritesItsText()
     {
-        // an ACCEPT is a statement whose emitter still writes its text (the family waits to be converted)
-        EmitModule module = EmitTreeLoweringTests.Lowered(EmitTreeLoweringTests.Source.Replace("ADD 1 TO N.", "ACCEPT N."));
+        // a CALL is a statement whose emitter still writes its text (the family waits to be converted)
+        EmitModule module = EmitTreeLoweringTests.Lowered(EmitTreeLoweringTests.Source.Replace("ADD 1 TO N.", "CALL \"SUBPROG\"."));
         // auto stops at the first decline: the module header's unit, an empty block of the program shell, a family still unconverted
         AdmissionResult first = Admission.Decide(module, AdmissionPolicy.Auto);
         Assert.False(first.Admitted);
@@ -119,7 +119,7 @@ public sealed class AdmissionTests
         // explicit reports every decline, among them each emitter that still records text
         AdmissionResult every = Admission.Decide(module, AdmissionPolicy.Explicit);
         Assert.False(every.Admitted);
-        Assert.Contains(every.Reasons, r => r.Site is not null && Regex.IsMatch(r.Site, @"^WiseOwl\.Cobol\.Lowering/\w+\.cs#\w+$")
+        Assert.Contains(every.Reasons, r => r.Site is not null && Regex.IsMatch(r.Site, @"^WiseOwl\.Cobol\.Lowering/(\w+/)*[\w.]+\.cs#\w+$")
             && r.Text.Contains("raw C# text", StringComparison.Ordinal));
     }
 }

@@ -74,7 +74,7 @@ internal static class CilRefusalWitnesses
         R("raccept", 2023, Program("RACCEPT", "", "    ACCEPT N."), "ACCEPT"),
         R("rsubtract", 2023, Program("RSUBTRACT", "", "    SUBTRACT 1 FROM N."), "SUBTRACT", PlaceAccess),
         R("rexitprogram", 2023, Program("REXITPROGRAM", "", "    EXIT PROGRAM."), "EXIT PROGRAM"),
-        R("rif", 2023, Program("RIF", "", "    IF N = 1 DISPLAY \"x\" END-IF."), "IF (its condition is text until the conditions family builds nodes)", Conditions),
+        R("rif", 2023, Program("RIF", "", "    IF N = 1 DISPLAY \"x\" END-IF."), "IF (its condition reads N through the place text until place access converts)", PlaceAccess),
         R("rperform", 2023, Program("RPERFORM", "", "    PERFORM 2 TIMES\n        DISPLAY \"x\"\n    END-PERFORM."), "an inline PERFORM"),
         R("ralter", 85, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
@@ -95,7 +95,7 @@ internal static class CilRefusalWitnesses
         R("rset", 2023, Program("RSET", "", "    SET SW1 TO ON.",
             "ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    SWITCH-1 IS SW1 ON STATUS IS SW1-ON."),
             "SET of a switch"),
-        R("rinspect", 2023, Program("RINSPECT", "01 K PIC 9(3) VALUE 0.", "    INSPECT N TALLYING K FOR ALL \"1\"."), "INSPECT TALLYING into a counter (the counter store is the arithmetic emitter's raw text until it converts)", Unconverted),
+        R("rinspect", 2023, Program("RINSPECT", "01 K PIC 9(3) VALUE 0.", "    INSPECT N TALLYING K FOR ALL \"1\"."), "INSPECT TALLYING into a counter (the counter is read and stored through the place text until place access converts)", PlaceAccess),
         R("rpointer", 2023, Program("RPOINTER", "01 P USAGE POINTER.", "    SET P TO NULL."), "SET of a pointer", PointersAndAllocation),
         R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is refused at admission, before any statement)", ExceptionStatements),
         R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE"),

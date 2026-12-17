@@ -227,8 +227,11 @@ public sealed class CobolTimingTests
                 _ => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Double),
             };
             Assert.Equal(domain, method.ParameterTypes[0]);   // the overload of the value's own domain
-            // the emitter narrows nothing: the value reaches the call widened (the scaled lane's long) or as it is, never through a narrowing conversion
-            Assert.DoesNotContain(call.Args, argument => argument is WiseOwl.Cobol.Lowering.Tree.Conversion { Kind: not WiseOwl.Cobol.Lowering.Tree.ConversionKind.NumericWiden });
+            // the emitter narrows nothing: the value reaches the call widened (the scaled lane's long, through a primitive widening or Int128's implicit operator) or as it
+            // is, never through a narrowing conversion (a checked or unchecked numeric narrowing, or a type's explicit operator)
+            Assert.DoesNotContain(call.Args, argument => argument is WiseOwl.Cobol.Lowering.Tree.Conversion c
+                && !(c.Kind == WiseOwl.Cobol.Lowering.Tree.ConversionKind.NumericWiden
+                     || c is { Kind: WiseOwl.Cobol.Lowering.Tree.ConversionKind.UserDefined, UserMethod.Name: "op_Implicit" }));
         }
     }
 
