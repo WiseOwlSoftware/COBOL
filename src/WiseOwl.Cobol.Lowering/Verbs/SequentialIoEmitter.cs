@@ -603,9 +603,6 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         if (RecordAreaStore.TryFileStatus(tree, file, place, item, out var node)) return node;
         // Same image-capability rule as every other group receiver (DESIGN §14.4): only a VARIABLE-LENGTH group or a group with a pointer/object-class leaf stays loud (§1.4).
         if (item.IsGroup && place is not RedefViewPlace && !item.IsImageCapable) return LoudStmt(b, TierCIsland.Reason(item, "FILE STATUS into group"));
-        // A place PlaceTree states no store for (a level-66 RENAMES alias, whose store distributes into the leaves it spans) enters through the input-output statements' door
-        // until PlaceTree states it.
-        var status = AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolFile.Status, null, UseTierEmitter.FileKey(b, file, tree.Self)), item.Pic?.Length ?? item.ImageWidth, justified: false);
-        return b.Block(FileDoors.RefusedStore(ctx.Writer, b, place, status));
+        throw new InvalidOperationException($"no store of the I-O status of '{file.CobolName}' into its FILE STATUS item '{item.CobolName}' ({place.GetType().Name}) is stated as nodes");
     }
 }

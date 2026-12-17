@@ -989,6 +989,24 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:9.1.13.6 GR5, §2023:14.9.49.4 GR6a", "U35\nA35\n");
 
+    /// <summary>A store through a level-66 RENAMES THROUGH alias. AL is an alphanumeric group item over A and B (§2023:13.18.45.4 GR2), so MOVE "HELLO" TO AL is a group move
+    /// that fills the five positions A and B occupy (§2023:14.9.25.4 GR4): A holds <c>HE</c> and B <c>LLO</c>: <c>HE/LLO</c>.</summary>
+    public static readonly CilWitnessProgram RenamesStore = new("renstore", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. RENSTORE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 R.
+            05 A PIC X(2).
+            05 B PIC X(3).
+        66 AL RENAMES A THRU B.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            MOVE "HELLO" TO AL.
+            DISPLAY A "/" B.
+            STOP RUN.
+        """), "§2023:13.18.45.4 GR2, §2023:14.9.25.4 GR4", "HE/LLO\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -1002,5 +1020,5 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext, SequentialFile, IndexedAlternateKey, FileUseProcedure];
+         RaiseDeclarative, RaiseResumeNext, SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore];
 }
