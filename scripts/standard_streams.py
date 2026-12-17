@@ -18,7 +18,7 @@ sits IN THE PROGRAM by the owner's direction: "this would work if the
 compiler startup (plus likely test cases) set the console output encoding to UTF-8"; the environment variable alone does
 not do it. Measured: PYTHONIOENCODING=cp1252 beats PYTHONUTF8=1 for the standard streams, and a hand run from a shell
 carries neither, so only a call in the program holds whatever the launcher sets. The launchers that set PYTHONUTF8 or
-PYTHONIOENCODING for a child (tests/_shared/PythonInstrument.cs, scripts/self_tests.py, orchestrate.ps1's
+PYTHONIOENCODING for a child (tests/_shared/PythonInstrument.cs, orchestrate.ps1's
 Start-PyBackground) keep doing so, as "plus likely test cases" asks.
 
 THE RULE (--check), over every tracked .py file under live_tools.ROOTS:

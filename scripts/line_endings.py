@@ -41,8 +41,7 @@ and a conformance fixture whose lone CRs are its subject.
 rule stays; but a file already on main was checked when it landed, and the sweep read all 35,241 tracked files in every
 gate (13.2 s measured). So the rule is applied to two populations:
   THE CHANGE   `--check --base B --tree T`, handed a change's cut point and measured tree (run by hand; no gate runs
-               it). It reads the paths T changes against B (`lane_classification.changed`, the listing the
-               gate's lane is classified from) plus every tracked file the checkout has modified and every untracked file
+               it). It reads the paths T changes against B (`changed`) plus every tracked file the checkout has modified and every untracked file
                git does not ignore (`git ls-files -m -o --exclude-standard`): a CRLF rewrite of an unchanged file cleans
                to the base's blob under `eol=lf`, so no tree diff names it, while its size differs from the index's
                record, which `-m` trusts. ATTRIBUTES, INDEX and WORKING TREE read those paths; WRITERS parses only the
@@ -76,7 +75,6 @@ import tokenize
 from dataclasses import dataclass
 from pathlib import Path
 
-import lane_classification  # this directory's: `changed`, THE listing of what a change changes (the gate's lane reads it too)
 import live_tools  # this directory's: the one list of the live tools' trees, where the WRITERS arm looks
 from standard_streams import ensure_utf8
 
@@ -213,7 +211,7 @@ def _local_imports(module: Path) -> frozenset[Path]:
 @functools.cache
 def classifiers() -> frozenset[str]:
     """THE CHECK'S CLASSIFICATION INPUTS, as repository paths: this file and every module of its
-    directory it imports at module level (`live_tools`: the WRITERS arm's trees; `lane_classification`: the change's listing),
+    directory it imports at module level (`live_tools`: the WRITERS arm's trees),
     derived from its own source, so a classifying module it starts to import is one automatically. With
     ATTRIBUTES_FILE at any level, an edit to one re-classifies files a change does not list, so `check` sweeps."""
     here = Path(__file__).resolve()
@@ -227,20 +225,25 @@ def classifies(path: str) -> bool:
 
 # ── the change's population (kb/Work PB5225) ─────────────────────────────────────────────────────────────────────
 
+def changed(root: Path, base: str, head: str = "HEAD") -> list[str]:
+    """The paths `head` (a commit or a tree) changes against `base`, both names of a rename. Raises CalledProcessError."""
+    return _nul_split(git(root, "diff", "--name-only", "--no-renames", "-z", base, head, binary=True).stdout)
+
+
 def _nul_split(data: bytes) -> list[str]:
     return [p for p in data.decode("utf-8").split(chr(0)) if p]
 
 
 def changed_paths(root: Path, base: str, tree: str) -> list[str]:
     """THE CHANGE'S POPULATION, sorted: what `tree` (the gate's measured tree) changes against `base`
-    (`lane_classification.changed`, the one listing the gate's lane is classified from), with every tracked file the checkout has
+    (`changed`), with every tracked file the checkout has
     modified and every untracked file git does not ignore. Raises CalledProcessError when git cannot list it.
 
     The second listing is not a second diff: under `eol=lf` a checkout that a Windows tool rewrote CRLF cleans to the
     blob it had, so the measured tree equals the base's at that path and no tree diff names it. Its SIZE differs from
     the index's record, and `git ls-files -m` trusts a size mismatch as modified without comparing content."""
     local = _nul_split(git(root, "ls-files", "-z", "-m", "-o", "--exclude-standard", binary=True).stdout)
-    return sorted(set(lane_classification.changed(root, base, tree)) | set(local))
+    return sorted(set(changed(root, base, tree)) | set(local))
 
 
 def _index_blobs(root: Path, paths: list[str]) -> dict[str, tuple[str, str]]:
@@ -725,8 +728,7 @@ def self_test() -> int:
         scratch = ScratchRepo.init(root, options=("-c", "core.autocrlf=false"))
         expect("the classifiers are this file and the modules of its directory it imports at module level, derived "
                "from its source (the self-test's function-level `scratch_repo` is not one)", sorted(classifiers()),
-               ["scripts/lane_classification.py", "scripts/line_endings.py", "scripts/live_tools.py",
-                "scripts/standard_streams.py"])
+               ["scripts/line_endings.py", "scripts/live_tools.py", "scripts/standard_streams.py"])
         expect("a .gitattributes at any level classifies; a file merely named like one does not",
                [classifies(p) for p in (".gitattributes", "sub/dir/.gitattributes", "sub/x.gitattributes", "a.md")],
                [True, True, False, False])

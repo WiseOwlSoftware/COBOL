@@ -5,7 +5,7 @@ directory that keeps what the earlier run wrote, and MATCH, DIFFERS and the time
 The compiler is this Python interpreter (`--exe sys.executable`) and each "program" is a Python script with a `.cob`
 name, so the tool's command `<exe> <program> --std <std> [--run] [args]` runs the script with those arguments: the
 tool is exercised end to end, through a real process tree, with no build.
-Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/run_probe/test_run_probe.py"""
+Run: PYTHONPATH=scripts python scripts/selftests/orchestrator/run_probe/test_run_probe.py"""
 from __future__ import annotations
 
 import contextlib

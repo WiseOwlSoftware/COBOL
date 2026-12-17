@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-test for transcribe_pdf.py: a planted 2-page PDF and a FAKE Message Batches client. It makes no API
 call and opens no licensed PDF. The stamp shapes it plants are built from pieces, so no tracked file carries one.
-Run: python scripts/spec/test_transcribe_pdf.py   (every gate and CI run it through scripts/self_tests.py.)
+Run: python scripts/spec/test_transcribe_pdf.py
 
 Cases: submit; a crash between `create` and the state write, adopted on the next run; collect before and after the batch
 ends; an errored page and a cut-off page retried; a written page never overwritten, and replaced only by `--replace` (the

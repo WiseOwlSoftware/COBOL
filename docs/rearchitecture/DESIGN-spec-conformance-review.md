@@ -1805,7 +1805,7 @@ a run from decisions made elsewhere. A slice's name is an opaque label (`p-01`, 
 that pairs a read with its refute. (1) It writes the DURABLE RECORD: each slice verbatim, with the slice's questions and
 the SHA-256 of each part's content, as `tests/version-matrix/lineage-reads-<year>/<slice>.json` (`lineage_reads.import_records`),
 tracked beside the derivation refuter records (`tests/version-matrix/derivation-refutations/`) and the screen's labelled
-samples, under the same `tests/version-matrix/` entries of `lane_classification.py`'s TOOLING_READS, so a change of a read record is a change of the inventory's evidence. The 1985 audit's results stayed in
+samples, so a change of a read record is a change of the inventory's evidence. The 1985 audit's results stayed in
 scratch, named only by each record's `source` (`audit-1985/state-route`); a read record is in the repository, so each change
 record names the record that justifies it (`next.source` is `lineage-reads-<year>/<slice>.json`) and the record names its
 reading. (2) It writes an audit run's state: the map pass holds each reader's answer (SAME, DIFFERS for a DIFFERENT; a

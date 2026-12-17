@@ -2,7 +2,7 @@
 """Self-test for text_layer.py, the text-layer backend of transcribe_pdf.py. Every page is PLANTED: a
 Layout built here, word by word, at invented positions; no licensed PDF is opened. With PyMuPDF installed, the reader is
 tested too, on a small PDF this test writes itself; without it (CI's self-test jobs install none) that case says so.
-Run: python scripts/spec/test_text_layer.py   (every gate and CI run it through scripts/self_tests.py.)
+Run: python scripts/spec/test_text_layer.py
 
 Cases: a heading set as two spans; a paragraph's rows joined, a row-end hyphen kept with no space (2002 5.6), ligatures;
 numbered rules and a nested rule, escaped; a note; a short-row list as hard breaks with its sub-level; the running header,

@@ -58,9 +58,6 @@ recorded incident's path), and the lane code it drives would take, replace or re
 case file's run (selftest_cases.run) sets SCRATCH_ONLY_ENV, and in a process that carries it each write of a lock
 (`_create`, `_replace`, `_set_aside`, `release`) outside the temporary directory raises ScratchOnly: the case is RED,
 the real lock untouched.
-
-The commit guard (scripts/hooks/lease_commit_guard.py, git's `pre-commit` and `pre-merge-commit` hooks) refuses a commit
-in a worktree whose live holder is a gate's or a probe's lease unless the committer presents its id.
 """
 from __future__ import annotations
 

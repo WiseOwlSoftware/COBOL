@@ -2,7 +2,7 @@
 """Self-test for own_scratch.py: a dispatched agent's file or shell call that names the harness's session
 scratchpad is blocked in every spelling, a call that names its own scratch directory passes, and EVERY agent definition
 registers the hook for the file and shell tools (so the next role added cannot forget it).
-Run: python scripts/hooks/test_own_scratch.py   (every gate and CI run it through scripts/self_tests.py.)"""
+Run: python scripts/hooks/test_own_scratch.py"""
 import json
 import pathlib
 import re
