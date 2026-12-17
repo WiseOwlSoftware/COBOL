@@ -37,9 +37,11 @@ order: 3
      bound by the class condition's own rules (§2023:8.8.4.4.3), and a named format-5 entry is also an ordinary condition-name
      (§2023:13.16.4 GR4). A WHEN condition reads the default value stage one establishes for an element of the operand
      (§2023:13.18.17.4 GR1), as the INVALID clause does below. Refused by name (**COBOL7363**): a container's entry with a
-     WHEN phrase validated in a contained program, and a group's CLASS clause over a subordinate whose usage is neither display nor national. A
-     group's CLASS clause checks a numeric, numeric-edited or boolean subordinate of usage display or national on its characters (§2023:13.18.11.4
-     GR3, GR4): `conformance:cases/13.18.11-CLASS/pb7235-group-class-numeric-subordinate`. Pinned by
+     WHEN phrase validated in a contained program. A group's CLASS clause checks a numeric, numeric-edited or boolean subordinate of usage
+     display or national on its characters (§2023:13.18.11.4 GR3, GR4):
+     `conformance:cases/13.18.11-CLASS/pb7235-group-class-numeric-subordinate`. Over a subordinate whose usage is neither, only NUMERIC over
+     a numeric item applies, as the class condition over the item; every other test leaves it unchecked (section 3,
+     D-VALIDATE-CLASS-NON-CHARACTER): `conformance:cases/13.18.11-CLASS/pb7235-group-class-non-character-subordinate`. Pinned by
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage` and its refusals. Stage three checks a subordinate before its group
      (§2002:14.8.46.3 GR6c) and activates a function in a WHEN condition at the check, after stage two's moves (§2023:8.4.3.2.4 GR1):
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order`. Each entry's WHEN condition activates its functions once per

@@ -1319,17 +1319,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         IReadOnlyList<BoundCondition> classes, Operand operand)
     {
         var item = place.Item;
-        var tests = new List<BoundCondition>(classes);
-        bool characterView = tests.Count > 0 && !IsCharacterClass(place);
-        if (characterView && !ItemCategory.IsDisplayOrNationalUsage(item))
-        {
-            // §2023:13.18.11.4 GR4 applies GR3 to each subordinate elementary item, and GR3 checks "each character of the value": an item of
-            // another usage holds no characters for the class condition's rules (§2023:8.8.4.4.4 GR3) to read.
-            Unbuilt(operand.Written, $"the CLASS clause of a group above '{item.DisplayName}' checks the characters of an item whose usage is "
-                + "neither display nor national");
-            return null;
-        }
-        if (item.IsElementary && ClassTestOf(item) is { } own) tests.Add(own);
+        var tests = new List<ClassCheck>();
+        foreach (var test in classes)
+            if (GroupClassCheck(test, place) is { } check) tests.Add(check);
+        if (item.IsElementary && ClassTestOf(item) is { } own) tests.Add(new ClassCheck(own, ClassView.Item));
         var entries = new List<(Condition88 Values, BoundCondition? When)>();
         var activations = new List<BoundStatement>();
         foreach (var entry in declared?.ContentEntries ?? [])
@@ -1344,8 +1337,30 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (BindWhen(when, item, operand, activations, $"the WHEN phrase of the content-validation entry of '{item.DisplayName}'") is not { } bound) return null;
             entries.Add((entry.Values, bound));
         }
-        return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..], characterView);
+        return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..]);
     }
+
+    /// <summary>How a group's CLASS test applies to <paramref name="place"/>, a subordinate elementary item or a group below it (§2023:13.18.11.4 GR4:
+    /// "General rules 2 and 3 are applied to each of its subordinate elementary items"; GR3 checks "each character of the value of the data item"
+    /// as the class condition does). An item of class alphabetic, alphanumeric or national is tested as it is. An item of another class whose usage
+    /// is display or national (numeric, numeric-edited, boolean) is tested on its characters. An item of another usage holds no characters: the
+    /// class condition admits it only for NUMERIC over a numeric item (§2023:8.8.4.4.3 SR3, SR8), whose test then reads the item itself
+    /// (§2023:8.8.4.4.4 GR3 n) 1. b. and c.), and every other test does not apply to it (D-VALIDATE-CLASS-NON-CHARACTER). Null when the test
+    /// does not apply.</summary>
+    private static ClassCheck? GroupClassCheck(BoundCondition test, Place place)
+    {
+        if (IsCharacterClass(place)) return new ClassCheck(test, ClassView.Item);
+        if (ItemCategory.IsDisplayOrNationalUsage(place.Item)) return new ClassCheck(test, ClassView.Characters);
+        return test is BoundClassCondition { ClassKind: ClassConditionModel.Numeric } && ItemCategory.IsElementaryNumericReference(place)
+            ? new ClassCheck(test, ClassView.Item) : null;
+    }
+
+    /// <summary>What a CLASS test reads of the element it checks: the element itself, or its characters (a reference-modified view of its whole
+    /// storage, §2023:8.4.3.3.4 GR5), never its value as a number.</summary>
+    private enum ClassView { Item, Characters }
+
+    /// <summary>One CLASS test of an element and the view of the element it reads (<see cref="GroupClassCheck"/>).</summary>
+    private sealed record ClassCheck(BoundCondition Test, ClassView View);
 
     /// <summary>A condition an entry of the operand writes, for one statement: the WHEN phrase's condition-1 of a content-validation entry
     /// (§2002:13.16.61.3 GR22) or an INVALID clause's (§2002:13.16.29.3 GR3), <paramref name="phrase"/> naming it, bound in the scope of the element
@@ -1386,11 +1401,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Stage three's checks of one element, built over a place: the element itself, or the default value stage one holds for it.
     /// <paramref name="Entries"/> are one kind, VALID or INVALID (<paramref name="Valid"/>; §2002:13.16.61.2 SR27). <paramref name="Activations"/> are
     /// the function activations the entries' WHEN conditions read, run once per check ahead of the entries (<see cref="BindWhen"/>).</summary>
-    /// <param name="CharacterView">The CLASS tests are a group's over a subordinate item of another class (numeric, numeric-edited or boolean, of
-    /// usage display or national): §2023:13.18.11.4 GR4 applies GR3, "each character of the value of the data item", so each test reads the
-    /// item's characters, a reference-modified view of its whole storage (§2023:8.4.3.3.4 GR5), never its value as a number.</param>
-    private sealed record ContentChecks(IReadOnlyList<BoundCondition> Classes, IReadOnlyList<(Condition88 Values, BoundCondition? When)> Entries,
-        IReadOnlyList<BoundStatement> Activations, bool Valid, bool CharacterView)
+    private sealed record ContentChecks(IReadOnlyList<ClassCheck> Classes, IReadOnlyList<(Condition88 Values, BoundCondition? When)> Entries,
+        IReadOnlyList<BoundStatement> Activations, bool Valid)
     {
         public bool IsEmpty => Classes.Count == 0 && Entries.Count == 0;
 
@@ -1400,8 +1412,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         public BoundCondition? On(Place at)
         {
             if (IsEmpty) return null;
-            Place characters = CharacterView ? new RefModPlace(at, new PositionConstant(1), null) : at;
-            var all = new List<BoundCondition>(Classes.Select(c => ClassTestOn(c, characters)));
+            var all = new List<BoundCondition>(Classes.Select(c =>
+                ClassTestOn(c.Test, c.View is ClassView.Characters ? new RefModPlace(at, new PositionConstant(1), null) : at)));
             if (Entries.Count > 0)
             {
                 var members = new List<BoundCondition>();
