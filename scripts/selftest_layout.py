@@ -3,8 +3,7 @@
 (docs/rearchitecture/DESIGN-test-build-ci.md).
 
 `scripts/self_tests.py` calls `check_repo` first on every run: this module has no entry point of its own, and imports no
-runner (scratch_repo.py and source_reads.py import it for the path rule, and a runner import would put the whole runner in
-the build targets' import closure, scripts/build_targets.json).
+runner (scratch_repo.py and source_reads.py import it for the path rule).
 
 WHERE A TEST LIVES. The tests of a script `<root>/<path>/<name>.<ext>`, for each live-tools root (`live_tools.ROOTS`),
 live in the directory `<root>/selftests/<path>/<name>/`; `subject_of` is the ONE function of that rule (a test file's
@@ -53,7 +52,6 @@ REMAINING: tuple[str, ...] = (
     "scripts/abi_pin.py",
     "scripts/api_key.py",
     "scripts/arch/source_units.py",
-    "scripts/buildgraph.py",
     "scripts/ci_workflow.py",
     "scripts/corpus_sweep.py",
     "scripts/detached.py",

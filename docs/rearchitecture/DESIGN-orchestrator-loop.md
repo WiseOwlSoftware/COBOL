@@ -559,7 +559,7 @@ test legs) and `check` (every entry names a tracked path, every category is in k
 test that runs a script is CODE_READS; it is no gate audit today and runs by hand). Every category of `CLASSIFICATION`
 is in key order and `check` refuses a category out of order, so two branches that each declare a path add it at
 different places and plain git merges them. The importers today (`rg -l "inert_lane" scripts .claude .github`):
-`buildgraph.py`, `doc_audits.py`, `self_test_clock.py`, `self_test_inputs.py`, `selftest_layout.py`,
+`doc_audits.py`, `self_test_clock.py`, `self_test_inputs.py`, `selftest_layout.py`,
 `toolchain_audit.py`, `spec/work.py` and `linux-gate.sh`.
 
 ## 17. Pointers
