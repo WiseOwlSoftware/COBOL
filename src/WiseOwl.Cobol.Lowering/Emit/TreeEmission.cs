@@ -80,9 +80,11 @@ internal sealed class TreeEmission
         return owners;
     }
 
-    /// <summary>The numeric registers the reports of <paramref name="data"/> declare (every one, or a GLOBAL report's only), whose profiles the report writer emits.</summary>
+    /// <summary>The numeric items the reports of <paramref name="data"/> declare (every one, or a GLOBAL report's only), whose profiles the report writer emits
+    /// (<c>ReportSectionEmitter.EmitReportMembers</c>): the SUM counters' and PAGE-COUNTER's registers and the fixed-point numeric printable items.</summary>
     private static IEnumerable<DataItem> ReportRegisters(DataBindResult data, bool globalOnly) =>
         data.Reports.Declared.Where(r => !globalOnly || r.IsGlobal)
-            .SelectMany(r => r.SumFamilies.Select(f => f.Register).Append(r.PageCounterRegister))
-            .Where(static register => register.Pic is not null);
+            .SelectMany(r => r.SumFamilies.Select(f => f.Register).Append(r.PageCounterRegister).Where(static register => register.Pic is not null)
+                .Concat(r.Groups.SelectMany(g => g.Lines).SelectMany(l => l.Fields).Select(f => f.PrintItem)
+                    .Where(static item => item.Pic is { Category: PicCategory.Numeric, IsFloat: false })));
 }

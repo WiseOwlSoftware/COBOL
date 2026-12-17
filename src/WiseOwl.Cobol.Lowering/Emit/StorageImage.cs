@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
@@ -46,12 +47,16 @@ internal static class StorageImage
     /// <para>A <c>BoundCurrentRecord</c> also keeps <see cref="OperandText.AsString"/>, which routes it to
     /// <see cref="RecordAreaImage.CurrentRecord"/> — the record-area STORAGE image sliced to §2023:13.18.43.4 GR16's byte count,
     /// i.e. this same channel plus the rule only that operand has.</para></summary>
-    public static string GroupMoveSender(BoundOperand op, NumericRenderer num, string context) => op switch
+    public static string GroupMoveSender(BoundOperand op, NumericRenderer num, string context) =>
+        PlaceRenderer.Hole((TreeEmission tree) => GroupMoveSender(tree, new OperandCharacters(num), op, context));
+
+    /// <summary><see cref="GroupMoveSender(BoundOperand, NumericRenderer, string)"/>'s sender as nodes, its characters built by <paramref name="chars"/>.</summary>
+    public static EmitExpr GroupMoveSender(TreeEmission tree, OperandCharacters chars, BoundOperand op, string context) => op switch
     {
         // A MOVE's sending group is a ONE-WAY transfer: its characters go to the receiver and are
         // never read back into it, so a strongly-typed group with a class pointer/object leaf sends its storage
         // image - the leaf's 8 positions (a pointer's storage image) - under §2023:14.9.25.4 GR4.
-        BoundFieldOperand f => Of(f.Place, context, transfer: true),
+        BoundFieldOperand f => tree.Places.StorageImage(f.Place, transfer: true, context),
         // ⛔ A NUMERIC LITERAL SENDS ITS DIGITS ONLY (docs/CONFORMANCE.md D-B4).
         // §2023:14.9.25.4 GR4 preserves a sender's internal representation, and a numeric literal has none: the standard does not
         // say what a literal sent to a group stores. Rule 1's precedence for implementor latitude (ISO, then GnuCOBOL) picks
@@ -63,9 +68,9 @@ internal static class StorageImage
         // §2023:15.4.1 leaves a returned value's "characteristics and representation" to the implementor under native arithmetic:
         // like a literal it states no representation for GR4 to preserve, so MOVE FUNCTION MIN(N 3) TO G (N = -15) stores 15,
         // not the -15 the operand text carries. The digits rule is CobolNum.GroupDigits, the ONE reader both arms call.
-        BoundNumericLiteral lit => EmitText.CsLiteral(RuntimeApi.NumGroupDigitsOf(lit.Text)),
+        BoundNumericLiteral lit => tree.Builder.Constant(Str, RuntimeApi.NumGroupDigitsOf(lit.Text)),
         BoundComputedOperand { IsNumericFunctionValue: true }
-            => RuntimeApi.NumGroupDigits(OperandText.AsString(op, num, deSign: false)),
+            => tree.Builder.Call(RuntimeRefs.CobolNum.GroupDigits, null, chars.AsString(op, deSign: false)),
         // ⛔ A LITERAL OR FUNCTION VALUE OF USAGE NATIONAL OR BIT IS THE OTHER SENDER WITH A REPRESENTATION OF ITS OWN: a
         // national item sends its UTF-16BE pairs and a usage-bit item its packed bits (the field arm above), so
         // a value of the same usage sends the same bytes. `MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G` must not deposit the
@@ -77,8 +82,19 @@ internal static class StorageImage
         // (§2023:8.3.3.4.3 SR2) - so it keeps its text (docs/CONFORMANCE.md D-B3). A MOVE's zero-length literal never gets here:
         // §2023:14.9.25.4 GR2/GR3 make it the figurative SPACE / ZERO (MoveClassifier.Sender); at a CALL it is an empty image
         // either way.
-        _ => RepresentationOfText(op, OperandText.AsString(op, num, deSign: false)),
+        _ => RepresentationOf(tree.Builder, op, chars.AsString(op, deSign: false)),
     };
+
+    /// <summary>The representation of a sender whose characters are <paramref name="text"/>: the UTF-16BE pairs of a national value, the packed bits of a bit value,
+    /// else the characters themselves (<see cref="RepresentationOfText"/>'s codec, as nodes).</summary>
+    private static EmitExpr RepresentationOf(EmitBuilder b, BoundOperand op, EmitExpr text) => IntrinsicArgumentRules.StaticUsageOf(op) switch
+    {
+        Usage.National => b.Call(RuntimeRefs.NationalImage.Bytes, null, text),
+        Usage.Bit => b.Call(RuntimeRefs.CobolBits.Pack_String, null, text),
+        _ => text,
+    };
+
+    private static readonly PrimitiveType Str = new(Primitive.String);
 
     /// <summary>The representation of a sender whose operand text is <paramref name="text"/> (a C# string expression): the
     /// UTF-16BE pairs of a national value, the packed bits of a bit value, else the text itself. THE one codec by usage

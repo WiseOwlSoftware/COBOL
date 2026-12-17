@@ -237,7 +237,7 @@ public static class EmitFamilies
         .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
             "EmitGroupMove", "VariableLengthGroupMove"),
         S("Verbs/StringHandlingDoors.cs"), S("Verbs/InitializeDoors.cs"),
-        S("Verbs/MessagingDoors.cs"), S("Verbs/ReportWriterDoors.cs"), S("Verbs/FileDoors.cs"),
+        S("Verbs/MessagingDoors.cs"), S("Verbs/FileDoors.cs"),
         .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText",
             "LandAmount", "StoreSetTarget", "AugmentSetTargetText", "CsLiteral"),
         S("Verbs/ControlFlowDoors.cs"),

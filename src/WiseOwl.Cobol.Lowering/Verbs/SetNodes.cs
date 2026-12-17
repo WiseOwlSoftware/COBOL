@@ -166,20 +166,17 @@ internal static class SetNodes
     }
 
     /// <summary>The store of one receiver: an index-name's cell or an index data item takes the occurrence number unchanged (§2023:14.9.39.4 GR2a, GR2b); a numeric data
-    /// item "is set to the occurrence number of the table element referenced by index-name-2" (GR2c), the integer stored through its PICTURE as the MOVE's store
-    /// (<see cref="NumericMove.Stored"/>, <c>ArithmeticEmitter.StoreArith</c>'s truncating store as nodes), encoded as the item's image when the item holds one
-    /// (<see cref="NumericMove.StoredImage"/>, <c>PlaceRenderer.WriteCarrier</c>'s image arm).</summary>
+    /// item "is set to the occurrence number of the table element referenced by index-name-2" (GR2c), the integer stored through its PICTURE as the MOVE's truncating
+    /// store (<see cref="NumericMove.Truncated"/>). Either value reaches the receiver through the one carrier store (<see cref="PlaceTree.WriteCarrier"/>), which encodes the
+    /// image of a receiver that holds one.</summary>
     private static EmitStmt Store(EmitBuilder b, PlaceTree places, BoundSetTarget t, EmitPlace? cell, EmitExpr value)
     {
         if (cell is not null) return b.Do(b.Store(cell, value));
         var place = ((SetPlaceTarget)t).Place;
-        if (IsImageIndexItem(place))
-            value = b.Call(RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile, null, Widen(b, value), places.Profile(place.Item));
-        else if (IsImageReceiver(place))
-            value = NumericMove.StoredImage(b, new NumValue(value, 0), places.Profile(place.Item));
-        else if (NumericReceiver(place.Item) is { } carrier)
-            value = NumericMove.Stored(b, new NumValue(value, 0), places.Profile(place.Item), carrier);
-        return places.TryWrite(place, value, out var store) ? store
+        // an index data item takes the occurrence number as it is; a numeric item the Int128 its PICTURE's truncating store returns
+        if (IsImageReceiver(place) || NumericReceiver(place.Item) is not null)
+            value = NumericMove.Truncated(b, new NumValue(value, 0), places.Profile(place.Item));
+        return places.TryWrite(place, places.CarrierForm(place, value), out var store) ? store
             : throw new InvalidOperationException("a place that built a read has no store (PlaceTree.Write)");
     }
 

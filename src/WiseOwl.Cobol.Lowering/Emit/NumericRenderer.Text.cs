@@ -81,21 +81,8 @@ internal sealed partial class NumericRenderer
     internal static string StorageFormOf(string carrier, DataItem item, string? native = null) =>
         item.StoreAsImage ? ImageOfCarrier(carrier, item) : native ?? carrier;
 
-    /// <summary>⛔ A FLOAT ITEM'S CONTENT ON ITS OWN CARRIER — <c>float</c> for binary32, <c>double</c> for
-    /// binary64 — for a COPY of that content, never for arithmetic. The arithmetic read
-    /// (<see cref="FieldNumCore"/>'s float arms) widens to binary64 because D16 evaluates there, and an ISO/IEC
-    /// 60559 widening QUIETS a signaling NaN; a transfer §2023:14.9.25.4 GR6c makes "without change" must not take
-    /// it. A windowed (image-stored) item decodes through the one windowed reader, <see cref="WindowedNum"/>, as a
-    /// <see cref="WindowedRead.Content"/> read (the binary32 carrier lane, <c>CobolNum.ParseImageSingle</c>). The
-    /// §2023:14.6.13.2 GR3 read check is decided by the ONE reader of that rule's exemption list,
-    /// <see cref="SendingRefRules.FloatChecked"/>, exactly as on the arithmetic read.</summary>
-    internal static string FloatCarrierRead(Place p, SendingRef sending)
-    {
-        using var scope = Numeric();
-        return p.Item.StoreAsImage
-        ? WindowedNum(PlaceRenderer.Read(p), p.Item, p.Item.Pic!, sending, WindowedRead.Content).Expr
-        : sending.FloatChecked(p.Item.Pic!) ? EmitHole.Text(K.FloatSending(Typed(PlaceRenderer.Read(p), CarrierTypes.Of(p.Item.Pic!.Carrier)))) : PlaceRenderer.Read(p);
-    }
+    /// <summary><see cref="FloatCarrier"/> as one hole, for a text emitter.</summary>
+    internal static string FloatCarrierRead(Place p, SendingRef sending) => PlaceRenderer.Hole(places => FloatCarrier(places, p, sending));
 
     internal static NumX WindowedNum(string image, DataItem item, PicInfo pic, SendingRef sending, WindowedRead read) =>
         WindowedNode(Typed(image, StringType), item, pic, sending, read);

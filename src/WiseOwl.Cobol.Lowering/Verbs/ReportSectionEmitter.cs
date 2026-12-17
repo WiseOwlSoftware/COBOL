@@ -723,7 +723,7 @@ internal sealed partial class ReportSectionEmitter(
                 var counter = new BoundFieldOperand(new ReportSumCounterPlace(r.CsIndex, s.CounterId, sum.Family.Register));
                 // Only the ROUNDED face is a COMPUTE; without the phrase GR4's transfer is a MOVE, which cannot raise.
                 bool sumCompute = sum.Rounding != CobolRounding.Truncation;
-                var moved = ReportWriterDoors.ConvertSource(b, converter, counter, f.PrintItem, sum.Rounding, raiseOnSizeError && sumCompute);
+                var moved = converter.Convert(counter, f.PrintItem, rounding: sum.Rounding, raiseOnSizeError: raiseOnSizeError && sumCompute);
                 // ⛔ …but only while the counter's SIZE ERROR INDICATOR is unset (GR4: "If the associated size error
                 // indicator is set, an EC-REPORT-SUM-SIZE exception condition is set to exist and the printable item
                 // is filled with spaces"). The engine answers the indicator and raises the
@@ -736,7 +736,7 @@ internal sealed partial class ReportSectionEmitter(
                 // phrase is specified, the implicit COMPUTE statement has the corresponding ROUNDED phrase."
                 // The COMPUTE's receiving operand is the printable item, so the transfer IS the one conversion
                 // every other operand takes — with the clause's rounding mode.
-                return (ReportWriterDoors.ConvertSource(b, converter, new BoundComputedOperand(expr), f.PrintItem, cs.Rounding, raiseOnSizeError), cs.Rounding, true);
+                return (converter.Convert(new BoundComputedOperand(expr), f.PrintItem, rounding: cs.Rounding, raiseOnSizeError: raiseOnSizeError), cs.Rounding, true);
             case FieldComputeSource bad:
                 return (K.Loud(Str, $"report {r.Name}: SOURCE '{bad.Written}' was rejected at bind (ISO §2023:13.18.53.3 SR4)"), rounding, false);
             default:
@@ -744,8 +744,8 @@ internal sealed partial class ReportSectionEmitter(
         }
         // §1985:VI.6.19.4 GR5 / §2023:14.9.25.4 GR4: a GROUP sender's implicit MOVE converts nothing.
         return (MoveClassifier.IsGroupSender(source)
-            ? ReportWriterDoors.GroupSenderImage(b, converter, source, f.PrintItem)
-            : ReportWriterDoors.ConvertSource(b, converter, source, f.PrintItem, rounding, raiseOnSizeError: false), rounding, false);
+            ? converter.GroupSenderImage(source, f.PrintItem)
+            : converter.Convert(source, f.PrintItem, rounding: rounding), rounding, false);
     }
 
     // ⛔ A format-4 VALUE operand's raw text is never recognized into a BoundOperand (a quoted literal, an ALL

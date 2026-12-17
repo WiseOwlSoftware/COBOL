@@ -69,9 +69,9 @@ internal readonly struct NumNodes(EmitBuilder b)
 
     // ── the scaled lane ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A scaled value as the <c>Int128</c> a runtime parameter takes: an <c>int</c>, a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s implicit operator, an <c>Int128</c> as it is.</summary>
+    /// <summary>A scaled value or a count as the <c>Int128</c> a runtime parameter takes (<see cref="NumValue.Widened"/>).</summary>
     public EmitExpr W(EmitExpr scaled) =>
-        NumValue.Widened(b, scaled) ?? throw new InvalidOperationException($"a scaled value is an int, a long, a ulong or an Int128, not {EmitTypeText.Format(scaled.Type)}");
+        NumValue.Widened(b, scaled) ?? throw new InvalidOperationException($"a scaled value is an int, a long, a ulong, an Occurrence or an Int128, not {EmitTypeText.Format(scaled.Type)}");
 
     /// <summary>A scaled value as a <c>long</c> (an Int128 narrowed through <c>Int128</c>'s explicit operator, as the text's <c>(long)</c> cast).</summary>
     public EmitExpr AsLong(EmitExpr scaled) => scaled.Type is PrimitiveType { Kind: Primitive.Int64 } ? scaled
@@ -297,6 +297,9 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>CobolFloat.Sending</c>: the checked read of a standard float.</summary>
     public EmitExpr FloatSending(EmitExpr real) =>
         b.Call(real.Type is PrimitiveType { Kind: Primitive.Single } ? RuntimeRefs.CobolFloat.Sending_Single : RuntimeRefs.CobolFloat.Sending_Double, null, real);
+    /// <summary><c>CobolFloat.Display</c> of a binary32 or binary64 value, by its carrier: a floating-point item's characters (§2023:14.9.11.4 GR1).</summary>
+    public EmitExpr FloatDisplay(EmitExpr real) =>
+        b.Call(real.Type is PrimitiveType { Kind: Primitive.Single } ? RuntimeRefs.CobolFloat.Display_Single : RuntimeRefs.CobolFloat.Display_Double, null, real);
     /// <summary>A binary32 or binary64 content read as a binary64 (the explicit widening of a <c>float</c>).</summary>
     public EmitExpr AsDouble(EmitExpr real) => b.Convert(real, Dbl, real.Type is PrimitiveType { Kind: Primitive.Double } ? ConversionKind.Identity : ConversionKind.NumericWiden);
     /// <summary>A binary64 operation: the IEEE operator, or the checked kernel where <paramref name="taken"/> enables range conditions.</summary>

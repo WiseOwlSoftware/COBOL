@@ -185,7 +185,7 @@ internal sealed partial class ReportSectionEmitter
         // the character arm.
         if (place.DescribedItem is { Pic: { IsFloat: true } fpic })
         {
-            var carrier = ReportWriterDoors.FloatCarrierRead(b, place, fpic.IsSingle);
+            var carrier = NumericRenderer.FloatCarrier(Tree.Places, place, SendingRef.SameUsageMove);
             var key = b.Call(fpic.IsSingle ? RuntimeRefs.CobolReport.FloatControlKey_Single : RuntimeRefs.CobolReport.FloatControlKey_Double, null, carrier);
             return b.Commented(AddControl(false, Getter([], key),
                 Setter(v => [Tree.Places.WriteCarrier(place, b.Call(fpic.IsSingle ? RuntimeRefs.CobolReport.FloatControlSingle : RuntimeRefs.CobolReport.FloatControlDouble, null, v))]),

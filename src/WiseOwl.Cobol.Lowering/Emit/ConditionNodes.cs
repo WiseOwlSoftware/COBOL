@@ -45,16 +45,19 @@ internal readonly struct ConditionNodes(EmitBuilder b)
 
     // ── constants ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A <c>bool</c> constant.</summary>
-    public EmitExpr Flag(bool value) => b.Constant(Bool, value);
-    /// <summary>An <c>int</c> constant.</summary>
-    public EmitExpr I(int value) => b.Constant(Int, value);
-    /// <summary>A string constant.</summary>
-    public EmitExpr S(string value) => b.Constant(Str, value);
+    /// <summary>The constants and the loud value are <see cref="NumNodes"/>' own, the one spelling of each.</summary>
+    private NumNodes K => new(b);
+
+    /// <summary>A <c>bool</c> constant (<see cref="NumNodes.Flag"/>).</summary>
+    public EmitExpr Flag(bool value) => K.Flag(value);
+    /// <summary>An <c>int</c> constant (<see cref="NumNodes.I"/>).</summary>
+    public EmitExpr I(int value) => K.I(value);
+    /// <summary>A string constant (<see cref="NumNodes.S"/>).</summary>
+    public EmitExpr S(string value) => K.S(value);
     /// <summary>A <c>char</c> constant.</summary>
     public EmitExpr C(char value) => b.Constant(Chr, value);
-    /// <summary><c>NotImplemented.Value&lt;T&gt;(feature)</c>: the value of a construct the compiler does not give a number, which fails loud when it is reached (§1.4).</summary>
-    public EmitExpr Loud(EmitType type, string feature) => b.Call(new MethodInstance(RuntimeRefs.NotImplemented.Value, [type]), null, S(feature));
+    /// <summary>The value of a construct the compiler does not give a number, which fails loud when it is reached (<see cref="NumNodes.Loud"/>, §1.4).</summary>
+    public EmitExpr Loud(EmitType type, string feature) => K.Loud(type, feature);
 
     // ── boolean composition ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

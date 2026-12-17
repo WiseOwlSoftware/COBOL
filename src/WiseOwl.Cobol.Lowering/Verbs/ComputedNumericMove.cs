@@ -29,16 +29,15 @@ internal static class ComputedNumericMove
     {
         statement = null;
         if (ctx.Tree is not { } tree || sender is not BoundComputedOperand) return false;
-        if (NumericMove.StoreCarrier(target, out bool holdsImage) is not { } carrier || !tree.Places.TryProfile(target.Item, out var profile)) return false;
+        if (NumericMove.StoreCarrier(target, out _) is not { } carrier || !tree.Places.TryProfile(target.Item, out var profile)) return false;
         if (SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, sender, target.Item)) return false;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Move);
         int scale = target.Item.OperandPic!.ReceiverScale();
         var value = NumericRenderer.TransferWide(num.AsNum(sender, ElementaryMoveConverter.SenderContext(target.Item), SendingRef.MoveToNumeric, keepWide: true),
             scale, CobolRounding.Truncation, checkedTransfer: false);
-        var stored = NumericMove.Narrowed(b, NumericRenderer.StoreNode(value, scale, profile), carrier);
-        if (holdsImage) stored = NumValue.ImageOfNarrowed(b, stored, profile);
-        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, stored, holdsImage ? new PrimitiveType(Primitive.String) : carrier,
+        var form = tree.Places.CarrierForm(target, NumValue.Narrowed(b, NumericRenderer.StoreNode(value, scale, profile), carrier));
+        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, form, form.Type,
             v => tree.Places.TryWrite(target, v, out var store) ? store : null);
         return statement is not null;
     }

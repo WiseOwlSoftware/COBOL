@@ -71,14 +71,13 @@ internal static class AcceptNodes
         {
             case { Category: PicCategory.Numeric, IsFloat: false }:
             {
-                if (NumericMove.StoreCarrier(target, out bool holdsImage) is not { } carrier || !places.TryProfile(item, out var profile)) return null;
+                if (NumericMove.StoreCarrier(target, out _) is not { } carrier || !places.TryProfile(item, out var profile)) return null;
                 // The device window is CHARACTERS (digits and a SIGN SEPARATE position), never the item's byte width; every numeric receiver converts (GR1) and is then stored in
                 // its own form, the image of a receiver that holds one.
                 var converted = form is NumericDisplayForm.Decimal
                     ? b.Call(RuntimeRefs.AcceptSource.DeviceNumeric, null, profile, size, b.Constant(Bool, comma))
                     : b.Call(RuntimeRefs.CobolNum.ParseDisplay, null, b.Call(RuntimeRefs.AcceptSource.Device, null, size), profile);
-                var narrowed = NumericMove.Narrowed(b, converted, carrier);
-                return places.Write(target, holdsImage ? NumValue.ImageOfNarrowed(b, narrowed, profile) : narrowed);
+                return places.WriteCarrier(target, NumValue.Narrowed(b, converted, carrier));
             }
             case { Category: PicCategory.Numeric } fpic:
             {
@@ -87,8 +86,7 @@ internal static class AcceptNodes
                 if (target is not (MemberPlace or DynTablePlace)) return null;
                 var real = b.Call(RuntimeRefs.AcceptSource.DeviceFloat, null, b.Constant(Bool, fpic.IsSingle));
                 var value = fpic.IsSingle ? b.Convert(real, Single, ConversionKind.NumericNarrowUnchecked) : b.Convert(real, Double, ConversionKind.Identity);
-                if (!item.StoreAsImage) return places.Write(target, value);
-                return places.TryProfile(item, out var floatProfile) ? places.Write(target, NumValue.ImageOfCarrier(b, value, item, floatProfile)) : null;
+                return places.WriteCarrier(target, value);
             }
             case { Category: PicCategory.Boolean }:
                 // each transferred '1' converts to boolean one and every other character to zero (AcceptSource.DeviceBoolean)
@@ -115,10 +113,10 @@ internal static class AcceptNodes
             AcceptKind.Time => RuntimeRefs.AcceptSource.Time,                    // GR11: HHMMSScc
             _ => RuntimeRefs.AcceptSource.DayOfWeek,                             // GR12: 1 = Monday to 7 = Sunday
         };
-        if (NumericMove.StoreCarrier(conceptual, out bool holdsImage) is not { } carrier || !places.TryProfile(conceptual.Item, out var profile))
+        if (NumericMove.StoreCarrier(conceptual, out _) is not { } carrier || !places.TryProfile(conceptual.Item, out var profile))
             throw new InvalidOperationException($"ACCEPT FROM a clock: the conceptual item '{conceptual.Item.CobolName}' has no numeric store carrier or profile (ISO §2023:14.9.1.4 GR6)");
         // The reading is an unsigned integer that fits the conceptual item by construction (at most GR7 to GR12's digit count), so the fill is the plain scale-0 numeric store.
         var stored = NumericMove.Stored(b, new NumValue(b.Call(reading, null), 0), profile, carrier);
-        return places.Write(conceptual, holdsImage ? NumValue.ImageOfNarrowed(b, stored, profile) : stored);
+        return places.WriteCarrier(conceptual, stored);
     }
 }

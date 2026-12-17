@@ -292,16 +292,8 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         var entry = file.StatementFormatEntries[index];
         EmitStmt named = b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandEntry, null, Key(b, file), b.Constant(Str, OperandEntryKey(entry))));
         if (!writes || RecordPlans.Of(entry).OutsideCount is not { } count || places.Of(count) is not { } place) return [named];
-        return [named, b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandOutsideCount, null, Key(b, file), HostInt32(b, Places.CountRead(place))))];
+        return [named, b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandOutsideCount, null, Key(b, file), new NumNodes(b).HostInt32(Places.CountRead(place))))];
     }
-
-    /// <summary>A count (<see cref="PlaceTree.CountRead"/>: a <c>long</c>, or an <c>Occurrence</c> where the item is read through its profile) narrowed to a host <c>int</c> by the
-    /// ONE saturating narrowing, <c>CobolNum.Position32</c>, never a cast that wraps.</summary>
-    internal static EmitExpr HostInt32(EmitBuilder b, EmitExpr count) =>
-        EmitTypeText.Same(count.Type, RuntimeRefs.Types.Occurrence)
-            ? b.Call(RuntimeRefs.CobolNum.Position32, null, b.Convert(count, new PrimitiveType(Primitive.Int128), ConversionKind.UserDefined, false,
-                RuntimeRefs.Occurrence.op_Implicit_Occurrence_Returns_Int128))
-            : new NumNodes(b).HostInt32(count);
 
     /// <summary>⛔ THE KEY OF AN OPERAND ENTRY'S PLAN, the one name a statement and the registration both give it (<c>RecordFormat.ByStatementOperand</c>). It is
     /// a digest of what the plan translates (<see cref="RecordPlanModel"/>: the width, each step's kind, place and numeric profile, its bits and its OCCURS
@@ -350,7 +342,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         // The data item an OCCURS DEPENDING ON table depends on, outside the record: a WRITE reads its value (§2002:13.16.36.3 GR7, GR9).
         if (!byStatement && plan.OutsideCount is { } count && places.Of(count) is { } place)
             inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.OutsideCount,
-                b.Lambda(null, [], b.Block(b.Return(HostInt32(b, Places.CountRead(place)))), new GenericInstance(RuntimeRefs.Types.Func_1, [Int]), isStatic: false)));
+                b.Lambda(null, [], b.Block(b.Return(new NumNodes(b).HostInt32(Places.CountRead(place)))), new GenericInstance(RuntimeRefs.Types.Func_1, [Int]), isStatic: false)));
         return inits.Count == 0 ? construction : b.ObjectInit(construction, inits.ToImmutable());
     }
 

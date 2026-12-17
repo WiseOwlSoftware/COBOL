@@ -141,21 +141,14 @@ internal sealed partial class ArithmeticEmitter
         WriteCarrier(target, store);
     }
 
-    /// <summary>⛔ THE ONE STORE OF AN <c>Int128</c> A STORE RETURNED INTO ITS RECEIVER (<c>PlaceRenderer.WriteCarrier</c>): a place that holds its storage image
-    /// (<see cref="PlaceFacts.HoldsNumericImage"/>) takes the image the ONE encoder makes of that value (<see cref="NumValue.ImageOfCarrier"/>), every other place the
-    /// carrier, narrowed (<see cref="Narrow(EmitBuilder, EmitExpr, DataItem)"/>). No verb asks the storage question itself.</summary>
-    private void WriteCarrier(Place target, EmitExpr wide) =>
-        WritePlace(target, PlaceFacts.HoldsNumericImage(target)
-            ? NumValue.ImageOfCarrier(B, wide, target.Item, NumericDoors.Profile(ctx, target.Item))
-            : Narrow(B, wide, target.Item));
+    /// <summary>The store of the <c>Int128</c> a store returned, or a float carrier, into its receiver: <see cref="PlaceTree.WriteCarrier"/>, the one carrier store.</summary>
+    private void WriteCarrier(Place target, EmitExpr carrier) => Add(Places.WriteCarrier(target, carrier));
 
-    /// <summary>The store of <paramref name="value"/> into <paramref name="target"/>: the tree's write where the place builds, else the text the place family still
-    /// writes (<see cref="WriteText"/>).</summary>
-    private void WritePlace(Place target, EmitExpr value)
-    {
-        if (target is MemberPlace or DynTablePlace && ctx.Tree is { } tree && tree.Places.TryWrite(target, value, out var statement)) Add(statement);
-        else Add(Door(() => WriteText(target, value)));
-    }
+    /// <summary>The store of <paramref name="value"/>, already in the receiver's own form (an edited image, a boolean image), into <paramref name="target"/>.</summary>
+    private void WritePlace(Place target, EmitExpr value) => Add(Places.Write(target, value));
+
+    /// <summary>The places of the unit's tree, which every arithmetic store writes through.</summary>
+    private PlaceTree Places => ctx.RequiredTree("ArithmeticEmitter").Places;
 
     // ── a floating-point receiver ─────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -166,8 +159,7 @@ internal sealed partial class ArithmeticEmitter
         var carrier = new PrimitiveType(floatPic.IsSingle ? Primitive.Single : Primitive.Double);
         void Store(EmitExpr landed)
         {
-            var cast = B.Convert(landed, carrier, carrier.Kind == Primitive.Double ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked);
-            WritePlace(target, PlaceFacts.HoldsNumericImage(target) ? NumValue.ImageOfCarrier(B, cast, target.Item, NumericDoors.Profile(ctx, target.Item)) : cast);
+            WriteCarrier(target, B.Convert(landed, carrier, carrier.Kind == Primitive.Double ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked));
         }
         var (entry, tryEntry, leading) = FloatResultantEntry(value);
         if (_scope is { LandingFlag: not null } scope)
@@ -202,35 +194,14 @@ internal sealed partial class ArithmeticEmitter
     /// pinned image, underflow → zero) stands, rounded, and an inexact PROHIBITED keeps the receiver (rule 7).</summary>
     private void FloatEditedStore(Place target, PicInfo pic, NumX value, CobolRounding mode)
     {
-        var (store, tryStore, leading) = FloatEditEntry(value);
-        var tail = new[] { Flag(target.Item.BlankWhenZero), Flag(pic.DecimalPointIsComma), NumericMove.EditRules(B, pic) };
         if (_scope is { LandingFlag: not null } scope)
         {
             CheckedLanding(scope, NewLocal($"__sv{ctx.Names.NextStoreTmp()}", Text),
-                landed => B.Call(tryStore, null, [.. leading, Str(pic.EditMask!), landed, Mode(mode), .. tail]), image => WritePlace(target, image));
+                landed => NumericMove.TryEditedFloat(B, value, target.Item, mode, landed), image => WritePlace(target, image));
             return;
         }
-        WritePlace(target, B.Call(store, null, [.. leading, Str(pic.EditMask!), Mode(mode), .. tail]));
+        WritePlace(target, NumericMove.EditedFloat(B, value, target.Item, mode));
     }
-
-    /// <summary>The floating-point numeric-edited form's entry (unchecked and checked members and the leading value arguments) for a value's carrier — ONE choice for the
-    /// two stores, total over <see cref="NumXCarrier"/>. The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the
-    /// <c>Int128</c> overload). An engine-produced approximation (a function's returned value, a non-integer power) is its SHORTEST ROUND-TRIP decimal - 0.3 is
-    /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as beside an operator (<c>CobolDec.FromApproximation</c>); only a
-    /// floating-point DATA ITEM is read by its exact binary value.</summary>
-    private (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(NumX value) => value.Carrier switch
-    {
-        NumXCarrier.Binary64 when value.Approximate => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray, [B.Call(RuntimeRefs.CobolDec.FromApproximation, null, value.Node)]),
-        NumXCarrier.Binary64 => (RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_Double_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray, [value.Node]),
-        NumXCarrier.Sdidi => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray, [value.Node]),
-        NumXCarrier.UnsignedWide => (RuntimeRefs.CobolEdit.FormatFloatStoreU, RuntimeRefs.CobolEdit.TryFormatFloatU, [value.Node, Int(value.Scale)]),
-        _ => (RuntimeRefs.CobolEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_Int128_Int32_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray,
-            [NumValue.Widened(B, value.Node) ?? throw new InvalidOperationException("a floating-point edited resultant of a value no Int128 holds"), Int(value.Scale)]),
-    };
 
     /// <summary>A fixed-point numeric-edited resultant (a mask's, or a format-2 LOCALE picture's when <paramref name="locale"/> is set) stores the EDITED image of the
     /// value landed at the receiver's scale (<see cref="NumericRenderer.EditedLandingNode"/>, the checked landing under ON SIZE ERROR / EC-SIZE checking, where the
@@ -241,25 +212,10 @@ internal sealed partial class ArithmeticEmitter
         var pic = item.Pic!;
         if (_scope is { LandingFlag: not null } scope)
         {
-            var edited = NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: true);
-            var landed = NumValue.Widened(B, edited) ?? edited;
-            CheckedLanding(scope, NewLocal($"__sv{ctx.Names.NextStoreTmp()}", Text),
-                image => locale is { } le
-                    ? B.Call(RuntimeRefs.CobolLocaleEdit.TryFormat, null, landed, Int(scale), Str(le.Picture), Str(le.Locale.Tag), Int(le.Size), image, Flag(item.BlankWhenZero))
-                    : B.Call(RuntimeRefs.CobolEdit.TryFormat, null, landed, Int(scale), Str(pic.EditMask!), image, Flag(item.BlankWhenZero),
-                        DefaultCurrency(RuntimeRefs.CobolEdit.TryFormat), Flag(pic.DecimalPointIsComma), NumericMove.EditRules(B, pic), Str(pic.CurrencyString)),
-                shown => WritePlace(target, shown));
+            var landed = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: true), scale);
+            CheckedLanding(scope, NewLocal($"__sv{ctx.Names.NextStoreTmp()}", Text), image => NumericMove.TryEdited(B, landed, item, image), shown => WritePlace(target, shown));
             return;
         }
         WritePlace(target, NumericMove.Edited(B, new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: false), scale), item));
-    }
-
-    /// <summary>The default the method <paramref name="method"/> declares for its <c>char</c> parameter, the currency symbol an edit takes when the item names none.</summary>
-    private EmitExpr DefaultCurrency(MethodRef method)
-    {
-        for (int i = 0; i < method.ParameterTypes.Length; i++)
-            if (method.ParameterTypes[i] is PrimitiveType { Kind: Primitive.Char })
-                return B.Constant(method.ParameterTypes[i], method.Defaults.Single(d => d.Position == i).Value);
-        throw new InvalidOperationException($"{method.Name} takes no currency symbol");
     }
 }

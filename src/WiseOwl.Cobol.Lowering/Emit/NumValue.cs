@@ -19,9 +19,12 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
 {
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
+    private static readonly PrimitiveType Long = new(Primitive.Int64);
+    private static readonly PrimitiveType ULong = new(Primitive.UInt64);
+    private static readonly PrimitiveType UWide = new(Primitive.UInt128);
 
     /// <summary>⛔ THE ONE WIDENING OF A NATIVE INTEGER CARRIER TO THE <c>Int128</c> A RUNTIME PARAMETER TAKES: an <c>int</c> (a runtime count, a record length), a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s implicit
-    /// operator, written explicit as an argument (B2: an argument is no typed target), an <c>Int128</c> as it is; null for any other type (a <c>UInt128</c>, a float, a
+    /// operator, an <c>Occurrence</c> (a count <c>PlaceTree.CountRead</c> reads through its profile) through its own, written explicit as an argument (B2: an argument is no typed target), an <c>Int128</c> as it is; null for any other type (a <c>UInt128</c>, a float, a
     /// <c>decimal</c>), which the caller refuses. The DISPLAY, MOVE and SET families ask it for a carrier they pass to an <c>Int128</c> parameter.</summary>
     public static EmitExpr? Widened(EmitBuilder b, EmitExpr value) => value.Type switch
     {
@@ -29,8 +32,41 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
         PrimitiveType { Kind: Primitive.Int32 } => b.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32),
         PrimitiveType { Kind: Primitive.Int64 } => b.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64),
         PrimitiveType { Kind: Primitive.UInt64 } => b.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_UInt64),
+        _ when EmitTypeText.Same(value.Type, RuntimeRefs.Types.Occurrence) => b.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Occurrence.op_Implicit_Occurrence_Returns_Int128),
         _ => null,
     };
+
+    /// <summary>The most digits a fixed-point value held in a native <c>long</c> has: <see cref="NarrowedCarrier"/>'s bound, and the bound of a fill's <c>long</c>
+    /// constant (<c>ElementaryMoveConverter.AllLiteralNumber</c>, <c>NumericMove</c>).</summary>
+    public const int LongDigits = 18;
+
+    /// <summary>⛔ THE ONE RULE FOR THE CARRIER THE <c>Int128</c> A STORE RETURNS REACHES (kb/Work PB6872): an unsigned 16-byte binary item's <c>UInt128</c>, an unsigned 8-byte
+    /// binary item's <c>ulong</c>, a signed item of more than <see cref="LongDigits"/> digits keeps the <c>Int128</c>, every other fixed-point item a <c>long</c>. Keyed on the
+    /// carrier, never the digit count alone, and it must be the binder's (<see cref="CarrierTypes"/>, <see cref="NumericMove.NativeCarrier"/>).</summary>
+    public static PrimitiveType NarrowedCarrier(PicInfo pic) => pic switch
+    {
+        { IsUnsignedWideBinary: true } => UWide,
+        { IsUnsignedLongBinary: true } => ULong,
+        { Digits: > LongDigits } => Wide,
+        _ => Long,
+    };
+
+    /// <summary>⛔ THE ONE NARROWING OF THE <c>Int128</c> A STORE RETURNS TO A RECEIVER'S CARRIER <paramref name="carrier"/>: a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s
+    /// explicit operator, exact since the stored value fits the receiver's digits; a <c>UInt128</c> through <c>Int128</c>'s explicit operator to <c>UInt128</c>, the reinterpretation
+    /// of the container's bits (<c>CobolNum.WrapBinary</c>'s 16-byte contract, kb/Work R10); an <c>Int128</c> as it is.</summary>
+    public static EmitExpr Narrowed(EmitBuilder b, EmitExpr store, PrimitiveType carrier) =>
+        carrier.Kind switch
+        {
+            Primitive.Int64 => b.Convert(store, Long, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64),
+            Primitive.UInt64 => b.Convert(store, ULong, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt64),
+            Primitive.UInt128 => b.Convert(store, UWide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt128),
+            _ => store,
+        };
+
+    /// <summary>A value for the native carrier of the numeric <paramref name="item"/>: the <c>Int128</c> a store returns narrowed to a fixed-point item's carrier
+    /// (<see cref="Narrowed"/> to <see cref="NarrowedCarrier"/>), every other value (a carrier already, a float) as it is.</summary>
+    public static EmitExpr OnCarrier(EmitBuilder b, EmitExpr value, DataItem item) =>
+        value.Type is PrimitiveType { Kind: Primitive.Int128 } && item.Pic is { Category: PicCategory.Numeric, IsFloat: false } pic ? Narrowed(b, value, NarrowedCarrier(pic)) : value;
 
     /// <summary>Whether a value's carrier is an unsigned 16-byte binary item's <c>UInt128</c>, the unsigned-wide lane (<see cref="NumXCarrier.UnsignedWide"/>), which
     /// <see cref="Widened"/> refuses: each consumer takes it on that lane's own member (<c>CobolNum.StoreU</c>, <c>CobolNum.RescaleStoreCapU</c>, <c>CobolNum.Widen</c>,

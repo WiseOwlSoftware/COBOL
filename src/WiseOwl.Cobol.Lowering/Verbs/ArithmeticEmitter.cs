@@ -10,11 +10,6 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>How a store's <c>Int128</c> result reaches a receiver's carrier (<see cref="ArithmeticEmitter.NarrowingOf"/>): the explicit narrowing to <c>long</c>
-/// (at most <see cref="ArithmeticEmitter.LongDigits"/> digits), none for a wide signed item, to <c>ulong</c> for an unsigned 8-byte binary item, and the
-/// <c>unchecked</c> reinterpretation as <c>UInt128</c> for an unsigned 16-byte one.</summary>
-internal enum StoreNarrowing { Long, Wide, UnsignedLong, UnsignedWide }
-
 /// <summary>
 /// ⛔ THE ARITHMETIC FAMILY AS EMIT-TREE NODES (ADD, SUBTRACT, MULTIPLY, DIVIDE with REMAINDER, COMPUTE, boolean COMPUTE and a position value; kb/Work PB6872;
 /// DESIGN-emit-tree.md section 4). Every statement is built through <see cref="EmitBuilder"/> over <see cref="NumericRenderer"/>'s nodes: the receivers' stores
@@ -411,35 +406,6 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
     private static int ScaleOf(Place p) =>
         // The ONE receiver-scale rule (PicInfo.ReceiverScale, shared with MoveEmitter's SenderContext, so a LOCALE item does not fall to pic.Scale = 0).
         p.Item.Pic is { } pic ? pic.ReceiverScale() : 0;
-
-    /// <summary>The most digits a fixed-point value held in a native <c>long</c> has: a store's narrowing (<see cref="NarrowingOf"/>) and a fill's
-    /// <c>long</c> constant (<c>ElementaryMoveConverter.AllLiteralNumber</c>, <c>NumericMove</c>) read it.</summary>
-    public const int LongDigits = 18;
-
-    /// <summary>⛔ THE ONE rule for how the <c>Int128</c> a store returns reaches the receiver's carrier, read by <see cref="Narrow(EmitBuilder, EmitExpr, DataItem)"/> and by
-    /// <c>NumericMove</c>'s nodes (kb/Work PB6872), so the two cannot narrow differently.</summary>
-    public static StoreNarrowing NarrowingOf(PicInfo? pic) => pic switch
-    {
-        { IsUnsignedWideBinary: true } => StoreNarrowing.UnsignedWide,
-        { IsUnsignedLongBinary: true } => StoreNarrowing.UnsignedLong,
-        { Digits: > LongDigits } => StoreNarrowing.Wide,
-        _ => StoreNarrowing.Long,
-    };
-
-    /// <summary>Wrap a wide (Int128) stored value for assignment into the receiver's CARRIER type: a ≤18-digit
-    /// item stores as native <c>long</c> (the value is already truncated/rounded to the receiver's digits, so the
-    /// cast is exact); an unsigned 8-byte BinaryCapacity item casts to its <c>ulong</c> carrier (the stored
-    /// residue is in [0, 2^64) — exact); a 16-byte UNSIGNED BinaryCapacity item reinterprets the store's
-    /// container BITS as <c>UInt128</c> (<c>CobolNum.WrapBinary</c>'s documented 16-byte contract — kb/Work R10);
-    /// a signed 19+-digit item (the 2002+ wide tier) stores the Int128 directly. Keyed on the CARRIER, never the
-    /// digit count — the digit-count key is exactly how the F75 fold/storage disagreement shipped.</summary>
-    public static EmitExpr Narrow(EmitBuilder b, EmitExpr store, DataItem item) => NarrowingOf(item.Pic) switch
-    {
-        StoreNarrowing.UnsignedWide => b.Convert(store, new PrimitiveType(Primitive.UInt128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt128),
-        StoreNarrowing.UnsignedLong => b.Convert(store, new PrimitiveType(Primitive.UInt64), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt64),
-        StoreNarrowing.Wide => store,
-        _ => b.Convert(store, new PrimitiveType(Primitive.Int64), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64),
-    };
 
     /// <summary>A positionless boolean pattern repeated to <paramref name="width"/> positions and truncated
     /// on the right (ISO §2023:8.3.3.6.4 GR2 — "repeated as necessary"); compile-time, the pattern is a bound

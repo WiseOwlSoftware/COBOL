@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ⛔ THE MOVE OF A FIXED-POINT NUMERIC VALUE TO AN ELEMENTARY NUMERIC RECEIVER WITH A NATIVE CARRIER, AS EMIT-TREE NODES (kb/Work PB6872; the plan's P1a; DESIGN-emit-tree.md
 /// section 4). The statement is one assignment of <c>CobolNum.Store(unscaled, scale, profile, Truncation)</c>: a numeric sender's value (§2023:14.9.25.4 GR6d.2) aligned by
 /// decimal point with zero fill or truncation on either end, as GR6d's closing paragraph sends to 14.6.8 (§2023:14.6.8.2 GR4), narrowed to the receiver's carrier
-/// (<see cref="ArithmeticEmitter.NarrowingOf"/>), built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every member, with no hole and no text of its
+/// (<see cref="NumValue.NarrowedCarrier"/>), built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every member, with no hole and no text of its
 /// own. It is <c>ElementaryMoveConverter.ConvertSource</c>'s numeric arm for these operands, as nodes.
 /// <para><b>What it converts.</b> A receiver that is an elementary numeric data item of a fixed-point picture held in a native carrier (<c>long</c> up to 18 digits,
 /// <c>Int128</c> past them, <c>ulong</c> for an unsigned 8-byte binary item; not floating-point, not stored as its character image, not an unsigned 16-byte binary item),
@@ -133,20 +133,20 @@ internal static class NumericMove
             : DecimalSent(ctx, b, tree.Places, sender) is { } decimalValue ? DecimalStored(b, decimalValue, profile, carrier)
             : null;
         if (stored is null) return false;
-        if (imageReceiver) stored = ImageOfCarrier(b, stored, profile);
-        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, stored, imageReceiver ? Text : carrier,
+        var form = tree.Places.CarrierForm(target, stored);
+        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, form, form.Type,
             v => tree.Places.TryWrite(target, v, out var store) ? store : null);
         return statement is not null;
     }
 
     /// <summary>The carrier a fixed-point receiver stored as its character image narrows its store to before encoding it (a leaf of a group the program uses as a
-    /// whole, kb/Work PB6890): <see cref="ArithmeticEmitter.NarrowingOf"/>'s, as for a native receiver (<see cref="NarrowingCarrier"/>). Null for any other receiver,
+    /// whole, kb/Work PB6890): <see cref="NumValue.NarrowedCarrier"/>'s, as for a native receiver (<see cref="NarrowingCarrier"/>). Null for any other receiver,
     /// and for a place that is a window or a view (kb/Work PB6878). The 1985 and 2002 sign holder that keeps the sender's sign stores through
     /// <see cref="SendersSignStored"/>.</summary>
     private static PrimitiveType? ImageReceiverCarrier(Place target) =>
         target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
         && target.Item is { IsGroup: false, StoreAsImage: true, Pic: { Category: PicCategory.Numeric, IsFloat: false, LocaleEdit: null } pic }
-            ? NarrowingCarrier(pic)
+            ? NumValue.NarrowedCarrier(pic)
             : null;
 
     /// <summary>⛔ AT 1985 AND 2002 THE SIGN IS THE SENDING OPERAND'S (§1985:VI.6.19.4 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending
@@ -194,11 +194,6 @@ internal static class NumericMove
         PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.IsNegative_UInt128,
         _ => null,
     };
-
-    /// <summary>⛔ A NARROWED STORE ENCODED AS THE RECEIVER'S CHARACTER IMAGE, <c>NumericRenderer.ImageOfCarrier</c>'s fixed-point arm as nodes: <c>CobolNum.FormatImage(value,
-    /// profile)</c> of the overload C# chooses for the narrowed carrier, a <c>long</c> through <c>Int128</c>'s implicit widening (the overload the text's
-    /// <c>FormatImage((long)(…), profile)</c> binds), a <c>ulong</c> or <c>UInt128</c> its own.</summary>
-    private static EmitExpr ImageOfCarrier(EmitBuilder b, EmitExpr narrowed, EmitExpr profile) => NumValue.ImageOfNarrowed(b, narrowed, profile);
 
     /// <summary>⛔ §2023:14.9.25.4 GR6c's SAME-USAGE COPY: "When the receiving data item is described with the same usage specification as the sending operand, the data in
     /// the sending operand is transferred to the receiving data item without change". Between two floating-point items of one usage held in their native carriers
@@ -386,6 +381,74 @@ internal static class NumericMove
 
     private static readonly MethodRef LocaleFormat = RuntimeRefs.CobolLocaleEdit.Format;
 
+    /// <summary>⛔ THE CAPACITY-CHECKED EDIT OF A FIXED-POINT VALUE (§2023:14.7.5 case 3: false when the aligned value's significant digits exceed the mask), the twin of
+    /// <see cref="Edited"/> for a store that raises or latches the size error condition, into <paramref name="image"/>, an <c>out</c> argument: a format-2 LOCALE picture's
+    /// <c>CobolLocaleEdit.TryFormat</c>, else the mask's <c>CobolEdit.TryFormat</c>. The arithmetic statement's checked store (<c>ArithmeticEmitter</c>) and the report's
+    /// raising implicit COMPUTE (<c>ElementaryMoveConverter.Convert</c>) share it.</summary>
+    internal static EmitExpr TryEdited(EmitBuilder b, NumValue value, DataItem target, EmitExpr image)
+    {
+        var pic = target.OperandPic!;
+        var landed = NumValue.Widened(b, value.Unscaled) ?? value.Unscaled;
+        if (pic.LocaleEdit is { } le)
+            return b.Call(RuntimeRefs.CobolLocaleEdit.TryFormat, null, landed, b.Constant(Int, value.Scale), b.Constant(Text, le.Picture), b.Constant(Text, le.Locale.Tag),
+                b.Constant(Int, le.Size), image, b.Constant(Bool, target.BlankWhenZero));
+        return b.Call(RuntimeRefs.CobolEdit.TryFormat, null, landed, b.Constant(Int, value.Scale), b.Constant(Text, pic.EditMask!), image, b.Constant(Bool, target.BlankWhenZero),
+            DefaultCurrency(b, RuntimeRefs.CobolEdit.TryFormat), b.Constant(Bool, pic.DecimalPointIsComma), EditRules(b, pic), b.Constant(Text, pic.CurrencyString));
+    }
+
+    /// <summary>⛔ THE EDIT OF A VALUE INTO A FLOATING-POINT NUMERIC-EDITED RECEIVER (D21): <c>CobolEdit.FormatFloatStore</c> over the value's exact form
+    /// (<see cref="FloatEditEntry"/>), its significand's dropped digits rounded by <paramref name="mode"/>: truncation for a MOVE (§2023:14.6.8.4 GR2), the receiver's
+    /// §2023:14.7.4.3 mode for an arithmetic store and the report's rounded implicit COMPUTE, where an inexact PROHIBITED raises <c>CobolSizeError.ProhibitedInexact</c>
+    /// (rule 7) for the caller's keep to catch.</summary>
+    internal static EmitExpr EditedFloat(EmitBuilder b, NumX value, DataItem target, CobolRounding mode)
+    {
+        var (store, _, leading) = FloatEditEntry(b, value);
+        return b.Call(store, null, [.. leading, b.Constant(Text, target.OperandPic!.EditMask!), RoundingMode(b, mode), .. FloatEditTail(b, target)]);
+    }
+
+    /// <summary>The capacity-checked twin of <see cref="EditedFloat"/> (<c>CobolEdit.TryFormatFloat</c>, §2023:14.7.5 cases 3 and 4 and §2023:14.7.4.3 GR7's
+    /// PROHIBITED-inexact), into <paramref name="image"/>, an <c>out</c> argument.</summary>
+    internal static EmitExpr TryEditedFloat(EmitBuilder b, NumX value, DataItem target, CobolRounding mode, EmitExpr image)
+    {
+        var (_, tryStore, leading) = FloatEditEntry(b, value);
+        return b.Call(tryStore, null, [.. leading, b.Constant(Text, target.OperandPic!.EditMask!), image, RoundingMode(b, mode), .. FloatEditTail(b, target)]);
+    }
+
+    /// <summary>The configuration a floating-point edit takes after its mode: BLANK WHEN ZERO, DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and the PICTURE EDITING
+    /// rules; its picture holds no currency symbol (§2023:13.18.40.6 Table 10).</summary>
+    private static EmitExpr[] FloatEditTail(EmitBuilder b, DataItem target) =>
+        [b.Constant(Bool, target.BlankWhenZero), b.Constant(Bool, target.OperandPic!.DecimalPointIsComma), EditRules(b, target.OperandPic!)];
+
+    private static EmitExpr RoundingMode(EmitBuilder b, CobolRounding mode) => b.Constant(RuntimeRefs.Types.CobolRounding, (int)mode);
+
+    /// <summary>The floating-point numeric-edited form's entry (unchecked and checked members and the leading value arguments) for a value's carrier — ONE choice for the
+    /// two forms, total over <see cref="NumXCarrier"/>. The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the
+    /// <c>Int128</c> overload). An engine-produced approximation (a function's returned value, a non-integer power) is its SHORTEST ROUND-TRIP decimal - 0.3 is
+    /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as beside an operator (<c>CobolDec.FromApproximation</c>); only a
+    /// floating-point DATA ITEM is read by its exact binary value.</summary>
+    private static (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(EmitBuilder b, NumX value) => value.Carrier switch
+    {
+        NumXCarrier.Binary64 when value.Approximate => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromApproximation, null, value.Node)]),
+        NumXCarrier.Binary64 => (RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+            RuntimeRefs.CobolEdit.TryFormatFloat_Double_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray, [value.Node]),
+        NumXCarrier.Sdidi => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray, [value.Node]),
+        NumXCarrier.UnsignedWide => (RuntimeRefs.CobolEdit.FormatFloatStoreU, RuntimeRefs.CobolEdit.TryFormatFloatU, [value.Node, b.Constant(Int, value.Scale)]),
+        _ => (RuntimeRefs.CobolEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+            RuntimeRefs.CobolEdit.TryFormatFloat_Int128_Int32_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray,
+            [NumValue.Widened(b, value.Node) ?? throw new InvalidOperationException("a floating-point edited resultant of a value no Int128 holds"), b.Constant(Int, value.Scale)]),
+    };
+
+    /// <summary>The default the method <paramref name="method"/> declares for its <c>char</c> parameter, the currency symbol an edit takes when the item names none.</summary>
+    private static EmitExpr DefaultCurrency(EmitBuilder b, MethodRef method)
+    {
+        for (int i = 0; i < method.ParameterTypes.Length; i++)
+            if (method.ParameterTypes[i] is PrimitiveType { Kind: Primitive.Char })
+                return b.Constant(method.ParameterTypes[i], method.Defaults.Single(d => d.Position == i).Value);
+        throw new InvalidOperationException($"{method.Name} takes no currency symbol");
+    }
+
     /// <summary>An unsigned 16-byte sender's <c>UInt128</c> landed at an edited receiver's scale, <c>NumericRenderer.EditedLanding</c>'s unsigned-wide arm of a MOVE as nodes:
     /// <c>CobolNum.RescaleStoreCapU(value, scale, receiverScale, Truncation)</c> at every scale, its own included, because the edit takes an <c>Int128</c>; truncation is the
     /// MOVE's alignment (§2023:14.6.8.2 GR4).</summary>
@@ -410,31 +473,21 @@ internal static class NumericMove
     private static PrimitiveType? ReceiverCarrier(Place target) => target is MemberPlace or DynTablePlace ? NativeCarrier(target.Item) : null;
 
     /// <summary>⛔ THE ONE membership rule of the class, for the receiver and the sender alike: the carrier of an elementary numeric item of a fixed-point picture
-    /// whose value is its native carrier, or null. The carrier is <see cref="ArithmeticEmitter.NarrowingOf"/>'s (<c>long</c>, <c>Int128</c>, <c>ulong</c>, or <c>UInt128</c>
+    /// whose value is its native carrier, or null. The carrier is <see cref="NumValue.NarrowedCarrier"/>'s (<c>long</c>, <c>Int128</c>, <c>ulong</c>, or <c>UInt128</c>
     /// for an unsigned 16-byte binary item, whose container's bits cross from the store's <c>Int128</c> as <see cref="Stored"/> says), the rule the store's text narrows by,
     /// and it must be the binder's (<see cref="CarrierTypes"/>). A floating-point item, an item stored as its character image (<see cref="ImageReceiverCarrier"/>'s) and a LOCALE-edited item are not. <see cref="SetNodes"/> asks it of a SET statement's numeric receiver.</summary>
     internal static PrimitiveType? NativeCarrier(DataItem item)
     {
         if (item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.Numeric, IsFloat: false, LocaleEdit: null } pic }) return null;
-        return NarrowingCarrier(pic) is { } carrier && CarrierTypes.Of(item.Carrier) is PrimitiveType { Kind: var kind } && kind == carrier.Kind ? carrier : null;
+        return NumValue.NarrowedCarrier(pic) is { } carrier && CarrierTypes.Of(item.Carrier) is PrimitiveType { Kind: var kind } && kind == carrier.Kind ? carrier : null;
     }
-
-    /// <summary>The type <see cref="ArithmeticEmitter.NarrowingOf"/> narrows a fixed-point picture's store to, or null.</summary>
-    private static PrimitiveType? NarrowingCarrier(PicInfo pic) => ArithmeticEmitter.NarrowingOf(pic) switch
-    {
-        StoreNarrowing.Long => Long,
-        StoreNarrowing.Wide => Wide,
-        StoreNarrowing.UnsignedLong => ULong,
-        StoreNarrowing.UnsignedWide => UWide,
-        _ => null,
-    };
 
     /// <summary>The sending value, <c>NumericRenderer.AsNum</c>'s scaled value (or <c>ElementaryMoveConverter.FillNumber</c>'s, which the text asks first) as nodes; null for a sender of
     /// no other class or a place with no tree.</summary>
     private static NumValue? Sent(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
     {
         if (ElementaryMoveConverter.FillNumber(ctx, sender, target) is var (digits, scale))
-            return new NumValue(digits.Length <= ArithmeticEmitter.LongDigits ? b.Constant(Long, long.Parse(digits, System.Globalization.CultureInfo.InvariantCulture))
+            return new NumValue(digits.Length <= NumValue.LongDigits ? b.Constant(Long, long.Parse(digits, System.Globalization.CultureInfo.InvariantCulture))
                 : b.Call(DigitMagnitude, null, b.Constant(Text, digits)), scale);
         if (LiteralText(sender) is { } literal) return Literal(b, literal);
         switch (sender)
@@ -587,7 +640,7 @@ internal static class NumericMove
     /// <summary>A standard decimal value stored into a native fixed-point receiver, <c>NumericRenderer.StoreExpr</c>'s SDIDI arm of a MOVE as nodes: <c>CobolNum.Store(value,
     /// profile, Truncation)</c>, the value aligned at the receiver's scale with truncation (§2023:14.6.8.2 GR4), narrowed as <see cref="Stored"/> narrows.</summary>
     private static EmitExpr DecimalStored(EmitBuilder b, EmitExpr value, EmitExpr profile, PrimitiveType carrier) =>
-        Narrowed(b, b.Call(StoreDecimal, null, value, profile, b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation)), carrier);
+        NumValue.Narrowed(b, b.Call(StoreDecimal, null, value, profile, b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation)), carrier);
 
     /// <summary>A standard decimal value landed at a mask-edited receiver's scale, <c>NumericRenderer.EditedLanding</c>'s unchecked SDIDI arm of a MOVE as nodes:
     /// <c>value.ToUnscaled(receiverScale, Truncation)</c> (§2023:14.6.8.2 GR4), which the edit takes at that scale; null for any sender <see cref="DecimalSent"/>
@@ -618,33 +671,15 @@ internal static class NumericMove
     /// receiver's digits; a <c>UInt128</c> carrier through <c>Int128</c>'s explicit operator to <c>UInt128</c>, the reinterpretation of the container's bits the text writes
     /// as <c>unchecked((UInt128)(…))</c>: the compilation checks no overflow, so the cast calls that same operator (<c>HostEntryEmitter.Unsigned16</c> states it so).
     /// A sender's <c>long</c> or <c>ulong</c> enters the <c>Int128</c> parameter through <c>Int128</c>'s implicit widening, written explicit as an argument (B2).</summary>
-    internal static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier) => Narrowed(b, Truncated(b, value, profile), carrier);
-
-    /// <summary>The store of a scaled value into a fixed-point receiver that holds its storage image (<see cref="PlaceFacts.HoldsNumericImage"/>): the <c>Int128</c>
-    /// <see cref="Stored"/> lands, encoded by the receiver's own profile (<c>CobolNum.FormatImage</c>), <c>PlaceRenderer.WriteCarrier</c>'s image arm over
-    /// <c>ArithmeticEmitter.StoreArith</c>'s truncating store, as nodes. A SET statement's numeric receiver stored as its image takes it (<see cref="SetNodes"/>).</summary>
-    internal static EmitExpr StoredImage(EmitBuilder b, NumValue value, EmitExpr profile) =>
-        b.Call(FormatImageWide, null, Truncated(b, value, profile), profile);
-
-    private static readonly MethodRef FormatImageWide = RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile;
+    internal static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier) => NumValue.Narrowed(b, Truncated(b, value, profile), carrier);
 
     /// <summary>The <c>Int128</c> <c>CobolNum.Store</c> (or <c>StoreU</c> for an unsigned 16-byte value) returns, the value aligned at the receiver's scale with truncation
     /// (§2023:14.6.8.2 GR4).</summary>
-    private static EmitExpr Truncated(EmitBuilder b, NumValue value, EmitExpr profile)
+    internal static EmitExpr Truncated(EmitBuilder b, NumValue value, EmitExpr profile)
     {
         var rounding = b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation);
         return NumValue.IsUnsignedWide(value.Unscaled)
             ? b.Call(StoreUnsigned, null, value.Unscaled, b.Constant(Int, value.Scale), profile, rounding)
             : b.Call(Store, null, NumValue.Widened(b, value.Unscaled) ?? value.Unscaled, b.Constant(Int, value.Scale), profile, rounding);
     }
-
-    /// <summary>The <c>Int128</c> a store returns, narrowed to the receiver's carrier as <see cref="Stored"/> states it.</summary>
-    internal static EmitExpr Narrowed(EmitBuilder b, EmitExpr store, PrimitiveType carrier) =>
-        carrier.Kind switch
-        {
-            Primitive.Int64 => b.Convert(store, Long, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64),
-            Primitive.UInt64 => b.Convert(store, ULong, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt64),
-            Primitive.UInt128 => b.Convert(store, UWide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt128),
-            _ => store,
-        };
 }

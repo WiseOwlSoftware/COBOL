@@ -156,17 +156,9 @@ internal sealed partial class GroupImageCodec
     /// <summary>The place a lambda's element read stands for: the element is a parameter, whose address a struct member is called on.</summary>
     internal static EmitPlace ElementOf(EmitExpr read) => read is Load { Place: { } place } ? place : throw new InvalidOperationException("a lambda element is no place");
 
-    /// <summary>⛔ THE ONE ENCODE of a native numeric leaf's carrier: <c>CobolNum.FormatImage(value, profile)</c> of the overload C# binds for the carrier's type (a <c>long</c> enters the
-    /// <c>Int128</c> overload through its implicit widening, which the tree states), or the float lane keyed on the ITEM's width (<c>FormatImageSingle</c> after an explicit <c>(float)</c>, a
-    /// no-op on a <c>float</c> value, never a widening that would quiet a signaling NaN: §2023:14.9.25.4 GR6 c).</summary>
-    internal static EmitExpr ImageOfCarrier(EmitContext ctx, EmitBuilder b, EmitExpr value, DataItem item)
-    {
-        var pic = item.Pic!;
-        if (pic.IsFloat)
-            return SeedNodes.FormatImageFloat(ctx, b, pic.IsSingle ? b.Convert(value, SeedNodes.SingleType, ConversionKind.Identity) : value, item, pic.IsSingle);
-        var narrowed = value.Type is PrimitiveType { Kind: Primitive.Int64 } ? SeedNodes.ToInt128(b, value) : value;
-        return SeedNodes.FormatImage(ctx, b, narrowed, item);
-    }
+    /// <summary>A native numeric leaf's carrier as its storage image: <see cref="NumValue.ImageOfCarrier"/>, the one encoder, with the leaf's profile as the unit names it.</summary>
+    internal static EmitExpr ImageOfCarrier(EmitContext ctx, EmitBuilder b, EmitExpr value, DataItem item) =>
+        NumValue.ImageOfCarrier(b, value, item, SeedNodes.Profile(ctx, b, item));
 
     /// <summary>⛔ THE ONE carrier decoder — the inverse of <see cref="CarrierImage"/>: the member's CHARACTER image (<paramref name="chars"/>) as its stored carrier. A native fixed-point leaf
     /// decodes through its own profile and is cast to its CLR storage type; a FLOAT leaf takes the IEEE bit-reinterpretation lane, because the Int128 lane's cast would numerically CONVERT the
