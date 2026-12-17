@@ -39,7 +39,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         // text holds (a variable-length group MOVE, which names its sending image in a local before the store)
         Block b => b.Statements.IsEmpty ? "{ }" : "{ " + string.Join(" ", b.Statements.Select(inner => OneLine(inner, expressions))) + " }",
         // a run of text a producer wrote inside a captured text: its lines as they were written, which the text that holds it splices
-        UnconvertedStatements { Recording: var lines } when lines.All(static op => op.Kind == WiseOwl.Cobol.Lowering.RecordedKind.Line) =>
+        UnconvertedStatements { Recording: var lines } when lines.All(static op => op.Kind == RecordedKind.Line) =>
             string.Join("\n", lines.Select(op => HolePrinter.Splice(op, expressions))),
         // an if and a try are the statements of a size error's two phases (kb/Work PB6863: an arithmetic statement standing in an operand's evaluation step): C# reads
         // their braces and keywords on one line as on several
