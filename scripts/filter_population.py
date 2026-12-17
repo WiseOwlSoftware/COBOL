@@ -2,9 +2,8 @@
 # SELF-TEST-NEEDS: build — its --self-test asks vstest (`dotnet test --no-build --list-tests`) what the BUILT Conformance and Unit assemblies discover
 """filter_population.py — EVERY TERM of a vstest `--filter` must name a real test.
 
-`test_leg_report.py` already refuses a leg that prints no `Passed!`/`Failed!` verdict line — the guard added
-after the `--filter "~X|~Y"` lesson (a term without a property matches NOTHING and exits 0). That guard is
-WHOLE-FILTER: it fires only when EVERY term is dead. One dead term OR'd among live ones still selects the
+A leg that prints no `Passed!`/`Failed!` verdict line is plainly wrong (the `--filter "~X|~Y"` lesson: a term
+without a property matches NOTHING and exits 0). But a check of the verdict line is WHOLE-FILTER: it fires only when EVERY term is dead. One dead term OR'd among live ones still selects the
 others, still prints a verdict line, and is never named. A gate that runs
 
     FullyQualifiedName~CorpusManifest|FullyQualifiedName~SpecTraceabilityInventory

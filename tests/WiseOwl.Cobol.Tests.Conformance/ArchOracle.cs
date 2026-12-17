@@ -73,11 +73,6 @@ public static class ArchOracle
             return Compile();
         }
 
-        /// <summary>The observation the program differential keys a case on (scripts/gate_differential.py): the C#, the diagnostics and the
-        /// program bytes, without the emit tree and the IL the architecture review compares. The compile goes THROUGH the compiled-program
-        /// store, the one compile of a program: a hit is observed as the compile it replays, its inputs and files as
-        /// the compile recorded them, so this observation is the one <see cref="Observe"/> makes of the C#, the diagnostics and the program.</summary>
-        public Observation Digest() => Compile();
     }
 
     /// <summary>One enrolled row source: a partitioned theory family's unpartitioned row member, and how one of its
@@ -273,7 +268,7 @@ public static class ArchOracle
 
     /// <summary>The canonical observation of one driver result whose outputs went to <paramref name="scratch"/>. The IL hash is made only
     /// inside the oracle's own scope (<see cref="CompiledProgramCache.AsksEmitTree"/>): decoding every assembly's IL costs about a tenth
-    /// of a compile, which the program differential's digests never read.</summary>
+    /// of a compile.</summary>
     internal static Observation Observe(string scratch, CompilerDriver.Result r)
     {
         if (r.Success && !string.IsNullOrEmpty(r.OutputDll) && File.Exists(r.OutputDll)) AssemblySink.Value?.Invoke(r.OutputDll);
@@ -296,7 +291,7 @@ public static class ArchOracle
         if (csharp is not null && r.Inputs.ReadsCompilationTime)
             csharp = WhenCompiledStamp.Replace(csharp, "<when-compiled>");
         // A compilation that read the clock bakes the time into its bytes, so they are no digest of the program: it is
-        // named ClockProgram, repeatably, and the differential never carries it.
+        // named ClockProgram, repeatably.
         return new(csharp is null ? null : Portable(csharp, scratch), Portable(diagnostics.ToString(), scratch),
             r.Inputs.ReadsCompilationTime && r.Success ? ClockProgram : Ambient(r, scratch) ? AmbientProgram : ProgramDigest(r),
             AbsentOutside(r, scratch), TreeHash(r, scratch), CompiledProgramCache.AsksEmitTree ? RoslynIlHash(r, scratch) : null, FamiliesUsed(r));
@@ -345,7 +340,7 @@ public static class ArchOracle
     /// (a <c>&gt;&gt;DEFINE … PARAMETER</c>, §2023:7.3.11.4 GR4), the external repository, or the CONTENT of a file
     /// outside its own scratch directory, or found anything a probe asked there (a library text the working directory
     /// held). Such a compile is a function of more than its case's own inputs and the compiler, so its program has no
-    /// digest the differential can carry: it is named <see cref="AmbientProgram"/>.</summary>
+    /// digest of its own: it is named <see cref="AmbientProgram"/>.</summary>
     internal static bool Ambient(CompilerDriver.Result r, string scratch)
     {
         // The compile's own places: its scratch directory, and the store's staging directory, where a source and its
@@ -359,8 +354,7 @@ public static class ArchOracle
 
     /// <summary>The paths outside its scratch directory a compile probed and did NOT find (the working directory's
     /// library first: the default COBOL library is implementor-defined, §2023:7.2.3.4 GR3, and CopyProcessor searches the working directory first), portable: a file appearing there later changes what the
-    /// same compile resolves, so the differential refuses a digest whose absent probe now exists (as the cache's replay
-    /// does). Sorted, distinct; empty when none.</summary>
+    /// same compile resolves (the compiled-program cache refuses a replay whose absent probe now exists). Sorted, distinct; empty when none.</summary>
     internal static IReadOnlyList<string> AbsentOutside(CompilerDriver.Result r, string scratch)
     {
         string[] own = [.. new[] { scratch, CompiledProgramCache.StagedRoot }
@@ -373,12 +367,12 @@ public static class ArchOracle
     internal const string AmbientProgram = "ambient";
 
     /// <summary>The program "digest" of a compilation that read the compile clock (WHEN-COMPILED): its bytes differ every
-    /// compile, so it has none, and scripts/gate_differential.py runs every case that names it.</summary>
+    /// compile, so it has none.</summary>
     internal const string ClockProgram = "clock";
 
     /// <summary>THE EMITTED PROGRAM'S BYTES as one digest: the assembly the driver wrote and the runtime
     /// configuration the packager wrote beside it (<c>AssemblyPackager.Package</c>; a library has none). The runtime copy
-    /// beside them is not hashed: it is the runtime's build output, an input the differential compares whole. Null when
+    /// beside them is not hashed: it is the runtime's build output. Null when
     /// no assembly was written (a refusal).</summary>
     private static string? ProgramDigest(CompilerDriver.Result r)
     {
@@ -433,11 +427,6 @@ public static class ArchOracle
     /// (<c>&lt;id&gt;.g.cs</c>) and diagnostic stream (<c>&lt;id&gt;.diag.txt</c>), <c>cases.tsv</c> — one line
     /// per case, ordinal order: id, population, SHA-256 of the C# (<c>-</c> when none), SHA-256 of the diagnostics, the TreeHash, the
     /// RoslynIlHash (<c>-</c> when none; kb/Work PB6856) and the families of the tree (kb/Work PB6871).
-    /// <c>digests --out FILE [--only IDS] [--jobs N]</c> compiles every case (or only those the file IDS names, one id a line) and writes FILE alone, one line per case: id, population,
-    /// the C# digest, the diagnostics digest and the PROGRAM digest (<c>-</c> when none, <c>clock</c> for a compilation
-    /// that read the compile clock, <c>ambient</c> for one that read another ambient input; <c>!</c> for each when the case
-    /// threw), and the paths outside its scratch directory it probed and did not find (<c>|</c>-separated), the program
-    /// differential's input (scripts/gate_differential.py).
     /// <c>parse --out DIR [--only IDS] [--jobs N]</c> compiles every case (or only those IDS names) under the token-stream and parse-tree observer
     /// (<see cref="ParseReadings"/>; DESIGN-architecture-review.md §4.2) and writes, under DIR, each case's
     /// token streams (<c>&lt;id&gt;.tokens.txt.gz</c>) and parse-tree shapes (<c>&lt;id&gt;.trees.txt.gz</c>), gzipped (the
@@ -460,7 +449,7 @@ public static class ArchOracle
             switch (args[i])
             {
                 case "--out" when i + 1 < args.Length: outDir = args[++i]; break;
-                case "--only" when i + 1 < args.Length && verb is "digests" or "parse" or "memberrefs": only = args[++i]; break;
+                case "--only" when i + 1 < args.Length && verb is "parse" or "memberrefs": only = args[++i]; break;
                 // child-budget-exempt: the oracle's own thread count, see `jobs` above.
                 case "--jobs" when i + 1 < args.Length && int.TryParse(args[i + 1], out int j) && j > 0: jobs = j; i++; break;
                 default: return Usage(stderr, $"unrecognized argument '{args[i]}'");
@@ -474,10 +463,10 @@ public static class ArchOracle
             return 0;
         }
 
-        if (verb is not ("capture" or "parse" or "digests" or "memberrefs") || outDir is null)
-            return Usage(stderr, "expected 'list', 'capture --out DIR', 'parse --out DIR', 'digests --out FILE' or 'memberrefs --out FILE'");
-        // Every verb but `digests` observes the compiler itself, which a stored result is not.
-        if (CompiledProgramCache.Enabled && verb != "digests")
+        if (verb is not ("capture" or "parse" or "memberrefs") || outDir is null)
+            return Usage(stderr, "expected 'list', 'capture --out DIR', 'parse --out DIR' or 'memberrefs --out FILE'");
+        // Every verb observes the compiler itself, which a stored result is not.
+        if (CompiledProgramCache.Enabled)
         {
             stderr.WriteLine($"error: the compiled-program cache is on; run with {CompiledProgramCache.SwitchVariable}=off");
             return 3;
@@ -486,7 +475,7 @@ public static class ArchOracle
         IReadOnlyList<OracleCase> cases = Population();
         if (only is not null)
         {
-            // Only the cases the file names (one id per line): the differential compiles what it has no digest of.
+            // Only the cases the file names (one id per line).
             var wanted = File.ReadAllLines(only).Where(l => l.Length > 0).ToHashSet(StringComparer.Ordinal);
             cases = [.. cases.Where(c => wanted.Contains(c.Id))];
         }
@@ -496,25 +485,6 @@ public static class ArchOracle
 
         var lines = new string[cases.Count];
         var failures = new System.Collections.Concurrent.ConcurrentBag<string>();
-        if (verb == "digests")
-        {
-            // THE PROGRAM DIFFERENTIAL'S CAPTURE (scripts/gate_differential.py): the digests alone, no
-            // per-case file. A case that throws is written with `!` digests and is never carried: the gate runs it.
-            Parallel.For(0, cases.Count, new ParallelOptions { MaxDegreeOfParallelism = jobs }, i =>
-            {
-                var c = cases[i];
-                Observation o;
-                try { o = c.Digest(); }
-                catch (Exception) { lines[i] = $"{c.Id}\t{c.Population}\t!\t!\t!\t"; return; }
-                lines[i] = $"{c.Id}\t{c.Population}\t{(o.CSharp is null ? "-" : Sha256(o.CSharp))}\t{Sha256(o.Diagnostics)}\t{o.Program ?? "-"}"
-                    + $"\t{string.Join("|", o.Absent ?? [])}";
-            });
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outDir))!);
-            File.WriteAllText(outDir, lines.Length == 0 ? "" : string.Join("\n", lines) + "\n");
-            stdout.WriteLine($"digests of {cases.Count} cases written to {outDir}");
-            return 0;
-        }
-
         Parallel.For(0, cases.Count, new ParallelOptions { MaxDegreeOfParallelism = jobs }, i =>
         {
             var c = cases[i];
@@ -555,7 +525,7 @@ public static class ArchOracle
     private static int Usage(TextWriter stderr, string message)
     {
         stderr.WriteLine($"error: {message}");
-        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | digests --out FILE [--only IDS] [--jobs N] | memberrefs --out FILE [--only IDS] [--jobs N]");
+        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | memberrefs --out FILE [--only IDS] [--jobs N]");
         return 2;
     }
 

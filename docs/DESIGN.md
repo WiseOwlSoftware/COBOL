@@ -54,7 +54,6 @@ C# mapping with worked examples + hard problems + edge cases + ISO citations):
 | §12/§7 | The LOCALE facility (Annex A.4.9 — locale state, collation, classification, monetary editing, the locale intrinsics, STANDARD-COMPARE) | `docs/rearchitecture/DESIGN-locale-facility.md` (implemented whole, the A.4.9 claim included; owner decisions Q1–Q4 in its header) |
 | §7/§12 | The collation ENGINE (the derived CLDR/UCA table, keys, streaming compare, tailoring — the substrate the locale facility's `CobolCollation` carrier and STANDARD-COMPARE run on), the CLDR LOCALE LOADER (every CLDR locale's rules → its table + settings), the KEY CACHE, and the runtime's text-processing overview | `src/WiseOwl.Cobol.Runtime/README.md` (the overview: the six subsystems and their pipelines); `src/WiseOwl.Cobol.Runtime/Collation/README.md` (generator `scripts/collation/`, data provenance `data/unicode/SOURCES.md`); `Collation/CLDR/README.md`; `Collation/Cache/README.md`; `Unicode/README.md` (normalization); `Unicode/Segmentation/README.md` (grapheme clusters) |
 | §9/§10 | The §2023:8.13 EXTERNAL REPOSITORY — the compiled assembly's metadata + the `WiseOwl.Cobol.Runtime.Repository` attribute family as the repository; the ONE `RepositoryResolver` (group provider, then metadata provider, documented search order) every REPOSITORY specifier kind resolves through; name-scoped facts recorded as externalized identities; `--repository-update` / `--repository-check` / `--repository DIR` / `--reference`; cross-assembly classes, interfaces, parameterized definitions and expansions; the locator shared with the run-time probe and the deployment contract; the TYPED ACTIVATION BOUNDARY (`Enter<TProto>`/`Leave`, a prototype interface per signature in its carrier, `ref T + bool` parameters, the dynamic door as a generated adapter onto the typed `Entry`, per-assembly namespaces) and the .NET-platform evaluation the owner requested | `docs/rearchitecture/DESIGN-external-repository.md` (owner decision kb/Work PB1099 Q3; the metadata provider, REPO-1 … -12 and the four options are built; slice 8, OO across assemblies, is its own work item) |
-| tooling | The differential fuzz and its morning triage (the harness, the night wrapper, `scripts/fuzz_triage.py`, the triage Workflow, and the filing of GnuCOBOL-side defects as `upstream` notes) | `docs/rearchitecture/DESIGN-differential-fuzz.md` |
 | §8/§9 | The communication facility of COBOL-85 and 2002 (ISO/IEC 1989:2002 Annex A): the COMMUNICATION SECTION, its statements and WiseOwl COBOL's message control system, a paged store with a socket bell | `docs/rearchitecture/DESIGN-communication-facility.md` |
 | §8/§9 | The asynchronous messaging facility of COBOL 2023 (§2023:14.9.38 SEND, §2023:14.9.31 RECEIVE, USAGE MESSAGE-TAG): the language, the message-tag type, binding, code generation and its peer transport over AF_UNIX sockets | `docs/rearchitecture/DESIGN-message-control.md` |
 | §8/§9 | The VALIDATE facility of COBOL 2002 and later (§2002:14.8.46 and the validation clauses): bind-time expansion into a per-element plan, the five stages, the internal indicator, VALIDATE-STATUS (DESIGN, not yet built) | `docs/rearchitecture/DESIGN-validate-facility.md` |
@@ -1656,8 +1655,8 @@ UNSTRING. **Named loser:** the data-model design's `CobolString.RefMod/SpliceInt
 
 Every WiseOwl COBOL diagnostic carries ONE prefix, **`COBOL####`**, in ONE number space (owner decision,
 kb/Work PB3575): the parser's series is `COBOL0001`-`COBOL0313`, every other compiler diagnostic is `COBOL0400` and up
-(conditions start at `COBOL07xx`), each registered in `DiagnosticCatalog` and numbered by `scripts/orchestrator/alloc.py
-code`; the COPY preprocessor's codes are `CBL####`. The two series never overlap. **Named loser:** reusing the
+(conditions start at `COBOL07xx`), each registered in `DiagnosticCatalog` and numbered from the next free code `session_probe.py`
+prints; the COPY preprocessor's codes are `CBL####`. The two series never overlap. **Named loser:** reusing the
 deleted legacy engine's codes for continuity.
 
 ### 14.11 Dialect, EC-default, and the differential harness are threaded consistently
@@ -1807,7 +1806,7 @@ legacy (a slice of NC).
 23 IC + 69 SQ + 42 IF + 15 SM + 4 RW + 2 OBSQ); the final census is 357/403 GREEN with zero diffs (residue is
 golden-less by NIST design). Includes the intrinsic catalog (§12.1), COPY/SM, LINAGE, and the Report Writer
 (`REPORT_WRITER_DESIGN.md`). Goldens that fossilized verified legacy holes were re-baselined to the
-ISO-conforming output under the `LEGACY_DIVERGENT` protocol (`scripts/guard.sh` carries the list + citations).
+ISO-conforming output under the `LEGACY_DIVERGENT` protocol (`tests/nist/corpus.tsv` carries the list + citations).
 
 ### G6 — Deferred data cases (the byte-boundary islands) ✅ COMPLETE
 - REDEFINES/RENAMES 4-tier model (§4) — Tiers A/B (no bytes) first; Tier C resolved as the ZONED DIGIT-IMAGE

@@ -1,111 +1,16 @@
-# DESIGN — The gate's observation and verdict, the drift stage, settlers, pins and the worktree lease
+# DESIGN — The test harness's child processes, pins and the worktree lease
 
-Scope: how the local gate (`scripts/gate.py`, run by `pwsh scripts/build-local.ps1`) and the test harness observe a
-test, what a gate's verdict means when a case was not observed, the tests that start a build, the drift stage, the
-settlers that recompute derived counts after a merge, the shape of a pin, and the worktree lease a gate runs under. The
-gate's contract and CI are `DESIGN-test-build-ci.md` (section 0 and section 3.14).
+Scope: how the test harness owns the processes a test starts (section 3.3), the shape of a pin or baseline that
+plain git must merge right (section 5.4), and the lease on a linked worktree (section 9.1). CI and the local check are
+`DESIGN-test-build-ci.md`.
 
 The file keeps its name and its section numbers because code and tests cite them (`DESIGN-landing-pipeline.md section
-3.1`). The sections that described the retired landing lanes (trains, the review and landing lanes, their jobs, the
-driver and their measurement) are deleted, and their numbers stay unused. Their history is in `DEVLOG/` and git.
+3.3`). The sections that described the local gate (`gate.py`: its verdict classes, preflight and drift stage, audits
+and settlers) and the retired landing lanes are deleted with what they described, and their numbers stay unused.
 
-## 1. The measured basis
+## 3. The test harness
 
-A measurement of the gates over two weeks (kb/Work PB7073) found that most gate-hours spent on gates that answered
-nothing went to four mechanisms, each with the remedy this design builds:
-
-| Mechanism | Root cause | Remedy | Section |
-|---|---|---|---|
-| D. A test host could not observe a child process, or the host ran out (39 gates, 34.3 h) | The verdict asked WHY a case was not observed (a host-resource signature) before calling it unjudged; with no signature it called a missing observation a test red | The verdict reads the KIND of evidence: a non-observation is never a red. It is observed once more; a second one is a red with a named case | 3.1 |
-| D1. `AnalyzerBuildsOnceDriftTests` (14 gates, 14.0 h) | A Release build, with its nested publishes, started inside the loaded test phase of every gate, to prove a property only the build files can change | Build-spawning tests are a keyed target of their own that runs alone and only when its inputs changed | 3.2 |
-| D2. Child produced no output, file in use, `git ls-files` hang (15 gates, 10.2 h) | The observer watched and killed one process of a tree; a grandchild held files and the pipe. One `git ls-files` per test process decided 51 files of tests | The observer owns the tree (a job object); the gate lists the tracked files once and hands the list to every host | 3.3 |
-| C. The same pin or census red on unrelated changes (30 gates, 10.4 h) | A change edited code without its hand-judged pin; a pin held a count or a hash that two correct branches merge into a wrong value | The drift layer runs as a stage before the population; derived counts are settled after every clean merge, and no pin holds a scalar summary | 5 |
-
-## 2. What the gate holds to
-
-1. **A verdict needs an observation.** A case that was not observed (the harness says so, the host died, the case never
-   ran) is UNJUDGED: never passed and never red. Nothing asks why before saying so.
-2. **The unit of re-observation is the case.** What was not judged is observed again exactly once, by a gate that runs
-   only what the last one did not pass. Twice unjudged is a red that names the case or the host. An assertion that
-   failed is never observed again to turn it green, and a case judged only the second time is named in the GREEN
-   gate's record.
-3. **One lease per worktree**, taken by everything that writes there and read by everything that would (section 9.1).
-
-## 3. The gate: observation and verdict
-
-### 3.1 A non-observation is UNJUDGED
-
-The harness already draws the line: `ProcessObserver` throws `HarnessNonObservationException` ("NOT a value mismatch and
-NOT a compiler verdict") after its own two attempts. The gate reads it as a failed case and asks `host_resources.judge`
-whether a host-resource signature explains it; the `starved-child` row answers only when both attempts saw the host 90 %
-busy. The measured non-observations at 52 to 64 % busy have no row, so without this rule they would be test reds.
-The question "why was it not observed" has no reliable answer on this host, and the verdict does not need one.
-
-**The rule.** The gate classifies each failed case of a host's trx, and each host, by its evidence (`Gate._verdict`:
-`host_resources.judge` reads the signatures, the watchdog names a hang, `gate_legs.host_died` a death). The rows are
-asked in order, so a signature takes a case first: a non-observation on a host 90 % busy in both attempts is UNJUDGED
-(host), one with the processors to spare UNOBSERVED. One function applies the first two rows and FAILED to a host's
-failed cases (`gate_verdict.classed`), over the run's one judgement of its red hosts (`gate_legs.host_judgement`), for
-every stage that reads them: the population's verdict (`Gate._unobserved`), the preflight's (`gate_legs.read_preflight`,
-in the gate and in `scripts/preflight.py`). No stage has a classifier of its own:
-
-| Evidence | Class | Verdict when it is the only kind |
-|---|---|---|
-| The error type is `HarnessNonObservationException` | UNOBSERVED | `NOT RUN [unobserved]` |
-| A primary host-resource signature (`host_resources.SIGNATURES`), or a secondary one beside it | UNJUDGED (host) | `NOT RUN [host-exhausted]` |
-| A case the listing holds that no trx reports, in a host the watchdog killed or that died | UNJUDGED (not run) | `HUNG`, or `NOT RUN [host-died]` |
-| Anything else | FAILED | `RED` |
-
-A host DIED when it is red, the watchdog did not kill it, and its log carries vstest's `The active test run was aborted`
-(`gate_legs.HOST_DIED`, vstest's words when a test host process crashes, its trx short of the listing); the third
-row is its class when its failed cases are none or all UNOBSERVED. A preflight host that hangs or dies ends the gate at
-the preflight (`Gate._lost`), as a preflight red ends it RED, and so does a preflight whose failed cases are all
-UNJUDGED (host) or UNOBSERVED: `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]` (exit 2), naming the cases, the
-stage and that the whole population did not run. Its record holds them as the population's would (`unjudged` by host
-file stem, `preflight-<assembly>`; `unobserved` by assembly) with its tree and keys at the end, so the next gate of the
-tree carries the preflight's passes and runs the rest: the unjudged cases and the population. `Gate._lost` reads the red
-hosts as `Gate._verdict` does (`Gate._judged_reds`), so a red beside the loss (a case
-lost twice, an audit's or the corpus's reason) ends it RED with the loss named apart. `scripts/preflight.py` prints the
-gate's verdict and words (`gate_verdict.unjudged_named`, `unobserved_named`), exit 2: no verdict, run it again. A gate
-with one FAILED case is RED and names the unjudged cases and lost hosts apart, as it does for host exhaustion. The
-record keeps one map per class: `unobserved` (by assembly, the cases), `unjudged` (the host's, also written to
-`<run>/unjudged.txt`), `hung` (the watchdog's records) and `died` (by host file stem, the log's line). Nothing is run
-again inside the gate.
-
-**The second observation.** A gate that ends `NOT RUN [unobserved|host-exhausted|host-died]` or `HUNG` is no
-verdict; gating the same tree again, in the same worktree, observes it a second time. What that gate runs is the pass carry's rule
-(`gate_reuse.PassCarry.carry`): an assembly whose red its trx explains runs only the cases it did not pass, so
-UNOBSERVED cases run without their population; an assembly whose host died or was killed runs whole again, beside
-nothing else, because the other assemblies' passes are carried. `gate_reuse` hands the second gate what the first could
-not judge at every key both share, whether or not the first passed anything there (a hung host writes no trx, and a
-preflight that hung ran no population): `Carry.unobserved`, `Carry.hung` and `Carry.died`, the record's
-`unobserved_before`, `hung_before` and `died_before` (`Gate._losses_carried`); a loss counts only at the key it was
-observed at. The verdict rule has one arm for it, **`RED — UNJUDGED TWICE`**
-(`Gate._twice`, wherever a gate ends for a lost host: the preflight, the verdict): a case UNOBSERVED
-in the carried run and UNOBSERVED again; a host HUNG again in a name the first hang named (`gate_reuse.hang_names`: the
-tests its stacks name, or the host itself, `<assembly> host hung`, when they name none); a host that died again. Each
-counts only in a run whose host shows no resource signature, so a loss in a host-exhausted run is still handed forward
-and counts when the next run is clean. A second run that is itself host-exhausted counts for nothing.
-
-**A case observed only the second time is named.** A GREEN gate names in its record's `observed_again` each case and
-host its carried runs could not judge (a case by its name, a hang by the tests it named, a host by
-`gate_verdict.host_case`: `<assembly> host died`, `<assembly> host hung`), and the verdict line names them. A
-kb/Work defect names such a case in its `flaky_cases` frontmatter, whose shape `work.py` checks
-(`flaky_cases_shape`). No failed assertion is observed again anywhere.
-
-**What this cannot hide.** A change that makes a child hang, a host hang or a host die fails both observations and is
-red. A change that only slows a child passes the second observation; no assertion measured its speed before either
-(the suite refuses wall-clock assertions).
-
-`host_resources.judge` keeps its table: it still names the resource in the verdict. Whether a non-observation is a red
-is not its question.
-
-### 3.2 Build-spawning tests (deleted)
-
-The build-spawning test target and its exclusive stage went with the RepoDrift and BuildGraph projects (kb/Work
-PB7241); no test of the population starts a build.
-
-### 3.3 The observer owns the tree; the tracked-file list is handed down
+### 3.3 The observer owns the tree
 
 A child is rarely one process: `cmd.exe /c probe.cmd` runs `cobol`, a node dry run runs python and git, a build runs its
 compilers. An observer that measures, kills and waits for the first process reads the shell's "0.0 s of processor time"
@@ -138,7 +43,7 @@ holds. The unit of observation is the child's tree.
   `ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm`; 25 refusals in 40 starts with the assignment held back
   up to 100 ms). The host's death closes the job's last handle and the tree dies with it, so every child a test starts
   dies with its host; a process the product itself starts inside a test host (`ServerActivation`'s servers) is its run
-  unit's to end, and whatever outlives a host is ended by the gate's own job (`scripts/process_job.py`). A birth that
+  unit's to end, and whatever outlives a host is ended by the job of the script that ran it (`scripts/process_job.py`). A birth that
   fails is undone (`ChildTree.Abandon`, in the order `ChildTree.Undo` keeps apart from any process so that a kill that
   fails can be read): the root is killed, since one the job refused would wait suspended for ever, and
   released, the job is released, and the caller reads the birth's own error; a kill that fails too is recorded in the
@@ -247,115 +152,10 @@ holds. The unit of observation is the child's tree.
   (child-no-output), and Conformance's `WindowsPseudoConsoleTests` (Windows: no other platform has
   a pseudoconsole) reads a file that a process its script left running finishes writing after the script has ended (file
   in use).
-- `TrackedTree` reads the file `WISEOWL_COBOL_TRACKED_FILES` names when it is set. The gate writes it once per run
-  (`git ls-files -z` in the gate's own process, after the settle step of section 5.3, so it lists the head the gate
-  measures, and before any host that measures it) and sets the variable in `gate_host.host_env`. Outside a gate the test
-  lists the tree itself, as now. One process the 51 files of tests depended on, per host, is gone from the loaded phase.
+- `TrackedTree` lists the tracked files once per test assembly (`git ls-files -z`, through the one observer), and every
+  test that reads the tree filters that one list.
 
-## 5. Pins, the drift stage and the audits
-
-### 5.1 The drift stage: the drift layer runs before the population, by rule
-
-The gate's preflight (the classes `build_targets.json` declares, run after the build and before the population, RED in
-minutes) holds 12 classes. The pins that cost whole gates were not among them: 23 gates, 11.3 h, went red on a drift
-class only after the population ran (`CilAdmissionCensusDriftTests`, `RuntimeMemberNamesDriftTests`,
-`SpecTraceabilityInventoryDriftTests` and others), against 2.4 h for the 24 reds the
-preflight caught.
-
-The declared preflight cannot simply grow: its budget is 16 s in all and 10 s a class, and the drift layer is 646
-classes weighing 2,786 s by the measured weights (78 of them over 10 s).
-
-- **The drift stage.** Beside the declared preflight and before the rest of the population, the gate runs the drift
-  layer in the same per-assembly preflight hosts (`gate_legs.Legs.preflight`, after joining the listings): every class whose name ends `DriftTests` or `RatchetTests`, in every test target, and the
-  classes `build_targets.json` lists under `drift_stage` because they pin a file under another name
-  (`RepositoryRoundTripCorpusTests`). The stage's hosts run at once, one per assembly, on every processor, so its wall
-  time is minutes (the heaviest class bounds it), with no budget a new class can break: an unmeasured class runs in the
-  stage like any other. A red stage ends the gate RED as a preflight red does, naming the case, and the population does
-  not run; a stage whose failed cases the table of section 3.1 leaves unjudged ends it there as no verdict,
-  `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]`; a green one leaves the population to run less the stage's cases
-  (the population check reads both trx files, as it does for the preflight).
-- The set is computed from the built assemblies' listings by one function (`buildgraph.Graph.drift_stage`); the BUILD
-  TARGETS audit holds the `drift_stage` additions to classes that exist.
-- **The stage's wall time.** The stage's hosts start together, so its wall time is the finish of the last of them: the
-  gate records it in its record's `timings` as `drift_stage_s` (`Legs.preflight`, the one writer), only when the stage
-  ran and its hosts were not stopped.
-- `preflight.py` runs the declared preflight, the drift stage, and its compile-through classes; the governed query is
-  gone (the stage is its superset), so a census that is "not named for the code it counts" needs no query to be picked.
-
-### 5.2 The gate's audits alone: `gate.py --audits-only`
-
-`python scripts/gate.py --audits-only [--base <sha>]` (`gate.audits_only`) is the gate's audit phase alone: the same
-base, measured tree and lane (`Host.lane`) and the same `Host.audits` over `gate_audits.AUDITS`, with no lock, run directory, slot, build, test host or record. It prints
-the gate's audit blocks and one verdict line, `=== GATE AUDITS: GREEN|RED — … ===` (`gate_audits.AUDITS_VERDICT`). With
-`--audit <NAME>` (repeatable) it runs only the named audits, each alone and none stopped by another's red
-(`gate.named_audits`, `Host.audits`' `only`); a name that is no audit of the tree is said ABSENT
-(`gate_audits.ABSENT_AUDIT`), and the verdict is RED when a named audit is red (exit 1), NOT RUN when none is and a name
-is absent (exit 2), else GREEN. It is the cheap check before a whole gate: an audit red is a slip seen in seconds. The
-self-test (`scripts/selftests/gate/test_audits_only.py`) plants the gate and the run over one world and requires them
-to reach `Host.audits` the same way.
-
-### 5.3 Settlers: derived counts are recomputed after every clean merge
-
-Some pinned values are a pure function of the merged tree that no branch can have measured: a count that only falls
-(the `walkUses` counts of `architecture-edges.json` and its `census`), the citation baseline's entries that have stopped
-occurring, the semgrep baseline's entries that match no finding of the tree (5.4). Two correct branches merge them clean
-into a wrong value (both lower 18 to 17; the tree holds 16), and the next gate is red on a pin nobody mis-edited.
-
-- `scripts/settle.py` holds ONE table of settlers: a name, the command, the files it may write, the proof that its
-  output is a function of the tree alone and can only shrink, the identity of its files' entries (`entries`: a parsed
-  file to the multiset of its entries, so "only shrinks" is "holds no entry its parent did not"), and, for a command
-  that reads a build, the test assembly whose build it reads (`built`). The edges ratchet "never adds a pair or a row,
-  raises a count or names a remover"; `audit_code_citations.py --write-baseline` "refuses to add an entry". The table's
-  self-test refuses a settler that can add an entry, raise a count, write a classification (a pin `pins.json` gives a
-  kind of `pin_growth.CLASSIFICATIONS`, named by its file or by a directory that holds it: each entry is a decision) or
-  write a source file, and a built one whose assembly is no test target's or whose files that target does not read.
-- The table holds three settlers. The citation baseline's (`audit_code_citations.py --write-baseline`) reads the tree
-  alone: its entries are `(citation, kind)` per source, the audit's own key, read by the audit's own reader of a
-  baseline file (`audit_code_citations.baseline_entries`). An entry's source is the path of the file that holds it,
-  never a key of its own: the reader refuses an entry carrying a key the format does not have (a `file` naming another
-  source would move its toleration there with its identity unchanged), so neither the audit nor a settled commit reads
-  one. The semgrep baseline's
-  (`scripts/semgrep/verify.py --update-baseline`) reads the tree alone: it rewrites `scripts/semgrep/baseline.json` from
-  the merged tree's own scan, and only after verify.py's checks show that scan measured every file; it keeps each entry
-  a finding matches, with its reason, and refuses to add one. Its entries are verify.py's identities
-  (`baseline_identities`, 5.4), so an entry whose match or ordinal moved is growth and a reworded reason is none. It runs
-  three semgrep scans (the rules' controls, the parse census of the product tree, the rules over it), so on a host
-  without semgrep it fails and the tree stays as merged. The edges ratchet's is
-  `ArchitectureEdgesDriftTests.RatchetCommand`, word for word (a run of `EveryProductDependency` with
-  `WISEOWL_COBOL_ARCH_EDGES_RATCHET=1` over the RepoDrift build): it deletes the pairs the walk does not measure, lowers
-  `uses` and `walkUses` to what the census and the walk count, deletes a row both count at zero, and keys the file to the
-  newest census record. Its entries (`settle.edges_entries`) are each row and its plan, each remover of a row and of a
-  pair, one entry per counted use and per walked use, each pair, and the layer rules as one frame entry; the `census` key
-  is none (it names the tree's newest record, which the census drift test checks). A pair, a row, a remover or a count
-  added, or a plan or a layer rule changed, is growth. The ratchet writes the file only when its text changes, and
-  whole (written beside and moved over it), so a reader of the tree never sees half a file.
-- **A settler never resolves a conflict and never touches a judged value.** `settle.run(worktree)` runs only in a
-  worktree on a branch of work with no merge in progress and nothing uncommitted (it refuses `main` and a detached
-  HEAD; the paths that are never work, `coord.NEVER_WORK`, are no uncommitted path: the harness edits its tracked
-  settings file in every agent's worktree), and commits the settlers' own writes, and nothing else, as one mechanical
-  commit (`settle: <names>`). `settle.settled_commit` recognizes such a commit, and only it: a one-parent commit whose subject starts `settle:`, whose every path is a file a
-  settler owns, and whose every such file, read from the commit's own blobs, holds no entry its parent did not
-  (`settle.settled_over` reads it). A baseline grown by hand (`--write-baseline --grow`) is no settle commit. No tool
-  resolves a conflict, in any file: plain git does every merge and nothing picks a side (kb/Work PB5110).
-  `RuntimeAbi.pin` has no settler: its counters are decisions (`abi_pin.py`: its merge "is never a line edit"), and a
-  conflict in it is resolved with `abi_pin.py settle`. A hand-judged
-  pin has no settler: its red is a member's and is located.
-- The settlers read the tree alone (`settle.MERGED`) and run by hand after a merge git completed clean (`settle.run` in a
-  branch's worktree after it merges `main`). No settler reads a build, and the gate runs none.
-- A settler whose command is a filtered `dotnet test` runs only when the population guard (`filter_population.check`,
-  which every filtered run under `scripts/` calls) finds a test its filter names in the project it runs: vstest answers a
-  filter that matches nothing with a passing run of no test, which would read as nothing to settle. A dead filter fails
-  the settler before it writes.
-- A settler that fails or adds an entry has its writes put back. A path outside the running settler's files that
-  changes while it runs ends the settle (`settle.SettleError`): a stray write and a person's edit look alike, so that
-  path is left as it is and only the settlers' own files are put back. A put-back that git refuses ends it too, so a
-  rejected write never rides a commit, and a worktree `settle.run` refuses runs no settler.
-- The self-test runs planted settlers over planted clean merges, among them the design's case above replayed with a
-  planted ratchet (both branches lower 18 to 17; the tree holds 16; the settle commit holds 16), and fails when a path
-  outside a settler's files is put back or committed, when a put-back git refuses is not raised, when a second run
-  changes anything, when its output differs from a fresh computation on the merged tree, or when the edges row's command
-  is not the drift test's or the semgrep row's is not verify.py's own, a commit of it excused only where it drops
-  findings.
+## 5. Pins
 
 ### 5.4 No scalar summary in a pin
 
@@ -363,23 +163,9 @@ A count, a ceiling or a hash of the entries, stored beside the entries, is the o
 two branches each raise `135` to `136`, git sees one identical edit, and the true count is 137
 (`cite-resolve-baseline.json`'s `count`, a `walkUses` both branches lowered).
 
-- The pins and baselines are declared once, in `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json`: each file by path (a
-  path ending in `/` is every `*.json` file under it) with the kind of its entries. `RegistryShapeDriftTests` holds
-  each to entries only (`ScalarSummaries`: no top-level number named as a count, a total or a ceiling, and no top level
-  of numbers alone, a count per name), and a declared path that names nothing is red. A ceiling is the number of
-  entries, computed where it is read. The census is a compiler test and it opens every declared pin, so a pin is one
-  of that test's inputs.
-- "The file only shrinks" is checked by `scripts/pin_growth.py` (`python scripts/pin_growth.py`, by hand: since kb/Work
-  PB7234 it is no gate audit), in place of a literal a merge can corrupt. Each declared file the change touches is read at the change's merge base
-  and at its head, as committed, and its entries are compared by identity, as a multiset: each entry the change adds
-  carries its decision in the entry (a classification's or a baseline entry's `reason`, a tolerated row's `plan`, a
-  tolerated pair's `removedBy`, a recorded suite verdict), and a removed, kept or moved entry passes. The declarations
-  at both ends are read, so a change cannot take a pin out of the audit in the change that grows it; a file is read at
-  the base only where the base declares it a pin of the kind it is judged as, so a pin a change declares held no entry
-  there and each entry it lists carries its decision. A file the change deletes is read at neither end: it can add no
-  entry, so a pin whose entries move to files of another shape is judged by the files that hold them at the head. A pin
-  it cannot read, or a kind it has no reader for, is NOT RUN, never a pass. Two branches that each add a decided entry merge into a file that passes, where a ceiling both raised
-  reads one short.
+- A ceiling is the number of entries, computed where it is read. Each entry a change adds carries its decision in the
+  entry (a classification's or a baseline entry's `reason`, a tolerated row's `plan`, a recorded suite verdict), so two
+  branches that each add a decided entry merge into a file that is still right.
 - `scripts/semgrep/baseline.json` lists each finding of `scripts/semgrep/invariants.yml` in the product tree that
   stands, by its identity and with its `reason`, never a count per rule: two branches that each fix a different
   `no-biginteger` finding would both lower 17 to 16, and the tree holds 15. `scripts/semgrep/verify.py` computes the
@@ -392,19 +178,18 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   rest and refuses to add one; `--update-baseline --grow --reason <why>` lists each new finding with that reason (a
   rule that lands over findings that stand). verify.py writes the one text (`baseline_text`: the entries sorted by
   identity, two-space JSON), so two branches that drop entries apart merge clean to a file that lists neither, and two
-  that drop adjacent entries conflict, resolved by hand (5.3). Within a group of equal findings the ordinal is a count: two
+  that drop adjacent entries conflict, resolved by hand. Within a group of equal findings the ordinal is a count: two
   branches that each fix one of a file's two `BigInteger` findings each drop the entry of ordinal 2, the merge keeps
-  ordinal 1, check 3 reports it as matching no finding, and the settler (5.3) drops it; until it does, that entry
-  accepts a new finding of that text in that file. `pin_growth.py` reads the entries as kind `findings`.
+  ordinal 1, check 3 reports it as matching no finding, and `--update-baseline` drops it; until it does, that entry
+  accepts a new finding of that text in that file.
   verify.py's self-test replays the two branches over a recorded scan (`scripts/semgrep/testdata/greenfield-scan.json`:
   its results and the text each matched; no self-test runs semgrep): the merge lists 15 `no-biginteger` findings and
   neither fixed one, and a new finding fails check 3, where the same merge of a count per rule reads 16 and passes it.
 - `cite-resolve-baseline.json`, once named in 3 of 13 landing conflicts, is one file per source file
   under `scripts/spec/data/cite-resolve-baseline/` with no `count`, the registry shape every shared registry already
   has: two landings that touch different sources touch different files.
-- A per-row count that must stay exact (`walkUses`) is a settler's (5.3), so its merge is settled, not trusted.
-- What an entry was measured from is the entry's own, never a shared file's and never a settler's: recomputed from the
-  merged tree, it would call every entry current. `conformance-suite/wiseowl/points/<test id>.json` carries its test's
+- What an entry was measured from is the entry's own, never a shared file's: recomputed from the merged tree, it would
+  call every entry current. `conformance-suite/wiseowl/points/<test id>.json` carries its test's
   text, catalog and reading digests beside its points (DESIGN-conformance-suite.md, the record), so two slices that record
   different tests write different files, and a test recorded under an older catalog is refused by its own record; the
   one shared map of those digests it replaces was named in 4 of the 22 landing conflicts of a 72-hour measurement.
@@ -415,8 +200,6 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   rewrites: each status read names the reading that made it, and the measurement's version line and complete editions
   are `measurements/<compiler>/record.json`, which `measurements.py record` rewrites only when either changes. Two slices
   that record different tests merge with plain git; one test's entry changed on both sides conflicts on its file alone.
-  A branch that still writes one of these records as a single file meets a modify/delete conflict at its merge of main,
-  which `scripts/carry_retired_registers.py` resolves (DESIGN-conformance-suite.md section 8).
 - A document keeps no figure a command prints about the tree; it names the command. The NIST crosswalk's step log
   (DESIGN-conformance-suite.md, Stage 4), named in 3 of those 22, names each step by what it adjudicated, never by its
   place among the steps, and leaves the map's counts to `crosswalk.py`.
@@ -432,14 +215,14 @@ would then have to undo): the lease's id, the holder's kind, its id, the host's 
 heartbeat, and the reason it nests over (`under`). `worktree_lease.lock_kind` is the one classification of a layer of
 the lock (a live or stale lease, a hold, a live or dead agent harness's lock, a hand lock); `worktree_lease.layers` is
 the one walk of the lock's stack, top first, and `worktree_lease.live_holder` the one reading of who holds the worktree:
-the stack read through its stale layers to the first live one, so a gate killed over an implementer's lease leaves the
+the stack read through its stale layers to the first live one, so a holder killed over an implementer's lease leaves the
 implementer holding it. `git worktree remove` reads that file too; the lease gives it one writer and one shape. The
 lease lives in the worktree, never in a process's environment: the subagents of one session share its environment and
 its pid.
 
 - **Exclusion is at the take.** `worktree_lease.take` is an atomic create and refuses a worktree that holds a live
   lease, naming the holder. `worktree_lease.py take <worktree> --why "<words>"` takes one by hand.
-- **Nesting.** A gate handed a lease's id, and one that finds a lock that is no lease (an agent harness's `(pid N)`
+- **Nesting.** A taker handed a lease's id, and one that finds a lock that is no lease (an agent harness's `(pid N)`
   lock, an operator's hold), nests: its lease records the old reason in `under`, and its release writes it back. An
   implementer the harness gave a worktree of its own (`isolation: worktree`, locked `claude agent <agent id> (pid N)`)
   nests its lease over that lock (`worktree_lease.own_harness_lock`). The lock is the taker's own only when all three
@@ -450,10 +233,8 @@ its pid.
   holder: a take sets them aside and reads the live lock beneath; over nothing live, the whole stale stack is taken over
   at once. A holder creating its worktree can create it BORN LEASED (`worktree_lease.mint`, then `git worktree add
   --lock --reason`), with no moment unlocked.
-- **Alive.** A lease is alive while its heartbeat is fresh: a gate's is its own process, read with its start time so a
+- **Alive.** A lease is alive while its heartbeat is fresh: a process holder's is its own process, read with its start time so a
   reused pid is not its writer; an implementer's is its worktree's own writes (its index and HEAD's log, quiet at most
   90 minutes), the take itself counting as the newest of those writes; a hand lease has none and lives until released.
   A lease with a stale heartbeat or another boot's time is stale, and the next taker takes it over. A host restart
   therefore frees every lease.
-
-The gate lock stays: it orders gates inside a lease.

@@ -1,5 +1,5 @@
 {
-  "note": "The findings of scripts/semgrep/invariants.yml in the product tree that stand, each by its identity (DESIGN-landing-pipeline.md section 5.4): the rule, the file, the text the rule matched with each run of white space as one space, and its ordinal among the rule's findings in that file with that text, in file order. No line number, so an edit above a finding moves none. scripts/semgrep/verify.py fails on a finding no entry names, and --update-baseline drops an entry no finding matches. An entry a change adds carries its reason (the PIN GROWTH audit, scripts/pin_growth.py).",
+  "note": "The findings of scripts/semgrep/invariants.yml in the product tree that stand, each by its identity (DESIGN-landing-pipeline.md section 5.4): the rule, the file, the text the rule matched with each run of white space as one space, and its ordinal among the rule's findings in that file with that text, in file order. No line number, so an edit above a finding moves none. scripts/semgrep/verify.py fails on a finding no entry names, and --update-baseline drops an entry no finding matches. An entry a change adds carries its reason.",
   "findings": [
     {
       "rule": "wiseowl-cobol-bound-node-carries-rendered-text",

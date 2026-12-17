@@ -2183,7 +2183,7 @@ No new gate; §17.1's 85 arm proves introduction gating fires before any REPO-* 
 
 ---
 
-## 14. Diagnostics (placeholders; codes allocated with `scripts/orchestrator/alloc.py code N` by the slice that first reports them)
+## 14. Diagnostics (placeholders; codes taken from `session_probe.py`'s next free code by the slice that first reports them)
 
 Which slice reports each: **slice 7** allocates and reports REPO-1, -2, -3, -4, -5, -7, -8, -9, -10, -11 (for a program or
 function record whose description names a class or interface identity nothing in the group answers, §6.4) and -12 — the
@@ -2661,7 +2661,7 @@ specifier's literal is literal-4; §2023:12.3.8.4 GR11c is run into b)'s paragra
 Architecture-level only: which pieces of the design cannot be separated, in dependency order. Each piece lands once the
 pieces it depends on have landed, and carries the sibling-document corrections its change makes true
 (CLAUDE.md rule 6). Work items are `kb/Work/` notes (CLAUDE.md rule 8); the REPO-n codes are allocated with
-`scripts/orchestrator/alloc.py code N` by the piece that first reports them (§14). The dependency graph has no cycle: 1, 2
+`session_probe.py`'s next free code by the piece that first reports them (§14). The dependency graph has no cycle: 1, 2
 and 6 stand alone; 3 needs 1, 2 and the boundary's cell carrier; 4 needs 3; 5 needs 4; 7 needs 4, 5 and 6; 8 needs 7. A
 piece that finds this list incomplete makes the restructuring and corrects the list (CLAUDE.md rule 5).
 

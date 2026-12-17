@@ -123,8 +123,8 @@ def tracked_scripts(repo: Path = REPO) -> list[str]:
 
 def fetch_invocations(repo: Path = REPO) -> tuple[set[str], list[str]]:
     """(the owners that name the fetch script outside a comment, every other script line that does): ONE fetch rule in
-    ONE place, so every gate, the battery, the Linux gate and the cloud hook obtain the corpus the same
-    way. Battery #89 read NOT GREEN at a green tree because battery.sh had no fetch while the gate driver had one."""
+    ONE place, so every caller (CI, the cloud hook) obtains the corpus the same way: two callers with two fetch rules once
+    read NOT GREEN at a green tree because one of them had no fetch."""
     name = FETCH_SCRIPT.name
     seen: set[str] = set()
     strays: list[str] = []

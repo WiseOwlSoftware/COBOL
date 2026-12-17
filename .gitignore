@@ -95,7 +95,6 @@ __pycache__/
 # id/tier/verdict, all three columns OURS (owner decision 2026-08-04: "names+verdicts is our generated
 # results, okay to commit"). It exists so a per-case flip is a ONE-LINE git diff; the four summary totals
 # cannot detect offsetting flips and for a long time "0 per-case flips" was asserted from totals alone.
-# `battery.sh` gates on it and an ABSENT baseline is a RED, not a pass.
 tests/external/gnucobol-differential-report.json
 
 # Session convenience files — untracked by convention (feedback_plans_in_repo)
