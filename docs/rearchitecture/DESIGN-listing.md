@@ -2022,7 +2022,9 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   backend writes, inside the backend and nowhere else, a `#line (startLine, startColumn) - (endLine, endColumn) "file"`
   directive before each COBOL statement's C# and `#line hidden` before scaffolding, from `BoundStatement.At` through the
   source map, and emits a portable PDB beside the assembly (`<out>.pdb`, `DebugInformationFormat.PortablePdb`,
-  deterministic like the assembly). The CIL backend emits the same sequence points natively. A .NET debugger then steps
+  deterministic like the assembly). The CIL backend emits the same sequence points natively, a statement's first spanning
+  the statement and each later one (its code after a statement nested in it) spanning its verb: both backends read the two
+  ends from `StatementSpan.PointEnd` and `StatementSpan.ResumedPointEnd`. A .NET debugger then steps
   through COBOL source under either backend.
 - **Coverage.** For every executable statement the parse built, the PDB holds a visible sequence point at the statement's
   COBOL position, and every visible point is at a statement's position, under either backend. The statements the standard

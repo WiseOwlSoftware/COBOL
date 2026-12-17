@@ -107,8 +107,8 @@ internal sealed class CSharpDirectiveWriter
             // the span, whose end is inclusive (C# 10's span form). The statement's first sequence point spans the statement; a later
             // one (resumed after a nested statement) spans its verb.
             var span = mapping.Span;
-            var (endLine, endColumn) = mapping.Written ? (span.Line, span.VerbEndColumn) : (Math.Max(span.EndLine, span.Line), span.EndColumn);
-            endColumn = endLine == span.Line ? Math.Max(endColumn - 1, span.Column) : Math.Max(endColumn - 1, 1);
+            var (endLine, endColumn) = mapping.Written ? span.ResumedPointEnd : span.PointEnd;
+            endColumn--;   // the directive's end is inclusive
             if ((closing is { } brace ? new LinePoint(brace.Start, brace.End, null) : PointOf(text)) is { } at)
             {
                 int directive = _sb.Length;
