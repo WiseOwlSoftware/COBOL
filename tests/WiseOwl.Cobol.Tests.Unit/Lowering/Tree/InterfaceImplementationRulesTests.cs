@@ -50,7 +50,7 @@ public sealed class InterfaceImplementationRulesTests
     /// <summary>The program class every program has: the three abstract members of ICobolProgram (Call public, Activate and CloseFiles), the explicit ones the emitter writes
     /// (<c>Activate</c>, <c>IsCobol85</c>, <c>NonfatalDispatch</c>) and a readonly field with an initializer.</summary>
     private static TypeDecl ProgramClass(EmitBuilder b, ImmutableArray<MethodDecl>? methods = null, ImmutableArray<PropertyDecl>? properties = null, ImmutableArray<FieldDecl>? fields = null,
-        ImmutableArray<RuntimeType>? interfaces = null) =>
+        ImmutableArray<EmitType>? interfaces = null) =>
         TypeOf(b, "Prog", interfaces: interfaces ?? [Program],
             fields: fields ?? [b.Stamp(new FieldDecl("__limit", Int, Nullability.Oblivious, false, true, Visibility.Private, [], K(b, 7)))],
             methods: methods ?? [Call(b), Explicit(b, Program, "Activate"), MethodOf(b, "CloseFiles"), Explicit(b, Selector, "NonfatalDispatch", Int, [ParamOf(b, "ec", Str)])],

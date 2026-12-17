@@ -43,6 +43,7 @@ internal static class EmitDeclarationChecker
         new("D18", "a field's initializer is not of the field's type, or names this, a parameter or a local (an initializer runs before any instance member exists), or is an instance field's in a record struct (the node set declares no constructor to run it)", "CS0029, CS0236, CS0103, CS8983", "II.10.5.3 (a type initializer or an instance constructor runs the initializers)"),
         new("D19", "a constructor stands in a static class, or in a record struct other than as its one public constructor of no parameters, or two constructors of a type take the same parameter types", "CS0710, CS8958, CS0111", "II.10.5.1 (an instance constructor), II.22.26 (no duplicate MethodDef by owner, name and signature)"),
         new("D20", "a readonly method is static or a member of a type that is no record struct, or its body stores to an instance field of its type through this, calls the setter of one of its type's auto-implemented properties through this, or calls an instance method of its type through this that is not readonly", "CS8657, CS0106, CS1604, CS1605, CS8656", "II.13.1 (a value type's instance method receives this as a managed pointer: a readonly one writes nothing through it)"),
+        new("D21", "a method is abstract in a type that is no interface, or an interface's method is not abstract, is static, is not public, has a statement in its body, has an explicit interface, or is readonly, or an interface declares an instance field, property, auto-implemented property or constructor, or lists a type that is no interface (a module type of another kind) or that the module does not declare; a method that hides an inherited one is no interface's; a type that is no interface lists a module interface (the node set states no class's implementation of one)", "CS0500, CS0501, CS0531, CS0525, CS0526, CS0535, CS0246 (an interface is its own contract)", "II.10.1.4 (an interface type has no instance fields), II.15.4.2.2 (an abstract method is virtual, of an abstract type, and has no body)"),
         new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a constructor by its parameter types: a declared one, or the parameterless one of a sealed class or record struct that declares none, and none of a static class), reads a constant through a field reference, or stores to a readonly field outside a constructor of its type through this, or takes its address by ref or out", "CS0117, CS1061, CS1729, CS0191, CS0198, CS0712, CS0266", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
         new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload), or names an explicit operator (op_Explicit), which C# applies only to a cast", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
         new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
@@ -75,7 +76,7 @@ internal static class EmitDeclarationChecker
         ["TypeDecl.Name"] = "D1 D3 D6",
         ["TypeDecl.Kind"] = "D5 D8 D9 D10",
         ["TypeDecl.Visibility"] = "D2 D14",
-        ["TypeDecl.Interfaces"] = "D4",
+        ["TypeDecl.Interfaces"] = "D4 D21",
         ["TypeDecl.Members"] = "D1 D5 D6 D7 D9 D17 B1",
         ["TypeDecl.Attributes"] = "D15",
         ["UnconvertedMembers.Recording"] = "D17 B1",
@@ -119,6 +120,8 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["MethodDecl.ReturnAttributes"] = "D15",
         ["MethodDecl.IsReadOnly"] = "D20",
+        ["MethodDecl.Slot"] = "D21",
+        ["MethodDecl.HidesInherited"] = "D21",
         ["ParameterDecl.Name"] = "D3 D12",
         ["ParameterDecl.Type"] = "D10 D12 D14 B4",
         ["ParameterDecl.Nullability"] = "D11",
@@ -418,6 +421,7 @@ internal static class EmitDeclarationChecker
             Name(type, type.Name, findings, qualified);
             Interfaces();
             Implementations();
+            Contract();
             Static();
             Members();
             Record();
@@ -477,6 +481,51 @@ internal static class EmitDeclarationChecker
             }
         }
 
+        /// <summary>⛔ D21 (kb/Work PB7251 wave C1): an interface states a contract and a class does not. The slot of every method agrees with its type: an abstract one is an
+        /// interface's (public, instance, no body, no explicit interface), an interface's method is abstract, and only an interface's hides an inherited one; an interface holds no
+        /// instance state (no instance field, property, auto-implemented property or constructor) and lists only interfaces the module declares or the runtime does; a type that is no
+        /// interface lists no module interface, since the node set states no class's implementation of one.</summary>
+        private void Contract()
+        {
+            bool isInterface = type.Kind == TypeDeclKind.Interface;
+            foreach (var m in type.Methods)
+            {
+                bool abstractSlot = m.Slot == MethodSlot.Abstract;
+                if (abstractSlot && !isInterface) Report(m, At(m.Name), $"D21: the abstract method '{m.Name}' stands in a type that is no interface");
+                if (m.HidesInherited && !isInterface) Report(m, At(m.Name), $"D21: the method '{m.Name}' hides an inherited one in a type that is no interface");
+                if (!isInterface) continue;
+                if (!abstractSlot) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' is not abstract");
+                if (m.IsStatic) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' is static");
+                if (m.Visibility != Visibility.Public) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' is {m.Visibility.ToString().ToLowerInvariant()}");
+                if (!m.Body.Statements.IsDefaultOrEmpty) Report(m, At(m.Name), $"D21: the abstract method '{m.Name}' has a body");
+                if (m.ExplicitInterface is not null) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' implements another interface's member");
+                if (m.IsReadOnly) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' is readonly");
+            }
+            if (isInterface)
+            {
+                foreach (var f in type.Fields.Where(f => !f.IsStatic)) Report(f, At(f.Name), $"D21: the interface declares the instance field '{f.Name}'");
+                foreach (var p in type.Properties) Report(p, At(p.Name), $"D21: the interface declares the property '{p.Name}'");
+                foreach (var p in type.AutoProperties) Report(p, At(p.Name), $"D21: the interface declares the property '{p.Name}'");
+                foreach (var c in type.Constructors) Report(c, At(ConstructorDecl.MetadataName), "D21: the interface declares a constructor");
+            }
+            foreach (var listed in type.Interfaces)
+                switch (listed)
+                {
+                    case ModuleType m when !isInterface:
+                        Report(type, qualified, $"D21: the type lists the module interface {m.QualifiedName}, and the node set states no implementation of one");
+                        break;
+                    case ModuleType m when !types.TryGetValue(m.QualifiedName, out var decl):
+                        Report(type, qualified, $"D21: the interface lists {m.QualifiedName}, which the module declares no type of");
+                        break;
+                    case ModuleType m when types[m.QualifiedName].Kind != TypeDeclKind.Interface:
+                        Report(type, qualified, $"D21: the interface lists {m.QualifiedName}, which is no interface");
+                        break;
+                    case not (RuntimeType or ModuleType):
+                        Report(type, qualified, $"D21: the type lists {EmitTypeText.Format(listed)}, which is no interface type");
+                        break;
+                }
+        }
+
         // D4: the interface list.
         private void Interfaces()
         {
@@ -484,7 +533,7 @@ internal static class EmitDeclarationChecker
             foreach (var i in type.Interfaces)
             {
                 if (!seen.Add(EmitTypeText.Format(i))) Report(type, qualified, $"D4: the interface {EmitTypeText.Format(i)} is listed twice");
-                if (i.Type.Arity != 0) Report(type, qualified, $"D4: the interface {EmitTypeText.Format(i)} is generic and named without its arguments");
+                if (i is RuntimeType { Type.Arity: not 0 }) Report(type, qualified, $"D4: the interface {EmitTypeText.Format(i)} is generic and named without its arguments");
             }
             if (type.Kind == TypeDeclKind.StaticClass && !type.Interfaces.IsDefaultOrEmpty) Report(type, qualified, "D4: a static class implements an interface");
         }
@@ -495,8 +544,9 @@ internal static class EmitDeclarationChecker
         private void Implementations()
         {
             // the interfaces this type implements: the listed ones and everything they inherit
+            if (type.Kind == TypeDeclKind.Interface) return;   // an interface states a contract, and implements none of it (D21)
             var closure = new Dictionary<string, ImmutableArray<InterfaceMember>>(StringComparer.Ordinal);
-            foreach (var listed in type.Interfaces)
+            foreach (var listed in type.Interfaces.OfType<RuntimeType>())
             {
                 if (RuntimeInterfaceMembers.Bases(listed.Type) is not { } bases || RuntimeInterfaceMembers.Declared(listed.Type) is not { } own)
                 {

@@ -55,6 +55,22 @@ public enum TypeDeclKind
     /// <summary>A C# <c>record struct</c>: a value type whose <c>Equals</c>, <c>GetHashCode</c>, <c>ToString</c>, <c>PrintMembers</c>, <c>op_Equality</c>,
     /// <c>op_Inequality</c> and <c>IEquatable&lt;T&gt;</c> the compiler synthesizes, so a printer that does not get them from its compiler synthesizes them.</summary>
     RecordStruct,
+    /// <summary>⛔ A C# <c>interface</c> (ECMA-335 II.10.1.4 <c>interface abstract</c>; kb/Work PB7251 wave C1, the OO emitter's INTERFACE-ID and class interfaces): the abstract instance methods
+    /// of its contract (<see cref="MethodSlot.Abstract"/>), the static fields and nested record structs a unit's numeric profiles and group layouts need (C# 8 interface
+    /// statics), and the interfaces it extends (<see cref="TypeDecl.Interfaces"/>, each a runtime interface or a module interface). It holds no instance state and no
+    /// constructor (rule D21).</summary>
+    Interface,
+}
+
+/// <summary>⛔ HOW A METHOD OCCUPIES ITS TYPE'S SLOTS (C# <c>virtual</c>, <c>abstract</c>, <c>override</c>; ECMA-335 II.15.4.2 <c>virtual</c>, <c>newslot</c>, <c>final</c>, <c>abstract</c>; kb/Work PB7251
+/// wave C1). <see cref="Direct"/> is the one every method the node set declared before the class hierarchy has: not virtual, called by its exact declaration. An
+/// <see cref="Abstract"/> method is an interface's: its body is empty and no printer prints one (rule D21).</summary>
+public enum MethodSlot
+{
+    /// <summary>A method that is no virtual slot: a static method, or an instance method called by its exact declaration.</summary>
+    Direct,
+    /// <summary>An abstract slot of an interface's contract (CLI: <c>public hidebysig newslot abstract virtual</c>).</summary>
+    Abstract,
 }
 
 /// <summary>Who may see a declaration. The module is one assembly, so only <see cref="Private"/> narrows what a body may name; <see cref="Internal"/> and
@@ -83,13 +99,13 @@ public abstract record EmitMember : EmitDecl
     public int BlankLinesBefore { get; init; }
 }
 
-/// <summary>A type this module declares. Its qualified name is the nesting of its <see cref="Name"/>s (<c>Outer.Inner</c>). Its interfaces are runtime interfaces
-/// (the module declares none), each a non-generic <see cref="RuntimeType"/>.</summary>
+/// <summary>A type this module declares. Its qualified name is the nesting of its <see cref="Name"/>s (<c>Outer.Inner</c>). Its interfaces are runtime interfaces (each a
+/// non-generic <see cref="RuntimeType"/>) and, for an <see cref="TypeDeclKind.Interface"/> that extends one, interfaces the module declares (a <see cref="ModuleType"/>).</summary>
 /// <param name="Members">⛔ THE MEMBERS IN DECLARATION ORDER (kb/Work PB6902): the order is part of what the type states, since C# numbers the members it synthesizes
 /// (a lambda's method and cache field, <c>&lt;.ctor&gt;b__1_0</c>) by the declaring member's position among all the type's members, and runs field initializers in
 /// textual order, so a printer writes them in this order and never by kind.</param>
 public sealed record TypeDecl(
-    string Name, TypeDeclKind Kind, Visibility Visibility, ImmutableArray<RuntimeType> Interfaces, ImmutableArray<EmitMember> Members,
+    string Name, TypeDeclKind Kind, Visibility Visibility, ImmutableArray<EmitType> Interfaces, ImmutableArray<EmitMember> Members,
     ImmutableArray<AttributeUse> Attributes) : EmitMember
 {
     /// <summary>The constants of <see cref="Members"/>, in order.</summary>
@@ -139,6 +155,13 @@ public sealed record MethodDecl(
     /// kb/Work PB6912 step 3: the published record's <c>__Land</c>, <c>__Put</c> and <c>AsImage</c>): its body stores to no instance field and calls no setter of an
     /// auto-implemented property through <c>this</c> (rule D20). Only an instance method of a record struct is one.</summary>
     public bool IsReadOnly { get; init; }
+
+    /// <summary>⛔ THE METHOD'S SLOT (<see cref="MethodSlot"/>): <see cref="MethodSlot.Direct"/> unless the method is an interface's abstract slot (rule D21).</summary>
+    public MethodSlot Slot { get; init; }
+
+    /// <summary>⛔ THE METHOD HIDES AN INHERITED ONE of the same signature (C# <c>new</c>, which only the C# text spells; kb/Work PB7251 wave C1: an interface that presents a prototype its
+    /// several base interfaces both declare, §2023:11.6.3 SR5). In metadata a hiding slot is one more slot, so no IL printer states it. Only an interface's method hides (rule D21).</summary>
+    public bool HidesInherited { get; init; }
 
     /// <summary>The custom attributes of the method's return value (C# <c>[return: …]</c>; ECMA-335 II.22.33 the Param row of sequence 0, which carries them; kb/Work PB6912:
     /// the host entry's <c>Call</c> carries its RETURNING item's repository record there, DESIGN-external-repository §6.2 "Anchoring").</summary>
