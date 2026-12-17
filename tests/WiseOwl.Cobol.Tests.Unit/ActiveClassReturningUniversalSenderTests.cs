@@ -101,7 +101,7 @@ public sealed class ActiveClassReturningUniversalSenderTests
 
     /// <summary>Every standard-class method that stores a RETURNING box asks the check first: a third such method would
     /// otherwise deliver its ACTIVE-CLASS item without it (the emitted cases are asked by
-    /// <c>OoEmitter.EmitCobolInvokeCase</c> for each ACTIVE-CLASS returning item).</summary>
+    /// <c>OoEmitter.CobolInvokeCase</c> for each ACTIVE-CLASS returning item).</summary>
     [Fact]
     public void EveryStandardMethodThatStoresAReturningBox_AsksTheCheckFirst()
     {
@@ -117,8 +117,5 @@ public sealed class ActiveClassReturningUniversalSenderTests
                 "a BASE method stores its RETURNING box without CheckActiveClassReturning after its match (§2023:14.8.3.3 rule 2 b) 4.; kb/Work PB2985)");
         }
         Assert.Equal(2, stores);   // FactoryObject and New (§2023:16.2)
-
-        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs"));
-        Assert.Contains("RuntimeApi.ObjCheckActiveClassReturning(", emitter);
     }
 }

@@ -309,11 +309,11 @@ internal sealed partial class CallEmitter
     // ── The forward of a formal ────────────────────────────────────────────────────────────────
 
     /// <summary>⛔ THE ONE PRESENCE FACT AS A NODE (§2023:8.8.4.8.4 GR1): true when the formal's argument was omitted. The program arm tests its null carrier; the method arm
-    /// reads its presence parameter (the OO method's signature is still text, so its presence parameter is the door's).</summary>
-    private EmitExpr Omitted(OmittedProbe probe) => probe switch
+    /// reads its presence parameter, the one the method being built declared (<see cref="PlaceTree.MethodPresence"/>).</summary>
+    internal EmitExpr Omitted(OmittedProbe probe) => probe switch
     {
         OmittedProbe.Carrier c => B.Call(RuntimeRefs.ManagedPointer.get_IsNull, InterProgramDoors.FormalCarrier(B, c.CarrierField)),
-        OmittedProbe.MethodFlag m => InterProgramDoors.Text(B, m.FlagParam, Bool),
+        OmittedProbe.MethodFlag m => Tree.Places.MethodPresence(m),
     };
 
     /// <summary>Guard a freshly built argument carrier with the FORWARDED formal's presence (§2023:8.8.4.8.4 GR1c — omission is transitive; §2023:14.9.4.4 GR12 — a reference
@@ -321,10 +321,12 @@ internal sealed partial class CallEmitter
     /// formal forward. A conditional, not a runtime helper taking a factory: the omitted case allocates nothing and the present case allocates what it did before.</summary>
     /// <summary>The carrier local of <paramref name="p"/> when it is a whole carrier-resident BY REFERENCE formal of the method being emitted (<c>OoFormal.Carrier</c>), else null:
     /// the formal's storage is its argument's (§2023:14.2.3 GR8), so a forward passes the carrier on rather than an accessor over it.</summary>
-    private Local? ResidentMethodFormal(Place p) =>
+    private Local? ResidentMethodFormal(Place p) => WholeResidentMethodFormal(p) is { } formal && Tree.Places.TryLocal(formal.Carrier, out var local) ? local : null;
+
+    /// <summary>The whole carrier-resident BY REFERENCE formal of the method being emitted that <paramref name="p"/> is, or null.</summary>
+    private OoFormal? WholeResidentMethodFormal(Place p) =>
         p is RefModPlace ? null
-        : ctx.Element.MethodFormals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item)) is { CarrierResident: true, ByValue: false } formal
-            && Tree.Places.TryLocal(formal.Carrier, out var local) ? local
+        : ctx.Element.MethodFormals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item)) is { CarrierResident: true, ByValue: false } formal ? formal
         : null;
 
     private EmitExpr Forwarded(OmittedProbe? formal, EmitExpr built) =>
@@ -332,11 +334,12 @@ internal sealed partial class CallEmitter
 
     // ── The storage area ───────────────────────────────────────────────────────────────────────
 
-    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies
-    /// (<c>ElementEmissionScope.WholeFormalArea</c>, the formal's text until the activation's formals convert), any other operand its own cell area (<see cref="AreaNode"/>);
-    /// null when it has none.</summary>
+    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies — a carrier-resident
+    /// formal of the method being emitted its area parameter (<see cref="PlaceTree.MethodParameter"/>), any other its <c>ElementEmissionScope.WholeFormalArea</c> text until the
+    /// program activation's formals convert — and any other operand its own cell area (<see cref="AreaNode"/>); null when it has none.</summary>
     internal EmitExpr? ArgumentAreaNode(Place p) =>
-        ctx.Element.WholeFormalArea(p) is { } whole
+        WholeResidentMethodFormal(p) is { } formal ? Tree.Places.MethodParameter(formal.AreaParam)
+        : ctx.Element.WholeFormalArea(p) is { } whole
             ? whole == "null" ? null : InterProgramDoors.Text(B, whole, RuntimeRefs.Types.CellPointer)
             : AreaNode(p);
 

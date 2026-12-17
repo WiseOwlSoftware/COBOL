@@ -1505,6 +1505,127 @@ internal static class CilWitnesses
         """), "§2023:14.9.40.4 GR12, GR15, §2023:14.9.24.4 GR3, GR12, §2023:9.1.13.2 GR1",
         "S00\n1AAA\n2BBB\n3CCC\nEOF10\nM00\n3CCC\n2BBB\n1AAA\nEOF10\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.FileInputOutput] };
 
+    /// <summary>ooforms: classes, an interface and the INVOKE forms (kb/Work PB7251 wave D6). ACCT "NEW" makes an instance whose BAL is 0; DEPOSIT 10 adds 10 and BALANCE
+    /// returns 10 into N (§2023:14.9.23.4 GR8): <c>A 00010</c>. A SAVINGS object's DEPOSIT overrides ACCT's: it adds 1 to its formal, which the argument N is (no phrase on
+    /// either side: BY REFERENCE, §2023:14.9.23.4 GR6a), then INVOKE SUPER "DEPOSIT" runs ACCT's method on the same object (§2023:8.4.3.8.4 GR1), so N is 11 and BAL 11:
+    /// <c>N 00011</c>. Through the ACCT reference A the object is still a SAVINGS object, so its own DEPOSIT runs (§2023:14.9.23.4 GR7b, 9.3.6): N 12, BAL 23. Through the
+    /// universal reference U the method is located at run time (GR7b, the conformance of GR7c holds): <c>U 00023</c>. Through the interface reference I and the class reference
+    /// A, SHOW is ACCT's, inherited, and its INVOKE SELF "DESCRIBE" runs the object's own DESCRIBE: <c>SAVINGS</c> twice. STOP RUN, a normal termination.</summary>
+    public static readonly CilWitnessProgram OoForms = new("ooforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. OOFORMS.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS ACCT
+            CLASS SAVINGS
+            INTERFACE SHOWABLE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A USAGE OBJECT REFERENCE ACCT.
+        01 S USAGE OBJECT REFERENCE SAVINGS.
+        01 U USAGE OBJECT REFERENCE.
+        01 I USAGE OBJECT REFERENCE SHOWABLE.
+        01 N PIC 9(5).
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            INVOKE ACCT "NEW" RETURNING A.
+            MOVE 10 TO N.
+            INVOKE A "DEPOSIT" USING N.
+            INVOKE A "BALANCE" RETURNING N.
+            DISPLAY "A " N.
+            INVOKE SAVINGS "NEW" RETURNING S.
+            MOVE 10 TO N.
+            INVOKE S "DEPOSIT" USING N.
+            DISPLAY "N " N.
+            SET A TO S.
+            INVOKE A "DEPOSIT" USING N.
+            SET U TO S.
+            INVOKE U "BALANCE" RETURNING N.
+            DISPLAY "U " N.
+            SET I TO S.
+            INVOKE I "SHOW".
+            INVOKE A "SHOW".
+            STOP RUN.
+        END PROGRAM OOFORMS.
+
+        IDENTIFICATION DIVISION.
+        INTERFACE-ID. SHOWABLE.
+        PROCEDURE DIVISION.
+        METHOD-ID. SHOW.
+        PROCEDURE DIVISION.
+        END METHOD SHOW.
+        END INTERFACE SHOWABLE.
+
+        IDENTIFICATION DIVISION.
+        CLASS-ID. ACCT INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE
+            INTERFACE SHOWABLE.
+        IDENTIFICATION DIVISION.
+        OBJECT. IMPLEMENTS SHOWABLE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 BAL PIC 9(5) VALUE 0.
+        PROCEDURE DIVISION.
+        METHOD-ID. DEPOSIT.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 AMT PIC 9(5).
+        PROCEDURE DIVISION USING AMT.
+            ADD AMT TO BAL.
+        END METHOD DEPOSIT.
+        METHOD-ID. BALANCE.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 R PIC 9(5).
+        PROCEDURE DIVISION RETURNING R.
+            MOVE BAL TO R.
+        END METHOD BALANCE.
+        METHOD-ID. DESCRIBE.
+        PROCEDURE DIVISION.
+            DISPLAY "ACCT".
+        END METHOD DESCRIBE.
+        METHOD-ID. SHOW.
+        PROCEDURE DIVISION.
+            INVOKE SELF "DESCRIBE".
+        END METHOD SHOW.
+        END OBJECT.
+        END CLASS ACCT.
+
+        IDENTIFICATION DIVISION.
+        CLASS-ID. SAVINGS INHERITS FROM ACCT.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS ACCT.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. DEPOSIT OVERRIDE.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 AMT PIC 9(5).
+        PROCEDURE DIVISION USING AMT.
+            ADD 1 TO AMT.
+            INVOKE SUPER "DEPOSIT" USING AMT.
+        END METHOD DEPOSIT.
+        METHOD-ID. DESCRIBE OVERRIDE.
+        PROCEDURE DIVISION.
+            DISPLAY "SAVINGS".
+        END METHOD DESCRIBE.
+        END OBJECT.
+        END CLASS SAVINGS.
+        """), "§2023:14.9.23.4 GR6, GR7, GR8, §2023:8.4.3.8.4 GR1",
+        "A 00010\nN 00011\nU 00023\nSAVINGS\nSAVINGS\n")
+    {
+        // the IL printer waits on the text other families' doors still write into these statements: a cell-backed numeric item's DISPLAY, a carrier-resident formal's
+        // numeric read, and a BY REFERENCE argument's area (CallArgumentNodes.AreaNode, the place access family's positions)
+        Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display, WiseOwl.Cobol.Lowering.Tree.EmitFamily.NumericExpressions, WiseOwl.Cobol.Lowering.Tree.EmitFamily.ObjectOrientedStatements],
+    };
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -1519,5 +1640,6 @@ internal static class CilWitnesses
          GoToDepending, PerformTimes, PerformVarying, PerformUntil, PerformTestAfter, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
          RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, CallForms, CallChecked, LinkageFormals,
-         SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving];
+         SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving,
+         OoForms];
 }

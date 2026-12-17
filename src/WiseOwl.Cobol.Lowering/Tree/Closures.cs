@@ -26,14 +26,28 @@ internal static class Closures
     /// parameter in order, under the parameter's name and type: the body converted as <see cref="Convert(EmitBuilder, ImmutableArray{EmitStmt})"/> converts a scope, with each
     /// parameter a lambda inside it reads captured in the body's environment, and every other read of a parameter a read of the parameter itself. The lambda states no
     /// environment of its own; the scope it is made in states the one it reads, when that scope is converted in turn.</summary>
-    public static Lambda Lambda(EmitBuilder b, ImmutableArray<Local> parameters, ImmutableArray<EmitStmt> body, EmitType delegateType, bool isStatic)
+    public static Lambda Lambda(EmitBuilder b, ImmutableArray<Local> parameters, ImmutableArray<EmitStmt> body, EmitType delegateType, bool isStatic) =>
+        b.Lambda(null, [.. parameters.Select(p => b.Stamp(new ParameterDecl(p.Name, p.Type, Nullability.Oblivious, null)))], b.Block(Body(b, parameters, body)), delegateType, isStatic);
+
+    /// <summary>The statements of a method's or a lambda's <paramref name="body"/> that reads and stores its parameters as the locals <paramref name="parameters"/>, one per parameter
+    /// in order, under the parameter's name and type: the body converted as <see cref="Convert(EmitBuilder, ImmutableArray{EmitStmt})"/> converts a scope, with each parameter a lambda
+    /// inside it reads captured in the body's environment (<see cref="CapturedParameter"/>, rule B21), and every other read of a parameter a read of the parameter itself
+    /// (<see cref="ParamPlace"/>; in the body of one of its local functions, <see cref="EnclosingParamPlace"/>, rule B19). A by-reference parameter is never captured (CS1628): the
+    /// body's lambdas read none.</summary>
+    public static ImmutableArray<EmitStmt> Body(EmitBuilder b, ImmutableArray<Local> parameters, ImmutableArray<EmitStmt> body)
     {
         var converted = Convert(b, body, parameters);
         var index = new Dictionary<int, int>();
         for (int i = 0; i < parameters.Length; i++) index.Add(parameters[i].Id, i);
-        object? Parameter(object node) => node is LocalPlace l && index.TryGetValue(l.Local.Id, out int i) ? new ParamPlace(i, l.Local.Name, l.Local.Type) { Origin = l.Origin } : null;
-        return b.Lambda(null, [.. parameters.Select(p => b.Stamp(new ParameterDecl(p.Name, p.Type, Nullability.Oblivious, null)))],
-            b.Block([.. converted.Select(s => EmitRewrite.Rewrite(s, Parameter))]), delegateType, isStatic);
+        object? Parameter(object node) => node switch
+        {
+            LocalPlace l when index.TryGetValue(l.Local.Id, out int i) => new ParamPlace(i, l.Local.Name, l.Local.Type) { Origin = l.Origin },
+            LocalFunctionDecl function => function with { Body = EmitRewrite.Rewrite(function.Body, Enclosing) },
+            _ => null,
+        };
+        object? Enclosing(object node) =>
+            node is LocalPlace l && index.TryGetValue(l.Local.Id, out int i) ? new EnclosingParamPlace(i, l.Local.Name, l.Local.Type) { Origin = l.Origin } : null;
+        return [.. converted.Select(s => EmitRewrite.Rewrite(s, Parameter))];
     }
 
     private static ImmutableArray<EmitStmt> Convert(EmitBuilder b, ImmutableArray<EmitStmt> scope, ImmutableArray<Local> parameters)

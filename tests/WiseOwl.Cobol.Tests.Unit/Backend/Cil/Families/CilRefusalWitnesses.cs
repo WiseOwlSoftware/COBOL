@@ -141,7 +141,7 @@ internal static class CilRefusalWitnesses
         R("rpointer", 2023, Program("RPOINTER", "01 P USAGE POINTER.", "    SET P TO NULL."), "SET of a pointer"),
         R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is a tree)"),
         R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE"),
-        R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE", ObjectOrientedStatements),
+        R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE"),
         R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT, whose foreign-file check (the USE hook of a file this element does not describe) is emit-tree nodes"),
         R("rmovecorr", 2023, Program("RMOVECORR", "01 G1.\n    05 A PIC 9.\n01 G2.\n    05 A PIC 9.", "    MOVE CORRESPONDING G1 TO G2."),
             "MOVE CORRESPONDING"),
@@ -340,11 +340,6 @@ internal static class CilRefusalWitnesses
             MAIN-PARA.
                 STOP RUN.
             """), "a PROGRAM COLLATING SEQUENCE"),
-        R("rclass", 2023, CilWitnesses.Fixed("""
-            IDENTIFICATION DIVISION.
-            CLASS-ID. RCLASS.
-            END CLASS RCLASS.
-            """), "a CLASS-ID", ObjectOrientedUnits),
         R("rprogspec", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RPROGSPEC.
@@ -369,7 +364,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a class of the external repository", ObjectOrientedUnits) with { Repository = PublishedClass },
+            """), "a class of the external repository", Repository) with { Repository = PublishedClass },
         R("rdigits", 2023, Program("RDIGITS", "", ""), "--numeric-display digits") with { NumericDisplay = NumericDisplayForm.Digits },
     ];
 }

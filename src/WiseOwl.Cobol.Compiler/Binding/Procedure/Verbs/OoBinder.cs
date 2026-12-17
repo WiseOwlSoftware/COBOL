@@ -818,7 +818,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (fm.Standard is not StandardMethod.None)
                 return OoBindStandardInvoke(site, fm, InvokeForm.New, receiver: null, cls, classView);
             var bound = OoBindResolvedInvoke(site, fm, InvokeForm.Factory, null, classView);
-            return bound is BoundInvoke bi ? bi with { ClassClrName = cls.ClrName } : bound;
+            return bound is BoundInvoke bi ? bi with { ClassClrName = cls.ClrName, ReceiverClass = cls } : bound;
         }
         if (IsStandardNew(method))
             return NewWithoutBase($"INVOKE {cls.DisplayName} \"{method}\"", cls,
@@ -963,7 +963,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "(ISO §2023:14.9.23.3 SR4 e))");
             }
             var ibound = OoBindResolvedInvoke(site, proto, InvokeForm.Instance, receiver, rdesc);
-            return ibound is BoundInvoke ibi ? ibi with { OwnerClrName = recvIface.ClrName } : ibound;
+            return ibound is BoundInvoke ibi ? ibi with { OwnerClrName = recvIface.ClrName, ReceiverInterface = recvIface } : ibound;
         }
         if (host.OoClasses?.Names.ClassOf(rdesc) is not { } cls)
         {
@@ -1013,7 +1013,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return OoBindStandardInvoke(site, m, InvokeForm.Instance, receiver, cls, rdesc with { Factory = false });
         // A factory-object receiver's argument PROFILES live in the FACTORY singleton type, not the instance class:
         // OoMethodSymbol.ProfileOwnerClrName (the method's IsFactory) names it for every call form.
-        return OoBindResolvedInvoke(site, m, InvokeForm.Instance, receiver, rdesc);
+        var resolved = OoBindResolvedInvoke(site, m, InvokeForm.Instance, receiver, rdesc);
+        return resolved is BoundInvoke typed ? typed with { ReceiverClass = cls } : resolved;
     }
 
     /// <summary>⛔ AN INVOCATION WHOSE METHOD IS SELECTED IN EACH EXPANSION (OO deep-dive D12 determination

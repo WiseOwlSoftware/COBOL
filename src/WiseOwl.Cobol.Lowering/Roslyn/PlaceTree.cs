@@ -115,16 +115,16 @@ internal sealed partial class PlaceTree
         return local;
     }
 
-    /// <summary>Declare that a method formal's presence parameter <paramref name="name"/> (<see cref="OmittedProbe.MethodFlag"/>, a <c>bool</c> TRUE when the argument was omitted)
-    /// is parameter <paramref name="index"/> of the method being built. Every method declares its own formals' before its body, so a later method's declaration replaces an
-    /// earlier one of the same name.</summary>
-    public void DeclarePresence(int index, string name) => _presence[name] = index;
+    /// <summary>Declare that <paramref name="name"/>, of <paramref name="type"/>, is parameter <paramref name="index"/> of the method being built (<see cref="MethodParameter"/>): a
+    /// formal's presence parameter (<see cref="OmittedProbe.MethodFlag"/>, a <c>bool</c> TRUE when the argument was omitted) and its area parameter, which a forward of the formal
+    /// passes on. Every method declares its own parameters before its body, so a later method's declaration replaces an earlier one of the same name.</summary>
+    public void DeclareParameter(int index, string name, EmitType type) => _parameters[name] = (index, type);
 
-    private readonly Dictionary<string, int> _presence = [];
+    private readonly Dictionary<string, (int Index, EmitType Type)> _parameters = [];
     private int _inLocalFunction;
 
     /// <summary>Open the body of a local function of the method being built (an OO method's <c>__MDispatch</c>, design SSOT §9.10), for the returned scope's life: a parameter
-    /// of the method a place reads there (a formal's presence parameter, <see cref="DeclarePresence"/>) is the enclosing method's, captured (<see cref="EnclosingParamPlace"/>),
+    /// of the method a place reads there (a formal's presence or area parameter, <see cref="DeclareParameter"/>) is the enclosing method's, captured (<see cref="EnclosingParamPlace"/>),
     /// not a parameter of the function.</summary>
     public LocalFunctionBody EnterLocalFunction()
     {
@@ -515,14 +515,17 @@ internal sealed partial class PlaceTree
 
     /// <summary>The boolean that is TRUE when the argument was omitted (<see cref="OmittedProbe"/>, the formal's one presence fact): a program or function formal's presence member
     /// of the program class (<see cref="OmittedProbe.Carrier.PresenceMember"/>), read through its getter; a method formal's, the parameter of the method its emitter declared
-    /// (<see cref="DeclarePresence"/>).</summary>
+    /// (<see cref="DeclareParameter"/>).</summary>
     private EmitExpr Presence(OmittedProbe presence) => presence switch
     {
         OmittedProbe.Carrier carrier => _b.Call(new MethodRef(_self, "get_" + carrier.PresenceMember, [], Bool, false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))),
-        OmittedProbe.MethodFlag flag => _presence.TryGetValue(flag.FlagParam, out int index)
-            ? _b.Load(_inLocalFunction > 0 ? _b.EnclosingParamAt(index, flag.FlagParam, Bool) : _b.ParamAt(index, flag.FlagParam, Bool))
-            : throw new InvalidOperationException($"PlaceTree: the presence parameter {flag.FlagParam} of a method formal, which the method being built did not declare (DeclarePresence)"),
+        OmittedProbe.MethodFlag flag => MethodParameter(flag.FlagParam),
     };
+
+    /// <summary>The parameter <paramref name="name"/> of the method being built (<see cref="DeclareParameter"/>), read through the enclosing method inside its dispatcher.</summary>
+    public EmitExpr MethodParameter(string name) => _parameters.TryGetValue(name, out var parameter)
+        ? _b.Load(_inLocalFunction > 0 ? _b.EnclosingParamAt(parameter.Index, name, parameter.Type) : _b.ParamAt(parameter.Index, name, parameter.Type))
+        : throw new InvalidOperationException($"PlaceTree: the parameter {name} of a method formal, which the method being built did not declare (DeclareParameter)");
 
     /// <summary>The engine of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>): the program class's instance field <see cref="RuntimeApi.ReportEngineField"/>
     /// names, which holds the <c>CobolReport</c> that maintains the report's LINE-COUNTER and PAGE-COUNTER (§2023:8.4.3.15.4 GR1). A GLOBAL report's counters are global
@@ -993,8 +996,8 @@ internal sealed partial class PlaceTree
     private EmitExpr IndexCell(string cell) => _b.Load(IndexCellPlace(cell));
 
     /// <summary>The <c>long</c> occurrence-number cell of an index-name (§2023:3.5: an index IS its 1-based occurrence number), as a place: the field a position reads
-    /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into (kb/Work PB6874).</summary>
-    public EmitPlace IndexCellPlace(string cell) => Member(cell, Long);
+    /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into (kb/Work PB6874); an OO method's own table's cell is its local (<see cref="DeclareIndexCell"/>).</summary>
+    public EmitPlace IndexCellPlace(string cell) => MethodIndexCell(cell) ?? Member(cell, Long);
 
     /// <summary>The member <paramref name="name"/> of the program class, of type <paramref name="type"/>, as a place: a static field on the class, an instance field on
     /// <c>this</c>, or the variable a by-reference bridge returns, as the class declares it.</summary>
