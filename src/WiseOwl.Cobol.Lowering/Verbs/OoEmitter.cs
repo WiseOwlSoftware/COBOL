@@ -811,8 +811,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 if (bound.Ec is { HasF3Perform: true }) U.Ec.EmitEcPerformMember(w);   // the raise-site funnel, once per class (§9.10.1-C1)
             }
             if (bound.Paragraphs.Count > 0)
-                w.Line($"private const int __N = {bound.Paragraphs.Count};   // paragraph count (all methods — one pc space)");
-            w.Line();
+            {
+                // the paragraph count of every method: one pc space
+                var constants = Ctx.Tree!.Builder;
+                using var constantFamily = constants.Family(EmitFamily.ObjectOrientedUnits);
+                w.Member(constants.Stamp(new ConstDecl("__N", Visibility.Private, constants.Constant(Int, bound.Paragraphs.Count))));
+            }
             // A SUPER TARGET of this type (OoClassSymbol.SuperTargets) renders its body under the non-virtual target
             // name, which a SUPER call reaches directly, and its method slot, when the type has one, calls it.
             var targets = _frame is { } frame
