@@ -123,12 +123,17 @@ public static class EmitFamilies
         Row(EmitFamily.IfAndEvaluate, "the IF and EVALUATE statements",
             [typeof(BoundIf), typeof(BoundEvaluate), typeof(BoundNextSentence), typeof(BoundNop), typeof(BoundContinueAfter), typeof(BoundSequence),
              typeof(BoundImplicitSeries), typeof(BoundReceiverBrackets)],
-            S("Verbs/EvaluateEmitter.cs"), S("Verbs/ReceiverBracketEmitter.cs")),
+            [
+                S("Verbs/EvaluateEmitter.cs"), S("Verbs/StatementNodes.cs"),
+                // every member but the door Receive, whose stores other families still write as text around the statement's size-error flag (kb/Work PB6838 package 2-7)
+                .. M("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter", "Emit", "Identify", "Settle", "HasBrackets", "Settles", "ClosesAfterStore", "Unsettled", "Find", "Scope"),
+            ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.PerformAndGoTo, "the PERFORM, GO TO and EXIT statements",
-            [typeof(BoundInlinePerform), typeof(BoundOutOfLinePerform), typeof(BoundGoTo), typeof(BoundExitParagraph), typeof(BoundExitSection), typeof(BoundExitPerform)]),
-        Row(EmitFamily.Search, "the SEARCH statement", [typeof(BoundSearch)]),
+            [typeof(BoundInlinePerform), typeof(BoundOutOfLinePerform), typeof(BoundGoTo), typeof(BoundExitParagraph), typeof(BoundExitSection), typeof(BoundExitPerform)],
+            S("Verbs/ControlFlowEmitter.cs")).At(EmitFamilyStatus.Converted),
+        Row(EmitFamily.Search, "the SEARCH statement", [typeof(BoundSearch)], S("Verbs/SearchEmitter.cs")),
         Row(EmitFamily.AlterAndGoToDepending, "the ALTER and GO TO DEPENDING statements",
-            [typeof(BoundAlter), typeof(BoundGoToDepending), typeof(BoundGoToAlterable)], S("Verbs/AlterSwitchEmitter.cs")),
+            [typeof(BoundAlter), typeof(BoundGoToDepending), typeof(BoundGoToAlterable)], S("Verbs/AlterSwitchEmitter.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.Set, "the SET statement",
             [typeof(BoundSetConditions), typeof(BoundSetSwitches), typeof(BoundSetTo), typeof(BoundSetUpDown),
              typeof(BoundSetCapacity), typeof(BoundSetSize), typeof(BoundSetContent), typeof(BoundHoldTableAll)],
@@ -165,7 +170,7 @@ public static class EmitFamilies
             S("Verbs/OoEmitter.cs")),
         Row(EmitFamily.ExceptionStatements, "the exception-condition statements",
             [typeof(BoundEcChecked), typeof(BoundRaise), typeof(BoundResume), typeof(BoundSetLastException), typeof(BoundExceptionPerform), typeof(BoundDebugTriggered),
-             typeof(BoundActivationSite)]),
+             typeof(BoundActivationSite)], S("Verbs/ExceptionPerformEmitter.cs")),
         Row(EmitFamily.MessagingAndTransactions, "the messaging, communication and transaction statements",
             [typeof(BoundCommunicationStatement), typeof(BoundSendToServer), typeof(BoundSendResponse), typeof(BoundReceiveMessage), typeof(BoundSetMessageTag),
              typeof(BoundCommitRollback)],
@@ -217,6 +222,7 @@ public static class EmitFamilies
         S("Verbs/StringHandlingDoors.cs"), S("Emit/CharacterOperandDoors.cs"),
         .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText", "SetLocaleText", "SaveLocaleText",
             "LandAmount", "StoreSetTarget", "AugmentSetTarget"),
+        S("Verbs/ControlFlowDoors.cs"), S("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter.Receive"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

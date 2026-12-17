@@ -590,6 +590,94 @@ internal static class CilWitnesses
             DISPLAY F
             STOP RUN.
         """), "§2023:14.9.39.4 GR6, GR7", "1\n0\n");
+    // ── Control flow: the nodes of the control-flow families ──────────────────────────────────
+
+    /// <summary>GO TO ... DEPENDING ON (the AlterAndGoToDepending family). §2023:14.9.17.4 GR2: when the identifier's value is one of the integers 1 to n, control transfers to the procedure-name in that position;
+    /// otherwise no transfer takes place and control passes to the next statement. A holds 7, so the
+    /// first GO TO falls to <c>FALL</c>; B holds 2, so the second reaches the second paragraph, <c>P2</c>, which stops the run.</summary>
+    public static readonly CilWitnessProgram GoToDepending = new("gotodep", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. GOTODEP.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC 9 VALUE 7.
+        01 B PIC 9 VALUE 2.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            GO TO P1 P2 P3 DEPENDING ON A.
+            DISPLAY "FALL".
+            GO TO P1 P2 P3 DEPENDING ON B.
+            DISPLAY "NOT HERE".
+            STOP RUN.
+        P1.
+            DISPLAY "P1".
+            STOP RUN.
+        P2.
+            DISPLAY "P2".
+            STOP RUN.
+        P3.
+            DISPLAY "P3".
+            STOP RUN.
+        """), "§2023:14.9.17.4 GR2", "FALL\nP2\n") { Pending = [EmitFamily.PlaceAccess] };
+
+    /// <summary>An out-of-line PERFORM of a range with TIMES, and a bare out-of-line PERFORM (the PerformAndGoTo family). §2023:14.9.28.4 GR9: the range P1 THRU P2 executes
+    /// twice, each time P1 then P2: <c>A B A B</c>; control then returns to the statement after the PERFORM (GR5): <c>DONE</c>; the bare PERFORM of P1 runs it once: <c>A</c>.
+    /// A paragraph's end is the next paragraph header (§2023:14.6.3), so P1 does not run P2 when performed alone.</summary>
+    public static readonly CilWitnessProgram PerformTimes = new("perftimes", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PERFTIMES.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            PERFORM P1 THRU P2 2 TIMES.
+            DISPLAY "DONE".
+            PERFORM P1.
+            STOP RUN.
+        P1.
+            DISPLAY "A".
+        P2.
+            DISPLAY "B".
+        """), "§2023:14.9.28.4 GR5, GR8, GR9; §2023:14.6.3", "A\nB\nA\nB\nDONE\nA\n");
+
+    /// <summary>PERFORM ... VARYING (the PerformAndGoTo family; its UNTIL condition is the conditions family's). §2023:14.9.28.4 GR10 and GR13: with TEST BEFORE the condition is
+    /// tested before each execution, and I is first set to 1 then augmented by 1 after each, so the range runs for 1, 2 and 3 and stops when I reaches 4: <c>1 2 3</c>; I is then 4.</summary>
+    public static readonly CilWitnessProgram PerformVarying = new("perfvary", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PERFVARY.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 I PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
+                DISPLAY I
+            END-PERFORM.
+            DISPLAY I.
+            STOP RUN.
+        """), "§2023:14.9.28.4 GR10, GR12, GR13", "1\n2\n3\n4\n") { Pending = [EmitFamily.Conditions, EmitFamily.Unconverted] };
+
+    /// <summary>EVALUATE (the IfAndEvaluate family; its comparisons are the conditions family's). §2023:14.9.13.4 GR4: the WHEN phrases are processed left to right and the first satisfied is selected (GR5a),
+    /// and the statement ends with its statements (GR5c); N is 2, so <c>TWO</c>; with no WHEN selected, WHEN OTHER (GR5b) selects <c>OTHER</c> (M is 9).</summary>
+    public static readonly CilWitnessProgram EvaluateForms = new("evalforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. EVALFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9 VALUE 2.
+        01 M PIC 9 VALUE 9.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            EVALUATE N
+                WHEN 1 DISPLAY "ONE"
+                WHEN 2 DISPLAY "TWO"
+                WHEN OTHER DISPLAY "OTHER"
+            END-EVALUATE.
+            EVALUATE M
+                WHEN 1 DISPLAY "ONE"
+                WHEN 2 DISPLAY "TWO"
+                WHEN OTHER DISPLAY "OTHER"
+            END-EVALUATE.
+            STOP RUN.
+        """), "§2023:14.9.13.4 GR4, GR5", "TWO\nOTHER\n") { Pending = [EmitFamily.Conditions] };
 
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
@@ -601,5 +689,6 @@ internal static class CilWitnesses
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
          AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, GroupMove, BitAndNationalGroups,
-         StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms];
+         StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
+         GoToDepending, PerformTimes, PerformVarying, EvaluateForms];
 }

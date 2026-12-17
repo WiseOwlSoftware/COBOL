@@ -18,6 +18,20 @@ internal static class StatementDoor
     public static ImmutableArray<EmitStmt> Capture(CodeWriter w, EmitBuilder b, Action write,
         [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
+        if (w.IsCapturingText)
+        {
+            // A text capture (an operand-evaluation window's IIFE, ConditionRenderer.PreOpText) cannot open a run: what the producer writes is captured on its own and stands as the one
+            // hatch of its lines, in the order they were written, which the printer splices where the captured text lands.
+            string text = w.CaptureText(write);
+            if (text.Length == 0) return [];
+            var lines = ImmutableArray.CreateBuilder<RecordedOperation>();
+            foreach (string line in text.TrimEnd('\n').Split('\n'))
+            {
+                string resolved = EmitHole.Resolve(line, out var holes);
+                lines.Add(holes.IsDefaultOrEmpty ? new RecordedOperation(RecordedKind.Line, resolved) : new RecordedOperation(RecordedKind.Line, resolved, Holes: holes));
+            }
+            return [b.Stamp(new UnconvertedStatements(lines.ToImmutable(), SiteName.Of(file, member)))];
+        }
         var run = w.OpenStatements(file, member);
         write();
         return run.CloseAsNodes(b);

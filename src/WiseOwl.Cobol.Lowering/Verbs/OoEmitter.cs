@@ -1695,8 +1695,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                         hasF3Perform: methodF3, w, new DispatchEmitter.LocalUse(b, mdispatch, PlaceStatement));
                 var dispatchBody = methodF3
                     ? U.Dispatch.EmitDispatchMethod(bound, w, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
-                        m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1)
-                    : U.Dispatch.EmitDispatchMethod(bound, w, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true);
+                        m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1, mdispatch)
+                    : U.Dispatch.EmitDispatchMethod(bound, w, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true, dispatchFunction: mdispatch);
                 // int __MDispatch(int __startPc, int __exitPc, bool __direct = false): the default serves the text that still calls it (the report writer's selectors)
                 PlaceStatement(b.LocalFunctionDecl(mdispatch,
                     [
