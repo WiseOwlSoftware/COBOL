@@ -102,7 +102,7 @@ public static class EmitFamilies
                 // every member but the doors, the text stores of the shapes the unconverted place and data families still render (kb/Work PB6939, PB6906 decision 9)
                 .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "Emit", "EmitReceiver", "TryNode", "EmitElementMoves", "ElementLoopHeadOf", "ElementLoop", "ElementLoopHead",
                     "TryOverlapPrefill", "TryInPlaceStore", "GroupRoute"),
-                S("Verbs/ElementaryMoveConverter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/ZeroLengthItemMove.cs"),
+                S("Verbs/ElementaryMoveConverter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/ComputedNumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/ZeroLengthItemMove.cs"),
                 S("Verbs/MovedRecordBuilder.cs"),
                 // every member but the doors DeferredText and HoistText
                 .. M("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter", "Emit", "Deferred", "DeferralRegion", "PendingName", "EmitHoists"),
