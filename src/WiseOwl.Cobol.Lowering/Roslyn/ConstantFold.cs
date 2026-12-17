@@ -97,7 +97,7 @@ internal static class ConstantFold
             return folded;
         }
         Interlocked.Increment(ref s_declined);
-        if (s_mode == Mode.Trace) Console.Error.WriteLine($"KEEP   {callText}   ({reason})");
+        if (s_mode == Mode.Trace) Console.Error.WriteLine($"KEEP   {ConstantHoles.Expand(callText)}   ({reason})");
         return callText;
     }
 
@@ -146,7 +146,7 @@ internal static class ConstantFold
         if (type == typeof(CobolDec))
         {
             var d = (CobolDec)value;
-            return RuntimeApi.DecFrom(Wide(d.Sig), Int(-d.Exp));
+            return $"{nameof(CobolDec)}.{nameof(CobolDec.From)}({Wide(d.Sig)}, {Int(-d.Exp)})";
         }
         if (type == typeof(double)) return Binary64((double)value);
         return null;
@@ -202,12 +202,26 @@ internal static class ConstantHoles
     {
         switch (node)
         {
+            case Constant { ConstantType: RuntimeType enumType, Value: { } enumValue } when Enumerator(enumType, enumValue) is { } members:
+                return string.Join(" | ", members.Select(member => enumType.Type.Name + "." + member));
             case Constant { Value: long v }: return v < 0 ? $"({v.ToString(CultureInfo.InvariantCulture)}L)" : $"{v.ToString(CultureInfo.InvariantCulture)}L";
             case Constant { Value: int v }: return v < 0 ? $"({v.ToString(CultureInfo.InvariantCulture)})" : v.ToString(CultureInfo.InvariantCulture);
             case Constant { Value: bool v }: return v ? "true" : "false";
             case Constant { Value: string v }: return CSharpLiteral.Format(v, quote: true);
+            case Conversion { Operand: { Type: PrimitiveType { Kind: Primitive.Int64 or Primitive.Int32 } } widened, To: PrimitiveType { Kind: Primitive.Int128 }, Kind: ConversionKind.UserDefined }:
+                return Expand(widened);   // a long entering an Int128 parameter folds as the long it is, as the text the call used to be
             case Conversion { Operand: var operand, To: PrimitiveType { Kind: Primitive.Int128 }, Kind: ConversionKind.UserDefined }:
                 return Expand(operand) is { } inner ? $"((global::System.Int128){inner})" : null;
+            case Conversion { Operand: var real, To: PrimitiveType { Kind: Primitive.Double }, Kind: ConversionKind.Identity or ConversionKind.NumericWiden }:
+                return Expand(real) is { } realText ? $"((double){realText})" : null;
+            case DefaultValue { ValueType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int32 }] } }:
+                return "default(int?)";
+            case Call { Target.Definition: { DeclaringType: RuntimeType callee } method, Receiver: null, Args: var arguments } when ExpandAll(WithoutDefaults(method, arguments)) is { } texts:
+                return $"{callee.Type.Name}.{method.Name}({string.Join(", ", texts)})";
+            case Call { Target.Definition: { } instance, Receiver: { } receiver, Args: var instanceArguments } when Constant(receiver) is { } receiverText && ExpandAll(WithoutDefaults(instance, instanceArguments)) is { } instanceTexts:
+                return instance.Name.StartsWith("get_", StringComparison.Ordinal) && instanceTexts.Count == 0
+                    ? $"({receiverText}).{instance.Name[4..]}"
+                    : $"({receiverText}).{instance.Name}({string.Join(", ", instanceTexts)})";
             case Call { Target.Definition: { Name: "Parse", DeclaringType: RuntimeType { Type.Name: "Int128" or "UInt128" } type }, Args: [Constant { Value: string digits }] }:
                 return $"{(type is RuntimeType { Type.Name: "Int128" } ? "global::System.Int128" : "global::System.UInt128")}.Parse({CSharpLiteral.Format(digits, quote: true)})";
             case UnconvertedExpr { Recording: [{ Kind: RecordedKind.Line, Text: { } plain } line] } when line.Holes.IsDefaultOrEmpty:
@@ -219,6 +233,35 @@ internal static class ConstantHoles
     }
 
     private static string? Expand(EmitExpr operand) => Constant(operand);
+
+    /// <summary>The arguments without the trailing ones that state the parameter's own default (the text the call used to be left them out, and the parser reads no <c>default(int?)</c>).</summary>
+    private static System.Collections.Immutable.ImmutableArray<EmitExpr> WithoutDefaults(MethodRef method, System.Collections.Immutable.ImmutableArray<EmitExpr> arguments)
+    {
+        int count = arguments.Length;
+        while (count > 0 && method.Defaults.FirstOrDefault(d => d.Position == count - 1) is { } declared
+            && (arguments[count - 1] is DefaultValue && declared.Value is null || arguments[count - 1] is Constant { Value: var stated } && Equals(stated, declared.Value))) count--;
+        return arguments[..count];
+    }
+
+    private static List<string>? ExpandAll(System.Collections.Immutable.ImmutableArray<EmitExpr> operands)
+    {
+        var texts = new List<string>(operands.Length);
+        foreach (var operand in operands)
+        {
+            if (Constant(operand) is not { } text) return null;
+            texts.Add(text);
+        }
+        return texts;
+    }
+
+    /// <summary>The member names of the runtime enum constant <paramref name="value"/> (a union of a <c>[Flags]</c> enum's members, in value order), or null when the type is no enum of the runtime.</summary>
+    private static string[]? Enumerator(RuntimeType type, object value)
+    {
+        var enumType = typeof(Runtime.CobolRounding).Assembly.GetType((type.Type.Namespace.Length == 0 ? "" : type.Type.Namespace + ".") + type.Type.Name, throwOnError: false);
+        if (enumType is not { IsEnum: true }) return null;
+        string name = Enum.ToObject(enumType, Convert.ToInt64(value, CultureInfo.InvariantCulture)).ToString()!;
+        return char.IsDigit(name[0]) ? null : name.Split(", ");
+    }
 
     /// <summary>A recorded line whose holes are numbered locally: each hole's node is expanded in place, or the line is not a constant.</summary>
     private static string? ExpandResolved(RecordedOperation line)

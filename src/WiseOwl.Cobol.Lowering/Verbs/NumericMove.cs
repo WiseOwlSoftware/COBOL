@@ -55,13 +55,7 @@ internal static class NumericMove
     private const int EditCurrencyParameter = 4;
 
     private static readonly PrimitiveType Double = new(Primitive.Double);
-    private static readonly MethodRef DeEdit = RuntimeRefs.CobolEdit.DeEdit;
-    private static readonly MethodRef LocaleDeEdit = RuntimeRefs.CobolLocaleEdit.DeEdit;
 
-    /// <summary>The position of <c>CobolEdit.DeEdit</c>'s <c>currency</c> parameter (image, picture, currency, commaMode, edits, currencyString, blankWhenZero).</summary>
-    private const int DeEditCurrencyParameter = 2;
-
-    private static readonly MethodRef DeEditFloat = RuntimeRefs.CobolEdit.DeEditFloat;
     private static readonly MethodRef StoreDecimal = RuntimeRefs.CobolNum.Store_CobolDec_RefNumProfile_CobolRounding;
 
     /// <summary>The fill of an alphanumeric figurative constant or an <c>ALL literal</c> holding a non-digit into an elementary numeric receiver (<see cref="MoveKind.FigurativeToNumericImage"/>,
@@ -204,13 +198,7 @@ internal static class NumericMove
     /// <summary>⛔ A NARROWED STORE ENCODED AS THE RECEIVER'S CHARACTER IMAGE, <c>NumericRenderer.ImageOfCarrier</c>'s fixed-point arm as nodes: <c>CobolNum.FormatImage(value,
     /// profile)</c> of the overload C# chooses for the narrowed carrier, a <c>long</c> through <c>Int128</c>'s implicit widening (the overload the text's
     /// <c>FormatImage((long)(…), profile)</c> binds), a <c>ulong</c> or <c>UInt128</c> its own.</summary>
-    private static EmitExpr ImageOfCarrier(EmitBuilder b, EmitExpr narrowed, EmitExpr profile) =>
-        narrowed.Type switch
-        {
-            PrimitiveType { Kind: Primitive.UInt64 } => b.Call(RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile, null, narrowed, profile),
-            PrimitiveType { Kind: Primitive.UInt128 } => b.Call(RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile, null, narrowed, profile),
-            _ => b.Call(FormatImageWide, null, NumValue.Widened(b, narrowed) ?? narrowed, profile),
-        };
+    private static EmitExpr ImageOfCarrier(EmitBuilder b, EmitExpr narrowed, EmitExpr profile) => NumValue.ImageOfNarrowed(b, narrowed, profile);
 
     /// <summary>⛔ §2023:14.9.25.4 GR6c's SAME-USAGE COPY: "When the receiving data item is described with the same usage specification as the sending operand, the data in
     /// the sending operand is transferred to the receiving data item without change". Between two floating-point items of one usage held in their native carriers
@@ -474,12 +462,8 @@ internal static class NumericMove
         var item = place.Item;
         var pic = item.Pic!;
         if (!places.TryRead(place, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }) return null;
-        if (pic.LocaleEdit is { } locale)
-            return new NumValue(b.Call(LocaleDeEdit, null, image, b.Constant(Text, locale.Picture), b.Constant(Text, locale.Locale.Tag), b.Constant(Bool, item.BlankWhenZero)),
-                pic.ReceiverScale());
-        if (pic.EditMask is not { } mask) return null;
-        return new NumValue(b.Call(DeEdit, null, image, b.Constant(Text, mask), DefaultOf(b, DeEdit, DeEditCurrencyParameter), b.Constant(Bool, pic.DecimalPointIsComma),
-            EditRules(b, pic), b.Constant(Text, pic.CurrencyString), b.Constant(Bool, item.BlankWhenZero)), pic.ReceiverScale());
+        // the one de-editing rule, NumValue.DeEdited (the arithmetic operand takes it too)
+        return pic.LocaleEdit is null && pic.EditMask is null ? null : new NumValue(NumValue.DeEdited(b, image, item), pic.ReceiverScale());
     }
 
     /// <summary>⛔ A FLOATING-POINT SENDER OF ANOTHER USAGE THAN THE RECEIVER'S (§2023:14.9.25.4 GR6d.2, a numeric sending operand; GR6c does not apply): its binary64
@@ -576,9 +560,9 @@ internal static class NumericMove
     {
         if (LiteralText(sender) is { } literal) return FloatingLiteral(ctx, b, literal);
         if (sender is not BoundFieldOperand { Place: MemberPlace or DynTablePlace } field
-            || field.Place.Item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: true, EditMask: { } mask } pic } item
+            || field.Place.Item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: true, EditMask: not null } } item
             || !places.TryRead(field.Place, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }) return null;
-        return b.Call(DeEditFloat, null, image, b.Constant(Text, mask), b.Constant(Bool, pic.DecimalPointIsComma), EditRules(b, pic), b.Constant(Bool, item.BlankWhenZero));
+        return NumValue.DeEditedFloat(b, image, item);
     }
 
     /// <summary>⛔ A FLOATING-POINT LITERAL'S EXACT VALUE AS A STANDARD DECIMAL ITEM (§2023:8.3.3.3.3 GR5), <c>NumericRenderer.LiteralNum</c>'s floating-point arm as nodes:
