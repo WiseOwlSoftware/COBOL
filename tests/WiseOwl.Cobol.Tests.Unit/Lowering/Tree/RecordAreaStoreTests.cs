@@ -153,12 +153,8 @@ public sealed class RecordAreaStoreTests
                    STOP RUN.
         """;
 
-    /// <summary>The recorded line of the WRITE of file <paramref name="file"/> (<c>CobolFile.WriteShared</c>).</summary>
-    private static RecordedOperation WriteLine(IReadOnlyList<RecordedOperation> recorded, string file) =>
-        Assert.Single(recorded, o => o.Kind == RecordedKind.Line && o.Text!.Contains($"WriteShared(\"RASEND::{file}\"", StringComparison.Ordinal));
-
     /// <summary>⛔ THE SENDING HALF OF THE RECORD-AREA CHANNEL IS A NODE (kb/Work PB6999): the image a WRITE sends (<c>RecordAreaImage.Of</c>: §2023:14.9.51.4 GR4's "logical record
-    /// released by the successful execution of the WRITE statement", the record area's storage) is a file input-output expression, carried in the WRITE's text as a hole, wherever <c>PlaceTree</c> builds the record's place:
+    /// released by the successful execution of the WRITE statement", the record area's storage) is a file input-output expression, the image argument of the WRITE's call node, wherever <c>PlaceTree</c> builds the record's place:
     /// the group record's image, the alphanumeric record's characters, the national record's UTF-16BE pairs (docs/CONFORMANCE.md D-N1) and the usage-bit record's packed bits.
     /// A native numeric record's bytes are a numeric node (<c>NumericRenderer</c>'s image).</summary>
     [Fact]
@@ -166,15 +162,8 @@ public sealed class RecordAreaStoreTests
     {
         var module = EmitTreeLoweringTests.Lowered(WriteSource, 2023);
         var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
-        foreach (string file in new[] { "FG", "FA", "FN", "FB" })
-        {
-            var line = WriteLine(recorded, file);
-            Assert.True(!line.Holes.IsDefaultOrEmpty && line.Holes.Any(h => h is EmitExpr && h.Origin == EmitFamily.FileInputOutput),
-                $"the WRITE of {file} carries no file input-output image node: {line.Text}");
-        }
-        var numeric = WriteLine(recorded, "FC");
-        Assert.True(!numeric.Holes.IsDefaultOrEmpty && numeric.Holes.Any(h => h is EmitExpr && h.Origin is EmitFamily.NumericExpressions or EmitFamily.ZonedIntegerData or EmitFamily.BinaryPackedData),
-            $"the WRITE of FC carries no numeric image node: {numeric.Text}");
+        // the WRITE is a call node (the input-output statements' family): no recorded text line holds a WriteShared, the image the call sends is the node printed below
+        Assert.DoesNotContain(recorded, o => o.Kind == RecordedKind.Line && o.Text!.Contains("WriteShared(", StringComparison.Ordinal));
         string printed = CSharpPrinter.Print(module);
         string[] expected =
         [
