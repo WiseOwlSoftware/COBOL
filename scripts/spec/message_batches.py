@@ -70,9 +70,13 @@ def write_atomic(path: pathlib.Path, text: str) -> None:
     tmp.replace(path)
 
 
-def make_client(key: str) -> Any:
+def make_client(api: ApiKey) -> Any:
+    """The SDK client of `api`: its key, and its file's workspace as the `anthropic-workspace-id` header when the file
+    names one (api_key.py, THE WORKSPACE)."""
     import anthropic  # noqa: PLC0415  (only the network commands need the SDK)
-    return anthropic.Anthropic(api_key=key, max_retries=CLIENT_RETRIES, timeout=CLIENT_TIMEOUT_SECONDS)
+    headers = {"anthropic-workspace-id": api.workspace} if api.workspace else None
+    return anthropic.Anthropic(api_key=api.key, max_retries=CLIENT_RETRIES, timeout=CLIENT_TIMEOUT_SECONDS,
+                               default_headers=headers)
 
 
 def usd(model: str, input_tokens: int, output_tokens: int, cache_write_tokens: int = 0, cache_read_tokens: int = 0) -> float:
