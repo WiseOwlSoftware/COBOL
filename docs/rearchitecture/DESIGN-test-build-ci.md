@@ -2,8 +2,7 @@
 
 Status: AS BUILT. Scope: the test projects and their harnesses, the NIST and characterization nets, the
 verdict-evidence rules every harness obeys, the test hosts and their parallelism, the compiled-program cache, the
-precompiled runtime and compiler, and CI. How a change is gated locally and landed is not this document's subject
-(DESIGN-landing-pipeline.md, the `gate` skill).
+precompiled runtime and compiler, and CI. How a change is checked locally and landed is the `gate` skill's subject.
 
 Section numbers are anchors. Code, workflows and tests cite them (`DESIGN-test-build-ci.md §3.14.4`), so nothing
 renumbers: a section that was retired leaves its number unused.
@@ -25,7 +24,6 @@ runs in it.
 3. **A test is not retried inside a run.**
 4. **The nightly runs the compiler tests too slow for every merge** (`.github/workflows/nightly.yml`, §1.4a): the CLI
    NIST guard, the 1985 suite against its record and the GnuCOBOL differential. It blocks nothing.
-5. **The comprehensive battery** (`scripts/battery.sh`) runs the whole population in a worktree of its own.
 
 ---
 
@@ -107,7 +105,7 @@ golden-less programs), and both derive their population AND expected verdict fro
 
 Triggers: `pull_request` and `merge_group` into main, `push` to main, and `workflow_dispatch`. A pull request's run is
 cancelled when its head moves; a push run never is. Main's ruleset requires a pull request, the merge queue and the
-`ci-gate` check on the merge group (DESIGN-landing-pipeline.md).
+`ci-gate` check on the merge group.
 
 - **`changes`** decides whether the matrix runs, by three rules: never on a pull request (the merge group tests it on top
   of main); always in a merge group or a dispatch; on a push to main only when no green non-PR run of this workflow
@@ -350,7 +348,7 @@ and it fails the run as UNRESOLVED so it gets read rather than absorbed.
 
 | site | what it does now |
 |---|---|
-| `tests/_shared/ProcessObserver.cs` | **THE one child-process observer.** It replaced seven copies of "start `dotnet`, wait N s, return whatever came back". A run that does not complete raises `HarnessNonObservationException` and never returns partial output for a caller to compare. It retries **once, serialized**, first: that re-attempts a measurement that did not complete, not a failed assertion. A process a test holds open (`tests/_shared/LiveProcess.cs`, a file-lock holder) is started by the same rule: `LiveProcess.StartExpecting` takes its first stdout line, printed before the test sent it anything, and a first line that does not come within the unit kills it and starts it once more under the observer's retry gate; a second miss is the non-observation, and every live non-observation names its tree's processor time and live processes and the host's load (a holder that answers in under half a second alone was silent for the whole unit under three concurrent test hosts). A tree killed at its budget has not necessarily ended: the wait after the kill is read, a process of the tree still alive makes the attempt `ProcessOutcome.SurvivedKill` (every survivor named in the detail and carried held, a handle or an id with its start time, never a bare id), and the retry waits for them on that hold (`SurvivorWaitMs`) before it restores the run directory, or raises the non-observation naming them. A tree that ended with its output still open `DrainWaitMs` (5 s) later, a process outside it holding a pipe, is `ProcessOutcome.OutputHeld`, a non-observation naming the pipe's holders. A caller that runs a PROGRAM in a directory names it (`runDirectory:`), and the retry starts from the state that directory had before the first attempt (`RunDirectoryState`; a larger file the killed attempt changed makes the retry a non-observation, never a measurement over another input). **The budget is a rule over the WORK, never one fixed number** (`tests/_shared/ObservationBudget.cs`): one harness unit (120 s, `WISEOWL_COBOL_RUN_TIMEOUT_MS`) for the observed process plus one per serial round of the child processes it runs, `1 + ceil(children / parallel)` units. A program that waits on its own clock by design states the wait, which is ADDED to the units and never multiplied (`ObservationBudget.OneProcessWaiting`): CCVS CM102M's three 30-second ACCEPT FROM TIME delays (90 s) are now part of its budget, which is a budget that says what the program does, not an explanation of why it was killed at 120 s on GitHub's Windows runners: that stall (31 s of CPU, then off the processor on an idle host) is UNEXPLAINED and open. A timeout reports the budget, the work it covered, the tree's processor time and live processes, the host's load across the attempt and the durable-flush time of its run volume (`HostLoad.Describe`, `HostLoad.DurableFlushLine`: CM102M makes 544 durable device flushes, so a slow volume stalls it off the processor), so load is told from a hang and a hang from a slow disk (a hypothesis for CM102M, not yet read off a runner). What a killed process had written by then goes to the observation log as one `KILLED-TAIL` record, the last 40 non-blank lines of each stream, a line over 400 characters cut to its END, with each stream's character and line counts (`ProcessObserver.KilledTail`; both streams are drained into buffers the timeout reads while the child still runs, each on a thread of its own (`tests/_shared/StreamPump.cs`, THE way the harness reads a child's stream; `LiveProcess` and every test that starts a process use it, never a thread-pool read, which a test host's blocked pool can stall until the child hangs in a full pipe)), never to the caller: a hung build's tail names the target it stood in. BEFORE the kill, the timeout arm also captures WHERE the child waits (`tests/_shared/HungChildStacks.cs`): every managed thread's stack of every process of the child's tree (the tree's members, `ChildTree.Live`, so a grandchild whose parent has exited is read with the root; on Linux, Yama's ptrace scope 1 lets the host read only its own descendants, and an orphan the kernel has given to another parent is named with the reason it was not read), read through ClrMD (`Microsoft.Diagnostics.Runtime`, the one package the linked `_shared` sources add) into a `hung-stacks-<pid>-<tick>.txt` (the first member's id) beside the observation log, bounded in time (`CaptureBudgetMs`), frames and file size, named with its top frames in a `KILLED-STACKS` record and in the observation's detail; a capture that fails says so in that line and never hides the timeout. Every retry and non-observation is appended to `WISEOWL_COBOL_HARNESS_LOG`, which the local test runs, every CI test step (`scripts/test_linux_gate.py`) and the Linux reproduction tool point into their results directory; CI uploads it with the TRX, so the rate is measurable and a CI non-observation is readable afterwards. **Every child is the root of a tree of its own** (`tests/_shared/ChildTree.cs`, the one launcher this observer and `LiveProcess` start through, which also adopts the Windows pseudoconsole's child `WindowsPseudoConsole` starts suspended; `DESIGN-landing-pipeline.md` §3.3): on Windows a kill-on-close job of its own that the child enters before its first instruction (started suspended, assigned, resumed) and whose one handle is the host's, so a child that makes a job of its own is still in it and the host's death, however it comes, kills the tree; on Linux what `/proc` reads: the group the child leads, every process whose environment carries the tree's mark (`JobMark`, the scripts' process job's `WISEOWL_PROCESS_JOBS`) and every descendant of a member, so a member in a session of its own is still in it. The observer measures, kills and waits for the tree, and a file read after it (`tests/_shared/HeldFile.cs`) that another process still holds is a non-observation naming the holder. A dead host takes no tree with it on Linux, by decision. |
+| `tests/_shared/ProcessObserver.cs` | **THE one child-process observer.** It replaced seven copies of "start `dotnet`, wait N s, return whatever came back". A run that does not complete raises `HarnessNonObservationException` and never returns partial output for a caller to compare. It retries **once, serialized**, first: that re-attempts a measurement that did not complete, not a failed assertion. A process a test holds open (`tests/_shared/LiveProcess.cs`, a file-lock holder) is started by the same rule: `LiveProcess.StartExpecting` takes its first stdout line, printed before the test sent it anything, and a first line that does not come within the unit kills it and starts it once more under the observer's retry gate; a second miss is the non-observation, and every live non-observation names its tree's processor time and live processes and the host's load (a holder that answers in under half a second alone was silent for the whole unit under three concurrent test hosts). A tree killed at its budget has not necessarily ended: the wait after the kill is read, a process of the tree still alive makes the attempt `ProcessOutcome.SurvivedKill` (every survivor named in the detail and carried held, a handle or an id with its start time, never a bare id), and the retry waits for them on that hold (`SurvivorWaitMs`) before it restores the run directory, or raises the non-observation naming them. A tree that ended with its output still open `DrainWaitMs` (5 s) later, a process outside it holding a pipe, is `ProcessOutcome.OutputHeld`, a non-observation naming the pipe's holders. A caller that runs a PROGRAM in a directory names it (`runDirectory:`), and the retry starts from the state that directory had before the first attempt (`RunDirectoryState`; a larger file the killed attempt changed makes the retry a non-observation, never a measurement over another input). **The budget is a rule over the WORK, never one fixed number** (`tests/_shared/ObservationBudget.cs`): one harness unit (120 s, `WISEOWL_COBOL_RUN_TIMEOUT_MS`) for the observed process plus one per serial round of the child processes it runs, `1 + ceil(children / parallel)` units. A program that waits on its own clock by design states the wait, which is ADDED to the units and never multiplied (`ObservationBudget.OneProcessWaiting`): CCVS CM102M's three 30-second ACCEPT FROM TIME delays (90 s) are now part of its budget, which is a budget that says what the program does, not an explanation of why it was killed at 120 s on GitHub's Windows runners: that stall (31 s of CPU, then off the processor on an idle host) is UNEXPLAINED and open. A timeout reports the budget, the work it covered, the tree's processor time and live processes, the host's load across the attempt and the durable-flush time of its run volume (`HostLoad.Describe`, `HostLoad.DurableFlushLine`: CM102M makes 544 durable device flushes, so a slow volume stalls it off the processor), so load is told from a hang and a hang from a slow disk (a hypothesis for CM102M, not yet read off a runner). What a killed process had written by then goes to the observation log as one `KILLED-TAIL` record, the last 40 non-blank lines of each stream, a line over 400 characters cut to its END, with each stream's character and line counts (`ProcessObserver.KilledTail`; both streams are drained into buffers the timeout reads while the child still runs, each on a thread of its own (`tests/_shared/StreamPump.cs`, THE way the harness reads a child's stream; `LiveProcess` and every test that starts a process use it, never a thread-pool read, which a test host's blocked pool can stall until the child hangs in a full pipe)), never to the caller: a hung build's tail names the target it stood in. BEFORE the kill, the timeout arm also captures WHERE the child waits (`tests/_shared/HungChildStacks.cs`): every managed thread's stack of every process of the child's tree (the tree's members, `ChildTree.Live`, so a grandchild whose parent has exited is read with the root; on Linux, Yama's ptrace scope 1 lets the host read only its own descendants, and an orphan the kernel has given to another parent is named with the reason it was not read), read through ClrMD (`Microsoft.Diagnostics.Runtime`, the one package the linked `_shared` sources add) into a `hung-stacks-<pid>-<tick>.txt` (the first member's id) beside the observation log, bounded in time (`CaptureBudgetMs`), frames and file size, named with its top frames in a `KILLED-STACKS` record and in the observation's detail; a capture that fails says so in that line and never hides the timeout. Every retry and non-observation is appended to `WISEOWL_COBOL_HARNESS_LOG`, which the local test runs and every CI test step point into their results directory; CI uploads it with the TRX, so the rate is measurable and a CI non-observation is readable afterwards. **Every child is the root of a tree of its own** (`tests/_shared/ChildTree.cs`, the one launcher this observer and `LiveProcess` start through, which also adopts the Windows pseudoconsole's child `WindowsPseudoConsole` starts suspended; `DESIGN-landing-pipeline.md` §3.3): on Windows a kill-on-close job of its own that the child enters before its first instruction (started suspended, assigned, resumed) and whose one handle is the host's, so a child that makes a job of its own is still in it and the host's death, however it comes, kills the tree; on Linux what `/proc` reads: the group the child leads, every process whose environment carries the tree's mark (`JobMark`, the scripts' process job's `WISEOWL_PROCESS_JOBS`) and every descendant of a member, so a member in a session of its own is still in it. The observer measures, kills and waits for the tree, and a file read after it (`tests/_shared/HeldFile.cs`) that another process still holds is a non-observation naming the holder. A dead host takes no tree with it on Linux, by decision. |
 | `scripts/guard-nist-audit.sh` | The population + manifest + expectation audit, consumed by the guard so the rule is written once. A plain `divergent` row expects `MATCH` and a `TERMINATES` row expects `TERMINATES <EC>`, the second set asked of `guard-population.sh`; a verdict word it does not know (the retired `LEGACY DIVERGENT` included) is an UNRECOGNIZED finding. `--self-test` proves all sixteen checks can fail, including the two `divergent` arms and the five TERMINATES arms. `guard-fast.sh` runs it, with `guard-population.sh --self-test` and `guard-verify.sh --self-test`, before every guard run. |
 | `scripts/guard-compiler.sh` | ⭐ **THE one answer to "which compiler is this guard measuring?"**: `cobol`. `guard_assert_compiler_identity` reads the resolved CLI's own `.deps.json` and REFUSES to run when the closure does not contain `WiseOwl.Cobol.Compiler`. Earned by the guards hard-coding the legacy CLI, so `guard NIST: 353 MATCH` measured the ORACLE for the whole rearchitecture and battery #58's NC215A wrong answer was invisible to it. `guard-verify.sh`'s self-test proves the refusal fires on synthetic manifests. |
 | `scripts/guard-compile.sh` | The compile invocation for one NIST program, written once (`cobol` needs `--nist NAME` because its parser binds the next token). Called by the guard's parallel compile and its serial re-observation retry, two call sites that would otherwise each have had to be kept in step by hand. |
@@ -364,10 +362,10 @@ and it fails the run as UNRESOLVED so it gets read rather than absorbed.
 | `scripts/gnucobol_extract.py` | **THE external-corpus population, as an API** — `primary_source` (the one "is this a case" predicate, returning the `(member, compile-check)` pair the caller actually needs so nothing re-derives half of it), `differential_cases` (the 1,323), `iter_programs` (the 1,611 COBOL members, what a sweep must read). Both readers call it; there is no second place to define the corpus. |
 | `scripts/corpus_sweep.py` | The reachability instrument. The sweep prints a per-population count on EVERY run and refuses to report hit counts when its population check fails, because a clean zero from a reader that opened nothing is no evidence of absence. An absent corpus is a LOUD failure, never a skip. |
 | `scripts/fetch-gnucobol-tests.ps1` | **THE fetch the external corpus depends on**. Extraction lands in a STAGING directory and is swapped in only after tar succeeded **and** the payload was verified (nothing is deleted before its replacement exists); the archive is named RELATIVE to its own directory, which neither GNU tar nor bsdtar misreads (⛔ `--force-local` is the wrong repair: bsdtar rejects it); and the tar is chosen by ATTEMPTING the work down an ordered candidate list rather than by trusting `Get-Command` (Git-for-Windows' GNU tar cannot read a `.tar.xz`). Every failure prints one `FETCH FAILED: <cause>` line and exits non-zero, and its callers surface it as `EXTERNAL CORPUS FETCH FAILED, POPULATION UNMEASURED`. |
-| `scripts/external_corpus.py` | **THE one rule for obtaining the corpus in a tree**: present when `tests/external/gnucobol/tests/testsuite.src` exists, otherwise the fetch script runs there, and a fetch that exits non-zero, exits 0 with no corpus or cannot start is ONE named red, `EXTERNAL CORPUS FETCH FAILED, POPULATION UNMEASURED`. Every caller that runs the external corpus (`battery.sh`, `linux-gate.sh`, the cloud session hook among them) applies it. |
+| `scripts/external_corpus.py` | **THE one rule for obtaining the corpus in a tree**: present when `tests/external/gnucobol/tests/testsuite.src` exists, otherwise the fetch script runs there, and a fetch that exits non-zero, exits 0 with no corpus or cannot start is ONE named red, `EXTERNAL CORPUS FETCH FAILED, POPULATION UNMEASURED`. Every caller that runs the external corpus (the cloud session hook among them) applies it. |
 
 **What this does not claim.** The invariant makes a false GREEN and a false RED *visible*; it does not by itself
-prove the battery is deterministic.
+prove a run is deterministic (`scripts/measure-battery-determinism.sh` runs one leg N times and compares).
 
 ### 3.11 TEST-COLLECTION PARALLELISM — the partitioned-theory mechanism
 
@@ -375,8 +373,8 @@ prove the battery is deterministic.
 > by default **each test class is one collection**, so every test in a class, every row of a `[Theory]` included, runs
 > SERIALLY ON ONE THREAD. A fat class caps an assembly's whole wall clock, and nothing in the normal output says so.
 
-**The instrument.** `scripts/profile-test-parallelism.py <run.trx>` reads a trx and prints, per class, `tests / sum(s) /
-span(s)` plus the assembly's average concurrency. Read the two time columns together: `sum ≈ span` means the class ran
+**The measure.** A trx gives, per class, `tests / sum(s) / span(s)` and the assembly's average concurrency. Read the two
+time columns together: `sum ≈ span` means the class ran
 serially and is a splitting candidate; `span << sum` means it was already spread across threads.
 
 **The mechanism** — `tests/_shared/TestPartitioning.cs`, linked into every project under `tests/`. xUnit v2 offers two levers
@@ -567,8 +565,7 @@ names (blobs younger than ten minutes are spared for a concurrent writer), and s
 go. Each process appends its hit/miss tally to `stats.log`.
 
 **The switch.** `WISEOWL_COBOL_COMPILE_CACHE=off` disables it, `=on` forces it. Unset, it is ON for local runs
-and OFF under CI (`CI` set — GitHub Actions always sets it); `scripts/battery.sh`
-exports `off`, so **the battery and CI run COLD** (the owner may decide otherwise).
+and OFF under CI (`CI` set — GitHub Actions always sets it), so **CI runs COLD** (the owner may decide otherwise).
 
 **Measured** — the whole Conformance assembly, 7,951 cases, three back-to-back runs on one unchanged
 tree at `BelowNormal` on the shared 32-core host: **cold, cache off: 22 m 53 s**; **first run, cache on and empty: 21 m 31 s**
@@ -624,8 +621,7 @@ commit, a TEST-ONLY commit, rebuild, whole assembly): build 5 s + 1 m 18 s, 13,1
 
 `scripts/test_population.py` (a module and a CLI) answers one question for any run: did the union of its trx files
 execute exactly the discovered population? Its callers are the local test runs (per assembly: the module's
-`list_population` and `check`), the battery (`battery.sh` PHASE 1, every test assembly — `check --project … --trx …`) and
-CI's `ci-gate` job (`check --assembly A --leg OS --listing … --trx …` per OS and test assembly, the one-leg families of the other leg expected to have run nowhere (§1.4), over the weighted shards' trx files, and `--method
+`list_population` and `check`) and CI's `ci-gate` job (`check --assembly A --leg OS --listing … --trx …` per OS and test assembly, the one-leg families of the other leg expected to have run nowhere (§1.4), over the weighted shards' trx files, and `--method
 NistProgram_MatchesGolden` over INV-1-strong's; a bare count cannot see a dropped test offset by one that
 ran twice). Shard 1 of each OS lists its build's population (`test_population.py list`, 2 s) and uploads it beside its trx as
 `test-results-<OS>-conformance-<shard>`, so the checking job needs no .NET and no build of its own, and the listings
@@ -655,7 +651,7 @@ of a `--list-tests` output (`parse_listing`); `filter_population.py` imports it.
 #### 3.14.5 Whole-suite speed: what was measured, and what it fixed
 
 A whole-Conformance run is bound by what its threads wait on and by the lock-free-ness of the compiler's hot path, so each
-speed lever below was found by measuring a run first (`scripts/profile-test-parallelism.py`, stack samples, an in-process
+speed lever below was found by measuring a run first (the trx's per-class times, stack samples, an in-process
 scaling probe), never by assuming.
 
 - **M6 — after warm-up, lexing performs NO ATN simulation.** The twelve continuity partitions were the
@@ -697,9 +693,7 @@ scaling probe), never by assuming.
   filled up to 64,000,000 elements before reaching the SR23 violation that `COBOL1946` reports (ISO §2023:13.18.63.3 SR23). The
   fix computes the phrase's element count as the mixed-radix distance from subscript-1 to
   subscript-2 BEFORE anything is read, returns none for a phrase SR20/SR21/SR23 reject, and keeps the PHRASES instead of an
-  element map; the SR23 shape lives once in `TableValueOdometer.UnboundedBelow`. The pb505 program now rejects in 0.49 s. The
-  battery summary prints the five slowest tests (a REPORT, never a wall-clock assertion), so the next pole is seen when it
-  appears.
+  element map; the SR23 shape lives once in `TableValueOdometer.UnboundedBelow`. The pb505 program now rejects in 0.49 s.
 
 #### 3.14.11 The one Python interpreter the test scripts run
 
@@ -711,8 +705,8 @@ is exactly `toolchain.env`'s `PYTHON_VERSION`, the interpreter CI runs (§1.4); 
 loud refusal, never a skipped check.
 
 **Where it lives.** The probe has to run before any Python can, so it is written once per shell:
-`scripts/python-resolve.sh`, sourced by every bash script that runs Python (`build-local.sh`, `linux-gate.sh`,
-`battery.sh`, `measure-battery-determinism.sh`, and CI's conformance-shard population steps),
+`scripts/python-resolve.sh`, sourced by every bash script that runs Python (`build-local.sh`,
+`measure-battery-determinism.sh`, and CI's shard population steps),
 and its PowerShell twin `scripts/python-resolve.ps1`. Each sets `PY`; the script then
 runs `"$PY"` (bash) or `& $PY` (PowerShell). Only a provisioner
 that installs the interpreter itself (`scripts/cloud/setup-env.sh`, `scripts/wsl/setup-wsl.sh`: `uv python install`)
@@ -731,30 +725,17 @@ Every merge group runs every test assembly on both legs. Every configuration bui
 (`SuiteManifest`); shard 1 of each leg lists the population (`scripts/test_population.py list`, scrubbed) and `ci-gate`
 checks, per OS and assembly, that the shards' union is that population.
 
-### 3.15 THE LINUX TOOL — CI's Linux legs under WSL, run by hand
+### 3.15 Linux: CI's Linux leg, reproduced by hand under WSL
 
-CI runs most of its test jobs on `ubuntu-26.04` (pinned); the development host is Windows. **`scripts/linux-gate.sh`**
-(`bash scripts/linux-gate.sh [--legs unit,characterization,conformance,guard] [--nice] [--ready]` at a tree's root; on a
-host that is not Linux it runs itself under WSL through `wsl.exe -d Ubuntu --cd <tree> --exec bash -lc …`) runs the test
-projects CI's Linux jobs run and the nightly guard; it is the tool that reproduces a Linux CI red on this box.
-
-**How: a Linux clone of the commit, never the Windows tree.** The tree's COMMITTED HEAD is cloned `--shared` (it borrows the
-Windows repository's object store read-only) into `~/linux-gate/<tree>.<pid>/<tree>` on the Linux filesystem, the solution is
-built there ONCE with the Linux SDK, and every leg runs in PARALLEL against that build, each to its own log. The
-git-ignored GnuCOBOL corpus is copied in or fetched as CI fetches it. Uncommitted changes are counted, reported and not
-tested. Two earlier designs failed, each measured: (1) Windows-built binaries run `--no-build` bake `[CallerFilePath]`
-goldens in as `E:\…` paths, which are relative on Linux (363 false reds); (2) the Windows tree with
-`GIT_DIR`/`GIT_WORK_TREE` exported let those variables reach every test process, and a self-test wrote `core.worktree` into
-the REAL repository's shared `.git/config`. So the script exports nothing; its only git calls on the tree are READS, all
-through one function, `wgit`, and it is RED (`repository-written`) when the real repository's `HEAD` or `core.worktree`
-changed during the run. Each run works in its own directory and removes it on every exit path (one built run is about
-1 GB and 80,000 inodes); a run killed outright is reaped by the next.
+CI runs its Linux leg on `ubuntu-26.04` (pinned); the development host is Windows. A Linux CI red is reproduced in WSL's
+Ubuntu, from a clone of the commit on the Linux filesystem, built there with the Linux SDK; never the Windows tree.
+Two shortcuts failed, each measured: (1) Windows-built binaries run `--no-build` bake `[CallerFilePath]` goldens in as
+`E:\…` paths, which are relative on Linux (363 false reds); (2) the Windows tree with `GIT_DIR`/`GIT_WORK_TREE`
+exported let those variables reach every test process, and a self-test wrote `core.worktree` into the REAL repository's
+shared `.git/config`. Export neither.
 
 **Line endings.** Every tracked text file is LF on every checkout (`.gitattributes` `* text=auto eol=lf`, kb/Work PB3029,
 §3.17.4); a CRLF script dies at its first line under bash.
-
-**Limits.** The local WSL distro is the same Ubuntu release as the pinned runner but runs Microsoft's WSL kernel, and the
-tool runs Debug where CI also runs Release: it catches platform assumptions, and CI's merge-group run remains the proof.
 
 ### 3.16 THE READYTORUN RUNTIME — the tests and the package run the same precompiled runtime (kb/Work PB2528)
 

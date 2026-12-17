@@ -70,7 +70,7 @@ IS_WINDOWS = os.name == "nt"
 #: THE TREE'S MARK on Linux (the module docstring, THE MECHANISM): the ids of the process jobs a process is in,
 #: outermost first, joined by ':'. An id names the job's OWNER, the process that started it, as `<pid>.<start>.<n>`: its
 #: pid, its start in clock ticks since boot (no other process of the boot has both) and the count of its jobs. No
-#: product variable (gate_host.PRODUCT_PREFIXES), so no scrub of the product's environment drops it. The test hosts'
+#: product variable prefix (`WISEOWL_COBOL_`), so no scrub of the product's environment drops it. The test hosts'
 #: child tree writes and reads the same mark (tests/_shared/ChildTree.cs, `JobMark`), so a process job inside a test's
 #: tree and a test's tree inside a process job are each in the other's; the mark's four functions below
 #: (`format_job_id`, `job_owner`, `parse_jobs`, `mark_value`) are that contract, and the RepoDrift drift test

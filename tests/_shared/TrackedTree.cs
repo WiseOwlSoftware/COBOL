@@ -24,29 +24,18 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// </summary>
 internal static class TrackedTree
 {
-    private static readonly Lazy<IReadOnlyList<string>> s_files = new(List);
+    private static readonly Lazy<IReadOnlyList<string>> s_files = new(Listed);
 
     /// <summary>The tracked paths <paramref name="scope"/> holds, in git's order; git is asked once per test assembly.</summary>
     public static IReadOnlyList<string> Files(TreeScope scope) => [.. s_files.Value.Where(scope.Holds)];
 
-    /// <summary>⛔ THE LIST THE GATE HANDS DOWN (docs/rearchitecture/DESIGN-landing-pipeline.md section 3.3): the
-    /// gate runs <c>git ls-files -z</c> once, in its own process before any host starts, and names the file it wrote in this
-    /// variable (<c>scripts/gate_host.py</c> <c>TRACKED_FILES</c>), so no host starts a <c>git</c> of its own in the gate's
-    /// loaded minutes (one hang of it once failed every test that reads the tree).</summary>
-    internal const string HandedListVariable = "WISEOWL_COBOL_TRACKED_FILES";
-
-    /// <summary>The tracked paths: the file the gate handed (<see cref="HandedListVariable"/>) when it is set, else
-    /// <c>git ls-files -z</c> at the repo root. Both are NUL-separated, so a path with a space, a quote or a non-ASCII
-    /// character arrives verbatim rather than in git's C-quoted form. A handed file that cannot be read RAISES: a host
-    /// told where the list is never falls back to a list of its own making. git is launched through the ONE observer, not
-    /// another private launcher: it drains both pipes asynchronously and RAISES on a launch failure or a timeout instead of
-    /// returning an empty string (<c>ProcessObservationDriftTests</c> keeps it collapsed).</summary>
-    private static IReadOnlyList<string> List() =>
-        Environment.GetEnvironmentVariable(HandedListVariable) is { Length: > 0 } handed ? Split(File.ReadAllText(handed)) : Listed();
-
     /// <summary>The NUL-separated paths of <paramref name="listing"/>, as <c>git ls-files -z</c> writes them.</summary>
     internal static IReadOnlyList<string> Split(string listing) => listing.Split('\0', StringSplitOptions.RemoveEmptyEntries);
 
+    /// <summary>The tracked paths: <c>git ls-files -z</c> at the repo root, NUL-separated, so a path with a space, a quote
+    /// or a non-ASCII character arrives verbatim rather than in git's C-quoted form. git is launched through the ONE observer, not
+    /// another private launcher: it drains both pipes asynchronously and RAISES on a launch failure or a timeout instead of
+    /// returning an empty string (<c>ProcessObservationDriftTests</c> keeps it collapsed).</summary>
     private static IReadOnlyList<string> Listed()
     {
         ProcessObservation obs = ProcessObserver.ObserveOrThrow(

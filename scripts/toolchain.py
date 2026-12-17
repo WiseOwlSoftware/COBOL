@@ -3,7 +3,6 @@
 
     python scripts/toolchain.py versions                 # every tool and the version the manifest names
     python scripts/toolchain.py check --scope ci|image|gate|host  # does each tool on PATH report the manifest's version?
-    python scripts/toolchain.py linux-host               # the same question of the Linux host of a Windows box (WSL)
     python scripts/toolchain.py latest                   # is the manifest at each publisher's newest stable release?
     python scripts/toolchain.py bump                     # move the manifest (and its cloud copy) to those releases
     python scripts/toolchain.py ci-installs              # the tools setup-toolchain installs with install-tool.sh
@@ -21,8 +20,7 @@ and apt says nothing.
 
 TOOLS below is the ONE table of the tools: the manifest names exactly its keys and OTHER_KEYS; CI's setup-toolchain
 installs exactly the rows that run in CI and come from scripts/install-tool.sh (`ci-installs`); install-tool.sh's
-TOOL_INSTALLABLE is exactly the install-tool rows (`check` refuses otherwise, in every CI job and every gate); and
-scripts/toolchain_audit.py imports the rows instead of keeping a list of its own. So a new tool is
+TOOL_INSTALLABLE is exactly the install-tool rows (`check` refuses otherwise, in every CI job). So a new tool is
 one row here, one manifest line and, for an install-tool row, one `tool_spec` arm in install-tool.sh.
 
 git is the runner image's in CI. actions/checkout runs it before any repository file exists, and no publisher ships a
@@ -67,9 +65,8 @@ LINE = re.compile(r"^(?P<key>[A-Z][A-Z0-9_]*)=(?P<value>\S+)$", re.M)
 EXACT = re.compile(r"^\d+(?:\.\d+)+$")
 VERDICT = "=== TOOLCHAIN: "
 #: The ONE place the target framework is written: the repository-root Directory.Build.props. Every script that names a
-#: build output directory (`bin/<configuration>/<tfm>/`) reads it through `target_framework`, and the audit
-#: (toolchain_audit.tfm_offenders) holds it to the manifest's SDK major, so the next .NET move edits the props and the
-#: manifest and no script (kb/Work PB5971).
+#: build output directory (`bin/<configuration>/<tfm>/`) reads it through `target_framework`, so the next .NET move edits the props and the manifest and no script (kb/Work
+#: PB5971).
 BUILD_PROPS = REPO / "Directory.Build.props"
 TARGET_FRAMEWORK = re.compile(r"<TargetFramework>(?P<tfm>net\d+\.\d+)</TargetFramework>")
 
@@ -175,7 +172,7 @@ def _python(fetch: Callable[[str], str], manifest: dict[str, str]) -> Release:
     """The newest stable CPython EVERY installer of the manifest can supply: actions/setup-python (CI: its versions
     manifest) and uv (UV_HOSTS: the download list of uv's newest release, the uv the same bump moves the manifest to).
     A release one of them cannot install yet is never the target: taken, it leaves that installer's hosts off the
-    manifest with no way to reach it, and scripts/linux-gate.sh NOT RUN there. It is a note that names the installer."""
+    manifest with no way to reach it. It is a note that names the installer."""
     rows = json.loads(fetch("https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json"))
     ci = {r["version"] for r in rows if r.get("stable") and EXACT.match(r["version"])}
     uv, _ = _uv(fetch, manifest)
@@ -304,7 +301,7 @@ TOOLS: tuple[Tool, ...] = (
     Tool("semgrep", "SEMGREP_VERSION", ("semgrep", "--version"), r"(\d+\.\d+\.\d+)\s*$", UV_TOOL, HOST, _pypi("semgrep")),
 )
 #: Manifest lines that name no tool of their own: the semgrep interpreter exception and the CI runner labels, which the
-#: workflow's `runs-on:` lines must equal (scripts/toolchain_audit.py).
+#: workflow's `runs-on:` lines must equal.
 OTHER_KEYS = ("SEMGREP_PYTHON_VERSION", "CI_LINUX_IMAGE", "CI_WINDOWS_IMAGE")
 
 
@@ -573,69 +570,6 @@ def compare(manifest: dict[str, str], scope: str, run: Callable[[tuple[str, ...]
     return Comparison(lines, bad, unread)
 
 
-#: The Linux host of a Windows dev box: the WSL distribution scripts/linux-gate.sh runs itself in (`run_on_linux`).
-WSL_DISTRIBUTION = "Ubuntu"
-#: How that host's interpreter reports its version: `python3`, the name scripts/wsl/setup-wsl.sh gives the manifest's
-#: CPython and the first one scripts/python-resolve.sh tries there.
-LINUX_INTERPRETER = ("python3", "-c", "import platform; print(platform.python_version())")
-#: bash's exit code for a command it did not find.
-NOT_FOUND_EXIT = 127
-
-
-def wsl_run(command: tuple[str, ...]) -> Probe:
-    """`command` on the Linux host (WSL_DISTRIBUTION), in this tree's directory and a login shell: the PATH
-    scripts/wsl/setup-wsl.sh installs into, as scripts/linux-gate.sh's own hand-off runs. What wsl.exe itself says when
-    it cannot run the distribution is an answer with no version in it, so that row is UNREAD, never ABSENT."""
-    exe = shutil.which("wsl.exe")
-    if exe is None:
-        return NoStart("this host has no wsl.exe")
-    try:
-        p = subprocess.run([exe, "-d", WSL_DISTRIBUTION, "--cd", str(REPO), "--exec", "bash", "-lc", '"$@"', "probe",
-                            *command], capture_output=True, text=True, timeout=PROBE_LIMIT_S, encoding="utf-8",
-                           errors="replace", cwd=REPO)
-    except subprocess.TimeoutExpired:
-        return TimedOut(PROBE_LIMIT_S)
-    except (OSError, subprocess.SubprocessError) as e:
-        return NoStart(f"{type(e).__name__}: {e}")
-    if p.returncode == NOT_FOUND_EXIT:
-        return NotOnPath()
-    return Answered((p.stdout + p.stderr).replace("\0", ""), p.returncode)   # wsl.exe's own messages are UTF-16
-
-
-def linux_host(manifest: dict[str, str], run: Callable[[tuple[str, ...]], Probe] = wsl_run) -> Comparison:
-    """THE LINUX HOST OF A WINDOWS BOX AGAINST `manifest`, in the gate scope: what scripts/linux-gate.sh holds it to
-    before it runs a leg (the interpreter of exactly PYTHON_VERSION, then `check --scope gate`). A host off the manifest
-    cannot reproduce a Linux red, and nothing else says so before the tool is needed. A host that does not answer is
-    asked once: every later row reports that same outcome."""
-    down: list[Probe] = []
-
-    def ask(command: tuple[str, ...]) -> Probe:
-        if not down:
-            answer = run(command)
-            if not isinstance(answer, (TimedOut, NoStart)):
-                return answer
-            down.append(answer)
-        return down[0]
-
-    return compare(manifest, "gate", ask, "Linux", interpreter=LINUX_INTERPRETER)
-
-
-def linux_host_report(manifest: dict[str, str], run: Callable[[tuple[str, ...]], Probe] = wsl_run) -> tuple[int, str]:
-    """(exit code, report) of `linux-host`: `check`'s codes and line shape for the Linux host of this box."""
-    found = linux_host(manifest, run)
-    if not found.bad and not found.unread:
-        return 0, "\n".join([*found.lines, f"{VERDICT}GREEN — linux-host: {summary(manifest, 'gate', 'Linux')} ==="])
-    said = [*([f"{'; '.join(found.bad)}; {LINUX_HOST_OFF}"] if found.bad else []),
-            *([f"{'; '.join(found.unread)}: {UNREAD_ADVICE}"] if found.unread else [])]
-    return (1 if found.bad else EXIT_UNREAD), "\n".join([*found.lines, f"{VERDICT}RED — linux-host: {'; '.join(said)} ==="])
-
-
-#: What a Linux host off the manifest stops, and who moves it, said wherever it is reported.
-LINUX_HOST_OFF = ("scripts/linux-gate.sh stops NOT RUN on this box while a tool it runs differs, so a Linux-only red "
-                  "cannot be reproduced here before a merge group shows it; scripts/wsl/setup-wsl.sh brings WSL to the "
-                  "manifest, in the toolchain bump's host update, the operator's unit")
-
-
 def summary(manifest: dict[str, str], scope: str, system: str = platform.system()) -> str:
     """The toolchain a run measured under, as its verdict names it: `dotnet-sdk 10.0.403, python 3.15.2, …`."""
     return ", ".join(f"{t.name} {manifest[t.key]}" for t in held(scope, system))
@@ -664,7 +598,7 @@ def installer_problems(text: str) -> list[str]:
 
 #: `check`'s exit codes: 0 every tool reports the manifest's version; 1 a tool is absent or reports another version
 #: (install the manifest's), or an installer problem; EXIT_UNREAD, nothing is shown absent or of another version but a
-#: tool's version could not be read just now: linux-gate.sh reads it as NOT RUN [toolchain-unread].
+#: tool's version could not be read just now.
 EXIT_UNREAD = 3
 
 #: What a tool whose version was unread means, said wherever it is reported (the check, the gate, the readiness check).
@@ -1130,36 +1064,6 @@ def self_test() -> int:
     expect("each URL is asked once: uv's newest release answers its own row and CPython's",
            len(asked) == len(set(asked)) and sum("astral-sh/uv/releases" in u for u in asked) == 1)
 
-    # THE LINUX HOST OF A WINDOWS BOX (linux-host; the readiness check's line).
-    def linux(python: str, down: Probe | None = None, calls: list[tuple[str, ...]] | None = None) -> Callable[[tuple[str, ...]], Probe]:
-        def ask(command: tuple[str, ...]) -> Probe:
-            if calls is not None:
-                calls.append(command)
-            if down is not None:
-                return down
-            if command == LINUX_INTERPRETER:
-                return Answered(python + "\n", 0)
-            return run(command)
-        return ask
-
-    on_host = {**fixed, "GIT_LINUX_VERSION": reported["git-linux"]}   # the manifest of a host whose git is `run`'s
-    code, report = linux_host_report(on_host, linux(on_host["PYTHON_VERSION"]))
-    expect("a Linux host on the manifest is GREEN, its interpreter read by the command that host runs",
-           code == 0 and f"{VERDICT}GREEN — linux-host: " in report and f"  OK       python {on_host['PYTHON_VERSION']}" in report)
-    code, report = linux_host_report({**on_host, "PYTHON_VERSION": "3.15.3"}, linux("3.15.2"))
-    expect("REPLAY: a Linux host whose interpreter is not the manifest's is RED naming it, what it stops and who "
-           "moves it",
-           code == 1 and "MISMATCH python 3.15.2 — toolchain.env names 3.15.3" in report
-           and "python 3.15.2 (toolchain.env 3.15.3); scripts/linux-gate.sh stops NOT RUN on this box" in report
-           and "scripts/wsl/setup-wsl.sh" in report and "the operator's unit" in report)
-    calls: list[tuple[str, ...]] = []
-    code, report = linux_host_report(on_host, linux("", TimedOut(PROBE_LIMIT_S), calls))
-    expect("a Linux host that does not answer is asked once, and every row is UNREAD, never ABSENT",
-           code == EXIT_UNREAD and len(calls) == 1 and "ABSENT" not in report
-           and report.count(f"did not answer within {PROBE_LIMIT_S} s") >= len(held("gate", "Linux")))
-    expect("the Linux host is the WSL distribution scripts/linux-gate.sh runs itself in",
-           f"wsl.exe -d {WSL_DISTRIBUTION} " in (REPO / "scripts" / "linux-gate.sh").read_text(encoding="utf-8"))
-
     # An image's git FOLLOWS the image's newest release, either way; an installable tool never moves backward.
     ahead = newest({**at_newest, "GIT_LINUX_VERSION": "2.57.0", "GH_VERSION": "2.200.0"}, fetch)
     code, report = latest_report(ahead)
@@ -1260,7 +1164,6 @@ def main(argv: list[str]) -> int:
     sub.add_parser("versions")
     c = sub.add_parser("check")
     c.add_argument("--scope", choices=SCOPES, default="host")
-    sub.add_parser("linux-host")
     sub.add_parser("latest")
     sub.add_parser("bump")
     sub.add_parser("ci-installs")
@@ -1277,10 +1180,6 @@ def main(argv: list[str]) -> int:
         return 0
     if args.cmd == "check":
         code, report = check(args.scope)
-        print(report)
-        return code
-    if args.cmd == "linux-host":
-        code, report = linux_host_report(expected().manifest)
         print(report)
         return code
     if args.cmd == "latest":

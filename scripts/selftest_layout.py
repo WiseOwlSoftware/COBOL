@@ -50,8 +50,8 @@ def subject_dir(rel: str) -> tuple[str, str] | None:
 
 
 def tests_dir_of(rel: str) -> str | None:
-    """THE PATH RULE, inverted: the directory the tests of the script `rel` live in (`scripts/gate.py` ->
-    `scripts/selftests/gate`), or None when `rel` is under no live root or is itself a test."""
+    """THE PATH RULE, inverted: the directory the tests of the script `rel` live in (`scripts/spec/work.py` ->
+    `scripts/selftests/spec/work`), or None when `rel` is under no live root or is itself a test."""
     if in_tree(rel):
         return None
     for root in live_tools.ROOTS:

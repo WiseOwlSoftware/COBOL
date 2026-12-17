@@ -35,8 +35,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// re-verified on every lookup. A compilation that read the CLOCK (WHEN-COMPILED) is never stored, and neither is a
 /// backend failure. Any compiler or runtime change therefore misses everywhere.</para>
 /// <para><b>Switch.</b> <c>WISEOWL_COBOL_COMPILE_CACHE=off</c> disables it; <c>=on</c> forces it on. Unset, it is ON —
-/// except under CI (<c>CI</c> set), which runs COLD; <c>scripts/battery.sh</c> exports <c>off</c>, so the battery
-/// is cold too (an owner decision is pending). <c>WISEOWL_COBOL_COMPILE_CACHE_DIR</c> relocates the
+/// except under CI (<c>CI</c> set), which runs COLD (an owner decision is pending). <c>WISEOWL_COBOL_COMPILE_CACHE_DIR</c> relocates the
 /// store (default: <c>.cache/compiled-programs</c> under THIS worktree's root, git-ignored, so parallel worktrees
 /// never share a store and a removed worktree takes its store with it); <c>WISEOWL_COBOL_COMPILE_CACHE_MAX_MB</c> caps it
 /// (default 4096; least-recently-used entries are evicted once per test process).</para>

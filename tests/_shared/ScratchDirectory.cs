@@ -30,8 +30,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 ///   <item><see cref="Remove"/> deletes a directory WHOLE, read-only entries included, and REPORTS what it cannot delete
 ///     (standard error and the harness observation log, <see cref="HarnessLog"/>): never an empty catch.</item>
 ///   <item>The host's directory is removed when the host exits, and the first <see cref="Create"/> of every host first
-///     REAPS the directory of every host whose lock is free: a killed host's leftovers go with the next run, the rule
-///     <c>scripts/linux-gate.sh</c>'s <c>reap_gates</c> applies to the Linux gate's clones.</item>
+///     REAPS the directory of every host whose lock is free: a killed host's leftovers go with the next run.</item>
 ///   <item><see cref="LoadAssembly"/> loads a compiled program from its bytes, so the test host holds no mapping of the
 ///     file and its directory can go while the host runs.</item>
 /// </list>

@@ -61,7 +61,7 @@ BASELINE_NOTE = ("The findings of scripts/semgrep/invariants.yml in the product 
                  "white space as one space, and its ordinal among the rule's findings in that file with that text, in file "
                  "order. No line number, so an edit above a finding moves none. scripts/semgrep/verify.py fails on a "
                  "finding no entry names, and --update-baseline drops an entry no finding matches. An entry a change adds "
-                 "carries its reason (the PIN GROWTH audit, scripts/pin_growth.py).")
+                 "carries its reason.")
 #: The fields of an entry that make its identity, in the order the baseline writes them; `reason` follows them.
 IDENTITY_FIELDS = ("rule", "path", "match", "ordinal")
 #: One recorded semgrep scan of the product tree, the input the self-test computes CHECK 3's identities from (no
@@ -359,8 +359,8 @@ class Finding(NamedTuple):
     prints it for the scan's targets, forward-slashed), the text the rule matched (`normalised`), and the finding's
     ordinal among the rule's findings in that file with that text, in file order, from 1. No line number, so an edit
     above a finding moves none of the four; the ordinal tells two findings of one text apart. Within such a group the
-    ordinal is a count: two branches that each remove one of it merge into a list one entry too long, which the
-    settler (scripts/settle.py) drops after the merge."""
+    ordinal is a count: two branches that each remove one of it merge into a list one entry too long, which
+    `--update-baseline` drops after the merge."""
     rule: str
     path: str
     match: str
@@ -417,9 +417,8 @@ def entry_identity(row: dict) -> Finding:
 
 
 def baseline_identities(doc: object) -> list[Finding]:
-    """THE BASELINE'S ENTRIES BY IDENTITY, the one reading of them: check 3 and `--update-baseline` here, the PIN GROWTH
-    audit's `findings` kind (scripts/pin_growth.py) and the settler's proof that a settle only shrank the file
-    (scripts/settle.py) all read the file through this."""
+    """THE BASELINE'S ENTRIES BY IDENTITY, the one reading of them: check 3 and `--update-baseline` both read the file
+    through this."""
     return [entry_identity(row) for row in baseline_rows(doc)]
 
 

@@ -13,9 +13,9 @@ and THE SHARED GATE SETTING, the cap, that every gate reads from the same place.
 
 ⛔ WHY. Concurrent gates starve each other: train 48's lander leg took 30.6 min against 9.6 quiet. Every gate therefore
 takes a SLOT before it builds and holds it through its last leg, so at most N of them build
-or test at once, repository-wide. The battery and CI
-never take a slot (DESIGN-test-build-ci.md §3.14.6). Its callers are the gate driver `scripts/gate.py`,
-and `scripts/linux-gate.sh`, which holds a slot around its run through `run` (DESIGN-test-build-ci.md §3.15).
+or test at once, repository-wide. CI never takes a
+slot (DESIGN-test-build-ci.md §3.14.6). Its callers hold a slot around a command through `run` (`scripts/abi_pin.py`),
+and `conformance-suite/harness/run.py` takes its child slots (`ChildSlots`).
 
 THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up by guessing whether a pid is alive:
   slots    N lock files `<git common dir>/cobol-gate-slots/<k>.lock`, each held by an exclusive OS lock (LockFile on
@@ -77,9 +77,8 @@ THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up 
            cap alone. A check started inside a holder's tree (CHECK_HELD_ENV) takes none.
 
 N is the settings' cap while it is live, else DEFAULT_SLOTS. ⛔ The cap does not span operating systems: a Windows
-lock and a WSL lock on a drvfs mount do not see each other. The repository's gates run on Windows, so a Linux run
-started there takes a Windows slot around its WSL run (scripts/linux-gate.sh), and one started inside WSL on a tree of
-a Windows drive holds none. The self-test proves the Linux arm in WSL.
+lock and a WSL lock on a drvfs mount do not see each other. A run started inside WSL on a tree of a Windows drive
+holds no Windows slot. The self-test proves the Linux arm in WSL.
 """
 from __future__ import annotations
 
@@ -904,7 +903,7 @@ class GateSlots:
 # ── the check pool ──────────────────────────────────────────────────────────────────────────────────────────────
 
 #: Names the check slot this process's tree already holds (`hold_check`), so a check a holder's tree starts takes none of
-#: its own and never waits on its own holder. No product prefix (gate_host.PRODUCT_PREFIXES), so no scrub drops it.
+#: its own and never waits on its own holder. No product prefix (`WISEOWL_COBOL_`), so no scrub drops it.
 CHECK_HELD_ENV = "WISEOWL_CHECK_SLOT"
 
 

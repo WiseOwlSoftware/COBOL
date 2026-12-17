@@ -5,10 +5,9 @@
 ⛔ ONE TOOL FOR EVERY WHOLE-ASSEMBLY RUN. The gate's soundness rests on "every discovered test case ran exactly
 once", and three runs asserting it three different ways, or not at all, would not hold it: CI summing each shard's
 `Total:` line against a `grep -c` of the listing cannot see a dropped case offset by one that ran twice,
-and a battery accepting any `Passed!` line with exit 0 checks nothing. Its callers are the
-battery (`scripts/battery.sh` PHASE 1, every gated assembly) and CI's `ci-gate` job (each platform's weighted
-shards' trx files, per assembly); the gate (scripts/gate.py) calls `list_population` and `check` per
-assembly over its host's trx.
+and a battery accepting any `Passed!` line with exit 0 checks nothing. Its caller is CI: shard 1 of
+each leg lists the population (`list`), and the `ci-gate` job checks each platform's weighted shards' trx files per
+assembly (`check`).
 
 THE QUESTION, answered as multisets of display names:
   population  `dotnet test --list-tests` — vstest DISCOVERY, which never calls the executor and so cannot see an
