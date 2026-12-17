@@ -198,13 +198,21 @@ internal sealed partial class PlaceTree
         {
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
             DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
-            RedefViewPlace { Coding: null } v => WindowWrite(v, rhs),
-            RedefViewPlace { Coding: BitWindow or NationalWindow or DynSlotWindow or SlotWindow } v => CodedWindowWrite(v, rhs),
-            RedefViewPlace v => throw Unbuilt($"a store through a {v.Coding!.GetType().Name} of a REDEFINES view"),
+            RedefViewPlace v => WriteView(v, rhs),
             PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
             _ => WriteRegister(p, rhs),
         };
     }
+
+    /// <summary>The store of <paramref name="rhs"/> through the window of the REDEFINES view <paramref name="v"/>, <c>PlaceRenderer.WriteView</c>: the byte window
+    /// (<see cref="WindowWrite"/>) or the window's own coding (<see cref="CodedWindowWrite"/>), which is the value alphabet a bit or national group view is written in too
+    /// (§2023:13.18.29.4 GR1b, GR2b).</summary>
+    private EmitStmt WriteView(RedefViewPlace v, EmitExpr rhs) => v.Coding switch
+    {
+        null => WindowWrite(v, rhs),
+        BitWindow or NationalWindow or DynSlotWindow or SlotWindow => CodedWindowWrite(v, rhs),
+        _ => throw Unbuilt($"a store through a {v.Coding.GetType().Name} of a REDEFINES view"),
+    };
 
     /// <summary>The type of the value <see cref="Write"/> stores into <paramref name="p"/>: a data item's own storage type where the place is the item (a native carrier, or the characters of an item stored as
     /// its image) and a pointer-class member of a shared area (its slot holds the value), the characters of every other place (a slice, an image, a window, a group's value).</summary>
@@ -695,11 +703,28 @@ internal sealed partial class PlaceTree
     /// occurs-depending group, whose store splices the current extent, §2023:13.18.38.4 GR8) refuse, as <see cref="SendingGroupValue"/>'s arms do.</summary>
     private EmitStmt WriteGroupValue(Place group, EmitExpr value) => group switch
     {
-        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name} (its write is a window splice)"),
-        PlaceDecorator d => throw Unbuilt($"a store of the value of a bit or national {d.GetType().Name} (an occurs-depending extent)"),
+        // a REDEFINES view is written through its window, whose coding is the value alphabet (PlaceRenderer.ElementaryStore)
+        RedefViewPlace v => WriteView(v, value),
+        // §2023:13.18.38.4 GR8a (data-name-1 outside the group): only the current extent is stored, spliced over the inner's positions, a bit splice padding boolean zero;
+        // GR8b: the maximum length (PlaceRenderer.ElementaryWrite, the receiving direction)
+        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) => WriteGroupValue(o.Inner, _b.Call(WindowInto, null, GroupValueAt(o.Inner), _b.Constant(Int, 1),
+            CurrentPositions(o), value, _b.Constant(Char, o.Item.GroupUsage is GroupUsage.Bit ? '0' : ' '))),
+        OdoGroupPlace o => WriteGroupValue(o.Inner, value),
+        RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name} (its write is a window splice)"),
+        PlaceDecorator d => throw Unbuilt($"a store of the value of a bit or national {d.GetType().Name} (a slice or an image view)"),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, StoreMember(group.Item), value)),
         DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, StoreMember(group.Item), value)),
         _ => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name}"),
+    };
+
+    /// <summary>The positions a bit or national group holds now, which a current-extent store splices into (<c>PlaceRenderer.ElementaryValue</c>): a view's window read, a
+    /// group's own value, an element of a dynamic-capacity table reached RECEIVING (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>).</summary>
+    private EmitExpr GroupValueAt(Place group) => group switch
+    {
+        RedefViewPlace v => Read(v),
+        MemberPlace m => StructCall(m.Path, AccessDir.Sending, ChannelMember(group.Item)),
+        DynTablePlace d => StructCall(d.Path, AccessDir.Receiving, ChannelMember(group.Item)),
+        _ => throw Unbuilt($"the value of a bit or national {group.GetType().Name} a current-extent store splices into"),
     };
 
     /// <summary>The struct member that stores a bit or national group's value (<c>PlaceRenderer.ElementaryStore</c>'s two channels).</summary>
