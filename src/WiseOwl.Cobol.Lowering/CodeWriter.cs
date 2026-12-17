@@ -39,6 +39,7 @@ public sealed class CodeWriter
     public ImmutableArray<string> TextRecords => [.. _textRecords];
 
     private readonly List<StatementSpan> _mappings = [];       // the statements being emitted, innermost last (mirrors the printer's)
+
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
 

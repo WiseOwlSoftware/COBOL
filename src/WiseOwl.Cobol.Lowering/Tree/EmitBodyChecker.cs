@@ -542,7 +542,19 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
-    Unit IEmitStmtVisitor<Unit>.Visit(UnconvertedStatements n) => default;
+    /// <summary>A run of text records no node the checker can read, except a local a converted statement declared among it (a CORRESPONDING operand's anchor beside the text hoists that
+    /// are not nodes): the nodes after the run use it, so it is in scope where the run stands.</summary>
+    Unit IEmitStmtVisitor<Unit>.Visit(UnconvertedStatements n)
+    {
+        foreach (var operation in n.Recording)
+            if (operation is { Kind: RecordedKind.Statement, Node: LocalDecl declaration })
+            {
+                _declared.Add(declaration.Local.Id);
+                _localScopes[^1].Add(declaration.Local.Id);
+                if (declaration.Init is not null) _flow.Assigned.Add(declaration.Local.Id);
+            }
+        return default;
+    }
 
     // ── places ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

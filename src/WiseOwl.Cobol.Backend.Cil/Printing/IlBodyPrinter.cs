@@ -403,14 +403,25 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         IlLabel tryStart = _il.MarkNewLabel();
         bool completes = Region(body, () => Statement(body));
         if (completes) _il.Branch(IlOp.Leave, end);
-        var starts = new List<IlLabel>(catches.Length);
+        var firsts = new List<IlLabel>(catches.Length);   // each clause's first instruction: its filter, or its handler when it has none
+        var handlers = new List<IlLabel>(catches.Length);
         foreach (CatchClause c in catches)
         {
-            if (c.Filter is not null) throw new IlModelException("the IL printer prints no catch filter yet: the family that first builds one adds it (kb/Work PB6939)");
-            IlLabel start = _il.MarkNewLabel();
-            starts.Add(start);
-            if (c.Variable is { } variable) _il.Emit(IlOp.Stloc, LocalOf(variable));
-            else _il.Emit(IlOp.Pop);
+            IlLabel first = _il.MarkNewLabel();
+            firsts.Add(first);
+            if (c.Filter is { } filter)
+            {
+                Filter(c, filter);
+                IlLabel handler = _il.MarkNewLabel();
+                handlers.Add(handler);
+                _il.Emit(IlOp.Pop);   // the filter took the exception from the stack into the catch variable; the handler is entered with it on the stack again
+            }
+            else
+            {
+                handlers.Add(first);
+                if (c.Variable is { } variable) _il.Emit(IlOp.Stloc, LocalOf(variable));
+                else _il.Emit(IlOp.Pop);
+            }
             if (Region(c.Body, () => Statement(c.Body)))
             {
                 completes = true;
@@ -419,9 +430,35 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         }
         _il.MarkLabel(end);
         for (int i = 0; i < catches.Length; i++)
-            _il.AddCatch(tryStart, starts[0], starts[i], i + 1 < starts.Count ? starts[i + 1] : end, _refs.Type(catches[i].ExceptionType));
+        {
+            IlLabel handlerEnd = i + 1 < firsts.Count ? firsts[i + 1] : end;
+            if (catches[i].Filter is null) _il.AddCatch(tryStart, firsts[0], handlers[i], handlerEnd, _refs.Type(catches[i].ExceptionType));
+            else _il.AddFilter(tryStart, firsts[0], firsts[i], handlers[i], handlerEnd);
+        }
         HiddenAfter(body);
         return completes;
+    }
+
+    /// <summary>⛔ A CATCH FILTER (<c>catch (T v) when (cond)</c>; ECMA-335 II.19, III.3.34): the filter block is entered with the exception object on the stack, tests it is a
+    /// <c>T</c> (<c>isinst</c>; an exception of another type is not caught, the block answers 0), stores it into the catch variable, evaluates the condition and
+    /// answers its truth as 0 or 1 (<c>cgt.un</c> against 0, as C# compiles it) to <c>endfilter</c>.</summary>
+    private void Filter(CatchClause clause, EmitExpr condition)
+    {
+        IlLabel isType = _il.DefineLabel(), done = _il.DefineLabel();
+        _il.Emit(IlOp.Isinst, _refs.Type(clause.ExceptionType));
+        _il.Emit(IlOp.Dup);
+        _il.Branch(IlOp.Brtrue, isType);
+        _il.Emit(IlOp.Pop);
+        _il.Emit(IlOp.Ldc_I4, 0);
+        _il.Branch(IlOp.Br, done);
+        _il.MarkLabel(isType);
+        if (clause.Variable is { } variable) _il.Emit(IlOp.Stloc, LocalOf(variable));
+        else _il.Emit(IlOp.Pop);
+        Emit(condition);
+        _il.Emit(IlOp.Ldc_I4, 0);
+        _il.Emit(IlOp.Cgt_Un);
+        _il.MarkLabel(done);
+        _il.Emit(IlOp.Endfilter);
     }
 
     private bool Region(Block region, Func<bool> print)
