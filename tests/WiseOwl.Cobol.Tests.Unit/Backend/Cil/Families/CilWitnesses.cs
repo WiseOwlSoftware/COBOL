@@ -330,6 +330,57 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.11.4 GR1, GR9; §2023:A.2", "+000 00\n") { Stderr = "e1e2\n" };
 
+    // ── Numeric values: the nodes of the numeric families ──────────────────────────────────────────────────────────
+
+    /// <summary>MOVE between a binary, a packed-decimal, a floating-point, a numeric-edited and a zoned item (the numeric nodes of the BinaryPackedData, FloatingData and
+    /// EditedData families). A numeric MOVE stores the sending value into the receiver (§2023:14.9.25.4 GR6): P is 7.5, so B is 7.5 (<c>+0000007.50</c>); F is the
+    /// single-precision 1.5, so B is 1.5; E holds 5.25 (the edited item's value is its de-edited number, GR6c), so B is 5.25. Then B (5.25) moves to P, S9(5)V9, which
+    /// has one fractional place: the value is truncated, never rounded, without ROUNDED (§2023:14.6.8.2 GR4), so P is 5.2 (<c>+00005.2</c>); to F, 5.25, which a single
+    /// holds exactly; to A, S9(4)V99, 5.25 (<c>+0005.25</c>). The device forms are the implementor-defined conversion of §2023:14.9.11.4 GR1 (docs/conformance/7/DOC-A.1-56.md).</summary>
+    public static readonly CilWitnessProgram NumericItemForms = new("numitems", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. NUMITEMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC S9(4)V99 COMP VALUE 12.5.
+        01 P PIC S9(5)V9 COMP-3 VALUE 7.5.
+        01 F COMP-1 VALUE 1.5.
+        01 E PIC ZZZ9.99 VALUE 5.25.
+        01 B PIC S9(7)V99.
+        PROCEDURE DIVISION.
+            MOVE P TO B
+            DISPLAY B
+            MOVE F TO B
+            DISPLAY B
+            MOVE E TO B
+            DISPLAY B
+            MOVE B TO P
+            MOVE B TO F
+            MOVE B TO A
+            DISPLAY A " " P " " F
+            STOP RUN.
+        """), "§2023:14.9.25.4 GR6, §2023:14.6.8.2 GR4, §2023:14.9.11.4 GR1", "+0000007.50\n+0000001.50\n+0000005.25\n+0005.25 +00005.2 5.25\n");
+
+    /// <summary>MOVE of a binary item and of a COMP-2 item into a zoned item, then of the zoned item into a numeric-edited one (§2023:14.9.25.4 GR6): A is 12.5, so B is
+    /// 12.5; C is 2.5 (a binary64 holds it exactly), so B is 2.5 (<c>+0000002.50</c>); the edited item E, ZZZ9.99, receives 2.50 with its leading zero positions
+    /// suppressed to spaces (§2023:13.18.40.4 GR14d), <c>   2.50</c>. A's device form is <c>+0012.50</c>.</summary>
+    public static readonly CilWitnessProgram NumericEditedAndFloat = new("numedit", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. NUMEDIT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC S9(4)V99 COMP VALUE 12.5.
+        01 B PIC S9(7)V99 VALUE 3.25.
+        01 C COMP-2 VALUE 2.5.
+        01 E PIC ZZZ9.99.
+        PROCEDURE DIVISION.
+            MOVE A TO B
+            MOVE C TO B
+            MOVE B TO E
+            DISPLAY A " " B " " E
+            STOP RUN.
+        """), "§2023:14.9.25.4 GR6, §2023:13.18.40.4 GR14d, §2023:14.9.11.4 GR1", "+0012.50 +0000002.50    2.50\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -339,5 +390,5 @@ internal static class CilWitnesses
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
-         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue];
+         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat];
 }

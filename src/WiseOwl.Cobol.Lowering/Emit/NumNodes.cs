@@ -351,12 +351,6 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>CobolTable.OdoExtentChars</c>.</summary>
     public EmitExpr OdoExtentChars(EmitExpr count, int min, int max, int fixedWidth, int elemWidth, int trailingWidth, int positionsPerChar) =>
         b.Call(RuntimeRefs.CobolTable.OdoExtentChars, null, count, I(min), I(max), I(fixedWidth), I(elemWidth), I(trailingWidth), I(positionsPerChar));
-    /// <summary><c>CobolNum.ParseImage</c> (the signed lane), checked where <paramref name="sending"/>.</summary>
-    public EmitExpr ParseImage(EmitExpr image, EmitExpr profile, bool sending) =>
-        b.Call(sending ? RuntimeRefs.CobolNum.ParseImageSending : RuntimeRefs.CobolNum.ParseImage, null, image, profile);
-    /// <summary><c>CobolNum.ParseImageU128</c> (the unsigned 16-byte lane).</summary>
-    public EmitExpr ParseImageU128(EmitExpr image, EmitExpr profile, bool sending) =>
-        b.Call(sending ? RuntimeRefs.CobolNum.ParseImageU128Sending : RuntimeRefs.CobolNum.ParseImageU128, null, image, profile);
     /// <summary><c>CobolNum.ParseImageSingle</c> / <c>ParseImageFloat</c>: a float item's window decoded onto its carrier.</summary>
     public EmitExpr ParseImageFloat(EmitExpr image, EmitExpr profile, bool binary32Carrier) =>
         b.Call(binary32Carrier ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, profile);
