@@ -49,6 +49,7 @@ instance [System.Runtime]System.Exception::get_Message()string
 instance [System.Runtime]System.Func`1::.ctor(object,i)void
 instance [System.Runtime]System.Func`1::Invoke()!0
 instance [System.Runtime]System.Func`3::.ctor(object,i)void
+instance [System.Runtime]System.Func`4::.ctor(object,i)void
 instance [System.Runtime]System.Int128::CompareTo(~[System.Runtime]System.Int128)i4
 instance [System.Runtime]System.Int32::ToString()string
 instance [System.Runtime]System.Int64::CompareTo(i8)i4
