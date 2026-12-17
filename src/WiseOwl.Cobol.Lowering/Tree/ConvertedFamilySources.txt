@@ -95,6 +95,8 @@ src/WiseOwl.Cobol.Lowering/EcEmitter.cs
 src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs
 src/WiseOwl.Cobol.Lowering/ExceptionSelectionEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/DebugTriggerEmitter.cs
+src/WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs
+src/WiseOwl.Cobol.Lowering/RepositoryAttributeNodes.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitDisplay
 src/WiseOwl.Cobol.Lowering/Verbs/DisplayNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/DisplayDeviceText.cs
