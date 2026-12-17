@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// <param name="Units">The units in the order the program is written: each interface, class and skeleton, each program class, the host entries, the module trailer and
 /// the atom table.</param>
 /// <param name="Declaration">The module's declarations.</param>
-/// <param name="OoTypes">The object classes and interfaces a node may name as a <see cref="ModuleType"/> that are no <see cref="TypeDecl"/> of this module: the classes and interfaces imported from another assembly (<c>BoundCompilation.Imported</c>) and an expansion written
+/// <param name="OoTypes">The object classes and interfaces a node may name as a <see cref="ModuleType"/> that are no <see cref="TypeDecl"/> of this module: the classes and interfaces imported from another assembly (<c>BoundCompilation.Imported</c>) with an imported class's copy types, and an expansion written
 /// apart, by the local name it is imported under (the module's own class halves, class interfaces and skeletons are its TypeDecls), as an object reference's type or a host entry's formal names them. Each is a reference type the tree states nothing more of; the
 /// checker resolves the name and no other rule. Plan r2 P3 declares the module's own and names an imported one by its assembly, and deletes this.</param>
 /// <param name="TextRecords">The record structs the data emitter still declares as text (<c>RecordStructEmitter</c>), each named as a <see cref="ModuleType"/> by its simple

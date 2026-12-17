@@ -179,13 +179,15 @@ internal sealed class ProgramEmitter
             .Concat(comp.Interfaces.Select(i => i.ClrName))
             .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName)).ToList();
         // ⛔ THE OBJECT TYPES THE MODULE NAMES AND DOES NOT DECLARE (EmitModule.OoTypes): every type a reference to a class may be typed by (OoClassSymbol.ReferenceClrNames),
-        // the imported classes and interfaces, which live in another assembly (an imported carried class by its library's interfaces), and an expansion written apart (by the
+        // the imported classes and interfaces, which live in another assembly (an imported carried class by its library's interfaces, an imported class's copies by their
+        // names), and an expansion written apart (by the
         // local name it is imported under), less the types the module declares (its class halves, class interfaces and skeletons are TypeDecls). Interim until the imported
         // ones are typed by their assembly. The standard class BASE is no entry: a reference to it is the runtime's type (CarrierTypes), so a ModuleType naming BASE that no
         // group class declares is refused.
         var namedOoTypes = oneScopeTypes
             .Concat(classes.SelectMany(c => c.Symbol.ReferenceClrNames))
             .Concat(comp.Imported.Classes.SelectMany(c => c.ReferenceClrNames))
+            .Concat(comp.Imported.Classes.SelectMany(ImportedCopyTypes))
             .Concat(comp.Imported.Interfaces.Select(i => i.ClrName));
         if (units.Count == 0)
             Unit("module trailer", [], null, ModuleRegistrarEmitter.EmitEmptyEntry(ns));
@@ -212,6 +214,12 @@ internal sealed class ProgramEmitter
             Imports = imports.ToImmutable(),
         }), [.. namedOoTypes.Distinct(StringComparer.Ordinal).Except(types.Select(t => t.Name), StringComparer.Ordinal)], w.TextRecords);
     }
+
+    /// <summary>The copy types of an imported class's derivation (<see cref="OoClassSymbol.CopiedSuperclasses"/>, §2002:9.3.9 NOTE), both halves of each, which its library
+    /// declares: a SUPER call or an override in this module names the copy that defines the method it reaches.</summary>
+    private static IEnumerable<string> ImportedCopyTypes(OoClassSymbol imported) =>
+        Enumerable.Range(1, imported.CopiedSuperclasses().Count).Select(k => NamingConvention.CopyClassName(imported.ClrName, k))
+            .SelectMany(copy => new[] { copy, NamingConvention.FactoryClassName(copy) });
 
     /// <summary>Every program unit of the compilation — the top-level units and, recursively, their contained
     /// programs (the walk the usings header needs: a CHARACTER CLASSIFICATION clause on any unit, including an
