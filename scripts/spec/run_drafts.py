@@ -8,6 +8,7 @@ harness and its compiler adapter (conformance-suite/harness/run.py `Run`, the ON
 whether the outcome MATCHES the draft's expectation:
 
     python scripts/spec/run_drafts.py --state DIR [--cobol PATH] [--edition 85] [--jobs 8]   # DIR/drafts/runs.json
+    python scripts/spec/run_drafts.py --state DIR --edition 2002 --confirm-records DIR2      # the confirm pass as records
     python scripts/spec/run_drafts.py --self-test
 
 A draft that must run is an ACCEPTED test (`Run.accept`: it compiles, runs, and DISPLAYs exactly the lines given). A draft
@@ -170,6 +171,36 @@ def run_drafts(state: pathlib.Path, adapter_path: pathlib.Path, variables: dict[
     return {"compiler": compiler, "edition": edition, "runs": got}
 
 
+def confirm_records(state: pathlib.Path, adapter_path: pathlib.Path, variables: dict[str, str], edition: str,
+                    jobs: int) -> dict[str, Any]:
+    """The confirmation pass's answers (audit_batch.py `confirm`) as the records place_witnesses.py --confirm reads: one per
+    rule, its `decision` the answer's verdict, its `basis`, an UNDECIDED one's `question`, and a WEAK or WRONG one's own
+    `draft` with that redraft's outcome at the edition (`redraft_run`, judged here as every draft is: a MATCH is placed, a
+    MISMATCH is a candidate defect, never a witness)."""
+    answers = answers_by_id(state, "confirm")
+    if not answers:
+        raise SystemExit(f"{TOOL}: {state} has no confirm answers (audit_batch.py plan, submit, collect --pass confirm)")
+    redrafts = {rid: a["draft"] for rid, a in answers.items() if a["verdict"] in ("WEAK", "WRONG")}
+    runs: dict[str, dict[str, Any]] = {}
+    if redrafts:
+        with tempfile.TemporaryDirectory(prefix="redrafts-") as scratch:
+            root = pathlib.Path(scratch)
+            tests = {rid: tests_of(root, rid, redrafts[rid]) for rid in sorted(redrafts)}
+            run = harness_run(root, adapter_path, variables, edition, tests)
+            with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+                runs = dict(zip(tests, pool.map(lambda rid: judge(run, edition, tests[rid][0]), tests)))
+    records = []
+    for rid in sorted(answers):
+        a = answers[rid]
+        record = {"rule-id": rid, "decision": a["verdict"], "basis": a.get("basis", "")}
+        if a["verdict"] == "UNDECIDED":
+            record["question"] = a.get("question", "")
+        if rid in redrafts:
+            record |= {"draft": redrafts[rid], "redraft_run": runs[rid]["verdict"], "redraft_reason": runs[rid]["reason"]}
+        records.append(record)
+    return {"edition": edition, "records": records}
+
+
 def write_record(state: pathlib.Path, record: dict[str, Any]) -> pathlib.Path:
     out = Pass(state, "drafts").dir / "runs.json"
     write_atomic(out, json.dumps(record, indent=1, ensure_ascii=False))
@@ -255,6 +286,26 @@ def self_test() -> int:
            and "control" in runs["1985-SR-A.1-5"]["reason"] and runs["1985-SR-A.1-7"]["reason"],
            "each reason says why: the differing output, the diagnostic elsewhere, the refused control, the translated one")
         ok(record["compiler"] == planted and record["edition"] == "85", "the record names the compiler and the edition")
+        # The confirm pass's answers as place_witnesses records: a WEAK or WRONG answer's own witness judged here.
+        c = Pass(state, "confirm")
+        confirm = {"1985-GR-A.1-1": {"verdict": "CONFIRMED", "basis": "b"},
+                   "1985-SR-A.1-3": {"verdict": "WEAK", "basis": "b", "draft": {"program": two, "expected": {
+                       "outcome": "refused", "line": 2, "control": clean}, "basis": "redrawn"}},
+                   "1985-GR-A.1-9": {"verdict": "WRONG", "basis": "b", "draft": {"program": "*> STUB run out NO",
+                                     "expected": {"outcome": "output", "output": ["YES"]}, "basis": "redrawn"}},
+                   "1985-SR-A.1-10": {"verdict": "UNDECIDED", "basis": "b", "question": "Is it observable?"}}
+        write_plan(c, [{"id": rid} for rid in confirm])
+        c.answers_dir.mkdir(parents=True)
+        for rid, answer in confirm.items():
+            c.answer_file(custom_id("confirm", rid)).write_text(json.dumps({"id": rid, "answer": answer}),
+                                                                encoding="utf-8", newline="\n")
+        recs = {r["rule-id"]: r for r in confirm_records(state, root / "adapters" / "stub.json", {}, "85", 2)["records"]}
+        ok({rid: (r["decision"], r.get("redraft_run"), r.get("question")) for rid, r in recs.items()} == {
+               "1985-GR-A.1-1": ("CONFIRMED", None, None), "1985-SR-A.1-3": ("WEAK", MATCH, None),
+               "1985-GR-A.1-9": ("WRONG", MISMATCH, None), "1985-SR-A.1-10": ("UNDECIDED", None, "Is it observable?")}
+           and recs["1985-SR-A.1-3"]["draft"]["basis"] == "redrawn",
+           "the confirm records: CONFIRMED alone; a WEAK or WRONG answer's own witness carried and judged (a MATCH "
+           "placeable, a MISMATCH not); UNDECIDED with its question")
         out = write_record(state, record)
         ok(json.loads(out.read_text(encoding="utf-8")) == record and out.parent == p.dir,
            "the record is the run's drafts/runs.json")
@@ -292,6 +343,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cobol", type=pathlib.Path, default=DEFAULT_COBOL, help="the compiler (default: this tree's Debug build)")
     ap.add_argument("--edition", default="85", help="the edition, as the adapter names it (default: 85)")
     ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--confirm-records", type=pathlib.Path, metavar="DIR",
+                    help="instead: write the confirm pass's records, its redrafts judged, as DIR/records.json "
+                         "(place_witnesses.py --confirm DIR)")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
@@ -299,6 +353,14 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--state is required")
     if not a.cobol.is_file():
         raise SystemExit(f"{TOOL}: no compiler at {a.cobol} (dotnet build WiseOwl.Cobol.sln)")
+    if a.confirm_records is not None:
+        out = confirm_records(a.state, ADAPTER, {"cobol": str(a.cobol)}, a.edition, a.jobs)
+        a.confirm_records.mkdir(parents=True, exist_ok=True)
+        write_atomic(a.confirm_records / "records.json", json.dumps(out, indent=1, ensure_ascii=False))
+        tally = collections.Counter((r["decision"], r.get("redraft_run")) for r in out["records"])
+        print(f"{TOOL}: {len(out['records'])} confirm record(s) at {a.edition}: {dict(sorted(tally.items(), key=str))} -> "
+              f"{a.confirm_records / 'records.json'}", flush=True)
+        return 0
     write_record(a.state, run_drafts(a.state, ADAPTER, {"cobol": str(a.cobol)}, a.edition, a.jobs,
                                      compiler_identity(a.cobol)))
     return 0
