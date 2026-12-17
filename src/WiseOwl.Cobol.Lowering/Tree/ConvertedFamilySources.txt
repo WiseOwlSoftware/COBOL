@@ -195,7 +195,6 @@ src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.Fore
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.EmitUncoveredFatalTermination
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.EmitNotPhrase
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.InvalidPhrase
-src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.LinageOpExpr
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.RuntimeSharing
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.RenderRetry
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.RetryTimes

@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <para><b>The data items' image.</b> Each item the clause saves (<see cref="ApplyCommitModel.Items"/>) has one string
 /// field holding its STORAGE image as of the last COMMIT (or the activation): <c>__CommitSave</c> stores
 /// <see cref="RecordAreaImage.Expr"/> into it and <c>__CommitRestore</c> stores it back through
-/// <see cref="SequentialIoEmitter.EmitImageInto"/> — the one record-area channel and its receiving inverse, arm for arm,
+/// <see cref="SequentialIoEmitter.ImageInto"/> — the one record-area channel and its receiving inverse, arm for arm,
 /// which carry every usage and shape a record area can have. The restore deposits the saved image VERBATIM
 /// (<c>storesIntoOwnItem: false</c>, <see cref="ReceivingStore.VerbatimStorageArea"/>): it returns the item to the state it was
 /// in at the COMMIT (§2023:14.9.36.4 GR3), so a boolean item is not re-converted. The usage pass makes each such group take the image round
@@ -55,7 +55,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
             if (places.Of(clause.Items[i]) is not { } place) continue;
             save.Add(b.Do(b.Store(Image(b, self, i), RecordAreaImage.Expr(tree, place))));
             // the saved image goes back through the record area's one receiving store, which takes the field's node where the place has a tree
-            restore.Add(seqIo.EmitImageInto(place, EmitHole.Text(b.Load(Image(b, self, i))), storesIntoOwnItem: false));
+            restore.Add(seqIo.ImageInto(b, place, b.Load(Image(b, self, i)), storesIntoOwnItem: false));
         }
         yield return b.Stamp(new MethodDecl(SaveMethod, [], VoidType, Nullability.Oblivious, false, Visibility.Private, b.Block(save.ToImmutable()), []))
             with { Comments = [Note(b, "ISO §2023:14.9.7.4 GR5: the data items are saved", CommentPlacement.OwnLine)] };

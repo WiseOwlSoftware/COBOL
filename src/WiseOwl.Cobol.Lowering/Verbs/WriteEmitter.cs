@@ -51,15 +51,14 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // so the statement carries it. The image sent is record-name-1's own on a line sequential
         // file (FileModel.TransfersPastRecord is false for it), so the category is the Place's.
         // A file with no record description entry translates the record by the entry of this WRITE's FROM operand (§2002:13.16.22.3 GR2 c2).
-        if (io.Registration.NameOperandEntryStatements(wr.File, wr.FormatEntry, writes: true) is { } named)
-            foreach (var statement in FileDoors.Statements(w, b, named)) w.Node(statement);
+        foreach (var statement in io.Registration.NameOperandEntry(b, wr.File, wr.FormatEntry, writes: true)) w.Node(statement);
         var write = RuntimeRefs.CobolFile.WriteShared;
         var types = write.Definition.ParameterTypes;
         string? extents = RecordAreaImage.SendExtents(wr.Record);
-        int entry = io.Registration.NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase) is { } index ? int.Parse(index, System.Globalization.CultureInfo.InvariantCulture) : RecordFormat.BySelectWhen;
+        int entry = io.Registration.NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase) ?? RecordFormat.BySelectWhen;
         w.Node(b.Do(b.Call(write, null, name, FileDoors.Image(b, image), FileDoors.Number(b, lenArg),
             FileDoors.EnumArg(b, write, 3, FileDoors.Lock(wr.Lock)), FileDoors.EnumArg(b, write, 4, FileDoors.RetryKindOf(wr.Retry)), FileDoors.Amount(b, retryAmount),
-            FileDoors.Expr(b, io.Registration.LinageArg(wr.File), types[6]), FileDoors.Expr(b, AdvanceArg(wr), types[7]),
+            io.Registration.LinageArg(b, wr.File), FileDoors.Expr(b, AdvanceArg(wr), types[7]),
             extents is null ? b.Constant(types[8], null) : FileDoors.Expr(b, extents, types[8]),
             b.Constant(types[9], FileModel.IsNationalRecord(wr.Record.Item)), b.Constant(types[10], entry))));
         io.Released.EndReleasedRecord(wr.File, wr.Record, released, lenArg);
@@ -172,13 +171,12 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         string? released = io.Released.BeginReleasedRecord(rw.File, rw.Record, ref image);
         // §2023:14.9.35.4 GR17c's space fill keys on record-name-1's category, carried by the statement.
         // A file with no record description entry translates the record by the entry of this REWRITE's FROM operand (§2002:13.16.22.3 GR2 c2).
-        if (io.Registration.NameOperandEntryStatements(rw.File, rw.FormatEntry, writes: true) is { } named)
-            foreach (var statement in FileDoors.Statements(w, b, named)) w.Node(statement);
+        foreach (var statement in io.Registration.NameOperandEntry(b, rw.File, rw.FormatEntry, writes: true)) w.Node(statement);
         var name = FileDoors.Key(ctx, b, rw.File);
         var rewrite = RuntimeRefs.CobolFile.RewriteShared;
         var types = rewrite.Definition.ParameterTypes;
         string? extents = RecordAreaImage.SendExtents(rw.Record);
-        int entry = io.Registration.NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase) is { } index ? int.Parse(index, System.Globalization.CultureInfo.InvariantCulture) : RecordFormat.BySelectWhen;
+        int entry = io.Registration.NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase) ?? RecordFormat.BySelectWhen;
         w.Node(b.Do(b.Call(rewrite, null, name, FileDoors.Image(b, image), FileDoors.Number(b, rwLenArg),
             FileDoors.EnumArg(b, rewrite, 3, FileDoors.Lock(rw.Lock)), FileDoors.EnumArg(b, rewrite, 4, FileDoors.RetryKindOf(rw.Retry)), FileDoors.Amount(b, retryAmount),
             extents is null ? b.Constant(types[6], null) : FileDoors.Expr(b, extents, types[6]),

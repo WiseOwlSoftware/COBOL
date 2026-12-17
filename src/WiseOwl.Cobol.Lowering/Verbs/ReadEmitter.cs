@@ -139,8 +139,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         var image = b.NewLocal($"__rd{ctx.Names.NextRead()}", Str);
         string tmp = image.Name;
         // A file with no record description entry translates the record by the entry of this READ's INTO operand (§2002:13.16.22.3 GR2 c1).
-        if (io.Registration.NameOperandEntryStatements(rd.File, rd.FormatEntry, writes: false) is { } named)
-            foreach (var statement in FileDoors.Statements(w, b, named)) w.Node(statement);
+        foreach (var statement in io.Registration.NameOperandEntry(b, rd.File, rd.FormatEntry, writes: false)) w.Node(statement);
         // §2023:9.1.16 record locking on the sequential organization (P10 Step 8): EVERY READ routes through the
         // governed runtime entry — the next ordinal's pre-read conflict check (§2023:14.9.30.4 GR9, FPI unchanged on a
         // 51 per GR10a), the GR11 lock discipline, and the GR22 ADVANCING ON LOCK skip-scan. Unconditional:
