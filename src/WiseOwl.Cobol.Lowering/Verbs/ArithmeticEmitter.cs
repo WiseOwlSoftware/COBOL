@@ -98,8 +98,8 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
 
         public bool EmitStatementList(IReadOnlyList<BoundStatement> stmts) => owner.Isolated(() => inner.EmitStatementList(stmts));
 
-        public void EmitProcedureRange(PcRange range, string comment = "", string? lastUsedFlag = null) =>
-            owner.Isolated(() => { inner.EmitProcedureRange(range, comment, lastUsedFlag); return true; });
+        public void EmitProcedureRange(PcRange range, string comment = "", Local? lastUsed = null) =>
+            owner.Isolated(() => { inner.EmitProcedureRange(range, comment, lastUsed); return true; });
     }
 
     private T Isolated<T>(Func<T> write)
