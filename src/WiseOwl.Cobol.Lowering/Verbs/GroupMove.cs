@@ -287,7 +287,7 @@ internal static class GroupMove
     /// <summary><c>StorageImage.Of</c> of a field operand (a one-way transfer) as nodes, for the places this class builds: a group's image, or an elementary item's
     /// characters in its own alphabet (<c>StorageImage.ElementaryCharacterImage</c>, arm for arm) serialized by its usage, a national item's as UTF-16BE pairs
     /// (<c>NationalImage.Bytes</c>, D-N1).</summary>
-    private static EmitExpr? FieldImage(TreeEmission tree, Place place)
+    internal static EmitExpr? FieldImage(TreeEmission tree, Place place)
     {
         var item = place.Item;
         // A reference-modified slice is §2023:8.4.3.3.4 GR6's elementary item over identifier-1's positions, of a run-time length: its storage is the slice's characters,

@@ -804,6 +804,9 @@ internal sealed partial class PlaceTree
 
     // ── positions (the tree twin of PositionRenderer.Render) ─────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>The <c>long</c> <paramref name="p"/> computes: <see cref="PositionOf"/>'s value converted from the runtime's <c>Occurrence</c> where it has that type (a debugging section's DEBUG-SUB-n, which the runtime takes as <c>long</c>s).</summary>
+    public EmitExpr PositionAsLong(Position p) => ToLong(PositionOf(p));
+
     /// <summary>The tree of <paramref name="p"/>: a <c>long</c>, or an <see cref="Occurrence"/> where the position is a numeric item read through its profile or an integer past
     /// <c>long</c> (kept an occurrence so the diagnostic carries its exact value).</summary>
     public EmitExpr PositionOf(Position p) => p switch

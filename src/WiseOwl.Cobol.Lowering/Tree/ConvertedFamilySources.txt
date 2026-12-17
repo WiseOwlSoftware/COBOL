@@ -93,6 +93,7 @@ src/WiseOwl.Cobol.Lowering/Emit/NumValue.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/BitImageCodec.cs
 src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs
+src/WiseOwl.Cobol.Lowering/Verbs/DebugTriggerEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitDisplay
 src/WiseOwl.Cobol.Lowering/Verbs/DisplayNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/DisplayDeviceText.cs

@@ -62,7 +62,7 @@ internal sealed partial class ArithmeticEmitter
                 // alone does not follow it (§1985:XV.3.2.4 GR6 c: the statement "causes the content of the data item … to be changed"), unless an
                 // earlier store of the same item succeeded (the quotient's).
                 if (debug.StoreFlagFor(d.Remainder) is { } stored)
-                    Add(B.If(B.Logical(LogicalOp.AndAlso, Load(flag), Not(Load(NewLocal(stored + "Ok", Bool)))), B.Block(Assign(NewLocal(stored, Bool), Flag(false)))));
+                    Add(B.If(B.Logical(LogicalOp.AndAlso, Load(flag), Not(Load(stored.Ok))), B.Block(Assign(stored.Stored, Flag(false)))));
             }
             else
                 Bracketed(d.Remainder, null, () => StoreNodes(debug.IdentifiedAtStore(d.Remainder), remainder, CobolRounding.Truncation));   // REMAINDER has no ROUNDED phrase
