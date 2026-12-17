@@ -133,8 +133,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         MoveKind.Convert when AlphanumericMove.TryBuild(ctx, target, source, senderFirst, out var node) => node,
         MoveKind.Convert or MoveKind.FillNumber when NumericMove.TryBuild(ctx, target, source, senderFirst, out var node) => node,
         MoveKind.Convert when ComputedNumericMove.TryBuild(ctx, num, target, source, senderFirst, out var node) => node,
-        MoveKind.Group when GroupMove.TryBuildGroup(ctx, target, source, GroupRoute(target, source), senderFirst, out var node) => node,
-        MoveKind.GroupToElementary when GroupMove.TryBuildToElementary(ctx, target, source, senderFirst, out var node) => node,
+        MoveKind.Group when GroupMove.TryBuildGroup(ctx, new OperandCharacters(num), target, source, GroupRoute(target, source), senderFirst, out var node) => node,
+        MoveKind.GroupToElementary when GroupMove.TryBuildToElementary(ctx, new OperandCharacters(num), target, source, senderFirst, out var node) => node,
         MoveKind.FigurativeToNumericImage when NumericMove.TryBuildFillImage(ctx, target, source, out var node) => node,
         _ => null,
     };
