@@ -140,7 +140,10 @@ internal static class ExpansionPlacementPass
             // another class under the same name, which §2023:9.3.12 forbids to share a run unit. It is an ERROR where the two classes will
             // necessarily share one: the other lives in an assembly this group references, or is the file placement (a) would overwrite.
             ExpansionPlacement? placement = null;
-            string target = Path.Combine(expansionFiles.OutputDirectory, ExternalizedNames.Form(externalized) + ".dll");
+            // The file placement (a) writes, beside the output; a bind with no output writes no assembly, so it has none (the expansion is
+            // in the group, as when its code names the group).
+            string? target = expansionFiles.OutputDirectory is { } outputDirectory
+                ? Path.Combine(outputDirectory, ExternalizedNames.Form(externalized) + ".dll") : null;
             var referenced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // not a COBOL word: file paths
             if (origin.Skeleton.From is { } definedIn) referenced.Add(definedIn.AssemblyFile);
             foreach (var entry in resolutionEntries.Concat(actualEntries))
@@ -150,7 +153,7 @@ internal static class ExpansionPlacementPass
                 object? named = c is not null ? c : i;
                 if (named is not null && placements.GetValueOrDefault(named) is { HoldingFile: { } held }) referenced.Add(held);
             }
-            bool OnTarget(ExpansionFileInspector.PublishedExpansion other) =>
+            bool OnTarget(ExpansionFileInspector.PublishedExpansion other) => target is not null &&
                 string.Equals(Path.GetFullPath(other.From.AssemblyFile), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase);   // not a COBOL word: file paths
             bool targetHeldElsewhere = false;   // the file placement (a) would write holds this very expansion, compiled against other assemblies
             foreach (var other in expansionFiles.ExpansionsNamed(externalized))
@@ -177,12 +180,13 @@ internal static class ExpansionPlacementPass
             }
             if (placement is null)
             {
-                if (!namesGroup && !targetHeldElsewhere) placement = WillWrite(symbol, origin, externalized, identity, target);
+                if (!namesGroup && !targetHeldElsewhere && target is not null) placement = WillWrite(symbol, origin, externalized, identity, target);
                 else
                 {
                     if (origin.Skeleton.From is not null && !origin.Skeleton.State.BindsAs(inputs.At(origin.Entry.Start.Line)))
                         ReportForeignState(symbol, origin, externalized, namesGroup
                             ? "its code names a class or interface of this compilation group, which an assembly of its own cannot reference"
+                            : target is null ? "this compilation writes no assembly, so the expansion can have none of its own"
                             : $"the file '{target}' it would be written to holds the same expansion compiled against other assemblies than this compilation's classes");
                     placement = new ExpansionPlacement(identity, ExpansionWhere.InGroup);
                 }
