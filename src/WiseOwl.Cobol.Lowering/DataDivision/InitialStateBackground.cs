@@ -156,10 +156,10 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         _ => false,
     };
 
-    /// <summary>The §2023:14.9.3.4 GR8/GR9 ALLOCATE background as a C# char literal (reading
+    /// <summary>The §2023:14.9.3.4 GR8/GR9 ALLOCATE background character (reading
     /// the resolved model instead of re-decoding the literal). ⛔ GR8/GR9 key on the CLAUSE, not on its section
     /// list — allocated storage belongs to no section, so <see cref="FillFor"/>'s section predicate deliberately
     /// does NOT govern here; the CONFORMANCE.md GR8 determination records that. No clause ⇒ the space, which
     /// GR8's "the content is undefined" admits.</summary>
-    public string AllocateFillLiteral() => EmitText.CsCharLiteral(ClauseFillChar() ?? ' ');
+    public char AllocateFill() => ClauseFillChar() ?? ' ';
 }

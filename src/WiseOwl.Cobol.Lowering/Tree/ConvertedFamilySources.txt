@@ -163,6 +163,13 @@ src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.Data
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.SetSizeCall
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.LandingNames
 src/WiseOwl.Cobol.Lowering/Verbs/SetNodes.cs
+src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeAddresses.cs
+src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetPointer
+src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.PointerAmountName
+src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetProgramPointer
+src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetFunctionPointer
+src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetMessageTag
 src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs
 src/WiseOwl.Cobol.Lowering/Emit/CharacterOperands.cs

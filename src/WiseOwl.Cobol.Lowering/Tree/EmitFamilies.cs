@@ -161,9 +161,9 @@ public static class EmitFamilies
             [typeof(BoundSetPointer), typeof(BoundSetProgramPointer), typeof(BoundSetFunctionPointer), typeof(BoundSetFunctionAddress), typeof(BoundSetEntry),
              typeof(BoundSetPointerUpDown), typeof(BoundAllocate), typeof(BoundFree)],
             [
-                S("Verbs/PtrEmitter.cs"),
-                .. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetPointer", "StorePointer", "PointerAmountName", "CsLiteral", "EmitSetProgramPointer", "EmitSetFunctionPointer", "EmitSetMessageTag"),
-            ]),
+                S("Verbs/PtrEmitter.cs"), S("Roslyn/PlaceTreeAddresses.cs"),
+                .. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetPointer", "PointerAmountName", "EmitSetProgramPointer", "EmitSetFunctionPointer", "EmitSetMessageTag"),
+            ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.StringHandling, "the INSPECT, STRING and UNSTRING statements",
             [typeof(BoundInspect), typeof(BoundStringStmt), typeof(BoundUnstringStmt), typeof(BoundIdentify)], S("Verbs/InspectEmitter.cs"), S("Verbs/StringEmitter.cs"), S("Emit/CharacterOperands.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.InitializeAndValidate, "the INITIALIZE and VALIDATE statements",
@@ -246,10 +246,12 @@ public static class EmitFamilies
         S("Verbs/StringHandlingDoors.cs"), S("Emit/CharacterOperandDoors.cs"), S("Verbs/SearchDoors.cs"), S("Verbs/InitializeDoors.cs"),
         S("Verbs/MessagingDoors.cs"), S("Verbs/ReportWriterDoors.cs"), S("Verbs/FileDoors.cs"),
         .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText", "SetLocaleText", "SaveLocaleText",
-            "LandAmount", "StoreSetTarget", "AugmentSetTargetText"),
+            "LandAmount", "StoreSetTarget", "AugmentSetTargetText", "CsLiteral"),
         S("Verbs/ControlFlowDoors.cs"), S("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter.Receive"),
         S("Verbs/ArithmeticEmitter.Text.cs"), .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "EmitPair", "EmitNot"),
         S("Verbs/DebugDoors.cs"), S("EcDoors.cs"), S("ExceptionSelectionDoors.cs"), S("Verbs/ExceptionPerformDoors.cs"),
+        // the pointer, CALL, CANCEL and activation families' doors (wave D2)
+        S("Verbs/InterProgramDoors.cs"), S("Verbs/PtrEmitter.Doors.cs"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

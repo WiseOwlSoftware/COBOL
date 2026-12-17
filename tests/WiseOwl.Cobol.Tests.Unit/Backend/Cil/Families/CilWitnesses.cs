@@ -890,6 +890,99 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.33.4 GR2", "H\nA\n");
 
+    // ── Pointers: ADDRESS OF, SET of a pointer, SET UP and DOWN, ALLOCATE and FREE ───────
+
+    /// <summary>A data-pointer with no VALUE clause starts as null (§2023:13.18.63.4 GR4): <c>NULL</c>. ADDRESS OF W is the address of W (§2023:8.4.3.11.4 GR1), stored in P
+    /// and in Q (§2023:14.9.39.4 GR12); SET P UP BY 2 adds two bytes to P's address (GR20) and so does SET Q UP BY 2, so the two reference the same address and are equal
+    /// (§2023:8.8.4.2.16): <c>EQUAL</c>; Q moved down by 1 no longer is: <c>UNEQUAL</c>. ALLOCATE 4 CHARACTERS RETURNING Q obtains four bytes and sets Q to their address
+    /// (§2023:14.9.3.4 GR4a), which is not NULL: <c>ALLOCATED</c>; FREE Q releases them and sets Q to NULL (§2023:14.9.15.4 GR1a): <c>FREED</c>. FREE of the NULL Q takes no
+    /// action (GR1b), so EC-STORAGE-NOT-ALLOC, whose checking is not enabled here either way, is not raised and Q stays NULL: <c>STILL</c>. ALLOCATE of 0 characters sets P to
+    /// NULL (§2023:14.9.3.4 GR2): <c>ZERO</c>.</summary>
+    public static readonly CilWitnessProgram PointerForms = new("ptrforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PTRFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 P USAGE POINTER.
+        01 Q USAGE POINTER.
+        01 W PIC X(6) VALUE "ABCDEF".
+        PROCEDURE DIVISION.
+        MAIN-P.
+            IF P = NULL DISPLAY "NULL" END-IF.
+            SET P TO ADDRESS OF W.
+            SET Q TO ADDRESS OF W.
+            SET P UP BY 2.
+            SET Q UP BY 2.
+            IF P = Q DISPLAY "EQUAL" END-IF.
+            SET Q DOWN BY 1.
+            IF P NOT = Q DISPLAY "UNEQUAL" END-IF.
+            ALLOCATE 4 CHARACTERS RETURNING Q.
+            IF Q NOT = NULL DISPLAY "ALLOCATED" END-IF.
+            FREE Q.
+            IF Q = NULL DISPLAY "FREED" END-IF.
+            FREE Q.
+            IF Q = NULL DISPLAY "STILL" END-IF.
+            ALLOCATE 0 CHARACTERS RETURNING P.
+            IF P = NULL DISPLAY "ZERO" END-IF.
+            STOP RUN.
+        """), "§2023:8.4.3.11.4 GR1, §2023:14.9.39.4 GR12, §2023:14.9.39.4 GR20, §2023:8.8.4.2.16, §2023:14.9.3.4 GR4, §2023:14.9.15.4 GR1",
+        "NULL\nEQUAL\nUNEQUAL\nALLOCATED\nFREED\nSTILL\nZERO\n");
+
+    /// <summary>A based item over a pointer's address. ADDRESS OF W stored in P (§2023:14.9.39.4 GR12) and assigned to the based item R (GR13) makes R W's first four characters:
+    /// <c>ABCD</c>. SET P UP BY 2 adds two bytes (GR20), and R assigned from it starts at W's third character: <c>CDEF</c>. ALLOCATE R RETURNING Q obtains four bytes and sets
+    /// both R's address and Q to them (§2023:14.9.3.4 GR3, GR4a, GR4b), so moving to R leaves W as it was: <c>WXYZABCDEF</c>, and R's address equals Q (§2023:8.8.4.2.16):
+    /// <c>SAME</c>. It waits on the reads of a based item's subordinates, which <c>PlaceTree</c> does not build yet, so the DISPLAY of R1 and R2 reads them through its door's text.</summary>
+    public static readonly CilWitnessProgram PointerBased = new("ptrbased", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PTRBASED.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 P USAGE POINTER.
+        01 Q USAGE POINTER.
+        01 W PIC X(6) VALUE "ABCDEF".
+        01 R BASED.
+            05 R1 PIC X(2).
+            05 R2 PIC X(2).
+        PROCEDURE DIVISION.
+        MAIN-P.
+            SET P TO ADDRESS OF W.
+            SET ADDRESS OF R TO P.
+            DISPLAY R1 R2.
+            SET P UP BY 2.
+            SET ADDRESS OF R TO P.
+            DISPLAY R1 R2.
+            ALLOCATE R RETURNING Q.
+            MOVE "WXYZ" TO R.
+            DISPLAY R W.
+            IF ADDRESS OF R = Q DISPLAY "SAME" END-IF.
+            STOP RUN.
+        """), "§2023:14.9.39.4 GR13, §2023:14.9.39.4 GR20, §2023:14.9.3.4 GR4", "ABCD\nCDEF\nWXYZABCDEF\nSAME\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display] };
+
+    /// <summary>FREE of a data-pointer that addresses W, storage no ALLOCATE obtained, sets EC-STORAGE-NOT-ALLOC to exist (§2023:14.9.15.4 GR1c), a nonfatal condition
+    /// (§2023:14.6.13.1.6, Table 13) whose checking is on, so its declarative runs (§2023:14.6.13.1.4 #3): <c>NOT-ALLOC</c>; it completes normally, and control continues after the
+    /// FREE: <c>AFTER</c>. GR1c changes nothing, so P still addresses W: <c>KEPT</c>.</summary>
+    public static readonly CilWitnessProgram FreeNotAllocated = new("ptrfreenotalloc", 2023, Fixed(">>TURN EC-STORAGE-NOT-ALLOC CHECKING ON\n") + Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PTRFREENA.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 W PIC X(4).
+        01 P USAGE POINTER.
+        PROCEDURE DIVISION.
+        DECLARATIVES.
+        NA SECTION. USE AFTER EXCEPTION CONDITION EC-STORAGE-NOT-ALLOC.
+        NA-P.
+            DISPLAY "NOT-ALLOC".
+        END DECLARATIVES.
+        MAIN SECTION.
+        MAIN-P.
+            SET P TO ADDRESS OF W.
+            FREE P.
+            DISPLAY "AFTER".
+            IF P NOT = NULL DISPLAY "KEPT" END-IF.
+            STOP RUN.
+        """), "§2023:14.9.15.4 GR1c", "NOT-ALLOC\nAFTER\nKEPT\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -903,5 +996,5 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext];
+         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated];
 }
