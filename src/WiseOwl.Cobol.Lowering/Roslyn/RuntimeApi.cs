@@ -7,7 +7,6 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Runtime.IO;
-using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
@@ -267,19 +266,6 @@ internal static class RuntimeApi
     /// condition under checking and is otherwise identical.</para></summary>
     public static string NumParseImage(string image, string profile, bool sending) =>
         $"{nameof(CobolNum)}.{(sending ? nameof(CobolNum.ParseImageSending) : nameof(CobolNum.ParseImage))}({image}, {profile})";
-
-    /// <summary>The table SORT (ISO §2023:14.9.40 Format 2) — <c>CobolTable.SortInPlace(occurrences, comparison)</c>
-    /// over the table's CURRENT occurrences (GR20): the stable <c>OrderBy</c> §2023:14.9.40.4 GR19c/GR3c
-    /// want, with the framework array sort's comparer-exception wrapper undone so a key comparison's fatal COBOL
-    /// exception condition still reaches the statement guard.</summary>
-    public static string TableSortInPlace(string occurrences, string comparison) =>
-        $"{nameof(CobolTable)}.{nameof(CobolTable.SortInPlace)}({occurrences}, {comparison})";
-
-    /// <summary>The current occurrences of a table as a span: a fixed or OCCURS DEPENDING table's array prefix of
-    /// <paramref name="count"/> elements, or a dynamic-capacity table's <c>CurrentOccurrences</c>.</summary>
-    public static string TableCurrentOccurrences(string table, string? count) => count is null
-        ? $"{table}.{nameof(CobolDynTable<int>.CurrentOccurrences)}"
-        : $"global::System.MemoryExtensions.AsSpan({table}, 0, {count})";
 
     /// <summary>The checked read of a BOOLEAN sending operand — <c>CobolBool.Sending(value)</c>: raises the fatal
     /// EC-DATA-INCOMPATIBLE for content that is not all <c>'0'</c>/<c>'1'</c> under checking (ISO §2023:14.6.13.2
@@ -1819,10 +1805,6 @@ internal static class RuntimeApi
     /// stride.</summary>
     public const int BytesPerNational = NationalImage.BytesPerNational;
 
-    /// <summary>Position a relative connector to the RELATIVE KEY item's RRN — <c>CobolFile.SetRelativeKey</c>.</summary>
-    public static string FileSetRelativeKey(string name, string rrn) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.SetRelativeKey)}({name}, {rrn})";
-
     // ⛔ THERE IS NO UNGOVERNED RENDERER FOR A RECORD VERB, AND THERE MUST NEVER BE ONE AGAIN.
     // READ, WRITE, REWRITE and DELETE each have EXACTLY ONE runtime entry — CobolFile.ReadShared / WriteShared /
     // RewriteShared / DeleteShared, and ReadKeyedShared for the Format-2 random read (ONE governed entry, never an ungoverned ReadKeyed plus a post-read status patch) —
@@ -1863,12 +1845,6 @@ internal static class RuntimeApi
         string ignoringLock, string retryKind, string retryAmount, string imgVar) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.ReadShared)}({name}, {previous}, {lockRef}, {advancingOnLock}, {ignoringLock}, {retryKind}, {retryAmount}, out var {imgVar})";
 
-    /// <summary>The governed Format-1 READ as a BOOL — "a record was made available" is the I-O status's first
-    /// character being '0' (§2023:9.1.13.2, through <see cref="IoStatusClass"/>), the same contract as the plain <c>FileRead</c>.</summary>
-    public static string FileReadSharedOk(string name, string previous, string lockRef, string advancingOnLock,
-        string ignoringLock, string retryKind, string retryAmount, string imgVar) =>
-        $"{IoStatusClass.Successful(FileReadShared(name, previous, lockRef, advancingOnLock, ignoringLock, retryKind, retryAmount, imgVar))}";
-
     /// <summary>⛔ THE ONE WRITE, any organization and any print-control shape (§2023:14.9.51.4 GR10/GR11) —
     /// <c>CobolFile.WriteShared</c>. <paramref name="pageArg"/> is the executing element's LINAGE page
     /// (§2023:13.18.34.4 GR6b) — see <see cref="LinagePageExpr"/>; <paramref name="advance"/> is the statement's
@@ -1878,10 +1854,6 @@ internal static class RuntimeApi
     public static string FileWriteShared(string name, string image, string lenArg, string lockRef, string retryKind,
         string retryAmount, string pageArg, string? advance = null, string? areaExtents = null, bool nationalRecord = false, string? namedEntry = null) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.WriteShared)}({name}, {image}, {lenArg}, {lockRef}, {retryKind}, {retryAmount}, {pageArg}{(advance is null ? "" : $", {advance}")}{AreaExtentsArg(areaExtents)}{NationalRecordArg(nationalRecord)}{NamedEntryArg(namedEntry)})";
-
-    /// <summary>The connector's current relative slot number — <c>CobolFile.RelativeSlot</c>.</summary>
-    public static string FileRelativeSlot(string name) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.RelativeSlot)}({name})";
 
     /// <summary>START WITH LENGTH arithmetic-expression-1 on the exact fixed-point lane (§2023:14.9.41.4 GR14 —
     /// <c>StartKeyLength.OfScaled</c>): the scaled <c>Int128</c> and its scale travel intact, so the connector's
@@ -2078,91 +2050,16 @@ internal static class RuntimeApi
     public static string FileUseModeOf(string name, int declaredModes) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.UseModeOf)}({name}, {declaredModes})";
 
-    /// <summary>A record image filled with spaces beyond a record length, as the VALIDATE statement processes a record of a RECORD VARYING ...
-    /// DEPENDING file (ISO §2023:14.9.50.4 GR8) — <c>CobolFile.FilledBeyond</c>.</summary>
-    public static string FileFilledBeyond(string image, string length, bool national) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.FilledBeyond)}({image}, {length}, {(national ? "true" : "false")})";
-
     /// <summary>The just-read record's frame length — <c>CobolFile.LastReadLength</c>.</summary>
     public static string FileLastReadLength(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.LastReadLength)}({name})";
-
-    /// <summary>A READ's ODO-too-long outcome — <c>CobolFile.ReadExceedsRecordMaximum</c> (§2023:9.1.13.6 item 4 b): sets '34' on the connector and yields the status.</summary>
-    public static string FileReadExceedsRecordMaximum(string name) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.ReadExceedsRecordMaximum)}({name})";
-
-    /// <summary>The logical record a WRITE / REWRITE / RELEASE released, at its released length —
-    /// <c>CobolFile.ReleasedRecord</c> (§2023:14.9.51.4 GR4, §2023:14.9.35.4 GR6, §2023:14.9.32.4 GR3).</summary>
-    public static string FileReleasedRecord(string image, string length) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.ReleasedRecord)}({image}, {length})";
 
     /// <summary>The record the last successful READ made available, at its own length —
     /// <c>CobolFile.CurrentRecord</c> (determination D-FRA).</summary>
     public static string FileCurrentRecord(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.CurrentRecord)}({name})";
 
-    /// <summary>The extent table the current record was sent with — <c>CobolFile.CurrentRecordExtents</c>
-    /// (determination D-FRA (v)).</summary>
-    public static string FileCurrentRecordExtents(string name) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.CurrentRecordExtents)}({name})";
-
     // ── SORT / MERGE (CobolSort; ISO §2023:14.9.40 / §2023:14.9.24) ──
-
-    /// <summary>Initialize the per-SD store — <c>CobolSort.Init</c> — with the statement's key descriptors (the store
-    /// orders runs while the release phase fills its memory limit) and its two collating sequences,
-    /// snapshotted at statement start (ISO §2023:14.6.6 GR5: a locale switch during the SORT/MERGE has no effect on them).</summary>
-    public static string SortInit(string sd, string keys, string weights, string natWeights) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.Init)}({sd}, {keys}, {weights}, {natWeights})";
-
-    /// <summary>Register the statement as the run unit's active format 1 SORT, with its scope's declaratives (or
-    /// <c>null</c>), for §2023:14.9.40.4 GR17 — <c>CobolSort.RegisterFormat1Sort</c> (<c>EcEmitter.SortUseScope</c>).</summary>
-    public static string SortRegisterFormat1Sort(string sd, string useScope) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.RegisterFormat1Sort)}({sd}, {useScope})";
-
-    /// <summary>The implicit USING release of one record image — <c>CobolSort.Release</c>, with the size the
-    /// record had when READ and the sort-merge file's record range (the EC-SORT-MERGE-RELEASE test, §2023:14.9.40.4
-    /// GR12 b) / §2023:14.9.24.4 GR7b), and the record's EXTENT TABLE when a variable-length group record is released
-    /// (D-FRA (v)).</summary>
-    public static string SortRelease(string sd, string image, string readSize, int min, int max, string? extents = null, string? slots = null) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.Release)}({sd}, {image}, {readSize}, {min}, {max}{(extents is null ? "" : $", extents: {extents}")}{(slots is null ? "" : $", slots: {slots}")})";
-
-    /// <summary>The SORT/MERGE statement's association of its own sort-merge file — <c>CobolSort.AssociationMade</c>
-    /// (§2023:12.4.5.3 GR3b). <paramref name="assign"/> is data-name-1's content.</summary>
-    public static string SortAssociationMade(string assign) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.AssociationMade)}({assign})";
-
-    /// <summary>The EC-SORT-MERGE-FILE-OPEN test for one USING/GIVING file — <c>CobolSort.FileNotOpen</c>
-    /// (§2023:14.9.40.4 GR9, §2023:14.9.24.4 GR7 / GR12).</summary>
-    public static string SortFileNotOpen(string sd, string file) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.FileNotOpen)}({sd}, {file})";
-
-    /// <summary>The RELEASE STATEMENT — <c>CobolSort.ReleaseStatement</c> (§2023:14.9.32.4 GR1's phase test, then GR2).
-    /// The implicit USING release (§2023:14.9.40.4 GR12b) renders <see cref="SortRelease"/> instead.
-    /// <paramref name="min"/>..<paramref name="max"/> is the record range §2023:13.18.43.4 GR14 / GR19 test,
-    /// <paramref name="size"/> the GR13 a) DEPENDING ON value (null: the image's own length, GR13 b)/c)) and
-    /// <paramref name="extents"/> the record's extent table (D-FRA (v)) and
-    /// <paramref name="slots"/> the leaf vector of a record holding managed slots;
-    /// <paramref name="rangeFailsStatement"/> makes a record outside the range unsuccessful with checking off too
-    /// (COBOL-85, §1985:VII.3.8.4 GR10).</summary>
-    public static string SortReleaseStatement(string sd, string image, int min, int max, string? size = null, string? extents = null,
-        string? slots = null, bool rangeFailsStatement = false) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.ReleaseStatement)}({sd}, {image}, {min}, {max}{(size is null ? "" : $", size: {size}")}{(extents is null ? "" : $", extents: {extents}")}{(slots is null ? "" : $", slots: {slots}")}{(rangeFailsStatement ? ", rangeFailsStatement: true" : "")})";
-
-    /// <summary>The RETURN STATEMENT — <c>CobolSort.ReturnStatement</c> (§2023:14.9.34.4 GR1 + GR3's phase and at-end
-    /// tests, then GR3's retrieval). The implicit GIVING return renders <see cref="SortReturn"/> instead.</summary>
-    public static string SortReturnStatement(string sd, string imgVar) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.ReturnStatement)}({sd}, out var {imgVar})";
-
-    /// <summary>Enter a SORT's INPUT PROCEDURE (<c>output: false</c>) or a SORT/MERGE's OUTPUT PROCEDURE
-    /// (<c>output: true</c>) — <c>CobolSort.EnterProcedure</c>, the phase the two verbs' GR1 test.</summary>
-    public static string SortEnterProcedure(string sd, bool output) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.EnterProcedure)}({sd}, output: {(output ? "true" : "false")})";
-
-    /// <summary>§2023:14.9.40.4 GR17's question after a declarative of the scope <paramref name="useScope"/> ends —
-    /// <c>CobolSort.AfterUseProcedure</c>: the action back, or the SORT termination signal when a not-normal completion
-    /// happened while a format 1 SORT is active.</summary>
-    public static string SortAfterUseProcedure(string useScope, string action) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.AfterUseProcedure)}({useScope}, {action})";
 
     /// <summary>§2023:14.9.40.4 GR17's question at an activating site (a CALL, an INVOKE) once the activation has returned, its
     /// RETURNING item is delivered and its propagation pickup has run — <c>CobolSort.AfterActivationReturn</c> (emitted by <c>CallEmitter.EmitActivationReturned</c>, the one tail of the CALL and INVOKE lanes).
@@ -2191,27 +2088,6 @@ internal static class RuntimeApi
     public static string SortTerminationSignalType { get; } =
         $"global::WiseOwl.Cobol.Runtime.Exceptions.{nameof(Runtime.Exceptions.SortTerminationSignal)}";
 
-    /// <summary>The sequence phase — <c>CobolSort.Sort</c> (stable; GR8; the keys are <see cref="SortInit"/>'s).</summary>
-    public static string SortSort(string sd, string dupsInOrder) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.Sort)}({sd}, {dupsInOrder})";
-
-    /// <summary>The k-way merge — <c>CobolSort.Merge</c> (GR4 — file order breaks ties; the keys are <see cref="SortInit"/>'s).</summary>
-    public static string SortMerge(string sd) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.Merge)}({sd})";
-
-    /// <summary>Open a new pre-sorted USING stream — <c>CobolSort.NextInput</c>.</summary>
-    public static string SortNextInput(string sd) => $"{nameof(CobolSort)}.{nameof(CobolSort.NextInput)}({sd})";
-
-    /// <summary>Close the SD store — <c>CobolSort.Close</c>.</summary>
-    public static string SortClose(string sd) => $"{nameof(CobolSort)}.{nameof(CobolSort.Close)}({sd})";
-
-    /// <summary>Rewind the return cursor (each GIVING file gets the FULL result, GR15) — <c>CobolSort.Rewind</c>.</summary>
-    public static string SortRewind(string sd) => $"{nameof(CobolSort)}.{nameof(CobolSort.Rewind)}({sd})";
-
-    /// <summary>Pull the next record in key order — <c>CobolSort.Return</c> (bool, out image).</summary>
-    public static string SortReturn(string sd, string imgVar) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.Return)}({sd}, out var {imgVar})";
-
     /// <summary>The just-returned record's length (§2023:13.18.43.4 GR15) — <c>CobolSort.LastReturnedLength</c>.</summary>
     public static string SortLastReturnedLength(string sd) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.LastReturnedLength)}({sd})";
@@ -2220,53 +2096,6 @@ internal static class RuntimeApi
     /// record a RETURN … INTO sends where the SD's RECORD clause sizes it larger than every description.</summary>
     public static string SortLastReturnedImage(string sd) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.LastReturnedImage)}({sd})";
-
-    /// <summary>The just-returned record's extent table — <c>CobolSort.LastReturnedExtents</c> (determination D-FRA
-    /// (v)).</summary>
-    public static string SortLastReturnedExtents(string sd) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.LastReturnedExtents)}({sd})";
-
-    /// <summary>The just-returned record's managed-slot values — <c>CobolSort.LastReturnedSlots</c>: the
-    /// leaf vector the record was released with, which a record with no character image takes back whole.</summary>
-    public static string SortLastReturnedSlots(string sd) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.LastReturnedSlots)}({sd})";
-
-    /// <summary>The short-record right-fill of a SORT/MERGE transfer (§2023:14.9.40.4 GR7 / GR16, §2023:14.9.24.4 GR2 / GR13) — <c>CobolSort.FillTo</c>. <paramref name="national"/> is
-    /// <c>FileModel.ShortRecordFillNational</c> of the file the record moves to; <paramref name="extents"/> is the
-    /// returned record's extent table on the GIVING side (null on the USING side, whose record has none).</summary>
-    public static string SortFillTo(string image, string width, string national, string? extents = null) =>
-        $"{nameof(CobolSort)}.{nameof(CobolSort.FillTo)}({image}, {width}, {national}{(extents is null ? "" : $", {extents}")})";
-
-    /// <summary>The C# expression for whether the short-record fill of a SORT/MERGE transfer INTO <paramref name="file"/> is national
-    /// (§2023:14.9.40.4 GR7, GR16; §2023:14.9.24.4 GR2, GR13): a literal where the file's one record description decides it
-    /// (<c>FileModel.ShortRecordFillNational</c>), and the run-time answer where several record description entries carry SELECT WHEN clauses and
-    /// "the rules of the SELECT WHEN clause are applied to the record to select its description" (<c>CobolFile.SelectedRecordIsNational</c>).</summary>
-    public static string ShortRecordFillNational(FileModel file, string fileKey, string image) =>
-        file.TranslatesByRecord && file.HasSelectWhen && file.Records.Count > 1
-            ? $"{nameof(CobolFile)}.{nameof(CobolFile.SelectedRecordIsNational)}({fileKey}, {image})"
-            : file.ShortRecordFillNational ? "true" : "false";
-
-    /// <summary>The <c>CobolSort.Key[]</c> array literal over per-key "new(…)" element fragments.</summary>
-    public static string SortKeyArray(IEnumerable<string> keyElements) =>
-        $"new {nameof(CobolSort)}.{nameof(CobolSort.Key)}[] {{ {string.Join(", ", keyElements)} }}";
-
-    /// <summary>⛔ THE ONE MAPPING between the binder's <see cref="Binding.CollatingClass"/> and the runtime's
-    /// <c>CobolSort.KeyClass</c> — the two enumerations state the SAME ISO rule (§2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5
-    /// select a key's comparator by the key's class) on the two sides of the emitted-text boundary, and this
-    /// exhaustive switch is what makes a member added to one and not the other a COMPILE error here rather than a
-    /// silently mis-emitted comparator.</summary>
-    public static string SortKeyClass(Binding.CollatingClass cls)
-    {
-        string member = cls switch
-        {
-            Binding.CollatingClass.Alphanumeric => nameof(CobolSort.KeyClass.Alphanumeric),
-            Binding.CollatingClass.National => nameof(CobolSort.KeyClass.National),
-            Binding.CollatingClass.Boolean => nameof(CobolSort.KeyClass.Boolean),
-            Binding.CollatingClass.Numeric => nameof(CobolSort.KeyClass.Numeric),
-            _ => throw new ArgumentOutOfRangeException(nameof(cls), cls, "unmapped collating class"),
-        };
-        return $"{nameof(CobolSort)}.{nameof(CobolSort.KeyClass)}.{member}";
-    }
 
     // ── Report Writer (CobolReport; ISO §2023:13.14–§2023:13.18) ──
 
@@ -2772,11 +2601,6 @@ internal static class RuntimeApi
         $"{nameof(PredefinedNullArgument)}.{nameof(PredefinedNullArgument.Instance)}";
 
     // ── Run-unit lifecycle (CobolFile) ──
-
-    /// <summary>Run-unit file-subsystem init (the entry wrapper's Main) — <c>CobolFile.Init</c>. (The matching
-    /// §2023:14.6.11 run-unit-termination implicit CLOSE is runtime-side — <see cref="Runtime.ProgramTable.RunModule"/>'s
-    /// finally — so a separately-compiled module's open files are closed even when this main group declares none.)</summary>
-    public static string FileInit() => $"{nameof(CobolFile)}.{nameof(CobolFile.Init)}()";
 
     /// <summary>The entry wrapper's one run-unit statement: <c>ProgramRegistry.RunModule(registrar.EnsureRegistered,
     /// mainPath)</c> — the module's registration member and its main program's path literal (a module
