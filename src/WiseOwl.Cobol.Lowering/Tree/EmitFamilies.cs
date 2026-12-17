@@ -101,7 +101,7 @@ public static class EmitFamilies
         Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives"),
         Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("ExceptionSelectionEmitter.cs")),
         Unit(EmitFamily.ReportScreenCommunicationSections, "the REPORT, SCREEN and COMMUNICATION sections"),
-        Unit(EmitFamily.Debugging, "debugging declaratives", S("Verbs/DebugTriggerEmitter.cs")),
+        Unit(EmitFamily.Debugging, "debugging declaratives", S("Verbs/DebugTriggerEmitter.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeRenderer.cs")),
 
         Row(EmitFamily.Display, "the DISPLAY statement", [typeof(BoundDisplay)],
@@ -234,6 +234,7 @@ public static class EmitFamilies
         S("Verbs/ControlFlowDoors.cs"), S("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter.Receive"),
         .. M("Verbs/TableHoldEmitter.cs", "TableHoldEmitter", "HoldText", "WalkText"),
         S("Verbs/ArithmeticEmitter.Text.cs"), .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "EmitPair", "EmitNot"),
+        S("Verbs/DebugDoors.cs"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

@@ -88,7 +88,7 @@ internal sealed partial class ArithmeticEmitter
             // A debugging section for the item alone (§1985:XV.3.2.4 GR6) follows a statement that "causes the content of the data item … to be changed": the
             // receiver whose store the size error skipped (§1985:VI.6.4.2: its content is unchanged) is not one. The statement's flag is lent to this receiver, so
             // "did it fail" is asked of this store alone, and handed back with what an earlier receiver left in it.
-            string? stored = debug.StoreFlagFor(receiver);
+            var stored = debug.StoreFlagFor(receiver);
             Local? earlier = stored is null ? null : NewLocal($"__dbgWas{ctx.Names.NextEc()}", Bool);
             if (earlier is not null)
             {
@@ -99,8 +99,8 @@ internal sealed partial class ArithmeticEmitter
             // "{stored}Ok" is whether an earlier receiver store of the same item succeeded: an item named as a receiver twice has changed, whatever the later store did.
             if (earlier is not null)
             {
-                var storedLocal = NewLocal(stored!, Bool);
-                var okLocal = NewLocal(stored + "Ok", Bool);
+                var storedLocal = stored!.Value.Stored;
+                var okLocal = stored.Value.Ok;
                 Add(B.If(Load(flag),
                     B.Block(B.If(Not(Load(okLocal)), B.Block(Assign(storedLocal, Flag(false))))),
                     B.Block(B.Do(B.Store(B.LocalAt(storedLocal), B.Store(B.LocalAt(okLocal), Flag(true)))))));
@@ -238,7 +238,7 @@ internal sealed partial class ArithmeticEmitter
         // to the next resulting data item to the right", §2023:14.7.5 storing rule 2). An exception that escapes the receivers' own tries is the INITIAL evaluation's
         // (a zero divisor): no receiver was stored, so no debugging section for the item alone follows (§1985:XV.3.2.4 GR6).
         var body = Under(scope, () => emitStores(true));
-        ImmutableArray<EmitStmt> cleared = [.. debug.StoreFlags.Select(f => Assign(NewLocal(f, Bool), Flag(false)))];
+        ImmutableArray<EmitStmt> cleared = [.. debug.StoreFlags.Select(f => Assign(f.Stored, Flag(false)))];
         Add(B.Try(B.Block(body), SizeCatches(flag, ecnVar, scope.OnlyNames, cleared)));
 
         if (ecnVar is not null)

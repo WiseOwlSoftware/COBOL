@@ -201,7 +201,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         for (int k = 0; k < s.Whens.Count; k++)
         {
             var when = s.Whens[k];
-            using (w.Block($"if ({phrases.Mark(k, cond.Render(when.Condition))})"))
+            using (w.Block($"if ({DebugDoors.MarkText(phrases, k, cond.Render(when.Condition))})"))
             {
                 if (!statements.EmitStatementList(when.Statements)) w.Line($"goto __searchEnd{id};");
             }
