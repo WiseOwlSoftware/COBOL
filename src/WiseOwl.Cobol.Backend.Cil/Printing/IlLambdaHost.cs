@@ -52,13 +52,13 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
         il.MarkLabel(made);
     }
 
-    /// <summary>What the delegate's <c>Invoke</c> returns: <c>void</c> for an <c>Action</c>, the last type argument of a <c>Func</c> (the base library's delegates are the only
+    /// <summary>What the delegate's <c>Invoke</c> returns: <c>void</c> for an <c>Action</c>, the last type argument of a <c>Func</c> or a <c>Converter</c> (the base library's delegates are the only
     /// ones the tree names; a module declares none).</summary>
     private static EmitType InvokeReturn(EmitType delegateType) => delegateType switch
     {
         RuntimeType { Type: { Namespace: "System", Name: "Action" } } => new PrimitiveType(Primitive.Void),
         GenericInstance { Definition: RuntimeType { Type: { Namespace: "System" } r } } when r.Name.StartsWith("Action`", StringComparison.Ordinal) => new PrimitiveType(Primitive.Void),
-        GenericInstance { Definition: RuntimeType { Type: { Namespace: "System" } r }, Args: var args } when r.Name.StartsWith("Func`", StringComparison.Ordinal) => args[^1],
+        GenericInstance { Definition: RuntimeType { Type: { Namespace: "System" } r }, Args: var args } when (r.Name.StartsWith("Func`", StringComparison.Ordinal) || r.Name.StartsWith("Converter`", StringComparison.Ordinal)) => args[^1],
         _ => throw new IlModelException($"the IL printer knows no Invoke of the delegate type {EmitTypeText.Format(delegateType)}"),
     };
 }

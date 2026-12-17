@@ -164,7 +164,11 @@ public sealed class CilPdbTests
     private static IEnumerable<BoundStatement> Preorder(BoundStatement statement)
     {
         if (statement.Span is not null) yield return statement;
-        foreach (BoundStatement child in statement.StatementChildren())
+        // a SEARCH lays its WHEN statements out in the scan and its AT END statements after it (§2023:14.9.37.4 GR1), not in the order the phrases are written
+        IEnumerable<BoundStatement> children = statement is BoundSearch search
+            ? [.. search.Whens.SelectMany(w => w.Statements), .. search.AtEnd ?? []]
+            : statement.StatementChildren();
+        foreach (BoundStatement child in children)
             foreach (BoundStatement nested in Preorder(child))
                 yield return nested;
     }

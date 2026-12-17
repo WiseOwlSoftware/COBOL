@@ -789,6 +789,47 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.13.4 GR4, GR5", "TWO\nOTHER\n");
 
+    /// <summary>SEARCH and SEARCH ALL (the Search family; its WHEN conditions are the conditions family's). The table holds 1, 3, 5, 7, 9. §2023:14.9.37.4 GR1a and GR4: the serial
+    /// search of 5 from the first occurrence runs the WHEN statements at the occurrence that satisfies it, the index remaining set there (3), so <c>FOUND</c> and 3; and "the process
+    /// is then repeated" through each occurrence, so a value in no occurrence (4) makes the search unsuccessful, the AT END phrase running (GR1b1), <c>NONE</c>. GR9: the SEARCH ALL of 7 on the ascending key
+    /// finds the fourth occurrence, <c>FOUND</c> and 4, and 6, in no occurrence, takes the AT END phrase.</summary>
+    public static readonly CilWitnessProgram SearchForms = new("searchforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SEARCHFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 TBL.
+            05 E PIC 9 OCCURS 5 ASCENDING KEY IS E INDEXED BY IX.
+        01 N PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            MOVE 1 TO E (1) MOVE 3 TO E (2) MOVE 5 TO E (3)
+            MOVE 7 TO E (4) MOVE 9 TO E (5)
+            SET IX TO 1
+            SEARCH E
+                AT END DISPLAY "NONE"
+                WHEN E (IX) = 5 DISPLAY "FOUND"
+            END-SEARCH
+            SET N TO IX
+            DISPLAY N
+            SET IX TO 1
+            SEARCH E
+                AT END DISPLAY "NONE"
+                WHEN E (IX) = 4 DISPLAY "FOUND"
+            END-SEARCH
+            SEARCH ALL E
+                AT END DISPLAY "NONE"
+                WHEN E (IX) = 7 DISPLAY "FOUND"
+            END-SEARCH
+            SET N TO IX
+            DISPLAY N
+            SEARCH ALL E
+                AT END DISPLAY "NONE"
+                WHEN E (IX) = 6 DISPLAY "FOUND"
+            END-SEARCH
+            STOP RUN.
+        """), "§2023:14.9.37.4 GR1, GR3, GR4, GR9", "FOUND\n3\nNONE\nFOUND\n4\nNONE\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -800,6 +841,6 @@ internal static class CilWitnesses
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
          AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, GroupMove, BitAndNationalGroups,
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
-         GoToDepending, PerformTimes, PerformVarying, EvaluateForms, .. IntrinsicCilWitnesses.All,
+         GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions];
 }

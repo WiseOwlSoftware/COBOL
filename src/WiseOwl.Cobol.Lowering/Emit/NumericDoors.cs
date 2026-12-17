@@ -53,7 +53,12 @@ internal static class NumericDoors
         ctx?.Tree is { } tree && tree.Places.TryProfile(item, out var profile) ? profile : Profile(item.ProfileName);
 
     /// <summary>An index's 1-based occurrence number, the index field.</summary>
-    public static EmitExpr Index(string field) => Text(field, Long);
+    public static EmitExpr Index(EmitContext ctx, string field)
+    {
+        if (ctx.Tree is not { } tree) return Text(field, Long);
+        using var scope = tree.Builder.Family(EmitFamily.NumericExpressions);
+        return tree.Builder.Load(tree.Places.IndexCellPlace(field));
+    }
 
     /// <summary>A report's LINE-COUNTER or PAGE-COUNTER.</summary>
     public static EmitExpr ReportCounter(int reportIndex, int depth, bool isPage) => Text(RuntimeApi.ReportCounterRead(reportIndex, depth, isPage), Long);
@@ -62,7 +67,15 @@ internal static class NumericDoors
     public static EmitExpr Local(string name, EmitType type) => Text(name, type);
 
     /// <summary>A position's value (§2023:8.4.3.3.4), a long.</summary>
-    public static EmitExpr Position(Position p) => Text(PositionRenderer.Render(p), Long);
+    public static EmitExpr Position(EmitContext ctx, Position p)
+    {
+        if (ctx.Tree is { } tree)
+        {
+            using var scope = tree.Builder.Family(EmitFamily.NumericExpressions);
+            if (PlaceTree.TryBuild(() => tree.Places.LongPositionOf(p), out var node)) return node;
+        }
+        return Text(PositionRenderer.Render(p), Long);
+    }
 
     /// <summary>The connector key of a file (<see cref="EmitText.FileKeyExpr"/>).</summary>
     public static EmitExpr FileKey(FileModel f) => Text(EmitText.FileKeyExpr(f), Str);

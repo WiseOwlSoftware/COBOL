@@ -827,6 +827,9 @@ internal sealed partial class PlaceTree
         PositionPointerDynBase ptr => _b.Call(RuntimeRefs.CobolPtr.DynBaseOf, null, Pointer(ptr.PointerField)),
     };
 
+    /// <summary>The tree of <paramref name="p"/> as a <c>long</c>: an <see cref="Occurrence"/> position goes through its implicit conversion, as a numeric value reads it.</summary>
+    public EmitExpr LongPositionOf(Position p) => ToLong(PositionOf(p));
+
     /// <summary>A subscript term's one-based index, tested where the term locates a table element by arithmetic against the range its bound carries (§2023:8.4.2.3.4 GR2,
     /// and for an occurs-depending level §2023:13.18.38.4 GR7's data-name-1 test): <c>CobolTable.Subscript</c>, the window's twin of the <c>CobolTable.At</c> a table step
     /// calls (<c>PositionRenderer.RenderIndex</c>).</summary>
