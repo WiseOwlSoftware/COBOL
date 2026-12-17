@@ -237,6 +237,9 @@ public sealed class EmitDeclarationRulesTests
         { "B17", "B17: argument 1 of 'WriteLine' is omitted, and its parameter declares no default" },
         { "B17b", "B17: the omitted argument 2 of 'Opt' states int, the parameter is string" },
         { "B17c", "B17: an omitted argument stands only as an argument of a call whose parameter declares a default" },
+        { "B18", "B18: the captured parameter 3 does not exist (the body has 1)" },
+        { "B18b", "B18: the captured parameter 0 is named 'x', not 'y'" },
+        { "B18c", "B18: the parameter 'x' is read where closure environment" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -473,6 +476,14 @@ public sealed class EmitDeclarationRulesTests
         "B17" => Wrap(b => b.Block(b.Do(b.Call(WriteLine, null, b.Omitted(WriteLine, 0))))),
         "B17b" => Wrap(b => b.Block(b.Do(b.Call(OptionalText, null, K(b, 1), new OmittedArgument(Int) { Origin = EmitFamily.Display })))),
         "B17c" => Wrap(b => b.Block(b.Return(b.Omitted(OptionalText, 1))), ret: Str),
+        // B18 (kb/Work PB7251): a captured parameter is the body's own parameter, held under its name and type, and inside its environment's scope it is read through the environment
+        "B18" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(), [new CapturedParameter(3, b.NewLocal("x", Int)) { Origin = EmitFamily.Display }])),
+            parameters: [new ParameterDecl("x", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+        "B18b" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(), [new CapturedParameter(0, b.NewLocal("y", Int)) { Origin = EmitFamily.Display }])),
+            parameters: [new ParameterDecl("x", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+        "B18c" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(b.Return(b.Load(b.ParamAt(0, "x", Int)))),
+            [new CapturedParameter(0, b.NewLocal("x", Int)) { Origin = EmitFamily.Display }])), ret: Int,
+            parameters: [new ParameterDecl("x", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
         "B15" => Wrap(b => b.Block(b.Do(b.CallLocal(b.NewLocalFunction("f", Int))))),
         "B15b" => Wrap(b =>
         {

@@ -53,6 +53,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly Dictionary<int, Flow> _forward = [];               // the flow into a label from the gotos that precede it
     private readonly List<HashSet<int>> _blockLabels = [];              // the labels of each enclosing block, outermost first
     private readonly Dictionary<int, DisplayClassDecl> _environments;   // the closure environments in scope (shared with the lambdas inside)
+    private readonly Dictionary<int, int> _capturedParameters = [];      // B18: a parameter of this body an environment in scope captured, by index, to the environment's id
     private readonly Stack<int> _finallyDepthMarks = new();             // block-label depth at each enclosing finally entry
     private readonly Stack<bool> _handlers = new();                     // the enclosing handler bodies, innermost on top: true a catch, false a finally (B6)
     private Flow _flow = new();
@@ -537,7 +538,25 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             if (!_declared.Add(field.Id)) Report(n, $"captured variable '{field.Name}' is declared twice");
             _flow.Assigned.Remove(field.Id);
         }
+        // ⛔ B18: a captured parameter is a parameter of this body, by value, held under its own name and type (C# copies it into the display class at the scope's entry, so it
+        // is assigned there); inside the scope it is reached only through the environment
+        foreach (var captured in n.Parameters)
+        {
+            if (!_declared.Add(captured.Variable.Id)) Report(n, $"captured variable '{captured.Variable.Name}' is declared twice");
+            if (captured.Index < 0 || captured.Index >= _parameters.Length) Report(n, $"B18: the captured parameter {captured.Index} does not exist (the body has {_parameters.Length})");
+            else
+            {
+                var parameter = _parameters[captured.Index];
+                Same(n, captured.Variable.Type, parameter.Type, $"B18: the captured parameter {captured.Index}");
+                if (captured.Variable.Name != parameter.Name) Report(n, $"B18: the captured parameter {captured.Index} is named '{parameter.Name}', not '{captured.Variable.Name}'");
+                if (parameter.RefKind != EmitRefKind.None) Report(n, $"B18: the by-reference parameter '{parameter.Name}' is captured");
+                if (!_capturedParameters.TryAdd(captured.Index, n.Id)) Report(n, $"B18: the parameter '{parameter.Name}' is captured twice");
+            }
+            _flow.Assigned.Add(captured.Variable.Id);
+        }
         BlockBody(n.Scope);
+        foreach (var captured in n.Parameters)
+            if (_capturedParameters.TryGetValue(captured.Index, out int owner) && owner == n.Id) _capturedParameters.Remove(captured.Index);
         _environments.Remove(n.Id);
         return default;
     }
@@ -600,6 +619,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.Index < 0 || n.Index >= _parameters.Length) Report(n, $"parameter {n.Index} does not exist (the body has {_parameters.Length})");
         else
         {
+            if (_capturedParameters.TryGetValue(n.Index, out int environment))
+                Report(n, $"B18: the parameter '{n.Name}' is read where closure environment {environment} holds it, not through that environment");
             Same(n, n.ParameterType, _parameters[n.Index].Type, $"parameter {n.Index}");
             if (n.Name != _parameters[n.Index].Name) Report(n, $"parameter {n.Index} is named '{_parameters[n.Index].Name}', not '{n.Name}'");
         }
@@ -643,7 +664,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(CapturedPlace n)
     {
         if (!_environments.TryGetValue(n.EnvironmentId, out var environment)) Report(n, $"closure environment {n.EnvironmentId} is not in scope");
-        else if (!environment.Fields.Any(f => f.Id == n.Variable.Id)) Report(n, $"closure environment {n.EnvironmentId} does not hold variable '{n.Variable.Name}'");
+        else if (!environment.Fields.Any(f => f.Id == n.Variable.Id) && !environment.Parameters.Any(p => p.Variable.Id == n.Variable.Id))
+            Report(n, $"closure environment {n.EnvironmentId} does not hold variable '{n.Variable.Name}'");
         return n.Type;
     }
 
@@ -1212,7 +1234,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         // what the lambda reads of any environment in scope, its own or an enclosing one, is what is definitely assigned where it is made (C#: CS0165 at the lambda;
         // a lambda of an inner environment reads an outer one's variable)
         foreach (var captures in _environments.Values)
-            foreach (var field in captures.Fields.Where(f => _flow.Dead || _flow.Assigned.Contains(f.Id))) body._flow.Assigned.Add(field.Id);
+            foreach (var field in captures.Fields.Concat(captures.Parameters.Select(p => p.Variable)).Where(f => _flow.Dead || _flow.Assigned.Contains(f.Id))) body._flow.Assigned.Add(field.Id);
         body.CheckBody(n.Body);
         return n.Type;
     }

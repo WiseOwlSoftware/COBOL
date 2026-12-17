@@ -254,7 +254,8 @@ public sealed class EmitBuilder
     /// <summary>A COBOL statement boundary.</summary>
     public StatementScope Statement(StatementSpan span, Block body) => new(span, body) { Origin = Current };
     /// <summary>A closure environment around <paramref name="scope"/>.</summary>
-    public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope) => new(id, fields, capturesThis, scope) { Origin = Current };
+    public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope, ImmutableArray<CapturedParameter> parameters = default) =>
+        new(id, fields, capturesThis, scope) { Parameters = parameters.IsDefault ? [] : parameters, Origin = Current };
     /// <summary>A recording of an unconverted emitter's writer calls (the hatch). Made by the recorder, never by a converted member.</summary>
     public UnconvertedStatements Unconverted(ImmutableArray<RecordedOperation> recording, string site) => new(recording, site) { Origin = Current };
 

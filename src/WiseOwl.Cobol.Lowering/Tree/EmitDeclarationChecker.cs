@@ -62,6 +62,7 @@ internal static class EmitDeclarationChecker
         new("B15", "a local function is declared twice, two of one block share a name, or its name is no C# identifier; a call names one no enclosing block declares, or not by its declared name and return; its body reads a local of the enclosing body declared after it, or uses this of a record struct; or a call stands where a local its callee reads, directly or through the local functions it calls, is not definitely assigned", "CS0128, CS1002, CS0103, CS0841, CS1673, CS0165", "none: Roslyn lowers a local function to a method of its type and its captures to a display class, which the IL printers do not reproduce: they refuse the node"),
         new("B16", "a var pattern (VarPattern) has no designation, or stands other than as the whole pattern of a pattern test (IsPattern): inside a conjunction, a disjunction, a property subpattern or a switch arm (kb/Work PB7244)", "CS0103", "none: Roslyn stores the subject into the designation's local, stloc, and the always-true test drops its branch, as the IL printer does"),
         new("B17", "an omitted argument (OmittedArgument) stands other than as an argument of a call or construction, or its parameter declares no default, or it states a type other than the parameter's", "CS7036, CS1503", "II.22.9 (the parameter's default is a Constant row of its Param, which the caller pushes: the callee has none of its own)"),
+        new("B18", "a closure environment captures a parameter (CapturedParameter) the body does not have, or names or types it otherwise than the parameter, or captures a by-reference parameter or one parameter twice; or the body reads a captured parameter as the parameter inside the environment's scope rather than through the environment", "CS1628, CS0103", "II.10.1.3 (the parameter is copied into a field of the nested display class when the environment is made; a lambda's method reads the field, the one variable the body writes)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -106,6 +107,8 @@ internal static class EmitDeclarationChecker
         ["CtorRef.DeclaringType"] = "B1",
         ["CtorRef.ParameterTypes"] = "B1 B3",
         ["CtorRef.Defaults"] = "B17",
+        ["CapturedParameter.Index"] = "B18",
+        ["CapturedParameter.Variable"] = "B18",
         ["CtorRef.IsParams"] = "B3",
         ["FieldDecl.Visibility"] = "D14",
         ["FieldDecl.Attributes"] = "D15",
@@ -118,7 +121,7 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B13 B14 B15 B16 D20",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B13 B14 B15 B16 B17 B18 D20",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["MethodDecl.ReturnAttributes"] = "D15",

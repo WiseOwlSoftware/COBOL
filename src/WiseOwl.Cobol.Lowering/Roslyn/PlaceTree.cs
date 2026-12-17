@@ -70,6 +70,7 @@ internal sealed partial class PlaceTree
     private readonly ImmutableArray<ModuleType> _containers;
     private readonly IReadOnlyDictionary<string, bool> _pointerFields;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
+    private readonly Dictionary<MethodLocal, EmitPlace> _boundPlaces = [];   // a position local that is no local of the body: a lambda's parameter, or a variable its environment captured
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="isStaticMember"/> answers whether a member of the
     /// class is static: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, a static ADDRESS-OF cell, a BASED bridge's address, an index cell). <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
@@ -102,6 +103,14 @@ internal sealed partial class PlaceTree
     /// the family that built the binder's place without declaring its local, and is refused when read. A statement emitted again declares its local again, and the later
     /// declaration is the one its places name.</summary>
     public void Declare(MethodLocal identity, Local local) => _locals[identity] = local;
+
+    /// <summary>Bind <paramref name="identity"/> to <paramref name="place"/> where the position local is no local of the body: a lambda's own parameter (<see cref="ParamPlace"/>),
+    /// or a variable a closure environment holds (<see cref="CapturedPlace"/>, a captured parameter among them), so a <see cref="PositionLocal"/> of it reads that place.
+    /// <see cref="Unbind"/> ends the binding where the lambda ends.</summary>
+    public void Bind(MethodLocal identity, EmitPlace place) => _boundPlaces[identity] = place;
+
+    /// <summary>End the binding <see cref="Bind"/> made.</summary>
+    public void Unbind(MethodLocal identity) => _boundPlaces.Remove(identity);
 
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when the text declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
@@ -878,6 +887,7 @@ internal sealed partial class PlaceTree
     {
         var local = l.Local is IdentifyingLocal identifying
             ? _b.Store(_b.LocalAt(Local(identifying.Into)), PositionOf(identifying.Fragment))
+            : _boundPlaces.TryGetValue(l.Local, out var bound) ? _b.Load(bound)
             : (EmitExpr)_b.Load(_b.LocalAt(Local(l.Local)));
         if (!l.AsLong) return local;
         return EmitTypeText.Is(local.Type, Primitive.Int64) ? local : _b.Convert(local, Long, ConversionKind.NumericWiden);
