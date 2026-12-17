@@ -890,6 +890,105 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.33.4 GR2", "H\nA\n");
 
+    /// <summary>A sequential file written and read back. OPEN OUTPUT and the WRITE complete successfully, I-O status 00 (§2023:9.1.13.2 GR1); the record read back is the
+    /// record written, with status 00; the second READ finds no next logical record, so its AT END phrase runs with status 10 (§2023:9.1.13.4 GR1):
+    /// <c>00</c>, <c>00</c>, <c>ABCDE00</c>, <c>EOF10</c>.</summary>
+    public static readonly CilWitnessProgram SequentialFile = new("seqfile", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SEQFILE.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT F ASSIGN TO "seqfile.dat"
+                ORGANIZATION SEQUENTIAL FILE STATUS IS FS.
+        DATA DIVISION.
+        FILE SECTION.
+        FD F.
+        01 FR PIC X(5).
+        WORKING-STORAGE SECTION.
+        01 FS PIC XX.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            OPEN OUTPUT F.
+            DISPLAY FS.
+            MOVE "ABCDE" TO FR.
+            WRITE FR.
+            DISPLAY FS.
+            CLOSE F.
+            OPEN INPUT F.
+            READ F AT END DISPLAY "E".
+            DISPLAY FR FS.
+            READ F AT END DISPLAY "EOF" FS.
+            CLOSE F.
+            STOP RUN.
+        """), "§2023:9.1.13.2 GR1, §2023:9.1.13.4 GR1", "00\n00\nABCDE00\nEOF10\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.FileInputOutput] };
+
+    /// <summary>An indexed file registered with an alternate record key. Three records are written in prime-key order 002, 001, 003 with alternate keys BB, CC, AA. START on the
+    /// alternate key makes it the key of reference (§2023:14.9.41.4 GR16), and each READ NEXT then retrieves by that key's value in the file's collating sequence
+    /// (§2023:14.9.30.4 GR21a): <c>003AA</c>, <c>002BB</c>, <c>001CC</c>.</summary>
+    public static readonly CilWitnessProgram IndexedAlternateKey = new("idxalt", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. IDXALT.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT IX ASSIGN TO "idxalt.dat"
+                ORGANIZATION INDEXED ACCESS MODE DYNAMIC
+                RECORD KEY IS IK
+                ALTERNATE RECORD KEY IS IA WITH DUPLICATES.
+        DATA DIVISION.
+        FILE SECTION.
+        FD IX.
+        01 IR.
+            05 IK PIC X(3).
+            05 IA PIC X(2).
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            OPEN OUTPUT IX.
+            MOVE "002" TO IK. MOVE "BB" TO IA. WRITE IR.
+            MOVE "001" TO IK. MOVE "CC" TO IA. WRITE IR.
+            MOVE "003" TO IK. MOVE "AA" TO IA. WRITE IR.
+            CLOSE IX.
+            OPEN INPUT IX.
+            MOVE "AA" TO IA.
+            START IX KEY IS NOT LESS THAN IA.
+            READ IX NEXT. DISPLAY IR.
+            READ IX NEXT. DISPLAY IR.
+            READ IX NEXT. DISPLAY IR.
+            CLOSE IX.
+            STOP RUN.
+        """), "§2023:14.9.41.4 GR16, §2023:14.9.30.4 GR21a", "003AA\n002BB\n001CC\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.FileInputOutput] };
+
+    /// <summary>A USE procedure for a file whose OPEN fails. OPEN INPUT of a file not described as optional whose physical file is not present is status 35
+    /// (§2023:9.1.13.6 GR5); the procedure for the file runs when the condition occurs (§2023:14.9.49.4 GR6a), and control returns to the statement after the OPEN:
+    /// <c>U35</c>, <c>A35</c>.</summary>
+    public static readonly CilWitnessProgram FileUseProcedure = new("fileuse", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. FILEUSE.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT M ASSIGN TO "fileuse-absent.dat"
+                FILE STATUS IS FM.
+        DATA DIVISION.
+        FILE SECTION.
+        FD M.
+        01 MR PIC X(4).
+        WORKING-STORAGE SECTION.
+        01 FM PIC XX.
+        PROCEDURE DIVISION.
+        DECLARATIVES.
+        ME SECTION. USE AFTER STANDARD ERROR PROCEDURE ON M.
+        ME-P.
+            DISPLAY "U" FM.
+        END DECLARATIVES.
+        MAIN SECTION.
+        MAIN-P.
+            OPEN INPUT M.
+            DISPLAY "A" FM.
+            STOP RUN.
+        """), "§2023:9.1.13.6 GR5, §2023:14.9.49.4 GR6a", "U35\nA35\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -903,5 +1002,5 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext];
+         RaiseDeclarative, RaiseResumeNext, SequentialFile, IndexedAlternateKey, FileUseProcedure];
 }

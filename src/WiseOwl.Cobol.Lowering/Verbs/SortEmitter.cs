@@ -89,7 +89,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // (§2023:14.9.33.4 GR2a.1); a USE procedure that does not complete normally (§2023:14.9.40.4 GR17) is landed by
             // TerminationLanding's catch, after the same finally. One with only procedures emits no label. The store's
             // release is StatementBody's finally.
-            if (tx.Terminable) w.Line($"{tx.EndLabel}: ;");
+            if (tx.Terminable) w.Line($"{tx.EndLabel.Name}: ;");
         }
     }
 
@@ -171,7 +171,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         string assign; bool dynamic;
         using (ctx.NodeBuilder.Family(EmitFamily.SortAndMerge)) { var (node, isDynamic) = seqIo.Registration.ExecutingAssignment(ctx.NodeBuilder, sd); (assign, dynamic) = (EmitHole.Text(node), isDynamic); }
         if (!dynamic) return;
-        ctx.Writer.Line($"if (!{RuntimeApi.SortAssociationMade(assign)}) goto {tx.EndLabel};   // §2023:12.4.5.3 GR3b — the association cannot be made: the statement is unsuccessful (DOC-A.1-73)");
+        ctx.Writer.Line($"if (!{RuntimeApi.SortAssociationMade(assign)}) goto {tx.EndLabel.Name};   // §2023:12.4.5.3 GR3b — the association cannot be made: the statement is unsuccessful (DOC-A.1-73)");
         tx.Terminable = true;
     }
 
@@ -189,7 +189,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     /// §2023:14.9.40.4 GR17 termination, and the §2023:14.9.33.4 GR2a.1 landing of a RESUME AT NEXT STATEMENT whose
     /// "applicable statement" is the SORT/MERGE rather than an I-O statement the program wrote. The `__`
     /// prefix keeps it out of the COBOL name space exactly as the dispatcher internals do.</summary>
-    private string TerminationLabel() => $"__srtEnd{ctx.Names.NextSort()}";
+    private LabelRef TerminationLabel() => ctx.NodeBuilder.NewLabel($"__srtEnd{ctx.Names.NextSort()}");
 
     /// <summary>MERGE (ISO §2023:14.9.24): obtain every USING file's records via the implicit OPEN INPUT / READ / CLOSE
     /// (GR7), k-way-merge the pre-sorted streams — equal keys keep USING-file order, all of one file before the
@@ -253,7 +253,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // rule is the same one: §2023:14.9.33.4 GR2a.1 makes the applicable statement of a condition raised
             // inside an implicit transfer the MERGE itself, so a RESUME AT NEXT STATEMENT leaves the whole
             // statement here rather than falling into the next USING stream.
-            if (tx.Terminable) w.Line($"{tx.EndLabel}: ;");
+            if (tx.Terminable) w.Line($"{tx.EndLabel.Name}: ;");
         }
     }
 
@@ -518,9 +518,10 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     /// <summary>One SORT/MERGE statement's implicit-transfer emission state: the statement's end label (the
     /// landing of "the SORT/MERGE statement is terminated"), the verb, whether anything jumped to the label, and
     /// the current GIVING file's bypass label (MERGE GR12 a)).</summary>
-    private sealed class Transfer(string endLabel, bool merge)
+    private sealed class Transfer(LabelRef endLabel, bool merge)
     {
-        public string EndLabel { get; } = endLabel;
+        /// <summary>The end label: a node label the input-output hook's RESUME arm jumps to (<see cref="SequentialIoEmitter.EmitUseHook"/>), written here by its name.</summary>
+        public LabelRef EndLabel { get; } = endLabel;
         public bool Merge { get; } = merge;
         public bool Terminable { get; set; }
         public string? BypassLabel { get; set; }
@@ -643,11 +644,12 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         bool successArm = false)
     {
         // A successful statement's hook has no disposition to turn on its completion: nothing is disposed of.
-        string? used = !successArm && RuleFor(tx.Merge, io, ctx.Data.DialectLevel).NeedsCompletion ? $"__sru{ctx.Names.NextSort()}" : null;
+        Local? used = !successArm && RuleFor(tx.Merge, io, ctx.Data.DialectLevel).NeedsCompletion
+            ? ctx.NodeBuilder.NewLocal($"__sru{ctx.Names.NextSort()}", new PrimitiveType(Primitive.Boolean)) : null;
         var hook = seqIo.EmitUseHook(file, "SORT/MERGE", atEndHandled: atEndHandled, notNormalLabel: tx.EndLabel,
-            sortMergeTransfer: true, verbDisposes: EcEmitter.SortMergeDisposesFatalConditions(ctx.Data.DialectLevel), useCompletedVar: used, successArm: successArm);
+            sortMergeTransfer: true, verbDisposes: EcEmitter.SortMergeDisposesFatalConditions(ctx.Data.DialectLevel), useCompleted: used, successArm: successArm);
         tx.Terminable |= hook.Terminable;
-        return new TransferHook(used, hook.Uncovered);
+        return new TransferHook(used?.Name, hook.Uncovered);
     }
 
     /// <summary>⛔ A SUCCESSFUL as-if READ / WRITE'S FILE STATUS STORE AND EC HOOK: the status the
@@ -702,7 +704,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         {
             switch (d)
             {
-                case Disposition.Terminate: tx.Terminable = true; return $"goto {tx.EndLabel};";
+                case Disposition.Terminate: tx.Terminable = true; return $"goto {tx.EndLabel.Name};";
                 case Disposition.Bypass: tx.Bypassed = true; return $"goto {tx.BypassLabel ?? throw new InvalidOperationException("bypass outside a GIVING file")};";
                 default: return "";
             }
