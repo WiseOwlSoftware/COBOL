@@ -581,12 +581,15 @@ internal static class PlaceRenderer
 
     /// <summary>⛔ TEMPORARY INTEROP, DELETED AT THE SWITCHOVER (kb/Work PB7251): the node <paramref name="build"/> makes over the unit's place tree, as a hole of the text a caller
     /// that still composes C# splices it into.</summary>
-    internal static string Hole(Func<PlaceTree, EmitNode> build)
+    internal static string Hole(Func<PlaceTree, EmitNode> build) => Hole((TreeEmission tree) => build(tree.Places));
+
+    /// <summary><see cref="Hole(Func{PlaceTree, EmitNode})"/> for a builder that needs the unit's whole tree (its builder as well as its places).</summary>
+    internal static string Hole(Func<TreeEmission, EmitNode> build)
     {
         var tree = TreeOf();
         using var scope = tree.Builder.Family(EmitFamily.PlaceAccess);
         using var textLocals = tree.Places.AdoptTextLocals();
-        return EmitHole.Text(build(tree.Places));
+        return EmitHole.Text(build(tree));
     }
 
     private static TreeEmission TreeOf() =>

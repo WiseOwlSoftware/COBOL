@@ -71,7 +71,7 @@ internal static partial class BooleanRenderer
         // pass the test, but arm-specific cleverness here is exactly the shape that left rule 2 unwired.
         public EmitExpr Visit(BoundBoolRef n)
         {
-            EmitExpr read = ConditionDoors.BooleanItemRead(n.Place);
+            EmitExpr read = ConditionDoors.BooleanItemRead(num, n.Place);
             return Item(sending.FixedPointChecked() ? B.Call(RuntimeRefs.CobolBool.Sending, null, read) : read);
         }
 

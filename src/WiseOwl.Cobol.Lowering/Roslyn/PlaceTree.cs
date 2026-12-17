@@ -174,11 +174,12 @@ internal sealed partial class PlaceTree
         : _b.LocalAt(Local(identity));
 
     /// <summary>The type of a position variable a caller that still composes C# declared itself (<see cref="AdoptTextLocals"/>): the backend's own loop counter is an <c>int</c>
-    /// (<see cref="CSharpLocal"/>: a leaf, sort or recreation loop), a table(ALL) enumeration's index vector a <c>long[]</c>. Null for every other local, which no text declares
-    /// for a place this tree builds.</summary>
+    /// (<see cref="CSharpLocal"/>: a leaf, sort or recreation loop), a table(ALL) enumeration's index vector a <c>long[]</c>, a report VARYING counter the <c>Int128</c> the text declares for
+    /// §2023:13.18.64.4 GR1's temporary integer data item (<c>ReportWriterEmitter.EmitVaryingCounters</c>). Null for every other local, which no text declares for a place this tree builds.</summary>
     private static EmitType? TextVariableType(MethodLocal identity) => identity switch
     {
         CSharpLocal => Int,
+        StatementLocal { Role: StatementLocalRole.ReportVaryingCounter } => new PrimitiveType(Primitive.Int128),
         StatementLocal { Role: StatementLocalRole.TableAllIndices or StatementLocalRole.HeldTableAllIndices or StatementLocalRole.WholeTableIndices } => new ArrayType(Long),
         _ => null,
     };
@@ -714,13 +715,13 @@ internal sealed partial class PlaceTree
     /// <summary>A group operand's character image as seen in direction <paramref name="dir"/>: the current-extent slice when the occurs-depending group uses its current extent
     /// (<see cref="PlaceFacts.UsesCurrentExtent"/>), else the full (maximum) image.</summary>
     private EmitExpr GroupImageAs(Place group, AccessDir dir, string context, bool transfer) => group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir)
-        ? _b.Call(RuntimeRefs.String.Substring, GroupImage(o.Inner, transfer, context), _b.Constant(Int, 0), CurrentChars(o))
+        ? _b.Call(RuntimeRefs.String.Substring_Int32_Int32, GroupImage(o.Inner, transfer, context), _b.Constant(Int, 0), CurrentChars(o))
         : GroupImage(group, transfer, context);
 
     /// <summary>⛔ THE ONE READER OF A BIT OR NATIONAL GROUP'S VALUE: its positions (<see cref="GroupPositions"/>), cut to §2023:13.18.38.4 GR8's current extent in direction
     /// <paramref name="dir"/> when an occurs-depending table lies beneath it.</summary>
     private EmitExpr ElementaryAs(Place group, AccessDir dir) => group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir)
-        ? _b.Call(RuntimeRefs.String.Substring, GroupPositions(o.Inner, AccessDir.Sending), _b.Constant(Int, 0), CurrentPositions(o))
+        ? _b.Call(RuntimeRefs.String.Substring_Int32_Int32, GroupPositions(o.Inner, AccessDir.Sending), _b.Constant(Int, 0), CurrentPositions(o))
         : GroupPositions(group, AccessDir.Sending);
 
     /// <summary>The positions a bit or national group holds: a REDEFINES view's window read (its coding is the value alphabet), else the struct's generated <c>AsBits()</c> or

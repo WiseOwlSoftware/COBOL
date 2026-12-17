@@ -48,10 +48,10 @@ internal sealed class ProgramClassEmitter
         // The program's facts are built once, here, as the root of its unit's emission context: a containing
         // program with USE … GLOBAL declaratives makes this unit's I-O hooks walk outward on a no-local-match (ISO §2023:14.9.49.4 GR4b),
         // through the containing program's class.
-        _owner.BeginUnit(w, data, unit.Places, unit.Parent,
-            ElementEmissionScope.OfProgram(unit, unit.Places, outerGlobalUse: ChainHasGlobalUse(unit.Parent),
-                outerClass: unit.Parent is { } parent ? QualifiedClassName(parent) : null),
-            QualifiedClassName(unit), referenceBridges: ReferenceBridges(unit), cellBridges: CellBridges(unit));
+        var element = ElementEmissionScope.OfProgram(unit, unit.Places, outerGlobalUse: ChainHasGlobalUse(unit.Parent),
+            outerClass: unit.Parent is { } parent ? QualifiedClassName(parent) : null);
+        _owner.BeginUnit(w, data, unit.Places, unit.Parent, element, QualifiedClassName(unit), referenceBridges: ReferenceBridges(unit), cellBridges: CellBridges(unit),
+            classRegisters: element.DebugActive ? unit.Bound.DebugSubRegisters : null);
         var places = _owner.Current.Places;
 
         // Per-formal carrier shape, resolved once: a carrier-resident formal aliases per access; an AREA formal (a

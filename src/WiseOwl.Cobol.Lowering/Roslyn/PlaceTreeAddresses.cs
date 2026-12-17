@@ -13,9 +13,12 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 internal sealed partial class PlaceTree
 {
     /// <summary>A BASED item's data-address pointer (§2023:8.6.5), the <c>ManagedPointer</c> field of the program class its binder named, as the place an ALLOCATE or a SET … ADDRESS OF
-    /// assigns (§2023:14.9.3.4 GR3, §2023:14.9.39.4 GR13). A field no BASED item of the unit declares is refused (<see cref="UnbuiltPlaceException"/>).</summary>
+    /// assigns (§2023:14.9.3.4 GR3, §2023:14.9.39.4 GR13). The pointer of a containing program's GLOBAL BASED item or GLOBAL area formal is the contained class's bridge over the
+    /// container's field (§2023:13.18.27.4 GR2: the storage stays the containing program's), read as <see cref="Member"/> reads every bridge. A field neither the unit declares nor a
+    /// bridge aliases is refused (<see cref="UnbuiltPlaceException"/>).</summary>
     public EmitPlace PointerFieldPlace(string field)
     {
+        if (_referenceBridges.Contains(field)) return Bridge(field, RuntimeRefs.Types.ManagedPointer, isStatic: false);
         bool isStatic = _pointerFields.TryGetValue(field, out bool declaredStatic) ? declaredStatic
             : throw Unbuilt($"the data-address pointer {field}, which no BASED item of the unit's class declares");
         return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, field, RuntimeRefs.Types.ManagedPointer, isStatic));

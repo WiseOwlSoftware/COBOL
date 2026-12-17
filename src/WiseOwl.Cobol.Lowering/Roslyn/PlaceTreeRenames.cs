@@ -26,7 +26,7 @@ internal sealed partial class PlaceTree
         for (int i = 0; i < alias.Leaves.Count; i++)
         {
             int width = alias.Widths[i];   // a partial part's width is its slice, not the item's
-            statements.Add(Write(alias.Leaves[i], _b.Call(RuntimeRefs.String.Substring, _b.Load(_b.LocalAt(span)), _b.Constant(Int, offset), _b.Constant(Int, width))));
+            statements.Add(Write(alias.Leaves[i], _b.Call(RuntimeRefs.String.Substring_Int32_Int32, _b.Load(_b.LocalAt(span)), _b.Constant(Int, offset), _b.Constant(Int, width))));
             offset = RecordLayout.Advance(offset, width);
         }
         return _b.Block([.. statements]);

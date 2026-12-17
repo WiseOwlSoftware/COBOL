@@ -139,7 +139,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     {
         if (file.AssignUsingItem is { } item && places.OccurrenceOf(item, file.AssignUsingSubscripts) is { } p)
             // the item's characters (an elementary alphanumeric leaf's carrier, an alphanumeric group's image): the one operand-to-characters reader
-            return (new CharacterOperands(ctx, num).Of(new BoundFieldOperand(p)), true);
+            return (new OperandCharacters(num).AsString(new BoundFieldOperand(p)), true);
         return (b.Constant(Str, file.AssignTarget), false);
     }
 

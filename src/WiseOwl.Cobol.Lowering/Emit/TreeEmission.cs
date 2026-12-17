@@ -62,10 +62,14 @@ internal sealed class TreeEmission
     /// declares outside the storage forest, each SUM entry's (§2023:13.18.54.4 GR1) and PAGE-COUNTER's (§2023:8.4.3.15.4 GR1), are fields of the class of the program whose RD
     /// declares the report (<c>ReportWriterEmitter.EmitReportMembers</c>), a GLOBAL report's those of its container's.</summary>
     /// <param name="containers">The unit's containing programs' data, nearest first, each with its class's qualified name.</param>
-    public static IReadOnlyDictionary<string, string> ProfileOwners(DataBindResult data, string selfType, IEnumerable<(DataBindResult Data, string Class)> containers)
+    /// <param name="classRegisters">The registers the unit's class declares outside its data: the 1985 DEBUG-SUB-1, DEBUG-SUB-2 and DEBUG-SUB-3 of a debug-active program
+    /// (§1985:XV.3.2.4 GR10; <c>DispatchEmitter.DebugFields</c>), whose profiles are fields of the class.</param>
+    public static IReadOnlyDictionary<string, string> ProfileOwners(DataBindResult data, string selfType, IEnumerable<(DataBindResult Data, string Class)> containers,
+        IEnumerable<DataItem> classRegisters)
     {
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var item in RecordStructEmitter.ProfiledItems(data)) owners[item.ProfileName] = selfType;
+        foreach (var register in classRegisters) owners[register.ProfileName] = selfType;
         foreach (var register in ReportRegisters(data, globalOnly: false)) owners[register.ProfileName] = selfType;
         foreach (var (containerData, containerClass) in containers)
         {

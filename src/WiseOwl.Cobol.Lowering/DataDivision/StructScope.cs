@@ -66,7 +66,7 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
     public EmitExpr Concat(IReadOnlyList<EmitExpr> parts) => SeedNodes.Concat(b, parts);
 
     /// <summary><c>s.Substring(start, length)</c>.</summary>
-    public EmitExpr Substring(EmitExpr s, EmitExpr start, EmitExpr length) => b.Call(RuntimeRefs.String.Substring, s, start, length);
+    public EmitExpr Substring(EmitExpr s, EmitExpr start, EmitExpr length) => b.Call(RuntimeRefs.String.Substring_Int32_Int32, s, start, length);
 
     /// <summary><c>left + right</c>.</summary>
     public EmitExpr Add(EmitExpr left, EmitExpr right) => b.Binary(BinaryOp.Add, left, right);

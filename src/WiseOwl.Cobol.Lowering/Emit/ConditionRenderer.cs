@@ -430,7 +430,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // operand converts to national by the D-N4 Latin-1 identity (§2023:8.8.4.2.6).
         if (cmp is CollatingClass.National)
             return K.Against0(r.Op, K.Compare(ConditionDoors.OperandString(r.Left, num, deSign: true), ConditionDoors.OperandString(r.Right, num, deSign: true), NationalWeights));
-        if (OperandText.IsString(r.Left) || OperandText.IsString(r.Right))
+        if (OperandCharacters.IsString(r.Left) || OperandCharacters.IsString(r.Right))
         {
             // An ALPHANUMERIC comparison (§2023:8.8.4.2.7) under the alphanumeric program collating sequence. `cmp` is
             // necessarily Alphanumeric here — an IsString operand's category is never Numeric, so ForComparison's
@@ -562,7 +562,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // class, so the numeric operand participates via its character image, at its own width).
         static bool NonNumericFig(BoundOperand o) => o is BoundFigurative { Kind: not 'Z' } or BoundAllLiteral;
         BoundOperand anchor = IsFig(r.Left) ? r.Right : r.Left;
-        if (IsFig(anchor) || OperandText.IsString(anchor) || NonNumericFig(r.Left) || NonNumericFig(r.Right))
+        if (IsFig(anchor) || OperandCharacters.IsString(anchor) || NonNumericFig(r.Left) || NonNumericFig(r.Right))
         {
             // ⛔ ONE COMPARISON-CLASS DECISION, MADE FROM BOTH OPERANDS, SHARED WITH THE NON-FIGURATIVE LEG
             // (see RelationalNode's caller — the same call). Deriving the pair's class
@@ -710,7 +710,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     {
         BoundBoolOperand b => BooleanRenderer.Node(b.Expr, num),
         // A bit GROUP's boolean value is its bit string (AsBits — OperandText's as-if arm), not the struct.
-        BoundFieldOperand f => ConditionDoors.BooleanItemRead(f.Place),
+        BoundFieldOperand f => ConditionDoors.BooleanItemRead(num, f.Place),
         BoundStringLiteral { Category: PicCategory.Boolean } s => K.S(s.Value),
         BoundFigurative { Kind: 'Z' } => K.S("0"),
         // A boolean-result function reference — its '0'/'1' image through the ONE string channel.

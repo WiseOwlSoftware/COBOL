@@ -47,6 +47,8 @@ instance [System.Runtime]System.String::.ctor(char[])void
 instance [System.Runtime]System.String::.ctor(char[],i4,i4)void
 instance [System.Runtime]System.String::CopyTo(~[System.Runtime]System.Span`1<char>)void
 instance [System.Runtime]System.String::Substring(i4,i4)string
+# an INSPECT operand's characters past a leading P's zeros (OperandCharacters.AsItemCharacters)
+instance [System.Runtime]System.String::Substring(i4)string
 instance [System.Runtime]System.String::ToCharArray()char[]
 instance [System.Runtime]System.Text.StringBuilder::.ctor(i4)void
 instance [System.Runtime]System.Text.StringBuilder::Append(char[])[System.Runtime]System.Text.StringBuilder

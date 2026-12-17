@@ -133,7 +133,7 @@ internal static class CilRefusalWitnesses
             END PROGRAM SUBF.
             END PROGRAM CALLFORMALS.
         
-            """), "CALL USING BY REFERENCE and BY CONTENT, and the activated program's formals and RETURNING item", InterProgramCommunication, StringHandling, Display, Unconverted),
+            """), "CALL USING BY REFERENCE and BY CONTENT, and the activated program's formals and RETURNING item", InterProgramCommunication, Unconverted),
         R("rset", 2023, Program("RSET", "", "    SET SW1 TO ON.",
             "ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    SWITCH-1 IS SW1 ON STATUS IS SW1-ON."),
             "SET of a switch"),

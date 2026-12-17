@@ -11,10 +11,10 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
 /// <summary>The STRING / UNSTRING verb emitter: both statements as emit-tree nodes of the <see cref="EmitFamily.StringHandling"/> family (DESIGN-emit-tree.md section 4), built from
-/// <see cref="CharacterOperands"/> for every operand, <see cref="PlaceTree"/> for every store and <c>RuntimeRefs</c> for every runtime call. A phrase body, an implicit MOVE or a
+/// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.43.4 GR3a, §2023:14.9.48.4 GR11), <see cref="PlaceTree"/> for every store and <c>RuntimeRefs</c> for every runtime call. A phrase body, an implicit MOVE or a
 /// numeric store another emitter writes enters through <see cref="StatementDoor"/> and <see cref="StringHandlingDoors"/> until that emitter converts.</summary>
 internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, EcEmitter ec, MoveEmitter move,
-    ReceiverBracketEmitter brackets, IStatementSink statements, CharacterOperands chars)
+    ReceiverBracketEmitter brackets, IStatementSink statements, OperandCharacters chars)
 {
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Char = new(Primitive.Char);
@@ -40,7 +40,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     public void EmitString(BoundStringStmt s)
     {
         var w = ctx.Writer;
-        var b = chars.Builder;
+        var b = ctx.NodeBuilder;
         using var family = b.Family(EmitFamily.StringHandling);
         // ⛔ The same identification for an object-property identifier-3 / identifier-4 — its object and,
         // for the read pointer, its GET — before the first operation; each SET follows that receiver's own store.
@@ -173,7 +173,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     }
 
     /// <summary>One sending operand's or delimiter's characters for <c>StringTransfer</c>: its ONE rendering
-    /// (<see cref="CharacterOperands.Of"/>, in the receiver's character category). Every operand is read once, in statement
+    /// (<see cref="OperandCharacters.AsString"/>, in the receiver's character category). Every operand is read once, in statement
     /// order (<see cref="ReadInOrder"/>, §2023:14.6.4 7). A DATA-ITEM reference of a later sending that can occupy
     /// identifier-3's storage (<see cref="ReadsStorageOf"/>) adds its (local, rendering) pair to <paramref name="rereads"/>,
     /// which the emitter assigns again when the operand's own transfer begins (D-STR1, D-STR2). A FUNCTION never does
@@ -183,7 +183,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// arguments are, FUNCTION RANDOM and a user-defined function included.</summary>
     private EmitExpr ReadOperand(EmitBuilder b, BoundOperand operand, string name, BoundStringStmt s, bool first, List<(Local Local, EmitExpr Read)> rereads)
     {
-        var read = chars.Of(operand, category: s.CharacterCategory);
+        var read = chars.AsString(operand, category: s.CharacterCategory);
         var value = ReadInOrder(b, operand, read, name, out var local);
         if (!first && ReadsStorageOf(operand, s.Into) && local is not null) rereads.Add((local, read));
         return value;
@@ -223,7 +223,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     public void EmitUnstring(BoundUnstringStmt s)
     {
         var w = ctx.Writer;
-        var b = chars.Builder;
+        var b = ctx.NodeBuilder;
         using var family = b.Family(EmitFamily.StringHandling);
         // ⛔ §2023:14.6.4 GR7 — every identifier of the statement is identified ONCE, left to right, as its first operation:
         // §2023:14.9.48.4 states no other timing, so `UNSTRING S INTO I UE(I)` stores into UE(1), the
@@ -398,11 +398,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
 
     /// <summary>The sender's character image (GR11 — a field's raw image; DA4: an operand, which may be a function).
     /// The ONE rendering of identifier-1, used at initiation and at every re-read.</summary>
-    private EmitExpr SenderText(BoundUnstringStmt s) => chars.Of(s.Source);
+    private EmitExpr SenderText(BoundUnstringStmt s) => chars.AsString(s.Source);
 
     /// <summary>One delimiter's value (GR7 / GR9 / GR10): a figurative takes the program collating sequence of
     /// identifier-1's category (§2023:8.3.3.6.4 GR6). The ONE rendering, as <see cref="SenderText"/>.</summary>
-    private EmitExpr DelimiterText(BoundUnstringStmt s, BoundUnstringDelimiter d) => chars.Of(d.Value, category: s.CharacterCategory);
+    private EmitExpr DelimiterText(BoundUnstringStmt s, BoundUnstringDelimiter d) => chars.AsString(d.Value, category: s.CharacterCategory);
 
     /// <summary>⛔ WHICH OPERANDS OF AN UNSTRING ARE READ AGAIN WHILE IT RUNS (kb/Work PB1907; ISO §2023:14.9.48.4 GR18,
     /// Annex A.2 item 61; docs/CONFORMANCE.md D-UNS1 and D-UNS2). The standard leaves an UNSTRING whose identifier-1,
@@ -487,7 +487,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// a group holding an OCCURS DEPENDING ON table whose object lies inside the group is a receiving item of its MAXIMUM
     /// length, so the image read here is as long as the one <see cref="WriteImage"/> stores.</summary>
     private EmitExpr ReadReceiverImage(EmitBuilder b, Place p) =>
-        p is OdoGroupPlace ? StringHandlingDoors.ReceivingGroupValue(b, p) : chars.Of(new BoundFieldOperand(p));
+        p is OdoGroupPlace ? StringHandlingDoors.ReceivingGroupValue(b, p) : chars.AsString(new BoundFieldOperand(p));
 
     /// <summary>Store the character <paramref name="image"/> into the conceptual dynamic-length item <paramref name="p"/> (<c>ReceivingStore.Characters</c>: a dynamic-length
     /// receiver replaces its content, truncating on the right at its maximum size and padding nothing, §2023:8.5.1.10.4).</summary>

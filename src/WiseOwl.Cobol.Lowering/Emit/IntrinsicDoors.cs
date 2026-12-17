@@ -27,16 +27,16 @@ internal static class IntrinsicDoors
     }
 
     /// <summary>An operand's characters as a transfer reads them (<see cref="OperandText.AsTransferString"/>): a data item, group or reference-modified slice.</summary>
-    public static EmitExpr TransferString(BoundOperand n, NumericRenderer num) => Text(OperandText.AsTransferString(n, num, "intrinsic function argument"), Str);
+    public static EmitExpr TransferString(BoundOperand n, NumericRenderer num) => new OperandCharacters(num).AsTransferString(n, "intrinsic function argument");
 
     /// <summary>An operand's characters as a transfer reads them, under the context the diagnostics name.</summary>
-    public static EmitExpr TransferString(BoundOperand n, NumericRenderer num, string context) => Text(OperandText.AsTransferString(n, num, context), Str);
+    public static EmitExpr TransferString(BoundOperand n, NumericRenderer num, string context) => new OperandCharacters(num).AsTransferString(n, context);
 
     /// <summary>A reference-modified function result's slice, for a unit with no place tree (<c>RuntimeApi.StrRefMod</c>).</summary>
     public static EmitExpr RefMod(EmitExpr value, RefModSpec rm) => Text(RuntimeApi.StrRefMod(EmitHole.Text(value), rm), Str);
 
     /// <summary>An operand's characters (<see cref="OperandText.AsString"/>): a figurative, an ALL literal, a numeric function's image, a counter register, a compound expression.</summary>
-    public static EmitExpr String(BoundOperand n, NumericRenderer num) => Text(OperandText.AsString(n, num), Str);
+    public static EmitExpr String(BoundOperand n, NumericRenderer num) => new OperandCharacters(num).AsString(n);
 
     /// <summary>A boolean expression's '0'/'1' image (<see cref="BooleanRenderer.Render"/>).</summary>
     public static EmitExpr Boolean(BoundBoolExpr e, NumericRenderer num) => Text(BooleanRenderer.Render(e, num), Str);
