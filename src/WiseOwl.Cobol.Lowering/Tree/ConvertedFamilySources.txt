@@ -114,6 +114,9 @@ src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.De
 src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.PendingName
 src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.EmitHoists
 src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs
+src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs
+src/WiseOwl.Cobol.Lowering/Emit/CharacterOperands.cs
 src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs
 src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs
 src/WiseOwl.Cobol.Lowering/Emit/ConditionNodes.cs

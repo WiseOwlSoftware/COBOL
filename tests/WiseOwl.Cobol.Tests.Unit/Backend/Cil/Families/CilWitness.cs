@@ -165,6 +165,10 @@ internal sealed record CilWitnessProgram(string Name, int Edition, string Source
     /// witness whose list empties joins every test of <see cref="CilWitnesses.Admitted"/>. Empty for a witness the IL printer takes.</summary>
     public IReadOnlyList<EmitFamily> Pending { get; init; } = [];
 
+    /// <summary>True when the program states an imperative statement inside another statement's phrase (ON OVERFLOW's DISPLAY): the nested statement has its own
+    /// sequence point, so <see cref="CilPdbTests"/>'s one-point-per-top-level-statement counts do not apply to it.</summary>
+    public bool NestedStatements { get; init; }
+
     /// <summary>A program the C# back end compiles into the witness's directory before the witness, so the witness's
     /// external repository holds its module; null for none.</summary>
     public string? Repository { get; init; }

@@ -102,7 +102,7 @@ internal static class DisplayNodes
     /// its storage image, a bit group its boolean positions, a national group its national positions (§2023:13.18.29.4 GR1b, GR2b and GR3). An occurs-depending group sends
     /// its current extent (§2023:13.18.38.4 GR8), a bit or national one in its value's positions. Null for a group the place tree refuses (a view, an alias, a variable-length
     /// group in a storage cell, a group with no image: the loud Tier-C island).</summary>
-    private static EmitExpr? Group(PlaceTree places, Place group)
+    internal static EmitExpr? Group(PlaceTree places, Place group)
     {
         if (PlaceRenderer.IsVarGroupOperand(group)) return PlaceTree.TryBuild(() => places.CurrentImage(group, transfer: true), out var current) ? current : null;
         bool transferOnly = group is { ImageCapable: false, TransferImageCapable: true };
@@ -120,7 +120,7 @@ internal static class DisplayNodes
     }
 
     /// <summary>An elementary data item's characters (<c>OperandText.FieldAsString</c>'s arms for an item held in its own carrier), or null.</summary>
-    private static EmitExpr? Item(EmitBuilder b, PlaceTree places, Place place, NumericDisplayForm form, bool comma)
+    internal static EmitExpr? Item(EmitBuilder b, PlaceTree places, Place place, NumericDisplayForm form, bool comma)
     {
         var item = place.Item;
         if (item is not { IsGroup: false, StoreAsImage: false, FunctionValueSeparator: null, Pic: { } pic } || !places.TryRead(place, out var read)) return null;

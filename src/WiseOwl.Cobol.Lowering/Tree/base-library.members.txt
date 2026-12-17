@@ -104,3 +104,6 @@ static [System.Runtime]System.Int128::op_GreaterThanOrEqual(~[System.Runtime]Sys
 static [System.Runtime]System.Int128::Sign(~[System.Runtime]System.Int128)i4
 static [System.Runtime]System.Double::IsNegative(r8)bool
 static [System.Runtime]System.Object::ReferenceEquals(object,object)bool
+#
+# STRING and UNSTRING (Verbs/StringEmitter.cs): a dynamic-length STRING receiver's working image is its content padded to the maximum size (D-DL2).
+instance [System.Runtime]System.String::PadRight(i4)string

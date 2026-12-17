@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 public sealed class CilPdbTests
 {
     /// <summary>The accepted witnesses, by name.</summary>
-    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
+    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Where(w => !w.NestedStatements).Select(w => w.Name)];
 
     /// <summary>A visible sequence point, by its document's name and its span.</summary>
     internal readonly record struct Point(string Document, int Line, int Column, int EndLine, int EndColumn)
