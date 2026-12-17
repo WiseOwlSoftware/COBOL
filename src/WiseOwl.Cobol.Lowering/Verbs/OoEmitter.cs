@@ -764,7 +764,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
         // A class half is a source element of its own: its facts are built once, as the root of its unit's
         // emission context, so nothing of the program or class half emitted before it is in force here.
-        program.BeginUnit(w, data, places, container: null, ElementEmissionScope.OfClassHalf(bound), unitType: csName);
+        program.BeginUnit(w, data, places, container: null, ElementEmissionScope.OfClassHalf(bound), selfType: csName);
         dispatch.BeforeReportingSelectors.Clear();   // no GR4 report selector crosses into a class unit
 
         foreach (string attribute in typeAttributes)
@@ -802,7 +802,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // own facts (ElementEmissionScope.OfClassMembers). Byte-identical when no method has F3 (HasF3Perform false ⇒ flag false).
             using (Ctx.EnterElement(Ctx.Element.OfClassMembers(bound, roster)))
             {
-                if (bound.Ec is { HasIoChecked: true }) U.Ec.EmitIoCheckEc([], w, asLocal: false);
+                if (bound.Ec is { HasIoChecked: true } && U.Ec.EmitIoCheckEc([], w, asLocal: false) is { } ioCheck) w.Member(ioCheck);
                 if (bound.Ec is { HasF3Perform: true }) U.Ec.EmitEcPerformMember(w);   // the raise-site funnel, once per class (§9.10.1-C1)
             }
             if (bound.Paragraphs.Count > 0)
@@ -1420,8 +1420,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // statements still write as text stands in it as runs of that text: the per-activation data-pointer seeds and their restore, the storage of the
             // activation (its formals' adaptation and its locals), the dispatcher with its selection machinery (DispatchEmitter.EmitDispatchMethod), the copy-out
             // and the RETURNING delivery.
-            var b = new EmitBuilder();
-            Ctx.MethodBuilder = b;
+            var b = Ctx.Tree!.Builder;
             using var family = b.Family(EmitFamily.ObjectOrientedStatements);
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             // ⛔ THE METHOD IS ITS OWN SOURCE ELEMENT: its declaratives, handlers,

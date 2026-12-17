@@ -40,7 +40,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
     private EmitBuilder? _own;
 
     /// <summary>The unit's builder; a unit with no emit tree (an object-oriented one) has this emitter's own, whose locals are numbered apart from every other thread's.</summary>
-    private EmitBuilder B => ctx.Tree?.Builder ?? ctx.MethodBuilder ?? (_own ??= new EmitBuilder());
+    private EmitBuilder B => ctx.Tree?.Builder ?? (_own ??= new EmitBuilder());
     private NumNodes K => new(B);
 
     private void Add(EmitStmt statement) => _run.Add(statement);

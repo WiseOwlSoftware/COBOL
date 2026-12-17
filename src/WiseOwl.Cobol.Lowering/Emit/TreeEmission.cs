@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
 /// ⛔ WHAT A UNIT NEEDS TO WRITE EMIT-TREE NODES (kb/Work PB6871, PB6838; DESIGN-emit-tree.md section 4): the unit's one <see cref="EmitBuilder"/> and the
-/// <see cref="PlaceTree"/> over it, made once per emitted program class by <c>ProgramEmitter.BeginUnit</c> and read by every converted family through
-/// <see cref="EmitContext.Tree"/>. A unit that stands in no program class (an OO class, an interface, a skeleton) has none, and a family that converts
-/// a store writes the text it always wrote there: <see cref="PlaceTree"/> names the program class its fields belong to, and those units have no such class.
+/// <see cref="PlaceTree"/> over it, made once per emitted program class and per OO class half (a class's object half and its factory half, each its own type) by
+/// <c>ProgramEmitter.BeginUnit</c> and read by every converted family through <see cref="EmitContext.Tree"/>. A unit that holds no statement (an interface, a skeleton) has none:
+/// <see cref="PlaceTree"/> names the class its fields belong to, and those units have no such class.
 /// </summary>
 internal sealed class TreeEmission
 {
@@ -25,7 +25,7 @@ internal sealed class TreeEmission
         set => s_current.Value = value;
     }
 
-    /// <summary>The qualified name of the program class the unit's code stands in.</summary>
+    /// <summary>The qualified name of the class the unit's code stands in.</summary>
     public string SelfType { get; }
 
     /// <summary>The unit's builder: it allocates the unit's locals, labels and environments and stamps each node's family.</summary>
