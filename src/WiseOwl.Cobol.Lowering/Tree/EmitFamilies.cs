@@ -132,7 +132,7 @@ public static class EmitFamilies
              typeof(BoundSetPointerUpDown), typeof(BoundAllocate), typeof(BoundFree)],
             S("Verbs/PtrEmitter.cs")),
         Row(EmitFamily.StringHandling, "the INSPECT, STRING and UNSTRING statements",
-            [typeof(BoundInspect), typeof(BoundStringStmt), typeof(BoundUnstringStmt), typeof(BoundIdentify)], S("Verbs/InspectEmitter.cs"), S("Verbs/StringEmitter.cs")),
+            [typeof(BoundInspect), typeof(BoundStringStmt), typeof(BoundUnstringStmt), typeof(BoundIdentify)], S("Verbs/InspectEmitter.cs"), S("Verbs/StringEmitter.cs"), S("Emit/CharacterOperands.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.InitializeAndValidate, "the INITIALIZE and VALIDATE statements",
             [typeof(BoundInitialize), typeof(BoundValidate)], S("Verbs/InitializeEmitter.cs"), S("Verbs/ValidateEmitter.cs")),
         Row(EmitFamily.FileInputOutput, "the input-output statements",
@@ -197,6 +197,7 @@ public static class EmitFamilies
         .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "ElementMovesText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
             "EmitGroupMove", "VariableLengthGroupMove"),
         .. M("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter", "DeferredText", "HoistText"),
+        S("Verbs/StringHandlingDoors.cs"), S("Emit/CharacterOperandDoors.cs"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

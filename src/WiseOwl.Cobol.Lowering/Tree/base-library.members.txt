@@ -84,3 +84,6 @@ static [System.Runtime]System.Int128::op_UnaryNegation(~[System.Runtime]System.I
 static [System.Runtime]System.UInt128::Parse(string)~[System.Runtime]System.UInt128
 # A precision argument the runtime takes as int? (CobolExact.From, FromWide, FromDec) is the nullable's constructor of the value (Emit/NumNodes.cs).
 instance [System.Runtime]System.Nullable`1::.ctor(!0)void
+#
+# STRING and UNSTRING (Verbs/StringEmitter.cs): a dynamic-length STRING receiver's working image is its content padded to the maximum size (D-DL2).
+instance [System.Runtime]System.String::PadRight(i4)string
