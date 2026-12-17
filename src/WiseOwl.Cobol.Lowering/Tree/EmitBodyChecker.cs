@@ -43,7 +43,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly ImmutableArray<ParameterDecl> _parameters;
     private readonly EmitType? _returns;
     private readonly string? _lambdaReturn;                             // a lambda's: the canonical shape of its delegate's Invoke return (B4), null when the delegate is unknown
-    private readonly bool _open;                                        // a fragment of an unconverted body: names the surrounding text declares (locals, labels, this, parameters) are not known here
+    private readonly bool _open;                                        // a fragment of an unconverted body: names the surrounding text or node declares (locals, labels, this, parameters, closure environments) are not known here
 
     private readonly HashSet<int> _declared = [];                       // every local declared so far in this body (a second declaration is a defect)
     private readonly List<HashSet<int>> _localScopes = [];              // the locals each open block declares, outermost first (a local ends with its block)
@@ -563,6 +563,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (place is CapturedPlace captured)
         {
             var type = place.Accept(this);
+            if (_open && !_environments.ContainsKey(captured.EnvironmentId)) return type;      // an environment of the body around the fragment, which assigned it
             if (reading && !_flow.Dead && !_flow.Assigned.Contains(captured.Variable.Id))
                 Report(place, _isLambda ? $"captured variable '{captured.Variable.Name}' is read by a lambda made before it is definitely assigned"
                     : $"captured variable '{captured.Variable.Name}' is read before it is definitely assigned");
@@ -642,7 +643,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(CapturedPlace n)
     {
-        if (!_environments.TryGetValue(n.EnvironmentId, out var environment)) Report(n, $"closure environment {n.EnvironmentId} is not in scope");
+        if (!_environments.TryGetValue(n.EnvironmentId, out var environment)) { if (!_open) Report(n, $"closure environment {n.EnvironmentId} is not in scope"); }   // open: the body around the fragment declares it
         else if (!environment.Fields.Any(f => f.Id == n.Variable.Id)) Report(n, $"closure environment {n.EnvironmentId} does not hold variable '{n.Variable.Name}'");
         return n.Type;
     }
@@ -1181,7 +1182,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Lambda n)
     {
-        if (n.EnvironmentId is { } id && !_environments.ContainsKey(id)) Report(n, $"closure environment {id} is not in scope");
+        if (n.EnvironmentId is { } id && !_environments.ContainsKey(id) && !_open) Report(n, $"closure environment {id} is not in scope");
         if (n.IsStatic && n.EnvironmentId is not null) Report(n, "a static lambda captures an environment");
         EmitDeclarationChecker.Parameters(_types, n.Parameters, _findings, _where + " (lambda)", ofLambda: true);
         // D12: a parameter array is a method's; a lambda's parameters are its delegate's Invoke parameters, which state none

@@ -240,15 +240,22 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     /// <summary>The argument texts of a call whose options are named (<see cref="CallStyle.NamedArguments"/>): every argument of a parameter not named there by position, then each
     /// named one in the order given, <c>name: value</c>, left out when it is a constant equal to its default.</summary>
-    private IEnumerable<string> NamedArguments(ImmutableArray<EmitExpr> args, MethodRef method, ImmutableArray<string> names)
+    private IEnumerable<string> NamedArguments(ImmutableArray<EmitExpr> args, MethodRef method, ImmutableArray<string> names) =>
+        NamedArguments(args, method.ParameterTypes, method.Defaults, method.Name, names);
+
+    /// <summary><see cref="NamedArguments(ImmutableArray{EmitExpr}, MethodRef, ImmutableArray{string})"/> for any member: <paramref name="member"/> names it in a refusal. A
+    /// <c>default(T)</c> of a value type is its parameter's default as a constant is.</summary>
+    private IEnumerable<string> NamedArguments(ImmutableArray<EmitExpr> args, ImmutableArray<EmitType> parameters, ImmutableArray<ParameterDefault> defaults, string member,
+        ImmutableArray<string> names)
     {
-        var options = names.Select(name => method.Defaults.SingleOrDefault(d => d.Name == name)
-            ?? throw new InvalidOperationException($"{method.Name} has no optional parameter '{name}' for its call to name (CallStyle.NamedArguments)")).ToList();
+        var options = names.Select(name => defaults.SingleOrDefault(d => d.Name == name)
+            ?? throw new InvalidOperationException($"{member} has no optional parameter '{name}' for its call to name (CallStyle.NamedArguments)")).ToList();
         int first = options.Min(o => o.Position);
         if (options.Count != args.Length - first || options.Any(o => o.Position >= args.Length))
-            throw new InvalidOperationException($"{method.Name}: CallStyle.NamedArguments names {options.Count} option(s), and they are not every parameter from position {first} of {args.Length}");
-        return args.Take(first).Select((a, i) => Argument(method.ParameterTypes[i], a))
-            .Concat(options.Where(o => !(args[o.Position] is Constant c && o.Matches(c.Value))).Select(o => $"{o.Name}: {Argument(method.ParameterTypes[o.Position], args[o.Position])}"));
+            throw new InvalidOperationException($"{member}: CallStyle.NamedArguments names {options.Count} option(s), and they are not every parameter from position {first} of {args.Length}");
+        static bool AtDefault(ParameterDefault option, EmitExpr arg) => arg is Constant c && option.Matches(c.Value) || arg is DefaultValue && option.Value is null;
+        return args.Take(first).Select((a, i) => Argument(parameters[i], a))
+            .Concat(options.Where(o => !AtDefault(o, args[o.Position])).Select(o => $"{o.Name}: {Argument(parameters[o.Position], args[o.Position])}"));
     }
 
     /// <summary>The argument texts of a call: the tree states every argument, and the C# leaves out each last one that is a constant equal to its parameter's default (what the
@@ -278,7 +285,12 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     private static string PropertyName(MethodRef accessor) =>
         accessor.Name.Length > 4 && accessor.Name.IndexOf('_') == 3 ? accessor.Name[4..] : throw new InvalidOperationException($"the accessor {accessor.Name} is no get_/set_ name");
 
-    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", Arguments(n.Args, n.Ctor.ParameterTypes, n.Ctor.Defaults, n.Ctor.IsParams))})";
+    string IEmitExprVisitor<string>.Visit(New n)
+    {
+        var named = CallStyle.NamedArguments(n.Ctor);
+        var args = named.IsEmpty ? Arguments(n.Args, n.Ctor.ParameterTypes, n.Ctor.Defaults, n.Ctor.IsParams) : NamedArguments(n.Args, n.Ctor.ParameterTypes, n.Ctor.Defaults, "new " + CSharpTypeText.Of(n.Ctor.DeclaringType), named);
+        return $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", args)})";
+    }
 
     string IEmitExprVisitor<string>.Visit(NewArray n) => $"new {CSharpTypeText.Of(n.Element)}[{Print(n.Length)}]";
 

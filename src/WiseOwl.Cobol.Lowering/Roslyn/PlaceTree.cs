@@ -70,6 +70,7 @@ internal sealed partial class PlaceTree
     private readonly ImmutableArray<ModuleType> _containers;
     private readonly IReadOnlyDictionary<string, bool> _pointerFields;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
+    private readonly Dictionary<Local, int> _captures = [];
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="isStaticMember"/> answers whether a member of the
     /// class is static: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, a static ADDRESS-OF cell, a BASED bridge's address, an index cell). <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
@@ -105,6 +106,14 @@ internal sealed partial class PlaceTree
 
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when the text declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
+
+    /// <summary>Declare that <paramref name="local"/> is a captured variable of the closure environment <paramref name="environment"/> (<see cref="EmitBuilder.DisplayClass"/>): every place and
+    /// position that names it, inside a lambda of that environment or beside one, is reached through the environment (<see cref="CapturedPlace"/>), as a variable a closure captures is
+    /// reached in C# and IL alike. A statement that aliases its identified operands for an activation's duration (a CALL's accessor carriers, ISO §2023:14.2.3 GR8) captures them.</summary>
+    public void Capture(Local local, int environment) => _captures[local] = environment;
+
+    /// <summary>The capture frame open around the statement being emitted (<see cref="PlaceIdentification.InCaptureFrame"/>), or null.</summary>
+    public PlaceIdentification.CaptureFrame? Frame { get; set; }
 
     /// <summary>The value of <paramref name="p"/>: <c>PlaceRenderer.Read</c> of an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>), and of
     /// a REDEFINES view whose window is the byte window (a <see cref="RedefViewPlace"/> of no <see cref="RedefViewPlace.Coding"/>) or a bit, national or dynamic-length slot window
@@ -350,7 +359,7 @@ internal sealed partial class PlaceTree
         RootSegment { Guard: { } guard } root => Guarded(root, guard),
         RootFieldSegment root => RootField(root),
         // A cell identified again at a store (DebugTriggerIdentification): the cell read through its root, assigned into the local its freeze declared, is the value walked on.
-        LocalRootSegment { Local: IdentifyingCell cell } => new Access(null, _b.Store(_b.LocalAt(Local(cell.Into)), RootStorage(cell.Root)), null, segment.Type),
+        LocalRootSegment { Local: IdentifyingCell cell } => new Access(null, _b.Store(LocalPlace(Local(cell.Into)), RootStorage(cell.Root)), null, segment.Type),
         LocalRootSegment local => Placed(StorageOf(Local(local.Local)), segment),
         // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
         MemberSegment member => Placed(_b.FieldAt(_b.AddressOf(Place(at, "a member")),
@@ -478,7 +487,10 @@ internal sealed partial class PlaceTree
     };
 
     /// <summary>The storage a declared local stands for: the local itself, or for a <c>ref</c> local the place it refers to.</summary>
-    private EmitPlace StorageOf(Local local) => local.Type is ByRefType ? _b.DerefAt(_b.Load(_b.LocalAt(local))) : _b.LocalAt(local);
+    private EmitPlace StorageOf(Local local) => local.Type is ByRefType ? _b.DerefAt(_b.Load(LocalPlace(local))) : LocalPlace(local);
+
+    /// <summary>The variable <paramref name="local"/>: the captured variable of its closure environment (<see cref="Capture"/>), or the local itself.</summary>
+    private EmitPlace LocalPlace(Local local) => _captures.TryGetValue(local, out int environment) ? _b.Captured(environment, local) : _b.LocalAt(local);
 
     private Local Local(MethodLocal identity) =>
         _locals.TryGetValue(identity, out var local) ? local : throw Unbuilt($"the local {identity} that no family declared (PlaceTree.Declare)");
@@ -816,7 +828,7 @@ internal sealed partial class PlaceTree
         PositionIndexCell ix => IndexCell(ix.Cell),
         PositionItemRead r => PositionOfItem(Value(Walk(r.Path, AccessDir.Sending)), r.Item, r.Form),
         PositionLocal l => LocalPosition(l),
-        PositionLocalElement e => _b.Load(_b.ElementAt(_b.Load(_b.LocalAt(Local(e.Vector.Local))), _b.Constant(Int, e.Index))),
+        PositionLocalElement e => _b.Load(_b.ElementAt(_b.Load(LocalPlace(Local(e.Vector.Local))), _b.Constant(Int, e.Index))),
         PositionBinary b => Arithmetic(Operator(b.Op), PositionOf(b.Left), PositionOf(b.Right)),
         PositionNegate n => _b.Unary(UnaryOp.Negate, ToLong(PositionOf(n.Operand))),
         // A written parenthesis keeps the source's order of evaluation: the tree states the structure, and the printer parenthesizes where the structure needs it.
@@ -872,11 +884,15 @@ internal sealed partial class PlaceTree
     /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into (kb/Work PB6874).</summary>
     public EmitPlace IndexCellPlace(string cell) => Member(cell, Long);
 
+    /// <summary>The member <paramref name="name"/> of the program class, of type <paramref name="type"/>, as a place: a static field on the class, an instance field on
+    /// <c>this</c>, or the variable a by-reference bridge returns, as the class declares it.</summary>
+    public EmitPlace MemberPlace(string name, EmitType type) => Member(name, type);
+
     private EmitExpr LocalPosition(PositionLocal l)
     {
         var local = l.Local is IdentifyingLocal identifying
-            ? _b.Store(_b.LocalAt(Local(identifying.Into)), PositionOf(identifying.Fragment))
-            : (EmitExpr)_b.Load(_b.LocalAt(Local(l.Local)));
+            ? _b.Store(LocalPlace(Local(identifying.Into)), PositionOf(identifying.Fragment))
+            : (EmitExpr)_b.Load(LocalPlace(Local(l.Local)));
         if (!l.AsLong) return local;
         return EmitTypeText.Is(local.Type, Primitive.Int64) ? local : _b.Convert(local, Long, ConversionKind.NumericWiden);
     }

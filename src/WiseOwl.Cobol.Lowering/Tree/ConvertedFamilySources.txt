@@ -242,6 +242,8 @@ src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.Sele
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.SelectorParameters
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.SelectorName
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.SelectorField
+src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/CallArgumentNodes.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ExceptionPerformEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/CommunicationEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/MessagingEmitter.cs

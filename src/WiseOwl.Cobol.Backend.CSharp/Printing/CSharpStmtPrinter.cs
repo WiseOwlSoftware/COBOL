@@ -69,6 +69,10 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
             + string.Concat(t.Catches.Select(c => $" catch ({CSharpTypeText.Of(c.ExceptionType)}{(c.Variable is { } v ? " " + v.Name : "")})"
                 + (c.Filter is { } f ? $" when ({expressions.Print(f)})" : "") + " " + OneLine(c.Body, expressions)))
             + (t.Finally is { } final ? " finally " + OneLine(final, expressions) : ""),
+        // a closure environment prints as it does on lines of its own (Visit(DisplayClassDecl)): its locals, then its scope's statements, with no braces of its own; a
+        // CALL that stands in an operand's evaluation step (a user-defined function's activation) captures its identified storage in one
+        DisplayClassDecl d => JoinOneLines(d.Fields.Select(field => $"{CSharpTypeText.Of(field.Type)} {field.Name};")
+            .Concat(d.Scope.Statements.Select(inner => OneLine(inner, expressions)))),
         _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand inside a text (kb/Work PB6863)"),
     };
 
