@@ -121,6 +121,11 @@ public sealed record Store(EmitPlace Place, EmitExpr Value) : EmitExpr
 /// struct receiver is an <see cref="AddressOf"/>. The receiver is null for a static method.</summary>
 public sealed record Call(MethodTarget Target, EmitExpr? Receiver, ImmutableArray<EmitExpr> Args) : EmitExpr
 {
+    /// <summary>⛔ A BASE CALL (C# <c>base.M(…)</c>; CLI <c>call</c>, never <c>callvirt</c>; kb/Work PB7251 wave D): the method a base class of the enclosing type declares, run on
+    /// <c>this</c> exactly as declared and never dispatched to an override (the OO universal dispatch's <c>base.__CobolInvoke</c>, §2023:9.3.6 step 4, and a SUPER call the derivation
+    /// reaches, §2023:8.4.3.8.4 GR3). Its receiver is <c>this</c>, and its method an instance method of a proper base class of the type (rule B17).</summary>
+    public bool IsBaseCall { get; init; }
+
     /// <inheritdoc/>
     public override EmitType Type => EmitTypeText.Substitute(Target.Definition.ReturnType, EmitTypeText.ArgumentsOf(Target.Definition.DeclaringType), Target.TypeArguments);
 }

@@ -37,7 +37,8 @@ internal static class RuntimeInterfaceMembers
     /// <summary>The key of an interface: its namespace-qualified metadata name.</summary>
     public static string Key(TypeRef type) => (type.Namespace.Length == 0 ? "" : type.Namespace + ".") + type.Name;
 
-    private static Type? Resolve(TypeRef type) => ByKey(Key(type));
+    /// <summary>The runtime or core-library type <paramref name="type"/> names, or null when neither declares it.</summary>
+    internal static Type? Resolve(TypeRef type) => ByKey(Key(type));
 
     private static Type? ByKey(string key) =>
         s_runtime.GetType(key, throwOnError: false)
@@ -111,6 +112,9 @@ internal static class RuntimeInterfaceMembers
         }
         return [.. members.OrderBy(m => m.Name, StringComparer.Ordinal)];
     }
+
+    /// <summary>The canonical shape of a reflected parameter's type, a by-reference one with its kind (<see cref="Shape(EmitType)"/> of the tree's <see cref="ByRefType"/>).</summary>
+    internal static string ShapeOf(Type parameterType) => parameterType.IsByRef ? "ref " + Shape(parameterType.GetElementType()!) : Shape(parameterType);
 
     private static string Shape(ParameterInfo p) => p.ParameterType.IsByRef ? (p.IsOut ? "out " : p.IsIn ? "in " : "ref ") + Shape(p.ParameterType.GetElementType()!) : Shape(p.ParameterType);
 

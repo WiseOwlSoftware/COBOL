@@ -45,6 +45,7 @@ internal static class EmitDeclarationChecker
         new("D20", "a readonly method is static or a member of a type that is no record struct, or its body stores to an instance field of its type through this, calls the setter of one of its type's auto-implemented properties through this, or calls an instance method of its type through this that is not readonly", "CS8657, CS0106, CS1604, CS1605, CS8656", "II.13.1 (a value type's instance method receives this as a managed pointer: a readonly one writes nothing through it)"),
         new("D21", "a method is abstract in a type that is no interface, or an interface's method is not abstract, is static, is not public, has a statement in its body, has an explicit interface, or is readonly, or an interface declares an instance field, property, auto-implemented property or constructor, or lists a type that is no interface (a module type of another kind; a name the module declares no type of is the shape walker's); a method that hides an inherited one is no interface's; a type that is no interface lists a module interface (the node set states no class's implementation of one)", "CS0500, CS0501, CS0531, CS0525, CS0526, CS0535, CS0246 (an interface is its own contract)", "II.10.1.4 (an interface type has no instance fields), II.15.4.2.2 (an abstract method is virtual, of an abstract type, and has no body)"),
         new("D22", "a type states a base type that is no class (a value type, an interface, a sealed or static class, or an array), or that is the type itself or derives from it, or a type that is no class states one; a class that lists a module interface leaves an abstract member of it, or of an interface it inherits, unimplemented by a public instance method of its name and signature", "CS0509, CS0527, CS0146, CS0535", "II.10.1.1 (a type extends one class and no cycle of extension is admitted), II.12.2 (a class implements every virtual member of its interfaces)"),
+        new("D23", "a virtual slot (virtual, override, sealed override) is no instance method or getter of a class, or is private, explicit, readonly or hiding; a virtual slot stands in a sealed class; an override names no virtual, non-final method of a proper base class of its name, parameters and access, or returns a type that is neither the overridden one nor a class derived from it; a member that is no override names an overridden one; a member of a type that is no class is protected; a constructor of a class with a base states no base call, a constructor of one without states one, or a base call names a constructor of another type; a class with a base and no constructor derives from one with no accessible parameterless constructor", "CS0506, CS0507, CS0508, CS0115, CS0549, CS0621, CS0666, CS0239, CS1729", "II.10.3 (overriding: a virtual method of a base class, the same signature, an access no narrower than family, a final method not overridden), II.10.3.4 (a covariant return through a MethodImpl), II.10.5.1 (an instance constructor calls a base constructor)"),
         new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a constructor by its parameter types: a declared one, or the parameterless one of a sealed class or record struct that declares none, and none of a static class), reads a constant through a field reference, or stores to a readonly field outside a constructor of its type through this, or takes its address by ref or out", "CS0117, CS1061, CS1729, CS0191, CS0198, CS0712, CS0266", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
         new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload), or names an explicit operator (op_Explicit), which C# applies only to a cast", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
         new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
@@ -61,6 +62,8 @@ internal static class EmitDeclarationChecker
         new("B14", "the temporary that holds a value (a ValuePlace) is used other than by its read-only address: it is loaded, stored to, or taken by ref or out", "CS0131, CS1510", "none: IL spills the value to a local of its own, whose writes no reader sees"),
         new("B15", "a local function is declared twice, two of one block share a name, or its name is no C# identifier; a call names one no enclosing block declares, or not by its declared name and return; its body reads a local of the enclosing body declared after it, or uses this of a record struct; or a call stands where a local its callee reads, directly or through the local functions it calls, is not definitely assigned", "CS0128, CS1002, CS0103, CS0841, CS1673, CS0165", "none: Roslyn lowers a local function to a method of its type and its captures to a display class, which the IL printers do not reproduce: they refuse the node"),
         new("B16", "a var pattern (VarPattern) has no designation, or stands other than as the whole pattern of a pattern test (IsPattern): inside a conjunction, a disjunction, a property subpattern or a switch arm (kb/Work PB7244)", "CS0103", "none: Roslyn stores the subject into the designation's local, stloc, and the always-true test drops its branch, as the IL printer does"),
+        new("B17", "a base call (Call.IsBaseCall) has a receiver other than this, stands in a lambda or a local function or in no declared type, or names a method of a type that is no proper base class of the enclosing type, or an abstract one (kb/Work PB7251 wave D)", "CS0205, CS1511", "III.3.19 (call: the named method, never an override, on the object of a base class)"),
+        new("B18", "a typeof (TypeOf) names a by-reference type, a nullable-annotated type or a generic parameter (kb/Work PB7251 wave D)", "CS8639, CS1547", "III.4.17 (ldtoken of a type token), II.23.2.12 (a Type of a TypeSpec)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -117,13 +120,20 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B13 B14 B15 B16 D20",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B13 B14 B15 B16 B17 B18 D20",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["MethodDecl.ReturnAttributes"] = "D15",
         ["MethodDecl.IsReadOnly"] = "D20",
-        ["MethodDecl.Slot"] = "D21",
-        ["MethodDecl.HidesInherited"] = "D21",
+        ["MethodDecl.Slot"] = "D21 D23",
+        ["MethodDecl.Overridden"] = "D23",
+        ["PropertyDecl.Slot"] = "D23",
+        ["PropertyDecl.Overridden"] = "D23",
+        ["PropertyDecl.HidesInherited"] = "D23",
+        ["ConstructorDecl.Base"] = "D23 B1",
+        ["BaseConstructorCall.Ctor"] = "D23 B1",
+        ["BaseConstructorCall.Args"] = "D23 B1 B2",
+        ["MethodDecl.HidesInherited"] = "D21 D23",
         ["ParameterDecl.Name"] = "D3 D12",
         ["ParameterDecl.Type"] = "D10 D12 D14 B4",
         ["ParameterDecl.Nullability"] = "D11",
@@ -202,6 +212,55 @@ internal static class EmitDeclarationChecker
         yield return new(property.SetterName, [new ParameterDecl("value", property.Type, property.Nullability, null) { Origin = property.Origin }], new PrimitiveType(Primitive.Void),
             Nullability.Oblivious, property.IsStatic, property.Visibility, new Block([]), []) { Origin = property.Origin };
     }
+
+    /// <summary>⛔ Whether <paramref name="ancestor"/> is a proper base class of <paramref name="type"/> (rules B17, D23): the module classes of its base chain, then the runtime class that ends
+    /// it and the runtime classes that class derives from, by the runtime's metadata (<see cref="RuntimeClassMembers"/>).</summary>
+    internal static bool IsProperBase(Dictionary<string, TypeDecl> types, TypeDecl type, EmitType ancestor)
+    {
+        int steps = 0;
+        for (var up = type.BaseType; up is not null && steps++ <= types.Count;)
+        {
+            if (EmitTypeText.Same(up, ancestor)) return true;
+            if (up is RuntimeType runtime) return ancestor is RuntimeType a && RuntimeClassMembers.DerivesFrom(runtime.Type, a.Type);
+            up = up is ModuleType m && types.TryGetValue(m.QualifiedName, out var decl) ? decl.BaseType : null;
+        }
+        return false;
+    }
+
+    /// <summary>Whether the class <paramref name="type"/> derives from <paramref name="ancestor"/> (a covariant return, D23): a module class through its base chain, a runtime class by
+    /// the runtime's metadata.</summary>
+    internal static bool DerivesFrom(Dictionary<string, TypeDecl> types, EmitType type, EmitType ancestor) => type switch
+    {
+        ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) && IsProperBase(types, decl, ancestor),
+        RuntimeType r => ancestor is RuntimeType a && RuntimeClassMembers.DerivesFrom(r.Type, a.Type),
+        _ => false,
+    };
+
+    /// <summary>The access of the virtual, non-final method <paramref name="method"/> names, as an override states it, or null when it names no method that may be overridden: a
+    /// module class's virtual slot or override, or a runtime class's virtual member (a runtime <c>protected internal</c> member is overridden as protected from this assembly).</summary>
+    internal static Visibility? OverridableAccess(Dictionary<string, TypeDecl> types, MethodRef method)
+    {
+        if (method.DeclaringType is ModuleType m)
+        {
+            if (!types.TryGetValue(m.QualifiedName, out var decl)) return null;
+            bool Matches(string name, IEnumerable<EmitType> parameters) => name == method.Name && parameters.Select(EmitTypeText.Format).SequenceEqual(method.ParameterTypes.Select(EmitTypeText.Format));
+            if (decl.Methods.FirstOrDefault(x => Matches(x.Name, x.Parameters.Select(p => p.SignatureType))) is { } declared)
+                return declared.Slot is MethodSlot.Virtual or MethodSlot.Override ? declared.Visibility : null;
+            if (decl.Properties.FirstOrDefault(x => Matches(x.GetterName, [])) is { } property)
+                return property.Slot is MethodSlot.Virtual or MethodSlot.Override ? property.Visibility : null;
+            return null;
+        }
+        return method.DeclaringType is RuntimeType r ? RuntimeClassMembers.OverridableAccess(r.Type, method.Name, [.. method.ParameterTypes.Select(RuntimeInterfaceMembers.Shape)]) : null;
+    }
+
+    /// <summary>Whether the class <paramref name="baseType"/> has a constructor of no parameters a derived class may call: a module class that declares none or one, or a runtime class
+    /// with a public or protected one.</summary>
+    internal static bool HasParameterlessConstructor(Dictionary<string, TypeDecl> types, EmitType baseType) => baseType switch
+    {
+        ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) && (decl.Constructors.IsEmpty || decl.Constructors.Any(c => c.Parameters.IsEmpty && c.Visibility != Visibility.Private)),
+        RuntimeType r => RuntimeClassMembers.HasParameterlessConstructor(r.Type),
+        _ => false,
+    };
 
     /// <summary>A constructor as the method it is to a body: <c>.ctor</c>, its parameters, no return, an instance method of the constructor's visibility.</summary>
     internal static MethodDecl AsMethod(ConstructorDecl ctor) =>
@@ -453,6 +512,79 @@ internal static class EmitDeclarationChecker
             foreach (var p in type.AutoProperties) Declared(p, At(p.Name), p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
             ReadOnlyMembers();
             Constructors();
+            Slots();
+        }
+
+        /// <summary>⛔ D23 (kb/Work PB7251 wave D): the class hierarchy's slots. A virtual slot is an instance member of a class; a new one stands in an open class and is not private
+        /// (CS0549, CS0621); an override names the virtual method it overrides (<see cref="MethodDecl.Overridden"/>), which a proper base class declares, not final (CS0239), of the
+        /// override's name, parameters and access (CS0507), and returns that method's type or a class derived from it (C# 9 covariant returns, ECMA-335 II.10.3.4); a hiding member
+        /// is no slot. Protected access belongs to a class's members (CS0666). A constructor of a class with a base calls one of the base's constructors (II.10.5.1), and a class
+        /// with a base and no constructor derives from one with an accessible parameterless one, which the constructor C# gives it calls (CS1729).</summary>
+        private void Slots()
+        {
+            bool isClass = type.Kind is TypeDeclKind.Class or TypeDeclKind.SealedClass;
+            foreach (var member in type.Members.Where(m => m is not UnconvertedMembers))
+                if (Access(member) == Visibility.Protected && !isClass) Report(member, qualified, $"D23: a member of the {type.Kind} {type.Name} is protected (CS0666)");
+            foreach (var m in type.Methods.Where(m => m.Slot != MethodSlot.Abstract))
+                Slot(m, At(m.Name), m.Slot, m.Overridden, m.Name, [.. m.Parameters.Select(p => p.SignatureType)], m.Return, m.IsStatic, m.Visibility,
+                    explicitly: m.ExplicitInterface is not null, m.IsReadOnly, m.HidesInherited);
+            foreach (var p in type.Properties)
+                Slot(p, At(p.Name), p.Slot, p.Overridden, p.GetterName, [], p.Type, p.IsStatic, p.Visibility, explicitly: p.ExplicitInterface is not null, readOnly: false, p.HidesInherited);
+            if (!isClass) return;
+            foreach (var c in type.Constructors)
+            {
+                string where = At(ConstructorDecl.MetadataName);
+                if (type.BaseType is null && c.Base is not null) Report(c, where, "D23: a constructor of a class with no base type states a base call");
+                else if (type.BaseType is { } baseType && c.Base is not { } call) Report(c, where, $"D23: a constructor of a class derived from {EmitTypeText.Format(baseType)} states no base call");
+                else if (type.BaseType is { } stated && c.Base is { } named && !EmitTypeText.Same(named.Ctor.DeclaringType, stated))
+                    Report(c, where, $"D23: the base call names a constructor of {EmitTypeText.Format(named.Ctor.DeclaringType)}, and the base type is {EmitTypeText.Format(stated)}");
+            }
+            if (type.BaseType is { } implicitBase && type.Constructors.IsEmpty && !HasParameterlessConstructor(types, implicitBase))
+                Report(type, qualified, $"D23: the class declares no constructor, and its base {EmitTypeText.Format(implicitBase)} has no accessible parameterless one for the implicit constructor to call (CS1729)");
+        }
+
+        private static Visibility? Access(EmitMember member) => member switch
+        {
+            ConstDecl c => c.Visibility,
+            FieldDecl f => f.Visibility,
+            MethodDecl m => m.Visibility,
+            PropertyDecl p => p.Visibility,
+            AutoPropertyDecl a => a.Visibility,
+            ConstructorDecl c => c.Visibility,
+            TypeDecl t => t.Visibility,
+            _ => null,
+        };
+
+        private void Slot(EmitMember member, string where, MethodSlot slot, MethodRef? overridden, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic,
+            Visibility visibility, bool explicitly, bool readOnly, bool hides)
+        {
+            if (slot == MethodSlot.Direct)
+            {
+                if (overridden is not null) Report(member, where, $"D23: '{name}' is no override and names an overridden method");
+                if (hides && type.Kind is not (TypeDeclKind.Class or TypeDeclKind.SealedClass or TypeDeclKind.Interface)) Report(member, where, $"D23: '{name}' hides an inherited member in a {type.Kind}");
+                return;
+            }
+            if (type.Kind is not (TypeDeclKind.Class or TypeDeclKind.SealedClass)) { Report(member, where, $"D23: the virtual slot '{name}' stands in a {type.Kind}"); return; }
+            if (isStatic) Report(member, where, $"D23: the virtual slot '{name}' is static");
+            if (explicitly) Report(member, where, $"D23: the virtual slot '{name}' is an explicit implementation");
+            if (readOnly) Report(member, where, $"D23: the virtual slot '{name}' is readonly");
+            if (hides) Report(member, where, $"D23: the virtual slot '{name}' hides an inherited member");
+            if (visibility == Visibility.Private) Report(member, where, $"D23: the virtual slot '{name}' is private (CS0621)");
+            if (slot == MethodSlot.Virtual)
+            {
+                if (type.Kind == TypeDeclKind.SealedClass) Report(member, where, $"D23: the new virtual slot '{name}' stands in a sealed class (CS0549)");
+                if (overridden is not null) Report(member, where, $"D23: the new virtual slot '{name}' names an overridden method");
+                return;
+            }
+            if (overridden is null) { Report(member, where, $"D23: the override '{name}' names no overridden method"); return; }
+            if (overridden.Name != name || overridden.IsStatic || overridden.GenericArity != 0 || overridden.ParameterTypes.Length != parameters.Length
+                || !overridden.ParameterTypes.Zip(parameters).All(x => EmitTypeText.Same(x.First, x.Second)))
+                Report(member, where, $"D23: the override '{name}' names {overridden.Name}, of another name, staticness or parameters (CS0115)");
+            if (!IsProperBase(types, type, overridden.DeclaringType)) { Report(member, where, $"D23: the override '{name}' names a method of {EmitTypeText.Format(overridden.DeclaringType)}, which is no base class of {qualified}"); return; }
+            if (!EmitTypeText.Same(returns, overridden.ReturnType) && !DerivesFrom(types, returns, overridden.ReturnType))
+                Report(member, where, $"D23: the override '{name}' returns {EmitTypeText.Format(returns)}, neither {EmitTypeText.Format(overridden.ReturnType)} nor a class derived from it (CS0508)");
+            if (OverridableAccess(types, overridden) is not { } access) Report(member, where, $"D23: the override '{name}' names {EmitTypeText.Format(overridden.DeclaringType)}.{overridden.Name}, which is no virtual method that may be overridden (CS0506, CS0239)");
+            else if (access != visibility) Report(member, where, $"D23: the override '{name}' is {visibility.ToString().ToLowerInvariant()}, and the method it overrides {access.ToString().ToLowerInvariant()} (CS0507)");
         }
 
         /// <summary>D19 and, over each constructor's parameters, D10 to D12 and D14 (kb/Work PB6902). A record struct may declare one constructor, public and of no parameters
