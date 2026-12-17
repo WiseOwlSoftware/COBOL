@@ -455,7 +455,8 @@ internal sealed partial class OoEmitter
         var v = b.Stamp(new ParameterDecl("__v", parameterType, nullability, null));
         if (overStorage)
         {
-            var r = b.Stamp(new ParameterDecl("__r", RuntimeRefs.Types.ReceivingReferences, Nullability.Oblivious, null));
+            // OverStorage's store is an Action<T, ReceivingReferences?>: the receiving references are declared as the delegate annotates them (rule D10)
+            var r = b.Stamp(new ParameterDecl("__r", RuntimeRefs.Types.ReceivingReferences, Nullability.Nullable, null));
             var setter = b.Lambda(null, [v, r], b.Block(store), new GenericInstance(RuntimeRefs.Types.Action_2, [crossing, RuntimeRefs.Types.ReceivingReferences]), isStatic: false);
             return b.Call(RuntimeRefs.ManagedPointer_1.OverStorage.On(crossing), null, getter, setter);
         }
