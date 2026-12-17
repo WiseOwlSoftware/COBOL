@@ -372,7 +372,7 @@ internal static class NumericMove
     /// A LOCALE picture (§2023:13.18.40.5 GR9 on) edits through <c>CobolLocaleEdit.Format(unscaled, scale, picture, locale, size, blankWhenZero)</c>: its locale is the
     /// one current when it edits (GR11), named by its tag or null for the current locale (<c>RuntimeApi.LocaleTagArg</c>), and it takes no currency string and no
     /// DECIMAL-POINT IS COMMA (GR9; §2023:12.3.7.4 GR14), as <c>EmitContext.EditCfg</c> gives it none.</summary>
-    private static EmitExpr Edited(EmitBuilder b, NumValue value, DataItem target)
+    internal static EmitExpr Edited(EmitBuilder b, NumValue value, DataItem target)
     {
         var pic = target.Pic!;
         if (NumValue.IsUnsignedWide(value.Unscaled)) value = UnsignedWideLanded(b, value, pic.ReceiverScale());

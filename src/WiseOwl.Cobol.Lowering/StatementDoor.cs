@@ -18,6 +18,14 @@ internal static class StatementDoor
     public static ImmutableArray<EmitStmt> Capture(CodeWriter w, EmitBuilder b, Action write,
         [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
+        if (w.CapturesText)
+        {
+            // inside a text an expression's producer captures no run can open: what write wrote is the text of one hatch statement, the holes in it carried
+            string text = w.CaptureText(write);
+            if (text.Length == 0) return [];
+            string resolved = EmitHole.Resolve(text, out var holes);
+            return [new UnconvertedStatements([new RecordedOperation(RecordedKind.Line, resolved, Holes: holes)], SiteName.Of(file, member)) { Origin = EmitFamily.Unconverted }];
+        }
         var run = w.OpenStatements(file, member);
         write();
         return run.CloseAsNodes(b);

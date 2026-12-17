@@ -39,6 +39,9 @@ public sealed class CodeWriter
     public ImmutableArray<string> TextRecords => [.. _textRecords];
 
     private readonly List<StatementSpan> _mappings = [];       // the statements being emitted, innermost last (mirrors the printer's)
+    /// <summary>Whether the writer is inside <see cref="CaptureText"/>, where no run of text can be opened (<see cref="StatementDoor"/> then takes the captured text as the one line of a hatch).</summary>
+    internal bool CapturesText => _capture is not null;
+
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
 
