@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -25,62 +27,75 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places,
     MoveEmitter move, SequentialIoEmitter seqIo, IStatementSink statements, DebugTriggerEmitter debug)
 {
+    private PlaceTree Places => (ctx.Tree ?? throw new InvalidOperationException("a keyed file is emitted where no unit tree is open")).Places;
+
     // ── Registration (Main start) ──────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Register a relative/indexed connector (called from the core file registration): the host path,
-    /// record width, access mode, and the key geometry — the RELATIVE KEY digit capacity (drives statuses 14/24,
-    /// §2023:9.1.13.4/§2023:14.9.51.4 GR29a), or the prime + alternate key (offset, length) ranges of the record's character
-    /// image (§2023:12.4.5.12 / §2023:12.4.5.6; offsets computed against the generated codec's deterministic layout).</summary>
-    public void EmitRegistration(CodeWriter w, FileModel file)
+    /// <summary>The registration of a relative/indexed connector (called from the core file registration, family <see cref="EmitFamily.FilesAndDeclaratives"/>): the host
+    /// path, record width, access mode, and the key geometry — the RELATIVE KEY digit capacity (drives statuses 14/24, §2023:9.1.13.4/§2023:14.9.51.4 GR29a), or the prime +
+    /// alternate key (offset, length) ranges of the record's character image (§2023:12.4.5.12 / §2023:12.4.5.6; offsets computed against the generated codec's deterministic
+    /// layout).</summary>
+    public ImmutableArray<EmitStmt> Registration(EmitBuilder b, FileModel file)
     {
         // ⛔ NO RECORD-LESS EARLY RETURN HERE. `if (file.Records.Count == 0) return;` would treat
         // an FD with no record description entries as "a SELECT with no FD", which the standard refutes twice: such an FD
         // is NOT "a SELECT with no FD", and §2023:13.4.5.3 SR3 makes it legal on this very format — SR7 takes
         // the permission back only for INDEXED. A legal RELATIVE file written without a level-01 would get no
         // connector at all and every verb on it would abort the run unit. The record-less decision belongs to the
-        // ONE caller (FileRegistrationEmitter.EmitFileRegistration), above the organization split, and every FD that
+        // ONE caller (FileRegistrationEmitter.FileRegistration), above the organization split, and every FD that
         // reaches emission carries a record area — §2023:14.9.30.4 GR6's implied description when none was written.
-        string name = FileKeyExpr(file), assign = CsLiteral(file.AssignTarget);
-        int access = (int)file.AccessMode;   // FileAccessMode ordinals mirror the runtime KeyedAccess enum
-        string opt = file.Optional ? "true" : "false";
+        var key = UseTierEmitter.FileKey(b, file, ctx.Tree?.Self);
+        var assign = b.Constant(Str, file.AssignTarget);
+        var access = b.Constant(Int, (int)file.AccessMode);   // FileAccessMode ordinals mirror the runtime KeyedAccess enum
+        var optional = b.Constant(Flag, file.Optional);
         // A variable-length file registers its record-size bounds (ISO §2023:13.18.43.4 GR9/GR10) for the GR14/§2023:14.9.35
         // GR20 '44' boundary checks; the keyed frames already carry per-record lengths.
-        string vary = file.RecordSizeVaries ? $", {file.VaryMin}, {file.VaryMax}" : "";
+        bool vary = file.RecordSizeVaries;
+        EmitExpr Bound(MethodTarget register, int position, int value) => FileRegistrationEmitter.Or(b, register, position, vary ? b.Constant(Int, value) : null);
+        var list = ImmutableArray.CreateBuilder<EmitStmt>();
         if (file.Organization == FileOrganization.Relative)
         {
-            int digits = file.RelativeKeyItem?.Pic?.Digits ?? 0;
-            w.Line($"{RuntimeApi.FileRegisterRelative(name, assign, file.RecordWidth, opt, access, digits, vary, ctx.Data.DialectLevel, CsLiteral(file.SelectName))};");
-            FileRegistrationEmitter.EmitAreaRegistrations(w, file);   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
-            return;
+            var relative = RuntimeRefs.CobolFile.RegisterRelative;
+            list.Add(b.Do(b.Call(relative, null, key, assign, b.Constant(Int, file.RecordWidth), optional, access, b.Constant(Int, file.RelativeKeyItem?.Pic?.Digits ?? 0),
+                Bound(relative, 6, file.VaryMin), Bound(relative, 7, file.VaryMax), b.Constant(Str, file.SelectName), b.Constant(Int, ctx.Data.DialectLevel))));
+            list.AddRange(seqIo.Registration.AreaRegistrations(b, file));   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
+            return list.ToImmutable();
         }
-        if (file.PrimeKey is not { } pk || KeySegments(pk, file.FixedFormRecords) is not { } primeKey)
+        if (file.PrimeKey is not { } pk || KeyWindows(pk, file.FixedFormRecords) is not { } primeWindows)
         {
-            w.Line(LoudStmt($"indexed file '{file.CobolName}': RECORD KEY missing or not locatable in the record "
-                + "image (ISO §2023:12.4.5.12)"));
-            return;
+            list.Add(LoudStmt(b, $"indexed file '{file.CobolName}': RECORD KEY missing or not locatable in the record image (ISO §2023:12.4.5.12)"));
+            return list.ToImmutable();
         }
-        w.Line($"{RuntimeApi.FileRegisterIndexed(name, assign, file.RecordWidth, opt, access, primeKey, vary, ctx.Data.DialectLevel, CollationLit(file.PrimeKeyCollation), CsLiteral(file.SelectName))};");
+        var indexed = RuntimeRefs.CobolFile.RegisterIndexed;
+        list.Add(b.Do(b.Call(indexed, null, key, assign, b.Constant(Int, file.RecordWidth), optional, access, KeySegments(b, primeWindows),
+            Bound(indexed, 6, file.VaryMin), Bound(indexed, 7, file.VaryMax), FileRegistrationEmitter.Or(b, indexed, 8, Collation(b, file.PrimeKeyCollation)),
+            b.Constant(Str, file.SelectName), b.Constant(Int, ctx.Data.DialectLevel))));
         // In the CONNECTOR'S order (ConnectorKeyIndex): the verbs below name a key by that index.
         var registrations = AlternateRegistrations(file);
+        var add = RuntimeRefs.CobolFile.AddAlternateKey;
         foreach (int i in Enumerable.Range(0, registrations.Count).OrderBy(i => ConnectorKeyIndex(file, i)))
         {
-            if (registrations[i] is not { } args)
+            if (registrations[i] is not { } alternate)
             {
-                w.Line(LoudStmt($"indexed file '{file.CobolName}': ALTERNATE RECORD KEY '{file.AlternateKeys[i].Key.Face}' not "
-                    + "locatable in the record image (ISO §2023:12.4.5.6)"));
+                list.Add(LoudStmt(b, $"indexed file '{file.CobolName}': ALTERNATE RECORD KEY '{file.AlternateKeys[i].Key.Face}' not locatable in the record image (ISO §2023:12.4.5.6)"));
                 continue;
             }
-            w.Line($"{RuntimeApi.FileAddAlternateKey(name, args.Key, args.Duplicates, args.Collation, args.Suppress)};");
+            list.Add(b.Do(b.Call(add, null, UseTierEmitter.FileKey(b, file, ctx.Tree?.Self), KeySegments(b, alternate.Windows), b.Constant(Flag, alternate.Duplicates),
+                FileRegistrationEmitter.Or(b, add, 3, Collation(b, alternate.Collation)), FileRegistrationEmitter.Or(b, add, 4, Suppression(b, alternate.Suppress)))));
         }
-        FileRegistrationEmitter.EmitAreaRegistrations(w, file);   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
+        list.AddRange(seqIo.Registration.AreaRegistrations(b, file));   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
+        return list.ToImmutable();
     }
 
-    /// <summary>One ALTERNATE RECORD KEY's arguments to <see cref="RuntimeApi.FileAddAlternateKey"/> and the byte windows behind <c>Key</c>.</summary>
-    private readonly record struct AlternateRegistration(string Key, string Duplicates, string Collation, string Suppress,
-        List<(int Offset, int Width, string Layout)> Windows);
+    /// <summary>One ALTERNATE RECORD KEY clause as the connector registers it: its byte windows, DUPLICATES, its §2023:12.4.5.7 collating sequence (null: native) and its
+    /// §2023:12.4.5.6.4 GR6 SUPPRESS WHEN value (null: none).</summary>
+    private sealed record AlternateRegistration(List<KeyWindowSpec> Windows, bool Duplicates, AlphabetDef? Collation, KeySuppression? Suppress);
 
-    /// <summary>Each ALTERNATE RECORD KEY clause's registration arguments, as <see cref="RuntimeApi.FileAddAlternateKey"/> takes them, in
-    /// declaration order; null for a key with no locatable window.</summary>
+    /// <summary>A record key's registration window: its byte offset and width, and the record whose layout locates it when a variable-length member of the record precedes
+    /// it (<see cref="KeyWindow"/>).</summary>
+    private sealed record KeyWindowSpec(int Offset, int Width, Place? LayoutOf);
+
+    /// <summary>Each ALTERNATE RECORD KEY clause's registration, in declaration order; null for a key with no locatable window.</summary>
     private List<AlternateRegistration?> AlternateRegistrations(FileModel file)
     {
         var list = new List<AlternateRegistration?>(file.AlternateKeys.Count);
@@ -88,12 +103,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         {
             var (alt, dups, suppress, _) = file.AlternateKeys[i];
             if (KeyWindows(alt, file.FixedFormRecords) is not { } windows) { list.Add(null); continue; }
-            var altCollation = i < file.AlternateKeyCollations.Count ? file.AlternateKeyCollations[i] : null;
-            // §2023:12.4.5.6.4 GR6 — the key suppression value, already sized to the key (FileControlBinder.KeySuppressionOf);
-            // the connector compares key IMAGES, so a national key's value rides the ONE national serializer.
-            string sup = suppress is not { } s ? "null"
-                : s.National ? RuntimeApi.NatBytes(CsLiteral(s.Value)) : CsLiteral(s.Value);
-            list.Add(new AlternateRegistration(RuntimeApi.KeySegments(windows), dups ? "true" : "false", CollationLit(altCollation), sup, windows));
+            list.Add(new AlternateRegistration(windows, dups, i < file.AlternateKeyCollations.Count ? file.AlternateKeyCollations[i] : null, suppress));
         }
         return list;
     }
@@ -111,15 +121,17 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     {
         if (clauseIndex < 0 || file.Organization != FileOrganization.Indexed) return clauseIndex;
         var registrations = AlternateRegistrations(file);
+        var order = new KeyDescriptorOrder(ctx.Data.Configuration.Collating);
         return Enumerable.Range(0, registrations.Count)
-            .OrderBy(i => registrations[i], KeyDescriptorOrder.Instance)
+            .OrderBy(i => registrations[i], order)
             .ToList().IndexOf(clauseIndex);
     }
 
-    private sealed class KeyDescriptorOrder : IComparer<AlternateRegistration?>
+    /// <summary>The order of <see cref="ConnectorKeyIndex"/> over two keys' physical descriptors: each window's offset, width and whether a layout locates it (a window at a
+    /// fixed position first), the number of windows, DUPLICATES (without first), the collating sequence (the program's, then an alphabet's by its name, then native), and the
+    /// suppression value (an alphanumeric value by its characters, then a national one, then none).</summary>
+    private sealed class KeyDescriptorOrder(AlphabetDef? programCollation) : IComparer<AlternateRegistration?>
     {
-        public static readonly KeyDescriptorOrder Instance = new();
-
         public int Compare(AlternateRegistration? x, AlternateRegistration? y)
         {
             if (x is not { } a || y is not { } b) return (x is null ? 1 : 0) - (y is null ? 1 : 0);
@@ -127,45 +139,66 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             {
                 int c = a.Windows[i].Offset.CompareTo(b.Windows[i].Offset);
                 if (c == 0) c = a.Windows[i].Width.CompareTo(b.Windows[i].Width);
-                if (c == 0) c = string.CompareOrdinal(a.Windows[i].Layout, b.Windows[i].Layout);
+                if (c == 0) c = (a.Windows[i].LayoutOf is not null).CompareTo(b.Windows[i].LayoutOf is not null);
                 if (c != 0) return c;
             }
             int n = a.Windows.Count.CompareTo(b.Windows.Count);
-            if (n == 0) n = string.CompareOrdinal(a.Duplicates, b.Duplicates);
-            if (n == 0) n = string.CompareOrdinal(a.Collation, b.Collation);
-            return n != 0 ? n : string.CompareOrdinal(a.Suppress, b.Suppress);
+            if (n == 0) n = a.Duplicates.CompareTo(b.Duplicates);
+            if (n == 0) n = CollationRank(a.Collation).CompareTo(CollationRank(b.Collation));
+            if (n == 0) n = string.CompareOrdinal(a.Collation?.Phrase, b.Collation?.Phrase);
+            if (n == 0) n = SuppressionRank(a.Suppress).CompareTo(SuppressionRank(b.Suppress));
+            return n != 0 ? n : string.CompareOrdinal(a.Suppress?.Value, b.Suppress?.Value);
         }
+
+        private int CollationRank(AlphabetDef? def) => def is null ? 2 : ReferenceEquals(def, programCollation) ? 0 : 1;
+
+        private static int SuppressionRank(KeySuppression? s) => s is not { } v ? 2 : v.National ? 1 : 0;
     }
 
-    /// <summary>A record key's byte windows as the connector takes them (<see cref="RuntimeApi.KeySegments"/>): one
-    /// per segment of the key, in order — data-name-1's one, or each data-name-2 of the SOURCE phrase, whose
-    /// concatenation IS the key (§2023:12.4.5.12.4 GR2 / §2023:12.4.5.6.4 GR2; kb/Work PB1099). Null when any segment has no
-    /// locatable window.
+    /// <summary>A record key as the connector takes it — the array of its <c>KeySegment</c> byte windows in order (ISO §2023:12.4.5.12.4 GR2 / §2023:12.4.5.6.4 GR2: the
+    /// SOURCE phrase's key is the concatenation of its data-name-2 operands; data-name-1's is one window), each with the record type's layout when a variable-length member
+    /// precedes it.</summary>
+    private ArrayInit KeySegments(EmitBuilder b, List<KeyWindowSpec> windows)
+    {
+        var ctor = RuntimeRefs.KeySegment.New;
+        return b.ArrayInit(RuntimeRefs.Types.KeySegment, [.. windows.Select(w => (EmitExpr)b.New(ctor, b.Constant(Int, w.Offset), b.Constant(Int, w.Width),
+            w.LayoutOf is { } record ? ContiguousLayout(b, Places, record) : b.Omitted(ctor, 2)))]);
+    }
+
+    /// <summary>⛔ THE LAYOUT OBJECT OF A VARIABLE-LENGTH RECORD (<c>CobolContiguousLayout</c>, the record struct's <c>__Contiguous</c>; DataDivision/GroupVarMembers), read through
+    /// the record: the one layout that decomposes the record also locates a key a variable-length member precedes, so the two cannot disagree. The indexed key registrations
+    /// and the SORT/MERGE key read it.</summary>
+    internal static EmitExpr ContiguousLayout(EmitBuilder b, PlaceTree places, Place record)
+    {
+        var value = places.Read(record);
+        if (value.Type is not ModuleType structType)
+            throw new InvalidOperationException($"the record '{record.Item.CobolName}' a key's layout is read from is a {EmitTypeText.Format(value.Type)}, not a variable-length record struct");
+        return b.Call(RecordStructMembers.ContiguousLayout(structType), value);
+    }
+
+    /// <summary>A record key's byte windows: one per segment of the key, in order — data-name-1's one, or each data-name-2 of the SOURCE phrase, whose
+    /// concatenation IS the key (§2023:12.4.5.12.4 GR2 / §2023:12.4.5.6.4 GR2; kb/Work PB1099). Null when any segment has no locatable window.
     /// <para>⛔ EACH WINDOW IS IN BYTES: §2023:12.4.5.12.4 GR4 states key correspondence over "the
     /// identical BYTE POSITIONS", and <see cref="KeyWindow"/>'s offset is a byte offset — so the WIDTH is the item's
     /// byte extent too, which for a national item (PIC N(n)) is 2n, not n (§2023:13.18.60.4 GR8; D-N1).</para></summary>
-    private string? KeySegments(Binding.Model.RecordKey key, bool fixedForm) =>
-        KeyWindows(key, fixedForm) is { } windows ? RuntimeApi.KeySegments(windows) : null;
-
-    /// <summary>The byte windows <see cref="KeySegments"/> renders; null when any segment has no locatable window.</summary>
-    private List<(int Offset, int Width, string Layout)>? KeyWindows(Binding.Model.RecordKey key, bool fixedForm)
+    private List<KeyWindowSpec>? KeyWindows(Binding.Model.RecordKey key, bool fixedForm)
     {
-        var windows = new List<(int Offset, int Width, string Layout)>(key.Segments.Count);
+        var windows = new List<KeyWindowSpec>(key.Segments.Count);
         for (int i = 0; i < key.Segments.Count; i++)
         {
             var segment = key.Segments[i];
-            if (KeyWindow(segment, key.OccurrenceOf(i), fixedForm) is not var (off, layout)) return null;
-            windows.Add((off, segment.ByteWidth, layout));
+            if (KeyWindow(segment, key.OccurrenceOf(i), fixedForm) is not var (off, layoutOf)) return null;
+            windows.Add(new KeyWindowSpec(off, segment.ByteWidth, layoutOf));
         }
         return windows;
     }
 
     /// <summary>A record key's registration window (§2023:12.4.5.12 / §2023:12.4.5.6): its byte offset and, when a
-    /// variable-length member of its record precedes it, the record type's layout expression — the offset is then
+    /// variable-length member of its record precedes it, the record whose layout locates it — the offset is then
     /// the key's FIXED-run offset and the connector locates the key per record (docs/CONFORMANCE.md
     /// §3 D-KWV). ONE reader, <see cref="Binding.Model.FileKeyMatching.KeyWindowOf"/>, the same one the SORT/MERGE
     /// key and the §2023:12.4.5.12.3 SR4 / §2023:12.4.5.6.3 SR5 screens read. Null when the key has no locatable window.</summary>
-    private (int Offset, string Layout)? KeyWindow(Binding.Model.DataItem key, IReadOnlyList<int> occurrence, bool fixedForm)
+    private (int Offset, Place? LayoutOf)? KeyWindow(Binding.Model.DataItem key, IReadOnlyList<int> occurrence, bool fixedForm)
     {
         var root = key.Root;
         if (Binding.Model.FileKeyMatching.KeyWindowOf(root, key, key.ByteWidth, occurrence) is { FollowsVariable: true } win
@@ -174,17 +207,28 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // ONE position — the fixed-run offset plus the MAXIMUM extent of every member that precedes it
             // (KeyWindow.MaxEnd less the key's own width) — and registers as a plain window, exactly the window a
             // second program describing the same file with plain fields declares (§2023:9.1.6, §2023:14.9.27.4 GR10).
-            return fixedForm ? ((int)(win.MaxEnd - key.ByteWidth), "null")
-                : (win.Offset, RuntimeApi.ContiguousLayoutOf(PlaceRenderer.Read(place)));
+            return fixedForm ? ((int)(win.MaxEnd - key.ByteWidth), null) : (win.Offset, place);
         // Every other key keeps the area offset it has always registered (§2023:12.4.5.12.4 GR4's byte positions).
-        return Binding.Model.RecordLayout.OffsetOf(key, occurrence) is { } off ? (off, "null") : null;
+        return Binding.Model.RecordLayout.OffsetOf(key, occurrence) is { } off ? (off, null) : null;
     }
 
-    /// <summary>The §2023:12.4.5.7 key collating sequence as a runtime <c>CobolCollation</c> expression — the program's
-    /// <c>__COLLATE</c> when the key's alphabet IS the program collating sequence, else an inline carrier — or "null"
-    /// for native order (a no-clause key emits "null" so its registration is unchanged from the pre-clause engine).</summary>
-    private string CollationLit(AlphabetDef? def) =>
-        def is null ? "null" : ReferenceEquals(def, ctx.Data.Configuration.Collating) ? ObjectComputerEmit.ProgramCollation : CollationEmit.New(def);
+    /// <summary>The §2023:12.4.5.7 key collating sequence as a runtime <c>CobolCollation</c> — the program's <c>__COLLATE</c> when the key's alphabet IS the program
+    /// collating sequence, else an inline carrier (<see cref="CollationEmit.Node"/>) — or null for native order, which the registration leaves out.</summary>
+    private EmitExpr? Collation(EmitBuilder b, AlphabetDef? def)
+    {
+        if (def is null) return null;
+        var collation = RuntimeRefs.Types.CobolCollation;
+        if (ReferenceEquals(def, ctx.Data.Configuration.Collating))
+            return b.Load(b.FieldAt(null, new FieldRef(new ModuleType(ctx.UnitType ?? throw new InvalidOperationException("a key's collating carrier is named outside every unit")),
+                ObjectComputerEmit.ProgramCollation, collation, true)));
+        return b.Convert(CollationEmit.Node(b, def.Table, def.Locale, def.IsNational), collation, ConversionKind.Reference);
+    }
+
+    /// <summary>§2023:12.4.5.6.4 GR6's key suppression value, already sized to the key (FileControlBinder.KeySuppressionOf), or null for none: the connector compares key
+    /// IMAGES, so a national key's value rides the ONE national serializer (<c>NationalImage.Bytes</c>).</summary>
+    private static EmitExpr? Suppression(EmitBuilder b, KeySuppression? suppress) =>
+        suppress is not { } s ? null
+            : s.National ? b.Call(RuntimeRefs.NationalImage.Bytes, null, b.Constant(Str, s.Value)) : b.Constant(Str, s.Value);
 
     // ── READ (ISO §2023:14.9.30) ────────────────────────────────────────────────────────────────────────────────────
 
@@ -374,7 +418,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // (OmittedArgument), and one without leaves both to their defaults.
         w.Node(b.LocalDecl(st, b.Call(write, null, key, FileDoors.Image(b, wimg), FileDoors.Number(b, lenArg),
             FileDoors.EnumArg(b, write, 3, FileDoors.Lock(wr.Lock)), FileDoors.EnumArg(b, write, 4, FileDoors.RetryKindOf(wr.Retry)), FileDoors.Amount(b, retryAmount),
-            FileDoors.Expr(b, seqIo.Registration.LinageArg(file), types[6]), b.Omitted(write, 7), extents is null ? b.Omitted(write, 8) : FileDoors.Expr(b, extents, types[8]),
+            seqIo.Registration.LinageArg(b, file), b.Omitted(write, 7), extents is null ? b.Omitted(write, 8) : FileDoors.Expr(b, extents, types[8]),
             b.Omitted(write, 9), b.Omitted(write, 10))));
         seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg);
         // §2023:14.9.51.4 GR29a/GR30 — sequential access (incl. EXTEND): the released RRN is MOVEd into the RELATIVE KEY

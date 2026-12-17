@@ -227,11 +227,11 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             w.Line($"string {saved} = {PlaceRenderer.GroupImage(fileRecord, "VALIDATE record image of")};   // the record, put back after stage four (GR5)");
             w.Line($"long {length} = (long)({PlaceRenderer.CountRead(depending)});   // the record length the DEPENDING item holds (§2023:13.18.43.4 GR13a)");
             using (w.Block($"if ({length} < {saved}.Length)"))
-                w.Node(io.EmitImageInto(fileRecord, RuntimeApi.FileFilledBeyond(saved, length, varying.ShortRecordFillNational), storesIntoOwnItem: false));
+                w.Node(io.ImageInto(ctx.NodeBuilder, fileRecord, FileDoors.Image(ctx.NodeBuilder, RuntimeApi.FileFilledBeyond(saved, length, varying.ShortRecordFillNational)), storesIntoOwnItem: false));
             _restoreRecord = () =>
             {
                 using (w.Block($"if ({length} < {saved}.Length)"))
-                    w.Node(io.EmitImageInto(fileRecord, saved, storesIntoOwnItem: false));
+                    w.Node(io.ImageInto(ctx.NodeBuilder, fileRecord, FileDoors.Image(ctx.NodeBuilder, saved), storesIntoOwnItem: false));
             };
         }
 

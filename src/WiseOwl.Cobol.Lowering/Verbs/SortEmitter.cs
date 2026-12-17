@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -160,9 +161,15 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     /// the operations specified by that statement" (§2023:3.176), so it leaves for the statement's end label before any
     /// phase runs: nothing is released, sequenced or returned and no USING or GIVING file is touched. A
     /// <c>TO</c>-only entry names a file by a source constant (GR3 a) and cannot fail, so it emits nothing.</summary>
+    private string Linage(FileModel file)
+    {
+        using (ctx.NodeBuilder.Family(EmitFamily.SortAndMerge)) return EmitHole.Text(seqIo.Registration.LinageArg(ctx.NodeBuilder, file));
+    }
+
     private void EmitAssociation(FileModel sd, Transfer tx)
     {
-        var (assign, dynamic) = seqIo.Registration.ExecutingAssignment(sd);
+        string assign; bool dynamic;
+        using (ctx.NodeBuilder.Family(EmitFamily.SortAndMerge)) { var (node, isDynamic) = seqIo.Registration.ExecutingAssignment(ctx.NodeBuilder, sd); (assign, dynamic) = (EmitHole.Text(node), isDynamic); }
         if (!dynamic) return;
         ctx.Writer.Line($"if (!{RuntimeApi.SortAssociationMade(assign)}) goto {tx.EndLabel};   // §2023:12.4.5.3 GR3b — the association cannot be made: the statement is unsuccessful (DOC-A.1-73)");
         tx.Terminable = true;
@@ -411,7 +418,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             if (!output.RecordSizeVaries && output.Organization != FileOrganization.LineSequential)
                 w.Line($"{tmp} = {RuntimeApi.SortFillTo(tmp, $"{output.RecordWidth}", RuntimeApi.ShortRecordFillNational(output, f, tmp), RuntimeApi.SortLastReturnedExtents(sdLit))};   // GR16 / MERGE GR13 — the short-record fill");
             // The returned record is written with the extent table it was released with (D-FRA (v)).
-            w.Line($"string {ws} = {RuntimeApi.FileWriteShared(f, tmp, "-1", $"{RuntimeApi.Access.FileRecordLockNone}", $"{RuntimeApi.Access.FileRetryKindNone}", "0", seqIo.Registration.LinageArg(output), areaExtents: RuntimeApi.SortLastReturnedExtents(sdLit), nationalRecord: output.RecordAreaIsNational)};   // implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)");
+            w.Line($"string {ws} = {RuntimeApi.FileWriteShared(f, tmp, "-1", $"{RuntimeApi.Access.FileRecordLockNone}", $"{RuntimeApi.Access.FileRetryKindNone}", "0", Linage(output), areaExtents: RuntimeApi.SortLastReturnedExtents(sdLit), nationalRecord: output.RecordAreaIsNational)};   // implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)");
             // ⛔ EACH as-if WRITE owes its OWN status store and its OWN hook (the GIVING twin of the
             // USING retrieval): GR15's closing paragraph performs the implicit functions "such that any
             // associated USE AFTER EXCEPTION/ERROR procedures are executed", and the write has no phrase that could
@@ -483,7 +490,8 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         string f = FileKeyExpr(file);
         // §2023:12.4.5.3 GR3 names SORT and MERGE beside OPEN, so the implicit open associates with the file the
         // ELEMENT EXECUTING THE SORT/MERGE names — its own ASSIGN specification and LINAGE operands.
-        string elementArgs = seqIo.Registration.ExecutingElementArgs(file);
+        string elementArgs;
+        using (ctx.NodeBuilder.Family(EmitFamily.SortAndMerge)) { var (assign, dynamic) = seqIo.Registration.ExecutingAssignment(ctx.NodeBuilder, file); elementArgs = $"{EmitHole.Text(assign)}, {(dynamic ? "true" : "false")}, {Linage(file)}"; }
         // "In the process of being opened" for the whole as-if OPEN, its USE procedure included: the run below stands inside EmitOpenScope's scope.
         var run = w.OpenStatements();
         if (sharing is { } sm)

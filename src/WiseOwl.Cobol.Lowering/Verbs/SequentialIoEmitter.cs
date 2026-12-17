@@ -41,7 +41,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     private FileRegistrationEmitter? _registration;
     /// <summary>The registration of a file connector with the runtime: its organization, record areas, LINAGE, sharing and code set.</summary>
-    internal FileRegistrationEmitter Registration => _registration ??= new FileRegistrationEmitter(ctx, places, conditions, this);
+    internal FileRegistrationEmitter Registration => _registration ??= new FileRegistrationEmitter(ctx, num, places, conditions, this);
 
     /// <summary>The declarative hook after a verb's FILE STATUS store (GR6 — after the standard status routine,
     /// BEFORE the statement's phrase branches). A statement with ENABLED EC-I-O checking for this file (>>TURN,
@@ -407,26 +407,6 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <see cref="EmitUncoveredFatalTermination"/> takes.</summary>
     internal readonly record struct UncoveredFatal(string? NoProcedure);
 
-    /// <summary>The C# <c>int</c> expression for one LINAGE clause operand (ISO §2023:13.18.34.4 GR6): the fixed literal
-    /// (GR6 a), or the data item's current value (GR6 b — scale 0 by SR2's elementary-unsigned-integer rule, with
-    /// a defensive rescale). A declared data-name that does not resolve to storage fails loud (§1.4).
-    /// <para><paramref name="absent"/> is what an OMITTED phrase renders, and it is the caller's decision because
-    /// the standard gives the two kinds of omission different meanings: §2023:13.18.34.4 GR1 says the
-    /// TOP and BOTTOM values ARE zero when their phrases are absent, so <c>"0"</c> is their value; an absent
-    /// FOOTING phrase has no value at all — GR1's <i>"If the FOOTING phrase is not specified, no end-of-page
-    /// condition independent of the page overflow condition exists"</i> — so it renders <c>"null"</c> and GR6
-    /// b) 2's value rule applies to every footing start that IS specified, zero included.</para></summary>
-    internal string LinageOpExpr(LinageOperand? op, string absent)
-    {
-        if (op is null) return absent;
-        if (op.Literal is { } lit) return lit.ToString();
-        if (op.Item is { } item && places.OccurrenceOf(item, op.Subscripts) is { } p)
-            // The integer landing (a P-scaled or unsigned-wide item by VALUE), then the ONE saturating narrowing
-            // — a bare `(int)` wrapped a 10-digit LINAGE value back into a small page.
-            return RuntimeApi.HostInt32(NumericRenderer.Align(num.FieldNum(p), 0));
-        return LoudValue("int", $"LINAGE operand '{op.DataName}' is not resolvable to storage (ISO §2023:13.18.34.3 SR2)");
-    }
-
     /// <summary>⛔ THE ONE rendering of a bound SHARING mode as the runtime <c>FileSharing</c> enum member
     /// (Phase 4d). <c>internal</c> rather than private because the SORT/MERGE implicit opens name a sharing mode
     /// too — §2023:14.9.40.4 GR12a/GR15 a) and §2023:14.9.24.4 GR7a/GR12 a) render "as if an OPEN statement with the
@@ -548,9 +528,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                 // SAME RECORD AREA clause may: the shared character area holds the record too (§2023:12.4.6.4.4 GR2;
                 // the READ twin of the released-record rule). It takes the CURRENT RECORD, not the
                 // area image: an out-of-line file's area image is cut to its own character width, which is not the record.
-                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) ctx.Writer.Node(EmitImageInto(peerChars, currentRecord, storesIntoOwnItem: false));
+                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) ctx.Writer.Node(ImageInto(ctx.NodeBuilder, peerChars, FileDoors.Image(ctx.NodeBuilder, currentRecord), storesIntoOwnItem: false));
             }
-            else ctx.Writer.Node(EmitImageInto(area, areaImage, storesIntoOwnItem: file.AreaHasOneDescription));
+            else ctx.Writer.Node(ImageInto(ctx.NodeBuilder, area, FileDoors.Image(ctx.NodeBuilder, areaImage), storesIntoOwnItem: file.AreaHasOneDescription));
         }
         foreach (var record in file.OutOfLineRecords)
             if (places.Of(record) is { } place)
@@ -588,57 +568,22 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// GR3, back to the state at the last COMMIT) hold bytes another description reads, so converting them would rewrite
     /// that description's content.</para>
     /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it (<c>CodeWriter.Node</c>, or a converted member's statement list). The
-    /// store is <see cref="RecordAreaStore.TryImageInto"/>'s nodes wherever <see cref="PlaceTree"/> builds the record's place, with <paramref name="imageExpr"/> the
-    /// node it stands for (a hole) or the hatch's expression door; for any other place the text below is recorded as one run and returned.</para></summary>
-    public EmitStmt EmitImageInto(Place record, string imageExpr, bool storesIntoOwnItem)
+    /// store is <see cref="RecordAreaStore.TryImageInto"/>'s nodes; a group record with no character image (a pointer or object leaf the file carries no token for) is the
+    /// loud Tier-C island (§1.4), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
+    public EmitStmt ImageInto(EmitBuilder b, Place record, EmitExpr image, bool storesIntoOwnItem)
     {
-        if (ctx.Tree is { } tree)
-            using (tree.Builder.Family(EmitFamily.FileInputOutput))
-                if (RecordAreaStore.TryImageInto(tree, record, tree.Builder.Text(imageExpr, new PrimitiveType(Primitive.String)), storesIntoOwnItem, out var node))
-                    return node;
-        var w = ctx.Writer;
-        var run = w.OpenStatements();
-        // A character-image group record distributes the read image into its typed leaves via the generated FromImage.
-        // A Tier-B view record (a multi-01 FD whose shared area is a synthesized REDEFINES) has no struct to call
-        // FromImage on — its Read() is a string window — so splice the padded image into its backing via Write, as for
-        // an elementary record. (Mirrors EmitGroupImage's RedefViewPlace handling.)
-        if (record.Item.IsGroup)
-        {
-            // A STORAGE-boundary write: the WHOLE record image, whatever the record area's storage shape (a
-            // record struct, a Tier-B view over a shared area, an occurs-depending record) — the
-            // ONE full-image store. A mixed-usage record area distributes through the generated FromImage (its
-            // BINARY/PACKED/COMP-5/float leaves decode their byte slices — DESIGN §14.4/§8.2); a
-            // record that is variable-length or pointer/object-leafed is the loud Tier-C island inside the helper (§1.4).
-            // ⛔ THE FIT WIDTH IS THE RECORD'S BYTE EXTENT — §2023:14.9.30.4 GR14/GR15 measure a
-            // record in BYTES, and FromImage distributes a byte image. ByteWidth IS ImageWidth for every leaf
-            // kind but NATIONAL, so this is byte-identical for national-free records.
-            w.Line(PlaceRenderer.WriteRecordAreaImage(record, RuntimeApi.StrStore(imageExpr, $"{record.Item.ByteWidth}"),
-                $"record area '{record.Item.CobolName}' read"));
-            return run.Close();
-        }
-        // ⛔ AN ELEMENTARY RECORD AREA DECODES ITS STORAGE BYTES — the receiving inverse of
-        // RecordAreaImage.Of, arm for arm, through THE ONE elementary storage-area store: a record
-        // description entry may be a single elementary item of ANY usage, and §2023:14.9.30.4 GR13c / §2023:14.9.34.4
-        // GR3 make the record "available in the record area" — its bytes, whatever the item's representation.
-        // The area is fitted to the record's BYTE extent (§2023:14.9.30.4 GR14/GR15 measure a record in bytes).
-        // ⛔ A NATIONAL record area is NOT fitted first: NatReadWindow fills a position the image
-        // is too short to hold with the NATIONAL space, which is precisely §2023:14.9.30.4 GR15's "If the record-area
-        // associated with file-name-1 is specified implicitly or explicitly as national, a trailing space is
-        // defined to be the national space character" — a byte-level space pad would manufacture U+2020 instead.
-        var item = record.Item;
-        string area = item.Pic is { Usage: Usage.National } ? imageExpr : RuntimeApi.StrStore(imageExpr, $"{item.ByteWidth}");
-        string positions = ReceivingStore.StoragePositions(record);
-        w.Line(storesIntoOwnItem
-            ? ReceivingStore.StorageArea(record, area, positions)
-            : ReceivingStore.VerbatimStorageArea(record, area, positions));
-        return run.Close();
+        var tree = ctx.Tree ?? throw new InvalidOperationException($"the record area '{record.Item.CobolName}' is stored where no unit tree is open");
+        if (RecordAreaStore.TryImageInto(tree, record, image, storesIntoOwnItem, out var node)) return node;
+        if (record.Item.IsGroup && record is not (RedefViewPlace or RenamesPlace) && !record.ImageCapable && !record.RecordImageCapable)
+            return LoudStmt(b, TierCIsland.Reason(record.Item, $"record area '{record.Item.CobolName}' read"));
+        throw new InvalidOperationException($"no store of a record image into the record area '{record.Item.CobolName}' ({record.GetType().Name}) is stated as nodes");
     }
 
     /// <summary>After an I/O verb, the statement that stores the file's two-character I-O status into its FILE STATUS item (ISO §2023:9.1.13.1), or null when the
     /// SELECT declared none.
     /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it (<c>CodeWriter.Node</c>, or a converted member's statement list). The
-    /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes wherever <see cref="PlaceTree"/> builds the item's place; for any other place the text below is recorded as
-    /// one run and returned.</para></summary>
+    /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes; a DECLARED FILE STATUS name that did not resolve, and a group item with no character image, are loud
+    /// (§1.4), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
     public EmitStmt? EmitStoreFileStatus(FileModel file)
     {
         // ISO §2023:12.4.5.8 / §2023:9.1.13.1 — the two-character status is stored into the FILE STATUS item as part of
@@ -647,31 +592,18 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         // An INHERITED GLOBAL file stores into the OWNER's status item (§2023:12.4.5.8.4 GR1 NOTE 1 - the item is updated by
         // contained-program references to the global file-name even though it is a LOCAL name of the owner): the item
         // is one of the file's clause operands, which the contained unit's table holds like every other.
+        var tree = ctx.Tree ?? throw new InvalidOperationException($"the FILE STATUS of '{file.CobolName}' is stored where no unit tree is open");
+        var b = tree.Builder;
         Place? place = places.FileStatusOf(file);
-        if (ctx.Tree is { } tree && file.FileStatusItem is { } statusItem && place is not null
-            && RecordAreaStore.TryFileStatus(tree, file, place, statusItem, out var node))
-            return node;
-        var w = ctx.Writer;
-        var run = w.OpenStatements();
         if (file.FileStatusItem is not { } item || place is null)
-        {
             // §1.4 loud-guard doctrine: a DECLARED FILE STATUS name that did not resolve is never silent.
-            w.Line(LoudStmt($"FILE STATUS item '{file.FileStatusOperand?.Name}' is not resolvable to storage (ISO §2023:12.4.5.8)"));
-            return run.Close();
-        }
-        string status = RuntimeApi.StrStore(RuntimeApi.FileStatus(FileKeyExpr(file)), $"{item.Pic?.Length ?? item.ImageWidth}");
-        if (item.IsGroup && place is not RedefViewPlace)
-        {
-            // Same image-capability rule as every other group receiver (DESIGN §14.4): a mixed-usage status group distributes via FromImage; only a
-            // VARIABLE-LENGTH group or a group with a pointer/object-class leaf stays loud (§1.4). A GROUP status item fills without conversion through the
-            // image facility (§2023:14.9.25.4 GR4 — the CCVS shape `01 SQ-FS2-STATUS. 03 KEY-1 PIC X. 03 KEY-2 PIC X.`); a struct field cannot take the
-            // raw string write.
-            w.Line(item.IsImageCapable
-                ? PlaceRenderer.WriteFullGroupImage(place, status, "FILE STATUS group")   // the ONE full-image store
-                : LoudStmt(TierCIsland.Reason(item, "FILE STATUS into group")));
-            return run.Close();
-        }
-        w.Line(PlaceRenderer.Write(place, status));
-        return run.Close();
+            return LoudStmt(b, $"FILE STATUS item '{file.FileStatusOperand?.Name}' is not resolvable to storage (ISO §2023:12.4.5.8)");
+        if (RecordAreaStore.TryFileStatus(tree, file, place, item, out var node)) return node;
+        // Same image-capability rule as every other group receiver (DESIGN §14.4): only a VARIABLE-LENGTH group or a group with a pointer/object-class leaf stays loud (§1.4).
+        if (item.IsGroup && place is not RedefViewPlace && !item.IsImageCapable) return LoudStmt(b, TierCIsland.Reason(item, "FILE STATUS into group"));
+        // A place PlaceTree states no store for (a level-66 RENAMES alias, whose store distributes into the leaves it spans) enters through the input-output statements' door
+        // until PlaceTree states it.
+        var status = AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolFile.Status, null, UseTierEmitter.FileKey(b, file, tree.Self)), item.Pic?.Length ?? item.ImageWidth, justified: false);
+        return b.Block(FileDoors.RefusedStore(ctx.Writer, b, place, status));
     }
 }

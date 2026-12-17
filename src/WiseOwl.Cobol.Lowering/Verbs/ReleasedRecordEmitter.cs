@@ -89,14 +89,14 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// <summary>⛔ THE ONE "ALSO AVAILABLE" STORE of a released record — the WRITE / REWRITE / RELEASE twin of
     /// <see cref="EmitRecordAreaStore"/>, and built from the same two halves so a record released and a record read
     /// reach the same records of the area: the CHARACTER half (<see cref="AreaCharacterViewFor"/>) through
-    /// <see cref="EmitImageInto"/>, each OTHER out-of-line record of the area through <see cref="EmitOutOfLineInto"/>.
+    /// <see cref="SequentialIoEmitter.ImageInto"/>, each OTHER out-of-line record of the area through <see cref="EmitOutOfLineInto"/>.
     /// Emitted only after a SUCCESSFUL statement (§2023:14.9.35.4 GR6 says "a successful execution"). The released
     /// record is the statement's own — <paramref name="releasedRecord"/> is a C# string expression of it at its
     /// released length (<see cref="RuntimeApi.FileReleasedRecord"/>) and <paramref name="extents"/> its extent table
     /// expression or null — never re-read from the record area after the statement.</summary>
     internal void EmitReleasedRecordAlsoAvailable(FileModel file, Place released, string releasedRecord, string? extents)
     {
-        if (io.AreaCharacterViewFor(file, released.Item) is { } chars) ctx.Writer.Node(io.EmitImageInto(chars, releasedRecord, storesIntoOwnItem: false));
+        if (io.AreaCharacterViewFor(file, released.Item) is { } chars) ctx.Writer.Node(io.ImageInto(ctx.NodeBuilder, chars, FileDoors.Image(ctx.NodeBuilder, releasedRecord), storesIntoOwnItem: false));
         foreach (var record in file.OutOfLineRecordsOfArea(released.Item))
             if (places.Of(record) is { } place)
                 io.Read.EmitOutOfLineInto(place, releasedRecord, extents ?? "null");

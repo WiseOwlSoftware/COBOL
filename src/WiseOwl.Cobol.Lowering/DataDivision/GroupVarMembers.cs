@@ -455,7 +455,7 @@ internal sealed partial class GroupImageCodec
     private const string ContiguousField = "__contiguous";
 
     /// <summary>The name of the property that hands out the layout object.</summary>
-    private const string ContiguousProperty = "__Contiguous";
+    private const string ContiguousProperty = RecordStructMembers.ContiguousLayoutName;
 
     // ── FromVarImage ─────────────────────────────────────────────────────────────────────────────────────────────────
 
