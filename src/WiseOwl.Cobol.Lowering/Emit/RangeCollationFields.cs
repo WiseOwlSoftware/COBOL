@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
 /// ⛔ THE ONE reader of a THROUGH range's <c>IN alphabet-name-1</c> carrier for the unit being emitted (ISO §2023:14.7.8 GR2):
-/// the C# expression of the <c>CobolCollation</c> field a <see cref="RangeCollationId"/> names, as seen from this unit's type.
+/// the <c>CobolCollation</c> field a <see cref="RangeCollationId"/> names, as seen from this unit's type.
 /// <para>A carrier is declared in the type of the unit whose binder made it (<c>ObjectComputerEmit</c>), and the node that
 /// names it crosses units: a container's GLOBAL condition-name is rendered in every contained program that references it
 /// (§2023:13.18.27.4 GR1, §2023:13.18.27.4 GR2), and a clone of a GLOBAL TYPEDEF's condition-name keeps the template's phrase. So
@@ -19,23 +19,26 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </summary>
 internal sealed class RangeCollationFields
 {
-    private readonly Dictionary<RangeCollationId, string?> _fields;
+    private readonly Dictionary<RangeCollationId, Carrier?> _fields;
 
-    private RangeCollationFields(Dictionary<RangeCollationId, string?> fields) => _fields = fields;
+    private RangeCollationFields(Dictionary<RangeCollationId, Carrier?> fields) => _fields = fields;
+
+    /// <summary>A carrier field and the type that declares it: a container's qualified class name, or null for the unit being emitted.</summary>
+    internal readonly record struct Carrier(string? Owner, string Field);
 
     /// <summary>The fields seen from the type of the unit whose data is <paramref name="own"/>, contained in
     /// <paramref name="container"/> (null for an outermost program, a class or an interface).</summary>
     public static RangeCollationFields Of(DataBindResult own, BoundUnit? container)
     {
-        var fields = new Dictionary<RangeCollationId, string?>();
-        foreach (var (id, field) in ObjectComputerEmit.RangeCollationFieldsOf(own)) fields.Add(id, field);
+        var fields = new Dictionary<RangeCollationId, Carrier?>();
+        foreach (var (id, field) in ObjectComputerEmit.RangeCollationFieldsOf(own)) fields.Add(id, field is null ? null : new Carrier(null, field));
         for (var u = container; u is not null; u = u.Parent)
             foreach (var (id, field) in ObjectComputerEmit.RangeCollationFieldsOf(u.Data))
-                fields.TryAdd(id, field is { } f ? $"{u.ClassName}.{f}" : null);
+                fields.TryAdd(id, field is { } f ? new Carrier(ProgramClassEmitter.QualifiedClassName(u), f) : null);
         return new(fields);
     }
 
-    /// <summary>The field's expression, or null for an identity alphabet (the native two-argument comparison IS its sequence).</summary>
-    public string? FieldOf(RangeCollationId id) => _fields.TryGetValue(id, out var f) ? f
+    /// <summary>The carrier's declaring type and field, or null for an identity alphabet (the native two-argument comparison IS its sequence).</summary>
+    internal Carrier? FieldOf(RangeCollationId id) => _fields.TryGetValue(id, out var f) ? f
         : throw new InvalidOperationException($"range collation '{id.Name}' was made by no unit this one is contained in");
 }
