@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-test for render_figure.py's brace-group layout: every shape the row and span rules handle, one case each.
-Run: python scripts/spec/test_render_figure.py   (every gate and CI run it through scripts/self_tests.py.)
+Run: python scripts/spec/test_render_figure.py
 
 WHY MEASURED FIXTURES. The generator's input is the licensed PDF, which lives in a private submodule that CI and a
 fresh worktree do not have. `build` takes its measurement functions as arguments, so each case below replays the

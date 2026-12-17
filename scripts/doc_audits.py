@@ -21,8 +21,7 @@ disagree with a fact, and the fact is one of three things:
      EXTRACT the tests read (tests/version-matrix/conformance-register.json, tests/doc-facts/), written from the document
      by this script and held fresh by a check HERE, so a change to the datum reaches the tests and a change to the prose
      around it does not.
-`lane_classification.py` classifies every `*.md` and `docs/` no script self-test reads as INERT (the audits run, no test
-does; one a self-test reads is the tooling lane). The one
+No compiler test reads a `*.md` or `docs/` file, so the audits here are what hold them. The one
 Markdown file a test reads is the ISO text itself, the oracle (CLAUDE.md rule 1), a READ entry of that classification.
 
 Each module of scripts/docchecks/ holds its checks as pure functions of the text they judge, and a `self_test()` that

@@ -3,7 +3,7 @@
 one restart is never counted again by the next, a session whose last turn had ended (or a workflow journal) is never
 counted as killed, an unexpected shutdown alarms, and the printed lines say what to do.
 The events are three Windows Update restarts in the shape `wevtutil qe /f:xml` prints them.
-Run: python scripts/self_tests.py --only scripts/selftests/host_restarts/test_host_restarts.py"""
+Run: PYTHONPATH=scripts python scripts/selftests/host_restarts/test_host_restarts.py"""
 from __future__ import annotations
 
 import datetime as dt

@@ -21,8 +21,8 @@ subject's directory first on `sys.path` (so the subject's own sibling imports re
 it once and returns the module. A test reads and plants internals as attributes of that module; nothing in a subject is
 made public for a test, and no case file edits `sys.path` itself.
 
-`python scripts/selftest_cases.py` has no entry point: a case file runs through `python scripts/self_tests.py --only
-<path>`, which gives it the `PYTHONPATH` (`scripts/`) its `import selftest_cases` needs. Run bare it fails at that import.
+`python scripts/selftest_cases.py` has no entry point: a case file runs as `PYTHONPATH=scripts python
+<path>`, the `PYTHONPATH` its `import selftest_cases` needs. Run bare it fails at that import.
 """
 from __future__ import annotations
 

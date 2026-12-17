@@ -2,7 +2,7 @@
 """Cases of scripts/comment_history.py (kb/Work PB6973): what a comment may not say, the comment-only proof of each file
 kind (an edit to code or to a string is caught, an edit to a comment is not), and the mechanical strip (a pointer list
 goes, its sentence keeps its punctuation and the marker keeps its space).
-Run: python scripts/self_tests.py --only scripts/selftests/comment_history/test_comment_history.py"""
+Run: PYTHONPATH=scripts python scripts/selftests/comment_history/test_comment_history.py"""
 from __future__ import annotations
 
 import pathlib

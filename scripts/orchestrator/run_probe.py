@@ -42,7 +42,7 @@ directory per run needs no reset, so nothing here deletes anything. The compiler
 the runtime config) and the program its data files beside the source, so a run inside a git tree leaves them there
 (untracked files under conformance-suite/cases): the root is refused inside one.
 
-Its cases: scripts/selftests/orchestrator/run_probe/ (`python scripts/self_tests.py --only <case file>`).
+Its cases: scripts/selftests/orchestrator/run_probe/ (`PYTHONPATH=scripts python <case file>`).
 """
 from __future__ import annotations
 

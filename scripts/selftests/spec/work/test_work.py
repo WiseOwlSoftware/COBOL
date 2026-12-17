@@ -8,7 +8,7 @@ Every case reads a register and a tree it builds itself (a scratch register dire
 scratch_repo), never the live kb/Work or the live tree: a rule held only against live state passes vacuously, or turns
 red on a commit that changed no rule, when that state moves. The one exception is the harm vocabulary case,
 whose subject IS the tree: the files that restate the vocabulary must agree with HARM_FLAGS.
-Run: python scripts/self_tests.py --only scripts/selftests/spec/work/test_work.py"""
+Run: PYTHONPATH=scripts python scripts/selftests/spec/work/test_work.py"""
 import contextlib
 import functools
 import io

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cases of host_bash.py: the bash a host runs a repository script with runs a script, and on Windows it is Git for
 Windows' own, never System32's WSL launcher.
-Run: python scripts/self_tests.py --only scripts/selftests/host_bash/test_bash.py"""
+Run: PYTHONPATH=scripts python scripts/selftests/host_bash/test_bash.py"""
 from __future__ import annotations
 
 import os

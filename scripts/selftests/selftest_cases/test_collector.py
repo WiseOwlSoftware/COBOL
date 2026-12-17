@@ -92,7 +92,7 @@ def case_06_subject_refuses_what_has_none(expect):
 
 def case_07_a_case_file_run_bare_fails_at_its_import(expect):
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-    case_file = REPO / "scripts" / "selftests" / "selftest_layout" / "test_refusals.py"
+    case_file = REPO / "scripts" / "selftests" / "csharp_lexer" / "test_lexer.py"
     r = subprocess.run([sys.executable, str(case_file)], capture_output=True, text=True, env=env, cwd=case_file.parent,
                        check=False)
     expect("a case file run with no PYTHONPATH fails at `import selftest_cases`, loudly",

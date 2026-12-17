@@ -2,7 +2,7 @@
 """Self-test for figure_raster.py on PLANTED images: pages drawn here with known underlines, brackets,
 choice bars and braces, then given a scan's skew and speckle, and measured. No PDF is opened: the licensed 1985 and
 2002 PDFs are never read by a self-test (a standing requirement).
-Run: python scripts/spec/test_figure_raster.py   (every gate and CI run it through scripts/self_tests.py.)
+Run: python scripts/spec/test_figure_raster.py
 
 The drawn geometry is the measured shape of the 2023 vector figures (`test_figure_geometry.py`): 0.5 pt strokes,
 3.5 pt feet, SEND's choice bars 0.70 pt clear of the bracket's feet.

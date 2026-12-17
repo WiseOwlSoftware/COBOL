@@ -473,8 +473,8 @@ def _self_test() -> int:
     path; the process probes (`_exited_but_listed_arm`)."""
     import tempfile
     fails = []
-    # the lock times come from this process's own start time, never the wall clock: the gate shifts the clock
-    # (self_test_clock.py) and a real start time does not move with it
+    # the lock times come from this process's own start time, never the wall clock: a real start time does not move
+    # when the clock does
     born = process_start_time(os.getpid())
     if born is None:
         fails.append("process_start_time cannot read this process's own start time")
