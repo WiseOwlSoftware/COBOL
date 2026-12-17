@@ -144,6 +144,12 @@ src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitte
 src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.Scope
 src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.WriteEmitter
+src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitWrite
+src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitRewrite
+src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.AdvanceArg
+src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.RewriteLengthArg
+src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.LinesExpr
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.SetEmitter
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetTo
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.WriteNodes

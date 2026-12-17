@@ -459,6 +459,15 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         EmitPhrasePair(IoStatusClass.InvalidKey(st), ik.Invalid, ik.NotInvalid, IoStatusClass.Successful(st), hook);
     }
 
+    /// <summary><see cref="EmitInvalid"/> as nodes: the INVALID KEY / NOT INVALID KEY pair over the status local <paramref name="st"/> (§2023:9.1.14), through <see cref="ConditionalPhrase.Pair"/>.</summary>
+    internal System.Collections.Immutable.ImmutableArray<EmitStmt> InvalidPhrase(EmitBuilder b, Local st, KeyedInvalidKey? ik, UseHookResult hook)
+    {
+        if (ik is null) return [];
+        EmitExpr Status() => b.Load(b.LocalAt(st));
+        return ConditionalPhrase.Pair(ctx.Writer, b, statements, IoStatusClass.InvalidKey(b, Status()), ik.Invalid, ik.NotInvalid,
+            new NotPhraseNodes(IoStatusClass.Successful(b, Status()), ComplementsPhrase: false, FileDoors.Gate(b, hook)));
+    }
+
     /// <summary>⛔ AN I-O STATEMENT'S CONDITIONAL-PHRASE / NOT-PHRASE PAIR, rendered by <see cref="ConditionalPhrase"/>:
     /// the phrase runs on <paramref name="phraseCond"/> and the NOT phrase on
     /// <paramref name="successCond"/> AND the <see cref="UseHookResult.NotPhraseGate"/> of the statement's

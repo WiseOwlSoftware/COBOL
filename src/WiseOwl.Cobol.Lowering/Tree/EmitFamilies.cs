@@ -98,7 +98,8 @@ public static class EmitFamilies
         Unit(EmitFamily.NationalAndBooleanData, "national, boolean and bit data items", S("DataDivision/BitImageCodec.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ConditionNames, "condition-names", S("Emit/MembershipRenderer.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")),
-        Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives"),
+        Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives",
+            S("Verbs/SequentialIoEmitter.cs"), S("Verbs/KeyedIoEmitter.cs"), S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs")),
         Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("ExceptionSelectionEmitter.cs")),
         Unit(EmitFamily.ReportScreenCommunicationSections, "the REPORT, SCREEN and COMMUNICATION sections",
             // the report's engine construction, presence probes and compose methods: every member of the report writer's file but the statements' (the ReportWriter row)
@@ -171,7 +172,8 @@ public static class EmitFamilies
         Row(EmitFamily.FileInputOutput, "the input-output statements",
             [typeof(BoundOpen), typeof(BoundClose), typeof(BoundUnlock), typeof(BoundWrite), typeof(BoundRead), typeof(BoundRewrite), typeof(BoundKeyedRead),
              typeof(BoundKeyedWrite), typeof(BoundKeyedRewrite), typeof(BoundKeyedDelete), typeof(BoundKeyedStart), typeof(BoundKeyedDeleteFile)],
-            S("Verbs/SequentialIoEmitter.cs"), S("Verbs/KeyedIoEmitter.cs"), S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs")),
+            // the sequential WRITE and REWRITE; the rest of the input-output emitters are the files' text until their members convert (the FilesAndDeclaratives unit)
+            [.. M("Verbs/WriteEmitter.cs", "WriteEmitter", "EmitWrite", "EmitRewrite", "AdvanceArg", "RewriteLengthArg", "LinesExpr")]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.SortAndMerge, "the SORT, MERGE, RELEASE and RETURN statements",
             [typeof(BoundSort), typeof(BoundTableSort), typeof(BoundMerge), typeof(BoundRelease), typeof(BoundReturn)], S("Verbs/SortEmitter.cs")),
         Row(EmitFamily.ReportWriter, "the report writer statements",
@@ -239,7 +241,7 @@ public static class EmitFamilies
         .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "ElementMovesText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
             "EmitGroupMove", "VariableLengthGroupMove"),
         .. M("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter", "DeferredText", "HoistText"),
-        S("Verbs/StringHandlingDoors.cs"), S("Emit/CharacterOperandDoors.cs"), S("Verbs/MessagingDoors.cs"), S("Verbs/ReportWriterDoors.cs"),
+        S("Verbs/StringHandlingDoors.cs"), S("Emit/CharacterOperandDoors.cs"), S("Verbs/MessagingDoors.cs"), S("Verbs/ReportWriterDoors.cs"), S("Verbs/FileDoors.cs"),
         .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText", "SetLocaleText", "SaveLocaleText",
             "LandAmount", "StoreSetTarget", "AugmentSetTarget"),
         S("Verbs/ControlFlowDoors.cs"), S("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter.Receive"),
