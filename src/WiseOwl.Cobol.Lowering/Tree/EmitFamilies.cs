@@ -102,13 +102,13 @@ public static class EmitFamilies
             S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitDisplay"), S("Verbs/DisplayNodes.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.Accept, "the ACCEPT statement", [typeof(BoundAccept)],
             S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAccept"), S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptDevice"),
-            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptTemporal")),
+            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptTemporal"), S("Verbs/AcceptNodes.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.Move, "the MOVE statement", [typeof(BoundMove), typeof(BoundCorresponding)],
             [
                 // every member but the doors, the text stores of the shapes the unconverted place and data families still render (kb/Work PB6939, PB6906 decision 9)
                 .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "Emit", "EmitReceiver", "TryNode", "EmitElementMoves", "ElementLoopHeadOf", "ElementLoop", "ElementLoopHead",
                     "TryOverlapPrefill", "TryInPlaceStore", "GroupRoute"),
-                S("Verbs/ElementaryMoveConverter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/ZeroLengthItemMove.cs"),
+                S("Verbs/ElementaryMoveConverter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/ComputedNumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/ZeroLengthItemMove.cs"),
                 S("Verbs/MovedRecordBuilder.cs"),
                 // every member but the doors DeferredText and HoistText
                 .. M("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter", "Emit", "Deferred", "DeferralRegion", "PendingName", "EmitHoists"),
@@ -132,11 +132,20 @@ public static class EmitFamilies
         Row(EmitFamily.Set, "the SET statement",
             [typeof(BoundSetConditions), typeof(BoundSetSwitches), typeof(BoundSetTo), typeof(BoundSetUpDown),
              typeof(BoundSetCapacity), typeof(BoundSetSize), typeof(BoundSetContent), typeof(BoundHoldTableAll)],
-            S("Verbs/SetEmitter.cs")),
+            [
+                // every member but the doors (the text stores of the shapes the unconverted place and numeric lanes still render, and the stores PERFORM VARYING and SEARCH ride) and
+                // the pointer statements', which PointersAndAllocation owns
+                .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetEmitter", "EmitSetTo", "WriteNodes", "SetIndexTableRange", "IdentifiedAtStore", "EmitSetUpDown", "EmitSetCapacity",
+                    "EmitSetSize", "EmitSetContent", "EmitSet", "ConditionLiteral", "TakesGroupImage", "Data", "SetSizeCall", "LandingNames"),
+                S("Verbs/SetNodes.cs"),
+            ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.PointersAndAllocation, "pointers, ALLOCATE and FREE",
             [typeof(BoundSetPointer), typeof(BoundSetProgramPointer), typeof(BoundSetFunctionPointer), typeof(BoundSetFunctionAddress), typeof(BoundSetEntry),
              typeof(BoundSetPointerUpDown), typeof(BoundAllocate), typeof(BoundFree)],
-            S("Verbs/PtrEmitter.cs")),
+            [
+                S("Verbs/PtrEmitter.cs"),
+                .. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetPointer", "StorePointer", "PointerAmountName", "CsLiteral", "EmitSetProgramPointer", "EmitSetFunctionPointer", "EmitSetMessageTag"),
+            ]),
         Row(EmitFamily.StringHandling, "the INSPECT, STRING and UNSTRING statements",
             [typeof(BoundInspect), typeof(BoundStringStmt), typeof(BoundUnstringStmt), typeof(BoundIdentify)], S("Verbs/InspectEmitter.cs"), S("Verbs/StringEmitter.cs"), S("Emit/CharacterOperands.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.InitializeAndValidate, "the INITIALIZE and VALIDATE statements",
@@ -161,7 +170,8 @@ public static class EmitFamilies
             [typeof(BoundCommunicationStatement), typeof(BoundSendToServer), typeof(BoundSendResponse), typeof(BoundReceiveMessage), typeof(BoundSetMessageTag),
              typeof(BoundCommitRollback)],
             S("Verbs/CommunicationEmitter.cs"), S("Verbs/MessagingEmitter.cs"), S("Verbs/TransactionEmitter.cs")),
-        Row(EmitFamily.Locale, "the SET LOCALE statement", [typeof(BoundSetLocale), typeof(BoundSaveLocale)]),
+        Row(EmitFamily.Locale, "the SET LOCALE statement", [typeof(BoundSetLocale), typeof(BoundSaveLocale)],
+            [.. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetLocale", "EmitSaveLocale")]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.BinderResidue, "a statement the binder refused or deferred", [typeof(BoundUnsupported), typeof(BoundDeferredToExpansion), typeof(BoundRejected)]),
 
         Unit(EmitFamily.Conditions, "conditions", S("Emit/ConditionRenderer.cs"), S("Emit/ClassConditionRenderer.cs"), S("Emit/ConditionNodes.cs")).At(EmitFamilyStatus.Converted),
@@ -199,11 +209,14 @@ public static class EmitFamilies
     [
         S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatcher"), S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatchMethod"), S("DispatchEmitter.cs", "DispatchEmitter.EmitUseMachinery"),
         S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"), S("ProgramClassEmitter.cs", "ProgramClassEmitter.ClassBody"),
-        S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.DisplayText"), S("StatementDoor.cs", "StatementDoor.Capture"), S("Roslyn/UnconvertedCallerStoreHole.cs", "UnconvertedCallerStoreHole.TryWrite"),
+        S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.DisplayText"), S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.AcceptDeviceText"),
+        S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.AcceptClockText"), S("StatementDoor.cs", "StatementDoor.Capture"), S("Roslyn/UnconvertedCallerStoreHole.cs", "UnconvertedCallerStoreHole.TryWrite"),
         .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "ElementMovesText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
             "EmitGroupMove", "VariableLengthGroupMove"),
         .. M("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter", "DeferredText", "HoistText"),
         S("Verbs/StringHandlingDoors.cs"), S("Emit/CharacterOperandDoors.cs"),
+        .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText", "SetLocaleText", "SaveLocaleText",
+            "LandAmount", "StoreSetTarget", "AugmentSetTarget"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

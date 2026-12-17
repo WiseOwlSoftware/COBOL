@@ -48,9 +48,16 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// rather than a rule applied where the standard states none.</para></summary>
     public void EmitSetTo(BoundSetTo s)
     {
-        var w = ctx.Writer;
         bool tableRange = s.ValueIsArithmeticExpression && SetIndexTableRange;
-        if (SetNodes.TryIndexes(ctx, brackets, debug, s.Targets, s.Value, null, tableRange, out var nodes)) { WriteNodes(nodes); return; }
+        if (SetNodes.TryIndexes(ctx, brackets, debug, s.Targets, s.Value, null, tableRange, out var nodes)) WriteNodes(nodes);
+        else SetToText(s, tableRange);
+    }
+
+    /// <summary>⛔ SET'S DOOR (kb/Work PB6906 decision 9; <see cref="Tree.EmitFamilies.Doors"/>): <see cref="EmitSetTo"/> as text, for the shapes <see cref="SetNodes.TryIndexes"/> does not build (an
+    /// index data item or a receiver whose place has no tree, an amount only the unconverted numeric lanes render). It belongs to no family until those producers convert.</summary>
+    private void SetToText(BoundSetTo s, bool tableRange)
+    {
+        var w = ctx.Writer;
         string guard = LandAmount(s.Value, SetAmountRule.IndexTo, "SET index-name TO", out string tmp, "set");
         // GR2: each receiver is identified as it is changed, so an object-property receiver's accessors go around ITS store,
         // and a debugging section that describes it reads the identification its store made (§1985:VI.6.23.4 GR3d: "Any
@@ -175,7 +182,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// locale-name / a saved locale / the defaults); GR24 / GR21 are the runtime's EC-LOCALE-MISSING / -INVALID-PTR.</summary>
     public void EmitSetLocale(BoundSetLocale s)
     {
-        if (SetNodes.TrySetLocale(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
+        if (SetNodes.TrySetLocale(ctx, s, out var node)) ctx.Writer.Node(node);
+        else SetLocaleText(s);
+    }
+
+    /// <summary>⛔ LOCALE'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): <see cref="EmitSetLocale"/> as text, for a unit that lowers no tree or a saved-locale pointer whose place has no tree.</summary>
+    private void SetLocaleText(BoundSetLocale s)
+    {
         string state = $"{RuntimeApi.Access.RunUnitCurrent}.Locale";
         string cats = s.Categories == LocaleCategorySet.All ? $"{RuntimeApi.Access.LocaleCategorySetAll}"
             : string.Join(" | ", Enum.GetValues<LocaleCategorySet>().Where(c => c is not (LocaleCategorySet.None or LocaleCategorySet.All) && s.Categories.HasFlag(c)).Select(c => $"LocaleCategorySet.{c}"));
@@ -195,7 +208,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// handle into the data-pointer.</summary>
     public void EmitSaveLocale(BoundSaveLocale s)
     {
-        if (SetNodes.TrySaveLocale(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
+        if (SetNodes.TrySaveLocale(ctx, s, out var node)) ctx.Writer.Node(node);
+        else SaveLocaleText(s);
+    }
+
+    /// <summary>⛔ LOCALE'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): <see cref="EmitSaveLocale"/> as text, for a unit that lowers no tree or a receiver whose place has no tree.</summary>
+    private void SaveLocaleText(BoundSaveLocale s)
+    {
         ctx.Writer.Line(PlaceRenderer.Write(s.Target, $"{RuntimeApi.Access.RunUnitCurrent}.Locale.Save(userDefault: {(s.UserDefault ? "true" : "false")})")
             + $"   // SET … TO LOCALE {(s.UserDefault ? "USER-DEFAULT" : "LC_ALL")} (ISO §2023:14.9.39 Format 12)");
     }
@@ -251,9 +270,15 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// would move IX by 1 and `UP BY 9223372036854775800` twice would leave IX holding a NEGATIVE occurrence number.</summary>
     public void EmitSetUpDown(BoundSetUpDown s)
     {
-        var w = ctx.Writer;
         bool tableRange = SetIndexTableRange;
-        if (SetNodes.TryIndexes(ctx, brackets, debug, s.Targets, s.Amount, s.Down, tableRange, out var nodes)) { WriteNodes(nodes); return; }
+        if (SetNodes.TryIndexes(ctx, brackets, debug, s.Targets, s.Amount, s.Down, tableRange, out var nodes)) WriteNodes(nodes);
+        else SetUpDownText(s, tableRange);
+    }
+
+    /// <summary>⛔ SET'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): <see cref="EmitSetUpDown"/> as text, for the shapes <see cref="SetNodes.TryIndexes"/> does not build.</summary>
+    private void SetUpDownText(BoundSetUpDown s, bool tableRange)
+    {
+        var w = ctx.Writer;
         string verb = $"SET index-name {(s.Down ? "DOWN" : "UP")} BY";
         string guard = LandAmount(s.Amount, SetAmountRule.IndexBy, verb, out string tmp, "set");
         using (w.Block($"if ({guard})"))
@@ -272,7 +297,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// active (GR31). The register carries no storage; the operation is on the <c>CobolDynTable&lt;T&gt;</c> itself.</summary>
     public void EmitSetCapacity(BoundSetCapacity s)
     {
-        if (SetNodes.TryCapacity(ctx, s, out var nodes)) { WriteNodes(nodes); return; }
+        if (SetNodes.TryCapacity(ctx, s, out var nodes)) WriteNodes(nodes);
+        else SetCapacityText(s);
+    }
+
+    /// <summary>⛔ SET'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): <see cref="EmitSetCapacity"/> as text, for the shapes <see cref="SetNodes.TryCapacity"/> does not build.</summary>
+    private void SetCapacityText(BoundSetCapacity s)
+    {
         var w = ctx.Writer;
         string call = s.Kind switch
         {
@@ -306,7 +337,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         // fractional negative in (−1,0) still raises and 2.99999999999999999 truncates to 2, where a binary64 image
         // is 3.0. Mirrors the CONTINUE AFTER interval render (StatementEmitter.ContinueAfterCall);
         // the emitter narrows nothing. An amount SetNodes.AmountOf builds is emit-tree nodes (kb/Work PB6874).
-        if (SetNodes.TrySize(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
+        if (SetNodes.TrySize(ctx, s, out var node)) ctx.Writer.Node(node);
+        else SetSizeText(s);
+    }
+
+    /// <summary>⛔ SET'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): <see cref="EmitSetSize"/> as text, for an amount or a receiver <see cref="SetNodes.TrySize"/> does not build.</summary>
+    private void SetSizeText(BoundSetSize s)
+    {
         var x = num.Render(s.Amount, ReceiverContext.None);
         ctx.Writer.Line(PlaceRenderer.Write(s.Target,
             SetSizeCall(x, PlaceRenderer.Read(s.Target), s.MaxSize.ToString())));
@@ -341,16 +378,18 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     {
         foreach (var st in s.Stores)
         {
-            if (SetNodes.TryIeeeStore(ctx, st, out var node)) { ctx.Writer.Node(node); continue; }
-            if (st.IeeeBits is { } bits)
-            {
-                bool single = st.Target.Item.Pic!.IsSingle;
-                string ieee = RuntimeApi.FloatFromBits(bits, single);
-                ctx.Writer.Line(PlaceRenderer.WriteCarrier(st.Target, ieee));
-                continue;
-            }
-            move.Emit(st.Store!);
+            if (SetNodes.TryIeeeStore(ctx, st, out var node)) ctx.Writer.Node(node);
+            else if (st.IeeeBits is not null) SetIeeeText(st);
+            else move.Emit(st.Store!);
         }
+    }
+
+    /// <summary>⛔ SET'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): an IEEE store of <see cref="EmitSetContent"/> as text, for a receiver <see cref="SetNodes.TryIeeeStore"/> does not build.</summary>
+    private void SetIeeeText(SetContentStore st)
+    {
+        bool single = st.Target.Item.Pic!.IsSingle;
+        string ieee = RuntimeApi.FloatFromBits(st.IeeeBits!.Value, single);
+        ctx.Writer.Line(PlaceRenderer.WriteCarrier(st.Target, ieee));
     }
 
     /// <summary>THE store into a SET-style target (shared by SET TO and PERFORM VARYING initialization): an
@@ -448,7 +487,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
 
     public void EmitSet(BoundSetConditions set)
     {
-        if (SetNodes.TryConditions(ctx, Data, set, out var nodes)) { WriteNodes(nodes); return; }
+        if (SetNodes.TryConditions(ctx, Data, set, out var nodes)) WriteNodes(nodes);
+        else SetConditionsText(set);
+    }
+
+    /// <summary>⛔ SET'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): <see cref="EmitSet"/> as text, for a condition whose variable or VALUE recipe <see cref="SetNodes.TryConditions"/> does not build.</summary>
+    private void SetConditionsText(BoundSetConditions set)
+    {
         foreach (var (parent, cond, toTrue) in set.Sets)
         {
             string low = ConditionLiteral(cond, toTrue);
