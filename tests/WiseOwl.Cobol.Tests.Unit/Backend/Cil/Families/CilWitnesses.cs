@@ -435,7 +435,8 @@ internal static class CilWitnesses
         01 D2 PIC X VALUE "?".
         PROCEDURE DIVISION.
         MAIN-PARA.
-            UNSTRING SRC DELIMITED BY "," INTO R1 DELIMITER IN D1 R2 DELIMITER IN D2 R3
+            UNSTRING SRC DELIMITED BY ","
+                INTO R1 DELIMITER IN D1 R2 DELIMITER IN D2 R3
             DISPLAY R1 "|" R2 "|" R3 "|" D1 "|" D2
             UNSTRING ONE DELIMITED BY "," INTO R1
                 ON OVERFLOW DISPLAY "OVERFLOW"
