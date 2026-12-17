@@ -179,4 +179,7 @@ src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs
 src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs
 src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeRegisters.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/PlaceFacts.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs

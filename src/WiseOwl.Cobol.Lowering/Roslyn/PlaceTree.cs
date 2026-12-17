@@ -114,7 +114,7 @@ internal sealed partial class PlaceTree
     {
         // a dynamic-length LINKAGE item is read through a description that does not own its storage, so §2023:14.6.13.2 GR5's agreement with this one's maximum is asked at every
         // sending read (§2023:14.2.3 GR8: the formal occupies the argument's storage, which the caller wrote through its own DYNAMIC LENGTH clause)
-        MemberPlace m when PlaceRenderer.ReadsForeignDynamicLength(m.Item) =>
+        MemberPlace m when PlaceFacts.ReadsForeignDynamicLength(m.Item) =>
             _b.Call(RuntimeRefs.CobolDynString.Agree, null, Value(Walk(m.Path, AccessDir.Sending)), _b.Constant(Int, m.Item.DynMaxSize)),
         MemberPlace m => Value(Walk(m.Path, AccessDir.Sending)),
         DynTablePlace d => Value(Walk(d.Path, AccessDir.Sending)),
@@ -173,6 +173,8 @@ internal sealed partial class PlaceTree
     /// its image), the characters of every other place (a slice, an image, a window, a group's value).</summary>
     public EmitType StoredType(Place p) => p switch
     {
+        // PAGE-COUNTER is stored as the integer its register describes (§2023:8.4.3.15.3 SR1)
+        ReportPageCounterPlace pc => CarrierTypes.Of(pc.RegisterItem.Pic!.Carrier),
         MemberPlace { Item.IsAsIfElementary: false } m => StorageTypes.Of(m.Path.Segments[^1].Type),
         DynTablePlace { Item.IsAsIfElementary: false } d => StorageTypes.Of(d.Path.Segments[^1].Type),
         _ => new PrimitiveType(Primitive.String),
@@ -195,27 +197,49 @@ internal sealed partial class PlaceTree
 
     /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/>: <c>PlaceRenderer.ByteWindowWrite</c>, the backing reached
     /// RECEIVING on both sides (a backing inside an element of a dynamic-capacity table is created by the receiving accessor, §2023:8.5.1.9.3) and spliced at the view's
-    /// window, every other character of the one storage area kept (§2023:13.18.44.4 GR1). A view of a pointer-located class whose store is recorded on its cell
-    /// (<c>PlaceRenderer.RecordsReceipt</c>, the text's <c>StorageCell.Received</c> block) has no tree yet and is refused.</summary>
+    /// window, every other character of the one storage area kept (§2023:13.18.44.4 GR1). A view of a pointer-located class records the store on its cell (<see cref="Received"/>).</summary>
     private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image)
     {
-        if (PlaceRenderer.RecordsReceipt(v)) throw Unbuilt("a store through a view of a pointer-located class, which records its receipt on the cell (PlaceRenderer.RecordsReceipt)");
         var spliced = _b.Call(WindowInto, null, Value(Walk(v.Backing, AccessDir.Receiving)), WindowStart(v), _b.Constant(Int, v.Width), image, _b.Constant(Char, ' '));
-        return Store(Walk(v.Backing, AccessDir.Receiving), spliced);
+        return Received(v, Store(Walk(v.Backing, AccessDir.Receiving), spliced));
+    }
+
+    /// <summary>The store <paramref name="store"/> through the view <paramref name="v"/>, recorded as a receiving reference on its area's cell when the view is one of a class located by a
+    /// data-address pointer whose description holds a table of a fixed or DEPENDING occurrence count (<see cref="PlaceFacts.RecordsReceipt"/>): one block of the store and
+    /// <c>StorageCell.Received</c> of the window's offset and width, so a caller that embeds the store where one statement stands keeps the record with it. A window in an element
+    /// cell of one of the area's dynamic-capacity tables passes the subscript path its cell path took (each level's component ordinal and one-based occurrence number, outermost
+    /// first), so the record lands on the AREA's cell, the one a boundary watches; a cell path of any other shape is an internal fault.</summary>
+    private EmitStmt Received(RedefViewPlace v, EmitStmt store)
+    {
+        if (!PlaceFacts.RecordsReceipt(v) || v is not { Cell.Segments: [RootSegment area, ..] cell }) return store;
+        var areaCell = Value(Walk(new AccessPath([area]), AccessDir.Sending));
+        var offset = ToLong(PositionOf(v.Offset));
+        var width = _b.Constant(Int, v.Width);
+        if (cell.Count == 1) return _b.Block(store, _b.Do(_b.Call(RuntimeRefs.StorageCell.Received_Int64_Int32, areaCell, offset, width)));
+        var path = ImmutableArray.CreateBuilder<EmitExpr>(cell.Count - 1);
+        for (int i = 1; i < cell.Count; i += 2)
+        {
+            if (cell[i] is not CellTableSegment table || i + 1 >= cell.Count || cell[i + 1] is not DynTableSegment occurrence)
+                throw new InvalidOperationException("a cell window's path must be its area, then one table and occurrence pair per dynamic-capacity "
+                    + $"level, never [{string.Join(", ", cell.Select(static s => s.GetType().Name))}] (an internal error)");
+            path.Add(ToLong(PositionOf(table.Ordinal)));
+            path.Add(ToLong(PositionOf(occurrence.OneBasedIndex)));
+        }
+        return _b.Block(store, _b.Do(_b.Call(RuntimeRefs.StorageCell.Received_ReadOnlySpan_Int64_Int64_Int32, areaCell, _b.SpanInit(Long, path.ToImmutable()), offset, width)));
     }
 
     /// <summary>The store of <paramref name="rhs"/> through the coded window of <paramref name="v"/>, <c>PlaceRenderer.WriteView</c>'s arms: a USAGE BIT member's boolean
     /// positions, stored first to exactly its count with §2023:14.6.8.6's boolean-ZERO fill (<c>CobolBool.Store</c>) and spliced into the backing bit by bit
     /// (<c>CobolBits.WriteWindow</c>: two members may share one byte, §2023:8.5.1.6.3); a national member's positions spliced as UTF-16BE pairs (<c>NationalImage.WriteWindow</c>);
     /// a dynamic-length member's content stored on its cell's slot (<c>StorageCell.SetDynAt</c>, a national one as its UTF-16BE bytes), the cell reached RECEIVING
-    /// (§2023:8.5.1.9.3). Every other byte of the area is untouched (§2023:13.18.44.4 GR1). A view whose store records its receipt on the cell refuses, as the byte window does.</summary>
+    /// (§2023:8.5.1.9.3). Every other byte of the area is untouched (§2023:13.18.44.4 GR1). A view of a pointer-located class records the store on its cell, as the byte window does
+    /// (<see cref="Received"/>).</summary>
     private EmitStmt CodedWindowWrite(RedefViewPlace v, EmitExpr rhs)
     {
-        if (PlaceRenderer.RecordsReceipt(v)) throw Unbuilt("a store through a view of a pointer-located class, which records its receipt on the cell (PlaceRenderer.RecordsReceipt)");
         if (v.Coding is DynSlotWindow slot)
         {
             var content = v.ViewItem.ImageUnit > 1 ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, rhs) : rhs;
-            return _b.Do(_b.Call(RuntimeRefs.StorageCell.SetDynAt, Value(Walk(slot.Cell, AccessDir.Receiving)), Int32Of(slot.Ordinal), content));
+            return Received(v, _b.Do(_b.Call(RuntimeRefs.StorageCell.SetDynAt, Value(Walk(slot.Cell, AccessDir.Receiving)), Int32Of(slot.Ordinal), content)));
         }
         var backing = Value(Walk(v.Backing, AccessDir.Receiving));
         var spliced = v.Coding switch
@@ -225,7 +249,7 @@ internal sealed partial class PlaceTree
             NationalWindow national => _b.Call(RuntimeRefs.NationalImage.WriteWindow, null, backing, Int32Of(v.Offset), _b.Constant(Int, national.Positions), rhs),
             _ => throw new InvalidOperationException($"CodedWindowWrite has no arm for a {v.Coding!.GetType().Name}"),
         };
-        return Store(Walk(v.Backing, AccessDir.Receiving), spliced);
+        return Received(v, Store(Walk(v.Backing, AccessDir.Receiving), spliced));
     }
 
     /// <summary>The content of a dynamic-length member on its cell's slot, <c>RuntimeApi.CellDynRead</c>: <c>StorageCell.DynAt</c> of the member's ordinal, a national member's
@@ -406,7 +430,7 @@ internal sealed partial class PlaceTree
                 isStatic ? null : _b.Load(_b.ThisAt(_self))), null, root.Type)
             : Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type)), root);
 
-    /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: <c>PlaceRenderer.RootStorage</c>, the cell a statement
+    /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: <c>PlaceFacts.RootStorage</c>, the cell a statement
     /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.Declare"/>).</summary>
     public EmitExpr RootStorage(RootFieldSegment root) => Value(RootField(root));
 
@@ -593,7 +617,7 @@ internal sealed partial class PlaceTree
     /// to the maximum (GR8b, the parameter's default). A group in a storage cell and one with no current-extent image refuse.</summary>
     public EmitStmt WriteVarGroupImage(Place group, EmitExpr carrier)
     {
-        EmitExpr? count = group is OdoGroupPlace o && PlaceRenderer.UsesCurrentExtent(o, AccessDir.Receiving) ? CurrentCount(o) : null;
+        EmitExpr? count = group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) ? CurrentCount(o) : null;
         var inner = group;
         while (inner is OdoGroupPlace wrapper) inner = wrapper.Inner;
         if (!inner.Item.CurrentExtentImageCapable) throw Unbuilt("a carrier stored into a variable-length group with no current-extent image (the Tier-C island)");
@@ -642,7 +666,7 @@ internal sealed partial class PlaceTree
         RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a group image stored into a {group.GetType().Name} (its write distributes it)"),
         _ when !group.ImageCapable => throw Unbuilt("a group image stored into a group that has none (the Tier-C island)"),
         // §2023:13.18.38.4 GR8a: data-name-1 outside the group, so the image lands in the current extent only, spliced over the inner's image (PlaceRenderer.ReceiveInto)
-        OdoGroupPlace o when PlaceRenderer.UsesCurrentExtent(o, AccessDir.Receiving) =>
+        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) =>
             WriteGroupImage(o.Inner, _b.Call(WindowInto, null, GroupImage(o.Inner, transfer: false), _b.Constant(Int, 1), CurrentChars(o), image, _b.Constant(Char, ' '))),
         OdoGroupPlace o => WriteGroupImage(o.Inner, image),   // GR8b: data-name-1 inside, the maximum length
         PlaceDecorator d => throw Unbuilt($"a group image stored into a {d.GetType().Name} (a slice or an image view)"),
@@ -678,7 +702,7 @@ internal sealed partial class PlaceTree
     {
         if (p is RefModPlace) throw Unbuilt("the storage image of a reference-modified slice");
         if (p.Item.IsGroup)
-            return transfer && PlaceRenderer.IsVarGroupOperand(p) ? CurrentImage(p, transfer: true) : SendingGroupImage(p, transfer);
+            return transfer && PlaceFacts.IsVarGroupOperand(p) ? CurrentImage(p, transfer: true) : SendingGroupImage(p, transfer);
         var characters = p.Item.Pic switch
         {
             { Category: PicCategory.National } => Read(p),
@@ -751,7 +775,7 @@ internal sealed partial class PlaceTree
     /// storage cell composes its vector member by member through windows (<c>PlaceRenderer.CellLeaves</c>), which has no tree.</summary>
     public EmitExpr GroupLeaves(Place group) => group switch
     {
-        _ when PlaceRenderer.IsCellBacked(group) => throw Unbuilt("the leaf vector of a group in a storage cell (composed member by member, PlaceRenderer.CellLeaves)"),
+        _ when PlaceFacts.IsCellBacked(group) => throw Unbuilt("the leaf vector of a group in a storage cell (composed member by member, PlaceRenderer.CellLeaves)"),
         MemberPlace m => StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsLeaves),
         DynTablePlace d => StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsLeaves),
         PlaceDecorator d => throw Unbuilt($"the leaf vector of a {d.GetType().Name}"),
@@ -763,7 +787,7 @@ internal sealed partial class PlaceTree
     public EmitStmt WriteGroupLeaves(Place group, EmitExpr leaves) => group switch
     {
         { Item.IsAsIfElementary: true } => throw Unbuilt("the leaf vector stored into a bit or national group (its store is its value's, FromBits / FromNat)"),
-        _ when PlaceRenderer.IsCellBacked(group) => throw Unbuilt("the leaf vector stored into a group in a storage cell (each member through its window)"),
+        _ when PlaceFacts.IsCellBacked(group) => throw Unbuilt("the leaf vector stored into a group in a storage cell (each member through its window)"),
         MemberPlace m => Write(group, StructCall(m.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
         DynTablePlace d => Write(group, StructCall(d.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
         PlaceDecorator d => throw Unbuilt($"the leaf vector stored into a {d.GetType().Name}"),
@@ -816,14 +840,17 @@ internal sealed partial class PlaceTree
 
     /// <summary>The number of occurrences a table holds now, as a <c>long</c>: <c>PlaceRenderer.OccurrenceCount</c>'s arms. A fixed table's OCCURS integer; an occurs-depending
     /// table's extent, the DEPENDING ON item clamped to [integer-1, integer-2] (§2023:13.18.38.4 GR7, <c>CobolTable.OdoExtent</c> over a unit element); a dynamic-capacity table's
-    /// current capacity (§2023:8.5.1.9.1, the table's <c>Capacity</c>). A report writer's DEPENDING level (§2023:13.18.38.4 GR13) has no tree yet and is refused.</summary>
+    /// current capacity (§2023:8.5.1.9.1, the table's <c>Capacity</c>); a report writer's DEPENDING level's repetition count (§2023:13.18.38.4 GR13, <c>CobolReport.DependingCount</c>).</summary>
     public EmitExpr OccurrenceCount(AllCount count) => count switch
     {
         AllCount.Fixed f => LongConstant(f.Occurs),
         AllCount.Odo o => _b.Convert(_b.Call(OdoExtent, null, ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs), _b.Constant(Int, o.MaxOccurs),
             _b.Constant(Int, 0), _b.Constant(Int, 1)), Long, ConversionKind.NumericWiden),
         AllCount.Capacity cap => Capacity(Walk(cap.Register.Table, AccessDir.Sending)),
-        AllCount.ReportDepending => throw Unbuilt("a report writer OCCURS DEPENDING level's count (RuntimeApi.ReportDependingCount)"),
+        // §2023:13.18.38.4 GR13: data-name-1 inside [integer-1, integer-2 - 1], else integer-2; never clamped, never EC-BOUND-ODO
+        AllCount.ReportDepending d => _b.Convert(_b.Call(RuntimeRefs.CobolReport.DependingCount, null,
+            _b.Call(Position32, null, _b.Convert(ToLong(CountRead(d.Depending)), Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64)),
+            _b.Constant(Int, d.MinOccurs), _b.Constant(Int, d.MaxOccurs)), Long, ConversionKind.NumericWiden),
     };
 
     private EmitExpr Capacity(Access table) => _b.Call(Instance(DynTableCapacity, (GenericInstance)StorageTypes.Of(table.Type)), Loaded(table));

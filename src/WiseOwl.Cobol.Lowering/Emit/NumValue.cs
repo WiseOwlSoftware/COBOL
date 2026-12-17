@@ -117,7 +117,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
 
     /// <summary>The places of an item stored as its image that the windowed readers decode (<c>NumericRenderer.FieldNumCore</c>'s windowed arm reads each through
     /// <c>PlaceRenderer.Read</c>): the item itself, a dynamic table's element, and an identity-coded window over a class's backing (a REDEFINES view, a cell window;
-    /// <see cref="PlaceRenderer.HoldsNumericImage"/>), whose read is the window's characters. A coded window and a byte view keep the text.</summary>
+    /// <see cref="PlaceFacts.HoldsNumericImage"/>), whose read is the window's characters. A coded window and a byte view keep the text.</summary>
     public static bool IsImagePlace(Place p) => p is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null };
 
     /// <summary>⛔ THE BINARY64 VALUE OF A FLOATING-POINT ITEM STORED AS ITS IMAGE, as nodes: <see cref="NumericRenderer.WindowedNum"/>'s floating-point lane of an arithmetic

@@ -329,7 +329,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             };
             stored = b.Call(convert, null, senderImage, receiverImage, at, fromProfile, toProfile);
         }
-        if (PlaceRenderer.HoldsNumericImage(target)) return tree.Places.TryWrite(target, stored, out var image) ? image : null;
+        if (PlaceFacts.HoldsNumericImage(target)) return tree.Places.TryWrite(target, stored, out var image) ? image : null;
         return WiseOwl.Cobol.Lowering.Emit.NumValue.CarrierOfImage(b, tree.Places, stored, target.Item) is { } carrier && tree.Places.TryWrite(target, carrier, out var decoded) ? decoded : null;
     }
 
@@ -361,7 +361,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 // The mode of the unit that DESCRIBES the receiver (§2023:12.3.7.4 GR14b), never the emitting unit's.
                 senderImage, receiverImage, overlap.ReceiverAt, toProfile, target.Item.Pic!.DecimalPointIsComma),
         };
-        if (PlaceRenderer.HoldsNumericImage(target))
+        if (PlaceFacts.HoldsNumericImage(target))
         {
             ctx.Writer.Line(PlaceRenderer.Write(target, stored));
             return;
@@ -466,7 +466,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 $"MoveKind.FigurativeToNumericImage with a non-fill source ({source.GetType().Name}) — "
                 + "MoveClassifier and this renderer have drifted"),
         };
-        if (PlaceRenderer.HoldsNumericImage(target))
+        if (PlaceFacts.HoldsNumericImage(target))
             return PlaceRenderer.Write(target, image);
         // A fixed-point receiver with a native carrier (BINARY / PACKED-DECIMAL / COMP-5, no character image of its own)
         // takes the value its storage bytes would hold if the fill characters were laid over them - the pre-removal

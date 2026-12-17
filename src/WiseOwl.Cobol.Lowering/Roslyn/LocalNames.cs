@@ -31,7 +31,7 @@ internal static class LocalNames
         CSharpLocal c => c.Name,
         // An identification at a store is spelled as the assignment it performs, wherever the walk names the local.
         IdentifyingLocal i => $"({Of(i.Into)} = {PositionRenderer.Render(i.Fragment)})",
-        IdentifyingCell c => $"({Of(c.Into)} = {PlaceRenderer.RootStorage(c.Root)})",
+        IdentifyingCell c => $"({Of(c.Into)} = {PlaceFacts.RootStorage(c.Root)})",
         StatementLocal s => Stem(s.Role) + s.Ordinal.ToString() + Suffix(s.Role),
         MethodDataLocal d => d.Root.ClrName,
         MethodRedefinesBackingLocal b => b.Class.BackingClrName,
