@@ -9,7 +9,6 @@ using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering;
 
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  The PROCEDURE-DIVISION statement dispatch (PHASE-07 Step 6b; a real collaborator since Step 9n). This class
@@ -214,16 +213,14 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
 
     public bool Visit(BoundNextSentence n) { _controlFlow.EmitNextSentence(n); return true; }
 
-    public bool Visit(BoundUnsupported n) { _ctx.Writer.Line(LoudStmt(n.Feature)); return false; }
+    public bool Visit(BoundUnsupported n) { BinderResidueNodes.Unsupported(_ctx, _dispatchState, n); return false; }
     // A skeleton's bound tree is never emitted (OoDriver.SkeletonClasses): reaching one here is a pipeline defect.
-    public bool Visit(BoundDeferredToExpansion n) => throw new InvalidOperationException(
-        $"a statement of an unexpanded parameterized definition ({n.Construct}) reached code generation (kb/Work PB2937)");
+    public bool Visit(BoundDeferredToExpansion n) => throw BinderResidueNodes.Deferred(n);
 
     /// <summary>A refusal can never be compiled into a program: <see cref="BoundRejected.Report"/>
     /// recorded an error, and an error fails the compile before code generation. Arriving here means that
     /// invariant broke, and emitting anything — a no-op, a loud stage — would ship a statement the source got wrong.</summary>
-    public bool Visit(BoundRejected n) => throw new InvalidOperationException(
-        $"a statement refused under {n.Code ?? "a callee's diagnostic"} reached code generation (kb/Work PB909)");
+    public bool Visit(BoundRejected n) => throw BinderResidueNodes.Rejected(n);
 
     // ── DISPLAY / MOVE / arithmetic ──────────────────────────────────────────────────────────────────────────
     public bool Visit(BoundDisplay n) { _acceptDisplay.EmitDisplay(n); return false; }
