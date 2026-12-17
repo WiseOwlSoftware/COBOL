@@ -442,7 +442,7 @@ public sealed class GroupMoveTests
             "CobolVarGroup __sending = DO1.AsVarImage(CobolTable.OdoExtent(CobolPosition<PositionUse.Subscript>.Read(N, _P_",
             "DO2.FromVarImage(__sending, false, CobolTable.OdoExtent(CobolPosition<PositionUse.Subscript>.Read(N, _P_",
             "public readonly CobolVarGroup AsVarImage(bool __agree = false, bool __byReference = false)",
-            "public void FromVarImage(CobolVarGroup __v, bool __storage = false, int __odo = int.MaxValue)",
+            "public void FromVarImage(CobolVarGroup __v, bool __storage = false, int __odo = 2147483647)",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);

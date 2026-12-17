@@ -631,7 +631,7 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D20i", "CS1605")]
     [InlineData("B1l", "CS0266")]
     [InlineData("B12", "CS8168")]
-    [InlineData("B12b", "CS8170")]
+    [InlineData("B12b", "CS8354")]   // a record struct's instance property prints readonly (CSharpDeclPrinter), so Roslyn reports the readonly member's CS8354 where a mutable one's is CS8170
     [InlineData("B12c", "CS8150")]
     [InlineData("B13", "CS8121")]
     [InlineData("B14b", "CS1510")]
