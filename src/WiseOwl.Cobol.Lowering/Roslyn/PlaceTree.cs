@@ -163,6 +163,7 @@ internal sealed partial class PlaceTree
             DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
             RedefViewPlace { Coding: null } v => WindowWrite(v, rhs),
             RedefViewPlace { Coding: BitWindow or NationalWindow or DynSlotWindow } v => CodedWindowWrite(v, rhs),
+            RedefViewPlace { Coding: SlotWindow slot } v => Received(v, SlotWrite(v, slot, rhs)),
             RedefViewPlace v => throw Unbuilt($"a store through a {v.Coding!.GetType().Name} of a REDEFINES view"),
             PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
             _ => WriteRegister(p, rhs),
@@ -177,6 +178,8 @@ internal sealed partial class PlaceTree
         ReportPageCounterPlace pc => CarrierTypes.Of(pc.RegisterItem.Pic!.Carrier),
         MemberPlace { Item.IsAsIfElementary: false } m => StorageTypes.Of(m.Path.Segments[^1].Type),
         DynTablePlace { Item.IsAsIfElementary: false } d => StorageTypes.Of(d.Path.Segments[^1].Type),
+        // a pointer-class member's managed slot holds the member's own carrier (SlotWrite), never characters
+        RedefViewPlace { Coding: SlotWindow } v => CarrierTypes.Of(v.ViewItem.Pic!.Carrier),
         _ => new PrimitiveType(Primitive.String),
     };
 

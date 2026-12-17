@@ -64,11 +64,21 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <paramref name="root"/> is no such canonical (<see cref="DataEmitter.MethodRedefinesBackingDecl"/>): its initializer,
     /// and its name spelled from the class's local identity (<see cref="RedefinesClass.BackingLocal"/>), the
     /// identity every access path to the backing starts at.</summary>
-    private static (string Name, string Init)? MethodBackingDecl(DataEmitter fields, DataItem root) =>
+    private static (string Name, MethodLocal Local, string Init)? MethodBackingDecl(DataEmitter fields, DataItem root) =>
         fields.MethodRedefinesBackingDecl(root) is { } decl
-            ? (LocalNames.Of(root.Class?.BackingLocal ?? throw new InvalidOperationException(
-                $"OO method: the Tier-B canonical '{root.CobolName}' declares a backing local its class has no identity for")), decl.Init)
+            ? root.Class?.BackingLocal is { } backing ? (LocalNames.Of(backing), backing, decl.Init)
+                : throw new InvalidOperationException($"OO method: the Tier-B canonical '{root.CobolName}' declares a backing local its class has no identity for")
             : null;
+
+    /// <summary>⛔ A LOCAL OF THE ACTIVATION (ISO §2023:8.6.4: a method's LOCAL-STORAGE and LINKAGE data are its activation's): the declaration of the method local
+    /// <paramref name="identity"/> as a node, of the tree type its access path's root states (<paramref name="root"/>), declared to the unit's places so every statement of the method
+    /// reads and writes it as a node (<see cref="PlaceTree.Declare"/>). Its initial value <paramref name="init"/> is still the data division's text.</summary>
+    private void DeclareActivationLocal(EmitBuilder b, MethodLocal identity, RootSegment root, string init, string comment)
+    {
+        var local = b.NewLocal(LocalNames.Of(identity), StorageTypes.Of(root.Type));
+        Ctx.RequiredTree("OoEmitter: a method's activation local").Places.Declare(identity, local);
+        Ctx.Writer.Node(b.Commented(b.LocalDecl(local, b.Text(init, local.Type)), comment));
+    }
 
     /// <summary>⛔ THE ONE VALUE A METHOD LINKAGE ROOT HANDS BACK ACROSS THE ACTIVATION BOUNDARY — the BY REFERENCE
     /// copy-out (§2023:14.2.3 GR8) and the RETURNING delivery (§2023:14.9.23.4 GR8) both read it, so the storage arms
@@ -1192,15 +1202,44 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// through (<c>CobolObject.RequireNonNull</c>) — the same checking-gated raise an INVOKE through a data item
     /// holding NULL takes, inside the same statement guard (the EC-OO-NULL row of <c>StatementRaiseDeclarations.NodeKindRaises</c>), so a
     /// USE declarative on EC-OO-NULL receives it exactly as it does that one.</summary>
-    public void EmitNullInvoke(BoundInvokeNull n) =>
-        Ctx.Writer.Line($"{RuntimeApi.ObjRequireNonNull("(CobolObject?)null")};   // INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)");
+    public void EmitNullInvoke(BoundInvokeNull n)
+    {
+        var b = Statement(out _, out var family);
+        using (family)
+            Ctx.Writer.Node(b.Commented(b.Do(RequireNonNull(b, b.Constant(new NullableType(RuntimeRefs.Types.CobolObject), null), RuntimeRefs.Types.CobolObject)),
+                "INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)"));
+    }
+
+    /// <summary>The builder and places of an object-oriented statement, under its family's scope (<paramref name="family"/>, which the caller disposes).</summary>
+    private EmitBuilder Statement(out TreeEmission tree, out IDisposable family)
+    {
+        tree = Ctx.RequiredTree("OoEmitter: an object-oriented statement");
+        family = tree.Builder.Family(EmitFamily.ObjectOrientedStatements);
+        return tree.Builder;
+    }
+
+    /// <summary>The null-receiver guard of an invocation (§2023:14.9.23.4 GR5: EC-OO-NULL), <c>CobolObject.RequireNonNull&lt;T&gt;</c> over <paramref name="receiver"/> of the object type
+    /// <paramref name="type"/>: the one guard every instance dispatch goes through.</summary>
+    private static Call RequireNonNull(EmitBuilder b, EmitExpr receiver, EmitType type) =>
+        b.Call(new MethodInstance(RuntimeRefs.CobolObject.RequireNonNull, [type]), null, receiver);
+
+    /// <summary>The object type an object reference <paramref name="target"/> holds, which a reference stored into it converts to (§2023:14.9.39.4 GR9, §2023:8.4.3.5.4).</summary>
+    private static EmitType ObjectTypeOf(Place target) => CarrierTypes.Of(target.Item.Carrier);
+
+    /// <summary>The explicit reference conversion of <paramref name="value"/> to the object type <paramref name="target"/> holds: total, since bind proved the conformance
+    /// (§2023:14.8.3.3, §2023:14.9.39.3), and a reference conversion changes no object.</summary>
+    private static EmitExpr AsObjectOf(EmitBuilder b, EmitExpr value, Place target) =>
+        b.Convert(value, ObjectTypeOf(target), ConversionKind.Reference, isImplicit: false);
 
     /// <summary>SET Format 5 (D-U7; §2023:14.9.39.4 GR9/GR10): copy the ONE sender reference into each target in
     /// order. The cast renders total: conformance was bind-checked (0867), and C# reference conversions
     /// cover the widening directions (typed→universal, subclass→base, null, this).</summary>
     public void EmitSetObjectRef(BoundSetObjectRef s)
     {
+        var b = Statement(out var tree, out var family);
+        using var scope = family;
         var w = Ctx.Writer;
+        var str = new PrimitiveType(Primitive.String);
         if (s.FromExceptionObject)
         {
             // §2023:8.4.3.6 — the register is implicitly UNIVERSAL: a universal target copies the reference;
@@ -1210,28 +1249,41 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // run unit ends with none raised (§2023:14.6.13.1.1).
             foreach (var tp in s.Targets)
             {
+                var register = b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null);
                 var td = tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal;
                 if (td.IsUniversal)
                 {
-                    w.Line(PlaceRenderer.Write(tp, RuntimeApi.ExceptionObjectRead) + "   // SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)");
+                    w.Node(b.Commented(tree.Places.Write(tp, AsObjectOf(b, register, tp)), "SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)"));
                     continue;
                 }
-                string clr = tp.Item.Pic!.EmitType().TrimEnd('?');
-                w.Line(PlaceRenderer.Write(tp, RuntimeApi.ObjNarrowUniversal(clr, RuntimeApi.Access.ExceptionStateExceptionObject,
-                        $"SET {tp.Item.CobolName} TO EXCEPTION-OBJECT", "ISO §2023:8.4.3.6.3 SR2; §2023:14.6.13.1.6 Table 13"))
-                    + "   // SET typed TO EXCEPTION-OBJECT (runtime-narrowed)");
+                var narrowed = b.Call(new MethodInstance(RuntimeRefs.CobolObject.NarrowUniversal, [ObjectTypeOf(tp)]), null,
+                    b.Convert(register, new PrimitiveType(Primitive.Object), ConversionKind.Reference, isImplicit: false),
+                    b.Constant(str, $"SET {tp.Item.CobolName} TO EXCEPTION-OBJECT"), b.Constant(str, "ISO §2023:8.4.3.6.3 SR2; §2023:14.6.13.1.6 Table 13"));
+                w.Node(b.Commented(tree.Places.Write(tp, narrowed), "SET typed TO EXCEPTION-OBJECT (runtime-narrowed)"));
             }
             return;
         }
         // §2023:14.9.39.4 GR9 — the reference is stored in each receiver "in the order specified", so the SENDER is
         // evaluated once. NULL / SELF / a factory singleton are constants; only a data-item read
-        // (which may be subscripted, and which a prior receiver may alias) needs the local.
-        string src = s.SourceIsNull ? "null"
-            : s.SourceIsSelf ? "this"
-            : s.SourceFactoryCs is { } fac ? $"{fac}.__Instance"
-            : Ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, "setOr");
+        // (which may be subscripted, and which a prior receiver may alias) needs the local (§2023:14.9.39.4 GR16).
+        Func<Place, EmitExpr> sender;
+        if (s.SourceIsNull) sender = tp => b.Constant(new NullableType(ObjectTypeOf(tp)), null);
+        else if (s.SourceIsSelf) sender = _ => b.Load(b.ThisAt(tree.Self));
+        else if (s.SourceFactoryCs is { } fac)
+        {
+            var factory = new ModuleType(fac);
+            sender = _ => b.Call(FactoryInstanceGetter(factory), null);
+        }
+        else if (s.Targets.Count > 1)
+        {
+            var read = tree.Places.Read(s.Source!);
+            var once = b.NewLocal(Ctx.SendOnceName("setOr"), read.Type);
+            w.Node(b.Commented(b.LocalDecl(once, read), "ONE evaluation of the sending operand (ISO §2023:14.9.39.4 GR16)"));
+            sender = _ => b.Load(b.LocalAt(once));
+        }
+        else sender = _ => tree.Places.Read(s.Source!);
         foreach (var tp in s.Targets)
-            w.Line(PlaceRenderer.Write(tp, $"({tp.Item.Pic!.EmitType()})({src})") + "   // SET F5 (ISO §2023:14.9.39.4 GR9 — reference copy)");
+            w.Node(b.Commented(tree.Places.Write(tp, AsObjectOf(b, sender(tp), tp)), "SET F5 (ISO §2023:14.9.39.4 GR9 — reference copy)"));
     }
 
     /// <summary>An object-view's pre-op (ISO §2023:8.4.3.5.4): store identifier-1's reference into the
@@ -1240,18 +1292,26 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// check (GR2–GR6, EC-OO-CONFORMANCE).</summary>
     public void EmitObjectView(BoundObjectView v)
     {
-        string source = v.Source is { } s ? PlaceRenderer.Read(s) : "this";
-        string viewed = v.View.IsUniversal
-            ? $"({v.Target.Item.Pic!.EmitType()})({source})"
-            : RuntimeApi.ObjObjectView(v.View.ClrTypeName, source, exactClass: v.View.Only, v.Written);
-        Ctx.Writer.Line(PlaceRenderer.Write(v.Target, viewed) + "   // object-view (ISO §2023:8.4.3.5.4)");
+        var b = Statement(out var tree, out var family);
+        using var scope = family;
+        EmitExpr source = v.Source is { } s ? tree.Places.Read(s) : b.Load(b.ThisAt(tree.Self));
+        EmitExpr viewed = v.View.IsUniversal
+            ? AsObjectOf(b, source, v.Target)
+            : b.Call(new MethodInstance(RuntimeRefs.CobolObject.ObjectView, [CarrierTypes.OfClass(v.View.Class)]), null,
+                b.Convert(source, new PrimitiveType(Primitive.Object), ConversionKind.Reference, isImplicit: false),
+                b.Constant(new PrimitiveType(Primitive.Boolean), v.View.Only), b.Constant(new PrimitiveType(Primitive.String), v.Written));
+        Ctx.Writer.Node(b.Commented(tree.Places.Write(v.Target, viewed), "object-view (ISO §2023:8.4.3.5.4)"));
     }
 
     /// <summary>SELF as an identifier operand (ISO §2023:8.4.3.8.4 GR1): store the reference to the object the
     /// method was invoked on into the ACTIVE-CLASS temporary. The object is of that class by GR1, so nothing is
     /// checked.</summary>
-    public void EmitSelfReference(BoundSelfReference s) =>
-        Ctx.Writer.Line(PlaceRenderer.Write(s.Target, $"({s.Target.Item.Pic!.EmitType()})(this)") + "   // SELF (ISO §2023:8.4.3.8.4 GR1)");
+    public void EmitSelfReference(BoundSelfReference s)
+    {
+        var b = Statement(out var tree, out var family);
+        using var scope = family;
+        Ctx.Writer.Node(b.Commented(tree.Places.Write(s.Target, AsObjectOf(b, b.Load(b.ThisAt(tree.Self)), s.Target)), "SELF (ISO §2023:8.4.3.8.4 GR1)"));
+    }
 
     /// <summary>The two §2023:8.5.1.12 shapes of a FIXED-length group argument and the variable-length group formal it meets
     /// — what <c>VarGroupConversion.FromImage</c> / <c>OverlaidImage</c> convert between; null when the
@@ -1507,8 +1567,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                             : bf.ParamName;
                         // An OMITTED formal (§2023:14.9.23.4 GR9) has no argument: its storage starts at its initial state,
                         // which an unchecked reference reads (GR10 leaves it undefined — the documented leniency).
-                        w.Line($"ManagedPointer<{rType}> {LocalNames.Of(bf.Carrier)} = {bf.OmittedFlag} ? ManagedPointer<{rType}>.Cell({rInit}) : {adopt};   "
-                            + $"// LINKAGE formal {root.CobolName} — the argument's carrier, per-access (§2023:14.2.3 GR8)");
+                        DeclareActivationLocal(b, bf.Carrier, LocalRootSegment.CarrierPointerTo(bf.Carrier, root, null),
+                            $"{bf.OmittedFlag} ? ManagedPointer<{rType}>.Cell({rInit}) : {adopt}",
+                            $"LINKAGE formal {root.CobolName} — the argument's carrier, per-access (§2023:14.2.3 GR8)");
                         continue;
                     }
                     if (bf.IsArea)
@@ -1530,8 +1591,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 if (MethodBackingDecl(fields, root) is { } bkl)
                 {
                     var formalB = m.Binding!.Formals.FirstOrDefault(f => ReferenceEquals(f.Item, root));
-                    w.Line($"string {bkl.Name} = {(formalB is null ? bkl.Init : $"{formalB.OmittedFlag} ? {bkl.Init} : {RuntimeApi.StrStore($"{formalB.ParamName}.Value", $"{root.Class!.Width}")}")};   "
-                        + $"// LINKAGE Tier-B REDEFINES backing for {root.CobolName}");
+                    DeclareActivationLocal(b, bkl.Local, LocalRootSegment.ForCharacters(bkl.Local, null),
+                        formalB is null ? bkl.Init : $"{formalB.OmittedFlag} ? {bkl.Init} : {RuntimeApi.StrStore($"{formalB.ParamName}.Value", $"{root.Class!.Width}")}",
+                        $"LINKAGE Tier-B REDEFINES backing for {root.CobolName}");
                     continue;
                 }
                 // A NON-canonical Tier-B member is a WINDOW over that backing, never a second storage — the same
@@ -1552,15 +1614,16 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 }
                 if (root.Class is { Tier: RedefinesTier.StringCanonical }) continue;
                 var (type, init) = fields.RootDecl(root);
-                string local = LocalNames.Of(ActivationLocalOf(root));   // the root's own storage
+                var rootLocal = ActivationLocalOf(root);   // the root's own storage
+                var rootSegment = LocalRootSegment.ForField(rootLocal, root);
                 var formal = m.Binding!.Formals.FirstOrDefault(f => ReferenceEquals(f.Item, root));
                 if (formal is null && root is { IsAnyLength: true, Pic: { } anyPic })
                     // An ANY LENGTH RETURNING item starts as n repetitions of its picture symbol, n being the activator's
                     // receiver length (§2023:13.18.2.4 GR1b) — OoSignatureNodes's trailing parameter.
-                    w.Line($"{type} {local} = new string({RuntimeApi.AnyLengthFill(anyPic)}, {RetLenParam});   "
-                        + $"// LINKAGE {root.CobolName} (ANY LENGTH RETURNING — n is the activator's, §2023:13.18.2.4 GR1 b))");
+                    DeclareActivationLocal(b, rootLocal, rootSegment, $"new string({RuntimeApi.AnyLengthFill(anyPic)}, {RetLenParam})",
+                        $"LINKAGE {root.CobolName} (ANY LENGTH RETURNING — n is the activator's, §2023:13.18.2.4 GR1 b))");
                 else if (formal is null)
-                    w.Line($"{type} {local} = {init};   // LINKAGE {root.CobolName} (§2023:14.2.3 GR6)");
+                    DeclareActivationLocal(b, rootLocal, rootSegment, init, $"LINKAGE {root.CobolName} (§2023:14.2.3 GR6)");
                 else if (root.IsGroup)
                 {
                     // The image crossing: construct (arrays allocated), then distribute the caller's image
@@ -1572,7 +1635,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     // side (`OoDataBinder`) applies no image screen and the relations' description of such a
                     // group (`ActivationDescriptions.Of` answers none) is asked only when an INVOKE or an
                     // override/implements PAIR exists, so a merely-DECLARED method must not emit uncompilable C#.
-                    w.Line($"{type} {local} = {init};   // LINKAGE formal {root.CobolName} (group — image crossing)");
+                    DeclareActivationLocal(b, rootLocal, rootSegment, init, $"LINKAGE formal {root.CobolName} (group — image crossing)");
                     w.Line($"if (!{formal.OmittedFlag}) {{ " + (OoVarGroupCarried(root)
                         // §2023:8.5.1.12's component carrier — the variable-length twin of the
                         // image distribution, through the SAME ONE channel.
@@ -1589,21 +1652,23 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 else
                     // An ACTIVE-CLASS formal crosses as the universal type (OoFormalCrossingType) and is viewed as the
                     // containing class here — GR22 e) guarantees the invoker's class is that class or a subclass.
-                    w.Line($"{type} {local} = {formal.OmittedFlag} ? {init} : "
-                        + $"{(OoIsActiveClassFormal(root) ? $"({type})" : "")}{formal.ParamName}.Value;   "
-                        + $"// LINKAGE formal {root.CobolName} (BY REFERENCE copy-in; omitted → initial state)");
+                    DeclareActivationLocal(b, rootLocal, rootSegment,
+                        $"{formal.OmittedFlag} ? {init} : {(OoIsActiveClassFormal(root) ? $"({type})" : "")}{formal.ParamName}.Value",
+                        $"LINKAGE formal {root.CobolName} (BY REFERENCE copy-in; omitted → initial state)");
             }
             foreach (var root in m.Binding!.LocalRoots)
             {
                 if (root.IsAliasView) continue;   // Tier-A view → no local (review C)
                 if (MethodBackingDecl(fields, root) is { } bkl)   // Tier-B canonical → the string backing local (M2-OO-1h step 3)
                 {
-                    w.Line($"string {bkl.Name} = {bkl.Init};   // LOCAL-STORAGE Tier-B REDEFINES backing for {root.CobolName} (§2023:8.6.4)");
+                    DeclareActivationLocal(b, bkl.Local, LocalRootSegment.ForCharacters(bkl.Local, null), bkl.Init,
+                        $"LOCAL-STORAGE Tier-B REDEFINES backing for {root.CobolName} (§2023:8.6.4)");
                     continue;
                 }
                 if (root.Class is { Tier: RedefinesTier.StringCanonical }) continue;   // a view — a window over the backing, no local
-                var (type, init) = fields.RootDecl(root);
-                w.Line($"{type} {LocalNames.Of(ActivationLocalOf(root))} = {init};   // LOCAL-STORAGE {root.CobolName} — re-initialized each activation (§2023:8.6.4)");
+                var (_, init) = fields.RootDecl(root);
+                DeclareActivationLocal(b, ActivationLocalOf(root), LocalRootSegment.ForField(ActivationLocalOf(root), root), init,
+                    $"LOCAL-STORAGE {root.CobolName} — re-initialized each activation (§2023:8.6.4)");
             }
             Ctx.ActivationLocalRoots = savedActivationRoots;
             // A method LOCAL/LINKAGE table's INDEXED BY cell is a per-activation local (§2023:8.6.4; M2-OO-1h step 4) —
@@ -1928,7 +1993,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// validated §2023:14.8.2 strict conformance; this renders the type-preserving marshaling).</summary>
     public void EmitInvoke(BoundInvoke inv)
     {
-        var w = Ctx.Writer;
         switch (inv.Form)
         {
             case InvokeForm.New:
@@ -1945,8 +2009,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 EmitInstanceInvoke(inv);
                 return;
             default:
-                w.Line(LoudStmt($"INVOKE call form '{inv.Form}'"));
-                return;
+                throw new InvalidOperationException($"OoEmitter: the binder produced an INVOKE of no call form ('{inv.Form}')");
         }
     }
 
@@ -1961,30 +2024,64 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// conforms, and New's declared result is <c>BASE</c>.</summary>
     private void EmitNew(BoundInvoke inv)
     {
+        var b = Statement(out var tree, out var family);
+        using var scope = family;
         var w = Ctx.Writer;
         var ret = inv.Returning!;
-        string factory, member = OoStandardClasses.NewClrName;
+        var self = tree.Self;
+        var newMethod = RuntimeRefs.__FACTORY_BASE.__New;
+        EmitExpr call;
         if (inv.Form is InvokeForm.NewSelf)
-            factory = "this";   // SELF in a factory method: the RUNTIME factory, virtually (§2023:14.9.23.3 SR4f) — an override runs
+            call = b.Call(newMethod, b.Load(b.ThisAt(self)));   // SELF in a factory method: the RUNTIME factory, virtually (§2023:14.9.23.3 SR4f) — an override runs
         else if (inv.Form is InvokeForm.NewSuper)
             // SUPER: New as GR3 selects it on the runtime class, through the SUPER entry (§2023:8.4.3.8.4 GR3; SR4 h), reached
             // non-virtually there — never the caller's override
-            (factory, member) = SuperEntryCall(inv.Method, member);
+            call = SuperCall(b, self, inv.Method, newMethod, entry: true);
         else if (inv.Form is InvokeForm.NewSuperOf)
-            (factory, member) = SuperCallTarget(inv.Method, member);   // object-class-name-1 OF SUPER: GR4's New, non-virtually
+            call = SuperCall(b, self, inv.Method, newMethod, entry: false);   // object-class-name-1 OF SUPER: GR4's New, non-virtually
         else if (inv.Receiver is { } recv)
         {
             // A FACTORY OF reference: GR5's null-receiver test comes first, and "execution of the INVOKE statement
             // is terminated" there, so the receiving item is untouched when it raises.
-            factory = $"__nf{Ctx.Names.NextStoreTmp()}";
-            w.Line($"var {factory} = {RuntimeApi.ObjRequireNonNull(PlaceRenderer.Read(recv))};   // §2023:14.9.23.4 GR5");
+            var read = tree.Places.Read(recv);
+            var factory = b.NewLocal($"__nf{Ctx.Names.NextStoreTmp()}", read.Type);
+            w.Node(b.Commented(b.LocalDecl(factory, RequireNonNull(b, read, read.Type)), "§2023:14.9.23.4 GR5"));
+            // a reference typed by an interface (a carried class's factory interface, which declares BASE's New among its methods: EmitClassInterfaces) calls the
+            // interface's member; any other is a factory class, which derives from the runtime's factory base
+            var calledOn = recv.Item.Pic?.ObjectRef is { IsClrInterface: true } ? newMethod with { DeclaringType = ObjectTypeOf(recv) } : newMethod;
+            call = b.Call(calledOn, b.Load(b.LocalAt(factory)));
         }
         else
-            factory = $"{FactoryClassOf(inv.ClassClrName)}.{NamingConvention.FactoryInstanceField}";
-        w.Line(PlaceRenderer.Write(ret, "null") + "   // §2023:16.2.1.2 GR2 — NULL unless New creates the object");
-        w.Line(PlaceRenderer.Write(ret, $"({ret.Item.Pic!.EmitType()}){factory}.{member}()")
-            + "   // INVOKE … \"New\" (ISO §2023:16.2.1.2)");
+            call = b.Call(newMethod, b.Call(FactoryInstanceGetter(new ModuleType(FactoryClassOf(inv.ClassClrName))), null));
+        w.Node(b.Commented(tree.Places.Write(ret, b.Constant(new NullableType(ObjectTypeOf(ret)), null)), "§2023:16.2.1.2 GR2 — NULL unless New creates the object"));
+        w.Node(b.Commented(tree.Places.Write(ret, AsObjectOf(b, call, ret)), "INVOKE … \"New\" (ISO §2023:16.2.1.2)"));
         U.Call.EmitActivationReturned(inv);   // a NEW OVERRIDE is a user method: it returns like any other
+    }
+
+    /// <summary>⛔ A SUPER call as a node (§2023:8.4.3.8.4 GR3/GR4), of the method <paramref name="method"/> the selected definition <paramref name="selected"/> overrides or is, made in
+    /// the type being rendered, <paramref name="self"/>: through the virtual SUPER ENTRY of the class whose definitions the type renders when <paramref name="entry"/> (an
+    /// unqualified SUPER) and the class has one; else a non-virtual base call when the emitted derivation reaches the selected method below the type, naming the type that
+    /// defines it; else the selected method's SUPER TARGET in the type that defines it, reached directly. The node twin of <see cref="SuperEntryCall"/> and
+    /// <see cref="SuperCallTarget"/>, which decide the same three ways.</summary>
+    private Call SuperCall(EmitBuilder b, ModuleType self, OoMethodSymbol? selected, MethodRef method, bool entry, params ImmutableArray<EmitExpr> args)
+    {
+        MethodRef Named(EmitType type, string name) => method with { DeclaringType = type, Name = name, Role = MethodRole.Ordinary };
+        if (entry && selected is not null && _frame is { } f && f.Rendered.SuperEntries.Contains((selected.RosterKey, selected.IsFactory)))
+            return b.Call(Named(self, NamingConvention.SuperEntryName(f.Rendered, selected.ClrName)), b.Load(b.ThisAt(self)), args);
+        if (selected is null || _frame is not { } frame || frame.Stack.SuperCallReaches(frame.Position, selected))
+        {
+            // the base call names the method of the type that defines what it reaches: the selected definition's, or the declaring runtime type's
+            var declaring = selected is null || _frame is not { } at ? method.DeclaringType
+                : at.Stack.DefinitionSite(selected.Owner) is var (definer, position) ? new ModuleType(DerivationTypeName(definer, position, selected.IsFactory)) : method.DeclaringType;
+            return b.BaseCall(self, method with { DeclaringType = declaring }, args);
+        }
+        var (host, hostPosition) = frame.Stack.DefinitionSite(selected.Owner);
+        if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((hostPosition, selected)))
+            throw new InvalidOperationException($"OoEmitter: SUPER selects '{selected.Owner.Name}'.'{selected.Name}', which no base call "
+                + $"of '{frame.Stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
+        var hostType = new ModuleType(DerivationTypeName(host, hostPosition, selected.IsFactory));
+        return b.Call(Named(hostType, NamingConvention.SuperTargetName(selected.Owner, selected.ClrName)),
+            b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference, isImplicit: false), args);
     }
 
     /// <summary>Whether the class or factory type <paramref name="clrName"/> lives in another assembly: a class or interface IMPORTED
