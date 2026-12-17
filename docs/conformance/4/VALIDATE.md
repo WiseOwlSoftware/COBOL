@@ -55,9 +55,10 @@ order: 3
      A reference the condition makes to an element of the operand reads the default value stage one established for it, where one is and
      it can differ from the content (§2023:13.18.17.4 GR1: "any subsequent reference to that data item during the execution of the current
      VALIDATE statement uses the default value rather than the actual content of the item"), the content otherwise:
-     `conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default`. Refused by name (**COBOL7363**): such a
-     reference in a subscript, a reference modifier's position or a function argument; and a container's entry validated in a contained
-     program. When identifier-1 is a table element, a reference to an occurrence outside it reads the content, since no default is
+     `conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default`, in a subscript or a reference modifier's position too
+     (`conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-position`) and in the argument of a user-defined function the condition
+     activates (`conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-function-argument`). Refused by name (**COBOL7363**): a container's
+     entry validated in a contained program. When identifier-1 is a table element, a reference to an occurrence outside it reads the content, since no default is
      established for an item outside the operand: decided at compile time for literal subscripts
      (`conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-other-occurrence`) and at run time otherwise, in every storage
      form a table takes (`conformance:cases/13.18.17-DEFAULT/pb7235-validate-condition-reads-run-time-occurrence`,

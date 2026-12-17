@@ -2443,6 +2443,13 @@ elements (`TryListElement`, the one collection rule the three walks share), neve
 stand in; a field the walk cannot read that can hold a model value, or a collection of another shape, is an `#error`.
 `BoundReferences` (the USE FOR DEBUGGING, USE BEFORE REPORTING and listing reference reach) is the reference POLICY over it
 and holds no walk of its own; it does not read the fields by reflection, which would enter shapes the generated walks do not.
+Beside it, over the same members and the same shape rule, `BoundOperandRewrite.Members` rebuilds a node: each value is handed to a
+policy (a struct `IBoundMemberRewriter`) that answers the value to hold in its place, and the node is rebuilt with `with` when one comes
+back changed (a list rebuilt only from its first changed element, a tuple element by element). A node whose invariants a `with` cannot
+keep (no record, a private constructor, a member derived from the others when the node is built, as `BoundMove.Stores` is) throws when a
+member comes back changed, never keeps a stale one; the policy rebuilds such a node itself (a `BoundMove` through its constructor, as
+`BoundMove.Retargeted` does) or refuses the rewrite. `ValidateDefaultReads` (§2023:13.18.17.4 GR1's default reads inside a VALIDATE
+condition) is the policy that uses it, with `BoundReferences`'s notion of a reference.
 `EcBinder` builds the ambient
 EC-ARGUMENT-FUNCTION gate on it (`EcBinder.cs:1000,1034`; §2023:15.3 AR14), and it is generated because of kb/Work 
 a landed wrong-answer, silent defect: the gate was a hand-maintained switch over statement kinds, so the same FUNCTION

@@ -1514,20 +1514,22 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         BoundCondition bound;
         using (ctx.Data.EnterScopeOf(item)) bound = InCounterScope(counters, () => host.Cond.BindCondition(when));
         if (ctx.Edition.ErrorsRecorded != errors) return null;
-        // The functions the condition activates run ahead of it, so it is asked as the evaluation it is: their arguments are no operand positions.
+        // The functions the condition activates run ahead of it, so it is asked as the evaluation it is: an argument that reads a default reads
+        // its selection, filled ahead of the activation.
         var taken = host.Window.DrainPerEvaluation(mark);
         BoundCondition asked = taken is null ? bound : new BoundUdfEvaluated(taken, bound);
         if (ValidateDefaultReads.Substitute(asked, p => ReadOf(p, operand, phrase), out var unreached) is not { } read)
         {
             if (unreached is not null)
-                Unbuilt(operand.Written, $"{phrase} reads '{unreached.Item.DisplayName}' in a subscript, a reference modifier or the argument of a function "
-                    + "it activates, where this stage does not read its default value");
+                Unbuilt(operand.Written, $"{phrase} reads the default value of '{unreached.Item.DisplayName}' where its temporary cannot stand in for it");
             return null;
         }
         if (taken is null) return read;
         operand.State.Activates = true;
-        activations.AddRange(taken);
-        return ((BoundUdfEvaluated)read).Inner;
+        // The activations as rewritten: each preceded by the selections its arguments read.
+        var evaluated = (BoundUdfEvaluated)read;
+        activations.AddRange(evaluated.Activations);
+        return evaluated.Inner;
     }
 
     /// <summary>Stage three's checks of one element, built over a place: the element itself, or the default value stage one holds for it.
