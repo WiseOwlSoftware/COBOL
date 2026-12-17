@@ -65,6 +65,9 @@ A ninth pass serves the 1985 transcription, not the change records:
                                                                                    # a run from a fleet's reads:
                                                                                    # the tracked read records,
                                                                                    # its map and verify passes; no model
+                                                                                   # answers them, only its drafts pass
+                                                                                   # (each needs-own-witness rule, asked
+                                                                                   # in the run's edition)
     python scripts/spec/audit_batch.py results --state DIR                       # DIR/results.json: each rule's disposition
     python scripts/spec/audit_batch.py misprint-leads --state DIR                 # DIR/misprint-leads.json: each misprint
                                                                                    # the misprints pass reports
@@ -137,7 +140,7 @@ from inventory_store import inventory_dir, read_store  # noqa: E402  (the 1985 s
 from message_batches import (CACHE_MIN_SHARERS, DEFAULT_MODEL, BatchRun, cached_system, cached_text,  # noqa: E402
                              make_client, reply_text, usd, write_atomic)  # noqa: E402  (THE batch state)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/
-from api_key import ACCOUNT_HELP  # noqa: E402
+from api_key import ACCOUNT_HELP, ApiKey  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
 TOOL = "audit_batch"
@@ -176,6 +179,9 @@ Quote at most 120 characters per field. Answer with ONLY one JSON object, no pro
 CITATION_FIELDS = ('"locator": "the 1985 locator alone: a Roman section and its own paragraph number, for example VI.5.3.2, '
                    'or an appendix paragraph, for example C.1; no section sign, no edition and no heading word", "rule": '
                    '"SR n or GR n when one numbered syntax or general rule decides, for example GR3; otherwise null"')
+
+#: The name of each edition a draft is written in, as the drafts prompt names its standard.
+DRAFT_STANDARDS = {1985: "ANSI X3.23-1985", 2002: "ISO/IEC 1989:2002"}
 
 PROMPTS: dict[str, str] = {
     "route": COMMON + """
@@ -219,9 +225,9 @@ The JSON object: {"verdict": "CONFIRMED|REFUTED|NOT-ADDRESSED", """ + CITATION_F
 words", "reason": "at most 200 characters"}; "locator" names the paragraph that holds the deciding words, and is required
 unless NOT-ADDRESSED.""",
     "drafts": COMMON + """
-Write a minimal ANSI X3.23-1985 COBOL program (fixed reference format: sequence area in columns 1-6, indicator in column 7,
-area A from column 8) that exercises the 1985 rule below, and state the outcome the rule requires: either the compiler must
-refuse the program, or the program must run and DISPLAY the exact lines given. Use only language the 1985 standard defines.
+Write a minimal {standard} COBOL program (fixed reference format: sequence area in columns 1-6, indicator in column 7,
+area A from column 8) that exercises the {year} rule below, and state the outcome the rule requires: either the compiler must
+refuse the program, or the program must run and DISPLAY the exact lines given. Use only language the {year} standard defines.
 A program the compiler must refuse violates the rule on exactly one line and nothing else: give that line's number (counting
 the program's first line as 1) and a control, the same program with that line made conforming, which the compiler must
 accept, so that a refusal is tied to the rule and never to another error.
@@ -780,6 +786,8 @@ def plan_drafts(state: pathlib.Path) -> list[dict[str, Any]]:
     `change`: answers are only ever added, so the set only grows, and the plan planned again after the adjudication, the
     recheck or a later check grows by the new ones (`write_plan`) and never loses a planned draft because a check now
     withholds or disputes its decision."""
+    if (state / READS).exists():
+        return plan_imported_drafts(state)
     disp = final_dispositions(state)
     items = Pass(state, "map").items()
     chained = change_kinds().chained.name
@@ -787,6 +795,19 @@ def plan_drafts(state: pathlib.Path) -> list[dict[str, Any]]:
     return [{"id": it["id"], "rule": it["rule"]} for it in items.values()
             if disp[it["id"]]["disposition"] == OWN_ROW
             or any((got := by_id.get(it["id"])) is not None and got["verdict"] != chained for by_id in read)]
+
+
+def plan_imported_drafts(state: pathlib.Path) -> list[dict[str, Any]]:
+    """An imported run's drafts (section 10.6): each rule its reads decided NEEDS AN OWN WITNESS (`reads-decisions.json`,
+    the work kind `lineage_reads.NEEDS_OWN_WITNESS`), with the rule as the map pass quotes it and the run's edition, so
+    the draft is written in that edition's language and judged at its `--std`. A rule the reads decided otherwise (kept,
+    refused, a defect, undecided, a pointer's own verdict) is no draft: its next step is not a witness."""
+    import lineage_reads  # noqa: PLC0415  (the work kinds of a read decision)
+    year = json.loads((state / READS).read_text(encoding="utf-8"))["edition"]
+    decisions = json.loads((state / "reads-decisions.json").read_text(encoding="utf-8"))["decisions"]
+    wanted = {d["rule-id"] for d in decisions if d.get("kind") == lineage_reads.NEEDS_OWN_WITNESS}
+    return [{"id": it["id"], "rule": it["rule"], "edition": year}
+            for it in Pass(state, "map").items().values() if it["id"] in wanted]
 
 
 def plan_adjudicate(state: pathlib.Path) -> list[dict[str, Any]]:
@@ -874,7 +895,11 @@ def rule_block(rule: dict[str, Any]) -> str:
     provisional = ("" if rule.get("provisional", "none") == "none" else
                    f"; PROVISIONAL ({rule['provisional']}): the transcription's reconstruction of a printed page the scan "
                    f"lacks, not the standard's words")
-    return (f"THE 1985 RULE ({rule['citation']}, {rule.get('module') or 'no module'} module{level}; "
+    # The edition is the citation's own (`§2002:...`); a module is 1985's organization, so an edition without
+    # modules names none.
+    year = m.group(1) if (m := re.match(r"§(\d{4}):", rule["citation"] or "")) else "1985"
+    module = f", {rule.get('module') or 'no module'} module" if year == "1985" else ""
+    return (f"THE {year} RULE ({rule['citation']}{module}{level}; "
             f"subject: {rule.get('subject') or '-'}{provisional}):\n{rule['text']}")
 
 
@@ -893,6 +918,11 @@ def prompt_parts(pass_name: str, item: dict[str, Any]) -> tuple[str, str, str]:
     block, or "" where the pass has no group; what is the item's own). The route pass's every request shares the list of
     every 2023 clause; a map request shares its clause's candidates with the other rules of that clause and kind."""
     shared, group = PROMPTS[pass_name], ""
+    if pass_name == "drafts":
+        # The edition the draft is written in: the item's (an imported run's plan names it), else 1985, the run the
+        # pass was built for. Filled with replace, never format: the prompt's JSON shape holds braces of its own.
+        year = int(item.get("edition", 1985))
+        shared = shared.replace("{standard}", DRAFT_STANDARDS[year]).replace("{year}", str(year))
     if pass_name in WITH_CANDIDATES:
         group = (f"THE 2023 CANDIDATES FROM THE CLAUSES THAT HOLD THE 1985 RULE'S FEATURE:\n"
                  f"{candidate_block(item['clause_candidates']) or '(none)'}")
@@ -1583,7 +1613,7 @@ def print_status(p: Pass, st: dict[str, Any]) -> None:
         print(p.batches.billing_line(st), flush=True)
 
 
-def main(argv: list[str] | None = None, client_factory: Callable[[str], Any] = make_client) -> int:
+def main(argv: list[str] | None = None, client_factory: Callable[[ApiKey], Any] = make_client) -> int:
     a = build_parser().parse_args(argv)
     if a.cmd == "change-batch":
         return change_batch(a)
@@ -1614,7 +1644,7 @@ def main(argv: list[str] | None = None, client_factory: Callable[[str], Any] = m
         return import_reads(a.edition, pathlib.Path(a.reads), pathlib.Path(a.asked) if a.asked else None,
                             pathlib.Path(a.record) if a.record else lineage_reads.reads_dir(a.edition), state)
     p = Pass(state, a.pass_name)
-    if (state / READS).exists() and a.cmd != "status":
+    if (state / READS).exists() and a.cmd != "status" and p.name != "drafts":
         raise SystemExit(f"{TOOL}: {state} was imported from reads ({READS}): its {p.name} pass holds the reads' answers, "
                          "which no model answers")
     if p.inherited and a.cmd != "status":
@@ -1650,7 +1680,7 @@ def main(argv: list[str] | None = None, client_factory: Callable[[str], Any] = m
     if not a.api_key_file:
         raise SystemExit(f"{TOOL}: {a.cmd} calls the API and needs --api-key-file")
     items = p.items()
-    client = client_factory(p.batches.load_key(a.api_key_file, a.api_account, st).key)
+    client = client_factory(p.batches.load_key(a.api_key_file, a.api_account, st))
     p.batches.adopt_pending(st, client)
     shapes = stamp_shapes()
     if a.cmd in ("submit", "retry"):

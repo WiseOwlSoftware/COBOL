@@ -92,7 +92,7 @@ import text_layer  # noqa: E402  (the text-layer backend)
 import verify_publishable  # noqa: E402  (the stamp shapes of each edition)
 from message_batches import DEFAULT_MODEL, BatchRun, make_client, reply_text, usd, write_atomic  # noqa: E402  (THE batch state)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/
-from api_key import ACCOUNT_HELP  # noqa: E402  (THE help text of --api-account)
+from api_key import ACCOUNT_HELP, ApiKey  # noqa: E402  (THE help text of --api-account, the key read)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: Measured on the 1985 pilot: input tokens of one page image (2,576 px long edge, grayscale PNG), and the mean output.
@@ -661,7 +661,7 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
-def main(argv: list[str] | None = None, client_factory: Callable[[str], Any] = make_client,
+def main(argv: list[str] | None = None, client_factory: Callable[[ApiKey], Any] = make_client,
          pdf_override: pathlib.Path | None = None, parts: list[tuple[int, str]] | None = None) -> int:
     a = build_parser().parse_args(argv)
     run = Run(pathlib.Path(a.state), a.edition)
@@ -706,7 +706,7 @@ def main(argv: list[str] | None = None, client_factory: Callable[[str], Any] = m
         return 0
     if not a.api_key_file:
         raise SystemExit(f"transcribe_pdf: {a.cmd} calls the API and needs --api-key-file")
-    client = client_factory(run.batches.load_key(a.api_key_file, a.api_account, st).key)
+    client = client_factory(run.batches.load_key(a.api_key_file, a.api_account, st))
     run.batches.adopt_pending(st, client)
     if a.cmd == "submit":
         covered = run.batches.covered(st)

@@ -12,6 +12,11 @@ THE FORMAT. The file holds one key per Claude account. A KEY line is one token o
 that key's LABEL, which names the account (its sign-in, or its name). Blank lines separate the entries; a byte-order mark
 (a file saved by Notepad) is dropped. A file with exactly ONE key may carry no label.
 
+THE WORKSPACE. A key not scoped to a workspace must name one on every request (the `anthropic-workspace-id` header). The
+file names it once, on a line of its own, `workspace: wrkspc_...` (`WORKSPACE_LINE`): the organization's workspace, which
+every key of the file bills. More than one such line is an error naming the path. `ApiKey.workspace` carries it to the
+client (spec/message_batches.py `make_client`); a file with none leaves it None and sends no header.
+
 THE ACCOUNT. Every caller takes `--api-account NAME` and passes it here as `account`. With more than one key in the file
 it is REQUIRED. It selects the entry whose label carries, as a whole word, either the account itself or the sign-in of
 the account of that name in `scripts/orchestrator/account.py`'s table (`account1`, `account2`). The sign-in is read at
@@ -36,6 +41,8 @@ from standard_streams import ensure_utf8  # noqa: E402  (scripts/: UTF-8 standar
 
 #: One API key, alone on its line: `sk-` and the key's characters (an Anthropic key is `sk-ant-api03-...`).
 KEY_SHAPE = re.compile(r"sk-[A-Za-z0-9_-]{4,}")
+#: The file's workspace line: `workspace:` and a workspace id, nothing else on the line (THE WORKSPACE).
+WORKSPACE_LINE = re.compile(r"workspace:\s*(wrkspc_[A-Za-z0-9_-]+)", re.IGNORECASE)
 #: The characters that separate the words of a label (an address keeps its `@` and `.`).
 _LABEL_SEPARATORS = re.compile(r"[\s,;:()<>\[\]\"'=|]+")
 #: The help text of every caller's `--api-account` (one wording, so the four tools describe it alike).
@@ -45,11 +52,12 @@ ACCOUNT_HELP = ("the Claude account to bill when the key file holds more than on
 
 @dataclasses.dataclass(frozen=True)
 class ApiKey:
-    """A key read from a key file: the key (never in `repr`), its label and the account name it bills (None: the file's
-    one unlabeled key, chosen with no account named)."""
+    """A key read from a key file: the key (never in `repr`), its label, the account name it bills (None: the file's
+    one unlabeled key, chosen with no account named) and the file's workspace (None: the file names none)."""
     key: str = dataclasses.field(repr=False)
     label: str | None
     account: str | None
+    workspace: str | None = None
 
 
 def _table_sign_ins() -> dict[str, str | None]:
@@ -67,9 +75,19 @@ def _table_sign_ins() -> dict[str, str | None]:
         sys.path[:] = saved
 
 
+def _workspace(path: Path) -> str | None:
+    """The file's one workspace line's id (THE WORKSPACE), or None; two lines are an error naming the path."""
+    found = [m.group(1) for ln in path.read_text(encoding="utf-8-sig").splitlines()
+             if (m := WORKSPACE_LINE.fullmatch(ln.strip()))]
+    if len(found) > 1:
+        raise RuntimeError(f"{path} names {len(found)} workspaces: a file names its organization's workspace once")
+    return found[0] if found else None
+
+
 def _entries(path: Path) -> list[tuple[str | None, str]]:
-    """(label, key) per key line of the file, in file order."""
+    """(label, key) per key line of the file, in file order. A workspace line is never a label."""
     lines = [ln.strip() for ln in path.read_text(encoding="utf-8-sig").splitlines()]
+    lines = ["" if WORKSPACE_LINE.fullmatch(ln) else ln for ln in lines]
     out: list[tuple[str | None, str]] = []
     for i, line in enumerate(lines):
         if KEY_SHAPE.fullmatch(line):
@@ -95,7 +113,7 @@ def read_api_key(path: str | os.PathLike[str], account: str | None = None, *,
         if len(entries) > 1:
             raise RuntimeError(f"{path} holds {len(entries)} keys ({labels}): name the account to bill with --api-account")
         label, key = entries[0]
-        return ApiKey(key, label, None)
+        return ApiKey(key, label, None, _workspace(p))
     table = _table_sign_ins() if sign_ins is None else dict(sign_ins)
     wanted = account.strip().casefold()
     # The account's name in the table, whether it was given by name or by its sign-in.
@@ -106,7 +124,7 @@ def read_api_key(path: str | os.PathLike[str], account: str | None = None, *,
         why = "no key whose label names" if not found else f"{len(found)} keys whose labels name"
         raise RuntimeError(f"{path} holds {why} the account {account!r} (labels: {labels})")
     label, key = found[0]
-    return ApiKey(key, label, name)
+    return ApiKey(key, label, name, _workspace(p))
 
 
 def read_run_key(path: str | os.PathLike[str], account: str | None, recorded: str | None, record: str | os.PathLike[str], *,
@@ -168,6 +186,17 @@ def self_test() -> int:
         empty.write_text(chr(10) + "a label with no key" + chr(10), encoding="utf-8", newline="\n")
         for name, bad in (("a file with no key line", empty), ("a missing key file", Path(tmp) / "none.txt")):
             refused(name, bad, None)
+        check("no workspace line: the key carries no workspace", read_api_key(pair, "account1", sign_ins=planted).workspace is None)
+        spaced = Path(tmp) / "spaced.txt"
+        spaced.write_text(f"Second account: {planted['account2']}\n{one}\n\nworkspace: wrkspc_PLANTED01\n", encoding="utf-8",
+                          newline="\n")
+        ws = read_api_key(spaced, sign_ins=planted)
+        check("the file's workspace line is the organization's, carried with its key, and is never a label or a key",
+              ws.key == one and ws.workspace == "wrkspc_PLANTED01" and ws.label == f"Second account: {planted['account2']}"
+              and read_api_key(spaced, "account2", sign_ins=planted).workspace == "wrkspc_PLANTED01")
+        doubled = Path(tmp) / "doubled.txt"
+        doubled.write_text(f"{one}\nworkspace: wrkspc_A1\nworkspace: wrkspc_B2\n", encoding="utf-8", newline="\n")
+        refused("two workspace lines", doubled, None, "2 workspaces")
         check("read_run_key: the record's account is kept, unnamed or restated by name or sign-in",
               all(read_run_key(pair, given, "account2", "r", sign_ins=planted).key == two
                   for given in (None, "account2", planted["account2"])))
