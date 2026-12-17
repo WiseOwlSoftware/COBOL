@@ -829,6 +829,29 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.37.4 GR1, GR3, GR4, GR9", "FOUND\n3\nNONE\nFOUND\n4\nNONE\n");
 
+    /// <summary>SEARCH VARYING (§2023:14.9.37.4 GR3b): identifier-2, an integer data item, "is incremented by the value one at the same time" as the search index. Starting at occurrence 1, the
+    /// occurrences 1 and 3 do not hold 5, so the item is incremented twice and the third occurrence is found: <c>FOUND</c>, then 2.</summary>
+    public static readonly CilWitnessProgram SearchVarying = new("searchvarying", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SEARCHVARYING.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 TBL.
+            05 E PIC 9 OCCURS 5 INDEXED BY IX.
+        01 K PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            MOVE 1 TO E (1) MOVE 3 TO E (2) MOVE 5 TO E (3)
+            MOVE 7 TO E (4) MOVE 9 TO E (5)
+            SET IX TO 1
+            SEARCH E VARYING K
+                AT END DISPLAY "NONE"
+                WHEN E (IX) = 5 DISPLAY "FOUND"
+            END-SEARCH
+            DISPLAY K
+            STOP RUN.
+        """), "§2023:14.9.37.4 GR3b", "FOUND\n2\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -840,6 +863,6 @@ internal static class CilWitnesses
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
          AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, GroupMove, BitAndNationalGroups,
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
-         GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, .. IntrinsicCilWitnesses.All,
+         GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions];
 }
