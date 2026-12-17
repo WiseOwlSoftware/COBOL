@@ -24,6 +24,18 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         return Line(statement, expressions);
     }
 
+    /// <summary>The one-line statements of a block, a space apart; a line break follows one that holds a <c>//</c> comment (a captured text's trailing comment), which would otherwise swallow the next.</summary>
+    internal static string JoinOneLines(IEnumerable<string> lines)
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (string line in lines)
+        {
+            if (text.Length > 0) text.Append(text.ToString().Contains("//") && text.ToString().LastIndexOf("//", StringComparison.Ordinal) > text.ToString().LastIndexOf('\n') ? '\n' : ' ');
+            text.Append(line);
+        }
+        return text.ToString();
+    }
+
     private static string Line(EmitStmt statement, CSharpExprPrinter expressions) => statement switch
     {
         ExprStmt s => expressions.Print(s.Expr) + ";",
@@ -37,10 +49,13 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         Goto g => "goto " + g.Target.Name + ";",
         // a block of one-line statements is one line too, a scope for its locals (ECMA-334 clause 13.3): an operand's evaluation step that a captured
         // text holds (a variable-length group MOVE, which names its sending image in a local before the store)
-        Block b => b.Statements.IsEmpty ? "{ }" : "{ " + string.Join(" ", b.Statements.Select(inner => OneLine(inner, expressions))) + " }",
+        Block b => b.Statements.IsEmpty ? "{ }" : "{ " + JoinOneLines(b.Statements.Select(inner => OneLine(inner, expressions))) + " }",
         // a run of text a producer wrote inside a captured text: its lines as they were written, which the text that holds it splices
-        UnconvertedStatements { Recording: var lines } when lines.All(static op => op.Kind == RecordedKind.Line) =>
-            string.Join("\n", lines.Select(op => HolePrinter.Splice(op, expressions))),
+        // (the indentation and mapping calls the text made carry no C#; a converted statement it nested prints as it would stand in a text)
+        UnconvertedStatements { Recording: var lines } when lines.All(static op => op.Kind is RecordedKind.Line or RecordedKind.Indent or RecordedKind.Outdent
+            or RecordedKind.BeginStatement or RecordedKind.EndStatement or RecordedKind.Statement) =>
+            string.Join("\n", lines.Where(static op => op.Kind is RecordedKind.Line or RecordedKind.Statement)
+                .Select(op => op.Kind == RecordedKind.Line ? HolePrinter.Splice(op, expressions) : Line(op.Node!, expressions))),
         // an if and a try are the statements of a size error's two phases (kb/Work PB6863: an arithmetic statement standing in an operand's evaluation step): C# reads
         // their braces and keywords on one line as on several
         If s => $"if ({expressions.Print(s.Condition)}) " + OneLine(s.Then, expressions) + (s.Else is { } otherwise ? " else " + OneLine(otherwise, expressions) : ""),

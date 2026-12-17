@@ -243,7 +243,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         for (int k = 0; k < s.Whens.Count; k++)
         {
             var when = s.Whens[k];
-            var test = ControlFlowDoors.Condition(b, phrases.Mark(k, cond.Render(when.Condition)));
+            var test = phrases.Mark(b, k, cond.Node(when.Condition));
             var then = StatementNodes.List(ctx, b, statements, when.Statements, out bool terminated);
             arms.Add(b.If(test, terminated ? then : b.Block([.. then.Statements, b.Goto(end)])));
         }

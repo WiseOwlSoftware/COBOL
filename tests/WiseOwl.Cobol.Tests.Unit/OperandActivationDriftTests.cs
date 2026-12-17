@@ -71,7 +71,7 @@ public sealed class OperandActivationDriftTests
                        STOP RUN.
                    END PROGRAM OADRIFT1.
             """);
-        var lambda = Regex.Match(cs, @"new Func<bool>\(\(\) => \{(?<b>.*?)return ", RegexOptions.Singleline);
+        var lambda = Regex.Match(cs, @"new (?:global::System\.)?Func<bool>\(\(\) => \{(?<b>.*?)return ", RegexOptions.Singleline);
         Assert.True(lambda.Success, cs);
         string body = lambda.Groups["b"].Value;
         Assert.Contains("ProgramRegistry.CallProgram(", body);
@@ -124,7 +124,7 @@ public sealed class OperandActivationDriftTests
                        END-IF.
                        STOP RUN.
             """);
-        var lambda = Regex.Match(cs, @"new Func<bool>\(\(\) => \{(?<b>.*?)return ", RegexOptions.Singleline);
+        var lambda = Regex.Match(cs, @"new (?:global::System\.)?Func<bool>\(\(\) => \{(?<b>.*?)return ", RegexOptions.Singleline);
         Assert.True(lambda.Success, cs);
         string body = lambda.Groups["b"].Value;
         Assert.Contains("throw new RaiseResumeSignal(", body);

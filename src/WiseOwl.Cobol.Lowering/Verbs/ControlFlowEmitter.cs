@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// transfer label (<see cref="DispatchState.TransferOutNodes"/>), a PERFORM's EXIT PERFORM and CYCLE targets are labels the loop plants (<see cref="DispatchState.LabelNamed"/>), and a
 /// loop that ends in the middle of its body (the debugging phases' TEST, the TEST AFTER of a VARYING level) ends by a <see cref="Goto"/> of a label after it, since the tree has no
 /// <c>break</c> that a nested loop could capture. What a statement nests is written by its own emitter and closed as nodes (<see cref="StatementNodes"/>); a condition is taken from
-/// <see cref="ConditionRenderer"/>'s text through <see cref="ControlFlowDoors.Condition"/> until that family builds nodes.
+/// <see cref="ConditionRenderer"/>'s nodes (<see cref="ConditionRenderer.Node"/>).
 /// </summary>
 internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond, DispatchState dispatch, SetEmitter set,
     ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug, EcEmitter ec)
@@ -40,7 +40,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
     private EmitExpr Const(int value) => B.Constant(Int, value);
 
-    private EmitExpr Condition(BoundCondition condition) => ControlFlowDoors.Condition(B, cond.Render(condition));
+    private EmitExpr Condition(BoundCondition condition) => cond.Node(condition);
 
     // ── GO TO, EXIT, NEXT SENTENCE ───────────────────────────────────────────────────────────────────────────
 
