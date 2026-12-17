@@ -223,6 +223,44 @@ public sealed class IlPrinterTests
         });
     }
 
+    /// <summary>A local function that reads and writes a parameter of its method (rule B19, <see cref="EnclosingParamPlace"/>): <c>static int Captures(int n, int k) { int Bump() { n = n + k;
+    /// return n; } int r = Bump(); r = r + Bump(); return r * 100 + n; }</c>. The parameters are captured variables (ECMA-334 §12.21.6.2): the function's stores to <c>n</c> are the
+    /// method's <c>n</c>, so for n = 2, k = 3 the calls return 5 and 8 and the method returns 13 * 100 + 8 = 1308 (1302 were the method to read its argument rather than the
+    /// variable the function wrote). The frame holds the two parameters, copied at the method's entry.</summary>
+    [Theory]
+    [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
+    public void ALocalFunction_ReadsAndWritesItsMethodsParameters_ThroughTheFrame(string writer)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.ObjectOrientedStatements);
+        ParameterDecl P(string name) => b.Stamp(new ParameterDecl(name, Int, Nullability.Oblivious, null));
+        var n = b.EnclosingParamAt(0, "n", Int);
+        var k = b.EnclosingParamAt(1, "k", Int);
+        var r = b.NewLocal("r", Int);
+        var bump = b.NewLocalFunction("Bump", Int);
+        EmitExpr Add(EmitExpr x, EmitExpr y) => b.Binary(BinaryOp.Add, x, y);
+        var captures = b.Stamp(new MethodDecl("Captures", [P("n"), P("k")], Int, Nullability.Oblivious, true, Visibility.Public, b.Block(
+            b.LocalFunctionDecl(bump, [], b.Block(
+                b.Do(b.Store(n, Add(b.Load(n), b.Load(k)))),
+                b.Return(b.Load(n)))),
+            b.LocalDecl(r, b.CallLocal(bump)),
+            b.Do(b.Store(b.LocalAt(r), Add(b.Load(b.LocalAt(r)), b.CallLocal(bump)))),
+            b.Return(Add(b.Binary(BinaryOp.Multiply, b.Load(b.LocalAt(r)), b.Constant(Int, 100)), b.Load(b.ParamAt(0, "n", Int))))), []));
+        var module = new EmitModule([], b.Stamp(new ModuleDecl("IlCaptureProbe",
+            [b.Stamp(new TypeDecl("Capturing", TypeDeclKind.StaticClass, Visibility.Public, [], [captures], []))], [])));
+        var findings = EmitTreeChecker.Check(module);
+        Assert.Empty(findings);
+        Emitted emitted = Emitted.Write(Writers.Of(writer), IlPrinter.Print(module, new BackendOptions("IlCaptureProbe.dll", "IlCaptureProbe", EditionInfo.Latest, EmitPdb: false)));
+        Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
+        emitted.Run(a =>
+        {
+            Type capturing = a.GetTypes().Single(t => t.Name == "Capturing");
+            Assert.Equal(1308, (int)capturing.GetMethod("Captures")!.Invoke(null, [2, 3])!);
+            Type frame = capturing.GetNestedTypes(System.Reflection.BindingFlags.NonPublic).Single();
+            Assert.Equal(["k", "n"], frame.GetFields().Select(f => f.Name).Order(StringComparer.Ordinal));
+        });
+    }
+
     /// <summary>A type initializer (rule D24): <c>static int s = 5; static Init() { s = s * 3; }</c>, read by <c>static int Get() => s;</c>. The static field initializer runs first, then
     /// the body (ECMA-334 clause 15.12): 15. The type is not beforefieldinit (ECMA-335 II.10.5.3.2).</summary>
     [Theory]

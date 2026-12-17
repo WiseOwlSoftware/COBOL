@@ -63,6 +63,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly List<Dictionary<int, LocalFunctionInfo>> _functionScopes;
     private readonly LocalFunctionInfo? _inFunction;
     private readonly HashSet<int> _capturable;
+    private readonly ImmutableArray<ParameterDecl> _enclosingParameters;   // in a local function's body: the enclosing method's parameters (B19)
     private readonly List<(LocalFunctionCall Call, LocalFunctionInfo Callee, HashSet<int> Assigned)> _calls = [];
 
     /// <summary>A local function in scope (rule B15): its declaration, the enclosing locals its body reads and the local functions its body calls.</summary>
@@ -83,8 +84,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
         ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, ImmutableArray<Local>> environments, bool open = false, string? lambdaReturn = null,
         IReadOnlySet<string>? ooTypes = null, List<Dictionary<int, LocalFunctionInfo>>? functionScopes = null, LocalFunctionInfo? inFunction = null,
-        HashSet<int>? capturable = null)
+        HashSet<int>? capturable = null, ImmutableArray<ParameterDecl> enclosingParameters = default)
     {
+        _enclosingParameters = enclosingParameters.IsDefault ? [] : enclosingParameters;
         (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _open, _lambdaReturn) =
             (types, findings, where, selfType, method, isLambda, parameters, returns, environments, open, lambdaReturn);
         _ooTypes = ooTypes ?? EmptyNames;
@@ -236,7 +238,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var capturable = new HashSet<int>(_capturable);
         foreach (var scope in _localScopes) capturable.UnionWith(scope);
         var body = new EmitBodyChecker(_types, _findings, _where + $" (local function {n.Function.Name})", _selfType, _method, isLambda: false, n.Parameters, n.Function.Return,
-            _environments, open: _open, ooTypes: _ooTypes, functionScopes: _functionScopes, inFunction: info, capturable: capturable);
+            _environments, open: _open, ooTypes: _ooTypes, functionScopes: _functionScopes, inFunction: info, capturable: capturable, enclosingParameters: _parameters);
         body.CheckBody(n.Body);
         return default;
     }
@@ -606,6 +608,25 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             Same(n, n.ParameterType, _parameters[n.Index].Type, $"parameter {n.Index}");
             if (n.Name != _parameters[n.Index].Name) Report(n, $"parameter {n.Index} is named '{_parameters[n.Index].Name}', not '{n.Name}'");
         }
+        return n.Type;
+    }
+
+    /// <summary>⛔ B19: the enclosing method's parameter stands only in the body of one of its local functions (a method names its own as a <see cref="ParamPlace"/>; a lambda reaches
+    /// an outer variable through its closure environment), and is the enclosing method's parameter of that index, name and type, passed by value (CS1628: a by-reference
+    /// parameter is never captured).</summary>
+    EmitType IEmitPlaceVisitor<EmitType>.Visit(EnclosingParamPlace n)
+    {
+        if (_open) return n.Type;
+        if (_inFunction is null || _isLambda)
+        {
+            Report(n, $"B19: the enclosing method's parameter '{n.Name}' is named outside the body of a local function");
+            return n.Type;
+        }
+        if (n.Index < 0 || n.Index >= _enclosingParameters.Length) { Report(n, $"B19: the enclosing method has no parameter {n.Index} (it has {_enclosingParameters.Length})"); return n.Type; }
+        var declared = _enclosingParameters[n.Index];
+        Same(n, n.ParameterType, declared.Type, $"the enclosing method's parameter {n.Index}");
+        if (n.Name != declared.Name) Report(n, $"B19: the enclosing method's parameter {n.Index} is named '{declared.Name}', not '{n.Name}'");
+        if (declared.RefKind != EmitRefKind.None) Report(n, $"B19: the enclosing method's parameter '{declared.Name}' is passed by reference, which no local function captures");
         return n.Type;
     }
 

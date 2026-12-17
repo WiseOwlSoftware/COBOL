@@ -124,6 +124,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     string IEmitPlaceVisitor<string>.Visit(ParamPlace n) => n.Name;
 
+    // C# binds the bare name inside a local function to the enclosing method's parameter (a captured outer variable)
+    string IEmitPlaceVisitor<string>.Visit(EnclosingParamPlace n) => n.Name;
+
     string IEmitPlaceVisitor<string>.Visit(ThisPlace n) => "this";
 
     /// <summary>A field of <c>this</c> prints by its name alone (as every emitter wrote a program field); another instance prints <c>instance.name</c>; a static field prints

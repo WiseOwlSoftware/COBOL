@@ -65,6 +65,7 @@ internal static class EmitDeclarationChecker
         new("B16", "a var pattern (VarPattern) has no designation, or stands other than as the whole pattern of a pattern test (IsPattern): inside a conjunction, a disjunction, a property subpattern or a switch arm (kb/Work PB7244)", "CS0103", "none: Roslyn stores the subject into the designation's local, stloc, and the always-true test drops its branch, as the IL printer does"),
         new("B17", "a base call (Call.IsBaseCall) has a receiver other than this, stands in a lambda or a local function or in no declared type, or names a method of a type that is no proper base class of the enclosing type, or an abstract one (kb/Work PB7251 wave D)", "CS0205, CS1511", "III.3.19 (call: the named method, never an override, on the object of a base class)"),
         new("B18", "a typeof (TypeOf) names a by-reference type, a nullable-annotated type or a generic parameter (kb/Work PB7251 wave D)", "CS8639, CS1547", "III.4.17 (ldtoken of a type token), II.23.2.12 (a Type of a TypeSpec)"),
+        new("B19", "the enclosing method's parameter (EnclosingParamPlace) stands outside the body of a local function, names no parameter of the enclosing method by its index, name and type, or names one passed by reference (kb/Work PB7251 wave D)", "CS0103, CS1628", "none: the IL printers hold a captured parameter in the body's frame, copied at the method's entry, and refuse a by-reference one"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -121,7 +122,7 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B13 B14 B15 B16 B17 B18 D20",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B13 B14 B15 B16 B17 B18 B19 D20",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["MethodDecl.ReturnAttributes"] = "D15",

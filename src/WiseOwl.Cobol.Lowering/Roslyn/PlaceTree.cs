@@ -119,6 +119,22 @@ internal sealed partial class PlaceTree
     public void DeclarePresence(int index, string name) => _presence[name] = index;
 
     private readonly Dictionary<string, int> _presence = [];
+    private int _inLocalFunction;
+
+    /// <summary>Open the body of a local function of the method being built (an OO method's <c>__MDispatch</c>, design SSOT §9.10), for the returned scope's life: a parameter
+    /// of the method a place reads there (a formal's presence parameter, <see cref="DeclarePresence"/>) is the enclosing method's, captured (<see cref="EnclosingParamPlace"/>),
+    /// not a parameter of the function.</summary>
+    public LocalFunctionBody EnterLocalFunction()
+    {
+        _inLocalFunction++;
+        return new LocalFunctionBody(this);
+    }
+
+    /// <summary>The scope <see cref="EnterLocalFunction"/> opens; its disposal closes it.</summary>
+    public readonly struct LocalFunctionBody(PlaceTree places) : IDisposable
+    {
+        public void Dispose() => places._inLocalFunction--;
+    }
 
     /// <summary>Declare that the statement local <paramref name="identity"/> is parameter <paramref name="index"/> of the lambda being built, named <paramref name="name"/> and of
     /// <paramref name="type"/> (a table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), until the returned scope ends: every position that
@@ -456,7 +472,7 @@ internal sealed partial class PlaceTree
     {
         OmittedProbe.Carrier carrier => _b.Call(new MethodRef(_self, "get_" + carrier.PresenceMember, [], Bool, false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))),
         OmittedProbe.MethodFlag flag => _presence.TryGetValue(flag.FlagParam, out int index)
-            ? _b.Load(_b.ParamAt(index, flag.FlagParam, Bool))
+            ? _b.Load(_inLocalFunction > 0 ? _b.EnclosingParamAt(index, flag.FlagParam, Bool) : _b.ParamAt(index, flag.FlagParam, Bool))
             : throw new InvalidOperationException($"PlaceTree: the presence parameter {flag.FlagParam} of a method formal, which the method being built did not declare (DeclarePresence)"),
     };
 
