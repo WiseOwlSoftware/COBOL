@@ -126,7 +126,7 @@ public sealed record BoundInvokeArg(
     /// appears in a format"). Its OWN channel, not a spelling of <see cref="StringLiteral"/>: its
     /// value has no length of its own — §2023:14.2.3 GR9's MOVE into the formal's allocated record sizes it
     /// (§2023:8.3.3.6.4 GR2) and the formal's category picks HIGH-/LOW-VALUE's sequence — so the emitter renders it
-    /// through the ONE argument fill the CALL and function lanes use (<c>CallEmitter.FigurativeArgumentImage</c>).
+    /// through the ONE argument fill the CALL and function lanes use (<c>CallArgumentNodes.FigurativeArgument</c>).
     /// BY CONTENT by construction: a literal never meets SR9 (§2023:14.9.23.4 GR6a.2).</summary>
     public BoundOperand? ContentFill { get; init; }
 

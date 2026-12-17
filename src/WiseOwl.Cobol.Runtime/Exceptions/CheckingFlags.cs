@@ -100,8 +100,8 @@ public struct CheckingFlags
     /// whose line enables EC-SIZE-TRUNCATION, and read by the report compose that statement
     /// runs: a printable item's implicit COMPUTE then takes the RAISING final transfer (§2023:14.7.5 no-phrase rules 4 and 5).
     /// Every other EC-SIZE-TRUNCATION store is compiled inside its own statement and selects its kernel at compile time,
-    /// so the compose is the one run-time reader (<c>ReportWriterEmitter.FieldImage</c> and
-    /// <c>ReportWriterEmitter.KeptOnProhibitedInexact</c>, through <c>RuntimeApi.SizeTruncationChecking</c>).</summary>
+    /// so the compose is the one run-time reader (<c>ReportSectionEmitter.FieldImage</c> and
+    /// <c>ReportSectionEmitter.KeptOnProhibitedInexact</c>, through <c>RuntimeApi.SizeTruncationChecking</c>).</summary>
     public bool SizeTruncation;
 
     /// <summary>EC-RANGE-PTR — a SET pointer UP/DOWN BY whose new address falls outside the implementor range

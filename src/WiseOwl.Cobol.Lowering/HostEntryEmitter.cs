@@ -403,7 +403,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             f.Seed is null ? [] : [b.Load(b.FieldAt(null, new FieldRef(classType, f.Seed, CellFactoryType, true)))];
 
         /// <summary>A group's record image (<paramref name="image"/>, one character per byte) as the CALL lane's TEXT crossing
-        /// of a group of <paramref name="group"/>'s description carries it (<c>CallEmitter.CallStringRead</c>): the image
+        /// of a group of <paramref name="group"/>'s description carries it (<c>CallArgumentNodes.BoundaryImage</c>): the image
         /// itself, except that a bit or national group crosses as the elementary item it is treated as (ISO §2023:14.8.2.1's NOTE) — its boolean or national character positions.</summary>
         private EmitExpr GroupCrossing(DataItem group, EmitExpr image) =>
             !group.IsAsIfElementary ? image

@@ -1,0 +1,758 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Lowering.Verbs;
+
+/// <summary>
+/// THE REPORT SECTION (ISO/IEC 1989:2023 §2023:13.14–§2023:13.18; REPORT_WRITER_DESIGN §4), as emit-tree nodes of the family
+/// <see cref="EmitFamily.ReportScreenCommunicationSections"/>: per report an engine instance field (<c>__RPT_n</c>, a <c>CobolReport</c>), constructed in
+/// <c>__Activate</c> (or an OO class half's constructor) after the file registration (<see cref="EmitReportConstruction"/>, this type's construction half); per report
+/// group with a conditioned entry one presence probe the engine runs once per presentation; per report LINE one compose method the engine invokes at presentation
+/// time. Every printable item renders through the ONE MOVE conversion (<c>ElementaryMoveConverter.ConvertSource</c>), which IS §2023:13.18.53.4 GR1's "SOURCE specifies
+/// the sending operand of an implicit MOVE statement to the printable item" (PIC-governed alignment and editing), and every VALUE operand through the ONE VALUE recipe
+/// (§2023:13.18.63). The statements that drive the engine (GENERATE, INITIATE, TERMINATE, SUPPRESS) and their USE BEFORE REPORTING selectors are
+/// <see cref="ReportWriterEmitter"/>'s.
+/// </summary>
+internal sealed partial class ReportSectionEmitter(
+    EmitContext ctx, NumericRenderer num, PlaceTable places, ElementaryMoveConverter converter, ConditionRenderer cond, EcState ecState, CallEmitter calls)
+{
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
+    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Wide = new(Primitive.Int128);
+    private static readonly PrimitiveType Dbl = new(Primitive.Double);
+    private static readonly ArrayType Flags = new(Bool);
+    private static readonly EmitType Apply = new GenericInstance(RuntimeRefs.Types.Func_2, [Wide, Wide]);
+    private static readonly EmitType ReadImage = new GenericInstance(RuntimeRefs.Types.Func_1, [Str]);
+    private static readonly EmitType WriteImage = new GenericInstance(RuntimeRefs.Types.Action_1, [Str]);
+    private static readonly EmitType ImagesEqual = new GenericInstance(RuntimeRefs.Types.Func_3, [Str, Str, Bool]);
+    private static readonly ArrayType Names = new(Str);
+
+    /// <summary>The DATA DIVISION emitter of THIS unit, built once on first use — the report lane reaches it for exactly one thing:
+    /// <see cref="DataEmitter.ValueOf"/>, the ONE §2023:13.18.63 VALUE recipe a format-4 operand is initialized by. Lazy and cached because a compose method asks once per
+    /// printable item per repetition, and a DataEmitter builds a PhysicalModel and its slicer/codec collaborators.</summary>
+    private DataEmitter? _data;
+    private DataEmitter Data => _data ??= new DataEmitter(ctx);
+
+    private TreeEmission Tree => ctx.RequiredTree("the REPORT SECTION");
+
+    private EmitBuilder B => Tree.Builder;
+
+    private NumNodes K => new(B);
+
+    /// <summary>The engine of <paramref name="r"/> in the program that declares it (depth 0): the compose methods, probes and construction stand there.</summary>
+    private EmitExpr Engine(ReportModel r) => Tree.Places.ReportEngine(r.CsIndex, 0);
+
+    /// <summary>The per-report class members, in declaration order: the engine field, the NumProfile statics of the SUM counters' and PAGE-COUNTER's registers
+    /// (synthetic items live outside the storage forest, so <c>RecordStructEmitter.ProfiledItems</c> never sees them), then per group its presence probe and per line the
+    /// profiles of its numeric printable items and its compose method. Members of the unit's class (<see cref="EmitContext.Tree"/>): a program class or an OO class half.</summary>
+    public ImmutableArray<EmitMember> EmitReportMembers()
+    {
+        var reports = ctx.Data.Reports.Declared;
+        if (reports.Count == 0) return [];
+        var b = B;
+        using var scope = b.Family(EmitFamily.ReportScreenCommunicationSections);
+        var members = ImmutableArray.CreateBuilder<EmitMember>();
+        Comment Note(string text) => b.Stamp(new Comment(text, CommentPlacement.EndOfLine));
+        FieldDecl Profile(string name, PicInfo pic) => b.Stamp(new FieldDecl(name, RuntimeRefs.Types.NumProfile, Nullability.Oblivious, IsStatic: true, IsReadOnly: true,
+            Visibility.Private, [], NumProfileTree.Of(pic, ctx.SignEncoding)));
+        foreach (var r in reports)
+            members.Add(b.Stamp(new FieldDecl(RuntimeApi.ReportEngineField(r.CsIndex), RuntimeRefs.Types.CobolReport, Nullability.Oblivious, false, false, Visibility.Private, [],
+                b.Constant(RuntimeRefs.Types.CobolReport, null))) with
+            {
+                BlankLinesBefore = members.Count == 0 ? 1 : 0,
+                Comments = [Note($"RD {r.Name} (ISO §2023:13.14) — constructed in __Activate")],
+            });
+        // The NumProfile of each SUM counter's implicitly-defined register (ISO §2023:13.18.54.4 GR1 — "a conceptual
+        // data item that behaves as a data item of the category numeric"). Like a printable item, the register
+        // lives OUTSIDE the storage forest, so RecordStructEmitter.ProfiledItems never sees it — and unlike a printable
+        // item it is a RECEIVER too (GR12), so the store needs its profile emitted here.
+        // ONE profile per SUM ENTRY: a repeating entry's occurrences share the one register.
+        foreach (var r in reports)
+            foreach (var family in r.SumFamilies)
+                if (family.Register.Pic is { } rpic)
+                    members.Add(Profile(family.Register.ProfileName, rpic) with
+                    {
+                        Comments = [Note($"{r.Name} sum counter {family.BaseId}{(family.Count > 1 ? $"..{family.BaseId + family.Count - 1}" : "")}"
+                            + $"{(family.Name is null ? "" : $" '{family.Name}'")} (ISO §2023:13.18.54.4 GR1)")],
+                    });
+        // The NumProfile of each report's PAGE-COUNTER register (ISO §2023:8.4.3.15.4 GR1 — a temporary unsigned
+        // integer data item maintained per report). Same reason as the sum counter above: the register lives
+        // outside the storage forest and §2023:8.4.3.15.3 SR1 makes it a RECEIVER, so its store needs a profile.
+        foreach (var r in reports)
+            if (r.PageCounterRegister.Pic is { } ppic)
+                members.Add(Profile(r.PageCounterRegister.ProfileName, ppic) with { Comments = [Note($"{r.Name} PAGE-COUNTER (ISO §2023:8.4.3.15.4 GR1)")] });
+        foreach (var r in reports)
+            foreach (var (group, gi) in r.Groups.Select((g, i) => (g, i)))
+            {
+                if (PresenceProbe(r, group, gi) is { } probe) members.Add(probe);
+                foreach (var (line, li) in group.Lines.Select((l, i) => (l, i)))
+                {
+                    // Profiles first (declaration order is irrelevant for statics, but keep them adjacent).
+                    foreach (var f in line.Fields)
+                        if (f.PrintItem.Pic is { Category: PicCategory.Numeric, IsFloat: false } pic)
+                            members.Add(Profile(f.PrintItem.ProfileName, pic));
+                    members.Add(Compose(r, group, gi, line, li));
+                }
+            }
+        return members.ToImmutable();
+    }
+
+    /// <summary>⛔ ONE PRESENCE SNAPSHOT PER GROUP PRESENTATION — the slots of one report group's
+    /// conditioned entries, in a fixed order: each conditioned LINE (its PRESENT WHEN chain AND its enclosing
+    /// OCCURS … DEPENDING counts, <see cref="LinePresent"/>), each conditioned printable item (its field-local
+    /// chain AND its repetition guards), each conditioned SUM entry the group prints (its FULL chain). ISO
+    /// §2023:13.18.41.4 GR2 evaluates every condition-1 of the group "before the processing of any LINE clauses for the
+    /// report group" and §2023:13.18.38.4 GR13 evaluates data-name-1 "just before the processing for the first LINE
+    /// clause", so the engine runs the probe ONCE, before the page-fit test, and the placement, the compose and the
+    /// sum reset all read its answers. The compose never evaluates an item's chain itself — after the page advance
+    /// the group's own fit test causes — and the engine never re-runs a SUM entry's chain at the end of the group.
+    /// A GROUP INDICATE condition is NOT a slot: §2023:13.18.28.4 GR1 makes it the engine's own state, which this
+    /// group's page advance legitimately re-arms.</summary>
+    private sealed class PresencePlan
+    {
+        /// <summary>One slot: its test, built where the probe evaluates it (after the VARYING counters its PRESENT WHEN chain names are declared at occurrence
+        /// <paramref name="Rep"/> of the placements, §2023:13.18.64.3 SR2, so the chain reads those locals).</summary>
+        public readonly record struct Test(Func<EmitExpr> Build, IReadOnlyList<ReportVaryingUse> Counters, int Rep);
+
+        public List<Test> Tests { get; } = [];
+
+        /// <summary>Append a slot, returning its number.</summary>
+        public int Add(Func<EmitExpr> build, IReadOnlyList<ReportVaryingUse> counters, int rep = 0)
+        {
+            Tests.Add(new Test(build, counters, rep));
+            return Tests.Count - 1;
+        }
+
+        public Dictionary<ReportLineModel, int> Lines { get; } = new(ReferenceEqualityComparer.Instance);
+        public Dictionary<ReportFieldModel, int> Fields { get; } = new(ReferenceEqualityComparer.Instance);
+        public Dictionary<ReportSumModel, int> Sums { get; } = new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>The slot of each conditioned SOURCE / VALUE entry occurrence of the group — what §2023:13.18.54.4 GR11
+        /// asks of a rolled total's data-name-1 ("declared to be absent as a result of a PRESENT WHEN clause or an
+        /// OCCURS clause with the DEPENDING phrase"). A SUM entry's occurrence reads its counter's slot (<see cref="Sums"/>).</summary>
+        public Dictionary<ReportItemOccurrence, int> Items { get; } = new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>The slot of a conditioned entry, −1 for an unconditional one.</summary>
+        public static int SlotOf<T>(Dictionary<T, int> slots, T entry) where T : notnull =>
+            slots.TryGetValue(entry, out int k) ? k : -1;
+    }
+
+    private readonly Dictionary<ReportGroupModel, PresencePlan> _plans = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The group's <see cref="PresencePlan"/>, built once and shared by the probe, the compose methods
+    /// and the construction, so the three agree on every slot number.</summary>
+    private PresencePlan PlanOf(ReportModel r, ReportGroupModel group)
+    {
+        if (_plans.TryGetValue(group, out var plan)) return plan;
+        plan = new PresencePlan();
+        foreach (var l in group.Lines)
+        {
+            if (LinePresent(l) is { } lp) plan.Lines[l] = plan.Add(lp, l.PresentCounters);
+            foreach (var f in l.Fields)
+                if (f.PresentWhen.Count > 0 || f.RepetitionGuards.Count > 0)
+                {
+                    // A chain naming a counter of the field's OWN entry reads a different occurrence at each placement of
+                    // a multiple COLUMN clause (GR3), so each placement has its own slot, consecutive from Fields[f].
+                    var field = f;
+                    for (int rep = 0; rep < PresenceSlotCount(f); rep++)
+                    {
+                        int slot = plan.Add(() => Presence(field.PresentWhen, field.RepetitionGuards), f.PresentCounters, rep);
+                        if (rep == 0) plan.Fields[f] = slot;
+                    }
+                }
+        }
+        // A SUM counter's presence is BOTH halves of §2023:13.18.54.4 GR10 — its PRESENT WHEN chain and its occurrence's
+        // OCCURS … DEPENDING tests: an absent occurrence's counter is neither printed nor reset.
+        foreach (var s in r.Sums)
+            if (ReferenceEquals(s.PrintedIn, group) && (s.PresentWhen.Count > 0 || s.RepetitionGuards.Count > 0))
+            {
+                var sum = s;
+                plan.Sums[s] = plan.Add(() => Presence(sum.PresentWhen, sum.RepetitionGuards), s.PresentCounters);
+            }
+        // A SOURCE / VALUE entry's occurrence is absent exactly when its full chain or its OCCURS … DEPENDING count says
+        // so (§2023:13.18.54.4 GR11) — the SUM entry's twin above, and read in the same snapshot, by the rolled addition.
+        foreach (var o in r.ItemOccurrences)
+            if (o.Sum is null && ReferenceEquals(o.Family.Group, group)
+                && (o.PresentWhen.Count > 0 || o.RepetitionGuards.Count > 0))
+            {
+                var occurrence = o;
+                plan.Items[o] = plan.Add(() => Presence(occurrence.PresentWhen, occurrence.RepetitionGuards), o.PresentCounters,
+                    o.Family.Columns > 1 ? o.Coordinates[^1] : 0);
+            }
+        _plans[group] = plan;
+        return plan;
+    }
+
+    /// <summary>An entry's presence as ONE boolean: its PRESENT WHEN chain (<see cref="PresentExpr"/>) AND each enclosing repetition's OCCURS … DEPENDING test
+    /// (<see cref="RepetitionTest"/>), the two suppressors of §2023:13.18.63.4 GR22 that are conditions.</summary>
+    private EmitExpr Presence(IReadOnlyList<BoundCondition> presentWhen, IReadOnlyList<ReportRepetitionGuard> guards) =>
+        B.Chain(LogicalOp.AndAlso, [.. presentWhen.Count > 0 ? [PresentExpr(presentWhen)] : (EmitExpr[])[], .. guards.Select(RepetitionTest)]);
+
+    /// <summary>The per-group presence probe the engine runs once per presentation (see <see cref="PresencePlan"/>):
+    /// <c>void __RPT_P_r_g(bool[] __p)</c>, one store per slot; null for a group with no conditioned entry.</summary>
+    private MethodDecl? PresenceProbe(ReportModel r, ReportGroupModel group, int gi)
+    {
+        var plan = PlanOf(r, group);
+        if (plan.Tests.Count == 0) return null;
+        var b = B;
+        EmitStmt Slot(int k, EmitExpr value) => b.Do(b.Store(b.ElementAt(b.Load(b.ParamAt(0, "__p", Flags)), b.Constant(Int, k)), value));
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        for (int k = 0; k < plan.Tests.Count; k++)
+        {
+            var (build, counters, rep) = plan.Tests[k];
+            if (counters.Count == 0) { body.Add(Slot(k, build())); continue; }
+            // The chain names a VARYING counter: evaluate it at the occurrence the slot stands for, with the same
+            // compose-locals a placement declares (VaryingCounters), in a block of its own.
+            var occurrence = VaryingCounters(r, counters, rep);
+            occurrence.Add(Slot(k, build()));
+            body.Add(b.Commented(b.Block(Closures.Convert(b, [.. occurrence])), $"presence slot {k}: VARYING counters at occurrence {rep + 1} (§2023:13.18.64.3 SR2)",
+                CommentPlacement.OwnLine));
+        }
+        return b.Stamp(new MethodDecl($"__RPT_P_{r.CsIndex}_{gi}", [b.Stamp(new ParameterDecl("__p", Flags, Nullability.Oblivious, null))],
+            new PrimitiveType(Primitive.Void), Nullability.Oblivious, false, Visibility.Private, b.Block(body.ToImmutable()), [])) with
+        {
+            Comments = [b.Stamp(new Comment($"{r.Name} {group.Kind} presence (ISO §2023:13.18.41.4 GR2 / §2023:13.18.38.4 GR13)", CommentPlacement.OwnLine))],
+        };
+    }
+
+    /// <summary>How many presence slots a printable item takes: one per placement when its PRESENT WHEN chain names a counter
+    /// its own entry repeats through a multiple COLUMN clause (<see cref="ReportVaryingUse.PerPlacement"/>), else one.</summary>
+    private static int PresenceSlotCount(ReportFieldModel f) =>
+        f.PresentCounters.Any(u => u.PerPlacement) ? f.Columns.Count : 1;
+
+    /// <summary>The locals of one compose method: the line buffer, the §2023:13.18.14.4 GR7 horizontal counter when some operand is relative, and the
+    /// §2023:13.18.38.4 GR12 step anchors of the line's repeating entries.</summary>
+    private sealed record ComposeLocals(Local Line, Local? HorizontalCounter, IReadOnlyDictionary<int, Local> Anchors)
+    {
+        public Local Hc => HorizontalCounter ?? throw new InvalidOperationException("a report line with no relative COLUMN operand has no horizontal counter (§2023:13.18.14.4 GR7)");
+    }
+
+    /// <summary>One report line's compose method: a space-filled buffer of the report's line width, each
+    /// printable item placed at its COLUMN (§2023:13.18.14) with the value the §2023:13.18.53.4 GR1/GR3 implicit MOVE
+    /// produces — evaluated when the ENGINE invokes the method, i.e. at presentation time, after LINE-COUNTER
+    /// was set to this line's number (§2023:13.18.35.4 GR6). A field-local PRESENT WHEN chain guards its placements
+    /// (§2023:13.18.41.4 GR2b — an absent item places nothing and never advances the horizontal counter, GR3f);
+    /// a multiple COLUMN entry places once per operand (§2023:13.18.14.4 GR12) with its VARYING counters stepped
+    /// per repetition (§2023:13.18.64.4 GR3); a relative (PLUS) operand places against the line's horizontal
+    /// counter (§2023:13.18.14.4 GR7/GR8/GR9).</summary>
+    private MethodDecl Compose(ReportModel r, ReportGroupModel group, int gi, ReportLineModel line, int li)
+    {
+        var b = B;
+        var body = new List<EmitStmt>();
+        var ln = b.NewLocal("__ln", RuntimeRefs.Types.ReportLineImage);
+        body.Add(b.LocalDecl(ln, b.Call(RuntimeRefs.CobolReport.NewLine, Engine(r))));
+        // The horizontal counter (§2023:13.18.14.4 GR7 — the rightmost occupied column, 0 at line start) exists
+        // only when some operand is relative; every placed item then updates it (GR9).
+        Local? hc = null;
+        if (line.Fields.Any(f => f.Columns.Any(c => c.Relative)))
+        {
+            hc = b.NewLocal("__hc", Int);
+            body.Add(b.Commented(b.LocalDecl(hc, b.Constant(Int, 0)), "the §2023:13.18.14.4 GR7 horizontal counter"));
+        }
+        // The step anchors of this line's repeating entries (§2023:13.18.38.4 GR12): each holds the base column of
+        // ONE printable placement, written by its first repetition and read (never rewritten) by the rest, so
+        // the displacement Σ ordinal × integer-3 lands on the column the item occupies in repetition 0.
+        var anchors = new Dictionary<int, Local>();
+        foreach (var a in line.Fields.SelectMany(f => f.Columns)
+                     .Where(c => c.Kind == ReportColumnKindModel.AnchorSeed)
+                     .Select(c => c.AnchorId).Distinct().Order())
+        {
+            anchors[a] = b.NewLocal($"__ra{a}", Int);
+            body.Add(b.Commented(b.LocalDecl(anchors[a], b.Constant(Int, 0)), "§2023:13.18.38.4 GR12 — a repeating entry's step anchor"));
+        }
+        var locals = new ComposeLocals(ln, hc, anchors);
+        foreach (var f in line.Fields)
+            body.AddRange(FieldPlacements(r, gi, PresencePlan.SlotOf(PlanOf(r, group).Fields, f), f, locals));
+        // the buffer's characters: ReportLineImage's override of Object.ToString, called through the declaration it overrides (ECMA-335 III.4.2 callvirt), so the receiver is the object
+        body.Add(b.Return(b.Call(RuntimeRefs.Object.ToString_, b.Convert(b.Load(b.LocalAt(ln)), new PrimitiveType(Primitive.Object), ConversionKind.Reference, isImplicit: false))));
+        return b.Stamp(new MethodDecl($"__RPT_C_{r.CsIndex}_{gi}_{li}", [], Str, Nullability.Oblivious, false, Visibility.Private, b.Block(Closures.Convert(b, [.. body])), [])) with
+        {
+            Comments = [b.Stamp(new Comment($"{r.Name} {group.Kind} line {li + 1}", CommentPlacement.OwnLine))],
+        };
+    }
+
+    /// <summary>The placement of <paramref name="image"/> at <paramref name="column"/> of the line (<c>CobolReport.Place</c>, which tests the §2023:13.18.14.4 GR4
+    /// column overlap and GR5 page width as it places).</summary>
+    private EmitStmt Place(ReportModel r, ComposeLocals locals, EmitExpr column, EmitExpr image) =>
+        B.Do(B.Call(RuntimeRefs.CobolReport.Place, Engine(r), B.Load(B.LocalAt(locals.Line)), column, image));
+
+    private EmitExpr I(int value) => B.Constant(Int, value);
+
+    private EmitExpr Read(Local local) => B.Load(B.LocalAt(local));
+
+    private EmitStmt Assign(Local local, EmitExpr value, string comment) => B.Commented(B.Do(B.Store(B.LocalAt(local), value)), comment);
+
+    private EmitExpr Plus(EmitExpr left, int right) => B.Binary(BinaryOp.Add, left, I(right));
+
+    /// <summary>One printable entry's placements in the compose body (see <see cref="Compose"/>). The COBOL-85 shape — one absolute operand, unconditional, no VARYING,
+    /// in an all-absolute line — is its single placement.</summary>
+    /// <param name="gi">The group's index in its report — the engine's <c>ReportGroup.Index</c>.</param>
+    /// <param name="presentSlot">The item's slot in the group's presence snapshot (<see cref="PresencePlan"/>),
+    /// −1 when it carries neither a PRESENT WHEN chain nor a repetition guard.</param>
+    private List<EmitStmt> FieldPlacements(ReportModel r, int gi, int presentSlot, ReportFieldModel f, ComposeLocals locals)
+    {
+        var b = B;
+        int width = f.PrintItem.DisplayTextWidth;
+        if (locals.HorizontalCounter is null && f.Columns.Count == 1 && presentSlot < 0 && !f.GroupIndicate && f.Varyings.Count == 0)
+        {
+            var single = new List<EmitStmt>();
+            var image = FieldImage(r, f, 0, single);
+            single.Add(Place(r, locals, I(f.Columns[0].AbsoluteLeftmost(width)), image));
+            return single;
+        }
+        // The placement's presence — ALL THREE suppressors §2023:13.18.63.4 GR22 names ("a GROUP INDICATE, PRESENT
+        // WHEN, or OCCURS clause with the DEPENDING phrase may suppress the appearance of the item"), in one test:
+        // the PRESENT WHEN chain (§2023:13.18.41.4 GR2b) and every enclosing repeating entry's OCCURS … DEPENDING test
+        // (§2023:13.18.38.4 GR13) as the group's presence SNAPSHOT recorded them before any LINE clause was processed;
+        // and the GROUP INDICATE condition, which §2023:13.18.28.4 GR1 makes "the same effect as a
+        // PRESENT WHEN clause" whose condition the engine owns (GroupIndicatePresent, per detail group).
+        // An absent item places nothing and never advances the horizontal counter, so an indicated item
+        // with a relative COLUMN operand needs nothing of its own.
+        // A chain naming the counter of the entry's own multiple COLUMN clause has one slot per placement (PresenceSlotCount),
+        // read inside the placement loop; every other chain has the one slot, read once for all placements.
+        bool slotPerPlacement = presentSlot >= 0 && PresenceSlotCount(f) > 1;
+        EmitExpr IsPresent(int slot) => b.Call(RuntimeRefs.CobolReport.IsPresent, Engine(r), I(gi), I(slot));
+        List<EmitExpr> tests = [.. presentSlot >= 0 && !slotPerPlacement ? [IsPresent(presentSlot)] : (EmitExpr[])[],
+                                .. f.GroupIndicate ? [b.Call(RuntimeRefs.CobolReport.get_GroupIndicatePresent, Engine(r))] : (EmitExpr[])[]];
+        // An absent repetition 0 of a STEPped entry still fixes the step anchors: §2023:13.18.38.4 GR12b measures every later
+        // repetition from the column the items occupy in the preceding repetition, and a WHOLLY absent field occupies none, so its
+        // layout is the one its entry takes when present: EVERY operand's hoisted seed is written OUTSIDE every
+        // presence test — the field's and each placement's — at the column the operands before it would leave the horizontal
+        // counter on. The hoist serves a wholly absent field and an absent operand 0; a LATER operand (repetition > 0) of a
+        // PRESENT field has its anchor rewritten from the live counter INSIDE the field guard (below).
+        var statements = AnchorSeeds(f, locals);
+        var guarded = new List<EmitStmt>();
+        for (int rep = 0; rep < f.Columns.Count; rep++)
+        {
+            // VARYING counters (§2023:13.18.64.4 GR3/GR4): each placement runs in its OWN block that declares every counter in
+            // scope at the value its declaring entry's occurrence gives it, so a SOURCE, a subscript or a FROM/BY
+            // expression names a counter by its one compose-local variable whichever placement of whichever field reads it.
+            // A present operand's anchor is the column GR8 gives it NOW: an absent earlier operand never advanced the horizontal
+            // counter (§2023:13.18.41.4 GR2b), so the hoisted seed — which assumes every earlier operand present — would put
+            // this operand at a column no GR8 computation reaches. Operand 0 reads the same counter the hoisted
+            // seed does, so only a later operand needs the rewrite.
+            var spec = f.Columns[rep];
+            if (rep > 0 && spec.Kind == ReportColumnKindModel.AnchorSeed)
+                guarded.Add(Assign(locals.Anchors[spec.AnchorId], Plus(Read(locals.Hc), spec.Value),
+                    "§2023:13.18.14.4 GR8 — the live counter, an absent earlier operand left it in place"));
+            var occurrence = VaryingCounters(r, f.Varyings, rep);
+            var placement = new List<EmitStmt>();
+            // The operand this repetition takes (§2023:13.18.63.4 GR23 / §2023:13.18.53.4 GR4 — the ONE cycling reader is
+            // ReportFieldModel.SourceAt). The index is the repetition ORDINAL, so a PRESENT WHEN that suppresses
+            // the item does not shift the assignment (GR23's last sentence).
+            var image = FieldImage(r, f, rep, placement);
+            switch (spec.Kind)
+            {
+                case ReportColumnKindModel.Absolute:
+                    // GR6 b)-d): LEFT, RIGHT or CENTER fixes the leftmost column from integer-1 and the printable-size
+                    // (ReportColumnSpec.AbsoluteLeftmost — the ONE computation the bind-time width walk uses too).
+                    placement.Add(Place(r, locals, I(spec.AbsoluteLeftmost(width)), image));
+                    if (locals.HorizontalCounter is { } absoluteHc)
+                        placement.Add(Assign(absoluteHc, I(spec.AbsoluteRightmost(width)), "§2023:13.18.14.4 GR9"));
+                    break;
+                case ReportColumnKindModel.Relative:
+                    placement.Add(Assign(locals.Hc, Plus(Read(locals.Hc), spec.Value), "§2023:13.18.14.4 GR8 — leftmost = horizontal counter + integer-2"));
+                    placement.Add(Place(r, locals, Read(locals.Hc), image));
+                    placement.Add(Assign(locals.Hc, Plus(Read(locals.Hc), width - 1), "§2023:13.18.14.4 GR9"));
+                    break;
+                case ReportColumnKindModel.AnchorSeed:
+                    // Repetition 0 of a STEP'd repeating entry whose COLUMN operand is relative: place as GR8
+                    // says AND remember the column, because §2023:13.18.38.4 GR12 measures the later repetitions from
+                    // the column this one occupies, not from the horizontal counter (which holds its RIGHTMOST); the
+                    // anchor is the one written for this operand — repetition 0's hoisted seed (AnchorSeeds), or, for a later
+                    // operand, the live-counter rewrite at the top of this iteration.
+                    placement.Add(Place(r, locals, Read(locals.Anchors[spec.AnchorId]), image));
+                    placement.Add(Assign(locals.Hc, Plus(Read(locals.Anchors[spec.AnchorId]), width - 1), "§2023:13.18.14.4 GR9"));
+                    break;
+                default:
+                    placement.Add(b.Commented(Place(r, locals, Plus(Read(locals.Anchors[spec.AnchorId]), spec.Value), image),
+                        $"§2023:13.18.38.4 GR12 — {spec.Value} columns right of repetition 0"));
+                    if (locals.HorizontalCounter is { } stepHc)
+                        placement.Add(Assign(stepHc, Plus(Read(locals.Anchors[spec.AnchorId]), spec.Value + width - 1), "§2023:13.18.14.4 GR9"));
+                    break;
+            }
+            if (slotPerPlacement)
+                occurrence.Add(b.Commented(b.If(IsPresent(presentSlot + rep), b.Block([.. placement])),
+                    $"presence at placement {rep + 1} (§2023:13.18.41.4 GR2b)"));
+            else occurrence.AddRange(placement);
+            if (f.Varyings.Count > 0)
+                guarded.Add(b.Commented(b.Block(Closures.Convert(b, [.. occurrence])), $"VARYING counters at placement {rep + 1} (§2023:13.18.64.4 GR3)", CommentPlacement.OwnLine));
+            else guarded.AddRange(occurrence);
+        }
+        if (tests.Count > 0)
+            statements.Add(b.Commented(b.If(b.Chain(LogicalOp.AndAlso, tests), b.Block([.. guarded])),
+                "presence (§2023:13.18.41.4 GR2b / §2023:13.18.28.4 GR1 / §2023:13.18.38.4 GR13)"));
+        else statements.AddRange(guarded);
+        return statements;
+    }
+
+    /// <summary>The step anchor of every operand of <paramref name="f"/>'s multiple COLUMN clause that is the seed of one
+    /// (<see cref="ReportColumnKindModel.AnchorSeed"/>), written before any presence test (§2023:13.18.38.4 GR12: "the column repetition 0
+    /// would occupy"). Each seed is the column its operand takes when every operand before it is present (§2023:13.18.14.4
+    /// GR8/GR9), tracked as a base expression plus a constant: the column the operand would occupy for a later repetition when its whole
+    /// field is absent. A field that IS present rewrites each later operand's anchor from the live counter just before the placement
+    /// (<see cref="FieldPlacements"/>), because an absent earlier operand never advanced it (§2023:13.18.41.4 GR2b).</summary>
+    private List<EmitStmt> AnchorSeeds(ReportFieldModel f, ComposeLocals locals)
+    {
+        var seeds = new List<EmitStmt>();
+        if (!f.Columns.Any(c => c.Kind == ReportColumnKindModel.AnchorSeed)) return seeds;
+        Func<EmitExpr> basis = () => Read(locals.Hc);
+        int delta = 0;
+        int width = f.PrintItem.DisplayTextWidth;
+        foreach (var c in f.Columns)
+            switch (c.Kind)
+            {
+                case ReportColumnKindModel.Absolute:
+                    (basis, delta) = (() => I(0), c.AbsoluteRightmost(width));
+                    break;
+                case ReportColumnKindModel.Relative:
+                    delta += c.Value + width - 1;
+                    break;
+                case ReportColumnKindModel.AnchorSeed:
+                {
+                    var anchor = locals.Anchors[c.AnchorId];
+                    seeds.Add(Assign(anchor, Plus(basis(), delta + c.Value), "§2023:13.18.14.4 GR8 + §2023:13.18.38.4 GR12"));
+                    (basis, delta) = (() => Read(anchor), width - 1);
+                    break;
+                }
+                default:
+                {
+                    var anchor = locals.Anchors[c.AnchorId];
+                    (basis, delta) = (() => Read(anchor), c.Value + width - 1);
+                    break;
+                }
+            }
+        return seeds;
+    }
+
+    /// <summary>ONE repetition's OCCURS … DEPENDING presence test as a boolean (ISO §2023:13.18.38.4 GR13 with
+    /// §2023:13.18.63.4 GR22). GR13: the repetition count is data-name-1 when its value lies in integer-1 through
+    /// (integer-2 − 1), and integer-2 otherwise ("the report group is processed as though the OCCURS clause had
+    /// been written without the TO and DEPENDING phrases"), so repetition <c>Ordinal</c> appears exactly when it
+    /// is below that count. The test is one term of the group's presence probe (<see cref="PresencePlan"/>), so
+    /// data-name-1 is read once per presentation, at the point GR13 names — "just before the processing for the
+    /// first LINE clause of the report group" — and every placement of the group sees that one value.</summary>
+    private EmitExpr RepetitionTest(ReportRepetitionGuard g)
+    {
+        if (g.Spec.DependingItem is not { } dn || places.OccurrenceOf(dn, g.Spec.DependingSubscripts) is not { } place) return B.Constant(Bool, true);
+        // The GR13 count through the ONE repetition-count reader (PlaceTree.ReportDependingCount), which a table(ALL) argument over a repeating sum counter reads too.
+        return B.Binary(BinaryOp.Less, I(g.Ordinal), Tree.Places.ReportDependingCount(new AllCount.ReportDepending(place, g.Spec.Min, g.Spec.Max)));
+    }
+
+    /// <summary>ONE presence test per report line, carrying BOTH suppressors §2023:13.18.63.4 GR22 names that
+    /// can absent a whole line: the §2023:13.18.41 PRESENT WHEN chain and the §2023:13.18.38.4 GR13 count of every
+    /// enclosing repeating entry with a DEPENDING phrase. Composing them here rather than in two tests is
+    /// what keeps §2023:13.18.35.4 GR4c's "these clauses are taken into account in computing the trial sum" true of
+    /// both at once — the line's slot of the group's presence snapshot (<see cref="PresencePlan"/>) holds the one
+    /// answer the placement and the page-fit test both read. Null when the line is unconditional (the
+    /// three-argument construction).</summary>
+    private Func<EmitExpr>? LinePresent(ReportLineModel l) =>
+        l.PresentWhen.Count == 0 && l.RepetitionGuards.Count == 0 ? null : () => Presence(l.PresentWhen, l.RepetitionGuards);
+
+    /// <summary>Declare the VARYING counters in scope at placement <paramref name="rep"/> (ISO §2023:13.18.64.4 GR3): "For the first occurrence, the value of
+    /// arithmetic-expression-1 is moved to data-name-1 … For the second and subsequent occurrences, the value of arithmetic-expression-2 is added to data-name-1." Occurrence
+    /// <c>n</c> (zero-based) of the DECLARING entry therefore holds FROM + n × BY — written as that CLOSED FORM, not as
+    /// an accumulator, because an entry made repeating by an OCCURS clause (§2023:13.18.38 Format 3) is REPLAYED into one
+    /// field per repetition and an accumulator local to a field could not span them. The two forms are equal, not
+    /// approximately: GR3 adds arithmetic-expression-2 itself, and both operands are landed as integers ONCE
+    /// (<see cref="VaryValue"/> — a noninteger value is GR5's EC-REPORT-VARYING).
+    /// <para>The one case the closed form is NOT the recurrence is §2023:13.18.64.3 SR3's "may be referenced in
+    /// arithmetic-expression-2 of the same VARYING clause": a BY that names a counter of its own entry adds a value that
+    /// changes with each step. That entry's counters are then advanced <c>n</c> times, in clause order, each step adding
+    /// BY evaluated against the counters as the previous step left them.</para>
+    /// <para>⛔ THE COUNTER IS AN Int128. GR1: "an independent temporary integer data item that shall
+    /// be large enough to contain the maximum expected value" — the expression's own range, which the numeric
+    /// renderer widens to Int128 for any operator.</para>
+    /// <para>Counters are declared one DECLARING ENTRY at a time, outermost first, because a counter's FROM and BY may
+    /// name the counters of the entries above it (§2023:13.18.64.3 SR3). Each counter is a local of the tree, declared to the place builder
+    /// (<see cref="PlaceTree.Declare"/>) after its FROM is built, so every later read of it (a SOURCE, a subscript, a later FROM or BY) is that local.</para></summary>
+    private List<EmitStmt> VaryingCounters(ReportModel r, IReadOnlyList<ReportVaryingUse> varyings, int rep)
+    {
+        var b = B;
+        var k = K;
+        var statements = new List<EmitStmt>();
+        Local Declare(ReportVaryingModel counter)
+        {
+            var local = b.NewLocal(LocalNames.Of(counter.Local), Wide);
+            Tree.Places.Declare(counter.Local, local);
+            return local;
+        }
+        foreach (var entryUses in varyings.GroupBy(u => u.Counter.Group))
+        {
+            var uses = entryUses.ToList();
+            int n = uses[0].Ordinal + (uses[0].PerPlacement ? rep : 0);
+            // A BY carrying operand-evaluation steps is stepped too: GR3b adds "the value of
+            // arithmetic-expression-2" at each occurrence, and a function's value "is determined when the function is
+            // referenced at runtime" (§2023:8.4.3.2.4 GR1), so the closed form's ONE evaluation of BY is not the recurrence.
+            if (uses.Any(u => u.Counter.Recurrent || StepsOf(u.Counter.By) is not null))
+            {
+                var counters = new List<(ReportVaryingModel Counter, Local Local)>();
+                foreach (var u in uses)
+                {
+                    statements.AddRange(Steps(StepsOf(u.Counter.From)));
+                    var from = VaryValue(r, u.Counter, u.Counter.From, "FROM");
+                    var local = Declare(u.Counter);
+                    counters.Add((u.Counter, local));
+                    statements.Add(b.Commented(b.LocalDecl(local, from), $"VARYING {u.Counter.Name} FROM (§2023:13.18.64.4 GR3a)"));
+                }
+                if (n > 0)
+                {
+                    var vi = b.NewLocal("__vi", Int);
+                    var step = new List<EmitStmt>();
+                    foreach (var (counter, local) in counters)
+                    {
+                        step.AddRange(Steps(StepsOf(counter.By)));
+                        step.Add(b.Do(b.Store(b.LocalAt(local), k.Add(Read(local), VaryValue(r, counter, counter.By, "BY")))));
+                    }
+                    statements.Add(b.Commented(b.For([b.LocalDecl(vi, I(0))], b.Binary(BinaryOp.Less, Read(vi), I(n)), b.PostIncrement(vi), b.Block([.. step])),
+                        $"occurrence {n + 1}: BY added per step (§2023:13.18.64.4 GR3b, §2023:13.18.64.3 SR3)"));
+                }
+                continue;
+            }
+            foreach (var u in uses)
+            {
+                statements.AddRange(Steps(StepsOf(u.Counter.From)));
+                var from = VaryValue(r, u.Counter, u.Counter.From, "FROM");
+                var value = n == 0 ? from : k.Add(from, k.Mul(I(n), VaryValue(r, u.Counter, u.Counter.By, "BY")));
+                statements.Add(b.Commented(b.LocalDecl(Declare(u.Counter), value), n == 0
+                    ? $"VARYING {u.Counter.Name}, occurrence 1 (§2023:13.18.64.4 GR3a)"
+                    : $"VARYING {u.Counter.Name}, occurrence {n + 1} (§2023:13.18.64.4 GR3)"));
+            }
+        }
+        return statements;
+    }
+
+    /// <summary>A VARYING FROM/BY value as an <see cref="Int128"/> integer (ISO §2023:13.18.64.4 GR3a/GR3b; absent ⇒ 1). The value lands in its OWN lane — fixed point
+    /// unscaled at its scale, binary64, or a standard-decimal intermediate — through <c>CobolReport.VaryingInteger</c>, which applies GR5: "If the
+    /// evaluation of arithmetic-expression-1 or arithmetic-expression-2 produces a noninteger value and the VARYING
+    /// clause was specified in a report description entry, the EC-REPORT-VARYING exception condition is set to
+    /// exist". A scale-0 fixed-point value is an integer by construction and needs no test. The expression is evaluated
+    /// under the presenting statement's EC-SIZE checking (<see cref="UnderPresentingChecking(Func{EmitExpr})"/>).</summary>
+    private EmitExpr VaryValue(ReportModel r, ReportVaryingModel v, BoundExpr? e, string phrase) =>
+        InnerOf(e) is not { } value ? K.W(I(1)) : UnderPresentingChecking(() => VaryInteger(r, v, value, phrase));
+
+    /// <summary>One render of <see cref="VaryValue"/>'s integer.</summary>
+    private EmitExpr VaryInteger(ReportModel r, ReportVaryingModel v, BoundExpr e, string phrase)
+    {
+        var b = B;
+        NumX x = num.Render(e, ReceiverContext.None);
+        var detail = b.Constant(Str, $"report {r.Name}: VARYING {v.Name} {phrase} evaluated to a noninteger value (ISO §2023:13.18.64.4 GR5)");
+        if (x.Real || x.Dec)
+            return x.Node.Type switch
+            {
+                PrimitiveType { Kind: Primitive.Double } => b.Call(RuntimeRefs.CobolReport.VaryingInteger_Double_String, null, x.Node, detail),
+                PrimitiveType { Kind: Primitive.Single } => b.Call(RuntimeRefs.CobolReport.VaryingInteger_Double_String, null, b.Convert(x.Node, Dbl, ConversionKind.NumericWiden, isImplicit: true), detail),
+                _ when EmitTypeText.Same(x.Node.Type, RuntimeRefs.Types.CobolDec) => b.Call(RuntimeRefs.CobolReport.VaryingInteger_CobolDec_String, null, x.Node, detail),
+                _ => throw new InvalidOperationException($"report {r.Name}: VARYING {v.Name} {phrase} has a {EmitTypeText.Format(x.Node.Type)} value, no lane of CobolReport.VaryingInteger"),
+            };
+        var unscaled = NumericRenderer.AlignNode(x, x.Scale);   // the unsigned-wide lane lands in Int128 here
+        return x.Scale == 0 && !x.U
+            ? K.W(unscaled)
+            : b.Call(RuntimeRefs.CobolReport.VaryingInteger_Int128_Int32_String, null, K.W(unscaled), I(x.Scale), detail);
+    }
+
+    /// <summary>A PRESENT WHEN chain as ONE boolean — the AND of the chain (ISO §2023:13.18.41.4 GR2b: an absent ancestor absents every subordinate, so presence = every
+    /// condition true), evaluated under the presenting statement's EC-SIZE checking (<see cref="UnderPresentingChecking(Func{EmitExpr})"/>).</summary>
+    private EmitExpr PresentExpr(IReadOnlyList<BoundCondition> conds) =>
+        UnderPresentingChecking(() => B.Chain(LogicalOp.AndAlso, [.. conds.Select(cond.Node)]));
+
+    /// <summary>⛔ A REPORT CLAUSE OPERAND'S STEPS RUN AT EACH EVALUATION. The binder drains each clause
+    /// operand's operand-evaluation steps — a function activation, a §2023:15.4 subscript temporary store — into the operand
+    /// itself (<c>ReportWriterBinder.BindReportGroupClauses</c>): a condition as a <see cref="BoundUdfEvaluated"/>, which
+    /// is its own per-evaluation window; an expression as a <see cref="BoundUdfEvaluatedExpr"/> (<see cref="StepsOf"/> /
+    /// <see cref="InnerOf"/>); a SOURCE operand and a CODE place beside the value. Every site that evaluates one places
+    /// its steps immediately before, through the ONE statement emitter (<see cref="ConditionRenderer.Steps"/>).</summary>
+    private ImmutableArray<EmitStmt> Steps(IReadOnlyList<BoundStatement>? steps) => steps is null ? [] : cond.Steps(steps);
+
+    /// <summary>The steps an expression carrier holds (<see cref="Steps"/>), or null.</summary>
+    private static IReadOnlyList<BoundStatement>? StepsOf(BoundExpr? e) => (e as BoundUdfEvaluatedExpr)?.Activations;
+
+    /// <summary>The value an expression carrier holds, without its steps (<see cref="Steps"/>).</summary>
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(e))]
+    private static BoundExpr? InnerOf(BoundExpr? e) => e is BoundUdfEvaluatedExpr u ? u.Inner : e;
+
+    /// <summary>One printable item's image at REPETITION <paramref name="rep"/> — the
+    /// operand §2023:13.18.63.4 GR23 / §2023:13.18.53.4 GR4 assign to that repetition, rendered by the rule its OWN clause
+    /// carries.
+    /// <para>⛔ TWO CLAUSES, TWO RULES, AND THEY ARE NOT THE SAME RULE. A SOURCE operand is "the
+    /// sending operand of an implicit MOVE statement in which the data item referenced by identifier-1 is moved
+    /// to the printable item" (§2023:13.18.53.4 GR1), so it goes through the orchestrator's ONE MOVE conversion
+    /// (<c>ConvertSource</c> — PIC-governed alignment and editing, JUSTIFIED honoured). A VALUE operand is an
+    /// INITIALIZATION: §2023:13.18.63.4 GR21 imports GR7 ("aligned … except that initialization is not affected by a
+    /// JUSTIFIED clause and no editing takes place") and GR8, and §2023:13.18.63.3 SR34 imports SR11 (an
+    /// alphanumeric-edited or national-edited picture's editing characters "do not cause editing of the initial
+    /// value"), so it goes through the ONE VALUE recipe the working-storage lane uses
+    /// (<see cref="ValueInitializer.InitializerFrom"/>). Routing a VALUE through the MOVE applied all three
+    /// excluded transforms and printed three different wrong answers.</para>
+    /// <para>The synthetic print item is StoreAsImage for numerics, so both paths yield the printable CHARACTER
+    /// image for every category (the display format / edit-mask / string-store renders).</para></summary>
+    /// <param name="rep">The PLACEMENT index within this field (one per COLUMN operand). The entry-wide
+    /// repetition ORDINAL — what §2023:13.18.63.4 GR23 counts when it assigns "successive operands to successive
+    /// repeating printable items", and what §2023:13.18.38's replay makes span the OCCURS repetitions too — is
+    /// <see cref="ReportFieldModel.RepetitionOrdinal"/> + this index.</param>
+    /// <param name="before">The compose statements before the placement that reads the image: the SOURCE operand's steps and a PROHIBITED transfer's rule-7 keep
+    /// (see <see cref="KeptOnProhibitedInexact"/>).</param>
+    private EmitExpr FieldImage(ReportModel r, ReportFieldModel f, int rep, List<EmitStmt> before)
+    {
+        // The SOURCE operand's own steps (a function activation, a §2023:15.4 subscript store) run here, once
+        // per placement, before the value is read: §2023:13.18.53.4 GR1/GR2's implicit MOVE / COMPUTE "is executed implicitly
+        // whenever the associated item is printed", and the transfer below is rendered up to three times.
+        before.AddRange(Steps(f.SourceAt(f.RepetitionOrdinal + rep).Steps));
+        var (plain, rounding, compute) = TransferImage(r, f, rep, raiseOnSizeError: false);
+        var image = UnderPresentingChecking(plain, () => TransferImage(r, f, rep, raiseOnSizeError: false).Image);
+        // The RAISING final transfer exists only for an implicit COMPUTE (a MOVE cannot raise) in a compilation group that
+        // uses exception checking at all (else no statement can set the flag: the zero-scaffolding gate). EC-SIZE-TRUNCATION
+        // enabled implies the family enabled, so it is rendered with the checked kernels too.
+        var raising = compute && ecState.Active
+            ? RenderChecked(() => TransferImage(r, f, rep, raiseOnSizeError: true).Image)
+            : null;
+        if (rounding == CobolRounding.Prohibited) return KeptOnProhibitedInexact(f, image, raising, before);
+        return raising is null ? image : B.Conditional(K.RuntimeTruncationChecking(), raising, image);
+    }
+
+    /// <summary>⛔ THE PRESENTING STATEMENT'S EC-SIZE CHECKING GOVERNS THE REPORT COMPOSE. §2023:7.3.25.4 GR6
+    /// enables checking "for the procedure division statements and procedure division headers that follow in the
+    /// compilation group", so a TURN written at the REPORT SECTION entry enables nothing there, and §2023:14.7.5 names GENERATE
+    /// among the statements whose execution the size error condition "may occur as a result of": the implicit COMPUTE
+    /// (§2023:13.18.53.4 GR2 — "executed implicitly whenever the associated item is printed"; §2023:13.18.54.4 GR4 for a SUM
+    /// counter's ROUNDED face), the PRESENT WHEN conditions and the VARYING expressions run as part of the GENERATE or
+    /// TERMINATE that presents the group, and THAT statement's state decides them. One compose serves every such
+    /// statement, so the state arrives at run time (<c>ReportWriterEmitter.EmitPresenting</c> sets it) and the compose is rendered
+    /// both ways: <paramref name="plain"/>, as no statement's checking, and <paramref name="render"/> again under
+    /// <see cref="EcState.ComposeSizeChecking"/>, where every receiver-less numeric render takes the CHECKED kernels
+    /// exactly as it does inside a statement with EC-SIZE checking (<c>NumericRenderer.CheckedFor</c>), so an
+    /// intermediate past its range raises EC-SIZE-OVERFLOW (§2023:14.7.5 no-phrase rule 3) for the presenting statement's
+    /// guard. Two equal renders (nothing arithmetic in them) emit once; a compilation group with no exception checking
+    /// emits the plain render alone (<see cref="EcState.Active"/>).</summary>
+    private EmitExpr UnderPresentingChecking(EmitExpr plain, Func<EmitExpr> render)
+    {
+        if (!ecState.Active) return plain;
+        var chk = RenderChecked(render);
+        return string.Equals(EmitTreeDump.Dump(chk), EmitTreeDump.Dump(plain), StringComparison.Ordinal)
+            ? plain
+            : B.Conditional(B.Binary(BinaryOp.NotEqual, K.RuntimeChecks(), K.Checks(SizeChecks.None)), chk, plain);
+    }
+
+    /// <inheritdoc cref="UnderPresentingChecking(EmitExpr, Func{EmitExpr})"/>
+    private EmitExpr UnderPresentingChecking(Func<EmitExpr> render) => UnderPresentingChecking(render(), render);
+
+    /// <summary><paramref name="render"/> under <see cref="EcState.ComposeSizeChecking"/> — the one writer of that
+    /// scope, which its end restores (see <see cref="UnderPresentingChecking(EmitExpr, Func{EmitExpr})"/>).</summary>
+    private T RenderChecked<T>(Func<T> render)
+    {
+        using (ecState.ComposeSizeChecking.Push(true))
+            return render();
+    }
+
+    /// <summary>⛔ §2023:14.7.4.3 RULE 7 IN A PRINTABLE ITEM'S IMPLICIT COMPUTE. "If the
+    /// PROHIBITED phrase is specified, and the arithmetic value cannot be represented exactly in the resultant
+    /// identifier, the EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition exists, and the
+    /// content of the resultant identifier is unchanged": a SOURCE ... ROUNDED MODE IS PROHIBITED operand (§2023:13.18.53.4
+    /// GR2) and a SUM counter printed with ROUNDED MODE IS PROHIBITED (§2023:13.18.54.4 GR4) are implicit COMPUTE
+    /// statements whose resultant is the printable item, with no SIZE ERROR phrase. Every landing raises
+    /// <c>CobolSizeError.ProhibitedInexact</c> before it stores, so while the presenting statement does not enable
+    /// EC-SIZE-TRUNCATION the image is formed inside the ONE rule-7 keep
+    /// (<see cref="ArithmeticEmitter.ProhibitedInexactKeep"/>) and the presentation continues (docs/CONFORMANCE.md
+    /// DOC-A.1-70) — uncaught, the raise ended the run unit.
+    /// The printable item's unchanged content is SPACES: a printable item is not storage, it is a horizontal division of
+    /// a report line whose value "is determined solely by a SOURCE, SUM, or VALUE clause" (§2023:13.8.6.2.3), and each
+    /// presentation composes the line afresh from a space-filled buffer (<c>CobolReport.NewLine</c>), so before the
+    /// implicit COMPUTE its columns hold spaces — placed at the item's columns, so the horizontal
+    /// counter and the column-overlap test see the item exactly as they would a stored one.
+    /// <para>Under the presenting statement's EC-SIZE-TRUNCATION checking (<paramref name="raising"/>, see
+    /// <see cref="FieldImage"/>) there is no keep: the condition is set to exist and §2023:14.6.13.1.3 processes it, so the
+    /// raise leaves the compose for the statement's guard.</para></summary>
+    private EmitExpr KeptOnProhibitedInexact(ReportFieldModel f, EmitExpr image, EmitExpr? raising, List<EmitStmt> before)
+    {
+        var b = B;
+        var kept = b.NewLocal($"__rimg{ctx.Names.NextEc()}", Str);
+        before.Add(b.Commented(b.LocalDecl(kept, b.Constant(Str, new string(' ', f.PrintItem.DisplayTextWidth))), "the unchanged printable item (§2023:14.7.4.3 GR7)"));
+        var keep = ArithmeticEmitter.ProhibitedInexactKeep(b, ctx.Names, [b.Do(b.Store(b.LocalAt(kept), image))]);
+        before.Add(raising is null
+            ? keep
+            : b.Commented(b.If(K.RuntimeTruncationChecking(), b.Block(b.Do(b.Store(b.LocalAt(kept), raising))), b.Block(keep)),
+                "the presenting statement's checking (kb/Work PB4031)"));
+        return Read(kept);
+    }
+
+    /// <summary>The image of <see cref="FieldImage"/>, the ROUNDING MODE of its transfer (§2023:14.7.4) and whether
+    /// the transfer is an implicit COMPUTE — the one transfer that has a RAISING form (<paramref name="raiseOnSizeError"/>,
+    /// <c>ElementaryMoveConverter.ConvertSource</c>'s; a MOVE and a VALUE ignore it).</summary>
+    private (EmitExpr Image, CobolRounding Rounding, bool Compute) TransferImage(ReportModel r, ReportFieldModel f, int rep, bool raiseOnSizeError)
+    {
+        var b = B;
+        BoundOperand source;
+        // The transfer's ROUNDING MODE (§2023:14.7.4). Only a report value clause's own ROUNDED phrase sets it:
+        // §2023:13.18.53.4 GR2 for a SOURCE operand and §2023:13.18.54.4 GR4 for a SUM counter's printable face. With no
+        // phrase the transfer is §2023:13.18.53.4 GR1's MOVE / GR4's MOVE, which truncates.
+        var rounding = CobolRounding.Truncation;
+        switch (f.SourceAt(f.RepetitionOrdinal + rep))
+        {
+            case FieldValueSource v:
+                // §2023:13.18.63 — an initialization, NOT the §2023:13.18.53.4 GR1 implicit MOVE (see the remarks above).
+                return (Data.ValueOf(f.PrintItem, v.Raw), rounding, false);
+            case FieldReferenceSource { Value: { } operand }:
+                // SOURCE identifier-1 (§2023:13.18.53.4 GR1's implicit MOVE sender), bound by the ONE operand binder: a
+                // storage item with its subscripts and reference modification, a LINE-COUNTER / PAGE-COUNTER (§2023:8.4.3.15
+                // SR1 — composed at presentation time, AFTER the §2023:13.18.35.4 GR6 counter update, so a PH line's
+                // LINE-COUNTER prints the PH's own line number), a sum counter or a VARYING counter. One conversion.
+                source = operand;
+                break;
+            case FieldReferenceSource bad:
+                return (K.Loud(Str, $"report {r.Name}: SOURCE '{bad.Written}' was rejected at bind (ISO §2023:13.18.53.3 SR4)"), rounding, false);
+            case FieldSumSource s:
+                // The SUM counter is the printable entry's source item (§2023:13.18.54.4 GR4 — "the content of the
+                // sum counter is moved, according to the general rules of the MOVE statement, to the printable
+                // item"), reached through the ONE sum-counter place the procedure division also reads and writes:
+                // one identity, one accessor, one conversion. The counter is indexed by its
+                // ENTRY ORDINAL (GR1) — `First(Id == name)` would pick whichever entry spelled its data-name
+                // first.
+                var sum = r.Sums[s.CounterId];
+                // §2023:13.18.54.4 GR4 — with the clause's ROUNDED phrase "the content of the sum counter is computed
+                // according to the general rules for the COMPUTE statement with the ROUNDED phrase".
+                var counter = new BoundFieldOperand(new ReportSumCounterPlace(r.CsIndex, s.CounterId, sum.Family.Register));
+                // Only the ROUNDED face is a COMPUTE; without the phrase GR4's transfer is a MOVE, which cannot raise.
+                bool sumCompute = sum.Rounding != CobolRounding.Truncation;
+                var moved = ReportWriterDoors.ConvertSource(b, converter, counter, f.PrintItem, sum.Rounding, raiseOnSizeError && sumCompute);
+                // ⛔ …but only while the counter's SIZE ERROR INDICATOR is unset (GR4: "If the associated size error
+                // indicator is set, an EC-REPORT-SUM-SIZE exception condition is set to exist and the printable item
+                // is filled with spaces"). The engine answers the indicator and raises the
+                // condition; the fill is unconditional, so it is decided here and not by the raise.
+                return (b.Conditional(b.Call(RuntimeRefs.CobolReport.SumPresentable, Engine(r), I(s.CounterId)), moved,
+                    b.Constant(Str, new string(' ', f.PrintItem.DisplayTextWidth))), sum.Rounding, sumCompute);
+            case FieldComputeSource { Value: { } expr } cs:
+                // §2023:13.18.53.4 GR2 — "Arithmetic-expression-1 specifies the operand of an implicit COMPUTE
+                // statement that is executed implicitly whenever the associated item is printed. If the ROUNDED
+                // phrase is specified, the implicit COMPUTE statement has the corresponding ROUNDED phrase."
+                // The COMPUTE's receiving operand is the printable item, so the transfer IS the one conversion
+                // every other operand takes — with the clause's rounding mode.
+                return (ReportWriterDoors.ConvertSource(b, converter, new BoundComputedOperand(expr), f.PrintItem, cs.Rounding, raiseOnSizeError), cs.Rounding, true);
+            case FieldComputeSource bad:
+                return (K.Loud(Str, $"report {r.Name}: SOURCE '{bad.Written}' was rejected at bind (ISO §2023:13.18.53.3 SR4)"), rounding, false);
+            default:
+                return (K.Loud(Str, $"report {r.Name}: SOURCE operand not resolvable to storage (ISO §2023:13.18.53.3 SR4)"), rounding, false);
+        }
+        // §1985:VI.6.19.4 GR5 / §2023:14.9.25.4 GR4: a GROUP sender's implicit MOVE converts nothing.
+        return (MoveClassifier.IsGroupSender(source)
+            ? ReportWriterDoors.GroupSenderImage(b, converter, source, f.PrintItem)
+            : ReportWriterDoors.ConvertSource(b, converter, source, f.PrintItem, rounding, raiseOnSizeError: false), rounding, false);
+    }
+
+    // ⛔ A format-4 VALUE operand's raw text is never recognized into a BoundOperand (a quoted literal, an ALL
+    // literal, a figurative, else a numeric literal) to push it through
+    // `converter.ConvertSource`, i.e. through §2023:13.18.53.4 GR1's implicit MOVE: §2023:13.18.63.4 GR21/GR7/GR8 and
+    // §2023:13.18.63.3 SR34/SR11 say a VALUE is an INITIALIZATION and exclude exactly the transforms a MOVE applies,
+    // so a raw-text→BoundOperand recognition chain would be a SECOND, DIVERGENT copy of the decode
+    // `ValueInitializer` already owns (its figurative/ALL/edited arms, the CCVS alphanumeric-on-numeric
+    // leniency, the LOCALE compose). `FieldImage` calls that one recipe.
+}

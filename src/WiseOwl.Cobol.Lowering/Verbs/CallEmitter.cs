@@ -568,7 +568,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// (<see cref="CobolArg.Length"/>), <see cref="CobolArg.Unstated"/> when it has none. ONE
     /// answer for both ends of a RETURNING crossing — the activating element's receiver
     /// (<see cref="ReturningArgText"/>) and the activated unit's registration (<c>ProgramEmitter</c>) — measured in
-    /// the unit <see cref="CallStringRead"/> measures the image in (<see cref="BoundaryImageWidth"/>), so the two
+    /// the unit <see cref="CallArgumentNodes.BoundaryImage"/> measures the image in (<see cref="BoundaryImageWidth"/>), so the two
     /// sides cannot disagree about what a "length" counts. Only the TEXT crossing has one: a native cell, a
     /// managed slot and a variable-length group carry their own description. A DYNAMIC LENGTH item's length is a
     /// run-time value and an ANY LENGTH item takes the other side's (§2023:14.8.3.3 rules 4 and 5).</summary>
@@ -617,7 +617,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         && (f.IsElementary || f.IsAsIfElementary) && !SlotWindow.CarriedBySlot(f);
 
     /// <summary>The character positions of §2023:14.2.3 GR9's allocated record for a figurative-constant / ALL-literal
-    /// argument — the width <see cref="FigurativeArgumentImage"/> fills to — or null when the record has no fixed
+    /// argument — the width <see cref="CallArgumentNodes.FigurativeArgument"/> fills to — or null when the record has no fixed
     /// character width to fill (see there). It is the formal's TEXT-crossing window
     /// (<see cref="BoundaryImageWidth"/>, the width the callee's carrier and the INVOKE argument window use), so the
     /// fill and the window cannot disagree: an alphanumeric group's record image width, a bit / national group's
@@ -683,7 +683,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         && PlaceFacts.HoldsNumericImage(p);
 
     /// <summary>A place that crosses the boundary as a bit / national group's ELEMENTARY value (see
-    /// <see cref="CallStringRead"/>). A redefinition view over one crosses the same way: its
+    /// <see cref="CallArgumentNodes.BoundaryImage"/>). A redefinition view over one crosses the same way: its
     /// window's coding IS the elementary alphabet (<see cref="BitWindow"/> boolean positions, <see cref="NationalWindow"/>
     /// national positions), so the view's value is exactly what <c>PlaceRenderer.SendingGroupValue</c> /
     /// <c>PlaceRenderer.Write</c> read and store — excluding it sent a national group's 2m storage bytes against a
@@ -693,7 +693,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>The full-allocation place of a boundary operand (§2023:14.2.3 GR8): an occurs-depending wrapper unwrapped.</summary>
     private static Place FullAllocation(Place p) => p is OdoGroupPlace o ? o.Inner : p;
 
-    /// <summary>The character width of a formal's TEXT crossing — the unit <see cref="CallStringRead"/> measures it
+    /// <summary>The character width of a formal's TEXT crossing — the unit <see cref="CallArgumentNodes.BoundaryImage"/> measures it
     /// in: a bit / national group's as-if position count, else its record image width. ONE
     /// answer for the CALL callee's carrier window and the INVOKE argument / copy-out windows.
     /// <para>⛔ An ELEMENTARY <c>USAGE BIT</c> item crosses as its boolean POSITIONS too, exactly as a bit

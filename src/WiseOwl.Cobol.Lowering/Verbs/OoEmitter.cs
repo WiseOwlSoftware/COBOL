@@ -47,7 +47,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// the full backing (§2023:13.18.44.3 SR8) — not the canonical VIEW's width. Every caller tests
     /// <c>MethodRedefinesBackingDecl</c> first and takes that arm, so the place built here is always a plain
     /// struct root: never a <c>RedefViewPlace</c>, never an <c>OdoGroupPlace</c> (a method boundary carries the
-    /// FULL allocation, §2023:14.2.3 GR8, exactly as <c>CallEmitter.CallStringRead</c> derives for CALL).</para></summary>
+    /// FULL allocation, §2023:14.2.3 GR8, exactly as <c>CallArgumentNodes.BoundaryImage</c> derives for CALL).</para></summary>
     private static Place MethodRootPlace(DataItem root) =>
         new MemberPlace(new AccessPath([LocalRootSegment.ForField(ActivationLocalOf(root), root)]), root);
 
@@ -389,7 +389,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// field for each instance file, initialized once per object (a field initializer runs before the constructor's base call and body, so the registration sees it live), and
     /// the constructor that runs its base class's parameterless one, then registers each host file under its key (<see cref="UseTierEmitter.FileKey"/>), then constructs the report engines AFTER their FDs register
     /// (REPORT_WRITER_DESIGN §4), then tracks each instance file for the implicit CLOSE. An EXTERNAL file has a static literal key and no field; an SD is the runtime's sort work,
-    /// never a host connector. The registration is FileRegistrationEmitter's nodes; the report construction is its emitter's text (a door), a run of it.</summary>
+    /// never a host connector. The registration is FileRegistrationEmitter's nodes; the report construction is ReportSectionEmitter's.</summary>
     /// <para>⛔ Nothing else installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21) and the LINAGE operand values (§2023:13.18.34.4 GR6b) travel with
     /// the OPEN/WRITE statements that read them, so this constructor and DispatchEmitter's <c>__Activate</c> cannot drift apart on them.</para>
     private ImmutableArray<EmitMember> FileMembers(string csName, EmitType baseType, DataBindResult data, CodeWriter w)
@@ -405,7 +405,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 b.Call(RuntimeRefs.CobolFile.MintInstanceKey, null, b.Constant(Str, f.CobolName)))));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         body.AddRange(U.SeqIo.Registration.FileRegistration(U.KeyedIo));   // each file registers under its key: a literal, or this.__fkey_X
-        body.AddRange(ReportConstruction(w, b));   // a REPORT SECTION's engines, after their FDs register
+        body.AddRange(U.ReportSection.EmitReportConstruction());   // a REPORT SECTION's engines, after their FDs register
         foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))   // closed and dropped when the object is deleted (§2023:9.1.4)
             body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__TrackInstanceFile, b.Load(b.ThisAt(self)), UseTierEmitter.FileKey(b, f, self))));
         members.Add(b.Stamp(new ConstructorDecl([], Visibility.Public, b.Block(body.ToImmutable())) { Base = b.BaseConstructor(new CtorRef(baseType, [])) }));   // the base class's parameterless constructor runs first
@@ -739,7 +739,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             if (WantsExternalDescribes(data) && roster.Count > 0)
                 w.Member(ExternalDescribes(members, data, describerPath, classHalf: true));
             foreach (var member in PointerBackings(members, data, self)) w.Member(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data
-            foreach (var member in U.ReportWriter.EmitReportMembers(w)) w.Member(member);   // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
+            foreach (var member in U.ReportSection.EmitReportMembers()) w.Member(member);   // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
             foreach (var member in FileMembers(csName, baseType, data, w)) w.Member(member);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
             // A method file verb under >>TURN EC-I-O … CHECKING emits an __IoCheckEc call (§2023:9.1.13.1 fatal-status
             // default); the class type must declare it. A class has no USE declaratives (Declaratives == null), so

@@ -69,6 +69,21 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
         return b.Call(store, null, image, profile, b.Default(carrier));
     }
 
+    /// <summary>⛔ THE ONE DECODE OF A DISPLAY IMAGE TO A NATIVE NUMERIC CARRIER: <c>CobolNum.StoreDisplay(display, profile, current)</c>, the overload of <paramref name="current"/>'s
+    /// type, which keeps the positions the image leaves unset from the current value (a report's CONTROL restore, a universal method's zoned formal).</summary>
+    public static EmitExpr CarrierOfDisplay(EmitBuilder b, EmitExpr display, EmitExpr profile, EmitExpr current)
+    {
+        var store = current.Type switch
+        {
+            PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_Int64,
+            PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_Int128,
+            PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_UInt64,
+            PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_UInt128,
+            _ => throw new InvalidOperationException($"a numeric carrier of {EmitTypeText.Format(current.Type)} has no CobolNum.StoreDisplay overload"),
+        };
+        return b.Call(store, null, display, profile, current);
+    }
+
     /// <summary>⛔ THE ONE ENCODING OF A NUMERIC ITEM'S CARRIER AS ITS STORAGE IMAGE: a floating-point item's IEEE bytes (<c>CobolNum.FormatImageSingle</c> / <c>FormatImageFloat</c>), a
     /// fixed-point item's <c>CobolNum.FormatImage</c> of the overload C# chooses for the carrier (a <c>long</c> through <c>Int128</c>'s implicit widening, a <c>ulong</c> or <c>UInt128</c> its own).</summary>
     public static EmitExpr ImageOfCarrier(EmitBuilder b, EmitExpr value, DataItem item, EmitExpr profile)

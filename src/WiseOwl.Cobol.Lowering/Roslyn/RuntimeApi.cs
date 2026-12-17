@@ -833,14 +833,6 @@ internal static class RuntimeApi
     public static string DecToUnscaledChecked(string decExpr, string scale, CobolRounding mode) =>
         $"({decExpr}).{nameof(CobolDec.ToUnscaledChecked)}({scale}, {RoundingText(mode)})";
 
-    /// <summary>⛔ The catch arm of §2023:14.7.4.3 GR7 in an arithmetic statement with no SIZE ERROR phrase and checking off
-    /// (<c>ArithmeticEmitter.KeepsOnProhibitedInexact</c>): it takes <see cref="CobolSizeError.ProhibitedInexact"/>'s
-    /// condition alone, filtered on <see cref="CobolSizeError.IsProhibitedInexact"/>, and does nothing, so the resultant
-    /// keeps its content and execution continues (docs/CONFORMANCE.md DOC-A.1-70). <paramref name="exceptionVar"/> is the
-    /// caught exception's emitted name.</summary>
-    public static string ProhibitedInexactKeepCatch(string exceptionVar) =>
-        $"catch ({nameof(CobolSizeError)} {exceptionVar}) when ({exceptionVar}.{nameof(CobolSizeError.IsProhibitedInexact)}) {{ }}";
-
     /// <summary>Is a data-address / pointer expression the NULL pointer? The runtime's null is the
     /// <c>ManagedPointer.Null</c> SINGLETON, never a C# null — a bare <c>is null</c> test is always false on it (the LENGTH r4a association guard would read an unallocated BASED entry as associated).</summary>
     public static string PtrIsNull(string ptrExpr) => $"({ptrExpr} is null || {ptrExpr}.{nameof(ManagedPointer.IsNull)})";
@@ -2207,14 +2199,9 @@ internal static class RuntimeApi
     public static string ReportSumStoreImage(int reportIndex, int depth, string counterAddress, string image, string profile) =>
         $"{ReportEngine(reportIndex, depth)}.{nameof(CobolReport.SetSumImage)}({counterAddress}, {image}, {profile});";
 
-    /// <summary>Decode a DISPLAY image back into a native numeric leaf, preserving unset positions from the
-    /// current value — <c>CobolNum.StoreDisplay</c>.</summary>
-    public static string NumStoreDisplay(string image, string profile, string current) =>
-        $"{nameof(CobolNum)}.{nameof(CobolNum.StoreDisplay)}({image}, {profile}, {current})";
-
     /// <summary>Decode a spliced RECORD IMAGE back into a numeric leaf — <c>CobolNum.StoreImage</c>, the write
     /// half of <see cref="NumFormatImage"/> (the <paramref name="current"/> dummy selects the storage form's
-    /// conversion, exactly as <see cref="NumStoreDisplay"/> does).</summary>
+    /// conversion, exactly as <c>CobolNum.StoreDisplay</c>'s does).</summary>
     public static string NumStoreImage(string image, string profile, string current) =>
         $"{nameof(CobolNum)}.{nameof(CobolNum.StoreImage)}({image}, {profile}, {current})";
 
