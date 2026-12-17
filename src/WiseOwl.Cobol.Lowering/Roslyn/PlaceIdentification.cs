@@ -71,20 +71,6 @@ internal static class PlaceIdentification
     /// block, and no store nests another, so one name serves every statement.</summary>
     internal const string SendingValueLocal = "__sending";
 
-    /// <summary>⛔ AN IDENTIFICATION POINT RENDERED (<see cref="BoundIdentify"/>; ISO §2023:14.6.4 GR7): each fragment the binder identified is
-    /// evaluated into its statement local, in the step's (source) order, before the statement it precedes reads or stores anything; an
-    /// <see cref="BoundIdentify.Again"/> step assigns the locals its statement-start step declared. The binder decided
-    /// what is identified and which local reads it; this only spells each declaration, and the statement emitter writes the lines.</summary>
-    public static IEnumerable<string> Declarations(BoundIdentify step)
-    {
-        foreach (var fragment in step.Fragments)
-        {
-            // Exactly one of Value and Cell is set (IdentifiedFragment), so a fragment with no position is a cell.
-            string value = fragment.Value is { } position ? PositionRenderer.Render(position) : PlaceRenderer.RootStorage(fragment.Cell!);
-            yield return $"{(step.Again ? "" : "var ")}{LocalNames.Of(fragment.Local)} = {value};";
-        }
-    }
-
     /// <summary>⛔ AN IDENTIFICATION POINT RENDERED, EACH FRAGMENT A NODE WHERE IT BUILDS: <paramref name="step"/>'s declarations as the statement emitter's
     /// text would spell them, except that when the unit lowers a tree and <see cref="PlaceTree"/> builds the fragment, the declaration is a <see cref="LocalDecl"/> of
     /// <paramref name="family"/> and the local is declared to <see cref="PlaceTree"/>, so a place that names it (the debugging family's stores, which identify a
@@ -101,14 +87,24 @@ internal static class PlaceIdentification
                 using var scope = b.Family(family);
                 if (PlaceTree.TryBuild(() => fragment.Value is { } position ? tree.Places.PositionOf(position) : tree.Places.RootStorage(fragment.Cell!), out var value))
                 {
+                    // an identification again assigns the local its statement-start step declared (§2023:14.6.4 GR7); one whose local the text declared stays text
+                    if (step.Again)
+                    {
+                        if (!tree.Places.TryLocal(fragment.Local, out var declared)) { writeText($"{name} = {PositionOrRoot(fragment)};"); continue; }
+                        ctx.Writer.Node(b.Do(b.Store(b.LocalAt(declared), value)));
+                        continue;
+                    }
                     var local = b.NewLocal(name, value.Type);
                     ctx.Writer.Node(b.LocalDecl(local, value));
                     tree.Places.Declare(fragment.Local, local);
                     continue;
                 }
             }
-            string text = fragment.Value is { } at ? PositionRenderer.Render(at) : PlaceRenderer.RootStorage(fragment.Cell!);
-            writeText($"var {name} = {text};");
+            string text = PositionOrRoot(fragment);
+            writeText($"{(step.Again ? "" : "var ")}{name} = {text};");
         }
     }
+
+    private static string PositionOrRoot(IdentifiedFragment fragment) =>
+        fragment.Value is { } at ? PositionRenderer.Render(at) : PlaceRenderer.RootStorage(fragment.Cell!);
 }

@@ -51,7 +51,7 @@ internal sealed class ProgramClassEmitter
         _owner.BeginUnit(w, data, unit.Places, unit.Parent,
             ElementEmissionScope.OfProgram(unit, unit.Places, outerGlobalUse: ChainHasGlobalUse(unit.Parent),
                 outerClass: unit.Parent is { } parent ? QualifiedClassName(parent) : null),
-            QualifiedClassName(unit), referenceBridges: ReferenceBridges(unit));
+            QualifiedClassName(unit), referenceBridges: ReferenceBridges(unit), cellBridges: CellBridges(unit));
         var places = _owner.Current.Places;
 
         // Per-formal carrier shape, resolved once: a carrier-resident formal aliases per access; an AREA formal (a
@@ -306,6 +306,11 @@ internal sealed class ProgramClassEmitter
     /// GLOBAL bridge but a formal's presence and a cell, each read and written by the unit's code as the variable its getter returns.</summary>
     internal static IReadOnlySet<string> ReferenceBridges(BoundUnit unit) =>
         unit.Bridges.Where(bridge => IsByReference(bridge.Kind)).Select(bridge => bridge.MemberClrName).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>The members of <paramref name="unit"/>'s class that alias a containing program's storage cell by value (<see cref="GlobalBridge"/>'s cell form): an instance property
+    /// over the container's cell, which the unit's code reads through its getter, never as a field.</summary>
+    internal static IReadOnlySet<string> CellBridges(BoundUnit unit) =>
+        unit.Bridges.Where(bridge => bridge.Kind == CallBridgeKind.Cell).Select(bridge => bridge.MemberClrName).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>Whether a bridge of <paramref name="kind"/> aliases its member by reference: every member that holds storage; a presence is a <c>bool</c> computed per read
     /// and a cell a <c>StorageCell</c> object, both aliased by value.</summary>

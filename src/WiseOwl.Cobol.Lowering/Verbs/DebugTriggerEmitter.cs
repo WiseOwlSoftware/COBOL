@@ -169,8 +169,8 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     public void IdentifyAgain(Place written)
     {
         if (!_identified.TryGetValue(written, out var identification)) return;
-        foreach (var statement in PlaceIdentification.Declarations(identification.Again))
-            ctx.Writer.Line(statement + "   // identifier-1 identified where its implicit statement begins (kb/Work PB5385)");
+        PlaceIdentification.Declare(ctx, Tree.EmitFamily.Debugging, identification.Again,
+            statement => ctx.Writer.Line(statement + "   // identifier-1 identified where its implicit statement begins (kb/Work PB5385)"));
     }
 
     /// <summary>The flag that records whether the statement now being emitted stored into <paramref name="receiver"/>'s item, when a fire of the item alone
