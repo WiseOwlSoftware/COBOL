@@ -28,6 +28,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// specifier AS WRITTEN, an alias qualifier included (<c>global::N.I.M</c> is the metadata name of <c>int global::N.I.M()</c>), while ECMA-335 II.22.27 names it by
     /// the interface's full name (<c>N.I.M</c>, what the IL printer writes). So the specifier is the interface's simple name when the module imports its namespace
     /// (a module type never spells an imported type's simple name, <c>CsNames.ImportedTypeNames</c>), and its <see cref="CSharpTypeText"/> spelling otherwise.</summary>
+    public string InterfaceSpecifier(EmitType type) => type is RuntimeType runtime ? InterfaceSpecifier(runtime) : CSharpTypeText.Of(type);
+
+    /// <summary>A runtime interface as an explicit implementation names it: by its simple name where its namespace is imported, else in full.</summary>
     public string InterfaceSpecifier(RuntimeType type) =>
         importedNamespaces?.Contains(type.Type.Namespace) == true && !type.Type.Name.Contains('`', StringComparison.Ordinal) && !type.Type.Name.Contains('+', StringComparison.Ordinal)
             ? type.Type.Name : CSharpTypeText.Of(type);

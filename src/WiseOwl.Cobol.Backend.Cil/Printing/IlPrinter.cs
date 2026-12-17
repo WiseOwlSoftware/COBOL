@@ -267,7 +267,13 @@ internal static class IlPrinter
                 throw new IlModelException($"{where} carries a parameter attribute, which the seam cannot state (a Param row's custom attribute)");
         }
 
-        private static string InterfaceName(RuntimeType face) => (face.Type.Namespace.Length == 0 ? "" : face.Type.Namespace + ".") + face.Type.Name.Replace('+', '.');
+        private string InterfaceName(EmitType face) => face switch
+        {
+            RuntimeType r => (r.Type.Namespace.Length == 0 ? "" : r.Type.Namespace + ".") + r.Type.Name.Replace('+', '.'),
+            // a module interface by its full name, as C# names an explicit implementation's method
+            ModuleType m => (refs.Namespace.Length == 0 ? "" : refs.Namespace + ".") + m.QualifiedName,
+            _ => throw new IlModelException($"an explicit implementation names {EmitTypeText.Format(face)}, which is no interface"),
+        };
 
         private const MethodAttributes ExplicitFlags =
             MethodAttributes.Private | MethodAttributes.HideBySig | MethodAttributes.NewSlot | MethodAttributes.Virtual | MethodAttributes.Final;

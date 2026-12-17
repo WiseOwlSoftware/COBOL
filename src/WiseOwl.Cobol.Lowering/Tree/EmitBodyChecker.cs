@@ -792,7 +792,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (receiver is not Load { Place: ThisPlace }) Report(n, $"B17: the base call of '{method.Name}' has a receiver other than this");
         if (_isLambda || _inFunction is not null) Report(n, $"B17: the base call of '{method.Name}' stands in a lambda or a local function");
         if (_selfType is null || !_types.TryGetValue(_selfType, out var self)) { Report(n, $"B17: the base call of '{method.Name}' stands in no declared type"); return; }
-        if (!EmitDeclarationChecker.IsProperBase(_types, self, method.DeclaringType))
+        if (EmitDeclarationChecker.IsProperBase(_types, self, method.DeclaringType) == false)
             Report(n, $"B17: the base call names '{method.Name}' of {T(method.DeclaringType)}, which is no base class of {_selfType}");
         else if (ModuleDeclOf(method.DeclaringType) is { } decl && decl.Methods.Any(m => m.Name == method.Name && m.Slot == MethodSlot.Abstract))
             Report(n, $"B17: the base call names the abstract method '{method.Name}' (CS0205)");

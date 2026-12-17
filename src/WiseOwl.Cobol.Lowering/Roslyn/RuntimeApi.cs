@@ -456,12 +456,6 @@ internal static class RuntimeApi
     public static string SetExitStatus(string status) =>
         $"{nameof(RunUnit)}.{nameof(RunUnit.SetExitStatus)}({status})";
 
-    /// <summary>The CURRENT run unit's factory object of a class (ISO §2023:9.3.14.2 — created before its first
-    /// reference by a run unit) — <c>RunUnit.Current.FactoryObject&lt;F&gt;()</c>, where
-    /// <paramref name="factoryCs"/> is the generated factory type.</summary>
-    public static string FactoryObject(string factoryCs) =>
-        $"{nameof(RunUnit)}.{nameof(RunUnit.Current)}.{nameof(RunUnit.FactoryObject)}<{factoryCs}>()";
-
     /// <summary>The type initializer of a copy of an imported class (docs/OO_DESIGN.md, "A copy of an imported class", R2): it verifies the
     /// deployed class <paramref name="copiedCs"/> still carries the definition whose digest is <paramref name="digest"/>
     /// (<see cref="Runtime.Repository.CopiedDefinition.Verify"/>).</summary>
