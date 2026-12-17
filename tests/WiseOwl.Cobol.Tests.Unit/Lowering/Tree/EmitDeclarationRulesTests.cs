@@ -22,6 +22,7 @@ public sealed class EmitDeclarationRulesTests
     private static readonly RuntimeType Equatable = new(new TypeRef("System.Runtime", "System", "IEquatable`1", 1));
     private static readonly RuntimeType NullableT = new(new TypeRef("System.Runtime", "System", "Nullable`1", 1));
     private static readonly RuntimeType Obsolete = new(new TypeRef("System.Runtime", "System", "ObsoleteAttribute", 0));
+    private static readonly MethodRef OptionalText = new(ConsoleT, "Opt", [Int, Str], VoidT, true, 0, MethodRole.Ordinary, [new ParameterDefault(1, "s", null)], false);
     private static readonly MethodRef SumParams = new(ConsoleT, "Sum", [new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "ReadOnlySpan`1", 1)), [Int])], VoidT, true, 0, MethodRole.Ordinary, [], true);
     private static readonly EmitType InvalidOperation = new RuntimeType(new TypeRef("System.Runtime", "System", "InvalidOperationException", 0));
     private static readonly EmitType ActionT = new RuntimeType(new TypeRef("System.Runtime", "System", "Action", 0));
@@ -233,6 +234,9 @@ public sealed class EmitDeclarationRulesTests
         { "B15e", "B15: the local function 'g' is called where the local 'x' it reads is not definitely assigned" },
         { "B16", "B16: a var pattern has no designation to capture its subject" },
         { "B16b", "B16: a var pattern stands other than as the whole pattern of a designated pattern test" },
+        { "B17", "B17: argument 1 of 'WriteLine' is omitted, and its parameter declares no default" },
+        { "B17b", "B17: the omitted argument 2 of 'Opt' states int, the parameter is string" },
+        { "B17c", "B17: an omitted argument stands only as an argument of a call whose parameter declares a default" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -465,6 +469,10 @@ public sealed class EmitDeclarationRulesTests
         // B16 (kb/Work PB7244): a var pattern captures its subject into the pattern test's designation, so it has one, and it is the test's whole pattern
         "B16" => Wrap(b => b.Block(b.Return(b.IsPattern(K(b, 1), b.VarPattern()))), ret: Bool),
         "B16b" => Wrap(b => b.Block(b.Return(b.IsPattern(K(b, 1), b.AndPattern(b.VarPattern(), b.RelationalPattern(BinaryOp.Greater, K(b, 0)))))), ret: Bool),
+        // B17 (kb/Work PB7251): an argument left out passes its parameter's metadata default, so the parameter declares one and the node states its type; it is never a value of its own
+        "B17" => Wrap(b => b.Block(b.Do(b.Call(WriteLine, null, b.Omitted(WriteLine, 0))))),
+        "B17b" => Wrap(b => b.Block(b.Do(b.Call(OptionalText, null, K(b, 1), new OmittedArgument(Int) { Origin = EmitFamily.Display })))),
+        "B17c" => Wrap(b => b.Block(b.Return(b.Omitted(OptionalText, 1))), ret: Str),
         "B15" => Wrap(b => b.Block(b.Do(b.CallLocal(b.NewLocalFunction("f", Int))))),
         "B15b" => Wrap(b =>
         {
