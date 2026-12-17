@@ -126,11 +126,20 @@ public static class EmitFamilies
         Row(EmitFamily.Set, "the SET statement",
             [typeof(BoundSetConditions), typeof(BoundSetSwitches), typeof(BoundSetTo), typeof(BoundSetUpDown),
              typeof(BoundSetCapacity), typeof(BoundSetSize), typeof(BoundSetContent), typeof(BoundHoldTableAll)],
-            S("Verbs/SetEmitter.cs")),
+            [
+                // every member but the doors (the text stores of the shapes the unconverted place and numeric lanes still render, and the stores PERFORM VARYING and SEARCH ride) and
+                // the pointer statements', which PointersAndAllocation owns
+                .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetEmitter", "EmitSetTo", "WriteNodes", "SetIndexTableRange", "IdentifiedAtStore", "EmitSetUpDown", "EmitSetCapacity",
+                    "EmitSetSize", "EmitSetContent", "EmitSet", "ConditionLiteral", "TakesGroupImage", "Data", "SetSizeCall", "LandingNames"),
+                S("Verbs/SetNodes.cs"),
+            ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.PointersAndAllocation, "pointers, ALLOCATE and FREE",
             [typeof(BoundSetPointer), typeof(BoundSetProgramPointer), typeof(BoundSetFunctionPointer), typeof(BoundSetFunctionAddress), typeof(BoundSetEntry),
              typeof(BoundSetPointerUpDown), typeof(BoundAllocate), typeof(BoundFree)],
-            S("Verbs/PtrEmitter.cs")),
+            [
+                S("Verbs/PtrEmitter.cs"),
+                .. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetPointer", "StorePointer", "PointerAmountName", "CsLiteral", "EmitSetProgramPointer", "EmitSetFunctionPointer", "EmitSetMessageTag"),
+            ]),
         Row(EmitFamily.StringHandling, "the INSPECT, STRING and UNSTRING statements",
             [typeof(BoundInspect), typeof(BoundStringStmt), typeof(BoundUnstringStmt), typeof(BoundIdentify)], S("Verbs/InspectEmitter.cs"), S("Verbs/StringEmitter.cs")),
         Row(EmitFamily.InitializeAndValidate, "the INITIALIZE and VALIDATE statements",
@@ -155,7 +164,8 @@ public static class EmitFamilies
             [typeof(BoundCommunicationStatement), typeof(BoundSendToServer), typeof(BoundSendResponse), typeof(BoundReceiveMessage), typeof(BoundSetMessageTag),
              typeof(BoundCommitRollback)],
             S("Verbs/CommunicationEmitter.cs"), S("Verbs/MessagingEmitter.cs"), S("Verbs/TransactionEmitter.cs")),
-        Row(EmitFamily.Locale, "the SET LOCALE statement", [typeof(BoundSetLocale), typeof(BoundSaveLocale)]),
+        Row(EmitFamily.Locale, "the SET LOCALE statement", [typeof(BoundSetLocale), typeof(BoundSaveLocale)],
+            [.. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetLocale", "EmitSaveLocale")]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.BinderResidue, "a statement the binder refused or deferred", [typeof(BoundUnsupported), typeof(BoundDeferredToExpansion), typeof(BoundRejected)]),
 
         Unit(EmitFamily.Conditions, "conditions", S("Emit/ConditionRenderer.cs")),
@@ -198,6 +208,8 @@ public static class EmitFamilies
         .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "ElementMovesText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
             "EmitGroupMove", "VariableLengthGroupMove"),
         .. M("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter", "DeferredText", "HoistText"),
+        .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText", "SetLocaleText", "SaveLocaleText",
+            "LandAmount", "StoreSetTarget", "AugmentSetTarget"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

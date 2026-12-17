@@ -405,6 +405,23 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.1.4 GR1, GR3, GR4a, GR6, GR12", "[     ] 000\n");
 
+    /// <summary>SET of a condition-name. <c>SET F-ON TO TRUE</c> places the first literal of F-ON's VALUE clause, 1, in its conditional variable (§2023:14.9.39.4 GR6); <c>SET F-ON TO
+    /// FALSE</c> places the literal of the FALSE phrase, 0 (GR7). DISPLAY after each shows F as <c>1</c> and then <c>0</c>.</summary>
+    public static readonly CilWitnessProgram SetForms = new("setforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SETFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 F PIC 9 VALUE 5.
+            88 F-ON VALUE 1 WHEN SET TO FALSE 0.
+        PROCEDURE DIVISION.
+            SET F-ON TO TRUE
+            DISPLAY F
+            SET F-ON TO FALSE
+            DISPLAY F
+            STOP RUN.
+        """), "§2023:14.9.39.4 GR6, GR7", "1\n0\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -414,5 +431,5 @@ internal static class CilWitnesses
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
-         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, AcceptForms];
+         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, AcceptForms, SetForms];
 }
