@@ -158,7 +158,18 @@ internal sealed partial class ArithmeticEmitter
     /// changes, rule 4); the ON / NOT ON SIZE ERROR imperative then runs once. With no phrase the stores run
     /// unchecked (the plain <c>Store</c> path) — behavior unchanged — save in a COBOL-85 arithmetic statement (the overload below).
     /// </summary>
-    public void EmitArith(SizeErrorPhrase? sizeErr, Action<bool> emitStores, bool readsFlag = false) => EmitArith(sizeErr, arithmeticStatement: true, emitStores, readsFlag);
+    public void EmitArith(SizeErrorPhrase? sizeErr, Action<bool> emitStores, bool readsFlag = false) =>
+        EmitArith(sizeErr, arithmeticStatement: true, ise => Foreign(() => emitStores(ise)), readsFlag);
+
+    /// <summary>What the caller of the public entries writes, as its own statements in the order it writes them: the CORRESPONDING emitter's hoisted operands and its deferral region
+    /// are text beside the stores it asks for, and the stores stand where it writes them (<see cref="Top"/> flushes to the unit's writer, which the run collects in order).</summary>
+    private void Foreign(Action write)
+    {
+        bool active = _active;
+        _active = false;
+        try { write(); }
+        finally { _active = active; }
+    }
 
     /// <summary><see cref="EmitArith(SizeErrorPhrase?, Action{bool}, bool)"/> for an arithmetic statement
     /// (<paramref name="arithmeticStatement"/>) or for an expression that rides its shape without being one (a position
