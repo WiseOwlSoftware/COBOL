@@ -575,6 +575,38 @@ public sealed class EmitDeclarationRulesTests
         Assert.Empty(CSharpErrors(text));
     }
 
+    /// <summary>⛔ A lambda's own parameter read by a lambda nested in it (kb/Work PB7251, rule B18; ECMA-334 §12.21.6.2): <see cref="Closures.Lambda"/> captures it in the outer body's
+    /// environment and reads every other parameter as itself, and the scope the outer lambda is made in captures its local and <c>this</c> for both. The checker admits the result and
+    /// the C# it prints is the source an author writes, which Roslyn compiles.</summary>
+    [Fact]
+    public void ClosuresLambda_CapturesAParameterANestedLambdaReads_PrintsAsCSharpRoslynCompiles()
+    {
+        var self = new ModuleType("Prog");
+        var funcOfIntInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, Int]);
+        var funcOfIntFunc = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, funcOfIntInt]);
+        DisplayClassDecl? held = null;
+        var module = Wrap(b =>
+        {
+            var bias = b.NewLocal("bias", Int);
+            var x = b.NewLocal("x", Int);
+            var z = b.NewLocal("z", Int);
+            var y = b.NewLocal("y", Int);
+            var inner = Closures.Lambda(b, [y], [b.Return(b.Binary(BinaryOp.Add, b.Binary(BinaryOp.Add, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(y))),
+                b.Binary(BinaryOp.Add, b.Load(b.LocalAt(bias)), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, "n", Int, false))))))], funcOfIntInt, isStatic: false);
+            // z, the outer lambda's second parameter, is read only by the outer body: it stays the parameter
+            var outer = Closures.Lambda(b, [x, z], [b.Do(b.Store(b.LocalAt(x), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(z))))), b.Return(inner)],
+                new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`3", 3)), [Int, Int, funcOfIntInt]), isStatic: false);
+            var scope = Closures.Convert(b, [b.LocalDecl(bias, K(b, 5)), b.Return(outer)]);
+            held = (DisplayClassDecl)((Block)((Lambda)((Return)((DisplayClassDecl)scope.Single()).Scope.Statements[1]).Value!).Body).Statements.Single();
+            return b.Block(scope);
+        }, ret: new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`3", 3)), [Int, Int, funcOfIntInt]), fields: b => [FieldOf(b, "n", Int)]);
+        Assert.Equal([0], held!.Parameters.Select(p => p.Index));   // x captured; z read as the parameter
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = PrintDeclared(module);
+        Assert.Contains("return (int x, int z) => { x = x + z; return (int y) => (x + y) + (bias + n); };", text, StringComparison.Ordinal);
+        Assert.Empty(CSharpErrors(text));
+    }
+
     /// <summary>A local function (kb/Work PB6907) the checker admits prints as C# Roslyn compiles: declared after its call, it reads and writes a local of the enclosing body
     /// assigned before the call, takes a parameter with a default, calls another local function, and the IL printer refuses the body that holds it.</summary>
     [Fact]
