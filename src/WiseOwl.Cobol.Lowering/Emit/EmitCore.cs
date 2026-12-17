@@ -33,11 +33,6 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// reports by name.</summary>
     public TreeEmission RequiredTree(string who) => Tree ?? throw new InvalidOperationException($"{who}: the unit has no emit tree (every program class and OO class half has one)");
 
-    /// <summary>⛔ THE CLASS WHOSE MEMBERS THE USE MACHINERY IS (the exception selectors <c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__RunF3</c> and <c>__EcObjDispatch</c>, the input-output
-    /// checks <c>__IoCheck</c> and <c>__IoCheckEc</c>, a report's USE BEFORE REPORTING selector): the unit's class, or null in an object-oriented method, where they are local functions of
-    /// the method (<c>DispatchEmitter.UseMachinery</c>). The one answer every caller of them reads: a method lowers into its class's tree, so the tree alone does not say where they stand.</summary>
-    public ModuleType? UseMachineryOwner => Element.Kind == EmittedElementKind.Method ? null : Tree?.Self;
-
     private EmitBuilder? _ownBuilder;
 
     /// <summary>⛔ THE BUILDER THE CODE NOW EMITTED WRITES NODES WITH: the unit's own (<see cref="Tree"/>), else one the context holds for a unit that lowers no tree,

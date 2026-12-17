@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Backend;
 /// <para><b>Values here, a spelling per back end (§17.4).</b> Each record becomes <see cref="AttributeApplication"/>s —
 /// the attribute type, its constructor arguments and its named arguments as VALUES. Every rule of DESIGN-external-repository §6.2 (what is
 /// written, what is a presence marker, what is left to its default) lives here, once for every back end: the C# back end
-/// spells an application as attribute text (its <c>RepositoryAttributeRenderer</c>), a CIL back end encodes it as a
+/// spells an application as attribute text (the lowering's <c>RepositoryAttributeNodes</c>, printed by the C# printer), a CIL back end encodes it as a
 /// custom-attribute blob, and the reader decodes both equal (<c>RepositoryReaderTests</c>' <c>MetadataBuilder</c> fixture
 /// is such a writer).</para>
 /// <para>It is a pure TRANSCRIPTION of <see cref="RepositoryRecord"/> (DESIGN-external-repository §6.1): every value is already in the persisted

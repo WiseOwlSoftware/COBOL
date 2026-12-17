@@ -105,7 +105,7 @@ internal sealed class UnitEmitters
         ReportWriter = new ReportWriterEmitter(Ctx, Num, Places, Converter, Cond, dispatchState, ecState, Ec);
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
-        Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches via EcEmitter.EcDispatchExpr (CA36)
+        Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportWriter, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
     }

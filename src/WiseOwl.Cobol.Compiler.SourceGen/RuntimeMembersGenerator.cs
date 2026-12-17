@@ -121,7 +121,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             foreach (ISymbol member in type.GetMembers())
             {
                 if (member is IMethodSymbol { AssociatedSymbol: not null } || !IsMarked(member, mark)) continue;   // an accessor is its property's
-                if (member.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected) || !ChainIsPublic(type))   // a protected member is called by the generated subclass
+                if (member.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal) || !ChainIsPublic(type))   // a protected (or protected internal) member is called or overridden by the generated subclass
                 {
                     errors.Add($"{member.ToDisplayString()} is marked [GeneratedCodeCallable] but is neither public nor protected");
                     continue;
@@ -131,8 +131,9 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
                     case IMethodSymbol method: AddMethod(method); break;
                     case IFieldSymbol field: AddField(field); break;
                     case IPropertySymbol property:
-                        if (property.GetMethod is { DeclaredAccessibility: Accessibility.Public } getter) AddMethod(getter);
-                        if (property.SetMethod is { DeclaredAccessibility: Accessibility.Public } setter) AddMethod(setter);
+                        // an accessor as accessible as its marked property: a protected (or protected internal) virtual property is one a generated subclass overrides
+                        if (property.GetMethod is { DeclaredAccessibility: Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal } getter) AddMethod(getter);
+                        if (property.SetMethod is { DeclaredAccessibility: Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal } setter) AddMethod(setter);
                         break;
                     case INamedTypeSymbol: break;
                     default: errors.Add($"{member.ToDisplayString()} is marked [GeneratedCodeCallable]; a {member.Kind} has no catalogue entry"); break;

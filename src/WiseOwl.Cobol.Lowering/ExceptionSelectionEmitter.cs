@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// only for an I-O condition and so needs no exception-name test; its open-mode switch selects on
 /// <see cref="OpenModeTest"/>, the same selection the WHEN open-mode arms test.
 /// </summary>
-internal static partial class ExceptionSelectionEmitter
+internal static class ExceptionSelectionEmitter
 {
     /// <summary>The test that selects <paramref name="s"/> (<c>__EcDispatch</c>; the PERFORM WHEN matcher): GR3 a) a bare file-name selects any EC-I-O condition of that
     /// file; c) and e) a level-3 name selects that name; d) and f) a level-2 name selects every level-3 name under it (the catalog's longest-family-prefix predicate, so the
