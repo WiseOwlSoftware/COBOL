@@ -227,8 +227,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// a group data-name-1 — the record holding the table, or a record whose own table depends on this one — is
     /// refused there with its SR17/SR20 diagnostics and never reaches this wrap.</para></summary>
     private Place WrapIfOdoGroup(Place place, DataItem item) =>
-        item.IsGroup && DataItem.OdoTableBeneath(item) is { OccursSpec: { Depending: not null } spec } table
-            && ResolveDepending(spec) is { } depPlace
+        item.IsGroup && DataItem.OdoTableBeneath(item) is { OccursSpec: { } spec } table
+            && ResolveDepending(spec) is { } depPlace   // data-name-1's place, or the count a statement holds for a copy of the table
             ? OdoModel.WrapGroup(place, depPlace, item, table)
             : place;
 
@@ -260,7 +260,38 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// Literal subscripts select every table level the object lies under, so the place is absolute: no operand's cursor
     /// reaches it. Null for a table with no admitted object.</summary>
     internal Place? ResolveDepending(OccursSpec spec) =>
-        spec.Depending is { } dep ? ResolveOccurrence(dep, spec.DependingSubscripts) : null;
+        _heldCounts is not null && _heldCounts.TryGetValue(spec, out var held) ? held
+        : spec.Depending is { } dep ? ResolveOccurrence(dep, spec.DependingSubscripts) : null;
+
+    /// <summary>The counts a statement being bound fixes for its own execution (<see cref="HoldingCounts"/>), by the OCCURS clause that declares
+    /// each; null outside such a statement.</summary>
+    private IReadOnlyDictionary<OccursSpec, Place>? _heldCounts;
+
+    /// <summary>⛔ A STATEMENT THAT FIXES AN OCCURS DEPENDING TABLE'S NUMBER OF OCCURRENCES FOR ITS OWN EXECUTION. The VALIDATE statement evaluates
+    /// data-name-1 once, and the value obtained "establishes, for this and all subsequent stages of processing of the current VALIDATE statement,
+    /// the number of occurrences of the data item to be processed" (§2023:14.9.50.4 GR7 c), whatever a later stage moves into data-name-1. While
+    /// the returned scope is open, every place built reads the count of a table <paramref name="held"/> names from the place it maps to, the
+    /// statement's hold, in place of data-name-1: a group operand's current length (<see cref="WrapIfOdoGroup"/>), the table's occurrence count
+    /// (<c>OccurrenceCounts.Current</c>) and every other reader of <see cref="ResolveDepending"/>. A table is named by its own clause, so another
+    /// table that depends on the same item keeps reading the item; the caller adds the clause of each temporary it makes of a group holding the
+    /// table to <paramref name="held"/> while the scope is open.</summary>
+    internal HeldCountScope HoldingCounts(IReadOnlyDictionary<OccursSpec, Place> held)
+    {
+        var previous = _heldCounts;
+        _heldCounts = held;
+        return new HeldCountScope(this, previous);
+    }
+
+    /// <summary>The scope <see cref="HoldingCounts"/> opens; disposing it restores the counts held before it.</summary>
+    internal readonly struct HeldCountScope(PlaceBuilder builder, IReadOnlyDictionary<OccursSpec, Place>? previous) : IDisposable
+    {
+        public void Dispose() => builder._heldCounts = previous;
+    }
+
+    /// <summary>The place of <paramref name="place"/> as an operand: a group whose subtree holds an occurs-depending table is read and written at
+    /// its current length (<see cref="WrapIfOdoGroup"/>), as every reference the program writes is. A walk that reaches the group's storage through a
+    /// <see cref="PlaceCursor"/>, which builds storage places, asks this before it uses the group as a statement's operand.</summary>
+    internal Place AsOperand(Place place) => place is MemberPlace or RedefViewPlace ? WrapIfOdoGroup(place, place.Item) : place;
 
     /// <summary>⛔ THE ONE RESOLUTION OF AN FD/SD's RECORD AREA. ISO §2023:13.18.33.4 GR3 — "Multiple
     /// level 1 entries subordinate to a FD or SD entry represent implicit redefinitions of the same area" — so

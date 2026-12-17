@@ -20,9 +20,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// VARYING phrase with a DEPENDING phrase: identifier-1 is then "processed by the VALIDATE statement as though filled or extended on the right, as
 /// applicable, by spaces" (GR8) beyond the record length the DEPENDING item holds; null otherwise. <see cref="Statuses"/> are stage five's updates
 /// (GR6 e): every data description entry whose VALIDATE-STATUS clause has a FOR phrase that references an element of the operand, "in the order in
-/// which their data description entries are specified in the data division" (<see cref="ValidateStatusEntry"/>).</summary>
+/// which their data description entries are specified in the data division" (<see cref="ValidateStatusEntry"/>).
+/// <para><see cref="Counts"/> fill the statement's hold of each occurs-depending table's number of occurrences (GR7 c: the value of the DEPENDING
+/// item "establishes, for this and all subsequent stages of processing of the current VALIDATE statement, the number of occurrences of the data
+/// item to be processed") from the DEPENDING item as the statement begins, ahead of everything else it does, so a reference made before stage
+/// one meets the table reads a value the statement holds; stage one evaluates the DEPENDING item again where it meets the table
+/// (<see cref="ValidateLoop.Hold"/>). Every place of the statement reads the hold, never the DEPENDING item (<c>PlaceBuilder.HoldingCounts</c>).</para></summary>
 public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps, IReadOnlyList<ValidateDefault> Defaults, bool Activates,
-    FileModel? VaryingRecordFile, IReadOnlyList<ValidateStatusEntry> Statuses)
+    FileModel? VaryingRecordFile, IReadOnlyList<ValidateStatusEntry> Statuses, IReadOnlyList<BoundStatement> Counts)
     : BoundStatement, IBoundImplicitOperands
 {
     /// <summary>Every element of the operand, the loops' bodies included, in definition order (<see cref="ValidateStep.Elements"/>). A method,
@@ -128,9 +133,14 @@ public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
 /// stage", so every stage's loop declares them and sets them at the start of each occurrence, before the body reads them.
 /// <see cref="Refills"/> are the default values of the elements of <see cref="Body"/> whose DEFAULT identifier names such a counter: the value
 /// depends on the occurrence, so it is established again at the start of each occurrence of each stage, after the counters, where a default
-/// that depends on no occurrence is established once ahead of stage one (<see cref="BoundValidate.Defaults"/>).</para></summary>
+/// that depends on no occurrence is established once ahead of stage one (<see cref="BoundValidate.Defaults"/>).</para>
+/// <para><see cref="Hold"/> is, for an occurs-depending table, the evaluation of its DEPENDING item "as soon as the clause is encountered during the
+/// format validation stage" (GR7 c): stage one runs it where it meets the table, ahead of the loop, and every later stage reads what it held.
+/// <see cref="Count"/> then reads the statement's hold (<see cref="BoundValidate.Counts"/>), as does every group operand the table lies in. A
+/// DEPENDING item that is an element of the operand is read as a condition reads it, its default where stage one established one (§2023:13.18.17.4
+/// GR1). Empty for any other table. A loop with a hold is kept when its body is empty: the hold is the step stage one takes.</para></summary>
 public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList<ValidateStep> Body, IReadOnlyList<ValidateCounter> Counters,
-    IReadOnlyList<ValidateDefault> Refills) : ValidateStep
+    IReadOnlyList<ValidateDefault> Refills, IReadOnlyList<BoundStatement> Hold) : ValidateStep
 {
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
