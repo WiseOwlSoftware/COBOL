@@ -238,11 +238,11 @@ def default_account(rules: dict[str, Any] | None = None) -> Account:
 
 def main_checkout(repo: pathlib.Path = coord.REPO) -> pathlib.Path:
     """The main working tree of `repo` (a linked worktree's sessions still keep their memory under the main one's key):
-    the directory holding the git common dir (gate_slot.git_common_dir, the one reader of it), or `repo`
+    the directory holding the git common dir (child_slots.git_common_dir, the one reader of it), or `repo`
     itself when it is no checkout."""
-    import gate_slot  # noqa: PLC0415  (scripts/, on the path through coord)
+    import child_slots  # noqa: PLC0415  (scripts/, on the path through coord)
     try:
-        return gate_slot.git_common_dir(pathlib.Path(repo)).parent
+        return child_slots.git_common_dir(pathlib.Path(repo)).parent
     except (OSError, ValueError):
         return repo
 

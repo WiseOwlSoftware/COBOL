@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cases of the telemetry sink's day file under concurrent exports. Every Claude Code account exports to the one
 listener, and the listener runs each request in a thread of its own that appends one JSON line to the day's file, so
-the lines of requests that overlap must not overwrite each other (scripts/detached.py `open_shared_text`, the one
+the lines of requests that overlap must not overwrite each other (scripts/host_os.py `open_shared_text`, the one
 opener of a file several writers append to). The server here listens on a port the system picks and writes to a
 scratch directory, never to the port or the directory of the machine's own sink. Each client keeps one connection
 open across its exports, as an OTLP exporter does, and the sink owes it that (HTTP/1.1 keep-alive): a sink that closed

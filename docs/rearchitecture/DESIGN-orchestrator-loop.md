@@ -53,11 +53,11 @@ the MYTHOS session (the default config dir, account 1). Every coordination tool 
 `os.O_APPEND`) is a seek to the end and then a write, two calls that are atomic neither across processes nor across
 descriptors: two writers that both seek before either writes put their records at one offset, and the later overwrites
 the earlier; a child that prints through a handle it inherited writes at that handle's own file pointer. So every file
-that more than one process or thread appends to is opened through `detached.open_shared_log` (bytes) or
-`detached.open_shared_text` (the same handle under a UTF-8 writer that translates nothing): the operating system's own
+that more than one process or thread appends to is opened through `host_os.open_shared_log` (bytes) or
+`host_os.open_shared_text` (the same handle under a UTF-8 writer that translates nothing): the operating system's own
 append, on Windows a handle whose only write access is `FILE_APPEND_DATA`, on POSIX `O_APPEND`, so every handle to the
 file, inherited or not, writes at its end. A record is handed over in ONE `write` call, so it lands whole; two writers'
-records can still interleave between writes. Its users today include the gate slots' wait ledger (`gate_slot.py`), the
+records can still interleave between writes. Its users today include the child-slot wait ledger (`child_slots.py`), the
 worktree lease journal (`worktree_lease.py`), `run_probe.py`'s `stderr.txt`, the R2 collector's records, the fuzz
 tools' result files and the telemetry sink's day file.
 

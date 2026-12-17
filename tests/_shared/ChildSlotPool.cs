@@ -9,14 +9,14 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <summary>
 /// ⛔ THE HOST-WIDE CHILD BUDGET, C# SIDE (DESIGN-test-build-ci.md §3.11.3): one machine-wide counting semaphore
 /// over the child processes the test assemblies and <c>conformance-suite/harness/run.py</c> start, sized to the processors, and
-/// the same pool <c>scripts/gate_slot.py</c>'s <c>ChildSlots</c> holds for run.py. Without it, one Conformance test host
+/// the same pool <c>scripts/child_slots.py</c>'s <c>ChildSlots</c> holds for run.py. Without it, one Conformance test host
 /// would run 31 run.py processes at <c>--jobs 8</c>, 203 <c>cobol.exe</c> on 32 processors at 100% CPU, because each of 32
 /// partitions sizes its own parallelism and nothing else bounds the sum.
 /// </summary>
 /// <remarks>
 /// <para>
-/// THE PROTOCOL (one statement, shared with gate_slot.py): slot <c>k</c> is the file <c>&lt;git common dir&gt;/cobol-gate-slots/
-/// child-slots/&lt;k&gt;.lock</c>, held by an exclusive OS lock on the single byte at offset 2<sup>30</sup> (LockFile on Windows;
+/// THE PROTOCOL (one statement, shared with child_slots.py): slot <c>k</c> is the file <c>&lt;git common dir&gt;/cobol-child-slots/
+/// &lt;k&gt;.lock</c>, held by an exclusive OS lock on the single byte at offset 2<sup>30</sup> (LockFile on Windows;
 /// fcntl <c>F_SETLK</c> on Linux, which is what <see cref="FileStream.Lock"/> and Python's <c>fcntl.lockf</c> both are), with the
 /// holder's label written at the start of the file. The OS drops a lock when its holder dies, so nothing is cleaned up by
 /// guessing whether a pid is alive. The cap is the directory's <c>cap</c> file when it holds a positive integer, else the
@@ -38,7 +38,7 @@ internal sealed class ChildSlotPool
     public const string DirectoryVariable = "WISEOWL_COBOL_CHILD_SLOT_DIR";
 
     /// <summary>Names the file a SUPERVISOR's observer gives it: each wait of a child of it for a slot appends its milliseconds
-    /// as one line (written by <c>gate_slot.py</c>'s <c>ChildSlots</c>, read by <see cref="CreditMs"/>).</summary>
+    /// as one line (written by <c>child_slots.py</c>'s <c>ChildSlots</c>, read by <see cref="CreditMs"/>).</summary>
     public const string LedgerVariable = "WISEOWL_COBOL_CHILD_WAIT_LEDGER";
 
     /// <summary>The file in a slot directory that fixes its cap, when it is not the processors.</summary>
@@ -85,7 +85,7 @@ internal sealed class ChildSlotPool
     private static string HostDirectory()
     {
         string? named = Environment.GetEnvironmentVariable(DirectoryVariable);
-        return !string.IsNullOrWhiteSpace(named) ? named : Path.Combine(GitCommonDirectory(TestRepo.Root), "cobol-gate-slots", "child-slots");
+        return !string.IsNullOrWhiteSpace(named) ? named : Path.Combine(GitCommonDirectory(TestRepo.Root), "cobol-child-slots");
     }
 
     /// <summary>The git common directory of the checkout at <paramref name="root"/>, read from the files git keeps (no process:
@@ -141,7 +141,7 @@ internal sealed class ChildSlotPool
     }
 
     /// <summary>Wait for a free slot and take it; the caller starts its process, and its clock, only after this returns. (The
-    /// waits of a supervisor's children are recorded by the children themselves, in <c>gate_slot.py</c>'s <c>ChildSlots</c>.)</summary>
+    /// waits of a supervisor's children are recorded by the children themselves, in <c>child_slots.py</c>'s <c>ChildSlots</c>.)</summary>
     public ChildSlotHold Acquire(string label)
     {
         long start = Environment.TickCount64;

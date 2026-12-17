@@ -8,8 +8,8 @@ The refusal lasts milliseconds, so every read, replace and remove of a shared fi
 and a refusal that outlasts the retries is raised, never swallowed.
 
 The callers: the orchestrator's coordination files (`scripts/orchestrator/coord.py`: `read_json`, `write_json`, the
-short mutex's release) and the gate settings every gate polls each second
-(`scripts/gate_slot.py`). One module holds the retry loop for both callers, and
+short mutex's release) and the child-slot directory's `cap` file
+(`scripts/child_slots.py`). One module holds the retry loop for both callers, and
 `--self-test` fails on a second `PermissionError` retry loop around a file operation anywhere under `scripts/`.
 
 A FILE ANOTHER PROCESS WRITES is waited for and read by `await_text`. The writer replaces it whole (`replace_text`, or a
@@ -103,7 +103,7 @@ def remove(path: Path, *, missing_ok: bool) -> None:
 
 #: The file operations a share refusal hits: methods (`os.replace`, `Path.unlink`, …) and the builtin `open`. A loop
 #: that retries one of them on `PermissionError` is a copy of `retry`. `os.open` is not one: an O_EXCL lock create
-#: waits on its lock's own deadline (`coord.locked`, `gate_slot._Mutex`), a different rule with a different bound.
+#: waits on its lock's own deadline (`coord.locked`), a different rule with a different bound.
 FILE_METHODS = frozenset({"replace", "rename", "remove", "unlink", "read_text", "write_text", "read_bytes",
                           "write_bytes"})
 FILE_FUNCTIONS = frozenset({"open"})
@@ -420,7 +420,7 @@ def self_test() -> int:
               "    return json.loads(out.read_text(encoding='utf-8'))\n")
     check("arm: a plain read of a path the function waited for is found", plain_reads_of_awaited_files(waited), [3])
     both = ("def pid(root, mark, ensured):\n"
-            "    detached._wait_for(lambda: ensured.exists() and (root / 'p.pid').exists(), 'both')\n"
+            "    host_os._wait_for(lambda: ensured.exists() and (root / 'p.pid').exists(), 'both')\n"
             "    with open(root / 'p.pid') as f:\n"
             "        return int(f.read())\n")
     check("arm: a path asked inside a lambda and read with the builtin open is found; the file only waited for is not",

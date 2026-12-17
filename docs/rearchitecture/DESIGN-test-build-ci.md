@@ -471,15 +471,15 @@ run.py processes, 203 `cobol.exe` on 32 processors, at 100% CPU, and a second te
 more processes add JIT, context switches and memory pressure, not throughput, and the load turned unrelated cases into
 non-observations. A parallelism sized per partition or per test host is a multiplication nobody states.
 
-**The mechanism: one counting semaphore per machine, sized to the processors.** `ChildSlots` (`scripts/gate_slot.py`) and its C#
+**The mechanism: one counting semaphore per machine, sized to the processors.** `ChildSlots` (`scripts/child_slots.py`) and its C#
 twin `ChildSlotPool` (`tests/_shared/ChildSlotPool.cs`) share one lock-file protocol:
-slot `k` is `<git common dir>/cobol-gate-slots/child-slots/<k>.lock`, held by an exclusive OS lock on the one byte at offset 2^30
+slot `k` is `<git common dir>/cobol-child-slots/<k>.lock`, held by an exclusive OS lock on the one byte at offset 2^30
 (`LockFile` on Windows; `fcntl` `F_SETLK` on Linux, the primitive both .NET's `FileStream.Lock` and Python's `fcntl.lockf` are), the
 holder's label at the start of the file. The OS drops a lock when its holder dies, so a crashed holder frees its slot and no pid is
 guessed at. The cap is the directory's `cap` file when it holds a positive integer (a malformed one is an error), else the
 processors (`WISEOWL_COBOL_CHILD_SLOT_DIR` names a throwaway directory for a test). It counts processes and has no queue (a waiter
-polls in index order with jitter), no admission and no job binding. `python scripts/gate_slot.py status` lists the
-held child slots; `gate_slot.py child-run -- <command>` holds one around a command.
+polls in index order with jitter), no admission and no job binding. `python scripts/child_slots.py status` lists the
+held child slots; `child_slots.py run -- <command>` holds one around a command.
 
 **Who holds a slot.** Only a LEAF, for its life: run.py's `execute` (one per compiler or program process) and the C#
 `ProcessObserver.Observe` of every budget but a supervisor's. A SUPERVISOR holds none (`ObservationBudget.ForSlotHolders`: run.py
@@ -586,8 +586,8 @@ commit, a TEST-ONLY commit, rebuild, whole assembly): build 5 s + 1 m 18 s, 13,1
 
 - **One framework in every test assembly.** `GateTestFramework` (tests/_shared/Gate/) is each assembly's
   `[assembly: Xunit.TestFramework]`. Its runner deals a CI shard its classes (`GateShard`, by `WISEOWL_COBOL_SHARD` and
-  the committed weights file) and orders the collections (`GateOrderer`): the collections holding a class named in
-  `WISEOWL_COBOL_GATE_FIRST` first, then every collection longest first by `tests/_shared/test-weights.json` (each
+  the committed weights file) and orders the collections (`GateOrderer`): every collection longest first by
+  `tests/_shared/test-weights.json` (each
   class's median merge-group seconds, written by `scripts/shard_weights.py generate`; a collection weighs its classes'
   sum, a class the file does not name its default), ties in xunit's order. Longest first keeps a long collection from
   starting last and running alone at the end. ⛔ The orderer's output is checked to be a permutation of its input
@@ -602,20 +602,9 @@ commit, a TEST-ONLY commit, rebuild, whole assembly): build 5 s + 1 m 18 s, 13,1
   environment (`StagedRepository`): the tree's own restore audits the tree's packages, and with the audit off a staged
   restore whose packages the global packages folder holds asks the network nothing. An MSBuild evaluation
   (`-getProperty:`/`-getItem:` and no target) is no build.
-- **A test host's environment is scrubbed** (`test_population.scrubbed_env`: no `WISEOWL_COBOL_GATE_*`,
+- **A test host's environment is scrubbed** (`test_population.scrubbed_env`: no
   `WISEOWL_COBOL_SHARD`, `VSTest*` or `RunSettingsFilePath`) wherever a whole population is listed or run, so nothing
   narrows a host but the shard variable CI sets on purpose.
-- **THE HOST RUNNING OUT IS NOT A TEST RED.** `scripts/host_resources.py` `SIGNATURES` is the ONE table of
-  host-resource signatures: PRIMARY rows are the host's own errors as a .NET process or the dotnet host prints them
-  (`Insufficient quota to complete the requested service`, ERROR_PAGEFILE_QUOTA 1454 / ERROR_WORKING_SET_QUOTA 1453;
-  `0x800705AF` or `The paging file is too small…`, ERROR_COMMITMENT_LIMIT 1455; `0x8007000E`, E_OUTOFMEMORY), each naming
-  its resource (`commit`, `memory`), and one row the harness prints: a HARNESS NON-OBSERVATION (the child never finished,
-  so nothing was learned) whose BOTH attempts ran on a host at least 90 % busy names `cpu`. SECONDARY rows are what a test
-  sees after one (an empty output, `exit non-zero:` with nothing said, `Decoder ran into invalid data`) and count ONLY in a
-  run that also shows a primary signature of the same KIND (`RESOURCE_KIND`). A red whose every case is the host running
-  out is unjudged, never a test red, and the merge-group classifier reads the same table.
-- **A non-observation is UNOBSERVED.** A failed case whose text carries `HarnessNonObservationException` and that no
-  host-resource signature took learned nothing about the tree; it is reported apart from the test reds.
 
 #### 3.14.4 Soundness: the population check — ONE tool for every whole-assembly run
 
