@@ -434,6 +434,123 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.25.4 GR6, §2023:13.18.40.4 GR14d, §2023:14.9.11.4 GR1", "+0012.50 +0000002.50    2.50\n");
 
+    // ── Character-position statements: the nodes of the StringHandling family ──────────────────────────────────────────────
+
+    /// <summary>STRING (§2023:14.9.43.4): "AB" and "CD" DELIMITED BY SIZE transfer from the leftmost position of R (GR3a, GR5), and "only the portion of the data item
+    /// referenced by identifier-3 that was referenced during the execution of the STRING statement is changed" (GR7), so R is <c>ABCDZZZZZZ</c>. SRC DELIMITED BY "."
+    /// transfers the characters before the delimiter (GR3b), <c>PQ</c>, over the front of R: <c>PQCDZZZZZZ</c>. Ten characters into the four positions of S: the fifth character
+    /// finds the pointer past the receiver (GR8), no more data is transferred, S is <c>0123</c> and the ON OVERFLOW phrase runs (GR8a, GR8c), the NOT phrase is ignored (GR8e), so
+    /// <c>OVERFLOW</c> is shown. Two characters into S fit: the NOT ON OVERFLOW phrase runs (GR9), <c>FITS</c>, and S keeps its other positions (GR7): <c>AB23</c>.</summary>
+    public static readonly CilWitnessProgram StringForms = new("strform", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. STRFORM.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 R PIC X(10) VALUE "ZZZZZZZZZZ".
+        01 S PIC X(4) VALUE "WXYZ".
+        01 SRC PIC X(6) VALUE "PQ.RST".
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            STRING "AB" "CD" DELIMITED BY SIZE INTO R
+            DISPLAY R
+            STRING SRC DELIMITED BY "." INTO R
+            DISPLAY R
+            STRING "0123456789" DELIMITED BY SIZE INTO S
+                ON OVERFLOW DISPLAY "OVERFLOW"
+                NOT ON OVERFLOW DISPLAY "FITS"
+            END-STRING
+            DISPLAY S
+            STRING "AB" DELIMITED BY SIZE INTO S
+                ON OVERFLOW DISPLAY "OVERFLOW"
+                NOT ON OVERFLOW DISPLAY "FITS"
+            END-STRING
+            DISPLAY S
+            STOP RUN.
+        """), "§2023:14.9.43.4 GR3a, GR3b, GR7, GR8, GR9", "ABCDZZZZZZ\nPQCDZZZZZZ\nOVERFLOW\n0123\nFITS\nAB23\n") { NestedStatements = true };
+
+    /// <summary>UNSTRING (§2023:14.9.48.4): SRC <c>AB,CD,E</c> is examined from the leftmost position (GR11a) to the delimiter "," (GR11b); the characters examined, excluding the
+    /// delimiter, move into the receiving area by the MOVE rules (GR11c), so R1 is <c>AB</c> space-filled to four positions; DELIMITER IN receives the delimiting character (GR11d),
+    /// D1 is <c>,</c>; the examination resumes after the delimiter (GR11f), R2 is <c>CD</c> and D2 <c>,</c>; R3 takes <c>E</c>, the end of the sender ending the examination (GR11b,
+    /// GR11g). ONE is <c>Q,</c>: its single character before the delimiter fills R1 (<c>Q</c> and three spaces) and every character was examined, so no overflow arises (GR15) and the
+    /// NOT ON OVERFLOW phrase runs. The last UNSTRING has one receiving area, full while <c>CD,E</c> of SRC remains unexamined: the overflow (GR15b) runs the ON OVERFLOW phrase (GR16c)
+    /// and ignores the NOT phrase (GR16e), R1 is <c>AB</c>.</summary>
+    public static readonly CilWitnessProgram UnstringForms = new("unsform", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. UNSFORM.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 SRC PIC X(7) VALUE "AB,CD,E".
+        01 ONE PIC X(2) VALUE "Q,".
+        01 R1 PIC X(4) VALUE "1111".
+        01 R2 PIC X(4) VALUE "2222".
+        01 R3 PIC X(4) VALUE "3333".
+        01 D1 PIC X VALUE "?".
+        01 D2 PIC X VALUE "?".
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            UNSTRING SRC DELIMITED BY ","
+                INTO R1 DELIMITER IN D1 R2 DELIMITER IN D2 R3
+            DISPLAY R1 "|" R2 "|" R3 "|" D1 "|" D2
+            UNSTRING ONE DELIMITED BY "," INTO R1
+                ON OVERFLOW DISPLAY "OVERFLOW"
+                NOT ON OVERFLOW DISPLAY "FITS"
+            END-UNSTRING
+            DISPLAY R1
+            UNSTRING SRC DELIMITED BY "," INTO R1
+                ON OVERFLOW DISPLAY "OVERFLOW"
+                NOT ON OVERFLOW DISPLAY "FITS"
+            END-UNSTRING
+            DISPLAY R1
+            STOP RUN.
+        """), "§2023:14.9.48.4 GR11a, GR11b, GR11c, GR11d, GR11f, GR11g, GR15b, GR16", "AB  |CD  |E   |,|,\nFITS\nQ   \nOVERFLOW\nAB  \n") { NestedStatements = true };
+
+    /// <summary>UNSTRING with ALL and contiguous delimiters (§2023:14.9.48.4): with ALL "*", "one occurrence or two or more contiguous occurrences of literal-1 ... are treated as if they
+    /// were only one occurrence" (GR7), so <c>A***B</c> gives R1 <c>A</c> and R2 <c>B</c>, space-filled. Without ALL, "when any examination encounters two contiguous delimiters, the
+    /// current receiving area shall be space-filled if it is described as ... alphanumeric" (GR8), so <c>C,,D</c> gives R1 <c>C</c>, R2 four spaces and R3 <c>D</c>.</summary>
+    public static readonly CilWitnessProgram UnstringAllAndContiguous = new("unsall", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. UNSALL.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 STARS PIC X(5) VALUE "A***B".
+        01 COMMAS PIC X(4) VALUE "C,,D".
+        01 R1 PIC X(4) VALUE "1111".
+        01 R2 PIC X(4) VALUE "2222".
+        01 R3 PIC X(4) VALUE "3333".
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            UNSTRING STARS DELIMITED BY ALL "*" INTO R1 R2
+            DISPLAY R1 "|" R2
+            UNSTRING COMMAS DELIMITED BY "," INTO R1 R2 R3
+            DISPLAY R1 "|" R2 "|" R3
+            STOP RUN.
+        """), "§2023:14.9.48.4 GR7, GR8", "A   |B   \nC   |    |D   \n");
+
+    /// <summary>INSPECT REPLACING and CONVERTING (§2023:14.9.22.4). T is <c>ABACABA</c>. REPLACING ALL "A" BY "9" BEFORE INITIAL "C" restricts the comparison to the characters before
+    /// the first "C" (GR9b), so only the first two A's, positions 1 and 3, are replaced (GR17b): <c>9B9CABA</c>. REPLACING FIRST "A" BY "-" AFTER INITIAL "C" compares only the
+    /// characters after the first "C" (GR9c), and replaces the leftmost A among them (GR17d), position 5: <c>9B9C-BA</c>. V is <c>0012</c>: LEADING "0" BY "*" replaces the first and each
+    /// contiguous following "0" at the start (GR17c), <c>**12</c>. CONVERTING "ABC" TO "xyz" replaces each A by x, each B by y and each C by z (GR20): <c>ABCABC</c> becomes <c>xyzxyz</c>.</summary>
+    public static readonly CilWitnessProgram InspectForms = new("inspform", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. INSPFORM.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 T PIC X(7) VALUE "ABACABA".
+        01 U PIC X(6) VALUE "ABCABC".
+        01 V PIC X(4) VALUE "0012".
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            INSPECT T REPLACING ALL "A" BY "9" BEFORE INITIAL "C"
+            DISPLAY T
+            INSPECT T REPLACING FIRST "A" BY "-" AFTER INITIAL "C"
+            DISPLAY T
+            INSPECT V REPLACING LEADING "0" BY "*"
+            DISPLAY V
+            INSPECT U CONVERTING "ABC" TO "xyz"
+            DISPLAY U
+            STOP RUN.
+        """), "§2023:14.9.22.4 GR9b, GR9c, GR17b, GR17c, GR17d, GR20", "9B9CABA\n9B9C-BA\n**12\nxyzxyz\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -443,5 +560,6 @@ internal static class CilWitnesses
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
-         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, GroupMove, BitAndNationalGroups];
+         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, GroupMove, BitAndNationalGroups,
+         StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms];
 }

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -66,5 +68,15 @@ internal static class ConditionalPhrase
     {
         if (not.Test is null) { statements.EmitStatementList(notPhrase); return; }
         using (w.Block(not.Header("if"))) statements.EmitStatementList(notPhrase);
+    }
+    /// <summary>⛔ THE PAIR AS NODES, for a statement whose NOT phrase runs exactly when its conditional phrase does not (STRING and UNSTRING ON OVERFLOW,
+    /// <see cref="NotPhraseCondition.ComplementsPhrase"/> with no gate): <c>if (flag) { phrase } else { notPhrase }</c>, or <c>if (!flag) { notPhrase }</c> with no conditional phrase, none
+    /// when both are absent. The phrases' statements enter through <see cref="StatementDoor"/>, whatever their emitters still write. <paramref name="b"/> stands in a family scope.</summary>
+    public static ImmutableArray<EmitStmt> ComplementaryPair(EmitBuilder b, CodeWriter w, IStatementSink statements, EmitExpr flag,
+        IReadOnlyList<BoundStatement>? phrase, IReadOnlyList<BoundStatement>? notPhrase)
+    {
+        Block? Body(IReadOnlyList<BoundStatement>? list) => list is null ? null : b.Block(StatementDoor.Capture(w, b, () => statements.EmitStatementList(list)));
+        if (phrase is null) return Body(notPhrase) is { } onlyNot ? [b.If(b.Unary(UnaryOp.Not, flag), onlyNot)] : [];
+        return [b.If(flag, Body(phrase)!, Body(notPhrase))];
     }
 }
