@@ -237,6 +237,9 @@ public sealed class EmitDeclarationRulesTests
         { "B17b", "B17: the base call of 'M' has a receiver other than this" },
         { "B17c", "B17: the base call of 'M' stands in a lambda or a local function" },
         { "B18", "B18: typeof names string?" },
+        { "B19", "B19: the enclosing method's parameter 'n' is named outside the body of a local function" },
+        { "B19b", "B19: the enclosing method's parameter 'n' is passed by reference, which no local function captures" },
+        { "B19c", "B19: the enclosing method's parameter 0 is named 'n', not 'm'" },
         { "D23", "D23: the virtual slot 'M' stands in a RecordStruct" },
         { "D23b", "D23: the override 'M' names no overridden method" },
         { "D23c", "which is no base class of C" },
@@ -497,6 +500,18 @@ public sealed class EmitDeclarationRulesTests
         }),
         // B18: typeof names a type with a runtime type object of its own
         "B18" => Wrap(b => b.Block(b.Return(b.TypeOf(new NullableType(Str)))), ret: RuntimeRefs.Types.Type),
+        // B19 (kb/Work PB7251 wave D): a local function's body names its method's by-value parameter by the parameter's own index, name and type; the method names its own as a ParamPlace
+        "B19" => Wrap(b => b.Block(b.Return(b.Load(b.EnclosingParamAt(0, "n", Int)))), ret: Int, parameters: [new ParameterDecl("n", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+        "B19b" => Wrap(b =>
+        {
+            var f = b.NewLocalFunction("f", Int);
+            return b.Block(b.LocalFunctionDecl(f, [], b.Block(b.Return(b.Load(b.EnclosingParamAt(0, "n", Int))))), b.Return(b.CallLocal(f)));
+        }, ret: Int, parameters: [new ParameterDecl("n", Int, Nullability.Oblivious, null, RefKind: EmitRefKind.Ref) { Origin = EmitFamily.Display }]),
+        "B19c" => Wrap(b =>
+        {
+            var f = b.NewLocalFunction("f", Int);
+            return b.Block(b.LocalFunctionDecl(f, [], b.Block(b.Return(b.Load(b.EnclosingParamAt(0, "m", Int))))), b.Return(b.CallLocal(f)));
+        }, ret: Int, parameters: [new ParameterDecl("n", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
         // D23 (kb/Work PB7251 wave D): the class hierarchy's slots, protected access and the base constructor call
         "D23" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, MethodOf(b, "M") with { Slot = MethodSlot.Virtual })]),
         "D23b" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class), TypeOf(b, "C", methods: [MethodOf(b, "M") with { Slot = MethodSlot.Override }]) with { BaseType = M("Base") }]),
@@ -714,6 +729,8 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B15d", "CS0841")]
     [InlineData("B15e", "CS0165")]
     [InlineData("B18", "CS8639")]
+    [InlineData("B19b", "CS1628")]
+    [InlineData("B19c", "CS0103")]
     [InlineData("D23b", "CS0115")]
     [InlineData("D23d", "CS0506")]
     [InlineData("D23e", "CS0507")]

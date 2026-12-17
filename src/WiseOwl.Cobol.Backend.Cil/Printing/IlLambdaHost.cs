@@ -21,8 +21,9 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
     private int _frames;
 
     /// <summary>The methods and frame of one body's local functions: each function's method by its id, the frame's type and its field per captured local by the local's id
-    /// (null and empty when the functions capture nothing).</summary>
-    public sealed record FrameLayout(LocalFunctionFrames.Frame Frame, IReadOnlyDictionary<int, IlMethodDef> Methods, IlTypeDef? Type, IReadOnlyDictionary<int, IlFieldDef> Fields);
+    /// and its field per captured parameter of the enclosing method by the parameter's index (null and empty when the functions capture nothing).</summary>
+    public sealed record FrameLayout(LocalFunctionFrames.Frame Frame, IReadOnlyDictionary<int, IlMethodDef> Methods, IlTypeDef? Type, IReadOnlyDictionary<int, IlFieldDef> Fields,
+        IReadOnlyDictionary<int, IlFieldDef> ParameterFields);
 
     /// <summary>Define the methods of <paramref name="frame"/>'s local functions, and its frame type when they capture a local, for a body that is static when
     /// <paramref name="isStatic"/>; the bodies are printed afterwards (<see cref="IlBodyPrinter"/>), so a function's body can call one declared after it.</summary>
@@ -31,6 +32,7 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
         int ordinal = _frames++;
         IlTypeDef? frameType = null;
         var fields = new Dictionary<int, IlFieldDef>();
+        var parameterFields = new Dictionary<int, IlFieldDef>();
         if (frame.HasFrame)
         {
             frameType = type.DefineNestedType($"<>c__DisplayClass{ordinal}_0", TypeAttributes.NestedPrivate | TypeAttributes.Sealed | TypeAttributes.SequentialLayout
@@ -40,6 +42,8 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
                 if (local.Type is ByRefType) throw new IlModelException($"the local '{local.Name}' a local function captures holds a reference, which no field of its frame may hold");
                 fields.Add(local.Id, frameType.DefineField(local.Name, FieldAttributes.Public, refs.Type(local.Type)));
             }
+            foreach (EnclosingParamPlace parameter in frame.Parameters)
+                parameterFields.Add(parameter.Index, frameType.DefineField(parameter.Name, FieldAttributes.Public, refs.Type(parameter.ParameterType)));
         }
         var methods = new Dictionary<int, IlMethodDef>();
         int n = 0;
@@ -51,7 +55,7 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
                 MethodAttributes.Private | MethodAttributes.HideBySig | (isStatic ? MethodAttributes.Static : 0), signature,
                 [.. function.Parameters.Select(p => p.Name), .. frameType is null ? [] : new[] { "__frame" }]));
         }
-        return new FrameLayout(frame, methods, frameType, fields);
+        return new FrameLayout(frame, methods, frameType, fields, parameterFields);
     }
 
     /// <summary>The name of the member whose body is being printed: a lambda's method is named after it, <c>&lt;Member&gt;b__n</c>, as C# names it.</summary>

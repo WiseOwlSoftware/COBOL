@@ -10,8 +10,9 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// captures as a lambda's does). The tree states such a read as the plain <see cref="LocalPlace"/> it is in C#; a back end that writes the function as a method of its own lays
 /// those locals out here, as the C# compiler does for a local function never converted to a delegate: every local that a local function of the body reads without declaring it
 /// is a field of one frame, a value type the body holds as a local, and each local function is a method of the containing type that takes the frame by reference after its
-/// own parameters (an instance method where the body has an instance). A function that captures nothing still takes the frame when the body has one, so a call between two
-/// functions hands it on unchanged.
+/// own parameters (an instance method where the body has an instance). A parameter of the enclosing method a local function names (<see cref="EnclosingParamPlace"/>) is a field
+/// of the frame too, copied there at the method's entry, and the method reads and writes it through the frame from then on, so the method and its functions share one variable.
+/// A function that captures nothing still takes the frame when the body has one, so a call between two functions hands it on unchanged.
 /// <para>What the frame cannot hold is refused with its reason: a by-reference frame lives in the body's activation, so no lambda may call a local function or read a captured
 /// local (a delegate outlives the activation); a local function declared inside another would need a frame of its own per activation of the outer one, which no emitter
 /// builds; and a local function's body reads no closure environment (<see cref="CapturedPlace"/>) it does not open.</para>
@@ -19,13 +20,14 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 internal static class LocalFunctionFrames
 {
     /// <summary>The local functions <paramref name="Functions"/> a body declares, in the order it declares them, and the locals <paramref name="Captured"/> of the body one of them
-    /// reads without declaring, in the order of their ids (the frame's fields). An empty <paramref name="Captured"/> is no frame.</summary>
-    public sealed record Frame(ImmutableArray<LocalFunctionDecl> Functions, ImmutableArray<Local> Captured)
+    /// reads without declaring, in the order of their ids, then the parameters <paramref name="Parameters"/> of the enclosing method one of them names, in the order of their indexes
+    /// (the frame's fields). Empty <paramref name="Captured"/> and <paramref name="Parameters"/> are no frame.</summary>
+    public sealed record Frame(ImmutableArray<LocalFunctionDecl> Functions, ImmutableArray<Local> Captured, ImmutableArray<EnclosingParamPlace> Parameters)
     {
         private readonly ImmutableHashSet<int> _captured = [.. Captured.Select(l => l.Id)];
 
         /// <summary>Whether the body holds a frame the functions take by reference.</summary>
-        public bool HasFrame => !Captured.IsEmpty;
+        public bool HasFrame => !Captured.IsEmpty || !Parameters.IsEmpty;
 
         /// <summary>Whether <paramref name="local"/> lives in the frame.</summary>
         public bool Holds(Local local) => _captured.Contains(local.Id);
@@ -37,8 +39,9 @@ internal static class LocalFunctionFrames
         var functions = new List<LocalFunctionDecl>();
         var lambdas = new List<Lambda>();
         new Walker(functions, lambdas, insideFunction: null).Child("", body);
-        if (functions.Count == 0) return new Frame([], []);
+        if (functions.Count == 0) return new Frame([], [], []);
         var captured = new SortedDictionary<int, Local>();
+        var parameters = new SortedDictionary<int, EnclosingParamPlace>();
         foreach (var function in functions)
         {
             var reads = new References();
@@ -46,8 +49,9 @@ internal static class LocalFunctionFrames
             if (reads.Environments.Count > 0)
                 throw new InvalidOperationException($"the local function '{function.Function.Name}' reads the captured variable '{reads.Environments[0].Variable.Name}' of an environment it does not open: a frame holds locals, not environments");
             foreach (var local in reads.Read.Values.Where(l => !reads.Declared.Contains(l.Id))) captured[local.Id] = local;
+            foreach (var parameter in reads.Parameters) parameters.TryAdd(parameter.Index, parameter);
         }
-        var frame = new Frame([.. functions], [.. captured.Values]);
+        var frame = new Frame([.. functions], [.. captured.Values], [.. parameters.Values]);
         foreach (var lambda in lambdas)
         {
             var reads = new References();
@@ -90,6 +94,7 @@ internal static class LocalFunctionFrames
         public readonly HashSet<int> Declared = [];
         public readonly List<CapturedPlace> Environments = [];
         public readonly List<LocalFunction> Calls = [];
+        public readonly List<EnclosingParamPlace> Parameters = [];
 
         protected override bool Enter(object node)
         {
@@ -101,6 +106,7 @@ internal static class LocalFunctionFrames
                 case IsPattern { Designation: { } d }: Declared.Add(d.Id); Read[d.Id] = d; break;
                 case CapturedPlace c: Environments.Add(c); break;
                 case LocalFunctionCall call: Calls.Add(call.Function); break;
+                case EnclosingParamPlace p: Parameters.Add(p); break;
                 case DisplayClassDecl e: foreach (var field in e.Fields) Declared.Add(field.Id); break;
             }
             return true;

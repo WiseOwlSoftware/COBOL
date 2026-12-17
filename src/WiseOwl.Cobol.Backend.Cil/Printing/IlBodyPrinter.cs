@@ -51,6 +51,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private IlLambdaHost.FrameLayout? _layout;   // the local functions this body calls and the frame of the locals they capture (LocalFunctionFrames)
     private int? _frameArgument;                 // in a local function's body: the argument that holds the frame by reference; else the frame is a local of this body
     private IlLocal? _frameLocal;
+    private bool _inFunction;                    // the body is a local function's: a ParamPlace is its own parameter, an EnclosingParamPlace the method's in the frame
 
     private IlBodyPrinter(IlReferences refs, bool isStatic, ImmutableArray<ParameterDecl> parameters, EmitType returns, IlLambdaHost lambdas,
         Func<string, IlDocument> document, Block body)
@@ -81,10 +82,12 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 {
                     _layout = layout,
                     _frameArgument = layout.Type is null ? null : function.Parameters.Length + (isStatic ? 0 : 1),
+                    _inFunction = true,
                 };
                 method.Body = functionPrinter.Finish(function.Body, function.Function.Return, method.Signature);
             }
         }
+        printer.HoistCapturedParameters();
         prologue?.Invoke(printer);
         return printer.Finish(body, returns, signature);
     }
@@ -826,6 +829,31 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return default;
     }
 
+    /// <summary>Copy each parameter of the method a local function of its body captures (<see cref="EnclosingParamPlace"/>) into its field of the frame, at the method's entry and
+    /// before any statement, as the C# compiler does: from then on the method and its local functions read and write the one variable the frame holds.</summary>
+    private void HoistCapturedParameters()
+    {
+        if (_layout is not { } layout) return;
+        foreach (var (index, field) in layout.ParameterFields.OrderBy(p => p.Key))
+        {
+            if (index < 0 || index >= _parameters.Length || _parameters[index].RefKind != EmitRefKind.None)
+                throw new IlModelException($"a local function captures parameter {index} of the method, which the method does not pass by value (rule B19)");
+            FrameAddress();
+            _il.EmitArgument(IlOp.Ldarg, index + (_isStatic ? 0 : 1));
+            _il.Emit(IlOp.Stfld, field);
+        }
+    }
+
+    /// <summary>The frame's field that holds the method's parameter <paramref name="index"/>: of a <see cref="ParamPlace"/> in the method's own body when a local function captures
+    /// it, and of every <see cref="EnclosingParamPlace"/> of a local function's body (which the frame always holds).</summary>
+    private IlFieldDef? HeldParameter(EmitPlace place) => place switch
+    {
+        ParamPlace p when !_inFunction && _layout is { } layout && layout.ParameterFields.TryGetValue(p.Index, out IlFieldDef? field) => field,
+        EnclosingParamPlace p => _inFunction && _layout is { } layout && layout.ParameterFields.TryGetValue(p.Index, out IlFieldDef? field) ? field
+            : throw new IlModelException($"the enclosing method's parameter '{p.Name}' is named outside a local function's body (rule B19)"),
+        _ => null,
+    };
+
     /// <summary>The frame's field that holds <paramref name="local"/>, when a local function of this body captures it (<see cref="LocalFunctionFrames"/>).</summary>
     private IlFieldDef? Held(Local local) => _layout is { } layout && layout.Fields.TryGetValue(local.Id, out IlFieldDef? field) ? field : null;
 
@@ -1292,6 +1320,10 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             case LocalPlace l:
                 _il.Emit(IlOp.Ldloc, LocalOf(l.Local));
                 return;
+            case ParamPlace or EnclosingParamPlace when HeldParameter(place) is { } held:
+                FrameAddress();
+                _il.Emit(IlOp.Ldfld, held);
+                return;
             case ParamPlace p:
                 _il.EmitArgument(IlOp.Ldarg, Argument(p));
                 if (IsByRef(p)) LoadIndirect(p.Type);
@@ -1332,6 +1364,10 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 return;
             case LocalPlace l:
                 _il.Emit(IlOp.Ldloca, LocalOf(l.Local));
+                return;
+            case ParamPlace or EnclosingParamPlace when HeldParameter(place) is { } held:
+                FrameAddress();
+                _il.Emit(IlOp.Ldflda, held);
                 return;
             case ParamPlace p:
                 _il.EmitArgument(IsByRef(p) ? IlOp.Ldarg : IlOp.Ldarga, Argument(p));
@@ -1389,6 +1425,11 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             case LocalPlace l:
                 Value();
                 _il.Emit(IlOp.Stloc, LocalOf(l.Local));
+                break;
+            case ParamPlace or EnclosingParamPlace when HeldParameter(place) is { } held:
+                FrameAddress();
+                Value();
+                _il.Emit(IlOp.Stfld, held);
                 break;
             case ParamPlace p when IsByRef(p):
                 _il.EmitArgument(IlOp.Ldarg, Argument(p));
