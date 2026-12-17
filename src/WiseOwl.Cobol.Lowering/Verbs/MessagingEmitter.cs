@@ -107,8 +107,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         // "The slots follow" (design section 4.4): a token names a tag of the SENDING run unit, so each tag the store decoded is resolved against the
         // slots the message carries beside its image (AsyncMessaging.Resolved), position for position, and the vector is stored back.
         if (MessagingEmitterFacts.HoldsTags(n.Into))
-            received.AddRange(MessagingDoors.WriteGroupLeaves(w, tree, n.Into,
-                b.Call(RuntimeRefs.AsyncMessaging.Resolved, null, MessagingDoors.ImagedGroupLeaves(b, n.Into), Slots())));
+            received.Add(tree.Places.WriteGroupLeaves(n.Into, b.Call(RuntimeRefs.AsyncMessaging.Resolved, null, tree.Places.ImagedGroupLeaves(n.Into), Slots())));
         // §2023:14.6.11 GR7: the run unit's end answers an unanswered message with spaces of identifier-1's size, and an area with no allocated maximum has the
         // size the store just recreated it to (its dynamic tables at the message's occurrences, raised to each FROM minimum), which only its current image states.
         if (unbounded)
@@ -134,12 +133,12 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             // A strongly-typed group holding a message tag sends its transfer image (DataItem.TransferImageCapable): the sender's storage positions, a tag's as its token,
             // and beside the image a slot for each tag its token names, which the receiver resolves the positions it receives against (design section 4.4).
             var image = place.Item.IsGroup && !place.ImageCapable && place.TransferImageCapable
-                ? MessagingDoors.StorageImage(tree, place, "SEND FROM", transfer: true)
+                ? tree.Places.StorageImage(place, transfer: true, "SEND FROM")
                 : RecordAreaImage.Expr(tree, place, transfer: true);   // a variable-length group holding a tag: its one-way current-extent image
-            var slots = MessagingEmitterFacts.HoldsTags(place) ? b.Call(RuntimeRefs.AsyncMessaging.SlotsOf, null, b.Convert(MessagingDoors.GroupLeaves(tree, place), new PrimitiveType(Primitive.Object), ConversionKind.Reference))
+            var slots = MessagingEmitterFacts.HoldsTags(place) ? b.Call(RuntimeRefs.AsyncMessaging.SlotsOf, null, b.Convert(tree.Places.GroupLeaves(place), new PrimitiveType(Primitive.Object), ConversionKind.Reference))
                 : SlotWindow.CarriedBySlot(place.Item) ? b.Call(RuntimeRefs.AsyncMessaging.SlotsOf, null, b.Convert(MessagingDoors.Read(tree, place), new PrimitiveType(Primitive.Object), ConversionKind.Box))   // an elementary tag: its 8 token positions, the tag beside them
                 : EmptySlots(b);
-            return (image, MessagingDoors.Extents(b, place) ?? b.Constant(RuntimeRefs.Types.RecordExtents, null), slots);
+            return (image, MessagingDoors.Extents(tree, place) ?? b.Constant(RuntimeRefs.Types.RecordExtents, null), slots);
         }
         return (IntrinsicDoors.TransferString(from, num, "SEND FROM"), b.Constant(RuntimeRefs.Types.RecordExtents, null), EmptySlots(b));
     }

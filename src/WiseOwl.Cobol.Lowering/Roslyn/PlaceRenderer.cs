@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
@@ -569,159 +568,29 @@ internal static class PlaceRenderer
         _ => WriteGroupImage(record, image, context),
     };
 
-    /// <summary>The LEAF VECTOR of a strongly-typed group that has no character image — the activation-boundary carrier
-    /// <c>ActivationCrossing.LeafCarried</c> selects: its record struct's generated <c>AsLeaves()</c>.
-    /// <para>⛔ A GROUP THAT LIVES IN A STORAGE CELL HAS NO RECORD STRUCT: an area formal, or a group the
-    /// activating element claimed onto a cell because it passes it BY REFERENCE (ISO §2023:14.2.3 GR8: "the activated runtime
-    /// element operates as if the formal parameter occupies the same storage area as the argument"), is a Tier-B class
-    /// whose members are windows over the cell's image and its managed slots. Its vector is composed member by member
-    /// through <see cref="PlaceCursor"/> — the ONE walk from a resolved group place down to its subordinates, so a
-    /// subscripted group keeps its subscripts — in the order and the carrier forms <c>RecordStructEmitter.EmitLeafMethods</c>
-    /// boxes a record struct's physical fields, because §2023:14.8.2.2 makes the two sides of the crossing "of the same type"
-    /// and the vector is the neutral carrier between their storage forms.</para></summary>
-    public static string GroupLeaves(Place group) =>
-        PlaceCursor.Over(group) is ViewCursor view ? CellLeaves(view, 0, slotsFromPositions: false) : $"{Read(group)}.AsLeaves()";
+    /// <summary>The leaf vector of the strongly-typed group <paramref name="group"/> (§2023:14.8.2.2), a hole adapter over <see cref="PlaceTree.GroupLeaves"/> for the
+    /// callers that still compose C# text (the activation crossing of OoEmitter and the SORT area of SortEmitter).</summary>
+    public static string GroupLeaves(Place group) => Hole(places => places.GroupLeaves(group));
 
-    /// <summary>The <see cref="GroupLeaves"/> vector of a group whose storage IMAGE was just written, with each pointer or message-tag leaf the value its
-    /// positions now hold (the token decode of DOC-A.1-212 and DOC-A.1-216): a RECEIVE's area, whose tags it then resolves against the message's
-    /// slots (<c>AsyncMessaging.Resolved</c>). A record struct's <c>FromImage</c> already decoded them, so its <c>AsLeaves()</c> is the vector; a storage cell keeps
-    /// a slot leaf's value in its managed slot beside the bytes, which an image written through the group's byte window does not reach, so the leaf is decoded
-    /// from its positions instead.</summary>
-    public static string ImagedGroupLeaves(Place group) =>
-        PlaceCursor.Over(group) is ViewCursor view ? CellLeaves(view, 0, slotsFromPositions: true) : $"{Read(group)}.AsLeaves()";
-
-    /// <summary>The inverse of <see cref="GroupLeaves"/>: the place's record struct with every field made from
-    /// <paramref name="leaves"/> by its generated <c>WithLeaves</c> (which recreates a dynamic-capacity table in the
-    /// receiver's own description), stored through the ONE place writer — or, for a group in a storage
-    /// cell, each member stored through its own window (the inverse walk of <see cref="CellLeaves"/>).</summary>
+    /// <summary>The store of the leaf vector <paramref name="leaves"/>, C# text of an <c>object?[]</c>, into <paramref name="group"/>: a hole adapter over
+    /// <see cref="PlaceTree.WriteGroupLeaves"/>.</summary>
     public static string WriteGroupLeaves(Place group, string leaves) =>
-        PlaceCursor.Over(group) is ViewCursor view
-            ? $"{{ {CellLeavesStore(view, leaves, 0)} }}"
-            : Write(group, $"{Read(group)}.WithLeaves({leaves})");
+        Hole(places => places.WriteGroupLeaves(group, UnconvertedCallerStoreHole.Value(TreeOf(), leaves, LeafVectorType)));
 
-    /// <summary>The members of a leaf-carried group in the order its record struct declares them — every subordinate
-    /// group and elementary item (a condition-name or a RENAMES entry occupies no storage), exactly the
-    /// <c>PhysicalModel</c> field walk: no REDEFINES can collapse two of them into one field, because ISO §2023:13.18.44.3 SR14
-    /// bars data-name-2 from being "an item subordinate to a strongly-typed group item" and only a strongly-typed group is
-    /// leaf-carried (<c>ActivationCrossing.LeafCarried</c>).</summary>
-    private static IEnumerable<DataItem> LeafFieldsOf(DataItem group) => group.Children.Where(c => c.IsGroup || c.IsElementary);
+    private static readonly EmitType LeafVectorType = new ArrayType(new NullableType(new PrimitiveType(Primitive.Object)));
 
-    /// <summary>The leaf vector of the cell-backed group at <paramref name="cur"/> (see <see cref="GroupLeaves"/>): a
-    /// member is boxed in the carrier form its record-struct field has — a nested group as its own vector, a fixed table as
-    /// an array of its occurrences (a table of groups as an array of their vectors), an elementary item as its field value
-    /// (<see cref="LeafCarrierRead"/>). <paramref name="depth"/> keeps the occurrence variables of nested tables apart; <paramref name="slotsFromPositions"/>
-    /// reads a token-carrying slot leaf from its positions (<see cref="ImagedGroupLeaves"/>).</summary>
-    private static string CellLeaves(PlaceCursor cur, int depth, bool slotsFromPositions)
+    /// <summary>⛔ TEMPORARY INTEROP, DELETED AT THE SWITCHOVER (kb/Work PB7251): the node <paramref name="build"/> makes over the unit's place tree, as a hole of the text a caller
+    /// that still composes C# splices it into.</summary>
+    internal static string Hole(Func<PlaceTree, EmitNode> build)
     {
-        string Leaf(Place p) => slotsFromPositions && p is RedefViewPlace { Coding: SlotWindow } v && SlotWindow.CarriesTokenImage(v.ViewItem)
-            ? RuntimeApi.SlotFromImage(v.ViewItem, ByteWindowRead(v))
-            : LeafCarrierRead(p);
-        var parts = new List<string>();
-        foreach (var c in LeafFieldsOf(cur.Item))
-        {
-            var at = cur.Child(c) ?? throw new InvalidOperationException($"no cursor reaches '{c.CobolName}' (kb/Work PB2087)");
-            if (c.IsDynamicTable)
-            {
-                // A dynamic-capacity table: its CURRENT occurrences, each in its element's form.
-                string k = $"__lk{depth}";
-                var element = at.DynamicElement(CSharpLocal.Position(k))
-                    ?? throw new InvalidOperationException($"no element cursor reaches '{c.CobolName}' (kb/Work PB3139)");
-                string elem = c.IsGroup ? $"(object?){CellLeaves(element, depth + 1, slotsFromPositions)}"
-                    : $"(object?)({c.EmitElementType()})({Leaf(element.ToPlace())})";
-                parts.Add($"global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Select(global::System.Linq.Enumerable.Range(1, (int){CellTable(at)}.Capacity), {k} => {elem}))");
-            }
-            else if (c.Occurs is int n)
-            {
-                string k = $"__lk{depth}";
-                string elem = c.IsGroup ? $"(object?){CellLeaves(at.Indexed(CSharpLocal.Position(k)), depth + 1, slotsFromPositions)}"
-                    : $"({c.EmitElementType()})({Leaf(at.Indexed(CSharpLocal.Position(k)).ToPlace())})";
-                parts.Add($"global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Select(global::System.Linq.Enumerable.Range(1, {n}), {k} => {elem}))");
-            }
-            else parts.Add(c.IsGroup ? CellLeaves(at, depth + 1, slotsFromPositions) : $"(object?)({Leaf(at.ToPlace())})");
-        }
-        // The implicit filler after the members (§2023:8.5.1.6.3): one string of boolean positions per entry, the
-        // record struct's `__bf` field in `RecordStructEmitter.EmitLeafMethods` — a table's pad as every gap back to back.
-        foreach (var filler in BitLayout.WindowFillersOf(cur.Item))
-        {
-            if (filler.Gaps == 0) { parts.Add($"(object?)({Read(FillerGap(cur, filler, null).ToPlace())})"); continue; }
-            string k = $"__lk{depth}";
-            parts.Add($"(object?)string.Concat(global::System.Linq.Enumerable.Select(global::System.Linq.Enumerable.Range(1, {filler.Gaps}), {k} => {Read(FillerGap(cur, filler, CSharpLocal.Position(k)).ToPlace())}))");
-        }
-        return $"new object?[] {{ {string.Join(", ", parts)} }}";
+        var tree = TreeOf();
+        using var scope = tree.Builder.Family(EmitFamily.PlaceAccess);
+        using var textLocals = tree.Places.AdoptTextLocals();
+        return EmitHole.Text(build(tree.Places));
     }
 
-    /// <summary>The statements that store the leaf vector <paramref name="leaves"/> into the cell-backed group at
-    /// <paramref name="cur"/> — the exact inverse of <see cref="CellLeaves"/>, member by member.</summary>
-    private static string CellLeavesStore(PlaceCursor cur, string leaves, int depth)
-    {
-        string v = $"__lv{depth}", k = $"__lk{depth}";
-        var stmts = new List<string> { $"var {v} = (object?[]){leaves}!;" };
-        int i = 0;
-        foreach (var c in LeafFieldsOf(cur.Item))
-        {
-            var at = cur.Child(c) ?? throw new InvalidOperationException($"no cursor reaches '{c.CobolName}' (kb/Work PB2087)");
-            string slot = $"{v}[{i++}]";
-            if (c.IsDynamicTable)
-            {
-                // §2023:14.6.9.2: the receiving table is recreated with the sender's occurrences, each element
-                // cell the recreation seeds taking one occurrence's vector through the same walk.
-                string e = $"__le{depth}", part = $"__lp{depth}";
-                var element = ViewCursor.AtElementCell(c, new CSharpLocal(e));
-                string store = c.IsGroup ? CellLeavesStore(element, part, depth + 1)
-                    : LeafCarrierWrite(element.ToPlace(), $"({c.EmitElementType()}){part}");
-                stmts.Add($"{CellTable(at)}.Recreate((object?[]){slot}!, (object?)null, ({e}, {part}) => {{ if ({part} is not null) {{ {store} }} return {e}; }});");
-            }
-            else if (c.Occurs is int n)
-                stmts.Add(c.IsGroup
-                    ? $"for (int {k} = 1; {k} <= {n}; {k}++) {{ {CellLeavesStore(at.Indexed(CSharpLocal.Position(k)), $"((object?[]){slot}!)[{k} - 1]", depth + 1)} }}"
-                    : $"for (int {k} = 1; {k} <= {n}; {k}++) {{ {LeafCarrierWrite(at.Indexed(CSharpLocal.Position(k)).ToPlace(), $"(({c.EmitElementType()}[]){slot}!)[{k} - 1]")} }}");
-            else
-                stmts.Add(c.IsGroup
-                    ? $"{{ {CellLeavesStore(at, slot, depth + 1)} }}"
-                    : LeafCarrierWrite(at.ToPlace(), $"({c.EmitElementType()}){slot}!"));
-        }
-        // The inverse of the filler entries CellLeaves appends: a table's pad takes its gaps from the entry in turn.
-        foreach (var filler in BitLayout.WindowFillersOf(cur.Item))
-        {
-            string slot = $"{v}[{i++}]";
-            if (filler.Gaps == 0) { stmts.Add(Write(FillerGap(cur, filler, null).ToPlace(), $"(string){slot}!")); continue; }
-            int bits = filler.Item.Pic!.Length;
-            stmts.Add($"for (int {k} = 1; {k} <= {filler.Gaps}; {k}++) {{ "
-                + Write(FillerGap(cur, filler, CSharpLocal.Position(k)).ToPlace(), $"((string){slot}!).Substring(({k} - 1) * {bits}, {bits})") + " }");
-        }
-        return string.Join(" ", stmts);
-    }
-
-    /// <summary>The cursor at the implicit filler <paramref name="filler"/> of the cell-backed group at <paramref name="cur"/> — at
-    /// gap <paramref name="gap"/> (1-based) of a table's pad, null for a run's tail (<see cref="WindowFiller"/>).</summary>
-    private static PlaceCursor FillerGap(PlaceCursor cur, WindowFiller filler, Position? gap)
-    {
-        var at = gap is null ? cur : cur.Child(filler.Subject)?.Indexed(gap);
-        return at?.Child(filler.Item) ?? throw new InvalidOperationException(
-            $"no cursor reaches the implicit filler of '{cur.Item.CobolName}' (kb/Work PB3598)");
-    }
-
-    /// <summary>The <c>CobolDynTable</c> of the cell-backed dynamic-capacity table member at <paramref name="at"/> (its
-    /// <see cref="PlaceCursor.StoragePath"/>).</summary>
-    private static string CellTable(PlaceCursor at) =>
-        RenderPath(at.StoragePath ?? throw new InvalidOperationException($"no table path reaches '{at.Item.CobolName}' (kb/Work PB3139)"),
-            AccessDir.Sending);
-
-    /// <summary>An elementary member's value in its RECORD-STRUCT carrier form. A window over the cell's bytes reads a
-    /// native fixed-point or floating-point member as its storage image, so it is decoded to the native carrier through the
-    /// ONE crossing decode (<see cref="NumericRenderer.CarrierOfImage"/>); every other member's window already reads its
-    /// field's form (characters, a boolean string, a managed slot).</summary>
-    private static string LeafCarrierRead(Place p) =>
-        IsNativeImageWindow(p) ? NumericRenderer.CarrierOfImage(Read(p), p.Item) : Read(p);
-
-    /// <summary>The inverse of <see cref="LeafCarrierRead"/>: store a record-struct carrier value into the member.</summary>
-    private static string LeafCarrierWrite(Place p, string value) =>
-        Write(p, IsNativeImageWindow(p) ? NumericRenderer.ImageOfCarrier(value, p.Item) : value);
-
-    /// <summary>True for an identity-coded cell window over a member whose record-struct field is a native numeric
-    /// carrier (the <c>PhysicalModel</c> numeric-leaf test: not string-stored, with an image byte form).</summary>
-    private static bool IsNativeImageWindow(Place p) =>
-        p is RedefViewPlace { Coding: null } && p.Item is { StoreAsImage: false, Pic.HasImageByteForm: true };
+    private static TreeEmission TreeOf() =>
+        TreeEmission.Current ?? throw new InvalidOperationException("a place rendered outside the emission of a unit, which always holds its tree (ProgramEmitter.Current)");
 
     /// <summary>⛔ THE ONE STORE OF A NUMERIC CARRIER VALUE INTO A RECEIVER: <paramref name="carrier"/> is the value
     /// on the receiver's NATIVE carrier (a fixed-point integer at its scale, a float or double), and the receiver's storage form
@@ -826,296 +695,48 @@ internal static class PlaceRenderer
         _ => $"{Read(group)}.AsImage()",
     };
 
-    /// <summary>⛔ THE ONE READER OF A VARIABLE-LENGTH GROUP'S ACTIVATION-BOUNDARY CARRIER (ISO §2023:8.5.1.12) — the <see cref="GroupImage"/> twin for a group that has no fixed record window. Same arm
-    /// order and the same capability law: unwrap first, then the guard, so the guard fires exactly when the
-    /// struct has no <c>AsVarImage</c> (<see cref="DataItem.CurrentExtentImageCapable"/> is what
-    /// <c>RecordStructEmitter</c> emits it for), and the Tier-C loud is the ONE reason source.
-    /// <para>This is the carrier of a variable-length group OPERAND of a statement (MOVE sender, comparison): an
-    /// OCCURS DEPENDING table it holds contributes its CURRENT count (§2023:13.18.38.4 GR8). An ACTIVATION BOUNDARY
-    /// uses <see cref="VarGroupBoundaryImage"/>. See <see cref="OdoCountArgument"/>.</para></summary>
-    public static string VarGroupImage(Place group, string context = "variable-length group image of") =>
-        VarGroupImageAt(group, context, maximum: false);
+    // ── a variable-length group's images and carriers (§2023:8.5.1.11.2, §2023:8.5.1.12; docs/CONFORMANCE.md D-FRA) ─────────────────────────────────────────────────
+    // ⛔ TEMPORARY INTEROP, DELETED AT THE SWITCHOVER (kb/Work PB7251): each is a hole adapter over the one composition in PlaceTreeVarGroups.cs (PlaceFacts.ComposeVarGroup's
+    // three arms), for the callers that still compose C# text: CallEmitter's arguments and formals, OoEmitter's INVOKE and copy-out, SortEmitter's records and the
+    // input-output emitters' record areas. A value a caller hands in as text enters as unconverted text of the type the composition takes.
 
-    /// <summary>The carrier of a variable-length group at an ACTIVATION BOUNDARY (CALL / INVOKE argument, LINKAGE
-    /// formal copy-out, RETURNING item): an OCCURS DEPENDING table it holds crosses at its MAXIMUM — §2023:14.8.2.2,
-    /// "the maximum length is used" — as the fixed-length group does through <c>AsImage</c>.
-    /// <para>⛔ <paramref name="byReference"/> asks for the carrier a BY REFERENCE crossing reads and stores back over — the
-    /// argument's STORAGE, which a formal "occupies" (§2023:14.2.3 GR8) — so it states the element each of its dynamic-capacity
-    /// tables creates (<c>VarComponent.Created</c>): a formal's fixed table past the capacity sees and
-    /// creates those occurrences. Every other crossing (a BY CONTENT copy, a copy-out, a RETURNING item) takes a value.</para></summary>
+    private static readonly EmitType StringType = new PrimitiveType(Primitive.String);
+
+    /// <summary>The carrier of a variable-length group at an ACTIVATION BOUNDARY (<see cref="PlaceTree.VarGroupBoundaryImage"/>): an OCCURS DEPENDING table crosses at its
+    /// MAXIMUM (§2023:14.8.2.2, "the maximum length is used").</summary>
     public static string VarGroupBoundaryImage(Place group, string context = "activation-boundary image of", bool byReference = false) =>
-        VarGroupImageAt(group, context, maximum: true, byReference);
+        Hole(places => places.VarGroupBoundaryImage(group, context, byReference));
 
-    private static string VarGroupImageAt(Place group, string context, bool maximum, bool byReference = false) =>
-        ComposeVarGroup(group, maximum ? VarGroupUse.Boundary : VarGroupUse.Operand) switch
-        {
-            // The cell's window holds the OCCURS DEPENDING table at its MAXIMUM, as the trailing storage of the run
-            // (SR22); the operand's count cuts the carrier's fixed run to the current extent.
-            VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } =>
-                RuntimeApi.CellVarCarrier(RenderPath(g.Cell, AccessDir.Sending),
-                    $"(int)({PositionRenderer.Render(v.Offset)})", v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt, g.DynTable, g.Odo, count, g.DynElem, byReference),
-            VarGroupComposition.Loud { Item: var item } => EmitText.LoudValue(RuntimeApi.VarGroupType, TierCIsland.Reason(item, context)),
-            // A STATEMENT's read asks a LINKAGE dynamic-length member to agree with its clause (§2023:14.6.13.2 GR5);
-            // the boundary's own copy-out references nothing, so it passes no flag.
-            VarGroupComposition.Struct { Inner: var inner, Odo: var odo } =>
-                $"{Read(inner)}.AsVarImage({string.Join(", ", new[] { odo, maximum ? "" : "true", byReference ? "__byReference: true" : "" }.Where(a => a.Length > 0))})",
-        };
+    /// <summary>The store of the carrier <paramref name="value"/>, C# text of a <c>CobolVarGroup</c>, back into the group's members (<see cref="PlaceTree.WriteVarGroupImage"/>).</summary>
+    public static string WriteVarGroupImage(Place group, string value, string context, bool formalStorage = false, bool receivingOperand = false) =>
+        Hole(places => places.WriteVarGroupImage(group, UnconvertedCallerStoreHole.Value(TreeOf(), value, RuntimeRefs.Types.CobolVarGroup), context, formalStorage, receivingOperand));
 
-    /// <summary>⛔ THE ONE SOURCE OF A VARIABLE-LENGTH GROUP'S OCCURS DEPENDING COUNT ARGUMENT: the
-    /// generated <c>CurrentImage</c> / <c>AsVarImage</c> / <c>CurrentExtents</c> of a group that holds the table take
-    /// the occurrence count as <c>__odo</c>, because the composing method is a struct instance method while
-    /// data-name-1 lives on the OPERAND's access path (<see cref="OdoGroupPlace.Depending"/>). The CURRENT count is
-    /// the clamped value (<c>TableOdoExtent</c> over a unit element — EC-BOUND-ODO outside integer-1..integer-2,
-    /// §2023:13.18.38.4 GR7); the MAXIMUM is what an activation boundary carries.</summary>
-    private static string OdoCountArgument(OdoGroupPlace o, bool maximum) =>
-        maximum ? o.MaxOccurs.ToString() : RuntimeApi.TableOdoExtent(CountRead(o.Depending), o.MinOccurs, o.MaxOccurs, 0, 1);
+    /// <summary>A variable-length group's contiguous image at its current extent (§2023:8.5.1.11.2, <see cref="PlaceTree.CurrentImage"/>).</summary>
+    public static string VarGroupCurrentImage(Place group, string context, bool transfer = false) => Hole(places => places.CurrentImage(group, transfer, context));
 
-    /// <summary>The operand's storage place with the occurs-depending wrapper peeled, and the argument its
-    /// current-extent methods take: empty when the group holds no such table, the count when the wrapper names
-    /// data-name-1, and null when the group holds the table but nothing names its count (a shape the resolver did
-    /// not wrap — loud, never a guessed extent).</summary>
-    private static (Place Inner, string? Arg) PeelOdo(Place group, bool maximum) =>
-        group is OdoGroupPlace o ? (o.Inner, OdoCountArgument(o, maximum))
-        : DataItem.OdoTableBeneath(group.Item) is { } table
-            // A place the resolver did not wrap (a LINKAGE formal's own root, a method's root group): the MAXIMUM
-            // is a fact of the declaration, so a boundary needs no data-name-1; a current count has no source.
-            ? (group, maximum ? RecordLayout.Occurrences(table).ToString() : null)
-            : (group, "");
-
-    /// <summary>What a variable-length group operand is composed for: the statement operand's carrier at its current
-    /// extent, the activation boundary's carrier at its maximum, the record image (and its extent table) that is read back,
-    /// the one-way transfer image, and the record store that decomposes a record read back.</summary>
-    private enum VarGroupUse { Operand, Boundary, Image, TransferImage, Store }
-
-    /// <summary>How a variable-length group operand is composed: from its CELL's window (with the OCCURS DEPENDING count
-    /// argument of the cell's helpers), by its record struct's generated method (with the count argument that method
-    /// takes, <see cref="PeelOdo"/>), or not at all (the Tier-C loud naming the item).</summary>
-    private closed record VarGroupComposition
-    {
-        public sealed record Cell(RedefViewPlace View, VarGroupWindow Window, string Count) : VarGroupComposition;
-        public sealed record Struct(Place Inner, string Odo) : VarGroupComposition;
-        public sealed record Loud(DataItem Item) : VarGroupComposition;
-    }
-
-    /// <summary>⛔ THE ONE DECISION OF WHICH STORAGE SHAPE COMPOSES A VARIABLE-LENGTH GROUP OPERAND:
-    /// peel the occurs-depending wrapper, then a cell-backed window composes when its count is known (empty when the
-    /// group holds no OCCURS DEPENDING table) and the current-extent composer admits it (the window cuts
-    /// its fixed run, so the table has to be its trailing storage), else the loud when the count has no source, the
-    /// window did not compose or the struct lacks the method, else the struct's method. The image, its extent table, the
-    /// carriers and the record store read it, so a record is never sent with a table computed from another shape than
-    /// its image. A store takes its count from the record it decomposes, so it needs none from the
-    /// operand.</summary>
-    private static VarGroupComposition ComposeVarGroup(Place group, VarGroupUse use)
-    {
-        var (inner, odo) = PeelOdo(group, maximum: use == VarGroupUse.Boundary);
-        bool countKnown = use == VarGroupUse.Store || odo is not null;
-        bool holdsNoTable = use != VarGroupUse.Store && odo is "";
-        return inner.Undecorated switch
-        {
-            RedefViewPlace { Coding: VarGroupWindow g } v when holdsNoTable || (countKnown && Composes(v.Item, use, window: true)) =>
-                new VarGroupComposition.Cell(v, g, CellOdoCount(odo)),
-            _ when !countKnown || inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow } || !Composes(inner.Item, use, window: false) =>
-                new VarGroupComposition.Loud(inner.Item),
-            _ => new VarGroupComposition.Struct(inner, odo ?? ""),
-        };
-    }
-
-    /// <summary>The capability a use asks of the group: the one-way transfer admits a class pointer/object leaf
-    /// (<see cref="DataItem.CurrentExtentTransferImageCapable"/>); a record read back through the struct may
-    /// also hold a message-tag leaf its <c>FromContiguousImage</c> decodes, which a cell's slots never hold; every other use
-    /// asks <see cref="DataItem.CurrentExtentImageCapable"/>.</summary>
-    private static bool Composes(DataItem item, VarGroupUse use, bool window) =>
-        use == VarGroupUse.TransferImage ? item.CurrentExtentTransferImageCapable
-        : use == VarGroupUse.Store ? item.CurrentExtentImageCapable || (!window && item.CurrentExtentMessageImageCapable)
-        : item.CurrentExtentImageCapable;
-
-    /// <summary>The OCCURS DEPENDING count argument of the cell's group helpers: the operand's count, or zero for a
-    /// group without the table (the helpers ignore it then — <c>OdoTail.Present</c> is false).</summary>
-    private static string CellOdoCount(string? odo) => odo is null or "" ? "0" : odo;
-
-    /// <summary>The WRITE half of <see cref="VarGroupImage"/> — the §2023:14.2.3 GR8 copy-back at an activation
-    /// boundary, distributing the carrier's fixed run and its variable-length components back into the group's
-    /// own members.</summary>
-    /// <param name="formalStorage">True for the COPY-IN of a LINKAGE formal (§2023:14.2.3 GR8: the formal "occupies the
-    /// same storage area as the argument"): a dynamic-length member keeps the argument's WHOLE content even when
-    /// its own LIMIT is smaller, and a read through the formal's description then agrees with that LIMIT
-    /// (§2023:14.6.13.2 GR5). Every other store — the copy-back into the caller's own item, a MOVE
-    /// receiver — is a store through the receiving description and truncates (§2023:8.5.1.10.4).</param>
-    /// <param name="receivingOperand">True for a STATEMENT's receiving operand (the MOVE, §2023:14.9.25.4 GR9): an OCCURS
-    /// DEPENDING table it holds is then used only to its CURRENT count when the DEPENDING item lies outside the group
-    /// (§2023:13.18.38.4 GR8 a - <see cref="UsesCurrentExtent"/>, the law <see cref="WriteGroupImage"/> already applies to a
-    /// fixed-length receiver), and its remaining occurrences keep their content. Every other writer -
-    /// the activation boundary's copy-in and copy-out ("the maximum length is used", §2023:14.8.2.2), a record read back -
-    /// stores the whole table.</param>
-    public static string WriteVarGroupImage(Place group, string value, string context, bool formalStorage = false,
-                                            bool receivingOperand = false) =>
-        WriteVarGroupImageAt(group, value, context, formalStorage,
-            receivingOperand && group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving)
-                ? OdoCountArgument(o, maximum: false)
-                : null);
-
-    private static string WriteVarGroupImageAt(Place group, string value, string context, bool formalStorage, string? odoCount) => group switch
-    {
-        OdoGroupPlace o => WriteVarGroupImageAt(o.Inner, value, context, formalStorage, odoCount),
-        // A formal's copy-in keeps each dynamic-length member's whole content here too (a
-        // variable-length group formal's fresh area is a cell): no member LIMIT applies to that store.
-        RedefViewPlace { Coding: VarGroupWindow g } v => $"{RuntimeApi.CellVarStoreCarrier(RenderPath(g.Cell, AccessDir.Receiving),
-            $"(int)({PositionRenderer.Render(v.Offset)})", v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt,
-            g.DynMax, g.DynStructure, g.DynTable, g.Odo,
-            odoCount ?? g.Odo.Max.ToString(), value, g.DynElem, formalStorage)};",
-        _ when !group.Item.CurrentExtentImageCapable => EmitText.LoudStmt(TierCIsland.Reason(group.Item, context)),
-        _ => $"{GroupTarget(group)}.FromVarImage({value}{(odoCount is null ? (formalStorage ? ", true" : "") : $", {(formalStorage ? "true" : "false")}, {odoCount}")});",
-    };
-
-    /// <summary>⛔ A VARIABLE-LENGTH GROUP'S CONTIGUOUS IMAGE at its current extent — ISO §2023:8.5.1.11.2: "a
-    /// variable-length data item behaves in all respects as though it were in fact contiguous with its neighbors
-    /// whenever a procedural operation is applied to a group containing it". The generated <c>CurrentImage()</c>
-    /// (the A.1 item 57 composer DISPLAY already uses), behind the same capability guard and unwrap as
-    /// <see cref="VarGroupImage"/>. It is what a WRITE / REWRITE / RELEASE of a variable-length RECORD sends
-    /// (determination D-FRA).</summary>
-    /// <remarks>A record (WRITE / REWRITE / RELEASE) asks <see cref="DataItem.CurrentExtentImageCapable"/>, the carrier's
-    /// capability, because it is read back (one holding an OCCURS DEPENDING table of variable-length
-    /// elements too, <see cref="WriteVarGroupContiguous"/>); a statement's operand that only sends (DISPLAY, FUNCTION
-    /// LENGTH) passes <paramref name="transfer"/>.</remarks>
-    /// <param name="transfer">True for a ONE-WAY transfer consumer (DISPLAY, FUNCTION LENGTH): the guard
-    /// then asks <see cref="DataItem.CurrentExtentTransferImageCapable"/>, which also admits a group with a class
-    /// pointer/object leaf (its pointer image or reserved placeholder), the twin of <see cref="GroupImage"/>'s flag. A
-    /// record sent to a file and read back keeps it false.</param>
-    public static string VarGroupCurrentImage(Place group, string context, bool transfer = false) =>
-        ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) switch
-        {
-            // the cell composition, cut to the OCCURS DEPENDING count when it holds the table
-            VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => CellVarContiguous(v, g, count, transfer),
-            VarGroupComposition.Loud { Item: var item } => EmitText.LoudValue("string", TierCIsland.Reason(item, context)),
-            VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => $"{Read(inner)}.{RecordStructMembers.CurrentImageName}({odo})",
-        };
-
-    /// <summary>The struct arm of <see cref="VarGroupCurrentImage"/>'s composition, for <c>PlaceTree.CurrentImage</c>: the place whose record struct's generated
-    /// <c>CurrentImage</c> composes the image, and the occurs-depending wrapper whose CURRENT count that method takes (§2023:13.18.38.4 GR8), null for a group that holds no
-    /// such table. Null when <see cref="ComposeVarGroup"/> composes the group from a storage cell's window or not at all (the Tier-C loud), so the tree and the text read
-    /// the one decision. <paramref name="transfer"/> is <see cref="VarGroupCurrentImage"/>'s: the one-way transfer's capability, else the record's.</summary>
-    internal static (Place Inner, OdoGroupPlace? Odo)? VarGroupStruct(Place group, bool transfer) =>
-        ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) is VarGroupComposition.Struct { Inner: var inner }
-            ? (inner, group as OdoGroupPlace) : null;
-
-    /// <summary>The struct arm of <see cref="VarGroupImage"/>'s composition, for <c>PlaceTree.VarGroupImage</c>: the place whose record struct's generated <c>AsVarImage</c> composes
-    /// the statement operand's carrier, and the occurs-depending wrapper whose CURRENT count that method takes (§2023:13.18.38.4 GR8), null for a group that holds no such table.
-    /// Null when <see cref="ComposeVarGroup"/> composes the operand from a storage cell's window or not at all (the Tier-C loud), so the tree and the text read the one decision.</summary>
-    internal static (Place Inner, OdoGroupPlace? Odo)? VarGroupOperandStruct(Place group) =>
-        ComposeVarGroup(group, VarGroupUse.Operand) is VarGroupComposition.Struct { Inner: var inner } ? (inner, group as OdoGroupPlace) : null;
-
-    /// <summary>⛔ THE ONE-WAY CHARACTER IMAGE OF A VARIABLE-LENGTH GROUP OPERAND, or null when <paramref name="p"/> is not
-    /// one: the current-extent image DISPLAY shows (CONFORMANCE.md A.1 item 57), gated by
-    /// <see cref="DataItem.CurrentExtentTransferImageCapable"/> - the capability of every consumer that
-    /// takes a group's characters and never reads them back, so a class pointer/object leaf is its placeholder. The
-    /// consumers: DISPLAY and an intrinsic function's string argument (<c>OperandText.AsTransferString</c>) and the digit
-    /// decode of a group in a numeric position (<c>NumericRenderer.FieldNumCore</c>). The last two are reached only
-    /// through <c>--permissive</c> (ISO 15.3 admits a variable-length group as a function argument only where the function
-    /// says so; 8.8.1.1 bars a group arithmetic operand), which therefore cannot disagree with DISPLAY about the group's
-    /// characters. A class-tier REDEFINES view is excluded (its Read() is a string window, so <c>.CurrentImage()</c> on it
-    /// is CS1061) except the cell-backed <see cref="VarGroupWindow"/>, whose view composes the
-    /// same image from its cell.</summary>
+    /// <summary>⛔ THE ONE-WAY CHARACTER IMAGE OF A VARIABLE-LENGTH GROUP OPERAND, or null when <paramref name="p"/> is not one (<see cref="PlaceFacts.IsVarGroupOperand"/>): the
+    /// current-extent image DISPLAY shows (CONFORMANCE.md A.1 item 57).</summary>
     public static string? VarGroupOperandImage(Place p, string context) =>
         PlaceFacts.IsVarGroupOperand(p) ? VarGroupCurrentImage(p, context, transfer: true) : null;
 
-    /// <summary>⛔ THE ONE §2023:8.5.1.12 CARRIER OF A GROUP OPERAND THAT MEETS A VARIABLE-LENGTH GROUP, IN ITS OWN SHAPE —
-    /// for every statement that takes a compatible pair component by component: the §2023:14.9.25.4 GR9 MOVE's sending
-    /// operand and both operands of the §2023:8.8.4.2.17 comparison (it lives here, not in the MOVE emitter, so
-    /// the two cannot decompose a group differently). A variable-length group is its own composer; a FIXED-length group
-    /// is its record image with no components. <c>Shape</c> is the operand's own §2023:8.5.1.12 atoms
-    /// (<c>VariableLengthCompatibility.GroupAtoms</c>, a USAGE BIT member laid by §2023:8.5.1.6.3's runs): the pair's
-    /// correspondence is decided over the TWO shapes (<c>VarGroupConversion.Reshape</c> for a MOVE, <c>VarGroupComparison.Compare</c>
-    /// for a relation), the same walk that decided the pair compatible, so a fixed table opposite a dynamic-capacity
-    /// table (§2023:8.5.1.12.3 sentence 3) and a table of variable-length elements (§2023:14.6.9.2) are paired
-    /// where the walk pairs them. Null when this implementation cannot compose the operand (the caller emits its named
-    /// loud): a variable-length group whose current extent does not compose, a fixed-length group with no character
-    /// image, or a group with no atoms (a dynamic-capacity table packed into a §2023:8.5.1.6.3 bit run, which §2023:8.5.1.12.1
-    /// makes compatible with no group, so the binder has already refused the statement).
-    /// <paramref name="variableContext"/> / <paramref name="fixedContext"/> name the operand in a run-time reason, as
-    /// <see cref="GroupImage"/>'s <c>context</c> does.</summary>
+    /// <summary>⛔ THE ONE §2023:8.5.1.12 CARRIER OF A GROUP OPERAND THAT MEETS A VARIABLE-LENGTH GROUP, IN ITS OWN SHAPE (<see cref="PlaceTree.VarGroupOperand"/>), or null when
+    /// the operand cannot be composed (the caller emits its named loud).</summary>
     public static (string Carrier, GroupAtom[] Shape)? VarGroupOperand(Place g, string variableContext, string fixedContext)
     {
-        if (VariableLengthCompatibility.GroupAtoms(g.Item) is not { } shape) return null;
-        if (VariableLengthCompatibility.IsVariableLength(g.Item))
-            return g.Item.CurrentExtentImageCapable ? (VarGroupImage(g, variableContext), shape) : null;
-        return g.ImageCapable ? (RuntimeApi.VarGroupOfImage(SendingGroupImage(g, fixedContext)), shape) : null;
+        var tree = TreeOf();
+        using var scope = tree.Builder.Family(EmitFamily.PlaceAccess);
+        using var textLocals = tree.Places.AdoptTextLocals();
+        return tree.Places.VarGroupOperand(g, variableContext, fixedContext) is var (carrier, shape) ? (EmitHole.Text(carrier), shape) : null;
     }
 
-    /// <summary>A §2023:8.5.1.12 carrier of shape <paramref name="from"/> seen in shape <paramref name="to"/>: the carrier
-    /// itself when the shapes are the same, else <c>VarGroupConversion.Reshape</c>.</summary>
+    /// <summary>A §2023:8.5.1.12 carrier of shape <paramref name="from"/> seen in shape <paramref name="to"/> (<see cref="PlaceTree.VarGroupInShape"/>).</summary>
     public static string VarGroupInShape(string carrier, GroupAtom[] from, GroupAtom[] to, GroupAtomTable atoms) =>
-        GroupCompatibility.SameShape(from, to) ? carrier : RuntimeApi.VarGroupReshape(carrier, atoms.Ref(from), atoms.Ref(to));
+        Hole(places => places.VarGroupInShape(UnconvertedCallerStoreHole.Value(TreeOf(), carrier, RuntimeRefs.Types.CobolVarGroup), from, to, atoms));
 
-    /// <summary>The EXTENT TABLE that travels beside <see cref="VarGroupCurrentImage"/> (determination D-FRA (v)): where each variable-length component of the group ends in that image — the generated
-    /// <c>CurrentExtents()</c>, or the cell's composition of the same table. Arm for arm the twin of
-    /// <see cref="VarGroupCurrentImage"/>, so a record is never sent with a table computed from another shape than
-    /// its image; a group whose image is the loud Tier-C island sends none (the statement is already loud). ⛔ Both read
-    /// <see cref="ComposeVarGroup"/> with the SAME use (a window arm that dropped
-    /// <paramref name="transfer"/> would let a transfer-capable cell group compose its image from the cell and send a null
-    /// table).</summary>
-    public static string VarGroupCurrentExtents(Place group, bool transfer = false) =>
-        ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) switch
-        {
-            VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => RuntimeApi.CellVarContiguousExtents(
-                RenderPath(g.Cell, AccessDir.Sending), v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt, g.DynMax, g.DynStructure, g.DynTable,
-                g.Odo, count),
-            VarGroupComposition.Loud => "null",
-            VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => $"{Read(inner)}.CurrentExtents({odo})",
-        };
-
-    /// <summary>The inverse of <see cref="VarGroupCurrentImage"/> — a record read into a variable-length
-    /// record, decomposed by the generated <c>FromContiguousImage</c> (the ONE decomposition,
-    /// <c>CobolContiguousLayout.Decompose</c>; determination D-FRA) by the record's own
-    /// <paramref name="extents"/> when they describe it (D-FRA (v)) and by the take step
-    /// otherwise. <paramref name="fixedForm"/> marks a record of a file of FIXED-LENGTH records (D-FRA (vi),
-    /// <c>CobolContiguousLayout.ToFixedForm</c>): each member takes its maximum width and drops the space padding.
-    /// <para>⛔ AN OCCURS DEPENDING TABLE OF VARIABLE-LENGTH ELEMENTS (determination D-FRA (viii)): the
-    /// record's length cannot say how many occurrences it holds, so the decomposition needs a count. The record states
-    /// it when its extent table travelled with it (the number of components the table describes) and for the fixed form
-    /// (the maximum: every occurrence sits at its fixed-form position). Otherwise data-name-1 is the count source: the
-    /// record is first decomposed at the table's MAXIMUM — the receiving record area's maximum length, §2023:13.18.38.4 GR8
-    /// b) — which places a data-name-1 the record holds itself when no variable-length member precedes it (§2023:13.18.38.3
-    /// SR20 puts it before the table), and then decomposed again at data-name-1's value, clamped to the table's bounds;
-    /// a data-name-1 outside the record keeps its value from the start of the statement (GR8 a). When data-name-1 does
-    /// not read back the count it was decomposed at (a variable-length member before it was cut short by the maximum's
-    /// fixed run), the smallest count it does read back is taken. The generated <c>FromContiguousImage</c> (and the
-    /// cell's <c>StoreContiguousAt</c>) says which case it met.</para></summary>
-    public static string WriteVarGroupContiguous(Place group, string record, string extents, string context,
-                                                 bool fixedForm = false)
-    {
-        // data-name-1's value, clamped, for a group whose OCCURS DEPENDING table has variable-length elements
-        string? count = group is OdoGroupPlace o && DataItem.HasOdoTableOfVariableLengthElements(o.Inner.Item)
-            ? OdoCountArgument(o, maximum: false) : null;
-        var composition = ComposeVarGroup(group, VarGroupUse.Store);
-        string? Store(string ext, string? n) => composition switch
-        {
-            // the cell decomposition — the same rule, over the cell's dynamic slots
-            // (a window holding an OCCURS DEPENDING table takes it at the count the record holds)
-            VarGroupComposition.Cell { View: var v, Window: var g } =>
-                RuntimeApi.CellVarStoreContiguous(RenderPath(g.Cell, AccessDir.Receiving),
-                    $"(int)({PositionRenderer.Render(v.Offset)})", v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt,
-                    g.DynMax, g.DynStructure, g.DynTable, g.Odo, record, ext, fixedForm, n),
-            VarGroupComposition.Loud => null,
-            VarGroupComposition.Struct { Inner: var inner } =>
-                $"{GroupTarget(inner)}.FromContiguousImage({record}, {ext}{(fixedForm ? ", true" : "")}{(n is null ? "" : $", __odo: {n}")})",
-        };
-        if (Store(extents, null) is not { } store)
-            return EmitText.LoudStmt(TierCIsland.Reason(((VarGroupComposition.Loud)composition).Item, context));
-        if (count is null) return $"{store};";
-        // The count data-name-1 gives after the first decomposition is right when nothing variable-length precedes it.
-        // When something does, the first decomposition (at the maximum, whose fixed run is longest) leaves that member
-        // too little of the record and misplaces data-name-1, so a count that data-name-1 does not read back after its
-        // own decomposition is searched for: the SMALLEST count that does (the take step's rule of giving the excess to
-        // the earlier member, D-FRA (ii)), else the first count again (train 1045 review; D-FRA (viii)).
-        // "Reads back" compares data-name-1's own value, never the clamped count: a misplaced data-name-1 past the
-        // maximum clamps to the maximum and would read back there.
-        var odo = (OdoGroupPlace)group;
-        string read = CountRead(odo.Depending);
-        return $"if (!{store}) {{ int __odoAt = {count}; {Store("null", "__odoAt")}; "
-             + $"if ({read} != __odoAt) {{ int __odoFirst = __odoAt; "
-             + $"for (__odoAt = {odo.MinOccurs}; __odoAt <= {odo.MaxOccurs}; __odoAt++) {{ {Store("null", "__odoAt")}; if ({read} == __odoAt) break; }} "
-             + $"if (__odoAt > {odo.MaxOccurs}) {Store("null", "__odoFirst")}; }} }}";
-    }
+    /// <summary>The inverse of <see cref="VarGroupCurrentImage"/>: a record read into a variable-length record (<see cref="PlaceTree.WriteVarGroupContiguous"/>), the record and
+    /// its extent table C# text.</summary>
+    public static string WriteVarGroupContiguous(Place group, string record, string extents, string context, bool fixedForm = false) =>
+        Hole(places => places.WriteVarGroupContiguous(group, UnconvertedCallerStoreHole.Value(TreeOf(), record, StringType), UnconvertedCallerStoreHole.Value(TreeOf(), extents, RuntimeRefs.Types.RecordExtents), context, fixedForm));
 
     /// <summary>⛔ THE ONE READER OF A GROUP OPERAND'S IMAGE IN A <b>SENDING</b> CONTEXT — <see cref="GroupImage"/>,
     /// except that an occurs-depending group sends only its ISO §2023:13.18.38.4 GR8 CURRENT-count part. Both GR8 arms

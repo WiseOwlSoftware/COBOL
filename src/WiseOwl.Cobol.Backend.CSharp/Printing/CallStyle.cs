@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// ⛔ THE C# PRINTER'S TABLE OF CALL PRESENTATION, KEYED BY MEMBER IDENTITY (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3). The tree states a call by its exact
 /// <see cref="MethodTarget"/> and positional arguments; whether the C# prints its method type arguments, names an argument or leaves a defaulted one out is the printer's, and it
 /// comes from here, never from a flag on the node. Today every call prints its type arguments when the target is a <see cref="MethodInstance"/>, and every argument positionally
-/// but the options <see cref="NamedArguments"/> names; a family whose text infers the arguments (<c>Array.ConvertAll</c>, <c>Enumerable.Select</c>) or names one adds its member
-/// here with the package that builds the call.
+/// but the options <see cref="NamedArguments"/> names; a family whose text infers the arguments (<c>Array.ConvertAll</c>, <c>Enumerable.Select</c> and <c>ToArray</c>) or names
+/// one adds its member here with the package that builds the call.
 /// </summary>
 internal static class CallStyle
 {
@@ -22,12 +22,13 @@ internal static class CallStyle
     public static bool InfersLambdaParameters(MethodRef method) =>
         method.DeclaringType is RuntimeType { Type: { Namespace: "System", Name: "Array" } } && method.Name == "ConvertAll"
         || method.DeclaringType is GenericInstance { Definition: RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolDynTable`1" } } }
-            && method.Name is "CurrentOccurrencesAs" or "Recreated" or "CreatedAs" or "CurrentImage"
+            && method.Name is "CurrentOccurrencesAs" or "Recreated" or "Recreate" or "CreatedAs" or "CurrentImage"
         || method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolVarGroup" } }
             && method.Name is "StoreTableComponent" or "StoreGroupTableComponent"
         || method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolTable" } }
             && method.Name is "ConcatImages" or "ConcatVarImages"
-        // a table SORT gathers an element's managed slots with Enumerable.Select(Enumerable.Range(0, n), __k => …): an inferred lambda's method carries no nullable context
+        // a table SORT gathers an element's managed slots, and a table's leaf vector its occurrences (PlaceTree.CellLeaves), with Enumerable.Select(Enumerable.Range(…), __k => …):
+        // an inferred lambda's method carries no nullable context
         || method.DeclaringType is RuntimeType { Type: { Namespace: "System.Linq", Name: "Enumerable" } } && method.Name == "Select";
 
     /// <summary>The optional parameters a call of <paramref name="method"/> passes BY NAME, in the order its C# writes them, or empty for a call that passes every argument by

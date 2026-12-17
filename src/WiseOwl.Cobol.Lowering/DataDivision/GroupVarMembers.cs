@@ -66,7 +66,7 @@ internal sealed partial class GroupImageCodec
             VarPartKind.DynLeaf or VarPartKind.DynTable or VarPartKind.DynGroupTable => CurrentMemberImage(s, p, null),
             VarPartKind.Nested => b.Call(RecordStructMembers.CurrentImage(StructScope.StructOf(p.Item!), DataItem.HasOdoBeneath(p.Item!)),
                 b.AddressOf(s.Place(p.Field), EmitRefKind.In), DataItem.HasOdoBeneath(p.Item!) ? [OdoLoad(s)] : []),
-            VarPartKind.NestedTable => b.Call(RuntimeRefs.String.Concat, null, s.ConvertAll(s.Read(s.Place(p.Field)), ElementTypeOf(p.Field), SeedNodes.StringType,
+            VarPartKind.NestedTable => b.Call(RuntimeRefs.String.Concat_StringArray, null, s.ConvertAll(s.Read(s.Place(p.Field)), ElementTypeOf(p.Field), SeedNodes.StringType,
                 e => b.Call(RecordStructMembers.CurrentImage(StructScope.StructOf(p.Item!), false), b.AddressOf(ElementOf(e), EmitRefKind.In)))),
             // The first __odo occurrences, each at its own current extent (§2023:13.18.38.4 GR8).
             VarPartKind.OdoTable => b.Call(new MethodInstance(RuntimeRefs.CobolTable.ConcatImages, [ElementTypeOf(p.Field)]), null, s.Read(s.Place(p.Field)), OdoLoad(s),
