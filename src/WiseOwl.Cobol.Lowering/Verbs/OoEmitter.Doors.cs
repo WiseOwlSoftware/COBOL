@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE TEXT DOORS OF THE OBJECT-ORIENTED FAMILIES (<see cref="EmitFamilies.Doors"/>; DESIGN-emit-tree.md section 5): the runs of members and statements that producers
 /// outside these families still write as text inside an OO class, interface or method — the data division's members of a class half and an interface (<see cref="DataDivision.DataEmitter"/>),
-/// the report writer's members and its construction (<see cref="ReportWriterEmitter"/>), the dispatcher a method's statements run in (<see cref="DispatchEmitter.EmitDispatchMethod"/>),
+/// the report writer's selectors (<see cref="ReportWriterEmitter"/>), the dispatcher a method's statements run in (<see cref="DispatchEmitter.EmitDispatchMethod"/>),
 /// and the staging of a RAISING phrase whose condition is an exception object or the last exception status (<see cref="CallEmitter.EmitRaisingStage"/>). Each opens the run, lets
 /// the producer fill it and hands back what it wrote: the nodes themselves where every one is a node, else the one hatch of their text. The doors belong to no family and die
 /// with those producers' text at the switchover.
