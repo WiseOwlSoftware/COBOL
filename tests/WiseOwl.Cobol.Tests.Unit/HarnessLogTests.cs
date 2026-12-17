@@ -12,8 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// process-observation tests land beside it, the SCRATCH-LEFT line does not, and
 /// <c>ScratchDirectoryTests.Remove_ReportsWhatItCannotRemove_AndReturns</c> goes red). The log's file system must
 /// keep that promise too: WSL's 9P mount of the Windows tree fails this
-/// test's reader with ENODATA, so the gate writes the log on the Linux file system (<c>linux-gate.sh</c>'s
-/// <c>test_leg</c>).
+/// test's reader with ENODATA, so a Linux run writes the log on the Linux file system.
 /// </summary>
 public sealed class HarnessLogTests
 {

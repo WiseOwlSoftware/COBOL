@@ -224,7 +224,7 @@ bash scripts/guard-baselines.sh tests/nist/valid tests/nist/corpus.tsv
 BASE_FAILS=$?
 
 # The verdict says what it measured — `=== ALL GREEN ===` itself is left byte-identical because callers
-# (scripts/battery.sh, CI) gate on that exact token.
+# (CI's nightly guard job) gate on that exact token.
 echo "=== COMPILER UNDER TEST WAS: $GUARD_COMPILER ($CLI) ==="
 if [ "$NIST_FAILS" -eq 0 ] && [ "$NIST_AUDIT" -eq 0 ] && [ "$BASE_FAILS" -eq 0 ] && [ "$SELF_RC" -eq 0 ]; then
     echo "=== ALL GREEN ==="

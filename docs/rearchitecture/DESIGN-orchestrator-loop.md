@@ -59,57 +59,7 @@ append, on Windows a handle whose only write access is `FILE_APPEND_DATA`, on PO
 file, inherited or not, writes at its end. A record is handed over in ONE `write` call, so it lands whole; two writers'
 records can still interleave between writes. Its users today include the gate slots' wait ledger (`gate_slot.py`), the
 worktree lease journal (`worktree_lease.py`), `run_probe.py`'s `stderr.txt`, the R2 collector's records, the fuzz
-tools' result files and the telemetry sink's day file. `scripts/selftests/_tree/one_opener/test_no_plain_append.py`
-holds the tree to it: it reads every live tool's syntax tree and fails on a file opened for appending any other way
-unless its table names the append.
-
-## 6. The allocator (`alloc.py`)
-
-`python scripts/orchestrator/alloc.py devlog | pb N | code N | wave` prints the allocated value or the range
-(`PB<n>-PB<m>`, `COBOL<n>-COBOL<m>`); `peek <kind>` prints the next free value without reserving, with
-the truth-source detail. `--coord DIR` (or `COBOL_COORD_DIR`) and `--repo DIR` select the coordination directory
-and the repository.
-
-- **One rule per kind, in one place.** The next value is `max(truth, reserved) + 1`, where truth is read from the
-  repository on every call:
-  - `devlog`: the highest entry number in `DEVLOG/` (`devlog.py`'s reader; one file per entry);
-  - `pb`: the highest `kb/Work/PB<n>.md`;
-  - `code`: the ceiling of BOTH scans: every whole-word `COBOL\d{4}` in `src/**/*.cs` (outside `bin`/`obj`; the
-    parser's series COBOL0001-COBOL0313 shares the prefix and sits below every other code) and every
-    quoted `"COBOL\d{4}"` in `src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs`. `session_probe.py` calls `alloc.py peek code --probe` and prints that line, so
-    the rule exists once;
-  - `wave`: the highest wave or train number in a report name, the dispatch ledger or the newest DEVLOG entries'
-    labels (`alloc.wave_top`). It numbered the retired loop's waves; nothing asks for one now.
-- **The lock** is `coord.locked(cdir, "alloc.lock")`, the coordination directory's one short mutex: an atomic create (`os.open` with `O_CREAT | O_EXCL`) holding the PID and time.
-  A lock older than 60 seconds is stale (the allocator holds it for milliseconds) and is broken by an atomic rename
-  to a unique name, so two breakers cannot both win. A waiter retries for 30 seconds, then fails loudly.
-- **Reservations** persist in `alloc.json` (`{"devlog": n, "pb": n, "code": n, "wave": n}`), written to a temporary file and
-  renamed, so a crash never leaves it half-written. A reservation is never returned: an unused id is a gap, which
-  costs nothing, while a reused one costs a renumbering pass.
-- Truth wins over a stale reservation file and a reservation wins over a truth that has not caught up (an id
-  handed to a branch whose note has not landed yet): two branches in flight never get the same id.
-- `seed <kind> <value>` raises the reserved mark (never lowers it), for values handed out outside the allocator.
-
-## 7. The closed-rows ratchet (`inventory_ratchet.py`)
-
-`python scripts/orchestrator/inventory_ratchet.py [--base REF] [--head REF|WORKTREE] [--repo DIR]` compares the inventory at
-`head` (default the working tree) with `base` (default the merge base of HEAD and `origin/main`, the same default
-as `audit_witness_loss.py`, whose `rows_at` it reuses).
-
-- The CLOSED set is the rows whose `state` is `OK`. A row closed at `base` must still be closed at `head`
-  (present, state `OK`).
-- GAP may not rise: when the GAP count at `head` exceeds the count at `base`, every row that is GAP at `head` and
-  was not GAP at `base` (a reopened row or a newly catalogued one) is an offender.
-- **The excuse marker**: an offender is excused when a line ADDED between `base` and `head` in a `DEVLOG/` entry or in a
-  `kb/Work/*.md` note reads `reopens-rows: <id-or-glob>[, <id-or-glob>...] — <reason>` (an ASCII ` - ` or `: ` is
-  accepted in place of the dash; the reason must be non-empty; globs use `fnmatch`, so a catalog harvest can write
-  `reopens-rows: SR-10.7.3-* — 10.7.3 harvested`). Only lines added in the range count, so an old note cannot
-  excuse a future regression.
-- Exit 0 green, 1 with the offending row ids printed, 2 when the inventory does not exist at `base`.
-
-**Wiring:** nothing runs it but a hand run and its own tests (`test_inventory_ratchet.py`): it is in no gate audit and
-no CI job. Wiring it into CI's `audits` job (with the `changes` job's `BASE`, as that job runs `audit_witness_loss.py`)
-would change what a pull request must pass, so it is a decision of its own.
+tools' result files and the telemetry sink's day file.
 
 ## 8. The budget estimator (`budget.py`)
 
@@ -333,9 +283,3 @@ Unshipped baseline in order). `--check` runs by hand; it is no gate audit and no
   same edit. The order is this module's, whatever order the RS0016 code fix inserts a line in.
 - `PublicAPI.Shipped.txt` keeps its order: it feeds the runtime ABI pin's `runtime-hash` line by line
   (`scripts/abi_pin.py`) and changes only at a release.
-
-## 17. Pointers
-
-### 17.7 The gate's audits alone
-
-Moved: DESIGN-landing-pipeline.md section 5.2 (`gate.py --audits-only`).

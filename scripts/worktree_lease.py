@@ -107,7 +107,7 @@ IMPLEMENTER_QUIET_S = 90 * 60
 #: How long a job's heartbeat file may go untouched (its runner touches it every poll, seconds apart).
 JOB_QUIET_S = 15 * 60
 #: The journal of the lease events a lane-health reader counts (`lease-stolen`, a `hand` take), and the shared journal
-#: of hand events (DESIGN-landing-pipeline.md section 10), both under the coordination directory.
+#: of hand events, both under the coordination directory.
 LEASE_JOURNAL = ("landing", "leases.jsonl")
 HAND_JOURNAL = ("landing", "hand.jsonl")
 #: An agent harness's lock names its session's process (`claude agent <id> (pid N)`).
@@ -460,7 +460,7 @@ def release(worktree: str | pathlib.Path, lease_id: str) -> bool:
 def own(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = None, *,
         coord_dir: pathlib.Path | None = None, alive_pid: Callable[[int], str | None] = coord.process_name,
         lease_alive: Callable[[Lease], bool] = alive) -> Lease:
-    """THE RESUME RULE of a holder that outlives its processes (module doc; DESIGN-landing-pipeline.md section 7.3): the
+    """THE RESUME RULE of a holder that outlives its processes (module doc): the
     worktree's live lease of this kind and holder is the holder's own, taken before a crash, and is returned to resume
     under, on top or under the layers nested over it (its own gate or probe, running or killed: a later act presenting
     the lease reverts a killed one's layer); anything else goes to `take` (free or stale: taken, journaled

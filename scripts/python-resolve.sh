@@ -3,8 +3,8 @@
 # ⛔ THE ONE PYTHON INTERPRETER the gate scripts run — sourced, never executed: `. "$(dirname "$0")/python-resolve.sh"`,
 # then `"$PY" script.py …`. A script with a verdict line of its own sources it in a subshell, so that a host with no
 # interpreter still ends on that line: `PY="$(. scripts/python-resolve.sh && printf '%s' "$PY")" || <its NOT RUN>`
-# (build-local.sh, linux-gate.sh). Its PowerShell twin, scripts/python-resolve.ps1, probes the same candidates against
-# the same floor for build-local.ps1, and scripts/toolchain_audit.py holds every gate script on one of the two.
+# (build-local.sh). Its PowerShell twin, scripts/python-resolve.ps1, probes the same candidates against the same floor
+# for build-local.ps1.
 #
 #
 # WHY THIS EXISTS. A bare `python3` is not a reliable name. On the Windows dev box it can be the Microsoft Store
