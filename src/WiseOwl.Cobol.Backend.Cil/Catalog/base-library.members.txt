@@ -4,6 +4,7 @@
 # member no reference defines is a build error. The runtime's own members are not listed here: the runtime marks them
 # [GeneratedCodeCallable]. RuntimeMemberCatalogueDriftTests (D3) holds this list to what generated assemblies reference.
 type [System.Runtime]System.Object
+type [System.Runtime]System.ValueType
 type ~[System.Runtime]System.Int128
 type [System.Runtime]System.Action
 type [System.Runtime]System.Func`2

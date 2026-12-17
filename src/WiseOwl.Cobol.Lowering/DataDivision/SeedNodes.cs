@@ -97,7 +97,8 @@ internal static class SeedNodes
     /// stands (a lambda's returned element, rule B4).</summary>
     public static EmitExpr DefaultOf(EmitBuilder b, PicInfo pic, Carrier carrier) => pic.Category switch
     {
-        PicCategory.ObjectReference => b.Constant(CarrierTypes.Of(carrier), null),
+        // a reference to a class of a unit names that unit's type: the class's own family, ObjectOrientedUnits, declares it, so the program waits on that family until it does
+        PicCategory.ObjectReference => CarrierTypes.Of(carrier) is ModuleType type ? NullOf(b, type) : b.Constant(CarrierTypes.Of(carrier), null),
         PicCategory.Pointer => b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)),
         PicCategory.ProgramPointer => b.Load(b.FieldAt(null, RuntimeRefs.ProgramPointer.Null)),
         PicCategory.FunctionPointer => b.Load(b.FieldAt(null, RuntimeRefs.FunctionPointer.Null)),
@@ -108,6 +109,12 @@ internal static class SeedNodes
         // a partial function: every category the binder can give a field has an arm above; anything else is a compiler defect, named loudly (kb/Work PB6882)
         _ => throw new InvalidOperationException($"an item of category {pic.Category} has no initial literal"),
     };
+
+    private static EmitExpr NullOf(EmitBuilder b, ModuleType classType)
+    {
+        using var family = b.Family(EmitFamily.ObjectOrientedUnits);
+        return b.Constant(classType, null);
+    }
 
     /// <summary>A numeric item's zero in its carrier: the initial state with no VALUE, and a figurative's value (ZERO, and every figurative a number takes as its zero).</summary>
     public static EmitExpr NumericZero(EmitBuilder b, PicInfo pic) => pic.Usage switch
