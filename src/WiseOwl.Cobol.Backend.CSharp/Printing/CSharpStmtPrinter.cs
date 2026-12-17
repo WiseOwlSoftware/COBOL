@@ -34,6 +34,9 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         Rethrow => "throw;",
         Label l => l.Target.Name + ": ;",
         Goto g => "goto " + g.Target.Name + ";",
+        // a block of one-line statements is one line too, a scope for its locals (ECMA-334 clause 13.3): an operand's evaluation step that a captured
+        // text holds (a variable-length group MOVE, which names its sending image in a local before the store)
+        Block b => b.Statements.IsEmpty ? "{ }" : "{ " + string.Join(" ", b.Statements.Select(inner => OneLine(inner, expressions))) + " }",
         _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand inside a text (kb/Work PB6863)"),
     };
 

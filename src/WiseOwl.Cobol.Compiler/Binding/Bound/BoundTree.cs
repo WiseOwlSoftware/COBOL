@@ -1493,6 +1493,13 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     public static readonly ImplicitMovePhrase ValidateDestination =
         new("a DESTINATION clause", "§2002:13.16.17.2 SR1");
 
+    /// <summary>The VALIDATE statement's hold of an occurs-depending table's number of occurrences: §2023:14.9.50.4 GR7 c, the value of the data item
+    /// the DEPENDING phrase references "is evaluated as soon as the clause is encountered during the format validation stage" and "establishes, for
+    /// this and all subsequent stages of processing of the current VALIDATE statement, the number of occurrences". The receiver is a temporary of the
+    /// DEPENDING item's own description, so the move copies the value exactly and asks no validity question.</summary>
+    public static readonly ImplicitMovePhrase ValidateOccurrenceCount =
+        new("the evaluation of an OCCURS clause's DEPENDING phrase", "§2023:14.9.50.4 GR7c");
+
     /// <summary>The VALIDATE-STATUS clause's implicit MOVE at the VALIDATE statement's stage five: §2002:13.16.60.2 SR1, "Literal-1 or the data item
     /// referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of the entry as the receiving operand",
     /// and §2002:13.16.60.3 GR4, "an implicit MOVE statement in which literal-1 or the current content of the data item referenced by identifier-1 is the

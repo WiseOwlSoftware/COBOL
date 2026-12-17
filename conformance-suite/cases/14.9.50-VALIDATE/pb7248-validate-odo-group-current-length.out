@@ -1,0 +1,10 @@
+1 OUT1=[XYZ   ]
+2 OUT1=[ABC   ]
+3 OUT3=[XY    ] N3=5
+4 V4 default
+  EC-VALIDATE-RELATION
+5 V4 content
+6 OUT5=[XYZ   ]
+7 N5 invalid
+  EC-VALIDATE-FORMAT
+  OUT5=[XY    ]

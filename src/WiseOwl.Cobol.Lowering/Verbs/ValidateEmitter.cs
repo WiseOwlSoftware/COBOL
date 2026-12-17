@@ -156,13 +156,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         // is not met, and a condition stage one evaluates first may change the item), and every later stage reads what stage one held, whatever a
         // stage-two move or an activated function did to the DEPENDING item since. A table outside every loop is met at most once per stage and
         // holds one count; a table inside a loop is met once per occurrence of the loop and holds a list read back by a cursor, in walk order. A
-        // fixed count needs no hold, and with stage one the only stage none is needed.
+        // fixed count needs no hold, and with stage one the only stage none is needed. An occurs-depending table's count is the statement's own hold
+        // (ValidateLoop.Hold, which stage one fills where it meets the table), so the counts held here are the dynamic-capacity tables'.
         bool laterStages = distributes || runsContent || runsRelation;
         var counts = new Dictionary<ValidateLoop, (string Record, string? Cursor)>(ReferenceEqualityComparer.Instance);
         if (laterStages)
         {
             var outer = new HashSet<ValidateLoop>(v.Steps.SelectMany(step => step.Accept(TopLevelLoops.Instance)), ReferenceEqualityComparer.Instance);
-            foreach (var loop in v.Steps.SelectMany(step => step.Loops()).Where(l => l.Count is not AllCount.Fixed))
+            foreach (var loop in v.Steps.SelectMany(step => step.Loops()).Where(l => l.Count is AllCount.Capacity))
             {
                 string record = $"__vn{id}_{counts.Count}";
                 if (outer.Contains(loop))
@@ -207,6 +208,10 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         string? unsuccessful = raisesVarying ? end : null;
         _endReached = false;
         var plan = new StagePlan(counts, presence, (counters, occurrence) => EstablishCounters(counters, occurrence, unsuccessful), Refill, Mark);
+
+        // The number of occurrences of the occurs-depending table identifier-1 holds, held from the DEPENDING item as the statement begins, so every
+        // reference made before stage one meets the table reads a value the statement holds (§2023:14.9.50.4 GR7 c; BoundValidate.Counts).
+        if (v.Counts.Count > 0) w.Line(cond.StepsText(v.Counts).TrimEnd('\n'));
 
         // The default values the later stages read (§2002:13.16.16.3 GR2, GR3): one per element, whatever the occurrence, held in its temporary
         // ahead of stage one, which establishes it where GR1's circumstance holds (each reader asks that per occurrence).
@@ -619,6 +624,12 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         public bool Visit(ValidateLoop l)
         {
             var w = ctx.Writer;
+            // §2023:14.9.50.4 GR7c: the DEPENDING item is evaluated as soon as the format validation stage meets the table; the count every stage
+            // reads (l.Count) is that hold.
+            if (first && l.Hold.Count > 0) w.Line(cond.StepsText(l.Hold).TrimEnd('\n'));
+            // A loop the binder kept for its hold alone: no occurrence has a step, and no counter's expression activates a function.
+            if (l.Body.Count == 0 && l.Refills.Count == 0 && !l.Counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
+                return false;
             string i = LocalNames.Of(l.Var);
             string count = PlaceRenderer.OccurrenceCount(l.Count);
             if (plan.Counts.TryGetValue(l, out var held))
