@@ -166,6 +166,8 @@ src/WiseOwl.Cobol.Lowering/Verbs/SetNodes.cs
 src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs
 src/WiseOwl.Cobol.Lowering/Emit/CharacterOperands.cs
+src/WiseOwl.Cobol.Lowering/Verbs/InitializeEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitWrite
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitRewrite
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.AdvanceArg
