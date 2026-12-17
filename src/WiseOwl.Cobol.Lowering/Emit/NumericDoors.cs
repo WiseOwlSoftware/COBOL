@@ -49,8 +49,12 @@ internal static class NumericDoors
         EmitHole.TryExpression(name, out var node) && node.Type is not ByRefType ? Text($"({name})", ProfileType) : Text(name, ProfileType);
 
     /// <summary>The numeric profile of <paramref name="item"/>: the tree's own reference where the unit has one, else its name.</summary>
-    public static EmitExpr Profile(EmitContext? ctx, DataItem item) =>
-        ctx?.Tree is { } tree && tree.Places.TryProfile(item, out var profile) ? profile : Profile(item.ProfileName);
+    public static EmitExpr Profile(EmitContext? ctx, DataItem item) => Profile(ctx?.Tree, item);
+
+    /// <summary>The numeric profile of <paramref name="item"/>: <paramref name="tree"/>'s own reference (<see cref="PlaceTree.TryProfile"/>, the class that declares it) where
+    /// the unit has a tree that knows it, else its name.</summary>
+    public static EmitExpr Profile(TreeEmission? tree, DataItem item) =>
+        tree is not null && tree.Places.TryProfile(item, out var profile) ? profile : Profile(item.ProfileName);
 
     /// <summary>An index's 1-based occurrence number, the index field.</summary>
     public static EmitExpr Index(EmitContext ctx, string field)

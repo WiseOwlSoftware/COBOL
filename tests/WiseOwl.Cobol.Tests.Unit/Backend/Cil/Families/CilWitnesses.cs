@@ -1554,6 +1554,49 @@ internal static class CilWitnesses
         """), "§2023:14.9.21.4 GR1, §2023:13.18.35.4 GR5c, GR6, GR7b, §2023:13.18.41.4 GR2b, §2023:14.9.46.4 GR3b",
         "0000000000 0000000001\n0000000001\n0000000003\n0000000004\n0000000006 0000000001\n");
 
+    /// <summary>A report whose printable items take their values by SOURCE and SUM. A SOURCE identifier without ROUNDED is the sending operand of an implicit MOVE into the
+    /// printable item (§2023:13.18.53.4 GR1, GR3): NAM's characters fill PIC X(4) ("AB  ", then "CDEF"), and AMT edits into ZZ9.99- (12.50 as " 12.50 ", -3.25 as
+    /// "  3.25-": zero suppression and the trailing minus of §2023:13.18.40.5). The SUM counter adds AMT at each GENERATE of the detail (§2023:13.18.54.4 GR3, GR7c.1),
+    /// 12.50 + -3.25 = 9.25, and at TERMINATE's FINAL control footing it is moved into its printable item ZZZ9.99- (GR4) as "   9.25 ". Each line holds its items at
+    /// their columns, unprinted positions spaces; how a printed line is represented on the medium is the implementor's, and this implementation writes each line
+    /// through its last nonspace character, ended by a newline (the C# back end's form, which the CIL back ends match).</summary>
+    public static readonly CilWitnessProgram ReportSourceAndSum = new("rptsource", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. RPTSRC.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT PRT ASSIGN TO "rptsource.txt".
+        DATA DIVISION.
+        FILE SECTION.
+        FD  PRT REPORT IS R.
+        WORKING-STORAGE SECTION.
+        01  AMT PIC S9(3)V99 VALUE 12.50.
+        01  NAM PIC X(4) VALUE "AB".
+        REPORT SECTION.
+        RD  R CONTROL IS FINAL.
+        01  D1 TYPE DETAIL LINE PLUS 1.
+            05  COLUMN 1 PIC X(4) SOURCE NAM.
+            05  COLUMN 6 PIC ZZ9.99- SOURCE AMT.
+        01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+            05  COLUMN 6 PIC ZZZ9.99- SUM AMT.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            OPEN OUTPUT PRT.
+            INITIATE R.
+            GENERATE D1.
+            MOVE -3.25 TO AMT.
+            MOVE "CDEF" TO NAM.
+            GENERATE D1.
+            TERMINATE R.
+            CLOSE PRT.
+            DISPLAY "DONE".
+            STOP RUN.
+        """), "§2023:13.18.53.4 GR1, GR3, §2023:13.18.54.4 GR3, GR4, GR7c.1, §2023:13.18.40.5", "DONE\n")
+    {
+        Files = new Dictionary<string, string> { ["rptsource.txt"] = "AB    12.50\nCDEF   3.25-\n        9.25\n" },
+    };
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -1568,5 +1611,5 @@ internal static class CilWitnesses
          GoToDepending, PerformTimes, PerformVarying, PerformUntil, PerformTestAfter, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
          RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, CallForms, CallChecked, LinkageFormals,
-         SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving, ReportCounters];
+         SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum];
 }
