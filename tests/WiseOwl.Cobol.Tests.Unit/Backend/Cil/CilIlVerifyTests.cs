@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 /// </list>
 /// The census images (W1-5) are verified by the census, through <see cref="IlVerifier"/>.
 /// <para>A finding no known class explains is a defect of the writer or of the lowering and fails the test, whole and
-/// unfiltered. The two tagged classes (<see cref="IlVerifier.AddressOfInitOnly"/>, <see cref="IlVerifier.UnpinIdiom"/>) are
+/// unfiltered. The tagged classes (<see cref="IlVerifier.AddressOfInitOnly"/>, <see cref="IlVerifier.UnpinIdiom"/>, <see cref="IlVerifier.InlineArrayHelper"/>) are
 /// what the C# compiler's own image of the same program carries; <see cref="TheCSharpImage_CarriesOnlyTheTaggedClasses"/>
 /// holds the Roslyn images to that, so the classes are the reference's own and not an allowance for the CIL back ends.</para>
 /// </summary>

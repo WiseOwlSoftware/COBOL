@@ -84,6 +84,11 @@ src/WiseOwl.Cobol.Lowering/DataDivision/GroupVarMembers.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/LeafVectorMembers.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/StructScope.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructMembers.cs
+src/WiseOwl.Cobol.Lowering/DataDivision/OccurrenceRunEmit.cs
+src/WiseOwl.Cobol.Lowering/Verbs/TableHoldEmitter.cs#TableHoldEmitter.Emit
+src/WiseOwl.Cobol.Lowering/Verbs/TableHoldEmitter.cs#TableHoldEmitter.TryNodes
+src/WiseOwl.Cobol.Lowering/Verbs/TableHoldEmitter.cs#TableHoldEmitter.Walk
+src/WiseOwl.Cobol.Lowering/Roslyn/PositionRenderer.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumValue.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/BitImageCodec.cs
@@ -168,4 +173,10 @@ src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.Nodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/IntrinsicNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/IntrinsicBodies.cs
 src/WiseOwl.Cobol.Lowering/Emit/IntrinsicCarrierBodies.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/ReceiverContext.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs
+src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs
+src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs
+src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs

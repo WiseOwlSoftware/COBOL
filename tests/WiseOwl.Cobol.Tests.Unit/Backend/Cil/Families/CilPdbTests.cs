@@ -147,7 +147,7 @@ public sealed class CilPdbTests
         .GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => (OpCode)f.GetValue(null)!).ToDictionary(o => (ushort)o.Value);
 
     /// <summary>The program's dispatcher (<c>__Dispatch</c>): each instruction's offset and the string an <c>ldstr</c> loads,
-    /// and the targets of its one <c>switch</c>, one per paragraph.</summary>
+    /// and the targets of its paragraph <c>switch</c> (its first), one per paragraph.</summary>
     private static (List<(int Offset, string? String)> Instructions, int[] SwitchTargets) DispatcherCode(string dll)
     {
         using var pe = new PEReader(new MemoryStream(File.ReadAllBytes(dll)));
@@ -173,8 +173,9 @@ public sealed class CilPdbTests
                 case OperandType.InlineSwitch:
                     int count = BitConverter.ToInt32(il, pos);
                     int baseOffset = pos + 4 + 4 * count;
-                    Assert.Null(targets);   // the dispatcher has one switch
-                    targets = [.. Enumerable.Range(0, count).Select(i => baseOffset + BitConverter.ToInt32(il, pos + 4 + 4 * i))];
+                    // the dispatcher's own switch, over its paragraphs, is its first: it stands at the head, before any paragraph's code, so a later one is a statement's (GO TO DEPENDING ON's
+                    // selection, §2023:14.9.17.4 GR2)
+                    targets ??= [.. Enumerable.Range(0, count).Select(i => baseOffset + BitConverter.ToInt32(il, pos + 4 + 4 * i))];
                     pos = baseOffset;
                     break;
                 case OperandType.InlineString:

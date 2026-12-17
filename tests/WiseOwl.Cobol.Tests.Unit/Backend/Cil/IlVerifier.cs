@@ -24,7 +24,7 @@ internal sealed record IlFinding(string Text, string? Class)
 /// framework reference assemblies the compiler builds a program against, and <see cref="AssemblyPackager.RuntimePath"/>, the
 /// runtime it is deployed with), plus the image under test, so an assembly the program references resolves exactly as it did
 /// when it was compiled. The system module is <c>System.Runtime</c>, the reference identity every compile names.</para>
-/// <para>Nothing is filtered: every finding is returned, and a finding of one of the two classes the C# compiler's own
+/// <para>Nothing is filtered: every finding is returned, and a finding of one of the classes the C# compiler's own
 /// output carries is TAGGED (<see cref="IlFinding.Class"/>), so a test asserts the rest empty and still counts the tagged.</para>
 /// <para>ILVerify stops at a basic block that reported a finding: it verifies the rest of that block but never the blocks reached
 /// only through it (<c>ILImporter.PropagateControlFlow</c> returns while the block's error count is non-zero). A tagged site
@@ -38,7 +38,7 @@ internal static class IlVerifier
     /// <summary>The system module of the reference set: the facade that defines <c>System.Object</c> in a reference pack.</summary>
     private const string SystemModule = "System.Runtime";
 
-    /// <summary>The two classes of finding that are the C# compiler's own idiom, so the Roslyn image of the same program
+    /// <summary>The classes of finding that are the C# compiler's own idiom, so the Roslyn image of the same program
     /// carries them too (<c>CilIlVerifyTests.TheCSharpImage_CarriesOnlyTheTaggedClasses</c> proves it). A finding is tagged only
     /// when it falls on a site <see cref="IlIdioms"/> located by its exact shape:
     /// <list type="bullet">
@@ -48,8 +48,11 @@ internal static class IlVerifier
     /// constructor or an <c>init</c> accessor, <c>ldobj</c>,
     /// <c>ldfld</c>), never written through.</item>
     /// <item><see cref="UnpinIdiom"/>: <c>ldc.i4 0; conv.u; stloc</c> into a pinned by-ref local, how a <c>fixed</c> ends.</item>
+    /// <item><see cref="InlineArrayHelper"/>: a finding inside the C# compiler's own <c>&lt;PrivateImplementationDetails&gt;::InlineArray*</c> helpers, which it synthesizes for a
+    /// span collection expression of computed elements (an <c>InlineArrayN&lt;T&gt;</c> on the stack read through <c>Unsafe.As</c> and <c>MemoryMarshal.CreateReadOnlySpan</c>, which
+    /// ECMA-335 III.1.8 cannot verify). The CIL back ends build such a span from an array (<c>IlBodyPrinter.Visit(SpanInit)</c>) and synthesize no helper.</item>
     /// </list></summary>
-    public const string AddressOfInitOnly = "address-of-initonly", UnpinIdiom = "unpin-idiom";
+    public const string AddressOfInitOnly = "address-of-initonly", UnpinIdiom = "unpin-idiom", InlineArrayHelper = "inline-array-helper";
 
     private static readonly Lazy<ImmutableDictionary<string, string>> s_referenceSet = new(BuildReferenceSet);
 
@@ -104,10 +107,20 @@ internal static class IlVerifier
             string? cls = r.Method.IsNil || offset is not int at ? null
                 : r.Code == VerifierError.InitOnly && sites.Idioms.Contains(new IlIdiomSite(r.Method, at, AddressOfInitOnly)) ? AddressOfInitOnly
                 : r.Code == VerifierError.StackUnexpected && sites.Idioms.Contains(new IlIdiomSite(r.Method, at, UnpinIdiom)) ? UnpinIdiom
+                : IsInlineArrayHelper(reader, r.Method) ? InlineArrayHelper
                 : null;
             findings.Add(new Located(new IlFinding($"{Where(reader, r)}: {r.Code}: {r.Message}{Arguments(r)}", cls), r.Method, offset, r.Code));
         }
         return findings;
+    }
+
+    /// <summary>Whether <paramref name="handle"/> is one of the C# compiler's inline-array helpers (<see cref="InlineArrayHelper"/>): a method named <c>InlineArray…</c> of the
+    /// module's <c>&lt;PrivateImplementationDetails&gt;</c> type, which only the compiler can declare (its name is no C# identifier).</summary>
+    private static bool IsInlineArrayHelper(MetadataReader reader, MethodDefinitionHandle handle)
+    {
+        MethodDefinition method = reader.GetMethodDefinition(handle);
+        TypeDefinition type = reader.GetTypeDefinition(method.GetDeclaringType());
+        return reader.StringComparer.Equals(type.Name, "<PrivateImplementationDetails>") && reader.GetString(method.Name).StartsWith("InlineArray", StringComparison.Ordinal);
     }
 
     /// <summary>The verifier's named arguments (the offending IL offset, the expected and found types), which its message
