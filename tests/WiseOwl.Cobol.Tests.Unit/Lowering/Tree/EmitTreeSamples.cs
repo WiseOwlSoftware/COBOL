@@ -106,7 +106,7 @@ internal static class EmitTreeSamples
 
     /// <summary>A type declaration, empty lists by default.</summary>
     public static TypeDecl TypeOf(EmitBuilder b, string name, TypeDeclKind kind = TypeDeclKind.SealedClass, Visibility visibility = Visibility.Public,
-        ImmutableArray<RuntimeType> interfaces = default, ImmutableArray<ConstDecl> constants = default, ImmutableArray<FieldDecl> fields = default,
+        ImmutableArray<EmitType> interfaces = default, ImmutableArray<ConstDecl> constants = default, ImmutableArray<FieldDecl> fields = default,
         ImmutableArray<MethodDecl> methods = default, ImmutableArray<PropertyDecl> properties = default, ImmutableArray<TypeDecl> nested = default,
         ImmutableArray<AttributeUse> attributes = default, ImmutableArray<ConstructorDecl> constructors = default) =>
         b.Stamp(new TypeDecl(name, kind, visibility, OrEmpty(interfaces),
