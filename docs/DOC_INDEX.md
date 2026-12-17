@@ -2,8 +2,7 @@
 
 > **The work register is `kb/Work/`.** `python scripts/spec/work.py next` ranks the open notes by what each does to a user's program (`blocked`, `unharmed`, `analyses`, `landed` and `upstream` are its other views); `docs/REARCHITECTURE_PLAN.md` §0 holds live state.
 
-> **How a change lands.** Gate it at the branch head with `pwsh scripts/build-local.ps1 -Priority BelowNormal`; after a
-> GREEN gate, `python scripts/buildgraph.py publish` lets the merge group skip Windows targets already passed. Push the
+> **How a change lands.** Check it at the branch head with `pwsh scripts/build-local.ps1 -Priority BelowNormal`. Push the
 > branch, `gh pr create`, `gh pr merge <n> --auto`: GitHub's merge queue runs CI (`ci-gate`) on the merged tree and lands
 > it. Design: `docs/rearchitecture/DESIGN-test-build-ci.md`. The skills under `.claude/skills/` (`session-start`, `gate`,
 > `spec-lookup`, `new-construct`, `review`, `architecture-review`, `land-a-fix`) and the agent roles under

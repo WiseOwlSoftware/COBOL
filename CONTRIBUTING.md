@@ -75,9 +75,8 @@ git config merge.renormalize true
 A checkout made before the rule is still CRLF on disk: `python scripts/line_endings.py --fix` rewrites it once and
 re-states the index entries the rewrite made stale, so `git status` reads the tree clean afterwards.
 
-`scripts/build-local.ps1` (or `bash scripts/build-local.sh`) builds the solution and runs the tests of every test
-target (`scripts/build_targets.json`) whose inputs changed; its last line, `=== BUILD-LOCAL GATE: `, reads `GREEN` when
-every test ran and passed. CI runs Windows and Linux for every pull request, and `main` merges only on a passing
+`scripts/build-local.ps1` (or `bash scripts/build-local.sh`) builds the solution, runs the Unit and Conformance tests,
+the doc audits and the work-register check; its last line, `=== BUILD-LOCAL: `, reads `GREEN` when every step passed. CI runs Windows and Linux for every pull request, and `main` merges only on a passing
 `ci-gate` check.
 
 ## Questions
