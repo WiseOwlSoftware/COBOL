@@ -50,7 +50,7 @@ internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(
 /// rule every converted family asks (<c>PlaceIdentification.SenderFirst</c>).</para>
 /// <para><b>MOVE CORRESPONDING.</b> Each pair is an elementary MOVE (§2023:14.9.25.4 GR11), so it is <see cref="AlphanumericMove"/>'s, <see cref="NumericMove"/>'s or this
 /// class's store as the pair's kind decides; what CORRESPONDING adds is the identification of each group operand once at the start of the statement (§2023:14.7.6 GR6), a
-/// <c>ref</c> local over the group (<see cref="TryAnchor"/>), declared to <see cref="PlaceTree"/> so the pairs' places, which are rooted at it, build.</para>
+/// <c>ref</c> local over the group (<see cref="Anchor"/>), declared to <see cref="PlaceTree"/> so the pairs' places, which are rooted at it, build.</para>
 /// <para>Every other shape keeps <see cref="MoveEmitter"/>'s and <see cref="CorrespondingEmitter"/>'s text, and kb/Work PB6873 states why for each and names the note that
 /// owns it: a refusal is the unconverted path and never another meaning.</para>
 /// </summary>
@@ -203,20 +203,35 @@ internal static class GroupMove
         return statement is not null;
     }
 
-    /// <summary>The <c>ref</c> local a MOVE, ADD or SUBTRACT CORRESPONDING anchors a member-path group operand in at the start of the statement (§2023:14.7.6 GR6: the group
-    /// operands' identification is done once, before the first pair), declared to <see cref="PlaceTree"/> so every pair place rooted at it builds; false for a hoist this
-    /// class does not build (a view group's window offset, a place with no tree), which keeps its text and whose pairs keep theirs.</summary>
-    public static bool TryAnchor(EmitContext ctx, CorrespondingHoist hoist, [NotNullWhen(true)] out EmitStmt? statement)
+    /// <summary>The local a MOVE, ADD or SUBTRACT CORRESPONDING anchors a group operand in at the start of the statement (§2023:14.7.6 GR6: the group operands' identification is
+    /// done once, before the first pair), declared to <see cref="PlaceTree"/> so every pair place rooted at it builds: a group reached by a path, a <c>ref</c> local to its storage;
+    /// a REDEFINES view group, a <c>long</c> local of its window's offset.</summary>
+    public static EmitStmt Anchor(EmitContext ctx, CorrespondingHoist hoist)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree || hoist.RefGroup is not MemberPlace { Path: var path }) return false;
+        var tree = ctx.RequiredTree("GroupMove");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Move);
-        if (!PlaceTree.TryBuild(() => tree.Places.PathPlace(path, AccessDir.Sending), out var place)) return false;
-        var local = b.NewLocal(LocalNames.Of(hoist.Local), new ByRefType(place.Type, EmitRefKind.Ref));
-        tree.Places.Declare(hoist.Local, local);
-        statement = b.LocalDecl(local, b.AddressOf(place));
-        return true;
+        string name = LocalNames.Of(hoist.Local);
+        switch (hoist)
+        {
+            case { RefGroup: MemberPlace or DynTablePlace }:
+            {
+                var path = hoist.RefGroup is MemberPlace m ? m.Path : ((DynTablePlace)hoist.RefGroup).Path;
+                var place = tree.Places.PathPlace(path, AccessDir.Sending);
+                var local = b.NewLocal(name, new ByRefType(place.Type, EmitRefKind.Ref));
+                tree.Places.Declare(hoist.Local, local);
+                return b.LocalDecl(local, b.AddressOf(place));
+            }
+            case { ViewOffset: { } offset }:
+            {
+                var local = b.NewLocal(name, new PrimitiveType(Primitive.Int64));
+                var value = tree.Places.LongOf(tree.Places.PositionOf(offset));
+                tree.Places.Declare(hoist.Local, local);
+                return b.LocalDecl(local, value);
+            }
+            default:
+                throw new InvalidOperationException($"CorrespondingHoist '{name}' anchors a {hoist.RefGroup?.GetType().Name ?? "nothing"}: a hoist is a group reached by a path or a view's offset by construction");
+        }
     }
 
     // ── the arms ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
