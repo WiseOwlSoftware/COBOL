@@ -110,7 +110,7 @@ internal readonly struct IntrinsicNodes(EmitBuilder b)
     {
         var parameters = method.ParameterTypes;
         int fixedCount = method.IsParams ? parameters.Length - 1 : parameters.Length;
-        bool expanded = method.IsParams && (positional.Length != parameters.Length || !EmitTypeText.Same(positional[^1].Type, parameters[^1]));
+        bool expanded = method.IsParams && (positional.Length != parameters.Length || Convert(positional[^1], parameters[^1]) is null);
         if (!expanded && positional.Length > parameters.Length) return null;
         if (expanded && positional.Length < fixedCount) return null;
         if (expanded && named.Length != 0) return null;
@@ -189,7 +189,7 @@ internal readonly struct IntrinsicNodes(EmitBuilder b)
             case GenericInstance { Definition: RuntimeType { Type.Name: "Nullable`1" }, Args: [var inner] } when EmitTypeText.Same(argument.Type, inner):
                 return (b.New(RuntimeRefs.Nullable_1.New.On(inner), argument), 1);
             case GenericInstance { Definition: RuntimeType { Type.Name: "ReadOnlySpan`1" }, Args: [var spanElement] } when argument.Type is ArrayType array && EmitTypeText.Same(array.Element, spanElement):
-                return (b.Convert(argument, parameter, ConversionKind.UserDefined, false, RuntimeRefs.ReadOnlySpan_1.op_Implicit), 1);
+                return (b.Convert(argument, parameter, ConversionKind.UserDefined, false, RuntimeRefs.ReadOnlySpan_1.op_Implicit.On(spanElement)), 1);
             default:
                 return null;
         }

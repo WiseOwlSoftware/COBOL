@@ -36,6 +36,9 @@ internal sealed partial class IntrinsicRenderer
 
     private static EmitExpr Body(string method, params EmitExpr[] arguments) => N.Body(method, arguments);
 
+    /// <summary>A body call of the helpers the renderer wrote as plain text and never folded (the integer intakes, the domain screens): folded only as a part of the call that holds them, as the text twin did.</summary>
+    private static EmitExpr Plain(string method, params EmitExpr[] arguments) => N.StaticUnfolded("CobolIntrinsics", method, arguments);
+
     private static EmitExpr BodyN(string method, EmitExpr[] arguments, params IEnumerable<Named>[] named) => N.BodyNamed(method, arguments, [.. named.SelectMany(n => n)]);
 
     private static EmitExpr DateB(string method, params EmitExpr[] arguments) => N.Date(method, arguments);
@@ -95,7 +98,7 @@ internal sealed partial class IntrinsicRenderer
         IntrinsicArgumentRules.NeedsRunTimeIntegerCheck(ic.Args[i], ic.Arithmetic) ? (ic.Sig.Name, i + 1) : null;
 
     private static EmitExpr Checked(string body, EmitExpr value, int? scale, (string Function, int Argument) site) =>
-        scale is { } s ? Body(body, value, Int(s), Txt(site.Function), Int(site.Argument)) : Body(body, value, Txt(site.Function), Int(site.Argument));
+        scale is { } s ? Plain(body, value, Int(s), Txt(site.Function), Int(site.Argument)) : Plain(body, value, Txt(site.Function), Int(site.Argument));
 
     /// <summary>⛔ THE ONE INTEGER INTAKE OF AN ARGUMENT (§2023:15.3 type 6 and its siblings), on the operand's own carrier: the binary64, the SDIDI or the scaled integer, narrowed
     /// to a <c>long</c> (<paramref name="wide"/> false, <c>IntegerArg</c>) or kept on the <c>Int128</c> carrier (<paramref name="wide"/> true). <paramref name="site"/> adds the run-time
@@ -106,13 +109,13 @@ internal sealed partial class IntrinsicRenderer
         switch (a.Carrier)
         {
             case NumXCarrier.Binary64:
-                return Body(wide ? IntrinsicBody.IntegerArgWideReal : IntrinsicBody.IntegerArgReal, site is { } r ? Checked(IntrinsicBody.CheckedIntegerArgumentReal, a.Node, null, r) : a.Node);
+                return Plain(wide ? IntrinsicBody.IntegerArgWideReal : IntrinsicBody.IntegerArgReal, site is { } r ? Checked(IntrinsicBody.CheckedIntegerArgumentReal, a.Node, null, r) : a.Node);
             case NumXCarrier.Sdidi:
-                return Body(wide ? IntrinsicBody.IntegerArgWideDec : IntrinsicBody.IntegerArgDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, a.Node, null, d) : a.Node);
+                return Plain(wide ? IntrinsicBody.IntegerArgWideDec : IntrinsicBody.IntegerArgDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, a.Node, null, d) : a.Node);
             case NumXCarrier.Scaled:
                 EmitExpr value = site is { } s && a.Scale != 0 ? Checked(IntrinsicBody.CheckedIntegerArgumentScaled, a.Node, a.Scale, s) : a.Node;
-                if (a.Scale != 0) return Body(wide ? IntrinsicBody.IntegerArgWideScaled : IntrinsicBody.IntegerArgScaled, value, Int(a.Scale));
-                return wide ? value : Body(IntrinsicBody.IntegerArg, value);
+                if (a.Scale != 0) return Plain(wide ? IntrinsicBody.IntegerArgWideScaled : IntrinsicBody.IntegerArgScaled, value, Int(a.Scale));
+                return wide ? value : Plain(IntrinsicBody.IntegerArg, value);
             default:
                 throw new InvalidOperationException($"unsigned-wide operand survived the Widen funnel ({a.Carrier})");
         }
@@ -130,16 +133,16 @@ internal sealed partial class IntrinsicRenderer
 
     /// <summary>The screen over an operand on its own carrier, returning the binary64 the body computes on (<c>DomainScaled</c> / <c>DomainDec</c> / <c>DomainReal</c>).</summary>
     private EmitExpr DomainScreen(BoundIntrinsicCall ic, NumX x) =>
-        x.Dec ? Body(IntrinsicBody.DomainDec, [x.Node, .. DomainTail(ic)])
-        : x.Real || x.U ? Body(IntrinsicBody.DomainReal, [NumericRenderer.RealOf(x), .. DomainTail(ic)])
-        : Body(IntrinsicBody.DomainScaled, [x.Node, Int(x.Scale), .. DomainTail(ic)]);
+        x.Dec ? Plain(IntrinsicBody.DomainDec, [x.Node, .. DomainTail(ic)])
+        : x.Real || x.U ? Plain(IntrinsicBody.DomainReal, [NumericRenderer.RealOf(x), .. DomainTail(ic)])
+        : Plain(IntrinsicBody.DomainScaled, [x.Node, Int(x.Scale), .. DomainTail(ic)]);
 
     /// <summary>The same screen over an SDIDI operand whose body takes the carrier unnarrowed (<c>DomainDecAdmitted</c>).</summary>
     private EmitExpr DomainDecAdmitted(BoundIntrinsicCall ic, NumX dec) =>
-        dec.Dec ? Body(IntrinsicBody.DomainDecAdmitted, [dec.Node, .. DomainTail(ic)]) : throw new InvalidOperationException("DomainArgAdmitted screens an SDIDI operand only");
+        dec.Dec ? Plain(IntrinsicBody.DomainDecAdmitted, [dec.Node, .. DomainTail(ic)]) : throw new InvalidOperationException("DomainArgAdmitted screens an SDIDI operand only");
 
     /// <summary>The same screen over an exact wide operand (<c>DomainWideAdmitted</c>).</summary>
-    private EmitExpr DomainWideAdmitted(BoundIntrinsicCall ic, NumX x) => Body(IntrinsicBody.DomainWideAdmitted, [x.Node, Int(x.Scale), .. DomainTail(ic)]);
+    private EmitExpr DomainWideAdmitted(BoundIntrinsicCall ic, NumX x) => Plain(IntrinsicBody.DomainWideAdmitted, [x.Node, Int(x.Scale), .. DomainTail(ic)]);
 
     // ── the arithmetic a decimal body evaluates in ─────────────────────────────────────────────────────────────────────────────
 

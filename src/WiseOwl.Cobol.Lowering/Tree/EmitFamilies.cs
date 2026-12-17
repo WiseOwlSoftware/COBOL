@@ -159,7 +159,8 @@ public static class EmitFamilies
         Row(EmitFamily.BinderResidue, "a statement the binder refused or deferred", [typeof(BoundUnsupported), typeof(BoundDeferredToExpansion), typeof(BoundRejected)]),
 
         Unit(EmitFamily.Conditions, "conditions", S("Emit/ConditionRenderer.cs")),
-        Unit(EmitFamily.IntrinsicFunctions, "intrinsic functions", S("Emit/IntrinsicRenderer.cs"), S("Emit/IntrinsicCarrierBodies.cs")),
+        Unit(EmitFamily.IntrinsicFunctions, "intrinsic functions", S("Emit/IntrinsicRenderer.cs"), S("Emit/IntrinsicRenderer.Nodes.cs"), S("Emit/IntrinsicNodes.cs"),
+            S("Emit/IntrinsicBodies.cs"), S("Emit/IntrinsicCarrierBodies.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.PlaceAccess, "data place access",
             S("Roslyn/PlaceRenderer.cs"), S("Roslyn/ReceiverContext.cs"), S("Roslyn/PlaceIdentification.cs"), S("Emit/OperandText.cs"), S("Emit/SendingRef.cs"),
             S("Verbs/ReceivingStore.cs")),

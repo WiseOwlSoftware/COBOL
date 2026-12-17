@@ -821,16 +821,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    /// <summary>B10 (kb/Work PB6912): a span of constants holds constants of its element type, a primitive integral type.</summary>
+    /// <summary>A collection expression read as a span: each element is a value of the element type (B10, kb/Work PB6912: constants of a primitive integral type in the published record's layout
+    /// arguments, whose elements the C# compiler keeps in static data; any value of the element type where the elements are computed, the intrinsic functions' variadic lists, which it keeps on the stack).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(SpanInit n)
     {
-        if (n.Element is not PrimitiveType { Kind: Primitive.Int32 or Primitive.Int64 or Primitive.Byte or Primitive.Char })
-            Report(n, $"B10: a span of constants of {T(n.Element)}, which is no primitive integral type");
-        foreach (var element in n.Elements)
-        {
-            if (element is not Constant) Report(element, "B10: a span element is no constant");
-            Same(element, TargetValue(element), n.Element, "B10: a span element");
-        }
+        foreach (var element in n.Elements) Same(element, TargetValue(element), n.Element, "B10: a span element");
         return n.Type;
     }
 
@@ -899,8 +894,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             {
                 ModuleMethod(n, user);
                 if (!user.IsStatic || user.ParameterTypes.Length != 1) Report(n, $"'{user.Name}' is no conversion operator (static, one parameter)");
-                else Same(n, from, user.ParameterTypes[0], $"the operand of '{user.Name}'");
-                Same(n, user.ReturnType, n.To, $"the result of '{user.Name}'");
+                else Same(n, from, EmitTypeText.Substitute(user.ParameterTypes[0], EmitTypeText.ArgumentsOf(user.DeclaringType), []), $"the operand of '{user.Name}'");
+                Same(n, EmitTypeText.Substitute(user.ReturnType, EmitTypeText.ArgumentsOf(user.DeclaringType), []), n.To, $"the result of '{user.Name}'");
                 if (n.Implicit && user.Name == "op_Explicit") Report(n, $"B2: an implicit conversion to {T(n.To)} names the explicit operator '{user.Name}', which C# applies only to a cast (CS0266)");
             }
         }

@@ -781,6 +781,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     private NumX RenderFloat(BoundIntrinsicCall ic, string method)
     {
         EmitExpr call = FloatBody(ic, method);
+        // SIGN's binary64 twin returns the integer -1, 0 or +1 (§2023:15.81.4); it joins the binary64 lane by C#'s implicit long-to-double widening.
+        if (call.Type is PrimitiveType { Kind: Primitive.Int64 }) call = B.Convert(call, NumNodes.Dbl, ConversionKind.NumericWiden);
         // ⛔ THE KIND OF THE BINARY64 IS ASKED ONCE, BY THE RULE THE BIND-TIME PREDICTION ASKS TOO: an engine
         // APPROXIMATION (the floating-math family, or a function of approximations only) lands by its shortest round-trip decimal;
         // a value derived from a float ITEM's content (ABS, MAX, FRACTION-PART, SUM ... of it) lands by its exact binary value, as
@@ -931,7 +933,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // and `MOVE F` take: ABS (DN) of -2.5E+40 stores 73792 in its low five digits, not the 00000 of its 17-digit shortest decimal.
         if (!value.Approximate)
             return new NumX(K.FloatToScaled(value.Node, value.Approximate, landing.Scale, landing.Mode, num.CheckedLanding), landing.Scale);
-        return new NumX(K.FromDouble(result, landing.Scale, landing.Mode, num.CheckedFlagNode), landing.Scale);
+        return new NumX(Body(IntrinsicBody.FromDouble, result, Int(landing.Scale), K.Mode(landing.Mode), num.CheckedFlagNode), landing.Scale);
     }
 
     // ── Argument rendering (the ONE NumericRenderer for every numeric-kind argument) ────────────────────────
@@ -1124,14 +1126,14 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             if (x.Wide)
             {
                 EmitExpr wide = site is { } w ? Checked(IntrinsicBody.CheckedIntegerArgumentWide, x.Node, x.Scale, w) : x.Node;
-                return new NumX(Body(IntrinsicBody.IntegerArgWide, wide, Int(x.Scale)), 0, Wide: true,
+                return new NumX(Plain(IntrinsicBody.IntegerArgWide, wide, Int(x.Scale)), 0, Wide: true,
                     Digits: x.Scale > 0 ? Math.Max(1, x.Digits - x.Scale) : x.Digits - x.Scale);
             }
             if (x.Exact)
-                return new NumX(Body(IntrinsicBody.IntegerArgExact, site is { } e ? Checked(IntrinsicBody.CheckedIntegerArgumentExact, x.Node, null, e) : x.Node), 0,
+                return new NumX(Plain(IntrinsicBody.IntegerArgExact, site is { } e ? Checked(IntrinsicBody.CheckedIntegerArgumentExact, x.Node, null, e) : x.Node), 0,
                     Exact: true, Precision: 0);
             return x.Dec
-                ? x with { Node = Body(IntrinsicBody.IntegerArgUnboundedDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node), WithPrecision = null }
+                ? x with { Node = Plain(IntrinsicBody.IntegerArgUnboundedDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node), WithPrecision = null }
                 : new NumX(IntegerIntake(x, wide: true, site), 0);
         }
     }
@@ -1194,8 +1196,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i));
         var site = UndecidedIntegerSite(ic, i);
-        return x.Real ? Body(IntrinsicBody.IntegerArgSaturatingReal, site is { } r ? Checked(IntrinsicBody.CheckedIntegerArgumentReal, x.Node, null, r) : x.Node)
-            : x.Dec ? Body(IntrinsicBody.IntegerArgSaturatingDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node)
+        return x.Real ? Plain(IntrinsicBody.IntegerArgSaturatingReal, site is { } r ? Checked(IntrinsicBody.CheckedIntegerArgumentReal, x.Node, null, r) : x.Node)
+            : x.Dec ? Plain(IntrinsicBody.IntegerArgSaturatingDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node)
             : IntegerIntake(x, wide: true, site);
     }
 
@@ -1746,7 +1748,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         var xs = Operands(ic).ToList();
         int s = xs.Count == 0 ? 0 : xs.Max(x => x.Scale);
         EmitExpr vals = ArgArray(ic, 0, NumNodes.Wide128, a => { var x = num.AsNum(a, NumericArgument); return NumericRenderer.AlignNode(x, x.Scale); })
-                        ?? ArrayOfItems(NumNodes.Wide128, xs.Select(x => K.W(NumericRenderer.AlignNode(x, x.Scale))));
+                        ?? B.SpanInit(NumNodes.Wide128, [.. xs.Select(x => K.W(NumericRenderer.AlignNode(x, x.Scale)))]);
         EmitExpr scales = ArgArray(ic, 0, NumNodes.Int, a => Int(num.AsNum(a, NumericArgument).Scale)) ?? IntSpan(xs.Select(x => x.Scale));
         return (vals, scales, s);
     }

@@ -18,29 +18,10 @@ internal sealed partial class NumericRenderer
     private static EmitExpr Typed(string text, EmitType type) => NumericDoors.Text(text, type);
     private static readonly PrimitiveType StringType = new(Primitive.String);
 
-    /// <summary>The decimal engine's mode as its text spelling (<see cref="IntermediateModeNode"/>'s).</summary>
+    /// <summary>The decimal engine's mode as its text spelling (<see cref="IntermediateModeNode"/>'s), for the condition renderers still written as text.</summary>
     internal string IntermediateMode => $"CobolRounding.{IntermediateRoundingOf(ctx.CurrentOptions)}";
 
-    /// <summary>The arithmetic an intrinsic function's decimal body evaluates its equivalent arithmetic expression in: the standard
-    /// intermediate data item under ARITHMETIC IS STANDARD (§2002:8.8.1.3; the returned value "shall equal the value of the
-    /// equivalent arithmetic expression", §2002:15.3.1), else the SDIDI, each operation at <see cref="IntermediateMode"/>. The 2014
-    /// rounding of an INTEGER argument inside those expressions (MOD's, INTEGER-PART's) is the one
-    /// <see cref="IntrinsicCarrierRules.RoundsStandardArgument"/> gives a written INTEGER argument.</summary>
-    internal string DecArithmetic => RuntimeApi.DecArithmeticOf(IntermediateMode, StandardIntermediate,
-        StandardIntermediate && IntrinsicCarrierRules.RoundsStandardArgument("INTEGER", ctx.Data.DialectLevel) ? $"CobolRounding.{SidiRoundingOf}" : null);
-
-    /// <summary><see cref="CheckedFlagNode"/> as the trailing argument text.</summary>
-    internal string CheckedFlag
-    {
-        get
-        {
-            using var scope = Numeric();
-            return _rcv.Receiverless && ecState.ComposeSizeChecking.Over(false) ? $", checkedLanding: {EmitHole.Text(CheckedFlagNode)}"
-        : CheckedLanding ? ", checkedLanding: true" : "";
-        }
-    }
-
-    /// <summary><see cref="SidiRoundedNode"/> over the text of an SDIDI value.</summary>
+    /// <summary><see cref="SidiRoundedNode"/> over the text of an SDIDI value, for the condition renderers still written as text.</summary>
     internal string SidiRounded(NumX x, string dec)
     {
         using var scope = Numeric();
@@ -49,9 +30,7 @@ internal sealed partial class NumericRenderer
     }
 
     public string DecOperand(NumX x) => EmitHole.Text(DecOperandNode(x));
-    internal string ExactOperand(NumX x) => EmitHole.Text(ExactOperandNode(x));
     public string? CompareWide(NumX l, NumX r) => CompareWideNode(l, r) is { } compare ? EmitHole.Text(compare) : null;
-    internal static string WideAligned(NumX x, int scale) => EmitHole.Text(WideAlignedNode(x, scale));
     public static string Align(NumX x, int toScale, CobolRounding mode = CobolRounding.Truncation) => EmitHole.Text(AlignNode(x, toScale, mode));
     public static string AlignRoundedUp(NumX x) => EmitHole.Text(AlignRoundedUpNode(x));
     public string ExitStatus(TerminationStatus st) => EmitHole.Text(ExitStatusNode(st));
