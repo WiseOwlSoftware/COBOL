@@ -240,8 +240,10 @@ serves it, and nothing in a compile reads a reflection object or looks a member 
   type. D3 (below) holds it to what the emitters really emit.
 - **`Compiler.SourceGen`'s `RuntimeMembersGenerator` emits `WiseOwl.Cobol.Backend.Cil.Catalog.RuntimeMembers`.** It reads
   the marked symbols from the referenced runtime assembly and the base-library members from
-  `Backend.Cil/Catalog/base-library.members.txt` (one canonical signature a line; `type ` names a type), which it resolves
-  against the compilation's reference assemblies, so a line naming a member no reference defines is a build error.
+  the one manifest `Lowering/Tree/base-library.members.txt` (one canonical signature a line, exactly as `CatalogSignature`
+  writes it, a value type's declaring type marked `~`; `type ` names a type), which it resolves against the compilation's
+  reference assemblies, so a line naming a member no reference defines, or naming one in another spelling, is a build error.
+  The Lowering reads the same file into `RuntimeRefs`, so the tree and the IL printers name one list.
   Each entry is `MemberEntry(Signature, Parameters)` or `TypeEntry(Signature)`: the **canonical signature text** and the
   parameters' names and defaults. `RuntimeMembers.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding`,
   `RuntimeMembers.Types.Int128` and `RuntimeMembers.AllMembers` are generated names; a runtime member that is renamed or

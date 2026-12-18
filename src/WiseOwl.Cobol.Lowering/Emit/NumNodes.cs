@@ -388,7 +388,7 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr IntegerToDouble(EmitExpr integer) => integer.Type switch
     {
         PrimitiveType { Kind: Primitive.Int128 } => b.Convert(integer, Dbl, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_Double),
-        PrimitiveType { Kind: Primitive.UInt128 } => b.Convert(integer, Dbl, ConversionKind.UserDefined, false, RuntimeRefs.UInt128.op_Explicit),
+        PrimitiveType { Kind: Primitive.UInt128 } => b.Convert(integer, Dbl, ConversionKind.UserDefined, false, RuntimeRefs.UInt128.op_Explicit_UInt128),
         PrimitiveType { Kind: Primitive.Int64 or Primitive.UInt64 or Primitive.Int32 } => b.Convert(integer, Dbl, ConversionKind.NumericWiden),
         _ => throw new InvalidOperationException($"an integer carrier is a long, a ulong, an int, an Int128 or a UInt128, not {EmitTypeText.Format(integer.Type)}"),
     };
