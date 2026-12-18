@@ -28,7 +28,9 @@ DOC = (
     "## 8. Derivations\n\n| Rule | Arm | Names | Argument | Signed | Refuted |\n|---|---|---|---|---|---|\n"
     "| DRV-GR-1-1 | undefined-A.2 | A.2 item 4 | because | owner: 2026-09-03 | — |\n\n"
     "## 10. Annex B.1 of 2002\n\n| B.1 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
-    "| 2002-DOC-B.1-1 | **el** | `DOC-A.1-1`; `DOC-A.1-82` | shared | — |\n| 2002-DOC-B.1-2 | **e2** | — | own | `T` |\n")
+    "| 2002-DOC-B.1-1 | **el** | `DOC-A.1-1`; `DOC-A.1-82` | shared | — |\n| 2002-DOC-B.1-2 | **e2** | — | own | `T` |\n\n"
+    "## 11. Annex B.3 of 2002\n\n| B.3 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
+    "| 2002-DOC-B.3-12 | e | `28–30` | shared | — |\n")
 
 
 def case_00_a_section_runs_to_the_next_heading_of_its_level_or_shallower(expect):
@@ -81,8 +83,10 @@ def case_03_the_register_sections_read_as_the_audits_need_them(expect):
     expect.equal("section 8 is not section 7's rows", [r.key for r in conf.derivation_rows("8")], ["DRV-GR-1-1"])
     expect.equal("a derivation row's cells by name", conf.derivation_rows("8")[0].refuter, "—")
     expect.equal("section 10's rows by key, each with the §7 keys its Shares cell names (none for —)",
-                 [(r.key, r.shared_keys(), r.determination) for r in conf.b1_2002_rows()],
+                 [(r.key, r.shared_keys(), r.determination) for r in conf.annex_rows(cs.OLDER_ANNEXES[0])],
                  [("2002-DOC-B.1-1", ["DOC-A.1-1", "DOC-A.1-82"], "shared"), ("2002-DOC-B.1-2", [], "own")])
+    expect.equal("section 11's rows are not section 10's, and a range key is shared whole",
+                 [(r.key, r.shared_keys()) for r in conf.annex_rows(cs.OLDER_ANNEXES[1])], [("2002-DOC-B.3-12", ["28–30"])])
     dup = cs.parse(DOC.replace("DOC-A.1-82", "DOC-A.1-1"))
     try:
         dup.a1_determinations()
@@ -112,7 +116,11 @@ def case_05_the_live_document_parses_to_the_populations_the_readers_rely_on(expe
     expect("section 7 holds more than 200 rows, every key unique", len(conf.a1_determinations()) > 200, str(len(conf.a1_determinations())))
     expect("section 8 holds derivations, each keyed DRV-", conf.derivation_rows("8") != [] and all(r.key.startswith("DRV-") for r in conf.derivation_rows("8")))
     expect("section 10 holds 2002 Annex B.1 rows, each keyed 2002-DOC-B.1-",
-           conf.b1_2002_rows() != [] and all(r.key.startswith("2002-DOC-B.1-") for r in conf.b1_2002_rows()))
+           conf.annex_rows(cs.OLDER_ANNEXES[0]) != []
+           and all(r.key.startswith("2002-DOC-B.1-") for r in conf.annex_rows(cs.OLDER_ANNEXES[0])))
+    expect("section 11 holds 2002 Annex B.3 rows, each keyed 2002-DOC-B.3-",
+           conf.annex_rows(cs.OLDER_ANNEXES[1]) != []
+           and all(r.key.startswith("2002-DOC-B.3-") for r in conf.annex_rows(cs.OLDER_ANNEXES[1])))
     expect("sections 1 to 8 are all found", all(conf.find_section(n) is not None for n in "12345678"), "")
     expect("sections 3.1 to 3.10 are subsections of 3", all(conf.find_section(f"3.{i}") is not None for i in range(1, 11)), "")
     expect("the facility titles are the four whole facilities", len(conf.facility_titles()) == 4, str(conf.facility_titles()))

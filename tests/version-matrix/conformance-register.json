@@ -1,5 +1,5 @@
 {
- "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 carries each §7 row's key and the first 64 characters of its determination, enough for every schema determination-prefix; the prose behind it is not data and is not here. determinations carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the unfalsifiable-under-determination arm names (kb/Work PB5831). annexB1of2002 carries each §10 row's key (the 2002 rule-id it determines), the §7 keys it shares and its determination's lead.",
+ "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 carries each §7 row's key and the first 64 characters of its determination, enough for every schema determination-prefix; the prose behind it is not data and is not here. determinations carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the unfalsifiable-under-determination arm names (kb/Work PB5831). olderAnnexes carries each row of an older edition's annex register (§10, §11): its key (the rule-id it determines), its section, the keys it shares and its entry's lead.",
  "annexA1": [
   {
    "key": "DOC-A.1-1",
@@ -850,9 +850,10 @@
    "lead": "Item **221** provides mnemonic-name-1, so this item is LIVE. The"
   }
  ],
- "annexB1of2002": [
+ "olderAnnexes": [
   {
    "key": "2002-DOC-B.1-1",
+   "section": "10",
    "shares": [
     "DOC-A.1-1"
    ],
@@ -860,6 +861,7 @@
   },
   {
    "key": "2002-DOC-B.1-2",
+   "section": "10",
    "shares": [
     "DOC-A.1-2"
    ],
@@ -867,6 +869,7 @@
   },
   {
    "key": "2002-DOC-B.1-5",
+   "section": "10",
    "shares": [
     "DOC-A.1-5"
    ],
@@ -874,6 +877,7 @@
   },
   {
    "key": "2002-DOC-B.1-6",
+   "section": "10",
    "shares": [
     "DOC-A.1-6"
    ],
@@ -881,6 +885,7 @@
   },
   {
    "key": "2002-DOC-B.1-8",
+   "section": "10",
    "shares": [
     "DOC-A.1-8"
    ],
@@ -888,6 +893,7 @@
   },
   {
    "key": "2002-DOC-B.1-9",
+   "section": "10",
    "shares": [
     "DOC-A.1-9"
    ],
@@ -895,6 +901,7 @@
   },
   {
    "key": "2002-DOC-B.1-10",
+   "section": "10",
    "shares": [
     "DOC-A.1-10"
    ],
@@ -902,6 +909,7 @@
   },
   {
    "key": "2002-DOC-B.1-12",
+   "section": "10",
    "shares": [
     "DOC-A.1-12"
    ],
@@ -909,6 +917,7 @@
   },
   {
    "key": "2002-DOC-B.1-13",
+   "section": "10",
    "shares": [
     "DOC-A.1-13"
    ],
@@ -916,6 +925,7 @@
   },
   {
    "key": "2002-DOC-B.1-14",
+   "section": "10",
    "shares": [
     "DOC-A.1-14"
    ],
@@ -923,6 +933,7 @@
   },
   {
    "key": "2002-DOC-B.1-16",
+   "section": "10",
    "shares": [
     "DOC-A.1-16"
    ],
@@ -930,6 +941,7 @@
   },
   {
    "key": "2002-DOC-B.1-17",
+   "section": "10",
    "shares": [
     "DOC-A.1-17"
    ],
@@ -937,6 +949,7 @@
   },
   {
    "key": "2002-DOC-B.1-18",
+   "section": "10",
    "shares": [
     "DOC-A.1-18"
    ],
@@ -944,6 +957,7 @@
   },
   {
    "key": "2002-DOC-B.1-19",
+   "section": "10",
    "shares": [
     "DOC-A.1-19"
    ],
@@ -951,6 +965,7 @@
   },
   {
    "key": "2002-DOC-B.1-20",
+   "section": "10",
    "shares": [
     "DOC-A.1-21"
    ],
@@ -958,6 +973,7 @@
   },
   {
    "key": "2002-DOC-B.1-21",
+   "section": "10",
    "shares": [
     "DOC-A.1-22"
    ],
@@ -965,6 +981,7 @@
   },
   {
    "key": "2002-DOC-B.1-22",
+   "section": "10",
    "shares": [
     "DOC-A.1-24"
    ],
@@ -972,6 +989,7 @@
   },
   {
    "key": "2002-DOC-B.1-23",
+   "section": "10",
    "shares": [
     "DOC-A.1-25"
    ],
@@ -979,6 +997,7 @@
   },
   {
    "key": "2002-DOC-B.1-24",
+   "section": "10",
    "shares": [
     "DOC-A.1-26"
    ],
@@ -986,21 +1005,25 @@
   },
   {
    "key": "2002-DOC-B.1-25",
+   "section": "10",
    "shares": [],
    "lead": "Does not arise.** The screen facility, whose elements this item "
   },
   {
    "key": "2002-DOC-B.1-26",
+   "section": "10",
    "shares": [],
    "lead": "Provided** with the communication facility (§3.3). No error key "
   },
   {
    "key": "2002-DOC-B.1-27",
+   "section": "10",
    "shares": [],
    "lead": "Provided** with the communication facility (§3.3). `91`: the MCS"
   },
   {
    "key": "2002-DOC-B.1-29",
+   "section": "10",
    "shares": [
     "DOC-A.1-31"
    ],
@@ -1008,6 +1031,7 @@
   },
   {
    "key": "2002-DOC-B.1-30",
+   "section": "10",
    "shares": [
     "DOC-A.1-33"
    ],
@@ -1015,6 +1039,7 @@
   },
   {
    "key": "2002-DOC-B.1-32",
+   "section": "10",
    "shares": [
     "DOC-A.1-36"
    ],
@@ -1022,6 +1047,7 @@
   },
   {
    "key": "2002-DOC-B.1-34",
+   "section": "10",
    "shares": [
     "DOC-A.1-38"
    ],
@@ -1029,6 +1055,7 @@
   },
   {
    "key": "2002-DOC-B.1-35",
+   "section": "10",
    "shares": [
     "DOC-A.1-40"
    ],
@@ -1036,16 +1063,19 @@
   },
   {
    "key": "2002-DOC-B.1-36",
+   "section": "10",
    "shares": [],
    "lead": "Does not arise.** The screen facility, whose elements this item "
   },
   {
    "key": "2002-DOC-B.1-37",
+   "section": "10",
    "shares": [],
    "lead": "Does not arise.** The screen facility, whose elements this item "
   },
   {
    "key": "2002-DOC-B.1-38",
+   "section": "10",
    "shares": [
     "DOC-A.1-46"
    ],
@@ -1053,6 +1083,7 @@
   },
   {
    "key": "2002-DOC-B.1-39",
+   "section": "10",
    "shares": [
     "DOC-A.1-49"
    ],
@@ -1060,6 +1091,7 @@
   },
   {
    "key": "2002-DOC-B.1-40",
+   "section": "10",
    "shares": [
     "DOC-A.1-52"
    ],
@@ -1067,6 +1099,7 @@
   },
   {
    "key": "2002-DOC-B.1-41",
+   "section": "10",
    "shares": [
     "DOC-A.1-56"
    ],
@@ -1074,6 +1107,7 @@
   },
   {
    "key": "2002-DOC-B.1-42",
+   "section": "10",
    "shares": [
     "DOC-A.1-58"
    ],
@@ -1081,6 +1115,7 @@
   },
   {
    "key": "2002-DOC-B.1-43",
+   "section": "10",
    "shares": [
     "DOC-A.1-59"
    ],
@@ -1088,6 +1123,7 @@
   },
   {
    "key": "2002-DOC-B.1-44",
+   "section": "10",
    "shares": [
     "DOC-A.1-64"
    ],
@@ -1095,6 +1131,7 @@
   },
   {
    "key": "2002-DOC-B.1-45",
+   "section": "10",
    "shares": [
     "DOC-A.1-65"
    ],
@@ -1102,11 +1139,13 @@
   },
   {
    "key": "2002-DOC-B.1-46",
+   "section": "10",
    "shares": [],
    "lead": "Under ARITHMETIC IS STANDARD at `--std 2002`, the implementor-de"
   },
   {
    "key": "2002-DOC-B.1-47",
+   "section": "10",
    "shares": [
     "DOC-A.1-66"
    ],
@@ -1114,6 +1153,7 @@
   },
   {
    "key": "2002-DOC-B.1-48",
+   "section": "10",
    "shares": [
     "DOC-A.1-67"
    ],
@@ -1121,6 +1161,7 @@
   },
   {
    "key": "2002-DOC-B.1-49",
+   "section": "10",
    "shares": [
     "DOC-A.1-68"
    ],
@@ -1128,6 +1169,7 @@
   },
   {
    "key": "2002-DOC-B.1-50",
+   "section": "10",
    "shares": [
     "DOC-A.1-69"
    ],
@@ -1135,6 +1177,7 @@
   },
   {
    "key": "2002-DOC-B.1-51",
+   "section": "10",
    "shares": [
     "DOC-A.1-70"
    ],
@@ -1142,6 +1185,7 @@
   },
   {
    "key": "2002-DOC-B.1-52",
+   "section": "10",
    "shares": [
     "DOC-A.1-71"
    ],
@@ -1149,6 +1193,7 @@
   },
   {
    "key": "2002-DOC-B.1-53",
+   "section": "10",
    "shares": [
     "DOC-A.1-72"
    ],
@@ -1156,6 +1201,7 @@
   },
   {
    "key": "2002-DOC-B.1-54",
+   "section": "10",
    "shares": [
     "DOC-A.1-73"
    ],
@@ -1163,6 +1209,7 @@
   },
   {
    "key": "2002-DOC-B.1-55",
+   "section": "10",
    "shares": [
     "DOC-A.1-74"
    ],
@@ -1170,6 +1217,7 @@
   },
   {
    "key": "2002-DOC-B.1-56",
+   "section": "10",
    "shares": [
     "DOC-A.1-75"
    ],
@@ -1177,6 +1225,7 @@
   },
   {
    "key": "2002-DOC-B.1-57",
+   "section": "10",
    "shares": [
     "DOC-A.1-76"
    ],
@@ -1184,6 +1233,7 @@
   },
   {
    "key": "2002-DOC-B.1-58",
+   "section": "10",
    "shares": [
     "DOC-A.1-77"
    ],
@@ -1191,6 +1241,7 @@
   },
   {
    "key": "2002-DOC-B.1-59",
+   "section": "10",
    "shares": [
     "DOC-A.1-78"
    ],
@@ -1198,11 +1249,13 @@
   },
   {
    "key": "2002-DOC-B.1-60",
+   "section": "10",
    "shares": [],
    "lead": "A compile-time warning, COBOL7390, for each flagged construct; t"
   },
   {
    "key": "2002-DOC-B.1-61",
+   "section": "10",
    "shares": [
     "DOC-A.1-81"
    ],
@@ -1210,6 +1263,7 @@
   },
   {
    "key": "2002-DOC-B.1-62",
+   "section": "10",
    "shares": [
     "DOC-A.1-82"
    ],
@@ -1217,6 +1271,7 @@
   },
   {
    "key": "2002-DOC-B.1-64",
+   "section": "10",
    "shares": [
     "DOC-A.1-84"
    ],
@@ -1224,6 +1279,7 @@
   },
   {
    "key": "2002-DOC-B.1-65",
+   "section": "10",
    "shares": [
     "DOC-A.1-85"
    ],
@@ -1231,6 +1287,7 @@
   },
   {
    "key": "2002-DOC-B.1-66",
+   "section": "10",
    "shares": [
     "DOC-A.1-86"
    ],
@@ -1238,6 +1295,7 @@
   },
   {
    "key": "2002-DOC-B.1-68",
+   "section": "10",
    "shares": [
     "DOC-A.1-89"
    ],
@@ -1245,6 +1303,7 @@
   },
   {
    "key": "2002-DOC-B.1-69",
+   "section": "10",
    "shares": [
     "DOC-A.1-90"
    ],
@@ -1252,11 +1311,13 @@
   },
   {
    "key": "2002-DOC-B.1-70",
+   "section": "10",
    "shares": [],
    "lead": "Does not arise.** The screen facility, whose elements this item "
   },
   {
    "key": "2002-DOC-B.1-71",
+   "section": "10",
    "shares": [
     "DOC-A.1-92"
    ],
@@ -1264,6 +1325,7 @@
   },
   {
    "key": "2002-DOC-B.1-72",
+   "section": "10",
    "shares": [
     "DOC-A.1-95"
    ],
@@ -1271,6 +1333,7 @@
   },
   {
    "key": "2002-DOC-B.1-74",
+   "section": "10",
    "shares": [
     "DOC-A.1-97"
    ],
@@ -1278,6 +1341,7 @@
   },
   {
    "key": "2002-DOC-B.1-76",
+   "section": "10",
    "shares": [
     "DOC-A.1-100",
     "DOC-A.1-99"
@@ -1286,6 +1350,7 @@
   },
   {
    "key": "2002-DOC-B.1-77",
+   "section": "10",
    "shares": [
     "DOC-A.1-101"
    ],
@@ -1293,6 +1358,7 @@
   },
   {
    "key": "2002-DOC-B.1-78",
+   "section": "10",
    "shares": [
     "DOC-A.1-102"
    ],
@@ -1300,6 +1366,7 @@
   },
   {
    "key": "2002-DOC-B.1-79",
+   "section": "10",
    "shares": [
     "DOC-A.1-103"
    ],
@@ -1307,6 +1374,7 @@
   },
   {
    "key": "2002-DOC-B.1-80",
+   "section": "10",
    "shares": [
     "DOC-A.1-104"
    ],
@@ -1314,6 +1382,7 @@
   },
   {
    "key": "2002-DOC-B.1-81",
+   "section": "10",
    "shares": [
     "DOC-A.1-105"
    ],
@@ -1321,6 +1390,7 @@
   },
   {
    "key": "2002-DOC-B.1-82",
+   "section": "10",
    "shares": [
     "DOC-A.1-106"
    ],
@@ -1328,6 +1398,7 @@
   },
   {
    "key": "2002-DOC-B.1-83",
+   "section": "10",
    "shares": [
     "DOC-A.1-107"
    ],
@@ -1335,6 +1406,7 @@
   },
   {
    "key": "2002-DOC-B.1-84",
+   "section": "10",
    "shares": [
     "DOC-A.1-108"
    ],
@@ -1342,6 +1414,7 @@
   },
   {
    "key": "2002-DOC-B.1-85",
+   "section": "10",
    "shares": [
     "DOC-A.1-109"
    ],
@@ -1349,6 +1422,7 @@
   },
   {
    "key": "2002-DOC-B.1-86",
+   "section": "10",
    "shares": [
     "DOC-A.1-110"
    ],
@@ -1356,6 +1430,7 @@
   },
   {
    "key": "2002-DOC-B.1-87",
+   "section": "10",
    "shares": [
     "DOC-A.1-111"
    ],
@@ -1363,6 +1438,7 @@
   },
   {
    "key": "2002-DOC-B.1-88",
+   "section": "10",
    "shares": [
     "DOC-A.1-113"
    ],
@@ -1370,6 +1446,7 @@
   },
   {
    "key": "2002-DOC-B.1-89",
+   "section": "10",
    "shares": [
     "DOC-A.1-116"
    ],
@@ -1377,6 +1454,7 @@
   },
   {
    "key": "2002-DOC-B.1-90",
+   "section": "10",
    "shares": [
     "DOC-A.1-117"
    ],
@@ -1384,6 +1462,7 @@
   },
   {
    "key": "2002-DOC-B.1-91",
+   "section": "10",
    "shares": [
     "DOC-A.1-118"
    ],
@@ -1391,6 +1470,7 @@
   },
   {
    "key": "2002-DOC-B.1-92",
+   "section": "10",
    "shares": [
     "DOC-A.1-119"
    ],
@@ -1398,6 +1478,7 @@
   },
   {
    "key": "2002-DOC-B.1-93",
+   "section": "10",
    "shares": [
     "DOC-A.1-120"
    ],
@@ -1405,6 +1486,7 @@
   },
   {
    "key": "2002-DOC-B.1-94",
+   "section": "10",
    "shares": [
     "DOC-A.1-121"
    ],
@@ -1412,6 +1494,7 @@
   },
   {
    "key": "2002-DOC-B.1-95",
+   "section": "10",
    "shares": [
     "DOC-A.1-122"
    ],
@@ -1419,6 +1502,7 @@
   },
   {
    "key": "2002-DOC-B.1-96",
+   "section": "10",
    "shares": [
     "DOC-A.1-123"
    ],
@@ -1426,6 +1510,7 @@
   },
   {
    "key": "2002-DOC-B.1-97",
+   "section": "10",
    "shares": [
     "DOC-A.1-124"
    ],
@@ -1433,6 +1518,7 @@
   },
   {
    "key": "2002-DOC-B.1-98",
+   "section": "10",
    "shares": [
     "DOC-A.1-125"
    ],
@@ -1440,6 +1526,7 @@
   },
   {
    "key": "2002-DOC-B.1-99",
+   "section": "10",
    "shares": [
     "DOC-A.1-126"
    ],
@@ -1447,6 +1534,7 @@
   },
   {
    "key": "2002-DOC-B.1-100",
+   "section": "10",
    "shares": [
     "DOC-A.1-127"
    ],
@@ -1454,6 +1542,7 @@
   },
   {
    "key": "2002-DOC-B.1-101",
+   "section": "10",
    "shares": [
     "DOC-A.1-128"
    ],
@@ -1461,6 +1550,7 @@
   },
   {
    "key": "2002-DOC-B.1-102",
+   "section": "10",
    "shares": [
     "DOC-A.1-129"
    ],
@@ -1468,6 +1558,7 @@
   },
   {
    "key": "2002-DOC-B.1-103",
+   "section": "10",
    "shares": [
     "DOC-A.1-130"
    ],
@@ -1475,6 +1566,7 @@
   },
   {
    "key": "2002-DOC-B.1-104",
+   "section": "10",
    "shares": [
     "DOC-A.1-131"
    ],
@@ -1482,6 +1574,7 @@
   },
   {
    "key": "2002-DOC-B.1-105",
+   "section": "10",
    "shares": [
     "DOC-A.1-42"
    ],
@@ -1489,11 +1582,13 @@
   },
   {
    "key": "2002-DOC-B.1-106",
+   "section": "10",
    "shares": [],
    "lead": "Condition absent.** No device requires padding: WiseOwl COBOL ha"
   },
   {
    "key": "2002-DOC-B.1-107",
+   "section": "10",
    "shares": [
     "DOC-A.1-138"
    ],
@@ -1501,6 +1596,7 @@
   },
   {
    "key": "2002-DOC-B.1-108",
+   "section": "10",
    "shares": [
     "DOC-A.1-141"
    ],
@@ -1508,6 +1604,7 @@
   },
   {
    "key": "2002-DOC-B.1-111",
+   "section": "10",
    "shares": [
     "DOC-A.1-144"
    ],
@@ -1515,6 +1612,7 @@
   },
   {
    "key": "2002-DOC-B.1-112",
+   "section": "10",
    "shares": [
     "DOC-A.1-145"
    ],
@@ -1522,11 +1620,13 @@
   },
   {
    "key": "2002-DOC-B.1-113",
+   "section": "10",
    "shares": [],
    "lead": "Provided** with the communication facility (§3.3). Data is not a"
   },
   {
    "key": "2002-DOC-B.1-114",
+   "section": "10",
    "shares": [
     "DOC-A.1-146"
    ],
@@ -1534,6 +1634,7 @@
   },
   {
    "key": "2002-DOC-B.1-115",
+   "section": "10",
    "shares": [
     "DOC-A.1-147"
    ],
@@ -1541,6 +1642,7 @@
   },
   {
    "key": "2002-DOC-B.1-116",
+   "section": "10",
    "shares": [
     "DOC-A.1-148"
    ],
@@ -1548,6 +1650,7 @@
   },
   {
    "key": "2002-DOC-B.1-119",
+   "section": "10",
    "shares": [
     "DOC-A.1-151"
    ],
@@ -1555,6 +1658,7 @@
   },
   {
    "key": "2002-DOC-B.1-120",
+   "section": "10",
    "shares": [
     "DOC-A.1-152"
    ],
@@ -1562,6 +1666,7 @@
   },
   {
    "key": "2002-DOC-B.1-121",
+   "section": "10",
    "shares": [
     "DOC-A.1-153"
    ],
@@ -1569,6 +1674,7 @@
   },
   {
    "key": "2002-DOC-B.1-122",
+   "section": "10",
    "shares": [
     "DOC-A.1-155",
     "DOC-A.1-154"
@@ -1577,6 +1683,7 @@
   },
   {
    "key": "2002-DOC-B.1-123",
+   "section": "10",
    "shares": [
     "DOC-A.1-156"
    ],
@@ -1584,6 +1691,7 @@
   },
   {
    "key": "2002-DOC-B.1-124",
+   "section": "10",
    "shares": [
     "DOC-A.1-157"
    ],
@@ -1591,6 +1699,7 @@
   },
   {
    "key": "2002-DOC-B.1-125",
+   "section": "10",
    "shares": [
     "DOC-A.1-158"
    ],
@@ -1598,6 +1707,7 @@
   },
   {
    "key": "2002-DOC-B.1-126",
+   "section": "10",
    "shares": [
     "DOC-A.1-159"
    ],
@@ -1605,6 +1715,7 @@
   },
   {
    "key": "2002-DOC-B.1-127",
+   "section": "10",
    "shares": [
     "DOC-A.1-160"
    ],
@@ -1612,6 +1723,7 @@
   },
   {
    "key": "2002-DOC-B.1-128",
+   "section": "10",
    "shares": [
     "DOC-A.1-161"
    ],
@@ -1619,6 +1731,7 @@
   },
   {
    "key": "2002-DOC-B.1-129",
+   "section": "10",
    "shares": [
     "DOC-A.1-162"
    ],
@@ -1626,6 +1739,7 @@
   },
   {
    "key": "2002-DOC-B.1-130",
+   "section": "10",
    "shares": [
     "DOC-A.1-163"
    ],
@@ -1633,6 +1747,7 @@
   },
   {
    "key": "2002-DOC-B.1-131",
+   "section": "10",
    "shares": [
     "DOC-A.1-164"
    ],
@@ -1640,6 +1755,7 @@
   },
   {
    "key": "2002-DOC-B.1-132",
+   "section": "10",
    "shares": [
     "DOC-A.1-165"
    ],
@@ -1647,6 +1763,7 @@
   },
   {
    "key": "2002-DOC-B.1-133",
+   "section": "10",
    "shares": [
     "DOC-A.1-166"
    ],
@@ -1654,6 +1771,7 @@
   },
   {
    "key": "2002-DOC-B.1-134",
+   "section": "10",
    "shares": [
     "DOC-A.1-167"
    ],
@@ -1661,6 +1779,7 @@
   },
   {
    "key": "2002-DOC-B.1-135",
+   "section": "10",
    "shares": [
     "DOC-A.1-168"
    ],
@@ -1668,6 +1787,7 @@
   },
   {
    "key": "2002-DOC-B.1-136",
+   "section": "10",
    "shares": [
     "DOC-A.1-169"
    ],
@@ -1675,6 +1795,7 @@
   },
   {
    "key": "2002-DOC-B.1-137",
+   "section": "10",
    "shares": [
     "DOC-A.1-170"
    ],
@@ -1682,6 +1803,7 @@
   },
   {
    "key": "2002-DOC-B.1-139",
+   "section": "10",
    "shares": [
     "DOC-A.1-173"
    ],
@@ -1689,6 +1811,7 @@
   },
   {
    "key": "2002-DOC-B.1-140",
+   "section": "10",
    "shares": [
     "DOC-A.1-175"
    ],
@@ -1696,6 +1819,7 @@
   },
   {
    "key": "2002-DOC-B.1-141",
+   "section": "10",
    "shares": [
     "DOC-A.1-177"
    ],
@@ -1703,6 +1827,7 @@
   },
   {
    "key": "2002-DOC-B.1-142",
+   "section": "10",
    "shares": [
     "DOC-A.1-178"
    ],
@@ -1710,6 +1835,7 @@
   },
   {
    "key": "2002-DOC-B.1-144",
+   "section": "10",
    "shares": [
     "DOC-A.1-181"
    ],
@@ -1717,6 +1843,7 @@
   },
   {
    "key": "2002-DOC-B.1-145",
+   "section": "10",
    "shares": [
     "DOC-A.1-182"
    ],
@@ -1724,6 +1851,7 @@
   },
   {
    "key": "2002-DOC-B.1-146",
+   "section": "10",
    "shares": [
     "DOC-A.1-183"
    ],
@@ -1731,6 +1859,7 @@
   },
   {
    "key": "2002-DOC-B.1-147",
+   "section": "10",
    "shares": [
     "DOC-A.1-184"
    ],
@@ -1738,6 +1867,7 @@
   },
   {
    "key": "2002-DOC-B.1-148",
+   "section": "10",
    "shares": [
     "DOC-A.1-185"
    ],
@@ -1745,6 +1875,7 @@
   },
   {
    "key": "2002-DOC-B.1-149",
+   "section": "10",
    "shares": [
     "DOC-A.1-186"
    ],
@@ -1752,6 +1883,7 @@
   },
   {
    "key": "2002-DOC-B.1-150",
+   "section": "10",
    "shares": [
     "DOC-A.1-187"
    ],
@@ -1759,6 +1891,7 @@
   },
   {
    "key": "2002-DOC-B.1-151",
+   "section": "10",
    "shares": [
     "DOC-A.1-188"
    ],
@@ -1766,6 +1899,7 @@
   },
   {
    "key": "2002-DOC-B.1-152",
+   "section": "10",
    "shares": [
     "DOC-A.1-189"
    ],
@@ -1773,6 +1907,7 @@
   },
   {
    "key": "2002-DOC-B.1-153",
+   "section": "10",
    "shares": [
     "DOC-A.1-190"
    ],
@@ -1780,6 +1915,7 @@
   },
   {
    "key": "2002-DOC-B.1-154",
+   "section": "10",
    "shares": [
     "DOC-A.1-191"
    ],
@@ -1787,11 +1923,13 @@
   },
   {
    "key": "2002-DOC-B.1-155",
+   "section": "10",
    "shares": [],
    "lead": "A standard intermediate data item is held as a decimal significa"
   },
   {
    "key": "2002-DOC-B.1-156",
+   "section": "10",
    "shares": [
     "DOC-A.1-192"
    ],
@@ -1799,6 +1937,7 @@
   },
   {
    "key": "2002-DOC-B.1-157",
+   "section": "10",
    "shares": [
     "DOC-A.1-193"
    ],
@@ -1806,6 +1945,7 @@
   },
   {
    "key": "2002-DOC-B.1-158",
+   "section": "10",
    "shares": [
     "DOC-A.1-194"
    ],
@@ -1813,6 +1953,7 @@
   },
   {
    "key": "2002-DOC-B.1-159",
+   "section": "10",
    "shares": [
     "DOC-A.1-191"
    ],
@@ -1820,6 +1961,7 @@
   },
   {
    "key": "2002-DOC-B.1-160",
+   "section": "10",
    "shares": [
     "DOC-A.1-195"
    ],
@@ -1827,6 +1969,7 @@
   },
   {
    "key": "2002-DOC-B.1-162",
+   "section": "10",
    "shares": [
     "DOC-A.1-197"
    ],
@@ -1834,6 +1977,7 @@
   },
   {
    "key": "2002-DOC-B.1-163",
+   "section": "10",
    "shares": [
     "DOC-A.1-198"
    ],
@@ -1841,6 +1985,7 @@
   },
   {
    "key": "2002-DOC-B.1-165",
+   "section": "10",
    "shares": [
     "DOC-A.1-200"
    ],
@@ -1848,6 +1993,7 @@
   },
   {
    "key": "2002-DOC-B.1-166",
+   "section": "10",
    "shares": [
     "DOC-A.1-201"
    ],
@@ -1855,6 +2001,7 @@
   },
   {
    "key": "2002-DOC-B.1-167",
+   "section": "10",
    "shares": [
     "DOC-A.1-203"
    ],
@@ -1862,6 +2009,7 @@
   },
   {
    "key": "2002-DOC-B.1-168",
+   "section": "10",
    "shares": [
     "DOC-A.1-204"
    ],
@@ -1869,6 +2017,7 @@
   },
   {
    "key": "2002-DOC-B.1-169",
+   "section": "10",
    "shares": [
     "DOC-A.1-205"
    ],
@@ -1876,6 +2025,7 @@
   },
   {
    "key": "2002-DOC-B.1-170",
+   "section": "10",
    "shares": [
     "DOC-A.1-206"
    ],
@@ -1883,6 +2033,7 @@
   },
   {
    "key": "2002-DOC-B.1-171",
+   "section": "10",
    "shares": [
     "DOC-A.1-207"
    ],
@@ -1890,6 +2041,7 @@
   },
   {
    "key": "2002-DOC-B.1-172",
+   "section": "10",
    "shares": [
     "DOC-A.1-208"
    ],
@@ -1897,6 +2049,7 @@
   },
   {
    "key": "2002-DOC-B.1-173",
+   "section": "10",
    "shares": [
     "DOC-A.1-209"
    ],
@@ -1904,6 +2057,7 @@
   },
   {
    "key": "2002-DOC-B.1-174",
+   "section": "10",
    "shares": [
     "DOC-A.1-207"
    ],
@@ -1911,6 +2065,7 @@
   },
   {
    "key": "2002-DOC-B.1-175",
+   "section": "10",
    "shares": [
     "DOC-A.1-211"
    ],
@@ -1918,6 +2073,7 @@
   },
   {
    "key": "2002-DOC-B.1-176",
+   "section": "10",
    "shares": [
     "DOC-A.1-213"
    ],
@@ -1925,6 +2081,7 @@
   },
   {
    "key": "2002-DOC-B.1-177",
+   "section": "10",
    "shares": [
     "DOC-A.1-214"
    ],
@@ -1932,6 +2089,7 @@
   },
   {
    "key": "2002-DOC-B.1-178",
+   "section": "10",
    "shares": [
     "DOC-A.1-215"
    ],
@@ -1939,6 +2097,7 @@
   },
   {
    "key": "2002-DOC-B.1-179",
+   "section": "10",
    "shares": [
     "DOC-A.1-216"
    ],
@@ -1946,6 +2105,7 @@
   },
   {
    "key": "2002-DOC-B.1-180",
+   "section": "10",
    "shares": [
     "DOC-A.1-217"
    ],
@@ -1953,6 +2113,7 @@
   },
   {
    "key": "2002-DOC-B.1-182",
+   "section": "10",
    "shares": [
     "DOC-A.1-219"
    ],
@@ -1960,6 +2121,7 @@
   },
   {
    "key": "2002-DOC-B.1-183",
+   "section": "10",
    "shares": [
     "DOC-A.1-221"
    ],
@@ -1967,10 +2129,231 @@
   },
   {
    "key": "2002-DOC-B.1-184",
+   "section": "10",
    "shares": [
     "DOC-A.1-222"
    ],
    "lead": "Shared with A.1 item 222** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2002-DOC-B.3-1",
+   "section": "11",
+   "shares": [],
+   "lead": "Not claimed.** WiseOwl COBOL does not implement the screen facil"
+  },
+  {
+   "key": "2002-DOC-B.3-2",
+   "section": "11",
+   "shares": [],
+   "lead": "N/A.** The clauses the item names are clauses of a screen descri"
+  },
+  {
+   "key": "2002-DOC-B.3-3",
+   "section": "11",
+   "shares": [
+    "15"
+   ],
+   "lead": "Shared with A.3 item 15** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-4",
+   "section": "11",
+   "shares": [
+    "16"
+   ],
+   "lead": "Shared with A.3 item 16** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-5",
+   "section": "11",
+   "shares": [
+    "22"
+   ],
+   "lead": "Shared with A.3 item 22** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-6",
+   "section": "11",
+   "shares": [
+    "23"
+   ],
+   "lead": "Shared with A.3 item 23** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-9",
+   "section": "11",
+   "shares": [],
+   "lead": "Claimed** (inert). The PADDING CHARACTER clause is accepted with"
+  },
+  {
+   "key": "2002-DOC-B.3-10",
+   "section": "11",
+   "shares": [
+    "26"
+   ],
+   "lead": "Shared with A.3 item 26** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-11",
+   "section": "11",
+   "shares": [
+    "27"
+   ],
+   "lead": "Shared with A.3 item 27** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-12",
+   "section": "11",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 items 28 to 30** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2002-DOC-B.3-13",
+   "section": "11",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 items 28 to 30** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2002-DOC-B.3-14",
+   "section": "11",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 items 28 to 30** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2002-DOC-B.3-15",
+   "section": "11",
+   "shares": [
+    "31"
+   ],
+   "lead": "Shared with A.3 item 31** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-16",
+   "section": "11",
+   "shares": [
+    "32"
+   ],
+   "lead": "Shared with A.3 item 32** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-17",
+   "section": "11",
+   "shares": [
+    "33–34"
+   ],
+   "lead": "Shared with A.3 items 33 to 34** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2002-DOC-B.3-18",
+   "section": "11",
+   "shares": [
+    "33–34"
+   ],
+   "lead": "Shared with A.3 items 33 to 34** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2002-DOC-B.3-19",
+   "section": "11",
+   "shares": [
+    "35"
+   ],
+   "lead": "Shared with A.3 item 35** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-20",
+   "section": "11",
+   "shares": [
+    "36"
+   ],
+   "lead": "Shared with A.3 item 36** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-21",
+   "section": "11",
+   "shares": [
+    "37"
+   ],
+   "lead": "Shared with A.3 item 37** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-22",
+   "section": "11",
+   "shares": [],
+   "lead": "Claimed** with the communication facility (§3.3). The MCS's devi"
+  },
+  {
+   "key": "2002-DOC-B.3-23",
+   "section": "11",
+   "shares": [
+    "38"
+   ],
+   "lead": "Shared with A.3 item 38** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-24",
+   "section": "11",
+   "shares": [],
+   "lead": "Claimed.** The SHARING clause of the file control entry and the "
+  },
+  {
+   "key": "2002-DOC-B.3-25",
+   "section": "11",
+   "shares": [
+    "39"
+   ],
+   "lead": "Shared with A.3 item 39** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-26",
+   "section": "11",
+   "shares": [
+    "40"
+   ],
+   "lead": "Shared with A.3 item 40** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-27",
+   "section": "11",
+   "shares": [
+    "41–42"
+   ],
+   "lead": "Shared with A.3 items 41 to 42** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2002-DOC-B.3-28",
+   "section": "11",
+   "shares": [],
+   "lead": "Claimed.** The LOCK MODE clause of the file control entry and th"
+  },
+  {
+   "key": "2002-DOC-B.3-29",
+   "section": "11",
+   "shares": [
+    "41–42"
+   ],
+   "lead": "Shared with A.3 items 41 to 42** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2002-DOC-B.3-30",
+   "section": "11",
+   "shares": [
+    "43"
+   ],
+   "lead": "Shared with A.3 item 43** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2002-DOC-B.3-31",
+   "section": "11",
+   "shares": [
+    "44"
+   ],
+   "lead": "Shared with A.3 item 44** (§2): that disposition is WiseOwl COBO"
   }
  ],
  "determinations": [
