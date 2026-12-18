@@ -26,13 +26,14 @@
     <!-- The construct families (EmitFamilies) the refusals name and the emit tree the IL printer will print (kb/Work PB6838, PB6855). -->
     <ProjectReference Include="..\WiseOwl.Cobol.Lowering\WiseOwl.Cobol.Lowering.csproj" />
     <!-- Build-time source generator: emits RuntimeMembers (the catalogue every CIL reference is imported from, kb/Work PB6850)
-         from the runtime's [GeneratedCodeCallable] members and Catalog/base-library.members.txt. Analyzer-only. -->
+         from the runtime's [GeneratedCodeCallable] members and the one base-library manifest, Lowering/Tree/base-library.members.txt. Analyzer-only. -->
     <ProjectReference Include="..\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
-    <AdditionalFiles Include="Catalog\base-library.members.txt" />
+    <!-- The one base-library manifest, which the Lowering's RuntimeRefs reads too (kb/Work PB6850, PB6872). -->
+    <AdditionalFiles Include="..\WiseOwl.Cobol.Lowering\Tree\base-library.members.txt" Link="Catalog\base-library.members.txt" />
   </ItemGroup>
 
 </Project>

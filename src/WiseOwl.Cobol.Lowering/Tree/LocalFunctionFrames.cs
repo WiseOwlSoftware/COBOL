@@ -46,15 +46,14 @@ internal static class LocalFunctionFrames
     {
         var functions = new List<LocalFunctionDecl>();
         var lambdas = new List<Lambda>();
-        new Walker(functions, lambdas, insideFunction: null).Child("", body);
+        Declarations(body, functions, lambdas, insideFunction: null);
         if (functions.Count == 0) return new Frame([], [], [], []);
         var captured = new SortedDictionary<int, Local>();
         var parameters = new SortedDictionary<int, EnclosingParamPlace>();
         var environments = new SortedSet<int>();
         foreach (var function in functions)
         {
-            var reads = new References();
-            reads.Child("", function.Body);
+            var reads = References.Of(function.Body);
             foreach (var place in reads.Environments.Where(p => !reads.Opened.Contains(p.EnvironmentId))) environments.Add(place.EnvironmentId);
             foreach (var local in reads.Read.Values.Where(l => !reads.Declared.Contains(l.Id))) captured[local.Id] = local;
             foreach (var parameter in reads.Parameters) parameters.TryAdd(parameter.Index, parameter);
@@ -62,8 +61,7 @@ internal static class LocalFunctionFrames
         var frame = new Frame([.. functions], [.. captured.Values], [.. parameters.Values], [.. environments]);
         foreach (var lambda in lambdas)
         {
-            var reads = new References();
-            reads.Child("", lambda.Body);
+            var reads = References.Of(lambda.Body);
             if (reads.Calls.FirstOrDefault() is { } call)
                 throw new InvalidOperationException($"a lambda calls the local function '{call.Name}': its frame is a by-reference value of the body's activation, which no delegate may hold");
             if (reads.Read.Values.FirstOrDefault(frame.Holds) is { } held)
@@ -74,29 +72,26 @@ internal static class LocalFunctionFrames
 
     /// <summary>The local functions of a body and the lambdas made in it (outside every local function, and inside one), stopping at each lambda's body, which is a method of its
     /// own with a frame of its own.</summary>
-    private sealed class Walker(List<LocalFunctionDecl> functions, List<Lambda> lambdas, LocalFunctionDecl? insideFunction) : Sink
+    private static void Declarations(object root, List<LocalFunctionDecl> functions, List<Lambda> lambdas, LocalFunctionDecl? insideFunction) => EmitWalk.Walk(root, node =>
     {
-        protected override bool Enter(object node)
+        switch (node)
         {
-            switch (node)
-            {
-                case LocalFunctionDecl f when insideFunction is not null:
-                    throw new InvalidOperationException($"the local function '{f.Function.Name}' is declared inside the local function '{insideFunction.Function.Name}': a frame per activation of the outer one is not laid out");
-                case LocalFunctionDecl f:
-                    functions.Add(f);
-                    new Walker(functions, lambdas, f).Child("", f.Body);
-                    return false;
-                case Lambda l:
-                    lambdas.Add(l);
-                    return false;
-                default:
-                    return true;
-            }
+            case LocalFunctionDecl f when insideFunction is not null:
+                throw new InvalidOperationException($"the local function '{f.Function.Name}' is declared inside the local function '{insideFunction.Function.Name}': a frame per activation of the outer one is not laid out");
+            case LocalFunctionDecl f:
+                functions.Add(f);
+                Declarations(f.Body, functions, lambdas, f);
+                return false;
+            case Lambda l:
+                lambdas.Add(l);
+                return false;
+            default:
+                return true;
         }
-    }
+    });
 
     /// <summary>The locals a body reads or writes and those it declares, the closure environments it reads through and those it opens, and the local functions it calls.</summary>
-    private sealed class References : Sink
+    private sealed class References
     {
         public readonly Dictionary<int, Local> Read = [];
         public readonly HashSet<int> Declared = [];
@@ -105,7 +100,14 @@ internal static class LocalFunctionFrames
         public readonly List<LocalFunction> Calls = [];
         public readonly List<EnclosingParamPlace> Parameters = [];
 
-        protected override bool Enter(object node)
+        public static References Of(object body)
+        {
+            var references = new References();
+            EmitWalk.Walk(body, references.Enter);
+            return references;
+        }
+
+        private bool Enter(object node)
         {
             switch (node)
             {
@@ -120,26 +122,6 @@ internal static class LocalFunctionFrames
                 case For { Environment: { } forEnvironment }: Opened.Add(forEnvironment); break;
             }
             return true;
-        }
-    }
-
-    /// <summary>A walk of every node through the generated description of each kind's state; <see cref="Enter"/> says whether to walk under a node.</summary>
-    private abstract class Sink : IEmitShapeSink
-    {
-        protected abstract bool Enter(object node);
-
-        public void Begin(string kind) { }
-        public void End() { }
-        public void Scalar(string name, object? value) { }
-        public void BeginList(string name, int count) { }
-        public void EndList() { }
-        public void ScalarItem(object? value) { }
-        public void Item(object? node) => Child("", node);
-
-        public void Child(string name, object? node)
-        {
-            if (node is null || !Enter(node)) return;
-            EmitShape.Describe(node, this);
         }
     }
 }

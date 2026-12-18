@@ -42,7 +42,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly bool _isLambda;
     private readonly ImmutableArray<ParameterDecl> _parameters;
     private readonly EmitType? _returns;
-    private readonly string? _lambdaReturn;                             // a lambda's: the canonical shape of its delegate's Invoke return (B4), null when the delegate is unknown
+    private readonly string? _lambdaReturn;                             // a lambda's: its delegate's Invoke return as a signature shape (TypeTextParts.Shape, B4), null when the delegate is unknown
     private readonly bool _open;                                        // a fragment of an unconverted body: names the surrounding text declares (locals, labels, this, parameters) are not known here
 
     private readonly HashSet<int> _declared = [];                       // every local declared so far in this body (a second declaration is a defect)
@@ -452,7 +452,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             if (_isLambda && _lambdaReturn is { } expected)
             {
                 if (expected == "void") Report(n, "B4: a lambda of a void delegate returns a value");
-                else if (RuntimeInterfaceMembers.Shape(type) != expected) Report(n, $"B4: the lambda's returned value is {T(type)}, its delegate returns {expected}");
+                else if (EmitTypeText.Format(type, TypeTextParts.Shape) != expected) Report(n, $"B4: the lambda's returned value is {T(type)}, its delegate returns {expected}");
             }
         }
         else if (_isLambda && _lambdaReturn is { } expected && expected != "void") Report(n, $"B4: a lambda of a delegate returning {expected} returns no value");
@@ -1327,12 +1327,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         // D12: a parameter array is a method's; a lambda's parameters are its delegate's Invoke parameters, which state none
         foreach (var p in n.Parameters.Where(p => p.IsParams)) Report(n, $"D12: the lambda's parameter '{p.Name}' is a parameter array");
         // B4: the lambda is the delegate's Invoke, so its parameters and its returned value are held to the signature the runtime's metadata states
+        // the delegate's Invoke and the lambda are compared as signature shapes: the metadata names a type by its implementation assembly, the tree by its reference assembly
         var signature = RuntimeInterfaceMembers.DelegateSignature(n.DelegateType);
+        string Shapes(IEnumerable<EmitType> types) => string.Join(", ", types.Select(t => EmitTypeText.Format(t, TypeTextParts.Shape)));
         if (signature is null) Report(n, $"B4: the lambda's delegate type {T(n.DelegateType)} is no runtime delegate");
-        else if (!n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)).SequenceEqual(signature.Value.Parameters))
-            Report(n, $"B4: the lambda's parameters ({string.Join(", ", n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)))}) are not its delegate's ({string.Join(", ", signature.Value.Parameters)})");
+        else if (Shapes(n.Parameters.Select(p => p.Type)) != Shapes(signature.Value.Parameters))
+            Report(n, $"B4: the lambda's parameters ({Shapes(n.Parameters.Select(p => p.Type))}) are not its delegate's ({Shapes(signature.Value.Parameters)})");
         var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments,
-            open: _open, lambdaReturn: signature?.Return, ooTypes: _ooTypes, functionScopes: _functionScopes);
+            open: _open, lambdaReturn: signature is { } invoke ? EmitTypeText.Format(invoke.Return, TypeTextParts.Shape) : null, ooTypes: _ooTypes, functionScopes: _functionScopes);
         // what the lambda reads of any environment in scope, its own or an enclosing one, is what is definitely assigned where it is made (C#: CS0165 at the lambda;
         // a lambda of an inner environment reads an outer one's variable)
         foreach (var captures in _environments.Values)
@@ -1358,12 +1360,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             else Instance(n, Value(receiver), n.Method.DeclaringType, $"the receiver of the method group {n.Method.Name}");
         }
         if (n.Method.GenericArity != 0) Report(n, $"B5: the method group {n.Method.Name} is generic");
+        // compared as signature shapes, as B4 compares a lambda
         var signature = RuntimeInterfaceMembers.DelegateSignature(n.DelegateType);
+        static string Shape(EmitType t) => EmitTypeText.Format(t, TypeTextParts.Shape);
         if (signature is null) Report(n, $"B5: the method group's delegate type {T(n.DelegateType)} is no runtime delegate");
-        else if (!n.Method.ParameterTypes.Select(RuntimeInterfaceMembers.Shape).SequenceEqual(signature.Value.Parameters)
-            || RuntimeInterfaceMembers.Shape(n.Method.ReturnType) != signature.Value.Return)
+        else if (!n.Method.ParameterTypes.Select(Shape).SequenceEqual(signature.Value.Parameters.Select(Shape)) || Shape(n.Method.ReturnType) != Shape(signature.Value.Return))
             Report(n, $"B5: the method {EmitDeclarationChecker.Signature(n.Method.Name, n.Method.ParameterTypes)}:{T(n.Method.ReturnType)} does not fit its delegate's "
-                + $"({string.Join(", ", signature.Value.Parameters)}):{signature.Value.Return}");
+                + $"({string.Join(", ", signature.Value.Parameters.Select(Shape))}):{Shape(signature.Value.Return)}");
         return n.Type;
     }
 

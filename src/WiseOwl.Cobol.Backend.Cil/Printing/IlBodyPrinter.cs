@@ -1809,36 +1809,45 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     }
 
     /// <summary>The typed <c>ldind.*</c>/<c>stind.*</c> for a primitive or a reference (ECMA-335 III.3.42, III.3.62); null for a struct, which takes <c>ldobj</c>/<c>stobj</c>.</summary>
-    private IlOp? IndirectOp(EmitType type, bool load) => type is PrimitiveType p ? p.Kind switch
-    {
-        Primitive.Boolean or Primitive.Byte => load ? IlOp.Ldind_U1 : IlOp.Stind_I1,
-        Primitive.SByte => load ? IlOp.Ldind_I1 : IlOp.Stind_I1,
-        Primitive.Int16 => load ? IlOp.Ldind_I2 : IlOp.Stind_I2,
-        Primitive.UInt16 or Primitive.Char => load ? IlOp.Ldind_U2 : IlOp.Stind_I2,
-        Primitive.Int32 => load ? IlOp.Ldind_I4 : IlOp.Stind_I4,
-        Primitive.UInt32 => load ? IlOp.Ldind_U4 : IlOp.Stind_I4,
-        Primitive.Int64 or Primitive.UInt64 => load ? IlOp.Ldind_I8 : IlOp.Stind_I8,
-        Primitive.Single => load ? IlOp.Ldind_R4 : IlOp.Stind_R4,
-        Primitive.Double => load ? IlOp.Ldind_R8 : IlOp.Stind_R8,
-        Primitive.String or Primitive.Object => load ? IlOp.Ldind_Ref : IlOp.Stind_Ref,
-        _ => null,
-    } : _refs.Type(type).IsValueType ? null : load ? IlOp.Ldind_Ref : IlOp.Stind_Ref;
+    private IlOp? IndirectOp(EmitType type, bool load) => WidthOf(type) is { } width ? load ? s_indirect[(int)width].Load : s_indirect[(int)width].Store : null;
 
     /// <summary>The typed <c>ldelem.*</c>/<c>stelem.*</c> (ECMA-335 III.4.7, III.4.26); null for a struct, which takes <c>ldelem</c>/<c>stelem</c> with its type.</summary>
-    private IlOp? ElementOp(EmitType type, bool load) => type is PrimitiveType p ? p.Kind switch
+    private IlOp? ElementOp(EmitType type, bool load) => WidthOf(type) is { } width ? load ? s_element[(int)width].Load : s_element[(int)width].Store : null;
+
+    /// <summary>The width class a typed indirect or element instruction names for a value of a type (ECMA-335 III.1.1.1: a value narrower than 4 bytes loads sign- or
+    /// zero-extended by its signedness, and stores truncated, so signed and unsigned share one store); null for a struct.</summary>
+    private enum Width { I1, U1, I2, U2, I4, U4, I8, R4, R8, Ref }
+
+    /// <summary>The width class of <paramref name="type"/>: a primitive's own (<c>bool</c> is an unsigned byte, <c>char</c> an unsigned 2-byte value, and an 8-byte integer has one
+    /// form for both signs), <see cref="Width.Ref"/> for any reference, null for a struct.</summary>
+    private Width? WidthOf(EmitType type) => type is PrimitiveType p ? p.Kind switch
     {
-        Primitive.Boolean or Primitive.Byte => load ? IlOp.Ldelem_U1 : IlOp.Stelem_I1,
-        Primitive.SByte => load ? IlOp.Ldelem_I1 : IlOp.Stelem_I1,
-        Primitive.Int16 => load ? IlOp.Ldelem_I2 : IlOp.Stelem_I2,
-        Primitive.UInt16 or Primitive.Char => load ? IlOp.Ldelem_U2 : IlOp.Stelem_I2,
-        Primitive.Int32 => load ? IlOp.Ldelem_I4 : IlOp.Stelem_I4,
-        Primitive.UInt32 => load ? IlOp.Ldelem_U4 : IlOp.Stelem_I4,
-        Primitive.Int64 or Primitive.UInt64 => load ? IlOp.Ldelem_I8 : IlOp.Stelem_I8,
-        Primitive.Single => load ? IlOp.Ldelem_R4 : IlOp.Stelem_R4,
-        Primitive.Double => load ? IlOp.Ldelem_R8 : IlOp.Stelem_R8,
-        Primitive.String or Primitive.Object => load ? IlOp.Ldelem_Ref : IlOp.Stelem_Ref,
+        Primitive.Boolean or Primitive.Byte => Width.U1,
+        Primitive.SByte => Width.I1,
+        Primitive.Int16 => Width.I2,
+        Primitive.UInt16 or Primitive.Char => Width.U2,
+        Primitive.Int32 => Width.I4,
+        Primitive.UInt32 => Width.U4,
+        Primitive.Int64 or Primitive.UInt64 => Width.I8,
+        Primitive.Single => Width.R4,
+        Primitive.Double => Width.R8,
+        Primitive.String or Primitive.Object => Width.Ref,
         _ => null,
-    } : _refs.Type(type).IsValueType ? null : load ? IlOp.Ldelem_Ref : IlOp.Stelem_Ref;
+    } : _refs.Type(type).IsValueType ? null : Width.Ref;
+
+    /// <summary>The <c>ldind.*</c> and <c>stind.*</c> of each width class, in <see cref="Width"/> order.</summary>
+    private static readonly (IlOp Load, IlOp Store)[] s_indirect =
+    [
+        (IlOp.Ldind_I1, IlOp.Stind_I1), (IlOp.Ldind_U1, IlOp.Stind_I1), (IlOp.Ldind_I2, IlOp.Stind_I2), (IlOp.Ldind_U2, IlOp.Stind_I2), (IlOp.Ldind_I4, IlOp.Stind_I4),
+        (IlOp.Ldind_U4, IlOp.Stind_I4), (IlOp.Ldind_I8, IlOp.Stind_I8), (IlOp.Ldind_R4, IlOp.Stind_R4), (IlOp.Ldind_R8, IlOp.Stind_R8), (IlOp.Ldind_Ref, IlOp.Stind_Ref),
+    ];
+
+    /// <summary>The <c>ldelem.*</c> and <c>stelem.*</c> of each width class, in <see cref="Width"/> order.</summary>
+    private static readonly (IlOp Load, IlOp Store)[] s_element =
+    [
+        (IlOp.Ldelem_I1, IlOp.Stelem_I1), (IlOp.Ldelem_U1, IlOp.Stelem_I1), (IlOp.Ldelem_I2, IlOp.Stelem_I2), (IlOp.Ldelem_U2, IlOp.Stelem_I2), (IlOp.Ldelem_I4, IlOp.Stelem_I4),
+        (IlOp.Ldelem_U4, IlOp.Stelem_I4), (IlOp.Ldelem_I8, IlOp.Stelem_I8), (IlOp.Ldelem_R4, IlOp.Stelem_R4), (IlOp.Ldelem_R8, IlOp.Stelem_R8), (IlOp.Ldelem_Ref, IlOp.Stelem_Ref),
+    ];
 
     private int Argument(ParamPlace p) => p.Index + (_isStatic ? 0 : 1);
 
