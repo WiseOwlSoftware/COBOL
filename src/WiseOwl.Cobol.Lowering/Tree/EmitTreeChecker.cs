@@ -80,7 +80,7 @@ public static class EmitTreeChecker
             }
         }
 
-        HashSet<string> ooTypes = module.OoTypes.IsDefault ? [] : [.. module.OoTypes];
+        HashSet<string> ooTypes = module.OoTypes.IsDefault ? [] : [.. module.OoTypes.Select(t => t.Name)];
         var shape = new ShapeWalker(types, ooTypes, findings);
         shape.Walk(module.Declaration, "module " + module.Declaration.Name);
         foreach (var unit in module.Units)

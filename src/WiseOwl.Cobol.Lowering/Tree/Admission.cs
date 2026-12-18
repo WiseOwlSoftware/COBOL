@@ -35,7 +35,6 @@ public sealed record AdmissionResult(bool Admitted, ImmutableArray<AdmissionReas
 /// <list type="number">
 /// <item>Under <see cref="AdmissionPolicy.Auto"/>, a node whose <see cref="EmitNode.Origin"/> family is not <see cref="EmitFamilyStatus.Lowered"/> declines it. A shape lowered by
 /// another family's code carries that family's origin, so the cross-family decision is recorded by the code that made it.</item>
-/// <item>Under both, a node that names a class or interface another assembly declares (<see cref="EmitModule.OoTypes"/>) declines it, as the external repository's.</item>
 /// <item>Under both, a node of no family (<see cref="EmitFamily.None"/>) declines it: a defect the checker reports too, so a module never reaches IL with an unattributed node.</item>
 /// </list>
 /// </summary>
@@ -47,7 +46,6 @@ public static class Admission
     {
         ArgumentNullException.ThrowIfNull(module);
         var current = statuses ?? EmitFamilyStatuses.Current;
-        var ooTypes = module.OoTypes.IsDefault ? [] : module.OoTypes.ToHashSet(StringComparer.Ordinal);
         var seen = new HashSet<(EmitFamily, string)>();
         var reasons = new List<AdmissionReason>();
         // under auto the first decline is the answer; an explicit back end reports every distinct one
@@ -60,13 +58,6 @@ public static class Admission
         {
             Judge(node);
             return !Done();
-        }, (type, span) =>
-        {
-            // A node that names a class or interface the module does not declare (EmitModule.OoTypes: one imported from the external repository, which another assembly declares,
-            // or an expansion written apart) names a type the tree states nothing more of: the IL emitter references no type of another assembly until plan r2 P3 names it by
-            // its assembly, so the program waits on the repository, whatever family the node naming it is of.
-            if (!Done() && ooTypes.Contains(type.QualifiedName))
-                Decline(EmitFamily.Repository, span, $"{TitleOf(EmitFamily.Repository)} names the class {type.QualifiedName}, which another assembly declares and the IL emitter does not reference yet");
         });
         return new AdmissionResult(reasons.Count == 0, [.. reasons]);
 

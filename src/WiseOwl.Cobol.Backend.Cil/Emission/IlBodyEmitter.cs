@@ -921,11 +921,11 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         bool viaCall = definition.IsStatic;
         if (n.IsBaseCall)
         {
-            // a base call (rule B17): `this`, then `call`, which runs the base's method as declared and never an override (ECMA-335 III.3.19)
-            if (definition.IsStatic || n.Receiver is not Load { Place: ThisPlace } self) throw new IlModelException($"the base call of {definition.Name} has no receiver this (rule B17)");
-            Emit(self);
+            // a base call (rule B17): `this`, then `call` of the most derived declaration in the base chain, which runs that body and never an override (ECMA-335 III.3.19)
+            if (definition.IsStatic || n.Receiver is not Load { Place: ThisPlace self } load) throw new IlModelException($"the base call of {definition.Name} has no receiver this (rule B17)");
+            Emit(load);
             Arguments(definition, n.Args);
-            _il.Emit(IlOp.Call, _refs.Method(n.Target));
+            _il.Emit(IlOp.Call, _refs.BaseCallTarget(self.SelfType, n.Target));
             return default;
         }
         if (n.Receiver is { } receiver)
@@ -941,7 +941,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 Emit(receiver);
                 // C# calls a method of its own class through `this` directly unless the method is a virtual slot an override may replace (rule D23); any other instance
                 // call is callvirt, which also tests the receiver for null.
-                viaCall = receiver is Load { Place: ThisPlace } && definition.DeclaringType is ModuleType && !Overridable(n.Target);
+                viaCall = receiver is Load { Place: ThisPlace } && definition.DeclaringType is ModuleType && !_refs.IsOverridable(n.Target);
             }
         }
         else if (!definition.IsStatic) throw new IlModelException($"no receiver for the instance method {definition.Name}");
@@ -966,10 +966,6 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                     new GenericInstance(span, [new GenericParameter(0, GenericOwner.Type)]), true, 0).On(elements.Element)));
         }
     }
-
-    /// <summary>Whether the module method <paramref name="target"/> names is a virtual slot an override may replace: virtual and not final (rule D23).</summary>
-    private bool Overridable(MethodTarget target) =>
-        _refs.Method(target) is IlMethodDef { Flags: var flags } && (flags & (MethodAttributes.Virtual | MethodAttributes.Final)) == MethodAttributes.Virtual;
 
     /// <summary>The runtime type object of a type (rule B18): <c>ldtoken T</c>, then <c>System.Type.GetTypeFromHandle</c> (ECMA-335 III.4.17), as C# lowers <c>typeof</c>.</summary>
     public Unit Visit(TypeOf n)

@@ -15,8 +15,9 @@ namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 /// compiler's build), and a base-library member's only when the manifest names a member the references define.
 /// <para><b>Assembly identity.</b> A reference names the REFERENCE assembly the compiled program binds against
 /// (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>, and the runtime at <see cref="AssemblyPackager.RuntimePath"/>) by the
-/// simple name its entry states (the generator compiled against the same reference assemblies). An assembly with no path is
-/// refused loudly.</para>
+/// simple name its entry states (the generator compiled against the same reference assemblies). An assembly of the external repository
+/// (<c>BackendOptions.RepositoryReferences</c>, DESIGN-external-repository §10.2) is named at the identity its own file states, as Roslyn
+/// references it. An assembly with no path is refused loudly.</para>
 /// </summary>
 internal sealed class ReferenceImporter
 {
@@ -27,14 +28,18 @@ internal sealed class ReferenceImporter
     private readonly Dictionary<string, IlAssemblyRef> _assemblies = [];
     private readonly Dictionary<string, IlType> _types = [];
 
-    /// <summary>An importer into <paramref name="module"/>; it names the module's core library.</summary>
-    public ReferenceImporter(IlModule module)
+    /// <summary>An importer into <paramref name="module"/>; it names the module's core library. <paramref name="repositoryAssemblies"/> are the external repository's
+    /// assemblies the module names a type of, by simple name (<see cref="ReferencedAssemblyCatalog.AssemblyName"/>) to file.</summary>
+    public ReferenceImporter(IlModule module, IReadOnlyDictionary<string, string>? repositoryAssemblies = null)
     {
         _module = module;
         _referencePaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // not a COBOL word: an assembly's simple name
         foreach (string path in AssemblyPackager.ReferenceAssemblyPaths)
             _referencePaths[Path.GetFileNameWithoutExtension(path)] = path;
         _referencePaths[Path.GetFileNameWithoutExtension(AssemblyPackager.RuntimePath)] = AssemblyPackager.RuntimePath;
+        foreach ((string name, string path) in repositoryAssemblies ?? new Dictionary<string, string>())
+            if (!_referencePaths.TryAdd(name, path))
+                throw new IlModelException($"the external repository's assembly {path} has the simple name {name}, which a framework or runtime assembly has");
         module.CoreLibrary = AssemblyOf(CoreLibraryReference);
     }
 

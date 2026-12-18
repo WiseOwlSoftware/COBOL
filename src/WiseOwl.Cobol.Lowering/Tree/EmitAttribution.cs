@@ -18,18 +18,18 @@ public sealed record AttributedNode(EmitFamily Family, string Kind, StatementSpa
 /// </summary>
 public static class EmitAttribution
 {
-    /// <summary>Walk <paramref name="module"/>, handing each node to <paramref name="node"/> when the walk leaves it (its children first) and each module type a node names to
-    /// <paramref name="type"/> with the statement it lies in; the walk stops once <paramref name="node"/> returns false.</summary>
-    public static void Walk(EmitModule module, Func<AttributedNode, bool> node, Action<ModuleType, StatementSpan?>? type = null)
+    /// <summary>Walk <paramref name="module"/>, handing each node to <paramref name="node"/> when the walk leaves it (its children first); the walk stops once
+    /// <paramref name="node"/> returns false.</summary>
+    public static void Walk(EmitModule module, Func<AttributedNode, bool> node)
     {
         ArgumentNullException.ThrowIfNull(module);
-        var walker = new Walker(node, type);
+        var walker = new Walker(node);
         foreach (EmitUnit unit in module.Units)
             walker.Child("", unit.Body);
         walker.Child("", module.Declaration);
     }
 
-    private sealed class Walker(Func<AttributedNode, bool> visit, Action<ModuleType, StatementSpan?>? onType) : IEmitShapeSink
+    private sealed class Walker(Func<AttributedNode, bool> visit) : IEmitShapeSink
     {
         private sealed class Frame(string kind, StatementSpan? span)
         {
@@ -65,7 +65,6 @@ public static class EmitAttribution
         public void Child(string name, object? node)
         {
             if (node is null || _stopped) return;
-            if (node is ModuleType type) onType?.Invoke(type, _stack.Count > 0 ? _stack.Peek().Span : null);
             EmitShape.Describe(node, this);
         }
 

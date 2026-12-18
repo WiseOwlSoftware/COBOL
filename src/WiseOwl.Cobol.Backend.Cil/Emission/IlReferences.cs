@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Backend.Cil.Catalog;
 using WiseOwl.Cobol.Backend.Cil.Model;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
@@ -14,6 +16,9 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 /// <see cref="EmitType"/>, <see cref="MethodTarget"/>, <see cref="CtorRef"/> or <see cref="FieldRef"/> becomes the seam's reference.
 /// <list type="bullet">
 /// <item>A type or member this module declares (<see cref="ModuleType"/>) is the definition <see cref="IlEmitter"/> made from its <see cref="TypeDecl"/>.</item>
+/// <item>An object class or interface another assembly declares (a <see cref="ModuleType"/> of <see cref="EmitModule.OoTypes"/>, imported from the external repository) is a
+/// reference to its home, and a member of it is found by the same identity a runtime member is, in the canonical text that assembly's metadata states
+/// (<see cref="ReferencedAssemblyCatalog"/>, DESIGN-external-repository §10.2), so the reference repeats the definition's signature as Roslyn's does.</item>
 /// <item>A runtime or base-library member is a <b>catalogue entry</b> (<see cref="RuntimeMembers"/>, imported through <see cref="ReferenceImporter"/>), found by the member's identity
 /// as the tree states it: declaring definition, name, generic arity, parameter and return types. The tree states no custom modifier (an <c>in</c> parameter's
 /// <c>modreq(InAttribute)</c>) and no value-type mark, so the lookup key is the catalogue's canonical text without them; the import then reads the entry's full text, so the
@@ -33,12 +38,23 @@ internal sealed partial class IlReferences
     private readonly Dictionary<(IlTypeDef, string, string), IlMethodDef> _methods = [];
     private readonly Dictionary<(IlTypeDef, string), IlFieldDef> _fields = [];
     private readonly Dictionary<string, IlType> _runtimeTypes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TypeRef> _ooHomes;
+    private readonly IReadOnlyDictionary<string, ReferencedAssemblyCatalog> _catalogs;
+    private readonly Dictionary<TypeRef, (ReferencedType Type, Dictionary<string, ReferencedMember> Members)> _foreign = [];
 
-    public IlReferences(IlModule module, ReferenceImporter imports, string @namespace)
+    /// <param name="module">The module the references are made in.</param>
+    /// <param name="imports">The catalogue importer, which knows every assembly of <paramref name="catalogs"/> by its simple name.</param>
+    /// <param name="namespace">The namespace of the module's types.</param>
+    /// <param name="ooTypes">The object types the tree names and another assembly declares (<see cref="EmitModule.OoTypes"/>).</param>
+    /// <param name="catalogs">The external repository's assemblies, by simple name.</param>
+    public IlReferences(IlModule module, ReferenceImporter imports, string @namespace, ImmutableArray<OoType> ooTypes,
+        IReadOnlyDictionary<string, ReferencedAssemblyCatalog> catalogs)
     {
         _module = module;
         _imports = imports;
         _namespace = @namespace;
+        _ooHomes = ooTypes.IsDefault ? new(StringComparer.Ordinal) : ooTypes.ToDictionary(t => t.Name, t => t.Home, StringComparer.Ordinal);
+        _catalogs = catalogs;
     }
 
     /// <summary>The namespace every type the module declares stands in (<c>CsNames.ModuleNamespaceOf</c>, as the C# back end's).</summary>
@@ -74,6 +90,37 @@ internal sealed partial class IlReferences
         _types.TryGetValue(qualifiedName, out IlTypeDef? made) ? made
             : throw new IlModelException($"the tree names the module type {qualifiedName}, which no TypeDecl of the module declares");
 
+    /// <summary>The module type <paramref name="qualifiedName"/>: this module's definition, or the reference to the object type another assembly declares
+    /// (<see cref="EmitModule.OoTypes"/>).</summary>
+    private IlType ModuleOrForeign(string qualifiedName) =>
+        _types.TryGetValue(qualifiedName, out IlTypeDef? made) ? made
+            : _ooHomes.TryGetValue(qualifiedName, out TypeRef? home) ? SignatureReader.Type(_imports, _module, Foreign(home).Type.Text)
+            : throw new IlModelException($"the tree names the module type {qualifiedName}, which no TypeDecl of the module declares and no assembly of the external repository holds");
+
+    /// <summary>The type another assembly declares at <paramref name="home"/>, with its members by their lookup key.</summary>
+    private (ReferencedType Type, Dictionary<string, ReferencedMember> Members) Foreign(TypeRef home)
+    {
+        if (_foreign.TryGetValue(home, out var known)) return known;
+        ReferencedAssemblyCatalog catalog = _catalogs.TryGetValue(home.Assembly, out ReferencedAssemblyCatalog? found) ? found
+            : throw new IlModelException($"the object type {home.Namespace}.{home.Name} lives in the assembly {home.Assembly}, which no reference of the compilation is");
+        ReferencedType type = catalog.Type(home.Namespace, home.Name)
+            ?? throw new IlModelException($"the assembly {home.Assembly} declares no type {home.Namespace}.{home.Name}");
+        var members = new Dictionary<string, ReferencedMember>(StringComparer.Ordinal);
+        foreach (ReferencedMember member in type.Members) members.TryAdd(Canonical(member.Signature), member);
+        known = (type, members);
+        _foreign.Add(home, known);
+        return known;
+    }
+
+    /// <summary>The member <paramref name="key"/> of the module type <paramref name="m"/> when <paramref name="m"/> is an object type another assembly declares, or null when
+    /// this module declares it.</summary>
+    private ReferencedMember? ForeignMember(ModuleType m, string key, string what)
+    {
+        if (_types.ContainsKey(m.QualifiedName) || !_ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home)) return null;
+        return Foreign(home).Members.TryGetValue(key, out ReferencedMember? member) ? member
+            : throw new IlModelException($"the tree names {what} {key}, which {home.Assembly} does not declare");
+    }
+
     // ── types ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The seam's type for <paramref name="type"/>. A nullability annotation is metadata the seam does not carry (DESIGN-emit-tree section 2).</summary>
@@ -81,7 +128,7 @@ internal sealed partial class IlReferences
     {
         PrimitiveType p => PrimitiveOf(p.Kind),
         RuntimeType r => Runtime(r.Type),
-        ModuleType m => ModuleTypeOf(m.QualifiedName),
+        ModuleType m => ModuleOrForeign(m.QualifiedName),
         NullableType n => Type(n.Inner),
         ArrayType a => _module.ArrayOf(Type(a.Element)),
         ByRefType b => _module.ByRef(Type(b.Element)),
@@ -174,21 +221,86 @@ internal sealed partial class IlReferences
         return _imports.Method(entry, arguments.IsDefaultOrEmpty ? default : [.. arguments.Select(Type)]);
     }
 
-    /// <summary>Whether the catalogue holds the instance method <paramref name="name"/> of <paramref name="declaring"/> with these parameter and return types: what an interface
-    /// declares, for the implicit implementation of one of its members.</summary>
-    public static bool Catalogues(RuntimeType declaring, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
-        CatalogMembers.Value.ContainsKey(MemberKey(declaring, name, parameters, returns, isStatic: false, arity: 0));
+    /// <summary>Whether the interface <paramref name="face"/> declares the instance method <paramref name="name"/> with these parameter and return types, for the implicit
+    /// implementation of one of its members (ECMA-334 clause 18.6.5): a runtime interface by the catalogue, an interface of this module by its declaration, and one another
+    /// assembly declares by that assembly's metadata.</summary>
+    public bool InterfaceDeclares(EmitType face, string name, ImmutableArray<EmitType> parameters, EmitType returns)
+    {
+        string key = MemberKey(face, name, parameters, returns, isStatic: false, arity: 0);
+        return face switch
+        {
+            RuntimeType => CatalogMembers.Value.ContainsKey(key),
+            ModuleType m when DeclarationOf(m) is { } decl => decl.Methods.Any(x => x.Name == name && !x.IsStatic
+                && ParametersKey([.. x.Parameters.Select(p => p.SignatureType)]) == ParametersKey(parameters) && TypeKey(x.Return) == TypeKey(returns)),
+            ModuleType m when _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) => Foreign(home).Members.ContainsKey(key),
+            _ => false,
+        };
+    }
+
+    /// <summary>⛔ THE METHOD A BASE CALL RUNS (ECMA-334 clause 12.8.15, base access; rule B17): <c>base.M(…)</c> in a type <paramref name="self"/> runs the most derived
+    /// declaration of M in <paramref name="self"/>'s base chain, which C# binds at compile time and Roslyn names in the <c>call</c>; the tree names the method where it is
+    /// first declared (<c>CobolObject.__CobolInvoke</c> for a universal dispatch's fall-through), and a <c>call</c> of that would skip every override between. So the chain
+    /// is walked from the base of <paramref name="self"/> up to the type the tree names: a module type by its declaration, an object type another assembly declares by that
+    /// assembly's metadata, and a runtime class ends the walk at the tree's own method.</summary>
+    public IlMethod BaseCallTarget(EmitType self, MethodTarget target)
+    {
+        MethodRef method = target.Definition;
+        if (!target.TypeArguments.IsDefaultOrEmpty) return Method(target);
+        string parameters = ParametersKey(method.ParameterTypes);
+        for (EmitType? at = DeclarationOf(self)?.BaseType; at is ModuleType m && !EmitTypeText.Same(at, method.DeclaringType);)
+        {
+            if (DeclarationOf(m) is { } decl)
+            {
+                if (decl.Methods.Any(x => x.Name == method.Name && x.IsStatic == method.IsStatic && x.Slot != MethodSlot.Abstract
+                        && ParametersKey([.. x.Parameters.Select(p => p.SignatureType)]) == parameters))
+                    return Method(method with { DeclaringType = m });
+                at = decl.BaseType;
+                continue;
+            }
+            if (!_ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home)) break;
+            for (TypeRef? up = home; up is not null && _catalogs.ContainsKey(up.Assembly);)
+            {
+                var (type, members) = Foreign(up);
+                if (members.TryGetValue(MemberKey(Key(up.Assembly, Qualified(up)), method.Name, method.ParameterTypes, method.ReturnType, method.IsStatic, method.GenericArity),
+                        out ReferencedMember? found))
+                {
+                    SignatureReader.MemberShape shape = SignatureReader.Member(_imports, _module, found.Signature);
+                    return _module.MethodRef(shape.Declaring, shape.Name, shape.Signature ?? throw new IlModelException($"{found.Signature} is a field, not a method"));
+                }
+                up = type.BaseType is { } b ? new TypeRef(b.Assembly, b.Namespace, b.Name, 0) : null;
+            }
+            break;
+        }
+        return Method(target);
+    }
+
+    /// <summary>Whether the method <paramref name="target"/> names is a virtual slot an override may replace: virtual and not final (rule D23; ECMA-335 II.10.3), a module
+    /// method by its definition, a method of an object type another assembly declares by that assembly's metadata.</summary>
+    public bool IsOverridable(MethodTarget target)
+    {
+        MethodRef method = target.Definition;
+        if (method.DeclaringType is ModuleType m
+            && ForeignMember(m, MemberKey(m, method.Name, method.ParameterTypes, method.ReturnType, method.IsStatic, method.GenericArity), "the method") is { } foreign)
+            return foreign.IsOverridable;
+        return Method(target) is IlMethodDef { Flags: var flags } && (flags & (MethodAttributes.Virtual | MethodAttributes.Final)) == MethodAttributes.Virtual;
+    }
 
     private IlMethod Method(EmitType declaringType, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic, int arity)
     {
         (EmitType definition, ImmutableArray<EmitType> arguments) = declaringType is GenericInstance g ? (g.Definition, g.Args) : (declaringType, []);
+        string key = MemberKey(definition, name, parameters, returns, isStatic, arity);
         if (definition is ModuleType m)
         {
+            if (ForeignMember(m, key, "the method") is { } foreign)
+            {
+                if (!arguments.IsDefaultOrEmpty) throw new IlModelException($"the object type {m.QualifiedName} of another assembly is applied to type arguments");
+                SignatureReader.MemberShape shape = SignatureReader.Member(_imports, _module, foreign.Signature);
+                return _module.MethodRef(shape.Declaring, shape.Name, shape.Signature ?? throw new IlModelException($"{foreign.Signature} is a field, not a method"));
+            }
             IlTypeDef type = ModuleTypeOf(m.QualifiedName);
             return _methods.TryGetValue((type, name, ParametersKey(parameters)), out IlMethodDef? def) ? def
                 : throw new IlModelException($"the tree calls {m.QualifiedName}.{name}({ParametersKey(parameters)}), which the module does not declare");
         }
-        string key = MemberKey(definition, name, parameters, returns, isStatic, arity);
         MemberEntry entry = CatalogMembers.Value.TryGetValue(key, out MemberEntry? found) ? found
             : throw new IlModelException($"the catalogue (RuntimeMembers) holds no member {key}: the tree names a member no generated code may call");
         return _imports.Method(entry, arguments.IsDefaultOrEmpty ? default : [.. arguments.Select(Type)]);
@@ -198,32 +310,41 @@ internal sealed partial class IlReferences
     public IlField Field(FieldRef field)
     {
         (EmitType definition, ImmutableArray<EmitType> arguments) = field.DeclaringType is GenericInstance g ? (g.Definition, g.Args) : (field.DeclaringType, []);
+        string key = "field " + (field.IsStatic ? "static " : "instance ") + TypeKey(definition) + "::" + field.Name + ":" + TypeKey(field.Type);
         if (definition is ModuleType m)
         {
+            if (ForeignMember(m, key, "the field") is { } foreign)
+            {
+                SignatureReader.MemberShape shape = SignatureReader.Member(_imports, _module, foreign.Signature);
+                return _module.FieldRef(shape.Declaring, shape.Name, shape.FieldType ?? throw new IlModelException($"{foreign.Signature} is a method, not a field"));
+            }
             IlTypeDef type = ModuleTypeOf(m.QualifiedName);
             return _fields.TryGetValue((type, field.Name), out IlFieldDef? def) ? def
                 : throw new IlModelException($"the tree names the field {m.QualifiedName}.{field.Name}, which the module does not declare");
         }
-        string key = "field " + (field.IsStatic ? "static " : "instance ") + TypeKey(definition) + "::" + field.Name + ":" + TypeKey(field.Type);
         MemberEntry entry = CatalogMembers.Value.TryGetValue(key, out MemberEntry? found) ? found
             : throw new IlModelException($"the catalogue (RuntimeMembers) holds no field {key}");
         return _imports.Field(entry, arguments.IsDefaultOrEmpty ? default : [.. arguments.Select(Type)]);
     }
 
-    private static string MemberKey(EmitType declaring, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic, int arity)
+    private string MemberKey(EmitType declaring, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic, int arity) =>
+        // a member of a primitive type (string.Concat, int.ToString) is declared by the base library's class, whose name the signature grammar's short form (string, i4) is not
+        MemberKey(declaring is PrimitiveType p ? "[System.Runtime]System." + p.Kind : TypeKey(declaring), name, parameters, returns, isStatic, arity);
+
+    private string MemberKey(string declaring, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic, int arity)
     {
         var text = new StringBuilder(isStatic ? "static " : "instance ");
-        // a member of a primitive type (string.Concat, int.ToString) is declared by the base library's class, whose name the signature grammar's short form (string, i4) is not
-        text.Append(declaring is PrimitiveType p ? "[System.Runtime]System." + p.Kind : TypeKey(declaring)).Append("::").Append(name);
+        text.Append(declaring).Append("::").Append(name);
         if (arity > 0) text.Append('`').Append(arity);
         text.Append('(').Append(ParametersKey(parameters)).Append(')').Append(TypeKey(returns));
         return text.ToString();
     }
 
-    private static string ParametersKey(ImmutableArray<EmitType> parameters) => string.Join(",", parameters.Select(TypeKey));
+    private string ParametersKey(ImmutableArray<EmitType> parameters) => string.Join(",", parameters.Select(TypeKey));
 
-    /// <summary>The catalogue's canonical text of <paramref name="type"/> without value-type marks and custom modifiers (CatalogSignature's grammar).</summary>
-    internal static string TypeKey(EmitType type) => type switch
+    /// <summary>The catalogue's canonical text of <paramref name="type"/> without value-type marks and custom modifiers (CatalogSignature's grammar): an object type another
+    /// assembly declares by its home, any other module type by a text no catalogue states.</summary>
+    private string TypeKey(EmitType type) => type switch
     {
         PrimitiveType p => p.Kind switch
         {
@@ -250,6 +371,7 @@ internal sealed partial class IlReferences
         ByRefType b => TypeKey(b.Element) + "&",
         GenericInstance g => TypeKey(g.Definition) + "<" + string.Join(",", g.Args.Select(TypeKey)) + ">",
         GenericParameter gp => (gp.Owner == GenericOwner.Type ? "!" : "!!") + gp.Position,
+        ModuleType m when !_types.ContainsKey(m.QualifiedName) && _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) => Key(home.Assembly, Qualified(home)),
         ModuleType m => "this:" + m.QualifiedName,
         _ => throw new IlModelException($"no catalogue text for a {type.GetType().Name}"),
     };
@@ -260,9 +382,12 @@ internal sealed partial class IlReferences
     {
         var members = new Dictionary<string, MemberEntry>(StringComparer.Ordinal);
         foreach (MemberEntry member in RuntimeMembers.AllMembers)
-            members.TryAdd(Modifier().Replace(member.Signature, "").Replace("~", "", StringComparison.Ordinal), member);
+            members.TryAdd(Canonical(member.Signature), member);
         return members;
     });
+
+    /// <summary>A member's lookup key: its canonical text without custom modifiers and value-type marks.</summary>
+    private static string Canonical(string signature) => Modifier().Replace(signature, "").Replace("~", "", StringComparison.Ordinal);
 
     [GeneratedRegex(@" mod(req|opt)\([^)]*\)")]
     private static partial Regex Modifier();
