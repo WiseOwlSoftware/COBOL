@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c07_evaldir_boolean_operands
-      *> rules: [GR-7.3.13.4-3]
+      *> rules: [GR-7.3.13.4-3, 2002-GR-7.2.10.3-3]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

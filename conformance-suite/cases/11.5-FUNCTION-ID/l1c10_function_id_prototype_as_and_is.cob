@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c10_function_id_prototype_as_and_is
-      *> rules: [FMT-11.5.2]
+      *> rules: [FMT-11.5.2, 2002-FMT-11.4.1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

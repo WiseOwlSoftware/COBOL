@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: directive_expressions
-*> rules: [SR-7.3.13.3-1, SR-7.3.13.3-10, GR-7.3.13.4-4]
+*> rules: [SR-7.3.13.3-1, SR-7.3.13.3-10, GR-7.3.13.4-4, 2002-SR-7.2.10.2-1, 2002-SR-7.2.10.2-10]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

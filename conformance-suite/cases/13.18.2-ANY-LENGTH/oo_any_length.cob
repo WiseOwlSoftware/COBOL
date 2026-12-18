@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo_any_length
-*> rules: [SR-13.18.2.3-3]
+*> rules: [SR-13.18.2.3-3, 2002-SR-13.16.2.2-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

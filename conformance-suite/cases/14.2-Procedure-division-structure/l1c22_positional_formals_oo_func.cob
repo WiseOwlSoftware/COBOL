@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c22_positional_formals_oo_func
-      *> rules: [GR-14.2.3-2, GR-14.2.3-5, GR-14.9.23.4-3]
+      *> rules: [GR-14.2.3-2, GR-14.2.3-5, GR-14.9.23.4-3,
+      *>    2002-GR-14.1.3-5]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

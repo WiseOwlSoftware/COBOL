@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1139_sort_collating_word_optional
-*> rules: [FMT-14.9.24.2, FMT-14.9.40.2]
+*> rules: [FMT-14.9.24.2, FMT-14.9.40.2, 2002-FMT-14.8.36.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

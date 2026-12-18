@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1548_standard_class_base
-*> rules: [GR-16.2.1.2-1, GR-16.2.2.2-1]
+*> rules: [GR-16.2.1.2-1, GR-16.2.2.2-1, 2002-GR-16.1.2.1-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

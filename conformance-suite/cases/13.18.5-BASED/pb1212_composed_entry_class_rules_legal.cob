@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1212_composed_entry_class_rules_legal
-*> rules: [SR-13.18.5.3-1, SR-13.18.22.3-4, SR-13.18.22.3-5]
+*> rules: [SR-13.18.5.3-1, SR-13.18.22.3-4, SR-13.18.22.3-5, 2002-SR-13.16.5.2-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

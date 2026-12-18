@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1059_page_last_control_heading
-*> rules: [SR-13.18.39.3-1, SR-13.18.39.3-4, FMT-13.18.39.2]
+*> rules: [SR-13.18.39.3-1, SR-13.18.39.3-4, FMT-13.18.39.2, 2002-FMT-13.16.37.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

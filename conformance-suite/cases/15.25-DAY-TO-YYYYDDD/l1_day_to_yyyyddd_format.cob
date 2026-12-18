@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_day_to_yyyyddd_format
-*> rules: [FMT-15.25.2]
+*> rules: [FMT-15.25.2, 2002-FMT-15.20.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

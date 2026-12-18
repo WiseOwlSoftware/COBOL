@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-suppress-in-use-before-reporting
-      *> rules: [2002-SR-14.8.41.2-1]
+      *> rules: [2002-SR-14.8.41.2-1, 2002-GR-14.8.41.3-2]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

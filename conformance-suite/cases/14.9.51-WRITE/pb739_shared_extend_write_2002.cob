@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb739_shared_extend_write_2002
-*> rules: [GR-14.9.51.4-12, GR-14.9.51.4-19, GR-14.9.51.4-31]
+*> rules: [GR-14.9.51.4-12, GR-14.9.51.4-19, GR-14.9.51.4-31, 2002-GR-14.8.47.3-11]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

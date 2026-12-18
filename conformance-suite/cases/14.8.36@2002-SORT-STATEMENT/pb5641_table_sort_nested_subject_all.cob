@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5641_table_sort_nested_subject_all
-      *> rules: [2002-SR-14.8.36.2-13]
+      *> rules: [2002-SR-14.8.36.2-13, 2002-FMT-14.8.36.1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

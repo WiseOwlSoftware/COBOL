@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo_universal_relation
-*> rules: [GR-8.4.3.7.4-1, GR-8.8.4.2.1-10]
+*> rules: [GR-8.4.3.7.4-1, GR-8.8.4.2.1-10, 2002-GR-8.4.2.7.3-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

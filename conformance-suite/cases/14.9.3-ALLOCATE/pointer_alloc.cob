@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pointer_alloc
-*> rules: [GR-14.9.3.4-3, GR-14.9.3.4-4, FMT-14.9.3.2, SR-14.9.3.3-2]
+*> rules: [GR-14.9.3.4-3, GR-14.9.3.4-4, FMT-14.9.3.2, SR-14.9.3.3-2, 2002-FMT-14.8.3.1,
+*>    2002-SR-14.8.3.2-2, 2002-GR-14.8.3.3-4]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

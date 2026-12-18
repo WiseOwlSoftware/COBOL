@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb142_retry_open_sharing
-*> rules: [GR-14.9.10.4-6, GR-14.9.27.4-24, DOC-A.1-109]
+*> rules: [GR-14.9.10.4-6, GR-14.9.27.4-24, DOC-A.1-109, 2002-GR-14.8.9.3-6, 2002-GR-14.8.26.3-23]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1383_call_convention_cobol
-*> rules: [GR-7.3.9.3-2, GR-8.3.2.2-L5.2, DOC-A.1-68]
+*> rules: [GR-7.3.9.3-2, GR-8.3.2.2-L5.2, DOC-A.1-68, 2002-GR-7.2.8.2-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

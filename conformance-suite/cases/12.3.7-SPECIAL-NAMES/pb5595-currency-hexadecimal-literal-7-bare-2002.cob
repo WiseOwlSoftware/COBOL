@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5595-currency-hexadecimal-literal-7-bare-2002
-      *> rules: [SR-12.3.7.3-19]
+      *> rules: [SR-12.3.7.3-19, 2002-SR-12.2.6.2-18]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

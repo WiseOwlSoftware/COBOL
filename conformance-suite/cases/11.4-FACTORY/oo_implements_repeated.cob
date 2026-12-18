@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo_implements_repeated
-*> rules: [GR-11.4.4-1, FMT-11.4.2, FMT-11.8.2]
+*> rules: [GR-11.4.4-1, FMT-11.4.2, FMT-11.8.2, 2002-FMT-11.3.1, 2002-FMT-11.7.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

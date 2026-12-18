@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1c12_global_redefines_subject
-*> rules: [GR-13.18.27.4-3]
+*> rules: [GR-13.18.27.4-3, 2002-GR-13.16.25.3-3]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

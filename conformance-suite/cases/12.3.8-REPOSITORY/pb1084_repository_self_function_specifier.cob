@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1084_repository_self_function_specifier
-      *> rules: [SR-12.3.8.3-11]
+      *> rules: [SR-12.3.8.3-11, 2002-SR-12.2.7.2-11]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

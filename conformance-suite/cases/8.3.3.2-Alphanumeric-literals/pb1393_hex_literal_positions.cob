@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1393_hex_literal_positions
-      *> rules: [SR-8.3.3.2.3-6, SR-8.3.3.5.3-5, DOC-A.1-9]
+      *> rules: [SR-8.3.3.2.3-6, SR-8.3.3.5.3-5, DOC-A.1-9,
+      *>    2002-SR-8.3.1.2.1.2-6]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

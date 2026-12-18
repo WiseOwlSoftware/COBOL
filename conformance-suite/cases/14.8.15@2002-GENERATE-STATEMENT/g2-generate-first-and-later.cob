@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-generate-first-and-later
       *> rules: [2002-GR-14.8.15.3-4, 2002-GR-14.8.15.3-5,
-      *>    2002-SR-14.8.15.2-1, 2002-SR-14.8.15.2-2]
+      *>    2002-SR-14.8.15.2-1, 2002-SR-14.8.15.2-2,
+      *>    2002-FMT-14.8.15.1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

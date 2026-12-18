@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1567_string_delimited_omitted
-*> rules: [SR-14.9.43.3-9]
+*> rules: [SR-14.9.43.3-9, 2002-SR-14.8.39.2-8]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

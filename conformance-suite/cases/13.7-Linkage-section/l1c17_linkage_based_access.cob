@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c17_linkage_based_access
-      *> rules: [GR-13.7.4-1]
+      *> rules: [GR-13.7.4-1, 2002-GR-13.6.3-1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

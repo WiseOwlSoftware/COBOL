@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c24_repository_self_class_specifier
-      *> rules: [SR-12.3.8.3-5]
+      *> rules: [SR-12.3.8.3-5, 2002-SR-12.2.7.2-5]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

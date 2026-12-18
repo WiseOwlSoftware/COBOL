@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo_hello
-*> rules: [GR-11.7.4-4]
+*> rules: [GR-11.7.4-4, 2002-GR-11.6.3-4]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

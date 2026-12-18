@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: alphabet_national
-*> rules: [GR-12.3.6.4-9, GR-12.3.7.4-7, RV-15.16.4-1, RV-15.70.4-2]
+*> rules: [GR-12.3.6.4-9, GR-12.3.7.4-7, RV-15.16.4-1, RV-15.70.4-2, 2002-GR-12.2.5.3-9,
+*>    2002-RV-15.14.3-1, 2002-RV-15.57.3-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

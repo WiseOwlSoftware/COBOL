@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1227_constant_byte_length
-*> rules: [GR-13.10.4-3, GR-13.10.4-5, FMT-13.6.2, FMT-13.10.2]
+*> rules: [GR-13.10.4-3, GR-13.10.4-5, FMT-13.6.2, FMT-13.10.2, 2002-FMT-13.5.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

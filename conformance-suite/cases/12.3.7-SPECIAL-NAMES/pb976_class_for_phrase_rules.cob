@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb976_class_for_phrase_rules
-*> rules: [SR-12.3.7.3-17, GR-12.3.7.4-12]
+*> rules: [SR-12.3.7.3-17, GR-12.3.7.4-12, 2002-SR-12.2.6.2-17, 2002-GR-12.2.6.3-12]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

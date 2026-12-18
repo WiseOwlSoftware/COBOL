@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo_super
-*> rules: [SR-8.4.3.8.3-6]
+*> rules: [SR-8.4.3.8.3-6, 2002-SR-8.4.2.8.2-6]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

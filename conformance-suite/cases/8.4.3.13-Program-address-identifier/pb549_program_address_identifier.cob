@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb549_program_address_identifier
-*> rules: [GR-8.4.3.13.4-1, GR-13.18.60.4-24, FMT-8.4.3.13.2]
+*> rules: [GR-8.4.3.13.4-1, GR-13.18.60.4-24, FMT-8.4.3.13.2, 2002-GR-8.4.2.12.3-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

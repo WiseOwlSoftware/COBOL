@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb395_goto_depending_incompatible
-*> rules: [GR-14.9.17.4-2]
+*> rules: [GR-14.9.17.4-2, 2002-GR-14.8.16.3-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

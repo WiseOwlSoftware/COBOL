@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1502_interface_inherits_legal
-*> rules: [SR-11.6.3-5, SR-11.6.3-6]
+*> rules: [SR-11.6.3-5, SR-11.6.3-6, 2002-SR-11.5.2-5]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

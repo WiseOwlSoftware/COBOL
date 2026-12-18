@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1175_table_sort_shared_storage
-*> rules: [GR-14.9.40.4-18, GR-14.9.40.4-24, FMT-14.9.40.2]
+*> rules: [GR-14.9.40.4-18, GR-14.9.40.4-24, FMT-14.9.40.2, 2002-FMT-14.8.36.1,
+*>    2002-GR-14.8.36.3-17]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

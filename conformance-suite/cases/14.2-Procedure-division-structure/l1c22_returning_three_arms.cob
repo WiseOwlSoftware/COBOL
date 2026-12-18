@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c22_returning_three_arms
-      *> rules: [SR-14.2.2-4]
+      *> rules: [SR-14.2.2-4, 2002-SR-14.1.2-4]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

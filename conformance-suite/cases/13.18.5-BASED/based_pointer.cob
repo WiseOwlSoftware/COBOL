@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: based_pointer
-*> rules: [GR-13.18.5.4-1, GR-14.9.39.4-13, FMT-13.18.5.2]
+*> rules: [GR-13.18.5.4-1, GR-14.9.39.4-13, FMT-13.18.5.2, 2002-FMT-13.16.5.1, 2002-GR-13.16.5.3-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

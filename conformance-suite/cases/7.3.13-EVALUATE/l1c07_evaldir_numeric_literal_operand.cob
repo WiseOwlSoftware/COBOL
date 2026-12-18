@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c07_evaldir_numeric_literal_operand
-      *> rules: [GR-7.3.13.4-2]
+      *> rules: [GR-7.3.13.4-2, 2002-GR-7.2.10.3-2]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

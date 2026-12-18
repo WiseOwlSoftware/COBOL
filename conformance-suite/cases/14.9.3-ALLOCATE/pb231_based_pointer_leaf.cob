@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb231_based_pointer_leaf
-      *> rules: [GR-14.9.3.4-3, GR-14.9.3.4-4, GR-14.9.3.4-7]
+      *> rules: [GR-14.9.3.4-3, GR-14.9.3.4-4, GR-14.9.3.4-7,
+      *>    2002-GR-14.8.3.3-4]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

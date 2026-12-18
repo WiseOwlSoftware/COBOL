@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1p5_interface_inherits_multiple
-      *> rules: [GR-11.6.4-2]
+      *> rules: [GR-11.6.4-2, 2002-GR-11.5.3-2]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

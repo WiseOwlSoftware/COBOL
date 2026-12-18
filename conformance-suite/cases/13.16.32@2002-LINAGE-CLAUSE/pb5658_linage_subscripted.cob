@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: pb5658_linage_subscripted
-      *> rules: [2002-SR-13.16.32.2-1,
-      *>     2002-GR-13.16.32.3-2,
-      *>     2002-GR-13.16.32.3-3,
-      *>     2002-SR-8.4.1.2.2-5]
+      *> rules: [2002-SR-13.16.32.2-1, 2002-GR-13.16.32.3-2,
+      *>    2002-GR-13.16.32.3-3, 2002-SR-8.4.1.2.2-5,
+      *>    2002-FMT-13.3.4.1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

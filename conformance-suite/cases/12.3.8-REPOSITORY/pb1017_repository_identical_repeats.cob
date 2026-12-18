@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1017_repository_identical_repeats
-      *> rules: [SR-12.3.8.3-1]
+      *> rules: [SR-12.3.8.3-1, 2002-SR-12.2.7.2-1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

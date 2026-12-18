@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1033_integer_operand_full_value
-*> rules: [GR-14.7.9.3-1, GR-14.7.9.3-2, GR-14.9.17.4-2, GR-14.9.43.4-4]
+*> rules: [GR-14.7.9.3-1, GR-14.7.9.3-2, GR-14.9.17.4-2, GR-14.9.43.4-4, 2002-GR-14.8.16.3-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

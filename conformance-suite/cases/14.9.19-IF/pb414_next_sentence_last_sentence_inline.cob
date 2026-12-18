@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb414_next_sentence_last_sentence_inline
-      *> rules: [GR-14.9.19.4-4, GR-14.9.19.4-6]
+      *> rules: [GR-14.9.19.4-4, GR-14.9.19.4-6, 2002-GR-14.8.18.3-6]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

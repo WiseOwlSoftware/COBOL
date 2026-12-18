@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo_interface
-*> rules: [GR-11.8.4-1]
+*> rules: [GR-11.8.4-1, 2002-GR-11.7.3-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

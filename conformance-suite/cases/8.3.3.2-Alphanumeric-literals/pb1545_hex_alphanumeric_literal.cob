@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1545_hex_alphanumeric_literal
-*> rules: [GR-8.3.3.2.4-4, SR-14.9.48.3-1, FMT-8.3.3.2.2]
+*> rules: [GR-8.3.3.2.4-4, SR-14.9.48.3-1, FMT-8.3.3.2.2, 2002-SR-14.8.44.2-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

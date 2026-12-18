@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3121_containing_definition_scope
-      *> rules: [SR-12.3.8.3-15]
+      *> rules: [SR-12.3.8.3-15, 2002-SR-12.2.7.2-15]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

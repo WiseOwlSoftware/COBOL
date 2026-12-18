@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c30_alphabet_implied_alphanumeric
-      *> rules: [SR-12.3.7.3-13]
+      *> rules: [SR-12.3.7.3-13, 2002-SR-12.2.6.2-13]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

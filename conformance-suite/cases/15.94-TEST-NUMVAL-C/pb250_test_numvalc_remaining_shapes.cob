@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb250_test_numvalc_remaining_shapes
-*> rules: [FMT-15.94.2]
+*> rules: [FMT-15.94.2, 2002-FMT-15.76.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1448_group_valued_property
-*> rules: [GR-8.4.3.9.4-1, GR-8.4.3.9.4-2, GR-8.4.3.9.4-3]
+*> rules: [GR-8.4.3.9.4-1, GR-8.4.3.9.4-2, GR-8.4.3.9.4-3, 2002-GR-8.4.2.9.3-3]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

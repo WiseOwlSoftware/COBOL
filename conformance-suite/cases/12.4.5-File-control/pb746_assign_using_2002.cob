@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb746_assign_using_2002
-*> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3, GR-14.9.27.4-26, DOC-A.1-73]
+*> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3, GR-14.9.27.4-26, DOC-A.1-73, 2002-GR-12.3.4.3-3]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

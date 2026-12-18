@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb400_evaluate_boolean_sr6_pair
-*> rules: [SR-14.9.13.3-6, GR-14.9.13.4-3, GR-14.9.13.4-4]
+*> rules: [SR-14.9.13.3-6, GR-14.9.13.4-3, GR-14.9.13.4-4, 2002-SR-14.8.12.2-6]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

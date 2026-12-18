@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb843_evaluate_symbol_decided_objects
-*> rules: [SR-14.9.13.3-3, SR-14.9.13.3-5]
+*> rules: [SR-14.9.13.3-3, SR-14.9.13.3-5, 2002-SR-14.8.12.2-5]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

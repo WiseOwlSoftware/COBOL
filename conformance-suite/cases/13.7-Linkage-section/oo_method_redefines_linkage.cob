@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo_method_redefines_linkage
-*> rules: [GR-13.7.4-4]
+*> rules: [GR-13.7.4-4, 2002-GR-13.6.3-4]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb451_set_format5_self_sender
-*> rules: [GR-11.4.4-2, GR-11.8.4-2, SR-14.9.39.3-10, SR-14.9.39.3-12]
+*> rules: [GR-11.4.4-2, GR-11.8.4-2, SR-14.9.39.3-10, SR-14.9.39.3-12, 2002-SR-14.8.35.2-12]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb399_format3_relation_legal_shapes
-*> rules: [SR-8.4.3.1.3-9, GR-8.8.4.2.1-11, SR-14.9.13.3-7]
+*> rules: [SR-8.4.3.1.3-9, GR-8.8.4.2.1-11, SR-14.9.13.3-7, 2002-SR-8.4.2.1.2-9]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb829_identification_header_optional
-*> rules: [FMT-11.2.1]
+*> rules: [FMT-11.2.1, 2002-FMT-11.1.1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

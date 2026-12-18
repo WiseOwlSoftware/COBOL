@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb370_start_relative_reverse
-      *> rules: [GR-14.9.41.4-9]
+      *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

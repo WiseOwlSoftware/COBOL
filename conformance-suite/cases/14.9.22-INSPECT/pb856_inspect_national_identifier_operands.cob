@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb856_inspect_national_identifier_operands
-*> rules: [SR-14.9.22.3-1, SR-14.9.22.3-2]
+*> rules: [SR-14.9.22.3-1, SR-14.9.22.3-2, 2002-SR-14.8.21.2-2]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified
