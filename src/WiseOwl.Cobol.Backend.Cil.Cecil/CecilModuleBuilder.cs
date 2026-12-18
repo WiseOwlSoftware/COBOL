@@ -34,10 +34,10 @@ internal sealed class CecilModuleBuilder
     private readonly TypeReference _typeParameterOwner;
     private readonly MethodReference _methodParameterOwner;
 
-    /// <summary>The module's one import scope: no parent and no imports (COBOL has none). Every method's root local scope
-    /// names it, as the System.Reflection.Metadata writer's do, so the PDB holds one ImportScope row; Cecil writes one row
-    /// per distinct (parent, imports), and every root shares this object.</summary>
-    private readonly ImportDebugInformation _rootImport = new();
+    /// <summary>The import scope every local scope names (<see cref="IlFinishedModule.ImportScope"/>, kb/Work PB7250): the innermost of the
+    /// module's chain, each scope's parent its encloser's object, so Cecil writes the chain's rows root first as the System.Reflection.Metadata
+    /// writer does (Cecil writes a scope's parent before it, and one row per distinct parent and imports). Made on first use.</summary>
+    private ImportDebugInformation? _methodImport;
 
     private CecilModuleBuilder(IlFinishedModule source)
     {
@@ -394,7 +394,7 @@ internal sealed class CecilModuleBuilder
             });
         }
 
-        if (!body.Scopes.IsEmpty) method.DebugInformation.Scope = Scopes(body, instructions, variables, _rootImport);
+        if (!body.Scopes.IsEmpty) method.DebugInformation.Scope = Scopes(body, instructions, variables, _methodImport ??= ImportScopes());
     }
 
     /// <summary>The body's local scopes as Cecil's tree. Cecil writes the tree in pre-order with children in the order
@@ -414,6 +414,27 @@ internal sealed class CecilModuleBuilder
             if (i > 0) scopes[scope.Parent].Scopes.Add(cecil);
         }
         return scopes[0];
+    }
+
+    /// <summary>The module's import scopes as Cecil's chain, each with its imports: a namespace import as <c>ImportNamespace</c>, an alias as
+    /// <c>DefineTypeAlias</c> (the format's <c>AliasType</c>) of the type's token; an empty root when the module states none.</summary>
+    private ImportDebugInformation ImportScopes()
+    {
+        if (_source.ImportScope is not { } innermost) return new ImportDebugInformation();
+        ImportDebugInformation? parent = null;
+        foreach (IlImportScope scope in innermost.FromRoot())
+        {
+            var made = new ImportDebugInformation { Parent = parent };
+            foreach (IlImport import in scope.Imports)
+                made.Targets.Add(import switch
+                {
+                    IlNamespaceImport n => new ImportTarget(ImportTargetKind.ImportNamespace) { Namespace = n.Namespace },
+                    IlTypeAliasImport a => new ImportTarget(ImportTargetKind.DefineTypeAlias) { Alias = a.Alias, Type = TokenType(a.Type) },
+                    _ => throw new IlModelException($"an import of no known kind: {import}"),
+                });
+            parent = made;
+        }
+        return parent!;
     }
 
     /// <summary>The instruction at an exclusive end: null for the body's end, as Cecil states it.</summary>

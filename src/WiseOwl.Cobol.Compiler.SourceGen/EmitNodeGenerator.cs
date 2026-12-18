@@ -80,19 +80,29 @@ public sealed class EmitNodeGenerator : IIncrementalGenerator
         // ── the shape: every leaf's stored state, in order ─────────────────────────────────────────────────────────────────────────────────────────────
         sb.Append("/// <summary>Where <see cref=\"EmitShape.Describe\"/> hands a node's state. A child is a node (or a type or a reference) of the tree; a scalar is anything else.</summary>\n");
         sb.Append("public interface ").Append(SinkName).Append("\n{\n");
+        sb.Append("    /// <summary>Whether the sink reads scalars. A walk of the nodes alone does not, and its description then hands it none, so none is boxed (kb/Work PB7254).</summary>\n");
+        sb.Append("    bool DescribesScalars { get; }\n");
         sb.Append("    void Begin(string kind);\n    void End();\n    void Scalar(string name, object? value);\n    void Child(string name, object? node);\n");
         sb.Append("    void BeginList(string name, int count);\n    void EndList();\n    void Item(object? node);\n    void ScalarItem(object? value);\n}\n\n");
         sb.Append("/// <summary>The generated per-kind description of the emit tree's state.</summary>\n");
         sb.Append("public static class EmitShape\n{\n");
         sb.Append("    /// <summary>Describe <paramref name=\"node\"/> (a node, type or reference of the tree) to <paramref name=\"sink\"/>.</summary>\n");
-        sb.Append("    public static void Describe(object node, ").Append(SinkName).Append(" sink)\n    {\n        switch (node)\n        {\n");
-        foreach (var leaf in leaves) sb.Append("            case ").Append(leaf.Name).Append(" x: D_").Append(leaf.Name).Append("(x, sink); break;\n");
+        // The dispatch is by the node's exact type, looked up once (every concrete kind is listed), never a chain of type tests: the walks describe every
+        // node of a module, and a test per kind before the match cost more than the description (kb/Work PB7254).
+        sb.Append("    private static readonly global::System.Collections.Frozen.FrozenDictionary<global::System.Type, int> Kinds =\n");
+        sb.Append("        global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.KeyValuePair<global::System.Type, int>[]\n        {\n");
+        for (int i = 0; i < leaves.Count; i++) sb.Append("            new(typeof(").Append(leaves[i].Name).Append("), ").Append(i).Append("),\n");
+        sb.Append("        });\n\n");
+        sb.Append("    public static void Describe(object node, ").Append(SinkName).Append(" sink)\n    {\n        switch (Kinds.TryGetValue(node.GetType(), out int kind) ? kind : -1)\n        {\n");
+        for (int i = 0; i < leaves.Count; i++) sb.Append("            case ").Append(i).Append(": D_").Append(leaves[i].Name).Append("((").Append(leaves[i].Name).Append(")node, sink); break;\n");
         sb.Append("            default: throw new global::System.InvalidOperationException($\"{node.GetType().Name} is no kind of the emit tree\");\n        }\n    }\n\n");
         foreach (var leaf in leaves)
         {
             sb.Append("    private static void D_").Append(leaf.Name).Append("(").Append(leaf.Name).Append(" n, ").Append(SinkName).Append(" s)\n    {\n");
             sb.Append("        s.Begin(\"").Append(leaf.Name).Append("\");\n");
-            foreach (var p in State(leaf))
+            var state = State(leaf).ToList();
+            if (state.Any(p => IsScalar(p, roots))) sb.Append("        bool scalars = s.DescribesScalars;\n");
+            foreach (var p in state)
                 AppendProperty(sb, p, roots, all);
             sb.Append("        s.End();\n    }\n\n");
         }
@@ -173,8 +183,7 @@ public sealed class EmitNodeGenerator : IIncrementalGenerator
     private static void AppendProperty(StringBuilder sb, IPropertySymbol p, List<INamedTypeSymbol> roots, List<INamedTypeSymbol> all)
     {
         string name = p.Name, access = "n." + name;
-        var type = p.Type;
-        if (type is INamedTypeSymbol nullable && nullable.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T) type = nullable.TypeArguments[0];
+        var type = Unwrapped(p.Type);
         if (IsTreeType(type, roots))
         {
             sb.Append("        s.Child(\"").Append(name).Append("\", ").Append(access).Append(");\n");
@@ -183,12 +192,27 @@ public sealed class EmitNodeGenerator : IIncrementalGenerator
         if (type is INamedTypeSymbol list && ElementOf(list) is { } element)
         {
             bool child = IsTreeType(element, roots);
-            sb.Append("        s.BeginList(\"").Append(name).Append("\", A(").Append(access).Append(").Length);\n");
-            sb.Append("        foreach (var e in A(").Append(access).Append(")) s.").Append(child ? "Item" : "ScalarItem").Append("(e);\n        s.EndList();\n");
+            string indent = child ? "        " : "            ";
+            if (!child) sb.Append("        if (scalars)\n        {\n");
+            sb.Append(indent).Append("s.BeginList(\"").Append(name).Append("\", A(").Append(access).Append(").Length);\n");
+            sb.Append(indent).Append("foreach (var e in A(").Append(access).Append(")) s.").Append(child ? "Item" : "ScalarItem").Append("(e);\n").Append(indent).Append("s.EndList();\n");
+            if (!child) sb.Append("        }\n");
             return;
         }
-        sb.Append("        s.Scalar(\"").Append(name).Append("\", ").Append(access).Append(");\n");
+        sb.Append("        if (scalars) s.Scalar(\"").Append(name).Append("\", ").Append(access).Append(");\n");
     }
+
+    /// <summary>Whether <paramref name="p"/> is a scalar or a list of scalars (neither a node, a type, a reference nor a list of them): what a sink that does not
+    /// describe scalars is never handed.</summary>
+    private static bool IsScalar(IPropertySymbol p, List<INamedTypeSymbol> roots)
+    {
+        var type = Unwrapped(p.Type);
+        if (IsTreeType(type, roots)) return false;
+        return !(type is INamedTypeSymbol list && ElementOf(list) is { } element && IsTreeType(element, roots));
+    }
+
+    private static ITypeSymbol Unwrapped(ITypeSymbol type) =>
+        type is INamedTypeSymbol nullable && nullable.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ? nullable.TypeArguments[0] : type;
 
     /// <summary>The element of an <c>ImmutableArray&lt;T&gt;</c> (the tree's one collection shape), else null.</summary>
     private static ITypeSymbol? ElementOf(INamedTypeSymbol t) =>

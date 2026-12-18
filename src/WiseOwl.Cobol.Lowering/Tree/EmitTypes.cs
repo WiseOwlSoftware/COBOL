@@ -12,6 +12,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
 /// An identity value of the tree that carries no family (<see cref="EmitNode.Origin"/>): a type, a reference to a member, a local, a label.
+/// A value holds only values and scalars, never an <see cref="EmitNode"/>, so the attribution walk (<see cref="EmitAttribution"/>) passes over it.
 /// </summary>
 [EmitNode]
 public abstract record EmitValue;
