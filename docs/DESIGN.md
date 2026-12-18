@@ -144,8 +144,8 @@ emit tree is not CIL-shaped. It states .NET semantics (typed values, storage loc
 structured control, exception regions, closure environments), so the C# printer keeps structure and readable output, and the IL printer (from the
 PB6838 pilot on; until then the CIL back ends lower the bound tree, above) lowers the structured control to branches privately
 (`docs/rearchitecture/DESIGN-emit-tree.md` §1-§3). Every code-generation decision lives once, in the
-lowering, so the back ends cannot disagree about one. During the migration the emitters still write text; the tree holds it as the replayed
-recording of their writer (`UnconvertedStatements`), which only the C# printer prints, and family by family it becomes nodes. *(Rejected: a direct
+lowering, so the back ends cannot disagree about one. Every emitter returns nodes; the node set has no text node.
+*(Rejected: a direct
 parse-tree walk — resolving only unqualified refs, conditions falling back to `"false"`, scale/category re-derived per call-site; a shared branch
 IR — it would re-impose the CIL-shaped lowering on the C# path and destroy its readable output; and a second emitter per back end — two copies of
 every decision, which is the divergence the emit tree removes.)* What that costs: because both printers print one tree, the C#-against-IL
