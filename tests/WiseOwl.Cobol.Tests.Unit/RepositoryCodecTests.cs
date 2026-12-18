@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -646,7 +647,7 @@ public sealed class RepositoryCodecTests
     }
 
     internal static BoundCompilation BindFile(string path, int edition, InitialReferenceFormat format, bool permissive = false,
-        bool repositoryUpdate = true, bool conformanceChecking = true)
+        bool repositoryUpdate = true, bool conformanceChecking = true, string? repositoryDirectory = null)
     {
         var diags = new DiagnosticBag();
         var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition,
@@ -656,7 +657,10 @@ public sealed class RepositoryCodecTests
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
         var context = new EditionContext(edition, permissive) { RepositoryUpdate = repositoryUpdate, ConformanceChecking = conformanceChecking };
         var driver = new BinderDriver();
-        var comp = driver.Bind(tree!, context, parsed.Directives);
+        // the external repository a class of another group is imported from (DESIGN-external-repository §9.3), searched as the driver searches --repository DIR
+        var repository = repositoryDirectory is null ? null
+            : RepositorySearchSpace.None with { Directories = [repositoryDirectory], DirectoriesNamed = true, Inputs = new CompilationInputs() };
+        var comp = driver.Bind(tree!, context, parsed.Directives, repository);
         Assert.False(context.HasErrors, string.Join("\n", context.Diagnostics));
         Sessions.Add(comp, driver.Session);
         return comp;

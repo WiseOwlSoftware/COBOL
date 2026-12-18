@@ -1802,6 +1802,230 @@ internal static class CilWitnesses
         Files = new Dictionary<string, string> { ["rptsource.txt"] = "AB    12.50\nCDEF   3.25-\n        9.25\n" },
     };
 
+    /// <summary>ooimport: a class another compilation group publishes, imported by the external repository (§2023:12.3.8.4 GR6, "the information specified for
+    /// object-class-name-1 together with the external repository"), named under another word (ACCT for "WITNESS-LEDGER"), and inherited by a class of this group. ACCT "NEW"
+    /// makes a LEDGER whose BAL is 0; DEPOSIT 20, then BALANCE: <c>A 0020</c>. SAVINGS's DEPOSIT overrides LEDGER's: it adds RATE (5) to its formal, which the argument N is
+    /// (BY REFERENCE, §2023:14.9.23.4 GR6a), so N is 25, and SUPER "DEPOSIT" runs LEDGER's method on the same object (§2023:8.4.3.8.4 GR1: SUPER references the object that
+    /// invoked the method), so BAL is 25: <c>N 0025</c>. Through the universal reference U the method is located at run time (§2023:14.9.23.4 GR7b, "the runtime system attempts
+    /// to locate the method being invoked"): BALANCE is not SAVINGS's own, so the search goes on into LEDGER's methods in the other assembly (§2023:9.3.6), <c>U 0025</c>; RATE-OF
+    /// is SAVINGS's, <c>R 0005</c>. Through the ACCT reference A the object is still a SAVINGS object, so its own DEPOSIT runs: N 5 + 5 = 10, BAL 35: <c>S 0035</c>. STOP RUN, a
+    /// normal termination.</summary>
+    public static readonly CilWitnessProgram OoImport = new("ooimport", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. OOIMPORT.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS ACCT AS "WITNESS-LEDGER"
+            CLASS SAVINGS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A USAGE OBJECT REFERENCE ACCT.
+        01 S USAGE OBJECT REFERENCE SAVINGS.
+        01 U USAGE OBJECT REFERENCE.
+        01 N PIC 9(4).
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            INVOKE ACCT "NEW" RETURNING A.
+            MOVE 20 TO N.
+            INVOKE A "DEPOSIT" USING N.
+            INVOKE A "BALANCE" RETURNING N.
+            DISPLAY "A " N.
+            INVOKE SAVINGS "NEW" RETURNING S.
+            MOVE 20 TO N.
+            INVOKE S "DEPOSIT" USING N.
+            DISPLAY "N " N.
+            SET U TO S.
+            INVOKE U "BALANCE" RETURNING N.
+            DISPLAY "U " N.
+            INVOKE U "RATE-OF" RETURNING N.
+            DISPLAY "R " N.
+            SET A TO S.
+            INVOKE A "DEPOSIT" USING N.
+            INVOKE A "BALANCE" RETURNING N.
+            DISPLAY "S " N.
+            STOP RUN.
+        END PROGRAM OOIMPORT.
+
+        IDENTIFICATION DIVISION.
+        CLASS-ID. SAVINGS INHERITS FROM LEDGER.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS LEDGER AS "WITNESS-LEDGER".
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 RATE PIC 9(4) VALUE 5.
+        PROCEDURE DIVISION.
+        METHOD-ID. DEPOSIT OVERRIDE.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 AMT PIC 9(4).
+        PROCEDURE DIVISION USING AMT.
+            ADD RATE TO AMT.
+            INVOKE SUPER "DEPOSIT" USING AMT.
+        END METHOD DEPOSIT.
+        METHOD-ID. RATE-OF.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 R PIC 9(4).
+        PROCEDURE DIVISION RETURNING R.
+            MOVE RATE TO R.
+        END METHOD RATE-OF.
+        END OBJECT.
+        END CLASS SAVINGS.
+        """), "§2023:12.3.8.4 GR6, §2023:14.9.23.4 GR6a, GR7b, §2023:8.4.3.8.4 GR1, §2023:9.3.6", "A 0020\nN 0025\nU 0025\nR 0005\nS 0035\n")
+    {
+        Repository = Fixed("""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. LEDGER AS "WITNESS-LEDGER" INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 BAL PIC 9(4) VALUE 0.
+            PROCEDURE DIVISION.
+            METHOD-ID. DEPOSIT.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 AMT PIC 9(4).
+            PROCEDURE DIVISION USING AMT.
+                ADD AMT TO BAL.
+            END METHOD DEPOSIT.
+            METHOD-ID. BALANCE.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 OUT-BAL PIC 9(4).
+            PROCEDURE DIVISION RETURNING OUT-BAL.
+                MOVE BAL TO OUT-BAL.
+            END METHOD BALANCE.
+            END OBJECT.
+            END CLASS LEDGER.
+            """),
+    };
+
+    /// <summary>oomulti: a class of two superclasses that share an ancestor (§2023:11.3.4 GR4's diamond: "only one copy of the data for that class is added"), whose second
+    /// superclass's definitions it carries as a copy declared after it. SETV stores X1 into MA's V; MB's SHOWB and MC's SHOWC each read V through SELF "GETV", and there is one
+    /// copy of MA's data, so both see it: <c>B SEES X1</c>, <c>C SEES X1</c>. Through the universal reference U each method is located at run time in the runtime class's
+    /// methods (§2023:14.9.23.4 GR7b, "the runtime system attempts to locate the method being invoked"; §2023:9.3.6): ASKD is MD's own, and SHOWC and SHOWB are found past
+    /// MD's methods in its superclasses', so the three lines repeat (<c>D ASKS</c> first). STOP RUN, a normal termination.</summary>
+    public static readonly CilWitnessProgram OoMulti = new("oomulti", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. OOMULTI.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS MD.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 D USAGE OBJECT REFERENCE MD.
+        01 U USAGE OBJECT REFERENCE.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            INVOKE MD "NEW" RETURNING D.
+            INVOKE D "SETV" USING "X1".
+            INVOKE D "SHOWB".
+            INVOKE D "SHOWC".
+            SET U TO D.
+            INVOKE U "ASKD".
+            INVOKE U "SHOWC".
+            INVOKE U "SHOWB".
+            STOP RUN.
+        END PROGRAM OOMULTI.
+
+        IDENTIFICATION DIVISION.
+        CLASS-ID. MA INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 V PIC X(2).
+        PROCEDURE DIVISION.
+        METHOD-ID. SETV.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 P PIC X(2).
+        PROCEDURE DIVISION USING P.
+            MOVE P TO V.
+        END METHOD SETV.
+        METHOD-ID. GETV.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 R PIC X(2).
+        PROCEDURE DIVISION RETURNING R.
+            MOVE V TO R.
+        END METHOD GETV.
+        END OBJECT.
+        END CLASS MA.
+
+        IDENTIFICATION DIVISION.
+        CLASS-ID. MB INHERITS FROM MA.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS MA.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. SHOWB.
+        DATA DIVISION.
+        LOCAL-STORAGE SECTION.
+        01 T PIC X(2).
+        PROCEDURE DIVISION.
+            INVOKE SELF "GETV" RETURNING T.
+            DISPLAY "B SEES " T.
+        END METHOD SHOWB.
+        END OBJECT.
+        END CLASS MB.
+
+        IDENTIFICATION DIVISION.
+        CLASS-ID. MC INHERITS FROM MA.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS MA.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. SHOWC.
+        DATA DIVISION.
+        LOCAL-STORAGE SECTION.
+        01 T PIC X(2).
+        PROCEDURE DIVISION.
+            INVOKE SELF "GETV" RETURNING T.
+            DISPLAY "C SEES " T.
+        END METHOD SHOWC.
+        END OBJECT.
+        END CLASS MC.
+
+        IDENTIFICATION DIVISION.
+        CLASS-ID. MD INHERITS FROM MB MC.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS MB
+            CLASS MC.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. ASKD.
+        PROCEDURE DIVISION.
+            DISPLAY "D ASKS".
+        END METHOD ASKD.
+        END OBJECT.
+        END CLASS MD.
+        """), "§2023:11.3.4 GR4, §2023:14.9.23.4 GR7b, §2023:9.3.6", "B SEES X1\nC SEES X1\nD ASKS\nC SEES X1\nB SEES X1\n");
+
     /// <summary>The accepted witnesses the IL emitter takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -1815,5 +2039,5 @@ internal static class CilWitnesses
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
          RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals,
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
-         OoForms];
+         OoForms, OoImport, OoMulti];
 }

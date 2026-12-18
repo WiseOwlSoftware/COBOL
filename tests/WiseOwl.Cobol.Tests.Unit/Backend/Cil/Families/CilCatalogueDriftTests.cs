@@ -51,6 +51,7 @@ public sealed class CilCatalogueDriftTests
             foreach (CilCompilation c in compilations)
             {
                 Assert.True(c.Result.Success, CilWitness.Describe(c));
+                foreach (string repository in c.References) references.Add(repository);
                 using var module = new CilMetadata(c.Dll);
                 MetadataReader md = module.Reader;
                 var unresolved = new List<string>();
@@ -83,6 +84,14 @@ public sealed class CilCatalogueDriftTests
                 var assembly = new CilMetadata(path);
                 _assemblies[assembly.Name] = assembly;
             }
+        }
+
+        /// <summary>Add the assembly at <paramref name="path"/>, an external repository's module a witness was compiled against, in place of one of its name.</summary>
+        public void Add(string path)
+        {
+            var assembly = new CilMetadata(path);
+            if (_assemblies.Remove(assembly.Name, out CilMetadata? replaced)) replaced.Dispose();
+            _assemblies[assembly.Name] = assembly;
         }
 
         public void Dispose()
