@@ -50,7 +50,7 @@ public static class IlModuleValidator
         private readonly HashSet<object> _operands = new(ReferenceEqualityComparer.Instance);
 
         /// <summary>The kinds of place a rule is checked at (<see cref="Where"/>).</summary>
-        private enum Place { BaseType, Interface, Field, Declaration, Method, Return, Parameter, Parent, Instance, Local, CatchClause, Attribute, Instruction }
+        private enum Place { BaseType, Interface, Field, Declaration, Method, Return, Parameter, Parent, Instance, Local, CatchClause, Attribute, Instruction, ImportAlias }
 
         /// <summary>Where a rule is checked, as a message names it. It is spelled only when a rule is broken: the walk visits every operand of
         /// every body, and spelling each place before its check cost more than the checks (kb/Work PB7254).</summary>
@@ -71,6 +71,7 @@ public static class IlModuleValidator
                 Place.CatchClause => $"a catch clause of {subject}",
                 Place.Attribute => $"the attribute {subject}",
                 Place.Instruction => $"{subject}: instruction {index} ({((IlMethodDef)subject).Body!.Instructions[index].Op})",
+                Place.ImportAlias => $"the type the import alias {subject} names",
                 _ => throw new InvalidOperationException($"no spelling for the place {kind}"),
             };
         }
@@ -113,7 +114,7 @@ public static class IlModuleValidator
                 case IlTypeAliasImport { Alias.Length: 0 } alias:
                     throw new IlModelException($"an import scope names {alias.Type} by an empty alias");
                 case IlTypeAliasImport alias:
-                    Token(alias.Type, $"the type the import alias {alias.Alias} names");
+                    Token(alias.Type, new Where(Place.ImportAlias, alias.Alias));
                     return;
                 default:
                     throw new IlModelException($"an import of no known kind: {import}");
