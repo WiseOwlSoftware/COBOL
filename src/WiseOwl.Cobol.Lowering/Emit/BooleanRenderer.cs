@@ -61,7 +61,7 @@ internal static partial class BooleanRenderer
 
         public EmitExpr Visit(BoundBoolLiteral n) => Lit(Bits(n.Bits));
         // ⛔ THE BOOLEAN SENDING-READ CHOKEPOINT — the third of §2023:14.6.13.2's three, beside the fixed-point one in
-        // NumericRenderer.FieldNumCore and the float one beside it. A category-boolean item IS a
+        // NumericRenderer.ReadOf and the float one beside it. A category-boolean item IS a
         // '0'/'1' string (D-B1 — USAGE BIT takes the same character storage, §2023:13.18.40.4 GR14's representation
         // license), and a REDEFINES window over it can therefore deposit a character that is not a boolean value:
         // `MOVE "1Q01" TO <X(4) window>` then `COMPUTE R = B` propagated the Q straight into the boolean RESULT.
@@ -71,7 +71,7 @@ internal static partial class BooleanRenderer
         // pass the test, but arm-specific cleverness here is exactly the shape that left rule 2 unwired.
         public EmitExpr Visit(BoundBoolRef n)
         {
-            EmitExpr read = ConditionDoors.BooleanItemRead(num, n.Place);
+            EmitExpr read = new OperandCharacters(num).BooleanItemRead(n.Place);
             return Item(sending.FixedPointChecked() ? B.Call(RuntimeRefs.CobolBool.Sending, null, read) : read);
         }
 
@@ -80,7 +80,7 @@ internal static partial class BooleanRenderer
         // intrinsic's text.
         // It is an ITEM for GR3: a function-identifier "references a temporary data item" (§2023:8.4.3.2.4 GR1), and
         // BOOLEAN-OF-INTEGER "returns a boolean item" argument-2 positions long (§2023:15.13).
-        public EmitExpr Visit(BoundBoolCall n) => Item(ConditionDoors.OperandString(new BoundComputedOperand(n.Call), num, sending: sending));   // the boolean function's '0'/'1' image
+        public EmitExpr Visit(BoundBoolCall n) => Item(new OperandCharacters(num).AsString(new BoundComputedOperand(n.Call), sending: sending));   // the boolean function's '0'/'1' image
         public EmitExpr Visit(BoundBoolAll n) => Lit(Bits(n.Bits));     // materialized at the combine site (…All forms)
         public EmitExpr Visit(BoundBoolNot n) => Not(n.Operand);
         public EmitExpr Visit(BoundBoolBinary n) => Binary(n);

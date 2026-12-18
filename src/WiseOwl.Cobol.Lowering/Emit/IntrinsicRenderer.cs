@@ -1839,7 +1839,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <summary>The LEADING weights argument for a PCS-flagged MAX/MIN/ORD-MAX/ORD-MIN string form — collate goes
     /// FIRST (a <c>params</c> list can take no trailing param), selecting the <c>MaxString(ushort[]|NationalCollation,
     /// params ReadOnlySpan&lt;string&gt;)</c> overload. The mirror of <see cref="Collate"/>'s trailing form for the single-arg CHAR/ORD.</summary>
-    private static EmitExpr[] CollatePrefix(BoundIntrinsicCall ic) => Collate(ic);
+    private EmitExpr[] CollatePrefix(BoundIntrinsicCall ic) => Collate(ic);
 
     // ── The STRING channel (instance — reached through OperandText.AsString with the per-unit renderer) ─────
 
@@ -1885,7 +1885,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             "UPPER-CASE" or "LOWER-CASE" when ic.Locale.Tag is { } caseTag =>
                 LocaleB(sig.Name is "UPPER-CASE" ? LocaleBody.UpperCase : LocaleBody.LowerCase, Str(ic.Args[0]), Txt(caseTag)),
             "UPPER-CASE" or "LOWER-CASE" when ctx.Data.Configuration.Classification is not null =>
-                LocaleB(sig.Name is "UPPER-CASE" ? LocaleBody.UpperCase : LocaleBody.LowerCase, Str(ic.Args[0]), IntrinsicDoors.Classification(ic.Args[0])),
+                LocaleB(sig.Name is "UPPER-CASE" ? LocaleBody.UpperCase : LocaleBody.LowerCase, Str(ic.Args[0]), Classification(ic.Args[0])),
             "UPPER-CASE" or "LOWER-CASE" or "REVERSE" =>                       // §2023:15.97/57/78 — length-preserving
                 Body(sig.Name switch
                 {
@@ -1969,10 +1969,10 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // §2023:15.28.4 / §2023:15.29.4: the no-argument form (r1) reads the last-exception register; the 2023
             // file-connector-argument form (r2) reads the NAMED connector — the SAME FileKeyExpr the file verbs use.
             "EXCEPTION-FILE" => ic.FileArg is { } eff
-                ? EcB(EcBody.File, IntrinsicDoors.FileKey(eff))          // §2023:15.28.4 RV2 — the named connector's status
+                ? EcB(EcBody.File, FileKey(eff))          // §2023:15.28.4 RV2 — the named connector's status
                 : EcB(EcBody.File),                                    // §2023:15.28.4 RV1 — the no-argument form
             "EXCEPTION-FILE-N" => ic.FileArg is { } effn
-                ? EcB(EcBody.FileN, IntrinsicDoors.FileKey(effn))        // §2023:15.29.4 RV2 — the national twin
+                ? EcB(EcBody.FileN, FileKey(effn))        // §2023:15.29.4 RV2 — the national twin
                 : EcB(EcBody.FileN),                                   // §2023:15.29.4 RV1 — the no-argument form
             _ => K.Loud(NumNodes.Str, $"FUNCTION {sig.Name} in a string context"),
         };

@@ -100,7 +100,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     /// <summary>The §2023:14.6.13.2 EXEMPT-CONTEXT of the sending reads in the sub-tree being rendered
     /// (<see cref="SendingRef"/> — the clause's exemption table as a value). The two sending-read
-    /// chokepoints in <see cref="FieldNumCore"/> ask it per rule: a float read emits the raw
+    /// chokepoints in <see cref="ReadOf"/> ask it per rule: a float read emits the raw
     /// <c>(double)(Read(p))</c> instead of <c>CobolFloat.Sending(…)</c> when the context is exempt from rule 3
     /// (class/sign condition, same-usage MOVE, VALIDATE), and a FIXED-POINT windowed read emits the raw
     /// <c>ParseImage</c> instead of <c>ParseImageSending</c> when it is exempt from rule 2 (class condition,
@@ -410,14 +410,14 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         public NumX Visit(BoundIndexRef n)
     {
         using var scope = Numeric();
-        return new(NumericDoors.Index(ctx, n.IndexField), 0);   // an index IS its 1-based occurrence number (§2023:3.5)
+        return new(K.B.Load(ctx.RequiredTree("an index read").Places.IndexCellPlace(n.IndexField)), 0);   // an index IS its 1-based occurrence number (§2023:3.5)
     }
     // The LINAGE-COUNTER register (ISO §2023:8.4.3.14.4 GR1): an unsigned INTEGER read from the file connector —
     // runtime-sourced (only the I-O control system modifies it, §2023:13.18.34.4 GR7b), scale 0.
         public NumX Visit(BoundLinageCounterRef n)
     {
         using var scope = Numeric();
-        return new(K.LinageCounter(NumericDoors.FileKey(n.File)), 0);
+        return new(K.LinageCounter(UseTierEmitter.FileKey(K.B, n.File, ctx.RequiredTree("a LINAGE-COUNTER read").Self)), 0);
     }
     // LINE-COUNTER / PAGE-COUNTER (ISO §2023:8.4.3.15.4 GR1): unsigned integers read from the report's engine instance,
     // scale 0. This ONE case serves both the relation-condition and MOVE-source paths (both route through the
@@ -448,7 +448,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         public NumX Visit(BoundPositionRead n)
     {
         using var scope = Numeric();
-        return new(NumericDoors.Position(ctx, n.Value), 0);
+        return new(ctx.RequiredTree("a position read").Places.LongPositionOf(n.Value), 0);
     }
     public NumX Visit(BoundOdoExtent n)
     {
@@ -456,7 +456,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // The widths are in the group's own position unit; a bit-bearing group's are BIT positions, and
         // the extent then rounds up to whole characters — the rounding the group's image channel takes
         // (RuntimeApi.TableOdoExtentChars), the identity when the positions ARE characters or are the answer.
-        EmitExpr count = NumericDoors.OdoCount(n.Depending);
+        var tree = ctx.RequiredTree("an OCCURS DEPENDING extent");
+        EmitExpr count = OnPlaces(tree, places => places.CountRead(n.Depending));
         EmitExpr extent = n.PositionsPerCharacter == 1
             ? K.OdoExtentTrimmed(count, n.MinOccurs, n.MaxOccurs, n.FixedWidth, n.ElemWidth, n.TrailingWidth)
             : K.OdoExtentChars(count, n.MinOccurs, n.MaxOccurs, n.FixedWidth, n.ElemWidth, n.TrailingWidth, n.PositionsPerCharacter);
@@ -464,7 +465,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // the null test comes FIRST, before data-name-1 (possibly inside the entry) is read.
         long maximum = (RecordLayout.Plus(n.FixedWidth, RecordLayout.Product(n.MaxOccurs, n.ElemWidth)) - n.TrailingWidth + n.PositionsPerCharacter - 1) / n.PositionsPerCharacter;
         return new(n.BasedAddress is { } addr
-            ? K.B.Conditional(NumericDoors.PointerIsNull(addr), K.L(maximum), K.B.Convert(extent, NumNodes.Long, ConversionKind.NumericWiden))
+            ? K.B.Conditional(OnPlaces(tree, places => places.PointerIsNull(addr)), K.L(maximum), K.B.Convert(extent, NumNodes.Long, ConversionKind.NumericWiden))
             : extent, 0);
     }
     public NumX Visit(BoundBinary n)
@@ -616,7 +617,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         public NumX Visit(BoundCurrentRecord n)
     {
         using var scope = Numeric();
-        return AlnumNum(NumericDoors.CurrentRecord(n), _sending);
+        return AlnumNum(new OperandCharacters(this).CurrentRecord(n), _sending);
     }
     // BoundAllLiteral (ALL "x" in a numeric context) and BoundBoolOperand (a class-boolean operand) are not numeric
     // operands — the former loud `_ =>` default handled them; now explicit (byte-identical loud value; §2023:8.8.1).
@@ -629,9 +630,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <summary>The scaled value of a data item place (its unscaled <c>long</c> value + its scale). A float item is
     /// truncated to <c>long</c> for now (mixed float/fixed arithmetic is a later slice). A non-numeric place (a group
     /// or an alphanumeric item used in a numeric context) fails loud rather than crashing the compiler (§1.4).
-    /// The instance entry adds ONLY the numeric-edited de-edit (it needs the SPECIAL-NAMES emission config);
-    /// every other branch lives in the context-free <see cref="FieldNumCore"/> so the static string-channel
-    /// intrinsic renderer reads fields through the SAME single implementation (singular-pattern rule).</summary>
+    /// Every branch is <see cref="ReadOf"/>'s, the one dispatch a predicate's <see cref="ReadShape"/> asks too.</summary>
     public NumX FieldNum(Place p)
     {
         using var scope = Numeric();
@@ -647,10 +646,10 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <summary>A numeric read: its facts and the builder of its value, from <see cref="ReadOf"/>.</summary>
     private readonly record struct NumericRead(NumShape Shape, Func<EmitExpr> Value);
 
-    /// <summary>⛔ THE ONE DISPATCH OF A PLACE'S NUMERIC READ (<see cref="FieldNum"/>, <see cref="FieldNumCore"/>, <see cref="ReadShape"/>): each arm states the read's facts
+    /// <summary>⛔ THE ONE DISPATCH OF A PLACE'S NUMERIC READ (<see cref="FieldNum"/>, <see cref="ReadShape"/>): each arm states the read's facts
     /// beside the builder of its value, so the facts a predicate reads and the value the read builds cannot disagree. <paramref name="deEdits"/> admits the numeric-edited
     /// and LOCALE de-edit arms, the instance entry's (they need the SPECIAL-NAMES emission config); the context-free read reaching one is loud (§1.4).</summary>
-    private static NumericRead ReadOf(Place p, SendingRef sending, bool deEdits)
+    private NumericRead ReadOf(Place p, SendingRef sending, bool deEdits)
     {
         if (p is TableAllPlace all) return ReadOf(all.Element, sending, deEdits);
         if (deEdits && p.DescribedItem is { StoreAsImage: false } && p.Item.Pic is { } edited)
@@ -660,7 +659,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             if (edited is { Category: PicCategory.NumericEdited, IsFloatEdited: true, EditMask: not null })
                 return new(new(0, Dec: true), () =>
                 {
-                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEditedFloat(K.B, NumericDoors.PlaceImage(p), p.Item);
+                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEditedFloat(K.B, PlaceValue(p), p.Item);
                 });
             // A format-2 (LOCALE) sender DE-EDITS through CobolLocaleEdit under the locale current NOW
             // (§2023:13.18.40.5 GR11; §2023:14.6.13.2 GR4 — impossible content is EC-DATA-INCOMPATIBLE); the scale is the
@@ -670,23 +669,24 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             if (edited.LocaleEdit is not null || edited is { Category: PicCategory.NumericEdited, EditMask: not null })
                 return new(new(edited.LocaleEdit is not null ? edited.Scale : edited.ReceiverScale()), () =>
                 {
-                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEdited(K.B, NumericDoors.PlaceImage(p), p.Item);
+                    using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEdited(K.B, PlaceValue(p), p.Item);
                 });
         }
         // A reference-modified result is ALPHANUMERIC (ISO §2023:8.4.3.3.4 GR6) — in a numeric context it decodes as an
         // unsigned integer exactly like an alphanumeric field (§2023:14.9.25.3 Table 16).
-        if (p is RefModPlace) return new(new(0), () => AlnumNum(NumericDoors.PlaceImage(p), sending).Node);
+        if (p is RefModPlace) return new(new(0), () => AlnumNum(PlaceValue(p), sending).Node);
         var pic = p.Item.Pic;
         // A GROUP operand in a remaining numeric context (an arithmetic operand, a subscript…) decodes its alphanumeric IMAGE as an
         // UNSIGNED integer (§2023:8.5.2.1: an alphanumeric group has class and category alphanumeric; the deterministic digit decode
         // §2023:14.6.13.2 permits for incompatible content), through the ONE group value reader (a variable-length group's CURRENT-extent image,
         // §2023:13.18.38.4 GR8; a NATIONAL group's character positions, §2023:13.18.29.4 GR2b). A MOVE never reaches it (a group sender makes a GROUP move,
         // §2023:14.9.25.4 GR4); strict conformance rejects a group arithmetic operand (§2023:8.8.1.1, COBOL0844), so the reach is --permissive.
-        if (pic is null) return new(new(0), () => AlnumNum(NumericDoors.VarGroupImage(p) ?? NumericDoors.GroupImage(p), sending).Node);
+        if (pic is null) return new(new(0), () => AlnumNum(OnPlaces(CurrentTree(), places => PlaceFacts.IsVarGroupOperand(p)
+            ? places.CurrentImage(p, transfer: true, NumericGroupUse) : places.SendingGroupValue(p, NumericGroupUse, transfer: true)), sending).Node);
         // ⛔ EVERY WINDOWED (StoreAsImage) numeric leaf decodes through THE ONE windowed reader, WindowedNode — float, unsigned-wide and the signed
         // Int128 lane alike. It precedes the native float arm: with the order reversed, a Tier-B float view rendered the float read of a string window.
         if (p.Item.StoreAsImage)
-            return new(WindowedShape(p.Item, pic), () => WindowedNode(NumericDoors.PlaceImage(p), p.Item, pic, sending, WindowedRead.Arithmetic).Node);
+            return new(WindowedShape(p.Item, pic), () => WindowedNode(PlaceValue(p), p.Item, pic, sending, WindowedRead.Arithmetic).Node);
         // A float leaf (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED, D16) enters the arithmetic pipeline as a native IEEE double — NOT truncated to (long) at scale 0.
         // The sending read is wrapped in CobolFloat.Sending (EC-DATA-NOT-FINITE for NaN/±Inf under checking, §2023:14.6.13.2 item 3) UNLESS this is an exempt
         // context (sign condition / same-usage MOVE). A frozen function value reads as itself (Approximate).
@@ -695,13 +695,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             {
                 using (K.B.Family(EmitFamily.FloatingData))
                 {
-                    var real = K.AsDouble(NumericDoors.PlaceRead(p));
+                    var real = K.AsDouble(PlaceValue(p));
                     return sending.FloatChecked(pic) ? K.FloatSending(real) : real;
                 }
             });
         // An alphanumeric or national operand in a numeric context is an UNSIGNED integer (ISO §2023:14.9.25.4 GR6, GR6d3 — national digit characters are
         // the Latin-1 digits under D-N4); class BOOLEAN is not a numeric operand (§2023:8.8.1; Table 16 Boolean→Numeric = No) — loud.
-        if (pic.Category is PicCategory.Alphanumeric or PicCategory.National) return new(new(0), () => AlnumNum(NumericDoors.PlaceImage(p), sending).Node);
+        if (pic.Category is PicCategory.Alphanumeric or PicCategory.National) return new(new(0), () => AlnumNum(PlaceValue(p), sending).Node);
         if (pic.Category == PicCategory.Boolean)
             return new(new(0), () => LoudNum($"boolean operand '{p.Item.CobolName}' in a numeric context (ISO §2023:8.8.1 — class boolean is not a numeric operand)").Node);
         // The numeric-edited de-edit lives on the INSTANCE entry (FieldNum); a static caller reaching one is a staged-out shape — loud (§1.4).
@@ -712,19 +712,36 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         if (pic.IsUnsignedWideBinary)
             return new(new(pic.Scale, U: true, Digits: pic.UnscaledDigitBound), () =>
             {
-                using (K.B.Family(EmitFamily.BinaryPackedData)) return NumericDoors.PlaceRead(p);
+                using (K.B.Family(EmitFamily.BinaryPackedData)) return PlaceValue(p);
             });
         // An 8-byte UNSIGNED BinaryCapacity item (ulong carrier): every ulong value fits the Int128 engine — the read is lifted at THIS one site so
         // downstream arithmetic never mixes ulong with long, which C# rejects as ambiguous.
         if (pic.IsUnsignedLongBinary)
             return new(new(pic.Scale, Digits: pic.UnscaledDigitBound), () =>
             {
-                using (K.B.Family(EmitFamily.BinaryPackedData)) return K.W(NumericDoors.PlaceRead(p));
+                using (K.B.Family(EmitFamily.BinaryPackedData)) return K.W(PlaceValue(p));
             });
         // Every exact item read states how many digits its unscaled value can have (PicInfo.UnscaledDigitBound), so the carrier decisions
         // downstream (a product, an aligned list) are made from a fact and not from hope.
-        return new(new(pic.Scale, Digits: pic.UnscaledDigitBound), () => NumericDoors.PlaceRead(p));
+        return new(new(pic.Scale, Digits: pic.UnscaledDigitBound), () => PlaceValue(p));
     }
+
+    /// <summary>The operation a group's value is read for when it stands in a numeric position, named in the island's failure.</summary>
+    private const string NumericGroupUse = "numeric use of group item";
+
+    /// <summary>The tree of the unit being emitted, whose places every read builds.</summary>
+    private TreeEmission CurrentTree() => ctx.RequiredTree("a numeric read");
+
+    /// <summary>A node <paramref name="build"/> makes over <paramref name="tree"/>'s places, in the place-access family that owns them.</summary>
+    private static EmitExpr OnPlaces(TreeEmission tree, Func<PlaceTree, EmitExpr> build)
+    {
+        using var scope = tree.Builder.Family(EmitFamily.PlaceAccess);
+        return build(tree.Places);
+    }
+
+    /// <summary>The value at <paramref name="p"/>: the place tree's read (<see cref="PlaceTree.Read"/>), of the type the place stores (an item's carrier, a windowed or edited item's image,
+    /// a slice's characters).</summary>
+    internal EmitExpr PlaceValue(Place p) => OnPlaces(CurrentTree(), places => places.Read(p));
 
     /// <summary>A floating-point item's value: binary64, an approximation when the item holds one (a frozen function value).</summary>
     private static NumShape FloatShape(DataItem item) => new(0, Real: true, Approximate: item.HoldsApproximation);
@@ -753,7 +770,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     /// <summary>⛔ A FLOAT ITEM'S CONTENT ON ITS OWN CARRIER — <c>float</c> for binary32, <c>double</c> for
     /// binary64 — for a COPY of that content, never for arithmetic. The arithmetic read
-    /// (<see cref="FieldNumCore"/>'s float arms) widens to binary64 because D16 evaluates there, and an ISO/IEC
+    /// (<see cref="ReadOf"/>'s float arms) widens to binary64 because D16 evaluates there, and an ISO/IEC
     /// 60559 widening QUIETS a signaling NaN; a transfer §2023:14.9.25.4 GR6c makes "without change" must not take
     /// it. A windowed (image-stored) item decodes through the one windowed reader, <see cref="WindowedNode"/>, as a
     /// <see cref="WindowedRead.Content"/> read (the binary32 carrier lane, <c>CobolNum.ParseImageSingle</c>). The
@@ -808,20 +825,6 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             return WindowedShape(item, pic).Of(NumValue.Decoded(K.B, image, pic, profile, sending).Unscaled);
     }
 
-    /// <summary>The context-free numeric read of a place (every branch of <see cref="FieldNum"/> except the
-    /// numeric-edited de-edit, which stays loud here — it requires the instance emission config).
-    /// <paramref name="sending"/> names the §2023:14.6.13.2 exempt context of this reference
-    /// (<see cref="SendingRef"/>): rule 3's checked float read (<see cref="WiseOwl.Cobol.Runtime.CobolFloat.Sending(double)"/>)
-    /// and rule 2's checked FIXED-POINT windowed read (<see cref="WiseOwl.Cobol.Runtime.CobolNum.ParseImageSending"/>)
-    /// each consult their OWN exemption list off it, which is why this is not a bool — a sign condition and a
-    /// same-usage MOVE are exempt from rule 3 and NOT from rule 2. The static string-channel
-    /// intrinsic-arg reuse keeps <see cref="SendingRef.Normal"/> (a non-exempt reference).</summary>
-    internal static NumX FieldNumCore(Place p, SendingRef sending = SendingRef.Normal)
-    {
-        using var scope = Numeric();
-        var read = ReadOf(p, sending, deEdits: false);
-        return read.Shape.Of(read.Value());
-    }
 
     /// <summary>Left-fold a list of bound expressions with <c>+</c> (the addends of an ADD / minuends of a SUBTRACT).
     /// <para>⛔ SAVES AND RESTORES the ambient receiver, exactly as <see cref="Render"/> and <see cref="AsNum"/> do.
@@ -1695,7 +1698,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// numeric identifier-1) renders through the ordinary numeric channel; a NON-NUMERIC literal-1 of ANY form
     /// is interpreted through its CHARACTERS — docs/CONFORMANCE.md item 192's published determination, "its
     /// digit characters decode as an unsigned integer, a non-digit position contributing no digit"
-    /// (<c>CobolNum.FromAlphanumeric</c>), the same decode <see cref="FieldNumCore"/> gives an alphanumeric or
+    /// (<c>CobolNum.FromAlphanumeric</c>), the same decode <see cref="ReadOf"/> gives an alphanumeric or
     /// national identifier-1.
     /// <para>⛔ ONE ARM FOR EVERY NON-NUMERIC LITERAL SHAPE, THROUGH THE ONE CHARACTER-IMAGE READER.
     /// <see cref="AsNum"/> alone is not enough: its figurative / ALL-literal / boolean arms are
@@ -1714,7 +1717,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             // sending: false — the STOP status slot is not a MOVE into a numeric receiver; its numeric
             // interpretation is CONFORMANCE.md item 192's own determination, and §2023:14.9.25.4 GR6d 1's
             // condition has no scope over it.
-            ? new NumX(K.FromAlphanumeric(NumericDoors.OperandString(v, this), sending: false), 0)
+            ? new NumX(K.FromAlphanumeric(new OperandCharacters(this).AsString(v), sending: false), 0)
             : AsNum(v, ReceiverContext.None);
 
     /// <summary>Exponentiation (ISO §2023:8.8.1.2). ⛔ TWO ARMS, DECIDED BY THE OPERANDS' CARRIERS: an INTEGER EXPONENT over an

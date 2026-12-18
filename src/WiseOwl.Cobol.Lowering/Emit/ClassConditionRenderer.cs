@@ -84,7 +84,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         // every one of them — the class test inspects the content precisely in order to CATEGORIZE it, so raising
         // on the very content it was asked to report would leave it unable to answer.
         var k = K;
-        EmitExpr arg = ConditionDoors.OperandString(c.Operand, num, sending: SendingRef.ClassCondition);
+        EmitExpr arg = new OperandCharacters(num).AsString(c.Operand, sending: SendingRef.ClassCondition);
         bool folds = numericCategory && !IsStandardFloat(fld!) && !windowedNumeric;
         EmitExpr numericTest = numericCategory
             // §2023:8.8.4.4.4 GR3n.1.b — "If the usage … is any standard floating-point usage, the condition is true
@@ -92,7 +92,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
             // an infinity or a NaN is NOT numeric, so the typed-field fold below would answer it wrongly.
             ? IsStandardFloat(fld!) ? FloatTest(fld!, FloatClassTest.Finite)
             : windowedNumeric
-                ? k.NumericImage(ConditionDoors.CarrierRead(fld!.Place), ctx.RequiredTree("a class condition").Places.Profile(fld.Place.Item))
+                ? k.NumericImage(num.PlaceValue(fld!.Place), ctx.RequiredTree("a class condition").Places.Profile(fld.Place.Item))
                 : k.Flag(true)
             // §2023:8.8.4.4.4 GR3n.2) — a NON-numeric-category operand (alphanumeric / edited / national, a ref-mod
             // slice included) is numeric iff its content "consists entirely of the characters 0, 1, 2, 3, …, 9",
@@ -103,7 +103,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         // coded-character-set rule (b2/c2/d2 — the closed Latin set) stands, exactly as before.
         // WHICH of the two classifications (§2023:12.3.6.4 GR5 a)–e) alphanumeric, f)–j) national) is asked of the
         // ONE selector GR7 a)'s consumer, UPPER-CASE / LOWER-CASE, also calls — never a local test.
-        EmitExpr? classify = ctx.Data.Configuration.Classification is not null ? ConditionDoors.Classification(c.Operand) : null;
+        EmitExpr? classify = ctx.Data.Configuration.Classification is not null ? ObjectComputerEmit.Classification(K.B, ctx.RequiredTree("a class condition"), c.Operand) : null;
         EmitExpr test = c.ClassKind switch
         {
             'N' => numericTest,
@@ -144,8 +144,8 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// window's raw bits. Never a decoded or widened value (see <c>CobolFloatClass</c>).</summary>
     private EmitExpr FloatTest(BoundFieldOperand f, FloatClassTest test) =>
         f.Place is RedefViewPlace || f.Place.Item.StoreAsImage
-            ? K.FloatClassImage(ConditionDoors.CarrierRead(f.Place), ctx.RequiredTree("a class condition").Places.Profile(f.Place.Item), test)
-            : K.FloatClass(ConditionDoors.CarrierRead(f.Place), test);
+            ? K.FloatClassImage(num.PlaceValue(f.Place), ctx.RequiredTree("a class condition").Places.Profile(f.Place.Item), test)
+            : K.FloatClass(num.PlaceValue(f.Place), test);
 
     private static EmitExpr Loud(string feature) => K.Loud(new PrimitiveType(Primitive.Boolean), feature);
 

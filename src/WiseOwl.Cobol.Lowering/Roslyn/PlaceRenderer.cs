@@ -748,7 +748,7 @@ internal static class PlaceRenderer
     /// specified by the value of the data item referenced by data-name-1 at the start of the operation will be
     /// used"; only a RECEIVING operand takes the maximum length, which is <see cref="WriteGroupImage"/>'s
     /// <c>DependingInside</c> split.
-    /// <para>Consumers (<c>OperandText.FieldAsString</c>, <c>StorageImage.Of</c>, <c>NumericRenderer.FieldNumCore</c>)
+    /// <para>Consumers (<c>OperandText.FieldAsString</c>, <c>StorageImage.Of</c>, <c>NumericRenderer.ReadOf</c>)
     /// do not spell this dispatch themselves: a copy lacking the ODO arm, <c>Read(OdoGroupPlace o) =&gt; Read(o.Inner)</c>,
     /// would hand a Tier-B / BASED string window straight into <c>.AsImage()</c> (CS1061) and return the MAXIMUM image
     /// where GR8 wants the current extent.
@@ -768,7 +768,7 @@ internal static class PlaceRenderer
     /// national positions (the same reader); an ALPHANUMERIC group (GR3) sends its storage image
     /// (<see cref="SendingGroupImage"/>). Each arm carries §2023:13.18.38.4 GR8's current-extent slice itself.
     /// <para>Every reader takes this one dispatch: a reader that decodes EVERY group through the alphanumeric image
-    /// (as <c>NumericRenderer.FieldNumCore</c> would without the bit and national arms) turns <c>MOVE NG TO PIC 9(3)</c> over a
+    /// (as <c>NumericRenderer.ReadOf</c> would without the bit and national arms) turns <c>MOVE NG TO PIC 9(3)</c> over a
     /// GROUP-USAGE NATIONAL group holding N"12" into a decode of the UTF-16BE BYTES 00 31 00 32 as digits, where §2023:14.9.25.4 GR6d 3
     /// treats a national sender "as if it were an unsigned integer" of its character positions — and the
     /// GR1 zero-length-item test in <c>MoveEmitter</c> must not read a national group's STRUCT <c>.Length</c> (CS1061).</para></summary>

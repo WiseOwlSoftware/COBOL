@@ -537,7 +537,7 @@ internal static class NumericMove
             ? FloatRead(b, places, field.Place, SendingRef.MoveToNumeric)
             : null;
 
-    /// <summary>⛔ THE ONE BINARY64 READ OF A FLOATING-POINT ITEM HELD IN ITS NATIVE CARRIER, as nodes: <c>NumericRenderer.FieldNumCore</c>'s floating-point arm, the item's
+    /// <summary>⛔ THE ONE BINARY64 READ OF A FLOATING-POINT ITEM HELD IN ITS NATIVE CARRIER, as nodes: <c>NumericRenderer.ReadOf</c>'s floating-point arm, the item's
     /// <c>float</c> or <c>double</c> read explicitly as <c>double</c>, checked by <c>CobolFloat.Sending</c> where <paramref name="sending"/>'s context checks a standard
     /// floating-point usage (§2023:14.6.13.2 GR3, <see cref="SendingRefRules.FloatChecked"/>), and whether the item holds an approximation (a function's frozen value,
     /// <see cref="DataItem.HoldsApproximation"/>). The MOVE's floating-point sender and a SET amount (<c>SetNodes</c>) read it here. Null for any other place, and for an

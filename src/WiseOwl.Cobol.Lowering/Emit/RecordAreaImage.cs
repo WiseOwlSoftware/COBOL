@@ -50,21 +50,11 @@ internal static class RecordAreaImage
     /// an object-reference record the zero-length image - it has no character image (A.1 item 210), so there is nothing of it for a file to carry.
     /// <paramref name="transfer"/> asks for the one-way current-extent image of a variable-length group holding a message tag, the SEND's.
     /// <paramref name="use"/> is how much of an OCCURS DEPENDING group the operation uses (<see cref="AreaUse"/>).</para>
-    /// <para>⛔ THE IMAGE IS A NODE (kb/Work PB6999; DESIGN-emit-tree.md section 4): <see cref="Expr"/>'s, carried in the text of a caller that still composes C# as a hole
-    /// (<see cref="EmitHole.Text"/>), the hole adapter that leaves with the last such caller.</para></summary>
-    public static string Of(TreeEmission? tree, Place record, bool transfer = false, AreaUse use = AreaUse.Sending)
-    {
-        var unit = tree ?? TreeEmission.Current ?? throw new InvalidOperationException("a record-area image outside the emission of a unit, which always holds its tree");
-        using var textLocals = unit.Places.AdoptTextLocals();
-        return EmitHole.Text(Expr(unit, record, transfer, use));
-    }
-
-    /// <summary>⛔ THE RECORD-AREA IMAGE AS AN OPERAND OF A CONVERTED MEMBER (kb/Work PB6977; DESIGN-emit-tree.md section 9): <see cref="Of"/>'s arms as nodes of the file
-    /// input-output family. It is the sending twin of the store primitive <c>SequentialIoEmitter.ImageInto</c>. A use's whole table is a CHARACTER-WINDOW record's: an
+    /// <para>The image is a node of the file input-output family (kb/Work PB6977; DESIGN-emit-tree.md section 9). It is the sending twin of the store primitive <c>SequentialIoEmitter.ImageInto</c>. A use's whole table is a CHARACTER-WINDOW record's: an
     /// out-of-line variable-length group has no window, so its image is its current composition whatever the use (D-FRA). An ELEMENTARY pointer or message-tag record sends its
     /// 8-position token, as one inside a group does (DOC-A.1-212, DOC-A.1-216); an object-reference record has no image (and no file section holds one, §2023:13.18.57.3 SR8). A
     /// record with a pointer or message-tag leaf sends the leaf's token: the group's image, which READ and RETURN decode back through <c>FromImage</c>
-    /// (<see cref="PlaceTree.WriteRecordAreaImage"/>).</summary>
+    /// (<see cref="PlaceTree.WriteRecordAreaImage"/>).</para></summary>
     public static EmitExpr Expr(TreeEmission tree, Place record, bool transfer = false, AreaUse use = AreaUse.Sending)
     {
         using var family = tree.Builder.Family(EmitFamily.FileInputOutput);
@@ -101,15 +91,15 @@ internal static class RecordAreaImage
     }
 
     /// <summary>⛔ THE IMAGE A RECORD IS SENT AS, A NODE — the record the FILE (or the sort store) holds, which is
-    /// <see cref="Of"/> (the procedural, contiguous view, §2023:8.5.1.11.2) except where a DYNAMIC LENGTH
+    /// <see cref="Expr"/> (the procedural, contiguous view, §2023:8.5.1.11.2) except where a DYNAMIC LENGTH
     /// STRUCTURE lays a member out (ISO §2023:12.3.7.4 GR18, GR19; docs/CONFORMANCE.md §3 D-DL3): each
     /// structured member then carries its length field and delimiter around its data in the MEDIUM image
     /// (<c>CobolContiguousLayout.MediumImage</c>). Every emitter that hands a record to a connector or the sort store —
     /// WRITE, REWRITE, RELEASE, and the keyed READ / START / DELETE whose key is read out of the same image — asks
-    /// THIS, never <see cref="Of"/>, and the READ / RETURN landing
+    /// THIS, never <see cref="Expr"/>, and the READ / RETURN landing
     /// (<c>ReadEmitter.EmitOutOfLineInto</c>) is its exact inverse. A record with no structured member answers
-    /// <see cref="Of"/> and renders as before (<see cref="RecordLayout.CarriesStructure"/> is the gate). The
-    /// READ INTO sender (<see cref="CurrentRecord"/>) is a procedural operation and keeps the contiguous view.
+    /// <see cref="Expr"/> and renders as before (<see cref="RecordLayout.CarriesStructure"/> is the gate). The
+    /// READ INTO sender (<see cref="OperandCharacters.CurrentRecord"/>) is a procedural operation and keeps the contiguous view.
     /// <para><paramref name="use"/> is how much of an OCCURS DEPENDING record the image spans (<see cref="AreaUse"/>): a
     /// record-name-1 sends the part its DEPENDING item specifies; the record AREA, which a statement sends for the bytes past a
     /// shorter record-name-1 or reads a key out of, is <see cref="AreaUse.Whole"/>.</para>
@@ -138,39 +128,14 @@ internal static class RecordAreaImage
     }
 
     /// <summary>Is <paramref name="record"/> a variable-length GROUP record — the one arm of
-    /// <see cref="Of"/> and <see cref="ExtentsExpr"/> whose image is a contiguous composition.</summary>
+    /// <see cref="Expr"/> and <see cref="ExtentsExpr"/> whose image is a contiguous composition.</summary>
     private static bool IsVarGroupRecord(Place record) =>
         record.Item.IsGroup && RecordLayout.IsVariableLengthRecord(record.Item);
-
-    /// <summary>THE CURRENT RECORD's character image — the sending operand of a <c>READ … INTO</c> /
-    /// <c>RETURN … INTO</c> implicit MOVE (ISO §2023:14.9.30.4 GR4b / §2023:14.9.34.4 GR5b: the record area's image
-    /// (through THE ONE record-area channel above) sliced to the §2023:13.18.43.4 GR16 byte count. The slice starts at
-    /// position 1 because the record occupies the leading positions of the area; the area's remaining positions
-    /// are padding, and sending them would send positions that are not part of the record. The area is read WHOLE (<see cref="AreaUse.Whole"/>): the positions that
-    /// participate are fixed by §1985:VII.3.8.4 GR12 alone, so an OCCURS DEPENDING item of the area's first record description
-    /// does not cut the sender short.
-    /// <para>ZERO IS A LEGAL LENGTH here and must not raise EC-BOUND-REF-MOD: GR16's closing sentence is "If the
-    /// number of bytes determined as above is zero, the record is a zero-length item", and §2023:14.9.25.4 GR1/GR2
-    /// then space-fill the receiver — which is exactly what a zero-length window moves. It is an image WINDOW
-    /// (<see cref="RuntimeApi.StrWindow"/>), not a reference modification the program wrote, so no range
-    /// violation exists to raise.</para>
-    /// <para>⛔ WHERE THE RECORD CLAUSE SIZES THE RECORD LARGER THAN EVERY DESCRIPTION
-    /// (<see cref="FileModel.RecordClauseExceedsDescriptions"/>) the record area holds only the
-    /// description-wide leading part of the record, so the image is the CONNECTOR's current record, which the READ made
-    /// available at its own length (<c>CobolFile.CurrentRecord</c>; the sort store's returned image for a RETURN): the
-    /// record §2023:13.18.43.4 GR6/GR7 sizes and GR16 counts.</para></summary>
-    public static string CurrentRecord(BoundCurrentRecord n) =>
-        RuntimeApi.StrWindow(
-            n.File.RecordClauseExceedsDescriptions
-                ? n.File.IsSortMerge ? RuntimeApi.SortLastReturnedImage(EmitText.FileKeyExpr(n.File))
-                                     : RuntimeApi.FileCurrentRecord(EmitText.FileKeyExpr(n.File))
-                : Of(null, n.Area, use: AreaUse.Whole),
-            "1", CurrentRecordLength(n));
 
     /// <summary>§2023:13.18.43.4 GR16's two arms, rendered — "the number of bytes in the current record that
     /// participate as the sending operands in the implicit MOVE statement": GR16 a) "If data-name-1 is specified,
     /// by the content of the data item referenced by data-name-1" (the SAME expression GR13 a) renders for
-    /// RELEASE/REWRITE/WRITE — <c>SequentialIoEmitter.VaryingLengthArg</c>; one rule text, one renderer), and
+    /// RELEASE/REWRITE/WRITE — <c>SequentialIoEmitter.VaryingLength</c>; one rule text, one renderer), and
     /// GR16 b) "If data-name-1 is not specified, by the value that would have been moved into the data item
     /// referenced by data-name-1 had data-name-1 been specified" — GR15's just-read length, which the runtime
     /// already holds per connector (a READ) or per sort store (a RETURN).</summary>

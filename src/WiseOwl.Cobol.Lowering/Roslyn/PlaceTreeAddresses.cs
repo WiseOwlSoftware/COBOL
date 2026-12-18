@@ -24,6 +24,11 @@ internal sealed partial class PlaceTree
         return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, field, RuntimeRefs.Types.ManagedPointer, isStatic));
     }
 
+    /// <summary>Whether the BASED item whose data-address pointer is <paramref name="field"/> is not associated with actual data (§2023:8.6.5): <c>(p is null || p.IsNull)</c>,
+    /// tested before anything under the entry is dereferenced, as FUNCTION LENGTH's and BYTE-LENGTH's maximum arm asks (§2023:15.50.4 RV4a, §2023:15.14.4 RV2a).</summary>
+    public EmitExpr PointerIsNull(string field) =>
+        _b.Logical(LogicalOp.OrElse, _b.IsNull(_b.Load(PointerFieldPlace(field))), _b.Call(RuntimeRefs.ManagedPointer.get_IsNull, _b.Load(PointerFieldPlace(field))));
+
     /// <summary>The checked ZERO-BASED offset of a reference modifier's leftmost position, an <c>int</c>, for an operand that needs the position and not the slice
     /// (<c>ADDRESS OF identifier-1(leftmost:length)</c>, §2023:8.4.3.11.4 GR1 over §2023:8.4.3.3.4 GR5): <c>CobolString.RefModStartOffset</c> of the leftmost position and the length
     /// as the slice states them (<see cref="SliceLengthOf"/>), tested against <paramref name="size"/>, identifier-1's positions.</summary>
