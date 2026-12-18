@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
 /// The C# printer's DIRECTIVE HALF (kb/Work PB6839): an indentation-aware writer of readable C# source text that adds the line directives
-/// of DESIGN-listing.md section 6.9. The lowering's emitters write through <c>CodeWriter</c>, which records their calls;
-/// <see cref="CSharpPrinter"/> replays the recording into this writer, which alone knows what a line is (it reads each with Roslyn's parser) and
+/// of DESIGN-listing.md section 6.9. <see cref="CSharpPrinter"/> prints the emit tree into this writer, which alone knows what a line is (it reads each with Roslyn's parser) and
 /// where a statement's sequence point lies. The generated <c>.cs</c> is directly inspectable — a deliberate design choice (the output is
 /// meant to read like hand-written .NET).
 /// </summary>
@@ -381,7 +380,7 @@ internal sealed class CSharpDirectiveWriter
     /// by reference, is never kept on the stack. So the store is kept when the local is read and used in one of those places; otherwise
     /// the writer cannot tell, and says no. A local no line reads (a flag only ever assigned) is settled without a parse
     /// (<see cref="LexicalLine.MayBeRead"/>).
-    /// <c>CodeWriterTests</c> holds this to Roslyn's own PDB.</summary>
+    /// <c>CSharpDirectiveWriterTests</c> holds this to Roslyn's own PDB.</summary>
     internal static bool Kept(string text, List<string> locals) =>
         LexicalLine.MayBeRead(text, locals) && KeptByParse(text, locals);
 

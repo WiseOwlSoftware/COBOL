@@ -56,7 +56,7 @@ public static class EmitHole
 
     /// <summary>⛔ A MARKER COLLISION IS IMPOSSIBLE, NOT UNLIKELY: the marker characters are control characters, and every C# string-literal renderer
     /// escapes them (<c>CSharpLiteral</c>; <c>EmitHoleTests.AProgramWhoseLiteralsCarryEveryControlCharacter_CompilesAndWritesNoneRaw</c> compiles literals holding U+0000 to U+001F), but the guarantee that matters is checked where the text enters a recording
-    /// (<c>CodeWriter.Line</c>, <see cref="EmitBuilder.Text"/>): a marker character that is not part of a marker this lowering's table made is refused, so no text can make a
+    /// (<see cref="EmitBuilder.TextStatement"/>, <see cref="EmitBuilder.Text"/>): a marker character that is not part of a marker this lowering's table made is refused, so no text can make a
     /// hole the writer did not.</summary>
     /// <exception cref="InvalidOperationException">The text holds a marker character outside a well-formed marker of this lowering's table.</exception>
     public static void Check(string text)

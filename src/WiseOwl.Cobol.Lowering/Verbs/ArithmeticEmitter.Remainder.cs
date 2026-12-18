@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -25,8 +26,8 @@ internal sealed partial class ArithmeticEmitter
     /// is checked (§2023:14.7.5 5)), and divides a binary64 or SDIDI operand as it is (<see cref="CarriedSubsidiaryQuotient"/>).
     /// A FLOATING-POINT identifier-3 (a float item, a floating-point numeric-edited item) has no fixed
     /// scale for that kernel to truncate at, so in EVERY mode it takes <see cref="CarriedSubsidiaryQuotient"/>.</para></summary>
-    public void EmitDivideRemainder(BoundDivideRemainder d)
-        => EmitArith(d.SizeError, readsFlag: true, emitStores: ise =>
+    public ImmutableArray<EmitStmt> EmitDivideRemainder(BoundDivideRemainder d)
+        => EmitArith(d.SizeError, arithmeticStatement: true, emitStores: ise =>
         {
             var shape = SubsidiaryShapeOf(d.Quotient.Place);
             // The senders render FOR the quotient receiver (its scale governs the intermediate, GR6c/GR7) - by the ONE
@@ -66,7 +67,7 @@ internal sealed partial class ArithmeticEmitter
             }
             else
                 Bracketed(d.Remainder, null, () => StoreNodes(debug.IdentifiedAtStore(d.Remainder), remainder, CobolRounding.Truncation));   // REMAINDER has no ROUNDED phrase
-        });
+        }, readsFlag: true);
 
     /// <summary>The forms identifier-3 of <c>DIVIDE ... REMAINDER</c> can take, as far as its SUBSIDIARY QUOTIENT is
     /// concerned (ISO §2023:14.9.12.4 GR6c).</summary>

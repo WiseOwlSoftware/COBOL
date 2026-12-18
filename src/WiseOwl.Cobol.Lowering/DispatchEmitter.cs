@@ -36,37 +36,10 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly ArrayType Flags = new(Bool);
 
-    /// <summary>⛔ THE DISPATCHER'S DOORS (kb/Work PB6906 decision 9): what the program class's dispatcher (<see cref="Dispatcher"/>, nodes) takes from the producers whose
-    /// families still write text, each a run its producer writes and the door closes, so the shell's own members open no run of text. <see cref="ProducerMembers"/> is the
-    /// run of members the ALTER and segment state and the report engines write (it sets <see cref="DispatchState.SegmentEntry"/>); the two statement runs are
-    /// <c>__Activate</c>'s prologue; <see cref="UseMachinery"/> and <see cref="DispatchMethod"/> are the USE machinery and the <c>__Dispatch</c> body behind their own doors.</summary>
-    private sealed record ProgramDoors(
-        Func<ImmutableArray<EmitMember>> ProducerMembers,
-        Func<IReadOnlyList<BoundDeclarative>, int, bool, bool, ImmutableArray<EmitMember>> UseMachinery,
-        Func<int, int, int, int, Block> DispatchMethod);
-
-    /// <summary>The single program-counter dispatcher of a program class (<see cref="Dispatcher"/>), behind its doors to the producers that still write text
-    /// (<see cref="ProgramDoors"/>, kb/Work PB6906 decision 9): this member opens and closes those runs and nothing else. No run of members is open on entry, and none is left
-    /// open.</summary>
-    public ImmutableArray<EmitMember> EmitDispatcher(BoundProgram bound, CodeWriter w)
-    {
-        return Dispatcher(bound, new ProgramDoors(
-            ProducerMembers: () =>
-            {
-                var tree = ctx.Tree!;
-                var alter = AlterSwitchEmitter.Fields(bound, tree.Builder);   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
-                var segments = AlterSwitchEmitter.SegmentState(bound, tree.Builder, tree.Self, out bool segmentEntry);   // an independent segment's initial state (§1985:XVI.1.4.3)
-                dispatchState.SegmentEntry = segmentEntry;
-                return [.. alter, .. segments, .. reportSection.EmitReportMembers()];   // per-report engine fields, presence probes and line compose methods (Verbs/ReportSectionEmitter.cs)
-            },
-            UseMachinery: (decls, f3Handlers, hasIoChecked, hasF3Perform) => EmitUseMachinery(decls, f3Handlers, hasIoChecked, hasF3Perform, method: null),
-            DispatchMethod: (fromPc, toPc, handlerFromPc, handlerToPc) => EmitDispatchMethod(bound, w, null, fromPc, toPc, inMethod: false, handlerFromPc, handlerToPc)));
-    }
-
-    /// <summary>The single program-counter dispatcher of a program class, its declarations in order: the <c>__Activate</c> entry (file registration at first
-    /// activation — the IC114A lesson), the USE machinery when declared, and the instance <c>__Dispatch</c> over the full paragraph range. Nodes only: what its producers
-    /// still write as text arrives through <paramref name="doors"/>.</summary>
-    private ImmutableArray<EmitMember> Dispatcher(BoundProgram bound, ProgramDoors doors)
+    /// <summary>The single program-counter dispatcher of a program class, its declarations in order: the constant <c>__N</c>, the ALTER and segment state and the report
+    /// engines, the <c>__Activate</c> entry (file registration at first activation — the IC114A lesson), the USE machinery when declared, and the instance <c>__Dispatch</c>
+    /// over the full paragraph range. Every producer returns its nodes.</summary>
+    public ImmutableArray<EmitMember> EmitDispatcher(BoundProgram bound)
     {
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         int n = bound.Paragraphs.Count;
@@ -77,15 +50,18 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // The dispatcher internals use a `__` prefix — COBOL data-names cannot contain a double underscore — so they
         // never collide with a program's fields (e.g. a COBOL `01 N` and the paragraph count `__N`).
         members.Add(b.Stamp(new ConstDecl("__N", Visibility.Private, b.Constant(Int, n))));
-        members.AddRange(doors.ProducerMembers());   // the ALTER and segment state, the report engines: their emitters' text
+        members.AddRange(AlterSwitchEmitter.Fields(bound, b));   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
+        members.AddRange(AlterSwitchEmitter.SegmentState(bound, b, self, out bool segmentEntry));   // an independent segment's initial state (§1985:XVI.1.4.3)
+        dispatchState.SegmentEntry = segmentEntry;
+        members.AddRange(reportSection.EmitReportMembers());   // per-report engine fields, presence probes and line compose methods (Verbs/ReportSectionEmitter.cs)
         if (ctx.Element.DebugActive) members.AddRange(DebugFields(bound, b));
         members.Add(Activate());
         // The machinery also emits for a declarative-FREE program whose statements carry enabled EC-I-O checking
         // (__IoCheckEc needs no declaratives to bridge status→EC and apply the fatal default) — gated so an
         // EC-free program's source is unchanged.
         if (ctx.Element.UseDecls || bound.Ec is { HasIoChecked: true } || bound.Ec is { HasF3Perform: true })
-            members.AddRange(doors.UseMachinery(bound.Declaratives ?? [], bound.F3HandlerBasePc is int hb0 ? bound.Paragraphs.Count - hb0 : 0,
-                bound.Ec is { HasIoChecked: true }, bound.Ec is { HasF3Perform: true }));   // an F3 PERFORM needs __RunUse/__EcPerform even with no USE declaratives (§2023:14.9.28)
+            members.AddRange(EmitUseMachinery(bound.Declaratives ?? [], bound.F3HandlerBasePc is int hb0 ? bound.Paragraphs.Count - hb0 : 0,
+                bound.Ec is { HasIoChecked: true }, bound.Ec is { HasF3Perform: true }, method: null));   // an F3 PERFORM needs __RunUse/__EcPerform even with no USE declaratives (§2023:14.9.28)
         if (ctx.Element.DebugActive) members.AddRange(EmitDebugRunner(b, self));
         // The source element's paragraphs are [0..LastElementPc]; the unit's appended Format-3 handler pc-ranges
         // (above them, entered only through __RunUse) are the second case set.
@@ -94,7 +70,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         parameters.AddRange(Param(b, "__startPc", Int), Param(b, "__exitPc", Int), Param(b, DispatchState.DirectParam, Bool, b.Constant(Bool, false)));
         if (dispatchState.SegmentEntry) parameters.Add(Param(b, "__lastUsed", Bool, b.Constant(Bool, false)));   // __lastUsed: an implicit entry (§1985:XVI.1.4.3)
         members.Add(b.Stamp(new MethodDecl("__Dispatch", parameters.ToImmutable(), Int, Nullability.Oblivious, false, Visibility.Private,
-            doors.DispatchMethod(0, last, last + 1, bound.Paragraphs.Count - 1), [])));
+            EmitDispatchMethod(bound, null, 0, last, inMethod: false, last + 1, bound.Paragraphs.Count - 1), [])));
         return members.ToImmutable();
 
         // The program's __Activate: the activation's prologue, then the top-level run of the source element's paragraphs.
@@ -254,34 +230,14 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// §2023:14.6.3 implicit GOBACK executes (<paramref name="inMethod"/> picks the method's return signal); [<paramref name="handlerFromPc"/>..<paramref name="handlerToPc"/>]
     /// is the element's appended Format-3 handler pc-range. A method's dispatcher is the body of the LOCAL FUNCTION <c>__MDispatch</c> of the emitted method (kb/Work PB6907),
     /// built with the method's builder <paramref name="method"/>, whose body declares it (<c>OoEmitter</c>); a program's is the body of its declared <c>__Dispatch</c>.
-    /// <para>This member is the body's doors (kb/Work PB6906 decision 9): each sentence is a run of the statement emitters' text it opens and closes (as nodes when the run
-    /// holds only nodes, <see cref="CodeWriter.StatementRun.CloseAsNodes"/>), and the two reads of an independent segment's table are text (kb/Work PB6907).
-    /// <see cref="DispatchBody"/> builds the rest as nodes.</para></summary>
-    public Block EmitDispatchMethod(BoundProgram bound, CodeWriter w, EmitBuilder? method, int fromPc, int toPc, bool inMethod, int handlerFromPc = 0, int handlerToPc = -1,
+    /// <para>Each sentence is the nodes its statement list returns (<see cref="IStatementSink.EmitStatementList"/>).</para></summary>
+    public Block EmitDispatchMethod(BoundProgram bound, EmitBuilder? method, int fromPc, int toPc, bool inMethod, int handlerFromPc = 0, int handlerToPc = -1,
         LocalFunction? dispatchFunction = null)
     {
         if (inMethod != method is not null)
             throw new InvalidOperationException("internal: a method's dispatcher is built with the method's builder, and a program's __Dispatch with the program's tree");
-        // an OO unit stands in no program class, so it has no tree of its own (TreeEmission): its dispatcher is a local function of the method's body
+        // an OO method's dispatcher is a local function of the method's body, built with the method's builder (TreeEmission)
         var b = method ?? ctx.Tree!.Builder;
-        var doors = new BodyDoors(
-            Sentence: sentence =>
-            {
-                var run = w.OpenStatements();
-                bool terminated = statements.EmitStatementList(sentence);
-                return (run.CloseAsNodes(b), terminated);
-            });
-        return DispatchBody(bound, b, doors, fromPc, toPc, inMethod, handlerFromPc, handlerToPc, dispatchFunction);
-    }
-
-    /// <summary>The door of a dispatch body (<see cref="EmitDispatchMethod"/>): a sentence's statements and whether they end by transferring control.</summary>
-    private sealed record BodyDoors(
-        Func<IReadOnlyList<BoundStatement>, (ImmutableArray<EmitStmt> Statements, bool Terminated)> Sentence);
-
-    /// <summary>The dispatch body <see cref="EmitDispatchMethod"/> describes, as nodes built with <paramref name="b"/>; its sentences and the segment table's reads arrive
-    /// through <paramref name="doors"/>.</summary>
-    private Block DispatchBody(BoundProgram bound, EmitBuilder b, BodyDoors doors, int fromPc, int toPc, bool inMethod, int handlerFromPc, int handlerToPc, LocalFunction? dispatchFunction)
-    {
         var self = inMethod ? null : ctx.Tree!.Self;
         using var shell = b.Family(EmitFamily.ProgramShell);
         // Each dispatch method owns its transfer label: a `goto` may not leave the C# member it is written in, and
@@ -409,7 +365,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         }
         return dispatcher;
 
-        // Emit a paragraph body SENTENCE by sentence into body, each sentence a run of the statement emitters' text. When the paragraph
+        // Lower a paragraph body SENTENCE by sentence into body, each sentence the nodes its statement list returns. When the paragraph
         // contains a NEXT SENTENCE anywhere, each inter-sentence boundary gets a label (`__sentP_K:`) — the §2023:14.9.19.4 GR4/GR6 implicit CONTINUE after the
         // separator period; NEXT SENTENCE in the LAST sentence is the paragraph fall-through. Returns whether the body ends by transferring control out of the case.
         bool EmitParagraphBody(BoundParagraph para, int pc, List<EmitStmt> body)
@@ -425,9 +381,9 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // Unlike intra-sentence dead code, a LABELLED sentence boundary is reachable via NEXT SENTENCE even
                 // after an unconditional transfer — so only skip remaining sentences when no labels exist.
                 if (terminated && !needLabels) break;
-                var (sentence, ends) = doors.Sentence(sentences[k]);
-                terminated = ends;
-                body.AddRange(sentence);
+                var sentence = statements.EmitStatementList(sentences[k]);
+                terminated = sentence.Transfers;
+                body.AddRange(sentence.Statements);
                 if (label is not null) body.Add(b.Label(label.Ref));
             }
             dispatchState.SentenceEnd = null;

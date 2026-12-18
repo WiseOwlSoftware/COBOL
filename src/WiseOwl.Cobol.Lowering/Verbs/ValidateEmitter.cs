@@ -97,7 +97,12 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
     private PlaceTree Tree => (ctx.Tree ?? throw new InvalidOperationException("ValidateEmitter: the unit has no emit tree (every program class and OO class half has one)")).Places;
 
-    private void Put(EmitStmt statement) => ctx.Writer.Node(statement);
+    private List<EmitStmt> _run = [];   // the statements of the body being built, in the order they execute (Written collects a nested body)
+
+    private void Put(EmitStmt statement) => _run.Add(statement);
+
+    /// <summary>Place the statements another emitter returned (a MOVE, an INITIALIZE, a raise, an operand-evaluation step) where they run.</summary>
+    private void Put(ImmutableArray<EmitStmt> statements) => _run.AddRange(statements);
 
     /// <summary>Put the statements of a scope that declares walk variables (a loop's variable, a VARYING clause's counters): where a condition's per-evaluation window (a lambda,
     /// §2023:8.4.3.2.4 GR1) reads one, the variable is captured (<see cref="Closures.Convert"/>), and the scope gets a block of its own, as the next stage declares the same names.</summary>
@@ -111,9 +116,23 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// <summary>The block of a scope that declares walk variables, captured where a window reads one (<see cref="PutScope"/>).</summary>
     private Block ScopeBlock(ImmutableArray<EmitStmt> scope) => B.Block(Closures.Convert(B, scope));
 
-    private ImmutableArray<EmitStmt> Written(Action write) => StatementNodes.Written(ctx, B, write);
+    /// <summary>The statements <paramref name="write"/> puts, as a body of their own (a block, a branch, a loop's body).</summary>
+    private ImmutableArray<EmitStmt> Written(Action write)
+    {
+        var saved = _run;
+        _run = [];
+        try
+        {
+            write();
+            return [.. _run];
+        }
+        finally { _run = saved; }
+    }
 
-    public void Emit(BoundValidate v)
+    /// <summary>The VALIDATE statement's nodes.</summary>
+    public ImmutableArray<EmitStmt> Emit(BoundValidate v) => Written(() => EmitValidate(v));
+
+    private void EmitValidate(BoundValidate v)
     {
         bool anyContent = v.Elements().Any(e => e.ContentValid is not null), anyRelation = v.Elements().Any(e => e.RelationInvalid is not null);
         bool raisesFormat = ec.EnabledHere(FormatEc);
@@ -290,7 +309,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// statement emitter, where the statement stands.</summary>
     private void Steps(IEnumerable<BoundStatement> steps)
     {
-        foreach (var step in steps) statements.EmitStatement(step);
+        foreach (var step in steps) Put(statements.EmitStatement(step).Statements);
     }
 
     /// <summary>§2023:14.9.50.4 GR8's fill of a record of a RECORD VARYING ... DEPENDING file beyond the record length its DEPENDING item holds: the record's image saved, the
@@ -388,7 +407,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             bool firstRaised = i == 0;
             var body = Written(() =>
             {
-                ec.EmitConditionSet(name, why);
+                Put(ec.EmitConditionSet(name, why));
                 if (firstRaised) Select(name);
                 else Put(b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(selected!))), b.Block(Written(() => Select(name)))));
             });
@@ -398,7 +417,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         void Select(string name)
         {
             if (selected is not null) Put(b.Do(b.Store(b.LocalAt(selected), b.Constant(Bool, true))));
-            var r = ec.SelectCondition(name);
+            Put(ec.SelectCondition(name, out var r));
             if (!ec.UnitHasDispatchFunnel) return;   // no declarative and no WHEN phrase: nothing can RESUME
             _endReached = true;
             Put(b.Commented(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(r)), I(DispatchResult.ResumeNext)), b.Block(b.Goto(end))),
@@ -457,13 +476,13 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                                     effects.Add(Effect(state, clause.Error, (int)clause.On));
                                 }
                                 // the implicit MOVE into the subject (GR4)
-                                Put(b.If(b.Chain(LogicalOp.OrElse, effects), b.Block([.. Written(() => move.Emit(clause.Move)),
+                                Put(b.If(b.Chain(LogicalOp.OrElse, effects), b.Block([.. move.Emit(clause.Move),
                                     b.Do(b.Store(b.LocalAt(done), b.Constant(Bool, true)))])));
                             }))));
                         }
                         // GR6, GR7: an implicit INITIALIZE without the VALUE or REPLACING phrases
                         Put(b.If(b.Logical(LogicalOp.AndAlso, b.Unary(UnaryOp.Not, b.Load(b.LocalAt(done))), b.Load(b.LocalAt(referenced))),
-                            b.Block(Written(() => initialize.Emit(entry.Initialize)))));
+                            b.Block(initialize.Emit(entry.Initialize))));
                     });
                     Put(b.Commented(b.Block(subject), "one occurrence of the subject of a VALIDATE-STATUS entry (§2023:13.18.62.4 GR8)", CommentPlacement.OwnLine));
                 }
@@ -604,8 +623,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         foreach (var d in defaults)
         {
             Steps(d.Reads);
-            if (d.FromClause is { } fromClause) move.Emit(fromClause);
-            if (d.Initialize is { } init) initialize.Emit(init);
+            if (d.FromClause is { } fromClause) Put(move.Emit(fromClause));
+            if (d.Initialize is { } init) Put(initialize.Emit(init));
         }
     }
 
@@ -665,7 +684,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         Put(b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(integral))), b.Block(Written(() =>
         {
             _restoreRecord?.Invoke();
-            ec.RaiseCondition(VaryingEc, why, () => b.Constant(Str, why));
+            Put(ec.RaiseCondition(VaryingEc, why, () => b.Constant(Str, why)));
             _endReached = true;
             Put(b.Commented(b.Goto(unsuccessful), "resumed: the statement is unsuccessful and ends here (§2023:13.18.64.4 GR6; §2023:14.9.33.4 GR2a)"));
         }))));
@@ -964,13 +983,13 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             if (e.FromActual is not { } fromActual) return;
             if (e.DefaultApplies is not { } applies)
             {
-                foreach (var m in fromActual) owner.Moves.Emit(m);
+                foreach (var m in fromActual) owner.Put(owner.Moves.Emit(m));
                 return;
             }
             var b = owner.B;
             var test = owner.Cond.Node(applies);
-            var established = b.Block(e.FromDefault is { } fromDefault ? owner.Written(() => { foreach (var m in fromDefault) owner.Moves.Emit(m); }) : []);
-            var actual = b.Block(owner.Written(() => { foreach (var m in fromActual) owner.Moves.Emit(m); }));
+            var established = b.Block(e.FromDefault is { } fromDefault ? owner.Written(() => { foreach (var m in fromDefault) owner.Put(owner.Moves.Emit(m)); }) : []);
+            var actual = b.Block(owner.Written(() => { foreach (var m in fromActual) owner.Put(owner.Moves.Emit(m)); }));
             owner.Put(e.FromDefault is null
                 ? b.Commented(b.If(test, established, actual), "DEFAULT NONE: a default is established, so the receivers are unchanged (§2002:13.16.17.3 GR4)")
                 : b.If(test, established, actual));

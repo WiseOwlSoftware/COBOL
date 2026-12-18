@@ -606,10 +606,7 @@ public sealed class EmitTreeCheckerTests
     [Fact]
     public void TheMigrationHatch_IsPassedThroughUnchecked()
     {
-        var w = new WiseOwl.Cobol.Lowering.CodeWriter(textInUnitsOnly: true);
-        var run = w.OpenUnit();
-        w.Line("int a = 1;");
-        var module = new WiseOwl.Cobol.Lowering.EmitModule([new WiseOwl.Cobol.Lowering.EmitUnit("program X", run.Close())], new ModuleDecl("M", [], []) { Origin = EmitFamily.Unconverted });
+        var module = new WiseOwl.Cobol.Lowering.EmitModule([new WiseOwl.Cobol.Lowering.EmitUnit("program X", new EmitBuilder().TextStatement("int a = 1;"))], new ModuleDecl("M", [], []) { Origin = EmitFamily.Unconverted });
         Assert.Empty(Findings(module));
         var unit = Assert.Single(module.Units);
         var statements = Assert.IsType<UnconvertedStatements>(unit.Body);

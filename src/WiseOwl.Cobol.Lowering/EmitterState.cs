@@ -488,9 +488,9 @@ internal sealed class EcState
     public EcStatementInfo? Info { get; set; }
 
     /// <summary>True while the code being emitted runs with some statement's run-time checking state STANDING — a
-    /// guard's flags (inside an <c>EcEmitter.OpenGateScope</c> scope) or its ambient statement context (inside
-    /// <c>EcEmitter.EmitChecked</c>'s <c>EnterStatement</c>, which the same <c>CheckingFlags</c> value carries) — and not yet re-based by an <c>EcEmitter.EnterCheckingBaseline</c> one. Read only by
-    /// <c>EnterCheckingBaseline</c>, so the all-off scope around other source statements is emitted exactly where a
+    /// guard's flags (inside an <c>EcEmitter.GateScope</c> scope) or its ambient statement context (inside
+    /// <c>EcEmitter.EmitChecked</c>'s <c>EnterStatement</c>, which the same <c>CheckingFlags</c> value carries) — and not yet re-based by an <c>EcEmitter.CheckingBaseline</c> one. Read only by
+    /// <c>CheckingBaseline</c>, so the all-off scope around other source statements is emitted exactly where a
     /// statement's checking state could leak into them, and a statement list no such statement encloses emits
     /// nothing.</summary>
     public bool FlagsStanding { get; set; }

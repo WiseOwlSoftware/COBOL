@@ -110,15 +110,12 @@ internal sealed partial class ArithmeticEmitter
     }
 
     /// <summary><paramref name="body"/> with <paramref name="receiver"/>'s object-property accessors around it, when it has any: the accessors are the statements
-    /// <see cref="ReceiverBracketEmitter"/> writes, so they take <see cref="Door"/>.</summary>
+    /// <see cref="ReceiverBracketEmitter"/> returns, lowered outside the run being built (<see cref="Isolated"/>).</summary>
     private void Bracketed(Place receiver, Local? flag, Action body)
     {
         if (!brackets.HasBrackets(receiver)) { body(); return; }
         var scope = _scope;
-        Add(Door(() => brackets.Receive(receiver, flag, () =>
-        {
-            foreach (var statement in Under(scope, body)) ctx.Writer.Node(statement);
-        })));
+        Add(Isolated(() => brackets.Receive(receiver, flag, () => Under(scope, body))));
     }
 
     /// <summary>⛔ §2023:14.7.4.3 RULE 7 IN A STATEMENT WITH NO SIZE ERROR PHRASE AND CHECKING OFF. "If the
@@ -167,23 +164,23 @@ internal sealed partial class ArithmeticEmitter
     /// changes, rule 4); the ON / NOT ON SIZE ERROR imperative then runs once. With no phrase the stores run
     /// unchecked (the plain <c>Store</c> path) — behavior unchanged — save in a COBOL-85 arithmetic statement (the overload below).
     /// </summary>
-    public void EmitArith(SizeErrorPhrase? sizeErr, Action<bool> emitStores, bool readsFlag = false) =>
-        EmitArith(sizeErr, arithmeticStatement: true, ise => Foreign(() => emitStores(ise)), readsFlag);
+    public ImmutableArray<EmitStmt> EmitArith(SizeErrorPhrase? sizeErr, Func<bool, ImmutableArray<EmitStmt>> emitStores, bool readsFlag = false) =>
+        EmitArith(sizeErr, arithmeticStatement: true, ise => Add(Foreign(() => emitStores(ise))), readsFlag);
 
-    /// <summary>What the caller of the public entries writes, as its own statements in the order it writes them: the CORRESPONDING emitter's hoisted operands and its deferral region
-    /// are text beside the stores it asks for, and the stores stand where it writes them (<see cref="Top"/> flushes to the unit's writer, which the run collects in order).</summary>
-    private void Foreign(Action write)
+    /// <summary>The statements the caller of the public entry lowers, in the order it returns them: the CORRESPONDING emitter's hoisted operands and its deferral region
+    /// stand beside the stores it asks for, and each store it asks for is an entry of its own (<see cref="Top"/>, not joined to the run), whose statements it places.</summary>
+    private ImmutableArray<EmitStmt> Foreign(Func<ImmutableArray<EmitStmt>> write)
     {
         bool active = _active;
         _active = false;
-        try { write(); }
+        try { return write(); }
         finally { _active = active; }
     }
 
-    /// <summary><see cref="EmitArith(SizeErrorPhrase?, Action{bool}, bool)"/> for an arithmetic statement
+    /// <summary><see cref="EmitArith(SizeErrorPhrase?, Func{bool, ImmutableArray{EmitStmt}}, bool)"/> for an arithmetic statement
     /// (<paramref name="arithmeticStatement"/>) or for an expression that rides its shape without being one (a position
     /// value, <see cref="EmitPositionValue"/>).</summary>
-    private void EmitArith(SizeErrorPhrase? sizeErr, bool arithmeticStatement, Action<bool> emitStores, bool readsFlag = false) => Top(() =>
+    private ImmutableArray<EmitStmt> EmitArith(SizeErrorPhrase? sizeErr, bool arithmeticStatement, Action<bool> emitStores, bool readsFlag = false) => Top(() =>
     {
         // EC-SIZE checking (>>TURN … EC-SIZE … CHECKING ON, ISO §2023:7.3.25): an ENABLED statement routes through
         // the same two-phase TryStore/try-catch shape even WITHOUT the phrase, latching WHICH Table 13 condition
@@ -253,9 +250,9 @@ internal sealed partial class ArithmeticEmitter
         // With an ON SIZE ERROR phrase the phrase takes the condition (§2023:14.6.13.1.3 #1): the last exception status is set and the phrase runs below. Without one the
         // §2023:14.9.49 F3 selection and the fatal default follow (every EC-SIZE-* is fatal, Table 13), which the exception family's emitter still writes as text.
         if (ecnVar is not null && sizeErr?.OnError is not null) Add(SizeStatus(flag, ecnVar, statusNames));
-        else if (ecnVar is not null) Add(Door(() => ec.EmitSizeHandling(() => Load(flag), () => Load(ecnVar), statusNames, hasPhrase: false)));
+        else if (ecnVar is not null) Add(Isolated(() => ec.EmitSizeHandling(() => Load(flag), () => Load(ecnVar), statusNames, hasPhrase: false)));
 
-        Add(ConditionalPhrase.Pair(ctx.Writer, B, new PhraseStatements(this, statements), Load(flag), sizeErr?.OnError, sizeErr?.NotOnError,
+        Add(ConditionalPhrase.Pair(B, new PhraseStatements(this, statements), Load(flag), sizeErr?.OnError, sizeErr?.NotOnError,
             new NotPhraseNodes(Not(Load(flag)), ComplementsPhrase: true, Gate: null)));
     });
 }

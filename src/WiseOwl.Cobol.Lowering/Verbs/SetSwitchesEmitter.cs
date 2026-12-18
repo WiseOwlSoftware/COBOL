@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -9,8 +11,5 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed class SetSwitchesEmitter(EmitContext ctx)
 {
     /// <summary>Each (switch, position) pair assigns the run-unit switch store in source order — the switch is modified so its associated condition-names evaluate per the ON/OFF phrase (GR5).</summary>
-    public void EmitSetSwitches(BoundSetSwitches s)
-    {
-        foreach (var node in SetNodes.Switches(ctx, s)) ctx.Writer.Node(node);
-    }
+    public ImmutableArray<EmitStmt> EmitSetSwitches(BoundSetSwitches s) => [.. SetNodes.Switches(ctx, s)];
 }

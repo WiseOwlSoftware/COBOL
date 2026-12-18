@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -13,7 +14,7 @@ internal sealed partial class ArithmeticEmitter
     /// <summary>Store an arithmetic result into a numeric target place, rounding to the receiver scale with
     /// <paramref name="mode"/> (the receiver's ROUNDED phrase, ISO §2023:14.7.4), for the verbs that store a count or a length into a receiver of
     /// theirs (<c>SET</c>, <c>READ</c>, <c>STRING</c>, <c>INSPECT</c>…). Outside an ON SIZE ERROR statement it is the plain <c>Store</c>.</summary>
-    public void StoreArith(Place target, NumX value, CobolRounding mode) => Top(() => StoreNodes(target, value, mode));
+    public ImmutableArray<EmitStmt> StoreArith(Place target, NumX value, CobolRounding mode) => Top(() => StoreNodes(target, value, mode));
 
     /// <summary>Store an arithmetic result into a numeric target place, rounding to the receiver scale with
     /// <paramref name="mode"/> (the receiver's ROUNDED phrase, ISO §2023:14.7.4). Inside an ON SIZE ERROR statement

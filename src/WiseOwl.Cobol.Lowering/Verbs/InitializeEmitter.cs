@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
@@ -14,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// a shape it builds nothing for refused by <see cref="UnbuiltPlaceException"/>), a <see cref="For"/> per OCCURS dimension and an if / else-if chain per per-occurrence select. The implicit MOVE
 /// is the MOVE family's (<see cref="MoveEmitter.Emit"/>).
 /// </summary>
-internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, DebugTriggerEmitter debug, DispatchState dispatch) : IInitializeActionVisitor<bool>
+internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, DebugTriggerEmitter debug, DispatchState dispatch) : IInitializeActionVisitor<ImmutableArray<EmitStmt>>
 {
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -27,10 +28,6 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
 
     private EmitBuilder B => dispatch.Builder;
 
-    private void Put(IEnumerable<EmitStmt> nodes) => StatementNodes.Put(ctx, nodes);
-
-    private void Put(EmitStmt node) => StatementNodes.Put(ctx, [node]);
-
     /// <summary>The place tree of the unit the statement stands in, whose stores, reads, counts and positions every step builds.</summary>
     private PlaceTree Places => ctx.RequiredTree("an INITIALIZE statement").Places;
 
@@ -40,21 +37,23 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
     /// truncation to an explicit MOVE; e.g. a numeric sender into a numeric-edited receiver edits, and the GR6c
     /// ZEROES default produces the EDITED zero, never spaces); each <see cref="InitializeLoop"/> is one OCCURS
     /// dimension (GR5b2 — every occurrence), nested outermost-first. Actions are already in GR3/GR8 order.</summary>
-    public void Emit(BoundInitialize ini)
+    public ImmutableArray<EmitStmt> Emit(BoundInitialize ini)
     {
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         // Each identifier-1 is its own implicit INITIALIZE statement (GR3), identified where that statement begins — after the
         // identifier-1s before it stored — so a debugging section that describes it reads that identification, not the written
         // statement's start (§1985:XV.3.2.4 GR14, GR24c).
-        if (ini.Written is { } written) debug.IdentifyAgain(written);
-        foreach (var action in ini.Actions) EmitAction(action);
+        if (ini.Written is { } written) body.AddRange(debug.IdentifyAgain(written));
+        foreach (var action in ini.Actions) body.AddRange(EmitAction(action));
+        return body.ToImmutable();
     }
 
-    private void EmitAction(InitializeAction action) => action.Accept(this);
+    private ImmutableArray<EmitStmt> EmitAction(InitializeAction action) => action.Accept(this);
 
     // ── each step of the expansion, through the generated exhaustive action visitor: a new action is a
     //    compile error here, never a step dropped in silence ──
 
-    public bool Visit(InitializeStore s)
+    public ImmutableArray<EmitStmt> Visit(InitializeStore s)
     {
         // §2023:14.9.20.4 GR4 — an implicit MOVE, ONE code path, receiver category by receiver category:
         // "Otherwise, the implicit statement is: MOVE sending-operand TO receiving-operand." The rule
@@ -67,33 +66,30 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // throw at run time for the WHOLE statement.
         // <c>StaleDeferralDriftTests</c> keeps it that way.
         // ⛔ The move was BOUND — built here it missed every storage fact the bind collects.
-        move.Emit(s.Move);
-        return false;
+        return move.Emit(s.Move);
     }
 
-    public bool Visit(InitializeStoreValue s)
+    public ImmutableArray<EmitStmt> Visit(InitializeStoreValue s)
     {
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
         // §2023:14.9.20.4 GR6a.3 for a receiver a MOVE would edit / justify / blank: the
         // result the rule asks for is the initial value, so it is the ONE §2023:13.18.63 VALUE recipe's image —
         // the same call the item's declaration, a report field and SET condition-name TO TRUE make.
-        Put(Places.Write(s.Target, Data.ValueOf(s.Target.Item, s.Raw)));
-        return false;
+        return [Places.Write(s.Target, Data.ValueOf(s.Target.Item, s.Raw))];
     }
 
-    public bool Visit(InitializeSetNull s)
+    public ImmutableArray<EmitStmt> Visit(InitializeSetNull s)
     {
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
         // §2023:14.9.20.4 GR4/GR6c: an implicit SET Target TO the predefined NULL (data-pointer → ManagedPointer.Null,
         // program-pointer → ProgramPointer.Null, object-reference → null). A SET, NOT a MOVE — the
         // item's initial state, matching SetEmitter.EmitSetPointer / OoEmitter.EmitSetObjectRef.
-        Put(Places.Write(s.Target, SeedNodes.DefaultOf(b, s.Target.Item.Pic!, s.Target.Item.Carrier)));
-        return false;
+        return [Places.Write(s.Target, SeedNodes.DefaultOf(b, s.Target.Item.Pic!, s.Target.Item.Carrier))];
     }
 
-    public bool Visit(InitializeSetFrom s)
+    public ImmutableArray<EmitStmt> Visit(InitializeSetFrom s)
     {
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
@@ -108,11 +104,10 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
             var to = CarrierTypes.Of(s.Target.Item.Carrier);
             if (!EmitTypeText.Same(source.Type, to)) source = b.Convert(source, to, ConversionKind.Reference);
         }
-        Put(Places.Write(s.Target, source));
-        return false;
+        return [Places.Write(s.Target, source)];
     }
 
-    public bool Visit(InitializeLoop l)
+    public ImmutableArray<EmitStmt> Visit(InitializeLoop l)
     {
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
@@ -124,16 +119,13 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         var index = b.NewLocal(LocalNames.Of(l.Var), Long);
         Places.Declare(l.Var, index);
         var count = Places.OccurrenceCount(l.Count);
-        var body = StatementNodes.Written(ctx, b, () =>
-        {
-            foreach (var action in l.Body) EmitAction(action);
-        });
-        Put([b.For([b.LocalDecl(index, b.Constant(Long, 1L))], b.Binary(BinaryOp.LessOrEqual, b.Load(b.LocalAt(index)), count),
-            b.Store(b.LocalAt(index), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(index)), b.Constant(Long, 1L))), b.Block(body))]);
-        return false;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        foreach (var action in l.Body) body.AddRange(EmitAction(action));
+        return [b.For([b.LocalDecl(index, b.Constant(Long, 1L))], b.Binary(BinaryOp.LessOrEqual, b.Load(b.LocalAt(index)), count),
+            b.Store(b.LocalAt(index), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(index)), b.Constant(Long, 1L))), b.Block(body.ToImmutable()))];
     }
 
-    public bool Visit(InitializeOccurrenceSelect sel)
+    public ImmutableArray<EmitStmt> Visit(InitializeOccurrenceSelect sel)
     {
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
@@ -143,25 +135,20 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // GR15), so the if/else-if chain's first holding arm is the literal the occurrence takes.
         var arms = new List<(EmitExpr Test, Block Then)>();
         foreach (var arm in sel.Arms)
-            arms.Add((OccurrenceTest(b, sel.Occurrences, arm.When), b.Block(StatementNodes.Written(ctx, b, () => EmitAction(arm.Do)))));
-        Block? otherwise = sel.Otherwise is { } fallback ? b.Block(StatementNodes.Written(ctx, b, () => EmitAction(fallback))) : null;
+            arms.Add((OccurrenceTest(b, sel.Occurrences, arm.When), b.Block(EmitAction(arm.Do))));
+        Block? otherwise = sel.Otherwise is { } fallback ? b.Block(EmitAction(fallback)) : null;
         if (arms.Count == 0)
-        {
-            if (otherwise is not null) Put(otherwise.Statements);          // no arm survived — the select degenerates to its tail
-            return false;
-        }
+            return otherwise?.Statements ?? [];          // no arm survived — the select degenerates to its tail
         If chain = b.If(arms[^1].Test, arms[^1].Then, otherwise);
         for (int k = arms.Count - 2; k >= 0; k--) chain = b.If(arms[k].Test, arms[k].Then, b.Block(chain));
-        Put([chain]);
-        return false;
+        return [chain];
     }
 
-    public bool Visit(InitializeErrorAction e)
+    public ImmutableArray<EmitStmt> Visit(InitializeErrorAction e)
     {
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
-        Put([EmitText.LoudStmt(b, e.Feature)]);
-        return false;
+        return [EmitText.LoudStmt(b, e.Feature)];
     }
 
     /// <summary>The run-time test for one <see cref="InitializeOccurrenceArm"/>: each <see cref="OccurrenceSpan"/>

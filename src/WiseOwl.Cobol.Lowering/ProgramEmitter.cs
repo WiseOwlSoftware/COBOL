@@ -69,14 +69,14 @@ internal sealed class ProgramEmitter
     } = null!;
 
     /// <summary>Begin one emitted unit: re-create the per-unit context/renderer quadruple and every
-    /// collaborator emitter over the fresh writer/data/resolver (the <see cref="UnitEmitters"/> ctor wires
+    /// collaborator emitter over the fresh data/resolver (the <see cref="UnitEmitters"/> ctor wires
     /// the cycles). <paramref name="container"/> is the unit's containing program, null for an outermost program, a class or an
     /// interface: a contained program renders its containers' GLOBAL condition-names, whose THROUGH range carriers are the
     /// containers' (<see cref="RangeCollationFields"/>).</summary>
-    internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container, ElementEmissionScope element,
+    internal void BeginUnit(DataBindResult data, PlaceTable places, BoundUnit? container, ElementEmissionScope element,
         string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
         IReadOnlyList<DataItem>? classRegisters = null)
-        => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _oo,
+        => Current = new UnitEmitters(data, places, _names, _atoms, _dispatchState, _ecState, _oo,
             _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType, referenceBridges, cellBridges, classRegisters);
 
     /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
@@ -107,9 +107,7 @@ internal sealed class ProgramEmitter
         var classes = comp.ClassUnits;
         bool anyFiles = comp.AnyFiles;
 
-        // The module's writer: the text the emitters not converted yet still write, each run of it closed by its producer into a hatch node a unit below places. The
-        // module, its units and its declared types are this builder's values, never the writer's (kb/Work PB6980), and the writer refuses text outside every run.
-        var w = new CodeWriter(textInUnitsOnly: true);
+        // The module, its units and its declared types are this builder's values (kb/Work PB6980).
         var b = new EmitBuilder();
         using var shell = b.Family(EmitFamily.ProgramShell);
         // The module's namespace, imports and record (DESIGN-external-repository §4.5, §6.2): a declaration of the program shell, which the C# printer
@@ -145,16 +143,15 @@ internal sealed class ProgramEmitter
         var attribute = RepositoryAttributeNodes.Node(b, RepositoryAttributes.ModuleAttribute(ns.RegistrarClrName,
             RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition, comp.PublishesSignatures));
 
-        // ⛔ THE MODULE'S UNITS, IN THE ORDER THE PROGRAM IS WRITTEN (EmitModule.Units): each one the code that stands at the module's top level, as its producer closed it
-        // (the run of text of a unit an emitter not converted yet writes, or an empty block, which is all the IL printer prints), and the types it declares, which it prints
-        // after that code. The module's types are the units' declared types, in that order.
+        // ⛔ THE MODULE'S UNITS, IN THE ORDER THE PROGRAM IS WRITTEN (EmitModule.Units): each one an empty body at the module's top level and the types it declares, which
+        // the printers print in that order. The module's types are the units' declared types, in that order.
         var emitted = new List<EmitUnit>();
         var types = ImmutableArray.CreateBuilder<TypeDecl>();
-        void Unit(string name, ImmutableArray<UnconvertedStatements> text, string? selfType, params IEnumerable<TypeDecl?> declared)
+        void Unit(string name, string? selfType, params IEnumerable<TypeDecl?> declared)
         {
             ImmutableArray<TypeDecl> own = [.. declared.OfType<TypeDecl>()];
             types.AddRange(own);
-            emitted.Add(new EmitUnit(name, text is [var one] ? one : b.Block([.. text]), selfType, own.IsEmpty ? default : [.. own.Select(t => t.Name)]));
+            emitted.Add(new EmitUnit(name, b.Block(), selfType, own.IsEmpty ? default : [.. own.Select(t => t.Name)]));
         }
 
         // Interfaces first (readability only — Roslyn needs no ordering), then classes (source order), then
@@ -163,18 +160,18 @@ internal sealed class ProgramEmitter
         // empty Main.
         foreach (var iface in comp.Interfaces)
             if (comp.Expansions.EmittedHere(iface.ClrName))
-                Unit($"interface {iface.ClrName}", [], null, _oo.EmitInterfaceUnit(iface, w));
+                Unit($"interface {iface.ClrName}", null, _oo.EmitInterfaceUnit(iface));
         // A class's copies render from the units of the group's classes and from the copy sources of the imported classes it carries.
         IReadOnlyList<OoClassUnit> rendered = comp.CopyUnits.Count == 0 ? classes : [.. classes, .. comp.CopyUnits];
         foreach (var cls in classes)
             if (comp.Expansions.EmittedHere(cls.Symbol.ClrName))
             {
-                var (halves, interfaces, copies) = _oo.EmitClassUnit(cls, rendered, w);
-                Unit($"class {cls.Symbol.ClrName}", [], null, [.. halves, .. interfaces]);
-                if (!copies.IsEmpty) Unit($"class {cls.Symbol.ClrName} copies", [], null, [.. copies]);
+                var (halves, interfaces, copies) = _oo.EmitClassUnit(cls, rendered);
+                Unit($"class {cls.Symbol.ClrName}", null, [.. halves, .. interfaces]);
+                if (!copies.IsEmpty) Unit($"class {cls.Symbol.ClrName} copies", null, [.. copies]);
             }
         foreach (var skeleton in comp.Expansions.Skeletons)
-            Unit($"skeleton {skeleton.ClrName}", [], null, OoEmitter.EmitSkeletonUnit(skeleton, comp.PublishesSignatures));
+            Unit($"skeleton {skeleton.ClrName}", null, OoEmitter.EmitSkeletonUnit(skeleton, comp.PublishesSignatures));
         // the class halves, class interfaces and skeletons are TypeDecls of the module, in one type scope with the host entries
         var oneScopeTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
             .Concat(comp.Interfaces.Select(i => i.ClrName))
@@ -191,30 +188,30 @@ internal sealed class ProgramEmitter
             .Concat(comp.Imported.Classes.SelectMany(ImportedCopyTypes))
             .Concat(comp.Imported.Interfaces.Select(i => i.ClrName));
         if (units.Count == 0)
-            Unit("module trailer", [], null, ModuleRegistrarEmitter.EmitEmptyEntry(ns));
+            Unit("module trailer", null, ModuleRegistrarEmitter.EmitEmptyEntry(ns));
         else
         {
             foreach (var unit in units)
                 if (unit.Parent is null && !unit.IsPrototype)   // a prototype has no body (§2023:10.6.2 SR4f) — no class
-                    Unit($"program {unit.ClassName}", [], unit.ClassName, _programClasses.EmitProgramClass(unit, w));
+                    Unit($"program {unit.ClassName}", unit.ClassName, _programClasses.EmitProgramClass(unit));
             // The .NET host surface (DESIGN-external-repository §4.3): one public class per outermost unit, named
             // in the module namespace's type scope beside every type the module already declares there. The over-punch convention
             // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
             // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
-            Unit("host entries", [], null, new HostEntryEmitter(comp.SignEncoding, _atoms,
-                (data, entryClass, profiled) => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None,
+            Unit("host entries", null, new HostEntryEmitter(comp.SignEncoding, _atoms,
+                (data, entryClass, profiled) => new DataEmitter(new EmitContext(data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None,
                     TreeEmission.OfHostEntry(entryClass, profiled))),
                 comp.Edition).Emit(comp.EntryUnits,
                 units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
-            Unit("module trailer", [], null,
+            Unit("module trailer", null,
                 ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null));
         }
-        Unit("group atoms", [], null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry, where the atoms always stood
+        Unit("group atoms", null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry, where the atoms always stood
         return new EmitModule(emitted, b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute])
         {
             Namespace = ns.ClrName,
             Imports = imports.ToImmutable(),
-        }), [.. namedOoTypes.Distinct(StringComparer.Ordinal).Except(types.Select(t => t.Name), StringComparer.Ordinal)], w.TextRecords);
+        }), [.. namedOoTypes.Distinct(StringComparer.Ordinal).Except(types.Select(t => t.Name), StringComparer.Ordinal)]);
     }
 
     /// <summary>The copy types of an imported class's derivation (<see cref="OoClassSymbol.CopiedSuperclasses"/>, §2002:9.3.9 NOTE), both halves of each, which its library

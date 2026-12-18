@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
 /// ⛔ THE RAISE SITES OF THE EXCEPTION-CONDITION MACHINERY AS EMIT-TREE NODES (kb/Work PB7251; DESIGN-emit-tree.md section 9; ISO §2023:14.6.13): what a statement writes where a condition
-/// is set to exist and where the checking of a statement is scoped, built from <c>RuntimeRefs</c> and the program class's own members. Each member writes its statements through
-/// <see cref="CodeWriter.Node"/>, so the statement emitters that call it, whatever they still are, take it unchanged; a caller that nests statements inside one of the scopes
-/// (<see cref="OpenGateScope"/>, <see cref="EnterCheckingBaseline"/>) writes them between the open and the dispose, and the scope closes them as the nodes of its <c>try</c>.
+/// is set to exist and where the checking of a statement is scoped, built from <c>RuntimeRefs</c> and the program class's own members. Each member returns its statements, which
+/// the calling statement emitter places among its own; a caller that nests statements inside one of the scopes (<see cref="GateScope"/>, <see cref="CheckingBaseline"/>) hands
+/// them in as the body the scope lowers, and the scope returns them as the nodes of its <c>try</c>.
 /// <para>An operand is a factory, because a node stands in one place and the selection reads some of them more than once. The text callers (<c>EcDoors.cs</c>) hand their text in as a node through <see cref="EmitBuilder.Text"/>.</para>
 /// </summary>
 internal sealed partial class EcEmitter
@@ -25,8 +25,8 @@ internal sealed partial class EcEmitter
 
     private EmitBuilder B => ctx.NodeBuilder;
 
-    /// <summary>A statement with its comment, except inside a text capture, where a statement stands as one bare line (the C# printer prints a captured text's statements one line each).</summary>
-    private EmitStmt Note(EmitStmt statement, string text) => ctx.Writer.IsCapturingText ? statement : B.Commented(statement, text);
+    /// <summary>A statement with its comment.</summary>
+    private EmitStmt Note(EmitStmt statement, string text) => B.Commented(statement, text);
 
     /// <summary>A null string operand (a defaulted <c>string?</c> parameter the call states).</summary>
     private EmitExpr NoText() => B.Constant(StrT, null);
@@ -47,28 +47,30 @@ internal sealed partial class EcEmitter
     /// <para><paramref name="ecName"/> builds the raised level-3 exception-name wherever the selection reads it; <paramref name="terminate"/> builds the statement that terminates the run unit
     /// (normally <see cref="FatalTermination"/>), or is null for a NONFATAL condition (prefer <see cref="RaiseCondition"/>, which takes the fatality from Table 13);
     /// <paramref name="fatalWhen"/> builds an extra condition ANDed onto the fatal default, for a site whose name, and so its fatality, is chosen at run time (the GOBACK … RAISING pickup's propagated fatal flag).</para></summary>
-    /// <returns>The local holding the selection's <c>DispatchResult</c>, for a site whose NOT phrase must ask whether a handler ran (<c>DispatchResult.RanAHandler</c>; §2023:14.6.13.1.4 GR3).</returns>
-    public Local Select(Func<EmitExpr> ecName, Func<EmitStmt>? terminate, Func<EmitExpr>? fatalWhen = null)
+    /// <returns>The selection's statements; <paramref name="result"/> is the local holding its <c>DispatchResult</c>, for a site whose NOT phrase must ask whether a handler ran
+    /// (<c>DispatchResult.RanAHandler</c>; §2023:14.6.13.1.4 GR3).</returns>
+    public ImmutableArray<EmitStmt> Select(Func<EmitExpr> ecName, Func<EmitStmt>? terminate, out Local result, Func<EmitExpr>? fatalWhen = null)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var r = b.NewLocal($"__r{ctx.Names.NextEc()}", IntT);
-        w.Node(b.LocalDecl(r, DispatchCall(ecName(), b.Constant(StrT, ""))));
+        result = r;
+        body.Add(b.LocalDecl(r, DispatchCall(ecName(), b.Constant(StrT, ""))));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
-        w.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
+        body.Add(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
         if (terminate is null)
-            return r;   // nonfatal: declarative completed / RESUME NEXT / no handler all continue (§2023:14.6.13.1.4 3)/4))
+            return body.ToImmutable();   // nonfatal: declarative completed / RESUME NEXT / no handler all continue (§2023:14.6.13.1.4 3)/4))
         EmitExpr Result() => b.Load(b.LocalAt(r));
         EmitExpr When(EmitExpr test) => fatalWhen is null ? test : b.Logical(LogicalOp.AndAlso, test, fatalWhen());
         // §2023:14.6.13.1.3 GR6 sits between 5) (a declarative ran: Normal terminates below) and 7): with NO handler (NoHandler) and the element under >>PROPAGATE ON, the condition
         // propagates as if GOBACK RAISING LAST EXCEPTION.
         if (PropagationReturn(ecName) is { } propagate)
-            w.Node(Note(b.If(When(b.Binary(BinaryOp.Equal, Result(), b.Constant(IntT, DispatchResult.NoHandler))), b.Block(propagate)),
+            body.Add(Note(b.If(When(b.Binary(BinaryOp.Equal, Result(), b.Constant(IntT, DispatchResult.NoHandler))), b.Block(propagate)),
                 "no handler: automatic propagation (§2023:14.6.13.1.3 GR6; §2023:7.3.21.4 GR2)"));
-        w.Node(Note(b.If(When(b.Binary(BinaryOp.NotEqual, Result(), b.Constant(IntT, DispatchResult.ResumeNext))), b.Block(terminate())),
+        body.Add(Note(b.If(When(b.Binary(BinaryOp.NotEqual, Result(), b.Constant(IntT, DispatchResult.ResumeNext))), b.Block(terminate())),
             "fatal, not resumed → abnormal run-unit termination (§2023:14.6.13.1.3 GR5/7))"));
-        return r;
+        return body.ToImmutable();
     }
 
     /// <summary>⛔ THE ONE RENDERING OF AUTOMATIC PROPAGATION of an unhandled fatal condition (ISO §2023:14.6.13.1.3 GR6; the §2023:7.3.21.4 GR2 effect of <c>&gt;&gt;PROPAGATE ON</c>): stage the
@@ -128,28 +130,28 @@ internal sealed partial class EcEmitter
 
     /// <summary>Set the compile-time-named level-3 condition <paramref name="ecName"/> to exist (§2023:14.6.13.1.1), with its fatality taken from Table 13 (<see cref="ExceptionCatalog"/>), never
     /// from the caller. The status half of <see cref="RaiseCondition"/>, alone for a site whose own conditional phrase takes the condition (§2023:14.6.13.1.3 GR1 / §2023:14.6.13.1.4 GR1).</summary>
-    public void EmitConditionSet(string ecName, string why)
+    public ImmutableArray<EmitStmt> EmitConditionSet(string ecName, string why)
     {
         var info = CataloguedLevel3(ecName);
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
-        ctx.Writer.Node(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, b.Constant(StrT, info.Name), b.Constant(BoolT, info.IsFatal), NoText(), NoText())), why));
+        return [Note(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, b.Constant(StrT, info.Name), b.Constant(BoolT, info.IsFatal), NoText(), NoText())), why)];
     }
 
     /// <summary>Raise a compile-time-named level-3 condition at an emitted raise site whose checking is enabled: <see cref="EmitConditionSet"/> then <see cref="SelectCondition"/>, the fatal
     /// default applied exactly when Table 13 says the condition is fatal. The form every constant-name raise site uses, so "is this condition fatal?" is answered by the catalog rather than
     /// remembered per emitter. <paramref name="detail"/> builds what the condition was about, evaluated only on the fatal path and put in front of the standard termination reason (the SET … TO ENTRY
     /// and ADDRESS OF FUNCTION miss tells the user which name was not located and why, as the CALL arm's message does).</summary>
-    public void RaiseCondition(string ecName, string why, Func<EmitExpr>? detail = null)
+    public ImmutableArray<EmitStmt> RaiseCondition(string ecName, string why, Func<EmitExpr>? detail = null)
     {
-        EmitConditionSet(ecName, why);
-        SelectCondition(ecName, detail);
+        var set = EmitConditionSet(ecName, why);
+        return [.. set, .. SelectCondition(ecName, out _, detail)];
     }
 
     /// <summary>The selection half of <see cref="RaiseCondition"/>: <see cref="Select"/> for the compile-time-named level-3 condition <paramref name="ecName"/> the site has set to exist, the fatal
     /// default applied exactly when Table 13 says the condition is fatal. Alone for a site that sets several conditions in one execution and selects only the first (§2023:14.9.49.4 GR11, VALIDATE's stage five).</summary>
-    /// <returns>The local holding the selection's <c>DispatchResult</c>.</returns>
-    public Local SelectCondition(string ecName, Func<EmitExpr>? detail = null)
+    /// <returns>The selection's statements; <paramref name="result"/> is the local holding its <c>DispatchResult</c>.</returns>
+    public ImmutableArray<EmitStmt> SelectCondition(string ecName, out Local result, Func<EmitExpr>? detail = null)
     {
         var info = CataloguedLevel3(ecName);
         var b = B;
@@ -157,7 +159,7 @@ internal sealed partial class EcEmitter
         return Select(() => b.Constant(StrT, info.Name), info.IsFatal
             ? () => FatalTermination(() => b.Constant(StrT, info.Name),
                 () => detail is null ? b.Constant(StrT, standard) : b.Concat(detail(), b.Constant(StrT, " — " + standard)))
-            : null);
+            : null, out result);
     }
 
     private static EcInfo CataloguedLevel3(string ecName) =>
@@ -171,17 +173,17 @@ internal sealed partial class EcEmitter
     /// GR2 a) 3. makes it the LOWEST such statement, which is why every statement that drained a step carries its own landing: the nearest one catches. RESUME AT procedure-name transfers
     /// (GR3); RESUME AT NEXT STATEMENT falls out after the statement (GR2).
     /// <para>Only a unit whose selection machinery can return a RESUME emits the landing, the same zero-scaffolding reasoning as the nonfatal-gate landing in <see cref="EmitGatesOrInner"/>.</para></summary>
-    public bool EmitActivationSite(BoundActivationSite site)
+    public Lowered EmitActivationSite(BoundActivationSite site)
     {
         if (!ecState.Active || !(UnitHasDispatchFunnel || ctx.Element.UnitHasF4))
             return statements.EmitStatement(site.Inner);
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionStatements);
         int id = ctx.Names.NextEc();
-        var inner = StatementNodes.Written(ctx, b, () => statements.EmitStatement(site.Inner));
-        // A `goto` out of a catch CLAUSE is legal C#, so the landing uses the dispatcher-transfer idiom.
-        ctx.Writer.Node(b.Try(b.Block(inner), [ResumeCatch(b, "__as" + id, "RESUME after a condition an operand activation propagated: the statement it was specified in (§2023:14.9.33.4 GR2 a) 2./3.; GR3)")]));
-        return false;   // conservative: a RESUME may continue after a statement that otherwise transfers
+        var inner = statements.EmitStatement(site.Inner).Statements;
+        // A `goto` out of a catch CLAUSE is legal C#, so the landing uses the dispatcher-transfer idiom. Through, conservatively: a RESUME may continue after a statement that
+        // otherwise transfers.
+        return Lowered.Through([b.Try(b.Block(inner), [ResumeCatch(b, "__as" + id, "RESUME after a condition an operand activation propagated: the statement it was specified in (§2023:14.9.33.4 GR2 a) 2./3.; GR3)")])]);
     }
 
     /// <summary><c>catch (RaiseResumeSignal name) { landing of name.TargetPc }</c>: a RESUME a runtime raise site or an operand activation propagated, landed where the statement it was
@@ -195,19 +197,19 @@ internal sealed partial class EcEmitter
 
     /// <summary>RAISE identifier-1 (ISO §2023:14.9.29.4 GR2; §2023:14.6.13.1.5): set EXCEPTION-OBJECT, run the F4 declarative if one matches (GR14; GR3: F4 REPLACES the F1/F3 tiers for object
     /// raises), and in EVERY no-match/complete case continue with the next statement: a RAISE of an object is NEVER fatal by itself.</summary>
-    public bool EmitRaiseObject(BoundRaiseObject ro)
+    public Lowered EmitRaiseObject(BoundRaiseObject ro)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionStatements);
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         int id = ctx.Names.NextEc();
-        w.Node(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, ObjectOperand(ro.Source))), "§2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel"));
+        body.Add(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, ObjectOperand(ro.Source))), "§2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel"));
         var r = b.NewLocal($"__r{id}", IntT);
-        w.Node(b.LocalDecl(r, ObjectDispatch(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null))));
-        w.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
+        body.Add(b.LocalDecl(r, ObjectDispatch(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null))));
+        body.Add(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
         // Normal/ResumeNext/NoHandler: declarative completed / RESUME NEXT / no match: continue after RAISE (§2023:14.9.29.4 GR2); the continue-after-RAISE path IS the normal exit
         // (GR2: never fatal by itself).
-        return false;
+        return Lowered.Through(body.ToImmutable());
     }
 
     /// <summary>The exception-OBJECT selector call of a raise (<c>__EcObjDispatch</c>, §2023:14.9.49.4 GR14), or the no-declarative constant when this unit has no Format-4 declaratives.</summary>
@@ -222,11 +224,11 @@ internal sealed partial class EcEmitter
     /// reaches the pair through the 2-argument <c>ExceptionState.Set</c>. Save/restore, not set/clear, so a CALL inside the statement restores this statement's context when the callee returns.
     /// FILE-SCOPED entries are EXCLUDED: WITH LOCATION on <c>EC-I-O-… FILE F1</c> is per-(name, FILE), which a name set cannot express; the I-O path keeps its per-file <c>__locMask</c> channel
     /// through <c>__IoCheckEc</c> (R06), and its SetIo passes the pair POSITIONALLY, which always wins over the ambient fallback.</summary>
-    public bool EmitChecked(BoundEcChecked ec)
+    public Lowered EmitChecked(BoundEcChecked ec)
     {
         var prev = ecState.Info;
         ecState.Info = ec.Info;
-        bool terminated = false;
+        Lowered lowered;
         var locNames = ec.Info.Enabled.Where(e => e.WithLocation && e.File is null).Select(e => e.Ec).Distinct().ToList();
         if (locNames.Count > 0)
         {
@@ -234,20 +236,23 @@ internal sealed partial class EcEmitter
             using var family = b.Family(EmitFamily.ExceptionStatements);
             int id = ctx.Names.NextEc();
             var entered = b.NewLocal($"__ecs{id}", RuntimeRefs.ExceptionState.EnterStatement.ReturnType);
-            ctx.Writer.Node(b.LocalDecl(entered, b.Call(RuntimeRefs.ExceptionState.EnterStatement, null, b.Constant(StrT, ec.Info.StatementName), b.Constant(StrT, ec.Info.Location),
-                b.ArrayInit(StrT, [.. locNames.Select(name => (EmitExpr)b.Constant(StrT, name))]))));
+            var enter = b.LocalDecl(entered, b.Call(RuntimeRefs.ExceptionState.EnterStatement, null, b.Constant(StrT, ec.Info.StatementName), b.Constant(StrT, ec.Info.Location),
+                b.ArrayInit(StrT, [.. locNames.Select(name => (EmitExpr)b.Constant(StrT, name))])));
             // The context is part of the run-time checking state (CheckingFlags.Statement), so while it stands the checking state is not the baseline: other source text reached from inside
             // this statement (a PERFORMed range, a nested statement list) opens one, whether or not a gate flag is set.
             bool standing = ecState.FlagsStanding;
             ecState.FlagsStanding = true;
-            var body = StatementNodes.Written(ctx, b, () => terminated = EmitGatesOrInner(ec));
+            var inner = EmitGatesOrInner(ec);
             ecState.FlagsStanding = standing;
-            ctx.Writer.Node(b.Try(b.Block(body), [], b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.ExitStatement, null, b.Load(b.LocalAt(entered)))))));
+            lowered = inner with
+            {
+                Statements = [enter, b.Try(b.Block(inner.Statements), [], b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.ExitStatement, null, b.Load(b.LocalAt(entered))))))],
+            };
         }
         else
-            terminated = EmitGatesOrInner(ec);
+            lowered = EmitGatesOrInner(ec);
         ecState.Info = prev;
-        return terminated;
+        return lowered;
     }
 
     /// <summary>The nonfatal ambient gates enabled at this statement ride a save/set/restore scope around whichever inner dispatch (the fatal-gated or the plain) the statement needs, plus the
@@ -256,17 +261,17 @@ internal sealed partial class EcEmitter
     /// statement-level node an emitter could hang a dispatch on. A declarative that completes normally returns to the raise point and the statement finishes; a RESUME does not: §2023:14.9.33.4
     /// GR2/GR3 transfer control OUT of the interrupted statement, and the runtime expresses that as a <c>RaiseResumeSignal</c> it cannot itself land. This catch is that landing, and it is
     /// emitted with the gates because those gates are exactly the statements whose runtime raise sites are armed (kb/Work PB367b).</para></summary>
-    private bool EmitGatesOrInner(BoundEcChecked ec)
+    private Lowered EmitGatesOrInner(BoundEcChecked ec)
     {
         var gates = NonfatalAmbientGates.Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)).ToList();
         if (gates.Count == 0) return EmitArgOrPlain(ec);
         var b = B;
         int id = ctx.Names.NextEc();
-        // save / set / RESTORE — never reset
-        using (OpenGateScope([.. gates.Select(g => g.Flag)]))
+        // save / set / RESTORE — never reset. Through, conservatively: the inner dispatch may itself resume past a transfer.
+        return Lowered.Through(GateScope([.. gates.Select(g => g.Flag)], () =>
         {
             using var family = b.Family(EmitFamily.ExceptionStatements);
-            var inner = StatementNodes.Written(ctx, b, () => EmitArgOrPlain(ec));
+            var inner = EmitArgOrPlain(ec).Statements;
             // Only a unit with F3 selection machinery can produce a RESUME here at all: with none, NonfatalDispatch answers "no qualifying declarative" and nothing is thrown, so the catch
             // would be dead text in every such program (the zero-scaffolding invariant applies to what CAN happen). A `goto` out of a catch CLAUSE is legal C# (only a finally BLOCK may not
             // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site.
@@ -274,15 +279,13 @@ internal sealed partial class EcEmitter
                 ? [ResumeCatch(b, "__nr" + id, "RESUME out of a runtime-site nonfatal raise: AT procedure-name transfers (§2023:14.9.33.4 GR3), AT NEXT STATEMENT abandons the interrupted statement (GR2)")]
                 : [];
             // with no catch the guarded statements stand as they are: the scope's own try carries the restore
-            if (catches.IsEmpty) foreach (var statement in inner) ctx.Writer.Node(statement);
-            else ctx.Writer.Node(b.Try(b.Block(inner), catches));
-        }
-        return false;   // conservative: the inner dispatch may itself resume past a transfer
+            return catches.IsEmpty ? inner : [b.Try(b.Block(inner), catches)];
+        }));
     }
 
     /// <summary>The inner EC dispatch of a checked statement: the fatal ambient gates enabled at it (with USE F3 dispatch on the raise) or, when none is enabled, a plain statement emission. Wrapped
     /// by <see cref="EmitGatesOrInner"/> with the nonfatal gates when needed.</summary>
-    private bool EmitArgOrPlain(BoundEcChecked ec)
+    private Lowered EmitArgOrPlain(BoundEcChecked ec)
     {
         // The fatal ambient gates enabled at this statement: intrinsic calls / ref-mod render inline inside arbitrary expressions, so the guard wraps the STATEMENT and the runtime error sites
         // consult the flag(s). An ARITHMETIC statement owns its EC-SIZE family (EmitArith), so those gates skip it.
@@ -295,11 +298,11 @@ internal sealed partial class EcEmitter
 
         var b = B;
         int id = ctx.Names.NextEc();
-        // save / set / RESTORE — never reset; the null-flag gates set nothing, so they open no scope.
-        using (OpenGateScope([.. gates.Where(g => g.Flag is not null).Select(g => g.Flag!)]))
+        // save / set / RESTORE — never reset; the null-flag gates set nothing, so they open no scope. Through, conservatively: the catch can resume past an inner transfer.
+        return Lowered.Through(GateScope([.. gates.Where(g => g.Flag is not null).Select(g => g.Flag!)], () =>
         {
             using var family = b.Family(EmitFamily.ExceptionStatements);
-            var inner = StatementNodes.Written(ctx, b, () => statements.EmitStatement(ec.Inner));
+            var inner = statements.EmitStatement(ec.Inner).Statements;
             var raised = b.NewLocal($"__af{id}", RuntimeRefs.Types.CobolFatalException);
             EmitExpr Raised() => b.Load(b.LocalAt(raised));
             EmitExpr RaisedName() => b.Call(RuntimeRefs.CobolFatalException.get_EcName, Raised());
@@ -308,22 +311,22 @@ internal sealed partial class EcEmitter
             // `!Dispatched`: a condition an INNER statement's guard already processed passes through to the boundary (§2023:14.6.13.1.3 #7): one dispatch per raise, not one per nesting level.
             var filter = b.Logical(LogicalOp.AndAlso, b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolFatalException.get_Dispatched, Raised())),
                 b.Chain(LogicalOp.OrElse, [.. gates.Select(g => UseTierEmitter.Equal(b, RaisedName(), b.Constant(StrT, g.Ec)))]));
-            var handler = StatementNodes.Written(ctx, b, () =>
+            ImmutableArray<EmitStmt> Handler()
             {
                 // §2023:14.6.13.1.1: "If checking for an exception condition is enabled and an exception status indicator is set … the last exception status is set to indicate that exception
                 // condition." The guard only exists where checking IS enabled, so the status is set here unconditionally. The §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands come from the AMBIENT
                 // statement context (EmitChecked entered it with exactly the WITH-LOCATION names, so an uncovered name answers r1's spaces): one channel for every raise site.
-                ctx.Writer.Node(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, ecExpr(), b.Constant(BoolT, true), NoText(), NoText())));
+                var set = b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, ecExpr(), b.Constant(BoolT, true), NoText(), NoText()));
                 // Terminate by RETHROWING the caught condition (its runtime subtype and message intact), marked dispatched so the enclosing guards let it pass. §2023:14.6.13.1.3 GR2: a condition
                 // the SORT/MERGE statement raised itself is the verb's to dispose of — the statement is terminated and execution continues after it (VerbDisposes), so on that guard the fatal
                 // default applies only to an unmarked condition.
-                Select(ecExpr,
-                    () => b.Block(b.Do(b.Call(RuntimeRefs.CobolFatalException.set_Dispatched, Raised(), b.Constant(BoolT, true))), b.Rethrow()),
-                    VerbDisposes(ec.Inner, ctx.Data.DialectLevel) ? () => b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolFatalException.get_RaisedBySortMerge, Raised())) : null);
-            });
-            ctx.Writer.Node(b.Try(b.Block(inner), [b.Catch(RuntimeRefs.Types.CobolFatalException, raised, filter, b.Block(handler))]));
-        }
-        return false;   // conservative: the catch can resume past an inner transfer
+                return [set, .. Select(ecExpr,
+                    () => b.Block(b.Do(b.Call(RuntimeRefs.CobolFatalException.set_Dispatched, Raised(), b.Constant(BoolT, true))), b.Rethrow()), out _,
+                    VerbDisposes(ec.Inner, ctx.Data.DialectLevel) ? () => b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolFatalException.get_RaisedBySortMerge, Raised())) : null)];
+            }
+            var handler = Handler();
+            return [b.Try(b.Block(inner), [b.Catch(RuntimeRefs.Types.CobolFatalException, raised, filter, b.Block(handler))])];
+        }));
     }
 
     // ── RAISE (§2023:14.9.29) and RESUME (§2023:14.9.33) ──────────────────────────────────────────────────────
@@ -332,24 +335,22 @@ internal sealed partial class EcEmitter
     /// RAISE whether handled or not, §2023:14.6.13.1.4 #3/#4). A condition whose checking is not enabled is not raised (§2023:14.6.13.1.1, kb/Work PB867): nonfatal, the statement continues
     /// as if the exception did not occur (§2023:14.6.13.1.4); FATAL, the §2023:14.6.13.1.3 GR8 implementor choice is this implementation's loud termination (the §1.4 doctrine), the
     /// runtime's one unchecked abort, which names no condition an enclosing or activating statement guard could select.</summary>
-    public bool EmitRaise(BoundRaise r)
+    public Lowered EmitRaise(BoundRaise r)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionStatements);
-        var w = ctx.Writer;
         if (!r.Enabled)
         {
-            if (!r.Fatal) return false;
-            w.Node(Note(b.Throw(b.Call(RuntimeRefs.ExceptionState.RaiseNotEnabled, null, b.Constant(StrT, r.EcName))), "checking not enabled: no condition is raised (ISO §2023:14.6.13.1.1)"));
-            return true;
+            if (!r.Fatal) return Lowered.Through([]);
+            return Lowered.Transfer([Note(b.Throw(b.Call(RuntimeRefs.ExceptionState.RaiseNotEnabled, null, b.Constant(StrT, r.EcName))), "checking not enabled: no condition is raised (ISO §2023:14.6.13.1.1)")]);
         }
-        w.Node(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, b.Constant(StrT, r.EcName), b.Constant(BoolT, r.Fatal),
-            b.Constant(StrT, r.WithLocation ? "RAISE" : null), b.Constant(StrT, r.WithLocation ? r.Location : null))), "§2023:14.9.29.4 GR1 — raise + EXCEPTION-OBJECT null"));
+        var set = Note(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, b.Constant(StrT, r.EcName), b.Constant(BoolT, r.Fatal),
+            b.Constant(StrT, r.WithLocation ? "RAISE" : null), b.Constant(StrT, r.WithLocation ? r.Location : null))), "§2023:14.9.29.4 GR1 — raise + EXCEPTION-OBJECT null");
         // Nonfatal: handled-or-not, execution continues after the RAISE (§2023:14.6.13.1.4 #3/#4).
-        Select(() => b.Constant(StrT, r.EcName), r.Fatal
+        var selection = Select(() => b.Constant(StrT, r.EcName), r.Fatal
             ? () => FatalTermination(() => b.Constant(StrT, r.EcName), () => b.Constant(StrT, "raised by RAISE and not resumed (ISO 14.6.13.1.3 #5/#7)"))
-            : null);
-        return false;
+            : null, out _);
+        return Lowered.Through([set, .. selection]);
     }
 
     /// <summary>RESUME (ISO §2023:14.9.33.4). True when the statement UNCONDITIONALLY unwinds (the caller then treats it as a transfer out of the paragraph case), false when GR1 can make it a CONTINUE.
@@ -360,11 +361,10 @@ internal sealed partial class EcEmitter
     /// per-program-instance <c>__useActive[global ids]</c>); a unit declaring no GLOBAL declarative emits the unconditional unwind. The RESUME was EXECUTED even when it continues, so the declaratives of THIS program that
     /// are open have not completed normally (§2023:14.6.13.1.2 1: "a RESUME … that is specified in this … program is executed"): the no-op arm marks their activation records, and the declarative
     /// falls off its end as <see cref="DispatchResult.NotNormal"/>.</para></summary>
-    public bool EmitResume(BoundResume r)
+    public Lowered EmitResume(BoundResume r)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionStatements);
-        var w = ctx.Writer;
         string why = r.TargetPc == DispatchResult.ResumeNext
             ? "RESUME AT NEXT STATEMENT (§2023:14.9.33.4 GR2)"
             : "RESUME AT procedure-name ≡ GO TO (§2023:14.9.33.4 GR3)";
@@ -373,88 +373,82 @@ internal sealed partial class EcEmitter
         ImmutableArray<EmitStmt> Unwind() =>
             [.. dispatch.OwedBeforeTransferNodes(), Note(b.Throw(b.New(RuntimeRefs.ResumeSignal.New, b.Constant(IntT, r.TargetPc))), why)];
         if (ctx.Tree is not { } tree || TerminationNodes.InGlobalDeclarativeRange(b, tree, ctx.Element) is not { } inGlobalRange)
-        {
-            foreach (var statement in Unwind()) w.Node(statement);
-            return true;
-        }
-        w.Node(b.If(b.Unary(UnaryOp.Not, inGlobalRange), b.Block(Unwind()),
+            return Lowered.Transfer(Unwind());
+        return Lowered.Through([b.If(b.Unary(UnaryOp.Not, inGlobalRange), b.Block(Unwind()),
             b.Block(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.MarkDeclarativesNotNormal, null, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(tree.Self)),
                 new FieldRef(tree.Self, DispatchState.UseActiveField, new ArrayType(BoolT), false))), ObjectT, ConversionKind.Reference, isImplicit: false))),
-                "GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 1))"))));
-        return false;
+                "GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 1))")))]);
     }
 
     // ── The EC-SIZE family over the checked-arithmetic shape (§2023:14.7.5 ↔ Table 13) ───────────────────────
 
     /// <summary>The post-store EC-SIZE handling: when the latched size-error name <paramref name="ecn"/> is one of the ENABLED names, set the last exception status and, unless the statement's own
     /// ON SIZE ERROR phrase takes precedence (§2023:14.6.13.1.3 #1 / §2023:14.6.13.1.4 #1), run the §2023:14.9.49 F3 selection and the fatal default (every EC-SIZE-* is fatal, Table 13).</summary>
-    public void EmitSizeHandling(Func<EmitExpr> flag, Func<EmitExpr> ecn, IReadOnlyList<string> enabled, bool hasPhrase)
+    public ImmutableArray<EmitStmt> EmitSizeHandling(Func<EmitExpr> flag, Func<EmitExpr> ecn, IReadOnlyList<string> enabled, bool hasPhrase)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         var test = b.Logical(LogicalOp.AndAlso, flag(), b.Chain(LogicalOp.OrElse, [.. enabled.Select(n => UseTierEmitter.Equal(b, ecn(), b.Constant(StrT, n)))]));
-        var body = StatementNodes.Written(ctx, b, () =>
-        {
-            // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14; EmitChecked entered it).
-            ctx.Writer.Node(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, ecn(), b.Constant(BoolT, true), NoText(), NoText())), "§2023:14.6.13.1.1 — the last exception status"));
-            // With an ON SIZE ERROR phrase the phrase handles it (§2023:14.6.13.1.3 #1): the state is set, the phrase runs below.
-            if (!hasPhrase)
-                Select(ecn, () => FatalTermination(ecn, () =>
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14; EmitChecked entered it).
+        body.Add(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, ecn(), b.Constant(BoolT, true), NoText(), NoText())), "§2023:14.6.13.1.1 — the last exception status"));
+        // With an ON SIZE ERROR phrase the phrase handles it (§2023:14.6.13.1.3 #1): the state is set, the phrase runs below.
+        if (!hasPhrase)
+            body.AddRange(Select(ecn, () => FatalTermination(ecn, () =>
                 {
                     // The message decoration reads the statement name back from the status Set just recorded: the ONE channel, rather than a second baked literal.
                     var statement = b.NewLocal("__szs", StrT);
                     return b.Concat(b.Constant(StrT, "size error and not resumed (ISO 14.7.5; 14.6.13.1.3 #5/#7)"),
                         b.Conditional(b.IsPattern(b.Call(RuntimeRefs.ExceptionState.get_LastStatement, null), b.PropertyPattern(), statement),
                             b.Concat(b.Constant(StrT, " in "), b.Call(RuntimeRefs.String.TrimEnd, b.Load(b.LocalAt(statement)))), b.Constant(StrT, "")));
-                }));
-        });
-        ctx.Writer.Node(b.If(test, b.Block(body)));
+                }), out _));
+        return [b.If(test, b.Block(body.ToImmutable()))];
     }
 
     // ── The EC-OVERFLOW family (STRING/UNSTRING, §2023:14.9.43.4 GR8b / §2023:14.9.48.4 GR16b) ─────────────
 
     /// <summary>The EC-OVERFLOW-STRING/-UNSTRING raise after the kernel latched <paramref name="overflow"/>: set the last exception status; without an ON OVERFLOW phrase run the F3 selection
     /// (nonfatal: execution continues either way, §2023:14.6.13.1.4 #3/#4).</summary>
-    public void EmitOverflow(EmitExpr overflow, string ecName, bool hasPhrase)
+    public ImmutableArray<EmitStmt> EmitOverflow(EmitExpr overflow, string ecName, bool hasPhrase)
     {
-        if (!EnabledHere(ecName)) return;
+        if (!EnabledHere(ecName)) return [];
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14). With an ON OVERFLOW phrase the phrase takes the condition (§2023:14.6.13.1.4 GR1), so only the status is set.
         const string why = "§2023:14.9.43.4 GR8b / §2023:14.9.48.4 GR16b — the overflow condition";
-        var body = StatementNodes.Written(ctx, b, () =>
-        {
-            if (hasPhrase) EmitConditionSet(ecName, why);
-            else RaiseCondition(ecName, why);
-        });
-        ctx.Writer.Node(b.If(overflow, b.Block(body)));
+        var body = hasPhrase ? EmitConditionSet(ecName, why) : RaiseCondition(ecName, why);
+        return [b.If(overflow, b.Block(body))];
     }
 
     // ── The ambient checking flags: ONE save/restore discipline ───────────────────────────────────────────
     //
     // Enablement belongs to the SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6), and the run-time `ExceptionState.<Flag>` bits are how a raise site deep in the runtime learns it.
-    // So every change to them is a SCOPE with a saved value, never a set/reset pair: a statement guard SAVES, sets its own flags, and RESTORES (OpenGateScope); and wherever control reaches OTHER
-    // source statements while a guard's flags stand, those statements start from ALL-OFF (EnterCheckingBaseline): a nested statement list, a procedure range run by a PERFORM / SORT / MERGE
+    // So every change to them is a SCOPE with a saved value, never a set/reset pair: a statement guard SAVES, sets its own flags, and RESTORES (GateScope); and wherever control reaches OTHER
+    // source statements while a guard's flags stand, those statements start from ALL-OFF (CheckingBaseline): a nested statement list, a procedure range run by a PERFORM / SORT / MERGE
     // (StatementEmitter.EmitProcedureRange), a USE procedure or F3 handler (__RunUse), a method body (OoEmitter), and a CALL / function activation (the runtime's ProgramTable.CallProgram).
     // The emitter tracks statically whether any guard's flags are standing (EcState.FlagsStanding), so a statement list that no flag guard encloses (every paragraph, every EC-free program)
     // emits nothing at all.
 
-    /// <summary>Open the flag scope of ONE statement guard: save the ambient checking state, set the flags this statement's own line enables, and on dispose close the statements written in
-    /// between as the <c>try</c> whose <c>finally</c> restores the saved state. An empty flag list is a no-op scope (the null-flag gates, EC-PROGRAM-NOT-FOUND and the EC-SIZE family, set nothing).
-    /// The scope restores the SAVED value rather than clearing the flag, which would assume it had been off: a guarded statement executed while an ENCLOSING statement's guard stands would
-    /// clear that statement's enable, and a later raise site of the enclosing statement would read "not enabled" (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled,
-    /// the exception condition will not be raised"; the converse holds for an enabled one).</summary>
-    internal CheckingScope OpenGateScope(IReadOnlyList<string> flags)
+    /// <summary>The flag scope of ONE statement guard around <paramref name="body"/>: save the ambient checking state, set the flags this statement's own line enables, lower the body, and
+    /// return it as the <c>try</c> whose <c>finally</c> restores the saved state. An empty flag list is no scope (the null-flag gates, EC-PROGRAM-NOT-FOUND and the EC-SIZE family, set
+    /// nothing): the body's statements come back as they are. The scope restores the SAVED value rather than clearing the flag, which would assume it had been off: a guarded statement
+    /// executed while an ENCLOSING statement's guard stands would clear that statement's enable, and a later raise site of the enclosing statement would read "not enabled"
+    /// (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled, the exception condition will not be raised"; the converse holds for an enabled one).</summary>
+    internal ImmutableArray<EmitStmt> GateScope(IReadOnlyList<string> flags, Func<ImmutableArray<EmitStmt>> body)
     {
-        if (flags.Count == 0) return default;
+        if (flags.Count == 0) return body();
         var b = B;
-        using var family = b.Family(EmitFamily.ExceptionMachinery);
-        var saved = b.NewLocal($"__ck{ctx.Names.NextEc()}", RuntimeRefs.Types.CheckingFlags);
-        ctx.Writer.Node(Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.SaveChecking, null)), "this statement's checking scope (§2023:7.3.25.4 GR6)"));
-        foreach (var f in flags) ctx.Writer.Node(b.Do(b.Call(GateSetter(f), null, b.Constant(BoolT, true))));
+        var opening = ImmutableArray.CreateBuilder<EmitStmt>();
+        Local saved;
+        using (b.Family(EmitFamily.ExceptionMachinery))
+        {
+            saved = b.NewLocal($"__ck{ctx.Names.NextEc()}", RuntimeRefs.Types.CheckingFlags);
+            opening.Add(Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.SaveChecking, null)), "this statement's checking scope (§2023:7.3.25.4 GR6)"));
+            foreach (var f in flags) opening.Add(b.Do(b.Call(GateSetter(f), null, b.Constant(BoolT, true))));
+        }
         bool standing = ecState.FlagsStanding;
         ecState.FlagsStanding = true;
-        return OpenScope(saved, standing);
+        return [.. opening, Restoring(saved, standing, body())];
     }
 
     /// <summary>The setter of the ambient flag <paramref name="flag"/> (<c>ExceptionState.&lt;Flag&gt;</c>).</summary>
@@ -464,65 +458,62 @@ internal sealed partial class EcEmitter
             .Select(entry => ((PropertyRef)entry.Reference).Setter!).FirstOrDefault()
         ?? throw new InvalidOperationException($"'{flag}' is no ambient checking flag of ExceptionState (EcEmitter.NonfatalAmbientGates, FatalAmbientGates)");
 
-    /// <summary>Open a checking scope at the BASELINE (every flag off) around code that runs OTHER source statements, but only when a statement guard's flags are statically standing here;
-    /// otherwise the run-time state already IS the baseline and nothing is emitted. §2023:7.3.25.4 GR5/GR6 make each statement's enablement its own; §2023:14.9.28.4 GR14's implicit PUSH ALL
-    /// + TURN OFF ALL around imp-2..imp-5 is one instance of this scope, not a separate mechanism.</summary>
-    internal CheckingScope EnterCheckingBaseline()
+    /// <summary>A checking scope at the BASELINE (every flag off) around <paramref name="body"/>, code that runs OTHER source statements, but only when a statement guard's flags are
+    /// statically standing here; otherwise the run-time state already IS the baseline and the body's statements come back as they are. §2023:7.3.25.4 GR5/GR6 make each statement's
+    /// enablement its own; §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL around imp-2..imp-5 is one instance of this scope, not a separate mechanism.</summary>
+    internal ImmutableArray<EmitStmt> CheckingBaseline(Func<ImmutableArray<EmitStmt>> body)
     {
-        if (!ecState.FlagsStanding) return default;
+        if (!ecState.FlagsStanding) return body();
         var b = B;
-        using var family = b.Family(EmitFamily.ExceptionMachinery);
-        var saved = b.NewLocal($"__ck{ctx.Names.NextEc()}", RuntimeRefs.Types.CheckingFlags);
-        ctx.Writer.Node(Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null)), "other source statements: checking baseline (§2023:7.3.25.4 GR5/GR6)"));
-        ecState.FlagsStanding = false;
-        return OpenScope(saved, savedStanding: true);
-    }
-
-    /// <summary>The scope <see cref="OpenGateScope"/> / <see cref="EnterCheckingBaseline"/> hand out; <c>default</c> is the no-op scope. Disposing it closes the statements written since it
-    /// opened as a <c>try</c> whose <c>finally</c> is the ONE restore.</summary>
-    internal readonly struct CheckingScope(EcEmitter owner, CodeWriter.StatementRun? run, Local saved, bool savedStanding) : IDisposable
-    {
-        public void Dispose()
+        Local saved;
+        EmitStmt push;
+        using (b.Family(EmitFamily.ExceptionMachinery))
         {
-            if (owner is null) return;
-            owner.CloseScope(run, saved, savedStanding);
+            saved = b.NewLocal($"__ck{ctx.Names.NextEc()}", RuntimeRefs.Types.CheckingFlags);
+            push = Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null)), "other source statements: checking baseline (§2023:7.3.25.4 GR5/GR6)");
         }
+        ecState.FlagsStanding = false;
+        return [push, Restoring(saved, savedStanding: true, body())];
     }
 
-    private void CloseScope(CodeWriter.StatementRun? run, Local saved, bool savedStanding)
+    /// <summary>The close of a checking scope (<see cref="GateScope"/>, <see cref="CheckingBaseline"/>): the scope's statements as a <c>try</c> whose <c>finally</c> is the ONE
+    /// restore, and the static standing of the flags put back as it was before the scope opened.</summary>
+    private Try Restoring(Local saved, bool savedStanding, ImmutableArray<EmitStmt> statements)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         var restore = b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(saved)))));
-        if (run is null) CloseTextScope(restore);
-        else ctx.Writer.Node(b.Try(b.Block(run.CloseAsNodes(b)), [], restore));
+        var scope = b.Try(b.Block(statements), [], restore);
         ecState.FlagsStanding = savedStanding;
+        return scope;
     }
 
-    /// <summary>Open the EC region of a NESTED SOURCE statement list — an IF branch, an inline-PERFORM body, an ON SIZE ERROR / AT END / INVALID KEY phrase, a SEARCH or EVALUATE arm,
-    /// imperative-statement-1 or the FINALLY phrase of an exception-checking PERFORM. <see cref="EcState.Info"/> is the region of the ONE statement being emitted (§2023:7.3.25.4 GR6 keys
-    /// enablement on the statement's own source LINE), and every member of such a list is a statement of its own that went through <c>StatementBinder.BindStatement</c> and therefore carries its
-    /// own <see cref="BoundEcChecked"/> — or carries none, because nothing is enabled at ITS line. Leaving the enclosing statement's region ambient would make "none" read as the enclosing region.
+    /// <summary>The EC region of a NESTED SOURCE statement list — an IF branch, an inline-PERFORM body, an ON SIZE ERROR / AT END / INVALID KEY phrase, a SEARCH or EVALUATE arm,
+    /// imperative-statement-1 or the FINALLY phrase of an exception-checking PERFORM — around <paramref name="body"/>, which lowers the list. <see cref="EcState.Info"/> is the region of the
+    /// ONE statement being emitted (§2023:7.3.25.4 GR6 keys enablement on the statement's own source LINE), and every member of such a list is a statement of its own that went through
+    /// <c>StatementBinder.BindStatement</c> and therefore carries its own <see cref="BoundEcChecked"/> — or carries none, because nothing is enabled at ITS line. Leaving the enclosing
+    /// statement's region ambient would make "none" read as the enclosing region, so the region is cleared while the body lowers and put back after it.
     /// <para>⛔ §2023:14.9.28.4 GR14 puts imperative-statement-5 inside the implicit <c>PUSH ALL</c> + <c>TURN OFF ALL</c> window: the binder's GR14 floor binds the FINALLY body with EC-ALL off, and an
     /// ADD inside it would still emit the EC-SIZE guard were the region left ambient, because that guard is decided at EMIT time from this ambient region. The boundary is here, at the ONE
-    /// funnel every nested source statement list is emitted through, so every emit-time-gated family sees the region of the statement it guards.</para>
-    /// <para>A desugar's <c>BoundSequence</c> / <c>BoundImplicitSeries</c> steps are NOT such a list: they are parts of ONE source statement, emitted through <c>EmitStatement</c> directly, and they must
-    /// keep the region their statement's wrapper opened. The same boundary holds for the RUN-TIME flags: the list opens a <see cref="EnterCheckingBaseline"/> scope, so a nested statement that enables
-    /// nothing does not inherit the enclosing statement's standing flags (§2023:7.3.25.4 GR5).</para></summary>
-    public EcRegionScope EnterNestedStatements() => new(ecState, EnterCheckingBaseline());
-
-    /// <summary>The save/clear/restore of <see cref="EcState.Info"/> that <see cref="EnterNestedStatements"/> hands out, plus the run-time checking baseline it opened: a struct so the boundary
-    /// costs no allocation on the statement path.</summary>
-    internal readonly struct EcRegionScope : IDisposable
+    /// funnel every nested source statement list is lowered through, so every emit-time-gated family sees the region of the statement it guards.</para>
+    /// <para>A desugar's <c>BoundSequence</c> / <c>BoundImplicitSeries</c> steps are NOT such a list: they are parts of ONE source statement, lowered through <c>EmitStatement</c> directly, and they must
+    /// keep the region their statement's wrapper opened. The same boundary holds for the RUN-TIME flags: the list stands in a <see cref="CheckingBaseline"/> scope, so a nested statement that
+    /// enables nothing does not inherit the enclosing statement's standing flags (§2023:7.3.25.4 GR5).</para></summary>
+    public Lowered NestedStatements(Func<Lowered> body)
     {
-        private readonly EcState _state;
-        private readonly EcStatementInfo? _saved;
-        private readonly CheckingScope _checking;
-        internal EcRegionScope(EcState state, CheckingScope checking)
+        bool transfers = false;
+        var statements = CheckingBaseline(() =>
         {
-            _checking = checking;
-            _state = state; _saved = state.Info; state.Info = null;
-        }
-        public void Dispose() { _state.Info = _saved; _checking.Dispose(); }
+            var saved = ecState.Info;
+            ecState.Info = null;
+            try
+            {
+                var lowered = body();
+                transfers = lowered.Transfers;
+                return lowered.Statements;
+            }
+            finally { ecState.Info = saved; }
+        });
+        return new Lowered(statements, transfers);
     }
 }

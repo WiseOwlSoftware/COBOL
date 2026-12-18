@@ -39,12 +39,12 @@ internal static class MessagingDoors
     }
 
     /// <summary>The store of <paramref name="value"/> into <paramref name="place"/>: <see cref="PlaceTree"/>'s statement, or the text <see cref="PlaceRenderer.Write"/> keeps.</summary>
-    public static ImmutableArray<EmitStmt> Write(CodeWriter w, TreeEmission tree, Place place, EmitExpr value)
+    public static ImmutableArray<EmitStmt> Write(TreeEmission tree, Place place, EmitExpr value)
     {
         var b = tree.Builder;
         using (b.Family(EmitFamily.PlaceAccess))
             if (tree.Places.TryWrite(place, value, out var node)) return [node];
-        return StatementDoor.Capture(w, b, () => w.Line(PlaceRenderer.Write(place, EmitHole.Text(value))));
+        return [b.TextStatement(PlaceRenderer.Write(place, EmitHole.Text(value)))];
     }
 
     /// <summary>The extent table beside a transferred record image (<see cref="RecordAreaImage.Extents"/>), or null when the record has none.</summary>

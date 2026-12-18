@@ -81,8 +81,7 @@ public static class EmitTreeChecker
         }
 
         HashSet<string> ooTypes = module.OoTypes.IsDefault ? [] : [.. module.OoTypes];
-        // a record struct still declared as text is a name the module declares, which the shape walk resolves and nothing more (EmitModule.TextRecords)
-        var shape = new ShapeWalker(types, [.. ooTypes, .. module.TextRecords.IsDefault ? [] : module.TextRecords], findings);
+        var shape = new ShapeWalker(types, ooTypes, findings);
         shape.Walk(module.Declaration, "module " + module.Declaration.Name);
         foreach (var unit in module.Units)
         {

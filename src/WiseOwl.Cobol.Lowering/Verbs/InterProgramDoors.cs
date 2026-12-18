@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE TEXT DOORS OF THE POINTER, CALL, CANCEL AND ACTIVATION FAMILIES (<see cref="EmitFamilies.Doors"/>; DESIGN-emit-tree.md section 5): a read, a store or a character image that
 /// only an unconverted renderer (<see cref="PlaceRenderer"/> for a place <see cref="PlaceTree"/> builds no tree for, <see cref="OperandText"/>'s image of an item stored as its image)
-/// writes, taking the families' nodes as holes and returning text or the run of statements the text recorded. The tree's nodes carry the calling family, as the statement that
+/// writes, taking the families' nodes as holes and returning text or the text statement (<see cref="EmitBuilder.TextStatement"/>). The tree's nodes carry the calling family, as the statement that
 /// reads or stores is that family's; the door itself belongs to no family and dies with those renderers at the switchover.
 /// </summary>
 internal static class InterProgramDoors
@@ -25,17 +25,17 @@ internal static class InterProgramDoors
     }
 
     /// <summary>The store of <paramref name="value"/> into <paramref name="place"/>: <see cref="PlaceTree"/>'s statement, or the text <see cref="PlaceRenderer.Write"/> keeps.</summary>
-    public static ImmutableArray<EmitStmt> Write(CodeWriter w, TreeEmission tree, Place place, EmitExpr value)
+    public static ImmutableArray<EmitStmt> Write(TreeEmission tree, Place place, EmitExpr value)
     {
         var b = tree.Builder;
         if (tree.Places.TryWrite(place, value, out var node)) return [node];
-        return StatementDoor.Capture(w, b, () => w.Line(PlaceRenderer.Write(place, EmitHole.Text(value))));
+        return [b.TextStatement(PlaceRenderer.Write(place, EmitHole.Text(value)))];
     }
 
-    /// <summary><see cref="Write"/> as one statement: the tree's store, or the block of the statements the text recorded.</summary>
-    public static EmitStmt WriteOne(CodeWriter w, TreeEmission tree, Place place, EmitExpr value)
+    /// <summary><see cref="Write"/> as one statement: the tree's store, or the text statement.</summary>
+    public static EmitStmt WriteOne(TreeEmission tree, Place place, EmitExpr value)
     {
-        var statements = Write(w, tree, place, value);
+        var statements = Write(tree, place, value);
         return statements is [var one] ? one : tree.Builder.Block(statements);
     }
 
@@ -49,25 +49,17 @@ internal static class InterProgramDoors
 
     /// <summary>The store of <paramref name="value"/> into the data-address pointer <paramref name="field"/>: the tree's, or the text assignment where the tree builds no place for it
     /// (<see cref="PointerField"/>).</summary>
-    public static EmitStmt StorePointerField(CodeWriter w, TreeEmission tree, string field, EmitExpr value)
+    public static EmitStmt StorePointerField(TreeEmission tree, string field, EmitExpr value)
     {
         var b = tree.Builder;
         if (PlaceTree.TryBuild(() => tree.Places.PointerFieldPlace(field), out var place)) return b.Do(b.Store(place, value));
-        var statements = StatementDoor.Capture(w, b, () => w.Line($"{field} = {EmitHole.Text(value)};"));
-        return statements is [var one] ? one : b.Block(statements);
+        return b.TextStatement($"{field} = {EmitHole.Text(value)};");
     }
 
     /// <summary>A value another family still renders as C# text (a MOVE's record, a group move's sender, a boolean value, an activated element's formal carrier), as a hole
     /// of <paramref name="type"/> in the activation's tree.</summary>
     public static EmitExpr Text(EmitBuilder b, string text, EmitType type) => b.Text(text, type);
 
-    /// <summary>A statement another family still renders as C# text, as the nodes the activation's tree holds.</summary>
-    public static EmitStmt TextStatement(CodeWriter w, EmitBuilder b, string line)
-    {
-        var statements = StatementDoor.Capture(w, b, () => w.Line(line));
-        return statements is [var one] ? one : b.Block(statements);
-    }
-
-    /// <summary>A writer of the C# text lines another family renders (an identification fragment the place tree does not build, the omitted-RETURNING raise).</summary>
-    public static Action<string> Line(CodeWriter w) => w.Line;
+    /// <summary>A statement another family still renders as C# text, as the activation tree's text statement.</summary>
+    public static EmitStmt TextStatement(EmitBuilder b, string line) => b.TextStatement(line);
 }
