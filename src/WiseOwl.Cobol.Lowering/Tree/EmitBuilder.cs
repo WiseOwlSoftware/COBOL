@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using System.Text;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
@@ -179,8 +180,37 @@ public sealed class EmitBuilder
     public IsNull IsNull(EmitExpr operand, bool negated = false) => new(operand, negated) { Origin = Current };
     /// <summary>A safe cast.</summary>
     public AsType AsType(EmitExpr operand, EmitType target) => new(operand, target) { Origin = Current };
-    /// <summary>A string concatenation.</summary>
-    public StringConcat Concat(params ImmutableArray<EmitExpr> parts) => new(parts) { Origin = Current };
+    /// <summary>⛔ A STRING CONCATENATION, ITS CONSTANT OPERANDS FOLDED ONCE: each run of adjacent string constants is one constant of their characters in order, and a
+    /// concatenation of constants alone is that constant, so every back end prints the characters the program can know at compile time as one literal (C#'s own folding of
+    /// <c>"a" + "b"</c>, ECMA-334 12.23, which the C# printer's <c>+</c> chain left to Roslyn and the IL emitter's <c>String.Concat</c> did at every execution; kb/Work PB6864).
+    /// A null constant is no string's characters and is not folded; a lone operand stays a concatenation of one.</summary>
+    public EmitExpr Concat(params ImmutableArray<EmitExpr> parts)
+    {
+        if (parts.Length < 2) return new StringConcat(parts) { Origin = Current };
+        ImmutableArray<EmitExpr>.Builder? folded = null;
+        for (int i = 0; i < parts.Length;)
+        {
+            int end = i;
+            while (end < parts.Length && parts[end] is Constant { Value: string }) end++;
+            if (end - i < 2)
+            {
+                folded?.Add(parts[i]);
+                i++;
+                continue;
+            }
+            if (folded is null)
+            {
+                folded = ImmutableArray.CreateBuilder<EmitExpr>(parts.Length);
+                folded.AddRange(parts, i);
+            }
+            var text = new StringBuilder();
+            for (int k = i; k < end; k++) text.Append((string)((Constant)parts[k]).Value!);
+            folded.Add(Constant(((Constant)parts[i]).ConstantType, text.ToString()));
+            i = end;
+        }
+        if (folded is null) return new StringConcat(parts) { Origin = Current };
+        return folded.Count == 1 ? folded[0] : new StringConcat(folded.ToImmutable()) { Origin = Current };
+    }
     /// <summary>A constant pattern.</summary>
     public ConstantPattern ConstantPattern(Constant value) => new(value) { Origin = Current };
     /// <summary>A relational pattern.</summary>

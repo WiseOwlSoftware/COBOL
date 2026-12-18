@@ -319,7 +319,8 @@ public sealed class EmitDeclarationRulesTests
         // D15's array arguments (kb/Work PB6912, ECMA-335 II.23.3: an SZARRAY of elems): of an attribute argument type, every element a constant of it; any other expression is refused;
         // an attribute on a parameter or a return value is held as one on a type, and none stands on a lambda's parameter
         "D15d" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [new ArrayType(DecimalT)], b.ArrayInit(DecimalT, b.Constant(DecimalT, 1m)))])]),
-        "D15e" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [new ArrayType(Str)], b.ArrayInit(Str, b.Concat(b.Constant(Str, "a"), b.Constant(Str, "b"))))])]),
+        "D15e" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "s", Str, isStatic: true)],
+            attributes: [Attribute(b, Obsolete, [new ArrayType(Str)], b.ArrayInit(Str, b.Concat(b.Constant(Str, "a"), b.Load(b.FieldAt(null, new FieldRef(M("C"), "s", Str, true))))))])]),
         "D15f" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "s", Str, isStatic: true)],
             attributes: [Attribute(b, Obsolete, [Str], b.Load(b.FieldAt(null, new FieldRef(M("C"), "s", Str, true))))])]),
         "D15g" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int) with { Attributes = [Attribute(b, Obsolete, [])] }], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfIntToLong, isStatic: true)))),

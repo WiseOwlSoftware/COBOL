@@ -212,9 +212,23 @@ public sealed class CilPdbTests
     /// <summary>A later point of a bound span, at its verb (<see cref="StatementSpan.ResumedPointEnd"/>).</summary>
     private static Point VerbPointOf(StatementSpan span) => new(span.File, span.Line, span.Column, span.ResumedPointEnd.Line, span.ResumedPointEnd.Column);
 
-    /// <summary>The non-empty alphanumeric literals of <paramref name="display"/>, in the order written.</summary>
-    private static IEnumerable<string> Literals(BoundDisplay display) =>
-        display.Operands.OfType<BoundStringLiteral>().Select(l => l.Value).Where(v => v.Length > 0);
+    /// <summary>The alphanumeric literals of <paramref name="display"/> as its code loads them, in the order written: each run of adjacent literal operands is one string
+    /// of their characters (the concatenation's constant operands are folded once, kb/Work PB6864), and an empty one loads nothing this test reads.</summary>
+    private static IEnumerable<string> Literals(BoundDisplay display)
+    {
+        var run = new System.Text.StringBuilder();
+        foreach (BoundOperand operand in display.Operands)
+        {
+            if (operand is BoundStringLiteral literal)
+            {
+                run.Append(literal.Value);
+                continue;
+            }
+            if (run.Length > 0) yield return run.ToString();
+            run.Clear();
+        }
+        if (run.Length > 0) yield return run.ToString();
+    }
 
     private static readonly Dictionary<ushort, OpCode> s_opcodes = typeof(OpCodes)
         .GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => (OpCode)f.GetValue(null)!).ToDictionary(o => (ushort)o.Value);

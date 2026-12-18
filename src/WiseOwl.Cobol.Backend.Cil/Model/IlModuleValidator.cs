@@ -44,6 +44,37 @@ public static class IlModuleValidator
         /// generic), and inside a reference's signature those of its parent type (<c>!n</c>) and its method (<c>!!n</c>).</summary>
         private (int Type, int Method) _bound;
 
+        /// <summary>The types, methods and fields an instruction names that are already checked. The check of an operand is a function of the
+        /// reference alone (an instruction checks under the definition's bound, which binds nothing), so a reference named again passes again,
+        /// and a large body names the same few references thousands of times (kb/Work PB7254).</summary>
+        private readonly HashSet<object> _operands = new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>The kinds of place a rule is checked at (<see cref="Where"/>).</summary>
+        private enum Place { BaseType, Interface, Field, Declaration, Method, Return, Parameter, Parent, Instance, Local, CatchClause, Attribute, Instruction }
+
+        /// <summary>Where a rule is checked, as a message names it. It is spelled only when a rule is broken: the walk visits every operand of
+        /// every body, and spelling each place before its check cost more than the checks (kb/Work PB7254).</summary>
+        private readonly struct Where(Place kind, object subject, int index = 0)
+        {
+            public override string ToString() => kind switch
+            {
+                Place.BaseType => $"the base type of {subject}",
+                Place.Interface => $"an interface of {subject}",
+                Place.Field => $"the field {subject}",
+                Place.Declaration => $"the declaration {subject} implements",
+                Place.Method => $"the method {subject}",
+                Place.Return => $"the return of the method {subject}",
+                Place.Parameter => $"parameter {index} of the method {subject}",
+                Place.Parent => $"the parent of {subject}",
+                Place.Instance => $"the instance {subject}",
+                Place.Local => $"local {index} of {subject}",
+                Place.CatchClause => $"a catch clause of {subject}",
+                Place.Attribute => $"the attribute {subject}",
+                Place.Instruction => $"{subject}: instruction {index} ({((IlMethodDef)subject).Body!.Instructions[index].Op})",
+                _ => throw new InvalidOperationException($"no spelling for the place {kind}"),
+            };
+        }
+
         public void Run()
         {
             foreach (IlTypeDef type in module.Types) Collect(type);
@@ -82,7 +113,7 @@ public static class IlModuleValidator
                 throw new IlModelException(isInterface
                     ? $"the interface {type} has the base type {type.BaseType}; an interface has none (ECMA-335 II.22.37)"
                     : $"{type} has no base type, and only an interface has none (ECMA-335 II.22.37)");
-            if (type.BaseType is { } baseType) Token(baseType, $"the base type of {type}");
+            if (type.BaseType is { } baseType) Token(baseType, new Where(Place.BaseType, type));
             // A value type's base is the core library's System.ValueType or System.Enum (ECMA-335 II.13): the base is
             // compared by reference against the core library, never by its spelling, and a base spelled so in another
             // assembly is refused (Mono.Cecil would take it for a value type by the spelling).
@@ -92,11 +123,11 @@ public static class IlModuleValidator
                 throw new IlModelException($"the base type of {type} is {spelled}, spelled as the core library's and not the core library's own");
             if (type.IsValueType != coreValueBase)
                 throw new IlModelException($"{type} is stated {(type.IsValueType ? "a value type" : "a reference type")} and its base type {type.BaseType?.ToString() ?? "(none)"} says otherwise");
-            foreach (IlType face in type.Interfaces) Token(face, $"an interface of {type}");
+            foreach (IlType face in type.Interfaces) Token(face, new Where(Place.Interface, type));
             foreach (IlAttribute attribute in type.Attributes) Attribute(attribute);
             foreach (IlFieldDef field in type.Fields)
             {
-                Slot(field.FieldType, $"the field {field}");
+                Slot(field.FieldType, new Where(Place.Field, field));
                 foreach (IlAttribute attribute in field.Attributes) Attribute(attribute);
             }
             foreach (IlMethodDef method in type.Methods) MethodDefinition(method);
@@ -107,7 +138,7 @@ public static class IlModuleValidator
             {
                 if (over.Declaration is IlMethodInstance)
                     throw new IlModelException($"{over.Declaration} is a generic method instance, which a MethodImpl cannot name as its declaration (ECMA-335 II.22.27)");
-                Method(over.Declaration, $"the declaration {over.Body} implements");
+                Method(over.Declaration, new Where(Place.Declaration, over.Body));
             }
             foreach (IlTypeDef nested in type.NestedTypes) TypeDefinition(nested);
         }
@@ -116,7 +147,7 @@ public static class IlModuleValidator
         {
             if (method.Signature.GenericArity != 0)
                 throw new IlModelException($"{method} is a generic method definition, and the seam names no generic parameter to define");
-            Signature(method.Signature, $"the method {method}");
+            Signature(method.Signature, method);
             foreach (IlAttribute attribute in method.Attributes) Attribute(attribute);
             // ECMA-335 II.22.26: a method has a body unless it is abstract, a P/Invoke, an internal call, unmanaged, or
             // native or runtime code.
@@ -135,7 +166,7 @@ public static class IlModuleValidator
 
         /// <summary>A type a token names (an instruction's operand, a clause's catch type, an <c>extends</c>, an interface,
         /// a member's parent; ECMA-335 II.23.2.14).</summary>
-        private void Token(IlType type, string where)
+        private void Token(IlType type, Where where)
         {
             switch (type)
             {
@@ -152,7 +183,7 @@ public static class IlModuleValidator
         }
 
         /// <summary>A parameter, local or field type: custom modifiers, then at most one managed pointer, then a type.</summary>
-        private void Slot(IlType type, string where)
+        private void Slot(IlType type, Where where)
         {
             while (type is IlModifiedType modified)
             {
@@ -165,8 +196,10 @@ public static class IlModuleValidator
             Inner(type, where);
         }
 
-        private void Signature(IlMethodSignature signature, string where)
+        /// <summary>The signature of <paramref name="method"/> (a definition or a reference), named in a message as the method.</summary>
+        private void Signature(IlMethodSignature signature, IlMethod method)
         {
+            var where = new Where(Place.Method, method);
             if (signature.Parameters.IsDefault)
                 throw new IlModelException($"{where} has a signature with a default parameter list");
             IlType returnType = signature.ReturnType;
@@ -175,18 +208,18 @@ public static class IlModuleValidator
                 Modifier(modified, where);
                 returnType = modified.Element;
             }
-            if (returnType is not IlPrimitiveType { Kind: IlPrimitive.Void }) Slot(returnType, $"the return of {where}");
-            for (int i = 0; i < signature.Parameters.Length; i++) Slot(signature.Parameters[i], $"parameter {i} of {where}");
+            if (returnType is not IlPrimitiveType { Kind: IlPrimitive.Void }) Slot(returnType, new Where(Place.Return, method));
+            for (int i = 0; i < signature.Parameters.Length; i++) Slot(signature.Parameters[i], new Where(Place.Parameter, method, i));
         }
 
-        private void Modifier(IlModifiedType modified, string where)
+        private void Modifier(IlModifiedType modified, Where where)
         {
             if (modified.Modifier is IlTypeDef def) Definition(def, where);
             else Inner(modified.Modifier, where);
         }
 
         /// <summary>A type inside a signature, below any top-level modifier or managed pointer (ECMA-335 II.23.2.12).</summary>
-        private void Inner(IlType type, string where)
+        private void Inner(IlType type, Where where)
         {
             switch (type)
             {
@@ -229,12 +262,12 @@ public static class IlModuleValidator
             }
         }
 
-        private void Definition(IlTypeDef type, string where)
+        private void Definition(IlTypeDef type, Where where)
         {
             if (!_types.Contains(type)) throw new IlModelException($"{type} in {where} is not a type of this module");
         }
 
-        private void Method(IlMethod method, string where)
+        private void Method(IlMethod method, Where where)
         {
             switch (method)
             {
@@ -242,39 +275,40 @@ public static class IlModuleValidator
                     if (!_methods.Contains(def)) throw new IlModelException($"{def} in {where} is not a method of this module");
                     break;
                 case IlMethodRef reference:
-                    Token(reference.DeclaringType, $"the parent of {reference}");
-                    Bound(ArityOf(reference.DeclaringType), reference.Signature.GenericArity, () => Signature(reference.Signature, $"the method {reference}"));
+                    Token(reference.DeclaringType, new Where(Place.Parent, reference));
+                    (int, int) outside = Bind(ArityOf(reference.DeclaringType), reference.Signature.GenericArity);
+                    try { Signature(reference.Signature, reference); }
+                    finally { _bound = outside; }
                     break;
                 case IlMethodInstance instance:
                     Method(instance.Definition, where);
-                    foreach (IlType argument in instance.Arguments) Inner(argument, $"the instance {instance}");
+                    foreach (IlType argument in instance.Arguments) Inner(argument, new Where(Place.Instance, instance));
                     break;
                 default:
                     throw new IlModelException($"{where} names {method} ({method.GetType().Name}), a method the IL model does not define");
             }
         }
 
-        /// <summary>Check under the generic parameters a reference binds, then restore the definition's none.</summary>
-        private void Bound(int typeArity, int methodArity, Action check)
+        /// <summary>Enter the generic parameters a reference binds; the caller restores the returned bound (the definition's none) when its check ends.</summary>
+        private (int, int) Bind(int typeArity, int methodArity)
         {
-            (int, int) saved = _bound;
+            (int, int) outside = _bound;
             _bound = (typeArity, methodArity);
-            try { check(); }
-            finally { _bound = saved; }
+            return outside;
         }
 
         /// <summary>The generic parameters a member's parent binds: its type arguments when it is an instance.</summary>
         private static int ArityOf(IlType parent) => parent is IlGenericInstanceType instance ? instance.Arguments.Length : 0;
 
         /// <summary>A method an instruction or an attribute calls: a generic one only as an instance (ECMA-335 II.22.29).</summary>
-        private void Callable(IlMethod method, string where)
+        private void Callable(IlMethod method, Where where)
         {
             if (method is IlMethodRef { Signature.GenericArity: > 0 })
                 throw new IlModelException($"{where} names the generic method {method} without its type arguments; it calls an instance (IlModule.MethodInstance)");
             Method(method, where);
         }
 
-        private void Field(IlField field, string where)
+        private void Field(IlField field, Where where)
         {
             switch (field)
             {
@@ -282,8 +316,10 @@ public static class IlModuleValidator
                     if (!_fields.Contains(def)) throw new IlModelException($"{def} in {where} is not a field of this module");
                     break;
                 case IlFieldRef reference:
-                    Token(reference.DeclaringType, $"the parent of {reference}");
-                    Bound(ArityOf(reference.DeclaringType), 0, () => Slot(reference.FieldType, $"the field {reference}"));
+                    Token(reference.DeclaringType, new Where(Place.Parent, reference));
+                    (int, int) outside = Bind(ArityOf(reference.DeclaringType), 0);
+                    try { Slot(reference.FieldType, new Where(Place.Field, reference)); }
+                    finally { _bound = outside; }
                     break;
                 default:
                     throw new IlModelException($"{where} names {field} ({field.GetType().Name}), a field the IL model does not define");
@@ -303,7 +339,7 @@ public static class IlModuleValidator
             {
                 IlLocal local = body.Locals[slot];
                 if (local.Index != slot) throw new IlModelException($"{method}: the local at slot {slot} is listed as local {local.Index}");
-                Slot(local.Type, $"local {slot} of {method}");
+                Slot(local.Type, new Where(Place.Local, method, slot));
             }
 
             if (body.OffsetOf(0) != 0) throw new IlModelException($"{method}: the first instruction is at offset {body.OffsetOf(0)}");
@@ -326,7 +362,7 @@ public static class IlModuleValidator
 
         private void Operand(IlMethodDef method, IlBody body, int index, IlInstruction ins, IlOpInfo info)
         {
-            string at = $"{method}: instruction {index} ({ins.Op})";
+            var at = new Where(Place.Instruction, method, index);
             int width = IlOpInfo.OperandSize(ins.Op);
             switch (info.Operand)
             {
@@ -355,22 +391,26 @@ public static class IlModuleValidator
                     if (ins.Reference is not string) throw new IlModelException($"{at} names no string");
                     break;
                 case IlOperandKind.Type:
-                    Token(ins.Reference as IlType ?? throw new IlModelException($"{at} names no type"), at);
+                    IlType type = ins.Reference as IlType ?? throw new IlModelException($"{at} names no type");
+                    if (_operands.Add(type)) Token(type, at);
                     break;
                 case IlOperandKind.Method:
-                    Callable(ins.Reference as IlMethod ?? throw new IlModelException($"{at} names no method"), at);
+                    IlMethod called = ins.Reference as IlMethod ?? throw new IlModelException($"{at} names no method");
+                    if (_operands.Add(called)) Callable(called, at);
                     break;
                 case IlOperandKind.Field:
-                    Field(ins.Reference as IlField ?? throw new IlModelException($"{at} names no field"), at);
+                    IlField field = ins.Reference as IlField ?? throw new IlModelException($"{at} names no field");
+                    if (_operands.Add(field)) Field(field, at);
                     break;
                 case IlOperandKind.Token:
-                    switch (ins.Reference)
-                    {
-                        case IlType type: Token(type, at); break;
-                        case IlMethod m: Callable(m, at); break;
-                        case IlField f: Field(f, at); break;
-                        default: throw new IlModelException($"{at} names no type, method or field");
-                    }
+                    if (ins.Reference is not (IlType or IlMethod or IlField)) throw new IlModelException($"{at} names no type, method or field");
+                    if (_operands.Add(ins.Reference))
+                        switch (ins.Reference)
+                        {
+                            case IlType t: Token(t, at); break;
+                            case IlMethod m: Callable(m, at); break;
+                            case IlField f: Field(f, at); break;
+                        }
                     break;
                 case IlOperandKind.Branch:
                     {
@@ -389,12 +429,12 @@ public static class IlModuleValidator
             }
         }
 
-        private static int Target(string at, IlBody body, long target) =>
+        private static int Target(Where at, IlBody body, long target) =>
             target >= 0 && target < body.Instructions.Length
                 ? body.OffsetOf((int)target)
                 : throw new IlModelException($"{at} branches to instruction {target} of {body.Instructions.Length}");
 
-        private static void Fit(string at, long value, long min, long max)
+        private static void Fit(Where at, long value, long min, long max)
         {
             if (value < min || value > max) throw new IlModelException($"{at} cannot hold the operand {value} ({min} to {max})");
         }
@@ -425,7 +465,7 @@ public static class IlModuleValidator
                     || (r.Kind == IlRegionKind.Filter && !(r.TryEnd <= r.FilterStart && r.FilterStart < r.HandlerStart)))
                     throw new IlModelException($"{method}: a {r.Kind} clause's bounds are out of order: try [{r.TryStart},{r.TryEnd}) filter {r.FilterStart} handler [{r.HandlerStart},{r.HandlerEnd}) in {n} instructions");
                 if (r.Kind == IlRegionKind.Catch)
-                    Token(r.CatchType ?? throw new IlModelException($"{method}: a catch clause with no catch type"), $"a catch clause of {method}");
+                    Token(r.CatchType ?? throw new IlModelException($"{method}: a catch clause with no catch type"), new Where(Place.CatchClause, method));
                 else if (r.CatchType is not null)
                     throw new IlModelException($"{method}: a {r.Kind} clause with a catch type");
                 for (int j = 0; j < i; j++)
@@ -505,7 +545,7 @@ public static class IlModuleValidator
             IlMethod constructor = attribute.Constructor;
             if (constructor is IlMethodInstance)
                 throw new IlModelException($"the attribute constructor {constructor} is a generic method instance (ECMA-335 II.22.10)");
-            Callable(constructor, $"the attribute {constructor}");
+            Callable(constructor, new Where(Place.Attribute, constructor));
             ImmutableArray<IlType> parameters = constructor.Signature.Parameters;
             int given = attribute.FixedArguments.IsDefault ? 0 : attribute.FixedArguments.Length;
             if (given != parameters.Length)
@@ -579,7 +619,7 @@ public static class IlModuleValidator
                     if (primitive.Value is string text) SerString(text, constructor);
                     break;
                 case IlAttributeEnum e:
-                    Inner(e.EnumType, $"the attribute {constructor}");
+                    Inner(e.EnumType, new Where(Place.Attribute, constructor));
                     SerString(e.SerializedTypeName, constructor);
                     bool fits = e.Underlying switch
                     {
