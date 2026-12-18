@@ -34,7 +34,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 > `FormatDisplay*`, `ParseDisplay`, `DigitMagnitude`/`FromAlphanumeric`/`FromAlphanumericSending` — D25) IS this
 > section's Align/Add/Sub/Mul/Div engine, in Int128.
 > Every emitted operation forces wide math (`(Int128)(a) op (b)`); a ≤18-digit receiver stores through one
-> width-aware `(long)` cast at the store site (`ArithmeticEmitter.Narrow` — Int128 storage for 19+ digits uses the
+> width-aware `(long)` cast at the store site (`NumValue.Narrowed` — Int128 storage for 19+ digits uses the
 > wide tier). A product whose operands' digit bounds may pass 38 digits is formed exactly instead (the 256-bit
 > `CobolWide`, or past 77 digits the exact `CobolExact` carrier, which tries the VALUE on the wide form and leaves it only when the
 > value does: the arbitrary-precision `CobolBig`), an operand of unknown bound being bounded by its
@@ -258,7 +258,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   EC-SIZE-OVERFLOW / EC-SIZE-UNDERFLOW outside the range; `NumericRenderer.StandardIntermediate`); an integer power
 >   develops one standard intermediate per multiplication (`CobolDec.PowStandard`, `MulStep`; §2002:8.8.1.3.6). It
 >   rounds to 31 digits with `CobolDec.ToSidiRounded` in §2002:8.8.1.3.1.3's three situations: a comparison and a sign
->   condition (`NumericRenderer.SidiRounded`), a move to a resultant without ROUNDED (`SidiAtTransfer`, which asks whether
+>   condition (`NumericRenderer.SidiRoundedNode`), a move to a resultant without ROUNDED (`SidiAtTransfer`, which asks whether
 >   the phrase is WRITTEN, `Receiver.Rounded` carried as `ReceiverContext.Rounded`, never its mode: ROUNDED MODE IS TRUNCATION
 >   and a bare ROUNDED under DEFAULT ROUNDED MODE IS TRUNCATION are written phrases; reached by
 >   every final transfer: COMPUTE, the in-place statements, and the GIVING forms through `ArithmeticEmitter.EmitGiving`'s
@@ -1080,8 +1080,8 @@ fraction and its full magnitude, so `NumericRenderer.LandedAmount` leaves an SDI
 lane, which once landed a float sender truncated at `FloatWorkingScale` through a `FixedLane` of its own, now
 divides such a sender as it is (`ArithmeticEmitter.CarriedSubsidiaryQuotient`); the sign condition
 tests `Int128.Sign(dec.Sig)` (`RuntimeApi.DecSign` — exact at every exponent, never a landing);
-`NumericRenderer.StoreArgs`/`StoreExpr` are THE carrier switch at a fixed-point store, spelled once for the
-arithmetic store, the numeric MOVE and INVOKE BY CONTENT; `NumericRenderer.EditedLanding` is its sibling at a
+`NumericRenderer.StoreNode` is THE carrier switch at a fixed-point store, spelled once for the
+arithmetic store, the numeric MOVE and INVOKE BY CONTENT; `NumericRenderer.EditedLandingNode` is its sibling at a
 fixed-scale numeric-EDITED receiver (the mask's or the LOCALE picture's scale, `PicInfo.ReceiverScale`), spelled once
 for the masked and LOCALE arms of `ArithmeticEmitter.StoreArith` and for the MOVE's non-native carriers ,
 a `switch` over `NumX.Carrier` that throws on an unmapped carrier — the unsigned-wide carrier lands through
@@ -1119,8 +1119,8 @@ formatted-time seconds (`CobolDate.SecondsOfReal`, "out of the standard numeric 
 (a magnitude of 10^19 or more saturates by sign, the bound `SecondsOfDec` uses) and lands the rest through the
 intermediate form. The emitter NAMES the landing at every site —
 `RuntimeApi.FloatToScaled(…, bool checkedLanding)` has no
-default; `NumericRenderer.StoreArgs(…, checkedLanding)` takes it from `ecState.SizeErrVar` (arithmetic) or `false`
-(`StoreExpr`: MOVE, INVOKE); the quantizer / NUMVAL-family renders carry the ONE `NumericRenderer.CheckedFlag`
+default; `NumericRenderer.StoreNode(…, checkedLanding)` takes it from `ecState.SizeErrVar` (arithmetic) or `false`
+(`StoreNode`: MOVE, INVOKE); the quantizer / NUMVAL-family renders carry the ONE `NumericRenderer.CheckedFlag`
 (`, checkedLanding: true` where the render takes EC-SIZE-TRUNCATION, `ReceiverContext.Checks`). Golden `pb77_move_past_the_carrier` exercises sixteen
 spec-derived rows.
 
@@ -1377,7 +1377,7 @@ and `MoveAlphanumericSenderTests`.
    exactly. §2023:11.9.11.2 GR3e: TRUNCATION delivers "the nearest value … nearer to zero".
 
 **Report SUM.** §2023:13.18.54.4 GR3 is literal: a term's addition is the ADD statement's — `Fold` the addends, `Combine`
-with the counter's content at the wider scale, `StoreExpr(raiseOnSizeError)` once through the counter's profile
+with the counter's content at the wider scale, `StoreNode(raiseOnSizeError)` once through the counter's profile
 (`ReportWriterEmitter`; `ReportWriter.SumTerm` is `Func<Int128, Int128>`). **Integer arguments.** §2023:15.3
 type 6 is a rule about the VALUE: `CobolIntrinsics.IntegerArg*` ask `CobolNum.HasFraction` / `CobolDec.HasFraction` / the
 binary64 truncation test on EVERY carrier (narrow and wide, `RuntimeApi.IntegerArgOf`) and raise EC-ARGUMENT-FUNCTION; the

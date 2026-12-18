@@ -518,7 +518,7 @@ public sealed class CarrierLandingFormTests
 
     // ── the edited landing ──────────────────────────────────────────────────────────────────
 
-    /// <summary>The numeric-EDITED receiver's landing (<c>NumericRenderer.EditedLanding</c>, the ONE carrier switch
+    /// <summary>The numeric-EDITED receiver's landing (<c>NumericRenderer.EditedLandingNode</c>, the ONE carrier switch
     /// the masked and LOCALE arithmetic arms and the MOVE share) is TOTAL over <see cref="NumXCarrier"/> and always
     /// hands the edit an <c>Int128</c>: the unsigned-wide carrier does not fall to the native arm and pass its
     /// <c>UInt128</c> through unconverted — at its own scale verbatim — which would be CS1503 on accepted source. A fifth

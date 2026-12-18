@@ -421,7 +421,7 @@ content-validation half is answered by the same conjunction: a content-validatio
 > (`Numeric && !IsFloat && Digits > 18`) driving `ClrType`/`DefaultInitializer` — not a stored flag (`Digits` is
 > already on PicInfo; a parallel flag could drift from it). Literals wider than long emit `Int128.Parse("…")`
 > (`EmitCore.IntLiteral` — C# has no Int128 literal form); the store boundary narrows via the width-aware
-> `ArithmeticEmitter.Narrow`. The SURFACE cap is per-edition (18 at `--std 85`, 31 at 2002+, >31 rejected everywhere —
+> `NumValue.Narrowed`. The SURFACE cap is per-edition (18 at `--std 85`, 31 at 2002+, >31 rejected everywhere —
 > `EditionContext.CheckDigitCapacity`, COBOL0801/0802); Int128's 38 digits are substrate headroom only.
 
 **Rationale.** Owner-locked: hardware-native, exact, DISPLAY image falls out for free; Int128 is a fixed-size value type far cheaper than BigInteger.

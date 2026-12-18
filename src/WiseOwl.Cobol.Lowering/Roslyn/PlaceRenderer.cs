@@ -600,7 +600,7 @@ internal static class PlaceRenderer
     /// decides what is written: a place that holds its storage image (<see cref="HoldsNumericImage"/>) takes the image the ONE
     /// encoder makes of that value (<see cref="NumericRenderer.ImageOfCarrier"/>, the float lane or the fixed-point lane by the
     /// item's description), every other place the carrier itself, or <paramref name="native"/> when the native carrier spells the
-    /// value differently (a narrowing cast, <c>ArithmeticEmitter.Narrow</c>). No verb asks the storage question itself.</summary>
+    /// value differently (a narrowing cast, <c>NumValue.Narrowed</c>). No verb asks the storage question itself.</summary>
     public static string WriteCarrier(Place target, string carrier, string? native = null) =>
         Write(target, PlaceFacts.HoldsNumericImage(target) ? NumericRenderer.ImageOfCarrier(carrier, target.Item) : native ?? carrier);
 
