@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -14,25 +15,6 @@ internal sealed partial class EcEmitter
 {
     /// <summary>The raised object an <c>RAISE identifier-1</c> reads, as the exception-object type the runtime takes (<c>RuntimeApi.AsExceptionObject</c>).</summary>
     private EmitExpr ObjectOperand(Binding.Model.Place source) => B.Text(RuntimeApi.AsExceptionObject(PlaceRenderer.Read(source)), RuntimeRefs.Types.CobolObject);
-
-    /// <summary>Open the statement run of a checking scope: nodes, or, inside a text capture (which cannot open a run), the text of its <c>try</c>.</summary>
-    private CheckingScope OpenScope(Local saved, bool savedStanding)
-    {
-        var w = ctx.Writer;
-        if (!w.IsCapturingText) return new CheckingScope(this, w.OpenStatements(), saved, savedStanding);
-        w.Line("try");
-        w.Line("{");
-        w.Indent();
-        return new CheckingScope(this, null, saved, savedStanding);
-    }
-
-    /// <summary>Close the text of a checking scope opened inside a text capture.</summary>
-    private void CloseTextScope(Block restore)
-    {
-        ctx.Writer.CloseBrace();
-        ctx.Writer.Line("finally");
-        ctx.Writer.Node(restore);
-    }
 
     // ── The string-taking entry points other families' emitters still call ───────────────────────────────
 
@@ -54,23 +36,31 @@ internal sealed partial class EcEmitter
         ObjectPropagation(() => B.Text(objExpr, ObjectT)) is { } statement ? EmitHole.Text(statement) : null;
 
     /// <summary>The selection with its operands as text: the nodes of <see cref="Select"/> over each text as a node.</summary>
-    /// <returns>The name of the local holding the selection's result.</returns>
-    public string EmitSelection(string ecNameExpr, string? terminate, string? fatalWhen = null) =>
-        Select(() => B.Text(ecNameExpr, StrT), terminate is null ? null : () => TextStatement(terminate), fatalWhen is null ? null : () => B.Text(fatalWhen, BoolT)).Name;
+    /// <returns>The selection's statements; <paramref name="resultName"/> is the name of the local holding its result.</returns>
+    public ImmutableArray<EmitStmt> EmitSelection(string ecNameExpr, string? terminate, out string resultName, string? fatalWhen = null)
+    {
+        var statements = Select(() => B.Text(ecNameExpr, StrT), terminate is null ? null : () => TextStatement(terminate), out var result,
+            fatalWhen is null ? null : () => B.Text(fatalWhen, BoolT));
+        resultName = result.Name;
+        return statements;
+    }
 
     /// <summary>The raise of a named condition with a text detail.</summary>
-    public void EmitConditionRaise(string ecName, string why, string? detailExpr = null) =>
+    public ImmutableArray<EmitStmt> EmitConditionRaise(string ecName, string why, string? detailExpr = null) =>
         RaiseCondition(ecName, why, detailExpr is null ? null : () => B.Text(detailExpr, StrT));
 
     /// <summary>The selection half of the raise of a named condition, with a text detail.</summary>
-    /// <returns>The name of the local holding the selection's result.</returns>
-    public string EmitConditionSelection(string ecName, string? detailExpr = null) =>
-        SelectCondition(ecName, detailExpr is null ? null : () => B.Text(detailExpr, StrT)).Name;
+    /// <returns>The selection's statements; <paramref name="resultName"/> is the name of the local holding its result.</returns>
+    public ImmutableArray<EmitStmt> EmitConditionSelection(string ecName, out string resultName, string? detailExpr = null)
+    {
+        var statements = SelectCondition(ecName, out var result, detailExpr is null ? null : () => B.Text(detailExpr, StrT));
+        resultName = result.Name;
+        return statements;
+    }
 
     /// <summary>The overflow raise over a text flag.</summary>
-    public void EmitOverflow(string ovfFlag, string ecName, bool hasPhrase) => EmitOverflow(B.Text(ovfFlag, BoolT), ecName, hasPhrase);
+    public ImmutableArray<EmitStmt> EmitOverflow(string ovfFlag, string ecName, bool hasPhrase) => EmitOverflow(B.Text(ovfFlag, BoolT), ecName, hasPhrase);
 
     /// <summary>A statement a text caller wrote (<see cref="FatalTermination(string,string)"/>'s), as the one block of its text.</summary>
-    private EmitStmt TextStatement(string text) =>
-        B.Block(StatementDoor.Capture(ctx.Writer, B, () => ctx.Writer.Line(text)));
+    private EmitStmt TextStatement(string text) => B.Block(B.TextStatement(text));
 }

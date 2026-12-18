@@ -32,16 +32,6 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
 
     private TreeEmission Tree => ctx.Tree ?? throw new InvalidOperationException("a SORT, MERGE, RELEASE or RETURN statement is emitted where no unit tree is open");
 
-    private void Put(EmitStmt statement) => ctx.Writer.Node(statement);
-
-    private void Put(IEnumerable<EmitStmt> statements)
-    {
-        foreach (var statement in statements) ctx.Writer.Node(statement);
-    }
-
-    /// <summary>The statements <paramref name="write"/> places, as one block (the statement door, so another family's statements inside a SORT arm are theirs).</summary>
-    private Block Captured(Action write) => B.Block(StatementDoor.Capture(ctx.Writer, B, write));
-
     /// <summary>The connector key of <paramref name="file"/>, the store's name for a sort-merge file.</summary>
     private EmitExpr Key(FileModel file) => FileOperands.Key(ctx, B, file);
 
@@ -52,7 +42,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// (b) sequence — one stable key sort (GR8; stability = the GR3 DUPLICATES IN ORDER order, safe without the
     /// phrase per GR4); (c) return — the GIVING files via implicit OPEN OUTPUT / RETURN / WRITE / CLOSE, each file
     /// receiving the FULL sorted result (GR15), or the OUTPUT PROCEDURE whose RETURN statements pull records (GR14).</summary>
-    public void EmitSort(BoundSort so)
+    public ImmutableArray<EmitStmt> EmitSort(BoundSort so)
     {
         var b = B;
         using var family = b.Family(EmitFamily.SortAndMerge);
@@ -67,44 +57,48 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // containing program's GLOBAL one, may be the one that does not complete normally whatever this scope declares —
         // or another USE procedure running within any of them. So EVERY format 1 SORT registers and lands.
         bool ownDeclaratives = ec.SortUseScope is not null;
-        Put(b.Commented(Init(so.File, so.Keys, so.Collating),
-            $"SORT {so.File.CobolName} (ISO §2023:14.9.40.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)"));
-        var body = Captured(() =>
+        var init = b.Commented(Init(so.File, so.Keys, so.Collating),
+            $"SORT {so.File.CobolName} (ISO §2023:14.9.40.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
+        var body = b.Block(Phases());
+        return [init, StatementBody(so.File, body, TerminationLanding(so.File, ownDeclaratives))];
+
+        ImmutableArray<EmitStmt> Phases()
         {
-            Put(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.RegisterFormat1Sort, null, Key(so.File), UseScope(b))),
+            var phases = ImmutableArray.CreateBuilder<EmitStmt>();
+            phases.Add(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.RegisterFormat1Sort, null, Key(so.File), UseScope(b))),
                 "§2023:14.9.40.4 GR17 — the active format 1 SORT, terminated when a USE procedure invoked while it is active does not complete normally"));
-            EmitAssociation(so.File, tx);   // §2023:12.4.5.3 GR3 — at the time of execution, before any phase
+            phases.AddRange(EmitAssociation(so.File, tx));   // §2023:12.4.5.3 GR3 — at the time of execution, before any phase
             // Phase a — release (GR9a). A USING file must not be open when the phase commences (GR9 —
             // EC-SORT-MERGE-FILE-OPEN, tested by the runtime before any implicit OPEN).
-            EmitFilesNotOpen(so.File, so.Using);
+            phases.AddRange(EmitFilesNotOpen(so.File, so.Using));
             if (so.Using.Count > 0)
                 foreach (var input in so.Using)
                 {
-                    EmitInputFile(input, so.File, so.Varying, tx);
-                    EmitInputClose(input, tx);   // GR12c — the release phase ends with each file's as-if CLOSE
+                    phases.AddRange(EmitInputFile(input, so.File, so.Varying, tx));
+                    phases.AddRange(EmitInputClose(input, tx));   // GR12c — the release phase ends with each file's as-if CLOSE
                 }
             else if (so.InputProcedure is { IsEmpty: false } ip)   // an EMPTY procedure releases nothing
             {
-                Put(b.Commented(EnterProcedure(so.File, output: false), "§2023:14.9.32.4 GR1 — RELEASE is legal from here to the sequence phase"));
-                Put(DebugCause("SortInput", so.SourceLine, ip));   // X3.23-1985 USE FOR DEBUGGING GR19 c 1
-                statements.EmitProcedureRange(ip, "   // INPUT PROCEDURE (GR11 — the bounded return IS the inserted return mechanism)");
+                phases.Add(b.Commented(EnterProcedure(so.File, output: false), "§2023:14.9.32.4 GR1 — RELEASE is legal from here to the sequence phase"));
+                phases.AddRange(DebugCause("SortInput", so.SourceLine, ip));   // X3.23-1985 USE FOR DEBUGGING GR19 c 1
+                phases.AddRange(statements.EmitProcedureRange(ip, "   // INPUT PROCEDURE (GR11 — the bounded return IS the inserted return mechanism)"));
             }
 
             // Phase b — sequence (GR9b).
-            Put(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.Sort, null, Key(so.File), b.Constant(Flag, so.DuplicatesInOrder))),
+            phases.Add(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.Sort, null, Key(so.File), b.Constant(Flag, so.DuplicatesInOrder))),
                 "the keys and the GR5 sequences are Init's (§2023:14.6.6 GR5)"));
 
             // Phase c — return (GR9c). A GIVING file must not be open when THIS phase commences — the input
             // procedure may have opened it, so the test is here and not at statement start (GR9).
-            EmitFilesNotOpen(so.File, so.Giving);
+            phases.AddRange(EmitFilesNotOpen(so.File, so.Giving));
             if (so.Giving.Count > 0)
                 foreach (var output in so.Giving)
-                    EmitGivingFile(output, so.File, tx);
+                    phases.AddRange(EmitGivingFile(output, so.File, tx));
             else if (so.OutputProcedure is { IsEmpty: false } op)
             {
-                Put(b.Commented(EnterProcedure(so.File, output: true), "§2023:14.9.34.4 GR1 — RETURN is legal until the statement ends"));
-                Put(DebugCause("SortOutput", so.SourceLine, op));   // X3.23-1985 USE FOR DEBUGGING GR19 c 2
-                statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR14— RETURNs request the next sorted record)");
+                phases.Add(b.Commented(EnterProcedure(so.File, output: true), "§2023:14.9.34.4 GR1 — RETURN is legal until the statement ends"));
+                phases.AddRange(DebugCause("SortOutput", so.SourceLine, op));   // X3.23-1985 USE FOR DEBUGGING GR19 c 2
+                phases.AddRange(statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR14— RETURNs request the next sorted record)"));
             }
 
             // The statement's end: "the SORT statement is terminated" skips the REMAINING implicit transfers and the
@@ -114,9 +108,9 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             // (§2023:14.9.33.4 GR2a.1); a USE procedure that does not complete normally (§2023:14.9.40.4 GR17) is landed by
             // TerminationLanding's catch, after the same finally. One with only procedures emits no label. The store's
             // release is StatementBody's finally.
-            if (tx.Terminable) Put(b.Label(tx.EndLabel));
-        });
-        Put(StatementBody(so.File, body, TerminationLanding(so.File, ownDeclaratives)));
+            if (tx.Terminable) phases.Add(b.Label(tx.EndLabel));
+            return phases.ToImmutable();
+        }
     }
 
     /// <summary><c>CobolSort.Init(sd, keys, collation, national)</c>: the statement's keys and BOTH GR5 sequences, snapshotted (§2023:14.6.6 GR5).</summary>
@@ -207,25 +201,28 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// the operations specified by that statement" (§2023:3.176), so it leaves for the statement's end label before any
     /// phase runs: nothing is released, sequenced or returned and no USING or GIVING file is touched. A
     /// <c>TO</c>-only entry names a file by a source constant (GR3 a) and cannot fail, so it emits nothing.</summary>
-    private void EmitAssociation(FileModel sd, Transfer tx)
+    private ImmutableArray<EmitStmt> EmitAssociation(FileModel sd, Transfer tx)
     {
         var b = B;
         var (assign, dynamic) = seqIo.Registration.ExecutingAssignment(b, sd);
-        if (!dynamic) return;
-        Put(b.Commented(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolSort.AssociationMade, null, assign)), b.Block(b.Goto(tx.EndLabel))),
-            "§2023:12.4.5.3 GR3b — the association cannot be made: the statement is unsuccessful (DOC-A.1-73)"));
+        if (!dynamic) return [];
+        var association = b.Commented(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolSort.AssociationMade, null, assign)), b.Block(b.Goto(tx.EndLabel))),
+            "§2023:12.4.5.3 GR3b — the association cannot be made: the statement is unsuccessful (DOC-A.1-73)");
         tx.Terminable = true;
+        return [association];
     }
 
     /// <summary>The EC-SORT-MERGE-FILE-OPEN tests for <paramref name="files"/> (§2023:14.9.40.4 GR9, §2023:14.9.24.4 GR7 /
     /// GR12) — emitted only where the condition is enabled at this statement (§2023:14.6.13.1.1: with
     /// checking off nothing is raised, so the checking-off output carries no test at all).</summary>
-    private void EmitFilesNotOpen(FileModel sd, IReadOnlyList<FileModel> files)
+    private ImmutableArray<EmitStmt> EmitFilesNotOpen(FileModel sd, IReadOnlyList<FileModel> files)
     {
-        if (!ec.EnabledHere("EC-SORT-MERGE-FILE-OPEN")) return;
+        if (!ec.EnabledHere("EC-SORT-MERGE-FILE-OPEN")) return [];
+        var tests = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var file in files)
-            Put(B.Commented(B.Do(B.Call(RuntimeRefs.CobolSort.FileNotOpen, null, Key(sd), Key(file))),
+            tests.Add(B.Commented(B.Do(B.Call(RuntimeRefs.CobolSort.FileNotOpen, null, Key(sd), Key(file))),
                 "§2023:14.9.40.4 GR9 / §2023:14.9.24.4 GR7, GR12 — EC-SORT-MERGE-FILE-OPEN"));
+        return tests.ToImmutable();
     }
 
     /// <summary>The end-of-statement label a USE procedure that did not complete normally jumps to — SORT's
@@ -239,19 +236,23 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// next (GR4) — then write the FULL merged result to every GIVING file (GR12) or run the OUTPUT PROCEDURE
     /// (GR8/GR9). Unordered input is GR6's EC-SORT-MERGE-SEQUENCE, raised by the runtime's <c>Merge</c> when
     /// checking is enabled.</summary>
-    public void EmitMerge(BoundMerge mg)
+    public ImmutableArray<EmitStmt> EmitMerge(BoundMerge mg)
     {
         var b = B;
         using var family = b.Family(EmitFamily.SortAndMerge);
         var tx = new Transfer(TerminationLabel(), merge: true);
-        Put(b.Commented(Init(mg.File, mg.Keys, mg.Collating),
-            $"MERGE {mg.File.CobolName} (ISO §2023:14.9.24.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)"));
-        var body = Captured(() =>
+        var init = b.Commented(Init(mg.File, mg.Keys, mg.Collating),
+            $"MERGE {mg.File.CobolName} (ISO §2023:14.9.24.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
+        var body = b.Block(Phases());
+        return [init, StatementBody(mg.File, body)];
+
+        ImmutableArray<EmitStmt> Phases()
         {
-            EmitAssociation(mg.File, tx);   // §2023:12.4.5.3 GR3 — at the time of execution, before any phase
+            var phases = ImmutableArray.CreateBuilder<EmitStmt>();
+            phases.AddRange(EmitAssociation(mg.File, tx));   // §2023:12.4.5.3 GR3 — at the time of execution, before any phase
             // GR7 / GR12: "At the start of execution of the MERGE statement" no USING or GIVING file may be open —
             // one test point for both, unlike SORT's per-phase GR9.
-            EmitFilesNotOpen(mg.File, [.. mg.Using, .. mg.Giving]);
+            phases.AddRange(EmitFilesNotOpen(mg.File, [.. mg.Using, .. mg.Giving]));
             // §2023:14.9.24.4 GR7c: the USING file's as-if CLOSE — "If an output procedure is specified,
             // this termination is not performed until after control passes the last statement in the output
             // procedure." So with an OUTPUT PROCEDURE each file's FILE STATUS still holds the as-if READ's at end
@@ -260,9 +261,9 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             bool closeAfterOutputProcedure = mg.OutputProcedure is not null;
             foreach (var input in mg.Using)
             {
-                Put(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.NextInput, null, Key(mg.File))), "a new pre-sorted USING stream (GR4 — file order breaks ties)"));
-                EmitInputFile(input, mg.File, mg.Varying, tx);
-                if (!closeAfterOutputProcedure) EmitInputClose(input, tx);
+                phases.Add(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.NextInput, null, Key(mg.File))), "a new pre-sorted USING stream (GR4 — file order breaks ties)"));
+                phases.AddRange(EmitInputFile(input, mg.File, mg.Varying, tx));
+                if (!closeAfterOutputProcedure) phases.AddRange(EmitInputClose(input, tx));
             }
             // §2023:14.9.24.4 GR6: EC-SORT-MERGE-SEQUENCE sets the condition "to exist, all files associated with the MERGE
             // statement are closed". With an OUTPUT PROCEDURE each USING file's as-if CLOSE is GR7c's, after the procedure, which
@@ -276,29 +277,29 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
                 var isSequence = b.Call(RuntimeRefs.String.op_Equality, null, b.Call(RuntimeRefs.CobolFatalException.get_EcName, b.Load(b.LocalAt(raised))),
                     b.Constant(Str, "EC-SORT-MERGE-SEQUENCE"));
                 var closeAll = b.Block([.. mg.Using.Select(seqIo.OpenClose.EmitImplicitClose), b.Rethrow()]);
-                Put(b.Commented(b.Try(b.Block(merge), [b.Catch(RuntimeRefs.Types.CobolFatalException, raised, isSequence, closeAll)]),
+                phases.Add(b.Commented(b.Try(b.Block(merge), [b.Catch(RuntimeRefs.Types.CobolFatalException, raised, isSequence, closeAll)]),
                     "GR6 - all files associated with the MERGE statement are closed", CommentPlacement.OwnLine));
             }
-            else Put(merge);
+            else phases.Add(merge);
             if (mg.Giving.Count > 0)
                 foreach (var output in mg.Giving)
-                    EmitGivingFile(output, mg.File, tx);   // GR12 — each file-name-4 receives the WHOLE merged result
+                    phases.AddRange(EmitGivingFile(output, mg.File, tx));   // GR12 — each file-name-4 receives the WHOLE merged result
             else if (mg.OutputProcedure is { IsEmpty: false } op)
             {
-                Put(b.Commented(EnterProcedure(mg.File, output: true), "§2023:14.9.34.4 GR1 — RETURN is legal until the statement ends"));
-                Put(DebugCause("MergeOutput", mg.SourceLine, op));   // X3.23-1985 USE FOR DEBUGGING GR19 c 3
-                statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR9)");
+                phases.Add(b.Commented(EnterProcedure(mg.File, output: true), "§2023:14.9.34.4 GR1 — RETURN is legal until the statement ends"));
+                phases.AddRange(DebugCause("MergeOutput", mg.SourceLine, op));   // X3.23-1985 USE FOR DEBUGGING GR19 c 3
+                phases.AddRange(statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR9)"));
             }
             if (closeAfterOutputProcedure)
                 foreach (var input in mg.Using)
-                    EmitInputClose(input, tx);   // GR7 c) — after control passes the output procedure's last statement
+                    phases.AddRange(EmitInputClose(input, tx));   // GR7 c) — after control passes the output procedure's last statement
             // MERGE has no GR17 of its own — only SORT's rule names the statement's termination — but the LANDING
             // rule is the same one: §2023:14.9.33.4 GR2a.1 makes the applicable statement of a condition raised
             // inside an implicit transfer the MERGE itself, so a RESUME AT NEXT STATEMENT leaves the whole
             // statement here rather than falling into the next USING stream.
-            if (tx.Terminable) Put(b.Label(tx.EndLabel));
-        });
-        Put(StatementBody(mg.File, body));
+            if (tx.Terminable) phases.Add(b.Label(tx.EndLabel));
+            return phases.ToImmutable();
+        }
     }
 
     /// <summary>The implicit USING transfer for one input file (SORT GR12 / MERGE GR7): OPEN INPUT, READ-loop
@@ -307,9 +308,10 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// file's failed OPEN makes the first READ unsuccessful — never a spin). Each of the three as-if statements
     /// stores its own status and offers it to its own USE hook; the file's FILE STATUS item then
     /// holds the final (CLOSE) status, the only value visible after the statement.</summary>
-    private void EmitInputFile(FileModel input, FileModel sdFile, SortVaryingInfo? varying, Transfer tx)
+    private ImmutableArray<EmitStmt> EmitInputFile(FileModel input, FileModel sdFile, SortVaryingInfo? varying, Transfer tx)
     {
         var b = B;
+        var transfer = ImmutableArray.CreateBuilder<EmitStmt>();
         int sdWidth = sdFile.RecordWidth;
         var tmp = b.NewLocal($"__srt{ctx.Names.NextSort()}", Str);
         var loopEnd = b.NewLabel($"__srtIn{ctx.Names.NextSort()}");
@@ -320,9 +322,9 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // ONLY phrase had been executed; otherwise, the initiation is performed as if an OPEN statement with the
         // INPUT phrase and WITHOUT a SHARING phrase is executed." The condition is a compile-time fact, so it is
         // decided HERE and never re-derived in the runtime.
-        EmitImplicitOpen(input, BoundOpenMode.Input,
+        transfer.AddRange(EmitImplicitOpen(input, BoundOpenMode.Input,
             input.Sharing == SharingMode.AllOther ? SharingMode.ReadOnly : null,
-            "implicit OPEN INPUT (ISO §2023:14.9.40.4 GR12a / §2023:14.9.24.4 GR7a)", TransferIo.UsingOpen, tx);
+            "implicit OPEN INPUT (ISO §2023:14.9.40.4 GR12a / §2023:14.9.24.4 GR7a)", TransferIo.UsingOpen, tx));
         // §2023:14.9.40.4 GR12b / §2023:14.9.24.4 GR7b: "Each record is obtained as if a READ statement with the NEXT
         // phrase, the IGNORING LOCK phrase, and the AT END phrase had been executed." An IGNORING LOCK read is a
         // GOVERNED read (§2023:14.9.30.4 GR12 is what suppresses the GR9 conflict), so it renders the ONE governed
@@ -337,25 +339,27 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         var retrieved = IoStatusClass.Successful(b, b.Call(read, null, Key(input), b.Constant(types[1], false), FileOperands.EnumArg(b, read, 2, FileRecordLock.None),
             b.Constant(types[3], false), b.Constant(types[4], true), FileOperands.EnumArg(b, read, 5, FileRetryKind.None), b.Constant(types[6], 0L),
             b.OutDeclaration(tmp)));
-        var each = Captured(() =>
+        var each = b.Block(Each());
+        ImmutableArray<EmitStmt> Each()
         {
+            var record = ImmutableArray.CreateBuilder<EmitStmt>();
             // §2023:9.1.13.6 item 4 b) applies to the as-if READ exactly as to a READ statement: a file
             // whose record is variable in length by OCCURS DEPENDING ON lands the record in its record area — which an
             // implicit READ is free to do (GR12's closing paragraph only forbids a USE procedure from touching it) —
             // so the DEPENDING ON item has a value to judge, and a count that makes the record too long ends the
             // retrieval with '34'. The loop's exit then reads that status as the as-if READ's, and §2023:9.1.13.1's fatal
             // default (the one table, RuleFor) terminates the statement. A file with no such record pays nothing.
-            leftEarly = seqIo.Read.EmitRecordLanding(input, b.Load(b.LocalAt(tmp)), new ReadEmitter.ReadVerdict.EndTransfer(loopEnd), onlyWhenJudged: true);
+            record.AddRange(seqIo.Read.EmitRecordLanding(input, b.Load(b.LocalAt(tmp)), new ReadEmitter.ReadVerdict.EndTransfer(loopEnd), out leftEarly, onlyWhenJudged: true));
             // §2023:14.9.30.4 GR25 — a sequential READ of a RELATIVE file MOVEs the relative record number of the record made
             // available into the RELATIVE KEY data item, and the as-if READ NEXT does the same (after the
             // statement the item is undefined, §2023:14.9.40.4 GR12c, so the per-record store is within the rule).
-            seqIo.Read.EmitRelativeKeyStore(input);
+            record.AddRange(seqIo.Read.EmitRelativeKeyStore(input));
             // ⛔ A SUCCESSFUL as-if READ IS A READ TOO. §2023:9.1.13.1 sets the I-O status "during the
             // execution of a CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE statement", §2023:12.4.5.8.4 GR1
             // carries it into the FILE STATUS item, and "Any I-O status associated with an unsuccessful completion or
             // a nonzero successful completion is associated with an exception condition" — so a '04' / '06' retrieval
             // is EC-I-O-WARNING, which the explicit READ offers to its hook on its success arm.
-            EmitSuccessfulTransfer(input, () => Status(input), TransferIo.UsingRead, tx);
+            record.AddRange(EmitSuccessfulTransfer(input, () => Status(input), TransferIo.UsingRead, tx));
             // GR12 b) / MERGE GR7 b): a record READ larger than the SD's largest record — or, for a
             // variable-length SD, smaller than its smallest — is EC-SORT-MERGE-RELEASE, tested by the runtime
             // against the size the record had when READ (LastReadLength: the frame length on a varying input
@@ -378,18 +382,19 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             EmitExpr slots = b.Omitted(release, 6);
             if (places.RecordArea(sdFile) is { } sdArea && HoldsSlots(sdArea.Item))
             {
-                Put(b.Commented(Tree.Places.WriteRecordAreaImage(sdArea, Filled()), $"USING record of '{input.CobolName}' into SD record"));
+                record.Add(b.Commented(Tree.Places.WriteRecordAreaImage(sdArea, Filled()), $"USING record of '{input.CobolName}' into SD record"));
                 slots = Tree.Places.GroupLeaves(sdArea);
             }
             var lastRead = b.Call(RuntimeRefs.CobolFile.LastReadLength, null, Key(input));
-            Put(varying is not null
+            record.Add(varying is not null
                 ? b.Do(b.Call(release, null, Key(sdFile), b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, Key(input)), lastRead, b.Constant(Int, min), b.Constant(Int, max),
                     b.Call(RuntimeRefs.CobolFile.CurrentRecordExtents, null, Key(input)), slots))
                 : b.Do(b.Call(release, null, Key(sdFile), Filled(), lastRead, b.Constant(Int, min), b.Constant(Int, max), b.Omitted(release, 5), slots)));
-        });
+            return record.ToImmutable();
+        }
         // The record the loop retrieves is the loop's own: the out variable its condition declares.
-        Put(b.While(retrieved, each));
-        if (leftEarly) Put(b.Label(loopEnd));
+        transfer.Add(b.While(retrieved, each));
+        if (leftEarly) transfer.Add(b.Label(loopEnd));
         // ⛔ TWO as-if statements, TWO statuses, TWO hooks. The loop above exits ONLY on an
         // unsuccessful retrieval, so the connector's status here IS that retrieval's — the as-if READ of
         // §2023:14.9.40.4 GR12b / §2023:14.9.24.4 GR7b — and it is offered to the USE procedure BEFORE GR12 c) / GR7 c)'s
@@ -401,8 +406,9 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // OPEN failed, reaches the declarative exactly as it would from an explicit READ. The one hook that used
         // to sit after the CLOSE read the CLOSE's status for both, so a failed retrieval followed by a successful
         // CLOSE ('00') ran no declarative at all.
-        if (seqIo.EmitStoreFileStatus(input) is { } statusStore) Put(statusStore);
-        EmitTransferHook(input, Status(input), TransferIo.UsingRead, tx, atEndHandled: true);
+        if (seqIo.EmitStoreFileStatus(input) is { } statusStore) transfer.Add(statusStore);
+        transfer.AddRange(EmitTransferHook(input, Status(input), TransferIo.UsingRead, tx, atEndHandled: true));
+        return transfer.ToImmutable();
     }
 
     /// <summary>The short-record right-fill of a SORT/MERGE transfer (§2023:14.9.40.4 GR7 / GR16, §2023:14.9.24.4 GR2 / GR13) — <c>CobolSort.FillTo</c>: <paramref name="national"/>
@@ -425,13 +431,11 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
 
     /// <summary>The as-if CLOSE that ends one USING file's processing (SORT GR12 c) / MERGE GR7 c)) — its own step so
     /// MERGE can place it after the output procedure, and offered to its own USE hook.</summary>
-    private void EmitInputClose(FileModel input, Transfer tx)
-    {
+    private ImmutableArray<EmitStmt> EmitInputClose(FileModel input, Transfer tx) =>
         // The as-if CLOSE is THE ONE CLOSE an explicit CLOSE is (OpenCloseEmitter.EmitCloseStatement), offered to the
         // transfer's own hook: no AT END phrase exists on a CLOSE, so nothing takes precedence over its declarative.
-        Put(seqIo.OpenClose.EmitCloseStatement(input, BoundCloseKind.Normal,
-            useProcedures: () => EmitTransferHook(input, Status(input), TransferIo.UsingClose, tx)));
-    }
+        seqIo.OpenClose.EmitCloseStatement(input, BoundCloseKind.Normal,
+            useProcedures: () => EmitTransferHook(input, Status(input), TransferIo.UsingClose, tx));
 
     /// <summary>The implicit GIVING transfer for one output file (SORT GR15 / MERGE GR12): REWIND the return
     /// cursor (EACH file receives the full result), OPEN OUTPUT, RETURN→WRITE loop, CLOSE. A fixed-length GIVING
@@ -440,11 +444,12 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// file's records are relative records 1..n (GR15 b) and an indexed one takes the same governed WRITE in the
     /// sort's order (SR9 makes that the prime-key order) — every organization goes through the one runtime file
     /// facade.</summary>
-    private void EmitGivingFile(FileModel output, FileModel sdFile, Transfer tx)
+    private ImmutableArray<EmitStmt> EmitGivingFile(FileModel output, FileModel sdFile, Transfer tx)
     {
         var b = B;
+        var transfer = ImmutableArray.CreateBuilder<EmitStmt>();
         var tmp = b.NewLocal($"__srt{ctx.Names.NextSort()}", Str);
-        Put(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.Rewind, null, Key(sdFile))), "each GIVING file receives the FULL result (GR15 / MERGE GR12)"));
+        transfer.Add(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.Rewind, null, Key(sdFile))), "each GIVING file receives the FULL result (GR15 / MERGE GR12)"));
         // ISO §2023:14.9.40.4 GR15a / §2023:14.9.24.4 GR12a — UNCONDITIONAL, unlike the USING arm: "The initiation is
         // performed as if an OPEN statement with the OUTPUT and SHARING WITH NO OTHER phrases had been executed."
         // §2023:9.1.15 GR1 is what that buys: "The sharing with no other mode specifies exclusive access to a physical
@@ -453,8 +458,8 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // skips THIS file's WRITE loop and CLOSE and goes on to the next file-name-4.
         tx.BypassLabel = b.NewLabel($"__srtBy{ctx.Names.NextSort()}");
         tx.Bypassed = false;
-        EmitImplicitOpen(output, BoundOpenMode.Output, SharingMode.NoOther,
-            "implicit OPEN OUTPUT (ISO §2023:14.9.40.4 GR15a / §2023:14.9.24.4 GR12a)", TransferIo.GivingOpen, tx);
+        transfer.AddRange(EmitImplicitOpen(output, BoundOpenMode.Output, SharingMode.NoOther,
+            "implicit OPEN OUTPUT (ISO §2023:14.9.40.4 GR15a / §2023:14.9.24.4 GR12a)", TransferIo.GivingOpen, tx));
         // ⛔ A RELATIVE GIVING FILE'S KEY SEQUENCE IS 1..n (§2023:14.9.40.4 GR15b / §2023:14.9.24.4 GR12b): "the relative key data
         // item for the first record returned has the value 1; for the second record returned, the value 2; etc." Under
         // sequential access the connector numbers the records itself (§2023:14.9.51.4 GR29a); under DYNAMIC access the
@@ -462,17 +467,19 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // handed to the connector. RANDOM is barred (§2023:12.4.5.5.2 SR1).
         Local? rn = output.Organization == FileOrganization.Relative && output.AccessMode != FileAccessMode.Sequential
             ? b.NewLocal($"__srn{ctx.Names.NextSort()}", Long) : null;
-        if (rn is not null) Put(b.LocalDecl(rn, b.Constant(Long, 0L)));
+        if (rn is not null) transfer.Add(b.LocalDecl(rn, b.Constant(Long, 0L)));
         var loopEnd = b.NewLabel($"__srtOut{ctx.Names.NextSort()}");
         var returned = b.Call(RuntimeRefs.CobolSort.Return, null, Key(sdFile), b.OutDeclaration(tmp));
-        var each = Captured(() =>
+        var each = b.Block(Each());
+        ImmutableArray<EmitStmt> Each()
         {
+            var record = ImmutableArray.CreateBuilder<EmitStmt>();
             if (rn is not null)
             {
-                Put(b.Commented(b.Do(b.PostIncrement(rn)), "GR15 b) — the n-th record returned is relative record n"));
+                record.Add(b.Commented(b.Do(b.PostIncrement(rn)), "GR15 b) — the n-th record returned is relative record n"));
                 if (places.RelativeKeyOf(output) is { } rknPlace)
-                    arith.StoreArith(rknPlace, new NumX(b.Load(b.LocalAt(rn)), 0), CobolRounding.Truncation);
-                Put(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, Key(output), b.Load(b.LocalAt(rn)))));
+                    record.AddRange(arith.StoreArith(rknPlace, new NumX(b.Load(b.LocalAt(rn)), 0), CobolRounding.Truncation));
+                record.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, Key(output), b.Load(b.LocalAt(rn)))));
             }
             // "Each record is written as if a WRITE statement without any optional phrases had been executed"
             // (GR15 b) / MERGE GR12 b) — through the ONE governed WRITE entry, like every other emitted WRITE.
@@ -490,12 +497,12 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             // file has no fixed length to fill to; a LINE SEQUENTIAL file's records are written without trailing
             // spaces (§2023:14.9.51.4 GR21), so the connector's own fit-and-trim owns its shape.
             if (!output.RecordSizeVaries && output.Organization != FileOrganization.LineSequential)
-                Put(b.Commented(b.Do(b.Store(b.LocalAt(tmp), FillTo(b.Load(b.LocalAt(tmp)), output.RecordWidth, ShortRecordFillNational(output, b.Load(b.LocalAt(tmp))), Extents()))),
+                record.Add(b.Commented(b.Do(b.Store(b.LocalAt(tmp), FillTo(b.Load(b.LocalAt(tmp)), output.RecordWidth, ShortRecordFillNational(output, b.Load(b.LocalAt(tmp))), Extents()))),
                     "GR16 / MERGE GR13 — the short-record fill"));
             // The returned record is written with the extent table it was released with (D-FRA (v)).
             var write = RuntimeRefs.CobolFile.WriteShared;
             var types = write.Definition.ParameterTypes;
-            Put(b.Commented(b.LocalDecl(ws, b.Call(write, null, Key(output), b.Load(b.LocalAt(tmp)), b.Constant(types[2], -1),
+            record.Add(b.Commented(b.LocalDecl(ws, b.Call(write, null, Key(output), b.Load(b.LocalAt(tmp)), b.Constant(types[2], -1),
                     FileOperands.EnumArg(b, write, 3, FileRecordLock.None), FileOperands.EnumArg(b, write, 4, FileRetryKind.None), b.Constant(types[5], 0L),
                     seqIo.Registration.LinageArg(b, output), b.Omitted(write, 7), Extents(),
                     output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9), b.Omitted(write, 10))),
@@ -507,16 +514,18 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             // carries it into the FILE STATUS item whether or not the write succeeded, as the explicit WRITE's store
             // does (a file with no FILE STATUS clause emits nothing). A single hook after the CLOSE read the CLOSE's
             // status for every failed write; a successful write with a status that is not '00' is EC-I-O-WARNING.
-            if (seqIo.EmitStoreFileStatus(output) is { } statusStore) Put(statusStore);
+            if (seqIo.EmitStoreFileStatus(output) is { } statusStore) record.Add(statusStore);
             EmitExpr Written() => b.Load(b.LocalAt(ws));
             // GR15 b): "After execution of the SORT statement, the content of the relative key data item indicates the last
             // record returned to the file" — so the record number the connector assigned (or accepted) lands in the item
             // after every successful write (§2023:14.9.51.4 GR29a).
             if (output.Organization == FileOrganization.Relative)
-                Put(b.If(IoStatusClass.Successful(b, Written()), Captured(() => seqIo.Read.EmitRelativeKeyStore(output))));
-            var failed = Captured(() =>
+                record.Add(b.If(IoStatusClass.Successful(b, Written()), b.Block(seqIo.Read.EmitRelativeKeyStore(output))));
+            var failed = b.Block(Failed());
+            ImmutableArray<EmitStmt> Failed()
             {
-                var hook = EmitTransferUse(output, TransferIo.GivingWrite, tx);
+                var arm = ImmutableArray.CreateBuilder<EmitStmt>();
+                arm.AddRange(EmitTransferUse(output, TransferIo.GivingWrite, tx, out var hook));
                 // "On the first attempt to write outside the externally defined boundaries of the file, any USE
                 // AFTER EXCEPTION procedure … is executed; if that USE procedure completes normally or if no such
                 // USE procedure is specified, the processing of the file is terminated as in General rule 15c"
@@ -524,19 +533,22 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
                 // write failure whose rule is specific, so it is tested BEFORE the general disposition (a '34' is
                 // fatal by §2023:9.1.13.1's class, and would otherwise terminate the whole statement — or, with nothing
                 // covering it, the run unit: this is the one rule that continues past a status nothing covers).
-                Put(b.Commented(b.If(IoStatusClass.WriteBoundary(b, Written), b.Block(b.Goto(loopEnd))), "GR15 / MERGE GR12 — terminated as in GR15c"));
-                EmitDisposition(output, Written(), hook, TransferIo.GivingWrite, tx);
-            });
-            Put(b.If(IoStatusClass.Unsuccessful(b, Written()), failed, SuccessfulTransferHook(output, Written, TransferIo.GivingWrite, tx)));
-        });
+                arm.Add(b.Commented(b.If(IoStatusClass.WriteBoundary(b, Written), b.Block(b.Goto(loopEnd))), "GR15 / MERGE GR12 — terminated as in GR15c"));
+                arm.AddRange(EmitDisposition(output, Written(), hook, TransferIo.GivingWrite, tx));
+                return arm.ToImmutable();
+            }
+            record.Add(b.If(IoStatusClass.Unsuccessful(b, Written()), failed, SuccessfulTransferHook(output, Written, TransferIo.GivingWrite, tx)));
+            return record.ToImmutable();
+        }
         // The record the loop returns is the loop's own: the out variable its condition declares.
-        Put(b.While(returned, each));
-        Put(b.Label(loopEnd));
+        transfer.Add(b.While(returned, each));
+        transfer.Add(b.Label(loopEnd));
         // The as-if CLOSE (GR15 c) / MERGE GR12 c)): THE ONE CLOSE (OpenCloseEmitter.EmitCloseStatement), with the transfer's hook.
-        Put(seqIo.OpenClose.EmitCloseStatement(output, BoundCloseKind.Normal,
+        transfer.AddRange(seqIo.OpenClose.EmitCloseStatement(output, BoundCloseKind.Normal,
             useProcedures: () => EmitTransferHook(output, Status(output), TransferIo.GivingClose, tx)));
-        if (tx.Bypassed) Put(b.Commented(b.Label(tx.BypassLabel), "MERGE GR12 a) — the bypassed file's processing ends here"));
+        if (tx.Bypassed) transfer.Add(b.Commented(b.Label(tx.BypassLabel), "MERGE GR12 a) — the bypassed file's processing ends here"));
         tx.BypassLabel = null;
+        return transfer.ToImmutable();
     }
 
     /// <summary>⛔ THE ONE IMPLICIT OPEN OF SORT AND MERGE — every <i>"as if an OPEN statement …"</i> initiation
@@ -562,36 +574,40 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// value visible after the whole statement is still the implicit CLOSE's, which overwrites it.</para>
     /// <para>No RETRY and no NO REWIND: none of the four rules names either phrase, and §2023:14.7.9.3 GR4a makes
     /// the absent RETRY phrase "no further attempt".</para></summary>
-    private void EmitImplicitOpen(FileModel file, BoundOpenMode mode, SharingMode? sharing, string ruleComment, TransferIo io, Transfer tx)
+    private ImmutableArray<EmitStmt> EmitImplicitOpen(FileModel file, BoundOpenMode mode, SharingMode? sharing, string ruleComment, TransferIo io, Transfer tx)
     {
         var b = B;
         // §2023:12.4.5.3 GR3 names SORT and MERGE beside OPEN, so the implicit open associates with the file the
         // ELEMENT EXECUTING THE SORT/MERGE names — its own ASSIGN specification and LINAGE operands.
         var (assign, dynamic) = seqIo.Registration.ExecutingAssignment(b, file);
         // "In the process of being opened" for the whole as-if OPEN, its USE procedure included: the run below stands inside EmitOpenScope's scope.
-        var run = Captured(() =>
+        var run = b.Block(Run());
+        return seqIo.OpenClose.EmitOpenScope(file, mode, run);
+
+        ImmutableArray<EmitStmt> Run()
         {
+            var opened = ImmutableArray.CreateBuilder<EmitStmt>();
             if (sharing is { } sm)
             {
                 var open = RuntimeRefs.CobolFile.OpenShared;
-                Put(b.Commented(b.Do(b.Call(open, null, Key(file), FileOperands.EnumArg(b, open, 1, FileOperands.OpenMode(mode)), b.Constant(Flag, true),
+                opened.Add(b.Commented(b.Do(b.Call(open, null, Key(file), FileOperands.EnumArg(b, open, 1, FileOperands.OpenMode(mode)), b.Constant(Flag, true),
                     FileOperands.EnumArg(b, open, 3, FileOperands.Sharing(sm)), FileOperands.EnumArg(b, open, 4, FileRetryKind.None), b.Constant(open.Definition.ParameterTypes[5], 0L),
                     FileOperands.EnumArg(b, open, 6, OpenTapePhrase.None), assign, b.Constant(Flag, dynamic), seqIo.Registration.LinageArg(b, file))), ruleComment));
             }
             else
             {
                 var open = mode == BoundOpenMode.Output ? RuntimeRefs.CobolFile.OpenOutput : RuntimeRefs.CobolFile.OpenInput;
-                Put(b.Commented(b.Do(b.Call(open, null, Key(file), assign, b.Constant(Flag, dynamic), seqIo.Registration.LinageArg(b, file))), ruleComment));
+                opened.Add(b.Commented(b.Do(b.Call(open, null, Key(file), assign, b.Constant(Flag, dynamic), seqIo.Registration.LinageArg(b, file))), ruleComment));
             }
-            if (seqIo.EmitStoreFileStatus(file) is { } statusStore) Put(statusStore);   // §2023:9.1.13.1 / §2023:12.4.5.8.4 GR1 — before the declarative, not after it
+            if (seqIo.EmitStoreFileStatus(file) is { } statusStore) opened.Add(statusStore);   // §2023:9.1.13.1 / §2023:12.4.5.8.4 GR1 — before the declarative, not after it
             // A failed implicit OPEN reaches a USE declarative (GR12a / GR15a); one that does not complete normally
             // terminates the SORT/MERGE (§2023:14.9.40.4 GR17). A FATAL status nothing covers then ends the run unit exactly
             // as the explicit OPEN's does (DOC-A.1-103 — a missing non-OPTIONAL USING file), and
             // otherwise the verb's own rule disposes of the status — GR15's "If a fatal exception condition exists for
             // file-name-3 as a result of the implicit OPEN during file initiation, the SORT is terminated" among them.
-            EmitTransferHook(file, Status(file), io, tx);
-        });
-        Put(seqIo.OpenClose.EmitOpenScope(file, mode, run));
+            opened.AddRange(EmitTransferHook(file, Status(file), io, tx));
+            return opened.ToImmutable();
+        }
     }
 
     /// <summary>One SORT/MERGE statement's implicit-transfer emission state: the statement's end label (the
@@ -691,10 +707,10 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
 
     /// <summary>The as-if statement's USE hook and its disposition, in that order (the USE procedure runs first —
     /// every rule above is stated "after" it). <paramref name="status"/> is the status the as-if statement produced.</summary>
-    private void EmitTransferHook(FileModel file, EmitExpr status, TransferIo io, Transfer tx, bool atEndHandled = false)
+    private ImmutableArray<EmitStmt> EmitTransferHook(FileModel file, EmitExpr status, TransferIo io, Transfer tx, bool atEndHandled = false)
     {
-        var hook = EmitTransferUse(file, io, tx, atEndHandled);
-        EmitDisposition(file, status, hook, io, tx);
+        var use = EmitTransferUse(file, io, tx, out var hook, atEndHandled);
+        return [.. use, .. EmitDisposition(file, status, hook, io, tx)];
     }
 
     /// <summary>What an as-if statement's USE hook hands its disposition: <see cref="Used"/>, the "an applicable USE
@@ -717,16 +733,17 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
 
     /// <summary>The as-if statement's USE hook: jumps to the end label when the procedure does not complete
     /// normally (§2023:14.9.40.4 GR17; §2023:14.9.33.4 GR2a.1), and, only where the rule turns on it, declares the
-    /// "an applicable USE procedure completed normally" local.</summary>
-    private TransferHook EmitTransferUse(FileModel file, TransferIo io, Transfer tx, bool atEndHandled = false, bool successArm = false)
+    /// "an applicable USE procedure completed normally" local. Returns the hook's statements; <paramref name="transferHook"/> is what its disposition reads.</summary>
+    private ImmutableArray<EmitStmt> EmitTransferUse(FileModel file, TransferIo io, Transfer tx, out TransferHook transferHook, bool atEndHandled = false, bool successArm = false)
     {
         // A successful statement's hook has no disposition to turn on its completion: nothing is disposed of.
         Local? used = !successArm && RuleFor(tx.Merge, io, ctx.Data.DialectLevel).NeedsCompletion
             ? B.NewLocal($"__sru{ctx.Names.NextSort()}", Flag) : null;
-        var hook = seqIo.EmitUseHook(file, "SORT/MERGE", atEndHandled: atEndHandled, notNormalLabel: tx.EndLabel,
+        var use = seqIo.EmitUseHook(file, "SORT/MERGE", out var hook, atEndHandled: atEndHandled, notNormalLabel: tx.EndLabel,
             sortMergeTransfer: true, verbDisposes: EcEmitter.SortMergeDisposesFatalConditions(ctx.Data.DialectLevel), useCompleted: used, successArm: successArm);
         tx.Terminable |= hook.Terminable;
-        return new TransferHook(used, hook.Uncovered);
+        transferHook = new TransferHook(used, hook.Uncovered);
+        return use;
     }
 
     /// <summary>⛔ A SUCCESSFUL as-if READ / WRITE'S FILE STATUS STORE AND EC HOOK: the status the
@@ -738,10 +755,12 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// and only for a file with a FILE STATUS clause; the hook is emitted only where an EC-I-O name is enabled
     /// (<c>EmitUseHook</c>'s own <c>successArm</c> predicate, which this method asks first so the guard and the hook
     /// cannot disagree), behind one status test, so a clean transfer of a file with neither pays nothing.</summary>
-    private void EmitSuccessfulTransfer(FileModel file, Func<EmitExpr> status, TransferIo io, Transfer tx)
+    private ImmutableArray<EmitStmt> EmitSuccessfulTransfer(FileModel file, Func<EmitExpr> status, TransferIo io, Transfer tx)
     {
-        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) Put(statusStore);
-        if (SuccessfulTransferHook(file, status, io, tx) is { } hook) Put(hook.Statements);
+        var transfer = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) transfer.Add(statusStore);
+        if (SuccessfulTransferHook(file, status, io, tx) is { } hook) transfer.AddRange(hook.Statements);
+        return transfer.ToImmutable();
     }
 
     /// <summary>The EC-I-O-WARNING hook of <see cref="EmitSuccessfulTransfer"/>: <c>if (warning) { hook }</c>, or null where no EC-I-O name is enabled for the file; the GIVING
@@ -750,7 +769,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     {
         if (ec.IoMaskFor(file) == 0) return null;
         var b = B;
-        return b.Block(b.If(IoStatusClass.Warning(b, status), Captured(() => EmitTransferUse(file, io, tx, successArm: true))));
+        return b.Block(b.If(IoStatusClass.Warning(b, status), b.Block(EmitTransferUse(file, io, tx, out _, successArm: true))));
     }
 
     /// <summary>⛔ THE ONE DISPOSITION OF AN AS-IF STATEMENT'S UNSUCCESSFUL STATUS, after its USE procedure. First the
@@ -760,18 +779,20 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// execution of the run unit") and the as-if statement is performed "as if" that statement "had been executed".
     /// Then <see cref="RuleFor"/>'s cell, which is what the CONTINUED run unit does with the SORT/MERGE: a fatal
     /// status, then any other unsuccessful one. A Continue cell emits nothing.</summary>
-    private void EmitDisposition(FileModel file, EmitExpr status, TransferHook hook, TransferIo io, Transfer tx)
+    private ImmutableArray<EmitStmt> EmitDisposition(FileModel file, EmitExpr status, TransferHook hook, TransferIo io, Transfer tx)
     {
         var b = B;
+        var disposition = ImmutableArray.CreateBuilder<EmitStmt>();
         if (hook.Uncovered is { } uncovered)
-            seqIo.EmitUncoveredFatalTermination(file, $"{(tx.Merge ? "MERGE" : "SORT")} {AsIfStatement(io)}", uncovered.NoProcedure);
+            disposition.AddRange(seqIo.EmitUncoveredFatalTermination(file, $"{(tx.Merge ? "MERGE" : "SORT")} {AsIfStatement(io)}", uncovered.NoProcedure));
         var rule = RuleFor(tx.Merge, io, ctx.Data.DialectLevel);
         var fatal = Render(rule.FatalCompleted, rule.FatalOtherwise, hook.Used, tx);
         var nonfatal = Render(rule.NonfatalCompleted, rule.NonfatalOtherwise, hook.Used, tx);
         string tag = $"{(tx.Merge ? "MERGE" : "SORT")} {io} — the implicit-transfer rule (kb/Work PB993)";
         var otherwise = nonfatal is { } n ? b.Block(b.If(IoStatusClass.Unsuccessful(b, status), b.Block(n))) : null;
-        if (fatal is { } f) Put(b.Commented(b.If(IoStatusClass.Fatal(b, status), b.Block(f), otherwise), tag));
-        else if (otherwise is not null) Put(b.Commented(otherwise.Statements[0], tag));
+        if (fatal is { } f) disposition.Add(b.Commented(b.If(IoStatusClass.Fatal(b, status), b.Block(f), otherwise), tag));
+        else if (otherwise is not null) disposition.Add(b.Commented(otherwise.Statements[0], tag));
+        return disposition.ToImmutable();
     }
 
     /// <summary>The disposition of one status class: the jump each cell names (<see cref="Disposition.Continue"/> none), split on <paramref name="used"/> where the two
@@ -803,11 +824,12 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// §2023:13.18.43.4 GR5a) — so a shorter record description sends the record AREA's image
     /// (<see cref="ReleasedRecordEmitter.SentRecordImage"/>, D-WRT1): §2023:14.9.32.4 GR6 leaves the bytes past the end of
     /// record-name-1 undefined (Annex A.2 item 45), and the area's content is the determination.</summary>
-    public void EmitRelease(BoundRelease rl)
+    public ImmutableArray<EmitStmt> EmitRelease(BoundRelease rl)
     {
         var b = B;
         using var family = b.Family(EmitFamily.SortAndMerge);
-        if (rl.FromMove is { } fromMove) move.Emit(fromMove);   // GR4 a) — the BOUND implicit MOVE
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (rl.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // GR4 a) — the BOUND implicit MOVE
         // ⛔ A RECORD HOLDING MANAGED SLOTS (a message tag, object reference or pointer) has no character
         // image that reads back, so it is sent as its one-way TRANSFER image (the positions the keys are windows over, the
         // slots' reserved placeholders in their places) BESIDE its leaf vector, which carries the slots themselves.
@@ -824,7 +846,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         var (min, max) = RecordRange(rl.Varying, rl.RecordWidth);
         // §2023:14.9.32.4 GR3 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
-        var released = seqIo.Released.BeginReleasedRecord(rl.File, rl.Record, ref image);
+        body.AddRange(seqIo.Released.BeginReleasedRecord(rl.File, rl.Record, ref image, out var released));
         Func<EmitExpr> length;
         EmitExpr size, extents;
         if (rl.Varying is { Depending: { } dep })
@@ -857,10 +879,11 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         }
         var call = b.Call(statement, null, Key(rl.File), image, b.Constant(Int, min), b.Constant(Int, max), size, extents, slots,
             rl.RangeFailsStatement ? b.Constant(types[7], true) : b.Omitted(statement, 7));
-        if (released is null) { Put(b.Do(call)); return; }
+        if (released is null) { body.Add(b.Do(call)); return body.ToImmutable(); }
         // The statement's own success (it returns whether the record reached the sort file) gates the store.
-        Put(b.If(call, Captured(() =>
+        body.Add(b.If(call, b.Block(
             seqIo.Released.EmitReleasedRecordAlsoAvailable(rl.File, rl.Record, ReleasedRecordEmitter.ReleasedRecord(b, released, length()), seqIo.Released.SentExtents(rl.Record)))));
+        return body.ToImmutable();
     }
 
     /// <summary>Does this SD record GROUP hold a managed-slot leaf (<see cref="SlotWindow.MembersOf"/>) — the question that
@@ -883,44 +906,47 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// record area to the receiver (GR5 — skipped when at end); control goes to NOT AT END / AT END (GR3/GR4).
     /// At end the record area is undefined and a further RETURN in the same output procedure is
     /// EC-SORT-MERGE-RETURN (GR3); with that checking off the store deterministically reports at-end again.</summary>
-    public void EmitReturn(BoundReturn rt)
+    public ImmutableArray<EmitStmt> EmitReturn(BoundReturn rt)
     {
         var b = B;
         using var family = b.Family(EmitFamily.SortAndMerge);
         var tmp = b.NewLocal($"__srt{ctx.Names.NextSort()}", Str);
-        Put(b.LocalDecl(tmp));
+        var declaration = b.LocalDecl(tmp);
         // The STATEMENT entry — §2023:14.9.34.4 GR1's phase test and GR3's after-at-end test precede the retrieval;
         // the implicit GIVING loop renders the unchecked Return.
         var returned = b.Call(RuntimeRefs.CobolSort.ReturnStatement, null, Key(rt.File), b.AddressOf(b.LocalAt(tmp), EmitRefKind.Out));
-        var record = Captured(() =>
+        var record = b.Block(Record());
+        ImmutableArray<EmitStmt> Record()
         {
+            var arm = ImmutableArray.CreateBuilder<EmitStmt>();
             // GR3 — made available in the record area: the returned record IS the current record, at its own length.
             // A record holding managed slots has no character image to distribute: the leaf vector it was released with
             // (RELEASE above) is the record — the tmp image is its one-way placeholder and is not read.
             if (rt.RecordArea is { } area && HoldsSlots(area.Item))
-                Put(Tree.Places.WriteGroupLeaves(area, b.Call(RuntimeRefs.CobolSort.LastReturnedSlots, null, Key(rt.File))));
-            else seqIo.EmitRecordAreaStore(rt.File, rt.RecordArea, b.Load(b.LocalAt(tmp)), b.Load(b.LocalAt(tmp)), b.Call(RuntimeRefs.CobolSort.LastReturnedExtents, null, Key(rt.File)));
+                arm.Add(Tree.Places.WriteGroupLeaves(area, b.Call(RuntimeRefs.CobolSort.LastReturnedSlots, null, Key(rt.File))));
+            else arm.AddRange(seqIo.EmitRecordAreaStore(rt.File, rt.RecordArea, b.Load(b.LocalAt(tmp)), b.Load(b.LocalAt(tmp)), b.Call(RuntimeRefs.CobolSort.LastReturnedExtents, null, Key(rt.File))));
             if (rt.Varying is { Depending: { } dep })   // §2023:13.18.43.4 GR15 — the length restored into DEPENDING
-                arith.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolSort.LastReturnedLength, null, Key(rt.File)), 0), CobolRounding.Truncation);
+                arm.AddRange(arith.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolSort.LastReturnedLength, null, Key(rt.File)), 0), CobolRounding.Truncation));
             // GR5 b) — RETURN then MOVE THE CURRENT RECORD → identifier-1, the move BOUND by
             // MoveBinder.BindIntoPhrase: its sender is the record area sliced to the
             // §2023:13.18.43.4 GR16 byte count through THE SAME builder both READ arms use, and the
             // MOVE statement's own syntax rules have already been applied to it.
             // X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c: the INTO phrase ran, so its receiver's section runs (D20).
-            if (rt.IntoMove is { } intoMove) move.Emit(intoMove);
+            if (rt.IntoMove is { } intoMove) arm.AddRange(move.Emit(intoMove));
             using (debug.OweAfterAction())
                 if (rt.NotAtEnd is { } not)   // reached only on a record returned: the success arm itself
-                    Put(ConditionalPhrase.Not(ctx.Writer, b, statements, not, new NotPhraseNodes(null, ComplementsPhrase: false, Gate: null)));
-            if (rt.IntoMove is not null) debug.LandAfterAction();   // §1985:XV.3.2.4 GR5 d: "immediately after execution of that statement" — NOT AT END is inside it
-        });
+                    arm.AddRange(ConditionalPhrase.Not(b, statements, not, new NotPhraseNodes(null, ComplementsPhrase: false, Gate: null)));
+            if (rt.IntoMove is not null) arm.AddRange(debug.LandAfterAction());   // §1985:XV.3.2.4 GR5 d: "immediately after execution of that statement" — NOT AT END is inside it
+            return arm.ToImmutable();
+        }
         // §2023:14.9.34.4 GR3 — the at end condition: control transfers to imperative-statement-1, and on return from
         // it to the end of the statement. ⚠ The null guard is DEFENSIVE ONLY, and must not become an empty
         // else that reads as licensed: §2023:14.9.34.2 prints the AT END line unbracketed, so the phrase is required
         // and COBOL1850 (SortBinder.BindReturn → StatementValidation.ScreenOmittedRequiredPhrase) rejects the
         // program before codegen. An empty arm here is exactly the wrong answer: control
         // falling through onto a record area the same rule leaves undefined.
-        var atEnd = Captured(() => { if (rt.AtEnd is { } at) statements.EmitStatementList(at); });
-        Put(b.If(returned, record, atEnd));
+        var atEnd = b.Block(rt.AtEnd is { } at ? statements.EmitStatementList(at).Statements : []);
+        return [declaration, b.If(returned, record, atEnd)];
     }
 
     /// <summary>The runtime key-descriptor array for a statement's compile-time key descriptors (offset/length BYTE windows into the SD record image, the class that selects the

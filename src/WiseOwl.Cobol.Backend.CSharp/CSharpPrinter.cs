@@ -10,12 +10,10 @@ namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
 /// ⛔ THE C# PRINTER (kb/Work PB6838, PB6839, PB6863; DESIGN-backend-abstraction.md §3.2): prints the lowering's <see cref="EmitModule"/> as the
-/// program's C# source, the text Roslyn compiles and the <c>.g.cs</c> a person reads. While the emitters still write text through the
-/// <see cref="CodeWriter"/>, a unit is <see cref="UnconvertedStatements"/>, and printing it is the REPLAY of the recorded calls into
-/// the line-directive writer (<see cref="CSharpDirectiveWriter"/>), which writes the lines, the <c>#line</c> directives and the sequence points the
-/// listing and the PDB read (DESIGN-listing.md section 6.9). A converted family's nodes stand in the recording (<see cref="RecordedKind.Statement"/>, and the holes of a line,
-/// <see cref="EmitHole"/>) and print through <see cref="CSharpStmtPrinter"/> and <see cref="CSharpExprPrinter"/>. The replay adds and drops nothing of its own: the text equals the
-/// text the emitters' calls built when they wrote the writer directly (an oracle test holds it byte-identical).
+/// program's C# source, the text Roslyn compiles and the <c>.g.cs</c> a person reads, into the line-directive writer (<see cref="CSharpDirectiveWriter"/>), which writes the
+/// lines, the <c>#line</c> directives and the sequence points the listing and the PDB read (DESIGN-listing.md section 6.9). The nodes print through
+/// <see cref="CSharpStmtPrinter"/>, <see cref="CSharpExprPrinter"/> and <c>CSharpDeclPrinter</c>; a migration-hatch node (<see cref="UnconvertedStatements"/>,
+/// <see cref="UnconvertedExpr"/>) is the REPLAY of its recorded operations, its holes (<see cref="EmitHole"/>) printed as their nodes.
 /// </summary>
 internal static class CSharpPrinter
 {
@@ -72,7 +70,7 @@ internal static class CSharpPrinter
     /// <summary>Replay <paramref name="recording"/> into <paramref name="writer"/>.</summary>
     internal static void Replay(ImmutableArray<RecordedOperation> recording, CSharpDirectiveWriter writer, CSharpExprPrinter expressions)
     {
-        // Every RecordedKind is named: CodeWriterTests.EveryRecordedKind_HasAReplayArm pins the enum, so a new kind is a red test, not a skipped call.
+        // Every RecordedKind is named: HatchReplayTests.EveryRecordedKind_HasAReplayArm pins the enum, so a new kind is a red test, not a skipped call.
         foreach (var operation in recording)
             switch (operation.Kind)
             {

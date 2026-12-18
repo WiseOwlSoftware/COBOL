@@ -69,13 +69,10 @@ public sealed class EmitTreeDumpTests
     [Fact]
     public void TheHatch_DumpsItsRecordingAndItsSite()
     {
-        var w = new CodeWriter(textInUnitsOnly: true);
-        var run = w.OpenUnit();
-        w.Line("a;");
-        w.Indent();
-        using (w.MapStatement(RootedSpan, EmitFamily.Display)) w.Line("b;");
-        w.HideUnmappedLines(Root);
-        string text = EmitTreeDump.Dump(run.Close(), Root);
+        var hatch = new UnconvertedStatements([new(RecordedKind.Line, "a;"), new(RecordedKind.Indent), new(RecordedKind.BeginStatement, Span: RootedSpan, Family: EmitFamily.Display),
+            new(RecordedKind.Line, "b;"), new(RecordedKind.EndStatement), new(RecordedKind.HideUnmappedLines, Root)], "EmitTreeDumpTests.cs#TheHatch_DumpsItsRecordingAndItsSite")
+            { Origin = EmitFamily.Unconverted };
+        string text = EmitTreeDump.Dump(hatch, Root);
         Assert.Contains("Recording[6]\n", text, StringComparison.Ordinal);
         foreach (string line in new[] { "- Line \"a;\"", "- Indent", "- BeginStatement \"prog.cob\":12:8-12:30/15", "- Line \"b;\"", "- EndStatement", "- HideUnmappedLines <document root>" })
             Assert.Contains("\n    " + line + "\n", text, StringComparison.Ordinal);
@@ -85,10 +82,7 @@ public sealed class EmitTreeDumpTests
     [Fact]
     public void TheModuleDump_HoldsTheDeclarationAndEachUnit()
     {
-        var w = new CodeWriter(textInUnitsOnly: true);
-        var run = w.OpenUnit();
-        w.Line("x");
-        string text = EmitTreeDump.Dump(new EmitModule([new EmitUnit("module header", run.Close())], new ModuleDecl("M", [], []) { Origin = EmitFamily.Unconverted }));
+        string text = EmitTreeDump.Dump(new EmitModule([new EmitUnit("module header", new EmitBuilder().TextStatement("x"))], new ModuleDecl("M", [], []) { Origin = EmitFamily.Unconverted }));
         Assert.StartsWith("EmitModule\n  Declaration: ModuleDecl\n    Origin = Unconverted\n    Name = \"M\"\n    Types[0]\n    AssemblyAttributes[0]\n    Namespace = null\n    Imports[0]\n  Units[1]\n    - unit \"module header\"\n      Body: UnconvertedStatements\n", text, StringComparison.Ordinal);
     }
 

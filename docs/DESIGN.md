@@ -86,7 +86,7 @@ source.cob
   → Desugar   (bound→bound passes: MOVE CORRESPONDING, PERFORM VARYING…AFTER, condition-name lowering)
        → BoundProgram (same tree type)
   → Backend   (CodeGenBackend, handed to CompilerDriver.Compile by the host; reached ONLY on a clean tree):
-       ├─ C# (built, WiseOwl.Cobol.Lowering + WiseOwl.Cobol.Backend.CSharp): decomposed emitters (Lowering: bound tree → an `EmitModule` the `CodeWriter` recorded) → `CSharpPrinter` (idiomatic C#, .g.cs) → CSharpCompilation → assembly + PDB
+       ├─ C# (built, WiseOwl.Cobol.Lowering + WiseOwl.Cobol.Backend.CSharp): decomposed emitters (Lowering: bound tree → the `EmitModule` emit tree) → `CSharpPrinter` (idiomatic C#, .g.cs) → CSharpCompilation → assembly + PDB
        ├─ CIL via System.Reflection.Metadata (built, Backend.Cil.Srm) ┐ two writers under ONE CIL lowering
        └─ CIL via Mono.Cecil (built, Backend.Cil.Cecil)               ┘ (Backend.Cil): bound tree → typed-native CIL → assembly
 ```
@@ -239,16 +239,16 @@ error. This is the structural enforcement of the project's "fail LOUD" culture.
 - **Bound tree, not IR** (§1.1). The bound tree resolves qualified names (OF/IN), subscripts, ref-mod, and
   condition-names ONCE and stores them on the node — the single place to hang semantic diagnostics.
 - **Single PC dispatcher per program unit** (§5 has the full design). `int Dispatch(int startPc, int exitPc)`.
-- **Decomposed emitter over an immutable `EmitContext`** (the `CodeWriter` + bound model + `NameAllocator` + EditionInfo +
+- **Decomposed emitter over an immutable `EmitContext`** (the unit's `EmitBuilder` + bound model + `NameAllocator` + EditionInfo +
   DiagnosticBag + EmitConfig; the receiver travels via a `ReceiverContext` parameter, not mutable `Target*` fields):
   `ProgramEmitter` (run-unit) → the `UnitEmitters` per-unit composition root → `DispatchEmitter`/`StatementEmitter`
-  (the generated exhaustive `IBoundStatementVisitor<bool>`) + 18 `Verbs/*Emitter` + `EcEmitter` + the `DataDivision/`
+  (the generated exhaustive `IBoundStatementVisitor<Lowered>`, each arm returning its statements) + 18 `Verbs/*Emitter` + `EcEmitter` + the `DataDivision/`
   emitters behind `DataEmitter`, plus the `Emit/` renderers (`NumericRenderer`/`ConditionRenderer`/`BooleanRenderer`/
   `IntrinsicRenderer` [single channel since P7 Step 12 — the static string twin is deleted; instance renders via the
   ONE `NumericRenderer` under `ReceiverContext.None`]/`OperandText`/`EmitCore`); all of it lives in the `WiseOwl.Cobol.Lowering`
   assembly (`Lowerer.Lower` answers an `EmitModule`; no emitter names Roslyn, and literals go through `CSharpLiteral`), and the
-  `CSharpPrinter` of `WiseOwl.Cobol.Backend.CSharp` replays the module's recorded writer calls into the directive-writing
-  `CodeWriter` that places each statement's sequence point (kb/Work PB6838). Mirrors the
+  `CSharpPrinter` of `WiseOwl.Cobol.Backend.CSharp` prints the module into the directive-writing
+  `CSharpDirectiveWriter` that places each statement's sequence point (kb/Work PB6838). Mirrors the
   legacy `Emission/` split (the legacy `CilEmitter` hit 2458 lines before it was split — direct evidence).
   *(Rejected: one growing `CSharpEmitter` god class.)*
 - **One `NameAllocator`** owns C#-identifier generation: case-insensitive normalization (COBOL `FOO`==`foo`);
@@ -1878,7 +1878,7 @@ follows §16.*
 |---|---|---|---|---|---|
 | P1 | **`WiseOwl.Cobol.Frontend`** | library | `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` | Preprocessor + ANTLR lexer/parser + parse-tree + diagnostics. The single front-end. |
 | P2 | **`WiseOwl.Cobol.Compiler`** | library | `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Compiler` | Bind → lower, the back-end contract (`CodeGenBackend`, `Compiler/Backend/`) and the driver. The compiler proper, minus the CLI shell and every back end; it references no Roslyn, Cecil or writer package (kb/Work PB6832). |
-| P2a | **`WiseOwl.Cobol.Lowering`** | library | `WiseOwl.Cobol.Lowering` | `WiseOwl.Cobol.Lowering` | The emitters (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the `CodeWriter` they write through, `CSharpLiteral`, and `Lowerer.Lower`, which answers the `EmitModule`. References the Compiler only (no Microsoft.CodeAnalysis); reads the compiler's internals by `InternalsVisibleTo`. |
+| P2a | **`WiseOwl.Cobol.Lowering`** | library | `WiseOwl.Cobol.Lowering` | `WiseOwl.Cobol.Lowering` | The emitters (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the emit tree they return (`Tree/`), `CSharpLiteral`, and `Lowerer.Lower`, which answers the `EmitModule`. References the Compiler only (no Microsoft.CodeAnalysis); reads the compiler's internals by `InternalsVisibleTo`. |
 | P2b | **`WiseOwl.Cobol.Backend.CSharp`** | library | `WiseOwl.Cobol.Backend.CSharp` | `WiseOwl.Cobol.Backend.CSharp` | The C# back end: `CSharpPrinter` (replays an `EmitModule` into `CSharpDirectiveWriter`, the sequence-point directives), `RoslynBackend : CodeGenBackend` and the Roslyn compile. References Compiler, Lowering and Microsoft.CodeAnalysis. |
 | P2b | **`WiseOwl.Cobol.Backend.Cil`**, **`.Cil.Srm`**, **`.Cil.Cecil`** | libraries | same as the project name | same as the project name | The two CIL back ends: the shared CIL lowering and its writer seam, then one writer each (System.Reflection.Metadata, Mono.Cecil), each a `CodeGenBackend`. Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3. |
 | P3 | **`WiseOwl.Cobol.Cli`** | exe | `WiseOwl.Cobol.Cli` | **`cobol`** | Thin command-line driver and the host that composes a back end (`Backends.Create(BackendId)`) (`Main`, arg parsing, file orchestration). Produces **`cobol.exe`**. |
@@ -1919,7 +1919,7 @@ src/WiseOwl.Cobol.Compiler/
   Emit/            EmissionContext.cs, CSharpProgramEmitter.cs, + one emitter per statement-family (see §2)
     Numerics/      NumericExprRenderer.cs (the NumX machinery), ScaleMath.cs
     Conditions/    ConditionRenderer.cs, ComparisonRenderer.cs
-  Lowering/               (the emitters and the CodeWriter, src/WiseOwl.Cobol.Lowering)
+  Lowering/               (the emitters and the emit tree, src/WiseOwl.Cobol.Lowering)
   Backend.CSharp/         CSharpDirectiveWriter.cs, CSharpPrinter.cs, RoslynBackend.cs, ReferenceAssemblies.cs, RuntimeConfigWriter.cs
   CompilerDriver.cs                  (the library entry: source path → result; what Program.Main calls)
 

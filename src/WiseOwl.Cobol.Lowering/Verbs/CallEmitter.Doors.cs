@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -69,15 +70,17 @@ internal sealed partial class CallEmitter
     /// the activating statement's pickup, and never raised when the activator emitted none), then return to
     /// THIS program's activation entry (<see cref="DispatchState.ReturnToActivator"/>: directly, or by <see cref="ProgramReturn"/>),
     /// returning control to the activator (called program) or ending the run unit (main program, GR3).</summary>
-    public bool EmitGoback(BoundGoback g)
+    public Lowered EmitGoback(BoundGoback g)
     {
-        var w = ctx.Writer;
+        var tree = Tree;
+        var b = tree.Builder;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         if (TerminationNodes.TryGoback(ctx, dispatch, ec, g, out var before, out var after))
         {
-            foreach (var node in before) w.Node(node);
-            if (g.ReturningMove is { } returning) move.Emit(returning);
-            foreach (var node in after) w.Node(node);
-            return true;
+            body.AddRange(before);
+            if (g.ReturningMove is { } returning) body.AddRange(move.Emit(returning));
+            body.AddRange(after);
+            return Lowered.Transfer(body.ToImmutable());
         }
         // §2023:14.9.18.4 GR6 — "If a GOBACK statement is executed within the range of a declarative procedure whose
         // USE statement contains the GLOBAL phrase and that USE statement is specified in the same program as
@@ -92,29 +95,29 @@ internal sealed partial class CallEmitter
         // keeps byte-identical generated source — which also keeps the raise out of an EC-FREE group, whose
         // generated file carries no ExceptionState using.
         if (ctx.Element.InGlobalDeclarativeRangeTest is { } inGlobalRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
-            w.Line($"if ({inGlobalRange}) {RuntimeApi.Access.ExceptionStateFlowGlobalGobackError}({CsLiteral(TerminationNodes.GlobalGobackDetail)});");
+            body.Add(b.TextStatement($"if ({inGlobalRange}) {RuntimeApi.Access.ExceptionStateFlowGlobalGobackError}({CsLiteral(TerminationNodes.GlobalGobackDetail)});"));
         // §2002:14.8.17.3 GR1/GR3: a GOBACK in a function, or in a program under a calling element, "operates as if
         // executing" the EXIT FUNCTION / EXIT PROGRAM statement, so it also sets EC-FLOW-GLOBAL-EXIT (§2002:14.8.13.3 GR2). A
         // GOBACK in a main program operates as STOP (GR2) and sets nothing; `__asCalled` is true in every function activation.
-        EmitFlowGlobalExit(TerminationNodes.GobackAsExit, calledOnly: true);
+        body.AddRange(EmitFlowGlobalExit(TerminationNodes.GobackAsExit, calledOnly: true));
         // The move was BOUND by CallBinder.BindGoback into the header's RETURNING item. A RETURNING
         // source with no such item has no move: the binder folded it into Status (the main-program exit status),
         // emitted below with the written status phrase.
         if (g.ReturningMove is { } rm)
-            move.Emit(rm);
+            body.AddRange(move.Emit(rm));
         if (g.Raising is { } r)
             // §2023:14.9.18.4 GR3 (the P13 review C3 fix): in a program NOT under the control of a calling runtime
             // element, GOBACK operates as STOP and "a RAISING phrase, if specified, is ignored" — so the staging
             // (including the checking-off fatal termination arm) is __asCalled-gated, exactly like EmitExitProgram.
-            using (w.Block("if (__asCalled)   // §2023:14.9.18.4 GR1b/GR3 — a main-program GOBACK ignores RAISING"))
-                EmitRaisingStage(r, "GOBACK");
+            body.Add(b.Commented(b.If(TerminationNodes.AsCalled(b, tree), b.Block(EmitRaisingStage(r, "GOBACK"))),
+                "§2023:14.9.18.4 GR1b/GR3 — a main-program GOBACK ignores RAISING", CommentPlacement.OwnLine));
         // GOBACK … WITH {NORMAL|ERROR} STATUS [value] (§2023:14.9.18.4 GR10): the status reaches the OS ONLY in a main
         // program (GR3 — a called-program GOBACK returns to the activator, GR2, so its status phrase is inert);
         // guard on __asCalled, the same activation flag EmitExitProgram uses.
         if (g.Status is { } st)
-            w.Line($"if (!__asCalled) {RuntimeApi.SetExitStatus(num.ExitStatus(st))};   // §2023:14.9.18.4 GR3/GR10 — a main program passes the status");
-        w.Line($"{dispatch.ReturnToActivator(inMethod: false)}   // return to the activator; in a main program ≡ STOP (ISO §2023:14.9.18.4 GR2/GR3)");
-        return true;
+            body.Add(b.TextStatement($"if (!__asCalled) {RuntimeApi.SetExitStatus(num.ExitStatus(st))};   // §2023:14.9.18.4 GR3/GR10 — a main program passes the status"));
+        body.Add(b.TextStatement($"{dispatch.ReturnToActivator(inMethod: false)}   // return to the activator; in a main program ≡ STOP (ISO §2023:14.9.18.4 GR2/GR3)"));
+        return Lowered.Transfer(body.ToImmutable());
     }
 
     /// <summary>The EC-FLOW-GLOBAL-EXIT raise (§2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2): "If an EXIT statement is executed within the
@@ -125,45 +128,43 @@ internal sealed partial class CallEmitter
     /// is false from 2023, whose binder declares no such raise (<c>DialectBehavior.FlowGlobalExitIsNeverSet</c>), so a 2023 program
     /// keeps byte-identical generated source. <paramref name="calledOnly"/> is a GOBACK's own gate: it is an EXIT only when it returns
     /// to an activator (a function always does; a program does while <c>__asCalled</c>).</summary>
-    private void EmitFlowGlobalExit(string statement, bool calledOnly)
+    private ImmutableArray<EmitStmt> EmitFlowGlobalExit(string statement, bool calledOnly)
     {
         if (ctx.Element.InGlobalDeclarativeRangeTest is not { } inGlobalRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT"))
-            return;
+            return [];
         string called = calledOnly ? "__asCalled && " : "";
-        ctx.Writer.Line($"if ({called}({inGlobalRange})) {RuntimeApi.Access.ExceptionStateFlowGlobalExitError}({CsLiteral(TerminationNodes.GlobalExitDetail(statement))});");
+        return [B.TextStatement($"if ({called}({inGlobalRange})) {RuntimeApi.Access.ExceptionStateFlowGlobalExitError}({CsLiteral(TerminationNodes.GlobalExitDetail(statement))});")];
     }
 
     /// <summary>Emit EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2): GR2 — in a program NOT under the control
     /// of a calling runtime element the statement is CONTINUE and "no exception condition is raised even if the
     /// RAISING phrase is specified", so BOTH the staging and the return are <c>__asCalled</c>-gated; GR3 — in a
     /// called program it returns per the GOBACK rules, staging the RAISING condition for the activator.</summary>
-    public void EmitExitProgram(BoundExitProgram ep)
+    public ImmutableArray<EmitStmt> EmitExitProgram(BoundExitProgram ep)
     {
-        var w = ctx.Writer;
+        var tree = Tree;
+        var b = tree.Builder;
         // §2002:14.8.13.3 GR2 / §2014:14.9.13.3 GR2: FIRST, like GOBACK's GR6 — the condition exists when the statement
         // is executed, before GR6's return. __asCalled-gated: in a program not under a calling runtime element GR5 treats the statement as
         // CONTINUE and "No exception condition is raised" (§2002:14.8.13.3 GR5, §2014:14.9.13.3 GR5), the more specific rule.
         if (TerminationNodes.TryExitProgram(ctx, dispatch, ec, debug, ep, out var nodes))
-        {
-            foreach (var node in nodes) w.Node(node);
-            return;
-        }
-        EmitFlowGlobalExit(TerminationNodes.ExitProgram, calledOnly: true);
+            return nodes;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        body.AddRange(EmitFlowGlobalExit(TerminationNodes.ExitProgram, calledOnly: true));
+        var called = ImmutableArray.CreateBuilder<EmitStmt>();
+        called.AddRange(debug.LandBeforeTransfer());   // the return is the transfer: the enclosing statements' after-statement debugging sections run first
         if (ep.Raising is null)
         {
-            using (w.Block("if (__asCalled)   // ISO §2023:14.9.14.4 GR2: CONTINUE in a non-called program; GR3: return in a called one"))
-            {
-                debug.LandBeforeTransfer();   // the return is the transfer: the enclosing statements' after-statement debugging sections run first
-                w.Line(dispatch.ReturnToActivator(inMethod: false));
-            }
-            return;
+            called.Add(b.TextStatement(dispatch.ReturnToActivator(inMethod: false)));
+            body.Add(b.Commented(b.If(TerminationNodes.AsCalled(b, tree), b.Block(called.ToImmutable())),
+                "ISO §2023:14.9.14.4 GR2: CONTINUE in a non-called program; GR3: return in a called one", CommentPlacement.OwnLine));
+            return body.ToImmutable();
         }
-        using (w.Block("if (__asCalled)   // GR2 — a non-called program raises nothing, even with RAISING"))
-        {
-            debug.LandBeforeTransfer();
-            EmitRaisingStage(ep.Raising, "EXIT PROGRAM");
-            w.Line($"{dispatch.ReturnToActivator(inMethod: false)}   // return to the activator (ISO §2023:14.9.14.4 GR3)");
-        }
+        called.AddRange(EmitRaisingStage(ep.Raising, "EXIT PROGRAM"));
+        called.Add(b.TextStatement($"{dispatch.ReturnToActivator(inMethod: false)}   // return to the activator (ISO §2023:14.9.14.4 GR3)"));
+        body.Add(b.Commented(b.If(TerminationNodes.AsCalled(b, tree), b.Block(called.ToImmutable())),
+            "GR2 — a non-called program raises nothing, even with RAISING", CommentPlacement.OwnLine));
+        return body.ToImmutable();
     }
 
     /// <summary>Stage a <c>RAISING</c> phrase's exception condition for the ACTIVATOR (ISO §2023:14.9.18.4 GR1b) /
@@ -181,15 +182,14 @@ internal sealed partial class CallEmitter
     /// latitude governs a fatal condition that already EXISTS, and GR1 b) stops one coming into existence in an
     /// unchecked activator at all — the same misapplication <c>ProgramTable.ApplyPropagationDefault</c>
     /// avoids on the runtime side.</para></summary>
-    public void EmitRaisingStage(BoundRaising r, string verb)
+    public ImmutableArray<EmitStmt> EmitRaisingStage(BoundRaising r, string verb)
     {
-        var w = ctx.Writer;
+        var b = B;
         if (r.ObjectSource is { } os)
         {
             // The exception-OBJECT leg (§2023:14.9.18.4 GR1b.2; the EC-OO wave): objects are not TURN-gated
             // (§2023:7.3.25 takes names only); the activator's §2023:14.6.13.1.5 rules decide.
-            w.Line($"{RuntimeApi.Access.ExceptionStateSetPropagatingObject}({RuntimeApi.AsExceptionObject(PlaceRenderer.Read(os))});   // {verb} RAISING identifier-1 — staged for the activator");
-            return;
+            return [b.TextStatement($"{RuntimeApi.Access.ExceptionStateSetPropagatingObject}({RuntimeApi.AsExceptionObject(PlaceRenderer.Read(os))});   // {verb} RAISING identifier-1 — staged for the activator")];
         }
         if (r.IsLast)
         {
@@ -207,9 +207,8 @@ internal sealed partial class CallEmitter
             // An OBJECT status is admitted only when the header's RAISING phrase names its class or an interface it
             // implements (§2023:14.6.13.1.5 item 1 — the one census, ElementEmissionScope.PdRaisingObjectCsTypes); otherwise the GOBACK
             // is "as if EXCEPTION EC-OO-EXCEPTION were specified".
-            w.Line($"{RuntimeApi.Access.ExceptionStateSetPropagatingLast}({ec.ObjectApplicableTest($"{RuntimeApi.Access.ExceptionStateExceptionObject}")}, {names}{loc});"
-                + "   // RAISING LAST EXCEPTION (§2023:14.9.18.4 GR1b.3.a — the PD-header RAISING list is GR1b3a's operand; §2023:14.6.13.1.5 item 1 for an object)");
-            return;
+            return [b.TextStatement($"{RuntimeApi.Access.ExceptionStateSetPropagatingLast}({ec.ObjectApplicableTest($"{RuntimeApi.Access.ExceptionStateExceptionObject}")}, {names}{loc});"
+                + "   // RAISING LAST EXCEPTION (§2023:14.9.18.4 GR1b.3.a — the PD-header RAISING list is GR1b3a's operand; §2023:14.6.13.1.5 item 1 for an object)")];
         }
         // kb/Work R07: the §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands travel WITH the staged condition and are applied by
         // the activator-side raise, when THIS name's TURN said WITH LOCATION. §2023:7.3.25.4 GR7 keys them on the
@@ -219,9 +218,9 @@ internal sealed partial class CallEmitter
         // two-arg call stages null-null and the activator's Set falls back to ITS ambient statement context,
         // which is the §2023:14.6.13.1.3 #6 reading: the condition is raised as if by a RAISE at the end of the
         // activating statement.
-        w.Line(r.WithLocation
+        return [b.TextStatement(r.WithLocation
             ? $"{RuntimeApi.Access.ExceptionStateSetPropagating}({CsLiteral(r.EcName!)}, {(r.Fatal ? "true" : "false")}, "
               + $"{CsLiteral(r.StatementName!)}, {CsLiteral(r.Location!)});   // staged for the activator (§2023:14.9.18.4 GR1b)"
-            : $"{RuntimeApi.Access.ExceptionStateSetPropagating}({CsLiteral(r.EcName!)}, {(r.Fatal ? "true" : "false")});   // staged for the activator (§2023:14.9.18.4 GR1b)");
+            : $"{RuntimeApi.Access.ExceptionStateSetPropagating}({CsLiteral(r.EcName!)}, {(r.Fatal ? "true" : "false")});   // staged for the activator (§2023:14.9.18.4 GR1b)")];
     }
 }

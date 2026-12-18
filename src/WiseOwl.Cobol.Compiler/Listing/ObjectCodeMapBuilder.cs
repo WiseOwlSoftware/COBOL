@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Listing;
 /// </summary>
 /// <remarks>⛔ A COPYBOOK COPIED TWICE (section 6.9): its statements are two statements at one physical position, and a PDB names only the
 /// position. A statement compiles to one first sequence point, spanning the statement, and a later one for each stretch of its own code
-/// after a statement nested in it, spanning its verb (<c>CodeWriter.MapStatement</c>); a statement whose code begins with a store an
+/// after a statement nested in it, spanning its verb (<c>CSharpDirectiveWriter.EndStatement</c>); a statement whose code begins with a store an
 /// optimized build may drop can hold two first points, one after the other. The first points of one position are paired, in metadata and
 /// IL order (the order the statements were compiled in, which is their order in the text), with the listing lines that show that position,
 /// in listing order, an equal share to each line when they divide evenly (one to one, or two to one), and each later point goes with the

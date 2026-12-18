@@ -30,7 +30,7 @@ public sealed class InterfaceImplementationRulesTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.ProgramShell);
-        return new EmitModule([new EmitUnit("program Prog", b.Unconverted([], "test"), "Prog", ["Prog"])], b.Stamp(new ModuleDecl("M", build(b), [])));
+        return new EmitModule([new EmitUnit("program Prog", b.Block(), "Prog", ["Prog"])], b.Stamp(new ModuleDecl("M", build(b), [])));
     }
 
     private static MethodDecl Explicit(EmitBuilder b, RuntimeType via, string name, EmitType? returns = null, ImmutableArray<ParameterDecl> parameters = default,

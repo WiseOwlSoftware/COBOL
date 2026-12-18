@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -46,14 +47,8 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// population. With an index / index-data-item sender the value is a <c>long</c> occurrence number, integral
     /// and inside the implementor range by construction, so the landing is a no-op on the GR2 b) / GR2 c) arms
     /// rather than a rule applied where the standard states none.</para></summary>
-    public void EmitSetTo(BoundSetTo s) =>
-        WriteNodes(SetNodes.Indexes(ctx, num, brackets, debug, s.Targets, s.Value, null, s.ValueIsArithmeticExpression && SetIndexTableRange));
-
-    /// <summary>Write the statements of a SET (<see cref="SetNodes"/>) where the emitter stands.</summary>
-    private void WriteNodes(IEnumerable<EmitStmt> nodes)
-    {
-        foreach (var node in nodes) ctx.Writer.Node(node);
-    }
+    public ImmutableArray<EmitStmt> EmitSetTo(BoundSetTo s) =>
+        SetNodes.Indexes(ctx, num, brackets, debug, s.Targets, s.Value, null, s.ValueIsArithmeticExpression && SetIndexTableRange);
 
     /// <summary>Whether this edition's SET of an index-name tests the table range: where checking for EC-BOUND-SUBSCRIPT can be
     /// enabled at all (the TURN directive, so from COBOL-2002, <see cref="EditionInfo.HasCompilerDirectives"/>) and before
@@ -71,25 +66,25 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// receiver IS, which is why <see cref="BoundPointerReceiver"/> carries the kind per operand and the two
     /// spellings may be mixed in one statement. A separate node and a separate emitter for the GR13
     /// half at arity one could not express a mixed statement.</para></summary>
-    public void EmitSetPointer(BoundSetPointer s) =>
+    public ImmutableArray<EmitStmt> EmitSetPointer(BoundSetPointer s) =>
         ptr.EmitHandleCopy(PtrEmitter.HandleKind.DataPointer, [.. s.Receivers.Select(r => new PtrEmitter.HandleReceiver(r.Pointer, r.Based))],
             s.ToNull ? null : s.Address is { } a ? new BoundAddressOperand(a, null) : new BoundFieldOperand(s.Source!));   // §2023:8.4.3.11 data-address-identifier sender
 
     /// <summary><c>SET LOCALE … TO …</c> (ISO §2023:14.9.39 Format 11): one call on the run unit's ONE
     /// <c>LocaleState</c> per (first operand, source) pair — GR22 (the user default), GR23a/b/c (the categories from a
     /// locale-name / a saved locale / the defaults); GR24 / GR21 are the runtime's EC-LOCALE-MISSING / -INVALID-PTR.</summary>
-    public void EmitSetLocale(BoundSetLocale s) => ctx.Writer.Node(SetNodes.SetLocale(ctx, s));
+    public ImmutableArray<EmitStmt> EmitSetLocale(BoundSetLocale s) => [SetNodes.SetLocale(ctx, s)];
 
     /// <summary><c>SET identifier TO LOCALE {LC_ALL | USER-DEFAULT}</c> (ISO §2023:14.9.39 Format 12; GR26/GR27): a saved-locale
     /// handle into the data-pointer.</summary>
-    public void EmitSaveLocale(BoundSaveLocale s) => ctx.Writer.Node(SetNodes.SaveLocale(ctx, s));
+    public ImmutableArray<EmitStmt> EmitSaveLocale(BoundSaveLocale s) => [SetNodes.SaveLocale(ctx, s)];
 
     /// <summary>The name of the local one SET pointer UP/DOWN BY carries its amount in, from the unit's pointer-statement number.</summary>
     internal static string PointerAmountName(int id) => $"__ptrBy{id}";
 
     /// <summary><c>SET program-pointer… TO {NULL | program-pointer}</c> (ISO §2023:14.9.39 Format 9; P10 Step 7):
     /// a straight carrier copy — the Format-4 data-pointer twin over <c>ProgramPointer</c>.</summary>
-    public void EmitSetProgramPointer(BoundSetProgramPointer s) =>
+    public ImmutableArray<EmitStmt> EmitSetProgramPointer(BoundSetProgramPointer s) =>
         ptr.EmitHandleCopy(PtrEmitter.HandleKind.ProgramPointer, [.. s.Targets.Select(t => new PtrEmitter.HandleReceiver(t, null))], s.ToNull ? null : new BoundFieldOperand(s.Source!));
 
     /// <summary><c>SET function-pointer… TO {NULL | function-pointer}</c> (ISO §2023:14.9.39.2 Format 8; GR14 — the
@@ -97,14 +92,14 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// EC-FUNCTION-PTR-INVALID screen belongs to the ADDRESS OF FUNCTION sender, not here — §2023:14.9.39.3 SR20 has
     /// already proven the two prototypes' signatures equal at bind and §2023:13.18.60.4 GR26 makes the sender's
     /// content NULL-or-same-signature by construction.</summary>
-    public void EmitSetFunctionPointer(BoundSetFunctionPointer s) =>
+    public ImmutableArray<EmitStmt> EmitSetFunctionPointer(BoundSetFunctionPointer s) =>
         ptr.EmitHandleCopy(PtrEmitter.HandleKind.FunctionPointer, [.. s.Targets.Select(t => new PtrEmitter.HandleReceiver(t, null))], s.ToNull ? null : new BoundFieldOperand(s.Source!));
 
     /// <summary><c>SET message-tag TO {NULL | message-tag}</c> (ISO §2023:14.9.39.2 Format 17; GR40, GR41 read as D-SET17
     /// has it — data-name-4 is the receiver): a carrier copy, the Format-9 twin. The general rules' "Item
     /// identification ... immediately before the value is changed" clause belongs to the pointer formats; a message tag
     /// is a plain value, so the store is in place.</summary>
-    public void EmitSetMessageTag(BoundSetMessageTag s) =>
+    public ImmutableArray<EmitStmt> EmitSetMessageTag(BoundSetMessageTag s) =>
         ptr.EmitHandleCopy(PtrEmitter.HandleKind.MessageTag, [new PtrEmitter.HandleReceiver(s.Target, null)], s.ToNull ? null : new BoundFieldOperand(s.Source!));
 
     /// <summary><c>SET index-name… {UP|DOWN} BY amount</c> (ISO §2023:14.9.39 Format 2): the amount is evaluated ONCE
@@ -113,13 +108,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// it through the GUARDED augment (GR4 a) — a result outside the §2023:13.18.38.4 GR2 implementor range is
     /// EC-RANGE-INDEX with the index unchanged); without both guards `SET IX UP BY 1.5`
     /// would move IX by 1 and `UP BY 9223372036854775800` twice would leave IX holding a NEGATIVE occurrence number.</summary>
-    public void EmitSetUpDown(BoundSetUpDown s) => WriteNodes(SetNodes.Indexes(ctx, num, brackets, debug, s.Targets, s.Amount, s.Down, SetIndexTableRange));
+    public ImmutableArray<EmitStmt> EmitSetUpDown(BoundSetUpDown s) => SetNodes.Indexes(ctx, num, brackets, debug, s.Targets, s.Amount, s.Down, SetIndexTableRange);
 
     /// <summary>SET Format 14 (ISO §2023:14.9.39.4 GR29; OCCURS DYNAMIC, data-model D9): the amount is evaluated ONCE,
     /// then the owning table's current capacity is set / raised / lowered through the runtime — new occurrences
     /// seeded (§2023:8.5.1.9.5), clamped to the minimum, and EC-FLOW-SEARCH raised if a SEARCH of the same table is
     /// active (GR31). The register carries no storage; the operation is on the <c>CobolDynTable&lt;T&gt;</c> itself.</summary>
-    public void EmitSetCapacity(BoundSetCapacity s) => WriteNodes(SetNodes.Capacity(ctx, num, s));
+    public ImmutableArray<EmitStmt> EmitSetCapacity(BoundSetCapacity s) => SetNodes.Capacity(ctx, num, s);
 
     /// <summary>SET [SIZE OF] data-name TO n (ISO §2023:14.9.39 Format 16, COBOL-2023): evaluate the amount ONCE, then
     /// resize the dynamic-length item's native string in place — <c>CobolDynString.SetSize</c> space-fills grown
@@ -127,7 +122,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// (GR37/GR38), and raises the nonfatal EC-STORAGE-NOT-AVAIL on the clamp/negative legs through the engine's
     /// ambient (EC-STORAGE-NOT-AVAIL → StorageNotAvailChecking) pair — the gate this statement's EC wrapper set —
     /// so the raise also runs the §2023:14.6.13.1.4 #3 declarative selection (kb/Work PB367b).</summary>
-    public void EmitSetSize(BoundSetSize s) => ctx.Writer.Node(SetNodes.Size(ctx, num, s));
+    public ImmutableArray<EmitStmt> EmitSetSize(BoundSetSize s) => [SetNodes.Size(ctx, num, s)];
 
     /// <summary>SET CONTENT OF identifier-14 … TO … (ISO §2023:14.9.39.2 Format 15, numeric-content) —
     /// one store per receiver, each with the content the binder computed for THAT receiver's data description.
@@ -142,13 +137,15 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// carrier IS the ISO/IEC 60559:2020 basic interchange format GR33-GR35 name. A WINDOWED receiver (Tier-B /
     /// image-stored) takes its IEEE window bytes, the same shape MoveEmitter's and InitializeEmitter's
     /// float-receiver arms use, so all three deposit identical bytes into the same window.</item></list></summary>
-    public void EmitSetContent(BoundSetContent s)
+    public ImmutableArray<EmitStmt> EmitSetContent(BoundSetContent s)
     {
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var st in s.Stores)
         {
-            if (st.IeeeBits is not null) ctx.Writer.Node(SetNodes.IeeeStore(ctx, st));
-            else move.Emit(st.Store!);
+            if (st.IeeeBits is not null) body.Add(SetNodes.IeeeStore(ctx, st));
+            else body.AddRange(move.Emit(st.Store!));
         }
+        return body.ToImmutable();
     }
 
     /// <summary>THE store into a SET-style target (shared by SET TO and PERFORM VARYING initialization): an
@@ -164,16 +161,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// caller. The landing hands back a range-checked <c>long</c>, so an index target stores it AS IS — no
     /// narrowing, and never a C# cast (a cast here would wrap anything that bypassed the
     /// landing; without one, a caller that did bypass it fails to compile instead).</para></summary>
-    public void StoreSetTarget(BoundSetTarget t, NumX value)
+    public ImmutableArray<EmitStmt> StoreSetTarget(BoundSetTarget t, NumX value)
     {
         if (t is SetPlaceTarget { Place: var p } && p.Item.Pic is not { Usage: Usage.Index })
-            arith.StoreArith(p, value, CobolRounding.Truncation);
-        else
-        {
-            var tree = ctx.RequiredTree("PERFORM VARYING");
-            using var family = tree.Builder.Family(EmitFamily.Set);
-            ctx.Writer.Node(SetNodes.Occurrence(tree.Builder, tree.Places, t, NumericRenderer.AlignNode(value, 0)));
-        }
+            return arith.StoreArith(p, value, CobolRounding.Truncation);
+        var tree = ctx.RequiredTree("PERFORM VARYING");
+        using var family = tree.Builder.Family(EmitFamily.Set);
+        return [SetNodes.Occurrence(tree.Builder, tree.Places, t, NumericRenderer.AlignNode(value, 0))];
     }
 
     /// <summary>THE augment of a SET-style target by ±amount (shared by SET UP/DOWN BY, PERFORM VARYING and
@@ -197,11 +191,11 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// PICTURE store with its own §2023:14.7 size rules, and no index exists to be out of range.</para></summary>
     /// <param name="detail">The statement this augment belongs to, for the EC-RANGE-INDEX detail — every caller
     /// names its own verb so the diagnostic reads as the user's statement, not as "SET".</param>
-    public void AugmentSetTarget(BoundSetTarget t, bool down, NumX amount, string detail)
+    public ImmutableArray<EmitStmt> AugmentSetTarget(BoundSetTarget t, bool down, NumX amount, string detail)
     {
         if (t is SetPlaceTarget { Place: var p } && p.Item.Pic is not { Usage: Usage.Index })
-            arith.StoreArith(p, num.Combine(num.FieldNum(p), down ? "-" : "+", amount, ReceiverContext.None), CobolRounding.Truncation);
-        else ctx.Writer.Node(SetNodes.Augment(ctx, t, down, amount, detail));
+            return arith.StoreArith(p, num.Combine(num.FieldNum(p), down ? "-" : "+", amount, ReceiverContext.None), CobolRounding.Truncation);
+        return [SetNodes.Augment(ctx, t, down, amount, detail)];
     }
 
     /// <summary>⛔ THE ONLY DIFFERENCE BETWEEN THE TWO ARMS, asked by <see cref="SetNodes.Conditions"/>. §2023:14.9.39.4 GR6 stores
@@ -221,7 +215,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// <summary><c>SET condition-name… TO {TRUE | FALSE}</c> (§2023:14.9.39 Format 4): GR6 does not describe a store of its own; it says the literal "is placed in the conditional
     /// variable according to the rules for the VALUE clause", so the one §2023:13.18.63 VALUE recipe (<see cref="DataEmitter.ValueOf"/>, the method that renders the variable's own
     /// VALUE clause) is the value, stored by <see cref="SetNodes.Conditions"/>.</summary>
-    public void EmitSet(BoundSetConditions set) => WriteNodes(SetNodes.Conditions(ctx, Data, set));
+    public ImmutableArray<EmitStmt> EmitSet(BoundSetConditions set) => SetNodes.Conditions(ctx, Data, set);
 
     // ── File I/O (ISO §2023:14.9; DESIGN §8) ─────────────────────────────────────────────────────────────
 

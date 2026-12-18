@@ -548,7 +548,7 @@ internal sealed partial class CallEmitter
             case CallCrossing.VarGroup:
             {
                 var read = InterProgramDoors.Text(b, PlaceRenderer.VarGroupBoundaryImage(p, "CALL argument", byReference: true), VarGroup);
-                return OverField(VarGroup, read, value => InterProgramDoors.TextStatement(ctx.Writer, b,
+                return OverField(VarGroup, read, value => InterProgramDoors.TextStatement(b,
                     PlaceRenderer.WriteVarGroupImage(p, EmitHole.Text(value), "CALL boundary copy into")));
             }
             case CallCrossing.Text:
@@ -558,7 +558,7 @@ internal sealed partial class CallEmitter
             default:
             {
                 var carrier = p.Item.ElementTreeType();
-                return OverField(carrier, CarrierRead(p), value => InterProgramDoors.WriteOne(ctx.Writer, tree, p, value));
+                return OverField(carrier, CarrierRead(p), value => InterProgramDoors.WriteOne(tree, p, value));
             }
         }
     }
@@ -617,7 +617,7 @@ internal sealed partial class CallEmitter
     /// return, whichever occurrences the activated element stored into).</summary>
     internal EmitStmt BoundaryCopy(Place p, EmitExpr value) =>
         p.Item.IsGroup && FullAllocation(p) is RedefViewPlace v
-            ? InterProgramDoors.TextStatement(ctx.Writer, B, PlaceRenderer.WriteGroupCopy(v, EmitHole.Text(value)))
+            ? InterProgramDoors.TextStatement(B, PlaceRenderer.WriteGroupCopy(v, EmitHole.Text(value)))
             : BoundaryStore(p, value);
 
     /// <summary>⛔ THE BOUNDARY WRITE HALF (the mirror of <see cref="BoundaryImage"/> arm for arm): a reference-modified operand splices
@@ -627,14 +627,13 @@ internal sealed partial class CallEmitter
     {
         var tree = Tree;
         var b = tree.Builder;
-        var w = ctx.Writer;
-        if (p is RefModPlace) return InterProgramDoors.WriteOne(w, tree, p, value);
-        if (IsAsIfGroupCrossing(p)) return InterProgramDoors.WriteOne(w, tree, FullAllocation(p), value);
+        if (p is RefModPlace) return InterProgramDoors.WriteOne(tree, p, value);
+        if (IsAsIfGroupCrossing(p)) return InterProgramDoors.WriteOne(tree, FullAllocation(p), value);
         if (p.Item.IsGroup && p is not RedefViewPlace)
             return PlaceTree.TryBuild(() => tree.Places.WriteFullGroupImage(p, value), out var stored) ? stored
-                : InterProgramDoors.TextStatement(w, b, PlaceRenderer.WriteFullGroupImage(p, EmitHole.Text(value), "CALL boundary copy"));
+                : InterProgramDoors.TextStatement(b, PlaceRenderer.WriteFullGroupImage(p, EmitHole.Text(value), "CALL boundary copy"));
         if (IsImageCarriedNumeric(p))
-            return InterProgramDoors.WriteOne(w, tree, p, b.Call(RuntimeRefs.CobolString.Store, null, value, b.Constant(Int, p.Item.ImageWidth), b.Constant(Bool, false), b.Constant(new PrimitiveType(Primitive.Char), ' ')));
-        return InterProgramDoors.WriteOne(w, tree, p, value);
+            return InterProgramDoors.WriteOne(tree, p, b.Call(RuntimeRefs.CobolString.Store, null, value, b.Constant(Int, p.Item.ImageWidth), b.Constant(Bool, false), b.Constant(new PrimitiveType(Primitive.Char), ' ')));
+        return InterProgramDoors.WriteOne(tree, p, value);
     }
 }

@@ -137,11 +137,10 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// immediately before" its value is changed (GR12), so with ONE receiver that identifies at run time beside a sender that does, the sender is evaluated first
     /// (<see cref="PlaceIdentification.SenderFirst(EmitBuilder, bool, BoundOperand, Place, EmitExpr, EmitType, Func{EmitExpr, EmitStmt?})"/>). A TO NULL sender (<paramref name="sender"/>
     /// null) is the runtime's NULL constant. The message tag's general rules have no identification clause: a message tag is a plain value, stored in place.</summary>
-    public void EmitHandleCopy(HandleKind kind, IReadOnlyList<HandleReceiver> receivers, BoundOperand? sender)
+    public ImmutableArray<EmitStmt> EmitHandleCopy(HandleKind kind, IReadOnlyList<HandleReceiver> receivers, BoundOperand? sender)
     {
         var tree = Tree;
         var b = tree.Builder;
-        var w = ctx.Writer;
         using var family = b.Family(kind == HandleKind.MessageTag ? EmitFamily.MessagingAndTransactions : EmitFamily.PointersAndAllocation);
         var nullRef = kind switch
         {
@@ -157,21 +156,20 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             BoundFieldOperand field => InterProgramDoors.Read(tree, field.Place),
             _ => throw new InvalidOperationException($"internal: a pointer SET has no sender of the form {sender.GetType().Name}"),
         };
-        EmitStmt Store(HandleReceiver r, EmitExpr v) => r.Based is { } based ? SetAddressOfBased(based, v) : InterProgramDoors.WriteOne(w, tree, r.Item!, v);
+        EmitStmt Store(HandleReceiver r, EmitExpr v) => r.Based is { } based ? SetAddressOfBased(based, v) : InterProgramDoors.WriteOne(tree, r.Item!, v);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         if (sender is not null && kind != HandleKind.MessageTag && receivers.Count > 1)
         {
             string stem = kind switch { HandleKind.DataPointer => SetEmitter.PointerStem, HandleKind.ProgramPointer => SetEmitter.ProgramPointerStem, _ => SetEmitter.FunctionPointerStem };
             var once = b.NewLocal(ctx.SendOnceName(stem), value.Type);
-            w.Node(b.LocalDecl(once, value));
-            foreach (var r in receivers) w.Node(Store(r, b.Load(b.LocalAt(once))));
-            return;
+            body.Add(b.LocalDecl(once, value));
+            foreach (var r in receivers) body.Add(Store(r, b.Load(b.LocalAt(once))));
+            return body.ToImmutable();
         }
         if (sender is not null && kind != HandleKind.MessageTag && receivers is [{ Item: { } only }])
-        {
-            w.Node(PlaceIdentification.SenderFirst(b, true, sender, only, value, value.Type, v => InterProgramDoors.WriteOne(w, tree, only, v))!);
-            return;
-        }
-        foreach (var r in receivers) w.Node(Store(r, value));
+            return [PlaceIdentification.SenderFirst(b, true, sender, only, value, value.Type, v => InterProgramDoors.WriteOne(tree, only, v))!];
+        foreach (var r in receivers) body.Add(Store(r, value));
+        return body.ToImmutable();
     }
 
     /// <summary>ONE <c>ADDRESS OF data-name-1</c> receiver of a SET Format 7 (§2023:14.9.39.4 GR13): the based item's implicit data-address pointer (§2023:8.6.5) takes the address
@@ -181,7 +179,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var b = B;
         if (based.Class?.BasedPointerField is not { } addr)
             return EmitText.LoudStmt(b, $"SET ADDRESS OF '{based.CobolName}' — the based item has no pointer bridge ({based.Class?.RejectReason ?? "unclassified"})");
-        return InterProgramDoors.StorePointerField(ctx.Writer, Tree, addr, value);
+        return InterProgramDoors.StorePointerField(Tree, addr, value);
     }
 
     // ── SET Format 10: a pointer moved by an amount ─────────────────────────────────────────────
@@ -194,9 +192,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <c>Int128</c> with its scale (<c>UpByAmount</c>). A fourth lane narrowing to <c>long</c> would WRAP the magnitude GR20 rejects: <c>SET P UP BY 18446744073709551618</c> would
     /// displace by 2. DOWN is a flag, never a negated amount, which at the carrier's boundary would be the overflow the guard exists to catch. The amount
     /// lands through the numeric renderer's one landing (<see cref="NumericRenderer.LandedAmount"/>).</para></summary>
-    public void EmitSetPointerUpDown(BoundSetPointerUpDown s)
+    public ImmutableArray<EmitStmt> EmitSetPointerUpDown(BoundSetPointerUpDown s)
     {
-        var w = ctx.Writer;
         var tree = Tree;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.PointersAndAllocation);
@@ -204,7 +201,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var amount = x.Dec || x.Real ? x.Node
             : NumValue.Widened(b, x.Node) ?? throw new InvalidOperationException($"internal: a SET pointer amount of the carrier {EmitTypeText.Format(x.Node.Type)} has no Int128 widening");
         var by = b.NewLocal(SetEmitter.PointerAmountName(ctx.Names.NextPtr()), amount.Type);
-        w.Node(b.LocalDecl(by, amount));
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        body.Add(b.LocalDecl(by, amount));
         foreach (var t in s.Targets)
         {
             var current = InterProgramDoors.Read(tree, t);
@@ -213,8 +211,9 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             var moved = x.Dec ? b.Call(RuntimeRefs.CobolPtr.UpByAmountDec, null, current, amountBy, down)
                 : x.Real ? b.Call(RuntimeRefs.CobolPtr.UpByAmountReal, null, current, amountBy, down)
                 : b.Call(RuntimeRefs.CobolPtr.UpByAmount, null, current, amountBy, b.Constant(Int, x.Scale), down);
-            foreach (var store in InterProgramDoors.Write(w, tree, t, moved)) w.Node(store);
+            body.AddRange(InterProgramDoors.Write(tree, t, moved));
         }
+        return body.ToImmutable();
     }
 
     // ── ALLOCATE and FREE ───────────────────────────────────────────────────────────────────────
@@ -229,41 +228,42 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// up and a request past Int128 is GR5's storage-not-available; the native-float lane stays inside <c>CobolPtr.AllocateReal</c>, which fuses the ceiling with GR2 and the
     /// not-available outcomes (a <c>(long)(double)</c> cast would truncate 2.5 to 2). The size travels as the full Int128: a narrowing would wrap a 20-digit request into a small valid
     /// allocation.</para></summary>
-    public void EmitAllocate(BoundAllocate s)
+    public ImmutableArray<EmitStmt> EmitAllocate(BoundAllocate s)
     {
         var tree = Tree;
         var b = tree.Builder;
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         using var family = b.Family(EmitFamily.PointersAndAllocation);
         var fill = b.Constant(Char, s.Initialized ? '\0' : _background.AllocateFill());
         var notAvail = b.NewLocal($"__notAvail{ctx.Names.NextPtr()}", Bool);
-        w.Node(b.LocalDecl(notAvail));
+        body.Add(b.LocalDecl(notAvail));
         EmitExpr Out() => b.AddressOf(b.LocalAt(notAvail), EmitRefKind.Out);
         if (s.Based is { } based)
         {
             if (based.Class?.BasedPointerField is not { } addr || based.Class is not { } cls)
             {
                 // Unreachable from a compiled program: bind-time COBOL1695 rejects it first.
-                w.Node(EmitText.LoudStmt(b, $"ALLOCATE '{based.CobolName}' — the based item has no pointer bridge ({based.Class?.RejectReason ?? "unclassified"})"));
-                return;
+                body.Add(EmitText.LoudStmt(b, $"ALLOCATE '{based.CobolName}' — the based item has no pointer bridge ({based.Class?.RejectReason ?? "unclassified"})"));
+                return body.ToImmutable();
             }
             var width = b.Convert(b.Constant(Int, cls.Width), new PrimitiveType(Primitive.Int128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32);
             var nullImages = SlotWindow.TokenImageOffsetsOf(based).ToImmutableArray();
             var seeds = nullImages.IsEmpty ? b.Default(NullImageSpan) : (EmitExpr)b.SpanInit(Int, [.. nullImages.Select(o => (EmitExpr)b.Constant(Int, o))]);
-            w.Node(b.Commented(InterProgramDoors.StorePointerField(w, tree, addr, b.Call(RuntimeRefs.CobolPtr.Allocate, null, width, fill, Out(), seeds)),
+            body.Add(b.Commented(InterProgramDoors.StorePointerField(tree, addr, b.Call(RuntimeRefs.CobolPtr.Allocate, null, width, fill, Out(), seeds)),
                 "ALLOCATE based-item (ISO §2023:14.9.3.4 GR3/GR4b/GR9)"));
             if (s.Returning is { } returning)
-                foreach (var store in InterProgramDoors.Write(w, tree, returning, InterProgramDoors.PointerField(tree, addr))) w.Node(store);   // GR4a: the RETURNING pointer also receives the address
-            StorageNotAvail(notAvail);   // GR5c: data-name-2 and the based address already hold NULL
-            return;
+                body.AddRange(InterProgramDoors.Write(tree, returning, InterProgramDoors.PointerField(tree, addr)));   // GR4a: the RETURNING pointer also receives the address
+            body.AddRange(StorageNotAvail(notAvail));   // GR5c: data-name-2 and the based address already hold NULL
+            return body.ToImmutable();
         }
         NumX x = num.LandedAmount(num.Render(s.Chars!, ReceiverContext.None));   // an SDIDI keeps its own exponent: GR1 rounds its FRACTION up, GR5 answers its magnitude
         var allocated = x.Real ? b.Call(RuntimeRefs.CobolPtr.AllocateReal, null, x.Node, fill, Out())
             : x.Dec ? b.Call(RuntimeRefs.CobolPtr.AllocateDec, null, x.Node, fill, Out())
             : b.Call(RuntimeRefs.CobolPtr.Allocate, null, NumValue.Widened(b, NumericRenderer.AlignRoundedUpNode(x))
                 ?? throw new InvalidOperationException("internal: an ALLOCATE size has no Int128 widening"), fill, Out(), b.Default(NullImageSpan));
-        foreach (var store in InterProgramDoors.Write(w, tree, s.Returning!, allocated)) w.Node(store);
-        StorageNotAvail(notAvail);
+        body.AddRange(InterProgramDoors.Write(tree, s.Returning!, allocated));
+        body.AddRange(StorageNotAvail(notAvail));
+        return body.ToImmutable();
     }
 
     /// <summary>The <c>ReadOnlySpan&lt;int&gt;</c> of pointer-member positions <c>CobolPtr.Allocate</c> seeds with the NULL image.</summary>
@@ -271,16 +271,15 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
 
     /// <summary>The GR5c raise: storage not available, the nonfatal EC-STORAGE-NOT-AVAIL, raised only when its checking is enabled (§2023:14.6.13.1.4: an unchecked nonfatal
     /// condition is not raised). GR5a and b need nothing here: the runtime already returned NULL into every address the statement assigns.</summary>
-    private void StorageNotAvail(Local notAvail)
+    private ImmutableArray<EmitStmt> StorageNotAvail(Local notAvail)
     {
-        if (!Checking("EC-STORAGE-NOT-AVAIL")) return;
+        if (!Checking("EC-STORAGE-NOT-AVAIL")) return [];
         var b = B;
-        ctx.Writer.Node(b.If(b.Load(b.LocalAt(notAvail)), b.Block(Raise("EC-STORAGE-NOT-AVAIL", "§2023:14.9.3.4 GR5c — set to exist (nonfatal)"))));
+        return [b.If(b.Load(b.LocalAt(notAvail)), b.Block(Raise("EC-STORAGE-NOT-AVAIL", "§2023:14.9.3.4 GR5c — set to exist (nonfatal)")))];
     }
 
     /// <summary>The statements of <see cref="EcEmitter.RaiseCondition"/> for <paramref name="ecName"/>, to stand inside the raise site's own test.</summary>
-    private ImmutableArray<EmitStmt> Raise(string ecName, string why, Func<EmitExpr>? detail = null) =>
-        StatementDoor.Capture(ctx.Writer, B, () => ec.RaiseCondition(ecName, why, detail));
+    private ImmutableArray<EmitStmt> Raise(string ecName, string why, Func<EmitExpr>? detail = null) => ec.RaiseCondition(ecName, why, detail);
 
     /// <summary>The shared §2023:14.6.2.3.2 background resolver, held once rather than constructed per ALLOCATE: it caches the section-root sets it may need.</summary>
     private readonly InitialStateBackground _background = new(ctx);
@@ -288,22 +287,23 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <summary>FREE (§2023:14.9.15.4 GR1, GR2: per operand, left to right): <c>CobolPtr.Free</c> runs the three-way of GR1 and stores the pointer back; the nonfatal
     /// EC-STORAGE-NOT-ALLOC (GR1c) is raised only when its checking is enabled (§2023:14.6.13.1.4: an unchecked nonfatal condition is not raised), and then the selection runs: a
     /// nonfatal condition with no handler, RESUME NEXT or a completed declarative continues (§2023:14.6.13.1.4 3), 4)).</summary>
-    public void EmitFree(BoundFree s)
+    public ImmutableArray<EmitStmt> EmitFree(BoundFree s)
     {
         var tree = Tree;
         var b = tree.Builder;
-        var w = ctx.Writer;
         using var family = b.Family(EmitFamily.PointersAndAllocation);
         bool checkNotAlloc = Checking("EC-STORAGE-NOT-ALLOC");
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var op in s.Operands)
         {
             var notAlloc = b.NewLocal($"__notAlloc{ctx.Names.NextPtr()}", Bool);
-            w.Node(b.LocalDecl(notAlloc));
+            body.Add(b.LocalDecl(notAlloc));
             var freed = b.Call(RuntimeRefs.CobolPtr.Free, null, InterProgramDoors.Read(tree, op), b.AddressOf(b.LocalAt(notAlloc), EmitRefKind.Out));
-            foreach (var store in InterProgramDoors.Write(w, tree, op, freed)) w.Node(store);
+            body.AddRange(InterProgramDoors.Write(tree, op, freed));
             if (checkNotAlloc)
-                w.Node(b.If(b.Load(b.LocalAt(notAlloc)), b.Block(Raise("EC-STORAGE-NOT-ALLOC", "§2023:14.9.15.4 GR1c — nonfatal (§2023:14.6.13.1.1)"))));
+                body.Add(b.If(b.Load(b.LocalAt(notAlloc)), b.Block(Raise("EC-STORAGE-NOT-ALLOC", "§2023:14.9.15.4 GR1c — nonfatal (§2023:14.6.13.1.1)"))));
         }
+        return body.ToImmutable();
     }
 
     // ── SET Formats 9 and 8: a pointer to a unit located by name ────────────────────────────────
@@ -314,25 +314,26 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// condition is FATAL (Table 13): with checking enabled it is raised (<see cref="EcEmitter.RaiseCondition"/>, its detail the miss's reason as the CALL arm gives it), and
     /// unless a declarative or WHEN phrase RESUMEs the run unit terminates abnormally (§2023:14.6.13.1.3 5), 7)). With checking off §2023:14.6.13.1.3 8) leaves continuation to
     /// the implementor; this one continues with the NULL value.</summary>
-    public void EmitSetEntry(BoundSetEntry s)
+    public ImmutableArray<EmitStmt> EmitSetEntry(BoundSetEntry s)
     {
         var tree = Tree;
         var b = tree.Builder;
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         using var family = b.Family(EmitFamily.PointersAndAllocation);
         int id = ctx.Names.NextPtr();
         var name = b.NewLocal($"__ppNm{id}", Text);
         var notFound = b.NewLocal($"__ppNf{id}", Bool);
         var located = b.NewLocal($"__ppE{id}", RuntimeRefs.Types.ProgramPointer);
-        w.Node(b.LocalDecl(name, UnitName(s.NameLiteral, s.NamePlace)));
-        w.Node(b.LocalDecl(notFound));
-        w.Node(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.EntryOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
+        body.Add(b.LocalDecl(name, UnitName(s.NameLiteral, s.NamePlace)));
+        body.Add(b.LocalDecl(notFound));
+        body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.EntryOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
             "SET … TO ENTRY (ISO §2023:8.4.3.13.4 GR1/GR4)"));
         foreach (var t in s.Targets)
-            foreach (var store in InterProgramDoors.Write(w, tree, t, b.Load(b.LocalAt(located)))) w.Node(store);
+            body.AddRange(InterProgramDoors.Write(tree, t, b.Load(b.LocalAt(located))));
         if (Checking("EC-PROGRAM-NOT-FOUND"))
-            w.Node(b.If(b.Load(b.LocalAt(notFound)), b.Block(Raise("EC-PROGRAM-NOT-FOUND", "§2023:8.4.3.13.4 GR4 — set to exist",
+            body.Add(b.If(b.Load(b.LocalAt(notFound)), b.Block(Raise("EC-PROGRAM-NOT-FOUND", "§2023:8.4.3.13.4 GR4 — set to exist",
                 () => b.Call(RuntimeRefs.ProgramRegistry.AddressNotLocated, null, b.Load(b.LocalAt(name)), b.Constant(Bool, false))))));
+        return body.ToImmutable();
     }
 
     /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> (§2023:14.9.39.2 Format 8 with the address-identifier of
@@ -346,35 +347,36 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// the receivers' prototype has a compile-time signature (<see cref="BoundSetFunctionAddress.ExpectedFormals"/> nonnegative): a §2023:12.3.8.4 GR11c external-repository
     /// prototype has none for "the same signature" to name.</item>
     /// </list></summary>
-    public void EmitSetFunctionAddress(BoundSetFunctionAddress s)
+    public ImmutableArray<EmitStmt> EmitSetFunctionAddress(BoundSetFunctionAddress s)
     {
         var tree = Tree;
         var b = tree.Builder;
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         using var family = b.Family(EmitFamily.PointersAndAllocation);
         int id = ctx.Names.NextPtr();
         var name = b.NewLocal($"__fpNm{id}", Text);
         var notFound = b.NewLocal($"__fpNf{id}", Bool);
         var located = b.NewLocal($"__fpA{id}", RuntimeRefs.Types.FunctionPointer);
-        w.Node(b.LocalDecl(name, UnitName(s.NameLiteral, s.NamePlace)));
-        w.Node(b.LocalDecl(notFound));
-        w.Node(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.FunctionAddressOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
+        body.Add(b.LocalDecl(name, UnitName(s.NameLiteral, s.NamePlace)));
+        body.Add(b.LocalDecl(notFound));
+        body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.FunctionAddressOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
             "ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)"));
-        ImmutableArray<EmitStmt> Stores() => [.. s.Targets.SelectMany(t => InterProgramDoors.Write(w, tree, t, b.Load(b.LocalAt(located))))];
+        ImmutableArray<EmitStmt> Stores() => [.. s.Targets.SelectMany(t => InterProgramDoors.Write(tree, t, b.Load(b.LocalAt(located))))];
         if (s.ExpectedFormals >= 0)
         {
             var bad = b.NewLocal($"__fpBad{id}", Bool);
             var matches = b.Call(RuntimeRefs.ProgramRegistry.FunctionSignatureMatches, null, b.Load(b.LocalAt(located)), b.Constant(Int, s.ExpectedFormals));
-            w.Node(b.Commented(b.LocalDecl(bad, b.Unary(UnaryOp.Not, matches)), "§2023:14.9.39.4 GR14 / §2023:13.18.60.4 GR26"));
+            body.Add(b.Commented(b.LocalDecl(bad, b.Unary(UnaryOp.Not, matches)), "§2023:14.9.39.4 GR14 / §2023:13.18.60.4 GR26"));
             var stores = b.Block(Stores());
-            w.Node(Checking("EC-FUNCTION-PTR-INVALID")
+            body.Add(Checking("EC-FUNCTION-PTR-INVALID")
                 ? b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(bad))), stores, b.Block(Raise("EC-FUNCTION-PTR-INVALID", "§2023:14.9.39.4 GR14 — set to exist (fatal)")))
                 : b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(bad))), stores));
         }
         else
-            foreach (var store in Stores()) w.Node(store);
+            body.AddRange(Stores());
         if (Checking("EC-FUNCTION-NOT-FOUND"))
-            w.Node(b.If(b.Load(b.LocalAt(notFound)), b.Block(Raise("EC-FUNCTION-NOT-FOUND", "§2023:8.4.3.12.4 GR4 — set to exist (fatal)",
+            body.Add(b.If(b.Load(b.LocalAt(notFound)), b.Block(Raise("EC-FUNCTION-NOT-FOUND", "§2023:8.4.3.12.4 GR4 — set to exist (fatal)",
                 () => b.Call(RuntimeRefs.ProgramRegistry.AddressNotLocated, null, b.Load(b.LocalAt(name)), b.Constant(Bool, true))))));
+        return body.ToImmutable();
     }
 }

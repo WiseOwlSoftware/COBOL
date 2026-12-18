@@ -138,24 +138,23 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
     /// statement's file, with or without checking (§2023:14.9.49.4 GR4, GR6 a)-e)): the file-name tier when the element names
     /// the file (a containing element's GLOBAL file) and the open-mode tier by the file's open mode
     /// (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>).</summary>
-    public void EmitStatement(BoundCommitRollback n)
+    public ImmutableArray<EmitStmt> EmitStatement(BoundCommitRollback n)
     {
-        var w = ctx.Writer;
         var tree = ctx.Tree!;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.MessagingAndTransactions);
         string verb = n.IsCommit ? "COMMIT" : "ROLLBACK";
         var refused = b.NewLocal($"__refused{ctx.Names.NextEc()}", Str);
         EmitExpr Refused() => b.Load(b.LocalAt(refused));
-        w.Node(b.Commented(b.LocalDecl(refused, b.Call(n.IsCommit ? RuntimeRefs.CobolFile.Commit : RuntimeRefs.CobolFile.Rollback, null)),
-            EditionInfo.Designated(n.IsCommit ? "§2023:14.9.7" : "§2023:14.9.36")));
+        var declaration = b.Commented(b.LocalDecl(refused, b.Call(n.IsCommit ? RuntimeRefs.CobolFile.Commit : RuntimeRefs.CobolFile.Rollback, null)),
+            EditionInfo.Designated(n.IsCommit ? "§2023:14.9.7" : "§2023:14.9.36"));
         // The arms test the refused file against each file of the element's clause, then each foreign file this element can name; the last arm is the unnamed foreign one.
         var arms = ImmutableArray.CreateBuilder<(EmitExpr Test, ImmutableArray<EmitStmt> Body)>();
         foreach (var file in n.Files)
         {
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
-            body.AddRange(StatementDoor.Capture(w, b, () => seqIo.EmitUseHook(file, verb)));   // item 8's ROLLBACK is the hook's (SequentialIoEmitter.Item8Applies)
+            body.AddRange(seqIo.EmitUseHook(file, verb, out _));   // item 8's ROLLBACK is the hook's (SequentialIoEmitter.Item8Applies)
             arms.Add((UseTierEmitter.Equal(b, Refused(), UseTierEmitter.FileKey(b, file, tree.Self)), body.ToImmutable()));
         }
         // Another element's file: its own element stored the status (TransactionControl.Refused). The condition is
@@ -167,8 +166,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         ImmutableArray<EmitStmt> Foreign(FileModel? named)
         {
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
-            EmitExpr? noHandler = null;
-            body.AddRange(StatementDoor.Capture(w, b, () => noHandler = seqIo.EmitForeignFileIoCheck(Refused(), named)));
+            body.AddRange(seqIo.EmitForeignFileIoCheck(Refused(), out var noHandler, named));
             EmitStmt terminate = b.Do(b.Call(RuntimeRefs.CobolFile.TerminateOnRefusalWithoutStatusItem, null, Refused(), b.Constant(Str, verb)));
             body.Add(noHandler is null ? terminate : b.If(noHandler, b.Block(terminate)));
             return body.ToImmutable();
@@ -183,6 +181,6 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         var tail = b.Block(unnamed);
         for (int i = arms.Count - 1; i >= 0; i--)
             tail = b.Block(b.If(arms[i].Test, b.Block(arms[i].Body), tail));
-        w.Node(b.If(b.IsNull(Refused(), negated: true), tail));
+        return [declaration, b.If(b.IsNull(Refused(), negated: true), tail)];
     }
 }

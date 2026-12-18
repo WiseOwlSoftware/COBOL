@@ -181,18 +181,17 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     // ── Verb emission (ISO §2023:14.9.21 / §2023:14.9.16 / §2023:14.9.46) ───────────────────────────────────────────────────
 
     /// <summary>INITIATE: one engine call per report, in written order (§2023:14.9.21.4 GR5).</summary>
-    public void EmitInitiate(BoundInitiate s)
+    public ImmutableArray<EmitStmt> EmitInitiate(BoundInitiate s)
     {
         var b = Builder;
         using var family = b.Family(EmitFamily.ReportWriter);
-        foreach (var r in s.Reports)
-            ctx.Writer.Node(b.Do(b.Call(RuntimeRefs.CobolReport.Initiate, Engine(r))));
+        return [.. s.Reports.Select(r => (EmitStmt)b.Do(b.Call(RuntimeRefs.CobolReport.Initiate, Engine(r))))];
     }
 
     /// <summary>GENERATE: detail reporting names the detail group and prints it; summary reporting (the report-name form,
     /// §2023:14.9.16.4 GR2) prints no detail, and names only the detail it subtotals for and processes unprinted
     /// (<see cref="BoundGenerate.SummaryDetail"/>).</summary>
-    public void EmitGenerate(BoundGenerate s)
+    public ImmutableArray<EmitStmt> EmitGenerate(BoundGenerate s)
     {
         var b = Builder;
         using var family = b.Family(EmitFamily.ReportWriter);
@@ -200,21 +199,20 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
         {
             // A GENERATE-able detail always has a data-name (§2023:13.16.3 SR7) — unreachable unless the binder let
             // an unnamed group through; loud, never a silent wrong-group generate (§1.4).
-            ctx.Writer.Node(LoudStmt(b, $"GENERATE of an unnamed detail group of report {s.Report.Name}"));
-            return;
+            return [LoudStmt(b, $"GENERATE of an unnamed detail group of report {s.Report.Name}")];
         }
         var selector = SelectorArgument(b, s.Report);
         var name = s.Detail is { } d ? b.Constant(SelectorText, d.Name!) : b.Constant(SelectorText, s.SummaryDetail is { } sd ? sd.Name! : null);
         var call = s.Detail is not null ? RuntimeRefs.CobolReport.Generate : RuntimeRefs.CobolReport.GenerateSummary;
-        EmitPresenting(b, () => [b.Do(b.Call(call, Engine(s.Report), name, selector))]);
+        return EmitPresenting(() => [b.Do(b.Call(call, Engine(s.Report), name, selector))]);
     }
 
     /// <summary>TERMINATE: one engine call per report, in written order (§2023:14.9.46.4 GR4).</summary>
-    public void EmitTerminate(BoundTerminate s)
+    public ImmutableArray<EmitStmt> EmitTerminate(BoundTerminate s)
     {
         var b = Builder;
         using var family = b.Family(EmitFamily.ReportWriter);
-        EmitPresenting(b, () => [.. s.Reports.Select(r => (EmitStmt)b.Do(b.Call(RuntimeRefs.CobolReport.Terminate, Engine(r), SelectorArgument(b, r))))]);
+        return EmitPresenting(() => [.. s.Reports.Select(r => (EmitStmt)b.Do(b.Call(RuntimeRefs.CobolReport.Terminate, Engine(r), SelectorArgument(b, r))))]);
     }
 
     private static readonly PrimitiveType SelectorText = new(Primitive.String);
@@ -225,14 +223,13 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     /// (<see cref="EcState.SizeCheckRows"/>), which the compose reads back as the <see cref="SizeChecks"/> it passes to every
     /// checked operator (<c>ExceptionState.SizeChecksEnabled</c>) and, for EC-SIZE-TRUNCATION, as the raising final
     /// transfer's selector. The compile-time question is <see cref="EcState.EnabledChecks"/>, asked once here. The scope is
-    /// the ONE save/set/restore every statement guard opens (<see cref="EcEmitter.OpenGateScope(IReadOnlyList{string})"/>), so a USE BEFORE
+    /// the ONE save/set/restore every statement guard opens (<see cref="EcEmitter.GateScope"/>), so a USE BEFORE
     /// REPORTING procedure the engine runs between two groups starts from its own baseline and the flags stand again for
     /// the next compose. A statement whose line enables none of them emits the bare call.</summary>
-    private void EmitPresenting(EmitBuilder b, Func<ImmutableArray<EmitStmt>> calls)
+    private ImmutableArray<EmitStmt> EmitPresenting(Func<ImmutableArray<EmitStmt>> calls)
     {
         var enabled = ecState.EnabledChecks;
-        using (enabled == SizeChecks.None ? default : ec.OpenGateScope([.. EcState.SizeCheckRows.Where(row => (enabled & row.Bit) != 0).Select(row => row.Flag)]))
-            foreach (var statement in calls()) ctx.Writer.Node(statement);
+        return enabled == SizeChecks.None ? calls() : ec.GateScope([.. EcState.SizeCheckRows.Where(row => (enabled & row.Bit) != 0).Select(row => row.Flag)], calls);
     }
 
     /// <summary>SUPPRESS PRINTING (§2023:14.9.45): name the group of the enclosing USE BEFORE REPORTING procedure
@@ -241,11 +238,11 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     /// — printing, page advance, NEXT GROUP and LINE-COUNTER changes, but NOT the end-of-group sum reset.
     /// The argument is the group's ordinal in its report description: the <c>ReportGroup.Index</c> that
     /// <c>ReportSectionEmitter.EmitReportConstruction</c>'s AddGroup order assigns and the §2023:14.9.49.4 GR3 selector switches on.</summary>
-    public void EmitSuppress(BoundSuppress s)
+    public ImmutableArray<EmitStmt> EmitSuppress(BoundSuppress s)
     {
         var b = Builder;
         using var family = b.Family(EmitFamily.ReportWriter);
-        ctx.Writer.Node(b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SuppressPrinting, Engine(s.Report), b.Constant(SelectorInt, s.Report.Groups.IndexOf(s.Group)))),
-            $"§2023:14.9.45.4 GR1 — {s.Group.Name ?? "(unnamed group)"}"));
+        return [b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SuppressPrinting, Engine(s.Report), b.Constant(SelectorInt, s.Report.Groups.IndexOf(s.Group)))),
+            $"§2023:14.9.45.4 GR1 — {s.Group.Name ?? "(unnamed group)"}")];
     }
 }

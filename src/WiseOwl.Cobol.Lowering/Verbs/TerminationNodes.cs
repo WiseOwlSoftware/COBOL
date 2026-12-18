@@ -146,7 +146,8 @@ internal static class TerminationNodes
         return test;
     }
 
-    private static EmitExpr AsCalled(EmitBuilder b, TreeEmission tree) =>
+    /// <summary>The program class's <c>__asCalled</c> flag: true during a CALL activation (the one read of it the termination statements and their text forms share).</summary>
+    internal static EmitExpr AsCalled(EmitBuilder b, TreeEmission tree) =>
         b.Load(b.FieldAt(b.Load(b.ThisAt(tree.Self)), new FieldRef(tree.Self, DispatchState.AsCalledField, Bool, false)));
 
     /// <summary>A named RAISING condition staged for the activator (§2023:14.9.18.4 GR1b; <c>CallEmitter.EmitRaisingStage</c>'s named arm), with the §2023:15.32.3 RV2 statement

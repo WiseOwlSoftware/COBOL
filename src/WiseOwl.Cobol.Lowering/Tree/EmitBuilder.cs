@@ -274,8 +274,18 @@ public sealed class EmitBuilder
     /// <summary>A closure environment around <paramref name="scope"/>.</summary>
     public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope, ImmutableArray<CapturedParameter> parameters = default) =>
         new(id, fields, capturesThis, scope) { Parameters = parameters.IsDefault ? [] : parameters, Origin = Current };
-    /// <summary>A recording of an unconverted emitter's writer calls (the hatch). Made by the recorder, never by a converted member.</summary>
-    public UnconvertedStatements Unconverted(ImmutableArray<RecordedOperation> recording, string site) => new(recording, site) { Origin = Current };
+    /// <summary>⛔ UNCONVERTED TEXT AS A STATEMENT (the migration hatch's statement door, the sibling of <see cref="Text"/>): one line of C# statement text a producer that is
+    /// not converted yet still renders, its holes (<see cref="EmitHole"/>) resolved, as the <see cref="UnconvertedStatements"/> the C# printer replays and the IL printer refuses.
+    /// A lowering places it among its returned statements where the text stood. Each call is a raw-text site the analyzer refuses in a Converted family's members (WOCA0006),
+    /// and the door dies with the hatch at the switchover.</summary>
+    public UnconvertedStatements TextStatement(string line, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    {
+        EmitHole.Check(line);
+        var operation = EmitHole.Has(line)
+            ? new RecordedOperation(RecordedKind.Line, EmitHole.Resolve(line, out var holes), Holes: holes)
+            : new RecordedOperation(RecordedKind.Line, line);
+        return new UnconvertedStatements([operation], SiteName.Of(file, member)) { Origin = EmitFamily.Unconverted };
+    }
 
     /// <summary>Attach a comment to a statement: a copy of the same kind.</summary>
     public EmitStmt Commented(EmitStmt statement, string text, CommentPlacement placement = CommentPlacement.EndOfLine) =>

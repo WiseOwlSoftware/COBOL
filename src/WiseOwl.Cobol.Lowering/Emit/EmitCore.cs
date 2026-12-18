@@ -10,14 +10,14 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
 /// The shared spine the decomposed backend emitters/renderers cooperate over (DESIGN §17 §2.1): the
-/// output <see cref="Writer"/> and the bound DATA DIVISION model (<see cref="Data"/>), plus the derived
+/// bound DATA DIVISION model (<see cref="Data"/>), plus the derived
 /// SPECIAL-NAMES render config. IMMUTABLE since P7 Step 3 (renamed from <c>EmissionContext</c>, ending the
 /// legacy-tree name collision): the four mutable receiver fields (<c>TargetScale</c>/<c>TargetReal</c>/
 /// <c>TargetRounding</c>/<c>InSizeErrorContext</c>) and their manual set/reset discipline are DELETED — the
 /// receiver a numeric render is computed for now travels BY PARAMETER (<see cref="ReceiverContext"/>), killing
 /// the H1 staleness class by construction.
 /// </summary>
-internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAllocator names, GroupAtomTable atoms,
+internal sealed class EmitContext(DataBindResult data, NameAllocator names, GroupAtomTable atoms,
     Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope unitElement, TreeEmission? tree = null, string? unitType = null)
 {
     /// <summary>The name of the type the unit's static members (its numeric profiles) belong to: the program class a <see cref="Tree"/> stands in, the class or interface an OO unit emits into,
@@ -38,9 +38,6 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// <summary>⛔ THE BUILDER THE CODE NOW EMITTED WRITES NODES WITH: the unit's own (<see cref="Tree"/>), else one the context holds for a unit that lowers no tree,
     /// so a member that builds nodes never asks whether it may.</summary>
     public EmitBuilder NodeBuilder => Tree?.Builder ?? (_ownBuilder ??= new EmitBuilder());
-
-    /// <summary>The C# output writer.</summary>
-    public CodeWriter Writer { get; } = writer;
 
     /// <summary>The COMPILATION-scoped WHEN-COMPILED stamp (§2023:15.99.3 RV2) — captured ONCE per
     /// <see cref="ProgramEmitter"/> (one compilation of one run unit), so every unit of the run unit — the
@@ -107,32 +104,11 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// every execution of the statement that names it.</summary>
     public GroupAtomTable Atoms { get; } = atoms;
 
-    /// <summary>⛔ ONE EVALUATION, N STORES — the emitter half of every "… is stored in each data item referenced
-    /// by identifier-N <b>in the order specified</b>" rule. ISO §2023:14.9.39.4 GR12 / GR14 / GR16 /
-    /// GR18 each state it for a SET format: the address is "identified" once and then stored into every receiver,
-    /// with only the RECEIVER's item identification repeated ("done immediately before the value of that data
-    /// item is changed"). Declaring the sender's value in a local is what makes the emitted code say that;
-    /// pasting the sender's expression text into N stores says the opposite, and a receiver that aliases the
-    /// sender then poisons every store after it.
-    /// <para>Returns the expression unchanged when there is at most one receiver — the text is emitted once
-    /// anyway, so the local would be pure noise. The arithmetic family's <c>ArithmeticEmitter.Snapshot</c> is
-    /// the same rule for a §2023:14.7.7 GR4 intermediate, and <c>Binding.Procedure.SendingValueTemp</c> is the same
-    /// rule for §2023:14.9.25.4 GR1's intermediate result item, which needs a COBOL description rather than a C#
-    /// local because a MOVE's receivers each CONVERT from it.</para></summary>
-    /// <param name="expr">The sender's C# expression. It must be a well-typed initializer (never the bare
-    /// <c>null</c> literal — a <c>TO NULL</c> sender is a constant and needs no local).</param>
-    /// <param name="receivers">How many receiving operands will read it.</param>
-    /// <param name="stem">The generated local's name stem, so the emitted C# reads as the statement it came from.</param>
-    public string SendOnce(string expr, int receivers, string stem)
-    {
-        if (receivers <= 1) return expr;
-        string tmp = SendOnceName(stem);
-        Writer.Line($"var {tmp} = {expr};   // ONE evaluation of the sending operand (ISO §2023:14.9.39.4 GR16)");
-        return tmp;
-    }
-
-    /// <summary>The name of the local that carries a sender evaluated once: <c>__</c>, <paramref name="stem"/> and the unit's next store-temporary number. The one spelling of it
-    /// for the text (<see cref="SendOnce"/>) and the tree (<c>SetNodes</c>).</summary>
+    /// <summary>⛔ ONE EVALUATION, N STORES — the name of the local that carries a sender evaluated once (<c>__</c>, <paramref name="stem"/> and the unit's next
+    /// store-temporary number), the emitter half of every "… is stored in each data item referenced by identifier-N <b>in the order specified</b>" rule. ISO §2023:14.9.39.4
+    /// GR12 / GR14 / GR16 / GR18 each state it for a SET format: the address is "identified" once and then stored into every receiver, with only the RECEIVER's item
+    /// identification repeated. The SET lowerings (<c>SetNodes</c>, <c>PtrEmitter</c>, <c>OoStatements</c>) declare the sender's value in a local of this name when a
+    /// statement has more than one receiver. The arithmetic family's <c>ArithmeticEmitter.Snapshot</c> is the same rule for a §2023:14.7.7 GR4 intermediate.</summary>
     public string SendOnceName(string stem) => $"__{stem}{Names.NextStoreTmp()}";
 
     /// <summary>⛔ THE COMPILATION'S DISPLAY OVER-PUNCH CONVENTION (kb/Work PB803;

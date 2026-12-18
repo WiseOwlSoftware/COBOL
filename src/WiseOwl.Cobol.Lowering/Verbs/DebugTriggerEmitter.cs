@@ -87,19 +87,20 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// <summary>The loop-phase fires a PERFORM emitter takes, with the PERFORM statement's source line (DEBUG-LINE).</summary>
     internal sealed record LoopFires(IReadOnlyList<DebugFire> Fires, int Line);
 
-    /// <summary>Emit one triggering statement: the fires before it, the statement through <paramref name="emitInner"/> (which returns whether it
-    /// transfers control out of the paragraph case), the fires after it. Returns what <paramref name="emitInner"/> returned.</summary>
-    public bool Emit(BoundDebugTriggered n, Func<BoundStatement, bool> emitInner)
+    /// <summary>Lower one triggering statement: the fires before it, the statement through <paramref name="emitInner"/> (whose result says whether it
+    /// transfers control out of the paragraph case), the fires after it. Transfers when <paramref name="emitInner"/>'s statement does.</summary>
+    public Lowered Emit(BoundDebugTriggered n, Func<BoundStatement, Lowered> emitInner)
     {
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var (savedIo, savedAction, savedLoop, savedPhrases, savedLine, savedStored) = (_beforeIo, _afterAction, _loop, _phrases, _line, _stored);
         var savedIdentified = _identified;
         _line = n.SourceLine;
         _identified = n.Identifications.ToDictionary<DebugIdentification, Place>(i => i.Written, (IEqualityComparer<Place>)ReferenceEqualityComparer.Instance!);
         // The references the fires describe are identified once, before anything of the statement runs (the binder's step, rendered).
-        if (n.Identify is { } identify) PlaceIdentification.Declare(ctx, EmitFamily.Debugging, identify);
+        if (n.Identify is { } identify) body.AddRange(PlaceIdentification.Declare(ctx, EmitFamily.Debugging, identify));
         var fires = n.Fires;
         var phraseIndices = fires.Where(f => f.Phrases is not null).SelectMany(f => f.Phrases!).Distinct().Order().ToList();
-        var (flags, stored) = DeclareFlags(fires, phraseIndices);
+        var (flags, stored) = DeclareFlags(fires, phraseIndices, body);
         _phrases = phraseIndices.Count > 0 ? flags : null;
         _stored = stored;
         if (stored.Count > 0) flags = flags.WithStored(stored);
@@ -112,17 +113,18 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         if (owes) _owedAfter.Push((after, n.SourceLine, flags));
         try
         {
-            foreach (var fire in Of(fires, DebugWhen.Before)) EmitFire(fire, n.SourceLine, flags);
-            bool terminated = emitInner(n.Inner);
+            foreach (var fire in Of(fires, DebugWhen.Before)) body.Add(Fire(fire, n.SourceLine, flags));
+            var inner = emitInner(n.Inner);
+            body.AddRange(inner.Statements);
             if (_beforeIo.Count > 0 || _afterAction.Count > 0 || _loop is not null || _phrases is not null)
                 throw new InvalidOperationException(
                     $"the debug fires of a statement at line {n.SourceLine} were never landed by its verb's emitter "
                     + $"(BeforeIo {_beforeIo.Count}, AfterAction {_afterAction.Count}, loop phases {_loop?.Fires.Count ?? 0}, "
                     + $"phrase flags {_phrases is not null}); "
                     + $"{n.Inner.GetType().Name} has no emission point for them (docs/CONTROL_FLOW_DESIGN.md D20)");
-            if (!terminated)
-                foreach (var fire in after) EmitFire(fire, n.SourceLine, flags);
-            return terminated;
+            if (!inner.Transfers)
+                foreach (var fire in after) body.Add(Fire(fire, n.SourceLine, flags));
+            return new Lowered(body.ToImmutable(), inner.Transfers);
         }
         finally
         {
@@ -132,10 +134,10 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         }
     }
 
-    /// <summary>Declares the flags the statement's fires read (before the statement, where the text declared them): a local per phrase the fires wait on, and for each fire of the item
+    /// <summary>Declares the flags the statement's fires read (before the statement, into <paramref name="body"/>): a local per phrase the fires wait on, and for each fire of the item
     /// alone the pair of "stored" and "an earlier store succeeded" (each owns a flag, true unless the verb's emitter finds its store skipped: <see cref="StoreFlagFor"/>, so a verb with
     /// no such path needs no cooperation).</summary>
-    private (PhraseFlags Flags, Dictionary<DebugFire, StoreFlag> Stored) DeclareFlags(IReadOnlyList<DebugFire> fires, List<int> phraseIndices)
+    private (PhraseFlags Flags, Dictionary<DebugFire, StoreFlag> Stored) DeclareFlags(IReadOnlyList<DebugFire> fires, List<int> phraseIndices, ImmutableArray<EmitStmt>.Builder body)
     {
         var b = B;
         using var family = b.Family(EmitFamily.Debugging);
@@ -145,7 +147,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         {
             int id = ctx.Names.NextDebugPhrases();
             flags = new PhraseFlags(phraseIndices.ToDictionary(k => k, k => b.NewLocal($"__dbgPhrase{id}_{k}", boolean)));
-            foreach (var k in phraseIndices) ctx.Writer.Node(b.LocalDecl(flags.FlagOf(k)!, b.Constant(boolean, false)));
+            foreach (var k in phraseIndices) body.Add(b.LocalDecl(flags.FlagOf(k)!, b.Constant(boolean, false)));
         }
         var stored = new Dictionary<DebugFire, StoreFlag>(ReferenceEqualityComparer.Instance);
         foreach (var f in fires.Where(f => f.WhenStored))
@@ -155,26 +157,23 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         }
         foreach (var flag in stored.Values)
         {
-            ctx.Writer.Node(b.LocalDecl(flag.Stored, b.Constant(boolean, true)));
-            ctx.Writer.Node(b.LocalDecl(flag.Ok, b.Constant(boolean, false)));
+            body.Add(b.LocalDecl(flag.Stored, b.Constant(boolean, true)));
+            body.Add(b.LocalDecl(flag.Ok, b.Constant(boolean, false)));
         }
         return (flags, stored);
     }
 
-    /// <summary>Whether a transfer here owes any section (<see cref="LandBeforeTransfer"/> would write a statement): a converted transfer that owes none is built whole as
+    /// <summary>Whether a transfer here owes any section (<see cref="LandBeforeTransfer"/> would return a statement): a converted transfer that owes none is built whole as
     /// nodes, and one that owes some keeps its text (kb/Work PB6893).</summary>
     public bool OwesBeforeTransfer => _owedAfter.Any(owed => owed.Fires.Count > 0);
 
-    /// <summary>⛔ The statement emitter calls this immediately before it emits a statement that transfers control away
+    /// <summary>⛔ The statement emitter places these statements immediately before a statement that transfers control away
     /// (<see cref="IBoundTransfersControl"/>) from inside the statements now being emitted: a statement that triggers an after-statement
     /// debugging section and holds the transfer in one of its imperative phrases (<c>IF D = 1 GO TO P</c>, <c>ADD 1 TO E NOT ON SIZE ERROR
     /// GO TO P</c>) has finished its own action when the nested statement runs (rule 7: the nested statement is another statement), and
     /// the code after the transfer is never reached, so its section runs here, innermost statement first. A path that does not take the
     /// transfer reaches the statement's ordinary after-statement fires, so each path runs each section once.</summary>
-    public void LandBeforeTransfer()
-    {
-        foreach (var statement in OwedStatements()) ctx.Writer.Node(statement);
-    }
+    public ImmutableArray<EmitStmt> LandBeforeTransfer() => OwedStatements();
 
     /// <summary>The statement of each section owed, innermost statement first.</summary>
     public ImmutableArray<EmitStmt> OwedStatements() =>
@@ -194,11 +193,11 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// <summary>Emits the identification of <paramref name="written"/> again, into the locals a debugging section of the statement now being emitted
     /// reads, where an implicit statement of its own begins — the INITIALIZE of one identifier-1 (§2023:14.9.20.4 GR3: "the same as if a separate
     /// INITIALIZE statement had been written for each identifier-1 in the same order"), whose elementary stores are places of the expansion and never
-    /// the written reference <see cref="IdentifiedAtStore"/> keys on. Emits nothing when no section describes it.</summary>
-    public void IdentifyAgain(Place written)
+    /// the written reference <see cref="IdentifiedAtStore"/> keys on. Returns nothing when no section describes it.</summary>
+    public ImmutableArray<EmitStmt> IdentifyAgain(Place written)
     {
-        if (!_identified.TryGetValue(written, out var identification)) return;
-        PlaceIdentification.Declare(ctx, EmitFamily.Debugging, identification.Again);   // identifier-1 identified where its implicit statement begins (kb/Work PB5385)
+        if (!_identified.TryGetValue(written, out var identification)) return [];
+        return PlaceIdentification.Declare(ctx, EmitFamily.Debugging, identification.Again);   // identifier-1 identified where its implicit statement begins (kb/Work PB5385)
     }
 
     /// <summary>The flag that records whether the statement now being emitted stored into <paramref name="receiver"/>'s item, when a fire of the item alone
@@ -212,11 +211,11 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
 
     /// <summary>A WRITE or REWRITE emitter calls this immediately after its FROM phrase's implicit move and before the I-O
     /// (general rules 5 a and 6 a).</summary>
-    public void LandBeforeIo()
+    public ImmutableArray<EmitStmt> LandBeforeIo()
     {
         var fires = _beforeIo;
         _beforeIo = [];
-        foreach (var fire in fires) EmitFire(fire, _line, PhraseFlags.None);
+        return [.. fires.Select(fire => Fire(fire, _line, PhraseFlags.None))];
     }
 
     /// <summary>An EVALUATE or SEARCH emitter takes the phrase flags of the statement it emits, once, before it emits anything nested (a nested
@@ -236,10 +235,11 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// done (general rules 2 and 8 b: "immediately after execution of that statement", and the phrases are inside it, §1985:XIV.3.5.4 GR4; a RETURN's
     /// and RECEIVE's only on the path that delivered data; a READ's on that path, and on the one that delivered none through
     /// <see cref="LandFileNameAfterFailure"/>). While the phrases are emitted the fires are owed (<see cref="OweAfterAction"/>).</summary>
-    public void LandAfterAction()
+    public ImmutableArray<EmitStmt> LandAfterAction()
     {
-        LandAfterActionKeeping();
+        var landed = LandAfterActionKeeping();
         _afterAction = [];
+        return landed;
     }
 
     /// <summary>Held after-action fires are owed while the verb's phrases are emitted, as an enclosing statement's after-statement fires are: a
@@ -265,10 +265,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
 
     /// <summary>As <see cref="LandAfterAction"/>, but the fires stay held for the READ's other arm (<see cref="LandFileNameAfterFailure"/>), which
     /// lands the file-name section and then <see cref="DiscardAfterAction"/>s the rest.</summary>
-    public void LandAfterActionKeeping()
-    {
-        foreach (var fire in _afterAction) EmitFire(fire, _line, PhraseFlags.None);
-    }
+    public ImmutableArray<EmitStmt> LandAfterActionKeeping() => [.. _afterAction.Select(fire => Fire(fire, _line, PhraseFlags.None))];
 
     /// <summary>Whether a held after-action fire is a file-name section (rule 2): the only kind a READ that delivered no record runs.</summary>
     public bool HasFileNameAfterAction => _afterAction.Any(f => f.Target.Kind is DebugTargetKind.FileName);
@@ -277,24 +274,23 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// nothing else held for the statement. An INTO receiver's section does not run ("If identifier-1 is specified in a phrase that is not
     /// executed or evaluated, the associated debugging section is not executed", rule 5; no content changed, rule 6 c), and DEBUG-CONTENTS holds
     /// spaces, no record having been read (rules 23 c, 11). The fires stay held for <see cref="DiscardAfterAction"/>.</summary>
-    public void LandFileNameAfterFailure()
-    {
-        foreach (var fire in _afterAction.Where(f => f.Target.Kind is DebugTargetKind.FileName))
-            EmitFire(fire with { Contents = DebugContents.Spaces }, _line, PhraseFlags.None);
-    }
+    public ImmutableArray<EmitStmt> LandFileNameAfterFailure() =>
+        [.. _afterAction.Where(f => f.Target.Kind is DebugTargetKind.FileName).Select(fire => Fire(fire with { Contents = DebugContents.Spaces }, _line, PhraseFlags.None))];
 
     /// <summary>X3.23-1985 USE FOR DEBUGGING, §1985:XV.3.2.4 GR3 b: a debugging section whose subject is procedure-name-1 runs "Immediately after the execution of an ALTER statement which
     /// references procedure-name-1" - the paragraph subject, not a section that contains it (GR9: a qualifier is no reference). GR17: DEBUG-LINE identifies the ALTER statement, DEBUG-NAME is
     /// procedure-name-1 and DEBUG-CONTENTS "the applicable procedure-name associated with the TO phrase". GR7: once per statement for a name written twice, under the TO phrase last in
     /// effect.</summary>
-    public void EmitAlterTriggers(BoundAlter al)
+    public ImmutableArray<EmitStmt> EmitAlterTriggers(BoundAlter al)
     {
-        if (!ctx.Element.DebugActive) return;
+        if (!ctx.Element.DebugActive) return [];
         var b = B;
         using var family = b.Family(EmitFamily.Debugging);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var altered in al.Entries.GroupBy(e => e.AlteredPc))
             foreach (var subject in ctx.Element.DebugByPc[altered.Key].Where(s => !s.IsSection))
-                ctx.Writer.Node(GuardedRun(b, null, al.SourceLine, b.Constant(Str, subject.SubjectName), b.Constant(Str, altered.Last().NewName), subject.SectionStartPc, subject.SectionEndPc, []));
+                body.Add(GuardedRun(b, null, al.SourceLine, b.Constant(Str, subject.SubjectName), b.Constant(Str, altered.Last().NewName), subject.SectionStartPc, subject.SectionEndPc, []));
+        return body.ToImmutable();
     }
 
     /// <summary>The READ's last arm has landed what it owes: the held fires are done.</summary>
@@ -309,19 +305,13 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         return loop;
     }
 
-    /// <summary>Emit the fires of <paramref name="loop"/> that belong to <paramref name="when"/> at PERFORM level <paramref name="level"/>.</summary>
-    public void EmitLoopPhase(LoopFires? loop, DebugWhen when, int level)
-    {
-        if (loop is null) return;
-        foreach (var fire in loop.Fires)
-            if (fire.When == when && fire.Level == level) EmitFire(fire, loop.Line, PhraseFlags.None);
-    }
+    /// <summary>The fires of <paramref name="loop"/> that belong to <paramref name="when"/> at PERFORM level <paramref name="level"/>.</summary>
+    public ImmutableArray<EmitStmt> EmitLoopPhase(LoopFires? loop, DebugWhen when, int level) =>
+        loop is null ? [] : [.. loop.Fires.Where(fire => fire.When == when && fire.Level == level).Select(fire => Fire(fire, loop.Line, PhraseFlags.None))];
 
     /// <summary>Whether <paramref name="loop"/> has a fire for <paramref name="when"/> at <paramref name="level"/>.</summary>
     public static bool HasLoopPhase(LoopFires? loop, DebugWhen when, int level) =>
         loop is not null && loop.Fires.Any(f => f.When == when && f.Level == level);
-
-    private void EmitFire(DebugFire fire, int line, PhraseFlags flags) => ctx.Writer.Node(Fire(fire, line, flags));
 
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);

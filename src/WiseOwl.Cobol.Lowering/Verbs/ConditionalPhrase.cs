@@ -35,36 +35,35 @@ internal static class ConditionalPhrase
 
     /// <summary>⛔ THE PAIR AS NODES (the one an arithmetic statement's ON SIZE ERROR uses): <paramref name="phrase"/> under
     /// <paramref name="phraseCond"/>, then <paramref name="notPhrase"/> under <paramref name="not"/>, an <c>else</c> when the NOT test is the bare complement of the phrase test
-    /// and an <c>else if</c> otherwise. The imperative statements come from the statement sink, whatever family each still is (<see cref="StatementDoor"/>).</summary>
-    public static ImmutableArray<EmitStmt> Pair(CodeWriter w, EmitBuilder b, IStatementSink statements, EmitExpr phraseCond,
+    /// and an <c>else if</c> otherwise. The imperative statements are the ones the statement sink lowers.</summary>
+    public static ImmutableArray<EmitStmt> Pair(EmitBuilder b, IStatementSink statements, EmitExpr phraseCond,
         IReadOnlyList<BoundStatement>? phrase, IReadOnlyList<BoundStatement>? notPhrase, NotPhraseNodes not)
     {
-        if (phrase is null) return notPhrase is null ? [] : Not(w, b, statements, notPhrase, not);
-        var then = b.Block(Imperative(w, b, statements, phrase));
+        if (phrase is null) return notPhrase is null ? [] : Not(b, statements, notPhrase, not);
+        var then = b.Block(Imperative(statements, phrase));
         if (notPhrase is null) return [b.If(phraseCond, then)];
         if (not is { ComplementsPhrase: true, Gate: null })
-            return [b.If(phraseCond, then, b.Block(Imperative(w, b, statements, notPhrase)))];
+            return [b.If(phraseCond, then, b.Block(Imperative(statements, notPhrase)))];
         if (not.Test(b) is not { } test)
             throw new InvalidOperationException("a NOT phrase beside its conditional phrase needs a success test that is not the complement");
-        return [b.If(phraseCond, then, b.Block(b.If(test, b.Block(Imperative(w, b, statements, notPhrase)))))];
+        return [b.If(phraseCond, then, b.Block(b.If(test, b.Block(Imperative(statements, notPhrase)))))];
     }
 
     /// <summary>A NOT phrase alone as nodes: its body under its test, or bare when the test is empty, so a statement nothing can interrupt has no branch.</summary>
-    public static ImmutableArray<EmitStmt> Not(CodeWriter w, EmitBuilder b, IStatementSink statements, IReadOnlyList<BoundStatement> notPhrase, NotPhraseNodes not) =>
+    public static ImmutableArray<EmitStmt> Not(EmitBuilder b, IStatementSink statements, IReadOnlyList<BoundStatement> notPhrase, NotPhraseNodes not) =>
         not.Test(b) is not { } test
-            ? Imperative(w, b, statements, notPhrase)
-            : [b.If(test, b.Block(Imperative(w, b, statements, notPhrase)))];
+            ? Imperative(statements, notPhrase)
+            : [b.If(test, b.Block(Imperative(statements, notPhrase)))];
 
-    private static ImmutableArray<EmitStmt> Imperative(CodeWriter w, EmitBuilder b, IStatementSink statements, IReadOnlyList<BoundStatement> list) =>
-        StatementDoor.Capture(w, b, () => statements.EmitStatementList(list));
+    private static ImmutableArray<EmitStmt> Imperative(IStatementSink statements, IReadOnlyList<BoundStatement> list) => statements.EmitStatementList(list).Statements;
 
     /// <summary>⛔ THE PAIR AS NODES, for a statement whose NOT phrase runs exactly when its conditional phrase does not (STRING and UNSTRING ON OVERFLOW,
     /// <see cref="NotPhraseNodes.ComplementsPhrase"/> with no gate): <c>if (flag) { phrase } else { notPhrase }</c>, or <c>if (!flag) { notPhrase }</c> with no conditional phrase, none
-    /// when both are absent. The phrases' statements enter through <see cref="StatementDoor"/>, whatever their emitters still write. <paramref name="b"/> stands in a family scope.</summary>
-    public static ImmutableArray<EmitStmt> ComplementaryPair(EmitBuilder b, CodeWriter w, IStatementSink statements, EmitExpr flag,
+    /// when both are absent. The phrases' statements are the ones the statement sink lowers. <paramref name="b"/> stands in a family scope.</summary>
+    public static ImmutableArray<EmitStmt> ComplementaryPair(EmitBuilder b, IStatementSink statements, EmitExpr flag,
         IReadOnlyList<BoundStatement>? phrase, IReadOnlyList<BoundStatement>? notPhrase)
     {
-        Block? Body(IReadOnlyList<BoundStatement>? list) => list is null ? null : b.Block(StatementDoor.Capture(w, b, () => statements.EmitStatementList(list)));
+        Block? Body(IReadOnlyList<BoundStatement>? list) => list is null ? null : b.Block(statements.EmitStatementList(list).Statements);
         if (phrase is null) return Body(notPhrase) is { } onlyNot ? [b.If(b.Unary(UnaryOp.Not, flag), onlyNot)] : [];
         return [b.If(flag, Body(phrase)!, Body(notPhrase))];
     }

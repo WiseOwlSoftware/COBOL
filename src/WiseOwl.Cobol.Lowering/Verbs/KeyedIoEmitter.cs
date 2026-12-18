@@ -232,9 +232,9 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
 
     // ── READ (ISO §2023:14.9.30) ────────────────────────────────────────────────────────────────────────────────────
 
-    public void EmitRead(BoundKeyedRead rd)
+    public ImmutableArray<EmitStmt> EmitRead(BoundKeyedRead rd)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = rd.File;
@@ -254,11 +254,11 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // byte decode (the legacy proved byte-decoding COMP relative keys breaks; brief §2.1).
             if (Rrn(file) is not { } rrn)
             {
-                w.Node(LoudStmt(b, $"relative READ on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
-                debug.LandAfterAction();
-                return;
+                body.Add(LoudStmt(b, $"relative READ on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
+                body.AddRange(debug.LandAfterAction());
+                return body.ToImmutable();
             }
-            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
+            body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
         }
         // §2023:9.1.16 record-lock governance (Phase 4d): EVERY read is governed — 51 when another connector holds
         // the record's lock (unless IGNORING LOCK), else the WITH LOCK / AUTOMATIC lock is acquired. It lands
@@ -276,8 +276,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // A Format-2 random read has no next record to advance to and no ADVANCING phrase in its general
         // format (§2023:14.9.30.2), so it keeps the post-read adjustment.
         // `var st = Read(..., out var img)`: Roslyn lays the declared local out before the expression variable of its initializer.
-        w.Node(b.LocalDecl(st));
-        w.Node(b.LocalDecl(img));
+        body.Add(b.LocalDecl(st));
+        body.Add(b.LocalDecl(img));
         var (retryKind, retryAmount) = seqIo.Retry(b, rd.Locks.Retry);
         switch (rd.Kind)
         {
@@ -286,7 +286,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             {
                 var read = RuntimeRefs.CobolFile.ReadShared;
                 var types = read.Definition.ParameterTypes;
-                w.Node(b.Do(b.Store(b.LocalAt(st), b.Call(read, null, key, b.Constant(types[1], rd.Kind == ReadKind.Previous),
+                body.Add(b.Do(b.Store(b.LocalAt(st), b.Call(read, null, key, b.Constant(types[1], rd.Kind == ReadKind.Previous),
                     FileOperands.EnumArg(b, read, 2, FileOperands.Lock(rd.Locks.Lock)), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
                     FileOperands.EnumArg(b, read, 5, retryKind), retryAmount, b.AddressOf(b.LocalAt(img), EmitRefKind.Out)))));
                 break;
@@ -304,7 +304,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 var keyExtents = area is not null ? seqIo.Released.SentExtents(area) : null;
                 var read = RuntimeRefs.CobolFile.ReadKeyedShared;
                 var types = read.Definition.ParameterTypes;
-                w.Node(b.Do(b.Store(b.LocalAt(st), b.Call(read, null, key, b.Constant(types[1], ConnectorKeyIndex(file, rd.KeyIndex)), keyImage,
+                body.Add(b.Do(b.Store(b.LocalAt(st), b.Call(read, null, key, b.Constant(types[1], ConnectorKeyIndex(file, rd.KeyIndex)), keyImage,
                     FileOperands.EnumArg(b, read, 3, FileOperands.Lock(rd.Locks.Lock)), b.Constant(types[4], rd.Locks.IgnoringLock),
                     FileOperands.EnumArg(b, read, 5, retryKind), retryAmount, b.AddressOf(b.LocalAt(img), EmitRefKind.Out),
                     keyExtents ?? b.Constant(types[8], null)))));
@@ -312,7 +312,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             }
         }
         EmitExpr Status() => b.Load(b.LocalAt(st));
-        w.Node(b.If(IoStatusClass.Successful(b, Status()), b.Block(StatementDoor.Capture(w, b, () =>
+        body.Add(b.If(IoStatusClass.Successful(b, Status()), b.Block(Landing())));
+        ImmutableArray<EmitStmt> Landing()
         {
             // THE ONE record-landing protocol (ReadEmitter.EmitRecordLanding): the area store, then §2023:9.1.13.6
             // item 4 b)'s verdict on the landed record, held in the statement's own status local, which every later
@@ -321,13 +322,13 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // posture is for the denials that come BEFORE the landing (a '51', above), and ReadEmitter.EmitRead states
             // the exception. The success-only steps (the DEPENDING length, GR25's RELATIVE KEY store for a READ that
             // retrieves sequentially) follow the verdict.
-            bool judged = seqIo.Read.EmitRecordLanding(file, b.Load(b.LocalAt(img)), new ReadEmitter.ReadVerdict.StatusLocal(st));
+            var landing = seqIo.Read.EmitRecordLanding(file, b.Load(b.LocalAt(img)), new ReadEmitter.ReadVerdict.StatusLocal(st), out bool judged);
             bool sequentialRetrieval = rd.Kind != ReadKind.Random;
-            if (!judged) seqIo.Read.EmitSuccessfulLanding(file, sequentialRetrieval);
-            else w.Node(b.If(IoStatusClass.Successful(b, Status()), b.Block(StatementDoor.Capture(w, b, () => seqIo.Read.EmitSuccessfulLanding(file, sequentialRetrieval)))));
-        }))));
-        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
-        var hook = seqIo.EmitUseHook(file, "READ", atEndHandled: rd.AtEnd is not null, invalidKeyHandled: rd.InvalidKey?.Invalid is not null);
+            if (!judged) return [.. landing, .. seqIo.Read.EmitSuccessfulLanding(file, sequentialRetrieval)];
+            return [.. landing, b.If(IoStatusClass.Successful(b, Status()), b.Block(seqIo.Read.EmitSuccessfulLanding(file, sequentialRetrieval)))];
+        }
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
+        body.AddRange(seqIo.EmitUseHook(file, "READ", out var hook, atEndHandled: rd.AtEnd is not null, invalidKeyHandled: rd.InvalidKey?.Invalid is not null));
 
         // The §2023:9.1.14 / §2023:14.9.30.4 GR24 transfer-of-control branches, uniform across the read kinds (a phrase
         // whose status family cannot arise for this kind — e.g. INVALID KEY on a sequential read — is simply
@@ -339,29 +340,32 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // condition GR24 is conditioned on; the determination is on IoStatusClass (kb/Work PB810).
         bool into = rd.IntoMove is not null && area is not null;
         bool hasInv = rd.InvalidKey?.Invalid is not null;
-        Block? invalid = hasInv ? b.Block(StatementDoor.Capture(w, b, () => statements.EmitStatementList(rd.InvalidKey!.Invalid!))) : null;
+        Block? invalid = hasInv ? b.Block(statements.EmitStatementList(rd.InvalidKey!.Invalid!).Statements) : null;
         bool fires = debug.HasAfterAction;
         EmitStmt? success = null;
         if (into || rd.NotAtEnd is not null || rd.InvalidKey?.NotInvalid is not null || fires)
-            success = b.If(IoStatusClass.Successful(b, Status()), b.Block(StatementDoor.Capture(w, b, () =>
+            success = b.If(IoStatusClass.Successful(b, Status()), b.Block(Delivered()));
+        ImmutableArray<EmitStmt> Delivered()
+        {
+            var arm = ImmutableArray.CreateBuilder<EmitStmt>();
+            // GR4 b) — READ INTO is READ then MOVE THE CURRENT RECORD (the §2023:13.18.43.4 GR16 slice of the
+            // record area, never the padded area): the BOUND move, built by the SAME binder call the
+            // sequential arm makes.
+            // X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c: the INTO phrase ran, so its receiver's section runs; rule 2 b: a READ that
+            // delivered a record runs its file-name section, with the record read in DEBUG-CONTENTS (D20).
+            if (into) arm.AddRange(move.Emit(rd.IntoMove!));
+            using (debug.OweAfterAction())
             {
-                // GR4 b) — READ INTO is READ then MOVE THE CURRENT RECORD (the §2023:13.18.43.4 GR16 slice of the
-                // record area, never the padded area): the BOUND move, built by the SAME binder call the
-                // sequential arm makes.
-                // X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c: the INTO phrase ran, so its receiver's section runs; rule 2 b: a READ that
-                // delivered a record runs its file-name section, with the record read in DEBUG-CONTENTS (D20).
-                if (into) move.Emit(rd.IntoMove!);
-                using (debug.OweAfterAction())
-                {
-                    if (rd.NotAtEnd is { } nae) seqIo.EmitNotPhrase(hook, nae);                  // §2023:14.9.30 — NOT AT END on success
-                    if (rd.InvalidKey?.NotInvalid is { } nik) seqIo.EmitNotPhrase(hook, nik);    // §2023:9.1.14 — success only
-                }
-                debug.LandAfterActionKeeping();   // after the NOT phrases, which are inside the READ; kept for the arm below: a READ that delivered none runs the section too unless an AT END / INVALID KEY statement ran
-            })));
-        if (invalid is not null) w.Node(b.If(IoStatusClass.InvalidKey(b, Status()), invalid, success is null ? null : b.Block(success)));
-        else if (success is not null) w.Node(success);
+                if (rd.NotAtEnd is { } nae) arm.AddRange(seqIo.EmitNotPhrase(hook, nae));                  // §2023:14.9.30 — NOT AT END on success
+                if (rd.InvalidKey?.NotInvalid is { } nik) arm.AddRange(seqIo.EmitNotPhrase(hook, nik));    // §2023:9.1.14 — success only
+            }
+            arm.AddRange(debug.LandAfterActionKeeping());   // after the NOT phrases, which are inside the READ; kept for the arm below: a READ that delivered none runs the section too unless an AT END / INVALID KEY statement ran
+            return arm.ToImmutable();
+        }
+        if (invalid is not null) body.Add(b.If(IoStatusClass.InvalidKey(b, Status()), invalid, success is null ? null : b.Block(success)));
+        else if (success is not null) body.Add(success);
         if (rd.AtEnd is { } at)
-            w.Node(b.If(IoStatusClass.AtEnd(b, Status()), b.Block(StatementDoor.Capture(w, b, () => statements.EmitStatementList(at)))));   // §2023:14.9.30.4 GR24c
+            body.Add(b.If(IoStatusClass.AtEnd(b, Status()), b.Block(statements.EmitStatementList(at).Statements)));   // §2023:14.9.30.4 GR24c
         // X3.23-1985 USE FOR DEBUGGING general rule 2 b: an unsuccessful READ that ran neither its INVALID KEY nor its AT END statement still
         // runs the file-name section, after the USE procedure above (D20).
         if (debug.HasFileNameAfterAction)
@@ -369,32 +373,33 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             var ran = IoStatusClass.Successful(b, Status());
             if (hasInv) ran = b.Logical(LogicalOp.OrElse, ran, IoStatusClass.InvalidKey(b, Status()));
             if (rd.AtEnd is not null) ran = b.Logical(LogicalOp.OrElse, ran, IoStatusClass.AtEnd(b, Status()));
-            w.Node(b.If(b.Unary(UnaryOp.Not, ran), b.Block(StatementDoor.Capture(w, b, debug.LandFileNameAfterFailure))));
+            body.Add(b.If(b.Unary(UnaryOp.Not, ran), b.Block(debug.LandFileNameAfterFailure())));
         }
         debug.DiscardAfterAction();
+        return body.ToImmutable();
     }
 
     // ── WRITE (ISO §2023:14.9.51) ───────────────────────────────────────────────────────────────────────────────────
 
-    public void EmitWrite(BoundKeyedWrite wr)
+    public ImmutableArray<EmitStmt> EmitWrite(BoundKeyedWrite wr)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = wr.File;
         var key = FileOperands.Key(ctx, b, file);
-        if (wr.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
-        debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
+        if (wr.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
+        body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
         {
             // §2023:14.9.51.4 GR29b/GR32 — random/dynamic: the runtime element pre-set the RELATIVE KEY item with the
             // RRN to write; read it through the typed field.
             if (Rrn(file) is not { } rrn)
             {
-                w.Node(LoudStmt(b, $"relative WRITE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
-                return;
+                body.Add(LoudStmt(b, $"relative WRITE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
+                return body.ToImmutable();
             }
-            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
+            body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
         }
         int id = ctx.Names.NextKeyedSeq();
         var st = b.NewLocal($"__kst{id}", Str);
@@ -410,46 +415,47 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // linage-clause — derived from the file model, never a hand-written null here.
         // §2023:14.9.51.4 GR4 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
-        var released = seqIo.Released.BeginReleasedRecord(file, wr.Record, ref wimg);
+        body.AddRange(seqIo.Released.BeginReleasedRecord(file, wr.Record, ref wimg, out var released));
         var write = RuntimeRefs.CobolFile.WriteShared;
         var types = write.Definition.ParameterTypes;
         var extents = seqIo.Released.SentExtents(wr.Record);
         // A keyed WRITE has no ADVANCING phrase, so the call leaves `advance` out: a record with an extent table passes `areaExtents` after the omitted argument, by name
         // (OmittedArgument), and one without leaves both to their defaults.
-        w.Node(b.LocalDecl(st, b.Call(write, null, key, wimg, lenArg,
+        body.Add(b.LocalDecl(st, b.Call(write, null, key, wimg, lenArg,
             FileOperands.EnumArg(b, write, 3, FileOperands.Lock(wr.Lock)), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
             seqIo.Registration.LinageArg(b, file), b.Omitted(write, 7), extents ?? b.Omitted(write, 8),
             b.Omitted(write, 9), b.Omitted(write, 10))));
-        seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg);
+        body.AddRange(seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg));
         // §2023:14.9.51.4 GR29a/GR30 — sequential access (incl. EXTEND): the released RRN is MOVEd into the RELATIVE KEY
         // item during execution of the WRITE.
         if (file.AccessMode == FileAccessMode.Sequential && seqIo.Read.StoresRelativeKey(file))
-            w.Node(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(st))), b.Block(StatementDoor.Capture(w, b, () => seqIo.Read.EmitRelativeKeyStore(file)))));
-        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
-        var hook = seqIo.EmitUseHook(file, "WRITE", invalidKeyHandled: wr.InvalidKey?.Invalid is not null);
-        foreach (var statement in seqIo.InvalidPhrase(b, st, wr.InvalidKey, hook)) w.Node(statement);
+            body.Add(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(st))), b.Block(seqIo.Read.EmitRelativeKeyStore(file))));
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
+        body.AddRange(seqIo.EmitUseHook(file, "WRITE", out var hook, invalidKeyHandled: wr.InvalidKey?.Invalid is not null));
+        body.AddRange(seqIo.InvalidPhrase(b, st, wr.InvalidKey, hook));
+        return body.ToImmutable();
     }
 
     // ── REWRITE (ISO §2023:14.9.35) ─────────────────────────────────────────────────────────────────────────────────
 
-    public void EmitRewrite(BoundKeyedRewrite rw)
+    public ImmutableArray<EmitStmt> EmitRewrite(BoundKeyedRewrite rw)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = rw.File;
         var key = FileOperands.Key(ctx, b, file);
-        if (rw.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
-        debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
+        if (rw.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
+        body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
         {
             // §2023:14.9.35.4 GR21 — random/dynamic: the slot to replace is named by the RELATIVE KEY item.
             if (Rrn(file) is not { } rrn)
             {
-                w.Node(LoudStmt(b, $"relative REWRITE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
-                return;
+                body.Add(LoudStmt(b, $"relative REWRITE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
+                return body.ToImmutable();
             }
-            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
+            body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
         }
         int id = ctx.Names.NextKeyedSeq();
         var st = b.NewLocal($"__kst{id}", Str);
@@ -462,24 +468,25 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var lenArg = LengthArg(b, file, rw.Record);   // an 85 format 3 record no shorter than its keys
         // §2023:14.9.35.4 GR6 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
-        var released = seqIo.Released.BeginReleasedRecord(file, rw.Record, ref rimg);
+        body.AddRange(seqIo.Released.BeginReleasedRecord(file, rw.Record, ref rimg, out var released));
         var rewrite = RuntimeRefs.CobolFile.RewriteShared;
         var types = rewrite.Definition.ParameterTypes;
         var extents = seqIo.Released.SentExtents(rw.Record);
-        w.Node(b.LocalDecl(st, b.Call(rewrite, null, key, rimg, lenArg,
+        body.Add(b.LocalDecl(st, b.Call(rewrite, null, key, rimg, lenArg,
             FileOperands.EnumArg(b, rewrite, 3, FileOperands.Lock(rw.Lock)), FileOperands.EnumArg(b, rewrite, 4, retryKind), retryAmount,
             extents ?? b.Constant(types[6], null), b.Constant(types[7], false), b.Constant(types[8], RecordFormat.BySelectWhen))));
-        seqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg);
-        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
-        var hook = seqIo.EmitUseHook(file, "REWRITE", invalidKeyHandled: rw.InvalidKey?.Invalid is not null);
-        foreach (var statement in seqIo.InvalidPhrase(b, st, rw.InvalidKey, hook)) w.Node(statement);
+        body.AddRange(seqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg));
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
+        body.AddRange(seqIo.EmitUseHook(file, "REWRITE", out var hook, invalidKeyHandled: rw.InvalidKey?.Invalid is not null));
+        body.AddRange(seqIo.InvalidPhrase(b, st, rw.InvalidKey, hook));
+        return body.ToImmutable();
     }
 
     // ── DELETE RECORD / DELETE FILE (ISO §2023:14.9.10) ─────────────────────────────────────────────────────────────
 
-    public void EmitDelete(BoundKeyedDelete del)
+    public ImmutableArray<EmitStmt> EmitDelete(BoundKeyedDelete del)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = del.File;
@@ -489,11 +496,11 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // §2023:14.9.10.4 GR4 — relative random/dynamic deletes the record named by the RELATIVE KEY item.
             if (Rrn(file) is not { } rrn)
             {
-                w.Node(LoudStmt(b, $"relative DELETE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
-                debug.LandAfterAction();
-                return;
+                body.Add(LoudStmt(b, $"relative DELETE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
+                body.AddRange(debug.LandAfterAction());
+                return body.ToImmutable();
             }
-            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
+            body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
         }
         // §2023:14.9.10.4 GR3 — indexed random/dynamic deletes by the PRIME RECORD KEY's current content; DELETE carries
         // no record operand, so the key value is sliced from the record area image (GR8 — the area is unchanged).
@@ -511,17 +518,18 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var (retryKind, retryAmount) = seqIo.Retry(b, del.Retry);
         var delete = RuntimeRefs.CobolFile.DeleteShared;
         var types = delete.Definition.ParameterTypes;
-        w.Node(b.LocalDecl(st, b.Call(delete, null, key, image, FileOperands.EnumArg(b, delete, 2, retryKind), retryAmount,
+        body.Add(b.LocalDecl(st, b.Call(delete, null, key, image, FileOperands.EnumArg(b, delete, 2, retryKind), retryAmount,
             areaExtents ?? b.Constant(types[4], null))));
-        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
-        var hook = seqIo.EmitUseHook(file, "DELETE", invalidKeyHandled: del.InvalidKey?.Invalid is not null);
-        using (debug.OweAfterAction()) foreach (var statement in seqIo.InvalidPhrase(b, st, del.InvalidKey, hook)) w.Node(statement);
-        debug.LandAfterAction();   // §1985:XV.3.2.4 GR2 c: "after the execution of any DELETE or START statement" — the USE procedure and the INVALID KEY phrases are part of it
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
+        body.AddRange(seqIo.EmitUseHook(file, "DELETE", out var hook, invalidKeyHandled: del.InvalidKey?.Invalid is not null));
+        using (debug.OweAfterAction()) body.AddRange(seqIo.InvalidPhrase(b, st, del.InvalidKey, hook));
+        body.AddRange(debug.LandAfterAction());   // §1985:XV.3.2.4 GR2 c: "after the execution of any DELETE or START statement" — the USE procedure and the INVALID KEY phrases are part of it
+        return body.ToImmutable();
     }
 
-    public void EmitDeleteFile(BoundKeyedDeleteFile df)
+    public ImmutableArray<EmitStmt> EmitDeleteFile(BoundKeyedDeleteFile df)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         var key = FileOperands.Key(ctx, b, df.File);
@@ -541,33 +549,33 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         {
             var (retryKind, retryAmount) = seqIo.Retry(b, retry);
             var delete = RuntimeRefs.CobolFile.DeleteFile_String_FileRetryKind_Int64_Boolean;
-            w.Node(b.LocalDecl(st, b.Call(delete, null, key, FileOperands.EnumArg(b, delete, 1, retryKind), retryAmount, b.Constant(delete.Definition.ParameterTypes[3], df.Override))));
+            body.Add(b.LocalDecl(st, b.Call(delete, null, key, FileOperands.EnumArg(b, delete, 1, retryKind), retryAmount, b.Constant(delete.Definition.ParameterTypes[3], df.Override))));
         }
         else
-            w.Node(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.DeleteFile_String_Boolean, null, key, b.Constant(RuntimeRefs.CobolFile.DeleteFile_String_Boolean.Definition.ParameterTypes[1], df.Override))));
-        if (seqIo.EmitStoreFileStatus(df.File) is { } statusStore) w.Node(statusStore);
+            body.Add(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.DeleteFile_String_Boolean, null, key, b.Constant(RuntimeRefs.CobolFile.DeleteFile_String_Boolean.Definition.ParameterTypes[1], df.Override))));
+        if (seqIo.EmitStoreFileStatus(df.File) is { } statusStore) body.Add(statusStore);
         // §2023:14.9.10.4 GR20b: the enabled level-3 EC-I-O for the status is set to exist EVEN when the ON
         // EXCEPTION phrase is written — the phrase suppresses only the declarative dispatch and the fatal
         // default (GR20c), the same third-flag shape the AT END / INVALID KEY suppressions use. The old
         // `if (OnException is null)` skip left EXCEPTION-STATUS stale inside imperative-statement-3.
         //
-        var hook = seqIo.EmitUseHook(df.File, "DELETE FILE", onExceptionHandled: df.OnException is not null);
+        body.AddRange(seqIo.EmitUseHook(df.File, "DELETE FILE", out var hook, onExceptionHandled: df.OnException is not null));
         // §2023:9.1.13.1/§2023:14.9.10: ON EXCEPTION runs on an unsuccessful completion; '05' (absent file) is a SUCCESSFUL
         // completion (GR14) and takes the NOT ON EXCEPTION path — unless a USE declarative (or a WHEN phrase) has
         // handled the EC-I-O-WARNING that '05' raised, when "the imperative-statement in that phrase is not
         // executed" (§2023:14.6.13.1.4 2)/3)): the hook's NotPhraseGate, as every other I-O verb's.
         using (debug.OweAfterAction())
-            foreach (var statement in ConditionalPhrase.Pair(w, b, statements, IoStatusClass.Unsuccessful(b, b.Load(b.LocalAt(st))), df.OnException, df.NotOnException,
-                new NotPhraseNodes(IoStatusClass.Successful(b, b.Load(b.LocalAt(st))), ComplementsPhrase: false, hook.NotPhraseGate)))
-                w.Node(statement);
-        debug.LandAfterAction();   // §1985:XV.3.2.4 GR2 c: a DELETE statement that references file-name-1, after its USE procedure and phrases
+            body.AddRange(ConditionalPhrase.Pair(b, statements, IoStatusClass.Unsuccessful(b, b.Load(b.LocalAt(st))), df.OnException, df.NotOnException,
+                new NotPhraseNodes(IoStatusClass.Successful(b, b.Load(b.LocalAt(st))), ComplementsPhrase: false, hook.NotPhraseGate)));
+        body.AddRange(debug.LandAfterAction());   // §1985:XV.3.2.4 GR2 c: a DELETE statement that references file-name-1, after its USE procedure and phrases
+        return body.ToImmutable();
     }
 
     // ── START (ISO §2023:14.9.41) ───────────────────────────────────────────────────────────────────────────────────
 
-    public void EmitStart(BoundKeyedStart sta)
+    public ImmutableArray<EmitStmt> EmitStart(BoundKeyedStart sta)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = sta.File;
@@ -575,12 +583,12 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         int id = ctx.Names.NextKeyedSeq();
         var st = b.NewLocal($"__kst{id}", Str);
         if (sta.Mode != KeyedStartMode.Key)
-            w.Node(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.StartFirstLast, null, key, b.Constant(Flag, sta.Mode == KeyedStartMode.Last))));
+            body.Add(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.StartFirstLast, null, key, b.Constant(Flag, sta.Mode == KeyedStartMode.Last))));
         else if (file.Organization == FileOrganization.Relative)
         {
             // §2023:14.9.41.4 GR9/GR10 — numeric comparison against the RELATIVE KEY item's value (typed read).
             var rrn = NumericRenderer.HostInt64Node(num.FieldNum(sta.Operand!));
-            w.Node(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.StartRelative, null, key, b.Constant(Str, Emit.CSharpOperators.Spell(sta.Op)), rrn)));
+            body.Add(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.StartRelative, null, key, b.Constant(Str, Emit.CSharpOperators.Spell(sta.Op)), rrn)));
         }
         else
         {
@@ -628,13 +636,14 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 ? seqIo.Released.SentExtents(extentArea) : null;   // its extent table (D-FRA (v))
             var start = RuntimeRefs.CobolFile.StartIndexed;
             var types = start.Definition.ParameterTypes;
-            w.Node(b.LocalDecl(st, b.Call(start, null, key, b.Constant(Int, ConnectorKeyIndex(file, sta.KeyIndex)), b.Constant(Str, Emit.CSharpOperators.Spell(sta.Op)), areaImage,
+            body.Add(b.LocalDecl(st, b.Call(start, null, key, b.Constant(Int, ConnectorKeyIndex(file, sta.KeyIndex)), b.Constant(Str, Emit.CSharpOperators.Spell(sta.Op)), areaImage,
                 len, areaExtents ?? b.Constant(types[5], null))));
         }
-        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
-        var hook = seqIo.EmitUseHook(file, "START", invalidKeyHandled: sta.InvalidKey?.Invalid is not null);
-        using (debug.OweAfterAction()) foreach (var statement in seqIo.InvalidPhrase(b, st, sta.InvalidKey, hook)) w.Node(statement);   // §2023:14.9.41.4 GR6 — transfer per §2023:9.1.14
-        debug.LandAfterAction();   // §1985:XV.3.2.4 GR2 c: "after the execution of any DELETE or START statement" — the USE procedure and the INVALID KEY phrases are part of it
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
+        body.AddRange(seqIo.EmitUseHook(file, "START", out var hook, invalidKeyHandled: sta.InvalidKey?.Invalid is not null));
+        using (debug.OweAfterAction()) body.AddRange(seqIo.InvalidPhrase(b, st, sta.InvalidKey, hook));   // §2023:14.9.41.4 GR6 — transfer per §2023:9.1.14
+        body.AddRange(debug.LandAfterAction());   // §1985:XV.3.2.4 GR2 c: "after the execution of any DELETE or START statement" — the USE procedure and the INVALID KEY phrases are part of it
+        return body.ToImmutable();
     }
 
     /// <summary>The <c>StartKeyLength</c> for a WITH LENGTH count already funnelled to its exact lane (<c>LandedAmount</c>): the native double

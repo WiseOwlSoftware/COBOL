@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ⛔ SEARCH AND SEARCH ALL AS EMIT-TREE NODES (kb/Work PB7251; DESIGN-emit-tree.md section 4). The statement is a label loop built of <see cref="Label"/> and <see cref="Goto"/> nodes,
 /// the search index a <see cref="PlaceTree.IndexCellPlace"/> store and load, the table bound a <see cref="PlaceTree.CountRead"/> or a dynamic table's <c>Capacity</c>, and the
 /// OCCURS DYNAMIC bracket a <see cref="Try"/> whose <c>finally</c> is the <c>ExitSearch</c> call. What the statement nests (the WHEN and AT END statements, the exception
-/// condition's raise, the VARYING item's step) is written by its own emitter and closed as nodes (<see cref="StatementNodes"/>). An object-oriented method lowers into its class
+/// condition's raise, the VARYING item's step) is lowered by its own emitter, which returns its nodes. An object-oriented method lowers into its class
 /// half's tree, so its SEARCH is the same nodes.
 /// </summary>
 internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, SetEmitter set, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug, EcEmitter ec,
@@ -33,7 +33,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     /// procedure branching or conditional statement results in an explicit transfer of control, control is
     /// transferred in accordance with the rules for that statement"); a body that runs to completion jumps past
     /// the search.</summary>
-    public void EmitSearch(BoundSearch s)
+    public ImmutableArray<EmitStmt> EmitSearch(BoundSearch s)
     {
         var b = dispatch.Builder;
         using var family = b.Family(EmitFamily.Search);
@@ -45,22 +45,19 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         // identifier-1 writes, and a WHEN or AT END body that moves one of them must neither send
         // ExitSearch to another occurrence's table than EnterSearch marked nor move the scan bound under the scan.
         if (s.DynTable is not { } table)
-        {
-            StatementNodes.Put(ctx, Scan(s, Of(b, s, id, null)));
-            return;
-        }
+            return Scan(s, Of(b, s, id, null));
         var tree = ctx.RequiredTree("SearchEmitter: a SEARCH of a dynamic table");
         var value = tree.Places.PathValue(table, AccessDir.Sending);
         var local = b.NewLocal($"__searchTbl{id}", value.Type);
         var type = (GenericInstance)value.Type;
         EmitExpr Held() => b.Load(b.LocalAt(local));
         var scan = Scan(s, Of(b, s, id, () => b.Call(PlaceTree.Instance(RuntimeRefs.CobolDynTable_1.get_Capacity, type), Held())));
-        StatementNodes.Put(ctx,
+        return
         [
             b.LocalDecl(local, value),
             b.Do(b.Call(PlaceTree.Instance(RuntimeRefs.CobolDynTable_1.EnterSearch, type), Held())),
             b.Try(b.Block(scan), [], b.Block(b.Do(b.Call(PlaceTree.Instance(RuntimeRefs.CobolDynTable_1.ExitSearch, type), Held())))),
-        ]);
+        ];
     }
 
     /// <summary>The statement's frame. The bound is the table's MAXIMUM occurrence count — or an occurs-depending table's CURRENT count, or (D9) a dynamic table's current
@@ -111,7 +108,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             if (checking)
             {
-                body.AddRange(StatementNodes.Written(ctx, b, () => ec.EmitConditionSet(ecName, "the search operation is unsuccessful (§2023:14.9.37.4 GR1 b))")));
+                body.AddRange(ec.EmitConditionSet(ecName, "the search operation is unsuccessful (§2023:14.9.37.4 GR1 b))"));
                 if (ecVar is not null) body.Add(b.Do(b.Store(b.LocalAt(ecVar), b.Constant(Text, ecName))));
             }
             body.Add(b.Goto(atEnd));
@@ -129,11 +126,16 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         // NEXT / no handler) fall through to the end of the SEARCH (nonfatal — §2023:14.6.13.1.4 #3/#4).
         if (ecVar is not null)
         {
-            var selection = StatementNodes.Written(ctx, b, () => ec.EmitSelection(ecVar.Name, terminate: null));   // EC-RANGE-SEARCH-INDEX / -NO-MATCH: both nonfatal (Table 13)
+            var selection = ec.EmitSelection(ecVar.Name, terminate: null, out _);   // EC-RANGE-SEARCH-INDEX / -NO-MATCH: both nonfatal (Table 13)
             list.Add(b.If(b.IsNull(b.Load(b.LocalAt(ecVar)), negated: true), b.Block(selection)));
         }
         bool terminated = false;
-        if (s.AtEnd is { } at) list.AddRange(StatementNodes.List(ctx, b, statements, at, out terminated).Statements);
+        if (s.AtEnd is { } at)
+        {
+            var lowered = statements.EmitStatementList(at);
+            terminated = lowered.Transfers;
+            list.AddRange(lowered.Statements);
+        }
         if (!terminated) list.Add(b.Goto(end));
         list.Add(b.Label(end));
         return list.ToImmutable();
@@ -179,7 +181,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         // §2023:14.9.37.4 GR3b: identifier-2 is incremented with the search index, so an object-property identifier-2 is SET with each
         // increment, before the next WHEN evaluation can read it.
         if (s.AlsoVaried is { } also)
-            list.AddRange(StatementNodes.Written(ctx, b, () => brackets.Receive(also, () => set.AugmentSetTarget(also, down: false, new NumX(b.Constant(new PrimitiveType(Primitive.Int32), 1), 0), "SEARCH VARYING"))));
+            list.AddRange(brackets.Receive(also, () => set.AugmentSetTarget(also, down: false, new NumX(b.Constant(new PrimitiveType(Primitive.Int32), 1), 0), "SEARCH VARYING")));
         // The new value is judged against BOTH bounds (§2023:14.9.37.4 GR4; §1985:VI.6.22.4 GR2b words it the same). From 2002 the
         // start test admitted only an index at or above 1, so after an increment the lower half cannot hold and is not emitted; at
         // COBOL-85 an index that started below 0 is still below 1 after the increment and ends the search (kb/Work PB5302).
@@ -235,8 +237,9 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         {
             var when = s.Whens[k];
             var test = phrases.Mark(b, k, cond.Node(when.Condition));
-            var then = StatementNodes.List(ctx, b, statements, when.Statements, out bool terminated);
-            arms.Add(b.If(test, terminated ? then : b.Block([.. then.Statements, b.Goto(end)])));
+            var lowered = statements.EmitStatementList(when.Statements);
+            var then = b.Block(lowered.Statements);
+            arms.Add(b.If(test, lowered.Transfers ? then : b.Block([.. then.Statements, b.Goto(end)])));
         }
         return arms.ToImmutable();
     }
