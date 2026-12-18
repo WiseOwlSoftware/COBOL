@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// THE STORE THROUGH A LEVEL-66 RENAMES ALIAS, AS NODES: <c>PlaceRenderer.Write</c>'s RENAMES arm. The alias is "an alphanumeric group item" over the record's storage
+/// THE STORE THROUGH A LEVEL-66 RENAMES ALIAS, AS NODES. The alias is "an alphanumeric group item" over the record's storage
 /// (§2023:13.18.45.4 GR2), so a store through it is the alphanumeric store of the value at the span's width, its slices then distributed into the leaves it spans left
 /// to right. There is no second storage: a write through the alias shows through every renamed item, and a write through a renamed item shows through the alias.
 /// </summary>

@@ -119,7 +119,7 @@ public static class AsyncMessaging
 
     /// <summary>A received message area's leaf vector with every message tag <see cref="Resolve"/>d against the message's <paramref name="slots"/>: the vector of the
     /// area just stored from the image, whose tags hold what their positions decode to (a record struct's <c>FromImage</c>; a storage cell's positions,
-    /// <c>PlaceRenderer.ImagedGroupLeaves</c>).</summary>
+    /// <c>PlaceTree</c>'s group leaves).</summary>
     [GeneratedCodeCallable]
     public static object?[] Resolved(object?[] leaves, MessageSlot[]? slots)
     {

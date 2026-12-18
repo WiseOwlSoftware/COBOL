@@ -421,7 +421,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
     // LINE-COUNTER / PAGE-COUNTER (ISO §2023:8.4.3.15.4 GR1): unsigned integers read from the report's engine instance,
     // scale 0. This ONE case serves both the relation-condition and MOVE-source paths (both route through the
-    // renderer). The member name comes from RuntimeApi, which the RECEIVING side (ReportPageCounterPlace, §2023:8.4.3.15.3
+    // renderer). The member name comes from RuntimeRefs, which the RECEIVING side (ReportPageCounterPlace, §2023:8.4.3.15.3
     // SR1) also reads — one spelling for the two directions.
         public NumX Visit(BoundReportCounterRef n)
     {
@@ -454,8 +454,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     {
         using var scope = Numeric();
         // The widths are in the group's own position unit; a bit-bearing group's are BIT positions, and
-        // the extent then rounds up to whole characters — the rounding the group's image channel takes
-        // (RuntimeApi.TableOdoExtentChars), the identity when the positions ARE characters or are the answer.
+        // the extent then rounds up to whole characters — the rounding the group's image channel takes,
+        // the identity when the positions ARE characters or are the answer.
         var tree = ctx.RequiredTree("an OCCURS DEPENDING extent");
         EmitExpr count = OnPlaces(tree, places => places.CountRead(n.Depending));
         EmitExpr extent = n.PositionsPerCharacter == 1
@@ -800,7 +800,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// through the leaf's own profile. Three lanes, chosen by the PICTURE, and every reader that needs a windowed
     /// leaf's VALUE — the numeric renderer's own place arm, the table SORT's key comparer, a float item's
     /// content copy (<see cref="FloatCarrier"/>) and the operand text of a non-zoned windowed leaf
-    /// (<c>OperandText.NonTextBytes</c>) — reaches them HERE, so a new lane lands once:
+    /// — reaches them HERE, so a new lane lands once:
     /// <list type="bullet">
     /// <item>FLOAT — the window holds the item's IEEE interchange bytes and decodes through the distinctly-named
     ///   float lane, wrapped in CobolFloat.Sending (EC-DATA-NOT-FINITE, §2023:14.6.13.2 GR3) unless exempt, onto the carrier
@@ -1534,7 +1534,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     private EmitExpr DecQuotientOperand(NumX x) => x.U ? DecOperandNode(x) : DecOperandExact(x);
 
     /// <summary>The scaled kernel's quotient of <paramref name="a"/> by <paramref name="b"/> at <paramref name="scale"/> in
-    /// <paramref name="mode"/> (<see cref="RuntimeApi.NumDivide"/>): it raises a zero divisor (ISO §2023:14.7.5 case 2, checked or
+    /// <paramref name="mode"/>: it raises a zero divisor (ISO §2023:14.7.5 case 2, checked or
     /// not) and a PROHIBITED-inexact quotient (§2023:14.7.4.3 GR7, checked or not).</summary>
     private static EmitExpr DivideAt(NumX a, NumX b, int scale, CobolRounding mode) => K.Divide(a.Node, a.Scale, b.Node, b.Scale, scale, mode);
 
@@ -1652,7 +1652,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             : K.RescaleEscape(x.Node, x.Scale, 0, CobolRounding.TowardGreater);
     }
 
-    /// <summary>⛔ A COBOL INTEGER VALUE NARROWED TO A HOST <c>int</c> AS A NODE (the tree twin of <c>RuntimeApi.HostInt32</c>): the saturating <c>CobolNum.Position32</c> over the value's integer landing, never
+    /// <summary>⛔ A COBOL INTEGER VALUE NARROWED TO A HOST <c>int</c> AS A NODE: the saturating <c>CobolNum.Position32</c> over the value's integer landing, never
     /// a C# cast, which wraps a value past the carrier. A GO TO DEPENDING selector is read this way (§2023:14.9.17.4 GR2: a value outside 1..n transfers nowhere).</summary>
     public static EmitExpr HostInt32Node(NumX x)
     {
@@ -1754,7 +1754,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <c>… STATUS ALL "5"</c>, <c>… STATUS B"01"</c> and <c>… STATUS B"1" &amp; B"0"</c> — all conforming
     /// (§2023:8.3.3.6.3 SR1 admits a figurative wherever 'literal' appears, and §2023:14.9.42.3 SR3's conditional "if
     /// literal-1 is numeric" is the proof the slot is not restricted to a numeric literal) — would compile clean and
-    /// die with <c>NotImplementedCobolFeatureException</c>. <see cref="OperandText.AsString"/> is THE ONE
+    /// die with <c>NotImplementedCobolFeatureException</c>. <c>OperandCharacters.AsString</c> is THE ONE
     /// operand→character-image reader and already carries §2023:8.3.3.6.4 GR3 b (a non-ALL figurative is ONE
     /// character — GR3's NOTE 2 names the STOP statement by name) and GR3 c (an <c>ALL literal-1</c> is
     /// literal-1 once), PCS-aware for HIGH-/LOW-VALUE. Routing the whole literal family through it is what makes

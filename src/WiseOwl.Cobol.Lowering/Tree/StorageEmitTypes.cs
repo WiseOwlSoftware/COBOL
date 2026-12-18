@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// <summary>
 /// ⛔ THE ONE PLACE A <see cref="Carrier"/> BECOMES THE TREE'S <see cref="EmitType"/> (kb/Work PB6869, PB6849 finding F7; DESIGN-emit-tree.md section 4). The binder decides which storage type an
 /// item's value is held in; this is its meaning in the tree, and every converted family reads a carrier's type from here, never from a printer's spelling. The C# printer spells
-/// the result (<c>CSharpTypeText</c>); <c>CSharpTypes.EmitType</c> is the text twin the unconverted emitters still use, and <c>StorageEmitTypesTests</c> holds the two to each other for
-/// every carrier kind, so a kind added to one and not the other is red. The twin is deleted with the last unconverted emitter.
+/// the result (<c>CSharpTypeText</c>), and <c>PlaceTreeTests</c> holds its spelling of every carrier kind to <see cref="Carrier.KeyText"/>, so a kind added to one
+/// and not the other is red.
 /// </summary>
 internal static class CarrierTypes
 {
@@ -51,14 +51,14 @@ internal static class CarrierTypes
 internal static class StorageTypes
 {
     /// <summary>The tree type of one element of <paramref name="item"/> (a table's element, or the item itself): a group is the record struct it declares, an elementary item its carrier's type. The node twin of
-    /// <c>CSharpTypes.EmitElementType</c>.</summary>
+    /// its carrier's type.</summary>
     public static EmitType ElementTreeType(this DataItem item) =>
         item.IsGroup ? new ModuleType(item.StructName)
         : item.Carrier.Kind is CarrierKind.ObjectReference ? new NullableType(CarrierTypes.Of(item.Carrier))   // an object reference is held as possibly null (§2023:13.18.63: its initial state is NULL), as a type argument too
         : CarrierTypes.Of(item.Carrier);
 
     /// <summary>The tree type of <paramref name="item"/>'s field: a DYNAMIC table is a <c>CobolDynTable&lt;T&gt;</c> of its element, a fixed OCCURS table an array of it,
-    /// any other item its element type (<see cref="ElementTreeType"/>). The node twin of <c>CSharpTypes.EmitFieldType</c>.</summary>
+    /// any other item its element type (<see cref="ElementTreeType"/>).</summary>
     public static EmitType FieldTreeType(this DataItem item) =>
         item.IsDynamicTable ? new GenericInstance(RuntimeRefs.Types.CobolDynTable_1, [item.ElementTreeType()])
         : item.Occurs is not null ? new ArrayType(item.ElementTreeType())

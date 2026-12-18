@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <para>The window's pre-ops are the statements <paramref name="statements"/> lowers: a
 /// CALL activation, and a D18 function-bearing subscript's §2023:15.4 temporary STORE, which so gets the ONE arithmetic store path
 /// (scale alignment, truncation, the wide tier) rather than a second hand-written renderer. <paramref name="ptr"/> reads an address-identifier
-/// relation operand. A caller that still composes text takes the condition as a hole (<c>ConditionRenderer.Text.cs</c>).</para>
+/// relation operand.</para>
 /// </summary>
 internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext ctx, IStatementSink statements, PtrEmitter ptr) : IBoundConditionVisitor<EmitExpr>
 {
@@ -466,7 +466,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     /// numeric operand is "treated as though it were moved to an elementary alphanumeric data item of the same size as the
     /// numeric data item (in terms of standard data format characters)" (§1985:VI.6.3.1.1.2 GR1), which has no room for a
     /// scaling position and has one for a SIGN SEPARATE position:
-    /// <see cref="OperandText.AsComparisonTemporary1985"/>. From 2002 the temporary is the number
+    /// the 1985 comparison temporary. From 2002 the temporary is the number
     /// of digits in the integer long (§2023:8.8.4.2.5), the sending image whole.
     /// <para>⛔ A NUMERIC LITERAL IS ITS DIGITS WHATEVER <paramref name="deSign"/> SAYS: <paramref name="deSign"/> keeps an
     /// ITEM's own sign character opposite a 1985 group (<see cref="DropsOperationalSign"/>), but a literal has no stored image to
@@ -739,7 +739,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     private EmitExpr BoolRead(BoundOperand o) => o switch
     {
         BoundBoolOperand b => BooleanRenderer.Node(b.Expr, num),
-        // A bit GROUP's boolean value is its bit string (AsBits — OperandText's as-if arm), not the struct.
+        // A bit GROUP's boolean value is its bit string (AsBits), not the struct.
         BoundFieldOperand f => new OperandCharacters(num).BooleanItemRead(f.Place),
         BoundStringLiteral { Category: PicCategory.Boolean } s => K.S(s.Value),
         BoundFigurative { Kind: 'Z' } => K.S("0"),

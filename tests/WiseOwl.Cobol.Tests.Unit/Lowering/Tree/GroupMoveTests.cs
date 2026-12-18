@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
@@ -9,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
 /// ⛔ THE GROUP MOVE AND THE ANCHORS OF MOVE CORRESPONDING ARE EMIT-TREE NODES (kb/Work PB6873). A MOVE into a group, or from a group into an elementary item whose
-/// storage is its characters, is one recorded statement node of family <see cref="EmitFamily.Move"/> with no hole and no text of its own, and prints as §2023:14.9.25.4
+/// storage is its characters, is one statement node of family <see cref="EmitFamily.Move"/>, and prints as §2023:14.9.25.4
 /// GR4's unconverted transfer: the sending storage image fitted to the receiver's width (<c>CobolString.Store</c>) and distributed by the receiving struct's
 /// <c>FromImage</c>, or stored as the elementary receiver's characters. A MOVE CORRESPONDING's group operands are <c>ref</c> locals declared as nodes (§2023:14.7.6 GR6), so
 /// its pairs build as the elementary MOVEs they are (§2023:14.9.25.4 GR11). The Roslyn IL of every program of the oracle is unchanged by the conversion (the oracle's
@@ -71,27 +70,23 @@ public sealed class GroupMoveTests
                    STOP RUN.
         """;
 
-    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
+    private static (IReadOnlyList<EmitStmt> Recorded, string Printed) Lower()
     {
         var module = EmitTreeLoweringTests.Lowered(Source, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 
     /// <summary>The eighteen group MOVEs of the class (an occurs-depending sender, national, usage-bit and boolean operands and a numeric receiver among them), the two anchors
     /// of the MOVE CORRESPONDING and both its pairs, the alphanumeric one and the numeric sender into an alphanumeric receiver (§2023:14.9.25.4 GR6), are statement nodes of
-    /// the MOVE family, none holding a hole or text.</summary>
+    /// the MOVE family.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
-        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
+        var nodes = recorded.Where(o => o.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
         Assert.Equal(22, nodes.Count);
-        Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
-        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
-        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
-        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+        Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Origin));
     }
 
     /// <summary>The printed statements are GR4's transfer (§2023:14.9.25.4 GR4): the sending image (a group's <c>AsImage()</c>, an item's characters or its native bytes, a
@@ -139,7 +134,6 @@ public sealed class GroupMoveTests
     public void AGroupMoveIntoANumericItem_IsItsImageStore()
     {
         var (recorded, printed) = Lower();
-        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("N = ", StringComparison.Ordinal));
         Assert.Contains("N = CobolString.Store(G1.AsImage(), 2);", printed, StringComparison.Ordinal);
     }
 
@@ -201,13 +195,9 @@ public sealed class GroupMoveTests
     public void TheRunTimeWidthReceivers_AreMoveStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(RunTimeWidthSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(13, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        string dump = string.Join("\n", moves.Select(o => EmitTreeDump.Dump(o.Node!)));
-        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
-        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
         string printed = CSharpPrinter.Print(module);
         string[] expected =
         [
@@ -260,12 +250,11 @@ public sealed class GroupMoveTests
     public void TheDeferralRegionOfMoveCorresponding_IsMoveStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(DeferredSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         // the statement's own checking scope (ExceptionMachinery's try/finally) holds the region's try: one statement node whose tree names the region's end
-        var region = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node is Try { Origin: EmitFamily.ExceptionMachinery } scope
+        var region = Assert.Single(recorded, o => o is Try { Origin: EmitFamily.ExceptionMachinery } scope
             && EmitTreeDump.Dump(scope).Contains("DataIncompatibleDeferEnd", StringComparison.Ordinal));
-        string dump = EmitTreeDump.Dump(region.Node!);
-        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
+        string dump = EmitTreeDump.Dump(region);
         string printed = CSharpPrinter.Print(module);
         int begin = printed.IndexOf("ExceptionState.DataIncompatibleDeferBegin();", StringComparison.Ordinal);
         int pair = printed.IndexOf("__corr0t.A = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(__corr0s.A), 0, _P_", StringComparison.Ordinal);
@@ -302,12 +291,10 @@ public sealed class GroupMoveTests
     public void TheZeroLengthItemRoute_IsOneIfNodeOfTheMoveFamily()
     {
         var module = EmitTreeLoweringTests.Lowered(ZeroLengthSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
-        var routes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node is If).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
+        var routes = recorded.Where(o => o is If).ToList();
         Assert.Equal(3, routes.Count);
-        Assert.All(routes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
-        Assert.All(routes, o => Assert.DoesNotContain("Unconverted", EmitTreeDump.Dump(o.Node!), StringComparison.Ordinal));
-        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("if (", StringComparison.Ordinal));
+        Assert.All(routes, o => Assert.Equal(EmitFamily.Move, o.Origin));
         string printed = CSharpPrinter.Print(module);
         string[] expected =
         [
@@ -364,16 +351,15 @@ public sealed class GroupMoveTests
         """;
 
     /// <summary>⛔ A floating-point or unsigned 16-byte binary sender of a group MOVE is its storage image (§2023:14.9.25.4 GR4: no conversion of representation), the IEEE
-    /// interchange bytes of a binary64 or binary32 item (§2023:13.18.60.4 GR15) or the radix-2 bytes of a 16-byte one, as a Move statement node with no hole (kb/Work PB6886).</summary>
+    /// interchange bytes of a binary64 or binary32 item (§2023:13.18.60.4 GR15) or the radix-2 bytes of a 16-byte one, as a Move statement node (kb/Work PB6886).</summary>
     [Fact]
     public void AFloatingPointSender_OfAGroupMove_IsItsStorageImage()
     {
         var module = EmitTreeLoweringTests.Lowered(FloatSenderSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(3, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
             "G.FromImage(CobolString.Store(CobolNum.FormatImageFloat(F2, _P_",
@@ -429,11 +415,10 @@ public sealed class GroupMoveTests
     public void AVariableLengthGroupMove_IsAMoveStatementNode()
     {
         var module = EmitTreeLoweringTests.Lowered(VariableLengthSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(5, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
             "D2.FromVarImage(D1.AsVarImage(true));",
@@ -473,11 +458,10 @@ public sealed class GroupMoveTests
     public void AnOccursDependingReceiver_IsAMoveStatementNode()
     {
         var module = EmitTreeLoweringTests.Lowered(OccursDependingSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(2, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         Assert.Contains("V1.FromImage(CobolString.Store(\"ABCDEFGHIJ\", 12));", printed, StringComparison.Ordinal);
         Assert.Contains("V3.FromImage(CobolString.WindowInto(V3.AsImage(), 1, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(N, _P_", printed, StringComparison.Ordinal);
     }

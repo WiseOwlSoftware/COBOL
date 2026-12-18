@@ -17,9 +17,8 @@ public enum AdmissionPolicy
 /// <summary>One reason the IL printer does not take a module.</summary>
 /// <param name="Family">The family that built the node (<see cref="EmitNode.Origin"/>).</param>
 /// <param name="Span">The COBOL statement the node lies in, or null outside every <see cref="StatementScope"/>.</param>
-/// <param name="Site">For a raw-text node (<see cref="UnconvertedStatements"/>, <see cref="UnconvertedExpr"/>), the emitter member that recorded it; null otherwise.</param>
 /// <param name="Text">The reason, in a few words naming the family and what it still does.</param>
-public sealed record AdmissionReason(EmitFamily Family, StatementSpan? Span, string? Site, string Text)
+public sealed record AdmissionReason(EmitFamily Family, StatementSpan? Span, string Text)
 {
     /// <inheritdoc/>
     public override string ToString() => Span is null ? Text : $"{Text} ({Span.File}:{Span.Line})";
@@ -34,7 +33,6 @@ public sealed record AdmissionResult(bool Admitted, ImmutableArray<AdmissionReas
 /// ⛔ THE ONE ADMISSION PREDICATE (kb/Work PB6838 plan section 3, PB6855): whether the IL printer takes an <see cref="EmitModule"/>. It walks the tree that would be
 /// printed, so the decision cannot disagree with the program: there is no pre-scan of the bound tree and the IL printer has no refusal logic of its own.
 /// <list type="number">
-/// <item>A node that is <see cref="UnconvertedStatements"/> or <see cref="UnconvertedExpr"/> declines the module. The reason names the emitter that recorded it and the COBOL statement it lies in.</item>
 /// <item>A node whose <see cref="EmitNode.Origin"/> family has a status below the policy's floor declines it: <see cref="EmitFamilyStatus.Lowered"/> under <see cref="AdmissionPolicy.Auto"/>,
 /// <see cref="EmitFamilyStatus.Converted"/> under <see cref="AdmissionPolicy.Explicit"/>. A shape lowered by another family's code carries that family's origin, so the cross-family
 /// decision is recorded by the code that made it.</item>
@@ -44,21 +42,20 @@ public sealed record AdmissionResult(bool Admitted, ImmutableArray<AdmissionReas
 public static class Admission
 {
     /// <summary>Decide whether the IL printer takes <paramref name="module"/>, reading family statuses from <paramref name="statuses"/> (<see cref="EmitFamilyStatuses.Current"/> when null).
-    /// Every node of the tree, a recording's converted nodes included, is judged where <see cref="EmitAttribution.Walk"/> attributes it: the units first, so a decline names the
-    /// emitter that still writes text, then the module's own declaration.</summary>
+    /// Every node of the tree is judged where <see cref="EmitAttribution.Walk"/> attributes it: the units first, then the module's own declaration.</summary>
     public static AdmissionResult Decide(EmitModule module, AdmissionPolicy policy, EmitFamilyStatuses? statuses = null)
     {
         ArgumentNullException.ThrowIfNull(module);
         var current = statuses ?? EmitFamilyStatuses.Current;
         var ooTypes = module.OoTypes.IsDefault ? [] : module.OoTypes.ToHashSet(StringComparer.Ordinal);
         var floor = policy == AdmissionPolicy.Auto ? EmitFamilyStatus.Lowered : EmitFamilyStatus.Converted;
-        var seen = new HashSet<(EmitFamily, string, string?)>();
+        var seen = new HashSet<(EmitFamily, string)>();
         var reasons = new List<AdmissionReason>();
         // under auto the first decline is the answer; an explicit back end reports every distinct one
         bool Done() => policy == AdmissionPolicy.Auto && reasons.Count > 0;
-        void Decline(EmitFamily family, StatementSpan? span, string? site, string text)
+        void Decline(EmitFamily family, StatementSpan? span, string text)
         {
-            if (seen.Add((family, text, site))) reasons.Add(new AdmissionReason(family, span, site, text));
+            if (seen.Add((family, text))) reasons.Add(new AdmissionReason(family, span, text));
         }
         EmitAttribution.Walk(module, node =>
         {
@@ -70,23 +67,18 @@ public static class Admission
             // or an expansion written apart) names a type the tree states nothing more of: the IL printer references no type of another assembly until plan r2 P3 names it by
             // its assembly, so the program waits on the repository, whatever family the node naming it is of.
             if (!Done() && ooTypes.Contains(type.QualifiedName))
-                Decline(EmitFamily.Repository, span, null, $"{TitleOf(EmitFamily.Repository)} names the class {type.QualifiedName}, which another assembly declares and the IL printer does not reference yet");
+                Decline(EmitFamily.Repository, span, $"{TitleOf(EmitFamily.Repository)} names the class {type.QualifiedName}, which another assembly declares and the IL printer does not reference yet");
         });
         return new AdmissionResult(reasons.Count == 0, [.. reasons]);
 
         void Judge(AttributedNode node)
         {
-            // A raw-text node is declined in the name of the statement it records as text when it records one (a sentence's run, opened by the member that holds it), else in
-            // its own family's name, else by its site alone.
-            var family = node.Raw && node.RecordedFamily is { } recorded && IsConstruct(recorded) ? recorded : node.Family;
-            string? text = node.Raw
-                ? IsConstruct(family) ? $"{TitleOf(family)} still recorded as raw C# text by {node.Site ?? "an emitter"}" : $"raw C# text recorded by {node.Site ?? "an emitter"}"
-                : family == EmitFamily.None ? $"a {node.Kind} was built outside every family scope"
-                : family == EmitFamily.Unconverted ? $"a {node.Kind} built by the migration hatch, which no family owns yet"
+            var family = node.Family;
+            string? text = family == EmitFamily.None ? $"a {node.Kind} was built outside every family scope"
                 : current.Of(family) < floor
                     ? $"{TitleOf(family)} is {current.Of(family).ToString().ToLowerInvariant()}, below the {floor.ToString().ToLowerInvariant()} the {(policy == AdmissionPolicy.Auto ? "auto" : "explicit")} back end needs"
                     : null;
-            if (text is not null) Decline(family, node.Span, node.Raw ? node.Site : null, text);
+            if (text is not null) Decline(family, node.Span, text);
         }
     }
 

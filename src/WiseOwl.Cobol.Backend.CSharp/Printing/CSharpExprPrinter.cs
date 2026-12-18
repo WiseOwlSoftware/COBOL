@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using System.Globalization;
-using System.Text;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -13,8 +12,7 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// byte-identity oracle holds it), from three sources and no per-node flag: the node's semantics, the spelling tables of the printer (<see cref="CSharpTypeText"/>), and the
 /// precedence rule below.
 /// <para><b>Precedence.</b> An operand of an operator, a conversion or a member access is parenthesized unless it is an atom (a constant, a place, a call, a construction); an
-/// argument, an initializer, a hole in text that is primary and a statement's own expression is not. A conversion prints <c>(T)(operand)</c>, which is how every emitter
-/// spelled one.</para>
+/// argument, an initializer and a statement's own expression is not. A conversion prints <c>(T)(operand)</c>.</para>
 /// <para><b>Implicit conversions (B2).</b> A <see cref="Conversion"/> marked <c>Implicit</c> prints as its operand, and only as the value of a typed target
 /// (<see cref="Target"/>: a store, a local's initializer, a return, an array element), where C# applies that same conversion; the checker refuses one anywhere else, and the
 /// printer throws on one met through any other arm, since printing nothing would let C# type the operand by its own type.</para>
@@ -56,24 +54,22 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// <summary>The C# text of <paramref name="place"/>.</summary>
     public string Print(EmitPlace place) => place.Accept(this);
 
-    /// <summary>An operand: the text of <paramref name="expression"/>, parenthesized unless it is an atom (<see cref="IsAtom"/>). A hole in text is one too
-    /// (<see cref="HolePrinter"/>): nothing is known of the text around it, so it binds like any operand.</summary>
+    /// <summary>An operand: the text of <paramref name="expression"/>, parenthesized unless it is an atom (<see cref="IsAtom"/>).</summary>
     internal string Operand(EmitExpr expression)
     {
         string text = Print(expression);
-        return IsAtom(expression, text) ? text : "(" + text + ")";
+        return IsAtom(expression) ? text : "(" + text + ")";
     }
 
-    /// <summary>Whether <paramref name="text"/>, which prints <paramref name="expression"/>, binds tighter than every operator, a conversion and a member access. A negative
-    /// numeric constant is not one (<c>-(-5L)</c>, never <c>--5L</c>); the text of unconverted code is judged by <see cref="IsPrimaryText"/>, since nothing else is known of it.</summary>
-    private static bool IsAtom(EmitExpr expression, string text) => expression switch
+    /// <summary>Whether the C# of <paramref name="expression"/> binds tighter than every operator, a conversion and a member access. A negative numeric constant is not one
+    /// (<c>-(-5L)</c>, never <c>--5L</c>).</summary>
+    private static bool IsAtom(EmitExpr expression) => expression switch
     {
         Constant c => !IsNegativeNumber(c.Value),
         // a call of an operator method that prints as an infix or prefix operator (Int128's + - * and unary -, a comparison) is no atom
         Call { Target.Definition.Role: MethodRole.Operator, Receiver: null } call when ArithmeticSymbol(call.Target.Definition.Name) is not null
             || EqualitySymbol(call.Target.Definition.Name) is not null || call.Target.Definition.Name == "op_UnaryNegation" => false,
         DefaultValue or Load or Call or New or NewArray or ArrayInit or SpanInit or ObjectInit or ArrayLength or PostIncrement => true,
-        UnconvertedExpr => IsPrimaryText(text),
         _ => false,
     };
 
@@ -85,35 +81,6 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         float f => float.IsNegative(f),
         _ => false,
     };
-
-    /// <summary>Whether <paramref name="text"/> is one primary expression: names, dots, digits and string or character literals, with bracketed groups (parentheses, brackets,
-    /// braces) following them, and no operator, space or leading parenthesis at the top level. A leading <c>new </c> is a construction, which is one. Anything else is
-    /// parenthesized as an operand, which only ever adds parentheses.</summary>
-    internal static bool IsPrimaryText(string text)
-    {
-        int i = text.StartsWith("new ", StringComparison.Ordinal) ? 4 : 0;
-        if (i >= text.Length || text[i] == '(') return false;
-        int depth = 0;
-        for (; i < text.Length; i++)
-        {
-            char c = text[i];
-            if (c is '"' or '\'')
-            {
-                for (i++; i < text.Length && text[i] != c; i++)
-                {
-                    if (text[i] == '\\') i++;
-                }
-                if (i >= text.Length) return false;
-            }
-            else if (c is '(' or '[' or '{') depth++;
-            else if (c is ')' or ']' or '}')
-            {
-                if (--depth < 0) return false;
-            }
-            else if (depth == 0 && !(char.IsLetterOrDigit(c) || c is '_' or '.' or '@')) return false;   // not a COBOL character: a character of the C# text an emitter wrote
-        }
-        return depth == 0;
-    }
 
     private static NotSupportedException Unbuilt(EmitNode node) =>
         new($"the C# printer prints no {node.GetType().Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6863)");
@@ -459,18 +426,6 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         /// <summary>An operand of <c>and</c>: C# binds <c>and</c> tighter than <c>or</c>, so a disjunction there is parenthesized.</summary>
         private string Conjunct(EmitPattern operand) => operand is OrPattern ? $"({operand.Accept(this)})" : operand.Accept(this);
         public string Visit(PropertyPattern n) => n.Subpatterns.IsEmpty ? "{ }" : $"{{ {string.Join(", ", n.Subpatterns.Select(s => $"{s.Property.Name}: {s.Pattern.Accept(this)}"))} }}";
-    }
-
-    /// <summary>The hatch's expression: the text its recording holds (one line), its holes printed in place.</summary>
-    string IEmitExprVisitor<string>.Visit(UnconvertedExpr n)
-    {
-        var text = new StringBuilder();
-        foreach (var operation in n.Recording)
-        {
-            if (operation.Kind != RecordedKind.Line) throw new InvalidOperationException($"an unconverted expression ({n.Site}) recorded a {operation.Kind}: it holds lines of text only");
-            text.Append(HolePrinter.Splice(operation, this));
-        }
-        return text.ToString();
     }
 
     private static string BinarySymbol(BinaryOp op) => op switch

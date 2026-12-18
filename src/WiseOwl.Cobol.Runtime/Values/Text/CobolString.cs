@@ -68,7 +68,7 @@ public static class CobolString
     /// form (ISO §2023:8.4.3.3.4: "If length is not specified … to the end"). A distinct sentinel (NOT −1) so that a
     /// SPECIFIED length that evaluates negative at runtime is DISTINGUISHABLE from the omitted form and can raise
     /// EC-BOUND-REF-MOD (review C14 — a −1 sentinel collided with a specified −1, making the §2023:8.4.3.3.4 GR5c
-    /// positive-nonzero violation structurally undetectable). Emitted by <c>PlaceRenderer.RmLen</c> for the
+    /// positive-nonzero violation structurally undetectable). Emitted by <c>PlaceTree.SliceLength</c> for the
     /// length-omitted ref-mod and by the INVOKE §2023:14.8.2.2 rule-1 prefix splice.</summary>
     public const int OmittedRefModLength = int.MinValue;
 

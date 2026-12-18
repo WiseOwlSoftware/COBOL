@@ -79,32 +79,6 @@ public sealed class CSharpExprPrinterTests
     }
 
     [Fact]
-    public void UnconvertedText_ThatIsOneOperationOrACast_IsParenthesizedAsAnOperand()
-    {
-        var b = Builder(out var family);
-        using var scope = family;
-        Assert.Equal("(x + 1) * 2", Print(b.Binary(BinaryOp.Multiply, b.Text("x + 1", Int), b.Constant(Int, 2))));
-        Assert.Equal("((long)x) * 2", Print(b.Binary(BinaryOp.Multiply, b.Text("(long)x", Int), b.Constant(Int, 2))));
-        Assert.Equal("(a ? b : c) * 2", Print(b.Binary(BinaryOp.Multiply, b.Text("a ? b : c", Int), b.Constant(Int, 2))));
-    }
-
-    [Fact]
-    public void UnconvertedText_ThatIsOnePrimary_IsLeftAlone()
-    {
-        var b = Builder(out var family);
-        using var scope = family;
-        foreach (string primary in new[] { "x", "a.b.c", "F(a, \"x + 1\")", "arr[i + 1]", "new T(1, 2)", "\"a b\"", "'+'", "_P_1" })
-        {
-            Assert.True(CSharpExprPrinter.IsPrimaryText(primary), primary);
-            Assert.Equal(primary + " * 2", Print(b.Binary(BinaryOp.Multiply, b.Text(primary, Int), b.Constant(Int, 2))));
-        }
-        foreach (string notPrimary in new[] { "a + b", "-x", "(x)", "x ? y : z", "a.b(", "x)" , "\"open", "!x", "x is T" })
-        {
-            Assert.False(CSharpExprPrinter.IsPrimaryText(notPrimary), notPrimary);
-        }
-    }
-
-    [Fact]
     public void ADoubleConstant_PrintsAsADoubleLiteral_SoCSharpPicksTheTreesOverload()
     {
         var b = Builder(out var family);

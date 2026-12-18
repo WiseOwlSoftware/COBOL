@@ -317,7 +317,7 @@ public static class MoveClassifier
     {
         // ⛔ THE RECEIVING HALF OF GR4'S ONE TEST, through THE ONE PREDICATE. A bit / national
         // group RECEIVER is an elementary boolean / national receiver (§2023:13.18.29.4 GR1b/GR2b): the
-        // Convert path over its as-if picture, stored through PlaceRenderer.Write's as-if arm. A level-66
+        // Convert path over its as-if picture, stored through PlaceTree.Write's as-if arm. A level-66
         // THROUGH alias RECEIVER is a group item (§2023:13.18.45.4 GR2) exactly as it is a group SENDER — this line
         // does not re-spell the structural test, which would answer the two sides differently.
         if (IsGroupPlace(target)) return MoveKind.Group;

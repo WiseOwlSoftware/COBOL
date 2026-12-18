@@ -1283,7 +1283,7 @@ public sealed class DataItem
     /// is the LITERAL form of its value (§2023:15.4.1 leaves the representation to the implementor), so the temporary's
     /// character image is that literal form — never the zero-padded digits of the implementor's wide description,
     /// which made <c>MOVE FUNCTION INTEGER(N) TO A B</c> store <c>0000</c> where <c>MOVE FUNCTION INTEGER(N) TO A</c>
-    /// stores <c>3</c>. Read by <c>OperandText</c>'s field image, the ONE text reader.
+    /// stores <c>3</c>. Read by the field image of <c>OperandCharacters</c>, the ONE character reader.
     /// <para>The value is the DECIMAL SEPARATOR that literal form is written with — the materializing unit's, the
     /// comma under DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14 a: "the character written in numeric literals to represent
     /// the decimal separator shall be the comma"), else the period — and <see langword="null"/> for every item that
@@ -1503,7 +1503,7 @@ public sealed class DataItem
     /// variable-length elements, although a record read back is decomposed by a component layout and its length cannot
     /// say how many occurrences it holds. The record's extent table states the count (the number of components it
     /// describes), the fixed form states the maximum, and with neither the READ / RETURN supplies data-name-1's value
-    /// (<c>PlaceRenderer.WriteVarGroupContiguous</c>; determination D-FRA (viii)), so every group whose current extent
+    /// (<c>PlaceTree.WriteVarGroupContiguous</c>; determination D-FRA (viii)), so every group whose current extent
     /// composes is a record type too.</para>
     /// <para>⛔ IT LIVES HERE, NOT IN <c>GroupImageCodec</c> (a CODEGEN class): a
     /// BIND-time screen has to ask it (§2023:14.8.2.2's compatibility sentence admits the crossing, so the binder
@@ -1540,12 +1540,12 @@ public sealed class DataItem
     /// <summary>A variable-length group whose current extent composes with its message tags set aside: the message area a SEND sends as its one-way
     /// <c>CurrentImage()</c> and a RECEIVE stores by <c>FromContiguousImage</c>, whose <c>FromVarImage</c> decodes a tag's token positions; the tags travel as slots beside
     /// the image, and the RECEIVE resolves each token of the sending run unit against them. It stands beside <see cref="CurrentExtentImageCapable"/> (a tag has no inverse in the image, so that capability stays false) - the gate of the
-    /// carrier methods <c>RecordStructEmitter</c> emits and of <c>PlaceRenderer.WriteVarGroupContiguous</c>.</summary>
+    /// carrier methods <c>RecordStructEmitter</c> emits and of <c>PlaceTree.WriteVarGroupContiguous</c>.</summary>
     public bool CurrentExtentMessageImageCapable => HoldsOnlyMessageTagSlots && CurrentExtentTransferImageCapable;
 
     /// <summary>An OCCURS DEPENDING table whose elements are variable-length groups, at any depth beneath
     /// <paramref name="g"/> (the one walk, <see cref="OdoTableBeneath"/>): a record of this shape needs a count source to be read back
-    /// when it does not state its own (<c>PlaceRenderer.WriteVarGroupContiguous</c>).</summary>
+    /// when it does not state its own (<c>PlaceTree.WriteVarGroupContiguous</c>).</summary>
     internal static bool HasOdoTableOfVariableLengthElements(DataItem g) =>
         OdoTableBeneath(g) is { IsGroup: true } table && HasVariableLengthSubordinate(table);
 
@@ -1563,7 +1563,7 @@ public sealed class DataItem
     /// <item>A member with a fixed image (<see cref="IsImageCapable"/>), including one that holds the group's
     /// OCCURS DEPENDING table as its trailing storage (<see cref="OdoTableOnOrBeneath"/>): the composer takes the
     /// table's CURRENT count as a parameter of its methods (<c>__odo</c>), supplied from the operand's access path
-    /// by <c>PlaceRenderer</c> — the composing method is a struct
+    /// by <c>PlaceTree</c> — the composing method is a struct
     /// instance method, and data-name-1 may live outside the group, which is why the count is a parameter.</item>
     /// <item>A dynamic-length elementary item (its current content IS its image).</item>
     /// <item>A dynamic-capacity table of image-capable elements, or of elements that are themselves variable-length

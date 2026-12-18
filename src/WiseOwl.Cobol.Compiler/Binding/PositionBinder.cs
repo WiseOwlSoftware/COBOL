@@ -524,7 +524,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// unreachable and a signed image's sign was dropped. Only a NON-numeric operand — the two <c>--permissive</c>
     /// carriers COBOL0844 admits — keeps the bare <c>CobolPosition.Digits(path)</c> digit decode.</para>
     /// <para>The read is a typed <see cref="PositionItemRead"/>: the item, its structural path
-    /// and the overload form; <c>Lowering.Roslyn.PositionRenderer</c> renders it through <c>RuntimeApi</c>.</para></summary>
+    /// and the overload form; <c>Lowering.Roslyn.PlaceTree.PositionOf</c> reads it through the runtime's <c>CobolPosition</c>.</para></summary>
     private PositionItemRead? PositionRead(DataItem item, SegmentPosition position)
     {
         // A level-66 entry owns no field to name (a THROUGH span, or an alias the caller did not resolve): its place is composed
@@ -569,8 +569,8 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// <para>⚠ Returning FALSE is always sound and never a verdict: the segment reroutes to D18, whose loud posture on failure is
     /// the caller's. The pre-promotion answer is likewise safe in the one direction it can be wrong: promotion only ever moves
     /// a leaf TO its character image, which is admitted, so a leaf admitted here stays admitted. The code generator reads an
-    /// admitted item through whatever carrier it gave the item; for the Roslyn backend <c>RuntimeApi.PositionReadCarriers</c>
-    /// and <c>RuntimeApi.PositionDigitsCarriers</c> are the overload sets that read must find, and
+    /// admitted item through whatever carrier it gave the item; for the Roslyn backend <c>PlaceTree.PositionReadCarriers</c>
+    /// and <c>PlaceTree.PositionDigitsCarriers</c> are the overload sets that read must find, and
     /// <c>PositionCarrierOverloadDriftTests</c> holds this test to them and them to the runtime.</para></summary>
     internal static bool HasDirectRead(DataItem item, bool numeric)
     {

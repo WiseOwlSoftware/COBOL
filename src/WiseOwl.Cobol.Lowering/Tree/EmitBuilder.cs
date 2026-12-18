@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
@@ -203,22 +202,6 @@ public sealed class EmitBuilder
     public LocalFunctionCall CallLocal(LocalFunction function, params ImmutableArray<EmitExpr> args) => new(function, args) { Origin = Current };
     /// <summary>A method as a delegate (<see cref="Tree.MethodGroup"/>): a static one with no <paramref name="receiver"/>, an instance one bound to the object it evaluates to.</summary>
     public MethodGroup MethodGroup(MethodRef method, EmitType delegateType, EmitExpr? receiver = null) => new(method, delegateType, receiver) { Origin = Current };
-    /// <summary>Text an unconverted emitter wrote as an expression (the hatch). Made by the recorder, never by a converted member.</summary>
-    public UnconvertedExpr UnconvertedExpr(ImmutableArray<RecordedOperation> recording, string site, EmitType declaredType) => new(recording, site, declaredType) { Origin = Current };
-
-    /// <summary>⛔ UNCONVERTED TEXT AS AN OPERAND OF A CONVERTED NODE (kb/Work PB6863; the migration hatch's expression door): <paramref name="text"/>, which an emitter
-    /// that is not converted yet wrote or returned, becomes an <see cref="UnconvertedExpr"/> of type <paramref name="type"/> that replays it, its holes (<see cref="EmitHole"/>)
-    /// resolved. A text that is nothing but one hole is that node itself, so a node that crossed into text and back is not wrapped. Each call is a raw-text site the analyzer
-    /// refuses in a Converted family's members (WOCA0006).</summary>
-    public EmitExpr Text(string text, EmitType type, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
-    {
-        EmitHole.Check(text);
-        if (EmitHole.TryExpression(text, out var node)) return node;
-        var line = EmitHole.Has(text)
-            ? new RecordedOperation(RecordedKind.Line, EmitHole.Resolve(text, out var holes), Holes: holes)
-            : new RecordedOperation(RecordedKind.Line, text);
-        return UnconvertedExpr([line], SiteName.Of(file, member), type);
-    }
 
     // ── statements ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -274,19 +257,6 @@ public sealed class EmitBuilder
     /// <summary>A closure environment around <paramref name="scope"/>.</summary>
     public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope, ImmutableArray<CapturedParameter> parameters = default) =>
         new(id, fields, capturesThis, scope) { Parameters = parameters.IsDefault ? [] : parameters, Origin = Current };
-    /// <summary>⛔ UNCONVERTED TEXT AS A STATEMENT (the migration hatch's statement door, the sibling of <see cref="Text"/>): one line of C# statement text a producer that is
-    /// not converted yet still renders, its holes (<see cref="EmitHole"/>) resolved, as the <see cref="UnconvertedStatements"/> the C# printer replays and the IL printer refuses.
-    /// A lowering places it among its returned statements where the text stood. Each call is a raw-text site the analyzer refuses in a Converted family's members (WOCA0006),
-    /// and the door dies with the hatch at the switchover.</summary>
-    public UnconvertedStatements TextStatement(string line, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
-    {
-        EmitHole.Check(line);
-        var operation = EmitHole.Has(line)
-            ? new RecordedOperation(RecordedKind.Line, EmitHole.Resolve(line, out var holes), Holes: holes)
-            : new RecordedOperation(RecordedKind.Line, line);
-        return new UnconvertedStatements([operation], SiteName.Of(file, member)) { Origin = EmitFamily.Unconverted };
-    }
-
     /// <summary>Attach a comment to a statement: a copy of the same kind.</summary>
     public EmitStmt Commented(EmitStmt statement, string text, CommentPlacement placement = CommentPlacement.EndOfLine) =>
         statement.WithComment(new Comment(text, placement) { Origin = Current });

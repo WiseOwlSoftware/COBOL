@@ -230,7 +230,7 @@ internal sealed partial class SortEmitter
         return b.For([b.LocalDecl(at, b.Constant(Int, 0))], b.Binary(BinaryOp.Less, b.Load(b.LocalAt(at)), bound()), b.PostIncrement(at), b.Block(body(at)));
     }
 
-    /// <summary><paramref name="build"/> with the place tree reading the zero-based position <paramref name="local"/> (<see cref="PositionRenderer.OneBased"/>) from that local.</summary>
+    /// <summary><paramref name="build"/> with the place tree reading the zero-based position <paramref name="local"/> (one-based) from that local.</summary>
     private T Bound<T>(Local local, Func<T> build)
     {
         using (Tree.Places.Bind(new CSharpLocal(local.Name), B.LocalAt(local))) return build();

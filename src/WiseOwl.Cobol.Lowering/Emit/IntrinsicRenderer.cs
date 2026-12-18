@@ -32,13 +32,12 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 ///   <item><b>exact numeric / integer</b> — unscaled Int128 values at a known scale, aligned with the same
 ///         <see cref="NumericRenderer.Align"/> machinery the arithmetic verbs use (§2023:8.8.1);</item>
 ///   <item><b>alphanumeric</b> — the INSTANCE string channel (<see cref="RenderString"/>, reached from
-///         <see cref="OperandText.AsString"/> with the per-unit renderer): argument shapes render through the
+///         <c>OperandCharacters.AsString</c>): argument shapes render through the
 ///         ONE <see cref="NumericRenderer"/> under the default receiver (<see cref="ReceiverContext.None"/> —
 ///         a string-channel call has no numeric receiver), so compound arithmetic, division, float items, and
 ///         numeric-edited de-edits all render — the former static channel's H3 loud channels are gone.</item>
 /// </list>
-/// Every runtime-member fragment routes through <see cref="RuntimeApi"/> (the Step-4b façade; the ratchet's
-/// IntrinsicRenderer whitelist entry is deleted). A <see cref="IntrinsicBind.Deferred"/> row (catalogued
+/// Every runtime member is a <c>RuntimeRefs</c> reference. A <see cref="IntrinsicBind.Deferred"/> row (catalogued
 /// later-edition function with no runtime yet) renders a loud not-implemented guard naming the function —
 /// never a wrong value.
 /// </summary>
@@ -709,7 +708,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
 
     /// <summary>Argument-1 of the default binary64-family arm: an operand a <see cref="WholeRangeBodies"/> member
     /// takes exactly stays (or is lifted exactly into) a <c>CobolDec</c>, screened by
-    /// <see cref="RuntimeApi.DomainArgAdmitted"/> when the row has a domain; every other operand is
+    /// the row's domain screen when it has a domain; every other operand is
     /// <see cref="DomainArg"/>'s screened binary64.</summary>
     /// <remarks>INTAKE(EXACT) — a whole-range body's operand on an exact carrier, unnarrowed; any
     /// other operand falls through to <see cref="DomainArg"/>, whose contract is APPROXIMATED.</remarks>
@@ -724,7 +723,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <summary>Argument-1 on an EXACT carrier as a <c>CobolDec</c> expression — an SDIDI as it is, a scaled or
     /// unsigned-wide operand lifted exactly (<c>CobolDec.From</c> holds any Int128 at any scale) — and, when the
     /// row has a §15.x.3 value domain, through the ONE screen's admitted form
-    /// (<see cref="RuntimeApi.DomainArgAdmitted"/>: a <c>CobolDec?</c>, null = rejected). A float operand has no
+    /// (a <c>CobolDec?</c>, null = rejected). A float operand has no
     /// exact carrier beyond its binary64 and never reaches here.</summary>
     /// <remarks>INTAKE(EXACT) — the carrier unnarrowed; the body narrows only what it computes from it.</remarks>
     private EmitExpr ExactArg(BoundIntrinsicCall ic, NumX x)
@@ -735,7 +734,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
 
     /// <summary>⛔ Argument-1 of a <see cref="ExactIntake.Wide"/> member as the EXACT WIDE value: the argument
     /// expression's <see cref="CobolWide"/> and its scale — through the row's ONE domain screen
-    /// (<see cref="RuntimeApi.DomainWideAdmitted"/>, a <c>CobolWide?</c>, null = rejected) when it has a §15.x.3 value domain —
+    /// (a <c>CobolWide?</c>, null = rejected) when it has a §15.x.3 value domain —
     /// for the <c>…Wide</c> body the call names; <c>null</c> when the member takes no wide form or the argument is not wide
     /// (a call over data items and literals is answered without rendering its argument a further time).</summary>
     /// <remarks>INTAKE(EXACT) — the operand's exact wide form, unnarrowed; the body narrows only what it computes from it.</remarks>
@@ -762,7 +761,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     }
 
     /// <summary>Argument-1 of a binary64-family call, SCREENED against the row's §15.x.3 value domain on its exact
-    /// carrier before it becomes the body's double (<see cref="RuntimeApi.DomainArg"/>); a row with
+    /// carrier before it becomes the body's double; a row with
     /// no domain takes the plain <see cref="DblOf"/>. ⛔ The screen is the ONLY place such a rule is decided: the
     /// runtime bodies carry no second test on the double (a legal argument rounded onto a bound would trip it).</summary>
     /// <remarks>INTAKE(APPROXIMATED) — binary64 from the RAW carrier, after an EXACT domain test on that carrier.</remarks>
@@ -899,7 +898,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // the form that cannot hide a size error: the checked landing RAISES past the carrier and
         // the unchecked one keeps the low-order digits, so no saturation sentinel is ever stored as a value.
         // This is what makes FUNCTION SQRT(2) and a COMP-2 item holding that value the SAME value everywhere,
-        // which OperandText.NumericIntrinsicText already documented as required and the ws = 9 form silently broke.
+        // as a numeric intrinsic's value must be.
         // ⛔ EVERY ARM TAKES THE ONE SCREENED RESULT. FromDouble was once where an out-of-domain NaN became the §2023:15.3
         // EC-ARGUMENT-FUNCTION default (or the raise, under checking); leaving the value in binary64 skipped it, so
         // `COMPUTE R = FUNCTION ACOS(2)` gave the default 0 while `IF FUNCTION ACOS(2) = 0` propagated a raw NaN
@@ -1754,7 +1753,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// hand-copied four-arm dispatches, and the copies had drifted: the wide one had an unsigned-wide arm the
     /// narrow one lacked (<c>USAGE COMP-5</c> over a 19+-digit unsigned PICTURE at INTEGER-OF-DATE / CHAR /
     /// BASE-CONVERT reached Roslyn as a CS1503) and ignored the scale of such an operand; neither
-    /// asked the integrality question, which <see cref="RuntimeApi.IntegerArgOf"/> now asks on
+    /// asked the integrality question, which the integer intake asks on
     /// the exact value on every carrier.
     /// <list type="bullet">
     ///   <item>the unsigned-wide lane funnels through <see cref="NumericRenderer.DeU"/> FIRST — the R10 Widen
@@ -1849,7 +1848,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// params ReadOnlySpan&lt;string&gt;)</c> overload. The mirror of <see cref="Collate"/>'s trailing form for the single-arg CHAR/ORD.</summary>
     private EmitExpr[] CollatePrefix(BoundIntrinsicCall ic) => Collate(ic);
 
-    // ── The STRING channel (instance — reached through OperandText.AsString with the per-unit renderer) ─────
+    // ── The STRING channel (instance — reached through OperandCharacters.AsString) ─────
 
     /// <summary>
     /// Reference-modify the function RESULT when the reference carried one (ISO §2023:8.4.3.3.3 SR2, fix-queue PB8),
@@ -1857,7 +1856,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// EC-BOUND-REF-MOD raise — that a reference-modified data item uses. No second slicer exists.
     /// <para>⛔ THIS IS THE ONLY EMIT SITE THAT HAS TO HONOUR IT, and that is provable rather than surveyed: SR2
     /// admits a ref-mod only on an alphanumeric, boolean or national function, and every such result renders
-    /// through this one method (reached from <c>OperandText.AsString</c> and from the nested-argument visitor).
+    /// through this one method (reached from <c>OperandCharacters.AsString</c> and from the nested-argument visitor).
     /// A numeric-result call cannot carry one — the binder rejects it with COBOL1629 — so the numeric and
     /// folded channels need no arm. Wrapping HERE rather than at each caller is what keeps that true.</para>
     /// </summary>
@@ -2173,7 +2172,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// for EXACTLY the functions whose §15.x.3 argument rules admit a numeric literal: BASECONVERT argument-1
     /// (§2023:15.12.3 AR1 — "a usage display or national data item or literal, and, if the base … is less than 11,
     /// … an unsigned integer data item or literal") and CONCAT (§2023:15.18.3 AR1 — class numeric is in its list).
-    /// The literal renders through the ONE <c>OperandText.AsString</c> image (raw source text — correct for
+    /// The literal renders through the ONE <c>OperandCharacters.AsString</c> image (raw source text — correct for
     /// §2023:15.18.4 RV1; r3's value conditions are NOT the renderer's to enforce and stay recorded on the
     /// DeliberatelyUnscreened rows). Never a blanket route — the drift test pins the caller set.</summary>
     private EmitExpr StrNum(BoundOperand op) => op.Accept(_strArgNum ??= new StrArgVisitor(this, admitNumeric: true));
@@ -2181,8 +2180,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
 
     /// <summary>The string-argument dispatch — an exhaustive generated-visitor implementation (a new
     /// <see cref="BoundOperand"/> leaf is a compile error), INSTANCE-bound so the nested-intrinsic arm
-    /// re-enters the instance <see cref="RenderString"/>. ONE class, two cached flagged instances (the
-    /// OperandText pattern): <paramref name="admitNumeric"/>'s ONLY difference is the
+    /// re-enters the instance <see cref="RenderString"/>. ONE class, two cached flagged instances: <paramref name="admitNumeric"/>'s ONLY difference is the
     /// <see cref="BoundNumericLiteral"/> arm — a second visitor CLASS would silently join the drift test's
     /// end-of-file body slice.</summary>
     private sealed class StrArgVisitor(IntrinsicRenderer owner, bool admitNumeric) : IBoundOperandVisitor<EmitExpr>
@@ -2214,7 +2212,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // exempts "the integer form of the ABS function" from the bar on integer functions at an unsigned-integer
             // position — so `FUNCTION CONCAT(FUNCTION ABS(3) "A")` is LEGAL and must not compile clean and abort at run
             // time on this arm (the wrong-stage family). Its text is the ONE numeric-function image,
-            // OperandText.AsString's (DOC-A.1-92: the significant digits, no padding), exactly what a numeric LITERAL
+            // OperandCharacters.AsString's (DOC-A.1-92: the significant digits, no padding), exactly what a numeric LITERAL
             // argument renders beside it. The binder bars every other numeric/integer function here (SR11/SR12), so a
             // non-admitting position still reaches Loud only through a --permissive coercion.
             : admitNumeric && n.Expr is BoundIntrinsicCall { ResultCategory: PicCategory.Numeric }
@@ -2223,7 +2221,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // "temporary unsigned integer data item" of class and category numeric (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), a DATA ITEM
             // like the numeric field the field arm above images without asking which position it is at, so CONCAT (§2023:15.18.3 AR1) and
             // BASECONVERT argument-1 (§2023:15.12.3 AR1) admit it bare and it compiled clean and died on the loud arm below (the
-            // wrong-stage family). Its image is the unsigned integer item's, the ONE form OperandText.AsString gives a register in a
+            // wrong-stage family). Its image is the unsigned integer item's, the ONE form OperandCharacters.AsString gives a register in a
             // string context (its digits zero-filled to the register's implicit digit count, AlgebraicRanges.CounterRegisterDigits).
             // The usage screens see the register through IntrinsicArgumentRules.StaticUsageOf (its description's usage), so CONCAT
             // r2/r3 and BASECONVERT r1 refuse LINE-/PAGE-COUNTER (binary) as they refuse a declared BINARY item, and only
@@ -2234,7 +2232,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // is refused in every strict mode (an arithmetic expression is class numeric where TRIM requires a character class,
             // COBOL1627), and --permissive demotes the refusal to a warning and coerces. An expression holds no characters, so its
             // image is its VALUE's text, the one form a numeric function's returned value has at a character position
-            // (OperandText.AsString, DOC-A.1-92): TRIM (I2 + 1) of I2 = 2 is "3". Reaching the loud arm below would die at run
+            // (OperandCharacters.AsString, DOC-A.1-92): TRIM (I2 + 1) of I2 = 2 is "3". Reaching the loud arm below would die at run
             // time with NotImplementedCobolFeatureException on legal-shaped, warned source (the wrong-stage family). A parenthesized
             // item or literal is the enclosed operand's own image (above); the positions that read characters keep the error
             // (IntrinsicArgumentRules.IsCoercible), so this arm never serves them.
@@ -2248,7 +2246,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // coercion is offered only for an operand that holds characters (IntrinsicBinder.ReportClass;
         // UPPER-CASE (ADDRESS OF X) is refused). Reaching this is a binder hole, so it is LOUD, never a guessed value.
         public EmitExpr Visit(BoundAddressOperand n) => K.Loud(NumNodes.Str, "address-identifier as a character argument");
-        // Admitted PER-FUNCTION: the raw source-text image via the ONE OperandText channel where the
+        // Admitted PER-FUNCTION: the raw source-text image via the ONE OperandCharacters channel where the
         // function's §15.x.3 rule admits a numeric literal (see StrNum); Loud everywhere else — see Str's ⛔.
         public EmitExpr Visit(BoundNumericLiteral n) => admitNumeric ? new OperandCharacters(owner.Num).AsString(n) : Loud(n);
         // ⛔ A FIGURATIVE CONSTANT IS A LEGAL INTRINSIC ARGUMENT, AND ITS IMAGE IS ALREADY WRITTEN DOWN ONCE.
@@ -2258,7 +2256,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // "intrinsic string argument 'BoundFigurative'": the wrong-stage family, on legal input.
         // The image is §2023:8.3.3.6.4 GR3's, for the case where "the length of the string is NOT specified in the
         // rules for the context" — which is exactly a bare function argument: (b) a figurative other than
-        // ALL literal-1 is ONE character, (c) otherwise the length of literal-1. OperandText.AsString already
+        // ALL literal-1 is ONE character, (c) otherwise the length of literal-1. OperandCharacters.AsString
         // implements precisely that, PCS-aware (its BoundFigurative interception is collating-context sensitive,
         // which a local copy here could not be, since this visitor cannot reach the renderer's collating state).
         // So these delegate rather than re-deriving it — the same delegation the BoundFieldOperand arm above

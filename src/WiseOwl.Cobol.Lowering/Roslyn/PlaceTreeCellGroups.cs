@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// so a group moved whole through it is the group that was read (the contiguous image, §2023:8.5.1.11.2, cannot be cut back into components unambiguously).</summary>
 internal sealed partial class PlaceTree
 {
-    /// <summary>⛔ THE CARRIER OF A CELL-BACKED VARIABLE-LENGTH GROUP AT ITS MAXIMUM EXTENT, as a whole-group move reads it: <c>PlaceRenderer.VarGroupBoundaryImage</c>'s cell arm,
+    /// <summary>⛔ THE CARRIER OF A CELL-BACKED VARIABLE-LENGTH GROUP AT ITS MAXIMUM EXTENT, as a whole-group move reads it:
     /// <c>StorageCell.VarGroupAt</c> over the window, an OCCURS DEPENDING table the group holds at its maximum (§2023:14.8.2.2, "the maximum length is used"). A group of any
     /// other storage, and one that holds such a table with no current-extent image (the Tier-C island), refuses.</summary>
     public EmitExpr CellVarGroupCarrier(Place group)
@@ -23,7 +23,7 @@ internal sealed partial class PlaceTree
             CellLayoutNodes.AnyShape(window.DynElem) ? CellLayoutNodes.Shapes(_b, window.DynElem) : _b.Omitted(at, 7), _b.Omitted(at, 8));
     }
 
-    /// <summary>The store of a component carrier into a cell-backed variable-length group as its STORAGE: <c>PlaceRenderer.WriteVarGroupImage</c>'s cell arm with
+    /// <summary>The store of a component carrier into a cell-backed variable-length group as its STORAGE: with
     /// <c>formalStorage</c>, <c>StorageCell.StoreVarGroupAt</c> over the window, the whole OCCURS DEPENDING table stored, and each dynamic-length member keeping the carrier's whole
     /// content (the storage the carrier was read from, not a store through a receiving description, §2023:8.5.1.10.4).</summary>
     public EmitStmt WriteCellVarGroupStorage(Place group, EmitExpr carrier)
@@ -37,7 +37,7 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>The cell window of <paramref name="group"/>, an occurs-depending wrapper peeled, and the count of the OCCURS DEPENDING table it holds at its maximum (zero for a
-    /// group that holds none, which the helpers then ignore): <c>PlaceRenderer.ComposeVarGroup</c>'s cell arm for the boundary use.</summary>
+    /// group that holds none, which the helpers then ignore), for the boundary use.</summary>
     private (RedefViewPlace View, VarGroupWindow Window, int Count) CellGroup(Place group)
     {
         var (inner, count) = group is OdoGroupPlace o ? (o.Inner, o.MaxOccurs)

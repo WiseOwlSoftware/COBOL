@@ -168,8 +168,6 @@ internal static class IlPrinter
                     case AutoPropertyDecl a:
                         DefineAutoProperty(type, def, a);
                         break;
-                    case UnconvertedMembers:
-                        throw new IlModelException($"the IL printer prints no {member.GetType().Name} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)");
                     default:
                         throw new IlModelException($"the IL printer prints no {member.GetType().Name}");
                 }

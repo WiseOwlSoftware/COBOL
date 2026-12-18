@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <summary>
 /// ⛔ THE NODE LEAVES THE INITIAL-STATE COMPOSERS SHARE (kb/Work PB6882, decision 8): the expressions <see cref="ValueInitializer"/>, <see cref="ImageInitializer"/> and <see cref="GroupValueSlicer"/> state a seed with,
 /// each built with <see cref="EmitBuilder"/> and the runtime's <c>RuntimeRefs</c>. A literal is a <see cref="Constant"/>, never text; the runtime call a seed makes (<c>CobolNum.FormatImage</c>, <c>CobolBits.Pack</c>,
-/// <c>NationalImage.Bytes</c>) is stated once here, so the lanes (the record-struct field, the character image, the bit carrier) cannot spell it differently. The text forms these replace were
-/// <c>RuntimeApi.NumFormatImage</c>, <c>StrStore</c>, <c>BitsPack</c> and the literal helpers of <see cref="EmitText"/>; a caller that still composes text takes a node through <see cref="EmitHole.Text"/> (decision 1).
+/// <c>NationalImage.Bytes</c>) is stated once here, so the lanes (the record-struct field, the character image, the bit carrier) cannot spell it differently.
 /// </summary>
 internal static class SeedNodes
 {

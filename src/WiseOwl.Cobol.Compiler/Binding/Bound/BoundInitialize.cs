@@ -117,7 +117,7 @@ public sealed record InitializeStoreValue(Place Target, string Raw) : Initialize
 /// data-name-1 lives — GR8a (outside the group) uses "the value of the data item referenced by data-name-1 at the
 /// start of the operation", GR8b (inside, receiving) "the maximum length of the group". A dynamic-capacity table's
 /// count is its CURRENT CAPACITY (GR10). Three counts, one model, one renderer
-/// (<c>PlaceRenderer.OccurrenceCount</c>) (an ODO table initializes its current count, not the declared maximum, and a dynamic arm does not abort the run unit).</para></summary>
+/// (<c>PlaceTree.OccurrenceCount</c>) (an ODO table initializes its current count, not the declared maximum, and a dynamic arm does not abort the run unit).</para></summary>
 /// <param name="Var">The loop counter, by its identity (<see cref="MethodLocal"/>): the backend names it.</param>
 public sealed record InitializeLoop(MethodLocal Var, AllCount Count, IReadOnlyList<InitializeAction> Body) : InitializeAction
 {

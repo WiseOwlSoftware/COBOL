@@ -70,39 +70,6 @@ internal static class ConstantFold
         public void Dispose() => s_disabledHere.Value = prior;
     }
 
-    /// <summary>⛔ THE TEXT TWIN OF <see cref="Fold"/> (dies with its last text caller, <c>RuntimeApi.Intrinsic</c>, at the switchover): the text of <paramref name="callText"/>, a runtime call the renderer wrote, folded to its literal when it is a constant call;
-    /// otherwise <paramref name="callText"/> itself.</summary>
-    public static string Call(string callText)
-    {
-        if (!Enabled) return callText;
-        string? folded = null;
-        FoldedValue? foldedValue = null;
-        string? reason = null;
-        try
-        {
-            var node = ConstantExpressionParser.Parse(ConstantHoles.Expand(callText));
-            bool constant = RunUnit.TryRunAmbientFree(() =>
-            {
-                try { foldedValue = EvaluateAcrossCultures(node); folded = foldedValue.Value.Text; }
-                catch (FoldDeclined d) { reason = d.Message; throw; }
-            });
-            if (!constant && reason is null) reason = "the body touched the run unit or raised";
-        }
-        catch (FoldDeclined d)
-        {
-            reason = d.Message;
-        }
-        if (folded is not null && reason is null)
-        {
-            Interlocked.Increment(ref s_folded);
-            if (s_mode == Mode.Trace) Console.Error.WriteLine($"FOLD   {callText} => {folded}");
-            return folded;
-        }
-        Interlocked.Increment(ref s_declined);
-        if (s_mode == Mode.Trace) Console.Error.WriteLine($"KEEP   {ConstantHoles.Expand(callText)}   ({reason})");
-        return callText;
-    }
-
     /// <summary><paramref name="call"/>, a runtime call the renderer built, folded to the constant node of its value when it is a constant call; otherwise <paramref name="call"/> itself.</summary>
     public static EmitExpr Fold(EmitBuilder b, EmitExpr call)
     {
@@ -255,18 +222,14 @@ internal static class ConstantFold
 }
 
 /// <summary>
-/// ⛔ THE CONSTANTS A HOLE STANDS FOR (DESIGN-emit-tree.md section 7): a call the renderer wrote as text names its arguments as holes where an argument is an emit-tree node
-/// (<see cref="EmitHole"/>), and the fold reads the constant such a node is. A <see cref="Constant"/>, an <c>Int128</c> widening or <c>Int128.Parse</c>/<c>UInt128.Parse</c> of
-/// constants, and a text an unconverted producer wrote (an <see cref="UnconvertedExpr"/> of one line, a folded call's literal) expand to the C# the parser reads; any other node
-/// keeps its marker, which the parser declines, so a call whose argument is not a constant is left as it is.
+/// ⛔ THE C# A CONSTANT CALL IS (DESIGN-emit-tree.md section 7): the text <see cref="ConstantExpressionParser"/> reads for a runtime call node whose arguments are constants.
+/// A <see cref="Constant"/>, an <c>Int128</c> widening and <c>Int128.Parse</c>/<c>UInt128.Parse</c> of constants are written out; any other node makes the call no constant, so
+/// it is left as it is.
 /// </summary>
 internal static class ConstantHoles
 {
     /// <summary>The C# a constant call node is written as (the grammar <see cref="ConstantExpressionParser"/> reads), or null when any part of it is no constant.</summary>
     public static string? TextOf(EmitExpr call) => Constant(call);
-
-    /// <summary>The text with every constant hole replaced by the literal it stands for.</summary>
-    public static string Expand(string text) => EmitHole.Has(text) ? EmitHole.Replace(text, Constant) : text;
 
     private static string? Constant(EmitNode node)
     {
@@ -316,10 +279,6 @@ internal static class ConstantHoles
                     : $"({receiverText}).{instance.Name}({string.Join(", ", instanceTexts)})";
             case Call { Target.Definition: { Name: "Parse", DeclaringType: RuntimeType { Type.Name: "Int128" or "UInt128" } type }, Args: [Constant { Value: string digits }] }:
                 return $"{(type is RuntimeType { Type.Name: "Int128" } ? "global::System.Int128" : "global::System.UInt128")}.Parse({CSharpLiteral.Format(digits, quote: true)})";
-            case UnconvertedExpr { Recording: [{ Kind: RecordedKind.Line, Text: { } plain } line] } when line.Holes.IsDefaultOrEmpty:
-                return plain;
-            case UnconvertedExpr { Recording: [{ Kind: RecordedKind.Line } line] }:
-                return ExpandResolved(line);
             default: return null;
         }
     }
@@ -392,15 +351,4 @@ internal static class ConstantHoles
         return char.IsDigit(name[0]) ? null : name.Split(", ");
     }
 
-    /// <summary>A recorded line whose holes are numbered locally: each hole's node is expanded in place, or the line is not a constant.</summary>
-    private static string? ExpandResolved(RecordedOperation line)
-    {
-        string text = line.Text ?? "";
-        for (int i = line.Holes.Length - 1; i >= 0; i--)
-        {
-            if (Constant(line.Holes[i]) is not { } literal) return null;
-            text = text.Replace("\u0001" + i.ToString(CultureInfo.InvariantCulture) + "\u0002", literal, StringComparison.Ordinal);
-        }
-        return text;
-    }
 }

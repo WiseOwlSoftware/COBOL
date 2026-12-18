@@ -473,16 +473,3 @@ public sealed record MethodGroup(MethodRef Method, EmitType DelegateType, EmitEx
     public override EmitType Type => DelegateType;
 }
 
-/// <summary>
-/// ⛔ THE MIGRATION HATCH, expression form (kb/Work PB6838 decision 7): the text an unconverted producer renders as an expression (<see cref="EmitBuilder.Text"/>), recorded as
-/// one line operation (<see cref="RecordedOperation"/>), with the type its caller declared for it. The C# printer replays it; the IL printer has no arm for it, and admission
-/// (<c>Admission.Decide</c>) guarantees it is never reached. Analyzer WOCA0006 refuses one in a Converted family's members.
-/// </summary>
-/// <param name="Recording">The operations, in the order they were made.</param>
-/// <param name="Site">The emitter member that recorded it, <c>file#member</c>.</param>
-/// <param name="DeclaredType">The expression's type, as the caller declared it.</param>
-public sealed record UnconvertedExpr(ImmutableArray<RecordedOperation> Recording, string Site, EmitType DeclaredType) : EmitExpr
-{
-    /// <inheritdoc/>
-    public override EmitType Type => DeclaredType;
-}

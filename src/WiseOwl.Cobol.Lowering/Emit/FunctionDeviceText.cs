@@ -175,7 +175,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// <summary>One operand as the <c>FunctionValueField</c> expression it evaluates to - its value and its description. For an argument of a
     /// selecting function it is the field the returned value would copy; for a numeric function's returned value
     /// (<see cref="IsNumericFunctionResult"/>) it is the temporary that DISPLAY shows (<see cref="Of"/>) and LENGTH measures
-    /// (<c>RuntimeApi.FunctionFieldLength</c>).</summary>
+    ///.</summary>
     /// <remarks>INTAKE(EXACT) - the argument's value and description are read once, unlanded and unrounded within the SDIDI's lift.</remarks>
     public EmitExpr Field(BoundOperand a)
     {

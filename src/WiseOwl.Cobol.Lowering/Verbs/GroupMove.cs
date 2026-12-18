@@ -32,7 +32,7 @@ internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(
 /// ⛔ THE GROUP MOVE AND THE ANCHORS OF MOVE CORRESPONDING, AS EMIT-TREE NODES (kb/Work PB6873; the plan's P1a; DESIGN-emit-tree.md section 4). A MOVE that is not an
 /// elementary move "is treated exactly as if it were an alphanumeric to alphanumeric elementary move, except that there is no conversion of data from one form of
 /// internal representation to another" (§2023:14.9.25.4 GR4): the sending operand's storage image, fitted to the receiver's width, becomes the receiver's storage. It is
-/// built from <see cref="PlaceTree"/> for every place and for a group's image and leaf vector (its group channel, the tree twin of <c>PlaceRenderer</c>'s), and <c>RuntimeRefs</c> for every runtime member,
+/// built from <see cref="PlaceTree"/> for every place and for a group's image and leaf vector (its group channel), and <c>RuntimeRefs</c> for every runtime member,
 /// with no hole and no text of its own: the MOVE's one store of a group receiver and of a group sender into an elementary receiver (<c>MoveEmitter.Store</c>).
 /// <para><b>What it converts.</b> Into a group (<see cref="MoveKind.Group"/>) whose place <see cref="PlaceTree"/> builds: the image arm (the receiver's
 /// <c>FromImage</c> of a figurative constant's whole-width fill, an <c>ALL literal</c> repeated to the width (§2023:8.3.3.6.4 GR2), or any other sender's image fitted by
@@ -50,8 +50,8 @@ internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(
 /// <para><b>MOVE CORRESPONDING.</b> Each pair is an elementary MOVE (§2023:14.9.25.4 GR11), so it is <see cref="AlphanumericMove"/>'s, <see cref="NumericMove"/>'s or this
 /// class's store as the pair's kind decides; what CORRESPONDING adds is the identification of each group operand once at the start of the statement (§2023:14.7.6 GR6), a
 /// <c>ref</c> local over the group (<see cref="Anchor"/>), declared to <see cref="PlaceTree"/> so the pairs' places, which are rooted at it, build.</para>
-/// <para>Every other shape keeps <see cref="MoveEmitter"/>'s and <see cref="CorrespondingEmitter"/>'s text, and kb/Work PB6873 states why for each and names the note that
-/// owns it: a refusal is the unconverted path and never another meaning.</para>
+/// <para>Every other shape is <see cref="MoveEmitter"/>'s and <see cref="CorrespondingEmitter"/>'s, and kb/Work PB6873 states why for each and names the note that
+/// owns it: a refusal means that and never another meaning.</para>
 /// </summary>
 internal static class GroupMove
 {

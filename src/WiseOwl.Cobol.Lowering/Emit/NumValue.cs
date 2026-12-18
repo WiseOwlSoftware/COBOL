@@ -11,8 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// ⛔ A SCALED NUMERIC VALUE AS EMIT-TREE NODES (kb/Work PB6872; DESIGN-emit-tree.md section 4): the tree twin of <see cref="NumX"/>'s scaled carrier
 /// (<see cref="NumXCarrier.Scaled"/>), the value <paramref name="Unscaled"/> holds being <c>Unscaled × 10^-Scale</c>. Its carrier is the node's own type
 /// (<c>long</c> or <c>Int128</c>, from <c>CarrierTypes</c> for a data item and the literal's magnitude for a constant), never a printer's spelling, so a consumer
-/// converts it where the tree says, with the conversion stated. <see cref="NumX"/> stays the text the unconverted numeric families compose: the SDIDI, binary64,
-/// unsigned-wide and exact-intermediate carriers have no tree form until the arithmetic families convert.
+/// converts it where the tree says, with the conversion stated. The SDIDI, binary64, unsigned-wide and exact-intermediate carriers are <see cref="NumX"/>'s.
 /// </summary>
 /// <param name="Unscaled">The unscaled integer, typed <c>long</c> or <c>Int128</c>.</param>
 /// <param name="Scale">The number of fraction digits <paramref name="Unscaled"/> carries (negative for a PICTURE P scaled integer).</param>
@@ -168,7 +167,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     }
 
     /// <summary>The places of an item stored as its image that the windowed readers decode (<c>NumericRenderer.ReadOf</c>'s windowed arm reads each through
-    /// <c>PlaceRenderer.Read</c>): the item itself, a dynamic table's element, and an identity-coded window over a class's backing (a REDEFINES view, a cell window;
+    /// <c>PlaceTree.Read</c>): the item itself, a dynamic table's element, and an identity-coded window over a class's backing (a REDEFINES view, a cell window;
     /// <see cref="PlaceFacts.HoldsNumericImage"/>), whose read is the window's characters. A coded window and a byte view keep the text.</summary>
     public static bool IsImagePlace(Place p) => p is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null };
 

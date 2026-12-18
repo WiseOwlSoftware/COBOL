@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
@@ -9,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
 /// ⛔ THE TERMINATION STATEMENTS ARE EMIT-TREE NODES (kb/Work PB6893; the plan's P1b). STOP RUN with its status phrase, STOP literal, GOBACK (its RAISING staging and status
-/// under <c>__asCalled</c>, a status VALUE included, and the return) and EXIT PROGRAM are recorded statement nodes of the termination family with no hole and no text; the
+/// under <c>__asCalled</c>, a status VALUE included, and the return) and EXIT PROGRAM are statement nodes of the termination family; the
 /// return to the activator is <c>return ElementReturn.Returned</c> where the frame's <c>__direct</c> parameter says every frame above tests for it, the thrown
 /// <c>ProgramReturn</c> otherwise. The Roslyn IL of every program of the oracle is unchanged by the conversion (the oracle's <c>RoslynIlHash</c>), which is the proof of
 /// behaviour; these tests hold the shape.
@@ -53,21 +52,16 @@ public sealed class TerminationNodesTests
                    STOP RUN.
         """;
 
-    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower(string source, int dialect)
+    private static (IReadOnlyList<EmitStmt> Recorded, string Printed) Lower(string source, int dialect)
     {
         var module = EmitTreeLoweringTests.Lowered(source, dialect);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    private static List<EmitStmt> TerminationNodes(IReadOnlyList<RecordedOperation> recorded)
+    private static List<EmitStmt> TerminationNodes(IReadOnlyList<EmitStmt> recorded)
     {
-        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Termination).ToList();
-        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
-        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
-        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
-        return [.. nodes.Select(o => o.Node!)];
+        return [.. recorded.Where(o => o.Origin == EmitFamily.Termination)];
     }
 
     /// <summary>STOP RUN WITH ERROR STATUS is the status then the signal; EXIT PROGRAM is one guarded block; each GOBACK is its guarded phrase, the direct return and the signal,

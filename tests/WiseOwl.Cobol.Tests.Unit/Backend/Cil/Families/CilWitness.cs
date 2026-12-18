@@ -53,8 +53,7 @@ internal static class CilWitness
 
     /// <summary>⛔ A REFUSAL NAMES EXACTLY THE WITNESS'S PENDING FAMILIES (kb/Work PB6939): <paramref name="c"/> is refused
     /// (<see cref="CompilerDriver.Outcome.BackendRefused"/>) with <see cref="CilBackend.RefusalCode"/> errors only, each naming one family of
-    /// <paramref name="pending"/> (a node of it below Converted, or a statement of it still recorded as text; <see cref="EmitFamily.Unconverted"/> for raw text a door
-    /// records, which no family owns yet), every family of the list named by one, and no
+    /// <paramref name="pending"/> (a node of it below Converted; <see cref="EmitFamily.None"/> for a node built outside every family scope), every family of the list named by one, and no
     /// assembly or PDB of the witness's own written. A conversion that admits a statement, or a regression that refuses one, changes the set and fails here until
     /// the list says what is true.</summary>
     public static void AssertRefusedNaming(CilWitnessProgram witness, CilCompilation c, IReadOnlyList<EmitFamily> pending)
@@ -66,7 +65,7 @@ internal static class CilWitness
         Assert.All(errors, d => Assert.True(d.Code == CilBackend.RefusalCode, $"{who}: {d.Code}: {d.Message}"));
         string Named(Diagnostic d) =>
             EmitFamilies.All.Where(row => d.Message.Contains(": " + row.Title + " ", StringComparison.Ordinal)).OrderByDescending(row => row.Title.Length).Select(row => row.Family.ToString()).FirstOrDefault()
-            ?? nameof(EmitFamily.Unconverted);   // raw text a door records, which no family owns yet
+            ?? nameof(EmitFamily.None);   // a node built outside every family scope
         string[] named = [.. errors.Select(Named).Distinct().Order(StringComparer.Ordinal)];
         string[] expected = [.. pending.Select(f => f.ToString()).Distinct().Order(StringComparer.Ordinal)];
         Assert.True(expected.SequenceEqual(named),

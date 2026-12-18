@@ -10,8 +10,7 @@ using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// The one admission predicate (kb/Work PB6838 plan section 3, PB6855). It walks the tree that would be printed: a raw-text node declines the module whatever the family
-/// table says; a node of a family below the policy's floor declines it (Lowered under auto, Converted under an explicit back end); auto stops at the first decline and an
+/// The one admission predicate (kb/Work PB6838 plan section 3, PB6855). It walks the tree that would be printed: a node of a family below the policy's floor declines it (Lowered under auto, Converted under an explicit back end); auto stops at the first decline and an
 /// explicit back end lists every distinct one; a node of no family declines. The statuses are a snapshot a test states, so no row of the table is edited.
 /// </summary>
 public sealed class AdmissionTests
@@ -22,12 +21,12 @@ public sealed class AdmissionTests
     private static readonly EmitFamilyStatuses Unconverted =
         EmitFamilies.All.Aggregate(Current, static (table, row) => table.With(row.Family, EmitFamilyStatus.Unconverted));
 
-    private static EmitModule Raw(EmitFamily family, StatementSpan? span = null)
+    /// <summary>A module whose one statement, a write of <paramref name="family"/>, lies in the COBOL statement <paramref name="span"/>.</summary>
+    private static EmitModule InStatement(EmitFamily family, StatementSpan span)
     {
         var b = new EmitBuilder();
         using var scope = b.Family(family);
-        EmitStmt hatch = new UnconvertedStatements([], "WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.Emit") { Origin = family };
-        EmitStmt body = span is null ? b.Block(hatch) : b.Statement(span, b.Block(hatch));
+        EmitStmt body = b.Statement(span, b.Block(b.Do(b.Call(WriteLine, null, b.Constant(Str, "x")))));
         return new EmitModule([new EmitUnit("program P", b.Block(body))], b.Stamp(new ModuleDecl("M", [], [])));
     }
 
@@ -58,24 +57,18 @@ public sealed class AdmissionTests
     }
 
     [Fact]
-    public void ARawTextNode_Declines_WhateverTheTableSays_NamingItsEmitterAndStatement()
+    public void ADecline_NamesTheCobolStatementTheNodeLiesIn()
     {
-        EmitFamilyStatuses everyFamilyLowered = Current;
-        foreach (EmitFamilyRow row in EmitFamilies.All) everyFamilyLowered = everyFamilyLowered.With(row.Family, EmitFamilyStatus.Lowered);
         var span = new StatementSpan("prog.cob", 12, 8, 12, 30, 15);
         foreach (AdmissionPolicy policy in Enum.GetValues<AdmissionPolicy>())
         {
-            AdmissionResult result = Admission.Decide(Raw(EmitFamily.Move, span), policy, everyFamilyLowered);
+            AdmissionResult result = Admission.Decide(InStatement(EmitFamily.Move, span), policy, Unconverted);
             Assert.False(result.Admitted);
             AdmissionReason reason = Assert.Single(result.Reasons);
             Assert.Equal(EmitFamily.Move, reason.Family);
-            Assert.Equal("WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.Emit", reason.Site);
             Assert.Equal(span, reason.Span);
-            Assert.Contains("the MOVE statement still recorded as raw C# text by", reason.Text, StringComparison.Ordinal);
+            Assert.EndsWith("(prog.cob:12)", reason.ToString(), StringComparison.Ordinal);
         }
-        AdmissionReason hatch = Admission.Decide(Raw(EmitFamily.Unconverted), AdmissionPolicy.Auto).Reasons.Single();
-        Assert.StartsWith("raw C# text recorded by WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.Emit", hatch.Text, StringComparison.Ordinal);
-        Assert.Null(hatch.Span);
     }
 
     [Fact]
@@ -93,7 +86,7 @@ public sealed class AdmissionTests
         Assert.Single(Admission.Decide(module, AdmissionPolicy.Auto, Unconverted).Reasons);
         ImmutableArray<AdmissionReason> all = Admission.Decide(module, AdmissionPolicy.Explicit, Unconverted).Reasons;
         Assert.Equal([EmitFamily.Display, EmitFamily.Move, EmitFamily.ProgramShell], all.Select(r => r.Family).Distinct());
-        Assert.Equal(all.Length, all.Select(r => (r.Family, r.Text, r.Site)).Distinct().Count());
+        Assert.Equal(all.Length, all.Select(r => (r.Family, r.Text)).Distinct().Count());
     }
 
     [Fact]
@@ -117,7 +110,7 @@ public sealed class AdmissionTests
         AdmissionResult first = Admission.Decide(module, AdmissionPolicy.Auto);
         Assert.False(first.Admitted);
         Assert.Equal(EmitFamily.ProgramShell, Assert.Single(first.Reasons).Family);
-        // explicit takes it: every family it holds is Converted, and no emitter records raw C# text
+        // explicit takes it: every family it holds is Converted
         AdmissionResult every = Admission.Decide(module, AdmissionPolicy.Explicit);
         Assert.True(every.Admitted, string.Join("\n", every.Reasons));
     }

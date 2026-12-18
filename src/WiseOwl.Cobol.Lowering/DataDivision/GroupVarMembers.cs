@@ -97,7 +97,7 @@ internal sealed partial class GroupImageCodec
     }
 
     /// <summary>A dynamic-length member's / dynamic-capacity table's current image. <paramref name="agreeAtRun"/>: null — a sending read that agrees with the maximum
-    /// when the member lies in the LINKAGE SECTION (storage the activating element wrote through ITS OWN description, §2023:14.2.3 GR8, which <c>PlaceRenderer.Read</c> already agrees on an
+    /// when the member lies in the LINKAGE SECTION (storage the activating element wrote through ITS OWN description, §2023:14.2.3 GR8, which <c>PlaceTree.Read</c> agrees on an
     /// elementary reference); the caller's <c>__agree</c> — the same, decided at run time (§2023:14.6.13.2 GR5).</summary>
     private static EmitExpr CurrentMemberImage(StructScope s, VarPart p, Func<EmitExpr>? agreeAtRun)
     {
@@ -424,7 +424,7 @@ internal sealed partial class GroupImageCodec
         // components: the table states it by how many it describes (the layout above lists them at the maximum), and
         // a record that carries no table is decomposed at the count the READ / RETURN passes in __odo. The result says
         // whether the record stated its own count; when it did not, the landing decomposes it again at data-name-1's
-        // value (PlaceRenderer.WriteVarGroupContiguous; determination D-FRA (viii)).
+        // value (determination D-FRA (viii)).
         bool hasOdo = DataItem.HasOdoBeneath(group);
         yield return s.Returning("CurrentExtents", RuntimeRefs.Types.RecordExtents,
             b.Call(RuntimeRefs.CobolContiguousLayout.ExtentsOf, Layout(),

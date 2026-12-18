@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
@@ -9,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
 /// ⛔ THE SET STATEMENT IS EMIT-TREE NODES WHERE ITS OPERANDS HAVE A TREE (kb/Work PB6874; the plan's P1a-4). An index-name or index-data-item SET with an integer-literal,
-/// index-name, index-data-item or fixed-point numeric-item amount, an external-switch SET, and a pointer copy are recorded statement nodes with no hole and no text of their own: the amount is
+/// index-name, index-data-item or fixed-point numeric-item amount, an external-switch SET, and a pointer copy are statement nodes: the amount is
 /// landed ONCE through <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1 and GR3: a value that is not an integer, or lies outside the implementor range, is the unsuccessful
 /// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg; a numeric receiver of Format 1 takes the occurrence number through
 /// the MOVE's store (GR2c). A SET whose amount is an arithmetic expression keeps the text <c>SetEmitter</c> writes, so one program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
@@ -47,26 +46,22 @@ public sealed class SetNodesTests
                    STOP RUN.
         """;
 
-    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
+    private static (IReadOnlyList<EmitStmt> Recorded, string Printed) Lower()
     {
         var module = EmitTreeLoweringTests.Lowered(Source, 2002);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The converted SETs are statement nodes of the SET family (the pointer copies of the pointer family), none holding a hole or text.</summary>
+    /// <summary>The converted SETs are statement nodes of the SET family (the pointer copies of the pointer family).</summary>
     [Fact]
     public void EveryConvertedSet_IsStatementNodes_WithNoHoleAndNoText()
     {
         var (recorded, _) = Lower();
-        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement).ToList();
-        Assert.Equal(6, nodes.Count(o => o.Node!.Origin == EmitFamily.Set && o.Node is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
-        Assert.Contains(nodes, o => o.Node!.Origin == EmitFamily.Set && o.Node is ExprStmt);
-        Assert.Equal(4, nodes.Count(o => o.Node!.Origin == EmitFamily.PointersAndAllocation));
-        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
-        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
-        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+        var nodes = recorded.ToList();
+        Assert.Equal(6, nodes.Count(o => o.Origin == EmitFamily.Set && o is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
+        Assert.Contains(nodes, o => o.Origin == EmitFamily.Set && o is ExprStmt);
+        Assert.Equal(4, nodes.Count(o => o.Origin == EmitFamily.PointersAndAllocation));
     }
 
     /// <summary>The printed statements land the amount once (GR2 a) 1, GR3), then store or augment each receiver inside the success leg; the switch and the pointer copies print as the
@@ -132,18 +127,16 @@ public sealed class SetNodesTests
     /// <summary>⛔ A numeric receiver of SET Format 1 "is set to the occurrence number of the table element referenced by index-name-2" (§2023:14.9.39.4 GR2c): the landed
     /// occurrence number is stored through the receiver's PICTURE as the MOVE's store is (<c>NumericMove.Stored</c>: <c>CobolNum.Store</c> at scale 0 through its profile,
     /// narrowed to its <c>long</c>, <c>ulong</c> or <c>UInt128</c> carrier), inside the landing's success leg; a subscripted receiver too. Every SET of the program is Set
-    /// statement nodes with no hole and no text; an unsigned 16-byte amount lands through <c>CobolNum.Widen</c>, the unsigned-wide lane's funnel into the landing's
+    /// statement nodes; an unsigned 16-byte amount lands through <c>CobolNum.Widen</c>, the unsigned-wide lane's funnel into the landing's
     /// <c>Int128</c> (kb/Work PB6874).</summary>
     [Fact]
     public void ANumericReceiver_TakesTheOccurrenceNumberThroughItsStore()
     {
         var module = EmitTreeLoweringTests.Lowered(NumericReceiverSource, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
-        Assert.Equal(5, sets.Count(o => o.Node is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
-        Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("TryAmount", StringComparison.Ordinal));
+        var sets = recorded.Where(o => o.Origin == EmitFamily.Set).ToList();
+        Assert.Equal(5, sets.Count(o => o is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
         string[] expected =
         [
             "N1 = (long)(CobolNum.Store((Int128)(__set1), 0, _P_",
@@ -201,19 +194,17 @@ public sealed class SetNodesTests
     /// <summary>⛔ SET condition-name TO TRUE or FALSE (§2023:14.9.39 Format 4) is the VALUE recipe's node stored into the conditional variable (GR6: the first VALUE literal;
     /// GR7: the FALSE literal), "according to the rules for the VALUE clause": an elementary variable by its store, an ordinary group by its image (<c>FromImage</c>), a bit
     /// group by its boolean positions (<c>FromBits</c>, §2023:13.18.29.4 GR1b) and a national group by its national positions (<c>FromNat</c>, GR2b), each a Set statement
-    /// node with no hole and no text. The record structs declare the members the nodes call. An occurs-depending group whose data-name-1 lies outside it stores only its current
+    /// node. The record structs declare the members the nodes call. An occurs-depending group whose data-name-1 lies outside it stores only its current
     /// extent, spliced over its image (§2023:13.18.38.4 GR8a; kb/Work PB6894).</summary>
     [Fact]
     public void ASetOfConditionNames_IsTheValueRecipeStoredAsNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(ConditionSource, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
+        var sets = recorded.Where(o => o.Origin == EmitFamily.Set).ToList();
         Assert.Equal(9, sets.Count);
-        Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        string dump = string.Join("\n", sets.Select(o => EmitTreeDump.Dump(o.Node!)));
-        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
+        string dump = string.Join("\n", sets.Select(o => EmitTreeDump.Dump(o)));
         string[] expected =
         [
             "X = CobolString.Store(\"BBB\", 3);",
@@ -251,18 +242,17 @@ public sealed class SetNodesTests
                    STOP RUN.
         """;
 
-    /// <summary>⛔ SET SIZE OF a dynamic-length item (§2023:14.9.39 Format 16) is one Set statement node with no hole on each lane: the item takes <c>CobolDynString.SetSize</c> of
+    /// <summary>⛔ SET SIZE OF a dynamic-length item (§2023:14.9.39 Format 16) is one Set statement node on each lane: the item takes <c>CobolDynString.SetSize</c> of
     /// its current content, the amount and its LIMIT, the runtime holding GR37 to GR39. A literal or a fixed-point item gives its exact unscaled value and scale; an unsigned 16-byte
     /// amount takes the <c>UInt128</c> overload; a floating-point item takes the binary64 overload, its value never lifted (kb/Work PB6874).</summary>
     [Fact]
     public void ASetSize_IsOneSetStatementNode_OnEachLane()
     {
         var module = EmitTreeLoweringTests.Lowered(SizeSource, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
+        var sets = recorded.Where(o => o.Origin == EmitFamily.Set).ToList();
         Assert.Equal(5, sets.Count);
-        Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
             "D = CobolDynString.SetSize(D, (double)(F), 10);",
@@ -303,16 +293,14 @@ public sealed class SetNodesTests
     /// <summary>⛔ An amount that is a fixed-point numeric data item stored as its character image (a leaf under a group the program uses as a whole) is its image decoded
     /// through its own profile, the checked sending read of §2023:14.6.13.2 GR2 (<c>CobolNum.ParseImageSending</c>; an unsigned 16-byte item's <c>ParseImageU128Sending</c>
     /// through <c>CobolNum.Widen</c>), at its picture's scale, landed once as a native item's value is: SET index TO and UP/DOWN BY, a pointer's amount and SET SIZE are Set
-    /// statement nodes with no hole (kb/Work PB6874).</summary>
+    /// statement nodes (kb/Work PB6874).</summary>
     [Fact]
     public void AnImageStoredAmount_IsItsDecodedImage_AsSetStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(ImageAmountSource, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
-        Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("ParseImage", StringComparison.Ordinal));
+        var sets = recorded.Where(o => o.Origin == EmitFamily.Set).ToList();
         string[] expected =
         [
             "Int128 __amt0 = CobolNum.ParseImageSending(G.N1, _P_",
@@ -343,17 +331,15 @@ public sealed class SetNodesTests
 
     /// <summary>⛔ SET CONTENT OF a fixed-point numeric item TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO (§2023:14.9.39 Format 15, GR32 and GR36) stores the value its
     /// description permits through the MOVE the binder built, whose sender is that value held as a literal: the numeric MOVE's nodes store it, one Move statement node per
-    /// receiver with no hole and no text (kb/Work PB6874). An unsigned receiver takes the negative extreme's magnitude through the same store.</summary>
+    /// receiver (kb/Work PB6874). An unsigned receiver takes the negative extreme's magnitude through the same store.</summary>
     [Fact]
     public void ANumericContentExtreme_IsTheNumericMovesStoreAsNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(ContentSource, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(3, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("CobolNum.Store", StringComparison.Ordinal));
         string[] expected =
         [
             "WS_SIGNED = (long)(CobolNum.Store((Int128)(999999L), 2, _P_",
@@ -395,20 +381,17 @@ public sealed class SetNodesTests
                END PROGRAM SLOCATE.
         """;
 
-    /// <summary>⛔ SET … TO ENTRY and SET … TO ADDRESS OF FUNCTION with their not-found conditions not checked are pointer-family statement nodes with no hole and no text: the
+    /// <summary>⛔ SET … TO ENTRY and SET … TO ADDRESS OF FUNCTION with their not-found conditions not checked are pointer-family statement nodes: the
     /// unit is located once by its literal or by the identifier's content in the edition's spelling (§2023:8.4.3.13.4 GR1, §2023:8.4.3.12.4 GR1), the result stored into
     /// each receiver in order, and a function of a compile-time signature screened first, a mismatch changing no receiver (§2023:14.9.39.4 GR14) (kb/Work PB6874).</summary>
     [Fact]
     public void AUnitLocatedByName_IsPointerStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(LocatedSource, 2014);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var pointers = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.PointersAndAllocation).ToList();
+        var pointers = recorded.Where(o => o.Origin == EmitFamily.PointersAndAllocation).ToList();
         Assert.NotEmpty(pointers);
-        Assert.All(pointers, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t
-            && (t.Contains("ProgramRegistry.EntryOf", StringComparison.Ordinal) || t.Contains("ProgramRegistry.FunctionAddressOf", StringComparison.Ordinal)));
         string[] expected =
         [
             "string __ppNm0 = \"SLOCATE\";",
@@ -464,18 +447,15 @@ public sealed class SetNodesTests
 
     /// <summary>⛔ A numeric receiver held as its storage image (a file record's leaf, an item a reference modification stores into) is a SET node: a conditional variable takes the
     /// VALUE recipe's image (§2023:14.9.39.4 GR6), a Format 1 receiver the occurrence number stored through its PICTURE and encoded by its own profile (GR2c), and ENTRY names a
-    /// program by a group's value or a slice's characters (§2023:8.4.3.13.4 GR1): Set and pointer statement nodes with no hole and no text (kb/Work PB6874).</summary>
+    /// program by a group's value or a slice's characters (§2023:8.4.3.13.4 GR1): Set and pointer statement nodes (kb/Work PB6874).</summary>
     [Fact]
     public void AnImageHeldReceiver_AndAUnitNamedByAGroupOrASlice_AreSetStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(ImageReceiverSource, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin is EmitFamily.Set or EmitFamily.PointersAndAllocation).ToList();
+        var sets = recorded.Where(o => o.Origin is EmitFamily.Set or EmitFamily.PointersAndAllocation).ToList();
         Assert.NotEmpty(sets);
-        Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t
-            && (t.Contains("CobolIndex.TryAmount", StringComparison.Ordinal) || t.Contains("ProgramRegistry.EntryOf", StringComparison.Ordinal)));
         string[] expected =
         [
             "FR.PK = CobolNum.FormatImage(CobolNum.Store((Int128)(__set1), 0, _P_",

@@ -71,8 +71,6 @@ internal sealed class PhysicalModel(EmitContext ctx)
     /// (<see cref="FieldInitializer.InitOf"/>).</param>
     internal readonly record struct Physical(string Name, EmitType Type, int Width, bool IsGroupStruct, DataItem? Source, string Comment, int Occurs = 0, DataItem? NumLeaf = null, IReadOnlyList<DataItem>? BitRun = null, DataItem? NatLeaf = null, DataItem? SlotLeaf = null, int FillerBits = 0)
     {
-        /// <summary>The C# spelling of <see cref="Type"/> the codec's text members still write (deleted with them).</summary>
-        public string TypeText => Source is null || Source.Class is { Tier: RedefinesTier.StringCanonical } ? "string" : Source.EmitFieldType();
     }
 
     /// <summary>The memoized physical fields of a group's children (the root forest is <see cref="RootPhysicals"/>): one

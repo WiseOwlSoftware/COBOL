@@ -25,7 +25,7 @@ public sealed class AutoBackendTests
     {
         public override BackendId Id => BackendId.CilCecil;
         internal override BackendArtifact Print(EmitModule module, BoundCompilation program, BackendOptions options) =>
-            throw new InvalidOperationException("the IL printer printed a module of the migration hatch");
+            throw new InvalidOperationException("the IL printer printed a module Admission declined");
     }
 
     private static CompilerDriver.Result Compile(CodeGenBackend backend, out string dir)

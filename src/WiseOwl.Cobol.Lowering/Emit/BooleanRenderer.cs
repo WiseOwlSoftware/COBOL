@@ -76,8 +76,7 @@ internal static partial class BooleanRenderer
         }
 
         // A boolean FUNCTION's returned value lives in a fresh temporary (§2023:15.4), not a stored item a window could
-        // have corrupted, so it carries no rule-1 wrap — the same reasoning OperandText applies to a numeric
-        // intrinsic's text.
+        // have corrupted, so it carries no rule-1 wrap, as a numeric intrinsic's value carries none.
         // It is an ITEM for GR3: a function-identifier "references a temporary data item" (§2023:8.4.3.2.4 GR1), and
         // BOOLEAN-OF-INTEGER "returns a boolean item" argument-2 positions long (§2023:15.13).
         public EmitExpr Visit(BoundBoolCall n) => Item(new OperandCharacters(num).AsString(new BoundComputedOperand(n.Call), sending: sending));   // the boolean function's '0'/'1' image

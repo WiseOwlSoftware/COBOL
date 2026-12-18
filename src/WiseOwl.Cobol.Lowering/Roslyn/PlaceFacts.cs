@@ -7,12 +7,12 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// <summary>
 /// THE FACTS OF A PLACE THAT ARE NO RENDERING (kb/Work PB7251; DESIGN-emit-tree.md section 4): the questions a place's readers and writers ask of its storage form - whether a store
 /// is recorded on its cell, which omitted-argument guard its root is reached through, whether a numeric place holds its image, whether a group lives in a storage cell or is a
-/// variable-length operand, how an occurs-depending group's extent is used. <see cref="PlaceTree"/>, the converted families and the text callers of <c>PlaceRenderer</c> all ask
-/// them here, so the answer is one rule whichever builds the access.
+/// variable-length operand, how an occurs-depending group's extent is used. <see cref="PlaceTree"/> and the families that build an access all ask
+/// them here, so the answer is one rule whichever builds it.
 /// </summary>
 internal static class PlaceFacts
 {
-    /// <summary>Whether a store through the view <paramref name="v"/> is recorded on its cell (the text's <c>PlaceRenderer.Received</c> block, <c>PlaceTree.Received</c>): a view of a class located by a data-address
+    /// <summary>Whether a store through the view <paramref name="v"/> is recorded on its cell (<c>PlaceTree.Received</c>): a view of a class located by a data-address
     /// pointer whose description holds a table of a fixed or DEPENDING occurrence count. The one rule; <c>PlaceTree</c>'s window store asks it too.</summary>
     internal static bool RecordsReceipt(RedefViewPlace v) =>
         v is { Cell.Segments: [RootSegment, ..], ViewItem.Root: { Class.BasedPointerField: not null } root }
@@ -46,19 +46,19 @@ internal static class PlaceFacts
     internal static string RootStorage(RootFieldSegment root) => root.MemberClrName;
 
     /// <summary>Whether <paramref name="group"/> lives in a storage cell: a Tier-B class with no record struct, whose leaf vector
-    /// <see cref="PlaceTree.GroupLeaves"/> and <see cref="PlaceTree.WriteGroupLeaves"/> compose member by member. The one test, asked by the text and by <c>GroupMove</c> (kb/Work PB6873).</summary>
+    /// <see cref="PlaceTree.GroupLeaves"/> and <see cref="PlaceTree.WriteGroupLeaves"/> compose member by member. The one test, asked by <c>PlaceTree</c> and by <c>GroupMove</c> (kb/Work PB6873).</summary>
     internal static bool IsCellBacked(Place group) => PlaceCursor.Over(group) is ViewCursor;
 
     /// <summary>True when a numeric place's storage is its character or byte IMAGE rather than a native carrier: an image-stored
     /// leaf (<see cref="DataItem.StoreAsImage"/>), an identity-coded window over a class's backing (a Tier-B REDEFINES view, a
     /// cell window), or a numeric item viewed as its storage bytes (<see cref="NumericImagePlace"/>). The one answer the carrier
-    /// store (<c>PlaceRenderer.WriteCarrier</c>, <c>ArithmeticEmitter</c>), the in-place MOVE stores and the activation boundary's image channel (<c>CallEmitter.IsImageCarriedNumeric</c>)
+    /// store (<c>PlaceTree.WriteCarrier</c>, <c>ArithmeticEmitter</c>), the in-place MOVE stores and the activation boundary's image channel (<c>CallEmitter.IsImageCarriedNumeric</c>)
     /// read.</summary>
     internal static bool HoldsNumericImage(Place p) =>
         p is RedefViewPlace { Coding: null } or NumericImagePlace || p.Item.StoreAsImage;
 
-    /// <summary>True when <paramref name="p"/> is the variable-length group operand whose one-way character image is <c>PlaceRenderer.VarGroupOperandImage</c>'s current-extent image:
-    /// the one test its text and <c>PlaceTree.CurrentImage</c>'s callers ask.</summary>
+    /// <summary>True when <paramref name="p"/> is the variable-length group operand whose one-way character image is its current-extent image:
+    /// the one test <c>PlaceTree.CurrentImage</c>'s callers ask.</summary>
     internal static bool IsVarGroupOperand(Place p) =>
         p is { Item.IsGroup: true, ImageCapable: false, Item.CurrentExtentTransferImageCapable: true }
             && (p is not RedefViewPlace || p is RedefViewPlace { Coding: VarGroupWindow });
@@ -66,7 +66,7 @@ internal static class PlaceFacts
     /// <summary>⛔ THE §2023:13.18.38.4 GR8 DIRECTION LAW, written once: an occurs-depending group
     /// operand uses only its CURRENT-count part when it is SENDING (GR8a and GR8b agree) or when data-name-1 lies
     /// OUTSIDE it (GR8a, either direction); only a depending-INSIDE group as a RECEIVING operand takes the maximum
-    /// length (GR8b's second sentence). Every channel reader — image, bit, national, text and tree — asks THIS, so the two
+    /// length (GR8b's second sentence). Every channel reader — image, bit and national — asks THIS, so the two
     /// directions cannot drift apart per channel again.</summary>
     internal static bool UsesCurrentExtent(OdoGroupPlace o, AccessDir dir) =>
         dir == AccessDir.Sending || !o.DependingInside;

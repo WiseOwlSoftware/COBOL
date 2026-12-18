@@ -347,7 +347,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // chokepoint — a direct Refs.Resolve would bypass the CONSTANT RECORD (§2023:13.18.15.3 SR2),
                 // CAPACITY-register (§2023:13.18.38.3 SR30–32), constant-name and LINE-COUNTER screens, letting a
                 // structured constant be silently overwritten by the callee (and a CAPACITY register reach
-                // PlaceRenderer.Write's internal throw — an unhandled compiler exception).
+                // PlaceTree.Write's internal throw — an unhandled compiler exception).
                 if (host.Expr.ResolveReceiving(byRefDref) is not { } p)
                     return OperandUnresolved(byRefDref, "USING argument");
                 ScreenCallOperand(p, byRefDref, CobolPassMode.Reference, formatTwo, isReturning: false);

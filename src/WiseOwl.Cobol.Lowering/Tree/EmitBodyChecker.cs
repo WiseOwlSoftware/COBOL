@@ -43,7 +43,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly ImmutableArray<ParameterDecl> _parameters;
     private readonly EmitType? _returns;
     private readonly string? _lambdaReturn;                             // a lambda's: its delegate's Invoke return as a signature shape (TypeTextParts.Shape, B4), null when the delegate is unknown
-    private readonly bool _open;                                        // a fragment of an unconverted body: names the surrounding text declares (locals, labels, this, parameters) are not known here
 
     private readonly HashSet<int> _declared = [];                       // every local declared so far in this body (a second declaration is a defect)
     private readonly List<HashSet<int>> _localScopes = [];              // the locals each open block declares, outermost first (a local ends with its block)
@@ -83,34 +82,18 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, [], ooTypes: ooTypes) { }
 
     private EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
-        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, ImmutableArray<Local>> environments, bool open = false, string? lambdaReturn = null,
+        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, ImmutableArray<Local>> environments, string? lambdaReturn = null,
         IReadOnlySet<string>? ooTypes = null, List<Dictionary<int, LocalFunctionInfo>>? functionScopes = null, LocalFunctionInfo? inFunction = null,
         HashSet<int>? capturable = null, ImmutableArray<ParameterDecl> enclosingParameters = default)
     {
         _enclosingParameters = enclosingParameters.IsDefault ? [] : enclosingParameters;
-        (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _open, _lambdaReturn) =
-            (types, findings, where, selfType, method, isLambda, parameters, returns, environments, open, lambdaReturn);
+        (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _lambdaReturn) =
+            (types, findings, where, selfType, method, isLambda, parameters, returns, environments, lambdaReturn);
         _ooTypes = ooTypes ?? EmptyNames;
         (_functionScopes, _inFunction, _capturable) = (functionScopes ?? [], inFunction, capturable ?? []);
     }
 
     private static readonly IReadOnlySet<string> EmptyNames = new HashSet<string>(StringComparer.Ordinal);
-
-    /// <summary>⛔ A checker for a CONVERTED FRAGMENT OF UNCONVERTED TEXT (kb/Work PB6863): a statement or an expression a recording holds. What it can check without the text around it
-    /// it checks (every type, argument, operator, conversion and constant rule, and the members of declared module types); what only the text around it knows, it does not
-    /// state: a local, label, parameter or <c>this</c> the text declares. <paramref name="ooTypes"/> are the module's (<see cref="EmitModule.OoTypes"/>), references in a fragment as in a body.</summary>
-    public static EmitBodyChecker ForFragment(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, IReadOnlySet<string> ooTypes) =>
-        new(types, findings, where, null, null, isLambda: false, [], null, [], open: true, ooTypes: ooTypes);
-
-    /// <summary>Check <paramref name="fragment"/>, a statement or an expression, by the rules of <see cref="ForFragment"/>.</summary>
-    public void CheckFragment(EmitNode fragment)
-    {
-        _localScopes.Add([]);
-        if (fragment is EmitStmt statement) Statement(statement);
-        else if (fragment is EmitExpr expression) expression.Accept(this);
-        _localScopes.RemoveAt(_localScopes.Count - 1);
-        CallsAssigned();
-    }
 
     /// <summary>⛔ D18 (kb/Work PB6879): check the initializer of <paramref name="field"/>, made by a checker that has no method (so no <c>this</c>, parameter or local): its value is
     /// the field's type at a typed target, where an implicit conversion may stand (B2), as a local's initializer.</summary>
@@ -162,7 +145,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         LocalPlace local => local.Local.Id,
         CapturedPlace captured => captured.Variable.Id,
-        ParamPlace param when !_open && !_isLambda && param.Index >= 0 && param.Index < _parameters.Length && _parameters[param.Index].RefKind == EmitRefKind.Out => OutParameterId(param.Index),
+        ParamPlace param when !_isLambda && param.Index >= 0 && param.Index < _parameters.Length && _parameters[param.Index].RefKind == EmitRefKind.Out => OutParameterId(param.Index),
         _ => null,
     };
 
@@ -239,7 +222,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var capturable = new HashSet<int>(_capturable);
         foreach (var scope in _localScopes) capturable.UnionWith(scope);
         var body = new EmitBodyChecker(_types, _findings, _where + $" (local function {n.Function.Name})", _selfType, _method, isLambda: false, n.Parameters, n.Function.Return,
-            _environments, open: _open, ooTypes: _ooTypes, functionScopes: _functionScopes, inFunction: info, capturable: capturable, enclosingParameters: _parameters);
+            _environments, ooTypes: _ooTypes, functionScopes: _functionScopes, inFunction: info, capturable: capturable, enclosingParameters: _parameters);
         // a captured variable of an environment in scope is read by the function as the lambda reads it: definitely assigned where the function is declared (its calls follow)
         foreach (var captures in _environments.Values)
             foreach (var field in captures.Where(f => _flow.Dead || _flow.Assigned.Contains(f.Id))) body._flow.Assigned.Add(field.Id);
@@ -273,13 +256,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     /// <summary>⛔ B11: C# admits as a statement, and as a <c>for</c>'s step, only an assignment, a call, an increment or decrement, an <c>await</c> and an object
     /// creation (CS0201 otherwise). The tree's nodes that print as one: a <see cref="Store"/>, a <see cref="Call"/> of an ordinary method or a property's setter (a getter prints
-    /// as the bare property, an operator as an operator), a <see cref="LocalFunctionCall"/>, a <see cref="New"/>, an <see cref="ObjectInit"/>, and an <see cref="UnconvertedExpr"/>, whose text the checker cannot read.
+    /// as the bare property, an operator as an operator), a <see cref="LocalFunctionCall"/>, a <see cref="New"/> and an <see cref="ObjectInit"/>.
     /// The tree has no increment, decrement or await node.</summary>
     private void StatementExpression(EmitExpr expr, string where)
     {
         bool admitted = expr switch
         {
-            Store or New or ObjectInit or UnconvertedExpr or LocalFunctionCall or PostIncrement or IndexerCompound => true,
+            Store or New or ObjectInit or LocalFunctionCall or PostIncrement or IndexerCompound => true,
             Call call => call.Target.Definition.Role is MethodRole.Ordinary or MethodRole.Setter,
             _ => false,
         };
@@ -423,7 +406,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         int depth = -1;
         for (int i = _blockLabels.Count - 1; i >= 0 && depth < 0; i--)
             if (_blockLabels[i].Contains(n.Target.Id)) depth = i;
-        if (depth < 0) { if (!_open) Report(n, $"goto '{n.Target.Name}' names no label of an enclosing block of this body"); }
+        if (depth < 0) Report(n, $"goto '{n.Target.Name}' names no label of an enclosing block of this body");
         else if (_finallyDepthMarks.Count > 0 && depth < _finallyDepthMarks.Peek()) Report(n, $"goto '{n.Target.Name}' leaves a finally block");
         if (!_labelsSeen.Contains(n.Target.Id))
             _forward[n.Target.Id] = _forward.TryGetValue(n.Target.Id, out var earlier) ? Flow.Join(earlier, _flow) : _flow.Copy();
@@ -469,11 +452,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     /// <summary>B6: <c>throw;</c> stands in a catch body (CS0156; a lambda's body is its own, so a catch around a lambda does not count), and no finally
-    /// stands between it and its nearest catch (CS0724). A fragment's surrounding text may hold the catch, but never undoes a finally the nodes state.</summary>
+    /// stands between it and its nearest catch (CS0724).</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(Rethrow n)
     {
         if (_handlers.Count > 0 && !_handlers.Peek()) Report(n, "B6: a rethrow stands in a finally (no catch body is nearer to it)");
-        else if (_handlers.Count == 0 && !_open) Report(n, "B6: a rethrow outside a catch");
+        else if (_handlers.Count == 0) Report(n, "B6: a rethrow outside a catch");
         _flow = new Flow { Dead = true };
         return default;
     }
@@ -572,20 +555,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
-    /// <summary>A run of text records no node the checker can read, except a local a converted statement declared among it (a CORRESPONDING operand's anchor beside the text hoists that
-    /// are not nodes): the nodes after the run use it, so it is in scope where the run stands.</summary>
-    Unit IEmitStmtVisitor<Unit>.Visit(UnconvertedStatements n)
-    {
-        foreach (var operation in n.Recording)
-            if (operation is { Kind: RecordedKind.Statement, Node: LocalDecl declaration })
-            {
-                _declared.Add(declaration.Local.Id);
-                _localScopes[^1].Add(declaration.Local.Id);
-                if (declaration.Init is not null) _flow.Assigned.Add(declaration.Local.Id);
-            }
-        return default;
-    }
-
     // ── places ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     private EmitType Place(EmitPlace place, bool reading)
@@ -612,7 +581,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
                 if (reading) _inFunction?.Reads.TryAdd(local.Local.Id, local.Local.Name);
                 return local.Type;
             }
-            if (_open && !InScope(local.Local)) return local.Type;      // declared by the text around the fragment
             if (!InScope(local.Local) && _inFunction is { } function)
                 Report(place, $"B15: the local function '{function.Decl.Function.Name}' uses the local '{local.Local.Name}', which no enclosing block declares before it");
             else if (!InScope(local.Local)) Report(place, $"local '{local.Local.Name}' is used outside the scope that declares it");
@@ -626,7 +594,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(ParamPlace n)
     {
-        if (_open) return n.Type;
         if (n.Index < 0 || n.Index >= _parameters.Length) Report(n, $"parameter {n.Index} does not exist (the body has {_parameters.Length})");
         else
         {
@@ -643,7 +610,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     /// parameter is never captured).</summary>
     EmitType IEmitPlaceVisitor<EmitType>.Visit(EnclosingParamPlace n)
     {
-        if (_open) return n.Type;
         if (_inFunction is null || _isLambda)
         {
             Report(n, $"B19: the enclosing method's parameter '{n.Name}' is named outside the body of a local function");
@@ -659,7 +625,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(ThisPlace n)
     {
-        if (_open) return n.Type;
         if (_method is null || _method.IsStatic || _selfType is null) Report(n, "this is used where there is no instance");
         else if (_inFunction is not null && _types.TryGetValue(_selfType, out var self) && self.Kind == TypeDeclKind.RecordStruct)
             Report(n, $"B15: the local function '{_inFunction.Decl.Function.Name}' uses this of the record struct {_selfType}");
@@ -846,15 +811,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     /// <summary>⛔ B17 (kb/Work PB7251 wave D): a base call (<see cref="Call.IsBaseCall"/>, C# <c>base.M(…)</c>) runs an instance method of a proper base class of the enclosing type on
     /// <c>this</c>, never an abstract one (CS0205), and stands in the method's own body or one of its local functions, which both printers make a method of the same type: in a
-    /// lambda C# makes a hidden accessor method of the type for it, which no printer of the tree makes. A fragment of a text door stands in a type of the text's, which only the
-    /// C# printer prints.</summary>
+    /// lambda C# makes a hidden accessor method of the type for it, which no printer of the tree makes.</summary>
     private void BaseCall(Call n, MethodRef method)
     {
         if (n.Receiver is not { } receiver) return;   // the instance rule above reported it
         Value(receiver);
         if (receiver is not Load { Place: ThisPlace }) Report(n, $"B17: the base call of '{method.Name}' has a receiver other than this");
         if (_isLambda) Report(n, $"B17: the base call of '{method.Name}' stands in a lambda");
-        if (_selfType is null && _open) return;   // a fragment's type is the text's around it, which no printer of the tree prints
         if (_selfType is null || !_types.TryGetValue(_selfType, out var self)) { Report(n, $"B17: the base call of '{method.Name}' stands in no declared type"); return; }
         if (EmitDeclarationChecker.IsProperBase(_types, self, method.DeclaringType) == false)
             Report(n, $"B17: the base call names '{method.Name}' of {T(method.DeclaringType)}, which is no base class of {_selfType}");
@@ -1269,8 +1232,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     /// <summary>B9 (kb/Work PB6908): a null test's operand is of a reference type: a value type is never null (CS0037), and a generic parameter or a by-ref is none the tree
     /// can test. <c>Nullable&lt;T&gt;</c>, which C# would test by its <c>HasValue</c>, is refused with the value types: the tree states that call. A module type no
-    /// declaration of this module states (a fragment's) is refused too: it may be a record struct (CS0037); an object type the module does not declare (<see cref="EmitModule.OoTypes"/>: an object
-    /// class or interface, written as text or imported) is a reference. The operand is a value: not the null literal (CS8117), and no
+    /// declaration of this module states is refused too: it may be a record struct (CS0037); an object type the module does not declare (<see cref="EmitModule.OoTypes"/>: an object
+    /// class or interface, imported) is a reference. The operand is a value: not the null literal (CS8117), and no
     /// lambda or method group, which C# refuses as the operand of <c>is</c> (CS0837).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(IsNull n)
     {
@@ -1334,7 +1297,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         else if (Shapes(n.Parameters.Select(p => p.Type)) != Shapes(signature.Value.Parameters))
             Report(n, $"B4: the lambda's parameters ({Shapes(n.Parameters.Select(p => p.Type))}) are not its delegate's ({Shapes(signature.Value.Parameters)})");
         var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments,
-            open: _open, lambdaReturn: signature is { } invoke ? EmitTypeText.Format(invoke.Return, TypeTextParts.Shape) : null, ooTypes: _ooTypes, functionScopes: _functionScopes);
+            lambdaReturn: signature is { } invoke ? EmitTypeText.Format(invoke.Return, TypeTextParts.Shape) : null, ooTypes: _ooTypes, functionScopes: _functionScopes);
         // what the lambda reads of any environment in scope, its own or an enclosing one, is what is definitely assigned where it is made (C#: CS0165 at the lambda;
         // a lambda of an inner environment reads an outer one's variable)
         foreach (var captures in _environments.Values)
@@ -1370,20 +1333,12 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    EmitType IEmitExprVisitor<EmitType>.Visit(UnconvertedExpr n) => n.Type;
-
     /// <summary>⛔ B15 (kb/Work PB6907): a call names a local function an open block declares (CS0103 otherwise), of its return type, with every argument of its parameter's
     /// type. A call in a body is held to definite assignment of what the callee reads (<see cref="CallsAssigned"/>); a call in a local function's body is that function's
     /// edge, which its own callers answer for.</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(LocalFunctionCall n)
     {
         var callee = FunctionInScope(n.Function);
-        if (callee is null && _open)
-        {
-            // a fragment of an unconverted body: the text around it declares the local function (an OO method's __MDispatch is placed as a node after the statement text that calls it)
-            foreach (var a in n.Args) Value(a);
-            return n.Type;
-        }
         if (callee is null)
         {
             Report(n, $"B15: the local function '{n.Function.Name}' is declared in no enclosing block");
@@ -1414,10 +1369,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── B1: a body names a module member as the module declares it ─────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The declaration B1 holds a reference into <paramref name="declaring"/> to, or null when there is none to hold it to: no module type, or one whose class-body
-    /// door (<see cref="UnconvertedMembers"/>, kb/Work PB6902) may declare the member as text the checker cannot see.</summary>
+    /// <summary>The declaration B1 holds a reference into <paramref name="declaring"/> to, or null when it names no module type.</summary>
     private TypeDecl? ModuleDeclOf(EmitType declaring) =>
-        declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) && !decl.HasUnconvertedMembers ? decl : null;
+        declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) ? decl : null;
 
     /// <summary>Whether <paramref name="field"/> is an instance field of the type whose constructor this body is, stored through <c>this</c> (kb/Work PB6902): the one store to a
     /// readonly field C# and the CLI allow (CS0191; ECMA-335 II.16.1.2, <c>initonly</c>). A lambda inside the constructor is another method, and may not.</summary>
@@ -1593,7 +1547,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         PrimitiveType p => p.Kind == Primitive.Object,
         ArrayType => true,
-        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.SealedClass && !decl.HasUnconvertedMembers
+        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.SealedClass
             && !decl.Methods.Any(x => x.Name is "op_Equality" or "op_Inequality"),
         _ => false,
     };

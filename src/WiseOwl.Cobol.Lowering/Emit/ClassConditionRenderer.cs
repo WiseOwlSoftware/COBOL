@@ -28,10 +28,8 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// §2023:8.8.4.4.4 GR3 n)1 predicate, which §2023:14.6.13.2 GR2's checked sending read also calls, because the standard
     /// defines rule 2's test BY REFERENCE to this one ("would evaluate to false in a numeric class condition").
     /// Writing that rule twice is how the two answers drift, so it is written once.</para>
-    /// <para>THE RAW WINDOW IS THE POINT, and it is what the previous form could not reach: <c>arg</c> is
-    /// <c>OperandText.AsString</c>, which for a NON-ZONED window DECODES the bytes and re-renders them as a
-    /// DISPLAY image — so <c>IsNumeric(arg)</c> was asking whether a reformatted image is all digits, which it
-    /// always is. A packed window with a non-decimal nibble, and a binary window whose value exceeds its
+    /// <para>THE RAW WINDOW IS THE POINT: the operand's character image, which for a NON-ZONED window DECODES the bytes and
+    /// re-renders them as a DISPLAY image, is all digits whatever the bytes hold, so the class test reads the window itself. A packed window with a non-decimal nibble, and a binary window whose value exceeds its
     /// PICTURE's range, were both reported NUMERIC; GR3 n)1.c asks instead for "a valid representation for the
     /// usage" and "the numeric value is within the range of values implied by the PICTURE clause", and only the
     /// undecoded bytes can answer either. The ZONED case is unchanged in behaviour: there the window IS its text,

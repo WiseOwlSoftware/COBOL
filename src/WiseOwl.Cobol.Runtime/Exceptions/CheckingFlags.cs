@@ -89,7 +89,7 @@ public struct CheckingFlags
     /// VARYING FROM/BY expression — take the CHECKED operators with this condition taken, so an intermediate farther
     /// from zero than its range raises EC-SIZE-OVERFLOW (§2023:14.7.5 no-phrase rule 3) as the same expression does in any
     /// statement with EC-SIZE-OVERFLOW checking. The run-time twin of the compile-time <c>EcState.EnabledChecks</c>;
-    /// <c>ExceptionEngine.SizeChecksEnabled</c> is its one reader (through <c>RuntimeApi.SizeChecksEnabled</c>).</summary>
+    /// <c>ExceptionEngine.SizeChecksEnabled</c> is its one reader.</summary>
     public bool SizeOverflow;
 
     /// <summary>EC-SIZE-UNDERFLOW as the PRESENTING statement enables it: <see cref="SizeOverflow"/>'s
@@ -101,7 +101,7 @@ public struct CheckingFlags
     /// runs: a printable item's implicit COMPUTE then takes the RAISING final transfer (§2023:14.7.5 no-phrase rules 4 and 5).
     /// Every other EC-SIZE-TRUNCATION store is compiled inside its own statement and selects its kernel at compile time,
     /// so the compose is the one run-time reader (<c>ReportSectionEmitter.FieldImage</c> and
-    /// <c>ReportSectionEmitter.KeptOnProhibitedInexact</c>, through <c>RuntimeApi.SizeTruncationChecking</c>).</summary>
+    /// <c>ReportSectionEmitter.KeptOnProhibitedInexact</c>).</summary>
     public bool SizeTruncation;
 
     /// <summary>EC-RANGE-PTR — a SET pointer UP/DOWN BY whose new address falls outside the implementor range

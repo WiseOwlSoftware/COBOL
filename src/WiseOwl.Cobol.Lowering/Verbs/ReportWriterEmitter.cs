@@ -96,10 +96,11 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     /// TERMINATE statements select over ITS declaratives — GR4 a) — and, being contained in no source element with a
     /// procedure division (§2023:14.2.2 SR12/SR13), GR4 b)'s outward walk has nowhere to go. The selectors are LOCAL
     /// FUNCTIONS of the method (they call its local <c>__RunUse</c> and capture its data), over the reports its
-    /// class half owns: the same nodes as a program's, each slot and function named in the method's <see cref="DispatchState.MethodUse"/> and placed in its body by
-    /// <paramref name="place"/> (kb/Work PB6907). The caller restores <see cref="DispatchState.BeforeReportingSelectors"/> after the body.</summary>
-    public void EmitMethodBeforeReportingSelectors(IReadOnlyList<BoundDeclarative> decls, Action<EmitStmt> place)
+    /// class half owns: the same nodes as a program's, each slot and function named in the method's <see cref="DispatchState.MethodUse"/>, returned as the
+    /// statements of its body in order (kb/Work PB6907). The caller restores <see cref="DispatchState.BeforeReportingSelectors"/> after the body.</summary>
+    public ImmutableArray<EmitStmt> EmitMethodBeforeReportingSelectors(IReadOnlyList<BoundDeclarative> decls)
     {
+        var statements = ImmutableArray.CreateBuilder<EmitStmt>();
         dispatch.BeforeReportingSelectors.Clear();
         var tree = ctx.RequiredTree("ReportWriterEmitter: a method's USE BEFORE REPORTING selectors");
         var b = tree.Builder;
@@ -111,12 +112,13 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
             var functions = dispatch.MethodUse ?? throw new InvalidOperationException("internal: a method's USE BEFORE REPORTING selectors are built outside the scope that names its local functions");
             var slot = b.NewLocal(SelectorField(r), SelectorDelegate);
             functions.DeclareSlot(slot);
-            place(b.Commented(b.LocalDecl(slot, b.Constant(SelectorDelegate, null)), $"RD {r.Name}: the cached selector (ISO §2023:14.9.49.4 GR4)"));
+            statements.Add(b.Commented(b.LocalDecl(slot, b.Constant(SelectorDelegate, null)), $"RD {r.Name}: the cached selector (ISO §2023:14.9.49.4 GR4)"));
             var tail = b.Commented(b.Return(b.Constant(SelectorBool, false)), "a method has no containing source element (GR4 b) exhausted)");
             var body = SelectorBody(b, decls, r, i => [b.Do(dispatch.RunUseNode(b, tree.Self, i, decls[i].Range, ecState.Active)), b.Return(b.Constant(SelectorBool, true))], tail);
-            place(b.Commented(b.LocalFunctionDecl(functions.Declare(SelectorName(r), SelectorBool), SelectorParameters(b), body),
+            statements.Add(b.Commented(b.LocalFunctionDecl(functions.Declare(SelectorName(r), SelectorBool), SelectorParameters(b), body),
                 $"RD {r.Name} — ISO §2023:14.9.49.4 GR4 / GR8", CommentPlacement.OwnLine));
         }
+        return statements.ToImmutable();
     }
 
     /// <summary>The ONE selector body (programs: a member; methods: a local function): the switch over the groups of

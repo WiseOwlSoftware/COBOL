@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// POINTER leaf has no character image, so a group MOVE, a CALL and a RETURNING delivery carry it as a vector of its members
 /// (<c>ActivationCrossing.LeafCarried</c>); ISO §2023:8.5.1.6.3 makes the bits that advance alignment "within a strongly-typed group item"
 /// "implicitly described as a filler elementary bit data item", so they are data of the group, and the vector, built by the
-/// record struct (<c>RecordStructEmitter.EmitLeafMethods</c>) and by the storage-area twin (<c>PlaceRenderer.CellLeaves</c>)
+/// record struct (<c>RecordStructEmitter.EmitLeafMethods</c>) and by the storage-area twin (<c>PlaceTree</c>'s cell leaves)
 /// from the one enumeration <c>BitLayout.FillersOf</c> / <c>WindowFillersOf</c>, carries them after the members.
 ///
 /// <para>The witness is a unit test, not a conformance case: the only portable reading of the filler of such a group is DISPLAY

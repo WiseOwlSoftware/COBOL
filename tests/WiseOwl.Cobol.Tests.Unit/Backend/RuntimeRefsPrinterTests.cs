@@ -8,10 +8,10 @@ using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 namespace WiseOwl.Cobol.Tests.Unit.Backend;
 
 /// <summary>
-/// ⛔ A CATALOGUE CALL PRINTS EXACTLY AS <c>RuntimeApi</c> PRINTED IT (kb/Work PB6870; DESIGN-emit-tree.md section 4). One test per member kind the generated catalogue
+/// ⛔ A CATALOGUE CALL PRINTS AS THE C# A PROGRAMMER WOULD WRITE FOR IT (kb/Work PB6870; DESIGN-emit-tree.md section 4). One test per member kind the generated catalogue
 /// (<c>RuntimeRefs</c>) holds: a static method, an instance method on a struct receiver, a property read, a property write, a constructor, a static field, a field of a generic
-/// type, a generic method, and the two arms the runtime has no member for yet (an indexer, an operator). The expected text is what the <c>RuntimeApi</c> member returns for the
-/// same operands, so a printer that drifts from the text the emitters wrote fails here and not in the oracle.
+/// type, a generic method, and the two arms the runtime has no member for yet (an indexer, an operator). The expected text is the call C# reads with the
+/// same meaning, so a printer that drifts fails here and not in the oracle.
 /// </summary>
 public sealed class RuntimeRefsPrinterTests
 {
@@ -29,7 +29,7 @@ public sealed class RuntimeRefsPrinterTests
     private static EmitExpr Name(EmitBuilder b, string name, EmitType type) => b.Load(b.LocalAt(b.NewLocal(name, type)));
 
     [Fact]
-    public void AStaticMethod_PrintsAsRuntimeApiDoes_WithItsTrailingDefaultsLeftOut()
+    public void AStaticMethod_PrintsWithItsTrailingDefaultsLeftOut()
     {
         var b = Builder(out var family);
         using var scope = family;
@@ -104,7 +104,7 @@ public sealed class RuntimeRefsPrinterTests
     }
 
     [Fact]
-    public void AConstructor_PrintsAsTheNewExpressionRuntimeApiWrote()
+    public void AConstructor_PrintsAsANewExpression()
     {
         var b = Builder(out var family);
         using var scope = family;
@@ -113,9 +113,9 @@ public sealed class RuntimeRefsPrinterTests
     }
 
     /// <summary>A size error is raised through its named factory (the constructor is private): the call
-    /// <c>RuntimeApi.SizeRaisingImage</c> throws.</summary>
+    /// is a throw of the factory's exception.</summary>
     [Fact]
-    public void ASizeErrorFactory_PrintsAsTheThrowRuntimeApiWrote()
+    public void ASizeErrorFactory_PrintsAsAThrow()
     {
         var b = Builder(out var family);
         using var scope = family;
