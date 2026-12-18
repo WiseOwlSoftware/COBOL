@@ -66,7 +66,7 @@ public sealed class TypePatternTests
         var o = b.Stamp(new ParameterDecl("o", Obj, Nullability.Nullable, null));
         var select = MethodOf(b, "Select", Bool, isStatic: true, parameters: [o], body: b.Block(
             b.Return(b.IsPattern(b.Load(b.ParamAt(0, "o", Obj)), b.OrPattern(b.TypePattern(oo), b.TypePattern(new ModuleType("__FACTORY_CY")))))));
-        var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: [select])], [])), listed ? ["CY", "__FACTORY_CY"] : []);
+        var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: [select])], [])), listed ? [new OoType("CY", new TypeRef("LIB", "Cobol.LIB", "CY", 0)), new OoType("__FACTORY_CY", new TypeRef("LIB", "Cobol.LIB", "__FACTORY_CY", 0))] : []);
         var findings = EmitTreeChecker.Check(module);
         Assert.Equal(refused, findings.Any(f => f.Message.StartsWith("B13:", StringComparison.Ordinal)));
 

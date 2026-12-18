@@ -363,7 +363,7 @@ public sealed class IlTypeDef : IlNamedType
         Namespace = @namespace;
         Name = name;
         Flags = flags;
-        BaseType = baseType;
+        _baseType = baseType;
         IsValueType = isValueType;
     }
 
@@ -385,8 +385,20 @@ public sealed class IlTypeDef : IlNamedType
     /// <summary>The TypeDef flags (ECMA-335 II.23.1.15).</summary>
     public TypeAttributes Flags { get; }
 
-    /// <summary>The base type; null for an interface.</summary>
-    public IlType? BaseType { get; }
+    /// <summary>The base type; null for an interface. A type defined with none may be given its base afterwards, once, so a class may derive from a type the module
+    /// defines after it.</summary>
+    public IlType? BaseType
+    {
+        get => _baseType;
+        set
+        {
+            Module.ThrowIfFinished();
+            if (_baseType is not null) throw new IlModelException($"{FullName} already derives from {_baseType}");
+            _baseType = value;
+        }
+    }
+
+    private IlType? _baseType;
 
     /// <inheritdoc/>
     public override bool IsValueType { get; }

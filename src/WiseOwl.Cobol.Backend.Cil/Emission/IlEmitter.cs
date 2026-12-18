@@ -16,7 +16,8 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 /// printed instead as the writer-neutral <see cref="IlModule"/> both CIL writers (Cecil, SRM) write. It reads only the tree: every code-generation decision is the lowering's, made
 /// once, so the two back ends agree by construction. It has no refusal logic: <see cref="Admission.Decide"/> decides, before it runs, whether the module is one it prints, and a node
 /// no admitted family builds is a defect that throws (the back end reports it as <c>CIL0003</c>).
-/// <para>It prints in three passes, so a body may name a type or member declared after it: the types (nested ones inside their declarers), then every member's definition in the order
+/// <para>It prints in three passes, so a body may name a type or member declared after it: the types (nested ones inside their declarers) and then their base types, so a class
+/// may derive from one declared after it (a class and the copies it carries, §2002:9.3.9 NOTE), then every member's definition in the order
 /// the declaration holds them (<see cref="TypeDecl.Members"/>), then the bodies. What C# synthesizes it synthesizes the same way: a sealed class that declares no constructor gets a
 /// public parameterless one; instance field initializers run at the start of every instance constructor, before <c>object</c>'s; static field initializers make the static
 /// constructor; an interface member a public method matches by name and signature is implemented by it (a virtual final new-slot method, ECMA-335 II.12.2); an auto-property is
@@ -40,8 +41,17 @@ internal static class IlEmitter
 
         MethodDecl? main = EntryPoint(tree.Declaration);
         var module = new IlModule(options.AssemblyName, main is null ? IlModuleKind.Library : IlModuleKind.ConsoleApplication);
-        var imports = new ReferenceImporter(module);
-        var refs = new IlReferences(module, imports, CsNames.ModuleNamespaceOf(options.AssemblyName).ClrName);
+        // the external repository's assemblies (DESIGN-external-repository §10.2), read for the object types the tree names of them (EmitModule.OoTypes), as Roslyn reads them
+        var catalogs = new Dictionary<string, (string Path, ReferencedAssemblyCatalog Catalog)>(StringComparer.OrdinalIgnoreCase);   // not a COBOL word: an assembly's simple name
+        foreach (string path in options.RepositoryReferences ?? [])
+        {
+            ReferencedAssemblyCatalog catalog = ReferencedAssemblyCatalog.Read(path);
+            if (!catalogs.TryAdd(catalog.AssemblyName, (path, catalog)) && !string.Equals(Path.GetFullPath(catalogs[catalog.AssemblyName].Path), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+                throw new IlModelException($"the external repository's assemblies {catalogs[catalog.AssemblyName].Path} and {path} have one simple name, {catalog.AssemblyName}");
+        }
+        var imports = new ReferenceImporter(module, catalogs.ToDictionary(c => c.Key, c => c.Value.Path, StringComparer.OrdinalIgnoreCase));
+        var refs = new IlReferences(module, imports, CsNames.ModuleNamespaceOf(options.AssemblyName).ClrName, tree.OoTypes,
+            catalogs.ToDictionary(c => c.Key, c => c.Value.Catalog, StringComparer.OrdinalIgnoreCase));
         IlDocument Document(string file) => module.Document(SourceDocuments.NameOf(file, options.DocumentRoot));
         var printer = new Printer(refs, Document);
 
@@ -53,6 +63,7 @@ internal static class IlEmitter
 
         var types = new List<(TypeDecl Decl, IlTypeDef Def)>();
         foreach (TypeDecl type in tree.Declaration.Types) printer.DefineType(type, null, "", types);
+        foreach ((TypeDecl decl, IlTypeDef def) in types) printer.DefineBase(decl, def);
         foreach ((TypeDecl decl, IlTypeDef def) in types) printer.DefineMembers(decl, def);
         foreach ((TypeDecl decl, IlTypeDef def) in types) printer.PrintBodies(decl, def);
         if (main is not null) module.EntryPoint = printer.MethodOf(main);
@@ -115,16 +126,22 @@ internal static class IlEmitter
             // a type that declares a type initializer runs it at its first use, never earlier: it is not beforefieldinit (ECMA-335 II.10.5.3.2; ECMA-334 clause 15.12)
             if (!type.StaticConstructors.IsEmpty) kind &= ~TypeAttributes.BeforeFieldInit;
             bool isValueType = type.Kind == TypeDeclKind.RecordStruct;
-            IlType? baseType = type.Kind == TypeDeclKind.Interface ? null
-                : type.BaseType is { } stated ? refs.Type(stated)
-                : refs.Imports.Type(isValueType ? RuntimeMembers.Types.ValueType : RuntimeMembers.Types.Object);
             IlTypeDef def = outer is null
-                ? refs.Module.DefineType(refs.Namespace, type.Name, kind | visibility, baseType, isValueType)
-                : outer.DefineNestedType(type.Name, kind | visibility, baseType, isValueType);
+                ? refs.Module.DefineType(refs.Namespace, type.Name, kind | visibility, null, isValueType)
+                : outer.DefineNestedType(type.Name, kind | visibility, null, isValueType);
             string qualified = ModuleTypeKeys.Of(type, outerName.Length == 0 ? null : outerName);
             refs.Declare(qualified, type, def);
             made.Add((type, def));
             foreach (TypeDecl nested in type.Nested) DefineType(nested, def, qualified, made);
+        }
+
+        /// <summary>The base type of <paramref name="def"/>, once every type of the module is defined: the one the declaration states, else <c>object</c> (<c>System.ValueType</c>
+        /// for a record struct); none for an interface.</summary>
+        public void DefineBase(TypeDecl type, IlTypeDef def)
+        {
+            if (type.Kind == TypeDeclKind.Interface) return;
+            def.BaseType = type.BaseType is { } stated ? refs.Type(stated)
+                : refs.Imports.Type(def.IsValueType ? RuntimeMembers.Types.ValueType : RuntimeMembers.Types.Object);
         }
 
         // ── pass 2: the members' definitions ─────────────────────────────────────────────────────────────────────────
@@ -306,8 +323,8 @@ internal static class IlEmitter
 
         /// <summary>Whether an instance member of <paramref name="type"/> implements a member of one of its interfaces implicitly: the interface declares an instance method of the
         /// name and signature (ECMA-334 clause 18.6.5, interface mapping).</summary>
-        private static bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
-            type.Interfaces.OfType<RuntimeType>().Any(face => IlReferences.Catalogues(face, name, parameters, returns));
+        private bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
+            type.Interfaces.Any(face => refs.InterfaceDeclares(face, name, parameters, returns));
 
         /// <summary>Each parameter's custom attributes, on its Param row (ECMA-335 II.22.33).</summary>
         private void ParameterAttributes(IlMethodDef method, ImmutableArray<ParameterDecl> parameters)

@@ -78,7 +78,7 @@ public sealed class EmitTreeCheckerTests
         var refused = Findings(module);
         Assert.Contains(refused, f => f.Message.Contains("declares no type 'Account'", StringComparison.Ordinal));
         Assert.Contains(refused, f => f.Message.Contains("B9:", StringComparison.Ordinal));
-        Assert.Empty(Findings(module with { OoTypes = ["Account"] }));
+        Assert.Empty(Findings(module with { OoTypes = [new OoType("Account", new TypeRef("LIB", "Cobol.LIB", "Account", 0))] }));
     }
 
     /// <summary>B5 (kb/Work PB6977): an instance method group binds by <c>ldftn</c>, so its method may not be one an object class the module writes as text declares
@@ -93,7 +93,7 @@ public sealed class EmitTreeCheckerTests
             var m = b.NewLocal("m", account);
             return b.Block(b.LocalDecl(m, b.Constant(account, null)), Use(b, b.MethodGroup(new MethodRef(account, "Close", [], VoidT, false, 0), action, b.Load(b.LocalAt(m)))));
         });
-        Assert.Contains(Findings(module with { OoTypes = ["Account"] }), f => f.Message.Contains("B5: the method group Close is an instance method of the object type", StringComparison.Ordinal));
+        Assert.Contains(Findings(module with { OoTypes = [new OoType("Account", new TypeRef("LIB", "Cobol.LIB", "Account", 0))] }), f => f.Message.Contains("B5: the method group Close is an instance method of the object type", StringComparison.Ordinal));
     }
 
     [Fact]

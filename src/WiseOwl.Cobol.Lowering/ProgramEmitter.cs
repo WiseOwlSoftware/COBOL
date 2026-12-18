@@ -175,17 +175,28 @@ internal sealed class ProgramEmitter
         var oneScopeTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
             .Concat(comp.Interfaces.Select(i => i.ClrName))
             .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName)).ToList();
-        // ⛔ THE OBJECT TYPES THE MODULE NAMES AND DOES NOT DECLARE (EmitModule.OoTypes): every type a reference to a class may be typed by (OoClassSymbol.ReferenceClrNames),
-        // the imported classes and interfaces, which live in another assembly (an imported carried class by its library's interfaces, an imported class's copies by their
-        // names), and an expansion written apart (by the
-        // local name it is imported under), less the types the module declares (its class halves, class interfaces and skeletons are TypeDecls). Interim until the imported
-        // ones are typed by their assembly. The standard class BASE is no entry: a reference to it is the runtime's type (CarrierTypes), so a ModuleType naming BASE that no
-        // group class declares is refused.
-        var namedOoTypes = oneScopeTypes
-            .Concat(classes.SelectMany(c => c.Symbol.ReferenceClrNames))
-            .Concat(comp.Imported.Classes.SelectMany(c => c.ReferenceClrNames))
-            .Concat(comp.Imported.Classes.SelectMany(ImportedCopyTypes))
-            .Concat(comp.Imported.Interfaces.Select(i => i.ClrName));
+        // ⛔ THE OBJECT TYPES THE MODULE NAMES AND DOES NOT DECLARE (EmitModule.OoTypes), each with the metadata identity of its home (DESIGN-external-repository §10.1,
+        // §10.5): the instance and factory types, class interfaces and copy types of every imported class (OoClassSymbol.ReferenceClrNames, CopiedSuperclasses), each in the
+        // namespace of the module it was imported from; every imported interface; and an expansion written apart, by the local name it is imported under, in the assembly that
+        // holds it. The module's own class halves, class interfaces and skeletons are its TypeDecls, so they are no entry (an expansion this module emits is one). The standard class BASE is no entry either: a reference
+        // to it is the runtime's type (CarrierTypes), so a ModuleType naming BASE that no group class declares is refused.
+        var ooTypes = new Dictionary<string, OoType>(StringComparer.Ordinal);
+        void Named(string name, TypeRef home)
+        {
+            if (ooTypes.TryGetValue(name, out var known) && known.Home != home)
+                throw new InvalidOperationException($"the object type {name} is imported from {known.Home} and from {home}");
+            ooTypes[name] = new OoType(name, home);
+        }
+        foreach (var c in comp.Imported.Classes)
+            foreach (var name in c.ReferenceClrNames.Concat(ImportedCopyTypes(c)))
+                Named(name, ImportedHome(name, c.Imported!));
+        foreach (var i in comp.Imported.Interfaces) Named(i.ClrName, ImportedHome(i.ClrName, i.Imported!));
+        foreach (var placement in comp.Expansions.All.Where(e => e.Where is not ExpansionWhere.InGroup))
+        {
+            string assembly = Path.GetFileNameWithoutExtension(placement.HoldingFile!);   // the file of an expansion is named for its assembly (ExpansionPlacementPass's HomeOf)
+            Named(placement.LocalName!, new TypeRef(assembly, placement.ClrNamespace!, placement.TypeName!, 0));
+            if (placement.LocalFactoryName is not null) Named(placement.LocalFactoryName, new TypeRef(assembly, placement.ClrNamespace!, placement.FactoryTypeName!, 0));
+        }
         if (units.Count == 0)
             Unit("module trailer", null, ModuleRegistrarEmitter.EmitEmptyEntry(ns));
         else
@@ -210,7 +221,17 @@ internal sealed class ProgramEmitter
         {
             Namespace = ns.ClrName,
             Imports = imports.ToImmutable(),
-        }), [.. namedOoTypes.Distinct(StringComparer.Ordinal).Except(types.Select(t => t.Name), StringComparer.Ordinal)]);
+        }), [.. ooTypes.Values.Where(t => !types.Any(d => d.Name == t.Name))]);
+    }
+
+    /// <summary>The home of <paramref name="name"/>, a type of the module <paramref name="from"/> names (<see cref="NamingConvention.ImportedTypeName"/>): its type name in that
+    /// module's namespace, in the assembly it was imported from.</summary>
+    private static TypeRef ImportedHome(string name, ImportedFrom from)
+    {
+        string prefix = NamingConvention.ImportedTypeName(new ModuleNamespace(from.ClrNamespace), "");
+        return name.StartsWith(prefix, StringComparison.Ordinal) && name.IndexOf('.', prefix.Length) < 0
+            ? new TypeRef(from.AssemblyName, from.ClrNamespace, name[prefix.Length..], 0)
+            : throw new InvalidOperationException($"the imported type {name} is no type of the module {from.ClrNamespace} it was imported from");
     }
 
     /// <summary>The copy types of an imported class's derivation (<see cref="OoClassSymbol.CopiedSuperclasses"/>, §2002:9.3.9 NOTE), both halves of each, which its library
