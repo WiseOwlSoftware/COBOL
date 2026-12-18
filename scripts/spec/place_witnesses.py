@@ -44,6 +44,17 @@ same clause folder under `wiseowl/cases/` (kb/Work PB5453: `COPY text-name OF li
 whose name the folder already holds with other text (another test's) refuses the run before it writes anything. A
 refusal the compiler reports with no error at the violating line is skipped too (a warning alone refuses nothing).
 
+LANDING A FAILING WITNESS (`--land-failing`, DESIGN-conformance-suite.md section 8, the owner's order of work step 1: a test
+WiseOwl fails lands as written, uncleared, with its failure recorded). Without it a witness that does not match on this
+build is skipped, as above. With it every witness a record gives is placed whatever this build does with it: a CONFIRMED
+draft that does not match, a WEAK or WRONG record's redraft whatever its run (a MISMATCH redraft is the candidate defect the
+writer's text says it is), a DRAFTED record's witness likewise, and an UNDECIDED record's original draft, its question
+written in the test's comment (`UNDECIDED: ...`) for the triage that decides the test or the compiler is wrong. Each
+placed witness this build fails is listed (`failing`), and `measurements.py record --compiler wiseowl` records its failure
+from a run of the placed tests. A refused draft is still placed only with the code WiseOwl reports at its line: a refusal
+WiseOwl does not make has no WiseOwl refusal to write. An accepted witness of a rule whose test id already names a WiseOwl
+refusal (the rule's violation, placed earlier) is the rule's legal form, placed beside it as `<id>-legal`.
+
 A rule is placed once, whichever pass's records place it. A run that places a rule whose test the suite already holds
 leaves it alone when the case it would write is the one there, byte for byte (its program and the sidecars of its shape,
 and no other); when it is not, the run is refused before it writes anything, naming the source the placed test was placed
@@ -73,7 +84,7 @@ import shutil
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -120,6 +131,8 @@ class Witness:
     origin: pathlib.Path
     #: the record's own adjudication of a rule the store holds none of (`ADJUDICATION`), empty when it gives none
     adjudication: tuple[tuple[str, str], ...] = ()
+    #: the question an UNDECIDED record asks, for a witness landed with it (`--land-failing`)
+    question: str = ""
 
 
 @dataclass
@@ -143,8 +156,11 @@ def read_confirmations(directory: pathlib.Path) -> list[tuple[pathlib.Path, dict
     return records
 
 
-def sort_records(records: list[tuple[pathlib.Path, dict[str, Any]]], drafts: dict[str, dict[str, Any]]) -> Sorted:
-    """The witnesses the records give, the UNDECIDED records' questions, and why each other record gives none."""
+def sort_records(records: list[tuple[pathlib.Path, dict[str, Any]]], drafts: dict[str, dict[str, Any]],
+                 land_failing: bool = False) -> Sorted:
+    """The witnesses the records give, the UNDECIDED records' questions, and why each other record gives none. With
+    `land_failing` a redraft is a witness whatever its run, and an UNDECIDED record's original draft is one, carrying its
+    question (the module docstring)."""
     out = Sorted([], {}, {})
     for origin, r in records:
         rid, decision = r["rule-id"], r["decision"]
@@ -154,15 +170,18 @@ def sort_records(records: list[tuple[pathlib.Path, dict[str, Any]]], drafts: dic
                 out.witnesses.append(Witness(rid, drafts[rid], "the audit's draft, confirmed", origin, own))
             else:
                 out.unplaced[rid] = "CONFIRMED, but the audit run holds no draft of it"
-        elif decision in REDRAFTED and r.get("redraft_run") == PLACEABLE_REDRAFT:
+        elif decision in REDRAFTED and (land_failing or r.get("redraft_run") == PLACEABLE_REDRAFT):
             out.witnesses.append(Witness(rid, r["draft"], f"the confirmation pass's redraft ({decision} original)",
                                          origin, own))
-        elif decision == DRAFTED and r.get("redraft_run") == PLACEABLE_REDRAFT:
+        elif decision == DRAFTED and (land_failing or r.get("redraft_run") == PLACEABLE_REDRAFT):
             out.witnesses.append(Witness(rid, r["draft"], f"written and run by {r['pass']}", origin, own))
         elif decision == HELD:
             out.witnesses.append(Witness(rid, {HELD: r["case"]}, f"the suite's case {r['case']}", origin, own))
         elif decision == UNDECIDED:
             out.undecided[rid] = r.get("question") or ""
+            if land_failing and rid in drafts:
+                out.witnesses.append(Witness(rid, drafts[rid], "the audit's draft, its confirmation UNDECIDED", origin, own,
+                                             out.undecided[rid]))
         else:
             out.unplaced[rid] = f"{decision}, redraft {r.get('redraft_run')}: a filed defect, never a witness"
     return out
@@ -187,6 +206,10 @@ def clause_names(rows: list[dict[str, Any]]) -> dict[str, str]:
             words = words[1:]
         names[clause] = "-".join(words[:6]) or "Rules"
     return names
+
+
+#: The suffix of an accepted witness's id where the rule's own id names its placed refusal (`place`).
+LEGAL = "-legal"
 
 
 def test_id(rule_id: str) -> str:
@@ -232,6 +255,8 @@ def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None, als
         # An outcome the rule leaves to the implementor (a native ordinal, where margin R stands): the header names the
         # determination it rests on, so it never reads as the outcome the rule alone requires (kb/Work PB5453).
         why += f" Its expected outcome rests on the implementor's determination {w.draft[DETERMINATION]}, not on the rule alone."
+    if w.question:
+        why += f" UNDECIDED: the confirmation pass asked whether the text decides the outcome: {w.question}"
     cited = "; ".join(dict.fromkeys([row["citation"], *(r["citation"] for r in also)]))
     comment = wrapped(f"{cited} ({row.get('subject') or row['section']}). {why} Placed from {w.source} by "
                       f"scripts/spec/place_witnesses.py (kb/Work PB4995).")
@@ -267,6 +292,8 @@ class Placement:
     skipped: dict[str, str]
     #: the placed rules whose case the suite already held, byte for byte (nothing written)
     unchanged: list[str]
+    #: rule id -> this build's verdict of a placed witness it does not match (`--land-failing`)
+    failing: dict[str, str] = field(default_factory=dict)
 
 
 def declared(program: pathlib.Path) -> list[pathlib.Path]:
@@ -333,7 +360,8 @@ def _judge_unique(witnesses: list[Witness], adapter: pathlib.Path, variables: di
 
 
 def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict[str, str], ed: inventory_schema.Edition,
-          judged: dict[str, tuple[str, str | None]], suite: pathlib.Path, replace: bool = False) -> Placement:
+          judged: dict[str, tuple[str, str | None]], suite: pathlib.Path, replace: bool = False,
+          land_failing: bool = False) -> Placement:
     """Write each witness that holds on this build into `suite`; the rest are skipped with their reason. A rule whose
     test the suite already holds is left alone when its case is the one this would write, byte for byte; otherwise the
     whole run is refused before anything is written, unless `replace`, when the old case's files are removed first."""
@@ -365,7 +393,7 @@ def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict
         verdict, code = judged.get(w.rule_id, ("not judged", None))
         refused = w.draft["expected"]["outcome"] != "output"
         why = None
-        if verdict != run_drafts.MATCH:
+        if verdict != run_drafts.MATCH and (refused or not land_failing):
             why = verdict
         elif refused and code is None:
             why = (f"the compiler reports no error at its violating line {w.draft['expected']['line']} "
@@ -376,6 +404,10 @@ def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict
             clause = clause_of(row["section"])
             root = CASE_ROOTS[1] if any("/" in name for name in w.draft.get("files", {})) else CASE_ROOTS[0]
             folder, tid = f"{root}/{clause}@{ed.year}-{names[clause]}", test_id(w.rule_id)
+            if not refused and (suite / "wiseowl" / "diagnostics" / f"{tid}.json").is_file():
+                tid += LEGAL   # the rule's violation is placed under its id: this is its legal form, beside it
+            if verdict != run_drafts.MATCH:
+                out.failing.update(dict.fromkeys(members, verdict))
             where = suite / folder
             case = {where / f"{tid}.cob": render(w, row, ed.spelling, code, [rows[x.rule_id] for x in also])}
             if refused:
@@ -479,7 +511,7 @@ def batch_of(placement: Placement, rows: dict[str, dict[str, Any]], change: inve
 def summary_of(s: Sorted, placement: Placement, chained: list[str], unclassified: list[str]) -> dict[str, Any]:
     kinds = collections.Counter("refusal" if code else "output" for _, _, code in placement.placed.values())
     return {"placed": len(placement.placed), "placed-by-kind": dict(sorted(kinds.items())),
-            "unchanged": len(placement.unchanged),
+            "unchanged": len(placement.unchanged), "failing": dict(sorted(placement.failing.items())),
             "recorded": len(placement.placed) - len(chained) - len(unclassified), "chained": chained,
             "unclassified": unclassified,
             "skipped": dict(sorted(placement.skipped.items())), "unplaced": dict(sorted(s.unplaced.items())),
@@ -488,18 +520,18 @@ def summary_of(s: Sorted, placement: Placement, chained: list[str], unclassified
 
 def run_placement(confirm: pathlib.Path, state: pathlib.Path, year: int, adapter: pathlib.Path, variables: dict[str, str],
                   jobs: int, suite: pathlib.Path, rows: list[dict[str, Any]] | None = None,
-                  schema: inventory_schema.Schema | None = None, replace: bool = False
+                  schema: inventory_schema.Schema | None = None, replace: bool = False, land_failing: bool = False
                   ) -> tuple[dict[str, Any], dict[str, Any]]:
     schema = schema or inventory_schema.load_schema()
     ed = schema.edition(year)
     rows = rows if rows is not None else inventory_view.inventory(year, schema)
     by_id = {r["rule-id"]: r for r in rows}
-    s = sort_records(read_confirmations(confirm), answers_by_id(state, "drafts"))
+    s = sort_records(read_confirmations(confirm), answers_by_id(state, "drafts"), land_failing)
     if bad := adjudication_errors(s.witnesses, by_id, schema):   # before anything is judged or written
         raise SystemExit(f"{TOOL}: {len(bad)} record(s) adjudicate what cannot be recorded (nothing was written):\n  "
                          + "\n  ".join(bad))
     judged = judge_all(s.witnesses, adapter, variables, ed.spelling, jobs)
-    placement = place(s.witnesses, by_id, clause_names(rows), ed, judged, suite, replace)
+    placement = place(s.witnesses, by_id, clause_names(rows), ed, judged, suite, replace, land_failing)
     batch, chained, unclassified = batch_of(placement, by_id, schema.next, f"place-witnesses-{year}", s.witnesses)
     return batch, summary_of(s, placement, chained, unclassified)
 
@@ -652,6 +684,28 @@ def self_test() -> int:
         _, again = run_placement(confirm, state, 1985, root / "adapters" / "stub.json", {}, 2, suite, rows, schema)
         ok(again["placed"] == 5 and again["unchanged"] == 5 and snapshot() == before,
            "placing the same records again finds every case already there, byte for byte, and writes nothing")
+        # --land-failing (the owner's order of work step 1): every witness lands whatever this build does with it, the
+        # ones it fails listed for measurements.py; an UNDECIDED record's draft lands with its question; a refusal WiseOwl
+        # only warns about still has no refusal to write.
+        p.answer_file(custom_id("drafts", undecided)).write_text(json.dumps(
+            {"id": undecided, "answer": {"program": "*> STUB run out U", "basis": "planted",
+                                         "expected": {"outcome": "output", "output": ["U?"]}}}),
+            encoding="utf-8", newline="\n")
+        landed_suite = root / "suite-land"
+        _, landed = run_placement(confirm, state, 1985, root / "adapters" / "stub.json", {}, 2, landed_suite, rows, schema,
+                                  land_failing=True)
+        land_folder = landed_suite / "cases" / folder.name
+        ok(set(landed["failing"]) == {filed, stale, undecided} and drafted_filed not in landed["failing"]
+           and all((land_folder / f"{test_id(r)}.cob").is_file() for r in (filed, stale, undecided, drafted_filed))
+           and (land_folder / f"{test_id(filed)}.out").read_text(encoding="utf-8") == "Z\n"
+           and landed["placed"] == 9 and landed["unplaced"] == {}
+           and "no error" in landed["skipped"].get(warned, ""),
+           "with --land-failing a MISMATCH redraft, a redraft this build fails, a DRAFTED record's MISMATCH witness and an "
+           "UNDECIDED record's draft are placed, those this build fails listed; a warned refusal is still skipped")
+        ok("UNDECIDED: the confirmation pass asked whether the text decides the outcome: Is it testable?"
+           in (land_folder / f"{test_id(undecided)}.cob").read_text(encoding="utf-8").replace("\n" + COMMENT, " "),
+           "an UNDECIDED record's landed draft carries its question in its comment")
+        p.answer_file(custom_id("drafts", undecided)).unlink()
         # another rule's draft needs the placed test's library text's name with other text: the folder has one file of
         # that name, so the run is refused before it writes
         confirm3 = root / "confirm-3"
@@ -692,8 +746,9 @@ def self_test() -> int:
            "a library text two tests share is placed once; a --replace keeps it while another test declares it and "
            "removes it with the last")
         before = snapshot()
-        # another pass's records place two placed rules again in the other shape: the output test as a refusal, the
-        # refusal as an output test
+        # another pass's records place two placed rules again in the other shape: the output test as a refusal (a
+        # different case of the rule's id), and the refusal as an output test (the rule's legal form, placed beside its
+        # refusal as `<id>-legal`)
         confirm2 = root / "confirm-2"
         confirm2.mkdir()
         (confirm2 / "triage.json").write_text(json.dumps({"records": [
@@ -705,11 +760,11 @@ def self_test() -> int:
             run_placement(confirm2, state, 1985, root / "adapters" / "stub.json", {}, 2, suite, rows, schema)
             ok(False, "a rule placed again from another pass in a different case is refused, naming both sources")
         except SystemExit as e:
-            ok(f"{changed}:" in str(e) and f"{kept}:" in str(e) and "the audit's draft, confirmed" in str(e)
-               and "the confirmation pass's redraft (WEAK original)" in str(e) and str(confirm2 / "triage.json") in str(e)
+            ok(f"{changed}:" in str(e) and f"{kept}:" not in str(e) and "the audit's draft, confirmed" in str(e)
+               and str(confirm2 / "triage.json") in str(e)
                and "written and run by the triage pass" in str(e) and snapshot() == before,
                "a rule placed again from another pass in a different case is refused, naming both sources, and the "
-               "run writes nothing")
+               "run writes nothing; an output test of a rule whose refusal is placed is no such case")
         (folder / f"{test_id(changed)}.85.out").write_text("HELLO\n", encoding="utf-8", newline="\n")
         _, replaced = run_placement(confirm2, state, 1985, root / "adapters" / "stub.json", {}, 2, suite, rows, schema,
                                     replace=True)
@@ -718,9 +773,10 @@ def self_test() -> int:
            and "written and run by the triage pass" in out_test.read_text(encoding="utf-8")
            and (diagnostics / f"{test_id(changed)}.json").is_file()
            and not list(folder.glob(f"{test_id(changed)}.*out"))
-           and (folder / f"{test_id(kept)}.out").read_text(encoding="utf-8") == "K\n"
-           and not (diagnostics / f"{test_id(kept)}.json").exists(),
-           "--replace writes the new case and removes every file of the old shape (the .out files, the refusal)")
+           and (folder / f"{test_id(kept)}{LEGAL}.out").read_text(encoding="utf-8") == "K\n"
+           and (diagnostics / f"{test_id(kept)}.json").is_file(),
+           "--replace writes the new case and removes every file of the old shape (the .out files); the legal form of a "
+           "rule whose refusal is placed lands beside the refusal, which stays")
         # kb/Work PB5453: a rule the store holds NO adjudication of is recorded with the adjudication the record that
         # places it carries (one batch: verdict, code location, test); a row with a verdict of its own takes a
         # witness-only record; one with neither stays unclassified; a malformed adjudication refuses the run.
@@ -812,6 +868,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--replace", action="store_true",
                     help="replace a rule's placed test that differs from the case this would write (its old files removed)")
+    ap.add_argument("--land-failing", action="store_true",
+                    help="place every witness whatever this build does with it (an UNDECIDED record's draft with its "
+                         "question), listing those it fails for measurements.py to record")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
@@ -820,11 +879,12 @@ def main(argv: list[str] | None = None) -> int:
     if not a.cobol.is_file():
         raise SystemExit(f"{TOOL}: no compiler at {a.cobol} (dotnet build WiseOwl.Cobol.sln)")
     batch, summary = run_placement(a.confirm, a.state, a.edition, run_drafts.ADAPTER, {"cobol": str(a.cobol)}, a.jobs,
-                                   SUITE, replace=a.replace)
+                                   SUITE, replace=a.replace, land_failing=a.land_failing)
     write_atomic(a.batch, json.dumps(batch, indent=1, ensure_ascii=False))
     if a.summary:
         write_atomic(a.summary, json.dumps(summary, indent=1, ensure_ascii=False))
-    print(f"{TOOL}: placed {summary['placed']} {summary['placed-by-kind']} ({summary['unchanged']} already there), "
+    print(f"{TOOL}: placed {summary['placed']} {summary['placed-by-kind']} ({summary['unchanged']} already there, "
+          f"{len(summary['failing'])} failing on this build), "
           f"{summary['recorded']} recorded in {a.batch}, "
           f"{len(summary['chained'])} their chain's, skipped {len(summary['skipped'])}, undecided "
           f"{len(summary['undecided'])}, unplaced {len(summary['unplaced'])}", flush=True)
