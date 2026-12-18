@@ -139,7 +139,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (rd.Unsupported is { } u) { body.Add(LoudStmt(b, u)); body.AddRange(debug.LandAfterAction()); return body.ToImmutable(); }
         var key = FileOperands.Key(ctx, b, rd.File);
-        var image = b.NewLocal($"__rd{ctx.Names.NextRead()}", Str);
+        var image = b.NewLocal(ctx.Names.Next(NameStems.ReadImage), Str);
         // A file with no record description entry translates the record by the entry of this READ's INTO operand (§2002:13.16.22.3 GR2 c1).
         body.AddRange(io.Registration.NameOperandEntry(b, rd.File, rd.FormatEntry, writes: false));
         // §2023:9.1.16 record locking on the sequential organization (P10 Step 8): EVERY READ routes through the
@@ -166,7 +166,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         if (tooLong is not null)
         {
             // `bool __rok = Read(..., out var image)`: Roslyn lays the declared local out before the expression variable of its initializer
-            var verdict = b.NewLocal($"__rok{ctx.Names.NextRead()}", Flag);
+            var verdict = b.NewLocal(ctx.Names.Next(NameStems.ReadVerdict), Flag);
             body.Add(b.LocalDecl(verdict));
             body.Add(b.LocalDecl(image));
             body.Add(b.Do(b.Store(b.LocalAt(verdict), cond)));
@@ -260,7 +260,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
             EmitExpr data = currentRecord;
             if (structure is not null)
             {
-                var framed = b.NewLocal($"__dyn{ctx.Names.NextKeyedSeq()}", Str);
+                var framed = b.NewLocal(ctx.Names.Next(NameStems.ReadFramed), Str);
                 statements.Add(b.LocalDecl(framed, b.Call(RuntimeRefs.CobolDynStructure.UnframeWith, null, b.Constant(Int, structure.Code), currentRecord)));
                 data = b.Load(b.LocalAt(framed));
             }

@@ -223,7 +223,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
         // One evaluation for multiple receivers (a boolean expr can read an item a prior receiver aliases).
         if (cb.Targets.Count > 1)
         {
-            var once = NewLocal($"__be{ctx.Names.NextStoreTmp()}", Text);
+            var once = NewLocal(ctx.Names.Next(NameStems.BothOperandsImage), Text);
             run.Add(B.LocalDecl(once, value));
             value = Load(once);
         }
@@ -364,7 +364,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
     /// into each receiver's store would re-read its fields after earlier receivers stored. The answer is the local's declaration; <paramref name="snapshot"/> is its read.</summary>
     private EmitStmt Snapshot(NumX v, out NumX snapshot)
     {
-        var name = $"__ie{ctx.Names.NextStoreTmp()}";
+        var name = ctx.Names.Next(NameStems.IntermediateEntry);
         // Total over the carriers: a float sender is a double, a scaled one an Int128 (the unsigned-wide one a UInt128).
         EmitExpr init = v.Wide || v.Exact || v.Dec || v.Real || v.U ? v.Node : NumValue.Widened(B, v.Node) ?? v.Node;
         var local = NewLocal(name, init.Type);

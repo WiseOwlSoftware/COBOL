@@ -136,12 +136,12 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
         var run = ImmutableArray.CreateBuilder<EmitStmt>();
-        int id = ctx.Names.NextEc();
+        int id = ctx.Names.Ordinal(NameSequence.Exception);
         var indicators = new Dictionary<ValidateElement, Local>(ReferenceEqualityComparer.Instance);
         if (checks)
             foreach (var element in v.Elements().Where(e => e.FormatValid is not null || e.ContentValid is not null || e.RelationInvalid is not null))
             {
-                var indicator = b.NewLocal($"__vi{id}_{indicators.Count}", Int);
+                var indicator = b.NewLocal(NameStems.ValidateIndicator.At(id, indicators.Count), Int);
                 indicators[element] = indicator;
                 run.Add(b.Commented(b.LocalDecl(indicator, I(Valid)), "internal indicator, initially valid (ISO §2023:14.9.50.4 GR5)"));
             }
@@ -154,7 +154,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         {
             if (_targets.ContainsKey(target)) continue;
             int dimensions = target.Item.Item.SubscriptArity;
-            var indicator = b.NewLocal($"__vt{id}_{_targets.Count}", dimensions == 0 ? Int : IndicatorsByOccurrence(dimensions));
+            var indicator = b.NewLocal(NameStems.ValidateTarget.At(id, _targets.Count), dimensions == 0 ? Int : IndicatorsByOccurrence(dimensions));
             _targets[target] = indicator;
             run.Add(dimensions == 0
                 ? b.Commented(b.LocalDecl(indicator, I(NotProcessed)), "the internal indicator of an element a VALIDATE-STATUS clause names (ISO §2023:14.9.50.4 GR5)")
@@ -174,7 +174,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         if (runsRelation)
             foreach (var element in v.Elements().Where(e => e.ContentValid is not null && e.RelationInvalid is not null && looped.Contains(e)))
             {
-                run.AddRange(HeldList($"__vs{id}_{stillValid.Count}", $"__vc{id}_{stillValid.Count}", Bool, "per occurrence: still valid after stage three (GR5)", out var held));
+                run.AddRange(HeldList(NameStems.ValidateStillValid.At(id, stillValid.Count), NameStems.ValidateStillValidCursor.At(id, stillValid.Count), Bool, "per occurrence: still valid after stage three (GR5)", out var held));
                 stillValid[element] = held;
             }
 
@@ -193,7 +193,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             var outer = new HashSet<ValidateLoop>(v.Steps.SelectMany(step => step.Accept(TopLevelLoops.Instance)), ReferenceEqualityComparer.Instance);
             foreach (var loop in v.Steps.SelectMany(step => step.Loops()).Where(l => l.Count is AllCount.Capacity))
             {
-                string record = $"__vn{id}_{counts.Count}";
+                string record = NameStems.ValidateCount.At(id, counts.Count);
                 if (outer.Contains(loop))
                 {
                     var single = b.NewLocal(record, Long);
@@ -202,7 +202,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                 }
                 else
                 {
-                    run.AddRange(HeldList(record, $"__vnc{id}_{counts.Count}", Long, "per entry to the table: its occurrences, read by stage one (§2023:14.9.50.4 GR7c)",
+                    run.AddRange(HeldList(record, NameStems.ValidateCountCursor.At(id, counts.Count), Long, "per entry to the table: its occurrences, read by stage one (§2023:14.9.50.4 GR7c)",
                         out var list));
                     counts[loop] = list;
                 }
@@ -216,10 +216,10 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         var presence = new Dictionary<ValidatePresent, Held>(ReferenceEqualityComparer.Instance);
         foreach (var (present, inLoop) in v.Steps.SelectMany(step => step.Accept(PresentSubjects.Outside)))
         {
-            string record = $"__vp{id}_{presence.Count}";
+            string record = NameStems.ValidatePresence.At(id, presence.Count);
             if (inLoop)
             {
-                run.AddRange(HeldList(record, $"__vpc{id}_{presence.Count}", Bool, "per occurrence: condition-2 of a PRESENT WHEN clause (§2023:13.18.41.4 GR5)",
+                run.AddRange(HeldList(record, NameStems.ValidatePresenceCursor.At(id, presence.Count), Bool, "per occurrence: condition-2 of a PRESENT WHEN clause (§2023:13.18.41.4 GR5)",
                     out var list));
                 presence[present] = list;
             }
@@ -232,7 +232,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         }
         // The statement's end. A raise of EC-VALIDATE-VARYING ends the statement, which is unsuccessful (§2023:13.18.64.4 GR6): a RESUME NEXT
         // STATEMENT that returns to the raise site leaves it at this label (§2023:14.9.33.4 GR2a). So does one out of stage five's declarative.
-        var end = b.NewLabel($"__vend{id}");
+        var end = b.NewLabel(NameStems.ValidateEnd.At(id));
         LabelRef? unsuccessful = raisesVarying ? end : null;
         _endReached = false;
         var plan = new StagePlan(counts, presence, (counters, occurrence) => EstablishCounters(counters, occurrence, unsuccessful), Establish, Mark);
@@ -306,8 +306,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     private ImmutableArray<EmitStmt> FillRecordBeyondLength(int id, FileModel varying, Place depending, Place fileRecord)
     {
         var b = B;
-        var saved = b.NewLocal($"__vr{id}", Str);
-        var length = b.NewLocal($"__vrl{id}", Long);
+        var saved = b.NewLocal(NameStems.ValidateRecord.At(id), Str);
+        var length = b.NewLocal(NameStems.ValidateRecordLength.At(id), Long);
         var savedDecl = b.Commented(b.LocalDecl(saved, Tree.GroupImage(fileRecord, transfer: false)), "the record, put back after stage four (GR5)");
         var lengthDecl = b.Commented(b.LocalDecl(length, Tree.LongOf(Tree.CountRead(depending))), "the record length the DEPENDING item holds (§2023:13.18.43.4 GR13a)");
         EmitExpr Short() => b.Binary(BinaryOp.Less, b.Load(b.LocalAt(length)),
@@ -385,10 +385,10 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         if (raised.Count == 0) return [];
         var b = B;
         var run = ImmutableArray.CreateBuilder<EmitStmt>();
-        var kinds = b.NewLocal($"__vk{id}", Int);
+        var kinds = b.NewLocal(NameStems.ValidateKinds.At(id), Int);
         run.Add(b.Commented(b.LocalDecl(kinds, indicators.Values.Select(i => (EmitExpr)b.Load(b.LocalAt(i))).Aggregate((all, next) => b.Binary(BinaryOp.Or, all, next))),
             "VALIDATE — stage five, error indication (ISO §2023:14.9.50.4 GR6e); the first condition raised selects (ISO §2023:14.9.49.4 GR11)", CommentPlacement.OwnLine));
-        Local? selected = raised.Count > 1 ? b.NewLocal($"__vx{id}", Bool) : null;
+        Local? selected = raised.Count > 1 ? b.NewLocal(NameStems.ValidateSelected.At(id), Bool) : null;
         if (selected is not null)
             run.Add(b.Commented(b.LocalDecl(selected, b.Constant(Bool, false)), "a condition of this statement has been raised, and selected (ISO §2023:14.9.49.4 GR11)"));
         for (int i = 0; i < raised.Count; i++)
@@ -431,7 +431,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         var written = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var entry in v.Statuses)
         {
-            string doneName = $"__vsd{id}_{entryNumber}", referencedName = $"__vsr{id}_{entryNumber}";
+            string doneName = NameStems.ValidateStatusDone.At(id, entryNumber), referencedName = NameStems.ValidateStatusReferenced.At(id, entryNumber);
             entryNumber++;
             ImmutableArray<EmitStmt> Occurrence(int dimension)
             {
@@ -457,7 +457,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                     var effects = new List<EmitExpr>(clause.For.Count);
                     foreach (var r in clause.For)
                     {
-                        var state = b.NewLocal($"__vss{id}_{read++}", Int);
+                        var state = b.NewLocal(NameStems.ValidateStatusState.At(id, read++), Int);
                         clauseRun.AddRange(DeclareState(r, state));
                         clauseRun.Add(b.Commented(b.If(b.Binary(BinaryOp.NotEqual, b.Load(b.LocalAt(state)), I(NotAnElement)),
                             b.Block(b.Do(b.Store(b.LocalAt(referenced), b.Constant(Bool, true))))), "identifier-2 references an element of the operand (GR6)"));

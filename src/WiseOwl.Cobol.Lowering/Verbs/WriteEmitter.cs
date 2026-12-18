@@ -81,7 +81,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         Local? wst = null;
         if (wr.InvalidKey is not null || wr.AtEop is not null || wr.NotAtEop is not null)
         {
-            wst = b.NewLocal($"__wst{ctx.Names.NextKeyedSeq()}", new PrimitiveType(Primitive.String));
+            wst = b.NewLocal(ctx.Names.Next(NameStems.WriteStatus), new PrimitiveType(Primitive.String));
             body.Add(b.LocalDecl(wst, b.Call(RuntimeRefs.CobolFile.Status, null, name)));
         }
         if (io.EmitStoreFileStatus(wr.File) is { } statusStore) body.Add(statusStore);
@@ -186,7 +186,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         Local? rst = null;
         if (rw.InvalidKey is not null)
         {
-            rst = b.NewLocal($"__rwst{ctx.Names.NextKeyedSeq()}", new PrimitiveType(Primitive.String));
+            rst = b.NewLocal(ctx.Names.Next(NameStems.RewriteStatus), new PrimitiveType(Primitive.String));
             body.Add(b.LocalDecl(rst, b.Call(RuntimeRefs.CobolFile.Status, null, name)));
         }
         if (io.EmitStoreFileStatus(rw.File) is { } statusStore) body.Add(statusStore);

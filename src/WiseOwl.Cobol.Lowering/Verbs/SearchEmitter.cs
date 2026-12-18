@@ -37,7 +37,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     {
         var b = dispatch.Builder;
         using var family = b.Family(EmitFamily.Search);
-        int id = ctx.Names.NextSearch();
+        int id = ctx.Names.Ordinal(NameSequence.Search);
         // An OCCURS DYNAMIC table brackets the scan with EnterSearch/ExitSearch so a SET Format 14 on that same
         // table WHILE searching raises EC-FLOW-SEARCH (ISO §2023:14.9.39.4 GR31; data-model D9). A try/finally is required
         // because the WHEN/AT-END arms `goto __searchEnd` OUT of the scan — ExitSearch must run on every exit path.
@@ -48,7 +48,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
             return Scan(s, Of(b, s, id, null));
         var tree = ctx.RequiredTree("SearchEmitter: a SEARCH of a dynamic table");
         var value = tree.Places.PathValue(table, AccessDir.Sending);
-        var local = b.NewLocal($"__searchTbl{id}", value.Type);
+        var local = b.NewLocal(NameStems.SearchTable.At(id), value.Type);
         var type = (GenericInstance)value.Type;
         EmitExpr Held() => b.Load(b.LocalAt(local));
         var scan = Scan(s, Of(b, s, id, () => b.Call(PlaceTree.Instance(RuntimeRefs.CobolDynTable_1.get_Capacity, type), Held())));
@@ -89,15 +89,15 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     {
         var b = f.B;
         var list = ImmutableArray.CreateBuilder<EmitStmt>();
-        var atEnd = dispatch.LabelNamed($"__searchAtEnd{f.Id}");
-        var end = dispatch.LabelNamed($"__searchEnd{f.Id}");
-        var probe = dispatch.LabelNamed($"__search{f.Id}");
+        var atEnd = dispatch.LabelNamed(NameStems.SearchAtEnd.At(f.Id));
+        var end = dispatch.LabelNamed(NameStems.SearchEnd.At(f.Id));
+        var probe = dispatch.LabelNamed(NameStems.SearchProbe.At(f.Id));
         // CA36 (ISO §2023:14.9.37.4 GR1b.2): when the AT END phrase is ABSENT and EC-RANGE checking is ON, a raised
         // EC-RANGE-SEARCH-INDEX/-NO-MATCH must transfer to an applicable exception-processing statement (a USE
         // AFTER EXCEPTION CONDITION declarative / Format-3 PERFORM WHEN) and, if control returns, to the end of the
         // SEARCH. Track which range EC was raised so the shared AT-END funnel can DISPATCH it. Emitted ONLY in that niche.
         bool dispatchEc = s.AtEnd is null && (s.CheckSearchIndex || s.CheckSearchNoMatch);
-        Local? ecVar = dispatchEc ? b.NewLocal($"__searchEc{f.Id}", Text) : null;
+        Local? ecVar = dispatchEc ? b.NewLocal(NameStems.SearchCondition.At(f.Id), Text) : null;
         if (ecVar is not null) list.Add(b.LocalDecl(ecVar, b.Default(Text)));
         // ⛔ ONE EMISSION OF "THE SEARCH OPERATION IS UNSUCCESSFUL" — the test, the exception condition set under
         // its OWN checking gate, and the transfer to the AT-END funnel (GR1 b), an ALL FORMATS rule) travel
@@ -229,7 +229,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     private ImmutableArray<EmitStmt> Whens(BoundSearch s, Frame f)
     {
         var b = f.B;
-        var end = dispatch.LabelNamed($"__searchEnd{f.Id}");
+        var end = dispatch.LabelNamed(NameStems.SearchEnd.At(f.Id));
         // The conditions are evaluated at each probe; the phrase flag is set the first time one is (DebugTriggerPlanner.PlanPhrases).
         var phrases = debug.TakePhraseFlags();
         var arms = ImmutableArray.CreateBuilder<EmitStmt>();

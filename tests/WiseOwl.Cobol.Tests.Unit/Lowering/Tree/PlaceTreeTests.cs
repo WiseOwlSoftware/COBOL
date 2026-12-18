@@ -3,6 +3,7 @@
 using Microsoft.CodeAnalysis;
 using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
@@ -105,7 +106,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         var scope = b.Family(EmitFamily.Move);
-        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots).Contains, profileOwners, new HashSet<string>(), new Dictionary<string, bool>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>()), b, new CSharpExprPrinter("P"), scope);
+        return (new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", new HashSet<string>(staticRoots).Contains, profileOwners, new HashSet<string>(), new Dictionary<string, bool>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>()), b, new CSharpExprPrinter("P"), scope);
     }
 
     /// <summary>⛔ A CONTAINED PROGRAM'S GLOBAL BRIDGE IS A BY-REFERENCE PROPERTY, NEVER A FIELD (kb/Work PB6902; §2023:13.18.27.4 GR2: the storage stays the container's): a member
@@ -115,7 +116,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Set);
-        var tree = new PlaceTree(b, "P", None.Contains, NoProfiles, new HashSet<string> { "_IX_2" }, new Dictionary<string, bool>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
+        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string> { "_IX_2" }, new Dictionary<string, bool>(), new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
         var bridged = Assert.IsType<DerefPlace>(tree.IndexCellPlace("_IX_2"));
         var getter = Assert.IsType<MethodRef>(Assert.IsType<Call>(bridged.ByRef).Target);
         Assert.Equal(("get__IX_2", MethodRole.Getter, false), (getter.Name, getter.Role, getter.IsStatic));
@@ -132,7 +133,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, "P", None.Contains, NoProfiles, new HashSet<string>(), new Dictionary<string, bool> { ["_redef_A"] = false, ["_redef_S"] = true }, new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
+        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string>(), new Dictionary<string, bool> { ["_redef_A"] = false, ["_redef_S"] = true }, new Dictionary<string, bool>(), [], new Dictionary<string, bool>());
         var printer = new CSharpExprPrinter("P");
         foreach (var (name, isStatic) in new[] { ("_redef_A", false), ("_redef_S", true) })
         {
@@ -272,7 +273,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, "P", None.Contains, NoProfiles, new HashSet<string>(), new Dictionary<string, bool>(), new Dictionary<string, bool>(), [],
+        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string>(), new Dictionary<string, bool>(), new Dictionary<string, bool>(), [],
             new Dictionary<string, bool> { ["_ptr"] = false, ["_sptr"] = true });
         var printer = new CSharpExprPrinter("P");
         Assert.Equal("CobolPtr.OffsetOf(_ptr)", printer.Print(tree.PositionOf(new PositionPointerOffset("_ptr"))));
