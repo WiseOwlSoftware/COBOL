@@ -64,21 +64,22 @@ internal static class IlVerifier
         return set.ToImmutable();
     }
 
-    /// <summary>Every finding the verifier reports for the assembly <paramref name="image"/>. Empty when the image verifies
-    /// clean. A reference the set does not hold is itself a finding (the verifier cannot check what it cannot resolve), never
-    /// skipped.</summary>
-    public static IReadOnlyList<IlFinding> Verify(byte[] image)
+    /// <summary>Every finding the verifier reports for the assembly <paramref name="image"/>, whose references to another COBOL module resolve in
+    /// <paramref name="references"/> (the external repository's assemblies it was compiled against). Empty when the image verifies clean. A reference the set does not
+    /// hold is itself a finding (the verifier cannot check what it cannot resolve), never skipped.</summary>
+    public static IReadOnlyList<IlFinding> Verify(byte[] image, IReadOnlyList<string>? references = null)
     {
         using var self = new PEReader(ImmutableArray.Create(image));
         MetadataReader reader = self.GetMetadataReader();
         string selfName = reader.GetString(reader.GetAssemblyDefinition().Name);
-        using var resolver = new Resolver(selfName, self);
+        ImmutableDictionary<string, string> set = s_referenceSet.Value.SetItems((references ?? []).Select(p => KeyValuePair.Create(Path.GetFileNameWithoutExtension(p), p)));
+        using var resolver = new Resolver(selfName, self, set);
         IlIdioms.Sites sites = IlIdioms.Locate(self, name => resolver.ResolveAssembly(new AssemblyNameInfo(name)));
         var findings = new List<Located>(Run(self, resolver, sites));
         if (!sites.Any) return [.. findings.Select(f => f.Finding)];
 
         using var neutral = new PEReader(ImmutableArray.Create(IlIdioms.Neutralize(image, self, sites)));
-        using var neutralResolver = new Resolver(selfName, neutral);
+        using var neutralResolver = new Resolver(selfName, neutral, set);
         var seen = findings.Select(f => f.Finding.Text).ToHashSet(StringComparer.Ordinal);
         findings.AddRange(Run(neutral, neutralResolver, sites).Where(f => seen.Add(f.Finding.Text)));
         foreach (IlInitOnlyAccess access in sites.NeutralizedFieldAccesses)
@@ -141,7 +142,7 @@ internal static class IlVerifier
     }
 
     /// <summary>The reference set plus the image under test, by simple assembly name.</summary>
-    private sealed class Resolver(string selfName, PEReader self) : IResolver, IDisposable
+    private sealed class Resolver(string selfName, PEReader self, ImmutableDictionary<string, string> set) : IResolver, IDisposable
     {
         private readonly Dictionary<string, PEReader?> _opened = new(StringComparer.OrdinalIgnoreCase);
 
@@ -152,7 +153,7 @@ internal static class IlVerifier
             string name = assemblyName.Name ?? "";
             if (string.Equals(name, selfName, StringComparison.OrdinalIgnoreCase)) return self;
             if (!_opened.TryGetValue(name, out PEReader? reader))
-                _opened[name] = reader = s_referenceSet.Value.TryGetValue(name, out string? path) ? new PEReader(File.OpenRead(path)) : null;   // the verifier reports an unresolved reference as a finding
+                _opened[name] = reader = set.TryGetValue(name, out string? path) ? new PEReader(File.OpenRead(path)) : null;   // the verifier reports an unresolved reference as a finding
             return reader;
         }
 

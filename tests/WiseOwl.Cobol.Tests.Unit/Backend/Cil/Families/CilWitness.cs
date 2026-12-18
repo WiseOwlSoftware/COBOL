@@ -30,6 +30,10 @@ internal sealed record CilCompilation(BackendId Backend, CompilerDriver.Result R
     /// <summary>The portable PDB beside <see cref="Dll"/>.</summary>
     public string Pdb => Path.ChangeExtension(Dll, ".pdb");
 
+    /// <summary>The assemblies of the external repository the witness was compiled against (<see cref="CilWitnessProgram.Repository"/>'s module), which a reader of
+    /// <see cref="Dll"/> resolves its references to another COBOL module in; empty for a witness of no repository.</summary>
+    public IReadOnlyList<string> References => Witness.Repository is null ? [] : [Path.Combine(Directory, CilWitness.RepositoryAssemblyFile)];
+
     /// <summary>The witness the compilation compiled.</summary>
     public required CilWitnessProgram Witness { get; init; }
 }
@@ -50,6 +54,9 @@ internal static class CilWitness
 
     /// <summary>The two CIL back ends.</summary>
     public static IReadOnlyList<BackendId> Cil { get; } = [BackendId.CilSrm, BackendId.CilCecil];
+
+    /// <summary>The file a witness's repository module is compiled to, in the witness's directory (<see cref="CilWitnessProgram.Repository"/>).</summary>
+    public const string RepositoryAssemblyFile = "repository.dll";
 
     /// <summary>⛔ A REFUSAL NAMES EXACTLY THE WITNESS'S PENDING FAMILIES (kb/Work PB6939): <paramref name="c"/> is refused
     /// (<see cref="CompilerDriver.Outcome.BackendRefused"/>) with <see cref="CilBackend.RefusalCode"/> errors only, each naming one family of
@@ -102,7 +109,7 @@ internal static class CilWitness
             string published = Path.Combine(dir, "repository.cob");
             File.WriteAllText(published, repository);
             CompilerDriver.Result made = CompilerDriver.Compile(new CompilerDriver.Options(published, EditionInfo.Of(witness.Edition),
-                Path.Combine(dir, "repository.dll"), SourceFormat: witness.Format), new RoslynBackend());
+                Path.Combine(dir, RepositoryAssemblyFile), SourceFormat: witness.Format), new RoslynBackend());
             if (!made.Success)
                 throw new InvalidOperationException($"{witness}: its repository module does not compile: {string.Join(" | ", made.Errors)}");
         }

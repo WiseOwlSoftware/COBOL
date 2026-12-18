@@ -16,13 +16,14 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 /// <summary>
 /// ⛔ A DEBUGGER STOPS ONCE PER REACHABLE STATEMENT, AT THE STATEMENT'S TEXT (kb/Work PB6834, PB6867; DESIGN-listing section 6.9). For each accepted witness:
 /// <list type="bullet">
-/// <item>the portable PDBs srm and cecil write hold a visible sequence point at the span of every statement of the bound program that does not follow an
+/// <item>the portable PDBs srm and cecil write hold, in the types that define the program's code, a visible sequence point at the span of every statement of the bound program that does not follow an
 /// unconditional STOP RUN or GOBACK in its paragraph, a statement nested in another's phrase (ON OVERFLOW's DISPLAY, a WHEN's or an inline PERFORM's
 /// statements) included, and exactly one point at that span; the two PDBs' points are equal. Every other visible point resumes a statement that encloses
 /// another, spanning its verb (<see cref="StatementSpan.ResumedPointEnd"/>): the statement's code after the nested one (a WHEN's test after the previous
 /// WHEN's statements, an inline PERFORM's step and test) is its own, so the debugger never shows the nested statement's line while it runs. A statement after an
 /// unconditional STOP RUN or GOBACK in its paragraph is unreachable, has no code and so no point (kb/Work PB6867: the IL emitter emits no statement after an unconditional transfer, as the C# compiler
-/// compiles none);</item>
+/// compiles none). A copy a class carries of a superclass's definitions (<c>__COPY_n_</c>, §2002:9.3.9 NOTE) renders that superclass's statements again, so its methods'
+/// points are the same statements' second points: they are compared with the C# back end's and between the writers, never counted as statements of their own;</item>
 /// <item>the C# back end's PDB is a comparison, not the authority (Roslyn is a guide): the set of its distinct visible spans is exactly the CIL points.</item>
 /// </list>
 /// </summary>
@@ -69,8 +70,9 @@ public sealed class CilPdbTests
                 string who = $"{BackendNames.Of(c.Backend)} on {witness}";
                 Assert.True(File.Exists(c.Pdb), $"{who}: no PDB beside the assembly");
                 List<Point> actual = Visible(c.Pdb, document: null);
+                HashSet<MethodDefinitionHandle> copies = CopyMethods(c.Dll);
                 // (a) One point per reachable statement at its span; every other point resumes an enclosing statement, at its verb or, where its loop header's code resumes, at its span.
-                string[] firstShapes = [.. actual.Select(p => p.Shape).Where(shape => !resumable.Contains(shape)).GroupBy(shape => shape)
+                string[] firstShapes = [.. Visible(c.Pdb, document: null, exclude: copies).Select(p => p.Shape).Where(shape => !resumable.Contains(shape)).GroupBy(shape => shape)
                     .SelectMany(g => recurring.Contains(g.Key) ? g.Take(expectedShapes.Count(e => e == g.Key)) : g).Order(StringComparer.Ordinal)];
                 Assert.True(expectedShapes.SequenceEqual(firstShapes),
                     $"{who}: the visible sequence points are not one per reachable statement at its span (and the verbs of enclosing statements)\nstatements:\n  {string.Join("\n  ", expectedShapes)}\npoints:\n  {string.Join("\n  ", actual.Select(p => p.Shape).Order(StringComparer.Ordinal))}");
@@ -114,7 +116,8 @@ public sealed class CilPdbTests
             foreach (CilCompilation c in compilations)
             {
                 Assert.True(c.Result.Success, CilWitness.Describe(c));
-                var bound = RepositoryCodecTests.BindFile(Path.Combine(c.Directory, c.Witness.SourceFile), c.Witness.Edition, c.Witness.Format);
+                var bound = RepositoryCodecTests.BindFile(Path.Combine(c.Directory, c.Witness.SourceFile), c.Witness.Edition, c.Witness.Format,
+                    repositoryDirectory: c.Witness.Repository is null ? null : c.Directory);
                 // each program of the source (a contained program, the target of a CALL, included) has its own class and dispatcher
                 foreach (var unit in bound.Units)
                     EachPointOfTheDispatcher(c, $"{BackendNames.Of(c.Backend)} on {witness}, program {unit.Name}", unit);
@@ -282,7 +285,8 @@ public sealed class CilPdbTests
     /// text area, so a statement is matched to a point by its lines and width (<see cref="Point.Shape"/>).</summary>
     private static List<Statement> StatementSpans(CilCompilation c)
     {
-        var compilation = RepositoryCodecTests.BindFile(Path.Combine(c.Directory, c.Witness.SourceFile), c.Witness.Edition, c.Witness.Format);
+        var compilation = RepositoryCodecTests.BindFile(Path.Combine(c.Directory, c.Witness.SourceFile), c.Witness.Edition, c.Witness.Format,
+            repositoryDirectory: c.Witness.Repository is null ? null : c.Directory);
         var statements = new List<Statement>();
         // every bound program that holds statements, the class units' object and factory halves (their methods' statements) included, as the CIL census reads them
         foreach (var program in StatementReachability.Programs(compilation))
@@ -297,12 +301,14 @@ public sealed class CilPdbTests
 
     /// <summary>The visible sequence points of the portable PDB at <paramref name="pdb"/>, of the document whose file name is
     /// <paramref name="document"/> (every document when null).</summary>
-    private static List<Point> Visible(string pdb, string? document)
+    private static List<Point> Visible(string pdb, string? document, IReadOnlySet<MethodDefinitionHandle>? exclude = null)
     {
         using var provider = MetadataReaderProvider.FromPortablePdbStream(new MemoryStream(File.ReadAllBytes(pdb)));
         MetadataReader md = provider.GetMetadataReader();
         var points = new List<Point>();
         foreach (MethodDebugInformationHandle h in md.MethodDebugInformation)
+        {
+            if (exclude is not null && exclude.Contains(h.ToDefinitionHandle())) continue;
             foreach (SequencePoint point in md.GetMethodDebugInformation(h).GetSequencePoints())
             {
                 if (point.IsHidden) continue;
@@ -310,6 +316,26 @@ public sealed class CilPdbTests
                 if (document is not null && !string.Equals(Path.GetFileName(name), document, StringComparison.OrdinalIgnoreCase)) continue;
                 points.Add(new Point(name, point.StartLine, point.StartColumn, point.EndLine, point.EndColumn));
             }
+        }
         return points;
+    }
+
+    /// <summary>The methods of the assembly <paramref name="dll"/> that a copy of a superclass's definitions holds (<see cref="NamingConvention.CopyClassName"/>, its factory half
+    /// too), nested types (a closure's) by their outermost type.</summary>
+    private static HashSet<MethodDefinitionHandle> CopyMethods(string dll)
+    {
+        using var pe = new PEReader(new MemoryStream(File.ReadAllBytes(dll)));
+        MetadataReader md = pe.GetMetadataReader();
+        var copies = new HashSet<MethodDefinitionHandle>();
+        foreach (TypeDefinitionHandle handle in md.TypeDefinitions)
+        {
+            TypeDefinition outermost = md.GetTypeDefinition(handle);
+            while (!outermost.GetDeclaringType().IsNil) outermost = md.GetTypeDefinition(outermost.GetDeclaringType());
+            string name = md.GetString(outermost.Name);
+            if (name.StartsWith(NamingConvention.CopyClassPrefix, StringComparison.Ordinal)
+                || name.StartsWith(NamingConvention.FactoryClassPrefix + NamingConvention.CopyClassPrefix, StringComparison.Ordinal))
+                copies.UnionWith(md.GetTypeDefinition(handle).GetMethods());
+        }
+        return copies;
     }
 }
