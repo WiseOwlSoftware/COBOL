@@ -18,36 +18,11 @@ internal sealed partial class NumericRenderer
     private static EmitExpr Typed(string text, EmitType type) => NumericDoors.Text(text, type);
     private static readonly PrimitiveType StringType = new(Primitive.String);
 
-    /// <summary>The decimal engine's mode as its text spelling (<see cref="IntermediateModeNode"/>'s), for the condition renderers still written as text.</summary>
-    internal string IntermediateMode => $"CobolRounding.{IntermediateRoundingOf(ctx.CurrentOptions)}";
-
-    /// <summary><see cref="SidiRoundedNode"/> over the text of an SDIDI value, for the condition renderers still written as text.</summary>
-    internal string SidiRounded(NumX x, string dec)
-    {
-        using var scope = Numeric();
-        return
-        StandardIntermediate && x.Dec ? EmitHole.Text(K.DecToSidiRounded(Typed(dec, RuntimeRefs.Types.CobolDec), K.Mode(SidiRoundingOf))) : dec;
-    }
-
     public string DecOperand(NumX x) => EmitHole.Text(DecOperandNode(x));
-    public string? CompareWide(NumX l, NumX r) => CompareWideNode(l, r) is { } compare ? EmitHole.Text(compare) : null;
     public static string Align(NumX x, int toScale, CobolRounding mode = CobolRounding.Truncation) => EmitHole.Text(AlignNode(x, toScale, mode));
     public static string AlignRoundedUp(NumX x) => EmitHole.Text(AlignRoundedUpNode(x));
     public string ExitStatus(TerminationStatus st) => EmitHole.Text(ExitStatusNode(st));
-    internal static string ScaledSingle(NumX x) => EmitHole.Text(ScaledSingleNode(x));
     internal static string Real(NumX x) => EmitHole.Text(RealOf(x));
-    public string? SdidiOf(NumX x) => SdidiOfNode(x) is { } dec ? EmitHole.Text(dec) : null;
-    public static string EditedLanding(NumX value, int scale, CobolRounding mode, bool checkedLanding) => EmitHole.Text(EditedLandingNode(value, scale, mode, checkedLanding));
-
-    /// <summary>The value, scale and profile argument run of a store (<see cref="StoreNode"/>'s arguments), one hole each, for the arithmetic emitter's text store.</summary>
-    public static string StoreArgs(NumX value, int recvScale, CobolRounding mode, string profile, bool checkedLanding)
-    {
-        using var scope = Numeric();
-        return value.Dec ? $"{value.Expr}, {profile}"
-            : value.Real ? $"{EmitHole.Text(K.FloatToScaled(value.Node, value.Approximate, recvScale, mode, checkedLanding))}, {recvScale}, {profile}"
-            : $"{value.Expr}, {value.Scale}, {profile}";
-    }
-
 
     /// <summary>The numeric profile of <paramref name="item"/> as the tree of the unit being emitted references it (<see cref="PlaceTree.Profile"/>), for a text caller that has
     /// no <see cref="EmitContext"/>, stamped with the family the shared numeric builder has open.</summary>
@@ -79,20 +54,6 @@ internal sealed partial class NumericRenderer
         using var scope = K.B.Family(EmitFamily.BinaryPackedData);
         return EmitHole.Text(NumValue.ImageOfCarrier(K.B, Typed(value, CarrierTypes.Of(item.Pic!.Carrier)), item, UnitProfile(item)));
     }
-
-    /// <summary>A native carrier value in the storage form of <paramref name="item"/> itself: its image when the item is stored as
-    /// its image (<see cref="DataItem.StoreAsImage"/>), else the carrier, or <paramref name="native"/> when the native carrier
-    /// spells the value differently (a field initializer's baseline). The item-level half of
-    /// <c>PlaceRenderer.WriteCarrier</c>, for a conversion that answers a value for an ITEM rather than a store into a place
-    /// (<c>ElementaryMoveConverter.ConvertSource</c>: a record, a print item, a formal); a store into a place asks the place.</summary>
-    internal static string StorageFormOf(string carrier, DataItem item, string? native = null) =>
-        item.StoreAsImage ? ImageOfCarrier(carrier, item) : native ?? carrier;
-
-    /// <summary><see cref="FloatCarrier"/> as one hole, for a text emitter.</summary>
-    internal static string FloatCarrierRead(Place p, SendingRef sending) => PlaceRenderer.Hole(places => FloatCarrier(places, p, sending));
-
-    internal static NumX WindowedNum(string image, DataItem item, PicInfo pic, SendingRef sending, WindowedRead read) =>
-        WindowedNode(Typed(image, StringType), item, pic, sending, read);
 
     /// <summary>A value's intake carrier KIND — the exact scaled <c>Int128</c>, the SDIDI or binary64 — after the
     /// unsigned-wide lane has funnelled through <see cref="DeU"/>: the ONE mapping both value-on-its-own-carrier

@@ -198,7 +198,7 @@ internal static class NumericMove
     /// <summary>⛔ §2023:14.9.25.4 GR6c's SAME-USAGE COPY: "When the receiving data item is described with the same usage specification as the sending operand, the data in
     /// the sending operand is transferred to the receiving data item without change". Between two floating-point items of one usage held in their native carriers
     /// (<c>float</c> or <c>double</c>), the receiver takes the sender's content on its own carrier, with no widening that would quiet a signaling NaN
-    /// (<c>ElementaryMoveConverter.ConvertSource</c>'s same-usage arm, <c>NumericRenderer.FloatCarrierRead</c> of a native item). The sender's place and the carrier, or null: an
+    /// (<c>ElementaryMoveConverter.ConvertSource</c>'s same-usage arm, <c>NumericRenderer.FloatCarrier</c> of a native item). The sender's place and the carrier, or null: an
     /// item stored as its image (an endianness re-encoding, a window) and a read the §2023:14.6.13.2 GR3 rule would check keep the text.</summary>
     private static (Place From, PrimitiveType Carrier)? SameUsageFloat(Place target, BoundOperand sender) =>
         target is MemberPlace or DynTablePlace
@@ -213,7 +213,7 @@ internal static class NumericMove
 
     /// <summary>The carrier of a floating-point receiver held in its native carrier (<c>float</c> or <c>double</c>), which <c>ElementaryMoveConverter.ConvertSource</c>'s floating-point
     /// arm stores into from a fixed-point sender (<see cref="FloatOf"/>); null for any other receiver, and for one stored as its image (its IEEE window bytes,
-    /// <c>NumericRenderer.StorageFormOf</c>).</summary>
+    /// <c>NumericRenderer.ImageOfCarrier</c>).</summary>
     private static PrimitiveType? FloatReceiverCarrier(Place target) =>
         target is MemberPlace or DynTablePlace
         && target.Item is { IsGroup: false, StoreAsImage: false, Pic.IsFloat: true }

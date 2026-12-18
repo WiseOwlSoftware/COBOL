@@ -140,7 +140,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
             _ => b.Call(RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile, null, Widened(b, narrowed) ?? narrowed, profile),
         };
 
-    /// <summary>⛔ THE TREE'S ONE WINDOWED NUMERIC READER, the twin of <see cref="NumericRenderer.WindowedNum"/>'s fixed-point lanes: the value of an elementary
+    /// <summary>⛔ THE TREE'S ONE WINDOWED NUMERIC READER, the twin of <see cref="NumericRenderer.WindowedNode"/>'s fixed-point lanes: the value of an elementary
     /// fixed-point numeric item stored as its character image (<see cref="DataItem.StoreAsImage"/>), its image decoded through the item's own profile at its picture's
     /// scale. An unsigned 16-byte binary item decodes onto its <c>UInt128</c> lane (<c>CobolNum.ParseImageU128</c>), every other onto the signed <c>Int128</c> one
     /// (<c>CobolNum.ParseImage</c>); where <paramref name="sending"/> is not exempt from §2023:14.6.13.2 GR2 ("the content of that sending operand would evaluate to false in
@@ -172,7 +172,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     /// <see cref="PlaceFacts.HoldsNumericImage"/>), whose read is the window's characters. A coded window and a byte view keep the text.</summary>
     public static bool IsImagePlace(Place p) => p is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null };
 
-    /// <summary>⛔ THE BINARY64 VALUE OF A FLOATING-POINT ITEM STORED AS ITS IMAGE, as nodes: <see cref="NumericRenderer.WindowedNum"/>'s floating-point lane of an arithmetic
+    /// <summary>⛔ THE BINARY64 VALUE OF A FLOATING-POINT ITEM STORED AS ITS IMAGE, as nodes: <see cref="NumericRenderer.WindowedNode"/>'s floating-point lane of an arithmetic
     /// read (<see cref="WindowedRead.Arithmetic"/>), the item's IEEE window bytes decoded through its own profile onto binary64 (<c>CobolNum.ParseImageFloat</c>), checked by
     /// <c>CobolFloat.Sending</c> where <paramref name="sending"/>'s context checks a standard floating-point usage (§2023:14.6.13.2 GR3), and whether the item holds an
     /// approximation. The twin of <see cref="NumericMove.FloatRead"/> for an item with no native carrier. Null for any other place and for a place

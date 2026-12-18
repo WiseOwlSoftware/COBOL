@@ -399,7 +399,7 @@ internal sealed partial class OoEmitter
 
     /// <summary>A same-usage floating-point argument's value on the item's OWN carrier (§2023:14.9.25.4 GR6c's "without change", which a windowed binary32 decoded through binary64
     /// is not): a windowed item through the one windowed reader as a content read, any other through the §2023:14.6.13.2 GR3 read check when its sending reference is not exempt
-    /// (<c>NumericRenderer.FloatCarrierRead</c>'s rule).</summary>
+    /// (<c>NumericRenderer.FloatCarrier</c>'s rule).</summary>
     private EmitExpr FloatContent(EmitBuilder b, TreeEmission tree, Place p)
     {
         var pic = p.Item.Pic!;

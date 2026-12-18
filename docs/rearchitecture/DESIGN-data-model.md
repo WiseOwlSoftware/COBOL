@@ -623,7 +623,7 @@ resolver admits it through the same `ReadScreenedRefMod` as an ordinary referenc
 leftmost position (`BoundAddressOf.RefMod`, emitted through `CobolString.RefModStartOffset`, the same range test as
 a read). The size that range test measures is identifier-1's CURRENT one (§2023:8.4.3.3.4 GR5): for a group holding an OCCURS
 DEPENDING ON table that is the run-time extent §2023:13.18.38.4 GR8 gives it, carried as `AddressRefMod.CurrentExtent` (the
-`OdoGroupPlace` the resolver built) and rendered by `PlaceRenderer.CurrentPositionsExpr`, whose three arms are the channels
+`OdoGroupPlace` the resolver built) and built by `PlaceTree.CurrentPositions`, whose three arms are the channels
 `SendingGroupValue` reads, so the address and a read of the same reference cannot disagree. A reference
 modifier with no leftmost-position is refused COBOL2876 by `RefModBinder.ReadRefMod`, the one reader of the captured
 form, on every surface (§2023:8.4.3.3.2: only the length is bracketed); the receiving chokepoint records any unreported resolver

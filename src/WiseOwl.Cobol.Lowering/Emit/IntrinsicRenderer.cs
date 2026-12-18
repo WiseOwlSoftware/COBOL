@@ -927,7 +927,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // ⛔ THE VALUE IT LANDS IS THE APPROXIMATION'S, THE SAME ONE THE OPERAND LIFT AND THE RECEIVER-LESS LANDINGS READ:
         // FromDouble takes the binary64's shortest round-trip decimal (CobolDec.FromApproximation),
         // as the `Approximate: true` NumX of the keep-the-binary64 arm above does when a store or an alignment lands it
-        // (NumericRenderer.StoreArgs / EditedLanding / Align read NumX.Approximate). Landing the binary EXPANSION stored
+        // (NumericRenderer.StoreNode / EditedLandingNode / AlignNode read NumX.Approximate). Landing the binary EXPANSION stored
         // 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` and 0.000001 for `COMPUTE R = 0 + FUNCTION EXP10(-6)`.
         // ⛔ A VALUE DERIVED FROM A FLOAT ITEM LANDS BY THE ITEM'S EXACT BINARY VALUE, through the landing `COMPUTE R = F`
         // and `MOVE F` take: ABS (DN) of -2.5E+40 stores 73792 in its low five digits, not the 00000 of its 17-digit shortest decimal.

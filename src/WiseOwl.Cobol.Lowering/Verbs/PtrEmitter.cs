@@ -57,7 +57,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         {
             var offset = places.LongPositionOf(new PositionOffset(new PositionConstant(item.ClassOffset), a.OccursDisplacement ?? []));
             if (a.RefMod is not { } rm) return offset;
-            var size = rm.CurrentExtent is { } odo ? places.CurrentExtentPositions(odo) : b.Constant(Int, rm.Positions ?? int.MaxValue);
+            var size = rm.CurrentExtent is { } odo ? places.CurrentPositions(odo) : b.Constant(Int, rm.Positions ?? int.MaxValue);
             var position = b.Convert(places.RefModStartOffset(rm.Spec, size), Long, ConversionKind.NumericWiden);
             return b.Binary(BinaryOp.Add, offset, rm is { UnitBits: 8, LeadBits: 0 } ? position
                 : b.Binary(BinaryOp.Divide, b.Binary(BinaryOp.Add, b.Constant(Long, (long)rm.LeadBits), b.Binary(BinaryOp.Multiply, position, WidenedInt(rm.UnitBits))), WidenedInt(8)));
