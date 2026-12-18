@@ -7,11 +7,11 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
-/// <summary>How far a construct family has left the migration hatch (kb/Work PB6838 plan section 2.4, PB6855). The order is the admission floor's: a family
+/// <summary>How far a construct family is proven under the CIL back ends (kb/Work PB6838 plan section 2.4, PB6855). The order is the admission floor's: a family
 /// below the policy's floor declines the program (<see cref="Admission"/>).</summary>
 public enum EmitFamilyStatus
 {
-    /// <summary>The family's members may still record raw text (<see cref="UnconvertedStatements"/>), which only the C# printer prints.</summary>
+    /// <summary>Not proven under the CIL back ends: only the C# back end compiles a program that uses it.</summary>
     Unconverted,
     /// <summary>Its members build only nodes, and both printers print every node kind it uses. An explicit <c>--backend cecil</c> or <c>srm</c> admits it.</summary>
     Converted,
@@ -35,22 +35,22 @@ public readonly record struct FamilySource(string File, string? Member = null)
 /// <summary>One family's row of <see cref="EmitFamilies"/>.</summary>
 /// <param name="Family">The family.</param>
 /// <param name="Title">How a diagnostic and the listing name it.</param>
-/// <param name="Status">How far it has left the hatch.</param>
+/// <param name="Status">How far it is proven under the CIL back ends.</param>
 /// <param name="Nodes">The bound-statement kinds it owns; empty for a property of the unit or a decision no statement states.</param>
-/// <param name="Sources">The lowering's source it owns; a converted family's members are written against <c>EmitBuilder</c> and a member of one may not record raw text.</param>
+/// <param name="Sources">The lowering's source it owns.</param>
 public sealed record EmitFamilyRow(EmitFamily Family, string Title, EmitFamilyStatus Status, ImmutableArray<Type> Nodes, ImmutableArray<FamilySource> Sources);
 
 /// <summary>
 /// THE CONSTRUCT FAMILIES, AS DATA (kb/Work PB6838 plan section 2.4, PB6855; docs/rearchitecture/DESIGN-emit-tree.md): one row per <see cref="EmitFamily"/>, the CIL back ends'
-/// former coverage table moved here and split. A row says what a family owns (the bound-statement kinds, the lowering's source) and how far it has left the migration hatch
-/// (<see cref="EmitFamilyStatus"/>). <see cref="Admission"/> reads the statuses, analyzer WOCA0006 reads the Converted and Lowered rows' <see cref="Sources"/> (as
+/// former coverage table moved here and split. A row says what a family owns (the bound-statement kinds, the lowering's source) and how far it is proven under the CIL back
+/// ends (<see cref="EmitFamilyStatus"/>). <see cref="Admission"/> reads the statuses, analyzer WOCA0006 reads the Converted and Lowered rows' <see cref="Sources"/> (as
 /// <c>Tree/ConvertedFamilySources.txt</c>), and a program's back-end composition keys <see cref="EmitFamilyStatuses.Fingerprint"/>. A family moves up one row flip at a
 /// time; demotion is one flip back. The CIL witnesses (<c>CilWitnesses</c>, <c>CilRefusalWitnesses</c>) prove a Converted family's programs run under both writers as
-/// they run under the C# back end, and that a program waiting on a family is refused naming it. A shared source no row names (<c>Roslyn/LocalNames.cs</c>, <c>Roslyn/MemberNames.cs</c>) spells names and writes no text.
+/// they run under the C# back end, and that a program waiting on a family is refused naming it. A shared source no row names (<c>Roslyn/LocalNames.cs</c>, <c>Roslyn/MemberNames.cs</c>) spells names and builds no node.
 /// </summary>
 public static class EmitFamilies
 {
-    /// <summary>Every family but <see cref="EmitFamily.None"/> and the hatch's own <see cref="EmitFamily.Unconverted"/>, in <see cref="EmitFamily"/> order.</summary>
+    /// <summary>Every family but <see cref="EmitFamily.None"/>, in <see cref="EmitFamily"/> order.</summary>
     public static ImmutableArray<EmitFamilyRow> All { get; } =
     [
         Unit(EmitFamily.ProgramShell, "program definitions",
@@ -158,7 +158,7 @@ public static class EmitFamilies
         Row(EmitFamily.FileInputOutput, "the input-output statements",
             [typeof(BoundOpen), typeof(BoundClose), typeof(BoundUnlock), typeof(BoundWrite), typeof(BoundRead), typeof(BoundRewrite), typeof(BoundKeyedRead),
              typeof(BoundKeyedWrite), typeof(BoundKeyedRewrite), typeof(BoundKeyedDelete), typeof(BoundKeyedStart), typeof(BoundKeyedDeleteFile)],
-            // the sequential WRITE and REWRITE; the rest of the input-output emitters are the files' text until their members convert (the FilesAndDeclaratives unit)
+            // the input-output statements; the rest of the input-output emitters' members are the FilesAndDeclaratives unit's
             [.. M("Verbs/WriteEmitter.cs", "WriteEmitter", "EmitWrite", "EmitRewrite", "AdvanceArg", "RewriteLengthArg", "LinesExpr"),
              .. M("Verbs/ReadEmitter.cs", "ReadEmitter", "EmitRead", "EmitRecordLanding", "StoreLandedRecord", "JudgeLandedRecord", "EmitSuccessfulLanding", "EmitReadLengthStore", "StoresRelativeKey", "EmitRelativeKeyStore", "OdoRecordExceedsMaximum"), S("Verbs/OpenCloseEmitter.cs"), S("Verbs/ReleasedRecordEmitter.cs"), S("Verbs/FileOperands.cs"), S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs"),
              .. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "OpenClose", "Write", "Read", "Released", "Registration", "EmitUseHook", "EmitPlainIoCheck", "IoCheckCall", "EmitIoCheckEc", "EmitItem8Question", "CheckingEnabled", "EmitItem8Rollback", "Item8Applies", "EmitForeignFileIoCheck", "ForeignFileCheckedApart", "EmitUncoveredFatalTermination", "EmitNotPhrase", "InvalidPhrase", "Retry", "NoRetryAmount", "VaryingDepending", "VaryingLength", "FloorLength", "EmitRecordAreaStore", "AreaCharacterViewFor", "UseHookResult", "UncoveredFatal", "PlainIoCheck"),
@@ -200,7 +200,7 @@ public static class EmitFamilies
         .SelectMany(static row => row.Nodes.Select(node => (node, row)))
         .ToDictionary(static pair => pair.node, static pair => pair.row);
 
-    /// <summary>The row of <paramref name="family"/>. The hatch's <see cref="EmitFamily.Unconverted"/> and <see cref="EmitFamily.None"/> have none: they are no construct family.</summary>
+    /// <summary>The row of <paramref name="family"/>. <see cref="EmitFamily.None"/> has none: it is no construct family.</summary>
     public static EmitFamilyRow Of(EmitFamily family) =>
         family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions
             ? All[(int)family - (int)EmitFamily.ProgramShell]
@@ -215,17 +215,7 @@ public static class EmitFamilies
     /// <summary>Every family's source, as (family, source), in table order.</summary>
     public static IEnumerable<(EmitFamily Family, FamilySource Source)> Sources => All.SelectMany(static row => row.Sources.Select(source => (row.Family, source)));
 
-    /// <summary>⛔ THE DOORS (kb/Work PB6906 decision 9): the raw-text members of a file the table splits by member that NO family owns, each one a member that opens the runs of
-    /// text its unconverted producers write and hands them to a converted family's builders; it leaves this list when its producers convert. A member of a split file that writes raw text
-    /// is a family's (a row names it) or a door (named here): <c>EmitFamiliesSplitFileDriftTests</c> holds that every raw-text member of a split file is exactly one of the two, so a
-    /// split that leaves a raw-text member out cannot let it escape conversion unseen.</summary>
-    public static ImmutableArray<FamilySource> Doors { get; } =
-    [
-        S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"),
-    ];
-
-    /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as
-    /// a door is (kb/Work PB6906 decision 9: a member that opens the runs of text its unconverted producers write belongs to no family until they convert; <see cref="Doors"/> lists them).</summary>
+    /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>.</summary>
     private static IEnumerable<FamilySource> M(string file, string type, params string[] members) => members.Select(member => S(file, type + "." + member));
 
     private static EmitFamilyRow Unit(EmitFamily family, string title, params ImmutableArray<FamilySource> sources) =>
@@ -254,10 +244,9 @@ public sealed class EmitFamilyStatuses
     /// <summary>The statuses <see cref="EmitFamilies.All"/> states.</summary>
     public static EmitFamilyStatuses Current { get; } = new([.. EmitFamilies.All.Select(static row => row.Status)]);
 
-    /// <summary>The status of <paramref name="family"/>. The hatch's own family is <see cref="EmitFamilyStatus.Unconverted"/> by definition.</summary>
+    /// <summary>The status of <paramref name="family"/>.</summary>
     public EmitFamilyStatus Of(EmitFamily family) =>
-        family == EmitFamily.Unconverted ? EmitFamilyStatus.Unconverted
-        : family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions ? _status[(int)family - (int)EmitFamily.ProgramShell]
+        family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions ? _status[(int)family - (int)EmitFamily.ProgramShell]
         : throw new ArgumentOutOfRangeException(nameof(family), family, "no construct family has this value");
 
     /// <summary>Whether any family is <see cref="EmitFamilyStatus.Lowered"/>: false means <c>auto</c> is the C# back end exactly (the plan's F9), and no IL printer is ever constructed.</summary>

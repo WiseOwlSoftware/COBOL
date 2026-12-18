@@ -56,7 +56,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// national" constrains what a programmer may DECLARE with the §2023:13.18.19 DYNAMIC LENGTH clause; this item is
 /// not declared by anyone — it is §2023:14.9.25.4 GR1's "intermediate result item provided by the implementor" and
 /// §2023:15.4.1's implementor-defined representation — so a BOOLEAN slice's carrier keeps category boolean and the
-/// emitter's category-aware store (<c>RuntimeApi.StrStoreBoolean</c>) still sees the right class.</para>
+/// emitter's category-aware store still sees the right class.</para>
 ///
 /// <para><b>What is NOT materialized, and why each is a decision rather than an omission:</b></para>
 /// <list type="bullet">

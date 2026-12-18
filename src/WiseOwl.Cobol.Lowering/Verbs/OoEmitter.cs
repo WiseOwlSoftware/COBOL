@@ -37,8 +37,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>A <see cref="Place"/> over a METHOD BOUNDARY ROOT — the ONE thing that lets the OO boundary join
     /// the group-image channel every other operand path already uses.
     /// <para>A method's LINKAGE / LOCAL-STORAGE roots are C# LOCALS, not fields (§2023:8.6.4 — re-initialized each
-    /// activation), so there was no <see cref="Place"/> to hand <see cref="PlaceRenderer"/> and the three
-    /// boundary sites spelled <c>.AsImage()</c> / <c>.FromImage(</c> themselves, with no capability guard and no
+    /// activation), so a boundary site has no field <see cref="Place"/>; this one gives it the place builder's capability guard and
     /// window arm. A root local is structurally an <see cref="AccessPath"/> of exactly one
     /// <see cref="LocalRootSegment"/> over the root's identity (<see cref="DataItem.ActivationLocal"/>), so
     /// building it here costs nothing and buys the ONE reader's whole arm list, including any arm added to it later.</para>
@@ -751,8 +750,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // own facts (ElementEmissionScope.OfClassMembers). Byte-identical when no method has F3 (HasF3Perform false ⇒ flag false).
             using (Ctx.EnterElement(Ctx.Element.OfClassMembers(bound, roster)))
             {
-                if (bound.Ec is { HasIoChecked: true } && U.Ec.EmitIoCheckEc([], local: null) is { } ioCheck) classMembers.Add(ioCheck);
-                if (bound.Ec is { HasF3Perform: true } && U.Ec.EmitEcPerformMember(local: null) is { } perform) classMembers.Add(perform);   // the raise-site funnel, once per class (§9.10.1-C1)
+                if (bound.Ec is { HasIoChecked: true }) classMembers.Add(U.Ec.EmitIoCheckEc([], inMethod: false));
+                if (bound.Ec is { HasF3Perform: true }) classMembers.Add(U.Ec.EmitEcPerformMember());   // the raise-site funnel, once per class (§9.10.1-C1)
             }
             if (bound.Paragraphs.Count > 0)
             {
@@ -1207,34 +1206,29 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 var mdispatch = b.NewLocalFunction("__MDispatch", Int);
                 bool methodIoChecked = mDecls.Count > 0 && bound.Ec is { HasIoChecked: true };
                 using var methodUse = methodSelects ? dispatch.EnterMethodUse(U.Dispatch.MethodUseFunctions(b, mDecls, methodIoChecked, methodF3)) : null;
-                // the selection machinery's local functions and __MDispatch, placed in order (DispatchEmitter.LocalUse)
-                var machinery = ImmutableArray.CreateBuilder<EmitStmt>();
-                Action<EmitStmt> place = machinery.Add;
-                {
-                    U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, place);
-                    if (methodSelects)
-                        // The ONE selection-machinery emitter, as LOCAL FUNCTIONS of this method (they call the local
-                        // __MDispatch and capture the method's data). __useActive is sized to the declaratives plus the
-                        // CLASS total handler count (the ONE HandlerUseId formula). ⛔ EMITTED BEFORE __MDispatch, as a
-                        // program's machinery is emitted before its __Dispatch: the guard array is a LOCAL here, and C#
-                        // refuses a local function body that names a local declared after it (CS0841) — a format 1 SORT
-                        // in the method's body registers it for §2023:14.9.40.4 GR17 (EcEmitter.SortUseScope).
-                        // The local functions themselves may reference __MDispatch before its declaration.
-                        U.Dispatch.EmitUseMachinery(mDecls,
-                            methodF3 && bound.F3HandlerBasePc is int cb ? bound.Paragraphs.Count - cb : 0,
-                            hasIoChecked: methodIoChecked, hasF3Perform: methodF3, new DispatchEmitter.LocalUse(b, mdispatch, place));
-                    var dispatchBody = methodF3
-                        ? U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
-                            m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1, mdispatch)
-                        : U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true, dispatchFunction: mdispatch);
-                    // int __MDispatch(int __startPc, int __exitPc, bool __direct = false): the default serves the text that still calls it (the report writer's selectors)
-                    place(b.LocalFunctionDecl(mdispatch,
-                        [
-                            b.Stamp(new ParameterDecl("__startPc", Int, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__exitPc", Int, Nullability.Oblivious, null)),
-                            b.Stamp(new ParameterDecl(DispatchState.DirectParam, Bool, Nullability.Oblivious, b.Constant(Bool, false))),
-                        ], dispatchBody));
-                }
-                activation.AddRange(machinery.ToImmutable());
+                // the selection machinery's local functions and __MDispatch, in order
+                activation.AddRange(U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls));
+                if (methodSelects)
+                    // The ONE selection-machinery emitter, as LOCAL FUNCTIONS of this method (they call the local
+                    // __MDispatch and capture the method's data). __useActive is sized to the declaratives plus the
+                    // CLASS total handler count (the ONE HandlerUseId formula). ⛔ EMITTED BEFORE __MDispatch, as a
+                    // program's machinery is emitted before its __Dispatch: the guard array is a LOCAL here, and C#
+                    // refuses a local function body that names a local declared after it (CS0841) — a format 1 SORT
+                    // in the method's body registers it for §2023:14.9.40.4 GR17 (EcEmitter.SortUseScope).
+                    // The local functions themselves may reference __MDispatch before its declaration.
+                    activation.AddRange(U.Dispatch.EmitMethodUseMachinery(mDecls,
+                        methodF3 && bound.F3HandlerBasePc is int cb ? bound.Paragraphs.Count - cb : 0,
+                        hasIoChecked: methodIoChecked, hasF3Perform: methodF3, new DispatchEmitter.LocalUse(b, mdispatch)));
+                var dispatchBody = methodF3
+                    ? U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
+                        m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1, mdispatch)
+                    : U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true, dispatchFunction: mdispatch);
+                // int __MDispatch(int __startPc, int __exitPc, bool __direct = false): the default serves a call that states no direct return (__RunUse's)
+                activation.Add(b.LocalFunctionDecl(mdispatch,
+                    [
+                        b.Stamp(new ParameterDecl("__startPc", Int, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__exitPc", Int, Nullability.Oblivious, null)),
+                        b.Stamp(new ParameterDecl(DispatchState.DirectParam, Bool, Nullability.Oblivious, b.Constant(Bool, false))),
+                    ], dispatchBody));
                 dispatch.BeforeReportingSelectors.Clear();   // the selectors are this method's locals — no other unit's statement may name them
                 // The ACTIVATION boundary's checking scope (the INVOKE twin of ProgramTable.CallProgram):
                 // the method's statements are its own source text (§2023:7.3.25.4 GR6), so they start from all-off whatever

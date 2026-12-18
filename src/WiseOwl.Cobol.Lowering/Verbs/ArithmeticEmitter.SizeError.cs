@@ -248,7 +248,7 @@ internal sealed partial class ArithmeticEmitter
         Add(B.Try(B.Block(body), SizeCatches(flag, ecnVar, scope.OnlyNames, cleared)));
 
         // With an ON SIZE ERROR phrase the phrase takes the condition (§2023:14.6.13.1.3 #1): the last exception status is set and the phrase runs below. Without one the
-        // §2023:14.9.49 F3 selection and the fatal default follow (every EC-SIZE-* is fatal, Table 13), which the exception family's emitter still writes as text.
+        // §2023:14.9.49 F3 selection and the fatal default follow (every EC-SIZE-* is fatal, Table 13), which the exception family's emitter builds.
         if (ecnVar is not null && sizeErr?.OnError is not null) Add(SizeStatus(flag, ecnVar, statusNames));
         else if (ecnVar is not null) Add(Isolated(() => ec.EmitSizeHandling(() => Load(flag), () => Load(ecnVar), statusNames, hasPhrase: false)));
 

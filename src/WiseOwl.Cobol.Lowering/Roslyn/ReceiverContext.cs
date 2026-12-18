@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// True when the resultant identifier is a FLOATING-POINT numeric-edited item (data-model design D21). Such a receiver has NO fixed fraction scale for the ROUNDED transfer — the result normalizes
 /// into the mask and the store rounds its significand to the mask's digits by the receiver's mode
 /// (<c>CobolEdit.TryFormatFloat</c> / <c>FormatFloatStore</c>) — so <see cref="Scale"/> carries the
-/// mask's significand scale only as a working-scale hint (<c>RuntimeApi.ReceiverScaleOf</c>) and is NOT the
+/// mask's significand scale only as a working-scale hint (<c>PicInfo.ReceiverScale</c>) and is NOT the
 /// scale a final transfer rounds at. <see cref="FloatLanding"/> is the one reader.
 /// </param>
 /// <param name="FloatSignificandDigits">

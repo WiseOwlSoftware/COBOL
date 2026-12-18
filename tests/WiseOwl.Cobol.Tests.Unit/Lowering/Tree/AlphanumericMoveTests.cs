@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
@@ -9,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
 /// ⛔ THE MOVE OF AN ELEMENTARY ALPHANUMERIC SENDER TO AN ELEMENTARY ALPHANUMERIC RECEIVER IS EMIT-TREE NODES (kb/Work PB6871; the plan's P1a-3). Each MOVE of the class is one recorded
-/// statement node of family <see cref="EmitFamily.Move"/>, with no hole and no text of its own, and prints as the assignment of the receiving fit of §2023:14.9.25.4 GR6
+/// statement node of family <see cref="EmitFamily.Move"/>, and prints as the assignment of the receiving fit of §2023:14.9.25.4 GR6
 /// (alignment and space filling as 14.6.8 defines; right-justified for a JUSTIFIED receiver, §2023:13.18.32.4 GR2). The MOVEs outside the class (a numeric sender, a group
 /// operand, an edited receiver) are MOVE statement nodes as well, so the program holds no text. The Roslyn IL of every program of the oracle is unchanged by the conversion (the oracle's
 /// <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
@@ -50,27 +49,23 @@ public sealed class AlphanumericMoveTests
                    STOP RUN.
         """;
 
-    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
+    private static (IReadOnlyList<EmitStmt> Recorded, string Printed) Lower()
     {
         var module = EmitTreeLoweringTests.Lowered(Source);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 
     /// <summary>The seven MOVEs of the class, the two group MOVEs (<c>MOVE A TO G</c>, <c>MOVE G TO B</c>: kb/Work PB6873's <c>GroupMove</c>), the store into a slice
     /// (<c>MOVE A TO B(2:3)</c>, kb/Work PB6878), a slice sender (<c>MOVE A(2:3) TO B</c>, §2023:8.4.3.3.4 GR6), the numeric sender (<c>MOVE N TO B</c>) and the edited
-    /// receiver (<c>MOVE A TO E</c>): all thirteen are statement nodes of the MOVE family, none of them holding a hole or text.</summary>
+    /// receiver (<c>MOVE A TO E</c>): all thirteen are statement nodes of the MOVE family.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
-        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
+        var nodes = recorded.Where(o => o.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
         Assert.Equal(13, nodes.Count);
-        Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
-        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
-        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
-        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+        Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Origin));
     }
 
     /// <summary>The printed statements are the receiving fit of §2023:14.9.25.4 GR6 (§2023:13.18.32.4 GR2 for a JUSTIFIED receiver): the sender's characters, the receiver's width, right-justified when JUSTIFIED; an ALL literal and a figurative are
@@ -99,15 +94,13 @@ public sealed class AlphanumericMoveTests
         Assert.True(local >= 0 && store > local, "the receiver is stored after the sending value is evaluated");
     }
 
-    /// <summary>The census walks the converted nodes a recording holds: the MOVE family is a family used, with nodes, and the program holds no raw node.</summary>
+    /// <summary>The census counts the MOVE family's nodes: it is a family used, with a node for each store's statement, place and call.</summary>
     [Fact]
-    public void TheCensus_SeesTheConvertedNodes_WhereTheRecordingStands()
+    public void TheCensus_CountsTheMoveFamilysNodes()
     {
         var census = EmitCensus.Of(EmitTreeLoweringTests.Lowered(Source));
         Assert.Contains(EmitFamily.Move, census.FamiliesUsed);
-        Assert.True(census.Families[EmitFamily.Move].Nodes >= 7 * 5, "each of the seven stores is a statement over a place and a call");
-        Assert.Equal(0, census.Families[EmitFamily.Move].RawNodes);
-        Assert.Equal(0, census.RawNodes);
+        Assert.True(census.Families[EmitFamily.Move] >= 7 * 5, "each of the seven stores is a statement over a place and a call");
     }
 
     /// <summary>A numeric sender (§2023:14.9.25.4 GR6: its operational sign is not moved), a group sender or receiver (GR4: <c>GroupMove</c>'s nodes, kb/Work PB6873, which
@@ -146,16 +139,15 @@ public sealed class AlphanumericMoveTests
     /// <summary>⛔ A STORE INTO A REFERENCE-MODIFIED RECEIVER IS THE SLICE'S OWN SPLICE (kb/Work PB6878; §2023:8.4.3.3.4 GR5 and GR6): a figurative constant and an <c>ALL literal</c>
     /// fill every position of the slice (§2023:8.3.3.6.4 GR2, the runtime's repetition over the slice's run-time length), a literal's characters are stored unfitted because
     /// the splice is the §2023:14.6.8 alignment of the slice, a group sender's image lands in the slice's storage the same way (§2023:14.9.25.4 GR4), and a boolean slice takes
-    /// boolean positions padded with boolean zero (§2023:14.6.8.6). Each MOVE is one Move statement node with no hole and no text.</summary>
+    /// boolean positions padded with boolean zero (§2023:14.6.8.6). Each MOVE is one Move statement node.</summary>
     [Fact]
     public void AStoreIntoASlice_IsTheSlicesSplice_AsAMoveStatementNode()
     {
         var module = EmitTreeLoweringTests.Lowered(SliceSource, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(5, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
             "B = CobolString.SpliceInto(B, (Occurrence)((long)(2)), (Occurrence)((long)(3)), \"*\", ' ', false, true);",
@@ -194,16 +186,15 @@ public sealed class AlphanumericMoveTests
     /// <summary>⛔ A national receiver takes the same fit as an alphanumeric one (§2023:14.9.25.4 GR6: "When an alphanumeric, alphanumeric-edited, national, or national-edited data
     /// item is a receiving operand, alignment and any necessary space filling shall take place as defined in 14.6.8"; right-justified for a JUSTIFIED receiver), and a national
     /// group receives as its as-if elementary item N(m) (§2023:13.18.29.4 GR2b), its value distributed by the record struct's <c>FromNat</c> (kb/Work PB6894): each MOVE is
-    /// one Move statement node with no hole and no text.</summary>
+    /// one Move statement node.</summary>
     [Fact]
     public void ANationalReceiver_AndANationalGroup_AreMoveStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(NationalSource, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(6, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
             "N1 = CobolString.Store(\"XY\", 4);",
@@ -257,11 +248,10 @@ public sealed class AlphanumericMoveTests
     public void AFillIntoARunTimeWidth_AndANumericSlice_AreMoveStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(FillSource, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(6, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
             "DA = CobolDynString.Store(\"AB\", ",

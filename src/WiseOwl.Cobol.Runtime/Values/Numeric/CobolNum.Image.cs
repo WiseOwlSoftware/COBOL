@@ -180,7 +180,7 @@ public static partial class CobolNum
     /// FLOAT-NOT-A-NUMBER-SIGNALING into a windowed FLOAT-BINARY-32 stored <c>0x7FC00001</c> — a QUIET NaN — where
     /// ISO §2023:14.9.39.4 GR35 requires "a canonical representation of a signaling NaN", and a same-usage MOVE or a
     /// group image round trip quieted one that §2023:14.9.25.4 GR6c says "is transferred to the receiving data
-    /// item without change". The emitter picks this lane from the ITEM (<c>RuntimeApi.NumFormatImageFloat</c>'s
+    /// item without change". The emitter picks this lane from the ITEM (the float image's
     /// <c>single</c> argument), never from the value's C# type. Distinctly named for its twin's CS0121 reason.</summary>
     [GeneratedCodeCallable]
     public static string FormatImageSingle(float value, in NumProfile item) =>
@@ -308,7 +308,7 @@ public static partial class CobolNum
         unchecked((UInt128)ParseImageSending(image, item));
 
     /// <summary>The rule-2 checked sending read on the STRING channel — a ZONED window whose stored image IS its
-    /// text, so it is handed on verbatim rather than decoded (<c>OperandText.FieldAsString</c>: a decode-and-
+    /// text, so it is handed on verbatim rather than decoded (a decode-and-
     /// reformat round trip would silently turn the incompatible content into zeros, which is the very content
     /// this condition exists to report). §2023:14.6.13.2 GR2 speaks of the content being "referenced during the
     /// execution of a statement" with no numeric-context qualification, so <c>DISPLAY N</c> and

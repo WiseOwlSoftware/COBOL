@@ -249,7 +249,7 @@ public static class CobolSort
     /// (determination D-FRA (v)) — it travels with the record through the sort, as a file frame
     /// carries it.</param>
     /// <param name="slots">The managed-slot values of a record that holds a message tag, an object reference or a pointer
-    /// (<c>PlaceRenderer.GroupLeaves</c>' leaf vector) — they have no place in the record's characters, so
+    /// (the group's leaf vector) — they have no place in the record's characters, so
     /// they travel with the record beside them and <see cref="LastReturnedSlots"/> gives them back. Null for every other
     /// record.</param>
     /// <returns><see langword="true"/> when the record was released to the sort file — the condition this

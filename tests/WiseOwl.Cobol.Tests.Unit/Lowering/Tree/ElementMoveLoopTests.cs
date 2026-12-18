@@ -41,7 +41,7 @@ public sealed class ElementMoveLoopTests
     public void TheElementMoves_AreOneForNodeOfTheMoveFamily()
     {
         var module = EmitTreeLoweringTests.Lowered(Source, dialect: 2014);
-        var loops = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).Where(o => o.Kind == RecordedKind.Statement && o.Node is For).Select(o => (For)o.Node!).ToList();
+        var loops = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).OfType<For>().ToList();
         var loop = Assert.Single(loops);
         Assert.Equal(EmitFamily.Move, loop.Origin);
         Assert.Equal(["__vlm0", "__vlm0n"], loop.Init.Select(d => d.Local.Name));

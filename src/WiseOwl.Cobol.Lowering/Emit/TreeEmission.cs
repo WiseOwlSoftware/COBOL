@@ -17,8 +17,8 @@ internal sealed class TreeEmission
 {
     private static readonly AsyncLocal<TreeEmission?> s_current = new();
 
-    /// <summary>⛔ THE TREE OF THE UNIT BEING EMITTED (<c>ProgramEmitter.Current</c>'s), for the text renderers that have no <see cref="EmitContext"/> to read it from:
-    /// <c>PlaceRenderer.Read</c> answers a hole of the node its <see cref="Places"/> builds. Temporary, like the holes: it dies with the last text renderer at the switchover.</summary>
+    /// <summary>⛔ THE TREE OF THE UNIT BEING EMITTED (<c>ProgramEmitter.Current</c>'s), for a renderer that has no <see cref="EmitContext"/> to read it from
+    /// (<c>NumericRenderer</c>'s profile names).</summary>
     public static TreeEmission? Current
     {
         get => s_current.Value;
@@ -31,7 +31,7 @@ internal sealed class TreeEmission
     /// <summary>The unit's builder: it allocates the unit's locals, labels and environments and stamps each node's family.</summary>
     public EmitBuilder Builder { get; }
 
-    /// <summary>The typed twin of <c>PlaceRenderer</c>'s elementary access, built over <see cref="Builder"/> for the unit's program class.</summary>
+    /// <summary>The places of the unit's data, built over <see cref="Builder"/> for the unit's program class.</summary>
     public PlaceTree Places { get; }
 
     /// <summary>The program class the unit's code stands in: the declaring type of the fields the program shell declares (<c>__asCalled</c>, <c>__useActive</c>).</summary>

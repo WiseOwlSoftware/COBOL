@@ -48,9 +48,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                     $"STRING sending ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})");
             // ⛔ SR1 IS ONE SENTENCE ABOUT EVERY OPERAND OF THE STATEMENT, and it is enforced at ALL of its
             // three identifier positions.
-            // `STRING P DELIMITED BY SIZE INTO A` over a USAGE POINTER sender would otherwise compile clean and store
-            // "WiseOwl.Cobol.Runtime.CellPointer" — OperandText's `_ => Read(p).ToString()` arm, reached because
-            // nothing upstream refused the operand — and `STRING <COMP> …` / `STRING <INDEX> …` / a NUMERIC
+            // `STRING P DELIMITED BY SIZE INTO A` over a USAGE POINTER sender would otherwise reach the emitter, which has no
+            // character image for a class pointer, and `STRING <COMP> …` / `STRING <INDEX> …` / a NUMERIC
             // literal-1 would be accepted the same way. The receiver arm and the sending arm both carry the screen.
             if (Sr1Offence(values[i], ctx.Edition.Edition) is { } sendOffence)
                 return Sr1Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}'", sendOffence);

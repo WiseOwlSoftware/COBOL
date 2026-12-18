@@ -29,8 +29,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// (<see cref="DeEdited"/>), and a floating-point sender of another usage than the receiver's, held in its native carrier, is its binary64 value (<see cref="FloatSent"/>),
 /// landed at a fixed-point or edited receiver's scale (<see cref="Landed"/>) or stored into a floating-point one (<see cref="FloatStored"/>; kb/Work PB6886). A floating-point
 /// literal and a floating-point edited sender are their exact standard decimal value (<see cref="DecimalSent"/>), which each of the three receivers takes on its own decimal
-/// overload (kb/Work PB6886). Every other numeric MOVE keeps <see cref="MoveEmitter"/>'s text, and kb/Work PB6886 states why for each shape (a computed sender is the
-/// arithmetic family's; a floating-point item stored as its image is reached only through a window or a view, kb/Work PB6878's): a refusal is the unconverted path and
+/// overload (kb/Work PB6886). Every other numeric MOVE is <see cref="MoveEmitter"/>'s, and kb/Work PB6886 states why for each shape (a computed sender is the
+/// arithmetic family's; a floating-point item stored as its image is reached only through a window or a view, kb/Work PB6878's): a refusal means that and
 /// never another meaning.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1 identifies the sending operand before the receiving one; when both identify at run time the stored value is evaluated into a
 /// local first, as <see cref="PlaceIdentification.SenderFirst"/> writes it, and otherwise the order is unobservable.</para>
@@ -310,7 +310,7 @@ internal static class NumericMove
                 ? Sent(ctx, b, places, sender, target)
                 : null);
 
-    /// <summary>The overload of <c>CobolEdit.FormatFloatStore</c> a sender's carrier takes and its leading value arguments, <c>RuntimeApi.FloatEditEntry</c> as nodes: a
+    /// <summary>The overload of <c>CobolEdit.FormatFloatStore</c> a sender's carrier takes and its leading value arguments, as nodes: a
     /// fixed-point value its unscaled <c>Int128</c> and scale (an unsigned 16-byte one its <c>UInt128</c> through <c>FormatFloatStoreU</c>), a binary64 value itself, an
     /// approximation (a function's frozen value) its shortest round-trip decimal (<c>CobolDec.FromApproximation</c>), and a standard decimal value itself.</summary>
     private readonly record struct FloatEditedEntry(MethodRef Store, EmitExpr[] Leading)
@@ -339,7 +339,7 @@ internal static class NumericMove
             b.Constant(Bool, target.BlankWhenZero), b.Constant(Bool, pic.DecimalPointIsComma), EditRules(b, pic)]);
     }
 
-    /// <summary>⛔ THE PICTURE EDITING RULES OF AN EDITED ITEM AS NODES (§2023:13.18.40.2 Format 1's EDITING phrase; <c>RuntimeApi.EditsArg</c>'s <c>CobolEdit.EditRule[]</c>): an
+    /// <summary>⛔ THE PICTURE EDITING RULES OF AN EDITED ITEM AS NODES (§2023:13.18.40.2 Format 1's EDITING phrase; a <c>CobolEdit.EditRule[]</c>): an
     /// array of one <c>CobolEdit.EditRule(character-1, negative, positive, simpleInsertion, floating)</c> per resolved rule, in the binder's order, or the parameter's null
     /// for an item with none. Every edit and de-edit of a MOVE passes it, so no form can drop the rules.</summary>
     internal static EmitExpr EditRules(EmitBuilder b, PicInfo pic) =>
@@ -367,7 +367,7 @@ internal static class NumericMove
     /// BLANK WHEN ZERO (§2023:13.18.8.4 GR1), DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and the item's currency string (§2023:12.3.7.4 GR13).
     /// The currency symbol takes the parameter's default; the item's PICTURE EDITING rules are <see cref="EditRules"/>.
     /// A LOCALE picture (§2023:13.18.40.5 GR9 on) edits through <c>CobolLocaleEdit.Format(unscaled, scale, picture, locale, size, blankWhenZero)</c>: its locale is the
-    /// one current when it edits (GR11), named by its tag or null for the current locale (<c>RuntimeApi.LocaleTagArg</c>), and it takes no currency string and no
+    /// one current when it edits (GR11), named by its tag or null for the current locale, and it takes no currency string and no
     /// DECIMAL-POINT IS COMMA (GR9; §2023:12.3.7.4 GR14), as <c>EmitContext.EditCfg</c> gives it none.</summary>
     internal static EmitExpr Edited(EmitBuilder b, NumValue value, DataItem target)
     {

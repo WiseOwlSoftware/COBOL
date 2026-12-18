@@ -43,14 +43,8 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// <summary>A nested type: its members print with it as the type being printed (<see cref="CSharpExprPrinter.Nested"/>).</summary>
     bool IEmitMemberVisitor<bool>.Visit(TypeDecl n) { new CSharpDeclPrinter(writer, expressions.Nested(n.Name)).Type(n); return true; }
 
-    /// <summary>The class-body door (kb/Work PB6902): members still written as text, replayed where they stand.</summary>
-    bool IEmitMemberVisitor<bool>.Visit(UnconvertedMembers n) { CSharpPrinter.Replay(n.Recording, writer, expressions); return true; }
-
     /// <summary>Write <paramref name="type"/> and the types nested in it into <paramref name="writer"/>.</summary>
     public static void Print(TypeDecl type, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) => new CSharpDeclPrinter(writer, expressions).Type(type);
-
-    /// <summary>Write <paramref name="member"/>, a member node a type's text holds (<see cref="Lowering.RecordedKind.Member"/>), with its trivia.</summary>
-    public static void PrintMember(EmitMember member, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) => new CSharpDeclPrinter(writer, expressions).Member(member);
 
     /// <summary>One member: its blank lines and own-line comments (trivia), then the member.</summary>
     private void Member(EmitMember member)

@@ -498,7 +498,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     internal static ReceiverContext SenderContext(DataItem target)
     {
         if (target.Pic is not { } pic) return ReceiverContext.None;
-        // The ONE receiver-scale rule (RuntimeApi.ReceiverScaleOf): pic.Scale alone is 0 for a format-2 LOCALE item,
+        // The ONE receiver-scale rule (PicInfo.ReceiverScale): pic.Scale alone is 0 for a format-2 LOCALE item,
         // which would silently truncate a fractional sender.
         int scale = pic.ReceiverScale();
         return ReceiverContext.None with { Scale = scale, IntegerDigits = Math.Max(0, pic.DigitPositions - scale) };

@@ -31,11 +31,11 @@ internal sealed partial class RecordStructEmitter
         // ⛔ A STORED IMPLICIT FILLER IS NO MEMBER (Physical.FillerBits) but it IS DATA OF THE GROUP (§2023:8.5.1.6.3:
         // "implicitly described as a filler elementary bit data item"), so it rides the vector AFTER the members, one string of
         // boolean positions per entry of BitLayout.FillersOf, in that list's order: the cell-backed twin builds the
-        // same entries from BitLayout.WindowFillersOf, which enumerates the same positions (PlaceRenderer.CellLeaves).
+        // same entries from BitLayout.WindowFillersOf, which enumerates the same positions.
         var fillers = BitLayout.FillersOf(item);
         var fs = phys.PhysicalChildrenOf(item).Where(f => f.FillerBits == 0).ToList();
         // A strongly-typed group holds no REDEFINES subject (§2023:13.18.44.3 SR14), so its physical fields are its
-        // subordinate groups and elementary items one for one (PlaceRenderer.LeafFieldsOf walks the same members).
+        // subordinate groups and elementary items one for one.
         var members = item.Children.Where(c => c.IsGroup || c.IsElementary).ToList();
         if (members.Count != fs.Count)
             throw new InvalidOperationException(

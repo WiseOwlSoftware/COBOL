@@ -902,7 +902,6 @@
       "WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitBuilderTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitDeclarationRulesTests": 3.9,
       "WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitFamiliesDriftTests": 0.0,
-      "WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitHoleTests": 0.2,
       "WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitOperatorsTests": 8.3,
       "WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeCheckerTests": 0.1,
       "WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeDumpTests": 0.0,

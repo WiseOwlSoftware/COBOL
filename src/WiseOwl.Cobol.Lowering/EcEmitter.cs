@@ -317,9 +317,9 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
     /// level-2, level-1 (EC-ALL) — and the FIRST match runs (GR3: "no other declaratives are executed"). Level-2
     /// matching uses the catalog's longest-family-prefix predicate (so the open EC-USER-* names select
     /// correctly). The GR3g outward-GLOBAL continuation is realized only on the I-O path (the existing F1
-    /// <c>__RunGlobalUse</c> walk) — recorded in the deep-dive. A program class's member is returned (kb/Work PB6908); an OO method's local function is placed in its body
-    /// (<paramref name="local"/>, kb/Work PB6907) and null returned.</summary>
-    public MethodDecl? EmitDispatchSelector(IReadOnlyList<BoundDeclarative> decls, DispatchEmitter.LocalUse? local)
+    /// <c>__RunGlobalUse</c> walk) — recorded in the deep-dive. The declaration is a program class's member (kb/Work PB6908) or an OO method's
+    /// local function (kb/Work PB6907, <see cref="DispatchEmitter.EmitMethodUseMachinery"/>).</summary>
+    public MethodDecl EmitDispatchSelector(IReadOnlyList<BoundDeclarative> decls)
     {
         var (b, self) = Machinery();
         using var shell = b.Family(EmitFamily.ProgramShell);
@@ -342,7 +342,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
                     }
         }
         body.Add(b.Commented(b.Return(b.Constant(@int, DispatchResult.NoHandler)), "no qualifying declarative (GR3g tail)"));
-        return Declared(b, local, "__EcDispatch", [b.Stamp(new ParameterDecl("__ec", str, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__f", str, Nullability.Oblivious, null))],
+        return Declared(b, "__EcDispatch", [b.Stamp(new ParameterDecl("__ec", str, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__f", str, Nullability.Oblivious, null))],
             @int, b.Block([.. body]));
     }
 
@@ -371,8 +371,8 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
     /// (EXCEPTION-OBJECT references the object on declarative entry) already holds — the raise site set the
     /// register before dispatching. A null object matches nothing (spec-literal: no class describes it) → -3,
     /// the caller's §2023:14.6.13.1.5 conversion.</para>
-    /// <para>A program class's member is returned (kb/Work PB6909); an OO method's local function is placed in its body (<paramref name="local"/>) and null returned.</para></summary>
-    public MethodDecl? EmitObjDispatchSelector(IReadOnlyList<BoundDeclarative> decls, DispatchEmitter.LocalUse? local)
+    /// <para>The declaration is a program class's member (kb/Work PB6909) or an OO method's local function.</para></summary>
+    public MethodDecl EmitObjDispatchSelector(IReadOnlyList<BoundDeclarative> decls)
     {
         var (b, self) = Machinery();
         using var shell = b.Family(EmitFamily.ProgramShell);
@@ -385,7 +385,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         EmitObjDispatchPass(decls, eo => (eo as BoundEoInterface)?.Symbol.ImplementedClrNames.Select(n => new ClassRef(n)).ToList(),
             "GR14 b) — \"all of the USE statements in the source element are analyzed again\": the interface-name-1 entries", b, obj, Run, body);
         body.Add(b.Commented(b.Return(b.Constant(@int, DispatchResult.NoHandler)), "no qualifying declarative (GR14 b) tail → 14.6.13.1.5)"));
-        return Declared(b, local, "__EcObjDispatch", [b.Stamp(new ParameterDecl("__obj", obj, Nullability.Nullable, null))], @int, b.Block([.. body]));
+        return Declared(b, "__EcObjDispatch", [b.Stamp(new ParameterDecl("__obj", obj, Nullability.Nullable, null))], @int, b.Block([.. body]));
     }
 
     /// <summary>One GR14 pass over the declaratives in source order. <paramref name="census"/> IS the pass:
@@ -420,10 +420,10 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
     /// termination unless a RESUME redirected — §2023:9.1.13.1 / §2023:14.9.49.4 GR12c; checking off keeps today's
     /// continue-on-error behavior, scout hazard H6), which a SORT/MERGE implicit transfer suppresses with
     /// <c>__verbRule</c> (§2023:14.6.13.1.3 GR2). Returns the resume action, -1 when a procedure completed
-    /// normally, or -3 when none applied. A program class's or class half's member is returned (kb/Work PB6908); an OO method's local function is placed in its body
-    /// (<paramref name="local"/>, kb/Work PB6907) and null returned. The selection members it calls are the method's local functions where the method declares them
+    /// normally, or -3 when none applied. The declaration is a program class's or class half's member (kb/Work PB6908), or an OO method's local function
+    /// (<paramref name="inMethod"/>, kb/Work PB6907). The selection members it calls are the method's local functions where the method declares them
     /// (<see cref="DispatchState.UseMachineryCall"/>).</summary>
-    public MethodDecl? EmitIoCheckEc(IReadOnlyList<BoundDeclarative> decls, DispatchEmitter.LocalUse? local)
+    public MethodDecl EmitIoCheckEc(IReadOnlyList<BoundDeclarative> decls, bool inMethod)
     {
         var (b, self) = Machinery();
         using var shell = b.Family(EmitFamily.ProgramShell);
@@ -519,7 +519,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
             }
             if (ctx.Element.OuterGlobalUse)
             {
-                if (local is not null || ctx.Element.OuterClass is not { } container)
+                if (inMethod || ctx.Element.OuterClass is not { } container)
                     throw new InvalidOperationException("internal: the outward USE GLOBAL walk is a contained program's, and this unit is no program class contained in another");
                 var outer = new ModuleType(container);
                 var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [str], flag, false, 0), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, MemberNames.OuterField, outer, false))), File());
@@ -571,7 +571,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         ];
         ParameterDecl Parameter(string name, EmitType type, Nullability nullability = Nullability.Oblivious, Constant? defaultValue = null) =>
             b.Stamp(new ParameterDecl(name, type, nullability, defaultValue));
-        return Declared(b, local, "__IoCheckEc", parameters, @int, block);
+        return Declared(b, "__IoCheckEc", parameters, @int, block);
     }
 
     /// <summary>Generate <c>__EcPerform</c>, the raise-site funnel of the exception-checking (Format-3) PERFORM (ISO §2023:14.9.28.4 GR17: a matching WHEN preempts the USE declaratives),
@@ -579,9 +579,9 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
     /// preempts, and ignores, the USE declaratives) and falls to <c>__EcDispatch</c> (or the no-declarative <c>NoHandler</c>) only when no frame handled the condition. ALWAYS a class
     /// member: it reaches a handler only through <see cref="ExceptionEngine.RunTopFrame"/> → the frame's Matcher (never <c>__RunF3</c> directly), so it is class-callable even when the F3
     /// PERFORM (and hence <c>__RunF3</c>/<c>__RunUse</c>) is METHOD-LOCAL (an OO method's F3 PERFORM, design SSOT §9.10). Emitted once per program (the interceptor) and once per class that has
-    /// any method-F3 (<see cref="OoEmitter"/>, gated on <c>bound.Ec.HasF3Perform</c>). A program class's or class half's member is returned; an OO method's local function is placed
-    /// in its body (<paramref name="local"/>) and null returned.</summary>
-    public MethodDecl? EmitEcPerformMember(DispatchEmitter.LocalUse? local)
+    /// any method-F3 (<see cref="OoEmitter"/>, gated on <c>bound.Ec.HasF3Perform</c>). The declaration is a program class's or class half's member, or an OO method's local
+    /// function.</summary>
+    public MethodDecl EmitEcPerformMember()
     {
         var (b, self) = Machinery();
         using var shell = b.Family(EmitFamily.ProgramShell);
@@ -603,7 +603,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         }
         else
             block = b.Block(b.Commented(b.Return(TopFrame()), "GR17/18; no USE Format 3: NoHandler is the answer"));
-        return Declared(b, local, "__EcPerform", [b.Stamp(new ParameterDecl("__ec", SelectorText, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__f", SelectorText, Nullability.Oblivious, null))],
+        return Declared(b, "__EcPerform", [b.Stamp(new ParameterDecl("__ec", SelectorText, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__f", SelectorText, Nullability.Oblivious, null))],
             SelectorResult, block);
     }
 
@@ -611,9 +611,9 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
     /// function for an OO method's F3 PERFORM (design SSOT §9.10 — it calls <c>__RunUse</c>, which calls the method-local <c>__MDispatch</c>). Its sole caller is the frame Matcher, emitted inline
     /// where the F3 PERFORM statement is (so a method-local <c>__RunF3</c> is in scope). ONE return path for imp-2 AND imp-3: GR17 and GR19 hand control to GR20, and so does GR18 (its second
     /// sentence, whose cross-reference to the RAISE clause is the standard's misprint for GR20, which names "General rules 17, 18, and 19"; docs/CONFORMANCE.md §3) - the composer returns
-    /// <c>Normal</c> and the raise site's guard continues after the raiser (nonfatal) or terminates (fatal), whichever handler ran. A program class's member is returned; an OO
-    /// method's local function is placed in its body (<paramref name="local"/>) and null returned.</summary>
-    public MethodDecl? EmitRunF3(DispatchEmitter.LocalUse? local)
+    /// <c>Normal</c> and the raise site's guard continues after the raiser (nonfatal) or terminates (fatal), whichever handler ran. The declaration is a program class's member or an OO
+    /// method's local function.</summary>
+    public MethodDecl EmitRunF3()
     {
         var (b, self) = Machinery();
         using var shell = b.Family(EmitFamily.ProgramShell);
@@ -633,7 +633,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
             b.Commented(b.If(b.Logical(LogicalOp.AndAlso, b.Binary(BinaryOp.Equal, Action(), b.Constant(@int, DispatchResult.Normal)), b.Binary(BinaryOp.GreaterOrEqual, P(3), b.Constant(@int, 0))),
                 b.Block(b.Do(b.Store(b.LocalAt(action), RunUse(2, 3))))), "WHEN COMMON (imp-4, GR19); ResumeNext short-circuits"),
             b.Return(Action()));
-        return Declared(b, local, "__RunF3", [.. names.Select(n => b.Stamp(new ParameterDecl(n, @int, Nullability.Oblivious, null)))], @int, block);
+        return Declared(b, "__RunF3", [.. names.Select(n => b.Stamp(new ParameterDecl(n, @int, Nullability.Oblivious, null)))], @int, block);
     }
 
     /// <summary>The builder and class of the USE machinery: the unit's tree's (an OO method's local functions are built by its class half's builder and are instance functions of it).</summary>
@@ -643,13 +643,8 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         return (tree.Builder, tree.Self);
     }
 
-    /// <summary>A member of the USE machinery: a private method of the unit's class, returned; or, in an OO method (<paramref name="local"/>), the method's local function of that name
-    /// (<see cref="DispatchState.MethodUse"/>), placed in its body where it stands, and null returned.</summary>
-    private MethodDecl? Declared(EmitBuilder b, DispatchEmitter.LocalUse? local, string name, ImmutableArray<ParameterDecl> parameters, EmitType returns, Block body)
-    {
-        if (local is null) return b.Stamp(new MethodDecl(name, parameters, returns, Nullability.Oblivious, false, Visibility.Private, body, []));
-        var function = (dispatch.MethodUse ?? throw new InvalidOperationException($"internal: the OO method's {name} is built outside the scope that names its local functions")).Declared(name);
-        local.Place(b.LocalFunctionDecl(function, parameters, body));
-        return null;
-    }
+    /// <summary>A member of the USE machinery as a private method of the unit's class. An OO method declares it as a local function of its body instead
+    /// (<see cref="DispatchEmitter.EmitMethodUseMachinery"/>), from this declaration.</summary>
+    private static MethodDecl Declared(EmitBuilder b, string name, ImmutableArray<ParameterDecl> parameters, EmitType returns, Block body) =>
+        b.Stamp(new MethodDecl(name, parameters, returns, Nullability.Oblivious, false, Visibility.Private, body, []));
 }

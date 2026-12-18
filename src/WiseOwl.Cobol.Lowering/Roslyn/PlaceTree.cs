@@ -11,12 +11,9 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ THE TREE TWIN OF <see cref="PlaceRenderer"/>'S ELEMENTARY ACCESS (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4): the read, the write and the path of an
+/// ⛔ THE ELEMENTARY ACCESS OF A PLACE, AS NODES (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4): the read, the write and the path of an
 /// elementary place, built as <see cref="EmitBuilder"/> nodes typed from the path's own facts (<see cref="AccessSegment.Type"/>, <see cref="StorageTypes"/>), never from text. The
 /// caller opens its family scope (<c>using (b.Family(EmitFamily.Move))</c>); every node made here carries it.
-/// <para><b>Ownership.</b> The text members <c>PlaceRenderer.Read</c>, <c>PlaceRenderer.Write</c>, <c>PlaceRenderer.RenderPath</c> and <c>PositionRenderer.Render</c> stay until the
-/// families that call them are converted, and each is deleted in the change that converts its last caller (kb/Work PB6869, "Deletions owed"): this class is then the one
-/// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
 /// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (no program class's code names it), a
 /// REDEFINES view whose window is coded (a bit, national, pointer-slot, dynamic-slot or variable-length-group window), a store through a view of a pointer-located class
 /// that records its receipt, a decorator other than a reference-modified slice over an item read as characters and a group's image or bit or national positions (<see cref="GroupImagePlace"/>, <see cref="BitImagePlace"/>, <see cref="NatImagePlace"/>, stored back only when the group is no occurs-depending one), an elementary item's byte view (<see cref="NumericImagePlace"/>, <see cref="NationalBytesPlace"/>) (but an occurs-depending group's sending image or value, <see cref="SendingGroupImage"/> and <see cref="SendingGroupValue"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement) throw
@@ -155,16 +152,16 @@ internal sealed partial class PlaceTree
         public void Dispose() => bound.Remove(identity);
     }
 
-    /// <summary>The variable <paramref name="identity"/> names: the place it is bound to (<see cref="Bind"/>), else the local a family declared, else, inside a hole adapter
-    /// (<see cref="AdoptTextLocals"/>), the local the asking text declared.</summary>
+    /// <summary>The variable <paramref name="identity"/> names: the place it is bound to (<see cref="Bind"/>), else the local a family declared, else, inside an adoption scope
+    /// (<see cref="AdoptTextLocals"/>), the local adopted for it.</summary>
     private EmitPlace VariableAt(MethodLocal identity) =>
         _boundPlaces.TryGetValue(identity, out var bound) ? bound
         : !_locals.ContainsKey(identity) && _adoptingTextLocals > 0 && TextVariableType(identity) is { } type ? _b.LocalAt(Adopted(identity, type))
         : _b.LocalAt(Local(identity));
 
-    /// <summary>The type of a position variable a caller that still composes C# declared itself (<see cref="AdoptTextLocals"/>): the backend's own loop counter is an <c>int</c>
-    /// (<see cref="CSharpLocal"/>: a leaf, sort or recreation loop), a table(ALL) enumeration's index vector a <c>long[]</c>, a report VARYING counter the <c>Int128</c> the text declares for
-    /// §2023:13.18.64.4 GR1's temporary integer data item (<c>ReportWriterEmitter.EmitVaryingCounters</c>). Null for every other local, which no text declares for a place this tree builds.</summary>
+    /// <summary>The type of a position variable adopted while <see cref="AdoptTextLocals"/> lasts: the backend's own loop counter is an <c>int</c>
+    /// (<see cref="CSharpLocal"/>: a leaf, sort or recreation loop), a table(ALL) enumeration's index vector a <c>long[]</c>, a report VARYING counter the <c>Int128</c> declared for
+    /// §2023:13.18.64.4 GR1's temporary integer data item (<c>ReportWriterEmitter.EmitVaryingCounters</c>). Null for every other local.</summary>
     private static EmitType? TextVariableType(MethodLocal identity) => identity switch
     {
         CSharpLocal => Int,
@@ -179,16 +176,16 @@ internal sealed partial class PlaceTree
         return adopted;
     }
 
-    /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when the text declared it.</summary>
+    /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when no family declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
 
     /// <summary>Whether a capture frame is open around the statement being emitted (<see cref="PlaceIdentification.InCaptureFrame"/>), which a capturing statement inside it joins.</summary>
     public bool CaptureFrameOpen { get; set; }
 
-    /// <summary>The value of <paramref name="p"/>: <c>PlaceRenderer.Read</c> of an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>), and of
+    /// <summary>The value of <paramref name="p"/>: an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>), and of
     /// a REDEFINES view whose window is the byte window (a <see cref="RedefViewPlace"/> of no <see cref="RedefViewPlace.Coding"/>) or a bit, national or dynamic-length slot window
     /// (<see cref="CodedWindowWrite"/>'s three codings): the characters of the class's one backing at
-    /// the view's offset and width (§2023:13.18.44.4 GR1, the same storage area), <c>PlaceRenderer.ByteWindowRead</c>.</summary>
+    /// the view's offset and width (§2023:13.18.44.4 GR1, the same storage area).</summary>
     public EmitExpr Read(Place p) => p switch
     {
         // a dynamic-length LINKAGE item is read through a description that does not own its storage, so §2023:14.6.13.2 GR5's agreement with this one's maximum is asked at every
@@ -200,7 +197,7 @@ internal sealed partial class PlaceTree
         RedefViewPlace { Coding: null } v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, v.Width)),
         // a coded window (§2023:13.18.44.4 GR1, the storage association stated in the member's own units): a USAGE BIT member's bit positions of the backing
         // (CobolBits.ReadWindow), a national member's UTF-16BE pairs transcoded to its value (NationalImage.ReadWindow, the offset counted from zero), and a dynamic-length
-        // member's content on its cell's slot, agreed with this description's maximum (§2023:14.6.13.2 GR5, CobolDynString.Agree): PlaceRenderer.Read's three arms
+        // member's content on its cell's slot, agreed with this description's maximum (§2023:14.6.13.2 GR5, CobolDynString.Agree)
         RedefViewPlace { Coding: BitWindow bits } v =>
             _b.Call(RuntimeRefs.CobolBits.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(bits.Offset), _b.Constant(Int, bits.Bits)),
         RedefViewPlace { Coding: NationalWindow national } v =>
@@ -212,11 +209,11 @@ internal sealed partial class PlaceTree
         RedefViewPlace { Coding: VarGroupWindow g } v => CellContiguous(v, g, _b.Constant(Int, g.Odo.Max), transfer: false),
         RefModPlace r => _b.Call(RefMod, null, SliceBase(r), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
         // a group read as the unique data item a reference modification forms over it (§2023:8.4.3.3.3 SR1): an alphanumeric group's storage image, a bit or national group's
-        // positions (§2023:8.4.3.3.4 GR5a), each sent to its current extent when it is an occurs-depending group (§2023:13.18.38.4 GR8): PlaceRenderer.Read's three arms
+        // positions (§2023:8.4.3.3.4 GR5a), each sent to its current extent when it is an occurs-depending group (§2023:13.18.38.4 GR8)
         GroupImagePlace g => SendingGroupImage(g.Inner, transfer: false, "reference modification of group"),
         BitImagePlace or NatImagePlace => ElementaryAs(((PlaceDecorator)p).Inner, AccessDir.Sending),
         // a numeric item viewed as the bytes it occupies (§2023:8.4.3.3.4 GR6's unique data item over it; a RENAMES span's leaf), and a national item viewed as its
-        // UTF-16BE pairs (docs/CONFORMANCE.md D-N1): PlaceRenderer.Read's two arms
+        // UTF-16BE pairs (docs/CONFORMANCE.md D-N1)
         NumericImagePlace n => NumericImage(n.Inner),
         NationalBytesPlace n => _b.Call(RuntimeRefs.NationalImage.Bytes, null, Read(n.Inner)),
         _ => ReadRegister(p),
@@ -234,17 +231,17 @@ internal sealed partial class PlaceTree
     public EmitExpr CarrierForm(Place p, EmitExpr carrier) =>
         PlaceFacts.HoldsNumericImage(p) ? NumValue.ImageOfCarrier(_b, carrier, p.Item, Profile(p.Item)) : NumValue.OnCarrier(_b, carrier, p.Item);
 
-    /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>: <c>PlaceRenderer.Write</c> of the same two places. A member stores through the sending
-    /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3), exactly as the text does; a byte-window view splices into its backing
+    /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>. A member stores through the sending
+    /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3); a byte-window view splices into its backing
     /// (<see cref="WindowWrite"/>). A bit or national group receiving as an elementary item takes its value through <see cref="WriteGroupValue"/>.</summary>
     public EmitStmt Write(Place p, EmitExpr rhs)
     {
         if (p is RefModPlace slice) return SliceWrite(slice, rhs, repeat: false);
-        // the spliced image or positions of a group a reference modification formed its unique data item over, distributed back (PlaceRenderer.Write's three arms); an
+        // the spliced image or positions of a group a reference modification formed its unique data item over, distributed back; an
         // occurs-depending group's image takes WriteGroupImage's §2023:13.18.38.4 GR8 direction split, its bit or national positions refuse
         if (p is GroupImagePlace image) return WriteGroupImage(image.Inner, rhs, "reference modification into group");
         if (p is BitImagePlace or NatImagePlace) return ElementaryWrite(((PlaceDecorator)p).Inner, rhs, AccessDir.Receiving);
-        // the spliced bytes decoded back into the item they view, so a splice round-trips whatever the item's byte form (PlaceRenderer.Write's two arms)
+        // the spliced bytes decoded back into the item they view, so a splice round-trips whatever the item's byte form
         if (p is NumericImagePlace n) return Write(n.Inner, CarrierOfNumericImage(n.Inner, rhs));
         if (p is NationalBytesPlace nb)
             return Write(nb.Inner, _b.Call(RuntimeRefs.NationalImage.ReadWindow, null, rhs, _b.Constant(Int, 0), _b.Constant(Int, nb.Inner.Item.ImageWidth)));
@@ -259,7 +256,7 @@ internal sealed partial class PlaceTree
         };
     }
 
-    /// <summary>The store of <paramref name="rhs"/> through the window of the REDEFINES view <paramref name="v"/>, <c>PlaceRenderer.WriteView</c>: the byte window
+    /// <summary>The store of <paramref name="rhs"/> through the window of the REDEFINES view <paramref name="v"/>: the byte window
     /// (<see cref="WindowWrite"/>) or the window's own coding (<see cref="CodedWindowWrite"/>), which is the value alphabet a bit or national group view is written in too
     /// (§2023:13.18.29.4 GR1b, GR2b).</summary>
     private EmitStmt WriteView(RedefViewPlace v, EmitExpr rhs, bool recordReceipt = true) => v.Coding switch
@@ -286,7 +283,7 @@ internal sealed partial class PlaceTree
         _ => new PrimitiveType(Primitive.String),
     };
 
-    /// <summary>The place <paramref name="path"/> designates for a reference of direction <paramref name="dir"/>: <c>PlaceRenderer.RenderPath</c>. A path that ends in the value
+    /// <summary>The place <paramref name="path"/> designates for a reference of direction <paramref name="dir"/>. A path that ends in the value
     /// of a carrier designates a property, which is no place: it is read with <see cref="Read"/> and written with <see cref="Write"/>.</summary>
     public EmitPlace PathPlace(AccessPath path, AccessDir dir) =>
         Walk(path, dir).Place ?? throw Unbuilt("the path of a carrier's value as a place (a property is no place; it is read and written through its accessors)");
@@ -296,12 +293,12 @@ internal sealed partial class PlaceTree
     /// runtime instance a call is made on) asks this; a store asks <see cref="PathPlace"/>.</summary>
     public EmitExpr PathValue(AccessPath path, AccessDir dir) => Value(Walk(path, dir));
 
-    /// <summary>The count <paramref name="p"/> holds, as <c>PlaceRenderer.CountRead</c> reads it: a numeric item through its own profile, anything else by its digits.</summary>
+    /// <summary>The count <paramref name="p"/> holds: a numeric item through its own profile, anything else by its digits.</summary>
     public EmitExpr CountRead(Place p) => p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false }
         ? PositionOfItem(Read(p), p.Item, PositionReadForm.Subscript)
         : PositionOfItem(Read(p), p.Item, PositionReadForm.Digits);
 
-    /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/>: <c>PlaceRenderer.ByteWindowWrite</c>, the backing reached
+    /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/>: the backing reached
     /// RECEIVING on both sides (a backing inside an element of a dynamic-capacity table is created by the receiving accessor, §2023:8.5.1.9.3) and spliced at the view's
     /// window, every other character of the one storage area kept (§2023:13.18.44.4 GR1). A view of a pointer-located class records the store on its cell (<see cref="Received"/>).</summary>
     private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image, bool recordReceipt = true)
@@ -341,7 +338,7 @@ internal sealed partial class PlaceTree
     /// area, and a store that reaches this storage only so is still recognised by its effect (<c>VarGroupConversion.OverlaidTable</c>).</summary>
     public EmitStmt WriteGroupCopy(RedefViewPlace v, EmitExpr image) => WriteView(v, image, recordReceipt: false);
 
-    /// <summary>The store of <paramref name="rhs"/> through the coded window of <paramref name="v"/>, <c>PlaceRenderer.WriteView</c>'s arms: a USAGE BIT member's boolean
+    /// <summary>The store of <paramref name="rhs"/> through the coded window of <paramref name="v"/>: a USAGE BIT member's boolean
     /// positions, stored first to exactly its count with §2023:14.6.8.6's boolean-ZERO fill (<c>CobolBool.Store</c>) and spliced into the backing bit by bit
     /// (<c>CobolBits.WriteWindow</c>: two members may share one byte, §2023:8.5.1.6.3); a national member's positions spliced as UTF-16BE pairs (<c>NationalImage.WriteWindow</c>);
     /// a dynamic-length member's content stored on its cell's slot (<c>StorageCell.SetDynAt</c>, a national one as its UTF-16BE bytes), the cell reached RECEIVING
@@ -372,7 +369,7 @@ internal sealed partial class PlaceTree
         return Received(v, recordReceipt, Store(Walk(v.Backing, AccessDir.Receiving), spliced));
     }
 
-    /// <summary>The content of a dynamic-length member on its cell's slot, <c>RuntimeApi.CellDynRead</c>: <c>StorageCell.DynAt</c> of the member's ordinal, a national member's
+    /// <summary>The content of a dynamic-length member on its cell's slot: <c>StorageCell.DynAt</c> of the member's ordinal, a national member's
     /// UTF-16BE bytes transcoded to its characters (<c>NationalImage.FromStorage</c>).</summary>
     private EmitExpr SlotContent(RedefViewPlace v, DynSlotWindow slot)
     {
@@ -380,7 +377,7 @@ internal sealed partial class PlaceTree
         return v.ViewItem.ImageUnit > 1 ? _b.Call(RuntimeRefs.NationalImage.FromStorage, null, content) : content;
     }
 
-    /// <summary>A position as the <c>int</c> a runtime window helper takes, the text's <c>(int)(position)</c>: its <c>long</c> narrowed unchecked.</summary>
+    /// <summary>A position as the <c>int</c> a runtime window helper takes, <c>(int)(position)</c>: its <c>long</c> narrowed unchecked.</summary>
     private EmitExpr Int32Of(Position position) => ToInt32(PositionOf(position));
 
     /// <summary><paramref name="e"/> as the <c>int</c> a runtime window helper takes: an <c>int</c> position (a component ordinal base) as it is, any other narrowed unchecked from its <c>long</c>.</summary>
@@ -388,12 +385,11 @@ internal sealed partial class PlaceTree
 
     /// <summary>The store of a figurative constant's fill character or an <c>ALL literal</c>'s literal, <paramref name="seed"/>, into the slice <paramref name="p"/>: the seed
     /// repeated character by character over every position of the slice (§2023:8.3.3.6.4 GR2, sized against the data item §2023:8.4.3.3.4 GR5 makes the slice), whose length
-    /// is a run-time value, so the repetition is the runtime's: <c>PlaceRenderer.WriteFill</c>.</summary>
+    /// is a run-time value, so the repetition is the runtime's.</summary>
     public EmitStmt WriteFill(RefModPlace p, EmitExpr seed) => SliceWrite(p, seed, repeat: true);
 
     /// <summary>The store of <paramref name="characters"/> into the slice <paramref name="r"/>: <c>CobolString.SpliceInto</c> of its inner item's characters at the slice's
-    /// leftmost position and length, written back into the inner item (§2023:8.4.3.3.4 GR5: the slice is a subset of identifier-1's storage), <c>PlaceRenderer.Write</c>'s
-    /// <see cref="RefModPlace"/> arm. The splice is the §2023:14.6.8 alignment of the slice's own run-time length, so a storing family passes its characters unfitted. A
+    /// leftmost position and length, written back into the inner item (§2023:8.4.3.3.4 GR5: the slice is a subset of identifier-1's storage). The splice is the §2023:14.6.8 alignment of the slice's own run-time length, so a storing family passes its characters unfitted. A
     /// boolean slice takes them as boolean positions (determination D-B5) and is padded with boolean zero (§2023:14.6.8.6); a <paramref name="repeat"/> store is the fill.</summary>
     private EmitStmt SliceWrite(RefModPlace r, EmitExpr characters, bool repeat)
     {
@@ -404,7 +400,7 @@ internal sealed partial class PlaceTree
         return Write(r.Inner, spliced);
     }
 
-    /// <summary>The characters a receiving slice is spliced into, <c>PlaceRenderer.SpliceBase</c>: a group's image as a RECEIVING operand presents it (§2023:13.18.38.4 GR8), a
+    /// <summary>The characters a receiving slice is spliced into: a group's image as a RECEIVING operand presents it (§2023:13.18.38.4 GR8), a
     /// depending-inside occurs-depending group its maximum length and a depending-outside one its current extent, which the store then splices back (<see cref="WriteGroupImage"/>);
     /// any other inner item its read.</summary>
     private EmitExpr SpliceBase(RefModPlace r) => r.Inner switch
@@ -421,11 +417,11 @@ internal sealed partial class PlaceTree
         return EmitTypeText.Is(characters.Type, Primitive.String) ? characters : throw Unbuilt($"the characters of a {EmitTypeText.Format(characters.Type)} reference-modified as a string");
     }
 
-    /// <summary>The leftmost position of a slice (§2023:8.4.3.3.4 GR5b) as the runtime's <see cref="Occurrence"/>: <c>RuntimeApi.RefModStart</c>.</summary>
+    /// <summary>The leftmost position of a slice (§2023:8.4.3.3.4 GR5b) as the runtime's <see cref="Occurrence"/>.</summary>
     private EmitExpr SliceStart(RefModPlace r) => ToOccurrence(PositionOf(r.Start));
 
     /// <summary>The length of a slice: the omitted-length sentinel for "to the end" (§2023:8.4.3.3.4 GR5c), a non-negative literal as written, and any other length through
-    /// <c>CobolString.SpecifiedRefModLength</c>, which keeps it apart from the sentinel: <c>RuntimeApi.RefModLength</c>.</summary>
+    /// <c>CobolString.SpecifiedRefModLength</c>, which keeps it apart from the sentinel.</summary>
     private EmitExpr SliceLength(RefModPlace r) => SliceLengthOf(r.Length);
 
     private EmitExpr SliceLengthOf(Position? length) => length switch
@@ -436,11 +432,11 @@ internal sealed partial class PlaceTree
     };
 
     /// <summary>A reference-modification slice over an already-built character VALUE (a ref-modified function result, §2023:8.4.3.2.3 SR1: read-only), from the model's
-    /// <see cref="RefModSpec"/>: <see cref="Read"/>'s slice arm over <paramref name="value"/> in place of the inner item's read (<c>RuntimeApi.StrRefMod(value, rm)</c>).</summary>
+    /// <see cref="RefModSpec"/>: <see cref="Read"/>'s slice arm over <paramref name="value"/> in place of the inner item's read.</summary>
     public EmitExpr RefModOfValue(EmitExpr value, RefModSpec rm) =>
         _b.Call(RefMod, null, value, ToOccurrence(PositionOf(rm.Start)), SliceLengthOf(rm.Length), _b.Constant(Bool, rm.AllowZeroLength));
 
-    /// <summary>The number of positions a slice holds at execution, an <c>int</c>: <c>PlaceRenderer.SliceLength</c>, the measure a store into the slice's storage fits to
+    /// <summary>The number of positions a slice holds at execution, an <c>int</c>: the measure a store into the slice's storage fits to
     /// (§2023:8.4.3.3.4 GR6's unique data item, whose length is a run-time value). A specified length is its value narrowed by the runtime's saturating
     /// <c>CobolNum.Position32</c> (a non-negative literal as written); an omitted one is identifier-1's positions from the leftmost position to the end, floored at zero
     /// (§2023:8.4.3.3.4 GR5c), identifier-1's positions being its static count or, for an item whose length is a run-time value, the length of its read.</summary>
@@ -457,7 +453,7 @@ internal sealed partial class PlaceTree
         return _b.Convert(_b.Call(MaxLong, null, _b.Constant(Long, 0L), rest), Int, ConversionKind.NumericNarrowUnchecked);
     }
 
-    /// <summary>The 1-based leftmost character of a view's window, its 0-based offset plus one narrowed to the runtime's <c>int</c>: <c>PlaceRenderer.RvOffset</c>.
+    /// <summary>The 1-based leftmost character of a view's window, its 0-based offset plus one narrowed to the runtime's <c>int</c>.
     /// An offset of <c>int</c> terms alone (a leaf walk's own loop counter, <see cref="CSharpLocal"/>) adds as an <c>int</c> (<see cref="Arithmetic"/>) and needs no narrowing.</summary>
     private EmitExpr WindowStart(RedefViewPlace v)
     {
@@ -505,7 +501,7 @@ internal sealed partial class PlaceTree
     /// <summary>A root guarded by a *-ARG-OMITTED condition (§2023:14.9.4.4 GR12: referencing a parameter whose argument was omitted raises the condition): the root's
     /// storage passed through the runtime guard, which raises when the argument was omitted and yields the same storage. A storage root goes through by <c>ref</c> and the guard's
     /// <c>ref</c> result is the place; a carrier-resident formal's root IS its carrier, which the guard passes through as a value (<see cref="OmittedFormalGuard.PassesCarrier"/>) and
-    /// the step to the carrier's value then reads. The text's own form, <c>PlaceRenderer.GuardedRoot</c>.</summary>
+    /// the step to the carrier's value then reads.</summary>
     private Access Guarded(RootSegment root, OmittedFormalGuard guard)
     {
         var storage = root switch
@@ -544,11 +540,10 @@ internal sealed partial class PlaceTree
         ? _b.Load(_b.LocalAt(local))
         : throw new InvalidOperationException($"PlaceTree: the parameter {name} of a method formal, which the method being built did not declare (DeclareParameters)");
 
-    /// <summary>The engine of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>): the program class's instance field <see cref="RuntimeApi.ReportEngineField"/>
+    /// <summary>The engine of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>): the program class's instance field <see cref="MemberNames.ReportEngineField"/>
     /// names, which holds the <c>CobolReport</c> that maintains the report's LINE-COUNTER and PAGE-COUNTER (§2023:8.4.3.15.4 GR1). A GLOBAL report's counters are global
     /// (§2023:13.14.4 GR1), so a contained program references them (§2023:8.4.6.2.1): the report is one engine, a field of the program that declares it,
-    /// <paramref name="depth"/> programs out (<c>BoundReportCounterRef.Depth</c>), read through that program's instance (<see cref="Outer"/>), as
-    /// <c>RuntimeApi.ReportEngine</c>'s <c>OuterChain</c> reads it.</summary>
+    /// <paramref name="depth"/> programs out (<c>BoundReportCounterRef.Depth</c>), read through that program's instance (<see cref="Outer"/>).</summary>
     public EmitExpr ReportEngine(int reportIndex, int depth) => _b.Load(ReportEnginePlace(reportIndex, depth));
 
     /// <summary>The engine field <see cref="ReportEngine"/> reads, as the place the declaring program's report construction stores (depth 0).</summary>
@@ -559,7 +554,7 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>The instance of the program class <paramref name="depth"/> programs out of the unit (0, the unit's own) and its type: <c>this</c> read through each contained
-    /// class's <see cref="MemberNames.OuterField"/> in turn (<c>RuntimeApi.OuterChain</c>'s walk). A depth past the unit's containers is a binder defect, refused as one.</summary>
+    /// class's <see cref="MemberNames.OuterField"/> in turn (see <see cref="Outer"/>). A depth past the unit's containers is a binder defect, refused as one.</summary>
     private (ModuleType Declaring, EmitExpr Instance) Outer(int depth)
     {
         if (depth < 0 || depth > _containers.Length)
@@ -634,7 +629,7 @@ internal sealed partial class PlaceTree
         _locals.TryGetValue(identity, out var local) ? local : throw Unbuilt($"the local {identity} that no family declared (PlaceTree.Declare)");
 
     /// <summary>The storage a local root names: the place it is bound to (<see cref="Bind"/>: a recreated table's element cell), the local a family
-    /// declared, or, while a hole adapter builds for a caller that still composes C# (<see cref="AdoptTextLocals"/>), the local that caller's text declared, of the root's type.</summary>
+    /// declared, or, while an adoption scope is open (<see cref="AdoptTextLocals"/>), the local adopted for it, of the root's type.</summary>
     private EmitPlace RootVariable(LocalRootSegment root)
     {
         if (_boundPlaces.TryGetValue(root.Local, out var bound)) return bound;
@@ -645,9 +640,8 @@ internal sealed partial class PlaceTree
     private int _adoptingTextLocals;
     private readonly Dictionary<MethodLocal, Local> _textLocals = [];
 
-    /// <summary>⛔ TEMPORARY INTEROP, DELETED AT THE SWITCHOVER (kb/Work PB7251): while the returned scope lasts, a local root no family declared names the local the text that
-    /// asked for the node declared (a table SORT's element lambda, a recreation's element cell), spelled as the text spells it (<see cref="LocalNames.Of"/>) and of the root's
-    /// type; the node is a hole of that text, so the text's own declaration is in scope where it prints. <c>PlaceRenderer.Hole</c> opens it.</summary>
+    /// <summary>⛔ A LOCAL ROOT NO FAMILY DECLARED, ADOPTED (kb/Work PB7251): while the returned scope lasts, a local root no family declared names a local spelled by
+    /// <see cref="LocalNames.Of"/> and of the root's type (a table SORT's element lambda, a recreation's element cell).</summary>
     public IDisposable AdoptTextLocals()
     {
         _adoptingTextLocals++;
@@ -671,7 +665,7 @@ internal sealed partial class PlaceTree
     public sealed class UnbuiltPlaceException(string message) : NotSupportedException(message);
 
     /// <summary><see cref="Read"/> of <paramref name="p"/>, or false when <paramref name="p"/> has a form no tree is stated for (<see cref="UnbuiltPlaceException"/>): the
-    /// caller then keeps the text it wrote before it converted. Nothing but <see cref="UnbuiltPlaceException"/> is caught, and the builder allocates nothing a refused read leaves behind.</summary>
+    /// caller then takes its own path. Nothing but <see cref="UnbuiltPlaceException"/> is caught, and the builder allocates nothing a refused read leaves behind.</summary>
     public bool TryRead(Place p, [NotNullWhen(true)] out EmitExpr? value)
     {
         try { value = Read(p); return true; }
@@ -685,15 +679,15 @@ internal sealed partial class PlaceTree
         catch (UnbuiltPlaceException) { statement = null; return false; }
     }
 
-    /// <summary><paramref name="build"/>'s node, or false when a place it reaches has no tree (<see cref="UnbuiltPlaceException"/>, as <see cref="TryRead"/>): the caller keeps its
-    /// text.</summary>
+    /// <summary><paramref name="build"/>'s node, or false when a place it reaches has no tree (<see cref="UnbuiltPlaceException"/>, as <see cref="TryRead"/>): the caller takes its
+    /// own path.</summary>
     public static bool TryBuild<T>(Func<T> build, [NotNullWhen(true)] out T? node) where T : EmitNode
     {
         try { node = build(); return true; }
         catch (UnbuiltPlaceException) { node = null; return false; }
     }
 
-    // ── a group's storage image and leaf vector (the tree twin of PlaceRenderer's group channel, kb/Work PB6873) ───────────────────────────────
+    // ── a group's storage image and leaf vector (kb/Work PB6873) ───────────────────────────────
 
     /// <summary>⛔ THE CHARACTER IMAGE OF A GROUP, WHATEVER ITS STORAGE SHAPE: a record struct's generated <c>AsImage()</c>; a REDEFINES view's window, which is its storage (a
     /// national group view's byte window, §2023:13.18.60.4 GR8 with D-N1's two bytes a position; a bit group view's boolean positions packed, §2023:13.18.60.4 GR5 and
@@ -890,8 +884,8 @@ internal sealed partial class PlaceTree
         return p.Item.Pic is { Usage: Usage.National } ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, characters) : characters;
     }
 
-    /// <summary>The bytes the elementary numeric item <paramref name="item"/> occupies, encoded from its read through its own profile: <c>PlaceRenderer.Read</c>'s
-    /// <see cref="NumericImagePlace"/> arm (<c>RuntimeApi.NumFormatImage</c>, <c>NumericRenderer.ImageOfCarrier</c>). A native floating-point carrier takes its IEEE lane
+    /// <summary>The bytes the elementary numeric item <paramref name="item"/> occupies, encoded from its read through its own profile: the
+    /// <see cref="NumericImagePlace"/> arm (<c>CobolNum.FormatImage</c>, <c>NumericRenderer.ImageOfCarrier</c>). A native floating-point carrier takes its IEEE lane
     /// (<c>CobolNum.FormatImageSingle</c> of the value cast to <c>float</c>, <c>CobolNum.FormatImageFloat</c>); every other read takes the <c>CobolNum.FormatImage</c>
     /// overload C# binds for its type, a <c>long</c> through <c>Int128</c>'s implicit widening (B2: an argument is no typed target) and an image-stored item's string as
     /// it is.</summary>
@@ -916,7 +910,7 @@ internal sealed partial class PlaceTree
         };
     }
 
-    /// <summary>The value the elementary numeric item <paramref name="item"/> takes from the bytes <paramref name="image"/>: <c>PlaceRenderer.Write</c>'s
+    /// <summary>The value the elementary numeric item <paramref name="item"/> takes from the bytes <paramref name="image"/>: the
     /// <see cref="NumericImagePlace"/> arm. A native floating-point carrier is <see cref="FloatOfImage"/>'s IEEE decode; every other item is
     /// <c>CobolNum.StoreImage(image, profile, current)</c>, the overload of its read's own type, its current value being the overload's witness.</summary>
     private EmitExpr CarrierOfNumericImage(Place item, EmitExpr image)
@@ -937,7 +931,7 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>⛔ THE ONE IEEE DECODE OF A FLOATING-POINT ITEM'S NATIVE CARRIER FROM ITS STORAGE IMAGE (<c>NumericRenderer.CarrierOfImage</c>'s float arm): <c>CobolNum.ParseImageSingle</c>
-    /// or <c>ParseImageFloat</c> through the item's own profile on its binary32 or binary64 lane, cast to the carrier (conv.r4 or conv.r8, as C# emits for the text's identity
+    /// or <c>ParseImageFloat</c> through the item's own profile on its binary32 or binary64 lane, cast to the carrier (conv.r4 or conv.r8, as C# emits for an identity
     /// cast). <c>NumValue.CarrierOfImage</c> and <see cref="CarrierOfNumericImage"/> ask it.</summary>
     internal EmitExpr FloatOfImage(EmitExpr image, DataItem item) =>
         _b.Convert(_b.Call(item.Pic!.IsSingle ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, Profile(item)),
@@ -951,7 +945,7 @@ internal sealed partial class PlaceTree
         return _b.Call(member(structType), _b.AddressOf(place), [.. args]);
     }
 
-    // ── positions (the tree twin of PositionRenderer.Render) ─────────────────────────────────────────────────────────────────────────────────
+    // ── positions ─────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The <c>long</c> <paramref name="p"/> computes: <see cref="PositionOf"/>'s value converted from the runtime's <c>Occurrence</c> where it has that type (a debugging section's DEBUG-SUB-n, which the runtime takes as <c>long</c>s).</summary>
     public EmitExpr PositionAsLong(Position p) => ToLong(PositionOf(p));
@@ -970,7 +964,7 @@ internal sealed partial class PlaceTree
         PositionNegate n => _b.Unary(UnaryOp.Negate, ToLong(PositionOf(n.Operand))),
         // A written parenthesis keeps the source's order of evaluation: the tree states the structure, and the printer parenthesizes where the structure needs it.
         PositionGroup g => PositionOf(g.Inner),
-        // origin + Σ (index − 1) × stride, outermost level first: PositionRenderer's one form of a computed address (DESIGN-binder-bound-tree.md §3.9.1), each operation promoted as
+        // origin + Σ (index − 1) × stride, outermost level first: the one form of a computed address (DESIGN-binder-bound-tree.md §3.9.1), each operation promoted as
         // C# promotes it (an int loop counter's term stays an int until it meets a long)
         PositionOffset o => o.Terms.Aggregate(PositionOf(o.Origin), (at, t) => Arithmetic(BinaryOp.Add, at,
             Arithmetic(BinaryOp.Multiply, Arithmetic(BinaryOp.Subtract, TermIndex(t), LongConstant(1)), LongConstant(t.Stride)))),
@@ -985,7 +979,7 @@ internal sealed partial class PlaceTree
 
     /// <summary>A subscript term's one-based index, tested where the term locates a table element by arithmetic against the range its bound carries (§2023:8.4.2.3.4 GR2,
     /// and for an occurs-depending level §2023:13.18.38.4 GR7's data-name-1 test): <c>CobolTable.Subscript</c>, the window's twin of the <c>CobolTable.At</c> a table step
-    /// calls (<c>PositionRenderer.RenderIndex</c>).</summary>
+    /// calls.</summary>
     private EmitExpr TermIndex(OffsetTerm t) => t.Bound switch
     {
         null => PositionOf(t.Index),
@@ -994,7 +988,7 @@ internal sealed partial class PlaceTree
             ToOccurrence(CountRead(odo.Depending)), _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs)),
     };
 
-    /// <summary>The number of occurrences a table holds now, as a <c>long</c>: <c>PlaceRenderer.OccurrenceCount</c>'s arms. A fixed table's OCCURS integer; an occurs-depending
+    /// <summary>The number of occurrences a table holds now, as a <c>long</c>. A fixed table's OCCURS integer; an occurs-depending
     /// table's extent, the DEPENDING ON item clamped to [integer-1, integer-2] (§2023:13.18.38.4 GR7, <c>CobolTable.OdoExtent</c> over a unit element); a dynamic-capacity table's
     /// current capacity (§2023:8.5.1.9.1, the table's <c>Capacity</c>); a report writer's DEPENDING level's repetition count (§2023:13.18.38.4 GR13, <c>CobolReport.DependingCount</c>).</summary>
     public EmitExpr OccurrenceCount(AllCount count) => count switch
@@ -1044,7 +1038,7 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>C#'s binary numeric promotion of two positions (ECMA-334 clause 12.4.7.3): two <c>int</c> operands (a component ordinal base, a leaf walk's loop counter, a constant) add as <c>int</c>, any other pair
-    /// as <c>long</c>, as the text's implicit conversions chose. A constant is written as a <c>long</c> (<see cref="LongConstant"/>), so it narrows back where the other operand is an <c>int</c>.</summary>
+    /// as <c>long</c>, as C#'s implicit conversions choose. A constant is written as a <c>long</c> (<see cref="LongConstant"/>), so it narrows back where the other operand is an <c>int</c>.</summary>
     private EmitExpr Arithmetic(BinaryOp op, EmitExpr left, EmitExpr right)
     {
         if (IntOf(left) is { } l && IntOf(right) is { } r) return _b.Binary(op, l, r);
@@ -1086,7 +1080,7 @@ internal sealed partial class PlaceTree
         _ => null,
     };
 
-    /// <summary>A numeric item <paramref name="value"/> read as a position through its own profile (§2023:14.6.13.2 GR2), or by its digits: <c>PositionRenderer</c>'s item read.</summary>
+    /// <summary>A numeric item <paramref name="value"/> read as a position through its own profile (§2023:14.6.13.2 GR2), or by its digits.</summary>
     private EmitExpr PositionOfItem(EmitExpr value, DataItem item, PositionReadForm form)
     {
         if (form == PositionReadForm.Digits)
@@ -1100,9 +1094,9 @@ internal sealed partial class PlaceTree
         return _b.Call(read, null, value, Profile(item));
     }
 
-    /// <summary>The numeric profile of <paramref name="item"/> (the static <c>NumProfile</c> field the text names <c>_P_n</c>), passed by <c>in</c> reference as every runtime
+    /// <summary>The numeric profile of <paramref name="item"/> (the static <c>NumProfile</c> field named <c>_P_n</c>), passed by <c>in</c> reference as every runtime
     /// member that takes a profile declares it, named by the program class that declares it: the unit's own, or for a GLOBAL item of a containing program
-    /// (§2023:13.18.27.4 GR2) the container's, which the text reaches by C#'s lookup through the enclosing class (kb/Work PB6886). A profile no class of the unit's chain
+    /// (§2023:13.18.27.4 GR2) the container's, which the emitted C# reaches by lookup through the enclosing class (kb/Work PB6886). A profile no class of the unit's chain
     /// declares (an item outside the program's data) is refused (<see cref="UnbuiltPlaceException"/>).</summary>
     public EmitExpr Profile(DataItem item) => _b.AddressOf(ProfileField(item), EmitRefKind.In);
 

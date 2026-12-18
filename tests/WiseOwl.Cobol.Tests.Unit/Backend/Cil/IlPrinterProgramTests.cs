@@ -54,11 +54,11 @@ public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
         // the live table's pilot rows are Converted (kb/Work PB6939), so the explicit back end takes it today
         AdmissionResult today = Admission.Decide(module, AdmissionPolicy.Explicit);
         Assert.True(today.Admitted, string.Join("\n", today.Reasons));
-        // and with every family Unconverted it declines it by family, never by raw text
+        // and with every family Unconverted it declines it, naming a family in each reason
         EmitFamilyStatuses unconverted = EmitFamilies.All.Aggregate(EmitFamilyStatuses.Current, static (t, row) => t.With(row.Family, EmitFamilyStatus.Unconverted));
         AdmissionResult before = Admission.Decide(module, AdmissionPolicy.Explicit, unconverted);
         Assert.False(before.Admitted);
-        Assert.All(before.Reasons, r => Assert.Null(r.Site));
+        Assert.All(before.Reasons, r => Assert.True(r.Family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions, r.Text));
     }
 
     [Theory]

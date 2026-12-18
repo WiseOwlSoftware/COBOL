@@ -10,10 +10,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// <summary>
 /// ⛔ THE INPUT-OUTPUT STORE PRIMITIVES RETURN STATEMENT NODES (kb/Work PB6999). <c>SequentialIoEmitter.EmitImageInto</c> (a READ distributing the record it made available into the
 /// record area, §2023:14.9.30.4 GR13c) and <c>SequentialIoEmitter.EmitStoreFileStatus</c> (the I-O status stored into the FILE STATUS item, §2023:12.4.5.8.4 GR1) return the
-/// statement instead of writing it: <c>RecordAreaStore</c>'s nodes of the file input-output family wherever <c>PlaceTree</c> builds the place, and the text they always wrote, as
-/// one recorded run, for a place it does not (here a native numeric record, whose decode is <c>NumericRenderer.CarrierOfImage</c>'s). The sending half, the image a WRITE
-/// sends (<c>RecordAreaImage.Of</c>), is a node of the same family carried in the statement's text as a hole, and its text where the place has no tree. The Roslyn IL of every program of the
-/// oracle is unchanged by the conversion (the oracle's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
+/// statement instead of writing it: <c>RecordAreaStore</c>'s nodes of the file input-output family (a native numeric record's decode is <c>NumericRenderer.CarrierOfImage</c>'s).
+/// The sending half, the image a WRITE sends (<c>RecordAreaImage.Of</c>), is a node of the same family. These tests hold the printed statements.
 /// </summary>
 public sealed class RecordAreaStoreTests
 {
@@ -59,10 +57,10 @@ public sealed class RecordAreaStoreTests
                    STOP RUN.
         """;
 
-    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
+    private static (IReadOnlyList<EmitStmt> Recorded, string Printed) Lower()
     {
         var module = EmitTreeLoweringTests.Lowered(Source, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 
@@ -81,7 +79,6 @@ public sealed class RecordAreaStoreTests
         var stores = FileStores(EmitTreeLoweringTests.Lowered(Source, 2023));
         Assert.True(stores.Count == 15, string.Join("\n---\n", stores.Select(s => EmitTreeDump.Dump(s))));
         string dump = string.Join("\n", stores.Select(s => EmitTreeDump.Dump(s)));
-        Assert.DoesNotContain("UnconvertedStatements", dump, StringComparison.Ordinal);
     }
 
     /// <summary>The printed stores are the stores the rules state. The status is fitted to the item's two positions (§2023:12.4.5.8.3 SR2) and a group item takes it as its
@@ -106,13 +103,11 @@ public sealed class RecordAreaStoreTests
     }
 
     /// <summary>A native numeric record decodes its carrier from the record's bytes fitted to its own (§2023:14.9.30.4 GR13c) through the one crossing decode, a node
-    /// (<c>NumValue.CarrierOfImage</c>, kb/Work PB6894): no run of text stores into it.</summary>
+    /// (<c>NumValue.CarrierOfImage</c>, kb/Work PB6894).</summary>
     [Fact]
     public void ANativeNumericRecord_DecodesItsCarrier_AsANode()
     {
-        var (recorded, printed) = Lower();
-        var runs = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node is UnconvertedStatements).Select(o => (UnconvertedStatements)o.Node!).ToList();
-        Assert.DoesNotContain(runs, r => r.Recording.Any(op => op.Kind == RecordedKind.Line && op.Text!.StartsWith("RC = ", StringComparison.Ordinal)));
+        var (_, printed) = Lower();
         Assert.Contains("RC = CobolNum.StoreImage(CobolString.Store(", printed, StringComparison.Ordinal);
     }
 
@@ -161,9 +156,8 @@ public sealed class RecordAreaStoreTests
     public void TheImageAWriteSends_IsAFileInputOutputNode_WhereThePlaceBuilds()
     {
         var module = EmitTreeLoweringTests.Lowered(WriteSource, 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         // the WRITE is a call node (the input-output statements' family): no recorded text line holds a WriteShared, the image the call sends is the node printed below
-        Assert.DoesNotContain(recorded, o => o.Kind == RecordedKind.Line && o.Text!.Contains("WriteShared(", StringComparison.Ordinal));
         string printed = CSharpPrinter.Print(module);
         string[] expected =
         [

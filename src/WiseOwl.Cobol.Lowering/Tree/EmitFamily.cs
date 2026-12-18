@@ -14,12 +14,8 @@ public enum EmitFamily : ushort
 {
     /// <summary>No family: a node built outside every <see cref="EmitBuilder.Family"/> scope. The checker reports it.</summary>
     None = 0,
-    /// <summary>The migration hatch's text (<see cref="UnconvertedStatements"/>, <see cref="UnconvertedExpr"/> or <see cref="UnconvertedMembers"/>): no family decided it yet,
-    /// because a producer not converted yet still renders it. The family packages (PB6838 section 4.2 on) replace it with the family each producer belongs to.</summary>
-    Unconverted = 1,
-
-    /// <summary>The unit itself: one outermost program, its class, activation, dispatcher, host entry and registration.</summary>
-    ProgramShell,
+    /// <summary>The unit itself: one outermost program, its class, activation, dispatcher, host entry and registration. The families are numbered from 2.</summary>
+    ProgramShell = 2,
     /// <summary>Programs contained in another, and COMMON, INITIAL and RECURSIVE programs.</summary>
     ContainedAndAttributedPrograms,
     /// <summary>FUNCTION-ID units and program or function prototypes.</summary>

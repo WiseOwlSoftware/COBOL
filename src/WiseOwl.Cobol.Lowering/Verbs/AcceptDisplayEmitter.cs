@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>The ACCEPT / DISPLAY verb emitter (P7 Step 9c — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>; the DISPLAY half moved in from the orchestrator partial, making the Step-5
-/// filename honest). Every runtime-member fragment routes through <see cref="RuntimeApi"/>.</summary>
+/// filename honest). Every runtime member is a <c>RuntimeRefs</c> reference.</summary>
 internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move)
 {
     /// <summary>DISPLAY (ISO §2023:14.9.11): shows the sign-aware image (deSign defaults false — the operational sign is
@@ -36,12 +36,12 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // regardless, per the GroupImage doc's own law about window shapes).
         // A CELL-BACKED variable-length group view (an EXTERNAL record, an ADDRESS-OF-taken record)
         // is the exception: its view composes the same current-extent image from the cell, through the
-        // same dispatcher (PlaceRenderer.VarGroupCurrentImage).
+        // same dispatcher.
         // A strongly-typed group with a class pointer/object leaf: a legal identifier-1
         // (§2023:14.9.11.3 SR1 bars only an item OF class pointer/object; a strongly-typed group's class is its
         // type-name, §2023:8.5.2.1) whose GR1 device conversion is ours to define — CONFORMANCE.md A.1 item 56:
         // its STORAGE image, each such leaf as its 8 positions (a pointer's storage image an object's reserved placeholder, D-SLOT). The ONE-WAY
-        // transfer reader (OperandText.AsTransferString), so comparison and read-back keep refusing a
+        // transfer reader, so comparison and read-back keep refusing a
         // non-injective, non-invertible image; an intrinsic function's string argument asks the same reader. The
         // variable-length arm described above lives in that reader too, so DISPLAY and a function
         // argument cannot answer "what are this group's characters" differently.

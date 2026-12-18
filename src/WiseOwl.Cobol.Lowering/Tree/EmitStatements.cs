@@ -122,11 +122,3 @@ public sealed record LocalFunctionDecl(LocalFunction Function, ImmutableArray<Pa
 /// </summary>
 public sealed record StatementScope(StatementSpan Span, Block Body) : EmitStmt;
 
-/// <summary>
-/// ⛔ THE MIGRATION HATCH (kb/Work PB6838 decision 7): the text an unconverted producer renders as a statement (<see cref="EmitBuilder.TextStatement"/>), recorded as
-/// <see cref="RecordedOperation"/>s and replayed verbatim by the C# printer.
-/// The CIL back ends never admit it. Analyzer WOCA0006 refuses one in a Converted family's members; the type is deleted when no family is below Converted.
-/// </summary>
-/// <param name="Recording">The operations, in order.</param>
-/// <param name="Site">The member that made it, <c>file#member</c>.</param>
-public sealed record UnconvertedStatements(ImmutableArray<RecordedOperation> Recording, string Site) : EmitStmt;

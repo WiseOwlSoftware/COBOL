@@ -676,8 +676,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>A place that crosses the boundary as a bit / national group's ELEMENTARY value (see
     /// <see cref="CallArgumentNodes.BoundaryImage"/>). A redefinition view over one crosses the same way: its
     /// window's coding IS the elementary alphabet (<see cref="BitWindow"/> boolean positions, <see cref="NationalWindow"/>
-    /// national positions), so the view's value is exactly what <c>PlaceRenderer.SendingGroupValue</c> /
-    /// <c>PlaceRenderer.Write</c> read and store — excluding it sent a national group's 2m storage bytes against a
+    /// national positions), so the view's value is exactly what <c>PlaceTree.Read</c> /
+    /// <c>PlaceTree.Write</c> read and store — excluding it sent a national group's 2m storage bytes against a
     /// formal that counts m positions.</summary>
     private static bool IsAsIfGroupCrossing(Place p) => p.Item.IsAsIfElementary;
 

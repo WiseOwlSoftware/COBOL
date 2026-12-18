@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
 /// THE PLACES THAT ARE NO STORAGE PATH, AS NODES (kb/Work PB7251, kb/Work PB6878): the registers and engines a <see cref="Place"/> reads through a runtime call rather than
-/// through a field of the program class. <c>PlaceRenderer.Read</c>'s arms for them, member for member: a report's sum counter and PAGE-COUNTER (§2023:13.18.54.4 GR1,
+/// through a field of the program class. They are a report's sum counter and PAGE-COUNTER (§2023:13.18.54.4 GR1,
 /// §2023:8.4.3.15.4 GR1), a table's CAPACITY register (§2023:13.18.38.4 GR15), the X3.23-1985 DEBUG-ITEM register (VCR 7.17), EXCEPTION-OBJECT (§2023:8.4.3.6.4 GR1), a level-66
 /// alias (§2023:13.18.45.4 GR2), a pointer-class member's managed slot, and a BASED item's data-address pointer.
 /// </summary>
@@ -16,7 +16,7 @@ internal sealed partial class PlaceTree
 {
     private const string DebugItemField = "__dbgItem";
 
-    /// <summary>The value of a place that is a register or an engine's state, <c>PlaceRenderer.ReadText</c>'s arm for it; a place no arm states refuses.</summary>
+    /// <summary>The value of a place that is a register or an engine's state; a place no arm states refuses.</summary>
     private EmitExpr ReadRegister(Place p) => p switch
     {
         ReportSumCounterPlace s => ReportSum(s),
@@ -77,7 +77,7 @@ internal sealed partial class PlaceTree
             Value(Walk(slot.Cell, AccessDir.Sending)), Int32Of(v.Offset), SeedNodes.DefaultOf(_b, pic, pic.Carrier));
     }
 
-    /// <summary>The store of <paramref name="image"/> into a register or an engine's state, <c>PlaceRenderer.WriteText</c>'s arm for it: a report's sum counter's characters, which the engine
+    /// <summary>The store of <paramref name="image"/> into a register or an engine's state: a report's sum counter's characters, which the engine
     /// keeps as stored (§2023:13.18.54.4 GR12), PAGE-COUNTER's integer (§2023:8.4.3.15.3 SR1), and a DEBUG-ITEM register member, which lands in the program's <c>__dbgItem</c> (X3.23-1985 VCR 7.17). The CAPACITY register is set only by SET
     /// Format 14 (§2023:13.18.38.3 SR30-32) and EXCEPTION-OBJECT is never a receiver (§2023:8.4.3.6.3 SR1): both are binder-screened, so a store reaching one is a defect.</summary>
     private EmitStmt WriteRegister(Place p, EmitExpr image) => p switch
@@ -96,7 +96,7 @@ internal sealed partial class PlaceTree
         _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
     };
 
-    /// <summary>The <c>long</c> <c>CobolReport.SetPageCounter</c> takes, of a value of the register's integer carrier (<see cref="StoredType"/>): the text's <c>(long)(value)</c>.</summary>
+    /// <summary>The <c>long</c> <c>CobolReport.SetPageCounter</c> takes, of a value of the register's integer carrier (<see cref="StoredType"/>): <c>(long)(value)</c>.</summary>
     private EmitExpr PageCounterValue(EmitExpr value) => value.Type switch
     {
         PrimitiveType { Kind: Primitive.Int64 } => value,

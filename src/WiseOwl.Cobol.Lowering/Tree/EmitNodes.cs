@@ -35,7 +35,7 @@ public sealed record ModuleDecl(string Name, ImmutableArray<TypeDecl> Types, Imm
     public string? Namespace { get; init; }
 
     /// <summary>The namespaces and types the program's names are spelled against inside <see cref="Namespace"/> (C#: its <c>using</c> directives; a portable PDB's import scope), in
-    /// order. A runtime or base-library type a node names is a <see cref="RuntimeType"/>, which needs none; the text the unconverted emitters still write does.</summary>
+    /// order. A runtime or base-library type a node names is a <see cref="RuntimeType"/>, which needs none.</summary>
     public ImmutableArray<ImportDecl> Imports { get; init; } = [];
 }
 
@@ -100,8 +100,8 @@ public enum Visibility
     Protected,
 }
 
-/// <summary>A member of a type (<see cref="TypeDecl.Members"/>): a constant, a field, a constructor, a method, a property, an auto-implemented property, a nested type, or a run of members still written as text
-/// (<see cref="UnconvertedMembers"/>).</summary>
+/// <summary>A member of a type (<see cref="TypeDecl.Members"/>): a constant, a field, a constructor, a type initializer, a method, a property, an auto-implemented property or a
+/// nested type.</summary>
 [EmitNode]
 public abstract record EmitMember : EmitDecl
 {
@@ -143,15 +143,7 @@ public sealed record TypeDecl(
     public ImmutableArray<ConstructorDecl> Constructors => [.. Members.OfType<ConstructorDecl>()];
     /// <summary>The type initializers of <see cref="Members"/> (rule D24: at most one).</summary>
     public ImmutableArray<StaticConstructorDecl> StaticConstructors => [.. Members.OfType<StaticConstructorDecl>()];
-    /// <summary>Whether some of the type's members are still text (<see cref="UnconvertedMembers"/>), which the checker cannot see.</summary>
-    public bool HasUnconvertedMembers => Members.Any(m => m is UnconvertedMembers);
 }
-
-/// <summary>⛔ THE CLASS-BODY DOOR (kb/Work PB6882 decision 2, PB6902): a run of a type's members that emitters not converted yet still write as text, recorded where it
-/// stands among the type's members; only the C# printer prints it (it replays the recording), and <see cref="Admission"/> refuses the type, as it refuses every recording.
-/// The checker cannot see the members it holds, so it does not refute a reference into its type, or an interface member the type does not declare as a node (rules D17 and
-/// B1). <see cref="Site"/> names the emitter that recorded it.</summary>
-public sealed record UnconvertedMembers(ImmutableArray<RecordedOperation> Recording, string Site) : EmitMember;
 
 /// <summary>A constant (C# <c>const</c>; ECMA-335 II.22.15 a <c>static literal</c> field): its type is its value's. It has no storage, so no body names it
 /// through a <see cref="FieldRef"/>: a use of it is the <see cref="Constant"/> itself.</summary>

@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -526,7 +525,6 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void EditedLanding_IsTotalOverTheNumXCarriers_AndNamesItsLandingForm()
     {
-        using var table = EmitHole.Begin();
         foreach (var carrier in Enum.GetValues<NumXCarrier>())
         {
             var x = Operand(carrier switch { NumXCarrier.Scaled => "e", NumXCarrier.UnsignedWide => "u", NumXCarrier.Sdidi => "d", _ => "r" }, carrier is NumXCarrier.Scaled or NumXCarrier.UnsignedWide ? 2 : 0, carrier);

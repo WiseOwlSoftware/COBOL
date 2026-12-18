@@ -582,18 +582,6 @@ public sealed class EmitDeclarationRulesTests
     private static EmitModule GuardedSwitch(Func<EmitBuilder, EmitExpr> guard) =>
         Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(guard(b))], b.Block()), b.StringSection(["F"], b.Block())])));
 
-    /// <summary>B9 in a FRAGMENT (kb/Work PB6908): a null test of a module type the module does not declare (the program class, until P2 declares it) cannot be
-    /// proven a reference, since the type may be a record struct, which C# refuses to test against null (CS0037, the declared form <c>B9e</c>). The fragment checker refuses it.</summary>
-    [Fact]
-    public void ANullTestOfAnUndeclaredModuleType_InAFragment_IsRefused()
-    {
-        var b = new EmitBuilder();
-        using var scope = b.Family(EmitFamily.ProgramShell);
-        var findings = new List<EmitTreeFinding>();
-        EmitBodyChecker.ForFragment(new Dictionary<string, TypeDecl>(StringComparer.Ordinal), findings, "fragment", new HashSet<string>(StringComparer.Ordinal)).CheckFragment(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))));
-        Assert.Contains(findings, f => f.Message.Contains("B9: a null test of a value of type this:Prog.Rec, which no declaration of the module states a reference", StringComparison.Ordinal));
-    }
-
     /// <summary>A parameter array, <c>params</c> in C#.</summary>
     private static ParameterDecl ParamsOf(EmitBuilder b, string name, EmitType type, Constant? defaultValue = null) =>
         b.Stamp(new ParameterDecl(name, type, Nullability.Oblivious, defaultValue, IsParams: true));

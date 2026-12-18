@@ -88,8 +88,6 @@ internal static class EmitDeclarationChecker
         ["TypeDecl.BaseType"] = "D22",
         ["TypeDecl.Members"] = "D1 D5 D6 D7 D9 D17 D24 B1",
         ["TypeDecl.Attributes"] = "D15",
-        ["UnconvertedMembers.Recording"] = "D17 B1",
-        ["UnconvertedMembers.Site"] = "none: the emitter that recorded the members, named in a refusal; no printer spells it",
         ["ConstDecl.Name"] = "D3 D6",
         ["ConstDecl.Visibility"] = "none: a constant's type is a primitive (D13), which no member is less accessible than",
         ["ConstDecl.Value"] = "D13 B1",
@@ -168,8 +166,6 @@ internal static class EmitDeclarationChecker
         // the trivia every member carries: presentation for the C# printer alone
         ["TypeDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
         ["TypeDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
-        ["UnconvertedMembers.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
-        ["UnconvertedMembers.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
         ["ConstDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
         ["ConstDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
         ["FieldDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
@@ -273,7 +269,7 @@ internal static class EmitDeclarationChecker
                 return new(true, declared.Slot is MethodSlot.Virtual or MethodSlot.Override ? declared.Visibility : null);
             if (decl.Properties.FirstOrDefault(x => Matches(x.GetterName, [])) is { } property)
                 return new(true, property.Slot is MethodSlot.Virtual or MethodSlot.Override ? property.Visibility : null);
-            return new(!decl.HasUnconvertedMembers, null);
+            return new(true, null);   // the type declares every member as a node: it has none of this name to override
         }
         return new(true, method.DeclaringType is RuntimeType r ? RuntimeClassMembers.OverridableAccess(r.Type, method.Name, [.. method.ParameterTypes.Select(t => EmitTypeText.Format(t, TypeTextParts.Shape))]) : null);
     }
@@ -557,7 +553,7 @@ internal static class EmitDeclarationChecker
         private void Slots()
         {
             bool isClass = type.Kind is TypeDeclKind.Class or TypeDeclKind.SealedClass;
-            foreach (var member in type.Members.Where(m => m is not UnconvertedMembers))
+            foreach (var member in type.Members)
                 if (Access(member) == Visibility.Protected && !isClass) Report(member, qualified, $"D23: a member of the {type.Kind} {type.Name} is protected (CS0666)");
             foreach (var m in type.Methods.Where(m => m.Slot != MethodSlot.Abstract))
                 Slot(m, At(m.Name), m.Slot, m.Overridden, m.Name, [.. m.Parameters.Select(p => p.SignatureType)], m.Return, m.IsStatic, m.Visibility,
@@ -704,7 +700,7 @@ internal static class EmitDeclarationChecker
 
         /// <summary>D22 (kb/Work PB7251 wave C1): the base type is a class that can be derived from (a runtime class, or an open module class that does not derive from this
         /// type), only a class states one, and a class that lists a module interface implements each abstract member of it and of the interfaces it inherits with a public instance
-        /// method of its name and signature (the type's text members, which the checker cannot see, may implement them: <see cref="TypeDecl.HasUnconvertedMembers"/>).</summary>
+        /// method of its name and signature.</summary>
         private void Hierarchy()
         {
             if (type.BaseType is { } baseType)
@@ -727,7 +723,7 @@ internal static class EmitDeclarationChecker
                 }
                 else if (baseType is not RuntimeType) Report(type, qualified, $"D22: the base type {text} is no class");
             }
-            if (type.Kind == TypeDeclKind.Interface || type.HasUnconvertedMembers) return;
+            if (type.Kind == TypeDeclKind.Interface) return;
             var interfaces = new Dictionary<string, TypeDecl>(StringComparer.Ordinal);
             void Add(ModuleType face)
             {
@@ -741,7 +737,7 @@ internal static class EmitDeclarationChecker
             for (var up = type.BaseType; up is not null;)
             {
                 if (up is not ModuleType baseModule) return;   // a runtime class's public members (BASE's New, FactoryObject) may implement the interface's: unseen
-                if (!types.TryGetValue(baseModule.QualifiedName, out var baseDecl) || baseDecl.HasUnconvertedMembers) return;   // text, or a class of another assembly: unseen
+                if (!types.TryGetValue(baseModule.QualifiedName, out var baseDecl)) return;   // a class of another assembly: unseen
                 chain.Add(baseDecl);
                 up = baseDecl.BaseType;
                 if (chain.Count > types.Count) return;   // a cycle: D22 reports it
@@ -882,7 +878,6 @@ internal static class EmitDeclarationChecker
                     if (byDefault.ContainsKey(key + "|" + RuntimeInterfaceMembers.SignatureKey(member.Name, member.IsProperty ? [] : member.Parameters))) continue;
                     if (member.IsProperty && member.HasSetter) { Report(type, qualified, $"D17: {name} has a setter, which a get-only property cannot implement"); continue; }
                     if (Explicitly(key, member)) continue;
-                    if (type.HasUnconvertedMembers) continue;   // the door may implement it (kb/Work PB6902): text the checker cannot see, which Admission refuses
                     var implicitMethod = ImplicitMethod(member);
                     var implicitProperty = ImplicitProperty(member);
                     var visibility = implicitMethod?.Visibility ?? implicitProperty?.Visibility;

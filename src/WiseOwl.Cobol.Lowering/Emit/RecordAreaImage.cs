@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// §2023:13.18.38.4 GR8): the part the DEPENDING item's value at the start of the operation specifies.
 /// <see cref="Receiving"/> is the area the operation FILLS: the part so specified when the DEPENDING item lies outside the
 /// group (GR3a), the group's maximum length when it lies inside (GR3b - "If the group is a receiving item, the maximum length of
-/// the group will be used"), as <c>PlaceRenderer.WriteGroupImage</c> stores it. <see cref="Whole"/> is the area's whole storage,
+/// the group will be used"), as a group store stores it. <see cref="Whole"/> is the area's whole storage,
 /// for an operation whose length a rule of its own fixes (a READ ... INTO sender, §1985:VII.3.8.4 GR12).</summary>
 internal enum AreaUse { Sending, Receiving, Whole }
 
@@ -20,7 +20,7 @@ internal enum AreaUse { Sending, Receiving, Whole }
 /// medium image a DYNAMIC LENGTH STRUCTURE lays out, and the current record a READ / RETURN ... INTO sends. Its rules are the file
 /// section's (§2023:13.18.43.4 GR16, docs/CONFORMANCE.md D-FRA and D-DL3), read by the input-output, sort, messaging,
 /// communication and debug emitters; the operand character text a MOVE, a relation, STRING or INSPECT reads is
-/// <see cref="OperandText"/>'s, and the storage codec every image here is built from is <see cref="StorageImage"/>'s.</summary>
+/// the operand's, and the storage codec every image here is built from is <see cref="StorageImage"/>'s.</summary>
 internal static class RecordAreaImage
 {
     private static bool UsesWholeTable(this AreaUse use, OdoGroupPlace o) => use switch
@@ -34,7 +34,7 @@ internal static class RecordAreaImage
     /// READ / RETURN distributes back. It IS <see cref="StorageImage.Of"/>, because a file record
     /// is the record area's STORAGE: ISO §2023:14.9.30.4 GR14/GR15 state the short/long-record rules over "the number
     /// of BYTES in the record" and §2023:9.1.6 records the record size as a fixed file attribute in bytes. These sites
-    /// must not send <see cref="OperandText.AsString"/> — the OPERAND text — which agrees with storage for every leaf shape
+    /// must not send the operand's character image which agrees with storage for every leaf shape
     /// except the ones whose carrier is not their bytes: a NATIONAL record area would write one byte per position
     /// (`01 L-REC PIC N(5).` holding N"AB" would write `41 42` where D-N1's representation is
     /// `00 41 00 42`), and a USAGE BIT one would write its '0'/'1' carrier into a ceil(n/8)-byte record. A GROUP record

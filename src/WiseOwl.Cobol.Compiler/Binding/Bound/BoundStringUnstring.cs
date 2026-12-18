@@ -61,8 +61,8 @@ public sealed record BoundUnstringReceiver(
 public sealed record BoundUnstringStmt(
     // ⛔ DA4: an OPERAND, not a Place. §2023:14.9.48.2 writes the sender as identifier-1 and §2023:8.4.3.1.2 Format 1 makes a
     // function-identifier an identifier, so `UNSTRING FUNCTION UPPER-CASE(S) …` is conforming source. A function
-    // result has no Place, and the emitter never needed one: it already renders the sender through
-    // OperandText.AsString (THE one string-context renderer), it was merely wrapping the Place to get there.
+    // result has no Place, and the emitter needs none: it renders the sender through
+    // OperandCharacters.AsString (THE one string-context reader).
     BoundOperand Source, IReadOnlyList<BoundUnstringDelimiter> Delimiters, IReadOnlyList<BoundUnstringReceiver> Receivers,
     Place? Pointer, Place? Tallying,
     IReadOnlyList<BoundStatement>? OnOverflow, IReadOnlyList<BoundStatement>? NotOnOverflow) : BoundStatement

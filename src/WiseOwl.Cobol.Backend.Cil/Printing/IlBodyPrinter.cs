@@ -788,9 +788,6 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// is declared, nothing runs.</summary>
     public bool Visit(LocalFunctionDecl n) => true;
 
-    public bool Visit(UnconvertedStatements n) => throw new IlModelException(
-        $"raw C# text recorded by {n.Site} reached the IL printer: Admission.Decide refuses every recording, so the module was printed without being admitted");
-
     // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Push the value of <paramref name="expression"/> (nothing for a void call).</summary>
@@ -1579,9 +1576,6 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _il.Emit(IlOp.Newobj, _refs.DelegateConstructor(n.DelegateType));
         return default;
     }
-
-    public Unit Visit(UnconvertedExpr n) => throw new IlModelException(
-        $"raw C# text recorded by {n.Site} reached the IL printer: Admission.Decide refuses every recording, so the module was printed without being admitted");
 
     // ── places ───────────────────────────────────────────────────────────────────────────────────────────────────────
 

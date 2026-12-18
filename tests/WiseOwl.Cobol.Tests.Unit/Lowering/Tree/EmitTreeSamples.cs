@@ -39,53 +39,38 @@ internal static class EmitTreeSamples
 
     public static Constant K(EmitBuilder b, int value) => b.Constant(Int, value);
 
-    /// <summary>Every recorded operation of a lowered module, in the order the C# printer writes them: each unit's recording, then the runs of text in the types the unit
-    /// prints, member by member and into their nested types (a class-body door, <see cref="UnconvertedMembers"/>, kb/Work PB6902; a run of statements inside a declared
-    /// member's body, such as a paragraph's in its dispatcher section, kb/Work PB6906); each operation followed by the runs inside the node it records; with the type
-    /// whose code each stands in.</summary>
-    public static IEnumerable<(RecordedOperation Op, string? SelfType)> RecordedInOrder(EmitModule module)
+    /// <summary>The statements of every COBOL statement of a lowered module, in the order the C# printer writes them: each <see cref="StatementScope"/>'s own statements (a
+    /// nested scope stands for its own), each followed by the scoped statements nested in it; each unit's body, then the types the unit prints, member by member and into their
+    /// nested types; with the type whose code each stands in.</summary>
+    public static IEnumerable<(EmitStmt Node, string? SelfType)> ScopedInOrder(EmitModule module)
     {
         var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
         foreach (var unit in module.Units)
         {
-            // a unit that recorded nothing is the empty block
-            foreach (var op in unit.Body is UnconvertedStatements recorded ? Expanded(recorded.Recording) : RunsIn(unit.Body)) yield return (op, unit.SelfType);
+            foreach (var node in ScopedIn(unit.Body)) yield return (node, unit.SelfType);
             if (unit.Types.IsDefaultOrEmpty) continue;
             foreach (string name in unit.Types)
-                foreach (var op in RunsIn(types[name])) yield return (op, name);
+                foreach (var node in ScopedIn(types[name])) yield return (node, name);
         }
     }
 
-    /// <summary>The operations of <paramref name="recording"/>, each followed by the runs of text inside the node it records.</summary>
-    private static IEnumerable<RecordedOperation> Expanded(IEnumerable<RecordedOperation> recording) =>
-        recording.SelectMany(op => new[] { op }.Concat(op.Node is { } node ? RunsIn(node) : op.Member is { } member ? RunsIn(member) : []));
-
-    /// <summary>The operations of every run of text in <paramref name="node"/>, in the order of its positional state (the printer's order).</summary>
-    private static IEnumerable<RecordedOperation> RunsIn(object? node) => node switch
+    /// <summary>The scoped statements in <paramref name="node"/>, in the order of its positional state (the printer's order).</summary>
+    private static IEnumerable<EmitStmt> ScopedIn(object? node) => node switch
     {
-        UnconvertedMembers door => Expanded(door.Recording),
-        UnconvertedStatements run => Expanded(run.Recording),
-        UnconvertedExpr => [],
-        // a sentence's statements are scopes of nodes (StatementRun.CloseAsNodes): the operations the recording they replaced held, which the printer replays alike
-        StatementScope scope => Scoped(scope),
+        StatementScope scope => scope.Body.Statements.SelectMany(s => s is StatementScope inner ? ScopedIn(inner) : [s, .. ScopedIn(s)]),
         EmitNode n => n.GetType().GetConstructors().MaxBy(c => c.GetParameters().Length)!.GetParameters()   // its stored state: a record's positional properties
-            .SelectMany(p => RunsIn(n.GetType().GetProperty(p.Name!)!.GetValue(n))),
+            .SelectMany(p => ScopedIn(n.GetType().GetProperty(p.Name!)!.GetValue(n))),
         string => [],
-        System.Collections.IEnumerable items => items.Cast<object?>().SelectMany(RunsIn),
+        System.Collections.IEnumerable items => items.Cast<object?>().SelectMany(ScopedIn),
         _ => [],
     };
 
-    /// <summary>Every statement node of <paramref name="module"/>, wherever it stands: a member's body, a node nested in another, or a node a run of text records
-    /// (<see cref="RecordedKind.Statement"/>), each before the statements nested in it.</summary>
+    /// <summary>Every statement node of <paramref name="module"/>, wherever it stands: a member's body or a node nested in another, each before the statements nested in it.</summary>
     public static IEnumerable<EmitStmt> StatementsIn(EmitModule module) =>
         module.Units.SelectMany(u => StatementsOf(u.Body)).Concat(module.Declaration.Types.SelectMany(StatementsOf));
 
     private static IEnumerable<EmitStmt> StatementsOf(object? node) => node switch
     {
-        RecordedOperation op => op.Node is { } recorded ? StatementsOf(recorded) : op.Member is { } member ? StatementsOf(member) : [],
-        UnconvertedMembers door => door.Recording.SelectMany(op => StatementsOf(op)),
-        UnconvertedStatements run => [run, .. run.Recording.SelectMany(op => StatementsOf(op))],
-        UnconvertedExpr => [],
         EmitStmt s => [s, .. NestedIn(s)],
         EmitNode n => NestedIn(n),
         string => [],
@@ -97,12 +82,6 @@ internal static class EmitTreeSamples
     private static IEnumerable<EmitStmt> NestedIn(EmitNode n) =>
         n.GetType().GetConstructors().MaxBy(c => c.GetParameters().Length)!.GetParameters()
             .SelectMany(p => StatementsOf(n.GetType().GetProperty(p.Name!)!.GetValue(n)));
-
-    /// <summary>The recording a <see cref="StatementScope"/> stands for: its mapping's begin, each statement (a nested scope as its own recording), its end.</summary>
-    private static IEnumerable<RecordedOperation> Scoped(StatementScope scope) =>
-        [new RecordedOperation(RecordedKind.BeginStatement, Span: scope.Span),
-            .. scope.Body.Statements.SelectMany(s => s is StatementScope inner ? Scoped(inner) : Expanded([new RecordedOperation(RecordedKind.Statement, Node: s)])),
-            new RecordedOperation(RecordedKind.EndStatement)];
 
     /// <summary>A type declaration, empty lists by default.</summary>
     public static TypeDecl TypeOf(EmitBuilder b, string name, TypeDeclKind kind = TypeDeclKind.SealedClass, Visibility visibility = Visibility.Public,
@@ -183,9 +162,9 @@ internal static class EmitTreeSamples
     }
 
     /// <summary>The C# of <paramref name="module"/>'s declared types (a module <see cref="Wrap"/> builds names no unit, and the printer prints a type where a unit declares it):
-    /// one unit with no recording declares them all.</summary>
+    /// one unit with an empty body declares them all.</summary>
     public static string PrintDeclared(EmitModule module) =>
-        CSharpPrinter.Print(new EmitModule([new EmitUnit("types", new UnconvertedStatements([], "test") { Origin = EmitFamily.Unconverted }, null,
+        CSharpPrinter.Print(new EmitModule([new EmitUnit("types", new Block([]) { Origin = EmitFamily.ProgramShell }, null,
             [.. module.Declaration.Types.Select(t => t.Name)])], module.Declaration));
 
     /// <summary>The ids of the errors Roslyn reports for <paramref name="text"/>, printed C# of a module, compiled as a library against the runtime and the core library: how a

@@ -1,15 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE FIXED-POINT NUMERIC MOVE INTO A NATIVE CARRIER IS EMIT-TREE NODES (kb/Work PB6872). Each MOVE of the class is one recorded statement node of family
-/// <see cref="EmitFamily.Move"/>, with no hole and no text of its own, and prints as the receiver's store of a numeric sender (§2023:14.9.25.4 GR6d.2), aligned by
+/// ⛔ THE FIXED-POINT NUMERIC MOVE INTO A NATIVE CARRIER IS EMIT-TREE NODES (kb/Work PB6872). Each MOVE of the class is one statement node of family
+/// <see cref="EmitFamily.Move"/>, and prints as the receiver's store of a numeric sender (§2023:14.9.25.4 GR6d.2), aligned by
 /// decimal point (§2023:14.6.8.2 GR4): <c>CobolNum.Store</c> of the sender's unscaled value at its scale through the receiver's profile, narrowed to the receiver's
 /// carrier. Every
 /// numeric MOVE outside the class keeps the text it always had, so the same program shows both arms side by side. The Roslyn IL of every program of the oracle is
@@ -77,25 +76,21 @@ public sealed class NumericMoveTests
                    STOP RUN.
         """;
 
-    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
+    private static (IReadOnlyList<EmitStmt> Recorded, string Printed) Lower()
     {
         var module = EmitTreeLoweringTests.Lowered(Source, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The thirty-two MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text.</summary>
+    /// <summary>The thirty-two MOVEs of the class are statement nodes of the MOVE family.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
-        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
+        var nodes = recorded.Where(o => o.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
         Assert.Equal(32, nodes.Count);
-        Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
-        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
-        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
-        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+        Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Origin));
     }
 
     /// <summary>The printed statements are the receiver's store (§2023:14.9.25.4 GR6d.2; §2023:14.6.8.2 GR4): the sender's unscaled value widened to <c>Int128</c> (a literal
@@ -180,15 +175,14 @@ public sealed class NumericMoveTests
         """;
 
     /// <summary>A GLOBAL item of a containing program (§2023:13.18.27.4 GR2) is a receiver of the class: its profile is the container's field, named by the class that declares it
-    /// (kb/Work PB6886), so the contained program's MOVE into it is a MOVE statement node with no hole.</summary>
+    /// (kb/Work PB6886), so the contained program's MOVE into it is a MOVE statement node.</summary>
     [Fact]
     public void AMoveIntoAContainersGlobalItem_IsAMoveStatementNode()
     {
         var module = EmitTreeLoweringTests.Lowered(ContainedSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         var move = Assert.Single(moves);
-        Assert.True(move.Holes.IsDefaultOrEmpty);
         // the container's static profile, named by its class rooted at the module's namespace inside the contained one (a member of the nested type could hide the class's name, kb/Work PB6902)
         Assert.Contains($"GN = (long)(CobolNum.Store((Int128)(LN), 0, global::{module.Declaration.Namespace}._PRG_NMOUTER._P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
@@ -225,16 +219,15 @@ public sealed class NumericMoveTests
     /// <c>CobolEdit.DeEditFloat</c> with its DECIMAL-POINT IS COMMA and BLANK WHEN ZERO as constants) and a floating-point literal (§2023:8.3.3.3.3 GR5,
     /// <c>CobolDec.FromParsed</c> of its significand and power of ten, one past 18 digits parsed as an <c>Int128</c>). A fixed-point receiver stores it through
     /// <c>CobolNum.Store</c>'s decimal overload, a mask-edited one edits it landed at its scale with truncation (§2023:14.6.8.2 GR4), and a floating-point one takes it
-    /// whole through <c>CobolFloat.StoreChecked</c> (§2023:14.9.25.4 GR6d.4.a). Each is a Move statement node with no hole.</summary>
+    /// whole through <c>CobolFloat.StoreChecked</c> (§2023:14.9.25.4 GR6d.4.a). Each is a Move statement node.</summary>
     [Fact]
     public void ADecimalSender_IsItsExactValue_AsMoveStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(DecimalSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(7, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
             "A = (long)(CobolNum.Store(CobolEdit.DeEditFloat(FE, \"+9,99E+99\", true), _P_",
@@ -279,11 +272,10 @@ public sealed class NumericMoveTests
     public void AMaskEditedReceiver_IsAMoveStatementNode_WithItsEditingConfiguration()
     {
         var module = EmitTreeLoweringTests.Lowered(EditedSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(3, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         Assert.Contains("M = CobolEdit.Format((Int128)(A), 2, \"$.$$9,99\", false, '$', true, null, \"EUR \");", printed, StringComparison.Ordinal);
         Assert.Contains("Z = CobolEdit.Format((Int128)(0L), 0, \"ZZ9\", true);", printed, StringComparison.Ordinal);
         Assert.Contains("FE = CobolEdit.FormatFloatStore((Int128)(A), 2, \"+9,99E+99\", CobolRounding.Truncation, false, true);", printed, StringComparison.Ordinal);
@@ -342,11 +334,10 @@ public sealed class NumericMoveTests
     public void TheEditedForms_AreMoveStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(EditedFormsSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(19, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         const string Pe = """new CobolEdit.EditRule[] { new CobolEdit.EditRule('L', "(", " ", false, false), new CobolEdit.EditRule('F', ")", " ", false, false) }""";
         const string Fx = """new CobolEdit.EditRule[] { new CobolEdit.EditRule('T', ":", ":", true, false) }""";
         string[] expected =
@@ -401,11 +392,10 @@ public sealed class NumericMoveTests
     public void AFillIntoAnEditedReceiver_IsAMoveStatementNode()
     {
         var module = EmitTreeLoweringTests.Lowered(EditedFillSource, dialect: 2014);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(5, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
             """ME = CobolEdit.Format((Int128)(555555L), 2, "ZZZ9.99-");""",
@@ -447,16 +437,14 @@ public sealed class NumericMoveTests
     /// <summary>⛔ A fixed-point sender stored as its character image (a leaf under a group the program uses as a whole, §2023:14.9.25.4 GR4) is its image decoded through its
     /// own profile, the checked sending read §2023:14.6.13.2 GR2 asks of a MOVE (<c>CobolNum.ParseImageSending</c>, an unsigned 16-byte item's
     /// <c>ParseImageU128Sending</c>), and every receiver of the class takes it as it takes a native sender's value: the store, the edit and both floating-point
-    /// conversions are Move statement nodes with no hole (kb/Work PB6886).</summary>
+    /// conversions are Move statement nodes (kb/Work PB6886).</summary>
     [Fact]
     public void AnImageStoredSender_IsItsDecodedImage_AsMoveStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(ImageSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("ParseImage", StringComparison.Ordinal));
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         string[] expected =
         [
             "R1 = (long)(CobolNum.Store(CobolNum.ParseImageSending(G.N1, _P_",
@@ -494,16 +482,15 @@ public sealed class NumericMoveTests
 
     /// <summary>⛔ A fixed-point receiver stored as its character image (a leaf under a group the program uses as a whole, §2023:14.9.25.4 GR4) takes the store a native receiver
     /// of its picture takes (§2023:14.9.25.4 GR6b), narrowed to the same carrier and encoded through its own profile (<c>CobolNum.FormatImage</c>, a <c>long</c> through the
-    /// <c>Int128</c> overload, an <c>Int128</c> or <c>UInt128</c> its own), as a Move statement node with no hole (kb/Work PB6886).</summary>
+    /// <c>Int128</c> overload, an <c>Int128</c> or <c>UInt128</c> its own), as a Move statement node (kb/Work PB6886).</summary>
     [Fact]
     public void AnImageStoredReceiver_IsItsEncodedStore_AsMoveStatementNodes()
     {
         var module = EmitTreeLoweringTests.Lowered(ImageReceiverSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(5, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
             "G.N1 = CobolNum.FormatImage((Int128)((long)(CobolNum.Store((Int128)(A), 2, _P_",

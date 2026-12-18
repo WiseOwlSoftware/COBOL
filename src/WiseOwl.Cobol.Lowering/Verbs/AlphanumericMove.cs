@@ -17,9 +17,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for the runtime call, with no hole and no text of its own.
 /// <para><b>What it converts.</b> An elementary receiver of category alphanumeric or national that is not edited, a national group receiving as its as-if elementary item
 /// (§2023:13.18.29.4 GR2b), and a sender that is an elementary alphanumeric or national data item, a literal, an <c>ALL literal</c> or a figurative constant, each with the
-/// character image <see cref="OperandText.AsString"/> gives it. A reference-modified receiver takes the slice's own store (<see cref="TryBuildSlice"/>), and a DYNAMIC LENGTH
-/// or ANY LENGTH receiver its run-time width's (<see cref="TryBuildRunTimeWidth"/>). Every other MOVE (an ordinary group, a numeric or edited or boolean receiver, a decorated place, an overlapping store, a frozen identification, a place <see cref="PlaceTree"/> has no tree for) is refused here and keeps
-/// <see cref="MoveEmitter"/>'s text, so a refusal is the unconverted path and never another meaning.</para>
+/// character image of the operand. A reference-modified receiver takes the slice's own store (<see cref="TryBuildSlice"/>), and a DYNAMIC LENGTH
+/// or ANY LENGTH receiver its run-time width's (<see cref="TryBuildRunTimeWidth"/>). Every other MOVE (an ordinary group, a numeric or edited or boolean receiver, a decorated place, an overlapping store, a frozen identification, a place <see cref="PlaceTree"/> has no tree for) is refused here and
+/// <see cref="MoveEmitter"/> builds it, so a refusal means that and never another meaning.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1 identifies the sending operand before the receiving one; when both identify at run time the sending value is evaluated
 /// into a local first (<see cref="PlaceIdentification.SenderFirst"/>'s rule, stated here as a block of a local and a store), and otherwise the order is unobservable.</para>
 /// </summary>
@@ -143,10 +143,10 @@ internal static class AlphanumericMove
         && item.OperandPic is { Category: PicCategory.Alphanumeric or PicCategory.National, IsCharacterEdited: false };
 
     /// <summary>A literal, an <c>ALL literal</c>, a figurative constant, or an elementary alphanumeric or national item held in its own string field (its characters are its
-    /// read, <c>OperandText.FieldAsString</c>'s arm for both categories). A dynamic-length item "used as a sending operand … is treated as a fixed-length data item whose
+    /// read, for both categories). A dynamic-length item "used as a sending operand … is treated as a fixed-length data item whose
     /// length is the dynamic-length elementary item's current length" (§2023:8.5.1.10.4), the length of its string field, so it is fitted as a fixed one is. A
     /// reference-modified slice is "an elementary data item without the JUSTIFIED clause" (§2023:8.4.3.3.4 GR6) whose read is its characters, a numeric identifier-1's
-    /// bytes included (<c>OperandText.FieldAsString</c>'s slice arm).</summary>
+    /// bytes included.</summary>
     private static bool IsSender(BoundOperand sender) => sender switch
     {
         BoundStringLiteral or BoundNumericLiteral or BoundAllLiteral or BoundFigurative => true,
@@ -154,7 +154,7 @@ internal static class AlphanumericMove
         _ => false,
     };
 
-    /// <summary>An elementary alphanumeric or national item held in its own string field, whose read is its characters (<c>OperandText.FieldAsString</c>'s arm for both
+    /// <summary>An elementary alphanumeric or national item held in its own string field, whose read is its characters (for both
     /// categories): the sending field of this class, and the identifier whose content names a unit for <see cref="SetNodes"/>.</summary>
     internal static bool HoldsItsCharacters(Place p) =>
         p is MemberPlace or DynTablePlace

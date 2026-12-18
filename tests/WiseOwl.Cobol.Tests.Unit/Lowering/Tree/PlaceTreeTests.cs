@@ -3,7 +3,6 @@
 using Microsoft.CodeAnalysis;
 using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
@@ -42,7 +41,7 @@ public sealed class PlaceTreeTests
     }
 
     /// <summary>Only the members every emitter wrote without a type argument infer it (<c>CobolTable.At</c>, the omitted-formal guards); every other generic member of the same types
-    /// (<c>Fill</c>, <c>AllArgs</c>, <c>ArgConcat</c>) prints its <c>&lt;T&gt;</c>, as <c>RuntimeApi</c> writes it, or C# would infer another type or none (CS0411).</summary>
+    /// (<c>Fill</c>, <c>AllArgs</c>, <c>ArgConcat</c>) prints its <c>&lt;T&gt;</c>, or C# would infer another type or none (CS0411).</summary>
     [Fact]
     public void AGenericMemberOfCobolTable_ThatIsNotAnAccessor_PrintsItsTypeArgument()
     {
@@ -58,10 +57,10 @@ public sealed class PlaceTreeTests
         Assert.False(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.At_TArray_Occurrence_Occurrence_Int32_Int32, [dec])));
     }
 
-    /// <summary>Every carrier kind that names a type has one tree type, and the C# printer's spelling of it is the text spelling the unconverted emitters use: a kind added to one table and
-    /// not the other is red here, which is how the text twin is held until its last emitter is converted.</summary>
+    /// <summary>Every carrier kind that names a type has one tree type, and the C# printer's spelling of it is the carrier's key text (<see cref="Carrier.KeyText"/>): a kind added to
+    /// one table and not the other is red here.</summary>
     [Fact]
-    public void EveryCarrierKind_HasOneTreeType_ThatPrintsAsItsTextSpelling()
+    public void EveryCarrierKind_HasOneTreeType_ThatPrintsAsItsKeyText()
     {
         var carriers = new[]
         {
@@ -72,7 +71,7 @@ public sealed class PlaceTreeTests
         foreach (var carrier in carriers)
         {
             // An object reference is nullable in its declaration (§2023:13.18.63: its initial state is NULL); the type itself is the class.
-            Assert.Equal(carrier.EmitType().TrimEnd('?'), CSharpTypeText.Of(CarrierTypes.Of(carrier)));
+            Assert.Equal(carrier.KeyText.TrimEnd('?'), CSharpTypeText.Of(CarrierTypes.Of(carrier)));
         }
         Assert.Throws<InvalidOperationException>(() => CarrierTypes.Of(default));
     }
@@ -147,7 +146,7 @@ public sealed class PlaceTreeTests
 
     /// <summary>A reference-modified slice of an alphanumeric item reads as <c>CobolString.RefMod</c> of the item's characters at the leftmost position and length its
     /// modifier evaluates (§2023:8.4.3.3.4 GR5b, GR5c), an omitted length the runtime's "to the end" sentinel, and the REF-MOD-ZERO-LENGTH directive passed as written; a
-    /// store into one splices the characters into the item (<c>CobolString.SpliceInto</c>, <c>PlaceRenderer.Write</c>'s arm; <c>compare_oracle.py --conversion</c> holds the IL to the text's): a boolean slice converts them to boolean positions and
+    /// store into one splices the characters into the item (<c>CobolString.SpliceInto</c>): a boolean slice converts them to boolean positions and
     /// pads with boolean zero (§2023:14.6.8.6), and a fill repeats its seed over the slice (§2023:8.3.3.6.4 GR2).</summary>
     [Fact]
     public void ASliceReadsAsRefModOfItsItem_AndAStoreIntoOneIsTheTextsSplice()

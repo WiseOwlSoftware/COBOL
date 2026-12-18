@@ -181,7 +181,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         // member of a redefines class emitted `AsBits() => BV1 + BV2` over fields that do not exist — four
         // CS0103 on legal source. The two arms are reconciled by not emitting the dead type at all: its
         // AsImage()/AsBits() could only ever have been "", which is a FALSE contract for a group that occupies
-        // storage, and PlaceRenderer never calls them for a view (a RedefViewPlace's Read is its window).
+        // storage, and the place builder never calls them for a view (a RedefViewPlace's Read is its window).
         if (item.Class is { Tier: RedefinesTier.StringCanonical }) return;
         foreach (var child in item.Children) StructTypeDecls(child, members);   // nested types first (any order is fine)
         members.Add(StructDecl(item));

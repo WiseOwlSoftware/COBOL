@@ -600,17 +600,4 @@ public sealed class EmitTreeCheckerTests
         Assert.Equal(WiseOwl.Cobol.Tests.Shared.Gate.GateLegAudit.CheckEmitTreeSwitch, EmitTreeChecker.TestHostSwitch);
         Assert.True(EmitTreeChecker.CheckedOnEveryLowering);
     }
-
-    // ── the hatch ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-    [Fact]
-    public void TheMigrationHatch_IsPassedThroughUnchecked()
-    {
-        var module = new WiseOwl.Cobol.Lowering.EmitModule([new WiseOwl.Cobol.Lowering.EmitUnit("program X", new EmitBuilder().TextStatement("int a = 1;"))], new ModuleDecl("M", [], []) { Origin = EmitFamily.Unconverted });
-        Assert.Empty(Findings(module));
-        var unit = Assert.Single(module.Units);
-        var statements = Assert.IsType<UnconvertedStatements>(unit.Body);
-        Assert.Equal(EmitFamily.Unconverted, statements.Origin);
-        Assert.Equal("EmitTreeCheckerTests.cs#TheMigrationHatch_IsPassedThroughUnchecked", statements.Site);   // a path outside src/ names its file alone
-    }
 }
