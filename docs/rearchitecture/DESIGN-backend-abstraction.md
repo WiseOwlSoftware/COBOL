@@ -517,7 +517,8 @@ composes the C# printer and the IL emitter over the one emit tree:
 
 Every concrete bound statement type belongs to exactly one family (`EmitFamilies`); every family has a witness program
 that compiles under both writers, runs, and gives the C# back end's output (`CilWitnesses`); the frontier witnesses
-(`CilRefusalWitnesses`) each name the families a program waits on, and the test holds the refusal to exactly that set.
+(`CilRefusalWitnesses`) each name the families a program waits on, and the test holds the refusal to exactly that set;
+none waits on one today, so each compiles under both writers and runs as its C# image runs.
 The node set has no text node, so no family can write C# text (DESIGN-emit-tree.md section 9). Promoting a family to
 `auto` is: change its status to `Lowered` in `EmitFamilies.All` on the evidence of its witnesses.
 

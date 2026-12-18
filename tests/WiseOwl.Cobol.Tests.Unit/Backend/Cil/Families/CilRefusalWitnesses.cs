@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using static WiseOwl.Cobol.Lowering.Tree.EmitFamily;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
@@ -308,7 +307,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a class of the external repository", Repository) with { Repository = PublishedClass },
+            """), "a class of the external repository") with { Repository = PublishedClass },
         R("rdigits", 2023, Program("RDIGITS", "", ""), "--numeric-display digits") with { NumericDisplay = NumericDisplayForm.Digits },
     ];
 }
