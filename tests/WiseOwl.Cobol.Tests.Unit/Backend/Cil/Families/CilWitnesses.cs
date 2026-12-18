@@ -1802,6 +1802,203 @@ internal static class CilWitnesses
         Files = new Dictionary<string, string> { ["rptsource.txt"] = "AB    12.50\nCDEF   3.25-\n        9.25\n" },
     };
 
+    // ── Interface slots, base calls and by-ref receivers (the IL4 group) ───────
+
+    /// <summary>A default-implemented slot of the program ABI (<c>ICobolProgram.DescribeExternals</c>), which a unit with external items implements and the activation
+    /// boundary calls before the CALL transfers control. MAIN's external file XDM-F has LINAGE IS XDM-LN, an external data item; the CALLed XDMSUB's has LINAGE IS 10, no data
+    /// item at all, so the linage items are not "external data items" that "refer to the same corresponding storage in each runtime element" (§2023:14.8.4.2). Checking is
+    /// enabled in both elements, so EC-EXTERNAL-DATA-MISMATCH is set to exist and "the program call is not successful" (§2023:14.9.4.4 GR3): XDMSUB never runs, and the ON
+    /// EXCEPTION phrase displays the exception-name, 31 characters left-justified and space-filled (§2023:15.33.3 RV1): <c>SUB=[EC-EXTERNAL-DATA-MISMATCH      ]</c>, then
+    /// <c>DONE</c>.</summary>
+    public static readonly CilWitnessProgram ExternalDataMismatch = new("extmismatch", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. XDMMAIN.
+        >>TURN EC-EXTERNAL-DATA-MISMATCH CHECKING ON
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT XDM-F ASSIGN "xdm-data".
+        DATA DIVISION.
+        FILE SECTION.
+        FD XDM-F IS EXTERNAL
+            LINAGE IS XDM-LN LINES.
+        01 XDM-REC PIC X(10).
+        WORKING-STORAGE SECTION.
+        01 XDM-LN IS EXTERNAL PIC 9(2).
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            CALL "XDMSUB"
+                ON EXCEPTION
+                    DISPLAY "SUB=[" FUNCTION EXCEPTION-STATUS "]"
+                NOT ON EXCEPTION
+                    DISPLAY "NO-CONDITION"
+            END-CALL
+            DISPLAY "DONE"
+            STOP RUN.
+        END PROGRAM XDMMAIN.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. XDMSUB.
+        >>TURN EC-EXTERNAL-DATA-MISMATCH CHECKING ON
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT XDM-F ASSIGN "xdm-data".
+        DATA DIVISION.
+        FILE SECTION.
+        FD XDM-F IS EXTERNAL
+            LINAGE IS 10 LINES.
+        01 XDM-REC PIC X(10).
+        PROCEDURE DIVISION.
+        SUB-PARA.
+            DISPLAY "SUB-RAN"
+            GOBACK.
+        END PROGRAM XDMSUB.
+        """), "§2023:14.8.4.2, §2023:14.9.4.4 GR3, §2023:15.33.3 RV1", "SUB=[EC-EXTERNAL-DATA-MISMATCH      ]\nDONE\n");
+
+    /// <summary>A universal INVOKE that a class's dispatch hands to the class it inherits from (a base call). U references a WD object. WD declares TELL, not SHOW, so its
+    /// dispatch hands SHOW to WB's, which runs it: "it is the class of the actual object referenced at runtime that is used in resolving a method invocation" (§2023:9.3.6):
+    /// <c>WB-SHOW</c>. Neither WD nor WB declares FactoryObject, so the search reaches the standard class BASE, whose FactoryObject "returns a reference to the factory object
+    /// associated with that class" (§2023:16.2.2.2 GR1), WD's; that factory's New "returns a reference to the created object" (§2023:16.2.1.2 GR1), a WD object, whose TELL
+    /// runs: <c>WD-TELL</c>. STOP RUN, a normal termination.</summary>
+    public static readonly CilWitnessProgram OoUniversalBase = new("oouniversalbase", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. OOUNIV.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS WD.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 U USAGE OBJECT REFERENCE.
+        01 F USAGE OBJECT REFERENCE.
+        01 V USAGE OBJECT REFERENCE.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            INVOKE WD "NEW" RETURNING U.
+            INVOKE U "SHOW".
+            INVOKE U "FactoryObject" RETURNING F.
+            INVOKE F "NEW" RETURNING V.
+            INVOKE V "TELL".
+            STOP RUN.
+        END PROGRAM OOUNIV.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. WB INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. SHOW.
+        PROCEDURE DIVISION.
+            DISPLAY "WB-SHOW".
+        END METHOD SHOW.
+        END OBJECT.
+        END CLASS WB.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. WD INHERITS FROM WB.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS WB.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. TELL.
+        PROCEDURE DIVISION.
+            DISPLAY "WD-TELL".
+        END METHOD TELL.
+        END OBJECT.
+        END CLASS WD.
+        """), "§2023:9.3.6, §2023:16.2.2.2 GR1, §2023:16.2.1.2 GR1", "WB-SHOW\nWD-TELL\n");
+
+    /// <summary>A FINAL method and a property's methods, each a non-virtual member implementing its class's object interface (COBOL 2002). FB inherits FA's methods
+    /// (§2002:9.3.9: "The subclass has all the methods defined for the inherited class definition"), so INVOKE O "M1" runs FA's FINAL M1: <c>FA-M1</c>. N's PROPERTY clause
+    /// defines a get method and a set method (§2002:13.16.40.3 GR1, GR2): N OF O reads 4 (<c>N=4</c>), MOVE 7 TO N OF O sets it, and the next read gives <c>N=7</c>.</summary>
+    public static readonly CilWitnessProgram OoFinalAndProperty = new("oofinalproperty", 2002, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. OOFINAL.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS FB
+            PROPERTY N.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 O USAGE OBJECT REFERENCE FB.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            INVOKE FB "NEW" RETURNING O.
+            INVOKE O "M1".
+            DISPLAY "N=" N OF O.
+            MOVE 7 TO N OF O.
+            DISPLAY "N=" N OF O.
+            STOP RUN.
+        END PROGRAM OOFINAL.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. FA INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9 VALUE 4 PROPERTY.
+        PROCEDURE DIVISION.
+        METHOD-ID. M1 FINAL.
+        PROCEDURE DIVISION.
+            DISPLAY "FA-M1".
+        END METHOD M1.
+        END OBJECT.
+        END CLASS FA.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. FB INHERITS FROM FA.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS FA.
+        END CLASS FB.
+        """), "§2002:9.3.9, §2002:13.16.40.3 GR1, GR2", "FA-M1\nN=4\nN=7\n");
+
+    /// <summary>A strongly typed group holding a dynamic-length item, a pointer and a dynamic-capacity table, moved to another item of its type: the move recreates the
+    /// receiving table "with a copy of the sending table" (§2023:14.9.25.4 GR9a, §2023:14.6.9.2), so C's table has G's two occurrences, its dynamic-length TA "the current
+    /// content" hello (§2023:14.9.25.4 GR8), TN 05, and TT-P (2) the address of W; the later MOVE to G's first occurrence does not reach the copy:
+    /// <c>hello 05 2 abcd WWWW</c>.</summary>
+    public static readonly CilWitnessProgram DynamicTableGroupMove = new("dyntablemove", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. DTCOPY.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 TG IS TYPEDEF STRONG.
+           05 TA PIC X DYNAMIC LENGTH LIMIT IS 10.
+           05 TP USAGE POINTER.
+           05 TT OCCURS DYNAMIC CAPACITY IN TC FROM 1 TO 5.
+              10 TT-X PIC X(2).
+              10 TT-P USAGE POINTER.
+           05 TN PIC 9(2).
+        01 G TYPE TG.
+        01 C TYPE TG.
+        01 W PIC X(4) VALUE "WWWW".
+        01 B PIC X(4) BASED.
+        01 K PIC 9.
+        PROCEDURE DIVISION.
+            MOVE "hello" TO TA OF G
+            MOVE 5 TO TN OF G
+            MOVE "ab" TO TT-X OF G (1)
+            MOVE "cd" TO TT-X OF G (2)
+            SET TT-P OF G (2) TO ADDRESS OF W
+            MOVE G TO C
+            MOVE "zz" TO TT-X OF G (1)
+            MOVE TC OF C TO K
+            SET ADDRESS OF B TO TT-P OF C (2)
+            DISPLAY TA OF C " " TN OF C " " K " "
+                TT-X OF C (1) TT-X OF C (2) " " B
+            STOP RUN.
+        """), "§2023:14.9.25.4 GR8, GR9a, §2023:14.6.9.2", "hello 05 2 abcd WWWW\n");
+
     /// <summary>The accepted witnesses the IL emitter takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -1815,5 +2012,5 @@ internal static class CilWitnesses
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
          RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals,
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
-         OoForms];
+         OoForms, ExternalDataMismatch, OoUniversalBase, OoFinalAndProperty, DynamicTableGroupMove];
 }

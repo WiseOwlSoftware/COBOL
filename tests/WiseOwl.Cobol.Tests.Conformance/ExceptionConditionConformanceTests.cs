@@ -1947,8 +1947,10 @@ public sealed class ExceptionConditionConformanceTests
 
     // ── The zero-scaffolding invariant (SSOT §18.16 / deep-dive D9–D10) ──────────────────────────────────────
 
-    [Fact]   // An EC-free program's generated source carries NO exception machinery — no ExceptionState, no
-             // __EcDispatch, no Runtime.Exceptions using (checking OFF compiles to NOTHING, §2023:7.3.25.4 GR1).
+    [Fact]   // An EC-free program's compiled module carries NO exception machinery — no reference to ExceptionState, no
+             // __EcDispatch or __IoCheckEc member, no Runtime.Exceptions type but the INonfatalSelector every program's ABI
+             // (ICobolProgram) inherits (checking OFF compiles to NOTHING, §2023:7.3.25.4 GR1). The module is read, not the
+             // C# text, so the invariant holds of what every back end writes.
     public void ZeroScaffolding_EcFreeProgram_EmitsNoExceptionMachinery()
     {
         string dir = ScratchDirectory.Create("ec0");
@@ -1970,11 +1972,16 @@ public sealed class ExceptionConditionConformanceTests
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "prog.dll"), SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, string.Join("\n", r.Errors));
-            string generated = File.ReadAllText(Path.Combine(dir, "prog.g.cs"));
-            Assert.DoesNotContain("ExceptionState", generated);
-            Assert.DoesNotContain("__EcDispatch", generated);
-            Assert.DoesNotContain("__IoCheckEc", generated);
-            Assert.DoesNotContain("Runtime.Exceptions", generated);
+            using var pe = new System.Reflection.PortableExecutable.PEReader(File.OpenRead(Path.Combine(dir, "prog.dll")));
+            var md = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(pe);
+            string[] referenced = [.. md.TypeReferences.Select(h => md.GetTypeReference(h)).Select(t => md.GetString(t.Namespace) + "." + md.GetString(t.Name))];
+            string[] members = [.. md.MethodDefinitions.Select(h => md.GetString(md.GetMethodDefinition(h).Name)),
+                .. md.FieldDefinitions.Select(h => md.GetString(md.GetFieldDefinition(h).Name)),
+                .. md.MemberReferences.Select(h => md.GetString(md.GetMemberReference(h).Name))];
+            Assert.DoesNotContain(referenced, t => t.EndsWith(".ExceptionState", StringComparison.Ordinal));
+            Assert.DoesNotContain(members, m => m.Contains("__EcDispatch", StringComparison.Ordinal) || m.Contains("__IoCheckEc", StringComparison.Ordinal));
+            Assert.Equal(["WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector"],
+                referenced.Where(t => t.StartsWith("WiseOwl.Cobol.Runtime.Exceptions.", StringComparison.Ordinal)).Distinct());
         }
         finally { ScratchDirectory.Remove(dir); }
     }
