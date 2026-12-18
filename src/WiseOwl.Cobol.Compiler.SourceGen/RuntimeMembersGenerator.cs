@@ -192,30 +192,33 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             if (declaring is null) { errors.Add($"{where}: no referenced assembly defines the type of '{line}'"); continue; }
             if (typeLine)
             {
-                if (CatalogSignature.Normalize(CatalogSignature.Definition(declaring)) != CatalogSignature.Normalize(StripArguments(key))) { errors.Add($"{where}: '{key}' is not the canonical text of {declaring} ('{CatalogSignature.Definition(declaring)}')"); continue; }
+                if (CatalogSignature.Definition(declaring) != StripArguments(key)) { errors.Add($"{where}: '{key}' is not the canonical text of {declaring} ('{CatalogSignature.Definition(declaring)}')"); continue; }
                 types[CatalogSignature.Definition(declaring)] = declaring.OriginalDefinition;
                 continue;
             }
-            bool found = false;
+            // the member whose canonical text the line is: matched on the facts a reference states, then held to the one spelling
             string wanted = CatalogSignature.Normalize(key);
+            Member? match = null;
             foreach (ISymbol symbol in declaring.GetMembers())
             {
-                switch (symbol)
+                match = symbol switch
                 {
-                    case IMethodSymbol method when method.MethodKind is not (MethodKind.StaticConstructor or MethodKind.Destructor)
-                        && CatalogSignature.TryMethod(method) is { } methodText && CatalogSignature.Normalize(methodText) == wanted:
-                        members[methodText] = new(methodText, method.OriginalDefinition, null, declaring.OriginalDefinition);
-                        found = true;
-                        break;
-                    case IFieldSymbol field when CatalogSignature.TryField(field) is { } fieldText && CatalogSignature.Normalize(fieldText) == wanted:
-                        members[fieldText] = new(fieldText, null, field.OriginalDefinition, declaring.OriginalDefinition);
-                        found = true;
-                        break;
-                }
-                if (found) break;
+                    IMethodSymbol method when method.MethodKind is not (MethodKind.StaticConstructor or MethodKind.Destructor)
+                        && CatalogSignature.TryMethod(method) is { } methodText && CatalogSignature.Normalize(methodText) == wanted
+                        => new(methodText, method.OriginalDefinition, null, declaring.OriginalDefinition),
+                    IFieldSymbol field when CatalogSignature.TryField(field) is { } fieldText && CatalogSignature.Normalize(fieldText) == wanted
+                        => new(fieldText, null, field.OriginalDefinition, declaring.OriginalDefinition),
+                    _ => null,
+                };
+                if (match is not null) break;
             }
-            if (!found) errors.Add($"{where}: {declaring} has no member whose canonical text is '{key}' (as the drift test writes it: no value-type marker on the declaring type, no static or instance word on a field)");
-            else types[CatalogSignature.Definition(declaring)] = declaring.OriginalDefinition;
+            if (match is null) errors.Add($"{where}: {declaring} has no member whose canonical text is '{key}'");
+            else if (match.Signature != key) errors.Add($"{where}: '{key}' is not the canonical text of {declaring}'s member; write it '{match.Signature}' (one spelling a member)");
+            else
+            {
+                members[match.Signature] = match;
+                types[CatalogSignature.Definition(declaring)] = declaring.OriginalDefinition;
+            }
         }
     }
 

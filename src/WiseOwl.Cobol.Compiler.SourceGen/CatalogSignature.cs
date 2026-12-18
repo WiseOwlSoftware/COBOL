@@ -42,8 +42,8 @@ internal static class CatalogSignature
         return text.ToString();
     }
 
-    /// <summary>A key with the facts a member REFERENCE cannot state removed (the form the drift test's census prints and the
-    /// manifest accepts): the declaring type's value-type marker and the enclosing types' (<c>Ns.~Outer+Inner</c>), and a
+    /// <summary>A key with the facts a member REFERENCE cannot state removed (the form the drift test's census prints, and the
+    /// form the generator finds a manifest line's member by before it holds the line to the member's canonical text): the declaring type's value-type marker and the enclosing types' (<c>Ns.~Outer+Inner</c>), and a
     /// field's <c>static</c> or <c>instance</c> word. The drift test's <c>CanonicalSignatures.Normalize</c> is its twin.</summary>
     public static string Normalize(string key)
     {

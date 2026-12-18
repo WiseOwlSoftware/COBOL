@@ -267,14 +267,15 @@ internal static class EmitDeclarationChecker
         if (method.DeclaringType is ModuleType m)
         {
             if (!types.TryGetValue(m.QualifiedName, out var decl)) return new(false, null);
-            bool Matches(string name, IEnumerable<EmitType> parameters) => name == method.Name && parameters.Select(EmitTypeText.Format).SequenceEqual(method.ParameterTypes.Select(EmitTypeText.Format));
+            bool Matches(string name, IEnumerable<EmitType> parameters) => name == method.Name
+                && parameters.Select(t => EmitTypeText.Format(t, TypeTextParts.Dump)).SequenceEqual(method.ParameterTypes.Select(t => EmitTypeText.Format(t, TypeTextParts.Dump)));
             if (decl.Methods.FirstOrDefault(x => Matches(x.Name, x.Parameters.Select(p => p.SignatureType))) is { } declared)
                 return new(true, declared.Slot is MethodSlot.Virtual or MethodSlot.Override ? declared.Visibility : null);
             if (decl.Properties.FirstOrDefault(x => Matches(x.GetterName, [])) is { } property)
                 return new(true, property.Slot is MethodSlot.Virtual or MethodSlot.Override ? property.Visibility : null);
             return new(!decl.HasUnconvertedMembers, null);
         }
-        return new(true, method.DeclaringType is RuntimeType r ? RuntimeClassMembers.OverridableAccess(r.Type, method.Name, [.. method.ParameterTypes.Select(RuntimeInterfaceMembers.Shape)]) : null);
+        return new(true, method.DeclaringType is RuntimeType r ? RuntimeClassMembers.OverridableAccess(r.Type, method.Name, [.. method.ParameterTypes.Select(t => EmitTypeText.Format(t, TypeTextParts.Shape))]) : null);
     }
 
     /// <summary>What <see cref="OverridableAccess"/> knows of an overridden method: whether the checker can see its declaration, and its access when it may be overridden.</summary>
@@ -300,7 +301,7 @@ internal static class EmitDeclarationChecker
 
     /// <summary>A method's overload identity: name and parameter types, a by-reference parameter's as its <see cref="ParameterDecl.SignatureType"/> (C# overloads <c>M(long)</c> and
     /// <c>M(ref long)</c>, and the metadata signatures differ).</summary>
-    internal static string Signature(string name, IEnumerable<EmitType> parameterTypes) => $"{name}({string.Join(", ", parameterTypes.Select(EmitTypeText.Format))})";
+    internal static string Signature(string name, IEnumerable<EmitType> parameterTypes) => $"{name}({string.Join(", ", parameterTypes.Select(t => EmitTypeText.Format(t)))})";
 
     /// <summary>D3, D10, D11 and D12 over one parameter list (a method's or a lambda's): each name, type and annotation, distinct names, default types, defaults
     /// trailing, and a by-reference parameter's form; D15 over each parameter's attributes. A method's parameter types are also held to its accessibility (D14,
@@ -794,7 +795,7 @@ internal static class EmitDeclarationChecker
                     && a.Parameters.Zip(m.Parameters).All(p => EmitTypeText.Same(p.First.SignatureType, p.Second.SignatureType))))
                 Report(m, where, $"D16: {face.QualifiedName} declares no method {m.Name}({string.Join(", ", m.Parameters.Select(p => EmitTypeText.Format(p.SignatureType)))}) of {EmitTypeText.Format(m.Return)}");
             if (type.Methods.Count(o => o.ExplicitInterface is ModuleType e && e.QualifiedName == face.QualifiedName && o.Name == m.Name
-                    && o.Parameters.Select(p => EmitTypeText.Format(p.SignatureType)).SequenceEqual(m.Parameters.Select(p => EmitTypeText.Format(p.SignatureType)))) > 1)
+                    && o.Parameters.Select(p => EmitTypeText.Format(p.SignatureType, TypeTextParts.Dump)).SequenceEqual(m.Parameters.Select(p => EmitTypeText.Format(p.SignatureType, TypeTextParts.Dump)))) > 1)
                 Report(m, where, $"D16: {face.QualifiedName}.{m.Name} is implemented explicitly twice");
         }
 
@@ -818,7 +819,7 @@ internal static class EmitDeclarationChecker
                     if (RuntimeInterfaceMembers.DeclaredByKey(key) is { } inherited) closure[key] = inherited;
             }
 
-            static string Parameters(IEnumerable<EmitType> types) => string.Join(", ", types.Select(RuntimeInterfaceMembers.Shape));
+            static string Parameters(IEnumerable<EmitType> types) => string.Join(", ", types.Select(t => EmitTypeText.Format(t, TypeTextParts.Shape)));
             var explicits = new HashSet<string>(StringComparer.Ordinal);
             void Explicit(EmitNode node, RuntimeType via, string name, bool isProperty, ImmutableArray<EmitType> parameters, EmitType result, bool isStatic, Visibility visibility)
             {
@@ -832,8 +833,8 @@ internal static class EmitDeclarationChecker
                 }
                 string shape = $"{key}.{name}({Parameters(parameters)}){(isProperty ? " property" : "")}";
                 if (!explicits.Add(shape)) Report(node, where, $"D16: {shape} is implemented explicitly twice");
-                if (!members.Any(m => m.Name == name && m.IsProperty == isProperty && m.Parameters.SequenceEqual(parameters.Select(RuntimeInterfaceMembers.Shape)) && m.Type == RuntimeInterfaceMembers.Shape(result)))
-                    Report(node, where, $"D16: {key} declares no {(isProperty ? "property" : "method")} {name}({Parameters(parameters)}) of {RuntimeInterfaceMembers.Shape(result)}");
+                if (!members.Any(m => m.Name == name && m.IsProperty == isProperty && m.Parameters.SequenceEqual(parameters.Select(t => EmitTypeText.Format(t, TypeTextParts.Shape))) && m.Type == EmitTypeText.Format(result, TypeTextParts.Shape)))
+                    Report(node, where, $"D16: {key} declares no {(isProperty ? "property" : "method")} {name}({Parameters(parameters)}) of {EmitTypeText.Format(result, TypeTextParts.Shape)}");
             }
             foreach (var m in type.Methods.Where(m => m.ExplicitInterface is RuntimeType))
                 Explicit(m, (RuntimeType)m.ExplicitInterface!, m.Name, false, [.. m.Parameters.Select(p => p.SignatureType)], m.Return, m.IsStatic, m.Visibility);
@@ -844,8 +845,8 @@ internal static class EmitDeclarationChecker
 
             // what implements an interface member in the type ITSELF: an explicit implementation of it, or a public instance member of its name and signature (a non-public
             // one implements nothing, CS0737); a class's own implementation is the most specific one, before any default body an interface gives
-            bool Fits(MethodDecl m, InterfaceMember member) => m.Name == member.Name && m.Parameters.Select(x => RuntimeInterfaceMembers.Shape(x.SignatureType)).SequenceEqual(member.Parameters) && RuntimeInterfaceMembers.Shape(m.Return) == member.Type;
-            bool FitsProperty(PropertyDecl p, InterfaceMember member) => p.Name == member.Name && RuntimeInterfaceMembers.Shape(p.Type) == member.Type;
+            bool Fits(MethodDecl m, InterfaceMember member) => m.Name == member.Name && m.Parameters.Select(x => EmitTypeText.Format(x.SignatureType, TypeTextParts.Shape)).SequenceEqual(member.Parameters) && EmitTypeText.Format(m.Return, TypeTextParts.Shape) == member.Type;
+            bool FitsProperty(PropertyDecl p, InterfaceMember member) => p.Name == member.Name && EmitTypeText.Format(p.Type, TypeTextParts.Shape) == member.Type;
             bool Explicitly(string key, InterfaceMember member) => member.IsProperty
                 ? type.Properties.Any(p => p.ExplicitInterface is { } e && RuntimeInterfaceMembers.Key(e.Type) == key && FitsProperty(p, member))
                 : type.Methods.Any(m => m.ExplicitInterface is RuntimeType e && RuntimeInterfaceMembers.Key(e.Type) == key && Fits(m, member));

@@ -142,16 +142,10 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
         return method;
     }
 
-    /// <summary>What the delegate's <c>Invoke</c> returns: <c>void</c> for an <c>Action</c>, the last type argument of a <c>Func</c> or a <c>Converter</c> (the base library's delegates are the only
-    /// ones the tree names; a module declares none).</summary>
-    private static EmitType InvokeReturn(EmitType delegateType) => delegateType switch
-    {
-        RuntimeType { Type: { Namespace: "System", Name: "Action" } } => new PrimitiveType(Primitive.Void),
-        GenericInstance { Definition: RuntimeType { Type: { Namespace: "System" } r } } when r.Name.StartsWith("Action`", StringComparison.Ordinal) => new PrimitiveType(Primitive.Void),
-        GenericInstance { Definition: RuntimeType { Type: { Namespace: "System" } r }, Args: var args } when (r.Name.StartsWith("Func`", StringComparison.Ordinal) || r.Name.StartsWith("Converter`", StringComparison.Ordinal) || r.Name.StartsWith("Comparison`", StringComparison.Ordinal)) =>
-            r.Name.StartsWith("Comparison`", StringComparison.Ordinal) ? new PrimitiveType(Primitive.Int32) : args[^1],
-        _ => throw new IlModelException($"the IL printer knows no Invoke of the delegate type {EmitTypeText.Format(delegateType)}"),
-    };
+    /// <summary>What the delegate's <c>Invoke</c> returns, as its declaration states it (<see cref="RuntimeInterfaceMembers.DelegateSignature"/>, the one answer the checker's
+    /// B4 holds the lambda to).</summary>
+    private static EmitType InvokeReturn(EmitType delegateType) => RuntimeInterfaceMembers.DelegateSignature(delegateType)?.Return
+        ?? throw new IlModelException($"the lambda's delegate type {EmitTypeText.Format(delegateType)} is no runtime delegate (rule B4)");
 }
 
 /// <summary>A closure environment's class (<see cref="IlLambdaHost.DefineEnvironment"/>): its constructor, the field of each captured variable by <see cref="Local.Id"/>, the field
