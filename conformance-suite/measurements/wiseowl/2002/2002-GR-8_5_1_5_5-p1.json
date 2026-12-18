@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#_#-p#.cob(#,#): error COBOL#: 'N' references STRONG type 'N': a strongly-typed item shall be specified only with level-number # or be subordinate to a type declaration that includes the STRONG phrase (ISO §#:#.#.#.# SR#)", "cause": "unclassified"}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-#.cob(#,#): error COBOL#: The STOP statement shall be specified only as the last statement in any discreet block of code (ISO §#:#.#.#.# SR#); this one is followed by the imperative statement DISPLAY in the same sequence, which can never execute", "cause": "unclassified"}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-#.cob(#,#): error COBOL#: 'N' is used as a condition, but it is a literal, a figurative constant, a function reference or an arithmetic expression: a conditional expression is (ISO §#:#.#.#.#; §#:#.#.#)", "cause": "unclassified"}

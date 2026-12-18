@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#_#-T#_#.cob(#,#): error COBOL#: SET 'N' TO 'N': a UNIVERSAL object reference does not conform to a receiver described with object-class-name 'N' (ISO §#:#.#.#.# SR# — its closed list of senders is an object-class-name reference, an ACTIVE-CLASS reference, SELF and NULL)", "cause": "unclassified"}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-L#_#.cob(#,#): error COBOL#: data item 'N': the ANY LENGTH clause may not be specified in an OUTERMOST program — only in a function, a contained program, or a method (ISO §#:#.#.#.# SR# and its NOTE)", "cause": "unclassified"}

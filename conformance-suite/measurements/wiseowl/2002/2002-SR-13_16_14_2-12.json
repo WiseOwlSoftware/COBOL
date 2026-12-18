@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-#.cob(#,#): error COBOL#: RD 'N' entry 'N' (COLUMN WS-COL): the integer operand 'N' is not a defined constant-name — an integer-n position admits an integer literal or an integer constant-name (ISO §#:#.# #) / §#:#.#.# SR#)", "cause": "unclassified"}

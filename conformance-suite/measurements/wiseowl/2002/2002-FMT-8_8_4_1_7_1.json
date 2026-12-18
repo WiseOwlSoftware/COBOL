@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-FMT-#_#_#_#_#_#.cob(#,#): error COBOL#: CALL USING BY REFERENCE OMITTED: the OMITTED phrase belongs to the program-prototype CALL (ISO §#:#.#.#.# Format #), which the AS phrase selects — Format #'s USING prints `{ identifier-# } …` only", "cause": "unclassified"}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#_#-#.cob(#,#): error COBOL#: a program or function prototype follows another kind of source unit: within a compilation group, function-prototypes and program-prototypes shall precede all other types of source units (ISO §#:#.#.# SR#)", "cause": "unclassified"}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-#.cob(#,#): error COBOL#: 'N' is a reserved word in COBOL-# and cannot be the text-name of a COPY statement: a text-name is a system-name, and reserved words shall not be used as system-names (ISO §#:#.#.#.#.#)", "cause": "unclassified"}

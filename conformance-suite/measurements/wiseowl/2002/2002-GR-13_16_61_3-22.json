@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#-#.cob(#,#): error COBOL#: data item 'N': the THROUGH phrase belongs to the VALUE clause's condition-name / content-validation formats, which may be specified only on a level-# entry; this entry is level # (ISO §#:#.#.#.# SR#)", "cause": "unclassified"}

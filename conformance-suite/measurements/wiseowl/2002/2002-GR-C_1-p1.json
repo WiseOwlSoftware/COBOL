@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-C_#-p#.cob(#,#): error COBOL#: 'N' does not uniquely identify a data item — # declarations share the name and no qualification distinguishes them (ISO §#:#.#.#.# — qualification shall establish uniqueness).", "cause": "unclassified"}

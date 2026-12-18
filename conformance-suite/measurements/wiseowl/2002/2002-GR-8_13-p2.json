@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#-p#.cob(#,#): error COBOL#: 'N' is a formal parameter of this function and shall not be used as a receiving operand (ISO §#:#.#.# SR#); store into the RETURNING item or a WORKING-STORAGE copy", "cause": "unclassified"}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#-#.cob(#,#): error COBOL#: cannot parse construct near 'N'. The word 'N' is not expected here: a statement may begin at this position, and a statement begins with the first word of its statement name, which a user-defined word is not (ISO §#:#.#.#.#; the names are Table #'s, §#:#.#.#).", "cause": "unclassified"}

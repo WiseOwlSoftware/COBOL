@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#-#.cob(#,#): error COBOL#: VALIDATE identifier-# 'N' shall reference a data item of a class other than index, message-tag, object, or pointer (ISO §#:#.#.#.# SR#); 'N' is of class pointer", "cause": "unclassified"}

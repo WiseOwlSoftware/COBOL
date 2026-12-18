@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#_#_#-p#.cob(#,#): error COBOL#: 'N': the TYPEDEF clause follows PICTURE but shall immediately follow the entry-name clause (ISO §#:#.#.# SR#)", "cause": "unclassified"}

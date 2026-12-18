@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#-#.cob(#,#): error COBOL#: SET 'N' TO 'N' violates ISO §#:#.#.#.# SR#: \"If identifier-# references a data item of class index, arithmetic-expression-# shall not be specified\"", "cause": "unclassified"}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#-p#.cob(#,#): error COBOL#: 'N': a group item to which a TYPE entry is subordinate shall not contain a GROUP-USAGE, SIGN, or USAGE clause — 'N' does (ISO §#:#.#.#.# SR#)", "cause": "unclassified"}

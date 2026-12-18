@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#-#.cob(#,#): error COBOL#: method 'N': a method definition shall not contain a WORKING-STORAGE SECTION — it may appear only in a factory or instance definition (ISO §#:#.#.# SR#)", "cause": "unclassified"}

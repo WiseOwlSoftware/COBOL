@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-#.cob(#,#): error COBOL#: CLASS-ID 'N' USING: the parameter-name 'N' is not declared by a class-specifier or interface-specifier in the REPOSITORY paragraph of this class definition (ISO §#:#.#.# SR#)", "cause": "unclassified"}

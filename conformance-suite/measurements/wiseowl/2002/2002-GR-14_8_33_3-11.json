@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#-#.cob(#,#): error COBOL#: OPEN of file 'N' with SHARING WITH ALL OTHER requires the file to have a LOCK MODE clause (ISO §#:#.#.#.# SR#)", "cause": "unclassified"}
