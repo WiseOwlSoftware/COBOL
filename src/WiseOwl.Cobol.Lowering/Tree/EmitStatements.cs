@@ -14,10 +14,10 @@ public enum CommentPlacement
     OwnLine,
 }
 
-/// <summary>Trivia: documentation attached to a statement (most are spec citations). The C# printer prints it, the IL printer ignores it, and it never changes a node's meaning.</summary>
+/// <summary>Trivia: documentation attached to a statement (most are spec citations). The C# printer prints it, the IL emitter ignores it, and it never changes a node's meaning.</summary>
 public sealed record Comment(string Text, CommentPlacement Placement) : EmitNode;
 
-/// <summary>A statement. Control is structured: the IL printer lowers it privately.</summary>
+/// <summary>A statement. Control is structured: the IL emitter lowers it privately.</summary>
 [EmitNode]
 public abstract record EmitStmt : EmitNode
 {
@@ -46,7 +46,7 @@ public sealed record While(EmitExpr Condition, Block Body) : EmitStmt;
 /// <summary><c>for (T a = x, b = y; condition; step) body</c> (kb/Work PB6912 step 3: the published record's walk over a table's occurrences; kb/Work PB6894: the §2023:14.6.9.2
 /// element moves, whose bound is a second variable): <paramref name="Init"/> declares the loop's variables in order, one declaration of one type as C# states it, each in scope
 /// in the declarators after it, <paramref name="Condition"/>, <paramref name="Step"/> and <paramref name="Body"/> only; <paramref name="Step"/> runs after each pass of the body.
-/// An IL printer lowers it as C# does: the inits in order, a branch to the condition, the body, the step, and the condition's branch back to the body.</summary>
+/// An IL emitter lowers it as C# does: the inits in order, a branch to the condition, the body, the step, and the condition's branch back to the body.</summary>
 public sealed record For(ImmutableArray<LocalDecl> Init, EmitExpr Condition, EmitExpr Step, Block Body) : EmitStmt
 {
     /// <summary>The closure environment the loop's variables are captured in, when a lambda inside the loop reads one (ECMA-334 §12.21.6.2): a for's variables are one variable for
@@ -76,19 +76,19 @@ public abstract record SwitchCase : EmitNode;
 public sealed record ConstantCase(Constant Value) : SwitchCase;
 
 /// <summary><c>case var _ when guard:</c>: <paramref name="Guard"/>, a <c>bool</c> the case evaluates, holds; the value itself is tested by nothing (the USE file-name tier's
-/// key of an object's file, a field and not a constant). An IL printer may lower it as a test in an if-chain.</summary>
+/// key of an object's file, a field and not a constant). An IL emitter may lower it as a test in an if-chain.</summary>
 public sealed record GuardCase(EmitExpr Guard) : SwitchCase;
 
 /// <summary>One arm of a <see cref="StringSwitch"/>: its case labels, in order, and the body they reach. When its body completes control leaves the switch.</summary>
 public sealed record StringSwitchSection(ImmutableArray<SwitchCase> Cases, Block Body) : EmitNode;
 
-/// <summary>A jump on a string by ordinal equality and guards, tried in the order the cases are written, which the IL printer emits as an equality chain.</summary>
+/// <summary>A jump on a string by ordinal equality and guards, tried in the order the cases are written, which the IL emitter emits as an equality chain.</summary>
 public sealed record StringSwitch(EmitExpr Value, ImmutableArray<StringSwitchSection> Sections, Block? Default) : EmitStmt;
 
 /// <summary>A label.</summary>
 public sealed record Label(LabelRef Target) : EmitStmt;
 
-/// <summary>A jump to a label of an enclosing block of the same method body. One that leaves a <see cref="Try"/> is a <c>leave</c> to the IL printer.</summary>
+/// <summary>A jump to a label of an enclosing block of the same method body. One that leaves a <see cref="Try"/> is a <c>leave</c> to the IL emitter.</summary>
 public sealed record Goto(LabelRef Target) : EmitStmt;
 
 /// <summary><c>return</c>, with the value a non-void method returns.</summary>
@@ -111,7 +111,7 @@ public sealed record Try(Block Body, ImmutableArray<CatchClause> Catches, Block?
 /// whole block that declares it (a call may precede the declaration) and in no other. Its body reads and writes the enclosing body's locals declared before it (it captures
 /// them: an OO method's dispatcher and USE machinery reach the method's data so, and a local of the method's name shadows a member of the class, §2023:14.9.49.4 GR4a); a
 /// <see cref="ParamPlace"/> in it names one of <paramref name="Parameters"/>, never the enclosing method's. It is an instance function where the enclosing body has an instance.
-/// A call of it is a <see cref="LocalFunctionCall"/>. The C# printer prints it where it stands; the IL printer writes it as a method of the containing type, the
+/// A call of it is a <see cref="LocalFunctionCall"/>. The C# printer prints it where it stands; the IL emitter writes it as a method of the containing type, the
 /// locals it captures the fields of the body's frame, which it takes by reference (<see cref="LocalFunctionFrames"/>).
 /// </summary>
 public sealed record LocalFunctionDecl(LocalFunction Function, ImmutableArray<ParameterDecl> Parameters, Block Body) : EmitStmt;

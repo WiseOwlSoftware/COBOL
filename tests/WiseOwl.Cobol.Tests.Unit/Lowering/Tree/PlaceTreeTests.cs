@@ -76,7 +76,7 @@ public sealed class PlaceTreeTests
         Assert.Throws<InvalidOperationException>(() => CarrierTypes.Of(default));
     }
 
-    /// <summary>⛔ A REFERENCE TO THE STANDARD CLASS BASE IS THE RUNTIME'S TYPE, NEVER A TYPE OF THE MODULE (§2023:16.1): the module declares no BASE, so an IL printer could not
+    /// <summary>⛔ A REFERENCE TO THE STANDARD CLASS BASE IS THE RUNTIME'S TYPE, NEVER A TYPE OF THE MODULE (§2023:16.1): the module declares no BASE, so an IL emitter could not
     /// resolve a <see cref="ModuleType"/> of that name. A group's own class that shadows the name stays a module type, and so does every other class.</summary>
     [Fact]
     public void AReferenceToTheStandardClassBase_IsTheRuntimesType()

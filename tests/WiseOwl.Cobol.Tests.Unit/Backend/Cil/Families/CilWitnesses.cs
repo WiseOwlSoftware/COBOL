@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
 /// THE WITNESSES OF THE CIL BACK ENDS (kb/Work PB6834 P6, PB6939): the lead's probes, and one program per shape of the Converted families the
-/// IL printer prints (<see cref="Admitted"/>). Each expected output is COMPUTED FROM THE RULE ITS
+/// IL emitter emits (<see cref="Admitted"/>). Each expected output is COMPUTED FROM THE RULE ITS
 /// <see cref="CilWitnessProgram.Rule"/> cites, worked in the comment above it, never copied from a run; every citation
 /// was checked with <c>scripts/spec/cite.py --check</c>.
 /// <para>The decimal device form of a numeric item is the implementor-defined conversion of §2023:14.9.11.4 GR1, as
@@ -471,7 +471,7 @@ internal static class CilWitnesses
     /// next DISPLAY on that device continues the line, so standard error carries <c>e1e2</c> and one advance. Items with no
     /// VALUE clause: their initial value is undefined (§2023:A.2 item 19, which refers to §2023:13.18.63.4 GR4), so any value
     /// conforms; WiseOwl COBOL starts a numeric DISPLAY item at zero in every back end (the C# back end's field default and
-    /// the IL printer's, which prints the same initial value from the tree), and the equivalence test holds the three back ends equal:
+    /// the IL emitter's, which prints the same initial value from the tree), and the equivalence test holds the three back ends equal:
     /// Z PIC S9(3) is <c>+000</c>, U PIC 9(2) <c>00</c>.</summary>
     public static readonly CilWitnessProgram ErrorDeviceNoAdvancingAndNoValue = new("errnoadv", 2023, Fixed("""
         IDENTIFICATION DIVISION.
@@ -1710,7 +1710,7 @@ internal static class CilWitnesses
         """), "§2023:14.9.23.4 GR6, GR7, GR8, §2023:8.4.3.8.4 GR1",
         "A 00010\nN 00011\nU 00023\nSAVINGS\nSAVINGS\n");
 
-    /// <summary>A report (REPORT SECTION and the report writer statements) whose engine, groups, presence probe, compose methods and SUM registration the IL printers
+    /// <summary>A report (REPORT SECTION and the report writer statements) whose engine, groups, presence probe, compose methods and SUM registration the IL emitters
     /// build. INITIATE sets LINE-COUNTER to zero and PAGE-COUNTER to 1 (§2023:14.9.21.4 GR1). The report has no PAGE clause, so each group's first relative line is
     /// LINE-COUNTER + integer-2 (§2023:13.18.35.4 GR5c) and each later one LINE-COUNTER + integer-2 (GR7b), LINE-COUNTER then holding that line's number (GR1, GR6).
     /// With X = 5 the detail's second line is absent, as though omitted (§2023:13.18.41.4 GR2b), so LINE-COUNTER is 1; with X = 6 both lines print, 2 and 3; with X = 7
@@ -1802,7 +1802,7 @@ internal static class CilWitnesses
         Files = new Dictionary<string, string> { ["rptsource.txt"] = "AB    12.50\nCDEF   3.25-\n        9.25\n" },
     };
 
-    /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
+    /// <summary>The accepted witnesses the IL emitter takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
 

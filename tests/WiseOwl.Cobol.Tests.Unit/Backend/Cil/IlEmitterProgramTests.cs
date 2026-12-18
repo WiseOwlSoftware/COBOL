@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection.Metadata;
-using WiseOwl.Cobol.Backend.Cil.Printing;
+using WiseOwl.Cobol.Backend.Cil.Emission;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering;
@@ -14,10 +14,10 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 /// <summary>
 /// ⛔ A COBOL PROGRAM'S EMIT TREE, PRINTED AS IL: a program of the pilot's constructs (elementary DISPLAY data, MOVE, DISPLAY, STOP RUN) lowers
 /// to a module of nodes only, which <see cref="Admission"/> admits because the pilot's families are Converted (kb/Work PB6939), and
-/// <see cref="IlPrinter"/> prints for each IL writer: the image verifies, runs, and writes what the Roslyn image of the same program writes. The DISPLAY after STOP RUN is
+/// <see cref="IlEmitter"/> prints for each IL writer: the image verifies, runs, and writes what the Roslyn image of the same program writes. The DISPLAY after STOP RUN is
 /// no IL (C# compiles no unreachable statement).
 /// </summary>
-public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
+public sealed class IlEmitterProgramTests : WiseOwlCobolTestBase
 {
     private const string Source = """
                IDENTIFICATION DIVISION.
@@ -66,7 +66,7 @@ public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
         Directory.CreateDirectory(dir);
         string dll = Path.Combine(dir, "PILOT.dll");
         EmitModule module = EmitTreeLoweringTests.Lowered(Source, 2023);
-        Emitted emitted = Emitted.Write(Writers.Of(writer), IlPrinter.Print(module, new BackendOptions(dll, "PILOT", EditionInfo.Of(2023), EmitPdb: false)));
+        Emitted emitted = Emitted.Write(Writers.Of(writer), IlEmitter.Emit(module, new BackendOptions(dll, "PILOT", EditionInfo.Of(2023), EmitPdb: false)));
         Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
         Assert.DoesNotContain("NOT REACHED", emitted.View, StringComparison.Ordinal);
         File.WriteAllBytes(dll, emitted.Pe);
@@ -87,7 +87,7 @@ public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
         string dir = Path.Combine(TempDir, writer + "-pdb");
         Directory.CreateDirectory(dir);
         EmitModule module = EmitTreeLoweringTests.Lowered(Source, 2023);
-        Emitted emitted = Emitted.Write(Writers.Of(writer), IlPrinter.Print(module, new BackendOptions(Path.Combine(dir, "PILOT.dll"), "PILOT", EditionInfo.Of(2023), EmitPdb: true)));
+        Emitted emitted = Emitted.Write(Writers.Of(writer), IlEmitter.Emit(module, new BackendOptions(Path.Combine(dir, "PILOT.dll"), "PILOT", EditionInfo.Of(2023), EmitPdb: true)));
         Assert.NotEmpty(emitted.Pdb);
         using var provider = MetadataReaderProvider.FromPortablePdbStream(new MemoryStream(emitted.Pdb));
         MetadataReader md = provider.GetMetadataReader();

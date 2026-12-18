@@ -50,7 +50,7 @@ internal static class IlVerifier
     /// <item><see cref="UnpinIdiom"/>: <c>ldc.i4 0; conv.u; stloc</c> into a pinned by-ref local, how a <c>fixed</c> ends.</item>
     /// <item><see cref="InlineArrayHelper"/>: a finding inside the C# compiler's own <c>&lt;PrivateImplementationDetails&gt;::InlineArray*</c> helpers, which it synthesizes for a
     /// span collection expression of computed elements (an <c>InlineArrayN&lt;T&gt;</c> on the stack read through <c>Unsafe.As</c> and <c>MemoryMarshal.CreateReadOnlySpan</c>, which
-    /// ECMA-335 III.1.8 cannot verify). The CIL back ends build such a span from an array (<c>IlBodyPrinter.Visit(SpanInit)</c>) and synthesize no helper.</item>
+    /// ECMA-335 III.1.8 cannot verify). The CIL back ends build such a span from an array (<c>IlBodyEmitter.Visit(SpanInit)</c>) and synthesize no helper.</item>
     /// </list></summary>
     public const string AddressOfInitOnly = "address-of-initonly", UnpinIdiom = "unpin-idiom", InlineArrayHelper = "inline-array-helper";
 

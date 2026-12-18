@@ -21,7 +21,7 @@ public sealed record EmitModule(IReadOnlyList<EmitUnit> Units, ModuleDecl Declar
 /// <summary>One emitted unit of an <see cref="EmitModule"/>.</summary>
 /// <param name="Name">What the unit is, for a reader of a recording or a refusal: <c>interface X</c>, <c>class X</c>, <c>skeleton X</c>, <c>program X</c>,
 /// <c>host entries</c>, <c>module trailer</c>, <c>group atoms</c> (a fragment a test prints alone names its own).</param>
-/// <param name="Body">The code the unit leaves at the module's top level: the empty block of a unit that only declares its <paramref name="Types"/>, the one body the IL printer prints (a fragment a test prints alone may hold the statements it prints).</param>
+/// <param name="Body">The code the unit leaves at the module's top level: the empty block of a unit that only declares its <paramref name="Types"/>, the one body the IL emitter emits (a fragment a test prints alone may hold the statements it prints).</param>
 /// <param name="SelfType">The qualified name of the type whose body the unit's code stands in, or null for a unit that stands in none (the module header and trailer): the context a
 /// converted node's C# is spelled in, where a static field of that type is its bare name. The program class's units name it until the program shell converts and the declarations
 /// state the context themselves (PB6838 P2).</param>

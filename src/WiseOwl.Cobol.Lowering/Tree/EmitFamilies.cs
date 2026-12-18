@@ -151,7 +151,7 @@ public sealed class EmitFamilyStatuses
         family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions ? _status[(int)family - (int)EmitFamily.ProgramShell]
         : throw new ArgumentOutOfRangeException(nameof(family), family, "no construct family has this value");
 
-    /// <summary>Whether any family is <see cref="EmitFamilyStatus.Lowered"/>: false means <c>auto</c> is the C# back end exactly (the plan's F9), and no IL printer is ever constructed.</summary>
+    /// <summary>Whether any family is <see cref="EmitFamilyStatus.Lowered"/>: false means <c>auto</c> is the C# back end exactly (the plan's F9), and no IL emitter is ever constructed.</summary>
     public bool AnyLowered => _status.Contains(EmitFamilyStatus.Lowered);
 
     /// <summary>These statuses with <paramref name="family"/> at <paramref name="status"/>.</summary>

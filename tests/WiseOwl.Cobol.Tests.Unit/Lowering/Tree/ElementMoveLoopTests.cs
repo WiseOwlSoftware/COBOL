@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// ⛔ THE §2023:14.6.9.2 ELEMENT MOVES AFTER A GR9 GROUP MOVE ARE A <see cref="For"/> NODE OF FAMILY MOVE (kb/Work PB6894). "Correspondingly numbered elements are moved
 /// according to the rules of the MOVE statement" up to the smaller of the two tables' current occurrence counts: one loop whose declaration states the variable and its
 /// bound, <c>for (long v = 1, vn = Math.Min(sending, receiving); v &lt;= vn; …)</c>. A <see cref="For"/> therefore states several declarators of one type, which the checker
-/// holds and both printers print (the IL printer's half is <c>IlPrinterTests</c>' <c>Sum</c>). The Roslyn IL of every program of the oracle is unchanged by the conversion.
+/// holds and both printers print (the IL emitter's half is <c>IlEmitterTests</c>' <c>Sum</c>). The Roslyn IL of every program of the oracle is unchanged by the conversion.
 /// </summary>
 public sealed class ElementMoveLoopTests
 {

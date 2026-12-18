@@ -6,11 +6,11 @@ using WiseOwl.Cobol.Backend.Cil.Catalog;
 using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Lowering.Tree;
 
-namespace WiseOwl.Cobol.Backend.Cil.Printing;
+namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
 /// ⛔ THE MEMBERS C# SYNTHESIZES FOR A RECORD STRUCT (C# 10 record structs, the "Members of a record struct" rules; the Roslyn image of a published COBOL record is the
-/// reference): a <see cref="TypeDeclKind.RecordStruct"/> states only its own members, and the IL printer adds what the C# compiler adds, with Roslyn's names, flags,
+/// reference): a <see cref="TypeDeclKind.RecordStruct"/> states only its own members, and the IL emitter adds what the C# compiler adds, with Roslyn's names, flags,
 /// attributes and bodies, so a host sees the same type whichever back end wrote it.
 /// <list type="bullet">
 /// <item><c>IEquatable&lt;T&gt;</c>, implemented by <c>bool Equals(T other)</c>: each instance field, in declaration order, compared by
@@ -46,7 +46,7 @@ internal sealed class IlRecordStructMembers(IlReferences refs, TypeDecl type, Il
         if (type.Kind != TypeDeclKind.RecordStruct) throw new IlModelException($"{type.Name} is a {type.Kind}, not a record struct");
         foreach (IlMethodDef declared in def.Methods)
             if (Synthesized.Contains(declared.Name))
-                throw new IlModelException($"the record struct {type.Name} declares {declared.Name}, which the IL printer synthesizes; a record struct that declares one is no shape the lowering makes");
+                throw new IlModelException($"the record struct {type.Name} declares {declared.Name}, which the IL emitter synthesizes; a record struct that declares one is no shape the lowering makes");
         new IlRecordStructMembers(refs, type, def).Define();
     }
 

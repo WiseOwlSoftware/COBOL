@@ -8,13 +8,13 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// <summary>Which printer the decision is for (kb/Work PB6855, the plan's section 3).</summary>
 public enum AdmissionPolicy
 {
-    /// <summary><c>auto</c>: the IL printer takes a module whose every node is of a <see cref="EmitFamilyStatus.Lowered"/> family. The walk stops at the first decline.</summary>
+    /// <summary><c>auto</c>: the IL emitter takes a module whose every node is of a <see cref="EmitFamilyStatus.Lowered"/> family. The walk stops at the first decline.</summary>
     Auto,
-    /// <summary>An explicit <c>--backend cecil</c> or <c>srm</c>: the IL printer takes a node of every family, and every decline is reported.</summary>
+    /// <summary>An explicit <c>--backend cecil</c> or <c>srm</c>: the IL emitter takes a node of every family, and every decline is reported.</summary>
     Explicit,
 }
 
-/// <summary>One reason the IL printer does not take a module.</summary>
+/// <summary>One reason the IL emitter does not take a module.</summary>
 /// <param name="Family">The family that built the node (<see cref="EmitNode.Origin"/>).</param>
 /// <param name="Span">The COBOL statement the node lies in, or null outside every <see cref="StatementScope"/>.</param>
 /// <param name="Text">The reason, in a few words naming the family.</param>
@@ -25,13 +25,13 @@ public sealed record AdmissionReason(EmitFamily Family, StatementSpan? Span, str
 }
 
 /// <summary>The verdict of <see cref="Admission.Decide"/>.</summary>
-/// <param name="Admitted">True when the IL printer takes the module.</param>
+/// <param name="Admitted">True when the IL emitter takes the module.</param>
 /// <param name="Reasons">Why not: empty when admitted; one reason under <see cref="AdmissionPolicy.Auto"/>, every distinct one under <see cref="AdmissionPolicy.Explicit"/>.</param>
 public sealed record AdmissionResult(bool Admitted, ImmutableArray<AdmissionReason> Reasons);
 
 /// <summary>
-/// ⛔ THE ONE ADMISSION PREDICATE (kb/Work PB6838 plan section 3, PB6855): whether the IL printer takes an <see cref="EmitModule"/>. It walks the tree that would be
-/// printed, so the decision cannot disagree with the program: there is no pre-scan of the bound tree and the IL printer has no refusal logic of its own.
+/// ⛔ THE ONE ADMISSION PREDICATE (kb/Work PB6838 plan section 3, PB6855): whether the IL emitter takes an <see cref="EmitModule"/>. It walks the tree that would be
+/// printed, so the decision cannot disagree with the program: there is no pre-scan of the bound tree and the IL emitter has no refusal logic of its own.
 /// <list type="number">
 /// <item>Under <see cref="AdmissionPolicy.Auto"/>, a node whose <see cref="EmitNode.Origin"/> family is not <see cref="EmitFamilyStatus.Lowered"/> declines it. A shape lowered by
 /// another family's code carries that family's origin, so the cross-family decision is recorded by the code that made it.</item>
@@ -41,7 +41,7 @@ public sealed record AdmissionResult(bool Admitted, ImmutableArray<AdmissionReas
 /// </summary>
 public static class Admission
 {
-    /// <summary>Decide whether the IL printer takes <paramref name="module"/>, reading family statuses from <paramref name="statuses"/> (<see cref="EmitFamilyStatuses.Current"/> when null).
+    /// <summary>Decide whether the IL emitter takes <paramref name="module"/>, reading family statuses from <paramref name="statuses"/> (<see cref="EmitFamilyStatuses.Current"/> when null).
     /// Every node of the tree is judged where <see cref="EmitAttribution.Walk"/> attributes it: the units first, then the module's own declaration.</summary>
     public static AdmissionResult Decide(EmitModule module, AdmissionPolicy policy, EmitFamilyStatuses? statuses = null)
     {
@@ -63,10 +63,10 @@ public static class Admission
         }, (type, span) =>
         {
             // A node that names a class or interface the module does not declare (EmitModule.OoTypes: one imported from the external repository, which another assembly declares,
-            // or an expansion written apart) names a type the tree states nothing more of: the IL printer references no type of another assembly until plan r2 P3 names it by
+            // or an expansion written apart) names a type the tree states nothing more of: the IL emitter references no type of another assembly until plan r2 P3 names it by
             // its assembly, so the program waits on the repository, whatever family the node naming it is of.
             if (!Done() && ooTypes.Contains(type.QualifiedName))
-                Decline(EmitFamily.Repository, span, $"{TitleOf(EmitFamily.Repository)} names the class {type.QualifiedName}, which another assembly declares and the IL printer does not reference yet");
+                Decline(EmitFamily.Repository, span, $"{TitleOf(EmitFamily.Repository)} names the class {type.QualifiedName}, which another assembly declares and the IL emitter does not reference yet");
         });
         return new AdmissionResult(reasons.Count == 0, [.. reasons]);
 

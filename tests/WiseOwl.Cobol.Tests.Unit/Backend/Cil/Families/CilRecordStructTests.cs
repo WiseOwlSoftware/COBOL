@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// ⛔ A PUBLISHED RECORD BEHAVES AS A RECORD STRUCT WHICHEVER BACK END WROTE IT (the IL printer's <c>IlRecordStructMembers</c>; C# 10 record structs, "Members of a record
+/// ⛔ A PUBLISHED RECORD BEHAVES AS A RECORD STRUCT WHICHEVER BACK END WROTE IT (the IL emitter's <c>IlRecordStructMembers</c>; C# 10 record structs, "Members of a record
 /// struct"). The host entry of <see cref="CilWitnesses.PublishedGroup"/> publishes G as <c>G_Record</c>, whose members A (PIC 9) and B (PIC X(2)) are auto-properties. Read from
 /// the image <c>1AB</c>, the record prints as C# prints a record struct, <c>G_Record { A = 1, B = AB }</c>; two records read from the same image are equal by <c>Equals</c>,
 /// by <c>Equals(object)</c> and by <c>==</c>, and hash alike; a record read from <c>2AB</c> is unequal by each. The hash is the same in every image, since each folds the same

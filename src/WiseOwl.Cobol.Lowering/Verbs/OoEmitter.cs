@@ -541,7 +541,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>The <c>__AdoptRunUnitStorage</c> a factory's own adoption runs first, by a base call: the nearest factory down the emitted bases that declares one (a class of the
     /// module whose factory adopts any storage, <see cref="StaticResetOwners"/>), else the runtime root's; a class the module only imports answers for itself, as its own
-    /// factory type (Roslyn reads it; the IL printer refuses a module that names one). A copy's factory declares none: its class's factory adopts the copy's storage.</summary>
+    /// factory type (Roslyn reads it; the IL emitter refuses a module that names one). A copy's factory declares none: its class's factory adopts the copy's storage.</summary>
     private static MethodRef BaseAdoption(OoClassSymbol cls, IReadOnlyList<OoClassUnit> group)
     {
         for (var below = cls.EmittedBase; below is not null && ClassNamed(below.ClrName) is ModuleType; below = below.EmittedBase)

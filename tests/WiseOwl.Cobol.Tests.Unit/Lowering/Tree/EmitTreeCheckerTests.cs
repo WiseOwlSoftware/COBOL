@@ -332,7 +332,7 @@ public sealed class EmitTreeCheckerTests
             return b.Block(b.Try(b.Block(), [], b.Block(b.Goto(l))), b.Label(l));
         }), "goto 'exit' leaves a finally block");
         AssertFinding(Wrap(b => b.Block(b.Try(b.Block(), [], b.Block(b.Return())))), "a return leaves a finally block");
-        // A goto out of the try body to an enclosing label is the one leaving jump the IL printer prints as leave.
+        // A goto out of the try body to an enclosing label is the one leaving jump the IL emitter emits as leave.
         Assert.Empty(Findings(Wrap(b => { var l = b.NewLabel("exit"); return b.Block(b.Try(b.Block(b.Goto(l)), [], b.Block()), b.Label(l)); })));
     }
 
