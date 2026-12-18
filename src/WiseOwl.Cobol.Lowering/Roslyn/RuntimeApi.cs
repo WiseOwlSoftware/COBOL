@@ -1596,26 +1596,6 @@ internal static class RuntimeApi
         $"{nameof(CobolString)}.{nameof(CobolString.WindowInto)}({s}, {start}, {len}, {rhs}"
         + $"{(pad is null ? "" : $", pad: {pad}")})";
 
-    /// <summary>⛔ THE IN-PLACE OVERLAPPING MOVE (ISO §2023:14.6.10 GR1, docs/CONFORMANCE.md D-OVL2) — the
-    /// receiver's storage image after a numeric DISPLAY sender is converted into it, in place:
-    /// <c>OverlappingMove.DisplayToDisplay</c>. <paramref name="receiverAt"/> is the receiver's first byte minus the
-    /// sender's (a compile-time constant, <c>MoveOverlap.Classify</c>'s).</summary>
-    public static string OverlapDisplayToDisplay(string sender, string receiver, int receiverAt, string fromProfile, string toProfile) =>
-        $"{nameof(OverlappingMove)}.{nameof(OverlappingMove.DisplayToDisplay)}({sender}, {receiver}, {receiverAt}, {fromProfile}, {toProfile})";
-
-    /// <summary>An alphanumeric sender converted into a numeric DISPLAY receiver, in place
-    /// (<c>OverlappingMove.AlphanumericToDisplay</c>); <paramref name="commaIsPoint"/> is the unit's DECIMAL-POINT IS COMMA.</summary>
-    public static string OverlapAlphanumericToDisplay(string sender, string receiver, int receiverAt, string toProfile, bool commaIsPoint) =>
-        $"{nameof(OverlappingMove)}.{nameof(OverlappingMove.AlphanumericToDisplay)}({sender}, {receiver}, {receiverAt}, {toProfile}, {(commaIsPoint ? "true" : "false")})";
-
-    /// <summary>A PACKED-DECIMAL sender converted into a numeric DISPLAY receiver, in place (<c>OverlappingMove.PackedToDisplay</c>).</summary>
-    public static string OverlapPackedToDisplay(string sender, string receiver, int receiverAt, string fromProfile, string toProfile) =>
-        $"{nameof(OverlappingMove)}.{nameof(OverlappingMove.PackedToDisplay)}({sender}, {receiver}, {receiverAt}, {fromProfile}, {toProfile})";
-
-    /// <summary>A numeric DISPLAY sender converted into a PACKED-DECIMAL receiver, in place (<c>OverlappingMove.DisplayToPacked</c>).</summary>
-    public static string OverlapDisplayToPacked(string sender, string receiver, int receiverAt, string fromProfile, string toProfile) =>
-        $"{nameof(OverlappingMove)}.{nameof(OverlappingMove.DisplayToPacked)}({sender}, {receiver}, {receiverAt}, {fromProfile}, {toProfile})";
-
     /// <summary>The three-way alphanumeric comparison — <c>CobolString.Compare</c>. <paramref name="weightsArg"/>
     /// is the trailing collation argument (", __COLLATE" — the program's CobolCollation carrier), possibly empty.</summary>
     public static string StrCompare(string a, string b, string weightsArg) =>
@@ -2330,22 +2310,6 @@ internal static class RuntimeApi
     /// over its argument (<c>DataEmitter.AreaFormalShape</c>).</summary>
     public static string ArgAdaptAreaOf(string sharedArea, string present, int areaWidth, string formalShape, string fresh) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Area)}({sharedArea}, {present}, {areaWidth}, {formalShape}, {fresh})";
-
-    /// <summary>The storage area of a cell-backed argument: a data pointer at <paramref name="offset"/>
-    /// characters into <paramref name="cell"/> — the <c>CobolArg.Area</c> an area formal is laid over. A variable-length
-    /// group's area also states the component ordinal it begins at and its §2023:8.5.1.12 atoms (<paramref name="dynBase"/>,
-    /// <paramref name="shape"/>), so a formal of the same storage numbers its components from there. A
-    /// reference-modified slice whose length is a run-time value states that evaluated length as <paramref name="extent"/>
-    /// (<c>CellPointer.Extent</c>), so a formal is laid over it only when it fits within the slice.</summary>
-    public static string ArgArea(string cell, string offset, string? dynBase = null, string? shape = null, string? extent = null) =>
-        (dynBase, extent) switch
-        {
-            (null, null) => $"new {nameof(CellPointer)}({cell}, {offset})",
-            (null, { } e) => $"new {nameof(CellPointer)}({cell}, {offset}) {{ {nameof(CellPointer.Extent)} = {e} }}",
-            ({ } d, null) => $"new {nameof(CellPointer)}({cell}, {offset}) {{ {nameof(CellPointer.DynBase)} = (int)({d}), {nameof(CellPointer.Shape)} = {shape} }}",
-            // A variable-length group cannot be reference-modified (§2023:8.4.3.3.3 SR1), so no area states both.
-            _ => throw new InvalidOperationException("an area states a component base or a slice extent, never both"),
-        };
 
     /// <summary>A text carrier that READS <paramref name="read"/> each time it is asked and stores nowhere — the BY CONTENT
     /// carrier of a group whose record crosses as its detached area: only a formal that cannot be laid
