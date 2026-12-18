@@ -104,7 +104,6 @@ internal sealed partial class PlaceTree
             DataItem.HasOdoBeneath(group.Item) ? [carrier, _b.Constant(Bool, formalStorage), count ?? _b.Constant(Int, int.MaxValue)] : [carrier, _b.Constant(Bool, formalStorage)])),
     };
 
-    private int _odoSearches;   // the count of data-name-1 searches built, which names each one's label
 
     /// <summary>⛔ A RECORD READ INTO A VARIABLE-LENGTH RECORD, DECOMPOSED (determination D-FRA): the generated <c>FromContiguousImage</c> or the cell's <c>StoreContiguousAt</c>, by the
     /// record's own <paramref name="extents"/> when they describe it (D-FRA (v)) and by the take step otherwise. <paramref name="fixedForm"/> marks a record of a file of FIXED-LENGTH
@@ -123,7 +122,7 @@ internal sealed partial class PlaceTree
         // the first decomposition answers whether the record stated its own count; when it did not, data-name-1 is decomposed for, then searched
         var at = _b.NewLocal("__odoAt", Int);
         var first = _b.NewLocal("__odoFirst", Int);
-        var found = _b.NewLabel($"__odoFound{_odoSearches++}");   // one label per search: a body may land several records (B8)
+        var found = _b.NewLabel(_names.Next(NameStems.OdoFound));   // one label per search: a body may land several records (B8)
         var noExtents = _b.Constant(RuntimeRefs.Types.RecordExtents, null);
         EmitExpr At() => _b.Load(_b.LocalAt(at));
         EmitStmt StoreAt(Local count) => _b.Do(ContiguousStore(composition, record, noExtents, fixedForm, _b.Load(_b.LocalAt(count))));

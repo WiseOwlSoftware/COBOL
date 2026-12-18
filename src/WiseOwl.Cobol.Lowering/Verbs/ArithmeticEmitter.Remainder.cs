@@ -163,7 +163,7 @@ internal sealed partial class ArithmeticEmitter
         var divisorHeld = Snapshot(NumericRenderer.DeU(divisorX), out var divisor);
         // The SUBSIDIARY quotient is the quotient truncated at the GIVING receiver's scale (ISO §2023:14.9.12.4 GR6c);
         // SubsidiaryShape says why it carries no digit cap). It is also the stored quotient under TRUNCATION.
-        var qt = NewLocal($"__q{ctx.Names.NextStoreTmp()}", Wide);
+        var qt = NewLocal(ctx.Names.Next(NameStems.Quotient), Wide);
         EmitExpr Quotient(CobolRounding mode) => K.Divide(dividend.Node, dividend.Scale, divisor.Node, divisor.Scale, qs, mode);
         var truncated = B.LocalDecl(qt, Quotient(CobolRounding.Truncation));
         // Its digit bound is the quotient's own, so the back-multiply is decided on it rather than on the carrier's 39.
@@ -245,7 +245,7 @@ internal sealed partial class ArithmeticEmitter
         int qs = shape.Scale;
         if (truncated.Dec)
         {
-            var sq = NewLocal($"__sq{ctx.Names.NextStoreTmp()}", RuntimeRefs.Types.CobolDec);
+            var sq = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), RuntimeRefs.Types.CobolDec);
             var declaration = B.LocalDecl(sq, K.DecSubsidiaryQuotient(truncated.Node, qs));
             subsidiary = new NumX(Load(sq), 0, Dec: true);
             return [declaration];
@@ -270,7 +270,7 @@ internal sealed partial class ArithmeticEmitter
     /// (<c>CobolDec</c>, exact), whatever carrier the quotient arrived on, so the back-multiply keeps every digit.</summary>
     private ImmutableArray<EmitStmt> FloatEditedSubsidiary(NumX truncated, PicInfo pic, out NumX subsidiary)
     {
-        var sq = NewLocal($"__sq{ctx.Names.NextStoreTmp()}", RuntimeRefs.Types.CobolDec);
+        var sq = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), RuntimeRefs.Types.CobolDec);
         var declaration = B.LocalDecl(sq, B.Call(RuntimeRefs.CobolEdit.TruncateToFloatShape, null, num.DecOperandNode(truncated), Str(pic.EditMask!), Flag(pic.DecimalPointIsComma), NumericMove.EditRules(B, pic)));
         subsidiary = new NumX(Load(sq), 0, Dec: true);
         return [declaration];
@@ -290,12 +290,12 @@ internal sealed partial class ArithmeticEmitter
         var held = B.Call(entry, null, [.. leading, Mode(CobolRounding.Truncation), Flag(pic.IsSingle)]);
         if (truncated.Real)
         {
-            var real = NewLocal($"__sq{ctx.Names.NextStoreTmp()}", new PrimitiveType(Primitive.Double));
+            var real = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), new PrimitiveType(Primitive.Double));
             var held64 = B.LocalDecl(real, held);
             subsidiary = new NumX(Load(real), 0, Real: true);
             return [held64];
         }
-        var sq = NewLocal($"__sq{ctx.Names.NextStoreTmp()}", RuntimeRefs.Types.CobolDec);
+        var sq = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), RuntimeRefs.Types.CobolDec);
         var declaration = B.LocalDecl(sq, num.DecOperandNode(new NumX(held, 0, Real: true)));
         subsidiary = new NumX(Load(sq), 0, Dec: true);
         return [declaration];

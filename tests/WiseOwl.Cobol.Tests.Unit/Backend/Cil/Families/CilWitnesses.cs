@@ -1492,6 +1492,89 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.40.4 GR3, GR19, GR23, GR24", "1A2B3C4D5E\n5E4D3C2B1A\n1Y1W2X2Z\nABCDE\n");
 
+    // ── Generated names: constructs whose lowerings meet in one function (DESIGN-emit-tree.md §4, "Generated names"; checker rule B22) ──────────────────────────────────
+
+    /// <summary>A PERFORM TIMES and two table SORTs in one paragraph. The inline PERFORM runs its statements twice (§2023:14.9.28.4 GR9): <c>312</c>, <c>312</c>. SORT E OF T
+    /// and SORT F OF S name no key, so each element is its own key (§2023:14.9.40.4 GR23), the lower value at the lower occurrence (GR19a), placed back in the table (GR24): T
+    /// is <c>123</c>, and R, which S redefines, <c>456</c>. The PERFORM's count and the shared-area SORT's count were both <c>__n</c> at one number, one C# variable declared
+    /// twice in the paragraph (CS0128).</summary>
+    public static readonly CilWitnessProgram NamesTimesAndTableSorts = new("nmtimsort", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. NMTIMSORT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 T.
+            05 E OCCURS 3 PIC 9.
+        01 R PIC X(3).
+        01 S REDEFINES R.
+            05 F OCCURS 3 PIC 9.
+        PROCEDURE DIVISION.
+        P0.
+            MOVE "312" TO T.
+            MOVE "645" TO R.
+            PERFORM 2 TIMES
+                DISPLAY T
+            END-PERFORM.
+            SORT E OF T ASCENDING.
+            SORT F OF S ASCENDING.
+            DISPLAY T " " R.
+            STOP RUN.
+        """), "§2023:14.9.28.4 GR9, §2023:14.9.40.4 GR19a, GR23, GR24", "312\n312\n123 456\n");
+
+    /// <summary>A CALL ON EXCEPTION and a table SORT on a key that redefines another, in one paragraph. NOSUCHPROGRAM cannot be located, an EC-PROGRAM condition, so control
+    /// passes to the ON EXCEPTION phrase (§2023:14.9.4.4 GR3h.1): <c>NO PROGRAM</c>. The SORT orders E's elements by the alphanumeric K2, the lower value at the lower occurrence
+    /// (§2023:14.9.40.4 GR19a), and places them back in T (GR24): <c>123</c>. The CALL's caught exception and the SORT's key-window copy were both <c>__cp0</c>, the copy in
+    /// the scope of the catch variable (CS0136).</summary>
+    public static readonly CilWitnessProgram NamesCallAndTableSort = new("nmcallsort", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. NMCALLSORT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 T.
+            05 E OCCURS 3.
+                10 K1 PIC 9.
+                10 K2 REDEFINES K1 PIC X.
+        PROCEDURE DIVISION.
+        P0.
+            MOVE "312" TO T.
+            CALL "NOSUCHPROGRAM" ON EXCEPTION DISPLAY "NO PROGRAM"
+            END-CALL.
+            SORT E OF T ASCENDING K2.
+            DISPLAY T.
+            STOP RUN.
+        """), "§2023:14.9.4.4 GR3h.1, §2023:14.9.40.4 GR19a, GR24", "NO PROGRAM\n123\n");
+
+    /// <summary>A VALIDATE of a table whose VARYING counter subscripts a DESTINATION, with checking on. K is 1, 2 and 3 for the three occurrences (§2023:13.18.64.4 GR3a, GR3b).
+    /// AMT(2) holds "X", invalid on format, so its default value is used (§2023:13.18.17.4 GR1a), the zero an implicit INITIALIZE supplies (GR3); stage two moves each AMT to
+    /// OUT-T(K) (§2023:14.9.50.4 GR6b): OUT-G is <c>103000000</c>. EC-VALIDATE-FORMAT is not fatal, so the run continues. D0 and D1 take the numbers that bring K's counter to
+    /// the number the stage-five kinds took: the two were both <c>__vk14</c>, one in the scope of the other (CS0136).</summary>
+    public static readonly CilWitnessProgram NamesValidateVarying = new("nmvalvary", 2023, Fixed("""
+        >>TURN EC-ALL CHECKING ON
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. NMVALVARY.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 D0.
+            05 DR0 OCCURS 2 VARYING DK0.
+                10 DA0 PIC 9.
+        01 D1.
+            05 DR1 OCCURS 2 VARYING DK1.
+                10 DA1 PIC 9.
+        01 STEP-W PIC 9 VALUE 1.
+        01 REC.
+            05 ROW OCCURS 3 VARYING K FROM STEP-W BY STEP-W.
+                10 AMT PIC 9 DESTINATION OUT-T(K).
+        01 OUT-G.
+            05 OUT-T PIC 9 OCCURS 9.
+        PROCEDURE DIVISION.
+        P0.
+            MOVE ALL "0" TO OUT-G.
+            MOVE "1X3" TO REC.
+            VALIDATE REC.
+            DISPLAY OUT-G.
+            STOP RUN.
+        """), "§2023:13.18.64.4 GR3a, GR3b, §2023:13.18.17.4 GR1a, GR3, §2023:14.9.50.4 GR6b", "103000000\n");
+
     /// <summary>A SORT with an input and an output procedure. The input procedure releases "3CCC", "1AAA", "2BBB" (§2023:14.9.32.4 GR2); the sort orders them DESCENDING KEY SK
     /// (§2023:14.9.40.4 GR2), and the output procedure returns each in that order (§2023:14.9.34.4 GR3), displaying it, until the at end condition, which moves 1 to EOF: <c>3CCC</c>,
     /// <c>2BBB</c>, <c>1AAA</c>. Control then passes to the statement after the SORT (§2023:14.9.40.4 GR14): <c>DONE</c>.</summary>
@@ -1802,6 +1885,270 @@ internal static class CilWitnesses
         Files = new Dictionary<string, string> { ["rptsource.txt"] = "AB    12.50\nCDEF   3.25-\n        9.25\n" },
     };
 
+    /// <summary>f3method: an exception-checking PERFORM in a method (kb/Work PB7251 IL closures). Its WHEN handler is a lambda the run unit's frame stack holds, and it runs
+    /// the handler through the method's local functions, which therefore live in a class frame the lambda's delegate holds, as do LOCAL-STORAGE N and the object's
+    /// <c>this</c> (W, an instance item). RAISE EXCEPTION EC-USER-DEMO raises a user-defined condition, nonfatal (§2023:14.6.13.1.1), whose checking the WHEN phrase
+    /// enables; it is associated with the WHEN phrase, so imperative-statement-2 runs (§2023:14.9.28.4 GR17): N 9 + 1 = 10, W 5 + 1 = 6, <c>WHEN N=10 W=6</c>. WHEN COMMON
+    /// follows (GR17, GR19): <c>COMMON</c>. The condition is nonfatal, so execution continues after the RAISE (GR20), reading the variables the handler changed:
+    /// <c>AFTER N=10 W=6</c>. The end of the PERFORM begins at FINALLY (GR16): <c>FINALLY</c>; the method returns and the driver displays <c>DONE</c>.</summary>
+    public static readonly CilWitnessProgram PerformFormat3InAMethod = new("f3method", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. F3MDRV.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS F3MCLS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 O USAGE OBJECT REFERENCE F3MCLS.
+        PROCEDURE DIVISION.
+        MAIN.
+            INVOKE F3MCLS "NEW" RETURNING O.
+            INVOKE O "DOIT".
+            DISPLAY "DONE".
+            STOP RUN.
+        END PROGRAM F3MDRV.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. F3MCLS INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 W PIC 9 VALUE 5.
+        PROCEDURE DIVISION.
+        METHOD-ID. DOIT.
+        DATA DIVISION.
+        LOCAL-STORAGE SECTION.
+        01 N PIC 99 VALUE 9.
+        PROCEDURE DIVISION.
+        MAIN.
+            PERFORM
+                RAISE EXCEPTION EC-USER-DEMO
+                DISPLAY "AFTER N=" N " W=" W
+            WHEN EC-USER-DEMO
+                ADD 1 TO N
+                ADD 1 TO W
+                DISPLAY "WHEN N=" N " W=" W
+            WHEN COMMON
+                DISPLAY "COMMON"
+            FINALLY
+                DISPLAY "FINALLY"
+            END-PERFORM.
+        END METHOD DOIT.
+        END OBJECT.
+        END CLASS F3MCLS.
+        """), "§2023:14.6.13.1.1, §2023:14.9.28.4 GR16, GR17, GR19, GR20",
+        "WHEN N=10 W=6\nCOMMON\nAFTER N=10 W=6\nFINALLY\nDONE\n");
+
+    /// <summary>methoduse: a method with a USE declarative (kb/Work PB7251 IL closures). The method installs its nonfatal selector, a lambda that calls the method's USE
+    /// dispatch, a local function, so the functions live in a class frame the delegate holds. STRING moves "ABC" into T, PIC X(3); before the fourth character the pointer
+    /// exceeds T's three positions, so no further data is transferred and EC-OVERFLOW-STRING exists (§2023:14.9.43.4 GR8a, GR8b). There is no ON OVERFLOW phrase, checking
+    /// is enabled by the TURN directive, and the method's USE statement names the condition, so its declarative runs (§2023:14.6.13.1.4 GR3): <c>OVERFLOW</c>. It completes
+    /// normally and execution continues: <c>T=ABC</c>, then the driver's <c>DONE</c>.</summary>
+    public static readonly CilWitnessProgram MethodUseDeclarative = new("methoduse", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. MUSEDRV.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS MUSECLS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 O USAGE OBJECT REFERENCE MUSECLS.
+        PROCEDURE DIVISION.
+        MAIN.
+            INVOKE MUSECLS "NEW" RETURNING O.
+            INVOKE O "DOIT".
+            DISPLAY "DONE".
+            STOP RUN.
+        END PROGRAM MUSEDRV.
+        >>TURN EC-OVERFLOW-STRING CHECKING ON
+        IDENTIFICATION DIVISION.
+        CLASS-ID. MUSECLS INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. DOIT.
+        DATA DIVISION.
+        LOCAL-STORAGE SECTION.
+        01 T PIC X(3).
+        PROCEDURE DIVISION.
+        DECLARATIVES.
+        OV SECTION.
+            USE AFTER EXCEPTION CONDITION EC-OVERFLOW-STRING.
+        OV-P.
+            DISPLAY "OVERFLOW".
+        END DECLARATIVES.
+        MM SECTION.
+        MM1.
+            STRING "ABCDEF" DELIMITED BY SIZE INTO T.
+            DISPLAY "T=" T.
+        END METHOD DOIT.
+        END OBJECT.
+        END CLASS MUSECLS.
+        """), "§2023:14.9.43.4 GR8a, GR8b, §2023:14.6.13.1.4 GR3",
+        "OVERFLOW\nT=ABC\nDONE\n");
+
+    /// <summary>refmodarg: a reference-modified argument of an INVOKE inside a method (kb/Work PB7251 IL closures). The argument's accessors are lambdas of a closure
+    /// environment the method's dispatch, a local function, opens, and they read the ANY LENGTH formal LA through the environment the method body opened around the
+    /// function, which the function reaches through its frame. An argument with no phrase passed to a BY REFERENCE formal is passed BY REFERENCE
+    /// (§2023:14.9.23.4 GR6a1), and the formal then occupies the argument's storage (§2023:14.2.3 GR8): LA is G, and LG is LA(1:4), then LA(5:4). TG displays
+    /// <c>TG:ABCD</c> and moves "wxyz" over it: <c>LA=wxyzEFGHIJ</c>; then <c>TG:EFGH</c> and <c>LA=wxyzwxyzIJ</c>; the driver displays G, which is LA:
+    /// <c>G=wxyzwxyzIJ</c>.</summary>
+    public static readonly CilWitnessProgram ReferenceModifiedArgumentInAMethod = new("refmodarg", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. REFARG.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS REFARGC.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 O USAGE OBJECT REFERENCE REFARGC.
+        01 G PIC X(10) VALUE "ABCDEFGHIJ".
+        PROCEDURE DIVISION.
+        MAIN.
+            INVOKE REFARGC "NEW" RETURNING O.
+            INVOKE O "TA" USING G.
+            DISPLAY "G=" G.
+            STOP RUN.
+        END PROGRAM REFARG.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. REFARGC INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. TG.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 LG.
+           05 LG1 PIC X(4).
+        PROCEDURE DIVISION USING LG.
+            DISPLAY "TG:" LG.
+            MOVE "wxyz" TO LG.
+        END METHOD TG.
+        METHOD-ID. TA.
+        DATA DIVISION.
+        LOCAL-STORAGE SECTION.
+        01 M PIC 9.
+        LINKAGE SECTION.
+        01 LA PIC X ANY LENGTH.
+        PROCEDURE DIVISION USING LA.
+            MOVE 4 TO M.
+            INVOKE SELF "TG" USING LA(1:M).
+            DISPLAY "LA=" LA.
+            INVOKE SELF "TG" USING LA(5:M).
+            DISPLAY "LA=" LA.
+        END METHOD TA.
+        END OBJECT.
+        END CLASS REFARGC.
+        """), "§2023:14.9.23.4 GR6a1, §2023:14.2.3 GR8",
+        "TG:ABCD\nLA=wxyzEFGHIJ\nTG:EFGH\nLA=wxyzwxyzIJ\nG=wxyzwxyzIJ\n");
+
+    /// <summary>dyngroup: a strongly typed group holding a dynamic-capacity table of groups with an object reference leaf, passed BY REFERENCE and returned (kb/Work PB7251
+    /// IL closures). The argument's setter, a lambda of a closure environment, recreates the table through a lambda that captures nothing, which is made once, as C# makes it;
+    /// the returned group is rebuilt through the table's Recreated, called on the table's reference. G's table starts at its minimum capacity, 1 (§2023:14.6.2.3.2 GRL2.6),
+    /// and its second occurrence as a receiving item makes it 2 (§2023:8.5.1.9.3). G and LG are of one type (§2023:14.8.2.2 SR2) and LG occupies G's storage (§2023:14.2.3
+    /// GR8): <c>IN:ABC C=2 X2=bb</c>, TT-O (2) refers to O: <c>O2:SET</c>. TAKEG's stores are G's, its third occurrence a third capacity: <c>REF:XYZ C=3 X3=cc</c>. MAKEG's
+    /// returning item starts at capacity 1 and is placed into H (§2023:14.9.23.4 GR8): <c>RET:RET C=1 X1=rr</c>, and its TT-O (1) is SELF, the object O references:
+    /// <c>SAMEOBJ</c>.</summary>
+    public static readonly CilWitnessProgram DynamicTableGroupArgument = new("dyngroup", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        CLASS-ID. DYNGK INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 T TYPEDEF STRONG.
+           05 TX PIC X(3).
+           05 TT OCCURS DYNAMIC CAPACITY IN TC FROM 1 TO 4.
+              10 TT-O USAGE OBJECT REFERENCE.
+              10 TT-X PIC X(2).
+        PROCEDURE DIVISION.
+        METHOD-ID. TAKEG.
+        DATA DIVISION.
+        LOCAL-STORAGE SECTION.
+        01 K PIC 9.
+        LINKAGE SECTION.
+        01 LG TYPE T.
+        PROCEDURE DIVISION USING LG.
+            MOVE TC OF LG TO K.
+            DISPLAY "IN:" TX OF LG " C=" K " X2=" TT-X OF LG (2).
+            IF TT-O OF LG (2) = NULL
+                DISPLAY "O2:NULL"
+            ELSE
+                DISPLAY "O2:SET"
+            END-IF.
+            MOVE "XYZ" TO TX OF LG.
+            MOVE "cc" TO TT-X OF LG (3).
+        END METHOD TAKEG.
+        METHOD-ID. MAKEG.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 RG TYPE T.
+        PROCEDURE DIVISION RETURNING RG.
+            MOVE "RET" TO TX OF RG.
+            MOVE "rr" TO TT-X OF RG (1).
+            SET TT-O OF RG (1) TO SELF.
+        END METHOD MAKEG.
+        END OBJECT.
+        END CLASS DYNGK.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. DYNGM.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS DYNGK.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 T TYPEDEF STRONG.
+           05 TX PIC X(3).
+           05 TT OCCURS DYNAMIC CAPACITY IN TC FROM 1 TO 4.
+              10 TT-O USAGE OBJECT REFERENCE.
+              10 TT-X PIC X(2).
+        01 G TYPE T.
+        01 H TYPE T.
+        01 O USAGE OBJECT REFERENCE DYNGK.
+        01 K PIC 9.
+        PROCEDURE DIVISION.
+        MAIN.
+            INVOKE DYNGK "NEW" RETURNING O.
+            MOVE "ABC" TO TX OF G.
+            MOVE "aa" TO TT-X OF G (1).
+            MOVE "bb" TO TT-X OF G (2).
+            SET TT-O OF G (2) TO O.
+            INVOKE O "TAKEG" USING G.
+            MOVE TC OF G TO K.
+            DISPLAY "REF:" TX OF G " C=" K " X3=" TT-X OF G (3).
+            INVOKE O "MAKEG" RETURNING H.
+            MOVE TC OF H TO K.
+            DISPLAY "RET:" TX OF H " C=" K " X1=" TT-X OF H (1).
+            IF TT-O OF H (1) = O
+                DISPLAY "SAMEOBJ"
+            ELSE
+                DISPLAY "OTHER"
+            END-IF.
+            STOP RUN.
+        END PROGRAM DYNGM.
+        """), "§2023:14.6.2.3.2 GRL2.6, §2023:8.5.1.9.3, §2023:14.8.2.2 SR2, §2023:14.2.3 GR8, §2023:14.9.23.4 GR8",
+        "IN:ABC C=2 X2=bb\nO2:SET\nREF:XYZ C=3 X3=cc\nRET:RET C=1 X1=rr\nSAMEOBJ\n");
+
     // ── Interface slots, base calls and by-ref receivers (the IL4 group) ───────
 
     /// <summary>A default-implemented slot of the program ABI (<c>ICobolProgram.DescribeExternals</c>), which a unit with external items implements and the activation
@@ -2011,6 +2358,7 @@ internal static class CilWitnesses
          GoToDepending, PerformTimes, PerformVarying, PerformUntil, PerformTestAfter, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
          RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals,
-         SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
-         OoForms, ExternalDataMismatch, OoUniversalBase, OoFinalAndProperty, DynamicTableGroupMove];
+         SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, NamesTimesAndTableSorts, NamesCallAndTableSort, NamesValidateVarying, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
+         OoForms, PerformFormat3InAMethod, MethodUseDeclarative, ReferenceModifiedArgumentInAMethod, DynamicTableGroupArgument,
+         ExternalDataMismatch, OoUniversalBase, OoFinalAndProperty, DynamicTableGroupMove];
 }

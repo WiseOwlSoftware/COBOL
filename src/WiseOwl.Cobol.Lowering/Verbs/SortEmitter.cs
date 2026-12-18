@@ -229,7 +229,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// §2023:14.9.40.4 GR17 termination, and the §2023:14.9.33.4 GR2a.1 landing of a RESUME AT NEXT STATEMENT whose
     /// "applicable statement" is the SORT/MERGE rather than an I-O statement the program wrote. The `__`
     /// prefix keeps it out of the COBOL name space exactly as the dispatcher internals do.</summary>
-    private LabelRef TerminationLabel() => B.NewLabel($"__srtEnd{ctx.Names.NextSort()}");
+    private LabelRef TerminationLabel() => B.NewLabel(ctx.Names.Next(NameStems.SortTermination));
 
     /// <summary>MERGE (ISO §2023:14.9.24): obtain every USING file's records via the implicit OPEN INPUT / READ / CLOSE
     /// (GR7), k-way-merge the pre-sorted streams — equal keys keep USING-file order, all of one file before the
@@ -313,8 +313,8 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         var b = B;
         var transfer = ImmutableArray.CreateBuilder<EmitStmt>();
         int sdWidth = sdFile.RecordWidth;
-        var tmp = b.NewLocal($"__srt{ctx.Names.NextSort()}", Str);
-        var loopEnd = b.NewLabel($"__srtIn{ctx.Names.NextSort()}");
+        var tmp = b.NewLocal(ctx.Names.Next(NameStems.SortRecord), Str);
+        var loopEnd = b.NewLabel(ctx.Names.Next(NameStems.SortInputEnd));
         bool leftEarly = false;
         // ISO §2023:14.9.40.4 GR12a / §2023:14.9.24.4 GR7a — the SHARING phrase of the as-if OPEN is CONDITIONAL on the
         // file control entry: "If the file-control entry for the file has a SHARING clause with the ALL phrase,
@@ -448,7 +448,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     {
         var b = B;
         var transfer = ImmutableArray.CreateBuilder<EmitStmt>();
-        var tmp = b.NewLocal($"__srt{ctx.Names.NextSort()}", Str);
+        var tmp = b.NewLocal(ctx.Names.Next(NameStems.SortRecord), Str);
         transfer.Add(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.Rewind, null, Key(sdFile))), "each GIVING file receives the FULL result (GR15 / MERGE GR12)"));
         // ISO §2023:14.9.40.4 GR15a / §2023:14.9.24.4 GR12a — UNCONDITIONAL, unlike the USING arm: "The initiation is
         // performed as if an OPEN statement with the OUTPUT and SHARING WITH NO OTHER phrases had been executed."
@@ -456,7 +456,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // file".
         // MERGE GR12 a)'s "processing for the file connector that caused the exception condition is bypassed"
         // skips THIS file's WRITE loop and CLOSE and goes on to the next file-name-4.
-        tx.BypassLabel = b.NewLabel($"__srtBy{ctx.Names.NextSort()}");
+        tx.BypassLabel = b.NewLabel(ctx.Names.Next(NameStems.SortBypass));
         tx.Bypassed = false;
         transfer.AddRange(EmitImplicitOpen(output, BoundOpenMode.Output, SharingMode.NoOther,
             "implicit OPEN OUTPUT (ISO §2023:14.9.40.4 GR15a / §2023:14.9.24.4 GR12a)", TransferIo.GivingOpen, tx));
@@ -466,9 +466,9 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // as-if WRITE names its slot through the RELATIVE KEY item (GR29 b)), so the running count is stored there and
         // handed to the connector. RANDOM is barred (§2023:12.4.5.5.2 SR1).
         Local? rn = output.Organization == FileOrganization.Relative && output.AccessMode != FileAccessMode.Sequential
-            ? b.NewLocal($"__srn{ctx.Names.NextSort()}", Long) : null;
+            ? b.NewLocal(ctx.Names.Next(NameStems.SortRecordNumber), Long) : null;
         if (rn is not null) transfer.Add(b.LocalDecl(rn, b.Constant(Long, 0L)));
-        var loopEnd = b.NewLabel($"__srtOut{ctx.Names.NextSort()}");
+        var loopEnd = b.NewLabel(ctx.Names.Next(NameStems.SortOutputEnd));
         var returned = b.Call(RuntimeRefs.CobolSort.Return, null, Key(sdFile), b.OutDeclaration(tmp));
         var each = b.Block(Each());
         ImmutableArray<EmitStmt> Each()
@@ -486,7 +486,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             // GR15 a) opens the file SHARING WITH NO OTHER, under which §2023:9.1.15 GR1 ignores
             // record locks, so the governed body's release/acquire discipline is vacuous here — but the routing
             // decision is not the emitter's to make, and the runtime is where the open mode is known.
-            var ws = b.NewLocal($"__srw{ctx.Names.NextSort()}", Str);
+            var ws = b.NewLocal(ctx.Names.Next(NameStems.SortWorkRecord), Str);
             EmitExpr Extents() => b.Call(RuntimeRefs.CobolSort.LastReturnedExtents, null, Key(sdFile));
             // §2023:14.9.40.4 GR16 / §2023:14.9.24.4 GR13: "If the file referenced by file-name-3 [file-name-4]
             // contains only fixed-length records, any record in the file referenced by file-name-1 containing fewer
@@ -738,7 +738,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     {
         // A successful statement's hook has no disposition to turn on its completion: nothing is disposed of.
         Local? used = !successArm && RuleFor(tx.Merge, io, ctx.Data.DialectLevel).NeedsCompletion
-            ? B.NewLocal($"__sru{ctx.Names.NextSort()}", Flag) : null;
+            ? B.NewLocal(ctx.Names.Next(NameStems.SortUsed), Flag) : null;
         var use = seqIo.EmitUseHook(file, "SORT/MERGE", out var hook, atEndHandled: atEndHandled, notNormalLabel: tx.EndLabel,
             sortMergeTransfer: true, verbDisposes: EcEmitter.SortMergeDisposesFatalConditions(ctx.Data.DialectLevel), useCompleted: used, successArm: successArm);
         tx.Terminable |= hook.Terminable;
@@ -910,7 +910,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     {
         var b = B;
         using var family = b.Family(EmitFamily.SortAndMerge);
-        var tmp = b.NewLocal($"__srt{ctx.Names.NextSort()}", Str);
+        var tmp = b.NewLocal(ctx.Names.Next(NameStems.SortRecord), Str);
         var declaration = b.LocalDecl(tmp);
         // The STATEMENT entry — §2023:14.9.34.4 GR1's phase test and GR3's after-at-end test precede the retrieval;
         // the implicit GIVING loop renders the unchecked Return.

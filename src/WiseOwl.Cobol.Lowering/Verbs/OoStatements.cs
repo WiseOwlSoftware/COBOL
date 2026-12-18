@@ -71,7 +71,7 @@ internal sealed partial class OoEmitter
             // A FACTORY OF reference: GR5's null-receiver test comes first, and "execution of the INVOKE statement
             // is terminated" there, so the receiving item is untouched when it raises.
             var read = tree.Places.Read(recv);
-            var factory = b.NewLocal($"__nf{Ctx.Names.NextStoreTmp()}", read.Type);
+            var factory = b.NewLocal(Ctx.Names.Next(NameStems.NewFactory), read.Type);
             body.Add(b.Commented(b.LocalDecl(factory, RequireNonNull(b, read, read.Type)), "§2023:14.9.23.4 GR5"));
             // a reference typed by an interface (a carried class's factory interface, which declares BASE's New among its methods: EmitClassInterfaces) calls the
             // interface's member; any other is a factory class, which derives from the runtime's factory base
@@ -108,7 +108,7 @@ internal sealed partial class OoEmitter
         using var scope = family;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var m = inv.Method ?? throw new InvalidOperationException($"OoEmitter: the typed INVOKE of '{inv.MethodClrName}' carries no method symbol");
-        int id = Ctx.Names.NextOoInvoke();
+        int id = Ctx.Names.Ordinal(NameSequence.Invoke);
         var argList = ImmutableArray.CreateBuilder<EmitExpr>();
         var args = inv.Args ?? [];
         for (int i = 0; i < args.Count; i++)
@@ -139,7 +139,7 @@ internal sealed partial class OoEmitter
                 argList.Add(Presence());
                 continue;
             }
-            var tmp = b.NewLocal($"__iv{id}_{i}", crossing);
+            var tmp = b.NewLocal(NameStems.InvokeArgument.At(id, i), crossing);
             body.Add(b.LocalDecl(tmp, forwarded is null ? value : b.Conditional(Presence(), b.Default(crossing), value)));
             argList.Add(b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Load(b.LocalAt(tmp))));
             argList.Add(NoArea(b));
@@ -156,7 +156,7 @@ internal sealed partial class OoEmitter
         {
             // GR8 — capture the result AT RETURN and store into identifier-4 LAST (the final effect of the INVOKE; every BY REFERENCE argument already holds the method's
             // stores — its carrier was a view over it).
-            var result = b.NewLocal($"__ivr{id}", call.Type);
+            var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
             body.Add(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
         }
@@ -575,7 +575,7 @@ internal sealed partial class OoEmitter
         var b = Statement(out var tree, out var family);
         using var scope = family;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        int id = Ctx.Names.NextStoreTmp();
+        int id = Ctx.Names.Ordinal(NameSequence.StoreTemporary);
         var argType = RuntimeRefs.Types.CobolInvokeArg;
         var boxes = ImmutableArray.CreateBuilder<EmitExpr>();
         foreach (var a in u.Args)
@@ -612,9 +612,9 @@ internal sealed partial class OoEmitter
                     live)
                 : live);
         }
-        var boxArray = b.NewLocal($"__ua{id}", new ArrayType(argType));
+        var boxArray = b.NewLocal(NameStems.UniversalArguments.At(id), new ArrayType(argType));
         body.Add(b.LocalDecl(boxArray, b.ArrayInit(argType, boxes.ToImmutable())));
-        var returned = b.NewLocal($"__ur{id}", u.Returning is not null ? argType : new NullableType(argType));
+        var returned = b.NewLocal(NameStems.UniversalReturned.At(id), u.Returning is not null ? argType : new NullableType(argType));
         body.Add(b.LocalDecl(returned, u.ReturningDescription is { } rd && u.Returning is not null
             ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, ActivationDescriptionTree.Of(rd))
             : b.Constant(new NullableType(argType), null)));
@@ -739,7 +739,7 @@ internal sealed partial class OoEmitter
         else if (s.Targets.Count > 1)
         {
             var read = tree.Places.Read(s.Source!);
-            var once = b.NewLocal(Ctx.SendOnceName("setOr"), read.Type);
+            var once = b.NewLocal(Ctx.Names.Next(NameStems.SetObjectReferenceOnce), read.Type);
             body.Add(b.Commented(b.LocalDecl(once, read), "ONE evaluation of the sending operand (ISO §2023:14.9.39.4 GR16)"));
             sender = _ => b.Load(b.LocalAt(once));
         }

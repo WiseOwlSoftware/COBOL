@@ -46,11 +46,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // ⛔ The same identification for an object-property identifier-3 / identifier-4 — its object and,
         // for the read pointer, its GET — before the first operation; each SET follows that receiver's own store.
         body.AddRange(brackets.Identify(s.Into, s.Pointer));
-        int id = ctx.Names.NextStrUnstr();
-        var ptr = b.NewLocal($"__strPtr{id}", Long);
-        var ptr0 = b.NewLocal($"__strPtr0{id}", Long);
-        var ovf = b.NewLocal($"__strOvf{id}", Bool);
-        var acc = b.NewLocal($"__strInto{id}", Characters);
+        int id = ctx.Names.Ordinal(NameSequence.StringUnstring);
+        var ptr = b.NewLocal(NameStems.StringPointer.At(id), Long);
+        var ptr0 = b.NewLocal(NameStems.StringPointerAtStart.At(id), Long);
+        var ovf = b.NewLocal(NameStems.StringOverflow.At(id), Bool);
+        var acc = b.NewLocal(NameStems.StringInto.At(id), Characters);
         EmitExpr Load(Local l) => b.Load(b.LocalAt(l));
         // ⛔ THE OPERANDS ARE READ IN THE ORDER THEY ARE WRITTEN. The freeze above hoists each operand's
         // subscript and reference-modifier VALUES, but the range tests that raise EC-BOUND-SUBSCRIPT / EC-BOUND-REF-MOD run
@@ -74,10 +74,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
             // The FIRST sending follows no store of the statement, so nothing can reach its operands (GR10 needs a transfer
             // that stored before the operand is read): it is always read once, in order.
             bool first = sendings.Count == 0;
-            body.AddRange(ReadOperand(b, snd.Value, $"__strSrc{id}_{sendings.Count}", s, first, rereads, out var src));
+            body.AddRange(ReadOperand(b, snd.Value, NameStems.StringSending.At(id, sendings.Count), s, first, rereads, out var src));
             EmitExpr delim;
             if (snd.BySize || snd.Delimiter is null) delim = b.Constant(Text, null);
-            else body.AddRange(ReadOperand(b, snd.Delimiter, $"__strDlm{id}_{sendings.Count}", s, first, rereads, out delim));
+            else body.AddRange(ReadOperand(b, snd.Delimiter, NameStems.StringDelimiter.At(id, sendings.Count), s, first, rereads, out delim));
             bool reachable = !first && (ReadsStorageOf(snd.Value, s.Into) || (!snd.BySize && snd.Delimiter is { } d && ReadsStorageOf(d, s.Into)));
             sendings.Add(new StringSending(src, delim, reachable, rereads));
         }
@@ -92,7 +92,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // Place.DescribedItem is the ONE "whole item's description" question (§2023:8.4.3.3.4 GR5): a reference-modified
         // identifier-3 denotes no item, and §2023:8.5.1.10.4 makes it a fixed-length item of the current length.
         bool dynInto = s.Into.DescribedItem is { IsDynamicLength: true };
-        var old = b.NewLocal($"__strOld{id}", Text);
+        var old = b.NewLocal(NameStems.StringOld.At(id), Text);
         // ⛔ Identifier-3 is stored once, so an object-property identifier-3 has its SET after that store
         // (ReceiverBracketEmitter.Receive), and not after the statement's ON OVERFLOW phrase bodies.
         body.AddRange(brackets.Receive(s.Into, null, () =>
@@ -240,8 +240,8 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // POINTER or TALLYING item — before the first operation; each SET follows that receiver's own store. A receiving area the
         // statement never reaches keeps its identification and is not SET.
         body.AddRange(brackets.Identify([.. s.Receivers.SelectMany(r => new[] { r.Target, r.DelimiterIn, r.CountIn }), s.Pointer, s.Tallying]));
-        int id = ctx.Names.NextStrUnstr();
-        var src = b.NewLocal($"__unsSrc{id}", Text);
+        int id = ctx.Names.Ordinal(NameSequence.StringUnstring);
+        var src = b.NewLocal(NameStems.UnstringSending.At(id), Text);
         // DA4: an operand (may be a function)
         body.Add(b.LocalDecl(src, SenderText(s)));
         // §2023:14.9.48.4 GR2: "If the data item referenced by identifier-1 is a zero-length item, execution
@@ -266,12 +266,12 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     {
         using var family = b.Family(EmitFamily.StringHandling);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        var dels = b.NewLocal($"__unsDel{id}", new ArrayType(Text));
-        var alls = b.NewLocal($"__unsAll{id}", new ArrayType(Bool));
-        var ptr = b.NewLocal($"__unsPtr{id}", Long);
-        var ptr0 = b.NewLocal($"__unsPtr{id}__0", Long);
-        var tly = b.NewLocal($"__unsTly{id}", Wide);
-        var ovf = b.NewLocal($"__unsOvf{id}", Bool);
+        var dels = b.NewLocal(NameStems.UnstringDelimiters.At(id), new ArrayType(Text));
+        var alls = b.NewLocal(NameStems.UnstringAll.At(id), new ArrayType(Bool));
+        var ptr = b.NewLocal(NameStems.UnstringPointer.At(id), Long);
+        var ptr0 = b.NewLocal(NameStems.UnstringPointerAtStart.At(id), Long);
+        var tly = b.NewLocal(NameStems.UnstringTally.At(id), Wide);
+        var ovf = b.NewLocal(NameStems.UnstringOverflow.At(id), Bool);
         var nodes = new NumNodes(b);
         EmitExpr Load(Local l) => b.Load(b.LocalAt(l));
         EmitExpr SourceLength() => b.Call(RuntimeRefs.String.get_Length, Load(src));
@@ -354,10 +354,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     {
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var r = s.Receivers[k];
-        var count = b.NewLocal($"__unsCnt{id}_{k}", Long);
-        var field = b.NewLocal($"__unsFld{id}_{k}", Text);
-        var delimiter = b.NewLocal($"__unsDlm{id}_{k}", Text);
-        var matched = b.NewLocal($"__unsDi{id}_{k}", Int);   // the matched delimiter's position in the list, −1 for none
+        var count = b.NewLocal(NameStems.UnstringCount.At(id, k), Long);
+        var field = b.NewLocal(NameStems.UnstringField.At(id, k), Text);
+        var delimiter = b.NewLocal(NameStems.UnstringDelimiter.At(id, k), Text);
+        var matched = b.NewLocal(NameStems.UnstringDelimiterIndex.At(id, k), Int);   // the matched delimiter's position in the list, −1 for none
         EmitExpr Load(Local l) => b.Load(b.LocalAt(l));
         // GR11 b): "the size of the current receiving area" — a property of the receiver AT EXECUTION (an
         // ANY LENGTH formal's argument length, a reference modifier's evaluated length), asked of the ONE

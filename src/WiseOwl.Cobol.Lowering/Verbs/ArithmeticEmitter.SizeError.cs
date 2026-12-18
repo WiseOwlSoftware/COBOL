@@ -39,7 +39,7 @@ internal sealed partial class ArithmeticEmitter
         }
         if (ecn is null)
             return [B.Catch(sizeError, null, null, B.Block([Assign(flag, Flag(true)), .. also])), B.Catch(overflow, null, null, B.Block([Assign(flag, Flag(true)), .. also]))];
-        var cse = NewLocal($"__cse{ctx.Names.NextEc()}", sizeError);
+        var cse = NewLocal(ctx.Names.Next(NameStems.SizeErrorCaught), sizeError);
         var name = B.Call(RuntimeRefs.CobolFatalException.get_EcName, B.Convert(Load(cse), RuntimeRefs.Types.CobolFatalException, ConversionKind.Reference, false));
         EmitExpr? taken = null;
         if (only is not null)
@@ -89,7 +89,7 @@ internal sealed partial class ArithmeticEmitter
             // receiver whose store the size error skipped (§1985:VI.6.4.2: its content is unchanged) is not one. The statement's flag is lent to this receiver, so
             // "did it fail" is asked of this store alone, and handed back with what an earlier receiver left in it.
             var stored = debug.StoreFlagFor(receiver);
-            Local? earlier = stored is null ? null : NewLocal($"__dbgWas{ctx.Names.NextEc()}", Bool);
+            Local? earlier = stored is null ? null : NewLocal(ctx.Names.Next(NameStems.DebugWasStored), Bool);
             if (earlier is not null)
             {
                 run.Add(B.LocalDecl(earlier, Load(flag)));
@@ -143,7 +143,7 @@ internal sealed partial class ArithmeticEmitter
     /// §2023:13.18.54.4 GR4 implicit COMPUTE (<c>ReportSectionEmitter.KeptOnProhibitedInexact</c>).</summary>
     internal static EmitStmt ProhibitedInexactKeep(EmitBuilder b, NameAllocator names, ImmutableArray<EmitStmt> body)
     {
-        var cse = b.NewLocal($"__cse{names.NextEc()}", RuntimeRefs.Types.CobolSizeError);
+        var cse = b.NewLocal(names.Next(NameStems.SizeErrorCaught), RuntimeRefs.Types.CobolSizeError);
         var filter = b.Call(RuntimeRefs.CobolSizeError.get_IsProhibitedInexact, b.Load(b.LocalAt(cse)));
         return b.Try(b.Block(body), [b.Catch(RuntimeRefs.Types.CobolSizeError, cse, filter, b.Block())]);
     }
@@ -205,7 +205,7 @@ internal sealed partial class ArithmeticEmitter
         }
 
         var statement = ImmutableArray.CreateBuilder<EmitStmt>();
-        var flag = NewLocal($"__sizeErr{ctx.Names.NextSizeErr()}", Bool);
+        var flag = NewLocal(ctx.Names.Next(NameStems.SizeErrorFlag), Bool);
         statement.Add(B.LocalDecl(flag, Flag(false)));
         // ⛔ THE PHRASE ENABLES CHECKING ITSELF. "When the SIZE ERROR phrase is specified for an arithmetic statement, checking for
         // the size error condition is enabled for the arithmetic operations that take place in developing and storing the result
@@ -217,7 +217,7 @@ internal sealed partial class ArithmeticEmitter
         Local? ecnVar = null;
         if (statusNames.Count > 0)
         {
-            ecnVar = NewLocal($"__sizeEc{ctx.Names.NextEc()}", Text);
+            ecnVar = NewLocal(ctx.Names.Next(NameStems.SizeErrorCondition), Text);
             statement.Add(B.LocalDecl(ecnVar, Str("")));
         }
         // ⛔ WHICH CONDITIONS THIS STATEMENT TAKES: the phrase takes every one (§2023:14.7.5); without

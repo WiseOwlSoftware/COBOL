@@ -70,7 +70,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
         released = null;
         if (!ReleasedRecordNeedsAlsoAvailable(file, record)) return [];
         var b = ctx.RequiredTree("an input-output statement").Builder;
-        var local = b.NewLocal($"__rel{ctx.Names.NextKeyedSeq()}", new PrimitiveType(Primitive.String));
+        var local = b.NewLocal(ctx.Names.Next(NameStems.ReleasedRecord), new PrimitiveType(Primitive.String));
         EmitStmt declaration = b.LocalDecl(local, image);
         image = b.Load(b.LocalAt(local));
         released = local;

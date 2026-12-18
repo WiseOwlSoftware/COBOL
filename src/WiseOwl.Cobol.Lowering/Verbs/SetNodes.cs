@@ -79,7 +79,7 @@ internal static class SetNodes
         var places = tree.Places;
         using var family = b.Family(EmitFamily.Set);
         string verb = down is { } d ? $"SET index-name {(d ? "DOWN" : "UP")} BY" : "SET index-name TO";
-        var landing = Land(ctx, b, LandedAmount(b, num, value), down is null ? SetAmountRule.IndexTo : SetAmountRule.IndexBy, verb, "set");
+        var landing = Land(ctx, b, LandedAmount(b, num, value), down is null ? SetAmountRule.IndexTo : SetAmountRule.IndexBy, verb, NameStems.SetLandedIndex);
         var stores = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var written in targets)
         {
@@ -244,7 +244,7 @@ internal static class SetNodes
         var tree = ctx.RequiredTree("SET capacity-register");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Set);
-        var landing = Land(ctx, b, LandedAmount(b, num, s.Amount), SetAmountRule.Capacity, $"SET capacity-register {SetCapacityKinds.Text(s.Kind)}", "cap");
+        var landing = Land(ctx, b, LandedAmount(b, num, s.Amount), SetAmountRule.Capacity, $"SET capacity-register {SetCapacityKinds.Text(s.Kind)}", NameStems.SetLandedCapacity);
         var receiver = tree.Places.PathValue(s.Table, AccessDir.Sending);
         var method = s.Kind switch
         {
@@ -297,23 +297,20 @@ internal static class SetNodes
         var tree = ctx.RequiredTree(detail);
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Set);
-        var landing = Land(ctx, b, Rendered(b, num.LandedAmount(from)), SetAmountRule.IndexTo, detail, "pv");
+        var landing = Land(ctx, b, Rendered(b, num.LandedAmount(from)), SetAmountRule.IndexTo, detail, NameStems.VaryingLandedFrom);
         return [.. landing.Declarations, b.If(landing.Succeeded, b.Block(body(b, tree.Places, b.Load(b.LocalAt(landing.Value)))))];
     }
-
-    /// <summary>The names of the two locals one landing declares, from the statement's number <paramref name="id"/> (<see cref="NameAllocator.NextSet"/>): the raw amount and the
-    /// landed occurrence number.</summary>
-    private static (string Raw, string Value) LandingNames(int id, string prefix) => ($"__amt{id}", $"__{prefix}{id}");
 
     /// <summary>⛔ THE LANDING OF A SET AMOUNT, one arm per lane: <c>Int128 __amtN = amount; … CobolIndex.TryAmount(__amtN, scale, rule, detail,
     /// out __setN)</c> for an exact scaled amount, <c>TryAmountReal</c> over a binary64 one and <c>TryAmountDec</c> over a standard decimal one, so the integrality and range
     /// tests of §2023:14.9.39.4 GR2a.1, GR3 and GR29 run on the value in its own domain (a binary64 amount keeps its <c>double</c>, so the integrality test runs on it rather than
     /// on a truncation that would bypass the raise; a magnitude past the 64-bit index carrier is a value the runtime sees rather than a wrap).</summary>
-    private static Landing Land(EmitContext ctx, EmitBuilder b, Amount amount, SetAmountRule rule, string detail, string prefix)
+    private static Landing Land(EmitContext ctx, EmitBuilder b, Amount amount, SetAmountRule rule, string detail, NameStem landedName)
     {
-        var (rawName, valueName) = LandingNames(ctx.Names.NextSet(), prefix);
-        var raw = b.NewLocal(rawName, amount.LocalType);
-        var value = b.NewLocal(valueName, Long);
+        // the raw amount and the landed occurrence number, both named by the statement's one number
+        int id = ctx.Names.Ordinal(NameSequence.SetAmount);
+        var raw = b.NewLocal(NameStems.SetRawAmount.At(id), amount.LocalType);
+        var value = b.NewLocal(landedName.At(id), Long);
         var rawValue = b.Load(b.LocalAt(raw));
         var ruleValue = b.Constant(RuleType, (int)rule);
         var detailText = b.Constant(Text, detail);

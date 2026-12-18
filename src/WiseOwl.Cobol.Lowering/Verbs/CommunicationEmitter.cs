@@ -152,7 +152,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         // §1985:IV.4.3.8: identifier-1 was identified by the binder (BoundIdentify), before the MCS updates the CD, so the receipt lands in the place the statement identified.
         var into = n.Into!;
         var receive = RuntimeRefs.MessageControl.Receive;
-        var receipt = b.NewLocal($"__receipt{ctx.Names.NextEc()}", RuntimeRefs.Types.CommunicationReceipt);
+        var receipt = b.NewLocal(ctx.Names.Next(NameStems.CommunicationReceipt), RuntimeRefs.Types.CommunicationReceipt);
         EmitExpr Read(MethodTarget property) => b.Call(property, b.Load(b.LocalAt(receipt)));
         body.Add(b.LocalDecl(receipt, b.Call(receive, null, cd, EnumArg(b, receive, 1, n.Cd.Format), RecordAreaImage.Expr(tree, n.Area), b.Constant(Flag, n.Segment),
             RecordAreaImage.Expr(tree, into, use: AreaUse.Receiving), b.Constant(Flag, n.NoData is not null))));

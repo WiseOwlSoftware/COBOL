@@ -34,6 +34,9 @@ internal sealed class TreeEmission
     /// <summary>The places of the unit's data, built over <see cref="Builder"/> for the unit's program class.</summary>
     public PlaceTree Places { get; }
 
+    /// <summary>The allocator of the names numbered in each unit (<see cref="NameLifetime.Unit"/>): an intrinsic function's table(ALL) binding and a data-name-1 search's label.</summary>
+    public NameAllocator Names { get; } = new(NameLifetime.Unit);
+
     /// <summary>The program class the unit's code stands in: the declaring type of the fields the program shell declares (<c>__asCalled</c>, <c>__useActive</c>).</summary>
     public ModuleType Self { get; }
 
@@ -53,7 +56,7 @@ internal sealed class TreeEmission
         SelfType = selfType;
         Builder = new EmitBuilder();
         Self = new ModuleType(selfType);
-        Places = new PlaceTree(Builder, selfType, isStaticMember, profileOwners, referenceBridges, cellBridges, cellProperties, containerClasses, pointerFields);
+        Places = new PlaceTree(Builder, Names, selfType, isStaticMember, profileOwners, referenceBridges, cellBridges, cellProperties, containerClasses, pointerFields);
     }
 
     /// <summary>The tree of a host-entry class (<c>HostEntryEmitter</c>), whose code is the fresh cells of the records the host builds an area of: every member of the class is
