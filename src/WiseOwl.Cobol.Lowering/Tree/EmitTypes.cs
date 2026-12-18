@@ -72,7 +72,7 @@ public sealed record RuntimeType(TypeRef Type) : EmitType;
 public sealed record ModuleType(string QualifiedName) : EmitType;
 
 /// <summary>A reference type annotated as possibly null where it stands as a type argument (<c>CobolTable.Fill&lt;Account?&gt;</c>, the delegate of the lambda that returns it): metadata (<c>NullableAttribute</c>) the C# printer
-/// states and an IL printer drops, so it is the one place a type carries <see cref="Nullability"/>, a type argument having no declaration to hold it. It stands only as a type argument of a
+/// states and an IL emitter drops, so it is the one place a type carries <see cref="Nullability"/>, a type argument having no declaration to hold it. It stands only as a type argument of a
 /// <see cref="GenericInstance"/> or a <see cref="MethodInstance"/>, or as the element of an <see cref="ArrayType"/> (<c>CobolVarGroup[]?[]</c>, a published record's table of object references, kb/Work PB6912),
 /// and only over a reference type.</summary>
 public sealed record NullableType(EmitType Inner) : EmitType;
@@ -143,7 +143,7 @@ public abstract record MethodTarget : EmitValue
 }
 
 /// <summary>What a method is to the language that names it: the C# printer prints a property accessor as the property (<c>x.Prop</c>, <c>x[i]</c>, <c>x.Prop = v</c>) and refuses
-/// an operator it has no arm for, rather than print a call C# cannot compile. The IL printers call every role alike.</summary>
+/// an operator it has no arm for, rather than print a call C# cannot compile. The IL emitters call every role alike.</summary>
 public enum MethodRole
 {
     /// <summary>An ordinary method.</summary>
@@ -187,7 +187,7 @@ public sealed record ParameterDefault(int Position, string Name, object? Value) 
 /// is held on its open definition (<c>DeclaringType</c> a <see cref="RuntimeType"/>, its parameters <see cref="GenericParameter"/>s); <see cref="On"/> applies it to
 /// the arguments of the receiver it is called on. <c>IsParams</c> states that the last parameter is a <c>params</c> parameter (<c>params ReadOnlySpan&lt;T&gt;</c>, <c>params T[]</c>): a call
 /// then passes that argument either as a value of the parameter's type or as an <see cref="ArrayInit"/> of its element type, the one expanded form (checker rule B3; the C# printer
-/// prints the elements as the argument list, and an IL printer builds the array and converts it to the parameter's type).</summary>
+/// prints the elements as the argument list, and an IL emitter builds the array and converts it to the parameter's type).</summary>
 public sealed record MethodRef(EmitType DeclaringType, string Name, ImmutableArray<EmitType> ParameterTypes, EmitType ReturnType, bool IsStatic, int GenericArity,
     MethodRole Role, ImmutableArray<ParameterDefault> Defaults, bool IsParams)
     : MethodTarget

@@ -916,15 +916,13 @@ a second time and independently by `boolean-data-2002` / `national-data-2002`, t
 **The class→symbol table.** `ImpliedPictureTests.Sr9_ImpliedPictureText_MatchesTheStandardsThreeArms` re-reads SR9 a/b/c out of
 `specs/ISO_COBOL_2023.md` on every run and asserts the class→symbol table, because a wrong symbol moves the synthesis and every behavioural expectation
 together, so the standard's own sentence is the only independent oracle.
-- `NumProfile` (runtime) stays the runtime projection of `PicInfo`. Today `PicInfo` re-materializes it as an
-  initializer STRING (`PicInfo.cs:301`). Keep that boundary (Binding must not depend on a runtime value type for its
-  own logic) but generate it through the emitter's `RuntimeApi` façade (companion emitter design) so a
-  `NumProfile` field rename breaks one file, not silently at generated-compile time.
-  - **Where the boundary actually runs (clarified when V59 step 2 landed).** It separates BUILDING a runtime value
-    struct (still forbidden in Binding — the profile is emitted as text) from NAMING a runtime ENUM. `PicInfo`
-    already named one (`CobolEdit.EditRule` on `EditingRules`), and `PicInfo.ByteForm` / `PicInfo.Truncation`
-    now return `NumericByteForm` / `NumericTruncation` rather than the initializer's former inline STRING
-    switch. Typing them makes a renamed member a compile error in one file.
+- `NumProfile` (runtime) stays the runtime projection of `PicInfo`. Binding does not build the runtime value struct: it
+  states the profile as values (`PicInfo.ProfileValues`, each member's name and value), and the lowering builds the
+  `NumProfile` initializer as one emit-tree node (`NumProfileTree.Of`), naming the runtime type and its members through the
+  generated `RuntimeRefs` catalogue, so a `NumProfile` member rename breaks the Lowering build, not the generated compile.
+  - **Where the boundary runs.** It separates BUILDING a runtime value struct (forbidden in Binding) from NAMING a runtime
+    ENUM, which Binding does: `CobolEdit.EditRule` on `EditingRules`, and `PicInfo.ByteForm` / `PicInfo.Truncation`
+    return `NumericByteForm` / `NumericTruncation`. Typing them makes a renamed member a compile error in one file.
 
 ### 2.8 Value-literal decoding (folds the apostrophe latent bug)
 

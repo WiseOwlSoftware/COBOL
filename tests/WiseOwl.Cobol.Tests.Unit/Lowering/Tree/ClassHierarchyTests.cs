@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using System.Reflection;
-using WiseOwl.Cobol.Backend.Cil.Printing;
+using WiseOwl.Cobol.Backend.Cil.Emission;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering;
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// derives from a runtime class and runs its constructor (<see cref="ConstructorDecl.Base"/>), declares a new virtual slot (<see cref="MethodSlot.Virtual"/>) a subclass overrides
 /// (<see cref="MethodSlot.SealedOverride"/>) and reaches by a base call (<see cref="Call.IsBaseCall"/>), overrides a runtime class's protected property with a protected getter
 /// returning a <see cref="TypeOf"/> (its getter named by a Property row), and overrides a runtime factory's <c>__Create</c> with a covariant return. The checker admits it (rules D23, B17, B18), the C# printer prints
-/// what Roslyn compiles, and the IL printer prints the metadata the runtime dispatches through: a call through the base's slot reaches the most derived override.
+/// what Roslyn compiles, and the IL emitter emits the metadata the runtime dispatches through: a call through the base's slot reaches the most derived override.
 /// </summary>
 public sealed class ClassHierarchyTests
 {
@@ -83,7 +83,7 @@ public sealed class ClassHierarchyTests
     public void TheIlPrinter_WritesSlotsTheRuntimeDispatchesThrough(string writer)
     {
         var options = new BackendOptions("HierarchyProbe.dll", "HierarchyProbe", EditionInfo.Latest, EmitPdb: false);
-        Emitted emitted = Emitted.Write(Writers.Of(writer), IlPrinter.Print(Hierarchy("HierarchyProbe"), options));
+        Emitted emitted = Emitted.Write(Writers.Of(writer), IlEmitter.Emit(Hierarchy("HierarchyProbe"), options));
         Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
         emitted.Run(a =>
         {

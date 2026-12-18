@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Backend.Cil.Printing;
+using WiseOwl.Cobol.Backend.Cil.Emission;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Lowering;
@@ -11,12 +11,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
-/// ⛔ THE IL PRINTER PRINTS THE EMIT TREE: a module built of tree nodes, printed by <see cref="IlPrinter"/>, written by each IL writer, verified by
+/// ⛔ THE IL PRINTER PRINTS THE EMIT TREE: a module built of tree nodes, printed by <see cref="IlEmitter"/>, written by each IL writer, verified by
 /// ILVerify and run. The values are what the C# the tree prints computes. Two carried rules are pinned by their IL: a statement after an unconditional transfer is not printed
 /// (C# warns CS0162 and emits none) and an identity conversion of a <c>float</c> or <c>double</c> rounds to its precision
 /// with <c>conv.r4</c>/<c>conv.r8</c> (ECMA-334 clause 12.9.7: an explicit cast to the operand's own floating type narrows an extended-precision value).
 /// </summary>
-public sealed class IlPrinterTests
+public sealed class IlEmitterTests
 {
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
@@ -135,7 +135,7 @@ public sealed class IlPrinterTests
     }
 
     private static Emitted Print(string writer) =>
-        Emitted.Write(Writers.Of(writer), IlPrinter.Print(Probe(), new BackendOptions("IlPrinterProbe.dll", "IlPrinterProbe", EditionInfo.Latest, EmitPdb: false)));
+        Emitted.Write(Writers.Of(writer), IlEmitter.Emit(Probe(), new BackendOptions("IlPrinterProbe.dll", "IlPrinterProbe", EditionInfo.Latest, EmitPdb: false)));
 
     [Theory]
     [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
@@ -241,7 +241,7 @@ public sealed class IlPrinterTests
     public void LocalFunctions_AreMethodsOverAByRefFrame_AndComputeWhatTheTreeSays(string writer)
     {
         Emitted emitted = Emitted.Write(Writers.Of(writer),
-            IlPrinter.Print(LocalFunctions(), new BackendOptions("IlLocalFunctionProbe.dll", "IlLocalFunctionProbe", EditionInfo.Latest, EmitPdb: false)));
+            IlEmitter.Emit(LocalFunctions(), new BackendOptions("IlLocalFunctionProbe.dll", "IlLocalFunctionProbe", EditionInfo.Latest, EmitPdb: false)));
         Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
         emitted.Run(a =>
         {
@@ -288,7 +288,7 @@ public sealed class IlPrinterTests
             [b.Stamp(new TypeDecl("Capturing", TypeDeclKind.StaticClass, Visibility.Public, [], [captures], []))], [])));
         var findings = EmitTreeChecker.Check(module);
         Assert.Empty(findings);
-        Emitted emitted = Emitted.Write(Writers.Of(writer), IlPrinter.Print(module, new BackendOptions("IlCaptureProbe.dll", "IlCaptureProbe", EditionInfo.Latest, EmitPdb: false)));
+        Emitted emitted = Emitted.Write(Writers.Of(writer), IlEmitter.Emit(module, new BackendOptions("IlCaptureProbe.dll", "IlCaptureProbe", EditionInfo.Latest, EmitPdb: false)));
         Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
         emitted.Run(a =>
         {
@@ -332,7 +332,7 @@ public sealed class IlPrinterTests
         var module = new EmitModule([], b.Stamp(new ModuleDecl("IlOoPresenceProbe",
             [b.Stamp(new TypeDecl("OoPresence", TypeDeclKind.StaticClass, Visibility.Public, [], [read], []))], [])));
         Assert.Empty(EmitTreeChecker.Check(module));
-        Emitted emitted = Emitted.Write(Writers.Of(writer), IlPrinter.Print(module, new BackendOptions("IlOoPresenceProbe.dll", "IlOoPresenceProbe", EditionInfo.Latest, EmitPdb: false)));
+        Emitted emitted = Emitted.Write(Writers.Of(writer), IlEmitter.Emit(module, new BackendOptions("IlOoPresenceProbe.dll", "IlOoPresenceProbe", EditionInfo.Latest, EmitPdb: false)));
         Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
         emitted.Run(a =>
         {
@@ -357,7 +357,7 @@ public sealed class IlPrinterTests
             new MethodDecl("Get", [], Int, Nullability.Oblivious, true, Visibility.Public, new Block([new Return(new Load(new FieldPlace(null, s)))]), []),
         ], []);
         Emitted emitted = Emitted.Write(Writers.Of(writer),
-            IlPrinter.Print(new EmitModule([], new ModuleDecl("IlTypeInitializerProbe", [type], [])), new BackendOptions("IlTypeInitializerProbe.dll", "IlTypeInitializerProbe", EditionInfo.Latest, EmitPdb: false)));
+            IlEmitter.Emit(new EmitModule([], new ModuleDecl("IlTypeInitializerProbe", [type], [])), new BackendOptions("IlTypeInitializerProbe.dll", "IlTypeInitializerProbe", EditionInfo.Latest, EmitPdb: false)));
         Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
         emitted.Run(a =>
         {

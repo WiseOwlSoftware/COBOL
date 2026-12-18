@@ -271,7 +271,7 @@ interfaces. This closes every open write channel in §1.2 by construction. In pa
 ### 3.3 The bound tree & the IR decision (§18.23)
 
 **Decision: KEEP §1.1/§18.23 — there is NO shared branch-level IR.** The bound tree remains the single
-backend-neutral model of the COBOL program; the C# printer preserves structure, and the IL printer lowers structured
+backend-neutral model of the COBOL program; the C# printer preserves structure, and the IL emitter lowers structured
 control to branches privately. **The bound tree is not the model every back end consumes (kb/Work PB6838):** `WiseOwl.Cobol.Lowering` lowers it once into a structured,
 back-end-neutral **emit tree** (`DESIGN-emit-tree.md`), every code-generation decision is made there, and each back
 end prints that tree. The emit tree is structured, not CIL-shaped, so the rejection below stands.
@@ -770,9 +770,9 @@ move, which a figurative is not). `ZeroLengthLiteralMoveTests.Gr1_ZeroLengthItem
 tests each zero-length sender shape against every receiver category Table 16 admits for it, the
 item and the matching zero-length literal into twin receivers, the two images required equal.
 
-**A group SENDER's value has one reader, and a group move's receiving AREA is in storage units**. `PlaceRenderer.SendingGroupValue` is the §2023:13.18.29.4 dispatch — a bit group sends its boolean
+**A group SENDER's value has one reader, and a group move's receiving AREA is in storage units**. `PlaceTree.SendingGroupValue` is the §2023:13.18.29.4 dispatch — a bit group sends its boolean
 positions, a national group its national positions, an alphanumeric group its storage image — and every
-consumer asks it (`OperandText.FieldAsString`, `NumericRenderer.ReadOf`, the zero-length test); a numeric
+consumer asks it (`FieldCharacters`, `NumericRenderer.ReadOf`, the zero-length test); a numeric
 decoder reading every group through the image alone would decode a national group's UTF-16BE bytes as digits
 into `PIC 9(3)`. GR4's group move into an ELEMENTARY receiver (`MoveEmitter.EmitGroupToElementaryMove`) fits the
 sending image to the receiver's STORAGE width (`DataItem.ByteWidth`) and decodes the receiver's representation
@@ -932,9 +932,10 @@ operand and its own rule (`COBOL2113`) and the next amount-taking format is a bo
 **The rule: a position is a typed node from the parse to the code generator.** A subscript (ISO §2023:8.4.2.3.2
 `arithmetic-expression-1`), a reference-modifier leftmost position or length (§2023:8.4.3.3.3 SR4), and every offset and
 ordinal the place model computes from them is a `Position` (`Binding/Model/Position.cs`). The binder builds STRUCTURE;
-`Lowering/Roslyn/PositionRenderer.Render` is the one place a position becomes C# (the §3.3 rule "Place stays the lvalue
-abstraction but stops being a string", applied to the positions inside a place). No position travels between the binder
-and codegen as text.
+`PlaceTree.PositionOf` (`Lowering/Roslyn/PlaceTree.cs`) is the one place a position becomes an emit-tree expression (the
+§3.3 rule "Place stays the lvalue abstraction but stops being a string", applied to the positions inside a place). No
+position travels between the binder and the lowering as text: every `string` property of a `Place`, `AccessSegment`,
+`WindowCoding` or `Position` record is a name.
 
 **Why.** A position carried as C# text forces byte offsets computed as string arithmetic
 (`0 + (Occ(I) + 1 - 1) * 3 + 1`), a character scan to decide "is this a constant" for the evaluate-once identification,
@@ -967,8 +968,8 @@ public sealed record OccurrenceBound(int Highest, OdoReferenceCheck? Odo);   // 
 A Tier-B window locates its element by this arithmetic, not through `CobolTable.At`, so the checks a table step carries ride
 the term as its `Bound`: §2023:8.4.2.3.4 GR2's subscript range (EC-BOUND-SUBSCRIPT) against the
 level's highest permissible occurrence number, and §2023:13.18.38.4 GR7's data-name-1 bound test (EC-BOUND-ODO) at an
-occurs-depending level when the group can enable it. `PositionRenderer` renders a bounded term's index through
-`CobolTable.Subscript`, the window's twin of `CobolTable.At`; `PlaceBuilder.WindowScopeOf` and the ADDRESS OF displacement
+occurs-depending level when the group can enable it. `PlaceTree.TermIndex` builds a bounded term's index as a call of
+`CobolTable.Subscript` (or `SubscriptOdo` at an occurs-depending level), the window's twin of `CobolTable.At`; `PlaceBuilder.WindowScopeOf` and the ADDRESS OF displacement
 are the only producers that set it (through `PlaceBuilder.BoundOf`); the group cursor's terms carry none, its loop index being
 in range by construction.
 
@@ -1027,7 +1028,7 @@ one — what the evaluate-once identification asks before it hoists).
   expression, `OMITTED`, an address identifier, a phrase word) and the word ALL outside §2023:8.4.2.3.3 SR6's two contexts
   never reach the hook: the resolver refuses them by name — COBOL2363.
 - ⛔ **an expression whose worst case passes the host's `long` routes the WHOLE position to the D18 temporary too**.
- `PositionRenderer` renders `+ - *` as C# `long` arithmetic, but §2023:8.4.2.3.4 GR1b takes the
+ `PlaceTree.PositionOf` builds `+ - *` as `long` arithmetic (`PlaceTree.Arithmetic`), but §2023:8.4.2.3.4 GR1b takes the
   subscript from "the evaluation of arithmetic-expression-1", so a product past 18 digits must not wrap into another
   occurrence. `Position.ExceedsLongArithmetic` decides it at COMPILE TIME from the operands' digit bounds (a literal is
   its own magnitude, an item read is `10^digits − 1` widened by trailing P positions, `+ -` add the bounds, `*`
@@ -1058,16 +1059,19 @@ displacement takes `FixedLevelTerm`; the cell walk of `IntrinsicBinder`'s length
 `RedefViewPlace.For` from a byte `Position`, a runtime displacement `Position?` and the bit terms (`WindowScope.ViewOf` for
 the walk and the cursor).
 
-#### 3.9.3 The code generator renders positions; identification hoists nodes
+#### 3.9.3 The lowering builds positions; identification hoists nodes
 
-`Lowering/Roslyn/PositionRenderer.Render(Position)` is the ONE renderer: a constant renders its value, an index cell
-its cell, an item read `CobolPosition<PositionUse.Subscript>.Read(path, profile)` / `CobolPosition<PositionUse.RefMod>.Read(path, profile)` /
-`CobolPosition.Digits(path)` (the path through `PlaceRenderer.RenderPath`), a binary node `l op r`, a group `(x)`, a pointer
-offset `CobolPtr.OffsetOf(p)` (`RuntimeApi.PtrOffsetOf`), an offset `origin + (i - 1) * s …` term by term. A term over a
-constant index is rendered as written, not folded, so the emitted C# of a behaviour-neutral restructuring stays
-identical. `PlaceRenderer`, `RuntimeApi.RefModStart` / `RefModLength`, `CallEmitter`'s argument area, `PtrEmitter`,
-`CorrespondingEmitter` and `InitializeEmitter` call it wherever they read a position field. A formal's *-ARG-OMITTED
-root guard renders in `PlaceRenderer.GuardedRoot`, beside the one path renderer that emits a root.
+`PlaceTree.PositionOf(Position)` is the ONE builder of a position's tree: a constant is a `long` constant, an index cell
+a load of its cell (`PlaceTree.IndexCellPlace`), an item read `CobolPosition<PositionUse.Subscript>.Read` /
+`CobolPosition<PositionUse.RefMod>.Read` of its value through its profile or `CobolPosition.Digits` of it (the path
+through `PlaceTree.PathPlace`), a statement local its variable, a binary node the operation (`PlaceTree.Arithmetic`,
+which promotes each operand as C# does), a written group its inner position (the printer parenthesizes where the
+structure needs it), a pointer offset `CobolPtr.OffsetOf(p)` and its ordinal twin `CobolPtr.DynBaseOf(p)`, an offset
+`origin + (i - 1) * s …` term by term. A term over a constant index is built as written, not folded.
+`PlaceTree.LongPositionOf` and `PositionAsLong` give the same tree as a `long`. `PlaceTree` itself (a slice's start and
+length, `SliceLengthOf`; a window's offset), `CallArgumentNodes`' argument area, `PtrEmitter`, `GroupMove`,
+`InitializeEmitter`, `ValidateEmitter`, `DebugTriggerEmitter` and `NumericRenderer` call it wherever they read a position
+field. A formal's *-ARG-OMITTED root guard is built by `PlaceTree.Guarded`, beside the one path walk that builds a root.
 
 `ItemIdentification.Freeze` (the bound tree's walk, driven by the binder's `OperandIdentification`, section 3.10) hoists NODES: `Hoist(p) => p.IsSelfEvaluating ? p : hoist.Hoist(p)` (a position over a local
 the hoist declares: a `StatementLocal`, or an `IdentifyingLocal` over one where a store identifies the position again),
@@ -1092,18 +1096,6 @@ the pointer-family SET stores (§2023:14.9.39.4 GR12, GR14, GR16). The arithmeti
 evaluation (`ArithmeticEmitter.MaterializesInitialEvaluation`, §2023:14.7.7 GR4) for a receiver that identifies at run
 time, as they always did for several receivers, and STRING reads each sending operand and delimiter that identifies at
 run time, in statement order, before identifier-3 and the POINTER item (§2023:14.6.4 GR7).
-
-#### 3.9.4 How it landed — one carrier per commit
-
-The carrier landed in seven steps: (1) the position source — `Position` and the position walk replaced the bind-time text renderer
-and the D18 text re-parse (an integer subscript written `+N` or with leading zeros renders as its
-value; a D18 temporary is named for its real source line); (2) `RefModSpec` / `RefModPlace`; (3) the `AccessPath` table
-indices; (4) the component ordinals; (5) the window offsets and the ADDRESS OF displacement; (6) the table(ALL) index
-vector and INITIALIZE's occurrence keys; (7) the close — the binder's last render call deleted, the text evaluator of
-the bit-alignment proof and the string hoist deleted: every `string` property of a
-`Place`, `AccessSegment`, `WindowCoding` or `Position` record is an adjudicated C# NAME, no binder source references
-`PositionRenderer`, and none of the deleted text machinery is named anywhere under `src/`.
-
 
 ---
 
@@ -1246,10 +1238,7 @@ cross-check against the old across the corpus, delete the old). Never delete a m
 - **R4 — Pass granularity churn (MEDIUM).** Over-fine passes multiply forest re-walks (the efficiency critique
   notes ~15 passes each re-walk via a fresh `AllItems()`). Mitigation: passes may share a single cached
   `BindContext.AllItems` snapshot; granularity is chosen at the natural capability boundaries above, not finer.
-- **R5 — Place-becomes-structured ripples into the emitter (MEDIUM).** Removing C#-string emission from Place/
-  binder touches every renderer. Mitigation: this is co-owned with the emitter sibling design; sequence it with
-  their `RuntimeApi` façade work so the structured-Place render lands once.
-- **R6 — Long-lived migration branch drift (MEDIUM).** The split spans many commits while feature work
+- **R5 — Long-lived migration branch drift (MEDIUM).** The split spans many commits while feature work
   continues. Mitigation: each step is independently shippable to `main`; no long branch.
 
 ---

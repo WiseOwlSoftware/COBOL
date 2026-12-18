@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Backend.Cil.Model;
 
 /// <summary>A body whose evaluation stack is ill-typed (code <see cref="Code"/>): an instruction meets operands of a verification type its rule does
-/// not accept (ECMA-335 III.1.5 Tables 2 to 8, III.1.8.1.2.3), or two paths join with stacks of different types (III.1.7.5). The IL printer reports it as a back-end error,
+/// not accept (ECMA-335 III.1.5 Tables 2 to 8, III.1.8.1.2.3), or two paths join with stacks of different types (III.1.7.5). The IL emitter reports it as a back-end error,
 /// with the method and the instruction, instead of a program that fails when the runtime JIT-compiles it.</summary>
 public sealed class IlStackTypeException(string message) : InvalidOperationException(message)
 {

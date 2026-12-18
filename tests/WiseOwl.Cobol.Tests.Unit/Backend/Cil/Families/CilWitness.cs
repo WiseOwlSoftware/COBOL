@@ -60,7 +60,7 @@ internal static class CilWitness
     {
         string who = Describe(c);
         Assert.True(c.Result.Status == CompilerDriver.Outcome.BackendRefused,
-            $"{who}\nthe IL printer takes the witness: empty its Pending list ({string.Join(", ", pending)}) so its run is compared");
+            $"{who}\nthe IL emitter takes the witness: empty its Pending list ({string.Join(", ", pending)}) so its run is compared");
         Diagnostic[] errors = [.. c.Result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)];
         Assert.All(errors, d => Assert.True(d.Code == CilBackend.RefusalCode, $"{who}: {d.Code}: {d.Message}"));
         string Named(Diagnostic d) =>
@@ -159,9 +159,9 @@ internal sealed record CilWitnessProgram(string Name, int Edition, string Source
     /// <summary>The source's reference format: fixed, as the lead's probes are written.</summary>
     public InitialReferenceFormat Format { get; init; } = InitialReferenceFormat.Fixed;
 
-    /// <summary>The families the IL printer refuses the witness in the name of (kb/Work PB6939): a node of one below Converted, or a statement of one still recorded
+    /// <summary>The families the IL emitter refuses the witness in the name of (kb/Work PB6939): a node of one below Converted, or a statement of one still recorded
     /// as text. Exactly these are named (<see cref="CilWitness.AssertRefusedNaming"/>), so the list changes with each conversion that touches the witness, and a
-    /// witness whose list empties joins every test of <see cref="CilWitnesses.Admitted"/>. Empty for a witness the IL printer takes.</summary>
+    /// witness whose list empties joins every test of <see cref="CilWitnesses.Admitted"/>. Empty for a witness the IL emitter takes.</summary>
     public IReadOnlyList<EmitFamily> Pending { get; init; } = [];
 
     /// <summary>A program the C# back end compiles into the witness's directory before the witness, so the witness's

@@ -7,7 +7,7 @@ using static WiseOwl.Cobol.Lowering.Tree.EmitFamily;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// THE FRONTIER WITNESSES OF THE IL PRINTER (kb/Work PB6834 P6, PB6939): one program per construct the bound-tree CIL lowering refused, kept as the IL printer's
+/// THE FRONTIER WITNESSES OF THE IL PRINTER (kb/Work PB6834 P6, PB6939): one program per construct the bound-tree CIL lowering refused, kept as the IL emitter's
 /// frontier. Each states the families its tree holds that are not Converted yet (<see cref="CilWitnessProgram.Pending"/>). While one of them is below Converted the IL
 /// printer refuses the program and writes nothing; once none is, the program compiles under both IL writers and runs as the C# image of the same tree runs
 /// (<c>CilRefusalTests</c> holds both). Each program is a valid COBOL program the C# back end compiles, so a refusal is the back end's, never the source's.

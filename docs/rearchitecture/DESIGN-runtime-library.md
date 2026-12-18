@@ -2,17 +2,17 @@
 
 Status: EXECUTED (PHASE-08) — §2's target design IS the as-built runtime; §4's migration steps 1–5 are DONE
 (plus the `ExternalSwitches`→`SwitchStore` conversion §5's hidden-static risk surfaced); step 6's RootNamespace
-flip is DONE (kb/Work PB3837, the product rename, through the compiler's `RuntimeApi` façade); its real
-sub-namespaces are the ONE remaining item, deferred to G8 Cut 3 behind the same façade. §1 records the pre-P8 problems as the rationale; §6's former open questions are resolved
+flip is DONE (kb/Work PB3837, the product rename); its real sub-namespaces are the ONE remaining item, deferred to
+G8 Cut 3. §1 records the pre-P8 problems as the rationale; §6's former open questions are resolved
 inline. Scope: the organization + API of the greenfield runtime `src/WiseOwl.Cobol.Runtime` that WiseOwl COBOL-generated
 C# programs call. Upholds the HARD INVARIANTS (typed-native only; spec-first; singular
 pattern; four-editions-in-one; JSON/XML out of scope).
 
-Cross-dimension dependency: the *compiler-side* references to this runtime (~60 runtime members) are funnelled
-through ONE typed `RuntimeApi` façade in the emitter (`Lowering/Roslyn/RuntimeApi.cs`, a `nameof`-anchored static
-class); the raw-string references still in `Lowering/Emit/*` migrate onto it incrementally. Several renames/namespace
-moves below are cheap because that façade exists; where a reference has not yet migrated onto it, the migration keeps
-the emitted surface byte-stable (see Migration).
+Cross-dimension dependency: the *compiler-side* references to this runtime are typed. A lowering names a runtime
+member only through `RuntimeRefs`, the catalogue `Compiler.SourceGen`'s `RuntimeMembersGenerator` writes from the
+runtime's `[GeneratedCodeCallable]` members (DESIGN-emit-tree.md section 4), and the namespaces a generated module
+imports are the one list `CsNames.ImportedNamespaces`. So a rename or a namespace move below breaks the compiler's build,
+never a generated compile.
 
 ---
 
@@ -3589,9 +3589,10 @@ The old "'s' and 'b' reject a float at bind time" reasoning held under strict co
 
 ### 2.8 Namespace / assembly rename (G8)
 The assembly and the root namespace are both `WiseOwl.Cobol.Runtime`: the product rename (kb/Work PB3837) made them
-one name in one change, with the compiler's `RuntimeApi` façade (one file emits the `using`s). Realizing the
-sub-namespaces above is a separate change through the same façade; until it is made the reorg below is
-**folder-only** (namespaces unchanged) to keep the emitted surface byte-stable.
+one name in one change. The generated module's `using`s come from one list, `CsNames.ImportedNamespaces`, and every
+runtime member a lowering names is a `RuntimeRefs` reference. Realizing the sub-namespaces above is a separate change
+through that list; until it is made the reorg below is **folder-only** (namespaces unchanged) to keep the emitted
+surface byte-stable.
 
 ---
 
@@ -3618,7 +3619,7 @@ sub-namespaces above is a separate change through the same façade; until it is 
 | merge | 4× `Pow10`/`Pow10Wide`/`Pow10I`/`Pow10D` | delegate to `Values/Numeric/Pow10` | one source of truth |
 | merge | `KeyedFrames` (relative/indexed) + sequential varying framing | `IO/RecordFraming.cs` | one framing helper across organizations |
 | move | `StopRun`, `MethodReturn`, `ProgramReturn`, `ResumeSignal`, `NotImplemented` | `Control/Signals/` | cohesive control-signal group |
-| rename (G8) | RootNamespace `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` (+ real sub-namespaces) | assembly/namespace coherence; one coordinated flip with the emitter `RuntimeApi` façade |
+| rename (G8) | RootNamespace `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` (+ real sub-namespaces) | assembly/namespace coherence; one coordinated flip with `CsNames.ImportedNamespaces` |
 | keep | `CobolNum`/`CobolDec`/`CobolFloat`/`CobolEdit`/`NumProfile`, `ExceptionCatalog`, `CobolIntrinsics.*`, `CobolDate` (type designs) | — | already coherent; only path/`Pow10`/clock touched |
 
 ---
@@ -3673,8 +3674,9 @@ every pre-P8 static name survives as the emitted-surface shim.
 - **Concurrent in-process run units expose latent shared statics** not yet moved (`ExceptionCatalog` is immutable so
   safe; verify no other hidden mutable static remains). Until every run-unit static is on
   `RunUnit`, concurrency stays opt-in/off.
-- **Namespace flip breaks generated code if not funnelled.** Strictly gated on the `RuntimeApi` façade existing;
-  otherwise it is a corpus-wide emitted-`using` churn. Keep it as the last (G8) step.
+- **Namespace flip changes every generated module's `using`s.** The imports come from `CsNames.ImportedNamespaces` and
+  the member references from `RuntimeRefs`, so the flip is one list and a rebuild; it still changes every emitted
+  file's header. Keep it as the last (G8) step.
 
 ---
 

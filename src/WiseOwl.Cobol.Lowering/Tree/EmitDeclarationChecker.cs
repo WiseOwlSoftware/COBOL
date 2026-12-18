@@ -61,11 +61,11 @@ internal static class EmitDeclarationChecker
         new("B12", "a by-reference return (a get-only property of a ByRefType) returns no ref of a place, or a place that ends with the call: a local, a parameter, this, a field of a value that is no object, or the variable of a by-reference value other than a call of no by-reference argument", "CS8156, CS8168, CS8166, CS8170, CS8157", "none: the CLI does not verify a returned managed pointer; a pointer to a local or argument is invalid after the return"),
         new("B13", "a type pattern tests a value of no reference type (a value type, a generic parameter, a by-ref, or a module type the module does not declare), or tests for a type that is no reference type an object can be an instance of (a value type, a static class, void, a nullable annotation)", "CS8121, CS8116", "III.4.6 (isinst tests an object reference against a class or interface)"),
         new("B14", "the temporary that holds a value (a ValuePlace) is used other than by its read-only address: it is loaded, stored to, or taken by ref or out", "CS0131, CS1510", "none: IL spills the value to a local of its own, whose writes no reader sees"),
-        new("B15", "a local function is declared twice, two of one block share a name, or its name is no C# identifier; a call names one no enclosing block declares, or not by its declared name and return; its body reads a local of the enclosing body declared after it, or uses this of a record struct; or a call stands where a local its callee reads, directly or through the local functions it calls, is not definitely assigned", "CS0128, CS1002, CS0103, CS0841, CS1673, CS0165", "none: Roslyn lowers a local function to a method of its type and its captures to a display class, which the IL printers do not reproduce: they refuse the node"),
-        new("B16", "a var pattern (VarPattern) has no designation, or stands other than as the whole pattern of a pattern test (IsPattern): inside a conjunction, a disjunction, a property subpattern or a switch arm (kb/Work PB7244)", "CS0103", "none: Roslyn stores the subject into the designation's local, stloc, and the always-true test drops its branch, as the IL printer does"),
+        new("B15", "a local function is declared twice, two of one block share a name, or its name is no C# identifier; a call names one no enclosing block declares, or not by its declared name and return; its body reads a local of the enclosing body declared after it, or uses this of a record struct; or a call stands where a local its callee reads, directly or through the local functions it calls, is not definitely assigned", "CS0128, CS1002, CS0103, CS0841, CS1673, CS0165", "none: Roslyn lowers a local function to a method of its type and its captures to a display class, which the IL emitters do not reproduce: they refuse the node"),
+        new("B16", "a var pattern (VarPattern) has no designation, or stands other than as the whole pattern of a pattern test (IsPattern): inside a conjunction, a disjunction, a property subpattern or a switch arm (kb/Work PB7244)", "CS0103", "none: Roslyn stores the subject into the designation's local, stloc, and the always-true test drops its branch, as the IL emitter does"),
         new("B17", "a base call (Call.IsBaseCall) has a receiver other than this, stands in a lambda or in no declared type, or names a method of a type that is no proper base class of the enclosing type, or an abstract one (kb/Work PB7251 wave D)", "CS0205, CS1511", "III.3.19 (call: the named method, never an override, on the object of a base class)"),
         new("B18", "a typeof (TypeOf) names a by-reference type, a nullable-annotated type or a generic parameter (kb/Work PB7251 wave D)", "CS8639, CS1547", "III.4.17 (ldtoken of a type token), II.23.2.12 (a Type of a TypeSpec)"),
-        new("B19", "the enclosing method's parameter (EnclosingParamPlace) stands outside the body of a local function, names no parameter of the enclosing method by its index, name and type, or names one passed by reference (kb/Work PB7251 wave D)", "CS0103, CS1628", "none: the IL printers hold a captured parameter in the body's frame, copied at the method's entry, and refuse a by-reference one"),
+        new("B19", "the enclosing method's parameter (EnclosingParamPlace) stands outside the body of a local function, names no parameter of the enclosing method by its index, name and type, or names one passed by reference (kb/Work PB7251 wave D)", "CS0103, CS1628", "none: the IL emitters hold a captured parameter in the body's frame, copied at the method's entry, and refuse a by-reference one"),
         new("B20", "an omitted argument (OmittedArgument) stands other than as an argument of a call or construction, or its parameter declares no default, or it states a type other than the parameter's", "CS7036, CS1503", "II.22.9 (the parameter's default is a Constant row of its Param, which the caller pushes: the callee has none of its own)"),
         new("B21", "a closure environment captures a parameter (CapturedParameter) the body does not have, or names or types it otherwise than the parameter, or captures a by-reference parameter or one parameter twice; or the body reads a captured parameter as the parameter inside the environment's scope rather than through the environment", "CS1628, CS0103", "II.10.1.3 (the parameter is copied into a field of the nested display class when the environment is made; a lambda's method reads the field, the one variable the body writes)"),
         new("B22", "two variables (locals, catch, out, pattern and captured variables, parameters of the body or of a lambda or local function in it) of one name have overlapping scopes in one function: both in one declaration space, or one in a space nested in the other's, whichever is declared first; or a lambda or local function names a variable of the function around it where a variable of its own of that name is in scope. A StatementScope's body and an environment's scope print among the enclosing block's statements, so they are no declaration space of their own", "CS0128, CS0136, CS0841", "none: IL addresses a local by its index and a parameter by its sequence; the names are the C# printer's and the PDB's"),
@@ -221,7 +221,7 @@ internal static class EmitDeclarationChecker
 
     /// <summary>⛔ Whether <paramref name="ancestor"/> is a proper base class of <paramref name="type"/> (rules B17, D23): the module classes of its base chain, then the runtime class that ends
     /// it and the runtime classes that class derives from, by the runtime's metadata (<see cref="RuntimeClassMembers"/>). Null when the chain reaches a class the module only
-    /// names (an OO class of another assembly, EmitModule.OoTypes) before it answers: Roslyn reads that class, and the IL printer refuses a module that names one.</summary>
+    /// names (an OO class of another assembly, EmitModule.OoTypes) before it answers: Roslyn reads that class, and the IL emitter refuses a module that names one.</summary>
     internal static bool? IsProperBase(Dictionary<string, TypeDecl> types, TypeDecl type, EmitType ancestor)
     {
         int steps = 0;
@@ -462,7 +462,7 @@ internal static class EmitDeclarationChecker
     };
 
     /// <summary>⛔ D11 over a type argument: the first <see cref="NullableType"/> in <paramref name="t"/> that annotates a value type, or null. C# reads
-    /// <c>long?</c> as <c>Nullable&lt;long&gt;</c>, another type, while an IL printer drops the annotation as the metadata it is for a reference, so the two back ends would disagree;
+    /// <c>long?</c> as <c>Nullable&lt;long&gt;</c>, another type, while an IL emitter drops the annotation as the metadata it is for a reference, so the two back ends would disagree;
     /// the tree states <c>Nullable&lt;T&gt;</c> as that generic instance, and an annotation only over a reference type.</summary>
     internal static NullableType? NullableValueArgument(IReadOnlyDictionary<string, TypeDecl> types, EmitType t) => t switch
     {
@@ -476,7 +476,7 @@ internal static class EmitDeclarationChecker
 
     /// <summary>The D11 finding of a value type annotated as a type argument, in <paramref name="within"/>.</summary>
     internal static string NullableValueArgumentMessage(NullableType annotated, string within) =>
-        $"D11: the type argument {EmitTypeText.Format(annotated)} of {within} is a value type with a nullability annotation (C# reads it as Nullable<T>, an IL printer as T)";
+        $"D11: the type argument {EmitTypeText.Format(annotated)} of {within} is a value type with a nullability annotation (C# reads it as Nullable<T>, an IL emitter as T)";
 
     /// <summary>Who may name a declaration: everyone (rank 2, public), the assembly (rank 1, internal), or the inside of the type <see cref="Scope"/> (rank 0, private).</summary>
     private readonly record struct Domain(int Rank, string? Scope)
@@ -611,7 +611,7 @@ internal static class EmitDeclarationChecker
             if (overridden.Name != name || overridden.IsStatic || overridden.GenericArity != 0 || overridden.ParameterTypes.Length != parameters.Length
                 || !overridden.ParameterTypes.Zip(parameters).All(x => EmitTypeText.Same(x.First, x.Second)))
                 Report(member, where, $"D23: the override '{name}' names {overridden.Name}, of another name, staticness or parameters (CS0115)");
-            // a class the module only names (EmitModule.OoTypes) answers none of these here: Roslyn reads it, and the IL printer refuses a module that names one
+            // a class the module only names (EmitModule.OoTypes) answers none of these here: Roslyn reads it, and the IL emitter refuses a module that names one
             bool? isBase = IsProperBase(types, type, overridden.DeclaringType);
             if (isBase == false) { Report(member, where, $"D23: the override '{name}' names a method of {EmitTypeText.Format(overridden.DeclaringType)}, which is no base class of {qualified}"); return; }
             if (ConvertsByReference(types, returns, overridden.ReturnType) == false)
@@ -770,7 +770,7 @@ internal static class EmitDeclarationChecker
 
         /// <summary>⛔ D16 for an explicit implementation of a member of an interface the module declares (kb/Work PB7251 wave D, the OO covariant-return adapter): the type lists
         /// the interface or one that inherits it, the interface declares an abstract method of its name, parameters and return, and the implementation is a private instance
-        /// method, implemented once. An interface of another assembly the module only names (EmitModule.OoTypes) is unseen here: Roslyn reads it, and the IL printer refuses
+        /// method, implemented once. An interface of another assembly the module only names (EmitModule.OoTypes) is unseen here: Roslyn reads it, and the IL emitter refuses
         /// a module that names one.</summary>
         private void ModuleExplicit(MethodDecl m)
         {
@@ -797,7 +797,7 @@ internal static class EmitDeclarationChecker
         }
 
         /// <summary>D16 and D17 (kb/Work PB6879): the explicit implementations name the interfaces and members the runtime declares, and every abstract member of every
-        /// interface the type lists (and of the interfaces those inherit) is implemented, so the printed C# never meets CS0535 and the IL printer never emits a class
+        /// interface the type lists (and of the interfaces those inherit) is implemented, so the printed C# never meets CS0535 and the IL emitter never emits a class
         /// the loader refuses (a TypeLoadException for an unimplemented virtual).</summary>
         private void Implementations()
         {

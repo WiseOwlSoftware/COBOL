@@ -106,7 +106,7 @@ public enum Visibility
 public abstract record EmitMember : EmitDecl
 {
     /// <summary>Trivia: the comments printed with the member (a field's <see cref="CommentPlacement.EndOfLine"/> comment names the COBOL item it holds). The C# printer
-    /// prints them, the IL printer ignores them, and they never change the member's meaning.</summary>
+    /// prints them, the IL emitter ignores them, and they never change the member's meaning.</summary>
     public ImmutableArray<Comment> Comments { get; init; } = [];
 
     /// <summary>Trivia: the blank lines the C# printer writes before the member, where the text it replaced wrote them. No metadata
@@ -150,7 +150,7 @@ public sealed record TypeDecl(
 public sealed record ConstDecl(string Name, Visibility Visibility, Constant Value) : EmitMember;
 
 /// <summary>A field. A readonly instance field is stored to only by a constructor of its type, through <c>this</c> (rule B1). <paramref name="Initializer"/> is the value the field holds when its
-/// type's storage is created (C#: the field initializer; the IL printer runs it at the start of the type's static or instance constructor): an expression of the
+/// type's storage is created (C#: the field initializer; the IL emitter runs it at the start of the type's static or instance constructor): an expression of the
 /// field's type that names no <c>this</c>, parameter or local (CS0236; kb/Work PB6879, rule D18), or null for the type's default.</summary>
 public sealed record FieldDecl(
     string Name, EmitType Type, Nullability Nullability, bool IsStatic, bool IsReadOnly, Visibility Visibility, ImmutableArray<AttributeUse> Attributes,
@@ -175,12 +175,12 @@ public sealed record MethodDecl(
     public MethodSlot Slot { get; init; }
 
     /// <summary>⛔ THE METHOD AN OVERRIDE OVERRIDES (kb/Work PB7251 wave D): the virtual method of a base class, by its exact identity (its declaring class, name, parameters and return),
-    /// for a method whose <see cref="Slot"/> is <see cref="MethodSlot.Override"/> or <see cref="MethodSlot.SealedOverride"/>, and null for every other (rule D23). An IL printer reads
+    /// for a method whose <see cref="Slot"/> is <see cref="MethodSlot.Override"/> or <see cref="MethodSlot.SealedOverride"/>, and null for every other (rule D23). An IL emitter reads
     /// it to state a covariant return's <c>.override</c> (ECMA-335 II.10.3.4); the C# printer prints <c>override</c> and C# finds the base member itself.</summary>
     public MethodRef? Overridden { get; init; }
 
     /// <summary>⛔ THE METHOD HIDES AN INHERITED ONE of the same signature (C# <c>new</c>, which only the C# text spells; kb/Work PB7251 wave C1: an interface that presents a prototype its
-    /// several base interfaces both declare, §2023:11.6.3 SR5). In metadata a hiding slot is one more slot, so no IL printer states it. A method that hides is an interface's or a
+    /// several base interfaces both declare, §2023:11.6.3 SR5). In metadata a hiding slot is one more slot, so no IL emitter states it. A method that hides is an interface's or a
     /// class's direct member, never a virtual slot (rules D21, D23).</summary>
     public bool HidesInherited { get; init; }
 
@@ -194,7 +194,7 @@ public sealed record MethodDecl(
 /// B1). It calls no base constructor the tree states: the type's base is <c>object</c>, whose constructor each printer calls first. Declaring one removes the parameterless
 /// constructor C# would give the class, so a <c>new</c> of the type names one of its declared constructors (rule B1). A static class declares none. A record struct declares at
 /// most one, public and of no parameters (C# 10's explicit parameterless struct constructor, CS8958; kb/Work PB6912 step 3: the published record's <c>new R()</c> gives each
-/// member its initial value), which <c>new R()</c> runs and <c>default(R)</c> does not; a field its body leaves unassigned holds its type's default, so an IL printer zeroes the
+/// member its initial value), which <c>new R()</c> runs and <c>default(R)</c> does not; a field its body leaves unassigned holds its type's default, so an IL emitter zeroes the
 /// instance first, as C# 11 does (rule D19).</summary>
 public sealed record ConstructorDecl(ImmutableArray<ParameterDecl> Parameters, Visibility Visibility, Block Body) : EmitMember
 {
@@ -280,7 +280,7 @@ public sealed record NamedArg(string Name, bool IsField, EmitExpr Value) : EmitD
 /// captured variables, which are captured (<paramref name="Fields"/>) and whether the lambdas capture <c>this</c>. A statement: it creates the
 /// environment at scope entry and runs <paramref name="Scope"/> in it. A captured variable is reached only through <see cref="CapturedPlace"/>.
 /// A parameter of the enclosing body is captured as one of <see cref="Parameters"/> (rule B21), filled from the parameter when the environment is created.
-/// The IL printer lays out the nested class, its creation, the delegate and its method; the C# printer prints the variable's name and the lambda.
+/// The IL emitter lays out the nested class, its creation, the delegate and its method; the C# printer prints the variable's name and the lambda.
 /// </summary>
 public sealed record DisplayClassDecl(int Id, ImmutableArray<Local> Fields, bool CapturesThis, Block Scope) : EmitStmt
 {

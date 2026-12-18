@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>A storage location at .NET level. It is used only through <see cref="Load"/>, <see cref="Store"/> or <see cref="AddressOf"/>, so a chain of struct
-/// fields is explicit (the IL printer emits <c>ldflda … ldfld</c>, the C# printer <c>a.b.c</c>). A property is never a place: its access is a <see cref="Call"/>.</summary>
+/// fields is explicit (the IL emitter emits <c>ldflda … ldfld</c>, the C# printer <c>a.b.c</c>). A property is never a place: its access is a <see cref="Call"/>.</summary>
 [EmitNode]
 public abstract record EmitPlace : EmitNode
 {
@@ -20,7 +20,7 @@ public sealed record LocalPlace(Local Local) : EmitPlace
     public override EmitType Type => Local.Type;
 }
 
-/// <summary>The enclosing method's parameter at <paramref name="Index"/> (counted from 0, <c>this</c> not counted), declared <paramref name="Name"/>: the IL printer reads the index,
+/// <summary>The enclosing method's parameter at <paramref name="Index"/> (counted from 0, <c>this</c> not counted), declared <paramref name="Name"/>: the IL emitter reads the index,
 /// the C# printer the name, and the checker holds both to the method's <see cref="ParameterDecl"/> (kb/Work PB6893).</summary>
 public sealed record ParamPlace(int Index, string Name, EmitType ParameterType) : EmitPlace
 {
@@ -58,7 +58,7 @@ public sealed record DerefPlace(EmitExpr ByRef) : EmitPlace
 
 /// <summary>The variable that holds the value of <paramref name="Value"/> where an access needs its address (kb/Work PB6907): an instance member of a struct that is a call's
 /// value, such as the indexer of the <c>ReadOnlySpan&lt;byte&gt;</c> a property returns, is called on the address of a temporary the value is stored into. C# makes that
-/// temporary and names it nowhere (<c>__SegOf[__pc]</c>), and the IL printer declares one (<c>stloc</c>, <c>ldloca</c>). It is read only through an <c>in</c>
+/// temporary and names it nowhere (<c>__SegOf[__pc]</c>), and the IL emitter declares one (<c>stloc</c>, <c>ldloca</c>). It is read only through an <c>in</c>
 /// <see cref="AddressOf"/>, a receiver that is not written: rule B14 refuses a load of it, a store to it and any other address of it.</summary>
 public sealed record ValuePlace(EmitExpr Value) : EmitPlace
 {
@@ -383,7 +383,7 @@ public sealed record AsType(EmitExpr Operand, EmitType Target) : EmitExpr
     public override EmitType Type => Target;
 }
 
-/// <summary>"Concatenate these strings, in order." The IL printer chooses the <c>string.Concat</c> overload.</summary>
+/// <summary>"Concatenate these strings, in order." The IL emitter chooses the <c>string.Concat</c> overload.</summary>
 public sealed record StringConcat(ImmutableArray<EmitExpr> Parts) : EmitExpr
 {
     /// <inheritdoc/>
