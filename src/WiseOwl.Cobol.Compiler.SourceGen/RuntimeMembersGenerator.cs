@@ -90,6 +90,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
 
         var members = new SortedDictionary<string, Member>(StringComparer.Ordinal);
         var types = new SortedDictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
+        var interfaceBases = new SortedDictionary<string, string[]>(StringComparer.Ordinal);
         var errors = new List<string>();
         var skipped = new List<string>();
 
@@ -111,17 +112,45 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             AddType(field.ContainingType);
         }
 
+        // ⛔ AN INTERFACE A GENERATED CLASS IMPLEMENTS NAMES EVERY ONE OF ITS SLOTS (ECMA-334 clause 18.6.5, interface mapping; ECMA-335 II.12.2): a member the generated
+        // code never calls (a default-implemented ICobolProgram.DescribeExternals, the inherited INonfatalSelector.NonfatalDispatch) is still a slot its implementation
+        // must take, so a marked interface catalogues every public instance member of itself and of each interface it inherits, and states those base interfaces.
+        void AddInterfaceSlots(INamedTypeSymbol face)
+        {
+            foreach (INamedTypeSymbol inherited in face.AllInterfaces.Prepend(face))
+            {
+                if (inherited.IsGenericType || inherited.DeclaredAccessibility != Accessibility.Public || !ChainIsPublic(inherited))
+                {
+                    errors.Add($"{face} is marked [GeneratedCodeCallable] and inherits {inherited}, which is generic or not public: a generated class cannot implement it");
+                    continue;
+                }
+                AddType(inherited);
+                interfaceBases[CatalogSignature.Definition(inherited)] = [.. inherited.AllInterfaces.Select(b => CatalogSignature.Definition(b))];
+                foreach (ISymbol slot in inherited.GetMembers())
+                {
+                    if (slot.IsStatic || slot.DeclaredAccessibility != Accessibility.Public) continue;
+                    if (slot is IMethodSymbol { MethodKind: MethodKind.Ordinary } method) AddMethod(method);
+                    else if (slot is IPropertySymbol property)
+                    {
+                        if (property.GetMethod is { DeclaredAccessibility: Accessibility.Public } getter) AddMethod(getter);
+                        if (property.SetMethod is { DeclaredAccessibility: Accessibility.Public } setter) AddMethod(setter);
+                    }
+                }
+            }
+        }
+
         foreach (INamedTypeSymbol type in AllTypes(runtime.GlobalNamespace))
         {
             if (IsMarked(type, mark))
             {
                 if (type.DeclaredAccessibility != Accessibility.Public) errors.Add($"{type} is marked [GeneratedCodeCallable] but is not public");
+                else if (type.TypeKind == TypeKind.Interface) AddInterfaceSlots(type);
                 else AddType(type);
             }
             foreach (ISymbol member in type.GetMembers())
             {
                 if (member is IMethodSymbol { AssociatedSymbol: not null } || !IsMarked(member, mark)) continue;   // an accessor is its property's
-                if (member.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected) || !ChainIsPublic(type))   // a protected member is called by the generated subclass
+                if (member.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal) || !ChainIsPublic(type))   // a protected (or protected internal) member is called or overridden by the generated subclass
                 {
                     errors.Add($"{member.ToDisplayString()} is marked [GeneratedCodeCallable] but is neither public nor protected");
                     continue;
@@ -131,8 +160,9 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
                     case IMethodSymbol method: AddMethod(method); break;
                     case IFieldSymbol field: AddField(field); break;
                     case IPropertySymbol property:
-                        if (property.GetMethod is { DeclaredAccessibility: Accessibility.Public } getter) AddMethod(getter);
-                        if (property.SetMethod is { DeclaredAccessibility: Accessibility.Public } setter) AddMethod(setter);
+                        // an accessor as accessible as its marked property: a protected (or protected internal) virtual property is one a generated subclass overrides
+                        if (property.GetMethod is { DeclaredAccessibility: Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal } getter) AddMethod(getter);
+                        if (property.SetMethod is { DeclaredAccessibility: Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal } setter) AddMethod(setter);
                         break;
                     case INamedTypeSymbol: break;
                     default: errors.Add($"{member.ToDisplayString()} is marked [GeneratedCodeCallable]; a {member.Kind} has no catalogue entry"); break;
@@ -143,7 +173,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
         foreach (ManifestFile file in manifests.OrderBy(f => f.Path, StringComparer.Ordinal))
             ReadManifest(compilation, file, members, types, errors);
 
-        return catalogue ? Render(members, types, errors, skipped) : RuntimeRefsRenderer.Render(members, types, errors, skipped);
+        return catalogue ? Render(members, types, interfaceBases, errors, skipped) : RuntimeRefsRenderer.Render(members, types, errors, skipped);
     }
 
     private static bool IsMarked(ISymbol symbol, INamedTypeSymbol mark) =>
@@ -191,30 +221,33 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             if (declaring is null) { errors.Add($"{where}: no referenced assembly defines the type of '{line}'"); continue; }
             if (typeLine)
             {
-                if (CatalogSignature.Normalize(CatalogSignature.Definition(declaring)) != CatalogSignature.Normalize(StripArguments(key))) { errors.Add($"{where}: '{key}' is not the canonical text of {declaring} ('{CatalogSignature.Definition(declaring)}')"); continue; }
+                if (CatalogSignature.Definition(declaring) != StripArguments(key)) { errors.Add($"{where}: '{key}' is not the canonical text of {declaring} ('{CatalogSignature.Definition(declaring)}')"); continue; }
                 types[CatalogSignature.Definition(declaring)] = declaring.OriginalDefinition;
                 continue;
             }
-            bool found = false;
+            // the member whose canonical text the line is: matched on the facts a reference states, then held to the one spelling
             string wanted = CatalogSignature.Normalize(key);
+            Member? match = null;
             foreach (ISymbol symbol in declaring.GetMembers())
             {
-                switch (symbol)
+                match = symbol switch
                 {
-                    case IMethodSymbol method when method.MethodKind is not (MethodKind.StaticConstructor or MethodKind.Destructor)
-                        && CatalogSignature.TryMethod(method) is { } methodText && CatalogSignature.Normalize(methodText) == wanted:
-                        members[methodText] = new(methodText, method.OriginalDefinition, null, declaring.OriginalDefinition);
-                        found = true;
-                        break;
-                    case IFieldSymbol field when CatalogSignature.TryField(field) is { } fieldText && CatalogSignature.Normalize(fieldText) == wanted:
-                        members[fieldText] = new(fieldText, null, field.OriginalDefinition, declaring.OriginalDefinition);
-                        found = true;
-                        break;
-                }
-                if (found) break;
+                    IMethodSymbol method when method.MethodKind is not (MethodKind.StaticConstructor or MethodKind.Destructor)
+                        && CatalogSignature.TryMethod(method) is { } methodText && CatalogSignature.Normalize(methodText) == wanted
+                        => new(methodText, method.OriginalDefinition, null, declaring.OriginalDefinition),
+                    IFieldSymbol field when CatalogSignature.TryField(field) is { } fieldText && CatalogSignature.Normalize(fieldText) == wanted
+                        => new(fieldText, null, field.OriginalDefinition, declaring.OriginalDefinition),
+                    _ => null,
+                };
+                if (match is not null) break;
             }
-            if (!found) errors.Add($"{where}: {declaring} has no member whose canonical text is '{key}' (as the drift test writes it: no value-type marker on the declaring type, no static or instance word on a field)");
-            else types[CatalogSignature.Definition(declaring)] = declaring.OriginalDefinition;
+            if (match is null) errors.Add($"{where}: {declaring} has no member whose canonical text is '{key}'");
+            else if (match.Signature != key) errors.Add($"{where}: '{key}' is not the canonical text of {declaring}'s member; write it '{match.Signature}' (one spelling a member)");
+            else
+            {
+                members[match.Signature] = match;
+                types[CatalogSignature.Definition(declaring)] = declaring.OriginalDefinition;
+            }
         }
     }
 
@@ -247,7 +280,8 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
 
     // ── the emitted source ───────────────────────────────────────────────────────────────────────────────────────────
 
-    private static string Render(SortedDictionary<string, Member> members, SortedDictionary<string, INamedTypeSymbol> types, List<string> errors, List<string> skipped)
+    private static string Render(SortedDictionary<string, Member> members, SortedDictionary<string, INamedTypeSymbol> types, SortedDictionary<string, string[]> interfaceBases,
+        List<string> errors, List<string> skipped)
     {
         var text = new StringBuilder();
         text.Append("namespace ").Append(CatalogueNamespace).Append(";\n\n");
@@ -285,6 +319,12 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
         text.Append("            yield break;\n        }\n    }\n");
         text.Append("\n    /// <summary>Every type entry, in canonical-text order.</summary>\n    public static global::System.Collections.Generic.IEnumerable<TypeEntry> AllTypes\n    {\n        get\n        {\n");
         foreach (string container in types.Keys.Select(k => containerOf[k])) text.Append("            yield return Types.").Append(container).Append(";\n");
+        text.Append("            yield break;\n        }\n    }\n");
+        text.Append("\n    /// <summary>Each catalogued interface a generated class implements, with every interface it inherits (ECMA-335 II.12.2), in canonical-text order.</summary>\n")
+            .Append("    public static global::System.Collections.Generic.IEnumerable<(TypeEntry Interface, TypeEntry Base)> InterfaceBases\n    {\n        get\n        {\n");
+        foreach (KeyValuePair<string, string[]> face in interfaceBases)
+            foreach (string inherited in face.Value.OrderBy(b => b, StringComparer.Ordinal))
+                text.Append("            yield return (Types.").Append(containerOf[face.Key]).Append(", Types.").Append(containerOf[inherited]).Append(");\n");
         text.Append("            yield break;\n        }\n    }\n}\n");
 
         var header = new StringBuilder();

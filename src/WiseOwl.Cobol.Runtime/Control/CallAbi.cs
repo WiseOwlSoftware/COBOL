@@ -689,7 +689,7 @@ public static class CobolArgAdapt
             // An IMAGE-carried NUMERIC argument (a redefined item, a Tier-B window) is the COMPUTE's sending
             // operand, so its VALUE is its carrier read through ITS OWN description — decoding it
             // through the formal's profile read the argument's sign and scale as if they were the formal's. The
-            // carrier is the item's STORAGE image (`CallEmitter.CallStringRead`), so the decode is
+            // carrier is the item's STORAGE image (`CallArgumentNodes.BoundaryImage`), so the decode is
             // THE record-image codec's, of every byte form — a float one on its own lane.
             ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
                 checking ? LandChecked(CobolNum.ParseImageFloat(sp.Value, fd), formalScale, formal)

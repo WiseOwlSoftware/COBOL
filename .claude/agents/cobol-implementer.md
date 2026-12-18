@@ -27,9 +27,9 @@ skill holds the detail.
   the code; `scripts/render-spec-page.py <page>` renders a PDF page when a diagram matters, and
   `python scripts/spec/cite.py --check` validates a citation.
 - **The fix** belongs at the one place the rule lives, per the subsystem design (`docs/DESIGN.md` §0.5); a design that
-  is wrong is corrected in the same change, and the code cites the rule. A Converted or Lowered emit family
-  (`src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt`) is written with `EmitBuilder` (WOCA0006 fails the build
-  on a `CodeWriter`/`CSharpRecorder` call). The fix covers the rule's siblings. A defect that needs a redesign is
+  is wrong is corrected in the same change, and the code cites the rule. A lowering builds emit-tree nodes with
+  `EmitBuilder` and returns its statements (`docs/rearchitecture/DESIGN-emit-tree.md` §4); there is no text path. The
+  fix covers the rule's siblings. A defect that needs a redesign is
   written up as a note-ready paragraph with repro and code site.
 - **Tests** take their expected values from the spec: a suite test accepted at the rule's introducing edition and one
   refused below it (`conformance-suite/README.md`, "Adding a test"; `python conformance-suite/harness/generate.py

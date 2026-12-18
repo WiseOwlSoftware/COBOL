@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -71,13 +71,13 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         var formal = FormalOf(item, resident: true);
 
         var crossing = ActivationCrossing.Of(formal.Item);
-        string carrier = ActivatedFormalEmitter.FormalCarrierType(formal, crossing);
+        var carrier = ActivatedFormalEmitter.FormalCarrierTreeType(formal, crossing);
 
         Assert.Equal(SlotWindow.CarriedBySlot(item), crossing is CallCrossing.Managed);
         if (crossing is CallCrossing.Text)
-            Assert.Equal("string", item.EmitElementType());
+            Assert.Equal(new PrimitiveType(Primitive.String), item.ElementTreeType());
         else
-            Assert.Equal(item.EmitElementType(), carrier);
+            Assert.Equal(item.ElementTreeType(), carrier);
     }
 
     /// <summary>THE SAME INVARIANT on the ROUND-TRIP entry point — the OTHER arm of the same dispatch (a group
@@ -95,13 +95,13 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         var place = new MemberPlace(new AccessPath([TestSegments.RootField("L_X", StorageType.OfField(item))]), item);
 
         var crossing = ActivationCrossing.Of(place);
-        string carrier = ActivatedFormalEmitter.FormalCarrierType(formal, crossing);
+        var carrier = ActivatedFormalEmitter.FormalCarrierTreeType(formal, crossing);
 
         Assert.Equal(SlotWindow.CarriedBySlot(item), crossing is CallCrossing.Managed);
         if (crossing is CallCrossing.Text)
-            Assert.Equal("string", item.EmitElementType());
+            Assert.Equal(new PrimitiveType(Primitive.String), item.ElementTreeType());
         else if (crossing is CallCrossing.Native or CallCrossing.Managed)
-            Assert.Equal(item.EmitElementType(), carrier);
+            Assert.Equal(item.ElementTreeType(), carrier);
     }
 
     /// <summary>MEASURED, not deduced: the real compiler emits the formal's own carrier for each managed class,

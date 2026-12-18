@@ -184,7 +184,7 @@ public sealed class DispatcherPrinterTests
                 "case \"F\":", "{", "try", "{", "return 1;", "}", "finally", "{", "global::System.Console.WriteLine(\"end\");", "}", "}",
                 "case var _ when s == key:", "{", "try", "{", "sel = 2;", "}", "finally", "{", "global::System.Console.WriteLine(\"end\");", "}", "break;", "}",
                 "}",
-                "if ((s is not null) && s != key)",
+                "if ((s is not null) && (s != key))",
             ],
             lines.Skip(at).Take(27));
         Assert.Empty(CSharpErrors(text));

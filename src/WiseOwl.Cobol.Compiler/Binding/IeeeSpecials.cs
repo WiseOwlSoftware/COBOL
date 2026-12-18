@@ -43,7 +43,7 @@ internal static class IeeeSpecials
 {
     /// <summary>⛔ THE TABLE — the interchange-format bits of <paramref name="which"/> for the receiver's carrier,
     /// and the ONLY place they are written (binary32 in the low 32 bits). The emitter spells them through
-    /// <c>RuntimeApi.FloatFromBits</c> — an opaque runtime call, never an inline constant (see
+    /// <c>CobolFloat.FromBinary32Bits</c> / <c>FromBinary64Bits</c> — an opaque runtime call, never an inline constant (see
     /// <c>CobolFloat.FromBinary32Bits</c> for why a JIT constant quiets the binary32 signaling NaN) — so the
     /// emitted value is these bits by construction, and a test DECODES them (is it a NaN? is the quiet bit where
     /// GR34/GR35 require? is the sign GR3x's?) instead of string-matching emitted text.

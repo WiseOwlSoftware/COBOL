@@ -139,6 +139,21 @@ public sealed class CilWriterRefusalTests
         })),
         new("no body on a method whose flags state an IL body", "its flags state an IL body", Module((_, _, t) => t.DefineMethod("Run", MethodAttributes.Public | MethodAttributes.Static, IlFixtures.Static(I4), []))),
 
+        // ---- properties (ECMA-335 II.22.34) ----
+        new("two properties of one name in a type", "defines the property P twice", Module((_, _, t) =>
+        {
+            IlMethodDef getter = IlFixtures.Method(t, "get_P", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); });
+            t.DefineProperty("P", getter);
+            t.DefineProperty("P", getter);
+        })),
+        new("a property whose getter takes parameters", "takes parameters", Module((_, _, t) =>
+            t.DefineProperty("P", IlFixtures.Method(t, "get_P", IlFixtures.Static(I4, I4), ["x"], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); })))),
+        new("a property whose getter is another type's", "is not a method of", Module((m, bcl, t) =>
+        {
+            IlTypeDef other = m.DefineType("Fixtures", "Other", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed, bcl.Object);
+            t.DefineProperty("P", IlFixtures.Method(other, "get_P", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }));
+        })),
+
         // ---- row planning (SrmRowPlan) ----
         new("a generic method definition", "is a generic method definition", Module((_, _, t) =>
         {
@@ -246,7 +261,7 @@ public sealed class CilWriterRefusalTests
             return RawBody([Zero, Ret], locals: [local], scopes: [new IlLocalScope(0, 2, -1, [local])]);
         })),
 
-        // ---- custom attributes (SrmAttributeEncoder) ----
+        // ---- custom attributes (IlAttributeBlob) ----
         new("an attribute given fewer arguments than its constructor takes", "takes 2 arguments and is given 1", OnAssembly((m, bcl) => Attribute(m, bcl, [Str, IlFixtures.Bool], Text("x")))),
         new("an attribute whose constructor takes an object", "is an object parameter", OnAssembly((m, bcl) => Attribute(m, bcl, [IlPrimitiveType.Of(IlPrimitive.Object)], Text("x")))),
         new("an attribute whose constructor takes an object array", "is an object parameter", OnAssembly((m, bcl) =>

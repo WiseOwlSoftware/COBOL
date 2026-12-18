@@ -1,20 +1,27 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
-/// <summary>The INSPECT verb emitter (P7 Step 9d — a real collaborator over the per-unit
-/// <see cref="EmitContext"/>, extracted from the CSharpEmitter partial of the same name). Every
-/// runtime-member fragment routes through <see cref="RuntimeApi"/>.</summary>
-internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith)
+/// <summary>The INSPECT verb emitter: the statement as emit-tree nodes of the <see cref="EmitFamily.StringHandling"/> family (DESIGN-emit-tree.md section 4), built from
+/// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.22.4 GR4), <see cref="PlaceTree"/> for the store and <c>RuntimeRefs</c> for every runtime call. The statement
+/// returns its nodes; a counter's store is the statements the arithmetic emitter returns.</summary>
+internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, OperandCharacters chars)
 {
+    private static readonly PrimitiveType Text = new(Primitive.String);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
+    private static readonly ArrayType Counts = new(new PrimitiveType(Primitive.Int64));
+
     /// <summary>
     /// INSPECT (ISO §2023:14.9.22) → one image snapshot + runtime cycle calls. Identifier-1's character image is read
     /// ONCE (GR6 item identification; GR4 — an edited/unsigned-numeric DISPLAY item inspects as its redefined
@@ -32,35 +39,37 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     /// (<c>OoBinder.OoWrapPropertyOps</c>: identifier-3 evaluated once, the GET before the statement, the SET after it) are
     /// exactly that identification.</para>
     /// </summary>
-    public void Emit(BoundInspect statement)
+    public ImmutableArray<EmitStmt> Emit(BoundInspect statement)
     {
-        var w = ctx.Writer;
+        var b = ctx.NodeBuilder;
+        using var family = b.Family(EmitFamily.StringHandling);
         // ⛔ GR6 — ITEM IDENTIFICATION IS THE FIRST OPERATION, AND IT IS DONE ONCE: the binder identified every operand's
         // subscripts / reference modifier, left to right, in the BoundIdentify step that precedes this statement, so the statement
         // addresses the locals; nothing here reads a subscript variable again (GR19: a format 3's second pass shares the first's).
         var ins = statement;
-        int id = ctx.Names.NextInspectTmp();
-        string img = $"__ins{id}";
+        int id = ctx.Names.Ordinal(NameSequence.Inspect);
+        var img = b.NewLocal(NameStems.InspectImage.At(id), Text);
         // identifier-1 is read as its character image whatever its SHAPE — a field, or (Format 1 only) a
-        // function-identifier. AsString already dispatches on the operand kind, so admitting the function
-        // case cost nothing here; it is the STORE below that the shape constrains.
-        string readImage = OperandText.AsItemCharacters(ins.Target, num, deSign: true);
-        w.Line($"string {img} = {readImage};");
+        // function-identifier. The STORE below is what the shape constrains.
+        var readImage = chars.AsItemCharacters(ins.Target, deSign: true);
+        var declared = b.LocalDecl(img, readImage);
         // ⛔ GR2 — a ZERO-LENGTH identifier-1 (a dynamic-length item at length 0, an occurs-depending group at count
         // 0, a function returning a zero-length value — §2023:8.5.4) leaves identifier-1 AND identifier-2 unchanged and
         // "control is immediately transferred to the end of the INSPECT statement". Without the
         // test the tallying pass still ran `counter := counter + 0`, which is not a no-op: the arithmetic store
         // re-encodes identifier-2, so a counter holding a non-canonical image ("7 " in a PIC 99) came back "07".
         // The one image read above is the whole of item identification this statement then owes (GR6).
-        using (w.Block($"if ({img}.Length != 0)"))
-            EmitBody(ins, id, img, readImage);
+        var body = EmitBody(b, ins, id, img, readImage);
+        return [declared, b.If(b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(img))), b.Constant(Int, 0)), b.Block(body))];
     }
 
     /// <summary>The TALLYING / REPLACING / CONVERTING passes and the write-back, over the non-empty image.</summary>
-    private void EmitBody(BoundInspect ins, int id, string img, string readImage)
+    private ImmutableArray<EmitStmt> EmitBody(EmitBuilder b, BoundInspect ins, int id, Local img, EmitExpr readImage)
     {
-        var w = ctx.Writer;
-        string back = ins.Backward ? "true" : "false";
+        using var family = b.Family(EmitFamily.StringHandling);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        EmitExpr Image() => b.Load(b.LocalAt(img));
+        var back = b.Constant(Bool, ins.Backward);
         // The character CONTEXT a figurative operand is read in: identifier-1's §2023:8.5.2.1 Table 2 CLASS, never its raw
         // PICTURE category (a GROUP-USAGE NATIONAL identifier-1 takes the national collating
         // sequence rather than the alphanumeric one; one projection, so a numeric-edited USAGE NATIONAL one is national too).
@@ -73,25 +82,33 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         // the second pass shares the first's identification) and no counter store can reach them. A data item stays inline
         // (D-INS1 / D-INS3 re-read it where a counter may overlap it); a literal and a figurative read nothing.
         int onceCount = 0;
-        string Once(BoundOperand? op)
+        EmitExpr Once(BoundOperand? op)
         {
-            string text = OperandTextOf(op, cat);
-            if (op is null or BoundFieldOperand || !ItemIdentification.IdentifiesAtRunTime(op)) return text;
-            string local = $"__insOp{id}_{onceCount++}";
-            w.Line($"var {local} = {text};");
-            return local;
+            if (op is null) return b.Constant(Text, null);
+            var read = chars.AsItemCharacters(op, deSign: true, cat);
+            if (op is BoundFieldOperand || !ItemIdentification.IdentifiesAtRunTime(op)) return read;
+            var local = b.NewLocal(NameStems.InspectOperand.At(id, onceCount++), Text);
+            body.Add(b.LocalDecl(local, read));
+            return b.Load(b.LocalAt(local));
         }
-        var (tallyPats, tallyBefs, tallyAfts) = TallyOperandTexts(ins.Tallying, Once);
-        var (replPats, replReps, replBefs, replAfts) = ReplaceOperandTexts(ins.Replacing, Once);
-        var (convFrom, convTo, convBef, convAft) = ins.Converting is { } c0
-            ? (Once(c0.From), Once(c0.To), Once(c0.Before), Once(c0.After)) : default;
+        EmitExpr Strings(IEnumerable<EmitExpr> items) => b.ArrayInit(Text, [.. items]);
+        EmitExpr Ints(IEnumerable<int> items) => b.ArrayInit(Int, [.. items.Select(k => (EmitExpr)b.Constant(Int, k))]);
+        EmitExpr Flags(IEnumerable<bool> items) => b.ArrayInit(Bool, [.. items.Select(f => (EmitExpr)b.Constant(Bool, f))]);
+
+        var tallyOps = ins.Tallying.Select(t => (Pattern: Once(t.Pattern), Before: Once(t.Before), After: Once(t.After))).ToList();
+        var replaceOps = ins.Replacing.Select(r => (Pattern: Once(r.Pattern), Replacement: Once(r.Replacement), Before: Once(r.Before), After: Once(r.After))).ToList();
+        (EmitExpr From, EmitExpr To, EmitExpr Before, EmitExpr After)? convertOps = ins.Converting is { } c0
+            ? (Once(c0.From), Once(c0.To), Once(c0.Before), Once(c0.After)) : null;
+        EmitExpr BeforeFromLeftmost() => b.Constant(Bool, ins.BeforeFromLeftmost);
 
         if (ins.Tallying.Count > 0)
         {
             var t = ins.Tallying;
-            string kinds = string.Join(", ", t.Select(x => RuntimeApi.InspectTallyKindText(x.Kind)));
-            string tally = RuntimeApi.InspectTally(img, kinds, tallyPats, tallyBefs, tallyAfts, back, ins.BeforeFromLeftmost);
-            w.Line($"long[] __cnt{id} = {tally};");
+            EmitExpr Tally() => b.Call(RuntimeRefs.CobolInspect.Tally, null, Image(),
+                Ints(t.Select(x => TallyKind(x.Kind))), Strings(tallyOps.Select(o => o.Pattern)), Strings(tallyOps.Select(o => o.Before)), Strings(tallyOps.Select(o => o.After)),
+                back, BeforeFromLeftmost());
+            var cnt = b.NewLocal(NameStems.InspectCounts.At(id), Counts);
+            body.Add(b.LocalDecl(cnt, Tally()));
             // One add per operand, in source order — the same counter may appear under several operands and
             // accumulates each count (GR11 — INSPECT adds, it never initializes).
             // ⛔ A COUNTER THAT SHARES STORAGE WITH WHAT THE NEXT OPERAND READS (docs/CONFORMANCE.md D-INS1; the
@@ -105,19 +122,20 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
             {
                 if (k > 0 && CounterMayChangeInputs(ins, t[k - 1].Counter))
                 {
-                    if (CounterMayOverlapTarget(ins, t[k - 1].Counter)) w.Line($"{img} = {readImage};");
-                    w.Line($"__cnt{id} = {tally};");
+                    if (CounterMayOverlapTarget(ins, t[k - 1].Counter)) body.Add(b.Do(b.Store(b.LocalAt(img), readImage)));
+                    body.Add(b.Do(b.Store(b.LocalAt(cnt), Tally())));
                 }
-                arith.StoreArith(t[k].Counter,
-                    num.Combine(num.FieldNum(t[k].Counter), "+", new NumX($"__cnt{id}[{k}]", 0), ReceiverContext.None),
-                    CobolRounding.Truncation);
+                var count = b.Load(b.ElementAt(b.Load(b.LocalAt(cnt)), b.Constant(Int, k)));
+                body.AddRange(arith.StoreArith(t[k].Counter,
+                    num.Combine(num.FieldNum(t[k].Counter), "+", new NumX(count, 0), ReceiverContext.None),
+                    CobolRounding.Truncation));
             }
             // ⛔ GR19: a format 3 is TWO SUCCESSIVE STATEMENTS, so the REPLACING half takes identifier-1 as the
             // tallying half left it (D-INS2). The one snapshot is exact only while no counter overlaps identifier-1.
             // At --std 85 the second statement also takes an occurs-depending identifier-1's LENGTH at its own start
             // (ReplacingTakesLengthAnew; from 2002 the binder pinned the DEPENDING ON object instead).
             if (ins.Replacing.Count > 0 && (ins.ReplacingTakesLengthAnew || ins.Tallying.Any(x => CounterMayOverlapTarget(ins, x.Counter))))
-                w.Line($"{img} = {readImage};");
+                body.Add(b.Do(b.Store(b.LocalAt(img), readImage)));
         }
 
         // REPLACING / CONVERTING over an operand that shares identifier-1's storage (§2023:14.9.22.4 GR18 / GR21, Annex A.2
@@ -128,19 +146,20 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         if (ins.Replacing.Count > 0)
         {
             var r = ins.Replacing;
-            string kinds = string.Join(", ", r.Select(x => RuntimeApi.InspectReplaceKindText(x.Kind)));
             // GR14: a figurative literal-3 takes the size of ITS pattern, which the runtime knows and the binder may
             // not — so the flags travel, and the runtime fills.
-            string? figs = r.Any(x => x.ReplacementIsFigurative)
-                ? string.Join(", ", r.Select(x => x.ReplacementIsFigurative ? "true" : "false"))
-                : null;
-            w.Line($"{img} = {RuntimeApi.InspectReplace(img, kinds, replPats, replReps, replBefs, replAfts, back, figs, ins.BeforeFromLeftmost)};");
+            EmitExpr figs = r.Any(x => x.ReplacementIsFigurative) ? Flags(r.Select(x => x.ReplacementIsFigurative)) : b.Constant(new ArrayType(Bool), null);
+            var replaced = b.Call(RuntimeRefs.CobolInspect.Replace, null, Image(), Ints(r.Select(x => ReplaceKind(x.Kind))),
+                Strings(replaceOps.Select(o => o.Pattern)), Strings(replaceOps.Select(o => o.Replacement)), Strings(replaceOps.Select(o => o.Before)), Strings(replaceOps.Select(o => o.After)),
+                back, figs, BeforeFromLeftmost());
+            body.Add(b.Do(b.Store(b.LocalAt(img), replaced)));
             mutated = true;
         }
 
-        if (ins.Converting is { } cv)
+        if (convertOps is var (from, to, before, after) && ins.Converting is { } cv)
         {
-            w.Line($"{img} = {RuntimeApi.InspectConvert(img, convFrom, convTo, convBef, convAft, back, cv.ToIsFigurative, ins.BeforeFromLeftmost)};");
+            body.Add(b.Do(b.Store(b.LocalAt(img), b.Call(RuntimeRefs.CobolInspect.Convert, null, Image(), from, to, before, after, back,
+                b.Constant(Bool, cv.ToIsFigurative), BeforeFromLeftmost()))));
             mutated = true;
         }
 
@@ -153,14 +172,29 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         {
             if (ins.Target is not BoundFieldOperand fieldTarget)
             {
-                ctx.Writer.Line(EmitText.LoudStmt(
-                    "INSPECT REPLACING/CONVERTING over a non-field identifier-1 (ISO §2023:8.4.3.2.3 SR1 — the "
+                body.Add(EmitText.LoudStmt(b, "INSPECT REPLACING/CONVERTING over a non-field identifier-1 (ISO §2023:8.4.3.2.3 SR1 — the "
                     + "InspectBinder screen should have rejected this with COBOL1632)"));
-                return;
+                return body.ToImmutable();
             }
-            EmitStore(fieldTarget.Place, img);
+            body.Add(EmitStore(b, fieldTarget.Place, Image()));
         }
+        return body.ToImmutable();
     }
+
+    private static int TallyKind(InspectTallyKind k) => k switch
+    {
+        InspectTallyKind.All => CobolInspect.TallyAll,
+        InspectTallyKind.Leading => CobolInspect.TallyLeading,
+        _ => CobolInspect.TallyCharacters,
+    };
+
+    private static int ReplaceKind(InspectReplaceKind k) => k switch
+    {
+        InspectReplaceKind.All => CobolInspect.ReplaceAll,
+        InspectReplaceKind.First => CobolInspect.ReplaceFirst,
+        InspectReplaceKind.Leading => CobolInspect.ReplaceLeading,
+        _ => CobolInspect.ReplaceCharacters,
+    };
 
     /// <summary>Can storing <paramref name="counter"/> change what identifier-1 reads (§2023:14.9.22.4 GR13's identifier-1
     /// overlap, GR19's format 3 hand-over)? A function-identifier identifier-1 never: its image is read once, into the
@@ -188,46 +222,6 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     private static bool MayReadStorageOf(BoundOperand? op, Place counter) =>
         op is BoundFieldOperand f && StorageOverlap.MayShareStorage(counter, f.Place);
 
-    /// <summary>The TALLYING operands' texts for <see cref="RuntimeApi.InspectTally"/>, as the three array element lists
-    /// (patterns, BEFORE delimiters, AFTER delimiters), each operand taken through <paramref name="once"/> in source order
-    /// (§2023:8.4.3.2.4 GR1, §2023:14.9.22.4 GR6): a function-identifier is evaluated into a local, so the D-INS1 re-run of
-    /// the cycle re-reads only the data items a counter may overlap (<see cref="MayReadStorageOf"/>).</summary>
-    private static (string Patterns, string Befores, string Afters) TallyOperandTexts(
-        IReadOnlyList<BoundInspectTally> tallying, Func<BoundOperand?, string> once)
-    {
-        var pats = new string[tallying.Count];
-        var befs = new string[tallying.Count];
-        var afts = new string[tallying.Count];
-        for (int k = 0; k < tallying.Count; k++)
-        {
-            pats[k] = once(tallying[k].Pattern);
-            befs[k] = once(tallying[k].Before);
-            afts[k] = once(tallying[k].After);
-        }
-        return (string.Join(", ", pats), string.Join(", ", befs), string.Join(", ", afts));
-    }
-
-    /// <summary>The REPLACING operands' texts for <see cref="RuntimeApi.InspectReplace"/> (patterns, replacements, BEFORE
-    /// and AFTER delimiters), each operand taken through <paramref name="once"/> in source order, phrase by phrase — the
-    /// twin of <see cref="TallyOperandTexts"/>, so a format 3's REPLACING function is evaluated with the TALLYING half's
-    ///.</summary>
-    private static (string Patterns, string Replacements, string Befores, string Afters) ReplaceOperandTexts(
-        IReadOnlyList<BoundInspectReplace> replacing, Func<BoundOperand?, string> once)
-    {
-        var pats = new string[replacing.Count];
-        var reps = new string[replacing.Count];
-        var befs = new string[replacing.Count];
-        var afts = new string[replacing.Count];
-        for (int k = 0; k < replacing.Count; k++)
-        {
-            pats[k] = once(replacing[k].Pattern);
-            reps[k] = once(replacing[k].Replacement);
-            befs[k] = once(replacing[k].Before);
-            afts[k] = once(replacing[k].After);
-        }
-        return (string.Join(", ", pats), string.Join(", ", reps), string.Join(", ", befs), string.Join(", ", afts));
-    }
-
     /// <summary>Store the replaced/converted image back into identifier-1 by its storage shape: a group through the
     /// ONE group value writer in the alphabet it was read in (a Tier-B view group splices its window); an elementary
     /// item (alphanumeric / numeric-edited / a numeric item's character image) takes the image directly — except a
@@ -235,21 +229,17 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     /// included (§2023:14.9.22.4 GR4 d, <see cref="CobolNum.RetainSign"/>). A replacement that left a non-digit in a signed
     /// item decodes by digit positions only — deterministic where the spec leaves the result undefined (§2023:14.6.13.2
     /// incompatible data).</summary>
-    private void EmitStore(Place p, string img)
+    private EmitStmt EmitStore(EmitBuilder b, Place p, EmitExpr image)
     {
-        var w = ctx.Writer;
         // A reference-modified identifier-1 is the elementary alphanumeric unique item of §2023:8.4.3.3.4 GR6 — the
         // replaced image splices into it (a GROUP inner does not fall into the group arm).
-        if (p is RefModPlace) { w.Line(PlaceRenderer.Write(p, img)); return; }
+        if (p is RefModPlace) return Write(p, image);
         // A group identifier-1 (§2023:14.9.22.3 SR1 — "an alphanumeric or national group item"): the ONE group VALUE
         // writer, in the alphabet the read used (a national group's national positions, never its byte image),
         // over the SENDING extent — §2023:14.9.22.4 GR1 sizes identifier-1 "as a sending data item", so
         // an occurs-depending group splices back over exactly its current-count part, positions past it unmodified.
         if (p.Item.IsGroup)
-        {
-            w.Line(PlaceRenderer.WriteGroupValue(p, img, "INSPECT REPLACING/CONVERTING into group", AccessDir.Sending));
-            return;
-        }
+            return Places.WriteGroupValue(p, image, "INSPECT REPLACING/CONVERTING into group", AccessDir.Sending);
         // ⛔ A NUMERIC ELEMENTARY identifier-1 IS CHARACTER-IMAGE STORED — INSPECT is its character channel
         // (UsageCollectionPass.Visit(BoundInspect)). REPLACING / CONVERTING deposit characters, and
         // GR4 d) says "if identifier-1 is a signed numeric item, the original value of the sign is retained upon
@@ -278,22 +268,15 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
                 // ORIGINAL's sign, not INSPECT's sending read of the operand (§2023:14.6.13.2 GR2 attaches to the
                 // reference of the content, which is the image read above; a second check inside one statement
                 // would report one reference as two).
-                w.Line(PlaceRenderer.Write(p, RuntimeApi.NumRetainSign(img, PlaceRenderer.Read(p), p.Item.ProfileName)));
-                return;
+                return Write(p, b.Call(RuntimeRefs.CobolNum.RetainSign, null, image, Places.Read(p), Places.Profile(p.Item)));
             }
         }
-        w.Line(PlaceRenderer.Write(p, img));   // character-image stored: alphanumeric, numeric-edited, a numeric item's image
+        return Write(p, image);   // character-image stored: alphanumeric, numeric-edited, a numeric item's image
     }
 
-    /// <summary>An INSPECT operand as the runtime's C# string argument, or <c>null</c> when absent (a CHARACTERS
-    /// pattern / an omitted delimiter). An identifier operand reads its FULL raw image at run time — current
-    /// content, no trimming (GR5; a PIC X(2) holding "A " is the two-character pattern "A "); a signed numeric
-    /// operand reads de-signed (GR4d).
-    /// <para>⛔ <paramref name="cat"/> IS THE INSPECTED ITEM'S CATEGORY: an INSPECT operand's
-    /// context is identifier-1's characters, so a figurative HIGH-/LOW-VALUE operand is read from the NATIONAL
-    /// program collating sequence when identifier-1 is national and from the alphanumeric one otherwise
-    /// (§2023:8.3.3.6.4 GR6/GR7 — the same rule <c>OperandText.AsString</c>'s characterCategory answers for STRING and
-    /// UNSTRING).</para></summary>
-    private string OperandTextOf(BoundOperand? op, PicCategory? cat) =>
-        op is null ? "null" : OperandText.AsItemCharacters(op, num, deSign: true, characterCategory: cat);
+    /// <summary>The store of <paramref name="value"/> into <paramref name="p"/> (<see cref="PlaceTree.Write"/>).</summary>
+    private EmitStmt Write(Place p, EmitExpr value) => Places.Write(p, value);
+
+    /// <summary>The places of the unit's emit tree.</summary>
+    private PlaceTree Places => ctx.RequiredTree("INSPECT").Places;
 }

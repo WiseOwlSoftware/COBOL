@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
@@ -9,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
 /// ⛔ THE DISPLAY STATEMENT IS EMIT-TREE NODES (kb/Work PB6892). A DISPLAY whose every operand is a literal, a figurative constant, an elementary item held in its own carrier or an alphanumeric group is
-/// one recorded statement node of family <see cref="EmitFamily.Display"/>, with no hole and no text of its own: the display device's write (§2023:14.9.11.4 GR8, §2023:14.9.11.3 SR2; WITH NO ADVANCING,
+/// one statement node of family <see cref="EmitFamily.Display"/>: the display device's write (§2023:14.9.11.4 GR8, §2023:14.9.11.3 SR2; WITH NO ADVANCING,
 /// GR9) of the operands' characters concatenated (GR1, GR6), each operand in DISPLAY's GR1 device form. A DISPLAY with an operand of another shape (a numeric function's returned value)
 /// keeps the text its emitter writes (kb/Work PB6895), so the same program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
 /// (the oracle's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
@@ -74,24 +73,20 @@ public sealed class DisplayNodesTests
                    STOP RUN.
         """;
 
-    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
+    private static (IReadOnlyList<EmitStmt> Recorded, string Printed) Lower()
     {
         var module = EmitTreeLoweringTests.Lowered(Source, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The thirteen DISPLAYs of the class are statement nodes of the DISPLAY family, none of them holding a hole or text.</summary>
+    /// <summary>The fourteen DISPLAYs of the class are statement nodes of the DISPLAY family.</summary>
     [Fact]
     public void EveryDisplayOfTheClass_IsOneDisplayStatementNode_AndNoOtherDisplayIs()
     {
         var (recorded, _) = Lower();
-        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display).ToList();
-        Assert.Equal(13, nodes.Count);
-        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
-        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
-        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+        var nodes = recorded.Where(o => o.Origin == EmitFamily.Display).ToList();
+        Assert.Equal(14, nodes.Count);
     }
 
     /// <summary>The printed statements: a fixed-point item in the decimal device form (its carrier widened to <c>Int128</c>, B2), an alphanumeric or edited item as its characters,
@@ -111,7 +106,7 @@ public sealed class DisplayNodesTests
             "global::System.Console.Write(CobolNum.DisplayDecimal((Int128)(S), _P_",
             "global::System.Console.Error.WriteLine(X + E + CobolBool.Sending(B) + CobolFloat.Display(F));",
             "global::System.Console.WriteLine(new string(' ', 1) + \"*\" + \"42\");",
-            "global::System.Console.WriteLine(CobolNum.DeviceFunctionText((Int128)(999L), 0, false));",
+            "global::System.Console.WriteLine(\"000000999\");",   // CobolNum.DeviceFunctionText(999, 0, false), evaluated at compile time (ConstantFold)
             "global::System.Console.WriteLine(G.AsImage());",
             "global::System.Console.WriteLine(NG.AsNat());",
             "global::System.Console.WriteLine(OG.AsImage().Substring(0, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(OG.OC, _P_",
@@ -127,18 +122,18 @@ public sealed class DisplayNodesTests
             Assert.Contains(line, printed, StringComparison.Ordinal);
         Assert.Contains("CobolNum.DisplayDecimal(W, _P_", printed, StringComparison.Ordinal);
         // the record structs declare the members the nodes call (RecordStructMembers.AsNatName, CurrentImageName)
-        Assert.Contains("public readonly string AsNat() =>", printed, StringComparison.Ordinal);
-        Assert.Contains("public readonly string CurrentImage() =>", printed, StringComparison.Ordinal);
-        Assert.Contains("public readonly string CurrentImage(int __odo) =>", printed, StringComparison.Ordinal);
+        Assert.Contains("public readonly string AsNat()", printed, StringComparison.Ordinal);
+        Assert.Contains("public readonly string CurrentImage()", printed, StringComparison.Ordinal);
+        Assert.Contains("public readonly string CurrentImage(int __odo)", printed, StringComparison.Ordinal);
     }
 
-    /// <summary>A numeric function's returned value is not the class: its DISPLAY stays the text its emitter writes (kb/Work PB6895 states why).</summary>
+    /// <summary>A numeric function's returned value is the class too: its DISPLAY is a node (the temporary its value describes, <c>FunctionValueField.DeviceText</c>, DOC-A.1-92), and no DISPLAY
+    /// keeps its text.</summary>
     [Fact]
-    public void TheOtherDisplays_KeepTheirText()
+    public void TheNumericFunctionDisplay_IsANode()
     {
         var (recorded, printed) = Lower();
         Assert.Contains("FunctionValueField.Max(", printed, StringComparison.Ordinal);
-        Assert.Equal(1, recorded.Count(o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("global::System.Console.WriteLine(", StringComparison.Ordinal)));
     }
 
     private const string CounterSource = """
@@ -162,14 +157,13 @@ public sealed class DisplayNodesTests
         """;
 
     /// <summary>⛔ The LINAGE-COUNTER register is "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1) read from the file connector: DISPLAY shows it as an unsigned
-    /// integer item of its implicit description's digits, its <c>long</c> widened to the <c>Int128</c> parameter (B2), in a Display statement node with no hole (kb/Work PB6895).</summary>
+    /// integer item of its implicit description's digits, its <c>long</c> widened to the <c>Int128</c> parameter (B2), in a Display statement node (kb/Work PB6895).</summary>
     [Fact]
     public void TheLinageCounter_IsShownAsAnUnsignedIntegerItem_InADisplayNode()
     {
         var module = EmitTreeLoweringTests.Lowered(CounterSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
-        var display = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display);
-        Assert.True(display.Holes.IsDefaultOrEmpty);
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
+        var display = Assert.Single(recorded, o => o.Origin == EmitFamily.Display);
         Assert.Contains("global::System.Console.WriteLine(\"LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(global::WiseOwl.Cobol.Runtime.IO.CobolFile.LinageCounter(\"DCOUNT::PRTF\")), 2));",
             CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
@@ -202,14 +196,13 @@ public sealed class DisplayNodesTests
 
     /// <summary>⛔ PAGE-COUNTER and LINE-COUNTER "reference temporary unsigned integer data items" maintained for each report (§2023:8.4.3.15.4 GR1), read from the report's engine
     /// field: DISPLAY shows each as an unsigned integer item of its implicit description's ten digits, its <c>long</c> widened to the <c>Int128</c> parameter (B2), in a Display
-    /// statement node with no hole (kb/Work PB6895).</summary>
+    /// statement node (kb/Work PB6895).</summary>
     [Fact]
     public void TheReportCounters_AreShownAsUnsignedIntegerItems_InADisplayNode()
     {
         var module = EmitTreeLoweringTests.Lowered(ReportCounterSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
-        var display = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display);
-        Assert.True(display.Holes.IsDefaultOrEmpty);
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
+        var display = Assert.Single(recorded, o => o.Origin == EmitFamily.Display);
         Assert.Contains("global::System.Console.WriteLine(\"PC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__RPT_0.PageCounter), 10) + \" LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__RPT_0.LineCounter), 10));",
             CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
@@ -256,14 +249,13 @@ public sealed class DisplayNodesTests
         """;
 
     /// <summary>⛔ A GLOBAL report's PAGE-COUNTER and LINE-COUNTER are global (§2023:13.14.4 GR1), so a program it contains references them (§2023:8.4.6.2.1): the report is
-    /// the declaring program's one engine, read two programs out through each contained class's containing instance, in a Display statement node with no hole (kb/Work PB6895).</summary>
+    /// the declaring program's one engine, read two programs out through each contained class's containing instance, in a Display statement node (kb/Work PB6895).</summary>
     [Fact]
     public void AGlobalReportsCounters_AreReadThroughTheContainingInstances_InADisplayNode()
     {
         var module = EmitTreeLoweringTests.Lowered(GlobalReportCounterSource, dialect: 2023);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
-        var display = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display);
-        Assert.True(display.Holes.IsDefaultOrEmpty);
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
+        var display = Assert.Single(recorded, o => o.Origin == EmitFamily.Display);
         Assert.Contains("global::System.Console.WriteLine(\"PC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__outer.__outer.__RPT_0.PageCounter), 10) + \" LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__outer.__outer.__RPT_0.LineCounter), 10));",
             CSharpPrinter.Print(module), StringComparison.Ordinal);
     }

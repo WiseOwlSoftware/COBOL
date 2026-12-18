@@ -99,6 +99,25 @@ internal static class RecordStructMembers
         new(structType, FromVarImageName, odo ? [RuntimeRefs.Types.CobolVarGroup, Bool, Int] : [RuntimeRefs.Types.CobolVarGroup, Bool], Void, false, 0, MethodRole.Ordinary,
             odo ? [new ParameterDefault(1, "__storage", false), new ParameterDefault(2, "__odo", int.MaxValue)] : [new ParameterDefault(1, "__storage", false)], false);
 
+    /// <summary><c>CurrentExtents()</c> of the variable-length group's record struct <paramref name="structType"/>, or <c>CurrentExtents(int)</c> when <paramref name="odo"/>: the extent
+    /// table that travels beside its <c>CurrentImage</c> (docs/CONFORMANCE.md D-FRA (v)).</summary>
+    public static MethodRef CurrentExtents(ModuleType structType, bool odo) => new(structType, "CurrentExtents", odo ? [Int] : [], RuntimeRefs.Types.RecordExtents, false, 0);
+
+    /// <summary><c>FromContiguousImage(string, RecordExtents?, bool, int)</c> of the variable-length group's record struct <paramref name="structType"/>: a contiguous record decomposed
+    /// into the group (determination D-FRA), answering whether the record stated its own OCCURS DEPENDING count.</summary>
+    public static MethodRef FromContiguousImage(ModuleType structType) =>
+        new(structType, "FromContiguousImage", [Text, RuntimeRefs.Types.RecordExtents, Bool, Int], Bool, false, 0, MethodRole.Ordinary,
+            [new ParameterDefault(1, "__e", null), new ParameterDefault(2, "__fixedForm", false), new ParameterDefault(3, "__odo", int.MaxValue)], false);
+
+    /// <summary>The name of the property through which a variable-length group's record struct hands out its record layout (<c>CobolContiguousLayout</c>,
+    /// <see cref="GroupVarMembers"/>).</summary>
+    public const string ContiguousLayoutName = "__Contiguous";
+
+    /// <summary>The getter of <c>__Contiguous</c> of the variable-length group's record struct <paramref name="structType"/>: the one layout object of the record type, which
+    /// decomposes a record read back and locates a key a variable-length member precedes.</summary>
+    public static MethodRef ContiguousLayout(ModuleType structType) =>
+        new(structType, "get_" + ContiguousLayoutName, [], RuntimeRefs.Types.CobolContiguousLayout, false, 0, MethodRole.Getter, [], false);
+
     /// <summary><c>WithLeaves(object?[])</c> of the record struct <paramref name="structType"/>, which returns the struct.</summary>
     public static MethodRef WithLeaves(ModuleType structType) => new(structType, WithLeavesName, [Leaves], structType, false, 0);
 }

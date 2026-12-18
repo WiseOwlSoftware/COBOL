@@ -96,7 +96,7 @@ public sealed record InitializeStore(BoundMove Move) : InitializeAction
 /// national literal; §2023:13.18.63.3 SR11 for the editing characters of an alphanumeric-edited or national-edited
 /// item). Moving <c>"AB CD"</c> to <c>PIC XXBXX</c> edits it a second time to <c>AB  C</c>. For such a receiver
 /// the rule's result IS the initial value, so the store renders that value through the ONE §2023:13.18.63 VALUE recipe
-/// (<c>DataEmitter.ValueImageOf</c>) — the recipe the item's own declaration, a report field's format-4 VALUE and
+/// (<c>DataEmitter.ValueOf</c>) — the recipe the item's own declaration, a report field's format-4 VALUE and
 /// <c>SET condition-name TO TRUE</c> (§2023:14.9.39.4 GR6) already share — rather than through a MOVE that re-derives
 /// it and cannot always reach it (no literal moved to <c>PIC X/XX</c> yields <c>QQQQ</c>).
 /// <para><see cref="Raw"/> is the VALUE literal of the occurrence being initialized (<c>DataItem.ValueAt</c>).</para></summary>
@@ -117,7 +117,7 @@ public sealed record InitializeStoreValue(Place Target, string Raw) : Initialize
 /// data-name-1 lives — GR8a (outside the group) uses "the value of the data item referenced by data-name-1 at the
 /// start of the operation", GR8b (inside, receiving) "the maximum length of the group". A dynamic-capacity table's
 /// count is its CURRENT CAPACITY (GR10). Three counts, one model, one renderer
-/// (<c>PlaceRenderer.OccurrenceCount</c>) (an ODO table initializes its current count, not the declared maximum, and a dynamic arm does not abort the run unit).</para></summary>
+/// (<c>PlaceTree.OccurrenceCount</c>) (an ODO table initializes its current count, not the declared maximum, and a dynamic arm does not abort the run unit).</para></summary>
 /// <param name="Var">The loop counter, by its identity (<see cref="MethodLocal"/>): the backend names it.</param>
 public sealed record InitializeLoop(MethodLocal Var, AllCount Count, IReadOnlyList<InitializeAction> Body) : InitializeAction
 {

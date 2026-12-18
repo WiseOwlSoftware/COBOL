@@ -81,7 +81,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         int min = s.InitialCap ?? 0;
         var nullableInt = new GenericInstance(RuntimeRefs.Types.Nullable_1, [SeedNodes.IntType]);
         EmitExpr expected = s.ExpectedMax is int e
-            ? b.New(new CtorRef(nullableInt, [SeedNodes.IntType]), SeedNodes.Int(b, e))
+            ? b.New(RuntimeRefs.Nullable_1.New.On(SeedNodes.IntType), SeedNodes.Int(b, e))
             : b.Constant(nullableInt, null);
         bool openingKeyed = valuesSeedInitialState && item.ContainsTableValue;
         // The INITIALIZED seed is passed exactly when the phrase is written, even when it composes the opening element:
@@ -222,7 +222,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
             // number, encoded as this item stores numbers.
             if (raw.StartsWith('"') && !pic.IsFloat)
             {
-                var literal = SeedNodes.IntLiteral(b, EmitText.UnscaledDigitsAtScale(CobolLiteral.Decode(raw), pic.Scale));
+                var literal = new NumNodes(b).IntLiteral(EmitText.UnscaledDigitsAtScale(CobolLiteral.Decode(raw), pic.Scale), out _);
                 return numericAsImage ? SeedNodes.FormatImage(ctx, b, literal, item) : SeedNodes.AsCarrier(b, literal, pic);
             }
             var figurative = FigurativeInitializer(b, raw, pic);
@@ -231,13 +231,13 @@ internal sealed class ValueInitializer(EmitContext ctx)
                     // A quoted literal never reaches a float here (DataBinder refuses or rewrites it, COBOL1657); the image
                     // lane's zero for it is kept rather than a literal C# cannot compile.
                     ? SeedNodes.FormatImageFloat(ctx, b, SeedNodes.FloatLiteral(b, figurative is null && !raw.StartsWith('"') ? raw : "0", pic.IsSingle), item, pic.IsSingle)
-                    : SeedNodes.FormatImage(ctx, b, figurative is null ? SeedNodes.IntLiteral(b, EmitText.UnscaledDigitsAtScale(raw, pic.Scale)) : b.Constant(SeedNodes.LongType, 0L), item);
+                    : SeedNodes.FormatImage(ctx, b, figurative is null ? new NumNodes(b).IntLiteral(EmitText.UnscaledDigitsAtScale(raw, pic.Scale), out _) : b.Constant(SeedNodes.LongType, 0L), item);
             if (figurative is not null) return figurative;
             if (pic.IsFloat)
                 return raw.StartsWith('"')
                     ? throw new InvalidOperationException($"a quoted VALUE on the floating-point item '{item.CobolName ?? "FILLER"}' reached the initializer (DataBinder refuses or rewrites it, COBOL1657)")
                     : SeedNodes.FloatLiteral(b, raw, pic.IsSingle);
-            return SeedNodes.AsCarrier(b, SeedNodes.IntLiteral(b, EmitText.UnscaledDigitsAtScale(raw, pic.Scale)), pic);
+            return SeedNodes.AsCarrier(b, new NumNodes(b).IntLiteral(EmitText.UnscaledDigitsAtScale(raw, pic.Scale), out _), pic);
         }
 
         // ⛔ A NUMERIC-EDITED ITEM'S NUMERIC VALUE IS ONE QUESTION WITH ONE ANSWER, asked BEFORE the

@@ -8,7 +8,6 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
@@ -24,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// returning item, the entry convention, DECIMAL-POINT IS COMMA, the currency symbols — and "The implementor shall provide a
 /// mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled".
 /// A module built with <c>--repository-update on</c> (the default) therefore carries, through
-/// <c>RepositoryAttributes</c> (spelled by <see cref="RepositoryAttributeRenderer"/>), a record that <see cref="RepositoryReader"/> reads back EQUAL to
+/// <c>RepositoryAttributes</c> (spelled by <see cref="RepositoryAttributeText"/>), a record that <see cref="RepositoryReader"/> reads back EQUAL to
 /// <see cref="RepositoryCodec.Of"/> of every unit it publishes (a record is a value, so equality is every field); with
 /// <c>off</c> it carries none and the reader says so. §2023:6.2's encoding rules are pinned by fixtures that hold each structured
 /// value and lack it, and every refusal of §2023:15.3 is a typed outcome.
@@ -252,7 +251,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     [InlineData(", FactoryType = \"F\", EmittedBase = \"Z\"", "public static class C { } public static class F { }", "derives from 'Z', but it inherits no class")]
     public void AClassRecordTheRendererCannotHaveWritten_IsMalformed(string unitArguments, string types, string detail)
     {
-        string source = RepositoryAttributeRenderer.ModuleRecord("R", [new RepositoryUnitRow(RepositoryUnitKind.Class, "C", "C")], 2023, hasSignatures: true) + "\n"
+        string source = RepositoryAttributeText.ModuleRecord("R", [new RepositoryUnitRow(RepositoryUnitKind.Class, "C", "C")], 2023, hasSignatures: true) + "\n"
             + "[" + A("CobolUnit") + "(global::WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Class, \"C\", \"C\", EntryConvention = \"COBOL\"" + unitArguments + ")] "
             + types.Replace("@M", A("CobolMethod"), StringComparison.Ordinal).Replace("@F", A("CobolFormal"), StringComparison.Ordinal)
                 .Replace("@D", A("CobolDescription"), StringComparison.Ordinal);
@@ -269,7 +268,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     [InlineData("BASE")]
     public void AClassRecordOfSeveralSuperclassesWithAnEmittedBase_Reads(string emittedBase)
     {
-        string source = RepositoryAttributeRenderer.ModuleRecord("R", [new RepositoryUnitRow(RepositoryUnitKind.Class, "C", "C")], 2023, hasSignatures: true) + "\n"
+        string source = RepositoryAttributeText.ModuleRecord("R", [new RepositoryUnitRow(RepositoryUnitKind.Class, "C", "C")], 2023, hasSignatures: true) + "\n"
             + "[" + A("CobolUnit") + "(global::WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Class, \"C\", \"C\", EntryConvention = \"COBOL\", "
             + "FactoryType = \"F\", Superclasses = new[] { \"P\", \"Q\" }, EmittedBase = \"" + emittedBase + "\")] public static class C { } public static class F { }";
         var outcome = Read(source);
@@ -286,7 +285,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     private static string A(string attribute) => $"global::WiseOwl.Cobol.Runtime.Repository.{attribute}Attribute";
 
     private static string Header(params string[] programs) =>
-        RepositoryAttributeRenderer.ModuleRecord("R", [.. programs.Select(p => new RepositoryUnitRow(RepositoryUnitKind.Program, p, p))], 2023, hasSignatures: true) + "\n";
+        RepositoryAttributeText.ModuleRecord("R", [.. programs.Select(p => new RepositoryUnitRow(RepositoryUnitKind.Program, p, p))], 2023, hasSignatures: true) + "\n";
 
     private static RepositoryReadOutcome Read(string source)
     {
@@ -438,7 +437,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
             $"{at}: a group's entry type is its published record, not {emitted}");
     }
 
-    /// <summary>The records of <paramref name="records"/> rendered by <see cref="RepositoryAttributeRenderer"/> into ONE library
+    /// <summary>The records of <paramref name="records"/> rendered by <see cref="RepositoryAttributeText"/> into ONE library
     /// — a program's on a class of its own, its formals on a <c>Call</c>'s parameters and its returning item on the return
     /// value, as a host entry carries them; a class's on a class with each object method a method of it and each factory
     /// method one of the factory type the record names; an interface's on an interface (§2023:6.2 "Anchoring") — compiled by Roslyn
@@ -447,13 +446,14 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     internal static IReadOnlyList<RepositoryRecord> ReadLibrary(IReadOnlyList<RepositoryRecord> records)
     {
         var source = new StringBuilder();
-        source.AppendLine(RepositoryAttributeRenderer.ModuleRecord("R",
+        source.AppendLine("using WiseOwl.Cobol.Runtime;");   // as every emitted module imports it, so the printer names its types simply (CSharpTypeText)
+        source.AppendLine(RepositoryAttributeText.ModuleRecord("R",
             [.. records.Select(r => new RepositoryUnitRow(r.Kind, r.ExternalizedName, r.Name))], 2023, hasSignatures: true));
         for (int n = 0; n < records.Count; n++)
         {
             var r = records[n];
-            source.AppendLine(RepositoryAttributeRenderer.UnitRecord(r.Kind, r.Name, r.ExternalizedName, r));
-            foreach (string attribute in RepositoryAttributeRenderer.TableRecords(r)) source.AppendLine(attribute);
+            source.AppendLine(RepositoryAttributeText.UnitRecord(r.Kind, r.Name, r.ExternalizedName, r));
+            foreach (string attribute in RepositoryAttributeText.TableRecords(r)) source.AppendLine(attribute);
             if (r.Class is { } c)
             {
                 AppendType(source, c, r.Kind is RepositoryUnitKind.Interface ? $"public interface {c.ClrName}" : $"public class {c.ClrName}", factory: false);
@@ -461,9 +461,9 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
                 continue;
             }
             source.Append("public static class U").Append(n).AppendLine(" {");
-            if (r.Returning is { } returning) source.AppendLine(RepositoryAttributeRenderer.ReturningRecord(returning));
+            if (r.Returning is { } returning) source.AppendLine(RepositoryAttributeText.ReturningRecord(returning));
             source.Append(r.Returning is null ? "public static void Call(" : "public static object Call(")
-                .Append(string.Join(", ", r.Formals.Select((f, i) => RepositoryAttributeRenderer.FormalRecord(f) + " object p" + i)))
+                .Append(string.Join(", ", r.Formals.Select((f, i) => RepositoryAttributeText.FormalRecord(f) + " object p" + i)))
                 .AppendLine(r.Returning is null ? ") { } }" : ") => null!; }");
         }
         using RepositoryIndex index = RepositoryIndex.Open(new MemoryStream(RepositoryIndexTests.Compile(source.ToString()))).Index!;
@@ -475,15 +475,15 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         // CLR name whose parameters carry the formals and whose return value carries the RETURNING item.
         static void AppendType(StringBuilder source, ClassRecord c, string declaration, bool factory)
         {
-            foreach (string attribute in RepositoryAttributeRenderer.PropertyRecords(c, factory)) source.AppendLine(attribute);
+            foreach (string attribute in RepositoryAttributeText.PropertyRecords(c, factory)) source.AppendLine(attribute);
             source.Append(declaration).AppendLine(" {");
             foreach (var m in c.Methods.Where(m => m.IsFactory == factory))
             {
-                source.AppendLine(RepositoryAttributeRenderer.MethodRecord(m));
-                if (m.Returning is { } returning) source.AppendLine(RepositoryAttributeRenderer.ReturningRecord(returning));
+                source.AppendLine(RepositoryAttributeText.MethodRecord(m));
+                if (m.Returning is { } returning) source.AppendLine(RepositoryAttributeText.ReturningRecord(returning));
                 source.Append(declaration.Contains("interface", StringComparison.Ordinal) ? "" : "public ")
                     .Append(m.Returning is null ? "void " : "object ").Append(m.ClrName).Append('(')
-                    .Append(string.Join(", ", m.Formals.Select((f, i) => RepositoryAttributeRenderer.FormalRecord(f) + " object p" + i)))
+                    .Append(string.Join(", ", m.Formals.Select((f, i) => RepositoryAttributeText.FormalRecord(f) + " object p" + i)))
                     .AppendLine(declaration.Contains("interface", StringComparison.Ordinal) ? ");" : m.Returning is null ? ") { }" : ") => null!;");
             }
             source.AppendLine("}");

@@ -39,7 +39,7 @@ C# mapping with worked examples + hard problems + edge cases + ISO citations):
 | § | Subsystem | Deep-dive doc |
 |---|---|---|
 | §2  | Pipeline & emitter architecture | `docs/PIPELINE_DESIGN.md` |
-| §1.1/§2 | The EMIT TREE: the one back-end-neutral tree the lowering produces and both printers print (node set, family attribution, `EmitBuilder`, the checker, the canonical dump, the migration hatch, admission; kb/Work PB6838, PB6848) | `docs/rearchitecture/DESIGN-emit-tree.md` |
+| §1.1/§2 | The EMIT TREE: the one back-end-neutral tree the lowering produces, which the C# printer prints as source and the IL emitter translates to an IL module (node set, family attribution, `EmitBuilder`, the checker, the canonical dump, the migration hatch, admission; kb/Work PB6838, PB6848) | `docs/rearchitecture/DESIGN-emit-tree.md` |
 | §3  | Data model (records/tables/refs) | `docs/DATA_MODEL_DESIGN.md` |
 | §4  | REDEFINES / RENAMES | `docs/REDEFINES_DESIGN.md` |
 | §5  | Control flow (PC dispatcher) | `docs/CONTROL_FLOW_DESIGN.md` |
@@ -86,7 +86,7 @@ source.cob
   → Desugar   (bound→bound passes: MOVE CORRESPONDING, PERFORM VARYING…AFTER, condition-name lowering)
        → BoundProgram (same tree type)
   → Backend   (CodeGenBackend, handed to CompilerDriver.Compile by the host; reached ONLY on a clean tree):
-       ├─ C# (built, WiseOwl.Cobol.Lowering + WiseOwl.Cobol.Backend.CSharp): decomposed emitters (Lowering: bound tree → an `EmitModule` the `CodeWriter` recorded) → `CSharpPrinter` (idiomatic C#, .g.cs) → CSharpCompilation → assembly + PDB
+       ├─ C# (built, WiseOwl.Cobol.Lowering + WiseOwl.Cobol.Backend.CSharp): decomposed emitters (Lowering: bound tree → the `EmitModule` emit tree) → `CSharpPrinter` (idiomatic C#, .g.cs) → CSharpCompilation → assembly + PDB
        ├─ CIL via System.Reflection.Metadata (built, Backend.Cil.Srm) ┐ two writers under ONE CIL lowering
        └─ CIL via Mono.Cecil (built, Backend.Cil.Cecil)               ┘ (Backend.Cil): bound tree → typed-native CIL → assembly
 ```
@@ -118,9 +118,8 @@ and no edition checks scattered through the binder.
 **Backend-neutral bound tree, one emit tree, three back ends, each its own assembly (owner-confirmed; assemblies owner decision,
 kb/Work PB6832; the emit tree owner decision, kb/Work PB6838).** The bound semantic tree is the single model the LOWERING consumes
 (`WiseOwl.Cobol.Lowering`); the lowering produces ONE back-end-neutral **emit tree** (`docs/rearchitecture/DESIGN-emit-tree.md`), and every back
-end is to be a printer of it. Today the C# printer prints it as the text Roslyn compiles, and only the C# back end reads it: the CIL back ends still
-lower the bound tree themselves (`CilBackend.Emit` takes the `BoundCompilation`, in `WiseOwl.Cobol.Backend.Cil`) until the Cecil parity packages move
-them onto the tree; from the pilot on (kb/Work PB6838), an IL printer prints the tree as the `IlModule` a CIL writer writes. Codegen is behind the
+end consumes it and reads no bound statement: the C# printer prints it as the source Roslyn compiles, and the IL emitter (`IlEmitter`,
+`Backend.Cil/Emission/`) translates it to the `IlModule` the Cecil or SRM writer writes as an assembly. Codegen is behind the
 **`CodeGenBackend`** abstract class (`src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`). The compiler references no back
 end and no Roslyn, Cecil or writer package. The host composes the one a compilation uses and passes it in:
 `CompilerDriver.Compile(Options, CodeGenBackend)`, with `WiseOwl.Cobol.Cli.Backends.Create(BackendId)` the host's one factory
@@ -133,23 +132,23 @@ is a DLL of its own, separate from the compiler and from the others:
   (`IF`→`if/else`, `EVALUATE`→if-chain, inline `PERFORM`→loops, the PC-dispatcher→`while(true)switch`), then compiles
   it with Roslyn. This is the "best native .NET implementation" output and the v1 deliverable.
 - **The CIL back ends (built; each refuses by name the construct families it does not lower yet, CIL0001, exit 69):** emit **typed-native CIL** directly — for callers who want no C#-compile step / no
-  Roslyn dependency / direct IL (AOT, faster compile). Two writers share one lowering: `WiseOwl.Cobol.Backend.Cil` lowers
-  the structured constructs to branches once and speaks a writer-neutral IL vocabulary, and `WiseOwl.Cobol.Backend.Cil.Srm`
+  Roslyn dependency / direct IL (AOT, faster compile). Two writers share one IL emitter: `WiseOwl.Cobol.Backend.Cil` translates
+  the emit tree to a writer-neutral IL vocabulary, lowering the structured constructs to branches once, and `WiseOwl.Cobol.Backend.Cil.Srm`
   (System.Reflection.Metadata) and `WiseOwl.Cobol.Backend.Cil.Cecil` (Mono.Cecil) are the two writers, each a `CodeGenBackend`.
-  The lowering reads the bound tree and hands a writer one `IlModule` (a data model, not a call protocol). Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3.
+  The IL emitter hands a writer one `IlModule` (a data model, not a call protocol). Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3.
 
 **There is NO branch-level IR shared with the C# back end, and there IS one shared emit tree (kb/Work PB6838, which supersedes "the bound tree is
 the single model every back end consumes").** The legacy basic-block IR existed only because its sole target was CIL, and it is not coming back: the
 emit tree is not CIL-shaped. It states .NET semantics (typed values, storage locations, exact member identity, explicit conversions, evaluation order,
-structured control, exception regions, closure environments), so the C# printer keeps structure and readable output, and the IL printer (from the
-PB6838 pilot on; until then the CIL back ends lower the bound tree, above) lowers the structured control to branches privately
+structured control, exception regions, closure environments), so the C# printer keeps structure and readable output, and the IL emitter
+lowers the structured control to branches privately
 (`docs/rearchitecture/DESIGN-emit-tree.md` §1-§3). Every code-generation decision lives once, in the
-lowering, so the back ends cannot disagree about one. During the migration the emitters still write text; the tree holds it as the replayed
-recording of their writer (`UnconvertedStatements`), which only the C# printer prints, and family by family it becomes nodes. *(Rejected: a direct
+lowering, so the back ends cannot disagree about one. Every emitter returns nodes; the node set has no text node.
+*(Rejected: a direct
 parse-tree walk — resolving only unqualified refs, conditions falling back to `"false"`, scale/category re-derived per call-site; a shared branch
 IR — it would re-impose the CIL-shaped lowering on the C# path and destroy its readable output; and a second emitter per back end — two copies of
-every decision, which is the divergence the emit tree removes.)* What that costs: because both printers print one tree, the C#-against-IL
-differential checks the printers, not the semantics (a wrong decision in the lowering is printed identically by both); the suites, the NIST
+every decision, which is the divergence the emit tree removes.)* What that costs: because both back ends consume one tree, the C#-against-IL
+differential checks the C# printer and the IL emitter, not the semantics (a wrong decision in the lowering reaches both identically); the suites, the NIST
 goldens, the spec adjudications and the GnuCOBOL differential fuzzer check the semantics (kb/Work PB6838, "What is lost").
 
 ### 1.2 The four OWNER-LOCKED invariants (design *within* these; never relitigate)
@@ -239,16 +238,16 @@ error. This is the structural enforcement of the project's "fail LOUD" culture.
 - **Bound tree, not IR** (§1.1). The bound tree resolves qualified names (OF/IN), subscripts, ref-mod, and
   condition-names ONCE and stores them on the node — the single place to hang semantic diagnostics.
 - **Single PC dispatcher per program unit** (§5 has the full design). `int Dispatch(int startPc, int exitPc)`.
-- **Decomposed emitter over an immutable `EmitContext`** (the `CodeWriter` + bound model + `NameAllocator` + EditionInfo +
+- **Decomposed emitter over an immutable `EmitContext`** (the unit's `EmitBuilder` + bound model + `NameAllocator` + EditionInfo +
   DiagnosticBag + EmitConfig; the receiver travels via a `ReceiverContext` parameter, not mutable `Target*` fields):
   `ProgramEmitter` (run-unit) → the `UnitEmitters` per-unit composition root → `DispatchEmitter`/`StatementEmitter`
-  (the generated exhaustive `IBoundStatementVisitor<bool>`) + 18 `Verbs/*Emitter` + `EcEmitter` + the `DataDivision/`
+  (the generated exhaustive `IBoundStatementVisitor<Lowered>`, each arm returning its statements) + 18 `Verbs/*Emitter` + `EcEmitter` + the `DataDivision/`
   emitters behind `DataEmitter`, plus the `Emit/` renderers (`NumericRenderer`/`ConditionRenderer`/`BooleanRenderer`/
   `IntrinsicRenderer` [single channel since P7 Step 12 — the static string twin is deleted; instance renders via the
   ONE `NumericRenderer` under `ReceiverContext.None`]/`OperandText`/`EmitCore`); all of it lives in the `WiseOwl.Cobol.Lowering`
   assembly (`Lowerer.Lower` answers an `EmitModule`; no emitter names Roslyn, and literals go through `CSharpLiteral`), and the
-  `CSharpPrinter` of `WiseOwl.Cobol.Backend.CSharp` replays the module's recorded writer calls into the directive-writing
-  `CodeWriter` that places each statement's sequence point (kb/Work PB6838). Mirrors the
+  `CSharpPrinter` of `WiseOwl.Cobol.Backend.CSharp` prints the module into the directive-writing
+  `CSharpDirectiveWriter` that places each statement's sequence point (kb/Work PB6838). Mirrors the
   legacy `Emission/` split (the legacy `CilEmitter` hit 2458 lines before it was split — direct evidence).
   *(Rejected: one growing `CSharpEmitter` god class.)*
 - **One `NameAllocator`** owns C#-identifier generation: case-insensitive normalization (COBOL `FOO`==`foo`);
@@ -793,7 +792,7 @@ fixed-point numeric item is ISO §2023:14.9.11.4 GR1's implementor-defined conve
 `00012.50`, `PIC S9(5)V99` holding −12.5 `-00012.50`, a P scaling's zeros written, the program's decimal separator, a
 BINARY-CAPACITY item's container digits — and `digits` is the image of this section. ONE composition
 (`CobolNum.DisplayDecimal`, `CobolNum.DeviceDecimal.cs`) serves the native carriers and the character image;
-`DisplayDeviceText.Of` is the one entry the DISPLAY emitter asks (every other character use of a numeric item,
+`OperandCharacters.DeviceImage` is the one entry the DISPLAY emitter asks (every other character use of a numeric item,
 MOVE's included, keeps the digit image, §2023:14.9.25.4 GR6). ACCEPT of a
 numeric item reads the same form back (`CobolNum.ParseDeviceDecimal`, through `AcceptSource.DeviceNumeric`;
 docs/CONFORMANCE.md DOC-A.1-1): under `digits` it keeps the digit window of this section. The
@@ -818,7 +817,7 @@ battle-tested 364-NIST oracle; .NET format strings — can't express floating in
   bytes (REDEFINES/file/ACCEPT) — then validate the char image (`CobolNum.IsNumericClass(image, profile)`).
 - ON SIZE ERROR is two-phase (ISO §2023:14.7.5 rule 4): (a) intermediate-evaluation error → no receiver changes; (b) per-
   receiver store error → only THAT receiver unchanged; the phrase fires if ANY failed (generated C# accumulates a
-  `bool __sizeErr`). A COBOL-85 statement without the phrase continues past a size error (§1985:VI.6.4.2 p3) and nothing reads its outcome, so it emits no flag: each receiver's own try with two empty catches, and an outer try only when the statement evaluates something outside a receiver's try (a materialized initial evaluation; `CodeWriter.DeferBlock`). The flag is declared where a store reads it: a SIZE ERROR phrase, EC-SIZE checking, a REMAINDER store, an object-property accessor's SET, a debugging section for a receiver's item.
+  `bool __sizeErr`). A COBOL-85 statement without the phrase continues past a size error (§1985:VI.6.4.2 p3) and nothing reads its outcome, so it emits no flag: each receiver's own try with two empty catches, and an outer try only when the statement evaluates something outside a receiver's try (a materialized initial evaluation: the outer `Try` opens at the first statement that is not a receiver's own guarded store, `Verbs/ArithmeticEmitter.SizeError.cs`). The flag is declared where a store reads it: a SIZE ERROR phrase, EC-SIZE checking, a REMAINDER store, an object-property accessor's SET, a debugging section for a receiver's item.
 - P-scaling (leading adds to FractionScale; trailing rounds to the 10^P grid); divide-by-zero → SIZE ERROR (guard
   `b.Unscaled == 0`, never a .NET `DivideByZeroException`).
 
@@ -1387,7 +1386,7 @@ result does not feed it — decision 20.
   national-edited or numeric-edited receiver, or a JUSTIFIED one, the MOVE of the raw literal edits, right-aligns or
   blanks what the VALUE clause did not (§2023:13.18.63.4 GR7/GR8, §2023:13.18.63.3 SR11): `PIC XXBXX VALUE "AB CD"` became
   `AB  C`. Those receivers (`InitializeBinder.ValueIsNotAMoveResult`) bind an `InitializeStoreValue`, which
-  `InitializeEmitter` renders through `DataEmitter.ValueImageOf` — the ONE §2023:13.18.63 recipe the declaration, a
+  `InitializeEmitter` renders through `DataEmitter.ValueOf` — the ONE §2023:13.18.63 recipe the declaration, a
   report field and `SET condition-name TO TRUE` already share. Every other receiver keeps the MOVE of
   `InitializeValueOperand`.
   **`category-name` IS A SET, not a word**: §2023:14.9.20.2's figure encloses THIRTEEN category names in
@@ -1591,7 +1590,7 @@ round trip (the locked NC107A shape: `MOVE U5 TO U9`, `IF U22 > U12`). Non-align
   and closes too), set before the statement does anything so a refused OPEN ('41', '38') and a CLOSE that answers '30' have it, and
   ended with the statement so no later statement finds a failed OPEN's or CLOSE's mode.
   **⛔ THE PAIR HANDED TO `__RunUse` IS THE DECLARATIVE SECTION'S OWN `PcRange`, AND NOTHING SHORTENS IT**
-  (`BoundDeclarative.Range`, rendered at the ONE site `DispatchState.RunUseCall`). §2023:14.9.49.3 SR1 makes the use
+  (`BoundDeclarative.Range`, built at the ONE site `DispatchState.RunUseNode`). §2023:14.9.49.3 SR1 makes the use
   procedure "the remainder of the section", §2023:14.4.2 ends that section only at the next section header or END
   DECLARATIVES, §2023:14.6.3 GR1 puts the implied transfer back to the controlling USE at the last statement of the
   last procedure IN THE RANGE, and §2023:14.9.14.4 GR7's NOTE places the USE return mechanism after the section's last
@@ -1878,7 +1877,7 @@ follows §16.*
 |---|---|---|---|---|---|
 | P1 | **`WiseOwl.Cobol.Frontend`** | library | `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` | Preprocessor + ANTLR lexer/parser + parse-tree + diagnostics. The single front-end. |
 | P2 | **`WiseOwl.Cobol.Compiler`** | library | `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Compiler` | Bind → lower, the back-end contract (`CodeGenBackend`, `Compiler/Backend/`) and the driver. The compiler proper, minus the CLI shell and every back end; it references no Roslyn, Cecil or writer package (kb/Work PB6832). |
-| P2a | **`WiseOwl.Cobol.Lowering`** | library | `WiseOwl.Cobol.Lowering` | `WiseOwl.Cobol.Lowering` | The emitters (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the `CodeWriter` they write through, `CSharpLiteral`, and `Lowerer.Lower`, which answers the `EmitModule`. References the Compiler only (no Microsoft.CodeAnalysis); reads the compiler's internals by `InternalsVisibleTo`. |
+| P2a | **`WiseOwl.Cobol.Lowering`** | library | `WiseOwl.Cobol.Lowering` | `WiseOwl.Cobol.Lowering` | The emitters (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the emit tree they return (`Tree/`), `CSharpLiteral`, and `Lowerer.Lower`, which answers the `EmitModule`. References the Compiler only (no Microsoft.CodeAnalysis); reads the compiler's internals by `InternalsVisibleTo`. |
 | P2b | **`WiseOwl.Cobol.Backend.CSharp`** | library | `WiseOwl.Cobol.Backend.CSharp` | `WiseOwl.Cobol.Backend.CSharp` | The C# back end: `CSharpPrinter` (replays an `EmitModule` into `CSharpDirectiveWriter`, the sequence-point directives), `RoslynBackend : CodeGenBackend` and the Roslyn compile. References Compiler, Lowering and Microsoft.CodeAnalysis. |
 | P2b | **`WiseOwl.Cobol.Backend.Cil`**, **`.Cil.Srm`**, **`.Cil.Cecil`** | libraries | same as the project name | same as the project name | The two CIL back ends: the shared CIL lowering and its writer seam, then one writer each (System.Reflection.Metadata, Mono.Cecil), each a `CodeGenBackend`. Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3. |
 | P3 | **`WiseOwl.Cobol.Cli`** | exe | `WiseOwl.Cobol.Cli` | **`cobol`** | Thin command-line driver and the host that composes a back end (`Backends.Create(BackendId)`) (`Main`, arg parsing, file orchestration). Produces **`cobol.exe`**. |
@@ -1919,7 +1918,7 @@ src/WiseOwl.Cobol.Compiler/
   Emit/            EmissionContext.cs, CSharpProgramEmitter.cs, + one emitter per statement-family (see §2)
     Numerics/      NumericExprRenderer.cs (the NumX machinery), ScaleMath.cs
     Conditions/    ConditionRenderer.cs, ComparisonRenderer.cs
-  Lowering/               (the emitters and the CodeWriter, src/WiseOwl.Cobol.Lowering)
+  Lowering/               (the emitters and the emit tree, src/WiseOwl.Cobol.Lowering)
   Backend.CSharp/         CSharpDirectiveWriter.cs, CSharpPrinter.cs, RoslynBackend.cs, ReferenceAssemblies.cs, RuntimeConfigWriter.cs
   CompilerDriver.cs                  (the library entry: source path → result; what Program.Main calls)
 
@@ -1979,88 +1978,11 @@ tag (`docs/rearchitecture/LEGACY-ARCHIVE.md`); the runtime's root namespace is i
 
 ---
 
-### 2. No god classes — structural discipline
+### 2. No god classes, and the C# feature guideline
 
-The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitter`s sharing an `EmissionContext`. `CSharpEmitter.cs` is already ~790 lines and growing (display + move + add/subtract/multiply/divide/compute + if + perform + conditions + the whole `NumX` numeric renderer + reference resolution). **Decompose it now, in G0, before G2/G3 push it past 1000 lines** — the proven legacy shape is the template, applied pre-emptively rather than as rescue surgery.
-
-### 2.1 Rules (non-negotiable, in PROMPT.md spirit)
-
-1. **Shared state lives in a context object, never a mega-class.** An `EmissionContext` (the `CodeWriter`, the `DataBinder`, the paragraph table, the division working-scale `_targetScale`, the dialect level) is passed to every emitter. Emitters are stateless-but-for-the-context cooperating units — exactly the legacy `EmissionContext`/`LoweringContext` pattern that already works here.
-2. **One file per statement-family emitter.** A verb family = a file. Adding a verb = a method in its family's emitter (or a new file for a new family), never a new branch threaded into a shared switch in a 2000-line file.
-3. **Respect the bind → lower → emit boundary** (and `project_dual_backend_goal`): the **binder** produces the typed model (`DataItem`/`PicInfo`) and resolves references; **lowering** (G3/G4) normalizes hard COBOL shapes (CORR expansion, control-flow flattening) into a C#-friendly form; **emit** turns that into C# text. An emitter must not re-discover semantics the binder owns (e.g. category compatibility), and the binder must not emit text.
-4. **Dispatch generically, refactor-first** (`feedback_change_the_dispatch_not_the_callers`): the statement dispatcher routes by node type to the owning emitter; you never add per-caller if-else chains. New variant ⇒ extend the dispatch table, not each call site.
-5. **Size is a *smell*, not the law — SRP is the law.** Heuristic thresholds: a class > ~400 lines or a method > ~60 lines triggers a "does this have one responsibility?" review. *But note `CilDataEmitter.cs` is 44 KB even after the split* — data is intrinsically broad; the test is cohesion, not line count. A 500-line class with one job is fine; a 200-line class doing two jobs is not.
-6. **Runtime split by concern** (already followed): `Numeric/`, `Text/`, `Control/`, `Pointers/`, `Files/` — never a `CobolRuntime` god class.
-
-### 2.2 Concrete decomposition of `CSharpEmitter` (the class list)
-
-| New class (file) | Responsibility | Lifted from current `CSharpEmitter` |
-|---|---|---|
-| `EmissionContext.cs` | Holds `CodeWriter`, `DataBinder`, paragraph table (`_paras`/`_paraIndex`), `_targetScale`, dialect. The shared spine. | the private fields scattered today |
-| `CSharpProgramEmitter.cs` | Top-level orchestration: class shell, `Main`, the paragraph→method loop. ~80 lines. | `Emit`, the Main/paragraph loop |
-| `Emit/Data/FieldEmitter.cs` | DATA DIVISION → C# fields/profiles; VALUE initializers; (G2) group→`record struct`, OCCURS→`T[]`. | `EmitWorkingStorage`, `EmitFieldRecursive`, `InitializerFor`, `UnscaledDigitsAtScale`, `ProfileName` |
-| `Emit/Statements/DisplayEmitter.cs` | `DISPLAY` (and later `ACCEPT`). | `EmitDisplay` |
-| `Emit/Statements/MoveEmitter.cs` | `MOVE` (+ later CORR). | `EmitMove`, `ConvertToTarget`, `SendAsString`, `SendAsNumber` |
-| `Emit/Statements/ArithmeticEmitter.cs` | `ADD`/`SUBTRACT`/`MULTIPLY`/`DIVIDE`/`COMPUTE`; GIVING/ROUNDED/SIZE ERROR. | `EmitAdd`…`EmitCompute`, `AssignScaled`, `AssignDivide`, `EmitArithAssign` |
-| `Emit/Statements/ConditionalEmitter.cs` | `IF`/`EVALUATE` block splitting + branch emit. | `EmitIf`, `EmitBlocks` |
-| `Emit/Statements/PerformEmitter.cs` | `PERFORM` (inline/out-of-line/THRU/TIMES/UNTIL; G4 VARYING/GO TO). | `EmitPerform`, `EmitInlinePerform`, `EmitUntil`, `EmitLoop`, `TimesCount` |
-| `Emit/StatementDispatcher.cs` | Routes a `StatementContext` to its owning emitter (the generic switch). | `EmitStatement` |
-| `Emit/Numerics/NumericExprRenderer.cs` | The whole `NumX` scale-tracked renderer (`Num`, `NumChain`, `Combine`, `Align`, `UnscaledLit`, `FieldNum`, …). One cohesive unit. | the `NumX` region |
-| `Emit/Conditions/ConditionRenderer.cs` | COBOL condition → C# boolean (`RenderCondition`, logical chains). | `RenderCondition` |
-| `Emit/Conditions/ComparisonRenderer.cs` | Relational comparison + `MapOperator` + operand string/number rendering. | `RenderComparison`, `MapOperator`, `IsStringOperand`, `OperandAsString`, `OperandNum` |
-| `Binding/ReferenceResolver.cs` | `DataReferenceContext` → `DataItem` (name/qualified/subscript). | `Resolve`, `ReadAsString` |
-| `Backend.CSharp/CSharpDirectiveWriter.cs` | unchanged (already single-purpose). | — |
-| `Backend.CSharp/RoslynBackend.cs` | split: keep `Compile`; extract `ReferenceAssemblies.cs` + `RuntimeConfigWriter.cs` (each already a distinct concern in the file). | — |
-
-The free helpers (`DecodeCobolString`, `CsStringLiteral`, `Children`, `FirstToken`) become a small internal `EmitHelpers` static class or move next to their primary user. `RenderLiteralAsString` lives with whoever owns literals (the renderers).
-
----
-
-### 3. C# 15+ / .NET 11+ feature usage guideline (a later .NET upgrade is pre-authorized when it pays for itself)
-
-**Principle: readability and correctness first, not feature golf.** A modern feature earns its place only when it makes the *emitter* code clearer or safer. Examples below are drawn from constructs already in this codebase.
-
-| Feature | Use it when | Avoid when | In-repo example |
-|---|---|---|---|
-| `record` / **`record struct`** | immutable value bundles with value equality — bound model, small renderer results | a type with identity/mutable lifecycle | `readonly record struct NumX(string Expr, int Scale)`; `record struct Result(bool, IReadOnlyList<Diagnostic>)` |
-| **primary constructors** | a class/struct whose ctor just captures collaborators into fields | when the param needs validation/transformation before storing | `readonly struct BlockScope(CodeWriter writer)`; apply to the new emitters: `sealed class MoveEmitter(EmissionContext ctx)` |
-| **collection expressions `[]`** | initializing lists/arrays | — (always clearer than `new List<T>()`) | `List<Para> _paras = [];`, `_copySearchPaths = []` |
-| **property / list patterns** | inspecting the bound model without temp vars | deeply nested patterns that out-clever the reader | `is { Pic: { Category: PicCategory.Numeric, IsFloat: false } } t` |
-| **switch expressions** | total mapping from one closed set to another | side-effecting branches (use a `switch` statement) | `RelationalOperators.Negated`, `Combine`, `PicInfo.Carrier` |
-| **file-scoped namespaces** | every file (one ns per file here) | — | every `.cs` in the project |
-| **`using` aliases** | taming a long generated type name | aliasing for brevity's sake | `using Core = CobolParserCore;` |
-| **`required` members** | a non-nullable field with no sensible default | optional/defaulted state | `DataItem.Level`/`.ClrName` are `required` |
-| **raw / interpolated string literals** | emitting multi-line C#/JSON templates | single tokens | the `$$"""…"""` `runtimeconfig.json` in `RoslynBackend` |
-| **`static` lambdas** | a closure that captures nothing (signals + prevents capture) | when capture is intended | `.Where(static p => p.EndsWith(".dll", …))` |
-| **`params` collections (C# 13+)** | variadic helpers taking spans/lists | — | candidate for `CodeWriter` multi-line helpers |
-| **`field` keyword (C# 14)** | a property needing light backing-field logic without declaring the field | trivial auto-props (no gain) | future: a lazily-built profile cache on `PicInfo` |
-
-**Before / after (compiler-relevant):**
-
-*Statement dispatch — switch statement with cohesive arms (keep) vs. an if-else ladder (avoid):*
-```csharp
-// GOOD — the existing pattern-switch dispatch, one arm per family, easy to extend:
-case var _ when s.moveStatement()    is { } m: _move.Emit(m);   break;
-case var _ when s.addStatement()     is { } a: _arith.EmitAdd(a); break;
-// BAD — a growing if/else ladder in every caller (forbidden by feedback_change_the_dispatch_not_the_callers)
-```
-
-*Result bundle — `record struct` vs. out-params:*
-```csharp
-public readonly record struct Result(bool Success, IReadOnlyList<Diagnostic> Diagnostics); // GOOD: named, immutable, value-equal
-// BAD: bool Compile(..., out IReadOnlyList<Diagnostic> diags)  — positional, easy to misuse
-```
-
-*Emitter construction — primary ctor + context (the decomposition target):*
-```csharp
-internal sealed class ArithmeticEmitter(EmissionContext ctx)   // GOOD: collaborators captured once
-{
-    public void EmitAdd(Core.AddStatementContext add) { ... ctx.Writer.Line(...); }
-}
-// BAD: a 790-line CSharpEmitter holding _data, _paras, _targetScale, and every Emit* method.
-```
-
-**Standing conventions** (already in force, restated): full XML doc comments on public surface + inline rationale on non-obvious COBOL semantics (with ISO §citations — `feedback_spec_is_the_oracle`); generated C# written to `<name>.g.cs`, always inspectable; `SymbolDisplay.FormatLiteral` for every emitted string literal (never hand-rolled escaping).
+The structural rules (shared state in an immutable `EmitContext`, one file per statement-family emitter, the bind →
+lower → print boundary, generic dispatch, size as a smell) and the C# 15+ / .NET 11+ feature usage guideline are
+`docs/PROJECT_ORG_DESIGN.md` §2 and §3 (this SSOT's §17 deep-dive).
 
 ---
 
@@ -2302,14 +2224,14 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     `long` (invariant #2).
 22. **Doc reconciliation.** `ARCHITECTURE.md` §3's `decimal` rows are corrected to native
     `long`/`Int128`-unscaled in the same change set that lands this document (no second SSOT).
-23. **Three back ends, each its own assembly, printing one emit tree (owner-confirmed; assemblies owner decision,
+23. **Three back ends, each its own assembly, over one emit tree (owner-confirmed; assemblies owner decision,
     kb/Work PB6832; the emit tree owner decision, kb/Work PB6838).** Codegen is behind a `CodeGenBackend` abstract class.
     The compiler references no back end; the host composes one (`Backends.Create(BackendId)`, default `auto`) and passes it
     to `CompilerDriver.Compile`. `WiseOwl.Cobol.Lowering` lowers the bound tree once into the back-end-neutral emit tree
-    (`docs/rearchitecture/DESIGN-emit-tree.md`), where every code-generation decision is made; each back end is a printer
-    of that tree. `WiseOwl.Cobol.Backend.CSharp` (idiomatic C# source compiled by Roslyn, the v1 deliverable) is built;
+    (`docs/rearchitecture/DESIGN-emit-tree.md`), where every code-generation decision is made. `WiseOwl.Cobol.Backend.CSharp`
+    (the C# printer prints the tree as idiomatic C# source compiled by Roslyn, the v1 deliverable) is built;
     `WiseOwl.Cobol.Backend.Cil.Srm` and `WiseOwl.Cobol.Backend.Cil.Cecil` (typed-native CIL written with
-    System.Reflection.Metadata and Mono.Cecil, over the shared `WiseOwl.Cobol.Backend.Cil`) are built, and until the IL
-    printer (PB6838 P3) they still lower the bound tree themselves. The structure→branch lowering is the IL printer's,
-    shared by the two CIL writers only; there is no shared branch-level IR (§1.1). The printers cross-check each other
-    in the differential harness; the semantics are checked by the suites, NIST and the spec.
+    System.Reflection.Metadata and Mono.Cecil) are built: the IL emitter of the shared `WiseOwl.Cobol.Backend.Cil`
+    translates the tree to an IL module, which either writer writes as an assembly. The structure→branch lowering is
+    the IL emitter's, shared by the two CIL writers only; there is no shared branch-level IR (§1.1). The C# and IL back
+    ends cross-check each other in the differential harness; the semantics are checked by the suites, NIST and the spec.

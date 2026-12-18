@@ -347,7 +347,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// through the enclosing element — <paramref name="outerIndexExprs"/> are the subscripts of the canonical
     /// parent's own dimensions, outermost first (ISO §2023:13.18.44.3 SR5). A canonical within an OCCURS
     /// DYNAMIC table is reached the same way: the path's <see cref="DynTableSegment"/> renders its
-    /// accessor from the direction <c>PlaceRenderer</c> renders the backing in — <c>RefSending</c> on a read,
+    /// accessor from the direction <c>PlaceTree</c> reaches the backing in — <c>RefSending</c> on a read,
     /// <c>RefReceiving</c> (grow-and-seed, §2023:8.5.1.9.3) on a store into the window. A METHOD's top-level class backing is a
     /// local of the method (<see cref="RedefinesClass.BackingLocal"/>), the root of its path by identity.</summary>
     private AccessPath? BuildBackingPath(RedefinesClass cls, IReadOnlyList<Position> outerIndexExprs)
@@ -486,7 +486,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     internal static AccessPath? BuildTablePath(DataItem table) => BuildTablePath(table, []);
 
     /// <summary>⛔ THE ONE MODEL OF A TABLE LEVEL'S CURRENT OCCURRENCE COUNT (the <see cref="AllCount"/> the backend
-    /// renders through <c>PlaceRenderer.OccurrenceCount</c>): a fixed table's OCCURS integer (§2023:13.18.38.4 GR4); an
+    /// renders through <c>PlaceTree.OccurrenceCount</c>): a fixed table's OCCURS integer (§2023:13.18.38.4 GR4); an
     /// occurs-depending table's data-name-1, which "represents the current number of occurrences of the subject of
     /// the entry" (GR7 — clamped to [integer-1, integer-2] with EC-BOUND-ODO outside); a dynamic-capacity table's
     /// current capacity (§2023:8.5.1.9.1), whose register view carries the OUTER index expressions of a nested table.

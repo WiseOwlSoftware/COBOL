@@ -172,7 +172,7 @@ internal static partial class NumericLanes
             with { Intake = IntakeCarrier.Exact(integral, new IntrinsicCarrierRules.AlignedOperand(bound, scale, false)) };
     }
 
-    /// <summary><c>NumericRenderer.FieldNum</c> / <c>FieldNumCore</c> / <c>WindowedNum</c>: a floating-point ITEM is a binary64 (the
+    /// <summary><c>NumericRenderer.FieldNum</c> / <c>ReadOf</c> / <c>WindowedNode</c>: a floating-point ITEM is a binary64 (the
     /// approximation it was, for a frozen float-family value), a floating-point numeric-EDITED sender de-edits onto the SDIDI
     /// or the Int128 lane, and every other numeric item is an exact scaled value (a reference-modified result and a group decode as an
     /// unsigned integer). <paramref name="tableAllOperand"/> is the <c>table(ALL)</c> argument of a cross-aligning call, whose element count
@@ -180,7 +180,7 @@ internal static partial class NumericLanes
     private static NodeLane PlaceLane(Place p, bool tableAllOperand)
     {
         // ⛔ THE LANES READ NO STORAGE DECISION (StoreAsImage is laid out after binding): a numeric item's read states its description's
-        // scale and digit bound whether storage holds it as a field or an image (NumericRenderer.WindowedNum states them too); an edited
+        // scale and digit bound whether storage holds it as a field or an image (NumericRenderer.WindowedNode states them too); an edited
         // item is de-edited onto the SDIDI or the Int128 lane by how it is stored, so both are allowed. The intake reads the decision
         // (ItemIntake).
         if (p is TableAllPlace all) return PlaceLane(all.Element, tableAllOperand);

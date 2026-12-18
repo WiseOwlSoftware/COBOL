@@ -15,14 +15,11 @@
 The greenfield tree `src/WiseOwl.Cobol.*` (~40k LOC, ~153 files, 4 projects) is functionally strong but its **topology has
 drifted** in five concrete, survey-confirmed ways:
 
-1. **God classes hidden behind partial-file slicing.** Three types dominate and each is ONE `sealed partial class`
+1. **God classes hidden behind partial-file slicing.** Two types dominate and each is ONE `sealed partial class`
    shattered across many files that share full private state:
    - `StatementBinder` — **23 files, ~9.4k LOC** (`Binding/Bound/StatementBinder*.cs`). Does five fused jobs:
      procedure-table build, statement dispatch, expression/condition binding, the relation checkpoint, and inline
      SR/edition validation.
-   - `CSharpEmitter` — **15 files, ~9k LOC** (`Backend.CSharp/CSharpEmitter*.cs`). Additionally *hosts the real middle-end
-     orchestrator* (`CallEmitRunUnit`, ~12 implicit binder passes) — there is **no Binder phase boundary**; binding is
-     fused into codegen.
    - `DataBinder` — **7 files, ~3.9k LOC** (`Binding/DataBinder*.cs`). Declaration + a 15-pass resolution pipeline +
      per-feature semantics (files, special-names, reports, linkage, external/global, pointers, OO, typedef) + ~30 public
      mutable collections that are the module's entire API surface.
@@ -30,10 +27,7 @@ drifted** in five concrete, survey-confirmed ways:
    Partial files are a **naming-convention firewall, not real encapsulation** — every partial has full private access,
    so "how binding works" requires opening 21 files and cross-partial coupling is invisible to the compiler.
 
-2. **Cross-layer write-backs and side-channels break phase ownership.** The emitter *mutates the binder's data model*
-   (`DataItem.StoreAsImage` recomputed/written at 7+ sites across three layers, incl. `CSharpEmitter.MarkStoreAsImage`);
-   `ReferenceResolver` mutates `WholeGroupReferenced` mid-resolve; OO orchestration lives in the emitter and *pushes
-   emit-form facts backward* into `DataBinder.Oo` fields. The Binding/CodeGen boundary is not clean in either direction.
+2. **Side-channels break phase ownership.** `ReferenceResolver` mutates `WholeGroupReferenced` mid-resolve.
 
 3. **The edition/version subsystem is fragmented across 3 namespaces / 2 assemblies with no home** — `EditionContext`,
    `ConstructRegistry`, `ReservedWords` live in `WiseOwl.Cobol.Compiler`; `ReservedWordEditionHints` lives in the *legacy*
@@ -178,7 +172,7 @@ WiseOwl.Cobol.Compiler/
 │    ├─ OoMethodBinding.cs                       (NEW — bound signature, attached after data-bind; §2.10)
 │    ├─ OoMethodDataBinder.cs                    (was DataBinder.Oo — method-scope data binding)
 │    ├─ OoStatementBinder.cs                     (was StatementBinder.Oo — INVOKE/SET-objref/method-scope)
-│    ├─ OoDriver.cs                              (NEW — the 8-step orchestration, was in CSharpEmitter.Call)
+│    ├─ OoDriver.cs                              (the OO bind orchestration, sequenced by BinderDriver.Bind)
 │    ├─ OoClassLayout.cs                         (NEW — emit-side facts, moved OUT of DataBinder)
 │    └─ NamingConvention.cs                      (NEW — the ONE place for __GET_/__FACTORY/::INST:: names)
 │
@@ -188,24 +182,19 @@ WiseOwl.Cobol.Compiler/
 │    └─ StatementValidation.cs                   (NEW — the inline SR checks lifted out of the binder; §2.4.
 │                                                 Edition legality is NOT here — Pipeline/VersionConformancePass is the sole gate)
 │
-├─ Backend.CSharp/        →  the tree below is the C# back end's: it lives in its OWN assembly, src/WiseOwl.Cobol.Backend.CSharp/,
-│                            namespace WiseOwl.Cobol.Backend.CSharp  (a PURE renderer over BoundCompilation)
-│    ├─ CSharpEmitter.cs                         (THIN dispatch table; run-unit orchestration REMOVED to Pipeline)
-│    ├─ CSharpEmitter.<Verb>.cs partials → real EmitXxx renderer classes under Emit/Statements/ (§2.4)
-│    ├─ CodeWriter.cs
-│    ├─ RuntimeApi.cs                            (NEW — typed façade over the ~60 emitted Runtime members; §2.12)
-│    ├─ Emit/                                    (value/condition renderers — the §17 core, KEEP)
-│    │    ├─ EmitContext.cs                       (renamed from EmissionContext; ReceiverContext scoped; §2.12)
-│    │    ├─ NumericRenderer.cs  ConditionRenderer.cs  BooleanRenderer.cs
-│    │    ├─ IntrinsicRenderer.cs  OperandRenderer.cs   (OperandText merged in; static channel deleted)
-│    │    ├─ NumX.cs                              (3-case discriminated shape)
-│    │    ├─ FigurativeConstants.cs               (NEW — the ONE fill service; §2.6)
-│    │    ├─ CsLiteralCodec.cs                    (NEW — the ONE literal decode/encode; §2.6)
-│    │    └─ LoudGuards.cs                        (split from EmitText grab-bag)
-│    └─ DataDivision/                            (NEW — FieldEmitter re-homed here, split; §2.13)
-│         ├─ RecordStructEmitter.cs   GroupImageCodec.cs
-│         ├─ BitImageCodec.cs         ImageInitializer.cs   (the codec's bit faces and seed)
-│         ├─ GroupValueSlicer.cs      ValueInitializer.cs
+├─ Backend.CSharp/        →  its OWN assembly, src/WiseOwl.Cobol.Backend.CSharp/, namespace WiseOwl.Cobol.Backend.CSharp
+│    ├─ CSharpPrinter.cs  CSharpDirectiveWriter.cs  RoslynBackend.cs   (the C# printer and the Roslyn compile)
+│    └─ Printing/                                (CSharpExprPrinter, CSharpStmtPrinter, CSharpDeclPrinter, CallStyle)
+│
+├─ Lowering/              →  its OWN assembly, src/WiseOwl.Cobol.Lowering/ (the emitters of the bound tree; DESIGN-emit-tree.md)
+│    ├─ ProgramEmitter.cs  StatementEmitter.cs   (one unit's lowering; the statement visitor)
+│    ├─ Verbs/                                   (one emitter per verb family: MoveEmitter, ArithmeticEmitter, ControlFlowEmitter, …)
+│    ├─ Emit/                                    (EmitContext in EmitCore.cs; NumericRenderer, ConditionRenderer, BooleanRenderer,
+│    │                                            IntrinsicRenderer, OperandCharacters)
+│    ├─ Roslyn/                                  (PlaceTree, PlaceFacts, ConstantFold)
+│    ├─ DataDivision/                            (RecordStructEmitter, GroupImageCodec, BitImageCodec, ImageInitializer,
+│    │                                            GroupValueSlicer, ValueInitializer)
+│    └─ Tree/                                    (the emit tree, EmitBuilder, the checker)
 │
 ├─ Backend/                                  WiseOwl.Cobol.Compiler.Backend  (the contract; stays in the compiler)
 │    ├─ CodeGenBackend.cs                        (CodeGenBackend, BackendId, BackendOptions, BackendArtifact)
@@ -288,8 +277,7 @@ The critique's duplication findings each resolve to a **single owning file** in 
 Replace the scattered `(Pic, StoreAsImage, Class.Tier, IsDynamicTable)` inference with ONE sealed discriminator
 `Model/StorageForm.cs`: `NativeLong | Int128 | Float | Double | StringImage | TierBWindow | TierCByte | DynTable |
 ObjectRef | Pointer`. It is computed **once** in `StorageFormPass` (after `UsageCollectionPass` so whole-group use is
-known) and stored **init-only** on `DataItem`. CodeGen reads it and cannot mutate it — the emitter's cross-layer
-write (`CSharpEmitter.cs:50-68`) is deleted. `DataItem`'s recursive computed properties
+known) and stored **init-only** on `DataItem`. The lowering reads it and cannot mutate it. `DataItem`'s recursive computed properties
 (`IsCharacterImage`/`ImageWidth`/`StrongRoot`) become init-only fields set by this bottom-up O(n) pass (also the
 efficiency MEDIUM fix).
 
@@ -314,8 +302,8 @@ deleted — FUNCTION args parse as real grammar `arithmeticExpression` (edition-
 ### 2.10 OO — from cross-layer sprawl to one `Oo/` folder + `WiseOwl.Cobol.Compiler.Oo`
 
 All four OO slices move under `Oo/`. `OoClassTable` splits into a pure symbol table + `OoConformance` (validation).
-`OoDriver` owns the 8-step orchestration currently inlined in `CSharpEmitter.CallEmitRunUnit` (removing OO pass-ordering
-from CodeGen). Emit-form facts leave `DataBinder.Oo` for `OoClassLayout` (emit-side). The ambient mutable binder flags
+`OoDriver` owns the OO bind orchestration, sequenced by `BinderDriver.Bind`, so no OO pass ordering lives in code
+generation. Emit-form facts leave `DataBinder.Oo` for `OoClassLayout` (emit-side). The ambient mutable binder flags
 (`ActiveMethodScope`/`OoInFactory`/`OoCurrentClass`/`OoIsClassUnit`) become a scoped push/pop on `BinderContext`
 (using-disposable that guarantees reset). All OO C# name conventions centralize in `NamingConvention`.
 
@@ -334,8 +322,10 @@ catalogue.
 
 ### 2.12 CodeGen ↔ Runtime coupling
 
-Introduce `Backend.CSharp/RuntimeApi.cs` — a typed façade returning fragment strings for the ~60 emitted Runtime members, so a
-Runtime rename breaks ONE file at compile time instead of silently at generated-compile time. `EmissionContext` renames
+A lowering names a Runtime member only through `RuntimeRefs`, the typed catalogue `Compiler.SourceGen`'s
+`RuntimeMembersGenerator` writes into the Lowering compilation from the runtime's `[GeneratedCodeCallable]` members
+(DESIGN-emit-tree.md section 4), so a Runtime rename or re-shape stops the Lowering build instead of failing at
+generated-compile time. `EmissionContext` renames
 to `EmitContext` (ends the cross-tree name collision with the legacy tree) and its four public mutable fields
 (`TargetScale`/`TargetReal`/`TargetRounding`/`InSizeErrorContext`) become a scoped `ReceiverContext` passed into
 `Render`/`AsNum` (or a `using ctx.WithReceiver(...)` disposable) — closing the H1 write-before-read hazard by
@@ -437,18 +427,18 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | 34 | S/M | `Binding/OoClassTable.cs` | `Oo/OoClassTable.cs` (pure) + `Oo/OoConformance.cs` | Symbol table vs validator |
 | 35 | M | Oo{Method,Class,Interface}Symbol (in OoClassTable) | `Oo/OoMethodSymbol.cs` etc. + `Oo/OoMethodBinding.cs` (NEW) | Phase-explicit; too-early read = type error |
 | 36 | M | `Binding/Bound/StatementBinder.Oo.cs` | `Oo/OoStatementBinder.cs` | One home |
-| 37 | C/M | `CSharpEmitter.CallEmitRunUnit` OO steps | `Oo/OoDriver.cs` | OO orchestration out of CodeGen |
+| 37 | C/M | the OO bind steps | `Oo/OoDriver.cs`, sequenced by `BinderDriver.Bind` | OO orchestration out of code generation |
 | 38 | C | emit-form facts in `DataBinder.Oo` | `Oo/OoClassLayout.cs` + `Oo/NamingConvention.cs` | Emit facts leave Binding |
 
-### CSharpEmitter god-class → thin dispatch + renderers + Pipeline
+### Code generation → the lowering and the C# printer
 | # | Action | From | To | Why |
 |---|---|---|---|---|
-| 39 | S | `Backend.CSharp/CSharpEmitter.Call.cs` (`CallEmitRunUnit`) | `Pipeline/BindPhase.cs` (binder passes) + `Pipeline/EmitPhase.cs` | Real Bind phase; emitter renders only |
-| 40 | R/M | `CSharpEmitter.{Evaluate,Accept,Corresponding,Inspect,AlterSwitches,StringUnstring,Exceptions,Sort,ReportWriter,KeyedIo,Ptr,Oo,Initialize}.cs` | `Lowering/Emit/Statements/Emit{IfEvaluate,AcceptDisplay,Corresponding,...}.cs` real renderer classes | Match binder decomposition |
+| 39 | S | the binder passes | `BinderDriver.Bind`, which returns the `BoundCompilation` every back end consumes | Real Bind phase; the lowering renders only |
+| 40 | R/M | the statement lowering | `Lowering/Verbs/` (`EvaluateEmitter`, `AcceptDisplayEmitter`, `CorrespondingEmitter`, `InspectEmitter`, `AlterSwitchEmitter`, `SortEmitter`, `ReportWriterEmitter`, `KeyedIoEmitter`, `PtrEmitter`, `OoStatements`, `InitializeEmitter`, …) | Match binder decomposition |
 | 41 | M/S | `Lowering/Emit/FieldEmitter.cs` | `Lowering/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}.cs` | Miscategorized; 4 concerns |
 | 42 | F | `Lowering/Emit/OperandText.cs` | merged into `Lowering/Emit/OperandRenderer.cs` | ONE operand channel |
 | 43 | R/refactor | `Lowering/Emit/EmitCore.cs` (`EmissionContext`, `EmitText`) | `Emit/EmitContext.cs` + `CsLiteralCodec.cs` + `FigurativeConstants.cs` + `LoudGuards.cs` | Rename + split grab-bag; scoped ReceiverContext |
-| 44 | C | (~60 bare Runtime member strings) | `Backend.CSharp/RuntimeApi.cs` | Typed façade; rename-safe |
+| 44 | C | (bare Runtime member strings) | `RuntimeRefs` (generated by `Compiler.SourceGen/RuntimeMembersGenerator.cs`) | Typed catalogue; rename-safe |
 | 45 | S | `Backend.CSharp/RoslynBackend.cs` | `Backend/RoslynCompiler.cs` + `Backend/AssemblyPackager.cs` | Pure compile vs deploy; cache refs |
 
 ### Editions → new assembly
@@ -492,10 +482,8 @@ Sequence the topology work as **behavior-preserving mechanical steps**:
    delete the mutable flag last). This is the riskiest correctness step.
 5. **Wave 4 — pass manifest** (changes 9, 16–18). Wrap the existing 15 `BindResolve` calls in named `IPass` objects with
    the *current* order; assert the DAG matches; only then reorder/insert `UsageCollectionPass`/`StorageFormPass`.
-6. **Wave 5 — extract the Bind phase from CSharpEmitter** (change 39). Move `CallEmitRunUnit`'s binder steps into
-   `Pipeline/BindPhase.cs` returning `BoundCompilation`; the emitter consumes it. This is where the "no Binder phase
-   boundary" defect closes. Do it as a pure extraction (same call order) before any decomposition of the emitter itself.
-7. **Wave 6 — StatementBinder & CSharpEmitter class breakups** (changes 25–32, 40–43). Per verb family, in ~20 small
+6. **Wave 5 — the Bind phase** (change 39). `BinderDriver.Bind` returns the `BoundCompilation`; the lowering consumes it.
+7. **Wave 6 — StatementBinder class breakups and the lowering's verb emitters** (changes 25–32, 40–43). Per verb family, in ~20 small
    commits: extract the binder class + its renderer class + wire through `BinderContext`/`EmitContext`.
    The `BoundNode.Visitor` (change 32) lands early in this wave so each extracted renderer registers a compile-checked
    arm. **One verb at a time.**

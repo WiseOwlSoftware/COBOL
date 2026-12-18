@@ -215,7 +215,7 @@ form. A numeric-edited receiver is not "a signed numeric item"; its editing sign
 (D-EDIT-SIGN-ZERO).
 
 **(A) The store.** Every statement whose 1985 text stores "according to the rules for the MOVE statement" reaches the ONE
-numeric arm of `ElementaryMoveConverter.ConvertSource` (the explicit MOVE and MOVE CORRESPONDING; INITIALIZE's REPLACING moves,
+numeric arm of `ElementaryMoveConverter.Convert` (the explicit MOVE and MOVE CORRESPONDING; INITIALIZE's REPLACING moves,
 §1985:VI.6.17.4 GR2b; READ and RETURN INTO, §1985:VII.4.4.4 GR8b; WRITE, REWRITE and RELEASE FROM, §1985:VII.4.7.4 GR3a; the
 report writer's SOURCE and SUM moves into a printable item, §1985:XIII.3.18.3 SR2 and §1985:XIII.3.19.4 GR4). At 1985 and 2002, when the receiver is a sign holder that is
 image-carried and the sender may be negative, the image is written by `CobolNum.FormatImageSendersSign(stored, negative,
@@ -623,7 +623,7 @@ resolver admits it through the same `ReadScreenedRefMod` as an ordinary referenc
 leftmost position (`BoundAddressOf.RefMod`, emitted through `CobolString.RefModStartOffset`, the same range test as
 a read). The size that range test measures is identifier-1's CURRENT one (§2023:8.4.3.3.4 GR5): for a group holding an OCCURS
 DEPENDING ON table that is the run-time extent §2023:13.18.38.4 GR8 gives it, carried as `AddressRefMod.CurrentExtent` (the
-`OdoGroupPlace` the resolver built) and rendered by `PlaceRenderer.CurrentPositionsExpr`, whose three arms are the channels
+`OdoGroupPlace` the resolver built) and built by `PlaceTree.CurrentPositions`, whose three arms are the channels
 `SendingGroupValue` reads, so the address and a read of the same reference cannot disagree. A reference
 modifier with no leftmost-position is refused COBOL2876 by `RefModBinder.ReadRefMod`, the one reader of the captured
 form, on every surface (§2023:8.4.3.3.2: only the length is bracketed); the receiving chokepoint records any unreported resolver
@@ -916,15 +916,13 @@ a second time and independently by `boolean-data-2002` / `national-data-2002`, t
 **The class→symbol table.** `ImpliedPictureTests.Sr9_ImpliedPictureText_MatchesTheStandardsThreeArms` re-reads SR9 a/b/c out of
 `specs/ISO_COBOL_2023.md` on every run and asserts the class→symbol table, because a wrong symbol moves the synthesis and every behavioural expectation
 together, so the standard's own sentence is the only independent oracle.
-- `NumProfile` (runtime) stays the runtime projection of `PicInfo`. Today `PicInfo` re-materializes it as an
-  initializer STRING (`PicInfo.cs:301`). Keep that boundary (Binding must not depend on a runtime value type for its
-  own logic) but generate it through the emitter's `RuntimeApi` façade (companion emitter design) so a
-  `NumProfile` field rename breaks one file, not silently at generated-compile time.
-  - **Where the boundary actually runs (clarified when V59 step 2 landed).** It separates BUILDING a runtime value
-    struct (still forbidden in Binding — the profile is emitted as text) from NAMING a runtime ENUM. `PicInfo`
-    already named one (`CobolEdit.EditRule` on `EditingRules`), and `PicInfo.ByteForm` / `PicInfo.Truncation`
-    now return `NumericByteForm` / `NumericTruncation` rather than the initializer's former inline STRING
-    switch. Typing them makes a renamed member a compile error in one file.
+- `NumProfile` (runtime) stays the runtime projection of `PicInfo`. Binding does not build the runtime value struct: it
+  states the profile as values (`PicInfo.ProfileValues`, each member's name and value), and the lowering builds the
+  `NumProfile` initializer as one emit-tree node (`NumProfileTree.Of`), naming the runtime type and its members through the
+  generated `RuntimeRefs` catalogue, so a `NumProfile` member rename breaks the Lowering build, not the generated compile.
+  - **Where the boundary runs.** It separates BUILDING a runtime value struct (forbidden in Binding) from NAMING a runtime
+    ENUM, which Binding does: `CobolEdit.EditRule` on `EditingRules`, and `PicInfo.ByteForm` / `PicInfo.Truncation`
+    return `NumericByteForm` / `NumericTruncation`. Typing them makes a renamed member a compile error in one file.
 
 ### 2.8 Value-literal decoding (folds the apostrophe latent bug)
 

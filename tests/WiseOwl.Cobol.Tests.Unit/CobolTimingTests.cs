@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
@@ -208,27 +207,24 @@ public sealed class CobolTimingTests
     {
         foreach (var carrier in Enum.GetValues<NumXCarrier>())
         {
-            var x = carrier switch
-            {
-                NumXCarrier.Scaled => new NumX("e", 2),
-                NumXCarrier.UnsignedWide => new NumX("u", 2, U: true),
-                NumXCarrier.Sdidi => new NumX("d", 0, Dec: true),
-                NumXCarrier.Binary64 => new NumX("r", 0, Real: true),
-                _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
-            };
+            var x = Operand(carrier switch { NumXCarrier.Scaled => "e", NumXCarrier.UnsignedWide => "u", NumXCarrier.Sdidi => "d", _ => "r" }, carrier is NumXCarrier.Scaled or NumXCarrier.UnsignedWide ? 2 : 0, carrier);
             Assert.Equal(carrier, x.Carrier);
-            string call = StatementEmitter.ContinueAfterCall(x, "false");
-            string expected = carrier switch
+            var call = Assert.IsType<WiseOwl.Cobol.Lowering.Tree.Call>(NumericRenderer.ContinueAfterNode(x, checkLessThanZero: false));
+            var method = Assert.IsType<WiseOwl.Cobol.Lowering.Tree.MethodRef>(call.Target);
+            Assert.Equal("ContinueAfter", method.Name);
+            WiseOwl.Cobol.Lowering.Tree.EmitType domain = carrier switch
             {
-                NumXCarrier.Scaled => "CobolTiming.ContinueAfter((Int128)(e), 2, false)",
-                NumXCarrier.UnsignedWide => "CobolTiming.ContinueAfter((UInt128)(u), 2, false)",
-                NumXCarrier.Sdidi => "CobolTiming.ContinueAfter(d, false)",
-                _ => "CobolTiming.ContinueAfter(r, false)",
+                NumXCarrier.Scaled => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Int128),
+                NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.UInt128),
+                NumXCarrier.Sdidi => WiseOwl.Cobol.Lowering.Tree.RuntimeRefs.Types.CobolDec,
+                _ => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Double),
             };
-            Assert.Equal(expected, call);
-            Assert.DoesNotContain("(long)", call);
-            Assert.DoesNotContain("ToUnscaled", call);
-            Assert.DoesNotContain("Position(", call);
+            Assert.Equal(domain, method.ParameterTypes[0]);   // the overload of the value's own domain
+            // the emitter narrows nothing: the value reaches the call widened (the scaled lane's long, through a primitive widening or Int128's implicit operator) or as it
+            // is, never through a narrowing conversion (a checked or unchecked numeric narrowing, or a type's explicit operator)
+            Assert.DoesNotContain(call.Args, argument => argument is WiseOwl.Cobol.Lowering.Tree.Conversion c
+                && !(c.Kind == WiseOwl.Cobol.Lowering.Tree.ConversionKind.NumericWiden
+                     || c is { Kind: WiseOwl.Cobol.Lowering.Tree.ConversionKind.UserDefined, UserMethod.Name: "op_Implicit" }));
         }
     }
 
@@ -329,5 +325,21 @@ public sealed class CobolTimingTests
         CobolTiming.SuspensionObserver.Value = seen.Add;
         try { act(); } finally { CobolTiming.SuspensionObserver.Value = null; }
         return seen;
+    }
+
+    /// <summary>An operand of <paramref name="carrier"/> as the typed local <paramref name="name"/>, the node a converted producer hands over for a value it holds.</summary>
+    private static NumX Operand(string name, int scale, NumXCarrier carrier)
+    {
+        var b = new WiseOwl.Cobol.Lowering.Tree.EmitBuilder();
+        using var family = b.Family(WiseOwl.Cobol.Lowering.Tree.EmitFamily.NumericExpressions);
+        WiseOwl.Cobol.Lowering.Tree.EmitType type = carrier switch
+        {
+            NumXCarrier.Scaled => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Int64),
+            NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.UInt128),
+            NumXCarrier.Sdidi => WiseOwl.Cobol.Lowering.Tree.RuntimeRefs.Types.CobolDec,
+            NumXCarrier.Binary64 => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Double),
+            _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
+        };
+        return new NumX(b.Load(b.LocalAt(b.NewLocal(name, type))), scale, Dec: carrier == NumXCarrier.Sdidi, Real: carrier == NumXCarrier.Binary64, U: carrier == NumXCarrier.UnsignedWide);
     }
 }

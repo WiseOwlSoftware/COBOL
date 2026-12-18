@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Backend.CSharp;
 /// <para>THE CONTRACT IS EXACTNESS OR REFUSAL: <see cref="TryRead"/> answers only a line whose shape it reads with certainty, and the
 /// same answer Roslyn's parser gives (<c>CSharpDirectiveWriter.ParsedSequencePoint</c>); any other line (a lambda, a switch expression, an
 /// interpolated or verbatim string, a comment before the point's end, a brace, a generic or array or nullable type, a keyword statement it
-/// does not name) is left to the parser. <c>CodeWriterTests</c> holds the two equal on every line of real programs' generated source and
+/// does not name) is left to the parser. <c>CSharpDirectiveWriterTests</c> holds the two equal on every line of real programs' generated source and
 /// on every shape, so a new emitter shape that the reading answers wrongly fails there and never reaches a PDB.</para>
 /// </summary>
 internal static class LexicalLine

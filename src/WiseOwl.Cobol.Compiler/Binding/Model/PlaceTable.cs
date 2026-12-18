@@ -36,6 +36,10 @@ internal sealed class PlaceTable
         return table;
     }
 
+    /// <summary>Whether the table holds <paramref name="item"/>: an item of the unit's own data, or one of a containing program's that the unit's statements can reach
+    /// (<c>DataBinder.GlobalPlaceableItems</c>: a global name's, or a root a GLOBAL file's or entry's own clauses name).</summary>
+    public bool Holds(DataItem item) => _places.ContainsKey(item);
+
     /// <summary>The <see cref="Place"/> of <paramref name="item"/> with no subscripts — view-aware, so a REDEFINES view
     /// resolves to its window or its canonical exactly as a verb operand does — or null for a table element or an
     /// unhandled view form.</summary>

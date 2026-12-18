@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.Emit;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Binding;
@@ -27,11 +26,6 @@ public sealed class CarrierClosedTests
     [Fact]
     public void KeyText_RefusesTheDefaultCarrier() =>
         Assert.Throws<InvalidOperationException>(() => default(Carrier).KeyText);
-
-    /// <summary>The C# printer refuses a default carrier rather than spelling it.</summary>
-    [Fact]
-    public void EmitType_RefusesTheDefaultCarrier() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => default(Carrier).EmitType());
 
     /// <summary>No public constructor: a carrier is built only by its factories, so no payload can ride a scalar kind and no
     /// kind can be paired with a class by hand.</summary>

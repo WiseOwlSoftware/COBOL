@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 // named property of a primitive, string, one-dimensional array or int-backed enum type, none a System.Type, so a reader
 // decodes them from metadata without loading the assembly; a named argument is present only when the writer wrote it
 // (§2023:6.2 rule 2: nullability is presence), and a structured value is flattened into prefixed named arguments (rule 3). The
-// writer is the compiler's RepositoryAttributes (spelled as C# by the C# back end's RepositoryAttributeRenderer) and the reader its RepositoryReader; the compiler's codec
+// writer is the compiler's RepositoryAttributes (built as emit-tree nodes by the lowering's RepositoryAttributeNodes) and the reader its RepositoryReader; the compiler's codec
 // (RepositoryRecord) is what both transcribe. The two abstract classes are never applied: CobolDescriptionFieldsAttribute
 // states the description fields once for the three sealed attributes that carry a description, CobolFormalFieldsAttribute
 // a formal's for the two that carry a formal.

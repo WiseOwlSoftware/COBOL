@@ -30,6 +30,10 @@ internal sealed record CilCompilation(BackendId Backend, CompilerDriver.Result R
     /// <summary>The portable PDB beside <see cref="Dll"/>.</summary>
     public string Pdb => Path.ChangeExtension(Dll, ".pdb");
 
+    /// <summary>The assemblies of the external repository the witness was compiled against (<see cref="CilWitnessProgram.Repository"/>'s module), which a reader of
+    /// <see cref="Dll"/> resolves its references to another COBOL module in; empty for a witness of no repository.</summary>
+    public IReadOnlyList<string> References => Witness.Repository is null ? [] : [Path.Combine(Directory, CilWitness.RepositoryAssemblyFile)];
+
     /// <summary>The witness the compilation compiled.</summary>
     public required CilWitnessProgram Witness { get; init; }
 }
@@ -51,22 +55,24 @@ internal static class CilWitness
     /// <summary>The two CIL back ends.</summary>
     public static IReadOnlyList<BackendId> Cil { get; } = [BackendId.CilSrm, BackendId.CilCecil];
 
+    /// <summary>The file a witness's repository module is compiled to, in the witness's directory (<see cref="CilWitnessProgram.Repository"/>).</summary>
+    public const string RepositoryAssemblyFile = "repository.dll";
+
     /// <summary>⛔ A REFUSAL NAMES EXACTLY THE WITNESS'S PENDING FAMILIES (kb/Work PB6939): <paramref name="c"/> is refused
     /// (<see cref="CompilerDriver.Outcome.BackendRefused"/>) with <see cref="CilBackend.RefusalCode"/> errors only, each naming one family of
-    /// <paramref name="pending"/> (a node of it below Converted, or a statement of it still recorded as text; <see cref="EmitFamily.Unconverted"/> for raw text a door
-    /// records, which no family owns yet), every family of the list named by one, and no
+    /// <paramref name="pending"/> (a node of it below Converted; <see cref="EmitFamily.None"/> for a node built outside every family scope), every family of the list named by one, and no
     /// assembly or PDB of the witness's own written. A conversion that admits a statement, or a regression that refuses one, changes the set and fails here until
     /// the list says what is true.</summary>
     public static void AssertRefusedNaming(CilWitnessProgram witness, CilCompilation c, IReadOnlyList<EmitFamily> pending)
     {
         string who = Describe(c);
         Assert.True(c.Result.Status == CompilerDriver.Outcome.BackendRefused,
-            $"{who}\nthe IL printer takes the witness: empty its Pending list ({string.Join(", ", pending)}) so its run is compared");
+            $"{who}\nthe IL emitter takes the witness: empty its Pending list ({string.Join(", ", pending)}) so its run is compared");
         Diagnostic[] errors = [.. c.Result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)];
         Assert.All(errors, d => Assert.True(d.Code == CilBackend.RefusalCode, $"{who}: {d.Code}: {d.Message}"));
         string Named(Diagnostic d) =>
             EmitFamilies.All.Where(row => d.Message.Contains(": " + row.Title + " ", StringComparison.Ordinal)).OrderByDescending(row => row.Title.Length).Select(row => row.Family.ToString()).FirstOrDefault()
-            ?? nameof(EmitFamily.Unconverted);   // raw text a door records, which no family owns yet
+            ?? nameof(EmitFamily.None);   // a node built outside every family scope
         string[] named = [.. errors.Select(Named).Distinct().Order(StringComparer.Ordinal)];
         string[] expected = [.. pending.Select(f => f.ToString()).Distinct().Order(StringComparer.Ordinal)];
         Assert.True(expected.SequenceEqual(named),
@@ -103,7 +109,7 @@ internal static class CilWitness
             string published = Path.Combine(dir, "repository.cob");
             File.WriteAllText(published, repository);
             CompilerDriver.Result made = CompilerDriver.Compile(new CompilerDriver.Options(published, EditionInfo.Of(witness.Edition),
-                Path.Combine(dir, "repository.dll"), SourceFormat: witness.Format), new RoslynBackend());
+                Path.Combine(dir, RepositoryAssemblyFile), SourceFormat: witness.Format), new RoslynBackend());
             if (!made.Success)
                 throw new InvalidOperationException($"{witness}: its repository module does not compile: {string.Join(" | ", made.Errors)}");
         }
@@ -160,14 +166,18 @@ internal sealed record CilWitnessProgram(string Name, int Edition, string Source
     /// <summary>The source's reference format: fixed, as the lead's probes are written.</summary>
     public InitialReferenceFormat Format { get; init; } = InitialReferenceFormat.Fixed;
 
-    /// <summary>The families the IL printer refuses the witness in the name of (kb/Work PB6939): a node of one below Converted, or a statement of one still recorded
+    /// <summary>The families the IL emitter refuses the witness in the name of (kb/Work PB6939): a node of one below Converted, or a statement of one still recorded
     /// as text. Exactly these are named (<see cref="CilWitness.AssertRefusedNaming"/>), so the list changes with each conversion that touches the witness, and a
-    /// witness whose list empties joins every test of <see cref="CilWitnesses.Admitted"/>. Empty for a witness the IL printer takes.</summary>
+    /// witness whose list empties joins every test of <see cref="CilWitnesses.Admitted"/>. Empty for a witness the IL emitter takes.</summary>
     public IReadOnlyList<EmitFamily> Pending { get; init; } = [];
 
     /// <summary>A program the C# back end compiles into the witness's directory before the witness, so the witness's
     /// external repository holds its module; null for none.</summary>
     public string? Repository { get; init; }
+
+    /// <summary>The files the run must leave in its directory, by name, each with its records ended by <c>\n</c> (a line sequential file's record delimiter, compared with
+    /// <c>\r\n</c> read as <c>\n</c>): the output a program writes to a file rather than to standard output, a report's printed lines among them. Empty for none.</summary>
+    public IReadOnlyDictionary<string, string> Files { get; init; } = new Dictionary<string, string>();
 
     /// <summary>The standard error the run must write; empty unless the program displays upon the error device.</summary>
     public string Stderr { get; init; } = "";

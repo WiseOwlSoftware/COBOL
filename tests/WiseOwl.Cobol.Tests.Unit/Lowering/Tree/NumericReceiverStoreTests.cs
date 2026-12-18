@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
@@ -51,11 +50,10 @@ public sealed class NumericReceiverStoreTests
     public void EachNumericReceiverOfAnImage_IsAMoveStatementNode()
     {
         var module = EmitTreeLoweringTests.Lowered(Source, 85);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
-        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         Assert.Equal(6, moves.Count);
-        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
             "NC = CobolString.Store(G.AsImage(), 2);",

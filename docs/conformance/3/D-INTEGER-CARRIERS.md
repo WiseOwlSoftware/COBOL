@@ -16,7 +16,7 @@
   `int` or `long`** — a GO TO … DEPENDING selector, a reference-modifier position or length, a PERFORM TIMES
   count, a RETRY amount, a STRING / UNSTRING pointer, a RELATIVE KEY, a boolean shift
   count, an OCCURS DEPENDING current count, an ADVANCING or LINAGE line count, a termination status — is
-  **saturated**, never wrapped (`CobolNum.Position` / `Position32`, emitted only through `RuntimeApi.HostInt64` /
+  **saturated**, never wrapped (`CobolNum.Position` / `Position32`, built only by `NumNodes.HostInt64` /
   `HostInt32`; a CONTINUE AFTER period is saturated inside `CobolTiming.ContinueAfter`, which reads the interval on its own carrier through `CobolNum.PositionOf`). A wrap maps an out-of-range value back into range; saturation keeps every rule's out-of-range
   answer, because every range those rules test lies strictly inside the carrier: `GO TO … DEPENDING ON` a
   selector of 4,294,967,297 falls through (§2023:14.9.17.4 GR2), a reference-modifier start of 4,294,967,297 raises

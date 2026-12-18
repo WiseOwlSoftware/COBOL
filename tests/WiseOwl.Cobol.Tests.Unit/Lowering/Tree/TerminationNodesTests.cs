@@ -1,18 +1,17 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE TERMINATION STATEMENTS ARE EMIT-TREE NODES (kb/Work PB6893; the plan's P1b). STOP RUN with or without a valueless status phrase, STOP literal, GOBACK (its named RAISING
-/// staging and valueless status under <c>__asCalled</c>, and the return) and EXIT PROGRAM are recorded statement nodes of the termination family with no hole and no text; the
+/// ⛔ THE TERMINATION STATEMENTS ARE EMIT-TREE NODES (kb/Work PB6893; the plan's P1b). STOP RUN with its status phrase, STOP literal, GOBACK (its RAISING staging and status
+/// under <c>__asCalled</c>, a status VALUE included, and the return) and EXIT PROGRAM are statement nodes of the termination family; the
 /// return to the activator is <c>return ElementReturn.Returned</c> where the frame's <c>__direct</c> parameter says every frame above tests for it, the thrown
-/// <c>ProgramReturn</c> otherwise. A status VALUE keeps the text <c>CallEmitter</c> writes (kb/Work PB6896), so one program shows both arms. The Roslyn IL of
-/// every program of the oracle is unchanged by the conversion (the oracle's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
+/// <c>ProgramReturn</c> otherwise. The Roslyn IL of every program of the oracle is unchanged by the conversion (the oracle's <c>RoslynIlHash</c>), which is the proof of
+/// behaviour; these tests hold the shape.
 /// </summary>
 public sealed class TerminationNodesTests
 {
@@ -53,31 +52,26 @@ public sealed class TerminationNodesTests
                    STOP RUN.
         """;
 
-    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower(string source, int dialect)
+    private static (IReadOnlyList<EmitStmt> Recorded, string Printed) Lower(string source, int dialect)
     {
         var module = EmitTreeLoweringTests.Lowered(source, dialect);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    private static List<EmitStmt> TerminationNodes(IReadOnlyList<RecordedOperation> recorded)
+    private static List<EmitStmt> TerminationNodes(IReadOnlyList<EmitStmt> recorded)
     {
-        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Termination).ToList();
-        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
-        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
-        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
-        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
-        return [.. nodes.Select(o => o.Node!)];
+        return [.. recorded.Where(o => o.Origin == EmitFamily.Termination)];
     }
 
-    /// <summary>STOP RUN WITH ERROR STATUS is the status then the signal; EXIT PROGRAM is one guarded block; each GOBACK is its guarded phrase, the direct return and the signal.
-    /// The value-status GOBACK is the text's, so it adds no termination node.</summary>
+    /// <summary>STOP RUN WITH ERROR STATUS is the status then the signal; EXIT PROGRAM is one guarded block; each GOBACK is its guarded phrase, the direct return and the signal,
+    /// the value-status GOBACK as well.</summary>
     [Fact]
     public void EveryConvertedTermination_IsStatementNodes_WithNoHoleAndNoText()
     {
         var nodes = TerminationNodes(Lower(Source, 2023).Recorded);
-        Assert.Equal(2 + 1 + 3 + 3, nodes.Count);
-        Assert.Equal(2, nodes.Count(n => n is Throw { Exception: New { Ctor.DeclaringType: RuntimeType { Type.Name: "ProgramReturn" } } }));
+        Assert.Equal(2 + 1 + 3 + 3 + 3, nodes.Count);
+        Assert.Equal(3, nodes.Count(n => n is Throw { Exception: New { Ctor.DeclaringType: RuntimeType { Type.Name: "ProgramReturn" } } }));
         Assert.Single(nodes, n => n is Throw { Exception: New { Ctor.DeclaringType: RuntimeType { Type.Name: "StopRun" } } });
         // the EXIT PROGRAM's guard holds its own direct return and signal
         var exit = Assert.IsType<If>(nodes[2]);
@@ -106,13 +100,12 @@ public sealed class TerminationNodesTests
             Assert.Contains(line, printed, StringComparison.Ordinal);
     }
 
-    /// <summary>A status VALUE is <c>NumericRenderer.ExitStatus</c>'s text (the numeric-expression family's): the GOBACK keeps the text it always wrote, the return included.</summary>
+    /// <summary>A status VALUE is the integer of the value (§2023:14.9.18.4 GR10; <c>NumericRenderer.ExitStatusNode</c>), passed only from a main program, then the return.</summary>
     [Fact]
-    public void AGobackWithAStatusValue_KeepsItsText()
+    public void AGobackWithAStatusValue_PassesTheValuesInteger()
     {
         string printed = Lower(Source, 2023).Printed;
         Assert.Contains("RunUnit.SetExitStatus(CobolNum.Position((Int128)(S)));", printed, StringComparison.Ordinal);
-        Assert.Contains("if (__direct) return ElementReturn.Returned; throw new ProgramReturn();   // return to the activator", printed, StringComparison.Ordinal);
     }
 
     /// <summary>X3.23-1985 STOP literal is one line on the standard error stream, a node of the termination family, and execution continues to the STOP RUN after it.</summary>

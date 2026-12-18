@@ -5,9 +5,8 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
-/// ⛔ THE C# PRINTER'S STATEMENTS (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3): each statement node is written as lines into the line-directive writer, as the emitters wrote
-/// the same statement through the <c>CodeWriter</c> (<c>stmt;</c> on one line, a block as its header, <c>{</c>, the indented body and <c>}</c>), so a converted site prints as it did and
-/// the writer's directives and sequence points are the writer's, unchanged. A comment of <see cref="CommentPlacement.EndOfLine"/> follows its statement after three spaces, as the 500
+/// ⛔ THE C# PRINTER'S STATEMENTS (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3): each statement node is written as lines into the line-directive writer
+/// (<c>stmt;</c> on one line, a block as its header, <c>{</c>, the indented body and <c>}</c>), and the writer places the directives and sequence points. A comment of <see cref="CommentPlacement.EndOfLine"/> follows its statement after three spaces, as the 500
 /// citations of the emitted text do. A statement kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm.
 /// </summary>
 internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions) : IEmitStmtVisitor<bool>, ISwitchCaseVisitor<string>
@@ -16,11 +15,29 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     public static void Print(EmitStmt statement, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) =>
         new CSharpStmtPrinter(writer, expressions).Statement(statement);
 
-    /// <summary>The one line of a statement that is one line (an expression statement, a declaration, a return, a throw), as a captured text holds it.</summary>
+    /// <summary>The one line of a statement that is one line (an expression statement, a declaration, a return, a throw), as a lambda's body holds it.
+    /// Its comments are delimited (<c>/* … */</c>), before it when they stand on their own line and after it when they end it: a <c>//</c> comment would swallow what
+    /// follows on the line.</summary>
     public static string OneLine(EmitStmt statement, CSharpExprPrinter expressions)
     {
-        if (statement.Comments.Length != 0) throw new NotSupportedException("a statement with a comment cannot stand inside a text");
-        return Line(statement, expressions);
+        string line = Line(statement, expressions);
+        if (statement.Comments.IsEmpty) return line;
+        string Delimited(CommentPlacement placement) =>
+            string.Concat(statement.Comments.Where(c => c.Placement == placement).Select(c => $"/* {c.Text.Replace("*/", "* /", StringComparison.Ordinal)} */"));
+        string before = Delimited(CommentPlacement.OwnLine), after = Delimited(CommentPlacement.EndOfLine);
+        return (before.Length > 0 ? before + " " : "") + line + (after.Length > 0 ? " " + after : "");
+    }
+
+    /// <summary>The one-line statements of a block, a space apart; a line break follows one that holds a <c>//</c> comment (a statement's trailing comment), which would otherwise swallow the next.</summary>
+    internal static string JoinOneLines(IEnumerable<string> lines)
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (string line in lines)
+        {
+            if (text.Length > 0) text.Append(text.ToString().Contains("//") && text.ToString().LastIndexOf("//", StringComparison.Ordinal) > text.ToString().LastIndexOf('\n') ? '\n' : ' ');
+            text.Append(line);
+        }
+        return text.ToString();
     }
 
     private static string Line(EmitStmt statement, CSharpExprPrinter expressions) => statement switch
@@ -34,10 +51,23 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         Rethrow => "throw;",
         Label l => l.Target.Name + ": ;",
         Goto g => "goto " + g.Target.Name + ";",
-        // a block of one-line statements is one line too, a scope for its locals (ECMA-334 clause 13.3): an operand's evaluation step that a captured
-        // text holds (a variable-length group MOVE, which names its sending image in a local before the store)
-        Block b => b.Statements.IsEmpty ? "{ }" : "{ " + string.Join(" ", b.Statements.Select(inner => OneLine(inner, expressions))) + " }",
-        _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand inside a text (kb/Work PB6863)"),
+        // a block of one-line statements is one line too, a scope for its locals (ECMA-334 clause 13.3)
+        Block b => b.Statements.IsEmpty ? "{ }" : "{ " + JoinOneLines(b.Statements.Select(inner => OneLine(inner, expressions))) + " }",
+        // a closure environment in a one-line body (kb/Work PB7251): a lambda whose parameter a lambda nested in it reads, or a CALL standing in an operand's evaluation step (a
+        // user-defined function's activation) that captures its identified storage; its variables' declarations, then its scope's statements, in the scope that holds it, as it
+        // prints on lines of its own
+        DisplayClassDecl d => JoinOneLines(d.Fields.Select(f => $"{CSharpTypeText.Of(f.Type)} {f.Name};").Concat(d.Scope.Statements.Select(inner => OneLine(inner, expressions)))),
+        // an if and a try are the statements of a size error's two phases (kb/Work PB6863: an arithmetic statement standing in an operand's evaluation step): C# reads
+        // their braces and keywords on one line as on several
+        // a for loop whose variables no lambda captures (a cell-backed group's leaf-vector store, PlaceTree.WriteGroupLeaves): its header and its body's one line
+        While w => $"while ({expressions.Print(w.Condition)}) " + OneLine(w.Body, expressions),
+        For { Environment: null } f => $"for ({ForInit(f, expressions)}; {expressions.Print(f.Condition)}; {expressions.Print(f.Step)}) " + OneLine(f.Body, expressions),
+        If s => $"if ({expressions.Print(s.Condition)}) " + OneLine(s.Then, expressions) + (s.Else is { } otherwise ? " else " + OneLine(otherwise, expressions) : ""),
+        Try t => "try " + OneLine(t.Body, expressions)
+            + string.Concat(t.Catches.Select(c => $" catch ({CSharpTypeText.Of(c.ExceptionType)}{(c.Variable is { } v ? " " + v.Name : "")})"
+                + (c.Filter is { } f ? $" when ({expressions.Print(f)})" : "") + " " + OneLine(c.Body, expressions)))
+            + (t.Finally is { } final ? " finally " + OneLine(final, expressions) : ""),
+        _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand in a lambda's one-line body (kb/Work PB6863)"),
     };
 
     private void Statement(EmitStmt statement)
@@ -87,15 +117,25 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// variable to it).</summary>
     bool IEmitStmtVisitor<bool>.Visit(For n)
     {
-        string init = $"{CSharpTypeText.Of(n.Init[0].Local.Type)} "
-            + string.Join(", ", n.Init.Select(d => d.Local.Name + (d.Init is { } value ? " = " + expressions.Target(value) : "")));
-        Braced($"for ({init}; {expressions.Print(n.Condition)}; {expressions.Print(n.Step)})", n.Body);
+        Braced($"for ({ForInit(n, expressions)}; {expressions.Print(n.Condition)}; {expressions.Print(n.Step)})", n.Body);
         return true;
     }
 
-    bool IEmitStmtVisitor<bool>.Visit(DoWhile n) => throw Unbuilt(n);
+    /// <summary>A for's declaration: one declaration of the first variable's type, each variable with its initial value.</summary>
+    private static string ForInit(For n, CSharpExprPrinter expressions) => $"{CSharpTypeText.Of(n.Init[0].Local.Type)} "
+        + string.Join(", ", n.Init.Select(d => d.Local.Name + (d.Init is { } value ? " = " + expressions.Target(value) : "")));
 
-    bool IEmitStmtVisitor<bool>.Visit(Loop n) => throw Unbuilt(n);
+    /// <summary><c>do { … } while (condition);</c>: the body runs once before the first test (the PERFORM ... TEST AFTER loop, §2023:14.9.28.4 GR10b).</summary>
+    bool IEmitStmtVisitor<bool>.Visit(DoWhile n)
+    {
+        writer.Line("do");
+        Braces(n.Body);
+        writer.Line($"while ({expressions.Print(n.Condition)});");
+        return true;
+    }
+
+    /// <summary><c>while (true) { … }</c>: a loop that ends by a jump, a return or a throw.</summary>
+    bool IEmitStmtVisitor<bool>.Visit(Loop n) { Braced("while (true)", n.Body); return true; }
 
     /// <summary><c>switch (value) { case v: { … } … default: { … } }</c> (kb/Work PB6906, the dispatcher's <c>switch (__pc)</c>): each section prints its case labels, then its body in
     /// braces (its own scope, so two sections may each declare a local of one name). A section leaves the switch when its body completes (the tree's rule, <see cref="SwitchSection"/>),
@@ -132,19 +172,16 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     }
 
     /// <summary>Whether C# can reach the end of <paramref name="statement"/> (ECMA-334 clause 13.2, end points and reachability), as far as a switch section asks: a jump, a return, a
-    /// throw and a rethrow end nowhere; a block ends where its last statement does (a label is reachable by its gotos); an if with an else ends where either branch does. A run of
-    /// statements an unconverted emitter wrote (<see cref="UnconvertedStatements"/>) that ends a section writes its own exit, as that text always did (a paragraph body that ends by
-    /// GO TO, STOP RUN or GOBACK); an empty run is no statement. A try ends where its body or a catch ends, and only if its finally does. Any other statement is taken to complete, which only ever adds a <c>break;</c> C# reports as unreachable.</summary>
+    /// throw and a rethrow end nowhere; a block ends where its last statement does (a label is reachable by its gotos); an if with an else ends where either branch does. A try ends where its body or a catch ends, and only if its finally does. Any other statement is taken to complete, which only ever adds a <c>break;</c> C# reports as unreachable.</summary>
     private static bool Completes(EmitStmt statement) => statement switch
     {
         Goto or Return or Throw or Rethrow => false,
-        Block b => b.Statements.LastOrDefault(s => s is not UnconvertedStatements { Recording.IsEmpty: true }) is not { } last || Completes(last),
+        Block b => b.Statements.LastOrDefault() is not { } last || Completes(last),
         StatementScope s => Completes(s.Body),
         DisplayClassDecl d => Completes(d.Scope),
         If { Else: { } otherwise } i => Completes(i.Then) || Completes(otherwise),
         // a try ends where its body or a catch does, and only if its finally does (ECMA-334 clause 13.11; kb/Work PB6908: a USE case's selection scope, `try { return …; } finally { … }`)
         Try t => (Completes(t.Body) || t.Catches.Any(c => Completes(c.Body))) && (t.Finally is null || Completes(t.Finally)),
-        UnconvertedStatements text => text.Recording.IsEmpty,
         _ => true,
     };
 
@@ -228,12 +265,6 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     bool IEmitStmtVisitor<bool>.Visit(LocalFunctionDecl n)
     {
         Braced($"{CSharpTypeText.Of(n.Function.Return)} {n.Function.Name}({string.Join(", ", n.Parameters.Select(p => CSharpDeclPrinter.Parameter(p, expressions)))})", n.Body);
-        return true;
-    }
-
-    bool IEmitStmtVisitor<bool>.Visit(UnconvertedStatements n)
-    {
-        CSharpPrinter.Replay(n.Recording, writer, expressions);
         return true;
     }
 

@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
 
-using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -10,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// ⛔ WHICH RUNTIME BODY SERVES A FUNCTION ON EACH EXACT CARRIER IS ONE TABLE: A ROW PER FUNCTION, A COLUMN PER CARRIER.
 /// <see cref="IntrinsicRenderer"/> reads a function's row and builds only each body's argument list; it never spells a
 /// function's body in a switch of its own. Keyed on the catalog function name, each body named through its
-/// <c>nameof</c>-anchored <see cref="RuntimeApi.IntrinsicBody"/> constant, so a renamed or deleted body fails the
+/// <c>nameof</c>-anchored <see cref="IntrinsicBody"/> constant, so a renamed or deleted body fails the
 /// build and the reachability census sees each one a program can reach. The table lives in the backend, never in
 /// <c>intrinsics.json</c>: the catalog row carries no runtime member name (DESIGN-architecture-review §8.3 (5)).
 /// </summary>
@@ -173,145 +172,145 @@ internal static class IntrinsicCarrierBodies
     internal static readonly FrozenDictionary<string, Row> Rows = new Dictionary<string, Row>(StringComparer.Ordinal)
     {
         // The NUMVAL family and COMBINED-DATETIME: the SDIDI body in every mode, no other exact column.
-        ["NUMVAL"] = new() { Sdidi = new(RuntimeApi.IntrinsicBody.NumvalDec, SdidiIntake.Numval, SdidiResult.Sdidi) },
+        ["NUMVAL"] = new() { Sdidi = new(IntrinsicBody.NumvalDec, SdidiIntake.Numval, SdidiResult.Sdidi) },
         ["NUMVAL-C"] = new()
         {
-            Sdidi = new(RuntimeApi.IntrinsicBody.NumvalCDec, SdidiIntake.NumvalC, SdidiResult.Sdidi, RuntimeApi.IntrinsicBody.NumvalCLocaleDec),
+            Sdidi = new(IntrinsicBody.NumvalCDec, SdidiIntake.NumvalC, SdidiResult.Sdidi, IntrinsicBody.NumvalCLocaleDec),
         },
-        ["NUMVAL-F"] = new() { Sdidi = new(RuntimeApi.IntrinsicBody.NumvalFDec, SdidiIntake.NumvalF, SdidiResult.Sdidi) },
-        ["COMBINED-DATETIME"] = new() { Sdidi = new(RuntimeApi.DateBody.CombinedDatetimeDec, SdidiIntake.CombinedDatetime, SdidiResult.Sdidi) },
+        ["NUMVAL-F"] = new() { Sdidi = new(IntrinsicBody.NumvalFDec, SdidiIntake.NumvalF, SdidiResult.Sdidi) },
+        ["COMBINED-DATETIME"] = new() { Sdidi = new(DateBody.CombinedDatetimeDec, SdidiIntake.CombinedDatetime, SdidiResult.Sdidi) },
 
         // The unary exact family: one SDIDI body in every mode, a body over the run-time-scaled exact value, a wide body.
         ["ABS"] = new()
         {
-            Sdidi = new(RuntimeApi.IntrinsicBody.AbsDec, SdidiIntake.Dec, SdidiResult.Sdidi),
-            Exact = new(RuntimeApi.IntrinsicBody.AbsExact, ExactShape.OwnPrecision),
-            Wide = new(RuntimeApi.IntrinsicBody.AbsWide, WideShape.OwnScale),
+            Sdidi = new(IntrinsicBody.AbsDec, SdidiIntake.Dec, SdidiResult.Sdidi),
+            Exact = new(IntrinsicBody.AbsExact, ExactShape.OwnPrecision),
+            Wide = new(IntrinsicBody.AbsWide, WideShape.OwnScale),
         },
         ["SIGN"] = new()
         {
-            Sdidi = new(RuntimeApi.IntrinsicBody.SignDec, SdidiIntake.Dec, SdidiResult.Scalar),
-            Exact = new(RuntimeApi.IntrinsicBody.SignExact, ExactShape.Scalar),
-            Wide = new(RuntimeApi.IntrinsicBody.SignWide, WideShape.Sign),
+            Sdidi = new(IntrinsicBody.SignDec, SdidiIntake.Dec, SdidiResult.Scalar),
+            Exact = new(IntrinsicBody.SignExact, ExactShape.Scalar),
+            Wide = new(IntrinsicBody.SignWide, WideShape.Sign),
         },
         ["INTEGER"] = new()
         {
-            Sdidi = new(RuntimeApi.IntrinsicBody.FloorDec, SdidiIntake.Dec, SdidiResult.Sdidi),
-            Exact = new(RuntimeApi.IntrinsicBody.FloorExact, ExactShape.Integral),
-            Wide = new(RuntimeApi.IntrinsicBody.FloorWide, WideShape.Floor),
+            Sdidi = new(IntrinsicBody.FloorDec, SdidiIntake.Dec, SdidiResult.Sdidi),
+            Exact = new(IntrinsicBody.FloorExact, ExactShape.Integral),
+            Wide = new(IntrinsicBody.FloorWide, WideShape.Floor),
         },
         ["INTEGER-PART"] = new()
         {
-            Sdidi = new(RuntimeApi.IntrinsicBody.TruncDec, SdidiIntake.ArithmeticDec, SdidiResult.Sdidi),   // the arithmetic: INTEGER-PART's equivalent expression under ARITHMETIC IS STANDARD
-            Exact = new(RuntimeApi.IntrinsicBody.TruncateExact, ExactShape.Integral),
-            Wide = new(RuntimeApi.IntrinsicBody.TruncateWide, WideShape.Truncate),
+            Sdidi = new(IntrinsicBody.TruncDec, SdidiIntake.ArithmeticDec, SdidiResult.Sdidi),   // the arithmetic: INTEGER-PART's equivalent expression under ARITHMETIC IS STANDARD
+            Exact = new(IntrinsicBody.TruncateExact, ExactShape.Integral),
+            Wide = new(IntrinsicBody.TruncateWide, WideShape.Truncate),
         },
         ["FRACTION-PART"] = new()
         {
-            Sdidi = new(RuntimeApi.IntrinsicBody.FractionPartDec, SdidiIntake.ArithmeticDec, SdidiResult.Sdidi),
-            Exact = new(RuntimeApi.IntrinsicBody.FractionPartExact, ExactShape.ModeFraction),
-            Wide = new(RuntimeApi.IntrinsicBody.FractionPartWide, WideShape.Fraction),
+            Sdidi = new(IntrinsicBody.FractionPartDec, SdidiIntake.ArithmeticDec, SdidiResult.Sdidi),
+            Exact = new(IntrinsicBody.FractionPartExact, ExactShape.ModeFraction),
+            Wide = new(IntrinsicBody.FractionPartWide, WideShape.Fraction),
         },
 
         // The standard-mode-only SDIDI bodies.
-        ["SQRT"] = new() { StandardSdidi = new(RuntimeApi.IntrinsicBody.SqrtDec, SdidiIntake.ArithmeticDec, SdidiResult.Sdidi) },
-        ["FACTORIAL"] = new() { StandardSdidi = new(RuntimeApi.IntrinsicBody.FactorialDec, SdidiIntake.ArithmeticInt, SdidiResult.Sdidi) },
+        ["SQRT"] = new() { StandardSdidi = new(IntrinsicBody.SqrtDec, SdidiIntake.ArithmeticDec, SdidiResult.Sdidi) },
+        ["FACTORIAL"] = new() { StandardSdidi = new(IntrinsicBody.FactorialDec, SdidiIntake.ArithmeticInt, SdidiResult.Sdidi) },
 
         // MOD and REM: the exact values under native arithmetic, the SDIDI operands under a standard mode.
         ["MOD"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.ModWhole, SdidiIntake.ExactPair, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.ModDec, SdidiIntake.ArithmeticDecPair, SdidiResult.Sdidi),
-            Wide = new(RuntimeApi.IntrinsicBody.ModWide, WideShape.Pair),
+            NativeSdidi = new(IntrinsicBody.ModWhole, SdidiIntake.ExactPair, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.ModDec, SdidiIntake.ArithmeticDecPair, SdidiResult.Sdidi),
+            Wide = new(IntrinsicBody.ModWide, WideShape.Pair),
         },
         ["REM"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.RemWhole, SdidiIntake.ExactPair, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.RemDec, SdidiIntake.ArithmeticDecPair, SdidiResult.Sdidi),
-            Wide = new(RuntimeApi.IntrinsicBody.RemWide, WideShape.Pair),
+            NativeSdidi = new(IntrinsicBody.RemWhole, SdidiIntake.ExactPair, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.RemDec, SdidiIntake.ArithmeticDecPair, SdidiResult.Sdidi),
+            Wide = new(IntrinsicBody.RemWide, WideShape.Pair),
         },
 
         // The selections: the content of an argument (§2023:15.59.4 RV1, §2023:15.63.4 RV1) or its ordinal (§2023:15.71.4 RV1,
         // §2023:15.72.4 RV1).
         ["MAX"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.MaxExact, SdidiIntake.ExactList, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.MaxDec, SdidiIntake.DecList, SdidiResult.Sdidi),
-            Wide = new(RuntimeApi.IntrinsicBody.MaxWide, WideShape.Selection),
+            NativeSdidi = new(IntrinsicBody.MaxExact, SdidiIntake.ExactList, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.MaxDec, SdidiIntake.DecList, SdidiResult.Sdidi),
+            Wide = new(IntrinsicBody.MaxWide, WideShape.Selection),
         },
         ["MIN"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.MinExact, SdidiIntake.ExactList, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.MinDec, SdidiIntake.DecList, SdidiResult.Sdidi),
-            Wide = new(RuntimeApi.IntrinsicBody.MinWide, WideShape.Selection),
+            NativeSdidi = new(IntrinsicBody.MinExact, SdidiIntake.ExactList, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.MinDec, SdidiIntake.DecList, SdidiResult.Sdidi),
+            Wide = new(IntrinsicBody.MinWide, WideShape.Selection),
         },
         ["ORD-MAX"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.OrdMaxExact, SdidiIntake.ExactList, SdidiResult.Scalar),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.OrdMaxDec, SdidiIntake.DecList, SdidiResult.Scalar),
-            Wide = new(RuntimeApi.IntrinsicBody.OrdMaxWide, WideShape.Ordinal),
+            NativeSdidi = new(IntrinsicBody.OrdMaxExact, SdidiIntake.ExactList, SdidiResult.Scalar),
+            StandardSdidi = new(IntrinsicBody.OrdMaxDec, SdidiIntake.DecList, SdidiResult.Scalar),
+            Wide = new(IntrinsicBody.OrdMaxWide, WideShape.Ordinal),
         },
         ["ORD-MIN"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.OrdMinExact, SdidiIntake.ExactList, SdidiResult.Scalar),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.OrdMinDec, SdidiIntake.DecList, SdidiResult.Scalar),
-            Wide = new(RuntimeApi.IntrinsicBody.OrdMinWide, WideShape.Ordinal),
+            NativeSdidi = new(IntrinsicBody.OrdMinExact, SdidiIntake.ExactList, SdidiResult.Scalar),
+            StandardSdidi = new(IntrinsicBody.OrdMinDec, SdidiIntake.DecList, SdidiResult.Scalar),
+            Wide = new(IntrinsicBody.OrdMinWide, WideShape.Ordinal),
         },
 
         // The statistics with an equivalent arithmetic expression over the list.
         ["SUM"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.SumExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.SumDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
-            Wide = new(RuntimeApi.IntrinsicBody.SumWide, WideShape.Sum),
-            WholeAligned = RuntimeApi.IntrinsicBody.SumWhole,
+            NativeSdidi = new(IntrinsicBody.SumExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.SumDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
+            Wide = new(IntrinsicBody.SumWide, WideShape.Sum),
+            WholeAligned = IntrinsicBody.SumWhole,
         },
         ["RANGE"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.RangeExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.RangeDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
-            Wide = new(RuntimeApi.IntrinsicBody.RangeWide, WideShape.Difference),
-            WholeAligned = RuntimeApi.IntrinsicBody.RangeWhole,
+            NativeSdidi = new(IntrinsicBody.RangeExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.RangeDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
+            Wide = new(IntrinsicBody.RangeWide, WideShape.Difference),
+            WholeAligned = IntrinsicBody.RangeWhole,
         },
         ["MEAN"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.MeanExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.MeanDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
-            Wide = new(RuntimeApi.IntrinsicBody.MeanWide, WideShape.Mean),
+            NativeSdidi = new(IntrinsicBody.MeanExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.MeanDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
+            Wide = new(IntrinsicBody.MeanWide, WideShape.Mean),
         },
         ["MEDIAN"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.MedianExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.MedianDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
-            Wide = new(RuntimeApi.IntrinsicBody.MedianWide, WideShape.Halved),
-            WholeAligned = RuntimeApi.IntrinsicBody.MedianWhole,
+            NativeSdidi = new(IntrinsicBody.MedianExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.MedianDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
+            Wide = new(IntrinsicBody.MedianWide, WideShape.Halved),
+            WholeAligned = IntrinsicBody.MedianWhole,
         },
         ["MIDRANGE"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.MidrangeExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.MidrangeDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
-            Wide = new(RuntimeApi.IntrinsicBody.MidrangeWide, WideShape.Halved),
-            WholeAligned = RuntimeApi.IntrinsicBody.MidrangeWhole,
+            NativeSdidi = new(IntrinsicBody.MidrangeExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.MidrangeDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
+            Wide = new(IntrinsicBody.MidrangeWide, WideShape.Halved),
+            WholeAligned = IntrinsicBody.MidrangeWhole,
         },
         ["VARIANCE"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.VarianceExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.VarianceDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
+            NativeSdidi = new(IntrinsicBody.VarianceExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.VarianceDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
         },
         ["STANDARD-DEVIATION"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.StdDevExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.StdDevDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
+            NativeSdidi = new(IntrinsicBody.StdDevExact, SdidiIntake.ModeExactList, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.StdDevDec, SdidiIntake.ArithmeticDecList, SdidiResult.Sdidi),
         },
         ["PRESENT-VALUE"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.PresentValueExact, SdidiIntake.ModeExactLeadTail, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.PresentValueDec, SdidiIntake.ArithmeticDecLeadTail, SdidiResult.Sdidi),
+            NativeSdidi = new(IntrinsicBody.PresentValueExact, SdidiIntake.ModeExactLeadTail, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.PresentValueDec, SdidiIntake.ArithmeticDecLeadTail, SdidiResult.Sdidi),
         },
         ["ANNUITY"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.AnnuityExact, SdidiIntake.ModeExactThenDec, SdidiResult.Whole),
-            StandardSdidi = new(RuntimeApi.IntrinsicBody.AnnuityDec, SdidiIntake.ArithmeticDecPair, SdidiResult.Sdidi),
+            NativeSdidi = new(IntrinsicBody.AnnuityExact, SdidiIntake.ModeExactThenDec, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.AnnuityDec, SdidiIntake.ArithmeticDecPair, SdidiResult.Sdidi),
         },
     }.ToFrozenDictionary(StringComparer.Ordinal);
 

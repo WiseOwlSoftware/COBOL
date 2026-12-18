@@ -192,7 +192,7 @@ public sealed class UnstringLiveReadDriftTests
 
     /// <summary>The matched ALL delimiter's re-read ahead of that kernel call: an element assignment under the
     /// matched-position test, which is not the next receiving area's unconditional re-read.</summary>
-    private static readonly Regex RunDelimiterReread = new(@"^\s*if \(__unsDi\d+_\d+ == \d+\) __unsDel\d+\[\d+\] = ", RegexOptions.Multiline);
+    private static readonly Regex RunDelimiterReread = new(@"^\s*if \(__unsDi\d+_\d+ == \d+\)\s*\{?\s*__unsDel\d+\[\d+\] = ", RegexOptions.Multiline);
 
     [Fact]
     public void NoAllDelimiter_RendersNoRunSkipAndNoAllFlags()

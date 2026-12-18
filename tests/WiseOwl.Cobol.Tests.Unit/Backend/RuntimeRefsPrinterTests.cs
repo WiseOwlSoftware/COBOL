@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp.Printing;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
@@ -9,10 +8,10 @@ using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 namespace WiseOwl.Cobol.Tests.Unit.Backend;
 
 /// <summary>
-/// ⛔ A CATALOGUE CALL PRINTS EXACTLY AS <c>RuntimeApi</c> PRINTED IT (kb/Work PB6870; DESIGN-emit-tree.md section 4). One test per member kind the generated catalogue
+/// ⛔ A CATALOGUE CALL PRINTS AS THE C# A PROGRAMMER WOULD WRITE FOR IT (kb/Work PB6870; DESIGN-emit-tree.md section 4). One test per member kind the generated catalogue
 /// (<c>RuntimeRefs</c>) holds: a static method, an instance method on a struct receiver, a property read, a property write, a constructor, a static field, a field of a generic
-/// type, a generic method, and the two arms the runtime has no member for yet (an indexer, an operator). The expected text is what the <c>RuntimeApi</c> member returns for the
-/// same operands, so a printer that drifts from the text the emitters wrote fails here and not in the oracle.
+/// type, a generic method, and the two arms the runtime has no member for yet (an indexer, an operator). The expected text is the call C# reads with the
+/// same meaning, so a printer that drifts fails here and not in the oracle.
 /// </summary>
 public sealed class RuntimeRefsPrinterTests
 {
@@ -30,12 +29,11 @@ public sealed class RuntimeRefsPrinterTests
     private static EmitExpr Name(EmitBuilder b, string name, EmitType type) => b.Load(b.LocalAt(b.NewLocal(name, type)));
 
     [Fact]
-    public void AStaticMethod_PrintsAsRuntimeApiDoes_WithItsTrailingDefaultsLeftOut()
+    public void AStaticMethod_PrintsWithItsTrailingDefaultsLeftOut()
     {
         var b = Builder(out var family);
         using var scope = family;
         var call = b.Call(RuntimeRefs.CobolString.Store, null, Name(b, "value", Str), Name(b, "width", Int), b.Constant(Bool, false), b.Constant(CharT, ' '));
-        Assert.Equal(RuntimeApi.StrStore("value", "width"), Print(call));
         Assert.Equal("CobolString.Store(value, width)", Print(call));
     }
 
@@ -50,6 +48,20 @@ public sealed class RuntimeRefsPrinterTests
         Assert.Equal("CobolString.Store(v, w, false, '0')", Print(padded));
     }
 
+    /// <summary>An omitted argument (rule B20) is left out of the list, and C# then requires every later argument passed to be named (ECMA-334 12.6.2.2): the alternate key's
+    /// suppress value after the collation it leaves out, and the trailing ones dropped.</summary>
+    [Fact]
+    public void AnOmittedArgument_IsLeftOut_AndEveryLaterArgumentPassedIsNamed()
+    {
+        var b = Builder(out var family);
+        using var scope = family;
+        var add = RuntimeRefs.CobolFile.AddAlternateKey;
+        var suppressed = b.Call(add, null, Name(b, "f", Str), Name(b, "k", add.ParameterTypes[1]), b.Constant(Bool, true), b.Omitted(add, 3), Name(b, "s", Str));
+        Assert.Equal("global::WiseOwl.Cobol.Runtime.IO.CobolFile.AddAlternateKey(f, k, true, suppress: s)", Print(suppressed));
+        var plain = b.Call(add, null, Name(b, "f", Str), Name(b, "k", add.ParameterTypes[1]), b.Constant(Bool, false), b.Omitted(add, 3), b.Omitted(add, 4));
+        Assert.Equal("global::WiseOwl.Cobol.Runtime.IO.CobolFile.AddAlternateKey(f, k, false)", Print(plain));
+    }
+
     [Fact]
     public void AnInstanceMethod_OnAStructReceiverStatedAsItsAddress_PrintsTheReceiverPlace()
     {
@@ -57,7 +69,7 @@ public sealed class RuntimeRefsPrinterTests
         using var scope = family;
         var sending = b.LocalAt(b.NewLocal("s", RuntimeRefs.Types.MoveSending));
         var call = b.Call(RuntimeRefs.MoveSending.AtScale, b.AddressOf(sending), b.Constant(Int, 3));
-        Assert.Equal(RuntimeApi.MoveSendingAtScale("s", 3), Print(call));
+        Assert.Equal("s.AtScale(3)", Print(call));
     }
 
     [Fact]
@@ -67,7 +79,6 @@ public sealed class RuntimeRefsPrinterTests
         using var scope = family;
         var sending = b.LocalAt(b.NewLocal("s", RuntimeRefs.Types.MoveSending));
         var read = b.Call(RuntimeRefs.MoveSending.Numeric.Getter!, b.AddressOf(sending));
-        Assert.Equal(RuntimeApi.MoveSendingNumeric("s"), Print(read));
         Assert.Equal("s.Numeric", Print(read));
     }
 
@@ -93,24 +104,23 @@ public sealed class RuntimeRefsPrinterTests
     }
 
     [Fact]
-    public void AConstructor_PrintsAsTheNewExpressionRuntimeApiWrote()
+    public void AConstructor_PrintsAsANewExpression()
     {
         var b = Builder(out var family);
         using var scope = family;
         var made = b.New(RuntimeRefs.CobolDecWithPrecision.New, Name(b, "v", RuntimeRefs.Types.CobolDec), b.Constant(Int, 2));
-        Assert.Equal(RuntimeApi.DecWithKnownPrecision("v", 2), Print(made));
+        Assert.Equal("new CobolDecWithPrecision(v, 2)", Print(made));
     }
 
     /// <summary>A size error is raised through its named factory (the constructor is private): the call
-    /// <c>RuntimeApi.SizeRaisingImage</c> throws.</summary>
+    /// is a throw of the factory's exception.</summary>
     [Fact]
-    public void ASizeErrorFactory_PrintsAsTheThrowRuntimeApiWrote()
+    public void ASizeErrorFactory_PrintsAsAThrow()
     {
         var b = Builder(out var family);
         using var scope = family;
         var raised = b.Call(RuntimeRefs.CobolSizeError.Truncation, null, b.Constant(Str, "detail"));
         Assert.Equal("CobolSizeError.Truncation(\"detail\")", Print(raised));
-        Assert.Contains($"throw {Print(raised)}", RuntimeApi.SizeRaisingImage("t", "i", "detail"));
     }
 
     [Fact]
@@ -119,7 +129,7 @@ public sealed class RuntimeRefsPrinterTests
         var b = Builder(out var family);
         using var scope = family;
         var empty = b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty));
-        Assert.Equal(RuntimeApi.VarGroupEmpty, Print(empty));
+        Assert.Equal("CobolVarGroup.Empty", Print(empty));
     }
 
     /// <summary>The registrar's <c>ProgramRegistry.Register</c> names its options (kb/Work PB6902 review round 1; <c>CallStyle.NamedArguments</c>): the tree states every argument by
@@ -163,7 +173,7 @@ public sealed class RuntimeRefsPrinterTests
         var b = Builder(out var family);
         using var scope = family;
         var call = b.Call(new MethodInstance(RuntimeRefs.CobolObject.NarrowUniversal, [Long]), null, Name(b, "box", Obj), b.Constant(Str, "what"), b.Constant(Str, "rule"));
-        Assert.Equal(RuntimeApi.ObjNarrowUniversal("long", "box", "what", "rule"), Print(call));
+        Assert.Equal("CobolObject.NarrowUniversal<long>(box, \"what\", \"rule\")", Print(call));
     }
 
     [Fact]

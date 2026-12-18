@@ -4,7 +4,6 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
-using WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
@@ -212,23 +211,22 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
         string file = Path.Combine(TempDir, "brace.cob");
         var outer = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 1, 8, 1, 20, 12);
         var inner = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 2, 12, 2, 24, 16);
-        var f = new RecordedFragment();
-        var w = f.Writer;
+        var w = new CSharpDirectiveWriter();
         w.HideUnmappedLines(TempDir);
         using (w.Block("class C"))
         {
             w.Line("static int G;");
             using (w.Block("static void M()"))
-            using (w.MapStatement(outer, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display))
+            using (w.Map(outer))
             {
                 w.Line("G = 0;");
                 using (w.Block(header))
-                using (w.MapStatement(inner, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display))
+                using (w.Map(inner))
                     w.Line("G = 1;");
                 if (trailer.Length > 0) w.Line(trailer);
             }
         }
-        var points = VisiblePoints(f.Print());
+        var points = VisiblePoints(w.ToString());
         Assert.All(points, p => Assert.Equal("brace.cob", p.Document));
         var atOuter = points.Where(p => (p.Line, p.Column) == (1, 8)).OrderBy(p => p.Offset).ToList();
         var atInner = Assert.Single(points, p => (p.Line, p.Column) == (2, 12));
@@ -261,8 +259,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
         var before = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 1, 8, 1, 20, 12);
         var statement = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 2, 8, 2, 30, 11);
         var nested = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 3, 12, 3, 24, 16);
-        var f = new RecordedFragment();
-        var w = f.Writer;
+        var w = new CSharpDirectiveWriter();
         w.HideUnmappedLines(TempDir);
         using (w.Block("class C"))
         {
@@ -270,20 +267,20 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
             w.Line("static void F() { G++; }");
             using (w.Block("static void M()"))
             {
-                using (w.MapStatement(before, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display)) w.Line("F();");   // call: 5 bytes of IL
-                using (w.MapStatement(statement, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display))
+                using (w.Map(before)) w.Line("F();");   // call: 5 bytes of IL
+                using (w.Map(statement))
                 {
                     if (resumed)
                     {
                         w.Line("F();");                              // the statement's own first code: 5 bytes
-                        using (w.MapStatement(nested, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display)) w.Line("F();");   // the nested statement's: 5 bytes
+                        using (w.Map(nested)) w.Line("F();");   // the nested statement's: 5 bytes
                     }
                     w.Line("bool e = false;");
                     foreach (string line in lines.Split('|')) w.Line(line);
                 }
             }
         }
-        var points = VisiblePoints(f.Print());
+        var points = VisiblePoints(w.ToString());
         Assert.Equal(0, Assert.Single(points, p => p.Line == 1).Offset);
         if (resumed)
         {
@@ -399,5 +396,30 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
         var parsed = CSharpDirectiveWriter.ParsedPoint(line);
         Assert.True(parsed?.Start == lexical?.Start && parsed?.End == lexical?.End
             && (parsed?.Droppable ?? []).SequenceEqual(lexical?.Droppable ?? []), $"lexical {lexical} parsed {parsed}: {line}");
+    }
+}
+
+/// <summary>The scopes the printer opens on the directive writer, as a test writes them: a block (its header, a brace, an indented body and the closing brace, as
+/// <c>CSharpStmtPrinter</c> prints one) and a statement's mapping (<see cref="CSharpDirectiveWriter.BeginStatement"/> to <see cref="CSharpDirectiveWriter.EndStatement"/>,
+/// as a <c>StatementScope</c> prints).</summary>
+file static class DirectiveWriterScopes
+{
+    public static IDisposable Block(this CSharpDirectiveWriter w, string header)
+    {
+        w.Line(header);
+        w.Line("{");
+        w.Indent();
+        return new Closing(() => { w.Outdent(); w.Line("}"); });
+    }
+
+    public static IDisposable Map(this CSharpDirectiveWriter w, WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan span)
+    {
+        w.BeginStatement(span);
+        return new Closing(w.EndStatement);
+    }
+
+    private sealed class Closing(Action close) : IDisposable
+    {
+        public void Dispose() => close();
     }
 }

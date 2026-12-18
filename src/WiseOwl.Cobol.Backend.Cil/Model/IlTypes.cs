@@ -354,6 +354,7 @@ public sealed class IlTypeDef : IlNamedType
     private readonly List<IlType> _interfaces = [];
     private readonly List<IlAttribute> _attributes = [];
     private readonly List<IlMethodOverride> _overrides = [];
+    private readonly List<IlPropertyDef> _properties = [];
 
     internal IlTypeDef(IlModule module, IlTypeDef? declaringType, string @namespace, string name, TypeAttributes flags, IlType? baseType, bool isValueType)
     {
@@ -362,7 +363,7 @@ public sealed class IlTypeDef : IlNamedType
         Namespace = @namespace;
         Name = name;
         Flags = flags;
-        BaseType = baseType;
+        _baseType = baseType;
         IsValueType = isValueType;
     }
 
@@ -384,8 +385,20 @@ public sealed class IlTypeDef : IlNamedType
     /// <summary>The TypeDef flags (ECMA-335 II.23.1.15).</summary>
     public TypeAttributes Flags { get; }
 
-    /// <summary>The base type; null for an interface.</summary>
-    public IlType? BaseType { get; }
+    /// <summary>The base type; null for an interface. A type defined with none may be given its base afterwards, once, so a class may derive from a type the module
+    /// defines after it.</summary>
+    public IlType? BaseType
+    {
+        get => _baseType;
+        set
+        {
+            Module.ThrowIfFinished();
+            if (_baseType is not null) throw new IlModelException($"{FullName} already derives from {_baseType}");
+            _baseType = value;
+        }
+    }
+
+    private IlType? _baseType;
 
     /// <inheritdoc/>
     public override bool IsValueType { get; }
@@ -407,6 +420,29 @@ public sealed class IlTypeDef : IlNamedType
 
     /// <summary>Its explicit overrides (MethodImpl rows, ECMA-335 II.22.27), in declaration order.</summary>
     public IReadOnlyList<IlMethodOverride> Overrides => _overrides;
+
+    /// <summary>Its properties (Property rows, ECMA-335 II.22.34), in declaration order.</summary>
+    public IReadOnlyList<IlPropertyDef> Properties => _properties;
+
+    /// <summary>Define a property: the Property row named <paramref name="name"/> whose getter is <paramref name="getter"/>, a parameterless method of this type, and whose
+    /// setter, when it has one, is <paramref name="setter"/>, a method of this type that takes one value of the property's type and returns nothing (their MethodSemantics rows,
+    /// ECMA-335 II.22.28). The property's type and whether it is an instance property are the getter's return type and <c>HasThis</c> (II.23.2.5).</summary>
+    public IlPropertyDef DefineProperty(string name, IlMethodDef getter, IlMethodDef? setter = null)
+    {
+        Module.ThrowIfFinished();
+        if (!ReferenceEquals(getter.DeclaringType, this)) throw new IlModelException($"the getter {getter} of the property {FullName}::{name} is not a method of {FullName}");
+        if (getter.Signature.Parameters.Length != 0) throw new IlModelException($"the getter {getter} of the property {FullName}::{name} takes parameters: an indexer is no property this model states");
+        if (setter is not null)
+        {
+            if (!ReferenceEquals(setter.DeclaringType, this)) throw new IlModelException($"the setter {setter} of the property {FullName}::{name} is not a method of {FullName}");
+            if (setter.Signature.Parameters is not [var value] || !value.Equals(getter.Signature.ReturnType) || !setter.Signature.ReturnType.Equals(IlPrimitiveType.Of(IlPrimitive.Void))
+                || setter.Signature.HasThis != getter.Signature.HasThis)
+                throw new IlModelException($"the setter {setter} of the property {FullName}::{name} does not take one value of the getter's type and return nothing, on the getter's instance");
+        }
+        var property = new IlPropertyDef(this, name, getter, setter);
+        _properties.Add(property);
+        return property;
+    }
 
     /// <summary>Declare that it implements <paramref name="interfaceType"/>.</summary>
     public void AddInterface(IlType interfaceType)
@@ -520,6 +556,8 @@ public sealed class IlFieldDef : IlField
 public sealed class IlMethodDef : IlMethod
 {
     private readonly List<IlAttribute> _attributes = [];
+    private readonly List<IlAttribute> _returnAttributes = [];
+    private readonly List<IlAttribute>[] _parameterAttributes;
     private IlBody? _body;
 
     internal IlMethodDef(IlTypeDef declaringType, string name, MethodAttributes flags, MethodImplAttributes implFlags,
@@ -531,6 +569,7 @@ public sealed class IlMethodDef : IlMethod
         ImplFlags = implFlags;
         Signature = signature;
         ParameterNames = parameterNames;
+        _parameterAttributes = [.. parameterNames.Select(_ => new List<IlAttribute>())];
     }
 
     /// <summary>The type that declares it.</summary>
@@ -573,6 +612,55 @@ public sealed class IlMethodDef : IlMethod
         DeclaringType.Module.ThrowIfFinished();
         _attributes.Add(attribute);
     }
+
+    /// <summary>The custom attributes of its return value: the parent of each is the Param row of sequence 0 (ECMA-335 II.22.33), which the method has exactly when
+    /// this list is not empty.</summary>
+    public IReadOnlyList<IlAttribute> ReturnAttributes => _returnAttributes;
+
+    /// <summary>Attach a custom attribute to its return value.</summary>
+    public void AddReturnAttribute(IlAttribute attribute)
+    {
+        DeclaringType.Module.ThrowIfFinished();
+        _returnAttributes.Add(attribute);
+    }
+
+    /// <summary>The custom attributes of parameter <paramref name="index"/> (0-based; the Param row of sequence <paramref name="index"/> + 1 is their parent).</summary>
+    public IReadOnlyList<IlAttribute> ParameterAttributes(int index) => _parameterAttributes[index];
+
+    /// <summary>Attach a custom attribute to parameter <paramref name="index"/> (0-based).</summary>
+    public void AddParameterAttribute(int index, IlAttribute attribute)
+    {
+        DeclaringType.Module.ThrowIfFinished();
+        _parameterAttributes[index].Add(attribute);
+    }
+
+    /// <inheritdoc/>
+    public override string ToString() => $"{DeclaringType}::{Name}";
+}
+
+/// <summary>A property a type defines (<see cref="IlTypeDef.DefineProperty"/>): its name, its getter, whose return type is the property's type, and its setter if it has one.</summary>
+public sealed class IlPropertyDef
+{
+    internal IlPropertyDef(IlTypeDef declaringType, string name, IlMethodDef getter, IlMethodDef? setter) =>
+        (DeclaringType, Name, Getter, Setter) = (declaringType, name, getter, setter);
+
+    /// <summary>The type that defines it.</summary>
+    public IlTypeDef DeclaringType { get; }
+
+    /// <summary>The name.</summary>
+    public string Name { get; }
+
+    /// <summary>The getter, a parameterless method of <see cref="DeclaringType"/>.</summary>
+    public IlMethodDef Getter { get; }
+
+    /// <summary>The setter, a method of <see cref="DeclaringType"/> taking one value of <see cref="PropertyType"/>; null for a read-only property.</summary>
+    public IlMethodDef? Setter { get; }
+
+    /// <summary>The property's type: the getter's return type.</summary>
+    public IlType PropertyType => Getter.Signature.ReturnType;
+
+    /// <summary>Whether it is an instance property: the getter's <c>HasThis</c>.</summary>
+    public bool HasThis => Getter.Signature.HasThis;
 
     /// <inheritdoc/>
     public override string ToString() => $"{DeclaringType}::{Name}";

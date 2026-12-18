@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 /// </list>
 /// The census images (W1-5) are verified by the census, through <see cref="IlVerifier"/>.
 /// <para>A finding no known class explains is a defect of the writer or of the lowering and fails the test, whole and
-/// unfiltered. The two tagged classes (<see cref="IlVerifier.AddressOfInitOnly"/>, <see cref="IlVerifier.UnpinIdiom"/>) are
+/// unfiltered. The tagged classes (<see cref="IlVerifier.AddressOfInitOnly"/>, <see cref="IlVerifier.UnpinIdiom"/>, <see cref="IlVerifier.InlineArrayHelper"/>) are
 /// what the C# compiler's own image of the same program carries; <see cref="TheCSharpImage_CarriesOnlyTheTaggedClasses"/>
 /// holds the Roslyn images to that, so the classes are the reference's own and not an allowance for the CIL back ends.</para>
 /// </summary>
@@ -79,7 +79,7 @@ public sealed class CilIlVerifyTests
             foreach (CilCompilation c in compilations)
             {
                 Assert.True(c.Result.Success, CilWitness.Describe(c));
-                IReadOnlyList<IlFinding> findings = IlVerifier.Unexpected(IlVerifier.Verify(File.ReadAllBytes(c.Dll)));
+                IReadOnlyList<IlFinding> findings = IlVerifier.Unexpected(IlVerifier.Verify(File.ReadAllBytes(c.Dll), c.References));
                 Assert.True(findings.Count == 0, $"{BackendNames.Of(c.Backend)} on witness {witness}:\n{Join(findings)}");
             }
         });
@@ -106,7 +106,7 @@ public sealed class CilIlVerifyTests
         CilWitness.WithEach(witness, [BackendId.CSharp], compilations =>
         {
             Assert.True(compilations[0].Result.Success, CilWitness.Describe(compilations[0]));
-            IReadOnlyList<IlFinding> findings = IlVerifier.Unexpected(IlVerifier.Verify(File.ReadAllBytes(compilations[0].Dll)));
+            IReadOnlyList<IlFinding> findings = IlVerifier.Unexpected(IlVerifier.Verify(File.ReadAllBytes(compilations[0].Dll), compilations[0].References));
             Assert.True(findings.Count == 0, $"csharp on witness {witness}:\n{Join(findings)}");
         });
     }

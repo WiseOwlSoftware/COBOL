@@ -183,7 +183,7 @@ of different machines do not (§5.1).
 | §2023:8.8.4.2.3 SR4; §2023:8.8.4.2.12 | "Strongly-typed group items that contain elementary items of class boolean, message-tag, object, or pointer, may be compared only for equality or inequality"; "each elementary item of the first operand is compared with the corresponding elementary item of the second operand" | `StatementValidation.ContainsNonOrderableLeaf` sees `CobolClass.MessageTag` (COBOL1535); `StrongGroupComparison` lowers a message-tag leaf pair to the Format 3 relation, so two groups whose tags name different parties compare unequal |
 | §2023:8.8.4.2.14 | "The operands are equal if they reference the same message requestor or message server of the same name or one is NULL and the other is NULL" | `MessageTag.SameParty`: two server tags of one server name, two requestor tags of one requestor run unit, two NULLs. A tag's message number does not take part. |
 | §2023:14.9.39 Format 17 | SR35 "Data-name-4 and data-name-5 shall be message-tag data items"; GR40, GR41 | Q1 |
-| FMT-14.9.20.2; §2023:14.9.20.3 SR1, SR3, SR4; §2023:14.9.20.4 GR4, GR5, GR6 | the MESSAGE-TAG category-name; SR3 "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be specified"; SR4 "a SET statement with identifier-2 as the sending operand and an item of the specified category as the receiving operand shall be valid"; GR5 c) 1. a. "Either the category of the elementary data item is data-pointer, message-tag, object-reference, or program-pointer"; GR6 "Message-tag \| Predefined content NULL" | `InitializeBinder` binds each form through its existing arms: VALUE and the default to `InitializeSetNull`, `REPLACING MESSAGE-TAG DATA BY tag2` to `InitializeSetFrom` after `PointerStoreScreen.ScreenImplicitSet`, SR3 and SR4 through COBOL1982 and COBOL1983. `InitializeEmitter` writes both through `PlaceRenderer`, so the emitter needs no arm; the "no elementary item can reach this test" remark on `QualifiesCategorically` goes. Witnessed in §7.1 |
+| FMT-14.9.20.2; §2023:14.9.20.3 SR1, SR3, SR4; §2023:14.9.20.4 GR4, GR5, GR6 | the MESSAGE-TAG category-name; SR3 "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be specified"; SR4 "a SET statement with identifier-2 as the sending operand and an item of the specified category as the receiving operand shall be valid"; GR5 c) 1. a. "Either the category of the elementary data item is data-pointer, message-tag, object-reference, or program-pointer"; GR6 "Message-tag \| Predefined content NULL" | `InitializeBinder` binds each form through its existing arms: VALUE and the default to `InitializeSetNull`, `REPLACING MESSAGE-TAG DATA BY tag2` to `InitializeSetFrom` after `PointerStoreScreen.ScreenImplicitSet`, SR3 and SR4 through COBOL1982 and COBOL1983. `InitializeEmitter` writes both through `PlaceTree`, so the emitter needs no arm; the "no elementary item can reach this test" remark on `QualifiesCategorically` goes. Witnessed in §7.1 |
 | §2023:13.18.63.4 GR4 | "data items of class message-tag, class object, and class pointer are initialized to null" | the field's default is `MessageTag.Null` |
 | §2023:14.2.2 SR2; §2023:14.9.23.3 SR15; §2023:14.9.4.3 SR22 | "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, object, or pointer"; INVOKE: "identifier-5 shall be of class message-tag, numeric, object or pointer"; CALL: "identifier-4 shall be of class numeric, object, or pointer" | a BY VALUE formal and an INVOKE BY VALUE argument copy the struct; a CALL BY VALUE message-tag argument is refused by `CallBinder`'s SR22 screen once `CobolClass.MessageTag` exists (§4.2); BY REFERENCE passes the slot |
 | §2023:14.8.2.3.2 | "If neither the formal parameter nor the argument is of class message-tag, object, or pointer, the conformance rules are the following"; the pointer rule "shall be of class pointer and the corresponding items shall be of the same category" | message-tag is named only to exclude it from the length rules, so the pointer rule is applied to it: a message-tag argument for a formal of another class, or the reverse, is refused where a prototype makes it checkable and is EC-PROGRAM-ARG-MISMATCH at run time otherwise. An implementor choice, D-MCS-ARG (§3) |
@@ -307,7 +307,7 @@ no parse alternative reads.
 - **`Place.SlotWindow.CarriedBySlot`** gains `PicCategory.MessageTag`, so a message tag in a strongly-typed group, a BASED
   area or an EXTERNAL item rides the managed slot exactly as a function-pointer does, and `MembersOf` carries it through
   SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one carries it as the record's leaf vector
-  (`PlaceRenderer.GroupLeaves`, `CobolSort.ReleaseStatement`'s `slots`, `CobolSort.LastReturnedSlots`) beside the one-way
+  (`PlaceTree.GroupLeaves`, `CobolSort.ReleaseStatement`'s `slots`, `CobolSort.LastReturnedSlots`) beside the one-way
   transfer image the keys read, decided by `SortEmitter.HoldsSlots` (a slot leaf, never the image capability), so a later
   slice that gives a tag group a two-way image must give it the leaf-vector methods too: the sort still takes this path
   and fails to compile, rather than lose a tag, if it does not.
@@ -404,13 +404,13 @@ outcome back through the ordinary channels:
   message crosses run units, so the token alone does not say which tag it is. **A received tag is the content of ITS positions (§2023:14.9.31.4
   GR1 b): "The content of identifier-1 is the content of the message").** The sender's tags travel beside the image as the message's slots, each a `MessageSlot`
   of the tag and its token (`AsyncMessaging.SlotsOf(<area>)`: an elementary tag, or the group's `AsLeaves` vector - a table is an array of its occurrences and a
-  nested group a nested vector; a storage-cell group's vector comes from `PlaceRenderer.GroupLeaves` over `PlaceCursor` - one slot per tag that is not NULL, its
+  nested group a nested vector; a storage-cell group's vector comes from `PlaceTree.GroupLeaves` over `PlaceCursor` - one slot per tag that is not NULL, its
   token `MessageTagImage.Of`'s, the positions the image holds for it). `MessageBody.Carrying` keeps only the slots whose token the image holds, so a tag of an
   occurrence past an OCCURS DEPENDING ON count, or one a cut to the receiver's capacity removed (`MessageBody.Truncated`, GR3), is not carried. The receiver
   stores the image as a record area is stored (`SequentialIoEmitter.EmitImageInto`: a record struct's `FromImage`, a storage cell's byte window), so each tag
   decodes its own positions as a file record's does: eight X"00" are NULL, and a token this run unit did not assign is an `Unresolved` tag that keeps its
   positions (DOC-A.1-212). Then `AsyncMessaging.Resolved(<leaf vector>, slots)` replaces each unresolved tag whose positions are a carried slot's token by
-  that slot's tag (`AsyncMessaging.Resolve`), and `PlaceRenderer.WriteGroupLeaves` stores the vector back. The vector is `PlaceRenderer.ImagedGroupLeaves`:
+  that slot's tag (`AsyncMessaging.Resolve`), and `PlaceTree.WriteGroupLeaves` stores the vector back. The vector is `PlaceTree.ImagedGroupLeaves`:
   a record struct's `AsLeaves()`, whose `FromImage` already decoded the tags, or a storage cell's members with each tag decoded from its positions, because a
   cell keeps a tag's value in its managed slot beside the bytes and the image written through the group's window does not reach the slot. The tag a receiver
   gets therefore follows the POSITIONS: a sender's `[X(8), tag]` received as `[tag, tag]` sets the first from the X(8)'s positions and the second to the
@@ -428,7 +428,7 @@ outcome back through the ordinary channels:
   (`AsyncMessaging.TagOf(image, slots)`): the sender's tag when they hold its token, NULL when they are eight X"00".
 - RECEIVE stores the message by the receiving inverse a READ uses, arm for arm. An identifier-1 that is a
   variable-length group decomposes the image by the received extent table through
-  `PlaceRenderer.WriteVarGroupContiguous` (the group arm of `ReadEmitter.EmitOutOfLineInto`), which honours the
+  `PlaceTree.WriteVarGroupContiguous` (the group arm of `ReadEmitter.OutOfLineInto`), which honours the
   table only when the components correspond and splits by the D-FRA take step otherwise (`RecordExtents`). Any other
   identifier-1 takes the image through `SequentialIoEmitter.EmitImageInto`, the one record-area store, left-justified
   and space-filled as a group move is (§2023:14.9.25.4). The slots follow. data-name-2 takes the length through the
@@ -765,7 +765,7 @@ public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds);
 ```
 
 `extents` is `RecordAreaImage.Extents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
-with the received message, which the emitter hands to `PlaceRenderer.WriteVarGroupContiguous` for a variable-length
+with the received message, which the emitter hands to `PlaceTree.WriteVarGroupContiguous` for a variable-length
 identifier-1.
 
 ## 6. Relation to the Communication facility

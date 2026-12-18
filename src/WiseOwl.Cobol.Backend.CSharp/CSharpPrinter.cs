@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections.Immutable;
 using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering;
@@ -10,12 +9,9 @@ namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
 /// ⛔ THE C# PRINTER (kb/Work PB6838, PB6839, PB6863; DESIGN-backend-abstraction.md §3.2): prints the lowering's <see cref="EmitModule"/> as the
-/// program's C# source, the text Roslyn compiles and the <c>.g.cs</c> a person reads. While the emitters still write text through the
-/// <see cref="CodeWriter"/>, a unit is <see cref="UnconvertedStatements"/>, and printing it is the REPLAY of the recorded calls into
-/// the line-directive writer (<see cref="CSharpDirectiveWriter"/>), which writes the lines, the <c>#line</c> directives and the sequence points the
-/// listing and the PDB read (DESIGN-listing.md section 6.9). A converted family's nodes stand in the recording (<see cref="RecordedKind.Statement"/>, and the holes of a line,
-/// <see cref="EmitHole"/>) and print through <see cref="CSharpStmtPrinter"/> and <see cref="CSharpExprPrinter"/>. The replay adds and drops nothing of its own: the text equals the
-/// text the emitters' calls built when they wrote the writer directly (an oracle test holds it byte-identical).
+/// program's C# source, the text Roslyn compiles and the <c>.g.cs</c> a person reads, into the line-directive writer (<see cref="CSharpDirectiveWriter"/>), which writes the
+/// lines, the <c>#line</c> directives and the sequence points the listing and the PDB read (DESIGN-listing.md section 6.9). The nodes print through
+/// <see cref="CSharpStmtPrinter"/>, <see cref="CSharpExprPrinter"/> and <c>CSharpDeclPrinter</c>.
 /// </summary>
 internal static class CSharpPrinter
 {
@@ -32,9 +28,9 @@ internal static class CSharpPrinter
         foreach (var unit in module.Units)
         {
             var expressions = new CSharpExprPrinter(unit.SelfType, moduleNamespace, imported);
-            // a unit's body is its producer's run of text, or a block: the runs of a class's halves, or empty for a unit that declares its types alone (ProgramEmitter.Emit)
-            if (unit.Body is UnconvertedStatements recorded) Replay(recorded.Recording, writer, expressions);
-            else foreach (var statement in ((Block)unit.Body).Statements) CSharpStmtPrinter.Print(statement, writer, expressions);
+            // a unit's body is a block: empty for a unit that declares its types alone (ProgramEmitter.Emit)
+            foreach (var statement in (unit.Body as Block ?? throw new InvalidOperationException($"unit '{unit.Name}''s body is a {unit.Body.GetType().Name}, not a block")).Statements)
+                CSharpStmtPrinter.Print(statement, writer, expressions);
             // the declarations the unit stands for: each type's members name its own statics by their bare names (a static field of the type being printed)
             if (!unit.Types.IsDefaultOrEmpty)
                 foreach (string name in unit.Types)
@@ -67,23 +63,5 @@ internal static class CSharpPrinter
             writer.Line(import.Alias is { } alias ? $"using {alias} = {from}.{import.Type};" : $"using {from};");
         }
         writer.Line();
-    }
-
-    /// <summary>Replay <paramref name="recording"/> into <paramref name="writer"/>.</summary>
-    internal static void Replay(ImmutableArray<RecordedOperation> recording, CSharpDirectiveWriter writer, CSharpExprPrinter expressions)
-    {
-        // Every RecordedKind is named: CodeWriterTests.EveryRecordedKind_HasAReplayArm pins the enum, so a new kind is a red test, not a skipped call.
-        foreach (var operation in recording)
-            switch (operation.Kind)
-            {
-                case RecordedKind.Indent: writer.Indent(); break;
-                case RecordedKind.Outdent: writer.Outdent(); break;
-                case RecordedKind.Line: writer.Line(HolePrinter.Splice(operation, expressions)); break;
-                case RecordedKind.HideUnmappedLines: writer.HideUnmappedLines(operation.Text); break;
-                case RecordedKind.BeginStatement: writer.BeginStatement(operation.Span!); break;
-                case RecordedKind.EndStatement: writer.EndStatement(); break;
-                case RecordedKind.Statement: CSharpStmtPrinter.Print(operation.Node!, writer, expressions); break;
-                case RecordedKind.Member: CSharpDeclPrinter.PrintMember(operation.Member!, writer, expressions); break;
-            }
     }
 }

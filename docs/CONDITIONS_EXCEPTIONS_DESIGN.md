@@ -89,8 +89,8 @@ OO mechanism (feedback_one_mechanism_per_job):
   took is `EcEmitter.ObjectPropagationReturn`, emitted in the pickup's `-3` arm ahead of item 4 (see
   "Automatic propagation" below). Object VIEWS (EC-OO-CONFORMANCE) stay 0899-named; method declaratives are
   implemented (the METHOD-SCOPED SELECTION paragraph below); the
-  interface / FACTORY-OF / ACTIVE-CLASS legs of the RAISING phrase are implemented (above: the operand end and the header end). Every exception-object raise site renders its operand through
-  `RuntimeApi.AsExceptionObject`, the one explicit conversion an interface-typed reference needs.
+  interface / FACTORY-OF / ACTIVE-CLASS legs of the RAISING phrase are implemented (above: the operand end and the header end). Every exception-object raise site converts its operand to `CobolObject` through
+  an explicit `Reference` conversion node (`ConversionKind.Reference`), the one explicit conversion an interface-typed reference needs.
 
 
 ## Summary
@@ -164,7 +164,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   `BoundOutOfLinePerform.EntersDeclarative` (the range is declarative, `ctx.Enclosing.Declarative` is null — a
   PERFORM written INSIDE a declarative is not it: its RESUME belongs to whatever ran the enclosing declarative), and
   `ControlFlowEmitter.EmitPerformedRange` wraps that one execution of the range in `catch (ResumeSignal)` — NEXT
-  STATEMENT completes the range (the control phrase goes on), procedure-name is `ResumeTransfer`. Emitted only in a
+  STATEMENT completes the range (the control phrase goes on), procedure-name is `ResumeLandingNode`. Emitted only in a
   unit that has a RESUME (`ElementEmissionScope.UnitHasResume`), so every other PERFORM is byte-identical.
 - **The TURN fold runs at BIND time, not emit time:** bound nodes carry no parse context, so the
   binder (which has the statement's line) queries the TurnState and wraps the statement in `BoundEcChecked`
@@ -222,7 +222,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   TURN directive is specified"); the `ExceptionState.<Flag>` bits are only how a raise site deep in the runtime
   learns it. So there is ONE discipline, realized at every boundary: a statement guard SAVES the state
   (`ExceptionState.SaveChecking`), sets its own flags, and RESTORES it in its `finally`
-  (`EcEmitter.OpenGateFlags` → `RestoreChecking`) — never `= false`, which cleared an ENCLOSING guard's enable (an
+  (`EcEmitter.OpenGateScope` → `RestoreChecking`) — never `= false`, which cleared an ENCLOSING guard's enable (an
   inline-PERFORM's UNTIL stopped raising and the loop ran off the table). And wherever control reaches OTHER source
   statements while a guard's flags stand, those statements start from ALL-OFF (`PushAllCheckingOff` … `RestoreChecking`):
   a nested statement list (`EcEmitter.EnterNestedStatements` → `EnterCheckingBaseline`), a procedure range run by a
@@ -253,9 +253,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   can deposit a character that is no boolean value, and rule 1 makes referencing it EC-DATA-INCOMPATIBLE —
   measured, not assumed: `MOVE "1Q01"` into the window then `COMPUTE R = B` propagated the `Q` straight into the
   boolean RESULT. **`CobolBool.Sending`** raises it, at BOTH boolean sending-read channels: the value channel
-  (`BooleanRenderer`'s `BoundBoolRef`) and the character channel (`OperandText.SendingVerbatim`, which is also
-  the one place the three verbatim-read returns in `FieldAsString` now decide the category question — they each
-  spelled a bare `PlaceRenderer.Read(p)` before, which is a shape a per-category rule cannot live in).
+  (`BooleanRenderer`'s `BoundBoolRef`) and the character channel (`FieldCharacters`' verbatim read, the one place a character read of an item whose
+  stored image is its value decides the category question, which a bare `PlaceTree.Read` could not hold).
   **`CobolClass.IsBoolean`** is §2023:8.8.4.4.4 GR3 e's predicate for the class condition; rule 1's test differs from it
   at exactly ZERO LENGTH — the class condition is false there (§2023:8.8.4.4.4 GR1) while rule 1 has no content to
   call invalid (the clause's closing paragraph), and zero-length boolean operands are ordinary (§2023:8.8.2 NOTE 2) —
@@ -273,7 +272,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   CHARACTER WINDOW (a Tier-B REDEFINES view, or a whole-group-aliased `StoreAsImage` leaf) can hold content that
   fails its own class condition — a native-carrier leaf can only hold digits, which is exactly why
   `ConditionRenderer` folds `IS NUMERIC` on one to the compile-time constant `true`. The two chokepoints mirror the
-  float pair one for one: the numeric-value read (`NumericRenderer.FieldNumCore`'s `StoreAsImage` arm →
+  float pair one for one: the numeric-value read (`NumericRenderer.ReadOf`'s `StoreAsImage` arm →
   `CobolNum.ParseImageSending`) and the string-image read (`OperandText.FieldAsString` / `NonTextBytes` →
   `CobolNum.SendingImage` for the ZONED pass-through, whose stored image IS its text and must NOT be
   decode-and-reformatted — that would silently turn the incompatible content into zeros). So ADD, SUBTRACT,
@@ -306,8 +305,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   dispatch) and the runtime raise sites consult the flag. Both are **always-emitted** (the singular pattern —
   `CobolString.RefMod`, not an emit-time fork) so a directive-free build is byte-identical (the flag defaults OFF ⇒
   the wrap is a pass-through). **EC-DATA-NOT-FINITE (§2023:14.6.13.2 GR3)** is wrapped at the TWO float sending-read
-  chokepoints — the numeric-value read (`NumericRenderer.FieldNumCore` line 140 → `RuntimeApi.FloatSending`) and the
-  string-image read (`OperandText.FieldAsString` float arm → `RuntimeApi.FloatSending`) — so DISPLAY, STRING,
+  chokepoints — the numeric-value read (`NumericRenderer.ReadOf`'s float arm → `CobolFloat.Sending`) and the
+  string-image read (`FieldCharacters`' float arm → `CobolFloat.Sending`) — so DISPLAY, STRING,
   MOVE-to-alphanumeric/group, arithmetic, relations, level-88, intrinsic args, and a different-usage float MOVE
   source all raise for a NaN/±Inf content. **`CobolFloat.Sending`** raises the fatal EC. The **four exemptions** are
   realized as a RAW (unwrapped) read at exactly the exempt sites, named by `SendingRef` (above): a **class
@@ -353,7 +352,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
     `StatementBinder.BindStatement` wraps a statement that drained any in `BoundActivationSite` (the
     `ProcedureBindState.OperandEvaluations` cursor, entered at zero per statement, so a nested statement's steps count only toward it).
     `StatementEmitter.EmitStatement` emits a marked step inside `DispatchState`'s operand-evaluation scope, and
-    inside it the ONE landing, `DispatchState.ResumeTransfer`, THROWS `RaiseResumeSignal` for RESUME AT
+    inside it the ONE landing, `DispatchState.ResumeLandingNode`, THROWS `RaiseResumeSignal` for RESUME AT
     procedure-name and for RESUME AT NEXT STATEMENT; `EcEmitter.EmitActivationSite` catches it around the statement
     with the ordinary landing. No raise site chooses its landing (`EcEmitter.EmitSelection` takes none), and a
     statement-level `goto` requested inside the scope is an internal error rather than a CS0159 against generated
@@ -638,7 +637,7 @@ GR3 a) — "if the selection subject is a numeric data item or a boolean data it
 **⛔ AND THE STORE IS NOT A RECIPE OF THE SET EMITTER'S AT ALL**. GR6 does not describe a
 store; it says the literal "*is placed in the conditional variable according to the rules for the VALUE clause*",
 which names a recipe that already exists. `SetEmitter.EmitSet` therefore calls
-`DataEmitter.ValueImageOf` → `ValueInitializer.InitializerFrom` — the SAME method that renders the conditional
+`DataEmitter.ValueOf` → `ValueInitializer.InitializerFrom` — the SAME method that renders the conditional
 variable's OWN VALUE clause and the report section's format-4 operand — and spells no part of the composition
 itself. It carries no private three-arm switch: every arm that recipe has and such a switch lacks would be a
 silent wrong answer: a NUMERIC-EDITED variable stored the raw literal text where §2023:13.18.63.3 SR6 composes the
@@ -716,7 +715,7 @@ selection now lives there too: `NonfatalIfEnabled` sets the last exception statu
 restored by `ProgramTable.ActivateMain`/`CallProgram` beside the ModuleStack frame — for its declarative. The
 interface member (`int NonfatalDispatch(string ec)`) defaults to the dispatch protocol's "no qualifying
 declarative", so a program with no Format-3 machinery overrides nothing and the zero-scaffolding invariant is
-untouched; a program with it emits one expression-bodied override onto its existing `EcDispatchExpr` funnel, so
+untouched; a program with it emits one expression-bodied override onto its existing `EcDispatchNode` funnel, so
 §2023:14.6.13.1.4 #2's "No associated USE EXCEPTION declarative is executed" (a PERFORM WHEN preempts) keeps holding
 through `__EcPerform`.
 

@@ -1,393 +1,382 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
-
 /// <summary>
-/// The data-pointer statement emitters (Phase-4b increment 2 — ISO §2023:14.9.39 Formats 7/10, §2023:14.9.3, §2023:14.9.15;
-/// INTERPROGRAM_DESIGN.md D1; P7 Step 9d — a real collaborator over
-/// the per-unit <see cref="EmitContext"/>). Every pointer VALUE renders onto the ONE <c>ManagedPointer</c>
-/// carrier; every runtime rule lives in <c>CobolPtr</c> (Deref/UpBy/Allocate/Free) — the emitters only wire
-/// places to helpers, through the <see cref="RuntimeApi"/> façade.
+/// ⛔ THE POINTER STATEMENTS AND THE ADDRESS-IDENTIFIERS AS EMIT-TREE NODES (ISO §2023:14.9.39 Formats 7, 8, 9, 10 and 17, §2023:14.9.3, §2023:14.9.15, §2023:8.4.3.11 and
+/// §2023:8.4.3.13; DESIGN-emit-tree.md section 4, the PointersAndAllocation family). Every pointer value is the one <c>ManagedPointer</c>, <c>ProgramPointer</c> or
+/// <c>FunctionPointer</c> carrier; every runtime rule lives in <c>CobolPtr</c> (UpBy, Allocate, Free) and <c>ProgramRegistry</c> (EntryOf, FunctionAddressOf): the nodes only wire
+/// places to those members. A place reads and stores through <see cref="PlaceTree"/>.
 /// </summary>
-internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec)
+internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec)
 {
-    /// <summary>The C# expression for an <c>ADDRESS OF identifier</c> value (ISO §2023:8.4.3.11.4 GR1): a BASED
-    /// item's value IS its implicit data-address pointer (§2023:8.6.5 :8791); a cell-forced record renders a
-    /// window pointer at the item's class offset; an EXTERNAL record's cell is the run-unit
-    /// <c>ExternalStore</c> cell (the increment-2 unification — no special case). The bind pass guaranteed
-    /// cell-backing, so the fall-through is a loud guard, never silence.</summary>
-    public string AddressOfText(BoundAddressOf a)
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Long = new(Primitive.Int64);
+    private static readonly PrimitiveType Char = new(Primitive.Char);
+    private static readonly PrimitiveType Text = new(Primitive.String);
+    private static readonly EmitType Pointer = RuntimeRefs.Types.ManagedPointer;
+
+    private TreeEmission Tree => ctx.Tree ?? throw new InvalidOperationException("internal: a pointer operand stands in a unit that lowers no tree");
+
+    private EmitBuilder B => Tree.Builder;
+
+    private bool Checking(string ecName) => ecState.Info?.Enabled.Any(e => e.Ec == ecName) == true;
+
+    /// <summary>A construct the compiler gives no pointer value: <c>NotImplemented.Value&lt;ManagedPointer&gt;(feature)</c>, which fails loud when it is reached (§1.4).</summary>
+    private EmitExpr LoudPointer(string feature) => B.Call(RuntimeRefs.NotImplemented.Value.On(Pointer), null, B.Constant(Text, feature));
+
+    // ── The address-identifiers ─────────────────────────────────────────────────────────────────
+
+    /// <summary>The value of <c>ADDRESS OF identifier</c> (§2023:8.4.3.11.4 GR1): a BASED item's value IS its implicit data-address pointer (§2023:8.6.5), a subordinate's the base
+    /// displaced by its class offset (<c>CobolPtr.UpBy</c>, whose GR18 null trap answers the address of a child of an unallocated based record); every other cell-backed class (an
+    /// ADDRESS-OF-forced record, an EXTERNAL record over the run unit's <c>ExternalStore</c> cell, a contained program's bridge to its container's cell) a window
+    /// <c>ManagedPointer.At</c> the cell its class names (<c>RedefinesClass.BackingCellClrName</c>) at the item's offset. A SUBSCRIPTED operand addresses the occurrence: the class
+    /// offset plus the binder's occurrence displacement, the occurrences lying end to end in the one cell image. A REFERENCE-MODIFIED operand's address is its leftmost position's
+    /// (over §2023:8.4.3.3.4 GR5): the checked zero-based position, tested against identifier-1's CURRENT size, times the storage width of a position (a bit position is a bit, so a
+    /// bit item's byte displacement divides by eight; its SR4 b) alignment proof makes that exact), from the bit of the first byte at which identifier-1 starts. The bind pass
+    /// guaranteed cell backing, so the fall-through is a loud guard.</summary>
+    public EmitExpr AddressOf(BoundAddressOf a)
     {
+        var b = B;
+        var places = Tree.Places;
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
         var item = a.Item;
         DataItem root = item.Root;
-        if (root.Class is not { } cls)
-            return LoudValue("ManagedPointer", $"ADDRESS OF '{item.CobolName}' without cell storage");
-        // A SUBSCRIPTED operand addresses the OCCURRENCE (§2023:8.4.3.11.4 GR1): the class offset plus the binder's
-        // occurrence displacement — the occurrences lie end-to-end in the ONE cell image.
-        string offsetText = PositionRenderer.Render(new PositionOffset(new PositionConstant(item.ClassOffset), a.OccursDisplacement ?? []));
-        // A REFERENCE-MODIFIED operand's address is its leftmost position's (§2023:8.4.3.11.4 GR1 over §2023:8.4.3.3.4 GR5): the
-        // checked zero-based position, times the storage width of a position (RefModPlace.PositionBits — a bit
-        // position is a bit, so a bit item's byte displacement divides by eight; its SR4 b) alignment proof makes
-        // that exact), from the bit of the first byte at which identifier-1 itself starts.
-        if (a.RefMod is { } rm)
+        if (root.Class is not { } cls) return LoudPointer($"ADDRESS OF '{item.CobolName}' without cell storage");
+        EmitExpr Offset()
         {
-            // The size the position is tested against is identifier-1's CURRENT one (§2023:8.4.3.3.4 GR5): for an
-            // occurs-depending group that is the run-time extent a read of the reference measures.
-            string size = rm.CurrentExtent is { } odo ? PlaceRenderer.CurrentPositionsExpr(odo)
-                : rm.Positions is { } n ? n.ToString()
-                : RuntimeApi.UnknownRefModSize;
-            string pos = RuntimeApi.StrRefModStartOffset(RuntimeApi.RefModStart(rm.Spec.Start),
-                RuntimeApi.RefModLength(rm.Spec.Length), size, rm.Spec.AllowZeroLength);
-            offsetText += rm is { UnitBits: 8, LeadBits: 0 }
-                ? $" + (long){pos}"
-                : $" + (({rm.LeadBits}L + (long){pos} * {rm.UnitBits}) / 8)";
+            var offset = places.LongPositionOf(new PositionOffset(new PositionConstant(item.ClassOffset), a.OccursDisplacement ?? []));
+            if (a.RefMod is not { } rm) return offset;
+            var size = rm.CurrentExtent is { } odo ? places.CurrentPositions(odo) : b.Constant(Int, rm.Positions ?? int.MaxValue);
+            var position = b.Convert(places.RefModStartOffset(rm.Spec, size), Long, ConversionKind.NumericWiden);
+            return b.Binary(BinaryOp.Add, offset, rm is { UnitBits: 8, LeadBits: 0 } ? position
+                : b.Binary(BinaryOp.Divide, b.Binary(BinaryOp.Add, b.Constant(Long, (long)rm.LeadBits), b.Binary(BinaryOp.Multiply, position, WidenedInt(rm.UnitBits))), WidenedInt(8)));
         }
+        // UpBy's Int128 displacement: a constant class offset crosses as the int it is (Int128's int conversion), a computed one as its long
+        EmitExpr Displacement() => a.OccursDisplacement is null or [] && a.RefMod is null
+            ? b.Convert(b.Constant(Int, item.ClassOffset), new PrimitiveType(Primitive.Int128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32)
+            : NumValue.Widened(b, Offset())!;
         if (cls.BasedPointerField is { } addr)
-            // The based item itself reads its implicit pointer (§2023:8.6.5 :8791); a SUBORDINATE's address is
-            // the base displaced by its class offset (§2023:8.4.3.11.4 GR1 — the address OF THE ITEM; the review's
-            // ClassOffset-drop finding). UpBy's GR18 null trap is the right posture: taking the address of a
-            // child of an unallocated based record has no address to take.
+        {
+            var based = b.Load(Tree.Places.PointerFieldPlace(addr));
             return item.ClassOffset == 0 && ReferenceEquals(item, root) && a.OccursDisplacement is null && a.RefMod is null
-                ? addr
-                : RuntimeApi.PtrUpBy(addr, offsetText);
-        // Every other cell-backed class — ADDRESS-OF-forced or EXTERNAL — addresses the cell member the class
-        // NAMES (RedefinesClass.BackingCellClrName): the unit's own per-instance cell, the EXTERNAL cell property
-        // over ExternalStore (whose one seed composer the property already calls), or — in a contained program —
-        // the ref-bridge to the container's cell. The class is never looked up in THIS unit's
-        // tables: a contained program's ADDRESS OF a GLOBAL name could never satisfy that lookup.
+                ? based
+                : b.Call(RuntimeRefs.CobolPtr.UpBy, null, based, Displacement(), b.Constant(Bool, false));
+        }
         if (cls.IsCellBacked)
-            return $"{RuntimeApi.Access.ManagedPointerAt}({cls.BackingCellClrName}, {offsetText})";
-        return LoudValue("ManagedPointer", $"ADDRESS OF '{item.CobolName}' — unrecognized cell backing");
+            return b.Call(RuntimeRefs.ManagedPointer.At, null, places.RootStorage(RootFieldSegment.ForCell(cls, null)), Offset());
+        return LoudPointer($"ADDRESS OF '{item.CobolName}' — unrecognized cell backing");
     }
 
-    /// <summary>⛔ THE ONE C# EXPRESSION FOR A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER VALUE: the
-    /// program named by literal-1 / program-prototype-name-1's externalized name, or by the run-time CONTENT of
-    /// identifier-1 (§2023:8.4.3.13.4 GR1a), located through the run-unit program table. GR4's miss is EC-PROGRAM-NOT-
-    /// FOUND with the predefined NULL as the value; <paramref name="callArgument"/> selects the CALL argument's
-    /// delivery (§2023:14.9.4.4 GR3a — the CALL's own pre-transfer failure) over the ordinary-operand one (the fatal
-    /// in-statement raise), and the checking state is this statement's compile-time TURN state.</summary>
-    public string ProgramAddressText(BoundProgramAddress pa, bool callArgument)
+    /// <summary>An <c>int</c> constant as the <c>long</c> a position's arithmetic takes (it prints as the bare digits).</summary>
+    private EmitExpr WidenedInt(int value) => B.Convert(B.Constant(Int, value), Long, ConversionKind.NumericWiden);
+
+    /// <summary>⛔ THE ONE VALUE OF A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER: the program named by literal-1 / program-prototype-name-1's externalized name, or by the run-time
+    /// CONTENT of identifier-1 (§2023:8.4.3.13.4 GR1a), located through the run-unit program table. GR4's miss is EC-PROGRAM-NOT-FOUND with the predefined NULL as the value;
+    /// <paramref name="callArgument"/> selects the CALL argument's delivery (<c>ProgramRegistry.EntryOfArgument</c>, §2023:14.9.4.4 GR3a: the CALL's own pre-transfer failure) over the
+    /// ordinary operand's (<c>EntryOfOperand</c>, the fatal in-statement raise), and the checking state is this statement's compile-time TURN state.</summary>
+    public EmitExpr ProgramAddress(BoundProgramAddress pa, bool callArgument)
     {
-        string nameExpr = pa.NameLiteral is { } lit
-            ? CsLiteral(lit)
-            : NameImage(pa.NamePlace!);   // §2023:8.4.3.13.4 GR1a — the identifier's content
-        bool checkNotFound = ecState.Info?.Enabled.Any(e => e.Ec == "EC-PROGRAM-NOT-FOUND") == true;
-        return $"ProgramRegistry.{(callArgument ? "EntryOfArgument" : "EntryOfOperand")}({nameExpr}, "
-            + $"{(checkNotFound ? "true" : "false")})";
+        var b = B;
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
+        var entry = callArgument ? RuntimeRefs.ProgramRegistry.EntryOfArgument : RuntimeRefs.ProgramRegistry.EntryOfOperand;
+        return b.Call(entry, null, UnitName(pa.NameLiteral, pa.NamePlace), b.Constant(Bool, Checking("EC-PROGRAM-NOT-FOUND")));
     }
 
-    /// <summary>⛔ THE ONE C# STRING THAT IS identifier-1's CONTENT, for every address-identifier that LOCATES a unit by
-    /// name (§2023:8.4.3.12.4 GR1 a and §2023:8.4.3.13.4 GR1 a — "the content of the data item referenced by identifier-1"; the
-    /// vendor <c>TO ENTRY</c> identifier reads it the same way). It is the operand's character
-    /// IMAGE (<see cref="OperandText.FieldImage"/>), never <see cref="PlaceRenderer.Read"/>: SR1 admits an alphanumeric
-    /// or national GROUP item (§2023:8.5.2.1), whose <c>Read</c> is its record struct and not a string — the ref-modified
-    /// slice and an elementary item read as the same string either way. The name is formed in the compiled program's
-    /// edition spelling (<see cref="RuntimeApi.ExternalizedNameInEdition"/>), as a literal naming the same
-    /// program is.</summary>
-    private string NameImage(Place name) =>
-        RuntimeApi.ExternalizedNameInEdition(OperandText.FieldImage(name), ctx.Data.DialectLevel);
+    /// <summary>The value of an address-identifier OPERAND (§2023:8.4.3.1.2 identifier Format 9), either arm: a <c>ManagedPointer</c> for the data arm, a <c>ProgramPointer</c> for the
+    /// program arm.</summary>
+    public EmitExpr AddressOperand(BoundAddressOperand a) =>
+        a.Data is { } da ? AddressOf(da) : ProgramAddress(a.Program!, callArgument: false);
 
-    /// <summary>The C# value expression of an address-identifier OPERAND (§2023:8.4.3.1.2 identifier Format 9), either
-    /// arm — a <c>ManagedPointer</c> for the data arm, a <c>ProgramPointer</c> for the program arm.</summary>
-    public string AddressOperandText(BoundAddressOperand a) =>
-        a.Data is { } da ? AddressOfText(da) : ProgramAddressText(a.Program!, callArgument: false);
-
-    /// <summary>ONE <c>ADDRESS OF data-name-1</c> receiver of a SET Format 7 (ISO §2023:14.9.39.4 GR13 — "the
-    /// address identified by identifier-6 is assigned to each based item referenced by data-name-1 in the order
-    /// specified"): the based item's implicit data-address pointer (§2023:8.6.5) takes the address VALUE — a
-    /// snapshot, never live tracking.
-    /// <para><paramref name="src"/> is the already-landed sender expression, rendered ONCE by
-    /// <c>SetEmitter.EmitSetPointer</c> for the whole receiving list, because identifier-6 sits OUTSIDE the
-    /// printed repetition. A <c>ManagedPointer.Null</c> sender is SR19's TO NULL, which disassociates the item
-    /// (§2023:13.18.5.4 GR2's initial state).</para></summary>
-    public void EmitSetAddressOfBased(DataItem based, string src)
+    /// <summary>⛔ THE ONE NAME AN ADDRESS-IDENTIFIER LOCATES A UNIT BY (§2023:8.4.3.12.4 GR1 and §2023:8.4.3.13.4 GR1, the vendor <c>TO ENTRY</c> identifier read the same way): the
+    /// literal, or "the content of the data item referenced by identifier-1", formed in the compiled program's edition spelling (<c>ExternalizedNames.FormInEdition</c>; at 2023 the
+    /// content as it is), as a literal naming the same program is. The content is the item's characters, never its typed read: SR1 admits an alphanumeric or national GROUP item
+    /// (§2023:8.5.2.1), whose value is its characters (<see cref="PlaceTree.SendingGroupValue"/>, §2023:13.18.29.4 GR2b and GR3); a reference-modified item's slice is its read
+    /// (§2023:8.4.3.3.4 GR6), an elementary item held in its own string field its read, and an item stored as its image the image (<see cref="OperandCharacters.FieldImage"/>).</summary>
+    internal EmitExpr UnitName(string? literal, Place? place)
     {
+        var b = B;
+        if (literal is not null) return b.Constant(Text, literal);
+        var places = Tree.Places;
+        var name = place ?? throw new InvalidOperationException("internal: an address-identifier names its unit by neither a literal nor an identifier");
+        EmitExpr? characters = name switch
+        {
+            RefModPlace slice => places.TryRead(slice, out var read) ? read : null,
+            { Item.IsGroup: true } group => PlaceTree.TryBuild(() => places.SendingGroupValue(group), out var value) ? value : null,
+            _ => PlaceFacts.HoldsItsCharacters(name) && places.TryRead(name, out var read) ? read : null,
+        };
+        if (characters is not { Type: PrimitiveType { Kind: Primitive.String } }) characters = new OperandCharacters(num).FieldImage(name);
+        int level = ctx.Data.DialectLevel;
+        return CobolNames.HasEditionSpelling(level) ? b.Call(RuntimeRefs.ExternalizedNames.FormInEdition, null, characters, b.Constant(Int, level)) : characters;
+    }
+
+    // ── SET Formats 7, 8, 9 and 17: a handle copied ─────────────────────────────────────────────
+
+    /// <summary>The kind of handle a pointer-format SET copies: it decides the family whose scope the nodes stand in, the runtime's NULL constant and the stem of the local a
+    /// several-receiver statement evaluates the sender into (<see cref="NameStems.SetPointerOnce"/> and its siblings).</summary>
+    internal enum HandleKind { DataPointer, ProgramPointer, FunctionPointer, MessageTag }
+
+    /// <summary>One receiver of a handle copy: an identifier (<paramref name="Item"/>), or for a data pointer the BASED item whose implicit data-address pointer <c>ADDRESS OF
+    /// data-name-1</c> names (<paramref name="Based"/>, §2023:14.9.39.4 GR13).</summary>
+    internal readonly record struct HandleReceiver(Place? Item, DataItem? Based);
+
+    /// <summary><c>SET receiver… TO {NULL | sender}</c> over data pointers (Format 7), function pointers (Format 8), program pointers (Format 9) and a message tag (Format 17). The
+    /// sender is ONE operand outside the printed repetition, so it is evaluated once (§2023:14.9.39.4 GR12: "the address identified by identifier-6 is stored in each data item
+    /// referenced by identifier-5 in the order specified"; GR13 says the same of the based data-name-1 spelling, which may be mixed with it, and GR14 and GR16 of function and
+    /// program pointers): with several receivers into a local ahead of every store. A receiver's "Item identification of the data item referenced by identifier-5 is done
+    /// immediately before" its value is changed (GR12), so with ONE receiver that identifies at run time beside a sender that does, the sender is evaluated first
+    /// (<see cref="PlaceIdentification.SenderFirst(EmitBuilder, bool, BoundOperand, Place, EmitExpr, EmitType, Func{EmitExpr, EmitStmt?})"/>). A TO NULL sender (<paramref name="sender"/>
+    /// null) is the runtime's NULL constant. The message tag's general rules have no identification clause: a message tag is a plain value, stored in place.</summary>
+    public ImmutableArray<EmitStmt> EmitHandleCopy(HandleKind kind, IReadOnlyList<HandleReceiver> receivers, BoundOperand? sender)
+    {
+        var tree = Tree;
+        var b = tree.Builder;
+        using var family = b.Family(kind == HandleKind.MessageTag ? EmitFamily.MessagingAndTransactions : EmitFamily.PointersAndAllocation);
+        var nullRef = kind switch
+        {
+            HandleKind.DataPointer => RuntimeRefs.ManagedPointer.Null,
+            HandleKind.ProgramPointer => RuntimeRefs.ProgramPointer.Null,
+            HandleKind.FunctionPointer => RuntimeRefs.FunctionPointer.Null,
+            _ => RuntimeRefs.MessageTag.Null,
+        };
+        var value = sender switch
+        {
+            null => b.Load(b.FieldAt(null, nullRef)),
+            BoundAddressOperand { Data: { } address } => AddressOf(address),
+            BoundFieldOperand field => tree.Places.Read(field.Place),
+            _ => throw new InvalidOperationException($"internal: a pointer SET has no sender of the form {sender.GetType().Name}"),
+        };
+        EmitStmt Store(HandleReceiver r, EmitExpr v) => r.Based is { } based ? SetAddressOfBased(based, v) : tree.Places.Write(r.Item!, v);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (sender is not null && kind != HandleKind.MessageTag && receivers.Count > 1)
+        {
+            var stem = kind switch { HandleKind.DataPointer => NameStems.SetPointerOnce, HandleKind.ProgramPointer => NameStems.SetProgramPointerOnce, _ => NameStems.SetFunctionPointerOnce };
+            var once = b.NewLocal(ctx.Names.Next(stem), value.Type);
+            body.Add(b.LocalDecl(once, value));
+            foreach (var r in receivers) body.Add(Store(r, b.Load(b.LocalAt(once))));
+            return body.ToImmutable();
+        }
+        if (sender is not null && kind != HandleKind.MessageTag && receivers is [{ Item: { } only }])
+            return [PlaceIdentification.SenderFirst(b, true, sender, only, value, value.Type, v => tree.Places.Write(only, v))!];
+        foreach (var r in receivers) body.Add(Store(r, value));
+        return body.ToImmutable();
+    }
+
+    /// <summary>ONE <c>ADDRESS OF data-name-1</c> receiver of a SET Format 7 (§2023:14.9.39.4 GR13): the based item's implicit data-address pointer (§2023:8.6.5) takes the address
+    /// VALUE, a snapshot, never live tracking. A NULL sender is SR19's TO NULL, which disassociates the item (§2023:13.18.5.4 GR2's initial state).</summary>
+    private EmitStmt SetAddressOfBased(DataItem based, EmitExpr value)
+    {
+        var b = B;
         if (based.Class?.BasedPointerField is not { } addr)
-        {
-            ctx.Writer.Line(LoudStmt($"SET ADDRESS OF '{based.CobolName}' — the based item has no pointer bridge "
-                + $"({based.Class?.RejectReason ?? "unclassified"})"));
-            return;
-        }
-        ctx.Writer.Line($"{addr} = {src};   // SET ADDRESS OF (ISO §2023:14.9.39.4 F7 GR13 — a snapshot)");
+            return EmitText.LoudStmt(b, $"SET ADDRESS OF '{based.CobolName}' — the based item has no pointer bridge ({based.Class?.RejectReason ?? "unclassified"})");
+        return b.Do(b.Store(Tree.Places.PointerFieldPlace(addr), value));
     }
 
-    /// <summary><c>SET pointer… {UP|DOWN} BY n</c> (ISO §2023:14.9.39 Format 10): the amount evaluates ONCE, then
-    /// each pointer moves by n bytes (GR20; character positions in this model). Every §2023:14.9.39.4 rule over the
-    /// statement lives in the runtime's <c>CobolPtr</c> — GR18's NULL trap, GR19's integrality test on the
-    /// AMOUNT (EC-SIZE-ADDRESS) and GR20's range test on the RESULTING ADDRESS (EC-RANGE-PTR).
-    /// <para>⛔ THREE lanes (NATIVE float, SDIDI under a standard mode, and the exact scaled Int128), and the shape is <see cref="SetEmitter.LandAmount"/>'s by construction:
-    /// a NATIVE-FLOAT amount keeps its <c>double</c> so the integrality test runs on the double, an SDIDI amount keeps its
-    /// <c>CobolDec</c> so the test runs on its own exponent, and every other amount arrives as its EXACT scaled <c>Int128</c> with its scale. A fourth lane rendering
-    /// <c>long __ptrBy = (long)(…)</c> would WRAP the magnitude GR20 rejects:
-    /// <c>SET P UP BY 18446744073709551618</c> would displace by 2 and <c>SET P UP BY 1844674407370955162.0</c>
-    /// would raise GR19's condition for an amount that IS an integer.</para></summary>
-    public void EmitSetPointerUpDown(BoundSetPointerUpDown s)
+    // ── SET Format 10: a pointer moved by an amount ─────────────────────────────────────────────
+
+    /// <summary><c>SET pointer… {UP|DOWN} BY n</c> (§2023:14.9.39 Format 10): the amount evaluates ONCE, then each pointer moves by n character positions (GR20). Every rule over the
+    /// statement lives in the runtime's <c>CobolPtr</c>: GR18's NULL trap, GR19's integrality test on the AMOUNT (EC-SIZE-ADDRESS) and GR20's range test on the RESULTING ADDRESS
+    /// (EC-RANGE-PTR).
+    /// <para>⛔ THREE lanes, the shape of the SET landing's (<see cref="SetNodes"/>) by construction: a NATIVE-FLOAT amount keeps its <c>double</c> so the integrality test runs on the double
+    /// (<c>UpByAmountReal</c>), an SDIDI amount keeps its <c>CobolDec</c> so the test runs on its own exponent (<c>UpByAmountDec</c>), and every other amount arrives as its EXACT scaled
+    /// <c>Int128</c> with its scale (<c>UpByAmount</c>). A fourth lane narrowing to <c>long</c> would WRAP the magnitude GR20 rejects: <c>SET P UP BY 18446744073709551618</c> would
+    /// displace by 2. DOWN is a flag, never a negated amount, which at the carrier's boundary would be the overflow the guard exists to catch. The amount
+    /// lands through the numeric renderer's one landing (<see cref="NumericRenderer.LandedAmount"/>).</para></summary>
+    public ImmutableArray<EmitStmt> EmitSetPointerUpDown(BoundSetPointerUpDown s)
     {
-        if (SetNodes.TryPointerUpDown(ctx, s, out var nodes))
-        {
-            foreach (var node in nodes) ctx.Writer.Node(node);
-            return;
-        }
-        var w = ctx.Writer;
-        // The amount lands through the ONE landing: `SET P UP BY A ** 2` — an SDIDI intermediate
-        // under native arithmetic, and every STANDARD-DECIMAL expression — is never narrowed to `(long)(CobolDec)`.
+        var tree = Tree;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
         NumX x = num.LandedAmount(num.Render(s.Amount, ReceiverContext.None));
-        string tmp = SetEmitter.PointerAmountName(ctx.Names.NextPtr());
-        if (x.Dec)
-        {
-            w.Line($"CobolDec {tmp} = {x.Expr};");
-            foreach (var t in s.Targets)
-                w.Line(PlaceRenderer.Write(t, RuntimeApi.PtrUpByAmountDec(PlaceRenderer.Read(t), tmp, s.Down))
-                    + "   // SET pointer UP/DOWN BY SDIDI (ISO §2023:14.9.39.4 GR19/GR20)");
-            return;
-        }
-        if (x.Real)
-        {
-            w.Line($"double {tmp} = ({x.Expr});");
-            foreach (var t in s.Targets)
-                w.Line(PlaceRenderer.Write(t, RuntimeApi.PtrUpByAmountReal(PlaceRenderer.Read(t), tmp, s.Down))
-                    + "   // SET pointer UP/DOWN BY float (ISO §2023:14.9.39.4 GR19/GR20)");
-            return;
-        }
-        // DOWN is carried as a FLAG rather than a negated temp: the amount may sit at the carrier's own
-        // boundary, where forming `-tmp` here is the overflow the guard is supposed to catch.
-        w.Line($"Int128 {tmp} = (Int128)({x.Expr});");
+        var amount = x.Dec || x.Real ? x.Node
+            : NumValue.Widened(b, x.Node) ?? throw new InvalidOperationException($"internal: a SET pointer amount of the carrier {EmitTypeText.Format(x.Node.Type)} has no Int128 widening");
+        var by = b.NewLocal(ctx.Names.Next(NameStems.PointerAmount), amount.Type);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        body.Add(b.LocalDecl(by, amount));
         foreach (var t in s.Targets)
-            w.Line(PlaceRenderer.Write(t, RuntimeApi.PtrUpByAmount(PlaceRenderer.Read(t), tmp, $"{x.Scale}", s.Down))
-                + "   // SET pointer UP/DOWN BY (ISO §2023:14.9.39.4 GR19/GR20)");
+        {
+            var current = tree.Places.Read(t);
+            var amountBy = b.Load(b.LocalAt(by));
+            var down = b.Constant(Bool, s.Down);
+            var moved = x.Dec ? b.Call(RuntimeRefs.CobolPtr.UpByAmountDec, null, current, amountBy, down)
+                : x.Real ? b.Call(RuntimeRefs.CobolPtr.UpByAmountReal, null, current, amountBy, down)
+                : b.Call(RuntimeRefs.CobolPtr.UpByAmount, null, current, amountBy, b.Constant(Int, x.Scale), down);
+            body.Add(tree.Places.Write(t, moved));
+        }
+        return body.ToImmutable();
     }
 
-    /// <summary>ALLOCATE (ISO §2023:14.9.3). Form 1: a fresh cell of ⌈expr⌉ characters (GR1 — a fractional request
-    /// rounds UP; GR2 — ≤0 yields NULL, no EC) delivered to RETURNING; INITIALIZED = binary-zero fill (GR6).
-    /// Form 2: the BASED item's implicit pointer takes a cell of its template width (GR3/GR4b), RETURNING
-    /// also set when present (GR4a); the form-2 INITIALIZED effect (GR7) is NOT emitted here — the binder
-    /// lowers it to the spec's own INITIALIZE expansion (a <c>BoundInitialize</c> sequenced after this node),
-    /// so it renders through the ONE INITIALIZE/MOVE path.</summary>
-    public void EmitAllocate(BoundAllocate s)
+    // ── ALLOCATE and FREE ───────────────────────────────────────────────────────────────────────
+
+    /// <summary>ALLOCATE (§2023:14.9.3). Form 1: a fresh cell of ⌈expr⌉ characters (GR1: a fractional request rounds UP; GR2: ≤ 0 yields NULL, no condition) delivered to RETURNING.
+    /// Form 2: the BASED item's implicit pointer takes a cell of its template width (GR3, GR4b), RETURNING also set when present (GR4a), every pointer member of the record seeded with
+    /// the NULL image (GR9: a null pointer's storage image is the zero address, DOC-A.1-216). The form-2 INITIALIZED effect (GR7) is not built here: the binder lowers it to the
+    /// spec's own INITIALIZE expansion, sequenced after this statement. The fill is binary zeros under INITIALIZED (GR6), else the OPTIONS INITIALIZE clause's fill character
+    /// (GR8, GR9; <see cref="InitialStateBackground.AllocateFill"/>).
+    /// <para>GR1's round-UP per lane: the scaled lane's is <see cref="NumericRenderer.AlignRoundedUpNode"/>, the one place §2023:14.9.3.4 GR1 and §2023:14.7.9.3 GR1 (the standard's
+    /// only two "rounded up to the next whole number" clauses) are written; the SDIDI lane stays inside <c>CobolPtr.AllocateDec</c> so a fraction 1E-20 above an integer still rounds
+    /// up and a request past Int128 is GR5's storage-not-available; the native-float lane stays inside <c>CobolPtr.AllocateReal</c>, which fuses the ceiling with GR2 and the
+    /// not-available outcomes (a <c>(long)(double)</c> cast would truncate 2.5 to 2). The size travels as the full Int128: a narrowing would wrap a 20-digit request into a small valid
+    /// allocation.</para></summary>
+    public ImmutableArray<EmitStmt> EmitAllocate(BoundAllocate s)
     {
-        var w = ctx.Writer;
-        // GR6/GR8/GR9: INITIALIZED = binary zeros; else the OPTIONS INITIALIZE clause's specified-fill-
-        // character when written (GR8/GR9 key on the CLAUSE, not on its section list — the allocated storage
-        // belongs to no section; the CONFORMANCE.md GR8 determination); else space (content undefined —
-        // space-filling is the conformant choice).
-        string fill = s.Initialized ? "'\\0'" : OptionsFillCharLiteral();
-        string na = $"__notAvail{ctx.Names.NextPtr()}";
-        w.Line($"bool {na};");
+        var tree = Tree;
+        var b = tree.Builder;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
+        var fill = b.Constant(Char, s.Initialized ? '\0' : _background.AllocateFill());
+        var notAvail = b.NewLocal(ctx.Names.Next(NameStems.NotAvailable), Bool);
+        body.Add(b.LocalDecl(notAvail));
+        EmitExpr Out() => b.AddressOf(b.LocalAt(notAvail), EmitRefKind.Out);
         if (s.Based is { } based)
         {
             if (based.Class?.BasedPointerField is not { } addr || based.Class is not { } cls)
             {
-                // Unreachable from a compiled program: bind-time COBOL1695 rejects it first — the belt stays.
-                w.Line(LoudStmt($"ALLOCATE '{based.CobolName}' — the based item has no pointer bridge "
-                    + $"({based.Class?.RejectReason ?? "unclassified"})"));
-                return;
+                // Unreachable from a compiled program: bind-time COBOL1695 rejects it first.
+                body.Add(EmitText.LoudStmt(b, $"ALLOCATE '{based.CobolName}' — the based item has no pointer bridge ({based.Class?.RejectReason ?? "unclassified"})"));
+                return body.ToImmutable();
             }
-            // GR9: every pointer member of the record starts null, and a null pointer's storage image is the zero
-            // address (DOC-A.1-216), so those runs are seeded with it instead of the fill.
-            w.Line($"{addr} = {RuntimeApi.PtrAllocate($"(global::System.Int128){cls.Width}", fill, na, [.. SlotWindow.TokenImageOffsetsOf(based)])};   // ALLOCATE based-item (ISO §2023:14.9.3.4 GR3/GR4b/GR9)");
-            if (s.Returning is { } ret2)
-                w.Line(PlaceRenderer.Write(ret2, addr) + "   // GR4a — the RETURNING pointer also receives the address");
-            EmitStorageNotAvail(w, na);   // GR5c — data-name-2 and the based address already hold NULL
-            return;
+            var width = b.Convert(b.Constant(Int, cls.Width), new PrimitiveType(Primitive.Int128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32);
+            var nullImages = SlotWindow.TokenImageOffsetsOf(based).ToImmutableArray();
+            var seeds = nullImages.IsEmpty ? b.Default(NullImageSpan) : (EmitExpr)b.SpanInit(Int, [.. nullImages.Select(o => (EmitExpr)b.Constant(Int, o))]);
+            body.Add(b.Commented(b.Do(b.Store(tree.Places.PointerFieldPlace(addr), b.Call(RuntimeRefs.CobolPtr.Allocate, null, width, fill, Out(), seeds))),
+                "ALLOCATE based-item (ISO §2023:14.9.3.4 GR3/GR4b/GR9)"));
+            if (s.Returning is { } returning)
+                body.Add(tree.Places.Write(returning, b.Load(tree.Places.PointerFieldPlace(addr))));   // GR4a: the RETURNING pointer also receives the address
+            body.AddRange(StorageNotAvail(notAvail));   // GR5c: data-name-2 and the based address already hold NULL
+            return body.ToImmutable();
         }
         NumX x = num.LandedAmount(num.Render(s.Chars!, ReceiverContext.None));   // an SDIDI keeps its own exponent: GR1 rounds its FRACTION up, GR5 answers its magnitude
-        // GR1's round-UP per lane. §2023:14.9.3.4 GR1 and §2023:14.7.9.3 GR1 (RETRY n TIMES) are the
-        // standard's ONLY two "rounded up to the next whole number" clauses, so the scaled lane's round-up is
-        // NumericRenderer.AlignRoundedUp — the one place that rule is written — and not a second local ceiling.
-        // The SDIDI lane (every arithmetic expression under a standard mode) stays inside CobolPtr.AllocateDec for the same
-        // reason: the value keeps its own exponent so a fraction 1E-20 above an integer still rounds up, and a request past
-        // Int128 is GR5's storage-not-available, never EC-SIZE-OVERFLOW.
-        // The NATIVE-FLOAT lane stays inside CobolPtr.AllocateReal, which fuses the same ceiling with GR2's
-        // ≤ 0 ⇒ NULL and the storage-not-available outcomes only ALLOCATE defines (a `(long)(double)` cast
-        // would truncate 2.5 → 2, a silently undersized cell). Either way the size travels as the FULL Int128 — a
-        // `(long)` narrowing would wrap a 20-digit request into a small VALID allocation.
-        string alloc = x.Real
-            ? RuntimeApi.PtrAllocateReal($"({x.Expr})", fill, na)
-            : x.Dec
-            ? RuntimeApi.PtrAllocateDec(x.Expr, fill, na)
-            : RuntimeApi.PtrAllocate($"(global::System.Int128)({NumericRenderer.AlignRoundedUp(x)})", fill, na);
-        w.Line(PlaceRenderer.Write(s.Returning!, alloc)
-            + "   // ALLOCATE n CHARACTERS (ISO §2023:14.9.3.4 GR1/GR2/GR5" + (s.Initialized ? "/GR6" : "/GR8") + ")");
-        EmitStorageNotAvail(w, na);
+        var allocated = x.Real ? b.Call(RuntimeRefs.CobolPtr.AllocateReal, null, x.Node, fill, Out())
+            : x.Dec ? b.Call(RuntimeRefs.CobolPtr.AllocateDec, null, x.Node, fill, Out())
+            : b.Call(RuntimeRefs.CobolPtr.Allocate, null, NumValue.Widened(b, NumericRenderer.AlignRoundedUpNode(x))
+                ?? throw new InvalidOperationException("internal: an ALLOCATE size has no Int128 widening"), fill, Out(), b.Default(NullImageSpan));
+        body.Add(tree.Places.Write(s.Returning!, allocated));
+        body.AddRange(StorageNotAvail(notAvail));
+        return body.ToImmutable();
     }
 
-    /// <summary>The GR5c raise: storage not available → the nonfatal EC-STORAGE-NOT-AVAIL reports through
-    /// the checking-gated block (§2023:14.6.13.1.4 — an unchecked nonfatal condition is not raised; the EmitFree
-    /// EC-STORAGE-NOT-ALLOC pattern). GR5a/b need no code here — the runtime already returned NULL into
-    /// every address the statement assigns.</summary>
-    private void EmitStorageNotAvail(CodeWriter w, string na)
+    /// <summary>The <c>ReadOnlySpan&lt;int&gt;</c> of pointer-member positions <c>CobolPtr.Allocate</c> seeds with the NULL image.</summary>
+    private static readonly EmitType NullImageSpan = RuntimeRefs.CobolPtr.Allocate.ParameterTypes[^1];
+
+    /// <summary>The GR5c raise: storage not available, the nonfatal EC-STORAGE-NOT-AVAIL, raised only when its checking is enabled (§2023:14.6.13.1.4: an unchecked nonfatal
+    /// condition is not raised). GR5a and b need nothing here: the runtime already returned NULL into every address the statement assigns.</summary>
+    private ImmutableArray<EmitStmt> StorageNotAvail(Local notAvail)
     {
-        if (ecState.Info?.Enabled.Any(e => e.Ec == "EC-STORAGE-NOT-AVAIL") != true)
-        {
-            w.Line($"_ = {na};   // EC-STORAGE-NOT-AVAIL checking not enabled (§2023:14.6.13.1.4 — not raised; the pointers hold NULL per §2023:14.9.3.4 GR5a/b)");
-            return;
-        }
-        using (w.Block($"if ({na})"))
-        {
-            ec.EmitConditionRaise("EC-STORAGE-NOT-AVAIL", "§2023:14.9.3.4 GR5c — set to exist (nonfatal)");
-        }
+        if (!Checking("EC-STORAGE-NOT-AVAIL")) return [];
+        var b = B;
+        return [b.If(b.Load(b.LocalAt(notAvail)), b.Block(Raise("EC-STORAGE-NOT-AVAIL", "§2023:14.9.3.4 GR5c — set to exist (nonfatal)")))];
     }
 
-    /// <summary>The OPTIONS INITIALIZE clause's fill character as a C# char literal (§2023:14.9.3.4 GR8/GR9).
-    /// <para>⛔ This does not decode the fill itself: a private decode, invisible to every other consumer, with a
-    /// <c>raw[0]</c> fall-through would silently accept a fill literal §2023:11.9.10.3 SR1 forbids and take its first
-    /// character, and a private §2023:11.9.10.4 GR5 map could spell HIGH-VALUES as U+FFFF where the rest of the
-    /// compiler says U+00FF. literal-1's byte is decoded ONCE at bind time, where SR1 gets
-    /// its diagnostic, and the figurative arms resolve through the compiler's single definition — all three
-    /// initial-state arms reading one fact through <see cref="InitialStateBackground"/>.</para></summary>
-    private string OptionsFillCharLiteral() => _background.AllocateFillLiteral();
+    /// <summary>The statements of <see cref="EcEmitter.RaiseCondition"/> for <paramref name="ecName"/>, to stand inside the raise site's own test.</summary>
+    private ImmutableArray<EmitStmt> Raise(string ecName, string why, Func<EmitExpr>? detail = null) => ec.RaiseCondition(ecName, why, detail);
 
-    /// <summary>The shared §2023:14.6.2.3.2 background resolver, held once rather than constructed per ALLOCATE:
-    /// it caches the section-root sets it may need, and an emitter-lifetime field is the same lifetime
-    /// <c>ValueInitializer</c> gives it.</summary>
+    /// <summary>The shared §2023:14.6.2.3.2 background resolver, held once rather than constructed per ALLOCATE: it caches the section-root sets it may need.</summary>
     private readonly InitialStateBackground _background = new(ctx);
 
-    /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> (ISO §2023:14.9.39 Format 9 + §2023:8.4.3.13;
-    /// P10 Step 7): resolve the named OUTERMOST program through the run-unit ProgramTable ONCE, assign the
-    /// result to every target. Not locatable → GR4: the value is the NULL program address and
-    /// EC-PROGRAM-NOT-FOUND is set to exist. The condition is FATAL (Table 13): with checking enabled it is raised
-    /// through <see cref="EcEmitter.EmitConditionRaise"/>, and unless a declarative or WHEN phrase RESUMEs, the run
-    /// unit terminates abnormally (§2023:14.6.13.1.3 5)/7) — the outcome the CALL arm reaches). With
-    /// checking off, §2023:14.6.13.1.3 GR8 leaves continuation to the implementor; this one continues with the NULL
-    /// value.</summary>
-    public void EmitSetEntry(BoundSetEntry s)
+    /// <summary>FREE (§2023:14.9.15.4 GR1, GR2: per operand, left to right): <c>CobolPtr.Free</c> runs the three-way of GR1 and stores the pointer back; the nonfatal
+    /// EC-STORAGE-NOT-ALLOC (GR1c) is raised only when its checking is enabled (§2023:14.6.13.1.4: an unchecked nonfatal condition is not raised), and then the selection runs: a
+    /// nonfatal condition with no handler, RESUME NEXT or a completed declarative continues (§2023:14.6.13.1.4 3), 4)).</summary>
+    public ImmutableArray<EmitStmt> EmitFree(BoundFree s)
     {
-        bool checkNotFound = ecState.Info?.Enabled.Any(e => e.Ec == "EC-PROGRAM-NOT-FOUND") == true;
-        if (SetNodes.TryEntry(ctx, s, checkNotFound, out var nodes)) { foreach (var node in nodes) ctx.Writer.Node(node); return; }
-        var w = ctx.Writer;
-        string nameExpr = s.NameLiteral is { } lit
-            ? EmitText.CsLiteral(lit)
-            : NameImage(s.NamePlace!);   // §2023:8.4.3.13.4 GR1a — the identifier's value names the program
-        int id = ctx.Names.NextPtr();
-        string nf = $"__ppNf{id}";
-        string nm = $"__ppNm{id}";
-        w.Line($"string {nm} = {nameExpr};");   // read once: the lookup and the miss's message name the same content
-        w.Line($"bool {nf};");
-        w.Line($"var __ppE{id} = {RuntimeApi.Access.ProgramRegistryEntryOf}({nm}, out {nf});   // SET … TO ENTRY (ISO §2023:8.4.3.13.4 GR1/GR4)");
-        foreach (var t in s.Targets)
-            w.Line(PlaceRenderer.Write(t, $"__ppE{id}") + "   // SET program-pointer (ISO §2023:14.9.39 Format 9)");
-        if (checkNotFound)
-        {
-            using (w.Block($"if ({nf})"))
-            {
-                // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14).
-                // Fatal (Table 13): unresumed, the run unit terminates abnormally (§2023:14.6.13.1.3 5)/7)) — the same
-                // outcome the CALL arm (ProgramRegistry.EntryOfOperand's throw) reaches.
-                // The miss's message is the one the CALL-argument and operand arms give, reason included.
-                ec.EmitConditionRaise("EC-PROGRAM-NOT-FOUND", "§2023:8.4.3.13.4 GR4 — set to exist",
-                    $"{RuntimeApi.Access.ProgramRegistryAddressNotLocated}({nm}, function: false)");
-            }
-        }
-        else
-            w.Line($"_ = {nf};   // EC-PROGRAM-NOT-FOUND checking not enabled: fatal, so §2023:14.6.13.1.3 8) leaves continuation to the implementor — this one continues with the GR4 NULL value");
-    }
-
-    /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c>
-    /// (ISO §2023:14.9.39.2 Format 8 + §2023:8.4.3.12): resolve the named function through the run-unit
-    /// ProgramTable ONCE (§2023:8.4.3.12.4 GR2 — the externalized function-name), screen it, then assign to every
-    /// receiver. The <see cref="EmitSetEntry"/> program twin, with ONE structural difference — Format 8 carries a
-    /// SECOND screen:
-    /// <list type="number">
-    /// <item>§2023:8.4.3.12.4 GR4 — not locatable: EC-FUNCTION-NOT-FOUND is set to exist and "the value of the
-    /// address-identifier is the predefined address NULL". The value is DEFINED, so the store still happens, and
-    /// the raise is checking-gated; both conditions are FATAL (Table 13), so a checked raise that is not RESUMEd
-    /// terminates the run unit (§2023:14.6.13.1.3 5)/7)).</item>
-    /// <item>§2023:14.9.39.4 GR14 — located but of a different signature: EC-FUNCTION-PTR-INVALID, "no data items are
-    /// changed, and the execution of the SET statement is terminated". ⛔ THE STORE-SKIP IS NOT CHECKING-GATED:
-    /// the standard NAMES the outcome, so it holds whether or not the condition is being checked; only the EC
-    /// RAISE is gated. (The two legs are deliberately opposite, and each follows its own rule's wording.)</item>
-    /// </list></summary>
-    public void EmitSetFunctionAddress(BoundSetFunctionAddress s)
-    {
-        bool checkNotFound = ecState.Info?.Enabled.Any(e => e.Ec == "EC-FUNCTION-NOT-FOUND") == true;
-        bool checkInvalid = ecState.Info?.Enabled.Any(e => e.Ec == "EC-FUNCTION-PTR-INVALID") == true;
-        if (SetNodes.TryFunctionAddress(ctx, s, checkNotFound, checkInvalid, out var nodes)) { foreach (var node in nodes) ctx.Writer.Node(node); return; }
-        var w = ctx.Writer;
-        // §2023:8.4.3.12.4 GR1: a) the CONTENT of identifier-1, resolved at statement time; b) function-prototype-name-1,
-        // whose externalized function-name the binder already resolved to a compile-time constant.
-        string nameExpr = s.NameLiteral is { } name
-            ? CsLiteral(name)
-            : NameImage(s.NamePlace!);
-        int id = ctx.Names.NextPtr();
-        string nf = $"__fpNf{id}";
-        string nm = $"__fpNm{id}";
-        w.Line($"string {nm} = {nameExpr};");   // read once: the lookup and the miss's message name the same content
-        w.Line($"bool {nf};");
-        w.Line($"var __fpA{id} = {RuntimeApi.Access.ProgramRegistryFunctionAddressOf}({nm}, out {nf});   // ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)");
-
-        // GR14's signature screen. ExpectedFormals < 0 means the receivers' prototype has no compile-time
-        // signature (a §2023:12.3.8.4 GR11c external-repository prototype): there is nothing for "the same
-        // signature" to name, so the screen is not emitted rather than run against a guessed arity.
-        bool screenSignature = s.ExpectedFormals >= 0;
-        string bad = $"__fpBad{id}";
-        if (screenSignature)
-            w.Line($"bool {bad} = !{RuntimeApi.Access.ProgramRegistryFunctionSignatureMatches}(__fpA{id}, {s.ExpectedFormals});"
-                + "   // §2023:14.9.39.4 GR14 / §2023:13.18.60.4 GR26");
-
-        void EmitStores()
-        {
-            foreach (var t in s.Targets)
-                w.Line(PlaceRenderer.Write(t, $"__fpA{id}") + "   // SET function-pointer (ISO §2023:14.9.39.4 GR14)");
-        }
-
-        if (screenSignature)
-        {
-            using (w.Block($"if (!{bad})")) EmitStores();
-            if (checkInvalid)
-                using (w.Block("else"))
-                {
-                    // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14).
-                    ec.EmitConditionRaise("EC-FUNCTION-PTR-INVALID", "§2023:14.9.39.4 GR14 — set to exist (fatal)");
-                }
-        }
-        else
-            EmitStores();
-
-        if (checkNotFound)
-        {
-            using (w.Block($"if ({nf})"))
-            {
-                ec.EmitConditionRaise("EC-FUNCTION-NOT-FOUND", "§2023:8.4.3.12.4 GR4 — set to exist (fatal)",
-                    $"{RuntimeApi.Access.ProgramRegistryAddressNotLocated}({nm}, function: true)");
-            }
-        }
-        else
-            w.Line($"_ = {nf};   // EC-FUNCTION-NOT-FOUND checking not enabled: fatal, so §2023:14.6.13.1.3 8) leaves continuation to the implementor — this one continues with the GR4 NULL value");
-    }
-
-    /// <summary>FREE (ISO §2023:14.9.15.4 GR1/GR2 — per operand, left to right): the helper runs the three-way;
-    /// the nonfatal EC-STORAGE-NOT-ALLOC (GR1c) reports through the TurnState-gated status block ONLY when
-    /// its checking is enabled (§2023:14.6.13.1.4 — an unchecked nonfatal condition is not raised).</summary>
-    public void EmitFree(BoundFree s)
-    {
-        var w = ctx.Writer;
-        bool checkNotAlloc = ecState.Info?.Enabled.Any(e => e.Ec == "EC-STORAGE-NOT-ALLOC") == true;
+        var tree = Tree;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
+        bool checkNotAlloc = Checking("EC-STORAGE-NOT-ALLOC");
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var op in s.Operands)
         {
-            string na = $"__notAlloc{ctx.Names.NextPtr()}";
-            w.Line($"bool {na};");
-            w.Line(PlaceRenderer.Write(op, RuntimeApi.PtrFree(PlaceRenderer.Read(op), na)) + "   // FREE (ISO §2023:14.9.15.4 GR1)");
+            var notAlloc = b.NewLocal(ctx.Names.Next(NameStems.NotAllocated), Bool);
+            body.Add(b.LocalDecl(notAlloc));
+            var freed = b.Call(RuntimeRefs.CobolPtr.Free, null, tree.Places.Read(op), b.AddressOf(b.LocalAt(notAlloc), EmitRefKind.Out));
+            body.Add(tree.Places.Write(op, freed));
             if (checkNotAlloc)
-            {
-                using (w.Block($"if ({na})"))
-                {
-                    // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14).
-                    // §2023:14.6.13.1.4 3)/4): the F3 selection runs; a nonfatal condition with no handler (or
-                    // RESUME NEXT / a completed declarative) simply continues (the review finding — the
-                    // status set alone never consulted the declarative model).
-                    ec.EmitConditionRaise("EC-STORAGE-NOT-ALLOC", "§2023:14.9.15.4 GR1c — nonfatal (§2023:14.6.13.1.1)");
-                }
-            }
-            else
-                w.Line($"_ = {na};   // EC-STORAGE-NOT-ALLOC checking not enabled (§2023:14.6.13.1.4 — not raised)");
+                body.Add(b.If(b.Load(b.LocalAt(notAlloc)), b.Block(Raise("EC-STORAGE-NOT-ALLOC", "§2023:14.9.15.4 GR1c — nonfatal (§2023:14.6.13.1.1)"))));
         }
+        return body.ToImmutable();
+    }
+
+    // ── SET Formats 9 and 8: a pointer to a unit located by name ────────────────────────────────
+
+    /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> (§2023:14.9.39 Format 9 with the address-identifier of §2023:8.4.3.13): the named OUTERMOST program is
+    /// located ONCE through <c>ProgramRegistry.EntryOf</c>, its name read once so the lookup and the miss's message name the same content, and the result is stored into each
+    /// receiver in order (§2023:14.9.39.4 GR16). Not locatable is GR4: the value is the NULL program address, which is stored, and EC-PROGRAM-NOT-FOUND is set to exist. The
+    /// condition is FATAL (Table 13): with checking enabled it is raised (<see cref="EcEmitter.RaiseCondition"/>, its detail the miss's reason as the CALL arm gives it), and
+    /// unless a declarative or WHEN phrase RESUMEs the run unit terminates abnormally (§2023:14.6.13.1.3 5), 7)). With checking off §2023:14.6.13.1.3 8) leaves continuation to
+    /// the implementor; this one continues with the NULL value.</summary>
+    public ImmutableArray<EmitStmt> EmitSetEntry(BoundSetEntry s)
+    {
+        var tree = Tree;
+        var b = tree.Builder;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
+        int id = ctx.Names.Ordinal(NameSequence.Pointer);
+        var name = b.NewLocal(NameStems.ProgramPointerName.At(id), Text);
+        var notFound = b.NewLocal(NameStems.ProgramPointerNotFound.At(id), Bool);
+        var located = b.NewLocal(NameStems.ProgramPointerEntry.At(id), RuntimeRefs.Types.ProgramPointer);
+        body.Add(b.LocalDecl(name, UnitName(s.NameLiteral, s.NamePlace)));
+        body.Add(b.LocalDecl(notFound));
+        body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.EntryOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
+            "SET … TO ENTRY (ISO §2023:8.4.3.13.4 GR1/GR4)"));
+        foreach (var t in s.Targets)
+            body.Add(tree.Places.Write(t, b.Load(b.LocalAt(located))));
+        if (Checking("EC-PROGRAM-NOT-FOUND"))
+            body.Add(b.If(b.Load(b.LocalAt(notFound)), b.Block(Raise("EC-PROGRAM-NOT-FOUND", "§2023:8.4.3.13.4 GR4 — set to exist",
+                () => b.Call(RuntimeRefs.ProgramRegistry.AddressNotLocated, null, b.Load(b.LocalAt(name)), b.Constant(Bool, false))))));
+        return body.ToImmutable();
+    }
+
+    /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> (§2023:14.9.39.2 Format 8 with the address-identifier of
+    /// §2023:8.4.3.12): the function is located ONCE through <c>ProgramRegistry.FunctionAddressOf</c> (§2023:8.4.3.12.4 GR1 and GR2, the externalized function-name), screened, and
+    /// stored into each receiver. The <see cref="EmitSetEntry"/> twin, with a SECOND screen:
+    /// <list type="number">
+    /// <item>§2023:8.4.3.12.4 GR4: not locatable, EC-FUNCTION-NOT-FOUND is set to exist and "the value of the address-identifier is the predefined address NULL". The value is
+    /// defined, so the store still happens, and the raise is checking-gated; the condition is FATAL (Table 13).</item>
+    /// <item>§2023:14.9.39.4 GR14: located but of a different signature, EC-FUNCTION-PTR-INVALID, "no data items are changed, and the execution of the SET statement is terminated".
+    /// ⛔ THE STORE-SKIP IS NOT CHECKING-GATED: the standard names the outcome, so it holds whether or not the condition is checked; only the raise is gated. The screen runs only when
+    /// the receivers' prototype has a compile-time signature (<see cref="BoundSetFunctionAddress.ExpectedFormals"/> nonnegative): a §2023:12.3.8.4 GR11c external-repository
+    /// prototype has none for "the same signature" to name.</item>
+    /// </list></summary>
+    public ImmutableArray<EmitStmt> EmitSetFunctionAddress(BoundSetFunctionAddress s)
+    {
+        var tree = Tree;
+        var b = tree.Builder;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
+        int id = ctx.Names.Ordinal(NameSequence.Pointer);
+        var name = b.NewLocal(NameStems.FunctionPointerName.At(id), Text);
+        var notFound = b.NewLocal(NameStems.FunctionPointerNotFound.At(id), Bool);
+        var located = b.NewLocal(NameStems.FunctionPointerAddress.At(id), RuntimeRefs.Types.FunctionPointer);
+        body.Add(b.LocalDecl(name, UnitName(s.NameLiteral, s.NamePlace)));
+        body.Add(b.LocalDecl(notFound));
+        body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.FunctionAddressOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
+            "ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)"));
+        ImmutableArray<EmitStmt> Stores() => [.. s.Targets.Select(t => tree.Places.Write(t, b.Load(b.LocalAt(located))))];
+        if (s.ExpectedFormals >= 0)
+        {
+            var bad = b.NewLocal(NameStems.FunctionPointerBad.At(id), Bool);
+            var matches = b.Call(RuntimeRefs.ProgramRegistry.FunctionSignatureMatches, null, b.Load(b.LocalAt(located)), b.Constant(Int, s.ExpectedFormals));
+            body.Add(b.Commented(b.LocalDecl(bad, b.Unary(UnaryOp.Not, matches)), "§2023:14.9.39.4 GR14 / §2023:13.18.60.4 GR26"));
+            var stores = b.Block(Stores());
+            body.Add(Checking("EC-FUNCTION-PTR-INVALID")
+                ? b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(bad))), stores, b.Block(Raise("EC-FUNCTION-PTR-INVALID", "§2023:14.9.39.4 GR14 — set to exist (fatal)")))
+                : b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(bad))), stores));
+        }
+        else
+            body.AddRange(Stores());
+        if (Checking("EC-FUNCTION-NOT-FOUND"))
+            body.Add(b.If(b.Load(b.LocalAt(notFound)), b.Block(Raise("EC-FUNCTION-NOT-FOUND", "§2023:8.4.3.12.4 GR4 — set to exist (fatal)",
+                () => b.Call(RuntimeRefs.ProgramRegistry.AddressNotLocated, null, b.Load(b.LocalAt(name)), b.Constant(Bool, true))))));
+        return body.ToImmutable();
     }
 }

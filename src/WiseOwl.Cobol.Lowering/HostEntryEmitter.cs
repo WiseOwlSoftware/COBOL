@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
@@ -29,7 +28,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// an EC condition: every activation step stays <c>ProgramTable.CallProgram</c>'s.</para>
 /// <para><b>The signature attributes are the unit's record, transcribed.</b> With <c>--repository-update on</c> the binder wrote
 /// each published unit's record (<see cref="BoundUnit.Record"/>; DESIGN-external-repository §6.2, §9.1), and
-/// <see cref="RepositoryAttributeRenderer"/> transcribes it onto the class, the <c>Call</c> parameters and its return value; a unit
+/// <see cref="RepositoryAttributeNodes"/> transcribes it onto the class, the <c>Call</c> parameters and its return value; a unit
 /// without one carries its identity alone.</para>
 /// <para>⛔ <b>THE DETACHED STORAGE IS IMAGE-STORED FOR A FIXED-POINT FORMAL.</b> ISO §2023:14.2.3 GR9 allocates "a data item with
 /// the same description and the same number of bytes as the formal parameter"; the entry holds a fixed-point one as its
@@ -40,12 +39,12 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 /// <param name="atoms">The module's one §2023:8.5.1.12 atom table (<c>ProgramEmitter._atoms</c>, emitted after the entries): the
 /// shape a variable-length record's area states, so the activated program's formal is laid over it.</param>
-/// <param name="dataEmitterFor">A unit's data-division emitter over the host-entry class named (its numeric profiles are that class's), which states the DESCRIPTION'S fresh cell of a formal
-/// (<see cref="DataEmitter.FreshArea"/>) for a record the host builds an area of.</param>
+/// <param name="dataEmitterFor">A unit's data-division emitter over the host-entry class named, whose tree names the numeric profiles given as that class's fields
+/// (<see cref="TreeEmission.OfHostEntry"/>), which states the DESCRIPTION'S fresh cell of a formal (<see cref="DataEmitter.FreshArea"/>) for a record the host builds an area of.</param>
 /// <param name="editionYear">The ISO edition the compilation targets, which names the condition a function's locate miss raises
 /// (<see cref="Editions.ExceptionNameRule.NameInEdition"/>).</param>
 internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable atoms,
-    Func<DataBindResult, string, DataEmitter> dataEmitterFor, int editionYear)
+    Func<DataBindResult, string, IReadOnlyList<DataItem>, DataEmitter> dataEmitterFor, int editionYear)
 {
     /// <summary>Emit the host-entry class of every unit the compilation publishes (<paramref name="entryUnits"/>,
     /// <see cref="BoundCompilation.EntryUnits"/>: DESIGN-external-repository §7.2), each named by the one allocator in the module
@@ -119,8 +118,9 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (type.Kind is HostTypeKind.Group && PublishedRecordEmitter.HoldsSlots(description) && PublishedRecordEmitter.HoldsComponents(description))
             {
                 seed = $"__hs{n}";
-                seeds.Add((seed, dataEmitterFor(unit.Data, className).FreshArea(description, description.ByteWidth, firstOrdinal: 0)));
-                foreach (var leaf in DataItem.DescendantsOf(description).Where(d => d.IsElementary && d.Pic is { Category: PicCategory.Numeric }))
+                var profiled = DataItem.DescendantsOf(description).Where(d => d.IsElementary && d.Pic is { Category: PicCategory.Numeric }).ToList();
+                seeds.Add((seed, dataEmitterFor(unit.Data, className, profiled).FreshArea(description, description.ByteWidth, firstOrdinal: 0)));
+                foreach (var leaf in profiled)
                     if (seedProfiles.Add(leaf.ProfileName))
                         profiles.Add((leaf.ProfileName, NumProfileTree.Of(leaf.Pic!, signEncoding)));
             }
@@ -255,7 +255,10 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
         /// <summary>A value into a target of <paramref name="target"/>'s type: wrapped in its <see cref="Nullable{T}"/> for an OPTIONAL formal of a value type.</summary>
         private EmitExpr Into(EmitType target, EmitExpr value) =>
-            ReferenceEquals(target, value.Type) || EmitTypeText.Same(target, value.Type) ? value : b.New(new CtorRef(target, [value.Type]), value);
+            ReferenceEquals(target, value.Type) || EmitTypeText.Same(target, value.Type) ? value
+            : target is GenericInstance { Definition: var definition, Args: [var inner] } && EmitTypeText.Same(definition, RuntimeRefs.Types.Nullable_1) && EmitTypeText.Same(inner, value.Type)
+                ? b.New(RuntimeRefs.Nullable_1.New.On(inner), value)
+                : throw new InvalidOperationException($"internal: a host entry's {EmitTypeText.Format(value.Type)} value has no conversion to its target {EmitTypeText.Format(target)}");
 
         /// <summary>Whether an OPTIONAL formal's argument was omitted: its variable is null (of a value type, <c>!HasValue</c> on the parameter's own storage; rule B9).
         /// The text's <c>x is null</c> made Roslyn copy the <c>ref</c> parameter's <c>Nullable&lt;T&gt;</c> to a temporary before reading <c>HasValue</c>; the call reads it
@@ -316,7 +319,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             // 2. One CobolArg per formal over that storage, as a CALL site that checks EC-PROGRAM-ARG-MISMATCH renders it.
             EmitExpr args = formals.Count == 0 ? b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.CobolArg]), null)
                 : b.ArrayInit(RuntimeRefs.Types.CobolArg, [.. formals.Select(Arg)]);
-            EmitExpr ret = returning is null ? b.Constant(NullableArg, null) : b.New(new CtorRef(NullableArg, [RuntimeRefs.Types.CobolArg]), ArgOver(returning, CobolPassMode.Reference));
+            EmitExpr ret = returning is null ? b.Constant(NullableArg, null) : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.CobolArg), ArgOver(returning, CobolPassMode.Reference));
             bool decodes = formals.Any(f => !f.ByValue) || returning is not null;
             if (decodes) body.Add(b.LocalDecl(_bad, b.Constant(RuntimeRefs.Types.FormatException, null)));
             // 3. The one activation boundary — the outermost one (callerPath null), with the activating half of GR3 d) on.
@@ -385,7 +388,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.Pointer or HostTypeKind.ObjectReference or HostTypeKind.MessageTag =>
                     NewCell(f.Host, Value()),
                 HostTypeKind.Text when d.IsAnyLength =>
-                    NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandVariable, null, Value(), I(RuntimeApi.UnstatedBoundaryLength), Flag(pic.Category is PicCategory.Boolean), S(f.Name), member)),
+                    NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandVariable, null, Value(), I(CobolArg.Unstated), Flag(pic.Category is PicCategory.Boolean), S(f.Name), member)),
                 HostTypeKind.Text when d.IsDynamicLength =>
                     NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandVariable, null, Value(), I(d.DynMaxSize), Flag(pic.Category is PicCategory.Boolean), S(f.Name), member)),
                 HostTypeKind.Text =>
@@ -400,7 +403,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             f.Seed is null ? [] : [b.Load(b.FieldAt(null, new FieldRef(classType, f.Seed, CellFactoryType, true)))];
 
         /// <summary>A group's record image (<paramref name="image"/>, one character per byte) as the CALL lane's TEXT crossing
-        /// of a group of <paramref name="group"/>'s description carries it (<c>CallEmitter.CallStringRead</c>): the image
+        /// of a group of <paramref name="group"/>'s description carries it (<c>CallArgumentNodes.BoundaryImage</c>): the image
         /// itself, except that a bit or national group crosses as the elementary item it is treated as (ISO §2023:14.8.2.1's NOTE) — its boolean or national character positions.</summary>
         private EmitExpr GroupCrossing(DataItem group, EmitExpr image) =>
             !group.IsAsIfElementary ? image
@@ -457,7 +460,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         /// <summary><c>new CobolArg(mode, carrier, num, …, Area: area)</c>, every argument stated (the C# printer leaves out the trailing ones at their defaults).</summary>
         private EmitExpr NewArg(CobolPassMode mode, EmitExpr carrier, EmitExpr num, EmitExpr? area) =>
             b.New(RuntimeRefs.CobolArg.New, b.Constant(RuntimeRefs.Types.CobolPassMode, (int)mode), carrier, num, b.Constant(new ArrayType(RuntimeRefs.Types.GroupAtom), null),
-                I(RuntimeApi.UnstatedBoundaryLength), b.Constant(RuntimeRefs.Types.ActivationDescription, null), area ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
+                I(CobolArg.Unstated), b.Constant(RuntimeRefs.Types.ActivationDescription, null), area ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
                 b.Constant(NullableOf(RuntimeRefs.Types.MoveSending), null));
 
         /// <summary>⛔ THE ARGUMENT OVER THE DETACHED STORAGE, stating what a CALL site that checks EC-PROGRAM-ARG-MISMATCH
@@ -489,7 +492,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                     : at;
             }
             var built = NewArg(mode, b.Convert(carrier, RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference),
-                f.Profile is { } p ? b.New(new CtorRef(NullableProfile, [RuntimeRefs.Types.NumProfile]), b.Load(ProfileAt(p))) : b.Constant(NullableProfile, null), area);
+                f.Profile is { } p ? b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.NumProfile), b.Load(ProfileAt(p))) : b.Constant(NullableProfile, null), area);
             return CallEmitter.Described(b, built, StorageLength(f), f.Activation is { } d ? ActivationDescriptionTree.Of(d) : null);
         }
 

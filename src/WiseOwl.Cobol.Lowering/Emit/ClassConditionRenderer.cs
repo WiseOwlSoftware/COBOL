@@ -5,11 +5,13 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// Renders the class condition (ISO §2023:8.8.4.4): the standard class tests over an item's storage, the floating-point
+/// Builds the class condition as emit-tree nodes (ISO §2023:8.8.4.4): the standard class tests over an item's storage, the floating-point
 /// class tests, FARTHEST-FROM-ZERO / NEAREST-TO-ZERO and IN ARITHMETIC RANGE, and their computed forms over an
 /// arithmetic operand. One of the two parts <see cref="ConditionRenderer"/> composes (DESIGN-architecture-review §8.3);
 /// the visitor dispatch stays there.
@@ -26,10 +28,8 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// §2023:8.8.4.4.4 GR3 n)1 predicate, which §2023:14.6.13.2 GR2's checked sending read also calls, because the standard
     /// defines rule 2's test BY REFERENCE to this one ("would evaluate to false in a numeric class condition").
     /// Writing that rule twice is how the two answers drift, so it is written once.</para>
-    /// <para>THE RAW WINDOW IS THE POINT, and it is what the previous form could not reach: <c>arg</c> is
-    /// <c>OperandText.AsString</c>, which for a NON-ZONED window DECODES the bytes and re-renders them as a
-    /// DISPLAY image — so <c>IsNumeric(arg)</c> was asking whether a reformatted image is all digits, which it
-    /// always is. A packed window with a non-decimal nibble, and a binary window whose value exceeds its
+    /// <para>THE RAW WINDOW IS THE POINT: the operand's character image, which for a NON-ZONED window DECODES the bytes and
+    /// re-renders them as a DISPLAY image, is all digits whatever the bytes hold, so the class test reads the window itself. A packed window with a non-decimal nibble, and a binary window whose value exceeds its
     /// PICTURE's range, were both reported NUMERIC; GR3 n)1.c asks instead for "a valid representation for the
     /// usage" and "the numeric value is within the range of values implied by the PICTURE clause", and only the
     /// undecoded bytes can answer either. The ZONED case is unchanged in behaviour: there the window IS its text,
@@ -43,8 +43,11 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// image "123M" is NOT numeric. Excluding the ref-mod shape from the WINDOWED arm only and
     /// then asking the ITEM's picture would send the slice into the typed-field fold (<c>true</c>) or, over a
     /// StoreAsImage base, a sign-admitting n) 1. test — both answers about the item, not the operand.</para></summary>
-    internal string RenderClass(BoundClassCondition c)
+    private static ConditionNodes K => ConditionNodes.Shared;
+
+    internal EmitExpr Node(BoundClassCondition c)
     {
+        using var scope = K.B.Family(EmitFamily.Conditions);
         // §2023:8.8.4.4.4 GR3n.1 versus n) 2. is a question about the OPERAND's category: a
         // reference-modified slice answers alphanumeric / national here (§2023:8.4.3.3.4 GR6c), whatever its base
         // item is, and a bit / national group answers its as-if category (§2023:13.18.29.4 GR1b/GR2 b), never numeric.
@@ -56,13 +59,13 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         // `FUNCTION NUMVAL("1.5") IS NUMERIC` applied n) 2.'s all-digits test to the text "1.5" and answered FALSE.
         bool numericCategory = ConditionRenderer.StringCategoryOf(c.Operand) is PicCategory.Numeric;
         if (numericCategory && c.Operand is BoundComputedOperand or BoundNumericLiteral { FunctionValue: true })
-            return RenderComputedNumericClass(c.Operand, c.ClassKind, c.Negated);
+            return ComputedNumericClass(c.Operand, c.ClassKind, c.Negated);
         var fld = c.Operand as BoundFieldOperand;
         // Total over the operand kinds: a numeric-category operand is a data item or a computed one (above). No
         // other shape reaches identifier-1 with that category, and one that ever did is loud here, never a null
         // dereference in the arms below.
         if (numericCategory && fld is null)
-            return EmitText.LoudValue("bool", $"numeric class condition over a '{c.Operand.GetType().Name}' operand");
+            return Loud($"numeric class condition over a '{c.Operand.GetType().Name}' operand");
         // A numeric OPERAND is a whole numeric data item. Its storage is either the native long/Int128, which can
         // only hold a valid value (the fold to true below), or a CHARACTER WINDOW (a REDEFINES view, a whole-
         // group-aliased StoreAsImage leaf), which is tested at run time by the ONE n) 1. predicate over the raw
@@ -78,31 +81,33 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         // §2023:14.6.13.2 dash-1 of rules 1, 2 AND 3: a sending item referenced in a CLASS condition is EXEMPT from
         // every one of them — the class test inspects the content precisely in order to CATEGORIZE it, so raising
         // on the very content it was asked to report would leave it unable to answer.
-        string arg = OperandText.AsString(c.Operand, num, sending: SendingRef.ClassCondition);
-        string numericTest = numericCategory
+        var k = K;
+        EmitExpr arg = new OperandCharacters(num).AsString(c.Operand, sending: SendingRef.ClassCondition);
+        bool folds = numericCategory && !IsStandardFloat(fld!) && !windowedNumeric;
+        EmitExpr numericTest = numericCategory
             // §2023:8.8.4.4.4 GR3n.1.b — "If the usage … is any standard floating-point usage, the condition is true
             // only if the content … represents a finite numeric value": a FLOAT-BINARY-64 holding
             // an infinity or a NaN is NOT numeric, so the typed-field fold below would answer it wrongly.
-            ? IsStandardFloat(fld!) ? FloatTest(fld!, WiseOwl.Cobol.Runtime.FloatClassTest.Finite)
+            ? IsStandardFloat(fld!) ? FloatTest(fld!, FloatClassTest.Finite)
             : windowedNumeric
-                ? RuntimeApi.NumIsNumericImage(PlaceRenderer.Read(fld!.Place), fld.Place.Item.ProfileName)
-                : "true"
+                ? k.NumericImage(num.PlaceValue(fld!.Place), ctx.RequiredTree("a class condition").Places.Profile(fld.Place.Item))
+                : k.Flag(true)
             // §2023:8.8.4.4.4 GR3n.2) — a NON-numeric-category operand (alphanumeric / edited / national, a ref-mod
             // slice included) is numeric iff its content "consists entirely of the characters 0, 1, 2, 3, …, 9",
             // with no operational sign admitted.
-            : RuntimeApi.ClassIsNumeric(arg);
+            : k.ClassIsNumeric(arg);
         // ALPHABETIC / -UPPER / -LOWER under a CHARACTER CLASSIFICATION (ISO §2023:8.8.4.4.4 GR3 b1/c1/d1 — the classification
         // locale's LC_CTYPE, resolved at the module's activation into __CLASSIFY); without one the
         // coded-character-set rule (b2/c2/d2 — the closed Latin set) stands, exactly as before.
         // WHICH of the two classifications (§2023:12.3.6.4 GR5 a)–e) alphanumeric, f)–j) national) is asked of the
         // ONE selector GR7 a)'s consumer, UPPER-CASE / LOWER-CASE, also calls — never a local test.
-        string classify = ctx.Data.Configuration.Classification is not null ? ObjectComputerEmit.ClassificationArg(c.Operand) : "";
-        string test = c.ClassKind switch
+        EmitExpr? classify = ctx.Data.Configuration.Classification is not null ? ObjectComputerEmit.Classification(K.B, ctx.RequiredTree("a class condition"), c.Operand) : null;
+        EmitExpr test = c.ClassKind switch
         {
             'N' => numericTest,
-            'A' => RuntimeApi.ClassIsAlphabetic(arg, classify),
-            'U' => RuntimeApi.ClassIsAlphabeticUpper(arg, classify),
-            'L' => RuntimeApi.ClassIsAlphabeticLower(arg, classify),
+            'A' => k.ClassIsAlphabetic('A', arg, classify),
+            'U' => k.ClassIsAlphabetic('U', arg, classify),
+            'L' => k.ClassIsAlphabetic('L', arg, classify),
             // §2023:8.8.4.4.4 GR3e — "If BOOLEAN is specified, the condition is true if the content of the data
             // item referenced by identifier-1 consists entirely of the boolean values '0' and '1'." No
             // classification argument: LC_CTYPE governs the three ALPHABETIC forms (GR3 b1/c1/d1) and names no
@@ -110,21 +115,21 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
             // locale's letters. CobolClass.IsBoolean is that scan, with §2023:8.8.4.4.4 GR1's zero-length FALSE on
             // it — the same predicate §2023:14.6.13.2 GR1 reads through HasNonBooleanPosition, which is why the
             // two do not share an answer at zero length.
-            'B' => RuntimeApi.ClassIsBoolean(arg),
+            'B' => k.ClassIsBoolean(arg),
             // §2023:8.8.4.4.4 GR3 h)–k) — the four IEEE special-value tests, over a standard floating-point operand
             // (SR7 has screened every other usage out at bind). Decided on the carrier's raw bits (CobolFloatClass).
-            ClassConditionModel.FloatInfinity => FloatTest(fld!, WiseOwl.Cobol.Runtime.FloatClassTest.Infinity),
-            ClassConditionModel.FloatNotANumber => FloatTest(fld!, WiseOwl.Cobol.Runtime.FloatClassTest.NotANumber),
-            ClassConditionModel.FloatNotANumberQuiet => FloatTest(fld!, WiseOwl.Cobol.Runtime.FloatClassTest.QuietNaN),
+            ClassConditionModel.FloatInfinity => FloatTest(fld!, FloatClassTest.Infinity),
+            ClassConditionModel.FloatNotANumber => FloatTest(fld!, FloatClassTest.NotANumber),
+            ClassConditionModel.FloatNotANumberQuiet => FloatTest(fld!, FloatClassTest.QuietNaN),
             ClassConditionModel.FloatNotANumberSignaling =>
-                FloatTest(fld!, WiseOwl.Cobol.Runtime.FloatClassTest.SignalingNaN),
+                FloatTest(fld!, FloatClassTest.SignalingNaN),
             // §2023:8.8.4.4.4 GR3 g) / m) / l) — the three numeric-content tests over a numeric-category operand (SR6).
             ClassConditionModel.FarthestFromZero or ClassConditionModel.NearestToZero =>
-                RenderExtremeClass(fld!, c.ClassKind is ClassConditionModel.FarthestFromZero, numericTest),
-            ClassConditionModel.InArithmeticRange => RenderInArithmeticRange(fld!, numericTest),
-            _ => EmitText.LoudValue("bool", "class condition"),
+                ExtremeClass(fld!, c.ClassKind is ClassConditionModel.FarthestFromZero, numericTest, folds),
+            ClassConditionModel.InArithmeticRange => InArithmeticRange(fld!, numericTest),
+            _ => Loud("class condition"),
         };
-        return c.Negated ? $"!({test})" : $"({test})";
+        return k.Negated(test, c.Negated);
     }
 
     /// <summary>Is the operand described with a STANDARD floating-point usage (§2023:3.166 / §2023:3.167 — the
@@ -135,10 +140,12 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// <summary>One floating-point class question over the operand's OWN carrier: its typed <c>float</c>/<c>double</c>
     /// field, or — for a float stored as its IEEE window (a REDEFINES view, a whole-group-aliased leaf) — the
     /// window's raw bits. Never a decoded or widened value (see <c>CobolFloatClass</c>).</summary>
-    private static string FloatTest(BoundFieldOperand f, WiseOwl.Cobol.Runtime.FloatClassTest test) =>
+    private EmitExpr FloatTest(BoundFieldOperand f, FloatClassTest test) =>
         f.Place is RedefViewPlace || f.Place.Item.StoreAsImage
-            ? RuntimeApi.FloatClassImage(PlaceRenderer.Read(f.Place), f.Place.Item.ProfileName, test)
-            : RuntimeApi.FloatClass(PlaceRenderer.Read(f.Place), test);
+            ? K.FloatClassImage(num.PlaceValue(f.Place), ctx.RequiredTree("a class condition").Places.Profile(f.Place.Item), test)
+            : K.FloatClass(num.PlaceValue(f.Place), test);
+
+    private static EmitExpr Loud(string feature) => K.Loud(new PrimitiveType(Primitive.Boolean), feature);
 
     /// <summary>ISO §2023:8.8.4.4.4 GR3g FARTHEST-FROM-ZERO — "the numeric value farthest from zero that may be
     /// contained in that data item, whether that value is positive or negative" — and m) NEAREST-TO-ZERO, "the
@@ -160,22 +167,22 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// (§2023:8.8.4.2.4), so a scaled, P-scaled or binary-capacity item needs no arithmetic of its own here — and it
     /// is guarded by the operand's own NUMERIC test, because a windowed item holding non-numeric bytes has no numeric
     /// content to be an extreme.</para></summary>
-    private string RenderExtremeClass(BoundFieldOperand f, bool farthest, string numericTest)
+    private EmitExpr ExtremeClass(BoundFieldOperand f, bool farthest, EmitExpr numericTest, bool folds)
     {
         var pic = f.Place.Item.OperandPic!;
         if (pic.IsFloat)
-            return FloatTest(f, farthest ? WiseOwl.Cobol.Runtime.FloatClassTest.FarthestFromZero
-                                              : WiseOwl.Cobol.Runtime.FloatClassTest.NearestToZero);
+            return FloatTest(f, farthest ? FloatClassTest.FarthestFromZero
+                                              : FloatClassTest.NearestToZero);
         if (AlgebraicRanges.Of(pic) is not { } range)
-            return EmitText.LoudValue("bool", $"{(farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO")} over a description with no numeric capacity");
+            return Loud($"{(farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO")} over a description with no numeric capacity");
         // The negative extreme exists only where the description can hold a sign (AlgebraicRange.FarthestNegative
         // null otherwise) — and it is NOT always the mirror of the positive one (a two's-complement container).
         string?[] values = farthest
             ? [range.Farthest, range.FarthestNegative]
             : [range.Nearest, range.FarthestNegative is null ? null : "-" + range.Nearest];
-        string equal = string.Join(" || ", values.OfType<string>().Select(v =>
-            cond.RenderRelational(new BoundRelational(f, RelationalOperator.Equal, new BoundNumericLiteral(v)))));
-        return numericTest == "true" ? $"({equal})" : $"({numericTest} && ({equal}))";
+        EmitExpr equal = K.B.Chain(LogicalOp.OrElse, [.. values.OfType<string>().Select(v =>
+            cond.RelationalNode(new BoundRelational(f, RelationalOperator.Equal, new BoundNumericLiteral(v))))]);
+        return folds ? equal : K.B.Logical(LogicalOp.AndAlso, numericTest, equal);
     }
 
     /// <summary>ISO §2023:8.8.4.4.4 GR3l IN-ARITHMETIC-RANGE — "the numeric content of the data item referenced by
@@ -192,18 +199,18 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// intermediate's — which is the same measurement SetContentBinder.ClampToArithmeticRange records. A description
     /// that ever escapes it is rendered LOUD here rather than guessed at, so the day a wider carrier lands this arm
     /// says so instead of answering.</para></summary>
-    private string RenderInArithmeticRange(BoundFieldOperand f, string numericTest)
+    private EmitExpr InArithmeticRange(BoundFieldOperand f, EmitExpr numericTest)
     {
         var pic = f.Place.Item.OperandPic!;
         if (AlgebraicRanges.Of(pic) is not { } range)
-            return EmitText.LoudValue("bool", "IN-ARITHMETIC-RANGE over a description with no numeric capacity");
+            return Loud("IN-ARITHMETIC-RANGE over a description with no numeric capacity");
         var (modeFarthest, modeNearest) = ArithmeticModes.IntermediateExtremes(ctx.CurrentOptions.Arithmetic);
         bool contained = AlgebraicRanges.CompareMagnitude(range.Farthest, modeFarthest) <= 0
             && (range.FarthestNegative is null || AlgebraicRanges.CompareMagnitude(range.FarthestNegative, modeFarthest) <= 0)
             && (range.Nearest is null || AlgebraicRanges.CompareMagnitude(range.Nearest, modeNearest) >= 0);
         if (!contained)
-            return EmitText.LoudValue("bool", "IN-ARITHMETIC-RANGE over a description wider than the intermediate data item");
-        return pic.IsFloat ? FloatTest(f, WiseOwl.Cobol.Runtime.FloatClassTest.Finite) : numericTest;
+            return Loud("IN-ARITHMETIC-RANGE over a description wider than the intermediate data item");
+        return pic.IsFloat ? FloatTest(f, FloatClassTest.Finite) : numericTest;
     }
 
     /// <summary>The numeric class conditions over a COMPUTED category-numeric operand — a LINAGE-COUNTER,
@@ -217,7 +224,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// <c>CobolFloatClass</c>, as a float data item is: NUMERIC is §2023:8.8.4.4.4 GR3n) 1.'s "valid representation" (a
     /// finite value), FARTHEST-FROM-ZERO / NEAREST-TO-ZERO are binary64's extremes, and IN-ARITHMETIC-RANGE is
     /// finiteness because binary64's range lies inside every mode's intermediate (the containment
-    /// <see cref="RenderInArithmeticRange"/> states for a float item).</item>
+    /// <see cref="InArithmeticRange"/> states for a float item).</item>
     /// <item>Every other value is lifted EXACTLY into the decimal form (<c>NumericRenderer.DecOperand</c>) and asked
     /// there: NUMERIC is GR3 n) 1. c. — true, the content being a value its carrier holds; g) / m) compare it with
     /// the extremes of the data item the operand references (<see cref="AlgebraicRanges.OfCounterRegister"/> /
@@ -227,43 +234,44 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// </list>
     /// The other alternatives cannot reach here: §2023:8.8.4.4.3 SR3–SR5 and SR7 refuse a numeric operand for each of
     /// them at bind (<see cref="ClassConditionModel"/>), and an arm that is reached anyway is loud.</summary>
-    private string RenderComputedNumericClass(BoundOperand op, char kind, bool negated)
+    private EmitExpr ComputedNumericClass(BoundOperand op, char kind, bool negated)
     {
         // §2023:14.6.13.2 dash-1 of rules 1–3: a class condition's operand is exempt from the checked sending reads.
         NumX v = num.AsNum(op, ReceiverContext.None, SendingRef.ClassCondition);
-        string test;
+        var k = K;
+        EmitExpr test;
         if (v.Real)
         {
-            string carrier = NumericRenderer.Real(v);
+            EmitExpr carrier = NumericRenderer.RealOf(v);
             test = kind switch
             {
                 ClassConditionModel.Numeric or ClassConditionModel.InArithmeticRange =>
-                    RuntimeApi.FloatClass(carrier, WiseOwl.Cobol.Runtime.FloatClassTest.Finite),
+                    k.FloatClass(carrier, FloatClassTest.Finite),
                 ClassConditionModel.FarthestFromZero =>
-                    RuntimeApi.FloatClass(carrier, WiseOwl.Cobol.Runtime.FloatClassTest.FarthestFromZero),
+                    k.FloatClass(carrier, FloatClassTest.FarthestFromZero),
                 ClassConditionModel.NearestToZero =>
-                    RuntimeApi.FloatClass(carrier, WiseOwl.Cobol.Runtime.FloatClassTest.NearestToZero),
-                _ => EmitText.LoudValue("bool", $"class condition '{kind}' over a computed numeric operand"),
+                    k.FloatClass(carrier, FloatClassTest.NearestToZero),
+                _ => Loud($"class condition '{kind}' over a computed numeric operand"),
             };
         }
         else
         {
-            string dec = num.DecOperand(v);
+            EmitExpr dec = num.DecOperandNode(v);
             test = kind switch
             {
-                ClassConditionModel.Numeric => RuntimeApi.ValueClassIsNumeric(dec),
+                ClassConditionModel.Numeric => k.ValueIsNumeric(dec),
                 ClassConditionModel.FarthestFromZero or ClassConditionModel.NearestToZero =>
                     ComputedExtremeTest(op, v, dec, kind is ClassConditionModel.FarthestFromZero),
                 ClassConditionModel.InArithmeticRange => ComputedInArithmeticRangeTest(dec),
-                _ => EmitText.LoudValue("bool", $"class condition '{kind}' over a computed numeric operand"),
+                _ => Loud($"class condition '{kind}' over a computed numeric operand"),
             };
         }
-        return negated ? $"!({test})" : $"({test})";
+        return k.Negated(test, negated);
     }
 
     /// <summary>§2023:8.8.4.4.4 GR3 g) / m) over a computed operand's decimal value — its extremes read from the data item
-    /// the operand references (the either-direction reading <see cref="RenderExtremeClass"/> documents).</summary>
-    private string ComputedExtremeTest(BoundOperand op, NumX v, string dec, bool farthest)
+    /// the operand references (the either-direction reading <see cref="ExtremeClass"/> documents).</summary>
+    private EmitExpr ComputedExtremeTest(BoundOperand op, NumX v, EmitExpr dec, bool farthest)
     {
         // A function-identifier folded at bind time (BoundNumericLiteral { FunctionValue: true }) is the same function value.
         AlgebraicRange? described = (op as BoundComputedOperand) is { } computed && AlgebraicRanges.OfCounterRegister(computed.Expr) is { } register ? register
@@ -272,24 +280,24 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
                 ? AlgebraicRanges.OfFunctionReturnedValue(IntrinsicResultType.IsIntegerOperand(op), v.Dec)
                 : null;
         if (described is not { } range || range.Nearest is null)
-            return EmitText.LoudValue("bool", $"{(farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO")} over a computed operand with no described capacity");
+            return Loud($"{(farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO")} over a computed operand with no described capacity");
         string positive = farthest ? range.Farthest : range.Nearest;
         string? negative = range.FarthestNegative is null ? null : farthest ? range.FarthestNegative : "-" + range.Nearest;
-        return RuntimeApi.ValueClassIsExtreme(dec, DecLiteral(positive), negative is null ? null : DecLiteral(negative));
+        return K.ValueIsExtreme(dec, DecLiteral(positive), negative is null ? null : DecLiteral(negative));
     }
 
     /// <summary>§2023:8.8.4.4.4 GR3l over a computed operand's decimal value, against the mode's intermediate.</summary>
-    private string ComputedInArithmeticRangeTest(string dec)
+    private EmitExpr ComputedInArithmeticRangeTest(EmitExpr dec)
     {
         var (farthest, nearest) = ArithmeticModes.IntermediateExtremes(ctx.CurrentOptions.Arithmetic);
-        return RuntimeApi.ValueClassIsInArithmeticRange(dec, DecLiteral(farthest), DecLiteral(nearest));
+        return K.ValueIsInArithmeticRange(dec, DecLiteral(farthest), DecLiteral(nearest));
     }
 
     /// <summary>An exact decimal-literal TEXT (the forms <see cref="AlgebraicRanges"/> and
     /// <see cref="ArithmeticModes.IntermediateExtremes"/> produce) as a decimal-form constant — every one of them
     /// has at most 34 significant digits, so the lift is exact.</summary>
-    private string DecLiteral(string text) =>
+    private EmitExpr DecLiteral(string text) =>
         NumericLiteral.TryParseExact(text, out var sig, out int exp10)
-            ? RuntimeApi.DecFromParsedLiteral(sig, exp10, num.IntermediateMode)
-            : EmitText.LoudValue("CobolDec", $"decimal constant '{text}'");
+            ? NumNodes.Shared.DecFromParsedLiteral(sig, exp10, num.IntermediateModeNode)
+            : K.Loud(RuntimeRefs.Types.CobolDec, $"decimal constant '{text}'");
 }

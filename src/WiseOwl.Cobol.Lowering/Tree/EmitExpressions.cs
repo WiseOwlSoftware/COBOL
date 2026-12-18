@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>A storage location at .NET level. It is used only through <see cref="Load"/>, <see cref="Store"/> or <see cref="AddressOf"/>, so a chain of struct
-/// fields is explicit (the IL printer emits <c>ldflda … ldfld</c>, the C# printer <c>a.b.c</c>). A property is never a place: its access is a <see cref="Call"/>.</summary>
+/// fields is explicit (the IL emitter emits <c>ldflda … ldfld</c>, the C# printer <c>a.b.c</c>). A property is never a place: its access is a <see cref="Call"/>.</summary>
 [EmitNode]
 public abstract record EmitPlace : EmitNode
 {
@@ -20,7 +20,7 @@ public sealed record LocalPlace(Local Local) : EmitPlace
     public override EmitType Type => Local.Type;
 }
 
-/// <summary>The enclosing method's parameter at <paramref name="Index"/> (counted from 0, <c>this</c> not counted), declared <paramref name="Name"/>: the IL printer reads the index,
+/// <summary>The enclosing method's parameter at <paramref name="Index"/> (counted from 0, <c>this</c> not counted), declared <paramref name="Name"/>: the IL emitter reads the index,
 /// the C# printer the name, and the checker holds both to the method's <see cref="ParameterDecl"/> (kb/Work PB6893).</summary>
 public sealed record ParamPlace(int Index, string Name, EmitType ParameterType) : EmitPlace
 {
@@ -58,7 +58,7 @@ public sealed record DerefPlace(EmitExpr ByRef) : EmitPlace
 
 /// <summary>The variable that holds the value of <paramref name="Value"/> where an access needs its address (kb/Work PB6907): an instance member of a struct that is a call's
 /// value, such as the indexer of the <c>ReadOnlySpan&lt;byte&gt;</c> a property returns, is called on the address of a temporary the value is stored into. C# makes that
-/// temporary and names it nowhere (<c>__SegOf[__pc]</c>), and the IL printer declares one (<c>stloc</c>, <c>ldloca</c>). It is read only through an <c>in</c>
+/// temporary and names it nowhere (<c>__SegOf[__pc]</c>), and the IL emitter declares one (<c>stloc</c>, <c>ldloca</c>). It is read only through an <c>in</c>
 /// <see cref="AddressOf"/>, a receiver that is not written: rule B14 refuses a load of it, a store to it and any other address of it.</summary>
 public sealed record ValuePlace(EmitExpr Value) : EmitPlace
 {
@@ -108,6 +108,12 @@ public sealed record AddressOf(EmitPlace Place, EmitRefKind Kind) : EmitExpr
 {
     /// <inheritdoc/>
     public override EmitType Type => new ByRefType(Place.Type, Kind);
+
+    /// <summary>True when the address is an OUT VARIABLE DECLARATION, C#'s <c>out var x</c>: the argument declares the local it names (<see cref="EmitBuilder.OutDeclaration"/>),
+    /// whose scope is the enclosing statement's (ECMA-334 §7.7.1: a <see cref="While"/>'s condition and body, else the enclosing block). Only an <c>out</c> address of a local
+    /// declares. A while whose condition declares its loop variable is the loop C# lowers with the test at the top (the variable is the loop's own), which a local declared
+    /// before the loop does not reproduce.</summary>
+    public bool Declares { get; init; }
 }
 
 /// <summary>An assignment: stores the value and is itself the value stored, so it may serve as an assignment expression.</summary>
@@ -121,6 +127,11 @@ public sealed record Store(EmitPlace Place, EmitExpr Value) : EmitExpr
 /// struct receiver is an <see cref="AddressOf"/>. The receiver is null for a static method.</summary>
 public sealed record Call(MethodTarget Target, EmitExpr? Receiver, ImmutableArray<EmitExpr> Args) : EmitExpr
 {
+    /// <summary>⛔ A BASE CALL (C# <c>base.M(…)</c>; CLI <c>call</c>, never <c>callvirt</c>; kb/Work PB7251 wave D): the method a base class of the enclosing type declares, run on
+    /// <c>this</c> exactly as declared and never dispatched to an override (the OO universal dispatch's <c>base.__CobolInvoke</c>, §2023:9.3.6 step 4, and a SUPER call the derivation
+    /// reaches, §2023:8.4.3.8.4 GR3). Its receiver is <c>this</c>, and its method an instance method of a proper base class of the type (rule B17).</summary>
+    public bool IsBaseCall { get; init; }
+
     /// <inheritdoc/>
     public override EmitType Type => EmitTypeText.Substitute(Target.Definition.ReturnType, EmitTypeText.ArgumentsOf(Target.Definition.DeclaringType), Target.TypeArguments);
 }
@@ -208,6 +219,9 @@ public enum ConversionKind
     Unbox,
     /// <summary>A reference to another reference type of its hierarchy.</summary>
     Reference,
+    /// <summary>A reference to another reference type of its hierarchy, or null when the object is no instance of it (C# <c>x as T</c>; the CLI's <c>isinst</c>,
+    /// ECMA-335 III.4.6). Never implicit: it is the conversion that cannot fail.</summary>
+    TryReference,
 }
 
 /// <summary>An explicit conversion; the lowering inserts every one, from one fixed table. <paramref name="Implicit"/> is semantic: it is the conversion C# applies with
@@ -306,8 +320,10 @@ public enum LogicalOp
     OrElse,
 }
 
-/// <summary>A short-circuit logical operator on two <c>bool</c>s.</summary>
-public sealed record Logical(LogicalOp Op, EmitExpr Left, EmitExpr Right) : EmitExpr
+/// <summary>A short-circuit logical operator over two or more <c>bool</c>s, evaluated left to right until one decides: <c>a || b || c</c>. One node holds a whole chain of
+/// one operator (<see cref="EmitBuilder.Logical(LogicalOp, EmitExpr, EmitExpr)"/> flattens a chain as it builds it), so a condition of many terms (a condition-name of
+/// hundreds of values, ISO §2023:8.8.4.1.4) is a flat list and never a tree as deep as it has terms, which every walk of the tree would recurse through.</summary>
+public sealed record Logical(LogicalOp Op, ImmutableArray<EmitExpr> Operands) : EmitExpr
 {
     /// <inheritdoc/>
     public override EmitType Type => new PrimitiveType(Primitive.Boolean);
@@ -367,7 +383,7 @@ public sealed record AsType(EmitExpr Operand, EmitType Target) : EmitExpr
     public override EmitType Type => Target;
 }
 
-/// <summary>"Concatenate these strings, in order." The IL printer chooses the <c>string.Concat</c> overload.</summary>
+/// <summary>"Concatenate these strings, in order." The IL emitter chooses the <c>string.Concat</c> overload.</summary>
 public sealed record StringConcat(ImmutableArray<EmitExpr> Parts) : EmitExpr
 {
     /// <inheritdoc/>
@@ -457,16 +473,3 @@ public sealed record MethodGroup(MethodRef Method, EmitType DelegateType, EmitEx
     public override EmitType Type => DelegateType;
 }
 
-/// <summary>
-/// ⛔ THE MIGRATION HATCH, expression form (kb/Work PB6838 decision 7): the text an unconverted emitter wrote as an expression, recorded as the exact
-/// <see cref="CodeWriter"/> operations it made, with the type its caller declared for it. The C# printer replays it; the IL printer has no arm for it, and admission
-/// (<c>Admission.Decide</c>) guarantees it is never reached. Analyzer WOCA0006 refuses one in a Converted family's members.
-/// </summary>
-/// <param name="Recording">The operations, in the order they were made.</param>
-/// <param name="Site">The emitter member that recorded it, <c>file#member</c>.</param>
-/// <param name="DeclaredType">The expression's type, as the caller declared it.</param>
-public sealed record UnconvertedExpr(ImmutableArray<RecordedOperation> Recording, string Site, EmitType DeclaredType) : EmitExpr
-{
-    /// <inheritdoc/>
-    public override EmitType Type => DeclaredType;
-}

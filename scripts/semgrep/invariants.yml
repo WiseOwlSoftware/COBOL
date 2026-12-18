@@ -200,7 +200,7 @@ rules:
     severity: ERROR
     message: >-
       kb/Work PB1033 - a COBOL integer value (up to 31 digits, through the integer landing NumericRenderer.Align)
-      is narrowed to a host int or long through RuntimeApi.HostInt32 / HostInt64 (the runtime's saturating
+      is narrowed to a host int or long through NumNodes.HostInt32 / HostInt64 (the runtime's saturating
       CobolNum.Position32 / Position), never a C# cast: a cast WRAPS, so GO TO ... DEPENDING ON 4294967297 went to
       procedure-name-1 (ISO 14.9.17.4 GR2 transfers nowhere) and a ref-mod start of 4294967297 read position 1
       (8.4.3.3.4 GR5 c raises EC-BOUND-REF-MOD).

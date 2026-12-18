@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -71,44 +72,49 @@ internal static class PlaceIdentification
     /// block, and no store nests another, so one name serves every statement.</summary>
     internal const string SendingValueLocal = "__sending";
 
-    /// <summary>⛔ AN IDENTIFICATION POINT RENDERED (<see cref="BoundIdentify"/>; ISO §2023:14.6.4 GR7): each fragment the binder identified is
-    /// evaluated into its statement local, in the step's (source) order, before the statement it precedes reads or stores anything; an
-    /// <see cref="BoundIdentify.Again"/> step assigns the locals its statement-start step declared. The binder decided
-    /// what is identified and which local reads it; this only spells each declaration, and the statement emitter writes the lines.</summary>
-    public static IEnumerable<string> Declarations(BoundIdentify step)
+    /// <summary>⛔ AN IDENTIFICATION POINT AS NODES: each fragment of <paramref name="step"/> is a <see cref="LocalDecl"/> of <paramref name="family"/> holding the position or
+    /// the root's storage <see cref="PlaceTree"/> builds, and its local is declared to the place tree, so a place that names it (the debugging family's stores, which identify a
+    /// receiver again into it: <see cref="IdentifyingLocal"/>) builds as nodes. An identification again assigns the local its statement-start step declared (§2023:14.6.4 GR7).
+    /// A fragment the place tree cannot build is refused (<see cref="UnbuiltPlaceException"/>). Returns the step's statements.</summary>
+    public static ImmutableArray<EmitStmt> Declare(EmitContext ctx, EmitFamily family, BoundIdentify step)
     {
+        var tree = ctx.RequiredTree("an identification point");
+        var b = tree.Builder;
+        using var scope = b.Family(family);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var fragment in step.Fragments)
         {
-            // Exactly one of Value and Cell is set (IdentifiedFragment), so a fragment with no position is a cell.
-            string value = fragment.Value is { } position ? PositionRenderer.Render(position) : PlaceRenderer.RootStorage(fragment.Cell!);
-            yield return $"{(step.Again ? "" : "var ")}{LocalNames.Of(fragment.Local)} = {value};";
+            var value = fragment.Value is { } position ? tree.Places.PositionOf(position) : tree.Places.RootStorage(fragment.Cell!);
+            if (step.Again)
+            {
+                if (!tree.Places.TryLocal(fragment.Local, out var declared))
+                    throw new InvalidOperationException($"an identification again of {fragment.Local}, which its statement-start step did not declare");
+                body.Add(b.Do(b.Store(b.LocalAt(declared), value)));
+                continue;
+            }
+            var local = b.NewLocal(LocalNames.Of(fragment.Local), value.Type);
+            body.Add(b.LocalDecl(local, value));
+            tree.Places.Declare(fragment.Local, local);
         }
+        return body.ToImmutable();
     }
 
-    /// <summary>⛔ AN IDENTIFICATION POINT RENDERED, EACH FRAGMENT A NODE WHERE IT BUILDS: <paramref name="step"/>'s declarations as the statement emitter's
-    /// text would spell them, except that when the unit lowers a tree and <see cref="PlaceTree"/> builds the fragment, the declaration is a <see cref="LocalDecl"/> of
-    /// <paramref name="family"/> and the local is declared to <see cref="PlaceTree"/>, so a place that names it (the debugging family's stores, which identify a
-    /// receiver again into it: <see cref="IdentifyingLocal"/>) builds as nodes; any other fragment is the text declaration under the same name, and a place that names
-    /// it keeps its text, which <paramref name="writeText"/> (the caller's own line writer) records.</summary>
-    public static void Declare(EmitContext ctx, EmitFamily family, BoundIdentify step, Action<string> writeText)
+    /// <summary>⛔ THE SCOPE OF A CLOSURE ENVIRONMENT'S CAPTURED IDENTIFICATION: a statement whose accessors read its identified storage from inside lambdas (a CALL's BY REFERENCE
+    /// carriers, ISO §2023:14.9.4.4 GR3a and §2023:14.2.3 GR8) declares its identification as ordinary locals (<see cref="Declare"/>), and the frame hands the statements <paramref name="body"/> returns to
+    /// <see cref="Closures.Convert(EmitBuilder, ImmutableArray{EmitStmt})"/>, which makes each local a lambda reads a captured variable of one environment over them. A statement that
+    /// wraps a capturing statement and reads the same identified places after it (the after-statement fires of a debugging section, which read the triggering CALL's identified
+    /// operand, X3.23-1985 USE FOR DEBUGGING GR5 d and §1985:IV.4.3.8) opens the frame first, around both, and the inner statement joins it. When no lambda reads a local, the
+    /// statements stand as they were lowered.</summary>
+    public static Lowered InCaptureFrame(EmitContext ctx, TreeEmission tree, Func<Lowered> body)
     {
-        foreach (var fragment in step.Fragments)
-        {
-            string name = LocalNames.Of(fragment.Local);
-            if (ctx.Tree is { } tree)
-            {
-                var b = tree.Builder;
-                using var scope = b.Family(family);
-                if (PlaceTree.TryBuild(() => fragment.Value is { } position ? tree.Places.PositionOf(position) : tree.Places.RootStorage(fragment.Cell!), out var value))
-                {
-                    var local = b.NewLocal(name, value.Type);
-                    ctx.Writer.Node(b.LocalDecl(local, value));
-                    tree.Places.Declare(fragment.Local, local);
-                    continue;
-                }
-            }
-            string text = fragment.Value is { } at ? PositionRenderer.Render(at) : PlaceRenderer.RootStorage(fragment.Cell!);
-            writeText($"var {name} = {text};");
-        }
+        if (tree.Places.CaptureFrameOpen) return body();
+        var b = tree.Builder;
+        Lowered inner;
+        tree.Places.CaptureFrameOpen = true;
+        try { inner = body(); }
+        finally { tree.Places.CaptureFrameOpen = false; }
+        // the environment stands in the statement's own scope, as the text declared the locals there: each identification local has the binder's name of its own in the
+        // element (LocalNames.Of), so no name declared after the statement reuses one of its variables, and no block of its own is needed (Closures.NeedsBlock)
+        return inner with { Statements = Closures.Convert(b, inner.Statements) };
     }
 }

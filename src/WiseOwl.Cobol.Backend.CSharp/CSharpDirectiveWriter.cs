@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
 /// The C# printer's DIRECTIVE HALF (kb/Work PB6839): an indentation-aware writer of readable C# source text that adds the line directives
-/// of DESIGN-listing.md section 6.9. The lowering's emitters write through <c>CodeWriter</c>, which records their calls;
-/// <see cref="CSharpPrinter"/> replays the recording into this writer, which alone knows what a line is (it reads each with Roslyn's parser) and
+/// of DESIGN-listing.md section 6.9. <see cref="CSharpPrinter"/> prints the emit tree into this writer, which alone knows what a line is (it reads each with Roslyn's parser) and
 /// where a statement's sequence point lies. The generated <c>.cs</c> is directly inspectable — a deliberate design choice (the output is
 /// meant to read like hand-written .NET).
 /// </summary>
@@ -107,8 +106,8 @@ internal sealed class CSharpDirectiveWriter
             // the span, whose end is inclusive (C# 10's span form). The statement's first sequence point spans the statement; a later
             // one (resumed after a nested statement) spans its verb.
             var span = mapping.Span;
-            var (endLine, endColumn) = mapping.Written ? (span.Line, span.VerbEndColumn) : (Math.Max(span.EndLine, span.Line), span.EndColumn);
-            endColumn = endLine == span.Line ? Math.Max(endColumn - 1, span.Column) : Math.Max(endColumn - 1, 1);
+            var (endLine, endColumn) = mapping.Written ? span.ResumedPointEnd : span.PointEnd;
+            endColumn--;   // the directive's end is inclusive
             if ((closing is { } brace ? new LinePoint(brace.Start, brace.End, null) : PointOf(text)) is { } at)
             {
                 int directive = _sb.Length;
@@ -381,7 +380,7 @@ internal sealed class CSharpDirectiveWriter
     /// by reference, is never kept on the stack. So the store is kept when the local is read and used in one of those places; otherwise
     /// the writer cannot tell, and says no. A local no line reads (a flag only ever assigned) is settled without a parse
     /// (<see cref="LexicalLine.MayBeRead"/>).
-    /// <c>CodeWriterTests</c> holds this to Roslyn's own PDB.</summary>
+    /// <c>CSharpDirectiveWriterTests</c> holds this to Roslyn's own PDB.</summary>
     internal static bool Kept(string text, List<string> locals) =>
         LexicalLine.MayBeRead(text, locals) && KeptByParse(text, locals);
 

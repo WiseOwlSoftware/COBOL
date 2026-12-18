@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>What a read of a windowed numeric leaf is FOR, the one intent <see cref="NumericRenderer.WindowedNum"/> takes:
+/// <summary>What a read of a windowed numeric leaf is FOR, the one intent <see cref="NumericRenderer.WindowedNode"/> takes:
 /// it decides only the carrier a FLOAT window decodes onto. <see cref="Arithmetic"/> widens to binary64,
 /// because arithmetic evaluates there (D16). <see cref="Content"/> keeps the item's own carrier, <c>float</c> for binary32,
 /// for a copy of the content or its text: an ISO/IEC 60559 widening quiets a signaling NaN, and a transfer

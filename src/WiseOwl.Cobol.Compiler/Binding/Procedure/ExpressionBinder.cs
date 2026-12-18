@@ -1100,7 +1100,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // not be specified as a receiving operand" — is a rule about EVERY receiving operand in the language,
         // not about SET, which is the one statement that had an arm for it. The name RESOLVES now (the resolver
         // knows §2023:8.4.3.6's predefined object reference), so without this screen a receiver would fall through to
-        // a place whose PlaceRenderer.Write is an internal-error backstop; before it resolved, the reference drew
+        // a place whose PlaceTree.Write is an internal-error backstop; before it resolved, the reference drew
         // "'EXCEPTION-OBJECT' is not defined — Check the spelling, or declare the item" beside "'EXCEPTION-OBJECT'
         // is a reserved word … and cannot be used as a user-defined word": two diagnostics that contradict each
         // other, and neither of them the rule the program broke.

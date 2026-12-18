@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// <b>"fatal, checking enabled, not resumed ⇒ abnormal run-unit termination" is decided in ONE
 /// place.</b> ISO §2023:14.6.13.1.3 GR5 (a declarative that completes normally) and 7) (no handler) both end the run unit;
-/// only RESUME continues. An emitted raise site that rendered the selector (<c>EcDispatchExpr</c>) and the
+/// only RESUME continues. An emitted raise site that rendered the selector (<c>EcDispatchNode</c>) and the
 /// RESUME landing itself would be separately responsible for the fatal default after it; a SET … ADDRESS OF
 /// PROGRAM / FUNCTION site that forgot it would CONTINUE the run unit after a failed SET while the CALL arm of the same
 /// condition terminated it. The selection renders only through <c>EcEmitter.EmitSelection</c>, and a

@@ -29,9 +29,9 @@ legal source, is debt, recorded as a `kind: decision` note.
 
 - `python scripts/spec/drift_rules.py <path> …` lists the drift tests that govern a file and prints their rules; the
   gate runs them.
-- The emit idiom (`docs/rearchitecture/DESIGN-emit-tree.md` section 9): a Converted or Lowered emit family (listed in
-  `src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt`) builds nodes with `EmitBuilder`; a `CodeWriter` or
-  `CSharpRecorder` call there fails the build with WOCA0006. An Unconverted family is edited as text.
+- The emit idiom (`docs/rearchitecture/DESIGN-emit-tree.md`): a lowering builds emit-tree nodes with `EmitBuilder` and
+  returns its statements as `ImmutableArray<EmitStmt>` (§4; WOCA0009 fails the build when returned statements are
+  dropped). There is no text path: the C# printer prints the tree as source, and the IL emitter translates the same tree to IL.
 - Every bug is a pattern: the other arms of the dispatch, found by grep, are fixed in the same change.
 - A defect that needs a redesign becomes a `kb/Work` note with its repro and code site.
 - Diagnostic codes: `session_probe.py` prints the next free one; codes live in `DiagnosticCatalog`

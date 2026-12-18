@@ -82,9 +82,11 @@ assemblies with clean layering:**
    DAG is asserted at startup, producing an immutable `BoundCompilation` over a pure `Model/` folder where storage
    representation is one computed `StorageForm` discriminator (killing the 7-site mutable `StoreAsImage`) and name
    lookup is one scope-aware `SymbolTable`; a source-generated exhaustive visitor over the sealed bound tree makes a
-   missing arm a COMPILE error; CodeGen decomposes into `ProgramEmitter` + per-verb emitters + renderers over an
-   immutable `EmitContext`, with a structural (non-string) `Place` rendered by a Roslyn-side `PlaceRenderer` behind an
-   **`CodeGenBackend`** seam and a typed `RuntimeApi` façade. **The binder is edition-AGNOSTIC** (zero `Check` calls save the UDF exception; the complete remainder is the DESIGN-version-conformance-pipeline §1.1 ledger);
+   missing arm a COMPILE error; the lowering (`WiseOwl.Cobol.Lowering`) decomposes into `ProgramEmitter` + per-verb
+   emitters + renderers over an immutable `EmitContext` and builds one emit tree (`DESIGN-emit-tree.md`), which the C#
+   printer prints as source and the IL emitter translates to an IL module, behind the **`CodeGenBackend`** seam; a
+   structural (non-string) `Place` is built as nodes by `PlaceTree`, and every runtime member is named through the
+   generated `RuntimeRefs` catalogue. **The binder is edition-AGNOSTIC** (zero `Check` calls save the UDF exception; the complete remainder is the DESIGN-version-conformance-pipeline §1.1 ledger);
    edition conformance is ONE `VersionConformancePass` over the bound tree, and **bind and emit are SEPARATE phases the
    driver gates** so codegen never runs on an errored tree (`DESIGN-version-conformance-pipeline.md`). Pipeline:
    `parse → bind (edition-agnostic) → VersionConformancePass → emit-if-clean → backend`.
@@ -267,15 +269,15 @@ Gaps surfaced by the re-run survey/critique units and the dual-backend track, fo
 Six survey/critique units + the dual-backend track were re-run after schema failures in the main workflow. Their
 verdict: **the 16-phase plan is sound and its diagnoses match the code almost line-for-line** — the refinements below
 are corrections/extensions, not missing pillars. Each refinement applies to the phase it is tagged with (detail +
-file:line in the cited `SURVEY-*.md` / `CRITIQUE-*.md` ROADMAP GAP CHECK sections).
+file:line in the cited `SURVEY-*.md` ROADMAP GAP CHECK sections).
 
 - **R1 — Backend-neutrality is broader than `Place`** *(→ PHASE-05/06/07, PHASE-16).* The C#-leak reaches into
   `BoundTree.cs` itself (bound *statement* nodes carry C# path/identifier strings: `BoundSearch.IndexField/DependCount/
   DynTable`, `BoundSetCapacity.TablePath`, `CapacityRegisterPlace.TablePath`, `BoundIndexRef.IndexField`)
   and into the whole **program skeleton** (PC dispatcher, `ICobolProgram` ABI, USE/`__IoCheck`,
   GLOBAL bridges, entry wrapper, file registration) — none covered by the original P07. Fold in the exact PHASE-05/06/07
-  additions + the program-skeleton neutralization checklist in `DESIGN-backend-abstraction.md`; make `RuntimeApi` a
-  neutral `RuntimeMembers` op-vocabulary, not a Roslyn-only façade. *(SURVEY-codegen-emitter.md, DESIGN-backend-abstraction.md)*
+  additions + the program-skeleton neutralization checklist in `DESIGN-backend-abstraction.md`; the runtime is named
+  through one generated catalogue for every back end (`RuntimeRefs` in the lowering, `RuntimeMembers` in `Backend.Cil`). *(DESIGN-backend-abstraction.md)*
 - **R2 — Frontend diagnostics stay stringly-typed** *(→ PHASE-02, PHASE-04).* PHASE-02's diagnostic registry is scoped
   to the compiler side; the frontend preprocessor emits the `07xx/08xx/09xx` band as bare string literals with no
   descriptor (`TurnDirectiveProcessor`/`ReferenceFormatProcessor`/`CopyProcessor`), so the "one diagnostic model" exit
@@ -286,8 +288,7 @@ file:line in the cited `SURVEY-*.md` / `CRITIQUE-*.md` ROADMAP GAP CHECK section
   "Pow10+clock," leaving `CobolIntrinsics._random`, `CobolSort.Files`, `ExternalSwitches.States`, and
   `CobolTable.Scratch<T>.Slot` (a `ref`-returning process-global generic static) as un-homed run-unit state — so the
   "ONE owner of run-unit state" exit criterion is NOT actually met and concurrent/repeat in-process run units collide
-  on RANDOM/SORT/switches. Home ALL of them on `RunUnit`. *(SURVEY-runtime-io-control.md,
-  SURVEY-runtime-value.md)*
+  on RANDOM/SORT/switches. Home ALL of them on `RunUnit`. *(SURVEY-runtime-io-control.md)*
 - **R4 — Data-model: the OO cross-unit `StorageForm` harmonization is the real risk** *(→ PHASE-05).* The `StorageForm`
   bet is validated (COMP-3 is the same `long` as DISPLAY; the ~5 concurrent numeric representations the
   pre-rearchitecture engine reconciled only by mutating a public `StoreAsImage` flag are now one computed `StorageForm`). But the OO override-
@@ -303,13 +304,12 @@ file:line in the cited `SURVEY-*.md` / `CRITIQUE-*.md` ROADMAP GAP CHECK section
   P9 removes it; (b) the settable `DataBinder.OoClasses` handshake is a write channel not in the
   Step-5 sealing list; (c) `WholeGroupReferenced` needs a named `UsageCollectionPass` owner, not the resolver's
   incidental mid-resolve writes; (d) `ProcedureBindPass`/`StorageFormPass` must be *required* in the manifest (no "or
-  leave a TODO" escape) so the whole-group→storage-form ordering watermark actually holds. *(CRITIQUE-encapsulation.md)*
+  leave a TODO" escape) so the whole-group→storage-form ordering watermark actually holds.
 - **R6 — Doc-drift + G8 flip under-scopes direct compile-time runtime calls** *(→ PHASE-08, PHASE-15).* `CobolNum`'s
   class doc wrongly describes a native-`long` engine with an "Int128 escape hatch" that does not exist (computation is
   Int128-uniform; `long` is storage-only) — correct it and name the `CobolNum.Store` funnel as the unifying invariant.
   The G8 namespace flip is scoped to emitted `using`s, but the compiler makes **direct** compile-time calls into the
-  runtime (`CobolEdit.Format`/`MaskScale` for constant-VALUE folding) that the `RuntimeApi` façade must also cover.
-  *(SURVEY-runtime-value.md)*
+  runtime (`CobolEdit.Format`/`MaskScale` for constant-VALUE folding) that the flip must also cover.
 
 ### Improvement registry (I1–I4)
 
@@ -384,7 +384,7 @@ already-derivable coverage; none change the pipeline.
   DESIGN-*.md` (10) · the subsystem `*_DESIGN.md` corpus.
 - **Records (unchanged):** `PHASE-11-scout-notes.md` (durable spec-to-code traceability) · `docs/CONFORMANCE.md` (the §2023:4.2.16 record) ·
   `docs/VERSION_CHANGE_REFERENCE.md` + `docs/DIAGNOSTICS.md` (generated).
-- **Frozen analyses:** SURVEY-*/CRITIQUE-*/EVAL-* are pre-rearchitecture analyses (cited by §7 and the
+- **Frozen analyses:** SURVEY-*/EVAL-* are pre-rearchitecture analyses (cited by §7 and the
   review ledger); delete at the P15 doc sweep.
 
 
@@ -634,8 +634,8 @@ interaction statements). Cuts 1, 2 and 2.5 are decoupled from v1.0; v1.0 keeps C
    the P8 delegating facades (`ProgramRegistry`/`ExceptionState`/`ExternalStore`/`CobolModule`/
    `ExternalSwitches`/`CobolFile`/`AcceptSource` statics) exist only as the pre-G8 byte-stability scaffold and are
    DELETED at Cut 3; emitted code reaches the instances through the run-unit driver's ONE captured
-   `RunUnit` local (capture-once — never a per-statement `AsyncLocal` read on hot paths), routed via the
-   `RuntimeApi` façade so the retirement + namespace flip is one emitted-surface change.
+   `RunUnit` local (capture-once — never a per-statement `AsyncLocal` read on hot paths), each reference a generated
+   `RuntimeRefs` member, so the retirement is one emitted-surface change.
 4. **Runtime namespace flipped:** `RootNamespace` is `WiseOwl.Cobol.Runtime`; a representative program compiles, its `.g.cs` shows the
    new `using`, and it runs with the same output as before the flip. Met by the product rename.
 
@@ -652,7 +652,8 @@ answer in the current compiler).
 
 **What the rest of the phase fixes:**
 1. **The static runtime façades** (the P8 delegating statics) are the byte-stability scaffold of the runtime namespace and are deleted at Cut 3
-   (exit criterion 3). The `RuntimeApi` façade owns the emitted `using`s, so the namespace is a one-file emitted change.
+   (exit criterion 3). The emitted `using`s are the module's `ModuleDecl.Imports`, built from `CsNames.ImportedNamespaces`, so
+   the namespace is a one-place emitted change.
 2. **No published conformance documentation.** ISO §2023:4.2.16 *requires* an implementation to document its
    implementor-defined (§2023:4.2.5 / A.1), processor-dependent (§2023:4.2.6 / A.3), optional (§2023:4.2.7 / A.4), nonstandard
    (§2023:4.2.10), archaic (§2023:4.2.12 / F.1) and obsolete (§2023:4.2.13 / F.2) elements and its non-COBOL / cross-implementation
@@ -670,8 +671,9 @@ answer in the current compiler).
 
 **Cut 3 and the documentation set:**
 - `src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj`: `RootNamespace` → `WiseOwl.Cobol.Runtime`.
-- The `RuntimeApi` façade (`src/WiseOwl.Cobol.Backend.CSharp/.../RuntimeApi.cs`): the ONE place the emitted `using`
-  namespace(s) is produced. Every runtime member reference in generated code follows.
+- `CsNames.ImportedNamespaces` (`src/WiseOwl.Cobol.Compiler/Binding/Model/CsNames.cs`): the ONE place the emitted `using`
+  namespace(s) is produced, held in `ModuleDecl.Imports`. Every runtime member reference in generated code is a generated
+  `RuntimeRefs` member and follows.
 - `docs/CONFORMANCE.md` — the complete ISO §2023:4.2.16 conformance / user-documentation set.
 
 Invariants upheld: typed-native data only; four-editions-in-one; JSON/XML absent.
@@ -719,10 +721,10 @@ have no second front-end consumer and the SUBSCRIPT machinery can leave the gram
 
 #### CUT 3 — Runtime namespace flip
 The runtime's root namespace equals its assembly, `WiseOwl.Cobol.Runtime`, and the generated program's `using` names it through the one
-`RuntimeApi` façade (the product rename, `scripts/rename_retired_names.py`, made every project, assembly and namespace `WiseOwl.Cobol.*` in one
+list of imported namespaces, `CsNames.ImportedNamespaces` (the product rename, `scripts/rename_retired_names.py`, made every project, assembly and namespace `WiseOwl.Cobol.*` in one
 change). What remains of the cut is exit criterion 3, the static runtime façades' deletion. A namespace rename cannot change program
-output; the only permitted difference is the emitted `.g.cs` `using` line. A stray runtime reference that bypasses `RuntimeApi` is routed
-through the façade, never hand-flipped in the emitter.
+output; the only permitted difference is the emitted `.g.cs` `using` line. No lowering spells a runtime reference as text: each is a
+generated `RuntimeRefs` member, so none can be missed by the flip.
 
 #### Conformance documentation
 - [ ] **Author `docs/CONFORMANCE.md` (the §2023:4.2.16 set).** See §7 for the required section map, sourcing, and
@@ -853,19 +855,18 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
 - The backend-contract test's **assertion 3** (`DESIGN-backend-abstraction.md §6`) round-trips a DISPLAY-only
   `BoundCompilation` through Roslyn AND `DisplayBackend`, asserting byte-identical stdout.
 
-**Production CIL backend (Milestones 1–6 — Mono.Cecil, isolated assembly)**
-- assembly `src/WiseOwl.Cobol.Backend.Cil/` (refs `WiseOwl.Cobol.Compiler`, `WiseOwl.Cobol.Runtime`, `Mono.Cecil`) — the ONLY
-  place the Cecil dependency lives (`DESIGN-backend-abstraction.md §3.2`).
-- `CilBackend.cs` — `CilBackend : CodeGenBackend`; drives `CilProgramEmitter` per unit; writes the PE + portable PDB
-  + `.runtimeconfig.json`.
-- `CilProgramEmitter.cs` — one program/class/interface unit → its `TypeDefinition` + the `__Dispatch` method + entry
-  wrapper (the same shape the Roslyn `ProgramEmitter`/`DispatchEmitter` emit, in IL).
-- `CilStatementEmitter : IBoundStatementVisitor<CilFlow>`, `CilExpressionEmitter : IBoundExprVisitor<CilVal>`,
-  `CilConditionEmitter : IBoundConditionVisitor<CilBranch>`, `CilBoolEmitter`, `CilPlaceLower` (structural `Place` →
-  ldfld/stfld/ldelema/call), `CilDispatcher` (the PC `while(true)switch` lowered to a branch table),
-  `CilRuntimeApi` (Cecil `MethodReference`s over the shared `RuntimeMembers`).
-- The visitor implementations INHERIT exhaustiveness from the source-generated interfaces (P7 Step 6) — a new bound
-  node is a compile error in the CIL backend too.
+**Production CIL back ends (Milestones 1–6 — two writers under one IL emitter)** (`DESIGN-backend-abstraction.md §3`)
+- assembly `src/WiseOwl.Cobol.Backend.Cil/` (refs `WiseOwl.Cobol.Compiler` and `WiseOwl.Cobol.Lowering`; no writer
+  library): the IL data model and the writer seam (`Model/`), the generated runtime catalogue `RuntimeMembers` and its
+  importer `ReferenceImporter` (`Catalog/`), the IL emitter (`Backend.Cil/Emission/`: `IlEmitter`, whose `Emit` translates
+  the `EmitModule` the lowering builds to an `IlModule`, and `IlBodyEmitter`, which lowers each body's structured control
+  to branches and exception regions), and `CilBackend : TreePrinterBackend`, which admits the tree (`Admission`), has it
+  emitted and writes the PE + portable PDB + `.runtimeconfig.json`.
+- `src/WiseOwl.Cobol.Backend.Cil.Srm/` (`SrmWriter`, `SrmBackend`) and `src/WiseOwl.Cobol.Backend.Cil.Cecil/`
+  (`CecilWriter`, `CecilBackend`, the ONLY place the Cecil dependency lives): each writes the finished `IlModule` as an
+  assembly.
+- No CIL back end reads a bound statement: every code-generation decision is the lowering's, in the one emit tree
+  the C# printer prints as source (`DESIGN-emit-tree.md`).
 
 **Wiring & tests**
 - `Cli/Program.cs`: the `--backend {csharp|srm|cecil}` option (and `WISEOWL_COBOL_BACKEND`), which arrives with
@@ -929,14 +930,14 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
 - **Why:** stands up the isolated Cecil assembly (default path stays Cecil-free, `DESIGN-backend-abstraction.md §3.2`)
   and the PE/PDB writer.
 
-##### Step 1.2 — `CilRuntimeApi` over the shared `RuntimeMembers`; `CilPlaceLower` (read); DISPLAY
+##### Step 1.2 — the runtime catalogue import; DISPLAY
 
-- **Files:** create `CilRuntimeApi.cs`, `CilPlaceLower.cs`, `CilStatementEmitter.cs` (partial — DISPLAY + STOP),
-  `CilExpressionEmitter.cs` (partial — field/literal read).
-- **Change:** `CilRuntimeApi` imports `MethodReference`s from `RuntimeMembers` (`DESIGN-backend-abstraction.md §2.3`).
-  `CilPlaceLower.Read(Place)` lowers a `MemberPlace` `AccessPath` to `ldsfld`/`ldfld`/`ldelem` (the SENDING side).
-  `CilStatementEmitter` implements `Visit(BoundDisplay)`/`Visit(BoundStop)` → `Console.Write*` + the runtime image
-  calls (`CobolNum.FormatDisplay` via `CilRuntimeApi`). Names are the allocated CLR names the model carries (`CsNames.Allocate`, §2.4).
+- **Files:** `Backend.Cil/Catalog/` (`RuntimeMembers`, generated by `Compiler.SourceGen`'s `RuntimeMembersGenerator`;
+  `ReferenceImporter`), `Backend.Cil/Emission/`.
+- **Change:** the IL emitter imports every runtime and base-library reference by its canonical signature from
+  `RuntimeMembers` (`DESIGN-backend-abstraction.md §2.3`) and translates the DISPLAY and STOP nodes the lowering builds
+  (`DisplayNodes`, `TerminationNodes`) to calls of `Console.Write*` and the runtime. Names are the allocated CLR names the
+  model carries (`CsNames.Allocate`, §2.4).
 
 #### Milestone 2 — the backend-equivalence harness (the growth engine)
 
@@ -979,8 +980,8 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
 #### Milestone 5 — file I/O (multi-sub-commit)
 
 - **Files:** extend `CilStatementEmitter` (`BoundOpen`/`Close`/`Read`/`Write`/`Rewrite`, keyed I/O, SORT/MERGE,
-  Report Writer verbs, `BoundUnlock`), reusing the SAME `WiseOwl.Cobol.Runtime.IO` façade the Roslyn backend calls (via
-  `CilRuntimeApi` over `RuntimeMembers`). File-connector keys come from the neutral `FileModel` (the emit-side
+  Report Writer verbs, `BoundUnlock`), reusing the SAME `WiseOwl.Cobol.Runtime.IO` façade the Roslyn backend calls (each
+  reference imported from `RuntimeMembers`). File-connector keys come from the neutral `FileModel` (the emit-side
   qualification in `Verbs/CallEmitter.cs` is a P6/driver concern, not a node string).
 - **Change:** lower OPEN/READ/WRITE/CLOSE + FILE STATUS + USE declaratives to IL calls into the runtime file system;
   no new runtime code (the runtime is shared). Grow the manifest with the SQ/RL/IX corpus families.
@@ -1024,15 +1025,16 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
   (`NullBackend` + `DisplayBackend`) + the contract test show neutrality with NO Cecil dependency.
 - **CIL is additive.** An unimplemented node lowers to a loud `NotSupported`, and the equivalence manifest only enables a
   program once every node it uses is implemented, so a half-built CIL backend leaves the manifest smaller.
-- **Risks & mitigations** (from `DESIGN-backend-abstraction.md §7`):
+- **Risks & mitigations:**
   - **R — CIL control-flow parity (HIGH, Milestone 4).** The private dispatcher branch lowering must match the
     Roslyn `while(true)switch` byte-for-byte in behavior. Mitigation: the equivalence harness on branch-heavy
     programs, one construct at a time.
   - **R — `RuntimeMembers` overload identity (MEDIUM).** A Cecil `MethodReference` import must pick the exact overload.
-    Mitigation: `RuntimeMember` carries a parameter-shape key; `CilRuntimeApi` throws loudly on an ambiguous import.
+    Mitigation: a catalogue name is a function of its member's own signature, and `ReferenceImporter` imports by the
+    canonical signature text, throwing `IlModelException` on a declaring type of the wrong arity.
   - **R — PDB / debug-info scope (LOW for correctness).** Portable-PDB sequence points are a quality goal, not a
     correctness one; the equivalence harness compares runtime behavior, not debug info. Defer full source-line PDBs
-    to a follow-on if needed (`DESIGN-backend-abstraction.md §7` Open Q2).
+    to a follow-on if needed.
   - **R — neutral tree regressions from later phases.** Any phase after P7 that adds a bound node with a C# string
     field breaks the CIL backend's reading of the tree (§5 check 2), so the equivalence harness catches it.
 
@@ -1060,5 +1062,5 @@ lowering **privately**, and the tree it prints is the SAME emit tree the C# prin
 | Shared `WriteRuntimeConfig` JSON (share with CIL) | `Compiler/Backend/AssemblyPackager.cs:40-54` |
 | The PC dispatcher (Roslyn `while`/`switch(__pc)` → CIL branch table) | `Backend.CSharp/DispatchEmitter.cs:76-104` |
 | Exhaustive visitor interfaces (CIL visitors inherit exhaustiveness) | P7 Step 6 (`Binding/Bound/BoundTree.cs` `[BoundNode]`) |
-| `RuntimeMembers` catalogue (planned) / the current `RuntimeApi` static class (CIL adds `CilRuntimeApi`) | `DESIGN-backend-abstraction.md §2.3`; `Backend.CSharp/Roslyn/RuntimeApi.cs`; runtime members `grep -hoE "Cobol[A-Za-z]+\." src/WiseOwl.Cobol.Backend.CSharp` |
+| The runtime catalogue (`RuntimeRefs` for the lowering, `RuntimeMembers` for the IL emitter) | `DESIGN-backend-abstraction.md §2.3`; `Compiler.SourceGen/RuntimeMembersGenerator.cs`; `Backend.Cil/Catalog/` |
 | CLI options (add `--backend`) | `Cli/Program.cs`, `Cli/Backends.cs` (the back end is an argument of `CompilerDriver.Compile`, never an `Options` property) |

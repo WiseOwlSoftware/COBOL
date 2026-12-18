@@ -17,13 +17,14 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 /// <list type="bullet">
 /// <item>an accepted witness with <c>--backend srm</c> and <c>--backend cecil</c>: exit status 0, and the assembly runs
 /// and writes the witness's expected output;</item>
-/// <item>a refused witness: exit status 69 (the status a back end's refusal maps to, <c>Program.ExitCode</c>), CIL0001 on
-/// standard error, and no assembly and no PDB;</item>
 /// <item>the image is not Roslyn's: Roslyn applies <c>[assembly: CompilationRelaxations(8)]</c> to every assembly it
-/// compiles whose source states none (the generated C# states none), and the IL printer's assembly attributes are only
+/// compiles whose source states none (the generated C# states none), and the IL emitter's assembly attributes are only
 /// <c>RuntimeCompatibility</c> and the repository's; it is asserted present in the C# back
 /// end's image, so its absence from srm's and cecil's is evidence and not an accident of the probe.</item>
 /// </list>
+/// No source program is refused by an explicit CIL back end: every family is Converted and every frontier witness compiles (<c>CilRefusalWitnesses</c>), so the refusal
+/// (CIL0001, exit status 69) is reached only by a node of no family, a defect of the lowering that <c>AdmissionTests.ANodeOfNoFamily_Declines</c> holds, and the status
+/// it maps to is <c>CliParserTests</c>'.
 /// </summary>
 [Collection(CilConsoleCollection.Name)]
 public sealed class CilCliTests
@@ -58,26 +59,6 @@ public sealed class CilCliTests
             var (csharpExit, _, csharpError) = Command([source, "--backend", "csharp", "-o", csharp]);
             Assert.True(csharpExit == 0, $"csharp: exit {csharpExit}\n{csharpError}");
             Assert.Contains(RoslynMarker, AssemblyAttributeTypes(csharp));
-        }
-        finally { ScratchDirectory.Remove(dir); }
-    }
-
-    [Theory]
-    [MemberData(nameof(CilBackEnds))]
-    public void TheCommand_RefusesARefusedWitness_With69AndCil0001_AndWritesNothing(string backend)
-    {
-        CilWitnessProgram witness = CilRefusalWitnesses.All.Single(w => w.Name == "rsubtract");
-        string dir = ScratchDirectory.Create($"cil-cli-refused-{backend}-");
-        try
-        {
-            string source = Path.Combine(dir, witness.SourceFile);
-            File.WriteAllText(source, witness.Source);
-            var (exit, _, error) = Command([source, "--backend", backend, "-o", Path.Combine(dir, witness.AssemblyFile)]);
-            Assert.True(exit == 69, $"{backend}: exit {exit}, not 69\n{error}");
-            Assert.Contains("CIL0001", error, StringComparison.Ordinal);
-            Assert.Contains($"the {backend} back end does not compile", error, StringComparison.Ordinal);
-            Assert.Empty(Directory.EnumerateFiles(dir, "*.dll"));
-            Assert.Empty(Directory.EnumerateFiles(dir, "*.pdb"));
         }
         finally { ScratchDirectory.Remove(dir); }
     }

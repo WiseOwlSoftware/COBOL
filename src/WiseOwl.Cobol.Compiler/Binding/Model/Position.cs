@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// §2023:3.9): an integer-valued run-time address term — a subscript (ISO §2023:8.4.2.3.2 <c>arithmetic-expression-1</c>), a
 /// reference-modifier leftmost position or length (§2023:8.4.3.3.3 SR4), and the offsets and ordinals the place model
 /// computes from them. The binder builds STRUCTURE and the code generator renders it
-/// (<c>Lowering.Roslyn.PositionRenderer</c>); no position travels between the two as C# text.
+/// (<c>Lowering.Roslyn.PlaceTree.PositionOf</c>); no position travels between the two as C# text.
 /// <para>The node set is the set of shapes that render DIRECTLY as an ordinal. Every other arithmetic expression (a
 /// function-identifier, <c>/</c>, <c>**</c>, a decimal literal, a scaled operand inside a compound) is bound by the
 /// ONE expression binder into the §2023:15.4 position temporary and is then a
@@ -51,7 +51,7 @@ public closed record Position
         _ => false,
     };
 
-    /// <summary>⛔ TRUE WHEN THIS DIRECTLY RENDERED POSITION CANNOT BE EVALUATED IN THE HOST'S <c>long</c>. <c>Lowering.Roslyn.PositionRenderer</c> renders <c>+ - *</c> as C# <c>long</c> arithmetic, but §2023:8.4.2.3.4
+    /// <summary>⛔ TRUE WHEN THIS DIRECTLY RENDERED POSITION CANNOT BE EVALUATED IN THE HOST'S <c>long</c>. <c>Lowering.Roslyn.PlaceTree.PositionOf</c> renders <c>+ - *</c> as C# <c>long</c> arithmetic, but §2023:8.4.2.3.4
     /// 1) b) makes the subscript "the result of the evaluation of arithmetic-expression-1" — the expression's value,
     /// not a 64-bit machine product that wraps — so an expression whose worst case does not fit the host's
     /// <c>long</c> is not a shape this carrier may render. The worst case is a COMPILE-TIME digit bound: a
@@ -129,7 +129,7 @@ public sealed record PositionConstant(long Value) : Position;
 /// diagnostic must name, so the node keeps it exactly, signed, instead of the <c>long</c> clamp a
 /// <see cref="PositionConstant"/> would hold (saturated at ±<see cref="Int128.MaxValue"/> past 38 digits, the position
 /// temporary's own capacity). It renders as the runtime's saturating carrier of that value
-/// (<c>PositionRenderer</c>), and is no literal a static reader may use as a host integer
+/// (<c>PlaceTree.PositionOf</c>), and is no literal a static reader may use as a host integer
 /// (<see cref="Position.Int32Literal"/> is null).</summary>
 public sealed record PositionWideConstant(Int128 Value) : Position;
 
