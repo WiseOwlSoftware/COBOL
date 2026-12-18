@@ -233,8 +233,12 @@ public sealed class McsResolutionTests : IDisposable
             int s = Encoding.UTF8.GetByteCount(resolved.Path);
             Assert.True(resolved.Fits(McsSocketDirectory.MaxPathBytes - s));
             Assert.False(resolved.Fits(McsSocketDirectory.MaxPathBytes - s + 1));
+            // The host's temp path decides between the two Windows directories (a test process's temp path is its root,
+            // ScratchDirectory, and a long one takes the %ProgramData% fallback): the resolution is the rule's answer for it.
             if (OperatingSystem.IsWindows())
-                Assert.StartsWith(Path.GetTempPath() + "wiseowl-mcs\\", resolved.Path);
+                Assert.Equal(McsSocketDirectory.WindowsDirectory(Path.GetTempPath(),
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), McsSocketDirectory.WindowsUserKey(), h).Path,
+                    resolved.Path);
             else
             {
                 Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(resolved.Path));
