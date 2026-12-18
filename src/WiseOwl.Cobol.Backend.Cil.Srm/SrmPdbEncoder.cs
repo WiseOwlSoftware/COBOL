@@ -8,23 +8,29 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
 /// <summary>
-/// THE PORTABLE PDB'S DEBUG TABLES (kb/Work PB6834; the Portable PDB v1.0 format specification): one Document row per
+/// THE PORTABLE PDB'S DEBUG TABLES (kb/Work PB6834, PB7250; the Portable PDB v1.0 format specification): one Document row per
 /// <see cref="IlDocument"/>, and per MethodDef row in order one MethodDebugInformation row (its sequence-points blob) and
-/// its LocalScope and LocalVariable rows. ONE root ImportScope row (no parent, no imports: COBOL has none) exists exactly
-/// when some body has a local scope, and every LocalScope row, nested ones included, names it, as Roslyn writes it; the
-/// Cecil writer states the same rows. System.Reflection.Metadata serializes LocalScope rows in the order they are added
-/// and does not check it (D1 rerun: rows added out of order serialize without error); the bodies' scopes have passed
-/// <see cref="IlModuleValidator"/>, which holds them to the order the format requires, and methods are added in row order.
+/// its LocalScope and LocalVariable rows. The ImportScope rows are the module's chain (<see cref="IlFinishedModule.ImportScope"/>),
+/// root first, each with its imports blob, added exactly when some body has a local scope; every LocalScope row, nested ones
+/// included, names the chain's innermost scope, as Roslyn writes it. The Cecil writer states the same rows.
+/// System.Reflection.Metadata serializes LocalScope rows in the order they are added and does not check it (D1 rerun: rows
+/// added out of order serialize without error); the bodies' scopes have passed <see cref="IlModuleValidator"/>, which holds
+/// them to the order the format requires, and methods are added in row order.
 /// </summary>
 internal sealed class SrmPdbEncoder
 {
     private readonly Dictionary<IlDocument, DocumentHandle> _documents = new(ReferenceEqualityComparer.Instance);
-    private ImportScopeHandle _rootImportScope;
+    private readonly IlImportScope? _importScope;
+    private readonly SrmReferences _references;
+    private ImportScopeHandle _methodImportScope;
     private int _nextLocalVariable = 1;
 
-    /// <summary>The debug tables, with every document of <paramref name="module"/> in its order.</summary>
-    public SrmPdbEncoder(IlFinishedModule module)
+    /// <summary>The debug tables, with every document of <paramref name="module"/> in its order; <paramref name="references"/>
+    /// gives the PE's token of a type an import alias names.</summary>
+    public SrmPdbEncoder(IlFinishedModule module, SrmReferences references)
     {
+        _importScope = module.ImportScope;
+        _references = references;
         Builder = new MetadataBuilder();
         GuidHandle language = Builder.GetOrAddGuid(IlDocument.CobolLanguage);
         foreach (IlDocument document in module.Documents)
@@ -105,9 +111,9 @@ internal sealed class SrmPdbEncoder
     {
         foreach (IlLocalScope scope in body.Scopes)
         {
-            if (_rootImportScope.IsNil) _rootImportScope = Builder.AddImportScope(default, default);
+            if (_methodImportScope.IsNil) _methodImportScope = AddImportScopes();
             int start = body.OffsetOf(scope.Start);
-            Builder.AddLocalScope(handle, _rootImportScope, MetadataTokens.LocalVariableHandle(_nextLocalVariable),
+            Builder.AddLocalScope(handle, _methodImportScope, MetadataTokens.LocalVariableHandle(_nextLocalVariable),
                 MetadataTokens.LocalConstantHandle(1), start, body.OffsetOf(scope.End) - start);
             foreach (IlLocal local in scope.Locals)
             {
@@ -115,5 +121,39 @@ internal sealed class SrmPdbEncoder
                 _nextLocalVariable++;
             }
         }
+    }
+
+    /// <summary>The module's import scopes, root first (a parent's row precedes its child's), and the handle of the innermost; an
+    /// empty root when the module states none.</summary>
+    private ImportScopeHandle AddImportScopes()
+    {
+        if (_importScope is null) return Builder.AddImportScope(default, default);
+        ImportScopeHandle parent = default;
+        foreach (IlImportScope scope in _importScope.FromRoot())
+            parent = Builder.AddImportScope(parent, scope.Imports.IsEmpty ? default : Builder.GetOrAddBlob(Imports(scope.Imports)));
+        return parent;
+    }
+
+    /// <summary>An imports blob (Portable PDB v1.0, ImportScope table): per import its kind, then a namespace import's name, or an
+    /// alias import's alias and the TypeDefOrRefOrSpec coded index of its type, each name a blob of its UTF-8 text.</summary>
+    private BlobBuilder Imports(ImmutableArray<IlImport> imports)
+    {
+        var blob = new BlobBuilder();
+        foreach (IlImport import in imports)
+            switch (import)
+            {
+                case IlNamespaceImport n:
+                    blob.WriteCompressedInteger((int)ImportDefinitionKind.ImportNamespace);
+                    blob.WriteCompressedInteger(MetadataTokens.GetHeapOffset(Builder.GetOrAddBlobUTF8(n.Namespace)));
+                    break;
+                case IlTypeAliasImport a:
+                    blob.WriteCompressedInteger((int)ImportDefinitionKind.AliasType);
+                    blob.WriteCompressedInteger(MetadataTokens.GetHeapOffset(Builder.GetOrAddBlobUTF8(a.Alias)));
+                    blob.WriteCompressedInteger(CodedIndex.TypeDefOrRefOrSpec(_references.Type(a.Type)));
+                    break;
+                default:
+                    throw new IlModelException($"an import of no known kind: {import}");
+            }
+        return blob;
     }
 }

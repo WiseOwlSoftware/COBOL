@@ -444,9 +444,22 @@ a writer's doing; only heap order and identifiers may differ, and one module giv
   once, by its canonical signature, and `ReferenceImporter` turns it into the module's interned references. A renamed or
   re-shaped runtime member stops the compiler's build, never a compiled program at run time.
 - **The PDB data is in the module**: documents, one sequence point per COBOL statement (hidden points as the portable
-  PDB records them), the local scopes and local names. Each writer writes a portable PDB with one root import scope
-  when any body has a local scope (every scope points at it), and the debug directory entry that names the PDB by file
-  name.
+  PDB records them), the local scopes and local names, and the import scope. The IL image debugs as the Roslyn image of
+  the same program does, and `CilDebugInfoTests` compares the two PDBs on every admitted witness (kb/Work PB7250):
+  - The IL emitter gives the assembly Roslyn's `DebuggableAttribute` for the CLI's optimized build
+    (`IgnoreSymbolStoreSequencePoints`).
+  - The import scope is the chain Roslyn writes for the module's file-scoped namespace: a root, the compilation unit,
+    then one scope per segment of the namespace. The innermost scope holds the module's usings, namespaces first and
+    then aliases.
+  - The body emitter opens a local scope wherever the C# printer writes a brace: a block, the scope of a `while` or a
+    `for` statement around its body, and a catch clause around its variable. A local is declared in the scope that
+    declares it. The display-class instance is named as Roslyn names it (`CS$<>8__locals<n>`).
+  - `IlBodyBuilder.Build` writes only the scopes that declare a local, as Roslyn does. A scope that declares none is
+    dropped, and its children go to the nearest kept ancestor.
+  - Each writer writes the import scopes root first, points every local scope at the innermost, and writes the debug
+    directory entry that names the PDB by file name.
+  - `CilDebuggerTests` stops each back end's image at a statement under the CLR's debugging engine (ICorDebug through
+    dbgshim) and reads COBOL items there by name.
 
 ### 3.6 Construct families, coverage as data, and refusal
 

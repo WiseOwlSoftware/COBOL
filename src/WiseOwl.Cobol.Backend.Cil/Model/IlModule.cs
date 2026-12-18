@@ -23,6 +23,51 @@ public sealed record IlDocument(string Name)
     public static Guid CobolLanguage { get; } = new("AF046CD3-D0E1-11D2-977C-00A0C9B4D50C");
 }
 
+/// <summary>One import of a portable PDB import scope (Portable PDB v1.0, ImportScope table, "Imports blob"): what a debugger's
+/// expression evaluator resolves a simple name against where the code that names it stands.</summary>
+public abstract record IlImport;
+
+/// <summary>The import of a namespace (C# <c>using N;</c>; the blob's <c>ImportNamespace</c>, kind 1).</summary>
+/// <param name="Namespace">The namespace's full name.</param>
+public sealed record IlNamespaceImport(string Namespace) : IlImport;
+
+/// <summary>The import of one type under an alias (C# <c>using A = T;</c>; the blob's <c>AliasType</c>, kind 9).</summary>
+/// <param name="Alias">The alias.</param>
+/// <param name="Type">The type it names, which the PE's metadata names by a TypeDef, TypeRef or TypeSpec token.</param>
+public sealed record IlTypeAliasImport(string Alias, IlNamedType Type) : IlImport;
+
+/// <summary>
+/// AN IMPORT SCOPE (Portable PDB v1.0, ImportScope table): its imports and the scope that encloses it, the root having none. The
+/// chain from a method's scope to the root is the lexical nesting the method's code stands in, innermost first, as a C#
+/// compiler writes it: the root holds the module's own imports, then the compilation unit's, then one scope per segment of
+/// the namespace the code is declared in (Roslyn writes <c>namespace A.B;</c> as A's scope and B's inside it). Every local
+/// scope of a method names the innermost (<see cref="IlModule.ImportScope"/>).
+/// </summary>
+public sealed class IlImportScope
+{
+    /// <summary>A scope inside <paramref name="parent"/> (null for the root) holding <paramref name="imports"/>, in order.</summary>
+    public IlImportScope(IlImportScope? parent, ImmutableArray<IlImport> imports)
+    {
+        Parent = parent;
+        Imports = imports.IsDefault ? [] : imports;
+    }
+
+    /// <summary>The enclosing scope; null for the root.</summary>
+    public IlImportScope? Parent { get; }
+
+    /// <summary>The imports, in the order they are written.</summary>
+    public ImmutableArray<IlImport> Imports { get; }
+
+    /// <summary>The chain from the root to this scope, the root first: the order a writer adds the rows in (a parent precedes its child).</summary>
+    public IReadOnlyList<IlImportScope> FromRoot()
+    {
+        var chain = new List<IlImportScope>();
+        for (IlImportScope? s = this; s is not null; s = s.Parent) chain.Add(s);
+        chain.Reverse();
+        return chain;
+    }
+}
+
 /// <summary>
 /// ONE ASSEMBLY AS THE WRITER SEAM STATES IT (kb/Work PB6834; DESIGN-backend-abstraction section 3.5): the definitions in
 /// the order they are to be written, every reference interned, every method body finished (<see cref="IlBody"/>). The
@@ -42,6 +87,7 @@ public sealed class IlModule
     private readonly Dictionary<ShapeKey, object> _shapes = [];
     private IlAssemblyRef? _coreLibrary;
     private IlMethodDef? _entryPoint;
+    private IlImportScope? _importScope;
     private IlFinishedModule? _finished;
 
     /// <summary>A module named <paramref name="assemblyName"/>.</summary>
@@ -87,6 +133,19 @@ public sealed class IlModule
         {
             ThrowIfFinished();
             _entryPoint = value;
+        }
+    }
+
+    /// <summary>The import scope every local scope of every method body names (<see cref="IlImportScope"/>): the innermost of
+    /// the chain the module's types are declared in. A writer adds the chain's rows, root first, once some body has a local
+    /// scope. Null: the PDB holds no import scope but an empty root, which every local scope then names.</summary>
+    public IlImportScope? ImportScope
+    {
+        get => _importScope;
+        set
+        {
+            ThrowIfFinished();
+            _importScope = value;
         }
     }
 
@@ -399,6 +458,9 @@ public sealed class IlFinishedModule
 
     /// <summary>The PDB's file name as the debug directory names it (<see cref="IlModule.PdbFileName"/>).</summary>
     public string PdbFileName => _module.PdbFileName;
+
+    /// <summary>The import scope every local scope names (<see cref="IlModule.ImportScope"/>); null for an empty root.</summary>
+    public IlImportScope? ImportScope => _module.ImportScope;
 
     /// <summary>The top-level types, in the order they are written.</summary>
     public IReadOnlyList<IlTypeDef> Types => _module.Types;

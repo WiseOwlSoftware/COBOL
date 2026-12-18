@@ -59,10 +59,34 @@ public static class IlModuleValidator
 
             foreach (IlTypeDef type in module.Types) TypeDefinition(type);
             foreach (IlAttribute attribute in module.AssemblyAttributes) Attribute(attribute);
+            if (module.ImportScope is { } importScope)
+                foreach (IlImportScope scope in importScope.FromRoot())
+                    foreach (IlImport import in scope.Imports)
+                        ImportOf(import);
 
             foreach (IlDocument document in module.Documents)
                 if (!_pointed.Contains(document))
                     throw new IlModelException($"the document {document.Name} is named by no sequence point");
+        }
+
+        /// <summary>An import of an import scope: a namespace by a name, an alias by a name and a type the PE names by a token
+        /// (Portable PDB v1.0, Imports blob: <c>AliasType</c> names a TypeDefOrRefOrSpec).</summary>
+        private void ImportOf(IlImport import)
+        {
+            switch (import)
+            {
+                case IlNamespaceImport { Namespace.Length: 0 }:
+                    throw new IlModelException("an import scope imports the namespace with no name");
+                case IlNamespaceImport:
+                    return;
+                case IlTypeAliasImport { Alias.Length: 0 } alias:
+                    throw new IlModelException($"an import scope names {alias.Type} by an empty alias");
+                case IlTypeAliasImport alias:
+                    Token(alias.Type, $"the type the import alias {alias.Alias} names");
+                    return;
+                default:
+                    throw new IlModelException($"an import of no known kind: {import}");
+            }
         }
 
         private void Collect(IlTypeDef type)

@@ -23,7 +23,8 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 /// public parameterless one; instance field initializers run at the start of every instance constructor, before <c>object</c>'s; static field initializers make the static
 /// constructor; an interface member a public method matches by name and signature is implemented by it (a virtual final new-slot method, ECMA-335 II.12.2); an auto-property is
 /// its <c>&lt;Name&gt;k__BackingField</c> and its two accessors; a record struct's constructor zeroes the instance and calls no base, and its equality, hash and printing members
-/// are synthesized (<see cref="IlRecordStructMembers"/>); the assembly carries <c>RuntimeCompatibility(WrapNonExceptionThrows = true)</c>; and the entry point is the module's one
+/// are synthesized (<see cref="IlRecordStructMembers"/>); the assembly carries <c>RuntimeCompatibility(WrapNonExceptionThrows = true)</c> and Roslyn's <c>Debuggable</c> for the optimized build, and the PDB the import scope of the
+/// module's usings (kb/Work PB7250); and the entry point is the module's one
 /// static <c>Main</c>.</para>
 /// <para>What the seam does not state, the IL emitter cannot write, and each is a named deviation from the Roslyn image (DESIGN-backend-abstraction section 3.6): a constant
 /// (<see cref="ConstDecl"/>) is no literal field, since a body uses the <see cref="Constant"/> itself; a parameter's default value is no Constant row. A property is its getter and the
@@ -60,6 +61,7 @@ internal static class IlEmitter
         module.AddAssemblyAttribute(new IlAttribute(imports.Method(RuntimeMembers.RuntimeCompatibilityAttribute.New), [],
             [new IlAttributeNamedArgument(false, nameof(System.Runtime.CompilerServices.RuntimeCompatibilityAttribute.WrapNonExceptionThrows),
                 new IlAttributePrimitive(IlPrimitive.Boolean, true))]));
+        module.AddAssemblyAttribute(Debuggable(imports));
         foreach (AttributeUse attribute in tree.Declaration.AssemblyAttributes) module.AddAssemblyAttribute(printer.Attribute(attribute));
 
         var types = new List<(TypeDecl Decl, IlTypeDef Def)>();
@@ -69,7 +71,47 @@ internal static class IlEmitter
         printer.BindOverrides();
         foreach ((TypeDecl decl, IlTypeDef def) in types) printer.PrintBodies(decl, def);
         if (main is not null) module.EntryPoint = printer.MethodOf(main);
+        module.ImportScope = ImportScopes(tree.Declaration, refs);
         return module;
+    }
+
+    /// <summary>
+    /// ⛔ THE ASSEMBLY'S <c>DebuggableAttribute</c> (kb/Work PB7250), as the C# compiler writes it for the configuration the C# back end compiles under
+    /// (<c>RoslynBackend.Compile</c>: <c>OptimizationLevel.Release</c>, the only one the CLI selects): <c>DebuggingModes.IgnoreSymbolStoreSequencePoints</c>, so the JIT
+    /// optimizes and takes its sequence points from the IL rather than from a symbol store, and a debugger attached to either image sees the same code. A Debug
+    /// configuration would add <c>Default | DisableOptimizations | EnableEditAndContinue</c>; the CLI has none.
+    /// </summary>
+    private static IlAttribute Debuggable(ReferenceImporter imports)
+    {
+        IlMethod constructor = imports.Method(RuntimeMembers.DebuggableAttribute.New);
+        var modes = constructor.Signature.Parameters[0] as IlNamedType
+            ?? throw new IlModelException("DebuggableAttribute's constructor takes no DebuggingModes");
+        return new IlAttribute(constructor,
+            [new IlAttributeEnum(modes, IlPrimitive.Int32, (long)System.Diagnostics.DebuggableAttribute.DebuggingModes.IgnoreSymbolStoreSequencePoints)], []);
+    }
+
+    /// <summary>
+    /// ⛔ THE IMPORT SCOPES A DEBUGGER RESOLVES A SIMPLE NAME AGAINST (kb/Work PB7250; Portable PDB v1.0, ImportScope table), in the shape the C# compiler writes for the file the
+    /// C# printer prints (<c>CSharpPrinter.Header</c>: a file-scoped <c>namespace</c>, then the module's <c>using</c> directives inside it): the root, which holds the
+    /// module's own imports (C# has none); the compilation unit's, which holds none (the printer writes every <c>using</c> inside the namespace); then one scope per segment of
+    /// the namespace the module's types are declared in, the innermost holding <see cref="ModuleDecl.Imports"/>: a namespace import for each unaliased one, in order, then an
+    /// alias of the one type it names for each aliased one (an expansion of another assembly, DESIGN-external-repository §10.5, which <see cref="EmitModule.OoTypes"/> holds by its
+    /// alias), in order, as the C# compiler writes a scope's using directives before its using aliases.
+    /// </summary>
+    private static IlImportScope ImportScopes(ModuleDecl module, IlReferences refs)
+    {
+        var root = new IlImportScope(null, []);
+        var scope = new IlImportScope(root, []);
+        string[] segments = refs.Namespace.Split('.');
+        ImmutableArray<IlImport> imports = [.. module.Imports.Where(i => i.Alias is null).Concat(module.Imports.Where(i => i.Alias is not null)).Select(Import)];
+        for (int i = 0; i < segments.Length; i++)
+            scope = new IlImportScope(scope, i < segments.Length - 1 ? [] : imports);
+        return scope;
+
+        IlImport Import(ImportDecl import) => import.Alias is { } alias
+            ? new IlTypeAliasImport(alias, refs.Type(new ModuleType(alias)) as IlNamedType
+                ?? throw new IlModelException($"the import alias {alias} names no named type"))
+            : new IlNamespaceImport(import.Namespace);
     }
 
     /// <summary>The entry point by C#'s rule: the one static method named <c>Main</c> of a type, returning <c>void</c> or <c>int</c>, with no parameter or one <c>string[]</c>.</summary>

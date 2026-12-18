@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 /// and writes the witness's expected output;</item>
 /// <item>the image is not Roslyn's: Roslyn applies <c>[assembly: CompilationRelaxations(8)]</c> to every assembly it
 /// compiles whose source states none (the generated C# states none), and the IL emitter's assembly attributes are only
-/// <c>RuntimeCompatibility</c> and the repository's; it is asserted present in the C# back
+/// <c>RuntimeCompatibility</c>, <c>Debuggable</c> and the repository's; it is asserted present in the C# back
 /// end's image, so its absence from srm's and cecil's is evidence and not an accident of the probe.</item>
 /// </list>
 /// No source program is refused by an explicit CIL back end: every family is Converted and every frontier witness compiles (<c>CilRefusalWitnesses</c>), so the refusal
