@@ -89,7 +89,7 @@ internal static class LocalFunctionFrames
 
     /// <summary>The local functions of a body and the lambdas made in it (outside every local function, and inside one), stopping at each lambda's body, which is a method of its
     /// own with a frame of its own.</summary>
-    private static void Declarations(object root, List<LocalFunctionDecl> functions, List<Lambda> lambdas, LocalFunctionDecl? insideFunction) => EmitWalk.Walk(root, node =>
+    private static void Declarations(EmitNode root, List<LocalFunctionDecl> functions, List<Lambda> lambdas, LocalFunctionDecl? insideFunction) => EmitWalk.Walk(root, node =>
     {
         switch (node)
         {
@@ -116,14 +116,14 @@ internal static class LocalFunctionFrames
         public readonly HashSet<int> Opened = [];
         public readonly List<EnclosingParamPlace> Parameters = [];
 
-        public static References Of(object body)
+        public static References Of(EmitNode body)
         {
             var references = new References();
             EmitWalk.Walk(body, references.Enter);
             return references;
         }
 
-        private bool Enter(object node)
+        private bool Enter(EmitNode node)
         {
             switch (node)
             {

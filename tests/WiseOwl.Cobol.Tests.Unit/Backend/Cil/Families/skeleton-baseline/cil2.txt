@@ -1,6 +1,0 @@
-Cobol.cil2._PRG_CIL2::__Dispatch instance default int32(int32, int32, boolean) @ cil2.cob (10,12)-(10,39) Member
-  roslyn: [System.Console]System.Console::WriteLine default void(string)
-  cil:    [System.Runtime]System.String::Concat default string(string, string, string) ; [System.Console]System.Console::WriteLine default void(string)
-Cobol.cil2._PRG_CIL2::__Dispatch instance default int32(int32, int32, boolean) @ cil2.cob (10,12)-(10,39) String
-  roslyn: "HELLO WORLD"
-  cil:    "HELLO" ; " " ; "WORLD"
