@@ -38,9 +38,9 @@ model's, checked against its rule, never yet against the portability lint or the
   waits for the clause pass that writes it.
 A draft's library texts (its `files`, audit_batch.py `draft_problem`) lie beside its test and its header declares them
 (`files`, design §3.1), as the harness staged them when it judged the draft. A library text in a
-library folder (`<library>/<file>`) is no portable suite test's: where a library-name's text is found is the
-implementor's, so the generator admits the folder only in a WiseOwl test, and such a draft is placed as one, in the
-same clause folder under `wiseowl/cases/` (kb/Work PB5453: `COPY text-name OF library-name`). A library text
+library folder (`<library>/<file>`, `COPY text-name OF library-name`) is declared in the test's `libraries` field
+(design section 3.1: every adapter maps a named library to a folder of that name), and the test is portable like any
+other. A library text
 whose name the folder already holds with other text (another test's) refuses the run before it writes anything. A
 refusal the compiler reports with no error at the violating line is skipped too (a warning alone refuses nothing).
 
@@ -239,19 +239,25 @@ def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None, als
     """The test's text: its metadata block (README, "A test"), the comment naming the rule (and each further rule `also`
     the same draft witnesses) and why each leg can fail, then the draft's program."""
     accepted = w.draft["expected"]["outcome"] == "output"
-    files = sorted(w.draft.get("files", {}))
+    files = sorted(n for n in w.draft.get("files", {}) if "/" not in n)
+    libraries: dict[str, list[str]] = {}
+    for name in sorted(n for n in w.draft.get("files", {}) if "/" in n):
+        library, _, text = name.partition("/")
+        libraries.setdefault(library, []).append(text)
+    named = ", ".join(f"{lib}: [{', '.join(texts)}]" for lib, texts in libraries.items())
     rules = ", ".join([w.rule_id, *(r["rule-id"] for r in also)])
     header = [f"id: {tid or test_id(w.rule_id)}", f"rules: [{rules}]", *([f"accept: [{spelling}]"] if accepted else []),
-              *([f"files: [{', '.join(files)}]"] if files else []), "source-format: fixed", "portable: unverified"]
+              *([f"files: [{', '.join(files)}]"] if files else []), *([f"libraries: {{{named}}}"] if named else []),
+              "source-format: fixed", "portable: unverified"]
     if accepted:
         why = (f"An output test: the program must translate and run at {spelling} and DISPLAY exactly the lines its .out "
                f"holds, the outcome the rule requires.")
     else:
         why = (f"A refusal: the rule forbids line {w.draft['expected']['line']} of the program below, and WiseOwl refuses "
                f"it at {spelling} with {code} there; a compiler that accepts it fails.")
-    if any("/" in name for name in files):
-        why += (" A WiseOwl test: its library texts lie in library folders, and where a library-name's text is found is "
-                "the implementor's (design section 3.1).")
+    if libraries:
+        why += (" Its named COBOL libraries are declared in `libraries`, each a folder of its texts beside the test, as every "
+                "adapter makes a library available (design section 3.1).")
     if w.draft.get(DETERMINATION):
         # An outcome the rule leaves to the implementor (a native ordinal, where margin R stands): the header names the
         # determination it rests on, so it never reads as the outcome the rule alone requires (kb/Work PB5453).
@@ -298,9 +304,14 @@ class Placement:
 
 
 def declared(program: pathlib.Path) -> list[pathlib.Path]:
-    """The files a placed test's header declares (`files`, read by the generator's own header reader), beside it."""
+    """The files a placed test's header declares (`files`, and each text of a library `libraries` names, in the library's
+    folder: read by the generator's own header reader), beside it."""
     header, _ = generate.read_header(program.read_text(encoding="utf-8"))
-    return [program.parent / f for f in ((header.fields.get("files") or []) if header else [])]
+    if header is None:
+        return []
+    libraries = header.fields.get("libraries") or {}
+    return ([program.parent / f for f in (header.fields.get("files") or [])]
+            + [program.parent / lib / text for lib, texts in libraries.items() for text in texts])
 
 
 def case_files(suite: pathlib.Path, tid: str) -> list[pathlib.Path]:
@@ -403,7 +414,7 @@ def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict
             out.skipped.update(dict.fromkeys(members, why))
         else:
             clause = clause_of(row["section"])
-            root = CASE_ROOTS[1] if any("/" in name for name in w.draft.get("files", {})) else CASE_ROOTS[0]
+            root = CASE_ROOTS[0]
             folder, tid = f"{root}/{clause}@{ed.year}-{names[clause]}", test_id(w.rule_id)
             if not refused and (suite / "wiseowl" / "diagnostics" / f"{tid}.json").is_file():
                 tid += LEGAL   # the rule's violation is placed under its id: this is its legal form, beside it
@@ -640,8 +651,7 @@ def self_test() -> int:
         wiseowl = suite / "wiseowl" / "cases" / folder.name
         ok(sorted(batch["records"], key=lambda r: r["rule-id"])
            == sorted([{"rule-id": rid, "test-ref": f"conformance:cases/{folder.name}/{test_id(rid)}"}
-                      for rid in (changed, copying, drafted)]
-                     + [{"rule-id": in_library, "test-ref": f"conformance:wiseowl/cases/{folder.name}/{test_id(in_library)}"}],
+                      for rid in (changed, copying, drafted, in_library)],
                      key=lambda r: r["rule-id"])
            and summary["chained"] == [kept] and summary["unclassified"] == [],
            "the CHANGED and REMOVED rules' witnesses are witness-only records; the KEPT rule's is its chain's, placed and "
@@ -652,15 +662,13 @@ def self_test() -> int:
            and (folder / "LIB1.cpy").read_text(encoding="utf-8") == library
            and (folder / f"{test_id(copying)}.out").read_text(encoding="utf-8") == "X\n",
            "a draft that COPYs is placed with its library text beside it, its header declaring it (kb/Work PB5067)")
-        in_lib = wiseowl / f"{test_id(in_library)}.cob"
+        in_lib = folder / f"{test_id(in_library)}.cob"
         lib_header, _ = generate.read_header(in_lib.read_text(encoding="utf-8")) if in_lib.is_file() else (None, [])
-        ok(in_library not in summary["skipped"] and not (folder / "LIBA").exists() and lib_header is not None
-           and lib_header.fields.get("files") == ["LIBA/LIB2.cpy"]
-           and (wiseowl / "LIBA" / "LIB2.cpy").read_text(encoding="utf-8") == library
-           and "A WiseOwl test" in in_lib.read_text(encoding="utf-8").replace("\n" + COMMENT, " "),
-           "a draft whose library text lies in a library folder is placed as a WiseOwl test of its clause folder, "
-           "its library folder beside it, its header declaring it, its comment naming the implementor's choice "
-           "(kb/Work PB5453); never as a portable case")
+        ok(in_library not in summary["skipped"] and not wiseowl.exists() and lib_header is not None
+           and lib_header.fields.get("libraries") == {"LIBA": ["LIB2.cpy"]} and not lib_header.fields.get("files")
+           and (folder / "LIBA" / "LIB2.cpy").read_text(encoding="utf-8") == library,
+           "a draft whose library text lies in a library folder is a portable case of its clause folder, its library "
+           "folder beside it and declared in its `libraries` field (design section 3.1)")
         ok((folder / f"{test_id(drafted)}.out").read_text(encoding="utf-8") == "W\n"
            and "written and run by the drafting pass" in (drafted_text := (folder / f"{test_id(drafted)}.cob").read_text(
                encoding="utf-8").replace("\n" + COMMENT, " "))
