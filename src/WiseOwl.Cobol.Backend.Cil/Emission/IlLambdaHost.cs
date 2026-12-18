@@ -17,7 +17,9 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 /// through the chain of enclosing-environment fields.</para>
 /// <para>A body's local functions go here too (<see cref="Lay"/>): each is a private method of the same type, <c>&lt;Member&gt;g__Name|n_k</c>, and the locals they capture are the
 /// fields of the body's frame, a value type nested in the type, <c>&lt;&gt;c__DisplayClassn_0</c>, which each function takes by reference after its own parameters, as C#
-/// lays out a local function no delegate holds (<see cref="LocalFunctionFrames"/> decides what the frame holds).</para>
+/// lays out a local function no lambda reaches. A frame a lambda reaches (<see cref="LocalFunctionFrames.Frame.Delegated"/>) is a class instead, an environment of its own
+/// opened at the body's entry: the functions are its instance methods, <c>this</c> its <c>&lt;&gt;4__this</c>, and a lambda that reaches it, or an environment the body opens,
+/// holds its instance, as C# lays out the display class of a scope a lambda captures from (<see cref="LocalFunctionFrames"/> decides what the frame holds).</para>
 /// </summary>
 internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<string, IlDocument> document)
 {
@@ -27,18 +29,26 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
     /// <summary>The methods and frame of one body's local functions: each function's method by its id, the frame's type and its field per captured local by the local's id
     /// and its field per captured parameter of the enclosing method by the parameter's index (null and empty when the functions capture nothing). A closure environment the
     /// functions read (<see cref="LocalFunctionFrames.Frame.Environments"/>) gets its field of the frame when the body opens it, since its class is made there
-    /// (<see cref="DefineEnvironment"/>): <see cref="HeldEnvironments"/>, the field and the environment by id, which the functions' bodies, printed after the body, read.</summary>
+    /// (<see cref="DefineEnvironment"/>): <see cref="HeldEnvironments"/>, the field and the environment by id, which the functions' bodies, printed after the body, read.
+    /// <paramref name="Environment"/> is a class frame's environment (<see cref="LocalFunctionFrames.Frame.Delegated"/>), null for a frame the functions take by reference.</summary>
     public sealed record FrameLayout(LocalFunctionFrames.Frame Frame, IReadOnlyDictionary<int, IlMethodDef> Methods, IlTypeDef? Type, IReadOnlyDictionary<int, IlFieldDef> Fields,
-        IReadOnlyDictionary<int, IlFieldDef> ParameterFields)
+        IReadOnlyDictionary<int, IlFieldDef> ParameterFields, IlEnvironment? Environment)
     {
         /// <summary>The frame's field of each closure environment the functions read, and the environment, by id, once the body has opened it.</summary>
         public Dictionary<int, (IlFieldDef Field, IlEnvironment Environment)> HeldEnvironments { get; } = [];
     }
 
+    private readonly Dictionary<int, FrameLayout> _classFrames = [];   // the layout of each class frame, by the id of its environment
+
+    /// <summary>The layout of the class frame whose environment is <paramref name="environment"/>, or null when it is a closure environment of the tree's.</summary>
+    public FrameLayout? ClassFrame(IlEnvironment environment) => _classFrames.GetValueOrDefault(environment.Id);
+
     /// <summary>Define the methods of <paramref name="frame"/>'s local functions, and its frame type when they capture a local, for a body that is static when
-    /// <paramref name="isStatic"/>; the bodies are printed afterwards (<see cref="IlBodyEmitter"/>), so a function's body can call one declared after it.</summary>
-    public FrameLayout Lay(LocalFunctionFrames.Frame frame, bool isStatic)
+    /// <paramref name="isStatic"/>; the bodies are printed afterwards (<see cref="IlBodyEmitter"/>), so a function's body can call one declared after it. A class frame is an
+    /// environment made where <paramref name="enclosing"/> (or no environment) is in scope.</summary>
+    public FrameLayout Lay(LocalFunctionFrames.Frame frame, bool isStatic, IlEnvironment? enclosing)
     {
+        if (frame.Delegated) return LayClass(frame, isStatic, enclosing);
         int ordinal = _displayClasses++;
         IlTypeDef? frameType = null;
         var fields = new Dictionary<int, IlFieldDef>();
@@ -47,13 +57,7 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
         {
             frameType = type.DefineNestedType($"<>c__DisplayClass{ordinal}_0", TypeAttributes.NestedPrivate | TypeAttributes.Sealed | TypeAttributes.SequentialLayout
                 | TypeAttributes.BeforeFieldInit, refs.Imports.Type(Catalog.RuntimeMembers.Types.ValueType), isValueType: true);
-            foreach (Local local in frame.Captured)
-            {
-                if (local.Type is ByRefType) throw new IlModelException($"the local '{local.Name}' a local function captures holds a reference, which no field of its frame may hold");
-                fields.Add(local.Id, frameType.DefineField(local.Name, FieldAttributes.Public, refs.Type(local.Type)));
-            }
-            foreach (EnclosingParamPlace parameter in frame.Parameters)
-                parameterFields.Add(parameter.Index, frameType.DefineField(parameter.Name, FieldAttributes.Public, refs.Type(parameter.ParameterType)));
+            DefineFields(frame, frameType, fields, parameterFields);
         }
         var methods = new Dictionary<int, IlMethodDef>();
         int n = 0;
@@ -65,20 +69,60 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
                 MethodAttributes.Private | MethodAttributes.HideBySig | (isStatic ? MethodAttributes.Static : 0), signature,
                 [.. function.Parameters.Select(p => p.Name), .. frameType is null ? [] : new[] { "__frame" }]));
         }
-        return new FrameLayout(frame, methods, frameType, fields, parameterFields);
+        return new FrameLayout(frame, methods, frameType, fields, parameterFields, Environment: null);
+    }
+
+    /// <summary>A class frame (<see cref="LocalFunctionFrames.Frame.Delegated"/>): an environment's class holding the captured locals and parameters, <c>this</c> when a
+    /// function or a lambda that reaches the frame reads it, and the environment it is made in; each local function an instance method of it, as C# lowers a local function
+    /// that captures from a class display class. Its environment's id is negative, apart from the tree's.</summary>
+    private FrameLayout LayClass(LocalFunctionFrames.Frame frame, bool isStatic, IlEnvironment? enclosing)
+    {
+        int ordinal = _displayClasses++;
+        IlTypeDef frameType = type.DefineNestedType($"<>c__DisplayClass{ordinal}_0", TypeAttributes.NestedPrivate | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit,
+            refs.Type(new PrimitiveType(Primitive.Object)));
+        var fields = new Dictionary<int, IlFieldDef>();
+        var parameterFields = new Dictionary<int, IlFieldDef>();
+        DefineFields(frame, frameType, fields, parameterFields);
+        IlFieldDef? self = !isStatic && frame.ReadsThis ? frameType.DefineField("<>4__this", FieldAttributes.Public, type) : null;
+        IlFieldDef? outer = enclosing is null ? null : frameType.DefineField("CS$<>8__locals" + enclosing.Depth, FieldAttributes.Public, enclosing.Type);
+        var environment = new IlEnvironment(-1 - ordinal, frameType, DefineConstructor(frameType), fields, self, outer, enclosing);
+        var methods = new Dictionary<int, IlMethodDef>();
+        int n = 0;
+        foreach (LocalFunctionDecl function in frame.Functions)
+        {
+            var signature = new IlMethodSignature(true, refs.Type(function.Function.Return), [.. function.Parameters.Select(p => refs.Type(p.SignatureType))]);
+            methods.Add(function.Function.Id, frameType.DefineMethod($"<{Member}>g__{function.Function.Name}|{ordinal}_{n++}",
+                MethodAttributes.Assembly | MethodAttributes.HideBySig, signature, [.. function.Parameters.Select(p => p.Name)]));
+        }
+        var layout = new FrameLayout(frame, methods, frameType, fields, parameterFields, environment);
+        _classFrames.Add(environment.Id, layout);
+        return layout;
+    }
+
+    /// <summary>The frame's field of each local and each method parameter its functions capture.</summary>
+    private void DefineFields(LocalFunctionFrames.Frame frame, IlTypeDef frameType, Dictionary<int, IlFieldDef> fields, Dictionary<int, IlFieldDef> parameterFields)
+    {
+        foreach (Local local in frame.Captured)
+        {
+            if (local.Type is ByRefType) throw new IlModelException($"the local '{local.Name}' a local function captures holds a reference, which no field of its frame may hold");
+            fields.Add(local.Id, frameType.DefineField(local.Name, FieldAttributes.Public, refs.Type(local.Type)));
+        }
+        foreach (EnclosingParamPlace parameter in frame.Parameters)
+            parameterFields.Add(parameter.Index, frameType.DefineField(parameter.Name, FieldAttributes.Public, refs.Type(parameter.ParameterType)));
     }
 
     /// <summary>The name of the member whose body is being printed: a lambda's method is named after it, <c>&lt;Member&gt;b__n</c>, as C# names it.</summary>
     public string Member { get; set; } = "";
 
     /// <summary>Push the delegate of <paramref name="lambda"/>, a lambda of no environment, in <paramref name="il"/>, printing its body into a method of the host type;
-    /// <paramref name="pushThis"/> pushes the instance an instance lambda binds.</summary>
-    public void Emit(IlBodyBuilder il, Lambda lambda, Action pushThis)
+    /// <paramref name="pushThis"/> pushes the instance a lambda that reads <c>this</c> binds, and is null for one that does not, whose delegate is made once and cached
+    /// whether or not the tree marks it static, as C# caches a lambda that captures nothing.</summary>
+    public void Emit(IlBodyBuilder il, Lambda lambda, Action? pushThis)
     {
         int ordinal = _ordinal++;
-        IlMethodDef method = DefineLambda(type, lambda, $"<{Member}>b__{ordinal}", lambda.IsStatic, environment: null);
+        IlMethodDef method = DefineLambda(type, lambda, $"<{Member}>b__{ordinal}", isStatic: pushThis is null, environment: null);
         IlMethod constructor = refs.DelegateConstructor(lambda.DelegateType);
-        if (!lambda.IsStatic)
+        if (pushThis is not null)
         {
             pushThis();
             il.Emit(IlOp.Ldftn, method);
@@ -120,6 +164,12 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
             fields.Add(variable.Id, environment.DefineField(variable.Name, FieldAttributes.Public, refs.Type(variable.Type)));
         IlFieldDef? self = capturesThis ? environment.DefineField("<>4__this", FieldAttributes.Public, type) : null;
         IlFieldDef? outer = enclosing is null ? null : environment.DefineField("CS$<>8__locals" + enclosing.Depth, FieldAttributes.Public, enclosing.Type);
+        return new IlEnvironment(id, environment, DefineConstructor(environment), fields, self, outer, enclosing);
+    }
+
+    /// <summary>The parameterless constructor of an environment's class, which calls <c>object</c>'s.</summary>
+    private IlMethodDef DefineConstructor(IlTypeDef environment)
+    {
         var signature = new IlMethodSignature(true, refs.Type(new PrimitiveType(Primitive.Void)), []);
         IlMethodDef constructor = environment.DefineMethod(ConstructorDecl.MetadataName,
             MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName, signature, []);
@@ -128,7 +178,7 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
             printer.Builder.EmitArgument(IlOp.Ldarg, 0);
             printer.Builder.Emit(IlOp.Call, refs.Imports.Method(RuntimeMembers.Object.New));
         });
-        return new IlEnvironment(id, environment, constructor, fields, self, outer, enclosing);
+        return constructor;
     }
 
     private IlMethodDef DefineLambda(IlTypeDef owner, Lambda lambda, string name, bool isStatic, IlEnvironment? environment)

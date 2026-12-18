@@ -64,6 +64,8 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private readonly Dictionary<int, IlLocal> _environmentLocals = [];    // the instance of each environment this body made, by id
     private readonly List<IlEnvironment> _environmentScope = [];          // the environments in scope, innermost last
     private IlLambdaHost.FrameLayout? _layout;   // the local functions this body calls and the frame of the locals they capture (LocalFunctionFrames)
+    private readonly IlLambdaHost.FrameLayout? _outerLayout;   // the class frame a lambda this body is reaches through its environment, or null
+    private (IlFieldDef Field, IlEnvironment Environment)? _declarationScope;   // in a local function's body: the innermost environment around its declaration it reads
     private int? _frameArgument;                 // in a local function's body: the argument that holds the frame by reference; else the frame is a local of this body
     private IlLocal? _frameLocal;
     private bool _inFunction;                    // the body is a local function's: a ParamPlace is its own parameter, an EnclosingParamPlace the method's in the frame
@@ -77,6 +79,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         {
             _environments.Add(e.Id, e);
             _environmentScope.Insert(0, e);
+            _outerLayout ??= lambdas.ClassFrame(e);
         }
         _refs = refs;
         _isStatic = isStatic;
@@ -96,7 +99,9 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         LocalFunctionFrames.Frame frame = LocalFunctionFrames.Of(body);
         if (!frame.Functions.IsEmpty)
         {
-            IlLambdaHost.FrameLayout layout = printer._layout = lambdas.Lay(frame, isStatic);
+            IlLambdaHost.FrameLayout layout = printer._layout = lambdas.Lay(frame, isStatic, printer.InnermostEnvironment);
+            // a class frame is an environment made at the body's entry, before any statement reads it
+            if (layout.Environment is { } classFrame) printer.Enter(classFrame);
             // a function that reads a closure environment of the body is printed after the body, which makes the environment's class where it opens it
             if (frame.Environments.IsEmpty) PrintFunctions(refs, lambdas, document, isStatic, layout);
         }
@@ -113,12 +118,16 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         foreach (LocalFunctionDecl function in layout.Frame.Functions)
         {
             IlMethodDef method = layout.Methods[function.Function.Id];
-            var functionPrinter = new IlBodyEmitter(refs, isStatic, function.Parameters, function.Function.Return, lambdas, document, function.Body, environment: null)
+            // a function of a class frame is an instance method of the frame's class, whose instance is argument 0
+            bool onClass = layout.Environment is not null;
+            var functionPrinter = new IlBodyEmitter(refs, isStatic && !onClass, function.Parameters, function.Function.Return, lambdas, document, function.Body,
+                environment: layout.Environment)
             {
                 _layout = layout,
-                _frameArgument = layout.Type is null ? null : function.Parameters.Length + (isStatic ? 0 : 1),
+                _frameArgument = onClass || layout.Type is null ? null : function.Parameters.Length + (isStatic ? 0 : 1),
                 _inFunction = true,
             };
+            functionPrinter.EnterDeclarationScope(function);
             method.Body = functionPrinter.Finish(function.Body, function.Function.Return, method.Signature);
         }
     }
@@ -238,12 +247,12 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public bool Visit(LocalDecl n)
     {
-        if (Held(n.Local) is { } field)
+        if (Held(n.Local) is { } held)
         {
             if (n.Init is not { } value) return true;
-            FrameAddress();
+            PushFrame(held.Layout);
             Emit(value);
-            _il.Emit(IlOp.Stfld, field);
+            _il.Emit(IlOp.Stfld, held.Field);
             return true;
         }
         IlLocal local = LocalOf(n.Local);
@@ -685,26 +694,8 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// and <c>this</c> when its lambdas capture it; the environment is in scope until <see cref="CloseEnvironment"/>.</summary>
     private IlEnvironment OpenEnvironment(int id, IEnumerable<Local> variables, bool capturesThis)
     {
-        IlEnvironment? enclosing = _environmentScope.Count == 0 ? null : _environmentScope[^1];
-        IlEnvironment environment = _lambdas.DefineEnvironment(id, variables, capturesThis, enclosing);
-        IlLocal instance = _il.DeclareLocal(environment.Type);
-        _il.Emit(IlOp.Newobj, environment.Constructor);
-        _il.Emit(IlOp.Stloc, instance);
-        if (environment.Outer is { } outer)
-        {
-            _il.Emit(IlOp.Ldloc, instance);
-            PushEnvironment(enclosing!.Id);
-            _il.Emit(IlOp.Stfld, outer);
-        }
-        if (environment.This is { } self)
-        {
-            _il.Emit(IlOp.Ldloc, instance);
-            PushThis();
-            _il.Emit(IlOp.Stfld, self);
-        }
-        _environments.Add(id, environment);
-        _environmentLocals.Add(id, instance);
-        _environmentScope.Add(environment);
+        IlEnvironment environment = _lambdas.DefineEnvironment(id, variables, capturesThis, InnermostEnvironment);
+        IlLocal instance = Enter(environment);
         // a local function of this body reads the environment: the frame holds its instance (LocalFunctionFrames), from where it is made
         if (_layout is { Type: { } frameType } layout && layout.Frame.HoldsEnvironment(id))
         {
@@ -715,6 +706,59 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             _il.Emit(IlOp.Stfld, held);
         }
         return environment;
+    }
+
+    /// <summary>The innermost environment in scope, which an environment made here is made in; null outside every one.</summary>
+    private IlEnvironment? InnermostEnvironment => _environmentScope.Count == 0 ? null : _environmentScope[^1];
+
+    /// <summary>Make the instance of <paramref name="environment"/> (a closure environment's, or a class frame's at the body's entry) where the code stands, hold it in a local,
+    /// and fill in the environment it was made in and <c>this</c> when its lambdas capture it; it is in scope until <see cref="CloseEnvironment"/>.</summary>
+    private IlLocal Enter(IlEnvironment environment)
+    {
+        IlLocal instance = _il.DeclareLocal(environment.Type);
+        _il.Emit(IlOp.Newobj, environment.Constructor);
+        _il.Emit(IlOp.Stloc, instance);
+        if (environment.Outer is { } outer)
+        {
+            _il.Emit(IlOp.Ldloc, instance);
+            PushEnvironment(environment.Enclosing!.Id);
+            _il.Emit(IlOp.Stfld, outer);
+        }
+        if (environment.This is { } self)
+        {
+            _il.Emit(IlOp.Ldloc, instance);
+            PushThis();
+            _il.Emit(IlOp.Stfld, self);
+        }
+        _environments.Add(environment.Id, environment);
+        _environmentLocals.Add(environment.Id, instance);
+        _environmentScope.Add(environment);
+        return instance;
+    }
+
+    /// <summary>In a local function's body: the environments around the function's declaration that it reads are in scope, as they were where the body declared it, reached
+    /// through the innermost one, which the frame holds (<see cref="IlLambdaHost.FrameLayout.HeldEnvironments"/>), and its chain of enclosing environments; an environment the
+    /// function makes is made in that one.</summary>
+    private void EnterDeclarationScope(LocalFunctionDecl function)
+    {
+        var held = _layout!.HeldEnvironments;
+        var read = EmitWalk.Find<CapturedPlace>(function.Body).Select(p => p.EnvironmentId).Distinct().Where(held.ContainsKey).Select(id => held[id]).ToList();
+        if (read.Count == 0) return;
+        var innermost = read.MaxBy(h => h.Environment.Depth);
+        var chain = new List<IlEnvironment>();
+        for (IlEnvironment? e = innermost.Environment; e is not null; e = e.Enclosing) chain.Insert(0, e);
+        // every environment the function reads encloses its declaration, so each is on the innermost one's chain, which passes through a class frame
+        if (read.FirstOrDefault(h => !chain.Contains(h.Environment)) is { Environment: { } apart })
+            throw new IlModelException($"the local function '{function.Function.Name}' reads closure environments {apart.Id} and {innermost.Environment.Id}, neither of which encloses the other");
+        if (_self is not null && !Encloses(_self, innermost.Environment))
+            throw new IlModelException($"the local function '{function.Function.Name}' reads closure environment {innermost.Environment.Id}, which is not made in its class frame");
+        _declarationScope = innermost;
+        _environmentScope.Clear();
+        foreach (IlEnvironment e in chain)
+        {
+            _environments.TryAdd(e.Id, e);
+            _environmentScope.Add(e);
+        }
     }
 
     private void CloseEnvironment(int id)
@@ -737,6 +781,15 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         {
             FrameAddress();
             _il.Emit(IlOp.Ldfld, held.Field);
+            return;
+        }
+        // in a local function: an environment around its declaration, along the chain of the innermost one it reads (EnterDeclarationScope)
+        if (_declarationScope is { } root && _environments.TryGetValue(id, out IlEnvironment? target) && (_self is null || !Encloses(target, _self))
+            && Encloses(target, root.Environment))
+        {
+            FrameAddress();
+            _il.Emit(IlOp.Ldfld, root.Field);
+            for (IlEnvironment e = root.Environment; e.Id != id; e = e.Enclosing!) _il.Emit(IlOp.Ldfld, e.Outer!);
             return;
         }
         if (_self is null) throw new IlModelException($"closure environment {id} is not in scope");
@@ -1039,14 +1092,24 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     }
 
     /// <summary>A call of a local function: its method, through <c>this</c> where the body has an instance, every argument written, then the body's frame by reference when its
-    /// functions capture a local (<see cref="IlLambdaHost.Lay"/>).</summary>
+    /// functions capture a local (<see cref="IlLambdaHost.Lay"/>); or, for a function of a class frame, an instance method of the frame, through the frame's instance.</summary>
     public Unit Visit(LocalFunctionCall n)
     {
-        if (_layout is null || !_layout.Methods.TryGetValue(n.Function.Id, out IlMethodDef? method))
-            throw new IlModelException($"a call of the local function '{n.Function.Name}', which no enclosing body declares (rule B15)");
+        IlLambdaHost.FrameLayout layout = _layout is { } own && own.Methods.ContainsKey(n.Function.Id) ? own
+            : _outerLayout is { } outer && outer.Methods.ContainsKey(n.Function.Id) ? outer
+            : throw new IlModelException($"a call of the local function '{n.Function.Name}', which no enclosing body declares (rule B15)");
+        IlMethodDef method = layout.Methods[n.Function.Id];
+        if (layout.Environment is not null)
+        {
+            PushFrame(layout);
+            foreach (EmitExpr argument in n.Args) Emit(argument);
+            _il.Emit(IlOp.Call, method);
+            return default;
+        }
+        if (_self is not null) throw new IlModelException($"a lambda calls the local function '{n.Function.Name}' of a frame no class holds");
         if (!_isStatic) _il.EmitArgument(IlOp.Ldarg, 0);
         foreach (EmitExpr argument in n.Args) Emit(argument);
-        if (_layout.Type is not null) FrameAddress();
+        if (layout.Type is not null) FrameAddress();
         _il.Emit(IlOp.Call, method);
         return default;
     }
@@ -1076,30 +1139,46 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _ => null,
     };
 
-    /// <summary>The frame's field that holds <paramref name="local"/>, when a local function of this body captures it (<see cref="LocalFunctionFrames"/>).</summary>
-    private IlFieldDef? Held(Local local) => _layout is { } layout && layout.Fields.TryGetValue(local.Id, out IlFieldDef? field) ? field : null;
-
-    /// <summary>Push the frame's address: a local function's frame argument, or the address of the body's own frame local.</summary>
-    private void FrameAddress()
+    /// <summary>The frame that holds <paramref name="local"/> and its field, when a local function captures it (<see cref="LocalFunctionFrames"/>): the frame of this body's
+    /// functions, or the class frame a lambda of it reaches through its environment.</summary>
+    private (IlLambdaHost.FrameLayout Layout, IlFieldDef Field)? Held(Local local)
     {
+        if (_layout is { } layout && layout.Fields.TryGetValue(local.Id, out IlFieldDef? field)) return (layout, field);
+        if (_outerLayout is { } outer && outer.Fields.TryGetValue(local.Id, out IlFieldDef? outerField)) return (outer, outerField);
+        return null;
+    }
+
+    /// <summary>Push the frame of this body's local functions (<see cref="PushFrame"/>).</summary>
+    private void FrameAddress() => PushFrame(_layout ?? throw new IlModelException("a frame access in a body that declares no local function"));
+
+    /// <summary>Push the frame <paramref name="layout"/> lays out: a class frame's instance, as an environment's (<see cref="PushEnvironment"/>); else the address of a frame
+    /// the functions take by reference, a local function's frame argument or the body's own frame local.</summary>
+    private void PushFrame(IlLambdaHost.FrameLayout layout)
+    {
+        if (layout.Environment is { } environment)
+        {
+            PushEnvironment(environment.Id);
+            return;
+        }
+        if (!ReferenceEquals(layout, _layout)) throw new IlModelException("a frame the local functions take by reference, reached from outside the body that declares them");
         if (_frameArgument is int argument) { _il.EmitArgument(IlOp.Ldarg, argument); return; }
-        _frameLocal ??= _il.DeclareLocal(_layout!.Type!);
+        _frameLocal ??= _il.DeclareLocal(_layout.Type!);
         _il.Emit(IlOp.Ldloca, _frameLocal);
     }
 
     /// <summary>Store the value on the stack into <paramref name="local"/>: its IL local, or its field of the frame (through a temporary, since the frame's address comes first).</summary>
     private void StoreTop(Local local)
     {
-        if (Held(local) is not { } field)
+        if (Held(local) is not { } held)
         {
             _il.Emit(IlOp.Stloc, LocalOf(local));
             return;
         }
         IlLocal temporary = _il.DeclareLocal(_refs.Type(local.Type));
         _il.Emit(IlOp.Stloc, temporary);
-        FrameAddress();
+        PushFrame(held.Layout);
         _il.Emit(IlOp.Ldloc, temporary);
-        _il.Emit(IlOp.Stfld, field);
+        _il.Emit(IlOp.Stfld, held.Field);
     }
 
     /// <summary>The declared default of the parameter at <paramref name="position"/>, which C# passes for an argument left out (ECMA-335 II.22.9 holds it in metadata; rule B20).</summary>
@@ -1551,13 +1630,35 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// (ECMA-335 II.14.6). A static lambda's delegate is made once and cached in a static field, as C# caches it.</summary>
     public Unit Visit(Lambda n)
     {
+        IlEnvironment? frame = ReachedFrame(n);
         if (n.EnvironmentId is { } id)
         {
             if (!TryEnvironment(id, out IlEnvironment? environment)) throw new IlModelException($"a lambda of closure environment {id}, which is not in scope");
+            if (frame is not null && !Encloses(frame, environment))
+                throw new IlModelException($"a lambda of closure environment {id} reaches the local functions' frame, which its environment does not hold");
             _lambdas.Emit(_il, n, environment, () => PushEnvironment(id));
         }
-        else _lambdas.Emit(_il, n, PushThis);
+        // a lambda that calls a local function or reads a local one captures is a method of the functions' class frame, which its delegate holds
+        else if (frame is not null) _lambdas.Emit(_il, n, frame, () => PushEnvironment(frame.Id));
+        else _lambdas.Emit(_il, n, !n.IsStatic && EmitWalk.Find<ThisPlace>(n.Body).Count > 0 ? PushThis : null);
         return default;
+    }
+
+    /// <summary>The environment of the class frame <paramref name="lambda"/> reaches (<see cref="LocalFunctionFrames.Frame.Reaches"/>): this body's functions', or the one a lambda
+    /// this body is reaches through its environment; null when it reaches none.</summary>
+    private IlEnvironment? ReachedFrame(Lambda lambda)
+    {
+        if (_layout is { } own && own.Frame.Reaches(lambda))
+            return own.Environment ?? throw new IlModelException("a lambda reaches a frame the local functions take by reference");
+        return _outerLayout is { Environment: { } outer } layout && layout.Frame.Reaches(lambda) ? outer : null;
+    }
+
+    /// <summary>Whether <paramref name="outer"/> is <paramref name="environment"/> or one along its chain of enclosing environments.</summary>
+    private static bool Encloses(IlEnvironment outer, IlEnvironment environment)
+    {
+        for (IlEnvironment? e = environment; e is not null; e = e.Enclosing)
+            if (e.Id == outer.Id) return true;
+        return false;
     }
 
     /// <summary>A method as a delegate (ECMA-335 II.14.6, III.4.21): the object it binds (null for a static method), <c>ldftn</c> of the method, and the delegate's constructor.
@@ -1580,9 +1681,9 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         switch (place)
         {
-            case LocalPlace l when Held(l.Local) is { } field:
-                FrameAddress();
-                _il.Emit(IlOp.Ldfld, field);
+            case LocalPlace l when Held(l.Local) is { } held:
+                PushFrame(held.Layout);
+                _il.Emit(IlOp.Ldfld, held.Field);
                 return;
             case LocalPlace l:
                 _il.Emit(IlOp.Ldloc, LocalOf(l.Local));
@@ -1629,9 +1730,9 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         switch (place)
         {
-            case LocalPlace l when Held(l.Local) is { } field:
-                FrameAddress();
-                _il.Emit(IlOp.Ldflda, field);
+            case LocalPlace l when Held(l.Local) is { } held:
+                PushFrame(held.Layout);
+                _il.Emit(IlOp.Ldflda, held.Field);
                 return;
             case LocalPlace l:
                 _il.Emit(IlOp.Ldloca, LocalOf(l.Local));
@@ -1692,10 +1793,10 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         }
         switch (place)
         {
-            case LocalPlace l when Held(l.Local) is { } field:
-                FrameAddress();
+            case LocalPlace l when Held(l.Local) is { } held:
+                PushFrame(held.Layout);
                 Value();
-                _il.Emit(IlOp.Stfld, field);
+                _il.Emit(IlOp.Stfld, held.Field);
                 break;
             case LocalPlace l:
                 Value();

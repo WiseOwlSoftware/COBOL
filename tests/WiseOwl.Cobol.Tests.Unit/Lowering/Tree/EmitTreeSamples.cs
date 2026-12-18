@@ -14,13 +14,15 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// body into a module, so each defect test states only the defect.</summary>
 internal static class EmitTreeSamples
 {
-    /// <summary>A value the tree evaluates for the check's sake: C# admits no value as a statement (B11), so a test that needs one to stand in a body declares a local of it.</summary>
+    /// <summary>A value the tree evaluates for the check's sake: C# admits no value as a statement (B11), so a test that needs one to stand in a body declares a local of it,
+    /// named by its id so two uses of one body do not share a name (B22).</summary>
     public static LocalDecl Use(EmitBuilder b, EmitExpr value)
     {
         EmitType type;
         try { type = value.Type; }
         catch (InvalidOperationException) { type = Obj; }       // a tree whose types cannot be computed: the checker's findings are what the test reads
-        return b.LocalDecl(b.NewLocal("__use", type), value);
+        var local = b.NewLocal("__use", type);
+        return b.LocalDecl(local with { Name = $"__use{local.Id}" }, value);   // each use its own name (B22)
     }
 
     public static readonly EmitType Int = new PrimitiveType(Primitive.Int32);
