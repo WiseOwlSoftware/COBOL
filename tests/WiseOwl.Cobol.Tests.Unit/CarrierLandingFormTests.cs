@@ -529,14 +529,7 @@ public sealed class CarrierLandingFormTests
         using var table = EmitHole.Begin();
         foreach (var carrier in Enum.GetValues<NumXCarrier>())
         {
-            var x = carrier switch
-            {
-                NumXCarrier.Scaled => new NumX("e", 2),
-                NumXCarrier.UnsignedWide => new NumX("u", 2, U: true),
-                NumXCarrier.Sdidi => new NumX("d", 0, Dec: true),
-                NumXCarrier.Binary64 => new NumX("r", 0, Real: true),
-                _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
-            };
+            var x = Operand(carrier switch { NumXCarrier.Scaled => "e", NumXCarrier.UnsignedWide => "u", NumXCarrier.Sdidi => "d", _ => "r" }, carrier is NumXCarrier.Scaled or NumXCarrier.UnsignedWide ? 2 : 0, carrier);
             foreach (bool checkedLanding in new[] { true, false })
             {
                 string landed = WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(NumericRenderer.EditedLandingNode(x, 2, CobolRounding.NearestEven, checkedLanding));
@@ -587,5 +580,21 @@ public sealed class CarrierLandingFormTests
         Assert.False(CobolEdit.TryFormatFloatU(UInt128.MaxValue, 0, "+9.9999E+99", out _, CobolRounding.Prohibited));
         Assert.False(CobolEdit.TryFormatFloatU(threeE38 + 5, 0, "+9.9999E+99", out _, CobolRounding.Prohibited));
         Assert.Equal("+3.4029E+38", CobolEdit.FormatFloatStoreU(UInt128.MaxValue, 0, "+9.9999E+99", CobolRounding.AwayFromZero));
+    }
+
+    /// <summary>An operand of <paramref name="carrier"/> as the typed local <paramref name="name"/>, the node a converted producer hands over for a value it holds.</summary>
+    private static NumX Operand(string name, int scale, NumXCarrier carrier)
+    {
+        var b = new WiseOwl.Cobol.Lowering.Tree.EmitBuilder();
+        using var family = b.Family(WiseOwl.Cobol.Lowering.Tree.EmitFamily.NumericExpressions);
+        WiseOwl.Cobol.Lowering.Tree.EmitType type = carrier switch
+        {
+            NumXCarrier.Scaled => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Int64),
+            NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.UInt128),
+            NumXCarrier.Sdidi => WiseOwl.Cobol.Lowering.Tree.RuntimeRefs.Types.CobolDec,
+            NumXCarrier.Binary64 => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Double),
+            _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
+        };
+        return new NumX(b.Load(b.LocalAt(b.NewLocal(name, type))), scale, Dec: carrier == NumXCarrier.Sdidi, Real: carrier == NumXCarrier.Binary64, U: carrier == NumXCarrier.UnsignedWide);
     }
 }
