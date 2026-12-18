@@ -149,6 +149,8 @@ internal static class IlEmitter
         public void DefineMembers(TypeDecl type, IlTypeDef def)
         {
             foreach (EmitType face in type.Interfaces) def.AddInterface(refs.Type(face));
+            // and every interface those inherit, as C# lists it (ECMA-335 II.12.2), once
+            foreach (IlType inherited in refs.InheritedInterfaces(type.Interfaces.OfType<RuntimeType>())) def.AddInterface(inherited);
             foreach (AttributeUse attribute in type.Attributes) def.AddAttribute(Attribute(attribute));
             foreach (EmitMember member in type.Members)
                 switch (member)
@@ -321,8 +323,9 @@ internal static class IlEmitter
             made.AddAttribute(new IlAttribute(refs.Imports.Method(RuntimeMembers.PreserveBaseOverridesAttribute.New), [], []));
         }
 
-        /// <summary>Whether an instance member of <paramref name="type"/> implements a member of one of its interfaces implicitly: the interface declares an instance method of the
-        /// name and signature (ECMA-334 clause 18.6.5, interface mapping).</summary>
+        /// <summary>Whether an instance member of <paramref name="type"/> implements a member of one of its interfaces implicitly: the interface, or one it inherits, declares an
+        /// instance method of the name and signature, abstract or default-implemented (ECMA-334 clause 18.6.5, interface mapping; <see cref="IlReferences.InterfaceDeclares"/>).
+        /// Such a member takes a virtual slot, or the CLR maps the interface's slot to its default implementation instead (ECMA-335 II.12.2).</summary>
         private bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
             type.Interfaces.Any(face => refs.InterfaceDeclares(face, name, parameters, returns));
 

@@ -206,6 +206,48 @@ internal sealed partial class IlReferences
         return target.TypeArguments.IsDefaultOrEmpty ? made : _module.MethodInstance(made, [.. target.TypeArguments.Select(Type)]);
     }
 
+    /// <summary>⛔ THE TARGET OF A BASE CALL (C# <c>base.M(…)</c>, ECMA-334 clause 12.8.15): the implementation of <c>M</c> the direct base class of <paramref name="self"/> has,
+    /// the nearest declaration or override on its base chain. The tree names the slot by its declaration (<c>CobolObject.__CobolInvoke</c>), and <c>call</c> runs the method it
+    /// names as declared (ECMA-335 III.3.19), so naming that declaration would skip every override between it and the caller (the standard class BASE's New and
+    /// FactoryObject arms, an intermediate class's dispatch). A module class on the chain that declares the method is its definition; a class another assembly declares
+    /// (the external repository's) that declares it is named by that assembly's metadata, as Roslyn names it; past both, the reference names the method through the first
+    /// runtime class on the chain, which the loader resolves by searching that class and its bases (ECMA-335 II.22.25), as Roslyn names an inherited override.</summary>
+    public IlMethod BaseMethod(ModuleType self, MethodTarget target)
+    {
+        MethodRef definition = target.Definition;
+        if (!target.TypeArguments.IsDefaultOrEmpty || definition.GenericArity > 0)
+            throw new IlModelException($"the base call of {definition.Name} names a generic method, which no base call of the tree does");
+        EmitType? chain = DeclarationOf(self)?.BaseType;
+        while (chain is ModuleType m && DeclarationOf(m) is { } decl)
+        {
+            if (_methods.TryGetValue((ModuleTypeOf(m.QualifiedName), definition.Name, ParametersKey(definition.ParameterTypes)), out IlMethodDef? declared)) return declared;
+            chain = decl.BaseType;
+        }
+        TypeRef? through = chain switch
+        {
+            ModuleType m => _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) ? home
+                : throw new IlModelException($"the base class {m.QualifiedName} of a base call is neither declared by the module nor another assembly's object type"),
+            RuntimeType r => r.Type,
+            _ => null,
+        };
+        // the referenced assemblies' classes, each by its metadata, until one declares the method or the chain leaves them
+        while (through is not null && _catalogs.ContainsKey(through.Assembly))
+        {
+            var (type, members) = Foreign(through);
+            if (members.TryGetValue(MemberKey(Key(through.Assembly, Qualified(through)), definition.Name, definition.ParameterTypes, definition.ReturnType, isStatic: false,
+                    arity: 0), out ReferencedMember? found))
+            {
+                SignatureReader.MemberShape shape = SignatureReader.Member(_imports, _module, found.Signature);
+                return _module.MethodRef(shape.Declaring, shape.Name, shape.Signature ?? throw new IlModelException($"{found.Signature} is a field, not a method"));
+            }
+            through = type.BaseType is { } b ? HomeOf(b) : null;
+        }
+        if (through is not null && definition.DeclaringType is RuntimeType declaring && Key(through.Assembly, Qualified(through)) != TypeKey(declaring))
+            return _module.MethodRef(Runtime(through), definition.Name,
+                _imports.Signature(Entry(declaring, definition.Name, definition.ParameterTypes, definition.ReturnType, isStatic: false, arity: 0)));
+        return Method(target);
+    }
+
     /// <summary>The seam's constructor for <paramref name="ctor"/>.</summary>
     public IlMethod Constructor(CtorRef ctor) =>
         Method(ctor.DeclaringType, ConstructorDecl.MetadataName, ctor.ParameterTypes, new PrimitiveType(Primitive.Void), false, 0);
@@ -221,58 +263,38 @@ internal sealed partial class IlReferences
         return _imports.Method(entry, arguments.IsDefaultOrEmpty ? default : [.. arguments.Select(Type)]);
     }
 
-    /// <summary>Whether the interface <paramref name="face"/> declares the instance method <paramref name="name"/> with these parameter and return types, for the implicit
-    /// implementation of one of its members (ECMA-334 clause 18.6.5): a runtime interface by the catalogue, an interface of this module by its declaration, and one another
-    /// assembly declares by that assembly's metadata.</summary>
-    public bool InterfaceDeclares(EmitType face, string name, ImmutableArray<EmitType> parameters, EmitType returns)
+    /// <summary>Whether the interface <paramref name="face"/>, or an interface it extends, declares the instance method <paramref name="name"/> with these parameter and return
+    /// types, abstract or default-implemented: the interface mapping of an implicit implementation (ECMA-334 clause 18.6.5). A runtime interface is read from the catalogue's
+    /// slots, an interface of this module from its declaration's methods and getters, and one another assembly declares from that assembly's metadata.</summary>
+    public bool InterfaceDeclares(EmitType face, string name, ImmutableArray<EmitType> parameters, EmitType returns) => face switch
     {
-        string key = MemberKey(face, name, parameters, returns, isStatic: false, arity: 0);
-        return face switch
-        {
-            RuntimeType => CatalogMembers.Value.ContainsKey(key),
-            ModuleType m when DeclarationOf(m) is { } decl => decl.Methods.Any(x => x.Name == name && !x.IsStatic
-                && ParametersKey([.. x.Parameters.Select(p => p.SignatureType)]) == ParametersKey(parameters) && TypeKey(x.Return) == TypeKey(returns)),
-            ModuleType m when _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) => Foreign(home).Members.ContainsKey(key),
-            _ => false,
-        };
+        RuntimeType r => RuntimeInterfaceDeclares(TypeKey(r), name, parameters, returns),
+        ModuleType m when DeclarationOf(m) is { } decl =>
+            decl.Methods.Any(x => !x.IsStatic && x.Name == name && EmitTypeText.Same(x.Return, returns) && x.Parameters.Length == parameters.Length
+                    && x.Parameters.Select(p => p.SignatureType).Zip(parameters).All(pair => EmitTypeText.Same(pair.First, pair.Second)))
+                || (parameters.IsEmpty && decl.Properties.Any(x => !x.IsStatic && x.GetterName == name && EmitTypeText.Same(x.Type, returns)))
+                || decl.Interfaces.Any(inherited => InterfaceDeclares(inherited, name, parameters, returns)),
+        ModuleType m when _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) => ForeignInterfaceDeclares(home, name, parameters, returns),
+        _ => false,
+    };
+
+    /// <summary>Whether the runtime interface keyed <paramref name="face"/>, or one it inherits, holds the instance method in the catalogue.</summary>
+    private bool RuntimeInterfaceDeclares(string face, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
+        InterfaceClosure(face).Any(key => CatalogMembers.Value.ContainsKey(MemberKey(key, name, parameters, returns, isStatic: false, arity: 0)));
+
+    /// <summary>Whether the interface another assembly declares at <paramref name="home"/>, or one it extends, declares the instance method, by that assembly's metadata
+    /// (an extended interface of the runtime by the catalogue).</summary>
+    private bool ForeignInterfaceDeclares(TypeRef home, string name, ImmutableArray<EmitType> parameters, EmitType returns)
+    {
+        var (type, members) = Foreign(home);
+        return members.ContainsKey(MemberKey(Key(home.Assembly, Qualified(home)), name, parameters, returns, isStatic: false, arity: 0))
+            || type.Interfaces.Select(HomeOf).Any(inherited => _catalogs.ContainsKey(inherited.Assembly)
+                ? ForeignInterfaceDeclares(inherited, name, parameters, returns)
+                : RuntimeInterfaceDeclares(Key(inherited.Assembly, Qualified(inherited)), name, parameters, returns));
     }
 
-    /// <summary>⛔ THE METHOD A BASE CALL RUNS (ECMA-334 clause 12.8.15, base access; rule B17): <c>base.M(…)</c> in a type <paramref name="self"/> runs the most derived
-    /// declaration of M in <paramref name="self"/>'s base chain, which C# binds at compile time and Roslyn names in the <c>call</c>; the tree names the method where it is
-    /// first declared (<c>CobolObject.__CobolInvoke</c> for a universal dispatch's fall-through), and a <c>call</c> of that would skip every override between. So the chain
-    /// is walked from the base of <paramref name="self"/> up to the type the tree names: a module type by its declaration, an object type another assembly declares by that
-    /// assembly's metadata, and a runtime class ends the walk at the tree's own method.</summary>
-    public IlMethod BaseCallTarget(EmitType self, MethodTarget target)
-    {
-        MethodRef method = target.Definition;
-        if (!target.TypeArguments.IsDefaultOrEmpty) return Method(target);
-        string parameters = ParametersKey(method.ParameterTypes);
-        for (EmitType? at = DeclarationOf(self)?.BaseType; at is ModuleType m && !EmitTypeText.Same(at, method.DeclaringType);)
-        {
-            if (DeclarationOf(m) is { } decl)
-            {
-                if (decl.Methods.Any(x => x.Name == method.Name && x.IsStatic == method.IsStatic && x.Slot != MethodSlot.Abstract
-                        && ParametersKey([.. x.Parameters.Select(p => p.SignatureType)]) == parameters))
-                    return Method(method with { DeclaringType = m });
-                at = decl.BaseType;
-                continue;
-            }
-            if (!_ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home)) break;
-            for (TypeRef? up = home; up is not null && _catalogs.ContainsKey(up.Assembly);)
-            {
-                var (type, members) = Foreign(up);
-                if (members.TryGetValue(MemberKey(Key(up.Assembly, Qualified(up)), method.Name, method.ParameterTypes, method.ReturnType, method.IsStatic, method.GenericArity),
-                        out ReferencedMember? found))
-                {
-                    SignatureReader.MemberShape shape = SignatureReader.Member(_imports, _module, found.Signature);
-                    return _module.MethodRef(shape.Declaring, shape.Name, shape.Signature ?? throw new IlModelException($"{found.Signature} is a field, not a method"));
-                }
-                up = type.BaseType is { } b ? new TypeRef(b.Assembly, b.Namespace, b.Name, 0) : null;
-            }
-            break;
-        }
-        return Method(target);
-    }
+    /// <summary>The home of a type a referenced assembly names.</summary>
+    private static TypeRef HomeOf(ReferencedTypeName type) => new(type.Assembly, type.Namespace, type.Name, 0);
 
     /// <summary>Whether the method <paramref name="target"/> names is a virtual slot an override may replace: virtual and not final (rule D23; ECMA-335 II.10.3), a module
     /// method by its definition, a method of an object type another assembly declares by that assembly's metadata.</summary>
@@ -284,6 +306,23 @@ internal sealed partial class IlReferences
             return foreign.IsOverridable;
         return Method(target) is IlMethodDef { Flags: var flags } && (flags & (MethodAttributes.Virtual | MethodAttributes.Final)) == MethodAttributes.Virtual;
     }
+
+    /// <summary>The seam's types of the interfaces the runtime interfaces <paramref name="declared"/> inherit and do not themselves include, each once: a class implementing
+    /// an interface lists every interface it inherits too (ECMA-335 II.12.2, as C# lists them).</summary>
+    public IEnumerable<IlType> InheritedInterfaces(IEnumerable<RuntimeType> declared)
+    {
+        string[] keys = [.. declared.Select(face => TypeKey(face))];
+        return keys.SelectMany(key => InterfaceClosure(key).Skip(1)).Distinct(StringComparer.Ordinal).Except(keys, StringComparer.Ordinal)
+            .Select(key => SignatureReader.Type(_imports, _module, CatalogTypes.Value[key]));
+    }
+
+    /// <summary>The key of <paramref name="face"/> followed by the keys of every interface it inherits, from the catalogue's <c>InterfaceBases</c>.</summary>
+    private static IEnumerable<string> InterfaceClosure(string face) =>
+        CatalogInterfaceBases.Value.TryGetValue(face, out string[]? inherited) ? inherited.Prepend(face) : [face];
+
+    private static readonly Lazy<Dictionary<string, string[]>> CatalogInterfaceBases = new(() =>
+        RuntimeMembers.InterfaceBases.GroupBy(p => p.Interface.Signature, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(p => p.Base.Signature).ToArray(), StringComparer.Ordinal));
 
     private IlMethod Method(EmitType declaringType, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic, int arity)
     {
@@ -301,9 +340,15 @@ internal sealed partial class IlReferences
             return _methods.TryGetValue((type, name, ParametersKey(parameters)), out IlMethodDef? def) ? def
                 : throw new IlModelException($"the tree calls {m.QualifiedName}.{name}({ParametersKey(parameters)}), which the module does not declare");
         }
-        MemberEntry entry = CatalogMembers.Value.TryGetValue(key, out MemberEntry? found) ? found
-            : throw new IlModelException($"the catalogue (RuntimeMembers) holds no member {key}: the tree names a member no generated code may call");
+        MemberEntry entry = Entry(definition, name, parameters, returns, isStatic, arity);
         return _imports.Method(entry, arguments.IsDefaultOrEmpty ? default : [.. arguments.Select(Type)]);
+    }
+
+    private MemberEntry Entry(EmitType definition, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic, int arity)
+    {
+        string key = MemberKey(definition, name, parameters, returns, isStatic, arity);
+        return CatalogMembers.Value.TryGetValue(key, out MemberEntry? found) ? found
+            : throw new IlModelException($"the catalogue (RuntimeMembers) holds no member {key}: the tree names a member no generated code may call");
     }
 
     /// <summary>The seam's field for <paramref name="field"/>.</summary>
