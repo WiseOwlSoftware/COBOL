@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -100,7 +99,7 @@ internal static class GroupMove
         // §2023:14.9.25.4 GR9's antecedent (both operands are group items, one or both variable-length) is MoveClassifier's one reading, which GroupRoute asked to choose this arm.
         var send = MoveClassifier.VariableLengthGroupSender(sender, target)
             ?? throw new InvalidOperationException("GroupRoute chose GR9's arm for a pair whose sender is not a variable-length group operand");
-        if (VarGroupCarrier(tree, send) is not var (carrier, sendShape))
+        if (tree.Places.VarGroupOperand(send, "the sending variable-length group") is not var (carrier, sendShape))
             return EmitText.LoudStmt(b, MoveEmitter.VarShapeReason(send.Item, "the sending operand of a variable-length group MOVE"));
         var receiver = target.Item;
         bool variable = VariableLengthCompatibility.IsVariableLength(receiver);
@@ -108,24 +107,10 @@ internal static class GroupMove
             return EmitText.LoudStmt(b, MoveEmitter.VarShapeReason(receiver, "the receiving operand of a variable-length group MOVE"));
         return PlaceIdentification.SenderFirst(b, senderFirst, sender, target, carrier, RuntimeRefs.Types.CobolVarGroup, value =>
         {
-            var moved = GroupCompatibility.SameShape(sendShape, receiveShape) ? value
-                : b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, value, ctx.Atoms.RefNode(b, sendShape), ctx.Atoms.RefNode(b, receiveShape));
+            var moved = tree.Places.VarGroupInShape(value, sendShape, receiveShape, ctx.Atoms);
             return variable ? tree.Places.WriteVarGroupImage(target, moved, "the receiving variable-length group", receivingOperand: true)
                 : tree.Places.WriteGroupImage(target, AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolVarGroup.get_Fixed, moved), receiver.ImageWidth, justified: false));
         })!;
-    }
-
-    /// <summary>The §2023:8.5.1.12 carrier of a group operand that meets a variable-length group, and its atoms; null when the operand cannot be composed (the loud
-    /// statement).</summary>
-    private static (EmitExpr Carrier, GroupAtom[] Shape)? VarGroupCarrier(TreeEmission tree, Place group)
-    {
-        if (VariableLengthCompatibility.GroupAtoms(group.Item) is not { } shape) return null;
-        if (VariableLengthCompatibility.IsVariableLength(group.Item))
-            return group.Item.CurrentExtentImageCapable ? (tree.Places.VarGroupImage(group, "the sending variable-length group"), shape) : null;
-        if (!group.ImageCapable) return null;
-        var b = tree.Builder;
-        return (b.New(RuntimeRefs.CobolVarGroup.New, tree.Places.SendingGroupImage(group, transfer: false),
-            b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.VarComponent]), null)), shape);
     }
 
     /// <summary>Why a group MOVE into <paramref name="receiver"/>, a group with no character image (<see cref="GroupMoveArm.Island"/>), fails loud: the one text both its

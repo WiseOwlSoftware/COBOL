@@ -152,4 +152,16 @@ internal static class ObjectComputerEmit
     /// (GR9): the static field <see cref="Members"/> declares in the unit's own type. <paramref name="b"/> is the builder of the caller's family.</summary>
     public static EmitExpr CollationCarrier(EmitBuilder b, TreeEmission tree, bool national) =>
         b.Load(b.FieldAt(null, new FieldRef(tree.Self, national ? NationalProgramCollation : ProgramCollation, RuntimeRefs.Types.CobolCollation, true)));
+
+    /// <summary>⛔ THE ONE COLLATION ARGUMENT of a statement or a key whose collating sequence the binder resolved to <paramref name="def"/>: null for the native order; the unit's
+    /// program collating sequence carrier (<see cref="CollationCarrier"/>) when <paramref name="def"/> IS that sequence, the alphanumeric one (§2023:12.3.6.4 GR11) or, for
+    /// <paramref name="national"/>, the national one (GR9); else the alphabet's own carrier, built inline (<see cref="CollationEmit.Node"/>: a statement or key alphabet that is
+    /// not the program's sequence has no field of its own). SORT and MERGE (§2023:14.9.40.4 GR5, §2023:14.9.24.4 GR5), a table SORT and a file key's §2023:12.4.5.7 sequence
+    /// ask it.</summary>
+    public static EmitExpr? CollationOf(EmitBuilder b, TreeEmission tree, ConfigurationFacts configuration, AlphabetDef? def, bool national)
+    {
+        if (def is null) return null;
+        if (ReferenceEquals(def, national ? configuration.NationalCollating : configuration.Collating)) return CollationCarrier(b, tree, national);
+        return b.Convert(CollationEmit.Node(b, def.Table, def.Locale, def.IsNational), RuntimeRefs.Types.CobolCollation, ConversionKind.Reference);
+    }
 }
