@@ -31,6 +31,8 @@ public sealed class EmitDeclarationRulesTests
     private static readonly EmitType FuncOfLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Long]);
     private static readonly EmitType ActionOfLongs = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Action`1", 1)), [new ArrayType(Long)]);
     private static readonly EmitType FuncOfIntToLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, Long]);
+    private static readonly EmitType PredicateOfInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Predicate`1", 1)), [Int]);
+    private static readonly EmitType ComparisonOfLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Comparison`1", 1)), [Long]);
     private static readonly EmitType FuncOfIntToNullableLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, new NullableType(Long)]);
 
     /// <summary>B2's sound counterpart: at a typed target (a local's initializer, a store, a return, an array element) C# applies the conversion the tree states, so there an
@@ -185,6 +187,7 @@ public sealed class EmitDeclarationRulesTests
         { "B3b", "which has no params element type" },
         { "B4", "the lambda's returned value is int, its delegate returns long" },
         { "B4b", "the lambda's parameters (int) are not its delegate's ()" },
+        { "B4c", "the lambda's returned value is int, its delegate returns bool" },
         { "B5", "does not fit its delegate's" },
         { "B5b", "is an instance method" },
         { "B5c", "is no runtime delegate" },
@@ -402,6 +405,8 @@ public sealed class EmitDeclarationRulesTests
         "D11b" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "i", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfIntToNullableLong, isStatic: true)))),
         "B4" => Wrap(b => b.Block(b.Do(b.Lambda(null, [], b.Block(b.Return(b.Constant(Int, 1))), FuncOfLong, isStatic: true)))),
         "B4b" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfLong, isStatic: true)))),
+        // a delegate outside the Action and Func names answers by its own Invoke: Predicate<int> returns bool
+        "B4c" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int)], b.Block(b.Return(b.Constant(Int, 1))), PredicateOfInt, isStatic: true)))),
         // B5 (kb/Work PB6902): a method group binds a static method of its delegate's Invoke signature
         "B5" => Wrap(b => b.Block(Use(b, b.MethodGroup(Parse, ActionT))), isStatic: true),
         "B5b" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, false, 0), ActionT))), isStatic: true),
@@ -668,6 +673,32 @@ public sealed class EmitDeclarationRulesTests
         string text = PrintDeclared(module);
         Assert.Contains("return (int x, int z) => { x = x + z; return (int y) => (x + y) + (bias + n); };", text, StringComparison.Ordinal);
         Assert.Empty(CSharpErrors(text));
+    }
+
+    /// <summary>⛔ A delegate's <c>Invoke</c> is its own declaration's (rules B4 and B5; <see cref="RuntimeInterfaceMembers.DelegateSignature"/>), never a guess from its name:
+    /// <c>Predicate&lt;int&gt;</c> takes an <c>int</c> and returns <c>bool</c>, <c>Comparison&lt;long&gt;</c> takes two <c>long</c>s and returns <c>int</c> (no type argument of its own),
+    /// and a type that is no delegate has none. The lambdas of both, made to those signatures, are admitted and print as C# Roslyn compiles.</summary>
+    [Fact]
+    public void ADelegatesInvoke_IsItsDeclarations_PredicateAndComparisonAmongThem()
+    {
+        var predicate = RuntimeInterfaceMembers.DelegateSignature(PredicateOfInt)!.Value;
+        Assert.Equal(["int"], predicate.Parameters.Select(t => EmitTypeText.Format(t, TypeTextParts.Shape)));
+        Assert.Equal("bool", EmitTypeText.Format(predicate.Return));
+        var comparison = RuntimeInterfaceMembers.DelegateSignature(ComparisonOfLong)!.Value;
+        Assert.Equal(["long", "long"], comparison.Parameters.Select(t => EmitTypeText.Format(t)));
+        Assert.Equal("int", EmitTypeText.Format(comparison.Return));
+        Assert.Null(RuntimeInterfaceMembers.DelegateSignature(new RuntimeType(new TypeRef("System.Runtime", "System", "String", 0))));
+
+        var module = Wrap(b =>
+        {
+            var p = b.NewLocal("p", PredicateOfInt);
+            var c = b.NewLocal("c", ComparisonOfLong);
+            return b.Block(
+                b.LocalDecl(p, b.Lambda(null, [ParamOf(b, "x", Int)], b.Block(b.Return(b.Binary(BinaryOp.Greater, b.Load(b.ParamAt(0, "x", Int)), K(b, 3)))), PredicateOfInt, isStatic: true)),
+                b.LocalDecl(c, b.Lambda(null, [ParamOf(b, "x", Long), ParamOf(b, "y", Long)], b.Block(b.Return(K(b, 0))), ComparisonOfLong, isStatic: true)));
+        });
+        Assert.Empty(EmitTreeChecker.Check(module));
+        Assert.Empty(CSharpErrors(PrintDeclared(module)));
     }
 
     /// <summary>A local function (kb/Work PB6907) the checker admits prints as C# Roslyn compiles: declared after its call, it reads and writes a local of the enclosing body
