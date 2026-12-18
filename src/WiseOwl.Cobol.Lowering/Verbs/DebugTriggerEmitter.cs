@@ -145,15 +145,15 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         var flags = PhraseFlags.None;
         if (phraseIndices.Count > 0)
         {
-            int id = ctx.Names.NextDebugPhrases();
-            flags = new PhraseFlags(phraseIndices.ToDictionary(k => k, k => b.NewLocal($"__dbgPhrase{id}_{k}", boolean)));
+            int id = ctx.Names.Ordinal(NameSequence.DebugPhrases);
+            flags = new PhraseFlags(phraseIndices.ToDictionary(k => k, k => b.NewLocal(NameStems.DebugPhrase.At(id, k), boolean)));
             foreach (var k in phraseIndices) body.Add(b.LocalDecl(flags.FlagOf(k)!, b.Constant(boolean, false)));
         }
         var stored = new Dictionary<DebugFire, StoreFlag>(ReferenceEqualityComparer.Instance);
         foreach (var f in fires.Where(f => f.WhenStored))
         {
-            string name = $"__dbgStored{ctx.Names.NextDebugPhrases()}";
-            stored[f] = new StoreFlag(b.NewLocal(name, boolean), b.NewLocal(name + "Ok", boolean));
+            int ordinal = ctx.Names.Ordinal(NameSequence.DebugPhrases);
+            stored[f] = new StoreFlag(b.NewLocal(NameStems.DebugStored.At(ordinal), boolean), b.NewLocal(NameStems.DebugStoredOk.At(ordinal), boolean));
         }
         foreach (var flag in stored.Values)
         {

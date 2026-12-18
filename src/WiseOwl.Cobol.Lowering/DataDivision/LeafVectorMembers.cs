@@ -112,6 +112,7 @@ internal sealed partial class RecordStructEmitter
                 : b.Convert(p, type, EmitDeclarationChecker.IsValueType(NoTypes, type) ? ConversionKind.Unbox : ConversionKind.Reference);
             var store = b.Lambda(null, [element, part], b.Block(b.Return(b.Conditional(b.IsNull(p), e, stored))),
                 new GenericInstance(RuntimeRefs.Types.Func_3, [type, NullableObject, type]), isStatic: true);
+            // the table is a class: the receiver is the field's value, the reference (rule B23)
             yield return s.Assign(field, b.Call(new MethodInstance(RuntimeRefs.CobolDynTable_1.Recreated.On(type), [NullableObject]),
                 b.Load(field), b.Convert(Leaves(), new GenericInstance(RuntimeRefs.Types.IReadOnlyList_1, [NullableObject]), ConversionKind.Reference), b.Constant(NullableObject, null), store));
             yield break;

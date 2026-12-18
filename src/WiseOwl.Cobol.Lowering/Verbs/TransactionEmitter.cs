@@ -144,7 +144,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.MessagingAndTransactions);
         string verb = n.IsCommit ? "COMMIT" : "ROLLBACK";
-        var refused = b.NewLocal($"__refused{ctx.Names.NextEc()}", Str);
+        var refused = b.NewLocal(ctx.Names.Next(NameStems.TransactionRefused), Str);
         EmitExpr Refused() => b.Load(b.LocalAt(refused));
         var declaration = b.Commented(b.LocalDecl(refused, b.Call(n.IsCommit ? RuntimeRefs.CobolFile.Commit : RuntimeRefs.CobolFile.Rollback, null)),
             EditionInfo.Designated(n.IsCommit ? "§2023:14.9.7" : "§2023:14.9.36"));

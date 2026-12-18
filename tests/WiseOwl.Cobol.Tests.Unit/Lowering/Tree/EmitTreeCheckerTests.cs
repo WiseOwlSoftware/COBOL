@@ -507,7 +507,7 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Through(other), "the receiver of 'Touch' is this:Prog.O");
     }
 
-    /// <summary>An object's method takes the object reference (ECMA-335 III.4.2): a receiver that is the address of a class instance is a finding, the address of a struct is
+    /// <summary>⛔ B23: an object's method takes the object reference (ECMA-335 III.4.2): a receiver that is the address of a class instance is a finding, the address of a struct is
     /// its by-address receiver, and the class instance itself is the receiver C# passes.</summary>
     [Fact]
     public void AnObjectsMethod_TakesTheObjectReference_NotItsAddress()
@@ -521,7 +521,7 @@ public sealed class EmitTreeCheckerTests
         }, extraTypes: b => [TypeOf(b, "B", methods: [MethodOf(b, "Touch")]), TypeOf(b, "S", TypeDeclKind.RecordStruct, methods: [MethodOf(b, "Touch")])]);
         Assert.Empty(Findings(Through(klass, byAddress: false)).Where(f => f.Message.Contains("the receiver of", StringComparison.Ordinal)));
         Assert.Empty(Findings(Through(record, byAddress: true)).Where(f => f.Message.Contains("the receiver of", StringComparison.Ordinal)));
-        AssertFinding(Through(klass, byAddress: true), "the receiver of 'Touch' is the address of a this:Prog.B, a reference");
+        AssertFinding(Through(klass, byAddress: true), "B23: the receiver of 'Touch' is the address of a this:Prog.B, a reference type");
     }
 
     /// <summary>A local ends with the block that declares it; a catch variable with its clause.</summary>
