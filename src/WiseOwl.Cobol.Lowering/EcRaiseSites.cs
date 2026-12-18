@@ -454,7 +454,7 @@ internal sealed partial class EcEmitter
         foreach (var f in flags) ctx.Writer.Node(b.Do(b.Call(GateSetter(f), null, b.Constant(BoolT, true))));
         bool standing = ecState.FlagsStanding;
         ecState.FlagsStanding = true;
-        return new CheckingScope(this, ctx.Writer.OpenStatements(), saved, standing);
+        return new CheckingScope(this, StatementDoor.Open(ctx.Writer), saved, standing);
     }
 
     /// <summary>The setter of the ambient flag <paramref name="flag"/> (<c>ExceptionState.&lt;Flag&gt;</c>).</summary>
@@ -475,7 +475,7 @@ internal sealed partial class EcEmitter
         var saved = b.NewLocal($"__ck{ctx.Names.NextEc()}", RuntimeRefs.Types.CheckingFlags);
         ctx.Writer.Node(Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null)), "other source statements: checking baseline (§2023:7.3.25.4 GR5/GR6)"));
         ecState.FlagsStanding = false;
-        return new CheckingScope(this, ctx.Writer.OpenStatements(), saved, savedStanding: true);
+        return new CheckingScope(this, StatementDoor.Open(ctx.Writer), saved, savedStanding: true);
     }
 
     /// <summary>The scope <see cref="OpenGateScope"/> / <see cref="EnterCheckingBaseline"/> hand out; <c>default</c> is the no-op scope. Disposing it closes the statements written since it

@@ -5,21 +5,7 @@
 # not checked by WOCA0006, but its raw text still cannot reach a CIL back end: admission declines every hatch node.
 
 src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.ProgramClassEmitter
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.EmitProgramClass
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.ActivateBody
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.QualifiedClassName
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.FormalPresence
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.GlobalPresence
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.ReferenceBridges
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.IsByReference
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.GlobalBridge
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.Anchored
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.OutTo
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.AreaCarrier
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.Note
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.ChainHasGlobalUse
-src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.EmitRunGlobalUse
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs
 src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.Dispatcher
 src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.DispatchBody
 src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.EmitUseMachinery

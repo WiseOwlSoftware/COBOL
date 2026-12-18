@@ -472,7 +472,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// record (<see cref="FileModel.OutOfLineRecords"/>, or the area itself when every record is out of line)
     /// takes the CURRENT RECORD <paramref name="currentRecord"/> at its own length, with the extent table it was
     /// sent with (<paramref name="currentExtents"/> — D-FRA (v)), through
-    /// <see cref="EmitOutOfLineInto"/>. Every READ organization and the sort RETURN route here, so no transfer
+    /// <see cref="ReadEmitter.OutOfLineInto"/>. Every READ organization and the sort RETURN route here, so no transfer
     /// can reach one half of the area and not the other.</summary>
     public void EmitRecordAreaStore(FileModel file, Place? area, EmitExpr areaImage, EmitExpr currentRecord, EmitExpr currentExtents)
     {
@@ -484,7 +484,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         {
             if (RecordLayout.IsOutOfLineRecord(area.Item))
             {
-                Read.EmitOutOfLineInto(area, EmitHole.Text(currentRecord), EmitHole.Text(currentExtents), fixedForm);
+                foreach (var node in Read.OutOfLineInto(area, currentRecord, currentExtents, fixedForm)) ctx.Writer.Node(node);
                 // A file whose every record is out of line has no character window of its own, but a file of its
                 // SAME RECORD AREA clause may: the shared character area holds the record too (§2023:12.4.6.4.4 GR2;
                 // the READ twin of the released-record rule). It takes the CURRENT RECORD, not the
@@ -495,7 +495,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         }
         foreach (var record in file.OutOfLineRecords)
             if (places.Of(record) is { } place)
-                Read.EmitOutOfLineInto(place, EmitHole.Text(currentRecord), EmitHole.Text(currentExtents), fixedForm);
+                foreach (var node in Read.OutOfLineInto(place, currentRecord, currentExtents, fixedForm)) ctx.Writer.Node(node);
     }
 
     /// <summary>⛔ THE CHARACTER-WINDOW RECORD a released OUT-OF-LINE (or FILE-phrase) record must reach for the shared character area to

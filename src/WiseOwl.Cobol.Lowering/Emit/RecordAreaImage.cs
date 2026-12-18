@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -97,7 +96,7 @@ internal static class RecordAreaImage
     /// (<c>CobolContiguousLayout.MediumImage</c>). Every emitter that hands a record to a connector or the sort store —
     /// WRITE, REWRITE, RELEASE, and the keyed READ / START / DELETE whose key is read out of the same image — asks
     /// THIS, never <see cref="Expr"/>, and the READ / RETURN landing
-    /// (<c>ReadEmitter.EmitOutOfLineInto</c>) is its exact inverse. A record with no structured member answers
+    /// (<c>ReadEmitter.OutOfLineInto</c>) is its exact inverse. A record with no structured member answers
     /// <see cref="Expr"/> and renders as before (<see cref="RecordLayout.CarriesStructure"/> is the gate). The
     /// READ INTO sender (<see cref="OperandCharacters.CurrentRecord"/>) is a procedural operation and keeps the contiguous view.
     /// <para><paramref name="use"/> is how much of an OCCURS DEPENDING record the image spans (<see cref="AreaUse"/>): a

@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -232,15 +231,15 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// <c>FromContiguousImage</c>; a dynamic-length record takes the record as its new content (§2023:8.5.1.10.4 —
     /// "the new value becomes the content of the item", truncated on the right at its maximum; a NATIONAL one
     /// decodes the record's byte pairs first, the inverse of its NatBytes image); a pointer or message-tag record decodes the 8-position token the file carried;
-    /// an object-reference record has no character image, so the record does not reach it and its value is unchanged (an empty statement).</summary>
-    internal EmitStmt OutOfLineInto(Place record, EmitExpr currentRecord, EmitExpr? currentExtents, bool fixedForm = false)
+    /// an object-reference record has no character image, so the record does not reach it and its value is unchanged (no statement).</summary>
+    internal ImmutableArray<EmitStmt> OutOfLineInto(Place record, EmitExpr currentRecord, EmitExpr? currentExtents, bool fixedForm = false)
     {
         var tree = ctx.Tree!;
         var b = tree.Builder;
         var item = record.Item;
         if (item.IsGroup)
-            return tree.Places.WriteVarGroupContiguous(record, currentRecord, currentExtents ?? b.Constant(RuntimeRefs.Types.RecordExtents, null),
-                $"record area '{item.CobolName}' read", fixedForm);
+            return [tree.Places.WriteVarGroupContiguous(record, currentRecord, currentExtents ?? b.Constant(RuntimeRefs.Types.RecordExtents, null),
+                $"record area '{item.CobolName}' read", fixedForm)];
         if (item.IsDynamicLength)
         {
             // §2023:12.3.7.4 GR18 / GR19: a record that names a DYNAMIC LENGTH STRUCTURE holds its data between its length field and its delimiter, and the structure itself
@@ -260,15 +259,15 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
             // data, never padding.
             if (fixedForm && structure is null) content = b.Call(RuntimeRefs.String.TrimEnd_Char, content, b.Constant(new PrimitiveType(Primitive.Char), ' '));
             statements.Add(tree.Places.Write(record, ReceivingStore.DynamicCharacters(b, item, content)));   // the ONE dynamic-length character store
-            return statements.Count == 1 ? statements[0] : b.Block(statements.ToImmutable());
+            return statements.ToImmutable();
         }
         // A pointer or message-tag record decodes the 8-position token the file carried (the exact inverse of RecordAreaImage's elementary slot arm); an object-reference
         // record has no character image, so nothing of the record lands in it (A.1 items 210/216, D-FRA).
         if (SlotWindow.CarriesTokenImage(item))
-            return tree.Places.Write(record, GroupImageMembers.SlotFromImage(b, item,
+            return [tree.Places.Write(record, DataDivision.GroupImageCodec.SlotFromImage(b, item,
                 b.Call(RuntimeRefs.CobolString.Store, null, currentRecord, b.Constant(Int, item.ByteWidth), b.Constant(new PrimitiveType(Primitive.Boolean), false),
-                    b.Constant(new PrimitiveType(Primitive.Char), ' '))));
-        return b.Commented(b.Block(), $"'{item.CobolName}' — object-reference record: no character image, the READ leaves its value unchanged (D-FRA)");
+                    b.Constant(new PrimitiveType(Primitive.Char), ' '))))];
+        return [];
     }
 
     /// <summary>⛔ THE C# CONDITION "the record the READ just landed is made too long by its OCCURS DEPENDING ON item",
@@ -292,6 +291,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// DEPENDING ON item may lie in the record or outside it; it is read AFTER the record has landed, which is the
     /// only moment a count carried in the record has a value.</para></summary>
     private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
 
     private EmitExpr? OdoRecordExceedsMaximum(FileModel file)
