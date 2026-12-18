@@ -8,7 +8,7 @@ the same backend-neutral input; the type every back end derives from; how every 
 lowering (`WiseOwl.Cobol.Lowering`) turns the bound tree into the one emit tree (DESIGN-emit-tree.md, kb/Work PB6838);
 the C# printer prints the tree as source; the IL emitter translates it to an IL module, which the Cecil or SRM writer
 writes as an assembly. Every construct family is `Converted`, so an explicit `--backend srm|cecil` compiles every
-program the C# back end compiles except one whose repository names a class another assembly declares (§3.6); no family
+program the C# back end compiles, a class another assembly declares included (§3.6); no family
 is `Lowered` yet, so `auto`, the default, compiles every program as C#.
 
 **Related designs.**
@@ -467,10 +467,18 @@ composes the C# printer and the IL emitter over the one emit tree:
 - With no family `Lowered` it is the C# back end exactly: no tree is walked for admission and no IL emitter is
   constructed, so a default compile loads no `Backend.Cil*` assembly and no Mono.Cecil. `BackendArtifact.Chosen` names `csharp` and `ChosenReason` says no family is lowered yet.
 - Otherwise it lowers once, asks `Admission.Decide` of the tree (a walk of the emit tree by the generated shape sink: every
-  node is judged by its `Origin`, and a node of a family that is not `Lowered`, a node of no origin or a node naming a
-  class another assembly declares each decline with a reason), and translates that SAME module with the one IL emitter. A decline is
+  node is judged by its `Origin`, and a node of a family that is not `Lowered` or a node of no origin each declines with a
+  reason), and translates that SAME module with the one IL emitter. A decline is
   a reason, not a diagnostic: the program compiles by C#. An explicit `--backend srm|cecil` takes every family, and its own
-  refusal (`CIL0001`) names only a node of no origin or a class another assembly declares.
+  refusal (`CIL0001`) names only a node of no origin.
+- A class or interface another assembly declares (the external repository's, `EmitModule.OoTypes`, each with its home:
+  assembly, namespace and name) is a TypeRef in that assembly's scope. The IL emitter reads the assemblies of
+  `CodeGenOptions.RepositoryReferences` once (`ReferencedAssemblyCatalog`, the compiler's metadata reader, which writes each
+  member's signature in the runtime catalogue's canonical text), resolves a member of such a class by that text
+  (`IlReferences.Method`, `Field`), an interface it implements by its declared members (`InterfaceDeclares`), and a base call
+  (`base.M()`) to the most derived declaration in the base chain, the module's own copies and the referenced assembly's
+  classes alike (`IlReferences.BaseCallTarget`, ECMA-334 12.8.15). A class's base type is set in a pass after every type
+  is defined, so a class may derive from a copy declared after it.
 - Which IL writer `auto` uses is a measurement of the IL emitter (plan amendment 12, PB6838 P3). The current default is
   Cecil, `Backends.Create(BackendId.Auto)`.
 - `CodeGenBackend.Composition` and `.ClosureAssemblies` feed the compiled-program cache key (`CompiledProgramCache`
@@ -493,16 +501,15 @@ composes the C# printer and the IL emitter over the one emit tree:
 **Refusal.** A program that uses what the lowering does not compile is refused, never compiled another way:
 
 - Admission is the tree's (`Admission.Decide`, §3.6): every node is judged by the family that stamped it. Under an explicit
-  back end a node of no family declines, and so does a node naming a class another assembly declares, which the IL emitter
-  does not reference yet (the external repository's). There is no separate predicate that could drift from the IL emitter:
+  back end a node of no family declines. There is no separate predicate that could drift from the IL emitter:
   what the lowering built is what the IL emitter emits.
 - Every decline is reported, once per family and site, with the source position of the statement that holds it.
   `CilBackend` then writes no file and returns a `BackendArtifact` with `Refused = true` and one error diagnostic per
   decline.
 - The diagnostic code is `CIL0001` (`CilBackend.RefusalCode`), the CIL back ends' own identifier as Roslyn's `CS` codes are
-  the C# back end's: it says nothing against the source. The message names the back end, the family and the back end
-  that compiles the program: "the srm back end does not compile this program yet: *the external repository names the
-  class X, which another assembly declares and the IL emitter does not reference yet*; compile it with --backend csharp".
+  the C# back end's: it says nothing against the source. The message names the back end, the reason and the back end
+  that compiles the program: "the srm back end does not compile this program yet: *a Call was built outside every family
+  scope*; compile it with --backend csharp".
 - `CompilerDriver` maps a refused artifact to `Outcome.BackendRefused`, distinct from `Outcome.BackendError` (a back end
   failed on a program it should compile: the compiler is wrong, exit 70). The command line returns exit status **69**
   (POSIX sysexits `EX_UNAVAILABLE`) for `BackendRefused`: the program is legal and another back end compiles it. The
