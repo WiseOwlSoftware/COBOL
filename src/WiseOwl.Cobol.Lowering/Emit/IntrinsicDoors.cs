@@ -32,18 +32,8 @@ internal static class IntrinsicDoors
     /// <summary>An operand's characters as a transfer reads them, under the context the diagnostics name.</summary>
     public static EmitExpr TransferString(BoundOperand n, NumericRenderer num, string context) => new OperandCharacters(num).AsTransferString(n, context);
 
-    /// <summary>A reference-modified function result's slice, for a unit with no place tree (<c>RuntimeApi.StrRefMod</c>).</summary>
-    public static EmitExpr RefMod(EmitExpr value, RefModSpec rm) => Text(RuntimeApi.StrRefMod(EmitHole.Text(value), rm), Str);
-
     /// <summary>An operand's characters (<see cref="OperandText.AsString"/>): a figurative, an ALL literal, a numeric function's image, a counter register, a compound expression.</summary>
     public static EmitExpr String(BoundOperand n, NumericRenderer num) => new OperandCharacters(num).AsString(n);
-
-    /// <summary>A boolean expression's '0'/'1' image (<see cref="BooleanRenderer.Render"/>).</summary>
-    public static EmitExpr Boolean(BoundBoolExpr e, NumericRenderer num) => Text(BooleanRenderer.Render(e, num), Str);
-
-    /// <summary>A report counter register's storage image (<see cref="StorageImage.OfCounterRegister"/>).</summary>
-    public static EmitExpr StorageOfCounter(BoundComputedOperand c, NumericRenderer num) => Text(StorageImage.OfCounterRegister(c, num), Str);
-
 
     /// <summary>⛔ A TABLE(ALL) ARGUMENT LIST OVER ONE ELEMENT EXPRESSION (<c>IntrinsicArguments.AllArgs&lt;T&gt;</c>, ISO §2023:15.3 AR13): the ranges of the enumerated levels, outermost
     /// first, each a lambda over the index vector (<c>v =&gt; (long)count</c>, so a nested dynamic-capacity table's capacity reads the outer occurrence's), the element lambda, and an

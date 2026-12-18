@@ -1670,7 +1670,7 @@ implicit move of every INTO phrase to bind time, and an operand is a bind-time o
 it; the invariant is unchanged and only its address is. A FIXED-length
 file keeps the plain record-area operand, because §2023:13.18.43.4 GR6 makes its current record the whole area, the
 short-final-record '04' case of §2023:14.9.30.4 GR14 included (there the area right of the last valid character is
-*undefined*, not short). `RecordAreaImage.CurrentRecord` renders it once, as
+*undefined*, not short). `OperandCharacters.CurrentRecord` renders it once, as
 `CobolString.RefMod(<the ONE record-area image channel>, 1, <the GR16 count>, allowZeroLength: true)`.
 
 ⛔ **Where the RECORD clause sizes the record larger than every record description** (
@@ -1679,7 +1679,7 @@ description; §2023:13.18.43.3 SR3 and §1985:VII.3.8.3 SR1 allow the shorter de
 description-wide leading part of the record, yet §2023:13.18.43.4 GR6/GR7 give every record the clause's size and
 §2023:14.9.30.4 GR4b (§1985:VII.4.4.4 GR8b) moves THE CURRENT RECORD sized by the clause. The sender is then a
 `BoundCurrentRecord` even for a Format 1 file (designated an alphanumeric group move: it is no one data item the
-descriptions define), and `RecordAreaImage.CurrentRecord` windows the CONNECTOR's current record (`CobolFile.CurrentRecord`; for
+descriptions define), and `OperandCharacters.CurrentRecord` windows the CONNECTOR's current record (`CobolFile.CurrentRecord`; for
 RETURN, `CobolSort.LastReturnedImage`) instead of the area image. The record is within the file's fixed attributes, so
 the status stays 00 (§1985:VII.1.3.5 GRL2.1b) and GR14/GR15's truncation-and-04 has nothing to act on; an in-range
 record is never cut to the largest description. Format 3 and a file with a variable-length record are excluded (GR18;

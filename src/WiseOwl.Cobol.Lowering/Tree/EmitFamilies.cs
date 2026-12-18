@@ -236,10 +236,9 @@ public static class EmitFamilies
         S("StatementDoor.cs", "StatementDoor.Capture"), S("Roslyn/UnconvertedCallerStoreHole.cs", "UnconvertedCallerStoreHole.TryWrite"),
         .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
             "EmitGroupMove", "VariableLengthGroupMove"),
-        S("Verbs/InitializeDoors.cs"),
         S("Verbs/MessagingDoors.cs"),
         S("Verbs/ArithmeticEmitter.Text.cs"),
-        S("Verbs/DebugDoors.cs"), S("EcDoors.cs"),
+        S("EcDoors.cs"),
         // the pointer, CALL, CANCEL and activation families' doors (wave D2)
         S("Verbs/InterProgramDoors.cs"), S("Verbs/CallEmitter.Doors.cs"), S("EmitterState.Doors.cs"),
         // the object-oriented families' doors (wave D6)

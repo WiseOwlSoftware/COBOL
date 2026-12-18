@@ -72,37 +72,28 @@ internal static class PlaceIdentification
     /// block, and no store nests another, so one name serves every statement.</summary>
     internal const string SendingValueLocal = "__sending";
 
-    /// <summary>⛔ AN IDENTIFICATION POINT RENDERED, EACH FRAGMENT A NODE WHERE IT BUILDS: <paramref name="step"/>'s declarations as the statement emitter's
-    /// text would spell them, except that when the unit lowers a tree and <see cref="PlaceTree"/> builds the fragment, the declaration is a <see cref="LocalDecl"/> of
-    /// <paramref name="family"/> and the local is declared to <see cref="PlaceTree"/>, so a place that names it (the debugging family's stores, which identify a
-    /// receiver again into it: <see cref="IdentifyingLocal"/>) builds as nodes; any other fragment is the text declaration under the same name, and a place that names
-    /// it keeps its text, which <paramref name="writeText"/> (the caller's own line writer) records.</summary>
-    public static void Declare(EmitContext ctx, EmitFamily family, BoundIdentify step, Action<string> writeText)
+    /// <summary>⛔ AN IDENTIFICATION POINT AS NODES: each fragment of <paramref name="step"/> is a <see cref="LocalDecl"/> of <paramref name="family"/> holding the position or
+    /// the root's storage <see cref="PlaceTree"/> builds, and its local is declared to the place tree, so a place that names it (the debugging family's stores, which identify a
+    /// receiver again into it: <see cref="IdentifyingLocal"/>) builds as nodes. An identification again assigns the local its statement-start step declared (§2023:14.6.4 GR7).
+    /// A fragment the place tree cannot build is refused (<see cref="UnbuiltPlaceException"/>).</summary>
+    public static void Declare(EmitContext ctx, EmitFamily family, BoundIdentify step)
     {
+        var tree = ctx.RequiredTree("an identification point");
+        var b = tree.Builder;
+        using var scope = b.Family(family);
         foreach (var fragment in step.Fragments)
         {
-            string name = LocalNames.Of(fragment.Local);
-            if (ctx.Tree is { } tree)
+            var value = fragment.Value is { } position ? tree.Places.PositionOf(position) : tree.Places.RootStorage(fragment.Cell!);
+            if (step.Again)
             {
-                var b = tree.Builder;
-                using var scope = b.Family(family);
-                if (PlaceTree.TryBuild(() => fragment.Value is { } position ? tree.Places.PositionOf(position) : tree.Places.RootStorage(fragment.Cell!), out var value))
-                {
-                    // an identification again assigns the local its statement-start step declared (§2023:14.6.4 GR7); one whose local the text declared stays text
-                    if (step.Again)
-                    {
-                        if (!tree.Places.TryLocal(fragment.Local, out var declared)) { writeText($"{name} = {PositionOrRoot(fragment)};"); continue; }
-                        ctx.Writer.Node(b.Do(b.Store(b.LocalAt(declared), value)));
-                        continue;
-                    }
-                    var local = b.NewLocal(name, value.Type);
-                    ctx.Writer.Node(b.LocalDecl(local, value));
-                    tree.Places.Declare(fragment.Local, local);
-                    continue;
-                }
+                if (!tree.Places.TryLocal(fragment.Local, out var declared))
+                    throw new InvalidOperationException($"an identification again of {fragment.Local}, which its statement-start step did not declare");
+                ctx.Writer.Node(b.Do(b.Store(b.LocalAt(declared), value)));
+                continue;
             }
-            string text = PositionOrRoot(fragment);
-            writeText($"{(step.Again ? "" : "var ")}{name} = {text};");
+            var local = b.NewLocal(LocalNames.Of(fragment.Local), value.Type);
+            ctx.Writer.Node(b.LocalDecl(local, value));
+            tree.Places.Declare(fragment.Local, local);
         }
     }
 
@@ -126,7 +117,4 @@ internal static class PlaceIdentification
         foreach (var statement in Closures.Convert(b, scope)) ctx.Writer.Node(statement);
         return result;
     }
-
-    private static string PositionOrRoot(IdentifiedFragment fragment) =>
-        fragment.Value is { } at ? PositionRenderer.Render(at) : PlaceFacts.RootStorage(fragment.Cell!);
 }

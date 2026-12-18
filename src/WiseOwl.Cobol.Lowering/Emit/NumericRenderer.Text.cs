@@ -71,15 +71,4 @@ internal sealed partial class NumericRenderer
             _ => throw new InvalidOperationException($"unsigned-wide operand survived the Widen funnel ({a.Carrier})"),
         };
     }
-
-    /// <summary>A report counter's STORAGE image (CONVERT's ANY source, §2023:15.19.3 AR7): the bytes of its implicit description, the 32-bit
-    /// unsigned binary item <see cref="PicInfo.ReportCounterItem"/>, through the profile the report's counter item declares
-    /// (<c>ReportModel.PageCounterRegister</c>, which the receiving place also reads) — the storage codec's one answer for any item of
-    /// that description.</summary>
-    public string CounterStorageImage(BoundReportCounterRef n)
-    {
-        using var scope = Numeric();
-        return
-        EmitHole.Text(NumValue.ImageOfNarrowed(K.B, Visit(n).Node, UnitProfile(n.Report.PageCounterRegister)));
-    }
 }

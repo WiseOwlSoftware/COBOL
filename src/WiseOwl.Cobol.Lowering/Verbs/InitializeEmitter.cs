@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ THE INITIALIZE VERB AS EMIT-TREE NODES (kb/Work PB7251; DESIGN-emit-tree.md section 4): the bind-time expansion's steps become stores (<see cref="PlaceTree"/>'s, through
-/// <see cref="InitializeDoors.Store"/> for a place it builds nothing for), a <see cref="For"/> per OCCURS dimension and an if / else-if chain per per-occurrence select. The implicit MOVE
+/// a shape it builds nothing for refused by <see cref="UnbuiltPlaceException"/>), a <see cref="For"/> per OCCURS dimension and an if / else-if chain per per-occurrence select. The implicit MOVE
 /// is the MOVE family's (<see cref="MoveEmitter.Emit"/>).
 /// </summary>
 internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, DebugTriggerEmitter debug, DispatchState dispatch) : IInitializeActionVisitor<bool>
@@ -28,6 +28,11 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
     private EmitBuilder B => dispatch.Builder;
 
     private void Put(IEnumerable<EmitStmt> nodes) => StatementNodes.Put(ctx, nodes);
+
+    private void Put(EmitStmt node) => StatementNodes.Put(ctx, [node]);
+
+    /// <summary>The place tree of the unit the statement stands in, whose stores, reads, counts and positions every step builds.</summary>
+    private PlaceTree Places => ctx.RequiredTree("an INITIALIZE statement").Places;
 
     /// <summary>INITIALIZE (ISO §2023:14.9.20) — render the bind-time expansion: each <see cref="InitializeStore"/> IS
     /// the spec's implicit elementary MOVE (GR4), emitted through the ONE MOVE store path (<c>EmitMove</c> →
@@ -73,7 +78,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // §2023:14.9.20.4 GR6a.3 for a receiver a MOVE would edit / justify / blank: the
         // result the rule asks for is the initial value, so it is the ONE §2023:13.18.63 VALUE recipe's image —
         // the same call the item's declaration, a report field and SET condition-name TO TRUE make.
-        Put(InitializeDoors.Store(ctx, b, s.Target, Data.ValueOf(s.Target.Item, s.Raw)));
+        Put(Places.Write(s.Target, Data.ValueOf(s.Target.Item, s.Raw)));
         return false;
     }
 
@@ -84,7 +89,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // §2023:14.9.20.4 GR4/GR6c: an implicit SET Target TO the predefined NULL (data-pointer → ManagedPointer.Null,
         // program-pointer → ProgramPointer.Null, object-reference → null). A SET, NOT a MOVE — the
         // item's initial state, matching SetEmitter.EmitSetPointer / OoEmitter.EmitSetObjectRef.
-        Put(InitializeDoors.Store(ctx, b, s.Target, SeedNodes.DefaultOf(b, s.Target.Item.Pic!, s.Target.Item.Carrier)));
+        Put(Places.Write(s.Target, SeedNodes.DefaultOf(b, s.Target.Item.Pic!, s.Target.Item.Carrier)));
         return false;
     }
 
@@ -97,13 +102,13 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // pointer family (§2023:14.9.39 Format 7), OoEmitter's Format-5 cast-and-copy for an object-reference
         // receiver (§2023:14.9.39.4 GR9, "reference copy"). §2023:14.9.20.3 SR3 has already refused literal-1 and SR4
         // the category mismatch, so the pair is a valid SET by the time it reaches here.
-        var source = InitializeDoors.Read(ctx, b, s.Source);
+        var source = Places.Read(s.Source);
         if (s.Target.Item.Pic is { Category: PicCategory.ObjectReference })
         {
             var to = CarrierTypes.Of(s.Target.Item.Carrier);
             if (!EmitTypeText.Same(source.Type, to)) source = b.Convert(source, to, ConversionKind.Reference);
         }
-        Put(InitializeDoors.Store(ctx, b, s.Target, source));
+        Put(Places.Write(s.Target, source));
         return false;
     }
 
@@ -117,8 +122,8 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // … are initialized … and the current capacity of the table is left unchanged" — the capacity is
         // untouched because the stores go through RefReceiving WITHIN the bound, which never grows).
         var index = b.NewLocal(LocalNames.Of(l.Var), Long);
-        ctx.Tree?.Places.Declare(l.Var, index);
-        var count = InitializeDoors.Count(ctx, b, l.Count);
+        Places.Declare(l.Var, index);
+        var count = Places.OccurrenceCount(l.Count);
         var body = StatementNodes.Written(ctx, b, () =>
         {
             foreach (var action in l.Body) EmitAction(action);
@@ -167,13 +172,13 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
     {
         var tests = spans.Select(s =>
         {
-            var parts = s.Pinned.Select(p => (EmitExpr)b.Binary(BinaryOp.Equal, InitializeDoors.Position(ctx, b, occurrences[p.Occurrence]), b.Constant(Long, (long)p.Value))).ToList();
+            var parts = s.Pinned.Select(p => (EmitExpr)b.Binary(BinaryOp.Equal, Places.LongPositionOf(occurrences[p.Occurrence]), b.Constant(Long, (long)p.Value))).ToList();
             if (s.Terms.Count > 0)
             {
                 EmitExpr rank = b.Constant(Long, s.Constant);
                 foreach (var t in s.Terms)
                     rank = b.Binary(BinaryOp.Add, rank, b.Binary(BinaryOp.Multiply,
-                        b.Binary(BinaryOp.Subtract, InitializeDoors.Position(ctx, b, occurrences[t.Occurrence]), b.Constant(Long, 1L)), b.Constant(Long, t.Weight)));
+                        b.Binary(BinaryOp.Subtract, Places.LongPositionOf(occurrences[t.Occurrence]), b.Constant(Long, 1L)), b.Constant(Long, t.Weight)));
                 parts.Add(b.Call(RuntimeRefs.CobolTable.InSpan, null, rank, b.Constant(Long, s.Lo), b.Constant(Long, s.Hi), b.Constant(Int, s.Modulus), b.Constant(Int, s.Residue)));
             }
             return parts.Count == 0 ? b.Constant(Bool, true) : b.Chain(LogicalOp.AndAlso, parts);
