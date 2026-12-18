@@ -747,11 +747,11 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         var innermost = read.MaxBy(h => h.Environment.Depth);
         var chain = new List<IlEnvironment>();
         for (IlEnvironment? e = innermost.Environment; e is not null; e = e.Enclosing) chain.Insert(0, e);
-        // every environment the function reads encloses its declaration, so each is on the innermost one's chain, which a class frame roots
+        // every environment the function reads encloses its declaration, so each is on the innermost one's chain, which passes through a class frame
         if (read.FirstOrDefault(h => !chain.Contains(h.Environment)) is { Environment: { } apart })
             throw new IlModelException($"the local function '{function.Function.Name}' reads closure environments {apart.Id} and {innermost.Environment.Id}, neither of which encloses the other");
-        if (_self is not null && chain[0].Id != _self.Id)
-            throw new IlModelException($"the local function '{function.Function.Name}' reads closure environment {innermost.Environment.Id}, which its class frame does not root");
+        if (_self is not null && !Encloses(_self, innermost.Environment))
+            throw new IlModelException($"the local function '{function.Function.Name}' reads closure environment {innermost.Environment.Id}, which is not made in its class frame");
         _declarationScope = innermost;
         _environmentScope.Clear();
         foreach (IlEnvironment e in chain)
