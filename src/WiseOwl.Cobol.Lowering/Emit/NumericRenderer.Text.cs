@@ -26,12 +26,8 @@ internal sealed partial class NumericRenderer
 
     /// <summary>The numeric profile of <paramref name="item"/> as the tree of the unit being emitted references it (<see cref="PlaceTree.Profile"/>), for a text caller that has
     /// no <see cref="EmitContext"/>, stamped with the family the shared numeric builder has open.</summary>
-    internal static EmitExpr UnitProfile(DataItem item)
-    {
-        var tree = TreeEmission.Current ?? throw new InvalidOperationException($"the profile of '{item.CobolName}' is named where no unit's tree is open");
-        using (tree.Builder.Family(K.B.Current))
-            return tree.Places.Profile(item);
-    }
+    internal static EmitExpr UnitProfile(DataItem item) =>
+        (TreeEmission.Current ?? throw new InvalidOperationException($"the profile of '{item.CobolName}' is named where no unit's tree is open")).Places.Profile(item, K.B.Current);
 
     /// <summary>A NATIVE carrier's value decoded from its item's STORAGE image — the ONE crossing decode, a COPY of
     /// the content and never an arithmetic read, so a binary32 item takes the binary32 lane. Every

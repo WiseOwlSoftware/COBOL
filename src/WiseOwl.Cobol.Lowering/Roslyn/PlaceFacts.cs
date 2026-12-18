@@ -144,4 +144,11 @@ internal static class PlaceFacts
     /// the <c>DynSlotWindow</c> read arm.</summary>
     internal static bool ReadsForeignDynamicLength(DataItem item) =>
         item is { IsDynamicLength: true, IsGroup: false, Section: EntrySection.Linkage };
+
+    /// <summary>An elementary alphanumeric or national item held in its own string field, whose read is its characters (<c>FieldCharacters.Of</c>'s arm for both categories): the
+    /// identifier whose content names a unit (<c>PtrEmitter.UnitName</c>, §2023:8.4.3.12.4 GR1).</summary>
+    internal static bool HoldsItsCharacters(Place p) =>
+        p is MemberPlace or DynTablePlace
+        && p.Item is { IsGroup: false, IsAnyLength: false, StoreAsImage: false, FunctionValueSeparator: null }
+        && p.Item.Pic is { Category: PicCategory.Alphanumeric or PicCategory.National };
 }

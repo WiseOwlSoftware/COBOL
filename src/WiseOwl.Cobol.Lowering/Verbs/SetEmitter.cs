@@ -48,7 +48,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// and inside the implementor range by construction, so the landing is a no-op on the GR2 b) / GR2 c) arms
     /// rather than a rule applied where the standard states none.</para></summary>
     public ImmutableArray<EmitStmt> EmitSetTo(BoundSetTo s) =>
-        SetNodes.Indexes(ctx, num, brackets, debug, s.Targets, s.Value, null, s.ValueIsArithmeticExpression && SetIndexTableRange);
+        SetNodes.Indexes(ctx, num, brackets, debug, StoreSetTarget, s.Targets, s.Value, null, s.ValueIsArithmeticExpression && SetIndexTableRange);
 
     /// <summary>Whether this edition's SET of an index-name tests the table range: where checking for EC-BOUND-SUBSCRIPT can be
     /// enabled at all (the TURN directive, so from COBOL-2002, <see cref="EditionInfo.HasCompilerDirectives"/>) and before
@@ -108,7 +108,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// it through the GUARDED augment (GR4 a) — a result outside the §2023:13.18.38.4 GR2 implementor range is
     /// EC-RANGE-INDEX with the index unchanged); without both guards `SET IX UP BY 1.5`
     /// would move IX by 1 and `UP BY 9223372036854775800` twice would leave IX holding a NEGATIVE occurrence number.</summary>
-    public ImmutableArray<EmitStmt> EmitSetUpDown(BoundSetUpDown s) => SetNodes.Indexes(ctx, num, brackets, debug, s.Targets, s.Amount, s.Down, SetIndexTableRange);
+    public ImmutableArray<EmitStmt> EmitSetUpDown(BoundSetUpDown s) => SetNodes.Indexes(ctx, num, brackets, debug, StoreSetTarget, s.Targets, s.Amount, s.Down, SetIndexTableRange);
 
     /// <summary>SET Format 14 (ISO §2023:14.9.39.4 GR29; OCCURS DYNAMIC, data-model D9): the amount is evaluated ONCE,
     /// then the owning table's current capacity is set / raised / lowered through the runtime — new occurrences
@@ -148,9 +148,11 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         return body.ToImmutable();
     }
 
-    /// <summary>THE store into a SET-style target (shared by SET TO and PERFORM VARYING initialization): an
-    /// index-name field or index data item takes the integer value UNCHANGED (§2023:14.9.39.4 GR2a/2b — an index IS its
-    /// occurrence number); a numeric data item takes it through its own PICTURE store (GR2c).
+    /// <summary>⛔ THE ONE store into a SET-style target (SET Formats 1 and 2's receivers through <see cref="SetNodes.Indexes"/>, and PERFORM VARYING's
+    /// initialization): an index-name field or index data item takes the integer value UNCHANGED (§2023:14.9.39.4 GR2a/2b — an index IS its occurrence number,
+    /// <see cref="SetNodes.Occurrence"/>); a numeric data item "is set to the occurrence number" (GR2c), which asks for no store but its PICTURE's, so it is the
+    /// arithmetic store with truncation (<see cref="ArithmeticEmitter.StoreArith"/>), the one store that also takes the decimal or binary64 value a PERFORM VARYING FROM
+    /// delivers.
     /// <para>⛔ PRECONDITION — <paramref name="value"/> SHALL ALREADY HAVE COME THROUGH THE LANDING (<see cref="SetNodes"/>)
     /// when the target is an index: the integrality (§2023:14.9.39.4 GR2a.1.a) and implementor-range
     /// (GR2 a) 1. b / §2023:13.18.38.4 GR2) guards are stated over the value BEFORE it reaches the <c>long</c> carrier,
@@ -165,7 +167,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     {
         if (t is SetPlaceTarget { Place: var p } && p.Item.Pic is not { Usage: Usage.Index })
             return arith.StoreArith(p, value, CobolRounding.Truncation);
-        var tree = ctx.RequiredTree("PERFORM VARYING");
+        var tree = ctx.RequiredTree("the store into a SET-style index");
         using var family = tree.Builder.Family(EmitFamily.Set);
         return [SetNodes.Occurrence(tree.Builder, tree.Places, t, NumericRenderer.AlignNode(value, 0))];
     }

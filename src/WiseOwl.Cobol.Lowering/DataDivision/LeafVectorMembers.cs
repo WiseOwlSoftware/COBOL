@@ -76,7 +76,7 @@ internal sealed partial class RecordStructEmitter
         if (m.IsDynamicTable)
         {
             // the occurrences at the table's current capacity, each as its vector (a group) or itself
-            var type = ElementOf(f);
+            var type = StructScope.ElementTypeOf(f);
             var parameter = s.ElementParam("__e", type);
             EmitExpr read = b.Load(b.ParamAt(0, "__e", StructScope.Declared(type)));
             EmitExpr body = m.IsGroup ? b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", StructScope.Declared(type)), EmitRefKind.In)) : read;
@@ -103,7 +103,7 @@ internal sealed partial class RecordStructEmitter
         {
             // §2023:14.6.9.2's recreation in the receiver's description; the occurrences the sender carried are at least
             // the FROM minimum (the two tables are one type's), so the blank part is never asked for.
-            var type = ElementOf(f);
+            var type = StructScope.ElementTypeOf(f);
             var element = s.ElementParam("__e", type);
             var part = b.Stamp(new ParameterDecl("__p", Obj, Nullability.Nullable, null));
             EmitExpr e = b.Load(b.ParamAt(0, "__e", StructScope.Declared(type))), p = b.Load(b.ParamAt(1, "__p", Obj));
@@ -146,14 +146,6 @@ internal sealed partial class RecordStructEmitter
                 break;
         }
     }
-
-    /// <summary>The element type of the table field <paramref name="f"/>: a dynamic-capacity table's type argument.</summary>
-    private static EmitType ElementOf(PhysicalModel.Physical f) => StructScope.Declared(f.Type) switch
-    {
-        GenericInstance { Args: [var element] } => element,
-        ArrayType a => a.Element,
-        var other => throw new InvalidOperationException($"the table field '{f.Name}' is of {other}, no table"),
-    };
 
     /// <summary>The expression as <c>(object?)</c>, the cast the lambdas of the vector write.</summary>
     private static EmitExpr Nullable(EmitBuilder b, EmitExpr value) =>

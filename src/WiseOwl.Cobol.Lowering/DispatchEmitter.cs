@@ -730,8 +730,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // of its statements sets only what its own line enables (§2023:7.3.25.4 GR6). This is also
                 // §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL for the F3 handlers imp-2/3/4, which run here.
                 var baseline = b.NewLocal("__ckU", RuntimeRefs.Types.CheckingFlags);
-                body.Add(b.Commented(b.LocalDecl(baseline, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null)), "the procedure's checking baseline (§2023:7.3.25.4 GR6)"));
-                EmitStmt Restore() => b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(baseline))));
+                body.Add(b.Commented(EcEmitter.PushedBaseline(b, baseline), "the procedure's checking baseline (§2023:7.3.25.4 GR6)"));
+                EmitStmt Restore() => EcEmitter.RestoredChecking(b, baseline);
                 var signal = b.NewLocal("__rs", RuntimeRefs.Types.ResumeSignal);
                 EmitExpr Resumed() => b.Call(RuntimeRefs.ResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal)));
                 // ⛔ THE FALL-OFF IS TWO-WAY. §2023:14.6.13.1.2 GR1: a declarative does not complete normally
