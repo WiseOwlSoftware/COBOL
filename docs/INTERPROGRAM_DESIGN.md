@@ -467,7 +467,7 @@ operational sign and a binary one is converted to digits (GR6 a)), a boolean for
 (`CallEmitter.IsMovedFormal`: an elementary — or bit / national group — formal of a category that is not numeric,
 not slot-carried and not ANY LENGTH, whose record is the argument itself; a group formal's GR4 move is its text
 adapter's character copy), and ONE receiving half fills it (`ElementaryMoveConverter.CharacterStore`, which the MOVE statement's
-`ConvertSource` also stores through, plus `GroupRecord` for GR4):
+`Convert` also stores through, plus `ReceivingStore.GroupMoveCharacters` for GR4, the one group-move rule the MOVE statement's group-to-elementary store states):
 - *The activating element knows the formal* (`BoundCallArg.Formal` — a NESTED or GR10 a) CALL, a function, the
   typed INVOKE): it performs the MOVE itself, `MovedRecordBuilder.RecordValue` over the argument operand, and the record
   crosses as a character cell with no numeric description (`CallEmitter.MovedArgText`). The INVOKE lane reaches the
@@ -482,8 +482,8 @@ adapter's character copy), and ONE receiving half fills it (`ElementaryMoveConve
   `MoveSending.StorageImage`: an elementary formal reads the characters, but a plain-group formal's record is
   filled by GR4's move *"with no conversion"*, so `CobolArgAdapt.Text` hands such a formal the image — the one
   alphabet choice only the activated unit can make), the activated unit registers the RECEIVING half
-  as a compiled record builder (`BoundaryItem.Landing` = `MoveLanding`, rendered by `MovedRecordBuilder.MovedRecord` from
-  the formal's own description), and `ActivationConformance.LandArguments` applies it for exactly the BY CONTENT arguments
+  as a compiled record builder (`BoundaryItem.Landing` = `MoveLanding` over a static lambda whose body `MovedRecordBuilder.MovedRecord` builds
+  as nodes from the formal's own description), and `ActivationConformance.LandArguments` applies it for exactly the BY CONTENT arguments
   whose program the element has a program-specifier for — GR9's FIRST regime still crosses *"without conversion"*.
 
 **The raise needs no new machinery.** EC-SIZE-TRUNCATION is a FATAL ambient gate (`EcEmitter.FatalAmbientGates`)
@@ -925,7 +925,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   an intrinsic function-identifier by its RESULT category (§2023:15.4) — and an arithmetic expression into a formal that
   is not numeric is asked rule 2 d)'s MOVE question of its VALUE (a numeric sender on Table 16's noninteger row:
   edited into a numeric-edited formal, refused into an alphanumeric, national, group, pointer or object-reference
-  one, verdict PB1936; `ArgText` crosses it through `ConvertSource`, the numeric literal's twin) —
+  one, verdict PB1936; `ArgText` crosses it through `Convert`, the numeric literal's twin) —
   and a constant-name needs no arm because §2023:13.10.4 GR1 has already substituted its literal. The verdict is COBOL1688 for a CALL and its twin
   COBOL2470 for a function-identifier, the same code the BY REFERENCE arm uses, because it is the same
   obligation. The same collaborator owns the bit-alignment proof (§2023:14.9.4.3 SR6/SR8 and §2023:8.4.3.2.3 SR14 —
@@ -1070,7 +1070,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   `ActivationDescription` a universal INVOKE carries (OO deep-dive D10), built by the ONE builder
   (`ActivationDescriptions.OfCallArgument` / `OfPlace` / `OfValue` — a literal, a figurative constant, an expression and
   NULL are described as the sending VALUE §2023:14.8.2.3.3 rule 2 names), so no second description model exists. A unit that
-  checks EC-PROGRAM-ARG-MISMATCH registers `formals:` at `ProgramRegistry.Register` (`CallEmitter.RegisteredFormal`:
+  checks EC-PROGRAM-ARG-MISMATCH registers `formals:` at `ProgramRegistry.Register` (`CallEmitter.RegisterFormal`:
   length and description), the binder describes every operand of such a CALL (`BoundCallArg.Description`,
   `BoundCallProgram.ReturningDescription`), and a CALL site that checks it states them through ONE wrapper around every
   argument shape (`CallEmitter.Described`: `Length` and `Description`; a reference-modified argument's description takes

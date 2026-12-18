@@ -317,32 +317,32 @@ internal sealed partial class CallEmitter
         OmittedProbe.MethodFlag m => Tree.Places.MethodPresence(m),
     };
 
+    /// <summary>The carrier local of <paramref name="p"/> when it is a whole carrier-resident BY REFERENCE formal of the method being emitted (<c>OoFormal.Carrier</c>), else null:
+    /// the formal's storage is its argument's (§2023:14.2.3 GR8), so a forward passes the carrier on rather than an accessor over it.</summary>
+    private Local? ResidentMethodFormal(Place p) =>
+        ctx.Element.WholeFormalArea(p) is FormalArea.AreaParameter { Formal: var formal } && Tree.Places.TryLocal(formal.Carrier, out var local) ? local : null;
+
     /// <summary>Guard a freshly built argument carrier with the FORWARDED formal's presence (§2023:8.8.4.8.4 GR1c — omission is transitive; §2023:14.9.4.4 GR12 — a reference
     /// "as an argument" is exempt, so the built carrier's read must not happen at all when the formal is omitted); <paramref name="built"/> itself when the argument is not a
     /// formal forward. A conditional, not a runtime helper taking a factory: the omitted case allocates nothing and the present case allocates what it did before.</summary>
-    /// <summary>The carrier local of <paramref name="p"/> when it is a whole carrier-resident BY REFERENCE formal of the method being emitted (<c>OoFormal.Carrier</c>), else null:
-    /// the formal's storage is its argument's (§2023:14.2.3 GR8), so a forward passes the carrier on rather than an accessor over it.</summary>
-    private Local? ResidentMethodFormal(Place p) => WholeResidentMethodFormal(p) is { } formal && Tree.Places.TryLocal(formal.Carrier, out var local) ? local : null;
-
-    /// <summary>The whole carrier-resident BY REFERENCE formal of the method being emitted that <paramref name="p"/> is, or null.</summary>
-    private OoFormal? WholeResidentMethodFormal(Place p) =>
-        p is RefModPlace ? null
-        : ctx.Element.MethodFormals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item)) is { CarrierResident: true, ByValue: false } formal ? formal
-        : null;
-
     private EmitExpr Forwarded(OmittedProbe? formal, EmitExpr built) =>
         formal is null ? built : B.Conditional(Omitted(formal), B.Load(B.FieldAt(null, RuntimeRefs.ManagedPointer.Null)), AsPointer(built));
 
     // ── The storage area ───────────────────────────────────────────────────────────────────────
 
-    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies — a carrier-resident
-    /// formal of the method being emitted its area parameter (<see cref="PlaceTree.MethodParameter"/>), any other its <c>ElementEmissionScope.WholeFormalArea</c> text until the
-    /// program activation's formals convert — and any other operand its own cell area (<see cref="AreaNode"/>); null when it has none.</summary>
-    internal EmitExpr? ArgumentAreaNode(Place p) =>
-        WholeResidentMethodFormal(p) is { } formal ? Tree.Places.MethodParameter(formal.AreaParam)
-        : ctx.Element.WholeFormalArea(p) is { } whole
-            ? whole == "null" ? null : InterProgramDoors.Text(B, whole, RuntimeRefs.Types.CellPointer)
-            : AreaNode(p);
+    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies
+    /// (<see cref="ElementEmissionScope.WholeFormalArea"/>, §2023:14.2.3 GR8) — a carrier-resident program formal its kept argument area, a carrier-resident BY REFERENCE method
+    /// formal its area parameter (<see cref="PlaceTree.MethodParameter"/>), an area formal its own data-address pointer when that is a <c>CellPointer</c> (<c>as</c>: a pointer
+    /// to no cell is no area) — and any other operand its own cell area (<see cref="AreaNode"/>); null when it has none.</summary>
+    internal EmitExpr? ArgumentAreaNode(Place p) => ctx.Element.WholeFormalArea(p) switch
+    {
+        null => AreaNode(p),
+        FormalArea.None => null,
+        FormalArea.AreaParameter area => Tree.Places.MethodParameter(area.Formal.AreaParam),
+        FormalArea.KeptArea kept => B.Load(Tree.Places.ArgumentAreaPlace(kept.Field)),
+        FormalArea.AreaPointer pointer => B.Convert(B.Load(Tree.Places.PointerFieldPlace(pointer.Field)), RuntimeRefs.Types.CellPointer, ConversionKind.TryReference),
+        var other => throw new InvalidOperationException($"a whole formal's area of kind {other.GetType().Name}"),
+    };
 
     /// <summary>⛔ THE STORAGE AREA OF A BY REFERENCE ARGUMENT — the <c>CellPointer</c> of the cell area it occupies, or null when its storage is not a cell. ISO §2023:14.2.3
     /// GR8: "If the argument is passed by reference, the activated runtime element operates as if the formal parameter occupies the same storage area as the argument."

@@ -1228,6 +1228,9 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             case ConversionKind.Reference:
                 if (!Widens(n.Operand.Type, n.To)) _il.Emit(IlOp.Castclass, _refs.Type(n.To));
                 break;
+            case ConversionKind.TryReference:
+                _il.Emit(IlOp.Isinst, _refs.Type(n.To));
+                break;
             default:
                 throw new IlModelException($"the IL printer prints no {n.Kind} conversion");
         }

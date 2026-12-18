@@ -178,6 +178,7 @@ public sealed class EmitTreeCheckerTests
     [InlineData(ConversionKind.NumericWiden, "a widening conversion from long to int, which C# does not convert implicitly")]
     [InlineData(ConversionKind.NumericNarrowChecked, null)]
     [InlineData(ConversionKind.Box, "a box of long")]
+    [InlineData(ConversionKind.TryReference, "an 'as' conversion from long to int: both are references")]
     public void AConversion_HasTheOperandsItsKindStates(ConversionKind kind, string? expected)
     {
         // long -> int is identity only when the types are equal, a narrowing and never a widening; box wants a value type.
@@ -189,6 +190,14 @@ public sealed class EmitTreeCheckerTests
             expected = "a box of string, which is a reference";
         }
         AssertFinding(module, expected);
+    }
+
+    [Fact]
+    public void AnAsConversion_IsBetweenReferences_AndNeverImplicit()
+    {
+        Assert.Empty(Findings(Wrap(b => b.Block(Use(b, b.Convert(b.Constant(Obj, null), Str, ConversionKind.TryReference))))));
+        AssertFinding(Wrap(b => b.Block(b.LocalDecl(b.NewLocal("s", Str), b.Convert(b.Constant(Obj, null), Str, ConversionKind.TryReference, isImplicit: true)))),
+            "a TryReference conversion cannot be implicit");
     }
 
     [Fact]

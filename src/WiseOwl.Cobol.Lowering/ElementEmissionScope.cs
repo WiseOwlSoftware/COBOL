@@ -226,20 +226,19 @@ internal sealed record ElementEmissionScope(
         GlobalDeclIds.Count == 0 ? null : string.Join(" || ", GlobalDeclIds.Select(i => $"{DispatchState.UseActiveField}[{i}]"));
 
     /// <summary>⛔ THE AREA A WHOLE FORMAL OF THIS SOURCE ELEMENT OCCUPIES, when <paramref name="p"/> is one (ISO §2023:14.2.3
-    /// GR8): the expression a forward of it BY REFERENCE states as its argument's area, so an area
-    /// formal of the next activation is laid over the same positions. A program formal: a resident one's kept
-    /// <c>ArgumentAreaField</c>, an area one's own pointer. A method formal: a resident one's area PARAMETER, an area
-    /// one's own pointer. Null when <paramref name="p"/> is not a whole formal; "null" text when the formal has no area
-    /// (a BY VALUE formal, a formal no cell carries).</summary>
-    public string? WholeFormalArea(Place p)
+    /// GR8): where a forward of it BY REFERENCE finds its argument's area, so an area formal of the next activation is laid over the same
+    /// positions (<see cref="FormalArea"/>). A program formal: a resident one's kept <c>ArgumentAreaField</c>, an area one's own pointer. A method
+    /// formal: a resident BY REFERENCE one's area PARAMETER, an area one's own pointer. <see cref="FormalArea.None"/> when the formal has no area
+    /// (a BY VALUE formal, a formal no cell carries); null when <paramref name="p"/> is not a whole formal (a REFERENCE-MODIFIED view never is).</summary>
+    public FormalArea? WholeFormalArea(Place p)
     {
         if (p is RefModPlace) return null;
         foreach (var f in Formals)
             if (ReferenceEquals(f.Item, p.Item))
-                return f.KeepsArgumentArea ? f.ArgumentAreaField : f.IsArea ? $"{f.CarrierField} as CellPointer" : "null";
+                return f.KeepsArgumentArea ? new FormalArea.KeptArea(f.ArgumentAreaField) : f.IsArea ? new FormalArea.AreaPointer(f.CarrierField) : FormalArea.None.Instance;
         foreach (var f in MethodFormals)
             if (ReferenceEquals(f.Item, p.Item))
-                return f is { CarrierResident: true, ByValue: false } ? f.AreaParam : f.IsArea ? $"{f.AreaPointerClrName} as CellPointer" : "null";
+                return f is { CarrierResident: true, ByValue: false } ? new FormalArea.AreaParameter(f) : f.IsArea ? new FormalArea.AreaPointer(f.AreaPointerClrName) : FormalArea.None.Instance;
         return null;
     }
 
@@ -256,5 +255,29 @@ internal sealed record ElementEmissionScope(
         foreach (var f in MethodFormals)
             if (ReferenceEquals(f.Item, p.Item)) return f.Probe;
         return null;
+    }
+}
+
+/// <summary>Where the storage area a whole formal occupies is found (<see cref="ElementEmissionScope.WholeFormalArea"/>, ISO §2023:14.2.3 GR8).</summary>
+public abstract record FormalArea
+{
+    private FormalArea() { }
+
+    /// <summary>A carrier-resident program formal's kept argument area, the unit's instance field <paramref name="Field"/> (a <c>CellPointer</c>, null when the argument had none).</summary>
+    public sealed record KeptArea(string Field) : FormalArea;
+
+    /// <summary>An area formal's own data-address pointer, the unit's field <paramref name="Field"/> (a <c>ManagedPointer</c>), which is the area when it is a <c>CellPointer</c>.</summary>
+    public sealed record AreaPointer(string Field) : FormalArea;
+
+    /// <summary>A carrier-resident BY REFERENCE method formal's area parameter (<see cref="OoFormal.AreaParam"/>).</summary>
+    public sealed record AreaParameter(OoFormal Formal) : FormalArea;
+
+    /// <summary>A formal with no area: a BY VALUE formal, a formal no cell carries.</summary>
+    public sealed record None : FormalArea
+    {
+        /// <summary>The one value.</summary>
+        public static readonly None Instance = new();
+
+        private None() { }
     }
 }

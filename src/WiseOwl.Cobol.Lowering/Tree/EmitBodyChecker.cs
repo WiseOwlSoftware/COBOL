@@ -1015,6 +1015,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             case ConversionKind.Unbox:
                 if (!EmitTypeText.Is(from, Primitive.Object)) Report(n, $"an unbox of {T(from)}, which is not object");
                 break;
+            case ConversionKind.TryReference:
+                if (from is GenericParameter or ByRefType || n.To is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, from)
+                    || EmitDeclarationChecker.IsValueType(_types, n.To))
+                    Report(n, $"an 'as' conversion from {T(from)} to {T(n.To)}: both are references (CS0077)");
+                break;
         }
         if (n.Kind == ConversionKind.UserDefined)
         {
@@ -1029,7 +1034,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             }
         }
         else if (n.UserMethod is not null) Report(n, $"a {n.Kind} conversion names an operator");
-        if (n.Implicit && n.Kind is ConversionKind.NumericNarrowChecked or ConversionKind.NumericNarrowUnchecked or ConversionKind.Unbox)
+        if (n.Implicit && n.Kind is ConversionKind.NumericNarrowChecked or ConversionKind.NumericNarrowUnchecked or ConversionKind.Unbox or ConversionKind.TryReference)
             Report(n, $"a {n.Kind} conversion cannot be implicit");
         return n.To;
     }

@@ -717,8 +717,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         program.BeginUnit(w, data, places, container: null, ElementEmissionScope.OfClassHalf(bound), selfType: csName);
         dispatch.BeforeReportingSelectors.Clear();   // no GR4 report selector crosses into a class unit
 
-        // The class's members, in declaration order: the nodes the converted producers write and the text the rest still writes between them (the class-body door).
-        var classMembers = ClassBody(w, () =>
+        // The class's members, in declaration order: the nodes its producers write.
+        var classMembers = w.CollectMembers(() =>
         {
             if (typeInitializer is not null) w.Member(typeInitializer);
             foreach (var member in headerMembers) w.Member(member);
@@ -949,8 +949,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         }
         // METHOD-ID (ISO §2023:11.7)
         {
-            // The body is nodes of the object-oriented statements family (kb/Work PB7003). What the statements and the selection machinery still write as text stands in
-            // it as runs of that text (StatementsAround, the dispatcher's door).
+            // The body is nodes of the object-oriented statements family (kb/Work PB7003), and of each family its statements and selection machinery build (CodeWriter.CollectStatements).
             var b = tree.Builder;
             using var family = b.Family(EmitFamily.ObjectOrientedStatements);
             var parameters = OoSignatureNodes.Parameters(b, m, record);
@@ -1213,7 +1212,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 var mdispatch = b.NewLocalFunction("__MDispatch", Int);
                 bool methodIoChecked = mDecls.Count > 0 && bound.Ec is { HasIoChecked: true };
                 using var methodUse = methodSelects ? dispatch.EnterMethodUse(U.Dispatch.MethodUseFunctions(b, mDecls, methodIoChecked, methodF3)) : null;
-                activation.AddRange(StatementsAround(w, b, place =>
+                activation.AddRange(w.CollectStatements(b, place =>
                 {
                     U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, place);
                     if (methodSelects)
@@ -1386,7 +1385,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             attributes.AddRange(RepositoryAttributes.TableAttributes(record).Concat(RepositoryAttributes.PropertyAttributes(record.Class!, factory: false))
                 .Select(a => RepositoryAttributeNodes.Node(b, a)));
         var members = ImmutableArray.CreateBuilder<EmitMember>();
-        members.AddRange(ClassBody(w, () => new DataEmitter(Ctx).Emit()));   // profiles + struct types only (LINKAGE roots are suppressed)
+        members.AddRange(w.CollectMembers(() => new DataEmitter(Ctx).Emit()));   // profiles + struct types only (LINKAGE roots are suppressed)
         MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Abstract(b, proto, proto, methodRecord, hides);
         for (int i = 0; i < iface.Prototypes.Count; i++)
             members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: false));   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
@@ -1421,4 +1420,5 @@ internal sealed record ActivationPointerSeed(FieldRef Member, EmitExpr Fresh, Em
 
     /// <summary>The place of <see cref="Member"/>.</summary>
     public EmitPlace At(EmitBuilder b) => At(b, Member);
+
 }

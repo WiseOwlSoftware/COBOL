@@ -159,6 +159,11 @@ internal sealed class CecilModuleBuilder
             // holds the seam to.
             if (method.Body is not null) _bodies.Add((method, cecilMethod));
         }
+        foreach (IlPropertyDef property in seam.Properties)
+        {
+            var getter = (MethodDefinition)Method(property.Getter);
+            cecil.Properties.Add(new PropertyDefinition(property.Name, Mono.Cecil.PropertyAttributes.None, getter.ReturnType) { HasThis = property.HasThis, GetMethod = getter });
+        }
     }
 
     // ---- references ----------------------------------------------------------------------------------------------

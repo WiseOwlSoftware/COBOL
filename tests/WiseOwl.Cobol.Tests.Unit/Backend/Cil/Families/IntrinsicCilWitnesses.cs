@@ -1,11 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// THE WITNESSES OF THE INTRINSIC FUNCTIONS (<c>EmitFamily.IntrinsicFunctions</c>): one program per group of the function catalogue, each compiled by the C# back end and the two
+/// THE WITNESSES OF THE INTRINSIC FUNCTIONS (<c>WiseOwl.Cobol.Lowering.Tree.EmitFamily.IntrinsicFunctions</c>): one program per group of the function catalogue, each compiled by the C# back end and the two
 /// CIL back ends and run, the three outputs equal and equal to the output worked below from the rule the witness cites (never copied from a run). Every argument is a data item,
 /// so the call is a run-time call the nodes make (a literal argument folds to a constant, which no node witnesses). The numeric results are moved or computed into signed items, whose
 /// device form is the implementor-defined conversion of §2023:14.9.11.4 GR1 (docs/conformance/7/DOC-A.1-56.md): the PICTURE's digit positions zero-padded and a leading sign.
@@ -34,7 +33,7 @@ internal static class IntrinsicCilWitnesses
             DISPLAY FUNCTION SUBSTITUTE(S "C" "XY")
             STOP RUN.
         """), "§2023:15.97.4 RV1, §2023:15.57.4 RV1, §2023:15.78.4 RV1, §2023:15.96.4 RV3, §2023:15.87.4 RV2, §2023:14.9.11.4 GR1",
-        "ABCDE \nabcde \nedCba \n[hi]\nabXYde\n") { Pending = [EmitFamily.ExceptionStatements] };
+        "ABCDE \nabcde \nedCba \n[hi]\nabXYde\n");
 
     /// <summary>The integer and arithmetic functions (§2023:15.64.4 RV1 and its NOTE table, §2023:15.77.4 RV1, §2023:15.7.4 RV1, §2023:15.44.4 RV1): A is -11 and B is 5. MOD is
     /// A - B * INTEGER(A / B) = -11 - 5 * (-3) = 4 (the NOTE's row -11, 5, 4); REM is A - B * INTEGER-PART(A / B) = -11 - 5 * (-2) = -1; ABS is 11; INTEGER of A / B = -2.2 is the
@@ -125,7 +124,7 @@ internal static class IntrinsicCilWitnesses
             DISPLAY N
             STOP RUN.
         """), "§2023:15.70.4 RV1, §2023:15.46.4 RV1, §2023:15.22.4 RV1, §2023:15.67.4 RV1, §2023:15.50.4 RV3, §2023:14.9.11.4 GR1",
-        "0145732\n+20000102\n+00000066\nA\n-0012.50\n+00000006\n") { Pending = [EmitFamily.ExceptionStatements] };
+        "0145732\n+20000102\n+00000066\nA\n-0012.50\n+00000006\n");
 
     /// <summary>The character functions shown directly (§2023:14.9.11.4 GR1 shows the function's returned value, a character string, as it is; §2023:15.97.4 RV1, §2023:15.57.4 RV1,
     /// §2023:15.78.4 RV1, §2023:15.96.4 RV3, §2023:15.87.4 RV2): S is <c>abCde</c>, so UPPER-CASE is <c>ABCDE</c>, LOWER-CASE <c>abcde</c> and REVERSE <c>edCba</c>; TRIM of
