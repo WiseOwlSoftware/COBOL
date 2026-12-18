@@ -32,6 +32,15 @@ held edition, and the fleet decides only what they leave open:
           (`dispositions`' `change`, which `change-batch` writes); an OPEN or disputed one is CONTESTED and goes to a fleet
           adjudicator, never to a vote.
 
+A tenth pass reviews tests the suite already holds (DESIGN-conformance-suite.md §8, the owner's order of work step 2):
+
+  review  one request per placed test of an edition's row (a JSON list the fleet prepares from the suite, `--review FILE`):
+          the row's rule, every rule of its clause, the test's program and expected lines, the portability lint's
+          findings and both compilers' runs, shown as evidence and never as authority; the answer is RIGHT (the test
+          stands), WRONG or WEAK (with the corrected or stronger test), or IMPLEMENTOR (the text leaves what a program
+          shows of the rule to the implementor: the words that leave it, and the test that DISPLAYs only what does not
+          depend on that choice), and for a RIGHT test a compiler failed, what that compiler did wrong.
+
 A ninth pass serves the 1985 transcription, not the change records:
 
   misprints one request per 1985 catalog rule as it now reads, with the 2023 rules its map answer paired it with (none
@@ -51,6 +60,7 @@ A ninth pass serves the 1985 transcription, not the change records:
     python scripts/spec/audit_batch.py plan    --pass recheck --state DIR [--catalog F] [--catalog-2023 F] [--near-1985 10]
                                                                                    # once every adjudicate item is answered
     python scripts/spec/audit_batch.py plan    --pass misprints --state DIR [--catalog F]  # once every map item is answered
+    python scripts/spec/audit_batch.py plan    --pass review --state DIR --review FILE   # a run of its own (plan_review)
     python scripts/spec/audit_batch.py submit  --pass P --state DIR --api-key-file KEY [--api-account A] --max-usd N --canary 20
     python scripts/spec/audit_batch.py submit  --pass P --state DIR --api-key-file KEY --max-usd N      # the rest
     python scripts/spec/audit_batch.py status  --pass P --state DIR [--api-key-file KEY]
@@ -270,6 +280,61 @@ violates the rule on exactly one line and carries the same program with that lin
 The JSON object: {"verdict": "CONFIRMED|WEAK|WRONG|UNDECIDED", "basis": "the words of the rule that decide, or why they do
 not, at most 200 characters", "question": "UNDECIDED only: the question the texts leave open", "draft": {the witness, WEAK
 and WRONG only}}; "question" is empty and "draft" is absent unless the verdict asks for them.""",
+    "review": COMMON + """
+Below is one test of a conformance suite for {standard} COBOL: a program written to witness one rule of the {year}
+standard, and the lines it must DISPLAY. Judge whether the test is right by the {year} text alone. The rule is given with
+every rule of its clause, and the {year} reserved words and intrinsic function names are listed at the end.
+A RIGHT test meets all four conditions:
+(1) Every line is valid {year} COBOL that every conforming {year} compiler must accept: no language of a later edition (an
+    intrinsic function the list below lacks, a word or clause the {year} text does not define), no implementor extension,
+    no reserved word of the list used as a user-defined word, no optional facility the {year} text lets an implementation
+    omit, fixed reference format with program text in columns 8 to 72 (a continued alphanumeric literal holds every
+    character up to column 72 of the line it continues, spaces included).
+(2) The expected lines are exactly what the {year} text requires the program to DISPLAY.
+(3) The output shows this rule's effect: a compiler that implemented this rule wrongly would DISPLAY other lines. For a
+    rule that restricts or forbids a form, the form the rule permits, used where the rule governs it, is enough.
+(4) The output depends on no choice the {year} text leaves to the implementor, and the program keeps the suite's
+    portability rules: it DISPLAYs only alphanumeric literals, alphanumeric data items, numeric-edited items and
+    alphanumeric function results, never an unedited numeric item (MOVE it to a numeric-edited item such as PIC -(5)9.99
+    and DISPLAY that), a numeric or integer function result, an arithmetic expression, or a boolean, national, pointer,
+    object reference or screen item, or a group holding one; it does not DISPLAY HIGH-VALUE or LOW-VALUE; it reads no
+    place in the native collating sequence (a relation between two different alphanumeric values, ORD, CHAR, ORD-MAX,
+    ORD-MIN, MAX or MIN of alphanumeric arguments, a nonnumeric SORT or MERGE key) unless its OBJECT-COMPUTER paragraph
+    names an alphabet that is STANDARD-1 as its PROGRAM COLLATING SEQUENCE; it reads no WORKING-STORAGE item without a
+    VALUE clause before writing it; it names no computer-name of its own (it writes SUITE-COMPUTER, which the harness
+    replaces with each compiler's name, or omits the paragraph) and no implementor-name (SWITCH-1, CONSOLE, SYSOUT, C01);
+    it reads no item's bytes through another description
+    (a REDEFINES of a binary, packed or signed item, a group holding numerics MOVEd and read back as characters); a file
+    is ASSIGNed to an alphanumeric literal that names a file in the current directory.
+The runs shown after the test are EVIDENCE, never authority: WiseOwl COBOL (the compiler under test) and GnuCOBOL 3.2
+(-std=cobol2002) each compiled and ran it, and either may be wrong. A compiler that disagrees with a right test is wrong,
+except that a compiler refusing an optional element the {year} text lets an implementation omit (the communication
+facility of Annex A is one) is not wrong.
+- RIGHT: the test meets all four conditions; it stands as it is.
+- WRONG: an expected line is not the one the {year} text requires, or the program uses language the {year} standard does
+  not define or forbids, or it breaks a portability rule: write the corrected test.
+- WEAK: the program is valid and its expected lines right, but the output does not depend on this rule (another rule
+  decides it, any compiler prints it whatever this rule says, or the program never reaches what the rule governs):
+  write a stronger test.
+- IMPLEMENTOR: what a program can show of this rule depends, wholly or in part, on a choice the {year} text leaves to the
+  implementor (an implementor-defined value, an undefined result, an optional element, a processor-dependent element;
+  Annex B.1 lists the implementor-defined elements, and the lists at the end the undefined and processor-dependent
+  ones): quote the words that leave it,
+  say what they leave open, and write the test that DISPLAYs only what does not depend on that choice (the same program
+  when it already does; a program that shows only that the form is accepted when nothing else is portable).
+For WRONG, WEAK and IMPLEMENTOR write the whole test, in the shape {"program": "the source text, lines separated by \\n",
+"expected": {"outcome": "output", "output": ["each DISPLAYed line", ...]}, "basis": "the words of the rule that decide the
+output, at most 200 characters", "files": {"NAME.cpy": "the library text"}}: a program the compiler must ACCEPT, which
+runs and DISPLAYs exactly those lines, every one derived from the {year} text and never from a compiler's output; "files"
+only when the program COPYs a library text. Keep the program minimal and its PROGRAM-ID; use fixed reference format
+(sequence area columns 1-6, indicator column 7, area A from column 8, nothing past column 72); end it with STOP RUN.
+The JSON object: {"verdict": "RIGHT|WRONG|WEAK|IMPLEMENTOR", "basis": "the {year} words that decide, at most 200
+characters", "implementor": "IMPLEMENTOR only: the {year} words that leave the choice and what they leave open, at most 300
+characters", "annex": "IMPLEMENTOR only: the list item that names the choice (B.1 item 12, B.2 item 3, B.3 item 1), or
+empty when no list names it", "wiseowl": "for a RIGHT or IMPLEMENTOR test WiseOwl failed: what it did wrong and the
+{year} rule it breaks,
+at most 200 characters; otherwise empty", "gnucobol": "the same for GnuCOBOL", "draft": {the test, WRONG, WEAK and
+IMPLEMENTOR only}}; "implementor" and "annex" are empty and "draft" absent unless the verdict asks for them.""",
     "adjudicate": COMMON + """
 Decide how ISO/IEC 1989:2023 carries one rule of ANSI X3.23-1985 (as amended by X3.23a-1989 and X3.23b-1993). You get
 candidate 2023 rules, the 1985 rule, and two earlier readers' answers, which disagree or found a difference: judge the texts
@@ -402,9 +467,11 @@ def _replaced(text: str, edits: Iterable[tuple[str, str]]) -> str:
 #: The output tokens of one reply, for the estimate before a canary has measured them (thinking included).
 #: The recheck's is its canary's measured mean (22,300 over 20 replies on state-route).
 EST_OUTPUT_TOKENS = {"route": 1200, "map": 1500, "verify": 1500, "claims": 1200, "drafts": 2500, "confirm": 2500,
+                     "review": 2500,
                      "adjudicate": 2500,
                      "refute": 2000, "recheck": 22000, "misprints": 1200}
 EFFORT = {"route": "high", "map": "medium", "verify": "high", "claims": "medium", "drafts": "medium", "confirm": "high",
+          "review": "high",
           "adjudicate": "high",
           "refute": "high", "recheck": "max", "misprints": "medium"}
 #: The most output tokens one reply may spend, thinking included: the recheck thinks at the highest effort over whole
@@ -417,7 +484,11 @@ VERDICTS = {"route": {ROUTED, NONE}, "map": {SAME, DIFFERS, NONE}, "verify": {"U
             "claims": {"CONFIRMED", "REFUTED", "NOT-ADDRESSED"}, "refute": {"UPHELD", "REFUTED", "UNSURE"},
             "misprints": {"MISPRINT", "CLEAN"},
             # the record place_witnesses.py --confirm reads (its CONFIRMED, REDRAFTED and UNDECIDED decisions)
-            "confirm": {"CONFIRMED", "WEAK", "WRONG", "UNDECIDED"}}
+            "confirm": {"CONFIRMED", "WEAK", "WRONG", "UNDECIDED"},
+            # a placed test reviewed (plan_review); a verdict but RIGHT carries the test that replaces it
+            "review": {"RIGHT", "WRONG", "WEAK", "IMPLEMENTOR"}}
+#: The review verdicts that carry a test of their own (`draft`), and the one that also names the implementor's choice.
+REVIEW_REDRAFTS, REVIEW_IMPLEMENTOR = ("WRONG", "WEAK", "IMPLEMENTOR"), "IMPLEMENTOR"
 
 
 #: The passes whose answer is a change record: the change record's kinds, and UNDECIDED.
@@ -941,6 +1012,38 @@ def plan_confirm(state: pathlib.Path) -> list[dict[str, Any]]:
             and it["id"] in drafts]
 
 
+#: The fields of a review item (`plan_review`): what its prompt shows, each prepared from the suite by the fleet.
+REVIEW_FIELDS = {"id": str, "test": dict, "rule": dict, "edition": int, "clause": list, "wiseowl": str, "gnucobol": str,
+                 "lint": list, "facts": dict}
+
+
+def plan_review(review_file: pathlib.Path) -> list[dict[str, Any]]:
+    """Each placed test to review, from a JSON list the fleet prepares from the suite, one object per test:
+
+        id        the row's rule-id (the custom id is derived from it, so one test per row)
+        test      the placed test: {"id", "program", "expected": {"outcome": "output", "output": [...]}, "files": {...},
+                  "stdin": the lines an ACCEPT reads, when the test declares them}
+        rule      the row's rule as the catalog holds it (citation, subject, text)
+        edition   the held edition the test is written in (its `{year}`)
+        clause    every rule of the row's clause, each {"citation", "text"} (the request's cached group)
+        wiseowl   WiseOwl's run of the test at the edition ("PASS", or its failure and reason)
+        gnucobol  GnuCOBOL's run likewise ("" when it has none)
+        lint      the portability lint's refusals of the test as a suite test (DESIGN-conformance-suite.md §3.3)
+        facts     what every request of a run shares: the edition's word lists {"reserved": [...], "functions": [...]}
+                  and, where the edition has them, its lists of undefined and processor-dependent elements as one text
+                  ("annex": the 2002 Annex B.2 and B.3); an IMPLEMENTOR answer's `annex` names the list item of its choice
+
+    An object missing a field, or of another shape, refuses the plan: a prompt built from half an item judges nothing."""
+    items = json.loads(review_file.read_text(encoding="utf-8"))
+    if not isinstance(items, list):
+        raise SystemExit(f"{TOOL}: {review_file} holds no list of review items")
+    for it in items:
+        bad = [k for k, kind in REVIEW_FIELDS.items() if not isinstance(it.get(k), kind)]
+        if bad or not {"program", "expected"} <= set(it["test"]) or not {"citation", "text"} <= set(it["rule"]):
+            raise SystemExit(f"{TOOL}: review item {it.get('id')!r} lacks or misshapes {bad or 'test or rule fields'}")
+    return items
+
+
 def plan_adjudicate(state: pathlib.Path) -> list[dict[str, Any]]:
     """Each DISPUTED or OWN-ROW rule with its map item's candidates and both readers' answers (the map's, and the verify
     pass's for a SAME)."""
@@ -1049,7 +1152,7 @@ def prompt_parts(pass_name: str, item: dict[str, Any]) -> tuple[str, str, str]:
     block, or "" where the pass has no group; what is the item's own). The route pass's every request shares the list of
     every 2023 clause; a map request shares its clause's candidates with the other rules of that clause and kind."""
     shared, group = PROMPTS[pass_name], ""
-    if pass_name in ("drafts", "confirm"):
+    if pass_name in ("drafts", "confirm", "review"):
         # The edition the draft is written in: the item's (an imported run's plan names it), else 1985, the run the
         # pass was built for. Filled with replace, never format: the prompt's JSON shape holds braces of its own.
         year = int(item.get("edition", 1985))
@@ -1091,6 +1194,25 @@ def prompt_parts(pass_name: str, item: dict[str, Any]) -> tuple[str, str, str]:
                f"THE COMPILER AT THE {item.get('edition', 1985)} STANDARD: "
                + ("gave exactly the outcome the draft expects." if item.get("run_verdict", "MATCH") == "MATCH" else
                   f"did NOT give the outcome the draft expects: {item.get('run_reason', '')[:1500]}"))
+    elif pass_name == "review":
+        facts, year = item["facts"], item["edition"]
+        shared += (f"\n\nTHE {year} RESERVED WORDS:\n{' '.join(facts['reserved'])}\n\nTHE {year} INTRINSIC FUNCTION "
+                   f"NAMES:\n{' '.join(facts['functions'])}"
+                   + (f"\n\nTHE {year} LISTS OF THE ELEMENTS IT LEAVES UNDEFINED OR TO THE PROCESSOR (from its Annex B):\n"
+                      f"{facts['annex']}" if facts.get("annex") else ""))
+        group = (f"EVERY RULE OF THE CLAUSE ({item['rule'].get('subject') or '-'}):\n"
+                 + "\n\n".join(f"[{r['citation']}] {r['text']}" for r in item["clause"]))
+        # The program is shown as the compiler reads it, one source line a line, so its columns are the reader's to
+        # judge (fixed reference format); the expected lines and library texts follow it.
+        test = item["test"]
+        own = (f"{rule_block(item['rule'])}\n\nTHE TEST ({test.get('id', item['id'])}), ITS PROGRAM:\n{test['program']}\n\n"
+               f"ITS EXPECTED OUTPUT (the lines it must DISPLAY, in order):\n"
+               + ("\n".join(test["expected"].get("output", [])) or "(none)") + "\n\n"
+               + "".join(f"ITS LIBRARY TEXT {name}:\n{text}\n\n" for name, text in (test.get("files") or {}).items())
+               + (f"ITS STANDARD INPUT (an ACCEPT reads these lines):\n{test['stdin']}\n\n" if test.get("stdin") else "")
+               + "THE PORTABILITY LINT: " + ("; ".join(item["lint"])[:1500] if item["lint"] else "no finding.")
+               + f"\n\nWISEOWL AT {year}: {item['wiseowl'][:1500]}\n\nGNUCOBOL AT {year}: "
+               + (item["gnucobol"][:1500] or "no run."))
     elif pass_name == "claims":
         own = f"THE CLAIM ({item['id']}):\n{item['claim']}\n\nTHE 1985 TEXT (§1985:{item['locator']}):\n{item['text']}"
     else:
@@ -1225,6 +1347,12 @@ def parse_answer(pass_name: str, item: dict[str, Any], text: str) -> tuple[dict[
             return None, f"a {obj['verdict']} answer carries its own witness: {why}"
         if obj["verdict"] == "UNDECIDED" and not str(obj.get("question") or "").strip():
             return None, "an UNDECIDED answer asks the question the texts leave open"
+    if pass_name == "review":
+        if obj["verdict"] in REVIEW_REDRAFTS and (why := draft_problem(obj.get("draft"))
+                                                  or outcome_problem({"outcome": ACCEPTED_ONLY}, obj["draft"])):
+            return None, f"a {obj['verdict']} answer carries the test that replaces the old one: {why}"
+        if obj["verdict"] == REVIEW_IMPLEMENTOR and not str(obj.get("implementor") or "").strip():
+            return None, "an IMPLEMENTOR answer names the words that leave the choice and what they leave open"
     if pass_name == "misprints":
         why = misprints_error(item["rule"]["text"], obj)
         if why:
@@ -1728,6 +1856,7 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("--near-1985", type=int, default=10,
                     help="the other 1985 rules by wording per decision, beside its own clause's (recheck)")
     pl.add_argument("--claims", help="the VERSION_CHANGE_REFERENCE claims, a JSON list of {id, claim, locator} (claims)")
+    pl.add_argument("--review", help="the placed tests to review, a JSON list of review items (review, plan_review)")
     for name, helptext in (("submit", "submit the unanswered items not in any batch"),
                            ("retry", "resubmit the items no answer covers and no uncollected batch holds")):
         s = sub.add_parser(name, help=helptext)
@@ -1851,11 +1980,14 @@ def main(argv: list[str] | None = None, client_factory: Callable[[ApiKey], Any] 
     if a.cmd == "plan":
         if a.pass_name == "claims" and not a.claims:
             raise SystemExit(f"{TOOL}: plan --pass claims needs --claims")
+        if a.pass_name == "review" and not a.review:
+            raise SystemExit(f"{TOOL}: plan --pass review needs --review")
         planners: dict[str, Callable[[], list[dict[str, Any]]]] = {
             "route": lambda: plan_route(pathlib.Path(a.catalog), pathlib.Path(a.catalog_2023)),
             "map": lambda: plan_map(pathlib.Path(a.catalog), pathlib.Path(a.catalog_2023), a.candidates, state),
             "verify": lambda: plan_verify(state),
             "claims": lambda: plan_claims(pathlib.Path(a.claims)),
+            "review": lambda: plan_review(pathlib.Path(a.review)),
             "drafts": lambda: plan_drafts(state),
             "confirm": lambda: plan_confirm(state),
             "adjudicate": lambda: plan_adjudicate(state),
