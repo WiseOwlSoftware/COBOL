@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <c>Lowering/Tree/base-library.members.txt</c>), so a member a generated assembly calls that the catalogue lacks is a lowering
 /// that could not be written. <see cref="Missing"/> compiles the cases (each compile observed through
 /// <see cref="ArchOracle.AssemblySink"/>), reads each assembly's MemberRefs with <see cref="CanonicalSignatures"/> and answers
-/// the ones the catalogue does not hold, keyed in the form the catalogue's manifest accepts, so a missing member is a paste.
+/// the ones the catalogue does not hold, keyed in the reference's form (<c>CatalogSignature.Normalize</c>); the generator names the canonical text a pasted key must take.
 /// </summary>
 internal static class MemberReferenceCensus
 {
