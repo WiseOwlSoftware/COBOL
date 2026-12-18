@@ -75,7 +75,7 @@ instance ~[System.Runtime]System.Nullable`1::get_HasValue()bool
 # occurrence counts.
 static [System.Runtime]System.Math::Min(i8,i8)i8
 # A reference-modified slice's storage area (ReceivingStore.SliceStorageArea, PlaceTree.SlicePositions; kb/Work PB6878): the slice's positions are floored at zero, and an
-# omitted length's positions to the end too (PlaceRenderer.SliceLength's two Math.Max).
+# omitted length's positions to the end too (PlaceTree.SliceLength's two Math.Max).
 static [System.Runtime]System.Math::Max(i4,i4)i4
 static [System.Runtime]System.Math::Max(i8,i8)i8
 #
