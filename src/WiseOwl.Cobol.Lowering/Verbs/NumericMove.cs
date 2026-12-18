@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// section 4). The statement is one assignment of <c>CobolNum.Store(unscaled, scale, profile, Truncation)</c>: a numeric sender's value (§2023:14.9.25.4 GR6d.2) aligned by
 /// decimal point with zero fill or truncation on either end, as GR6d's closing paragraph sends to 14.6.8 (§2023:14.6.8.2 GR4), narrowed to the receiver's carrier
 /// (<see cref="NumValue.NarrowedCarrier"/>), built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every member, with no hole and no text of its
-/// own. It is <c>ElementaryMoveConverter.ConvertSource</c>'s numeric arm for these operands, as nodes.
+/// own. It is <c>ElementaryMoveConverter.Convert</c>'s numeric arm for these operands, as nodes.
 /// <para><b>What it converts.</b> A receiver that is an elementary numeric data item of a fixed-point picture held in a native carrier (<c>long</c> up to 18 digits,
 /// <c>Int128</c> past them, <c>ulong</c> for an unsigned 8-byte binary item; not floating-point, not stored as its character image, not an unsigned 16-byte binary item),
 /// and a sender that is a numeric data item of the same kind or a fixed-point one stored as its character image (<see cref="NumValue.OfImage"/>), a fixed-point numeric literal, or a fill that sends a number (§2023:14.9.25.4 GR6d.3.b: a digit-only <c>ALL literal</c>
@@ -59,29 +59,31 @@ internal static class NumericMove
     private static readonly MethodRef StoreDecimal = RuntimeRefs.CobolNum.Store_CobolDec_RefNumProfile_CobolRounding;
 
     /// <summary>The fill of an alphanumeric figurative constant or an <c>ALL literal</c> holding a non-digit into an elementary numeric receiver (<see cref="MoveKind.FigurativeToNumericImage"/>,
-    /// the pre-2023 construct §2023:14.9.25.3 SR5 removed; <c>MoveEmitter.FigurativeToNumericImageStore</c>'s two stores as nodes): the fill characters repeated to the
-    /// receiver's width (§2023:8.3.3.6.4 GR2) are its character image, stored as they are into a receiver that holds its image, and decoded through the item's own byte form
-    /// (<see cref="NumValue.CarrierOfImage"/>) into a fixed-point native carrier. False, and the text keeps the store, for a floating-point receiver (its narrow loud
-    /// statement names the rule its provenance blames) and a place with no tree.</summary>
-    public static bool TryBuildFillImage(EmitContext ctx, Place target, BoundOperand sender, [NotNullWhen(true)] out EmitStmt? statement)
+    /// the pre-2023 construct §2023:14.9.25.3 SR5 removed, permitted through 2014 by Annex E.2 item 1): the fill characters repeated to the receiver's width
+    /// (§2023:8.3.3.6.4 GR2) are its character image, stored as they are into a receiver that holds its image, and decoded through the item's own byte form
+    /// (<see cref="NumValue.CarrierOfImage"/>) into a fixed-point native carrier: the value its storage bytes would hold if the fill characters were laid over them, the
+    /// deterministic one of the undefined result (§1985:VI.6.4.7). A floating-point receiver has no character image to fill, so its store is the loud statement that names
+    /// <paramref name="fillCite"/>, the rule the sender's provenance blames. MoveClassifier gives this kind only to those two senders: any other is a drift of the two, and throws.</summary>
+    public static EmitStmt BuildFillImage(EmitContext ctx, Place target, BoundOperand sender, string fillCite)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.RequiredTree("NumericMove");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Move);
         int width = target.Item.ImageWidth;
-        EmitExpr? image = sender switch
+        EmitExpr image = sender switch
         {
             BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } f =>
                 b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(Int, width)),
             BoundAllLiteral { IsDigitOnly: false } all => b.Constant(Text, EmitText.RepeatToWidth(all.Literal, width)),
-            _ => null,
+            _ => throw new InvalidOperationException($"MoveKind.FigurativeToNumericImage with a non-fill source ({sender.GetType().Name}): MoveClassifier and this store have drifted"),
         };
-        if (image is null) return false;
-        if (PlaceFacts.HoldsNumericImage(target)) return tree.Places.TryWrite(target, image, out statement);
-        if (target.Item.OperandPic is not { Category: PicCategory.Numeric, IsFloat: false }
-            || NumValue.CarrierOfImage(b, tree.Places, image, target.Item) is not { } carrier) return false;
-        return tree.Places.TryWrite(target, carrier, out statement);
+        if (PlaceFacts.HoldsNumericImage(target)) return tree.Places.Write(target, image);
+        if (target.Item.OperandPic is not { Category: PicCategory.Numeric, IsFloat: false })
+            return EmitText.LoudStmt(b, $"MOVE of {fillCite} into the numeric item '{target.Item.CobolName}' without image-backed storage (a floating-point or Tier-A "
+                + "shared-storage receiver has no character image to fill)");
+        var carrier = NumValue.CarrierOfImage(b, tree.Places, image, target.Item)
+            ?? throw new InvalidOperationException($"the carrier of the numeric item '{target.Item.CobolName}' decoded from a fill image has no tree");
+        return tree.Places.Write(target, carrier);
     }
 
     private static readonly PrimitiveType Char = new(Primitive.Char);
@@ -150,7 +152,7 @@ internal static class NumericMove
             : null;
 
     /// <summary>⛔ AT 1985 AND 2002 THE SIGN IS THE SENDING OPERAND'S (§1985:VI.6.19.4 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending
-    /// operand is placed in the receiving item"; <c>SendersSignStore.KeepsSendersSign</c>), <c>ElementaryMoveConverter.ConvertSource</c>'s sign holder arm as nodes (kb/Work
+    /// operand is placed in the receiving item"; <c>SendersSignStore.KeepsSendersSign</c>), <c>ElementaryMoveConverter.Convert</c>'s sign holder arm as nodes (kb/Work
     /// PB7244): the narrowed store encoded by <c>CobolNum.FormatImageSendersSign</c>, which writes a zero result with the sender's sign. The sign is read before the store
     /// truncates, from the ONE read of the sender (§1985:VI.6.19.4 GR2: an operand "is evaluated only once"), captured by a var pattern, <c>(sender is var __sgN ? store :
     /// default!)</c>, which both the store and the sign test read: a negative literal is negative with no capture; an image-carried sign holder's captured image is
@@ -198,7 +200,7 @@ internal static class NumericMove
     /// <summary>⛔ §2023:14.9.25.4 GR6c's SAME-USAGE COPY: "When the receiving data item is described with the same usage specification as the sending operand, the data in
     /// the sending operand is transferred to the receiving data item without change". Between two floating-point items of one usage held in their native carriers
     /// (<c>float</c> or <c>double</c>), the receiver takes the sender's content on its own carrier, with no widening that would quiet a signaling NaN
-    /// (<c>ElementaryMoveConverter.ConvertSource</c>'s same-usage arm, <c>NumericRenderer.FloatCarrier</c> of a native item). The sender's place and the carrier, or null: an
+    /// (<c>ElementaryMoveConverter.Convert</c>'s same-usage arm, <c>NumericRenderer.FloatCarrier</c> of a native item). The sender's place and the carrier, or null: an
     /// item stored as its image (an endianness re-encoding, a window) and a read the §2023:14.6.13.2 GR3 rule would check keep the text.</summary>
     private static (Place From, PrimitiveType Carrier)? SameUsageFloat(Place target, BoundOperand sender) =>
         target is MemberPlace or DynTablePlace
@@ -211,7 +213,7 @@ internal static class NumericMove
             ? (field.Place, carrier)
             : null;
 
-    /// <summary>The carrier of a floating-point receiver held in its native carrier (<c>float</c> or <c>double</c>), which <c>ElementaryMoveConverter.ConvertSource</c>'s floating-point
+    /// <summary>The carrier of a floating-point receiver held in its native carrier (<c>float</c> or <c>double</c>), which <c>ElementaryMoveConverter.Convert</c>'s floating-point
     /// arm stores into from a fixed-point sender (<see cref="FloatOf"/>); null for any other receiver, and for one stored as its image (its IEEE window bytes,
     /// <c>NumericRenderer.ImageOfCarrier</c>).</summary>
     private static PrimitiveType? FloatReceiverCarrier(Place target) =>
@@ -222,7 +224,7 @@ internal static class NumericMove
             : null;
 
     /// <summary>⛔ A FIXED-POINT VALUE STORED INTO A FLOATING-POINT RECEIVER (§2023:14.9.25.4 GR6d: the sending operand's algebraic value transferred into the receiving
-    /// item as §2023:14.6.8 defines; and §2023:14.9.25.4 GR6d.4 for a receiver "described with a standard floating-point usage"), <c>ElementaryMoveConverter.ConvertSource</c>'s floating-point arm for a
+    /// item as §2023:14.6.8 defines; and §2023:14.9.25.4 GR6d.4 for a receiver "described with a standard floating-point usage"), <c>ElementaryMoveConverter.Convert</c>'s floating-point arm for a
     /// fixed-point sender, as nodes. A binary64 receiver takes the value through
     /// <c>NumericRenderer.Real</c>'s scaled arm: an integer (scale 0) carrier converted by C#'s numeric conversion of a <c>long</c> or <c>ulong</c>, or by
     /// <c>Int128</c>'s or an unsigned 16-byte item's <c>UInt128</c>'s explicit operator to <c>double</c>, and otherwise
@@ -256,7 +258,7 @@ internal static class NumericMove
     private static EmitExpr? ScaledArgument(EmitBuilder b, EmitExpr unscaled) =>
         NumValue.IsUnsignedWide(unscaled) ? b.Call(RuntimeRefs.CobolNum.Widen, null, unscaled) : NumValue.Widened(b, unscaled);
 
-    /// <summary>A numeric-edited receiver held in its own string field (<c>RuntimeApi.EditFormatFor</c>'s three forms: the fixed-point mask's <c>CobolEdit.Format</c>, the
+    /// <summary>A numeric-edited receiver held in its own string field (the three edited forms: the fixed-point mask's <c>CobolEdit.Format</c>, the
     /// floating-point mask's <c>CobolEdit.FormatFloatStore</c> and the LOCALE picture's <c>CobolLocaleEdit.Format</c>), PICTURE EDITING rules included.</summary>
     private static bool IsEditedReceiver(Place target) =>
         target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
@@ -265,7 +267,7 @@ internal static class NumericMove
 
     /// <summary>⛔ A FILL THAT SENDS NO NUMBER INTO A NUMERIC-EDITED RECEIVER: a figurative constant other than ZERO, or an <c>ALL literal</c>, whose characters are no
     /// number (<c>ElementaryMoveConverter.FillNumber</c> is null) fills the receiver's every character position with the string §2023:8.3.3.6.4 GR2 repeats to its size,
-    /// unedited, as <c>ElementaryMoveConverter.ConvertSource</c>'s whole-width fill writes it: <c>new string(fill, length)</c> of the figurative's character in the receiver's
+    /// unedited, as <c>ElementaryMoveConverter.Convert</c>'s whole-width fill writes it: <c>new string(fill, length)</c> of the figurative's character in the receiver's
     /// context (§2023:14.9.25.4 GR7; <see cref="MoveClassifier.FillFor(BoundFigurative, DataItem)"/>), or the literal repeated to the length. Null for every other sender.</summary>
     private static EmitExpr? EditedFill(EmitContext ctx, EmitBuilder b, BoundOperand sender, DataItem target)
     {
@@ -280,7 +282,7 @@ internal static class NumericMove
     }
 
     /// <summary>⛔ THE EDITED IMAGE A NUMERIC-EDITED RECEIVER TAKES (§2023:14.9.25.4 GR6, "along with any editing specified for … the receiving data item"), by the receiver's
-    /// form, <c>RuntimeApi.EditFormatFor</c>'s dispatch as nodes. A floating-point edited receiver (§2023:14.6.8.4) takes the sender's exact form whole
+    /// form, the one dispatch over them. A floating-point edited receiver (§2023:14.6.8.4) takes the sender's exact form whole
     /// (<see cref="FloatEdited"/>); a fixed-point mask or a LOCALE picture takes the sender's value at the scale <see cref="Edited"/> describes: a fixed-point value at
     /// its own scale, a floating-point, standard decimal or unsigned 16-byte value landed at the receiver's (§2023:14.6.8.2 GR4). Null, and the text kept, for a sender
     /// of no class below (a computed value, the arithmetic family's) and a place with no tree.</summary>
@@ -347,7 +349,7 @@ internal static class NumericMove
             : b.Constant(new ArrayType(RuntimeRefs.Types.CobolEdit_EditRule), null);
 
     /// <summary>The sending value a mask-edited receiver edits (§2023:14.9.25.4 GR6) and a floating-point receiver converts (GR6d.4), the scaled value
-    /// <c>NumericRenderer.AsNum</c> gives <c>ElementaryMoveConverter.ConvertSource</c>'s numeric-edited and floating-point arms: <see cref="Sent"/>'s value of a fixed-point numeric literal
+    /// <c>NumericRenderer.AsNum</c> gives <c>ElementaryMoveConverter.Convert</c>'s numeric-edited and floating-point arms: <see cref="Sent"/>'s value of a fixed-point numeric literal
     /// (<see cref="LiteralText"/>), the figurative constant ZERO, a fixed-point numeric item held in its native carrier or stored as its image, or a numeric-edited item de-edited (<see cref="DeEdited"/>). Null for every other
     /// sender: a fill that sends a number (a floating-point receiver's text does not read it as <c>ElementaryMoveConverter.AllLiteralNumber</c>'s digits; an edited receiver
     /// asks <see cref="EditedSender"/>), an alphanumeric sender (the text's character move or <c>AlnumNum</c>), a
@@ -551,7 +553,7 @@ internal static class NumericMove
         return (sending.FloatChecked(pic) ? b.Call(RuntimeRefs.CobolFloat.Sending_Double, null, real) : real, item.HoldsApproximation);
     }
 
-    /// <summary>A floating-point sender's value stored into a floating-point receiver of another usage, <c>ElementaryMoveConverter.ConvertSource</c>'s floating-point arm for a binary64
+    /// <summary>A floating-point sender's value stored into a floating-point receiver of another usage, <c>ElementaryMoveConverter.Convert</c>'s floating-point arm for a binary64
     /// value: a binary64 receiver takes it through the text's explicit identity cast; a binary32 one through <c>CobolFloat.StoreSingleChecked</c>, whose infinite result from a
     /// finite value is §2023:14.9.25.4 GR6d.4.a's EC-DATA-OVERFLOW.</summary>
     private static EmitExpr FloatStored(EmitBuilder b, EmitExpr real, PrimitiveType carrier) =>
@@ -656,7 +658,7 @@ internal static class NumericMove
     /// <summary>⛔ A STANDARD DECIMAL VALUE STORED INTO A FLOATING-POINT RECEIVER, handed over whole so the test is on the algebraic value (§2023:14.9.25.4 GR6d.4.a,
     /// EC-DATA-OVERFLOW for a value farther from zero than the receiver's usage permits): <c>CobolFloat.StoreChecked(value, single)</c>, cast to the receiver's carrier
     /// as the text casts it (an identity conversion for binary64; for binary32 the narrowing of a value the call already rounded to binary32).
-    /// <c>ElementaryMoveConverter.ConvertSource</c>'s floating-point arm for a decimal sender, as nodes.</summary>
+    /// <c>ElementaryMoveConverter.Convert</c>'s floating-point arm for a decimal sender, as nodes.</summary>
     private static EmitExpr DecimalStoredAsFloat(EmitBuilder b, EmitExpr value, PrimitiveType carrier)
     {
         bool single = carrier.Kind == Primitive.Single;

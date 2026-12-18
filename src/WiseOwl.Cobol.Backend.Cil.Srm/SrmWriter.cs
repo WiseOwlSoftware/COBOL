@@ -74,6 +74,21 @@ public sealed class SrmWriter : IIlWriter
             }
         }
 
+        // the Property rows, contiguous per type in type row order, each type's run named by its PropertyMap row and each getter by a MethodSemantics row (ECMA-335 II.22.34,
+        // II.22.35, II.22.28; the builder sorts MethodSemantics by its association)
+        int propertyRow = 1;
+        foreach (IlTypeDef type in plan.Types)
+        {
+            if (type.Properties.Count == 0) continue;
+            md.AddPropertyMap(plan.TypeOf(type), MetadataTokens.PropertyDefinitionHandle(propertyRow));
+            foreach (IlPropertyDef property in type.Properties)
+            {
+                PropertyDefinitionHandle handle = md.AddProperty(PropertyAttributes.None, md.GetOrAddString(property.Name), references.PropertySignature(property));
+                md.AddMethodSemantics(handle, MethodSemanticsAttributes.Getter, plan.MethodOf(property.Getter));
+                propertyRow++;
+            }
+        }
+
         foreach (IlTypeDef type in plan.Types)
         {
             TypeDefinitionHandle handle = plan.TypeOf(type);

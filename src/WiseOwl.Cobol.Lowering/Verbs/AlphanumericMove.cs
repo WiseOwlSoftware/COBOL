@@ -77,7 +77,7 @@ internal static class AlphanumericMove
         }
     }
 
-    /// <summary>The store of <paramref name="sender"/> into a dynamic-length or ANY LENGTH receiver (<c>ElementaryMoveConverter.ConvertSource</c>'s two arms of a run-time width):
+    /// <summary>The store of <paramref name="sender"/> into a dynamic-length or ANY LENGTH receiver (<c>ElementaryMoveConverter.Convert</c>'s two arms of a run-time width):
     /// a dynamic-length receiver takes the sending characters whole as its new content (§2023:14.9.25.4 GR8; §2023:8.5.1.10.4: "the new value becomes the content of the
     /// item"), <see cref="ReceivingStore.DynamicCharacters"/>; an ANY LENGTH receiver is n repetitions of its picture symbol, n its carrier's current length
     /// (§2023:13.18.2.4 GR1b), so the characters are fitted to that length (§2023:14.9.25.4 GR6) and a figurative constant or an <c>ALL literal</c> fills it
@@ -172,7 +172,7 @@ internal static class AlphanumericMove
 
     private static string NumericLiteralCharacters(BoundNumericLiteral n) => n.Image is ['+' or '-', .. var digits] ? digits : n.Image;
 
-    /// <summary>The value stored into <paramref name="target"/>, <c>ElementaryMoveConverter.ConvertSource</c>'s expression for <paramref name="sender"/> as nodes. A figurative constant and an
+    /// <summary>The value stored into <paramref name="target"/>, <c>ElementaryMoveConverter.Convert</c>'s expression for <paramref name="sender"/> as nodes. A figurative constant and an
     /// <c>ALL literal</c> are the whole-width fill (§2023:8.3.3.6.4 GR2: repeated "until the size of the resultant string is greater than or equal to the number of character
     /// positions in the associated data item"), the figurative's fill character being the receiver's character context's (§2023:14.9.25.4 GR7 Table 17): they are
     /// stored as they stand. Every other sender is its characters fitted to the receiver's width by the runtime's store (§2023:14.9.25.4 GR6), justified on the right when the

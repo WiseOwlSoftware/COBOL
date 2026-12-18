@@ -22,8 +22,8 @@ namespace WiseOwl.Cobol.Backend.Cil.Printing;
 /// constructor; an interface member a public method matches by name and signature is implemented by it (a virtual final new-slot method, ECMA-335 II.12.2); the assembly carries
 /// <c>RuntimeCompatibility(WrapNonExceptionThrows = true)</c>; and the entry point is the module's one static <c>Main</c>.</para>
 /// <para>What the seam does not state, the IL printer cannot write, and each is a named deviation from the Roslyn image (DESIGN-backend-abstraction section 3.6): a constant
-/// (<see cref="ConstDecl"/>) is no literal field, since a body uses the <see cref="Constant"/> itself; a property is its getter method with no Property row; a parameter's default
-/// value is no Constant row. A parameter or return-value attribute is refused, loudly.</para>
+/// (<see cref="ConstDecl"/>) is no literal field, since a body uses the <see cref="Constant"/> itself; a parameter's default value is no Constant row. A property is its getter and the
+/// Property row that names it, as C# writes it. A parameter or return-value attribute is refused, loudly.</para>
 /// </summary>
 internal static class IlPrinter
 {
@@ -221,6 +221,7 @@ internal static class IlPrinter
             {
                 IlMethodDef getter = def.DefineMethod(InterfaceName(face) + "." + p.GetterName, ExplicitFlags | MethodAttributes.SpecialName, signature, []);
                 def.AddOverride(getter, refs.Method(new MethodRef(face, p.GetterName, [], p.Type, false, 0)));
+                def.DefineProperty(InterfaceName(face) + "." + p.Name, getter);
                 return getter;
             }
             MethodAttributes flags = MethodAccess(p.Visibility) | MethodAttributes.HideBySig | MethodAttributes.SpecialName | (p.IsStatic ? MethodAttributes.Static : 0)
@@ -228,6 +229,7 @@ internal static class IlPrinter
             if (!p.IsStatic && p.Slot == MethodSlot.Direct && Implements(type, p.GetterName, [], p.Type))
                 flags |= MethodAttributes.Virtual | MethodAttributes.Final | MethodAttributes.NewSlot;
             IlMethodDef made = def.DefineMethod(p.GetterName, flags, signature, []);
+            def.DefineProperty(p.Name, made);
             refs.Declare(def, p.GetterName, [], made);
             CovariantOverride(def, made, p.Overridden, p.Type);
             return made;

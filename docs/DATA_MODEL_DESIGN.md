@@ -485,7 +485,7 @@ content-validation half is answered by the same conjunction: a content-validatio
   ⛔ **The shape of the bug a staged-skeleton category produced is the reason this entry exists:**
   the analyzer RECOVERED the category to Alphanumeric and raised COBOL0899, so no such item could be defined
   at any edition — and every consumer that had grown an edited arm had grown only the ALPHANUMERIC half of it,
-  including two whole-width-fill guards in `ElementaryMoveConverter.ConvertSource` that sent a figurative or ALL-literal
+  including two whole-width-fill guards in `ElementaryMoveConverter.Convert` that sent a figurative or ALL-literal
   source AROUND the editor instead of through it. Recognition also read the GR7/GR10 insertion set as a literal
   list that left out the declared EDITING character-1, so `PIC NNTNN EDITING "T" IS N":"` — a shape GR10 names
   outright — was refused as an invalid PICTURE. The set is now `CobolEdit.IsEditedCategorySymbol`, ONE definition
@@ -815,7 +815,7 @@ character to zero) and then fits with boolean zeros; a reference-modified slice 
 `CobolBool.FromCharacters`, and every storage-area store (a GR4 group move into an elementary receiver, a READ or RETURN into an
 elementary record area that no other description shares) converts through the same entry point in `ReceivingStore.StorageCharacters`; a shared record area
 (a multi-record FD, a SAME RECORD AREA peer, an EXTERNAL file's run-unit area, the "also available" store of a released record) and an APPLY COMMIT restore deposit the image's bytes through
-`ReceivingStore.VerbatimStorageArea`, and `SequentialIoEmitter.EmitImageInto` names which of the two each caller is (`storesIntoOwnItem`, `FileModel.AreaHasOneDescription`). GR4 fixes only that the receiving AREA takes the sender's BYTES;
+the verbatim form of `ReceivingStore.StorageArea` (`booleanPositions: false`), and `SequentialIoEmitter.EmitImageInto` names which of the two each caller is (`storesIntoOwnItem`, `FileModel.AreaHasOneDescription`). GR4 fixes only that the receiving AREA takes the sender's BYTES;
 the receiver's characters are decoded from those bytes (a national item's UTF-16BE pairs, `NatReadWindow`) and THEN converted, so the conversion
 is of the decoded characters, never of the bytes (converting the bytes would turn `N"101"` into garbage). The one exemption is the USAGE BIT
 item, whose bits are the first bits of the sender's bytes and are all valid. A new emitter that deposits characters into a boolean item
@@ -1160,7 +1160,7 @@ MEMBER inside an alphanumeric group (`PhysicalModel`: run members are bit items;
 `X.AsBits()`, its distribution `X.FromBits(slice)`, `BitLayout.RunBits` its width as a RUN MEMBER — while its
 own internal composition is `BitLayout.ExtentBits`, see the placement note above). A national group's face is its
 character image, stored by `WriteGroupImage`. The MOVE dispatch: `MoveClassifier.Kind` sends an as-if receiver
-down the Convert path over `OperandPic` (`ConvertSource` reads `target.OperandPic`), and `IsGroupSender` excludes
+down the Convert path over `OperandPic` (`Convert` reads `target.OperandPic`), and `IsGroupSender` excludes
 an as-if sender. Diagnostics: COBOL1653 (`GroupUsageRule`) for SR1 + SR2/SR3's explicit-USAGE and
 subordinate-conflict halves; the leaf conformance is the shared §2023:13.18.60.3 screen — 0881 for the shapes SR5 /
 SR12 / SR20 refuse, and nothing staged: SR12's five picture shapes all bind (D-N7), so a national
@@ -1217,7 +1217,7 @@ flag, `IsFloatEdited` — the sole discriminator (`Scale`/`DigitPositions` are 0
 full string); the parsed shape is NOT a second compile-time model — every reader that needs the significand's
 digits / scale / sign or the exponent's width (the VALUE checks in `DataBinder`, `IntrinsicBinder`'s algebraic
 fold, the runtime itself) parses `EditMask` through the ONE runtime parser `CobolEdit.FloatMask.Parse`. (5) the
-form dispatch lives in the choke points — `RuntimeApi.EditFormatFor` / `EditFormatFloat` / `EditTryFormatFloat` / `EditComposeFloat`
+form dispatch lives in the choke points — `NumericMove.Edited` / `NumericMove.TryEdited` / `RuntimeApi.EditTryFormatFloat` / `EditComposeFloat`
 (the emitter's edited STORE entries: MOVE, ACCEPT, DISPLAY, STRING, the arithmetic resultant, VALUE) and the edited
 READ (`NumericRenderer.FieldNum`) — never at the call sites. (6) the runtime (`CobolEdit.Float.cs`) gains the
 parsed-mask value type `CobolEdit.FloatMask` (parsed per call from the picture literal the generated code already
@@ -1613,7 +1613,7 @@ is LIVE since P13 (the ambient checking-gated raise); **FULL variable-length-gro
 whole-dynamic-table-operations pass); today both are LOUD, never silently wrong.
 
 **Hardening (current invariants).** A whole-GROUP receiving MOVE into a group nested BELOW the dynamic level routes
-through `ReceivingPath` (`RefReceiving`) via a `DynTablePlace` arm in `EmitGroupMove`, so it grows rather than
+through `ReceivingPath` (`RefReceiving`) via a `DynTablePlace` arm of the group store (`GroupMove.BuildGroup`), so it grows rather than
 silently losing an out-of-capacity write. `CorrEligible` gates on `!IsTable` (not `Occurs is null`) so CORRESPONDING
 never emits member access on a `CobolDynTable<T>` field (§2023:14.7.6 GR4). SEARCH and SEARCH ALL of a dynamic table
 nested under other tables are bounded by ONE enclosing occurrence's current capacity (§2023:8.5.1.9.1, §2023:8.5.1.9.2).

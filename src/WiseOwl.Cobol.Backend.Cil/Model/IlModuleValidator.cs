@@ -100,6 +100,9 @@ public static class IlModuleValidator
                 foreach (IlAttribute attribute in field.Attributes) Attribute(attribute);
             }
             foreach (IlMethodDef method in type.Methods) MethodDefinition(method);
+            var propertyNames = new HashSet<string>(StringComparer.Ordinal);
+            foreach (IlPropertyDef property in type.Properties)
+                if (!propertyNames.Add(property.Name)) throw new IlModelException($"{type} defines the property {property.Name} twice");
             foreach (IlMethodOverride over in type.Overrides)
             {
                 if (over.Declaration is IlMethodInstance)

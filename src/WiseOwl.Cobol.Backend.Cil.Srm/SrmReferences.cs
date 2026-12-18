@@ -136,6 +136,16 @@ internal sealed class SrmReferences
         return _md.GetOrAddBlob(blob);
     }
 
+    /// <summary>A property signature (ECMA-335 II.23.2.5): an instance property's <c>HasThis</c>, no parameters, the getter's return type.</summary>
+    public BlobHandle PropertySignature(IlPropertyDef property)
+    {
+        var blob = new BlobBuilder();
+        new BlobEncoder(blob)
+            .PropertySignature(isInstanceProperty: property.HasThis)
+            .Parameters(0, returnType => EncodeReturn(returnType, property.PropertyType), static _ => { });
+        return _md.GetOrAddBlob(blob);
+    }
+
     /// <summary>A field signature (ECMA-335 II.23.2.4).</summary>
     public BlobHandle FieldSignature(IlType fieldType)
     {

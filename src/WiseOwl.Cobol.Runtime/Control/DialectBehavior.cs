@@ -333,7 +333,7 @@ public enum DialectBehavior
     /// sign of the sending operand is placed in the receiving item", so at <c>--std 85</c> and <c>--std 2002</c> <c>MOVE -100 TO
     /// S99</c> stores a NEGATIVE zero (VCR row 7.85; DESIGN-data-model §2.1.1). Both editions are QUOTED. The
     /// consumers are <c>SendersSignStore.Applies</c>, which <c>StorageFormPass</c>'s promotion of the receivers that can be handed a
-    /// negative zero and <c>ElementaryMoveConverter.ConvertSource</c>'s numeric store both ask.</summary>
+    /// negative zero and <c>ElementaryMoveConverter.Convert</c>'s numeric store both ask.</summary>
     MoveSignIsTheValuesSign = 29,
     /// <summary>§2002:9.1.12 and every later edition's I-O status clause list values the 1985 text does not have (§2002:9.1.12.7 —
     /// "I-O status = 51. The input-output statement is unsuccessful due to an attempt to access a record that is currently locked by

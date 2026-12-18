@@ -448,42 +448,9 @@ internal static class RuntimeApi
     public static string EditFormat(string value, string scale, string maskLiteral, string cfgArgs) =>
         $"{nameof(CobolEdit)}.{nameof(CobolEdit.Format)}({value}, {scale}, {maskLiteral}{cfgArgs})";
 
-    /// <summary>THE edited MOVE-semantics store keyed on the receiver's picture (data-model design D21 —
-    /// the form dispatch lives HERE, never at a call site): a floating-point numeric-edited receiver takes
-    /// <c>CobolEdit.FormatFloatStore</c> (TRUNCATION) over the sender's exact form (an unscaled Int128 + scale, a CobolDec, or a
-    /// binary64 — §2023:14.9.25.4 GR6 item 4: overflow → EC-DATA-OVERFLOW + the pinned saturated image, underflow → zero);
-    /// a fixed-point one the classic <c>CobolEdit.Format</c> over the value ALIGNED at the mask's scale
-    /// (<paramref name="alignedFixed"/> — the caller's rescale, which a floating-point form never needs).</summary>
-    public static string EditFormatFor(PicInfo pic, Emit.NumX value, string alignedFixed, string alignedScale, string cfgArgs)
-    {
-        // A format-2 (LOCALE) receiver edits through CobolLocaleEdit (§2023:13.18.40.5 GR9–r15) — the arm
-        // sits FIRST because a locale item has NO EditMask and the deref below is reachable-null for it. Its
-        // cfgArgs carry at most the blankWhenZero: flag — EmitContext.EditCfg produces "" for a locale item
-        // (no currencyString:, no commaMode: — §2023:13.18.40.5 GR9 / §2023:12.3.7.4 GR14) and EditsArg "" (no EDITING).
-        if (pic.LocaleEdit is { } le)
-            return $"{nameof(CobolLocaleEdit)}.{nameof(CobolLocaleEdit.Format)}({alignedFixed}, {alignedScale}, "
-                + $"{Emit.EmitText.CsLiteral(le.Picture)}, {LocaleTagArg(le.Locale)}, {le.Size}{cfgArgs})";
-        if (!pic.IsFloatEdited) return EditFormat(alignedFixed, alignedScale, Emit.EmitText.CsLiteral(pic.EditMask!), cfgArgs);
-        // MOVE semantics: the floating-point form truncates (§2023:14.6.8.4 GR2). The arithmetic no-phrase store
-        // names the receiver's own mode through EditFormatFloat instead.
-        return EditFormatFloat(pic, value, CobolRounding.Truncation, cfgArgs);
-    }
-
-    /// <summary>The floating-point numeric-edited form's UNCHECKED store — <c>CobolEdit.FormatFloatStore</c> over the
-    /// sender's exact form, the significand's dropped digits rounded by <paramref name="mode"/>. The CALLER names
-    /// the landing: a MOVE is TRUNCATION (§2023:14.6.8.4 GR2, <see cref="EditFormatFor"/>), and the
-    /// no-phrase arithmetic store and the report's rounded implicit COMPUTE (<c>ElementaryMoveConverter.ConvertSource</c>) are the
-    /// receiver's §2023:14.7.4.3 mode, where an inexact PROHIBITED raises <see cref="CobolSizeError.ProhibitedInexact"/>
-    /// (rule 7) for the caller's keep to catch.</summary>
-    public static string EditFormatFloat(PicInfo pic, Emit.NumX value, CobolRounding mode, string cfgArgs)
-    {
-        var (store, _, args) = FloatEditEntry(value);
-        return $"{nameof(CobolEdit)}.{store}({args}, {Emit.EmitText.CsLiteral(pic.EditMask!)}, {RoundingText(mode)}{cfgArgs})";
-    }
 
     /// <summary>The floating-point numeric-edited form's entry (unchecked and checked method names and the leading
-    /// value arguments) for a value's carrier — ONE choice for <see cref="EditFormatFloat"/> and
-    /// <see cref="EditTryFormatFloat"/>, total over <see cref="Emit.NumXCarrier"/> (the <see cref="FloatResultantEntry"/>
+    /// value arguments) for a value's carrier — ONE choice for <see cref="EditTryFormatFloat"/>, total over <see cref="Emit.NumXCarrier"/> (the <see cref="FloatResultantEntry"/>
     /// shape). The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the <c>Int128</c> overload, as a MOVE or an
     /// arithmetic store of a 16-byte unsigned COMP-5 item into a floating-point edited receiver would otherwise do).</summary>
     private static (string Store, string Try, string Args) FloatEditEntry(Emit.NumX value) => value.Carrier switch
@@ -598,7 +565,7 @@ internal static class RuntimeApi
     /// three existing ones did — pass the mask and drop <see cref="PicInfo.EditingRules"/>, so
     /// <c>PIC XXTXX EDITING "T" IS ":"</c> rendered the mask LETTER (§2023:13.18.40.4 GR7 names
     /// character-1 as an alphanumeric-edited constituent, and GR10 names it identically for national-edited).
-    /// This is the character-category twin of <see cref="EditFormatFor"/>, which owns the numeric-edited form
+    /// This is the character-category twin of <c>NumericMove.Edited</c>, which owns the numeric-edited form
     /// dispatch for the same reason. ⛔ ONE entry point for BOTH edited character categories, deliberately: an
     /// <c>…Alphanumeric</c> name is how the national arm came to have no renderer at all.</para></summary>
     public static string EditFormatSimpleInsertion(string value, PicInfo pic) =>
@@ -1168,7 +1135,7 @@ internal static class RuntimeApi
     public static string EditTryFormat(string value, string scale, string maskLiteral, string imgVar, string cfgArgs) =>
         $"{nameof(CobolEdit)}.{nameof(CobolEdit.TryFormat)}({value}, {scale}, {maskLiteral}, out var {imgVar}{cfgArgs})";
 
-    /// <summary>The capacity-checked twin of <see cref="EditFormatFor"/> for a FIXED-POINT edited receiver, keyed on the
+    /// <summary>The capacity-checked twin of <c>NumericMove.Edited</c> for a FIXED-POINT edited receiver, keyed on the
     /// receiver's picture the same way: a format-2 (LOCALE) item's <see cref="EditTryFormatLocale"/>, else the mask's
     /// <see cref="EditTryFormat"/>. A floating-point edited receiver takes <see cref="EditTryFormatFloat"/> over the
     /// value's exact form instead (it is never aligned), so it has no arm here.</summary>
@@ -1628,26 +1595,6 @@ internal static class RuntimeApi
     public static string StrWindowInto(string s, string start, string len, string rhs, string? pad = null) =>
         $"{nameof(CobolString)}.{nameof(CobolString.WindowInto)}({s}, {start}, {len}, {rhs}"
         + $"{(pad is null ? "" : $", pad: {pad}")})";
-
-    /// <summary>⛔ THE IN-PLACE OVERLAPPING MOVE (ISO §2023:14.6.10 GR1, docs/CONFORMANCE.md D-OVL2) — the
-    /// receiver's storage image after a numeric DISPLAY sender is converted into it, in place:
-    /// <c>OverlappingMove.DisplayToDisplay</c>. <paramref name="receiverAt"/> is the receiver's first byte minus the
-    /// sender's (a compile-time constant, <c>MoveOverlap.Classify</c>'s).</summary>
-    public static string OverlapDisplayToDisplay(string sender, string receiver, int receiverAt, string fromProfile, string toProfile) =>
-        $"{nameof(OverlappingMove)}.{nameof(OverlappingMove.DisplayToDisplay)}({sender}, {receiver}, {receiverAt}, {fromProfile}, {toProfile})";
-
-    /// <summary>An alphanumeric sender converted into a numeric DISPLAY receiver, in place
-    /// (<c>OverlappingMove.AlphanumericToDisplay</c>); <paramref name="commaIsPoint"/> is the unit's DECIMAL-POINT IS COMMA.</summary>
-    public static string OverlapAlphanumericToDisplay(string sender, string receiver, int receiverAt, string toProfile, bool commaIsPoint) =>
-        $"{nameof(OverlappingMove)}.{nameof(OverlappingMove.AlphanumericToDisplay)}({sender}, {receiver}, {receiverAt}, {toProfile}, {(commaIsPoint ? "true" : "false")})";
-
-    /// <summary>A PACKED-DECIMAL sender converted into a numeric DISPLAY receiver, in place (<c>OverlappingMove.PackedToDisplay</c>).</summary>
-    public static string OverlapPackedToDisplay(string sender, string receiver, int receiverAt, string fromProfile, string toProfile) =>
-        $"{nameof(OverlappingMove)}.{nameof(OverlappingMove.PackedToDisplay)}({sender}, {receiver}, {receiverAt}, {fromProfile}, {toProfile})";
-
-    /// <summary>A numeric DISPLAY sender converted into a PACKED-DECIMAL receiver, in place (<c>OverlappingMove.DisplayToPacked</c>).</summary>
-    public static string OverlapDisplayToPacked(string sender, string receiver, int receiverAt, string fromProfile, string toProfile) =>
-        $"{nameof(OverlappingMove)}.{nameof(OverlappingMove.DisplayToPacked)}({sender}, {receiver}, {receiverAt}, {fromProfile}, {toProfile})";
 
     /// <summary>The three-way alphanumeric comparison — <c>CobolString.Compare</c>. <paramref name="weightsArg"/>
     /// is the trailing collation argument (", __COLLATE" — the program's CobolCollation carrier), possibly empty.</summary>
@@ -2364,22 +2311,6 @@ internal static class RuntimeApi
     public static string ArgAdaptAreaOf(string sharedArea, string present, int areaWidth, string formalShape, string fresh) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Area)}({sharedArea}, {present}, {areaWidth}, {formalShape}, {fresh})";
 
-    /// <summary>The storage area of a cell-backed argument: a data pointer at <paramref name="offset"/>
-    /// characters into <paramref name="cell"/> — the <c>CobolArg.Area</c> an area formal is laid over. A variable-length
-    /// group's area also states the component ordinal it begins at and its §2023:8.5.1.12 atoms (<paramref name="dynBase"/>,
-    /// <paramref name="shape"/>), so a formal of the same storage numbers its components from there. A
-    /// reference-modified slice whose length is a run-time value states that evaluated length as <paramref name="extent"/>
-    /// (<c>CellPointer.Extent</c>), so a formal is laid over it only when it fits within the slice.</summary>
-    public static string ArgArea(string cell, string offset, string? dynBase = null, string? shape = null, string? extent = null) =>
-        (dynBase, extent) switch
-        {
-            (null, null) => $"new {nameof(CellPointer)}({cell}, {offset})",
-            (null, { } e) => $"new {nameof(CellPointer)}({cell}, {offset}) {{ {nameof(CellPointer.Extent)} = {e} }}",
-            ({ } d, null) => $"new {nameof(CellPointer)}({cell}, {offset}) {{ {nameof(CellPointer.DynBase)} = (int)({d}), {nameof(CellPointer.Shape)} = {shape} }}",
-            // A variable-length group cannot be reference-modified (§2023:8.4.3.3.3 SR1), so no area states both.
-            _ => throw new InvalidOperationException("an area states a component base or a slice extent, never both"),
-        };
-
     /// <summary>A text carrier that READS <paramref name="read"/> each time it is asked and stores nowhere — the BY CONTENT
     /// carrier of a group whose record crosses as its detached area: only a formal that cannot be laid
     /// over that record reads it, and §2023:14.2.3 GR9's record never stores back into the argument.</summary>
@@ -2406,30 +2337,6 @@ internal static class RuntimeApi
     /// <summary><c>CobolArg.Unstated</c> — a boundary item with no fixed character length: the ONE
     /// spelling the emitters compare a <c>CallEmitter.BoundaryLength</c> against.</summary>
     public const int UnstatedBoundaryLength = CobolArg.Unstated;
-
-    /// <summary>The registered RECORD BUILDER of a non-numeric elementary formal (<see cref="WiseOwl.Cobol.Runtime.MoveLanding"/>): a static lambda over the sending operand <paramref name="parameter"/> whose body
-    /// <paramref name="record"/> is the receiving half of §2023:14.2.3 GR9's MOVE (<c>MovedRecordBuilder.MovedRecord</c>).</summary>
-    public static string MoveLandingNew(string parameter, string record) =>
-        $"new {nameof(MoveLanding)}(static {parameter} => {record})";
-
-    /// <summary>A <see cref="MoveSending"/> member of the sending operand <paramref name="sending"/> — the one
-    /// spelling of the record builder's reads.</summary>
-    public static string MoveSendingCharacters(string sending) => $"{sending}.{nameof(MoveSending.Characters)}";
-
-    /// <inheritdoc cref="MoveSendingCharacters"/>
-    public static string MoveSendingGroup(string sending) => $"{sending}.{nameof(MoveSending.Group)}";
-
-    /// <inheritdoc cref="MoveSendingCharacters"/>
-    public static string MoveSendingFill(string sending) => $"{sending}.{nameof(MoveSending.Fill)}";
-
-    /// <inheritdoc cref="MoveSendingCharacters"/>
-    public static string MoveSendingNumeric(string sending) => $"{sending}.{nameof(MoveSending.Numeric)}";
-
-    /// <summary>The sending value aligned at <paramref name="scale"/> — <see cref="MoveSending.AtScale"/>.</summary>
-    public static string MoveSendingAtScale(string sending, int scale) => $"{sending}.{nameof(MoveSending.AtScale)}({scale})";
-
-    /// <summary>The sending value's exact decimal, for a floating-point edited receiver — <see cref="MoveSending.ExactValue"/>.</summary>
-    public static string MoveSendingExactValue(string sending) => $"{sending}.{nameof(MoveSending.ExactValue)}";
 
     /// <summary>A sending operand the activating element states for its argument (<see cref="MoveSending"/>):
     /// <paramref name="characters"/> always, the flags and the value only when set, so the common case reads as itself.

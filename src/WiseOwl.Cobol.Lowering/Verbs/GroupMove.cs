@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -34,11 +33,11 @@ internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(
 /// elementary move "is treated exactly as if it were an alphanumeric to alphanumeric elementary move, except that there is no conversion of data from one form of
 /// internal representation to another" (§2023:14.9.25.4 GR4): the sending operand's storage image, fitted to the receiver's width, becomes the receiver's storage. It is
 /// built from <see cref="PlaceTree"/> for every place and for a group's image and leaf vector (its group channel, the tree twin of <c>PlaceRenderer</c>'s), and <c>RuntimeRefs</c> for every runtime member,
-/// with no hole and no text of its own; it is <c>MoveEmitter.EmitGroupMove</c>'s and <c>EmitGroupToElementaryMove</c>'s text for these operands, as nodes.
+/// with no hole and no text of its own: the MOVE's one store of a group receiver and of a group sender into an elementary receiver (<c>MoveEmitter.Store</c>).
 /// <para><b>What it converts.</b> Into a group (<see cref="MoveKind.Group"/>) whose place <see cref="PlaceTree"/> builds: the image arm (the receiver's
 /// <c>FromImage</c> of a figurative constant's whole-width fill, an <c>ALL literal</c> repeated to the width (§2023:8.3.3.6.4 GR2), or any other sender's image fitted by
 /// <c>CobolString.Store</c>); the aligned-leaves arm (each leaf pair an elementary store); the leaves arm of two record structs of one strong type
-/// (<c>WithLeaves(AsLeaves())</c>); §2023:14.9.25.4 GR9's move between groups one or both of which is variable-length (<see cref="TryVariableLength"/>). Into an elementary receiver from a group (<see cref="MoveKind.GroupToElementary"/>): a fixed-width alphanumeric, edited, national or
+/// (<c>WithLeaves(AsLeaves())</c>); §2023:14.9.25.4 GR9's move between groups one or both of which is variable-length (<see cref="VariableLength"/>). Into an elementary receiver from a group (<see cref="MoveKind.GroupToElementary"/>): a fixed-width alphanumeric, edited, national or
 /// boolean receiver, whose storage area takes the image fitted to its width, right-justified for a JUSTIFIED receiver (§2023:13.18.32.4 GR2), and whose characters are
 /// decoded from that area by its usage (a national item's UTF-16BE pairs, a usage-bit item's packed bits; a boolean item's characters made boolean positions, D-B5); a
 /// numeric receiver, held as its image or decoded into its native carrier; a receiver of a run-time width: a reference-modified slice over the slice's run-time length, a
@@ -64,84 +63,69 @@ internal static class GroupMove
     private static readonly CtorRef StringOfFill = new(StringType, [CharType, IntType]);
     private static readonly MethodRef BitsPack = RuntimeRefs.CobolBits.Pack_String_Int32;
 
-    /// <summary>The statement that moves <paramref name="sender"/> into the group <paramref name="target"/> by <paramref name="route"/>'s arm, or false when the move is not
-    /// this class or a place has no tree.</summary>
+    /// <summary>The statement that moves <paramref name="sender"/> into the group <paramref name="target"/> by <paramref name="route"/>'s arm. A place with no tree is the
+    /// <see cref="PlaceTree.UnbuiltPlaceException"/> its builder throws.</summary>
     /// <param name="senderFirst">Whether the move keeps the MOVE statement's own order of identification (<c>EmitReceiver</c>'s decision).</param>
-    public static bool TryBuildGroup(EmitContext ctx, OperandCharacters chars, Place target, BoundOperand sender, GroupMoveRoute route, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
+    public static EmitStmt BuildGroup(EmitContext ctx, OperandCharacters chars, Place target, BoundOperand sender, GroupMoveRoute route, bool senderFirst)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.RequiredTree("GroupMove");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Move);
-        switch (route.Arm)
+        return route.Arm switch
         {
-            case GroupMoveArm.Leaves:
-                return TryLeaves(tree, target, sender, senderFirst, out statement);
-            case GroupMoveArm.AlignedLeaves:
-                return TryAlignedLeaves(tree, route.Pairs!, out statement);
-            case GroupMoveArm.Image:
-                if (GroupImage(tree, chars, sender, target.Item.ImageWidth) is not { } image) return false;
-                statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
-                    value => PlaceTree.TryBuild(() => tree.Places.WriteGroupImage(target, value), out var store) ? store : null);
-                return statement is not null;
-            case GroupMoveArm.Island:
-                statement = EmitText.LoudStmt(b, IslandReason(target.Item));
-                return true;
-            case GroupMoveArm.VariableLength:
-                return TryVariableLength(ctx, tree, target, sender, senderFirst, out statement);
-            default:
-                return false;
-        }
+            GroupMoveArm.Leaves => Leaves(tree, target, sender, senderFirst),
+            GroupMoveArm.AlignedLeaves => AlignedLeaves(tree, route.Pairs!),
+            GroupMoveArm.Image => PlaceIdentification.SenderFirst(b, senderFirst, sender, target, GroupImage(tree, chars, sender, target.Item.ImageWidth), StringType,
+                value => tree.Places.WriteGroupImage(target, value))!,
+            GroupMoveArm.Island => EmitText.LoudStmt(b, IslandReason(target.Item)),
+            GroupMoveArm.VariableLength => VariableLength(ctx, tree, target, sender, senderFirst),
+            _ => throw new InvalidOperationException($"GroupMoveRoute arm {route.Arm} has no store"),
+        };
     }
 
-    /// <summary>⛔ §2023:14.9.25.4 GR9, <c>MoveEmitter.VariableLengthGroupMove</c>'s text as nodes: the receiver takes <c>FromVarImage</c> of the sender's §2023:8.5.1.12 carrier
-    /// seen in the receiver's shape (<c>VarGroupConversion.Reshape</c> when the two shapes differ, <c>PlaceRenderer.VarGroupInShape</c>). A variable-length sender's carrier is its
-    /// struct's <c>AsVarImage</c> at its current extent (<see cref="PlaceTree.VarGroupImage"/>), a fixed-length one its sending image with no components
-    /// (<c>new CobolVarGroup(image, [])</c>, §2023:8.5.1.12.1: only one operand need be variable-length); a fixed-length receiver takes the moved carrier's fixed run, its whole
-    /// record image, through its <c>FromImage</c>. An operand whose shape this implementation cannot compose is the loud statement the text states
-    /// (<c>MoveEmitter.VarShapeReason</c>); a group in a storage cell keeps its text (its window, kb/Work PB6878).</summary>
-    private static bool TryVariableLength(EmitContext ctx, TreeEmission tree, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
+    /// <summary>⛔ §2023:14.9.25.4 GR9 as nodes: the receiver takes <c>FromVarImage</c> of the sender's §2023:8.5.1.12 carrier seen in the receiver's shape
+    /// (<c>VarGroupConversion.Reshape</c> when the two shapes differ). A variable-length sender's carrier is its struct's <c>AsVarImage</c> at its current extent
+    /// (<see cref="PlaceTree.VarGroupImage"/>), a fixed-length one its sending image with no components (<c>new CobolVarGroup(image, [])</c>, §2023:8.5.1.12.1: only one operand
+    /// need be variable-length); a fixed-length receiver takes the moved carrier's fixed run, its whole record image, through its <c>FromImage</c>. An operand whose shape this
+    /// implementation cannot compose is the loud statement <see cref="MoveEmitter.VarShapeReason"/> names.
+    /// <para><b>GR9 is a structural walk over the two groups' §2023:8.5.1.12 components, not a flat byte copy</b>, as its comparison twin §2023:8.8.4.2.17 says ("when
+    /// corresponding tables are encountered, they are compared as described in 14.6.9.3"): GR9a's "corresponding character position" is the position under §2023:8.5.1.12.2's
+    /// correspondence, which is the carrier <c>CobolVarGroup</c> models (the collapsed fixed run plus each variable-length component's current content, in order). GR9a's
+    /// positional move of the fixed run, its table move "as specified in 14.6.9.2" (<c>FromCurrentImage</c>; the element re-moves follow as the bound element moves,
+    /// <c>MoveEmitter.EmitElementMoves</c>), and GR9b's excess and space fill (the fixed run width-fitted, a missing dynamic-length component stored empty) are each that
+    /// codec's. The pair reached emit only after §2023:14.9.25.3 SR9 passed at bind, so the two component sequences correspond one for one.</para></summary>
+    private static EmitStmt VariableLength(EmitContext ctx, TreeEmission tree, Place target, BoundOperand sender, bool senderFirst)
     {
-        statement = null;
         var b = tree.Builder;
+        // §2023:14.9.25.4 GR9's antecedent (both operands are group items, one or both variable-length) is MoveClassifier's one reading, which GroupRoute asked to choose this arm.
         var send = MoveClassifier.VariableLengthGroupSender(sender, target)
             ?? throw new InvalidOperationException("GroupRoute chose GR9's arm for a pair whose sender is not a variable-length group operand");
         if (VarGroupCarrier(tree, send) is not var (carrier, sendShape))
-        {
-            statement = EmitText.LoudStmt(b, MoveEmitter.VarShapeReason(send.Item, "the sending operand of a variable-length group MOVE"));
-            return true;
-        }
-        if (carrier is null) return false;
+            return EmitText.LoudStmt(b, MoveEmitter.VarShapeReason(send.Item, "the sending operand of a variable-length group MOVE"));
         var receiver = target.Item;
         bool variable = VariableLengthCompatibility.IsVariableLength(receiver);
         if (VariableLengthCompatibility.GroupAtoms(receiver) is not { } receiveShape || !(variable ? receiver.CurrentExtentImageCapable : target.ImageCapable))
-        {
-            statement = EmitText.LoudStmt(b, MoveEmitter.VarShapeReason(receiver, "the receiving operand of a variable-length group MOVE"));
-            return true;
-        }
-        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, carrier, RuntimeRefs.Types.CobolVarGroup, value =>
+            return EmitText.LoudStmt(b, MoveEmitter.VarShapeReason(receiver, "the receiving operand of a variable-length group MOVE"));
+        return PlaceIdentification.SenderFirst(b, senderFirst, sender, target, carrier, RuntimeRefs.Types.CobolVarGroup, value =>
         {
             var moved = GroupCompatibility.SameShape(sendShape, receiveShape) ? value
                 : b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, value, ctx.Atoms.RefNode(b, sendShape), ctx.Atoms.RefNode(b, receiveShape));
-            return PlaceTree.TryBuild(() => variable ? tree.Places.WriteVarGroupImage(target, moved, "the receiving variable-length group", receivingOperand: true)
-                : tree.Places.WriteGroupImage(target, AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolVarGroup.get_Fixed, moved), receiver.ImageWidth, justified: false)),
-                out var store) ? store : null;
-        });
-        return statement is not null;
+            return variable ? tree.Places.WriteVarGroupImage(target, moved, "the receiving variable-length group", receivingOperand: true)
+                : tree.Places.WriteGroupImage(target, AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolVarGroup.get_Fixed, moved), receiver.ImageWidth, justified: false));
+        })!;
     }
 
-    /// <summary><c>PlaceRenderer.VarGroupOperand</c> as nodes: the §2023:8.5.1.12 carrier of a group operand that meets a variable-length group, and its atoms. Null when the
-    /// operand cannot be composed (the loud statement); a null carrier with its shape when it composes but not as nodes (a storage cell's window).</summary>
-    private static (EmitExpr? Carrier, GroupAtom[] Shape)? VarGroupCarrier(TreeEmission tree, Place group)
+    /// <summary>The §2023:8.5.1.12 carrier of a group operand that meets a variable-length group, and its atoms; null when the operand cannot be composed (the loud
+    /// statement).</summary>
+    private static (EmitExpr Carrier, GroupAtom[] Shape)? VarGroupCarrier(TreeEmission tree, Place group)
     {
         if (VariableLengthCompatibility.GroupAtoms(group.Item) is not { } shape) return null;
         if (VariableLengthCompatibility.IsVariableLength(group.Item))
-            return group.Item.CurrentExtentImageCapable ? (PlaceTree.TryBuild(() => tree.Places.VarGroupImage(group, "the sending variable-length group"), out var carrier) ? carrier : null, shape) : null;
+            return group.Item.CurrentExtentImageCapable ? (tree.Places.VarGroupImage(group, "the sending variable-length group"), shape) : null;
         if (!group.ImageCapable) return null;
         var b = tree.Builder;
-        return (PlaceTree.TryBuild(() => tree.Places.SendingGroupImage(group, transfer: false), out var image)
-            ? b.New(RuntimeRefs.CobolVarGroup.New, image, b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.VarComponent]), null))
-            : null, shape);
+        return (b.New(RuntimeRefs.CobolVarGroup.New, tree.Places.SendingGroupImage(group, transfer: false),
+            b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.VarComponent]), null)), shape);
     }
 
     /// <summary>Why a group MOVE into <paramref name="receiver"/>, a group with no character image (<see cref="GroupMoveArm.Island"/>), fails loud: the one text both its
@@ -153,50 +137,38 @@ internal static class GroupMove
     internal static string ElementaryIslandReason(DataItem receiver) => TierCIsland.Reason(receiver, "group MOVE into");
 
     /// <summary>An elementary receiver of a group MOVE that is the Tier-C island: an operand with no character image (<see cref="Place.ImageCapable"/>, the operand's
-    /// capability), neither a reference-modified slice nor a dynamic-length item, which <c>MoveEmitter.EmitGroupToElementaryMove</c> stores before it asks.</summary>
+    /// capability), neither a reference-modified slice nor a dynamic-length item, which <see cref="BuildToElementary"/> stores before it asks.</summary>
     internal static bool IsElementaryIsland(Place target) => target switch
     {
-        RefModPlace => false,   // EmitGroupToElementaryMove's first arm, the slice's storage area
+        RefModPlace => false,   // BuildToElementary's slice arm, the slice's storage area
         _ => !target.Item.IsDynamicLength && !target.ImageCapable,
     };
 
-    /// <summary>The statement that moves the group <paramref name="sender"/> into the elementary <paramref name="target"/> (§2023:14.9.25.4 GR4), or false when the move is
-    /// not this class or a place has no tree.</summary>
-    public static bool TryBuildToElementary(EmitContext ctx, OperandCharacters chars, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
+    /// <summary>The statement that moves the group <paramref name="sender"/> into the elementary <paramref name="target"/> (§2023:14.9.25.4 GR4). A place with no tree is the
+    /// <see cref="PlaceTree.UnbuiltPlaceException"/> its builder throws.</summary>
+    public static EmitStmt BuildToElementary(EmitContext ctx, OperandCharacters chars, Place target, BoundOperand sender, bool senderFirst)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.RequiredTree("GroupMove");
         var b = tree.Builder;
+        var places = tree.Places;
         using var family = b.Family(EmitFamily.Move);
-        if (IsElementaryIsland(target))
-        {
-            statement = EmitText.LoudStmt(b, ElementaryIslandReason(target.Item));
-            return true;
-        }
+        if (IsElementaryIsland(target)) return EmitText.LoudStmt(b, ElementaryIslandReason(target.Item));
+        var image = SenderImage(tree, chars, sender);
         // A reference-modified receiver is §2023:8.4.3.3.4 GR6's elementary item of a run-time length: its storage takes the image through the slice's own store, never a fit
-        // to identifier-1's width (MoveEmitter.EmitGroupToElementaryMove's first arm).
+        // to identifier-1's width.
         if (target is RefModPlace slice)
-        {
-            if (SenderImage(tree, chars, sender) is not { } sliced) return false;
-            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, sliced, StringType, value => ReceivingStore.SliceStorageArea(b, tree.Places, slice, value));
-            return statement is not null;
-        }
+            return PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, image, StringType, value => ReceivingStore.SliceStorageArea(b, places, slice, value))!;
         var item = target.Item;
         // §2023:14.9.25.4 GR8 before the fit: a dynamic-length receiver takes the sending image whole as its new content (§2023:8.5.1.10.4), and an ANY LENGTH receiver is
-        // fitted to its carrier's current length (§2023:13.18.2.4 GR1b), MoveEmitter.EmitGroupToElementaryMove's two arms of a run-time width.
-        if (item.IsDynamicLength || item.IsAnyLength)
-        {
-            if (SenderImage(tree, chars, sender) is not { } whole) return false;
-            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, whole, StringType, value => item.IsDynamicLength
-                ? ReceivingStore.DynamicContent(b, tree.Places, target, value)
-                : ReceivingStore.AnyLengthStorageArea(b, tree.Places, target, value));
-            return statement is not null;
-        }
-        if (!ReceivingStore.IsStorageArea(target)) return false;
-        if (SenderImage(tree, chars, sender) is not { } image) return false;
-        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
-            value => ReceivingStore.StorageArea(b, tree.Places, target, AlphanumericMove.Fit(b, value, item.ByteWidth, item.Justified), booleanPositions: true));
-        return statement is not null;
+        // fitted to its carrier's current length (§2023:13.18.2.4 GR1b).
+        if (item.IsDynamicLength)
+            return PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType, value => ReceivingStore.DynamicContent(b, places, target, value))!;
+        if (item.IsAnyLength)
+            return PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType, value => ReceivingStore.AnyLengthStorageArea(b, places, target, value))!;
+        if (!ReceivingStore.IsStorageArea(target))
+            throw new InvalidOperationException($"a group MOVE into '{item.CobolName}', an elementary receiver with no storage area the GR4 move can fill (ReceivingStore.IsStorageArea)");
+        return PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
+            value => ReceivingStore.StorageArea(b, places, target, AlphanumericMove.Fit(b, value, item.ByteWidth, item.Justified), booleanPositions: true))!;
     }
 
     /// <summary>The local a MOVE, ADD or SUBTRACT CORRESPONDING anchors a group operand in at the start of the statement (§2023:14.7.6 GR6: the group operands' identification is
@@ -232,60 +204,50 @@ internal static class GroupMove
 
     // ── the arms ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The leaf vector of two record structs of one strong type: <c>T = T.WithLeaves(S.AsLeaves())</c> (<c>PlaceRenderer.WriteGroupLeaves</c> of
-    /// <c>PlaceRenderer.GroupLeaves</c>, <see cref="PlaceTree.GroupLeaves"/> and <see cref="PlaceTree.WriteGroupLeaves"/>); a group in a storage cell is composed member by
-    /// member.</summary>
-    private static bool TryLeaves(TreeEmission tree, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
+    /// <summary>The leaf vector of two record structs of one strong type: <c>T = T.WithLeaves(S.AsLeaves())</c> (<see cref="PlaceTree.GroupLeaves"/> and
+    /// <see cref="PlaceTree.WriteGroupLeaves"/>); a group in a storage cell is composed member by member.</summary>
+    private static EmitStmt Leaves(TreeEmission tree, Place target, BoundOperand sender, bool senderFirst)
     {
-        statement = null;
-        if (sender is not BoundFieldOperand { Place: var from }) return false;
-        statement = PlaceIdentification.SenderFirst(tree.Builder, senderFirst, sender, target, tree.Places.GroupLeaves(from), LeafVector, value => tree.Places.WriteGroupLeaves(target, value));
-        return statement is not null;
+        var from = sender is BoundFieldOperand field ? field.Place
+            : throw new InvalidOperationException($"the leaves arm of a group MOVE with a {sender.GetType().Name} sender: GroupRoute chooses it only for two group items");
+        return PlaceIdentification.SenderFirst(tree.Builder, senderFirst, sender, target, tree.Places.GroupLeaves(from), LeafVector, value => tree.Places.WriteGroupLeaves(target, value))!;
     }
 
-    /// <summary>The memberwise copy of two groups of identical leaf layouts: each pair an elementary store of the sending leaf (C#'s receiver-first order is unobservable,
-    /// as <c>MoveEmitter.EmitGroupMove</c> states). All the pairs build, or none does.</summary>
-    private static bool TryAlignedLeaves(TreeEmission tree, IReadOnlyList<(Place Source, Place Target)> pairs, [NotNullWhen(true)] out EmitStmt? statement)
+    /// <summary>The memberwise copy of two groups of identical leaf layouts: each pair an elementary store of the sending leaf (C#'s receiver-first order is unobservable:
+    /// <c>MoveEmitter.AlignedLeafPairs</c> admits no OCCURS on either ancestor chain, so no leaf carries a subscript).</summary>
+    private static EmitStmt AlignedLeaves(TreeEmission tree, IReadOnlyList<(Place Source, Place Target)> pairs)
     {
-        statement = null;
-        var stores = new List<EmitStmt>(pairs.Count);
-        foreach (var (source, target) in pairs)
-        {
-            if (!tree.Places.TryRead(source, out var value) || !tree.Places.TryWrite(target, value, out var store)) return false;
-            stores.Add(store);
-        }
-        statement = stores.Count == 1 ? stores[0] : tree.Builder.Block([.. stores]);
-        return true;
+        var stores = pairs.Select(pair => tree.Places.Write(pair.Target, tree.Places.Read(pair.Source))).ToArray();
+        return stores.Length == 1 ? stores[0] : tree.Builder.Block([.. stores]);
     }
 
     // ── the sending image ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The image a group receiver of <paramref name="width"/> character positions takes (<c>MoveEmitter.EmitGroupMove</c>'s image): a figurative constant's
+    /// <summary>The image a group receiver of <paramref name="width"/> character positions takes (<see cref="BuildGroup"/>'s image arm): a figurative constant's
     /// fill of the whole width, an <c>ALL literal</c> repeated to it (§2023:8.3.3.6.4 GR2), any other sender's image fitted to it by the alphanumeric store.</summary>
-    private static EmitExpr? GroupImage(TreeEmission tree, OperandCharacters chars, BoundOperand sender, int width)
+    private static EmitExpr GroupImage(TreeEmission tree, OperandCharacters chars, BoundOperand sender, int width)
     {
         var b = tree.Builder;
         return sender switch
         {
             BoundFigurative f => b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(IntType, width)),
             BoundAllLiteral all => b.Constant(StringType, EmitText.RepeatToWidth(all.Literal, width)),
-            _ => SenderImage(tree, chars, sender) is { } image ? AlphanumericMove.Fit(b, image, width, justified: false) : null,
+            _ => AlphanumericMove.Fit(b, SenderImage(tree, chars, sender), width, justified: false),
         };
     }
 
     /// <summary>The sending operand's storage image under GR4 (<see cref="StorageImage.GroupMoveSender(TreeEmission, OperandCharacters, BoundOperand, string)"/>, the one
-    /// group-move sender), or null for a sender whose place has no tree (<see cref="UnbuiltPlaceException"/>).</summary>
-    private static EmitExpr? SenderImage(TreeEmission tree, OperandCharacters chars, BoundOperand sender) =>
-        PlaceTree.TryBuild(() => StorageImage.GroupMoveSender(tree, chars, sender, "group MOVE into"), out var image) ? image : null;
+    /// group-move sender).</summary>
+    private static EmitExpr SenderImage(TreeEmission tree, OperandCharacters chars, BoundOperand sender) => StorageImage.GroupMoveSender(tree, chars, sender, "group MOVE into");
 
     /// <summary><c>StorageImage.Of</c> of a field operand under a one-way transfer (<see cref="PlaceTree.StorageImage"/>): a group's image, or an elementary item's characters in
     /// its own alphabet serialized by its usage; <paramref name="context"/> names the operation in the loud message of an item with no image (the Tier-C island).</summary>
     internal static EmitExpr FieldImage(TreeEmission tree, Place place, string context) => tree.Places.StorageImage(place, transfer: true, context);
 
-    /// <summary>The storage image of an elementary operand an overlapping MOVE lays over another (<c>MoveEmitter.StorageImageOf</c> as nodes): a REDEFINES view's byte window is
-    /// its storage as it stands, every other elementary place <see cref="FieldImage"/>'s image. Null for a group and for a place with no tree.</summary>
-    internal static EmitExpr? StorageImageOf(TreeEmission tree, Place place) =>
-        place is RedefViewPlace { Coding: null } ? Read(tree, place) : place.Item.IsGroup ? null : FieldImage(tree, place, "overlapping MOVE operand");
-
-    private static EmitExpr? Read(TreeEmission tree, Place place) => tree.Places.TryRead(place, out var value) ? value : null;
+    /// <summary>The storage image of an elementary operand an overlapping MOVE lays over another: a REDEFINES view's byte window is its storage as it stands, every other
+    /// elementary place <see cref="FieldImage"/>'s image. The four in-place kinds of <see cref="MoveOverlap"/> are elementary moves by construction.</summary>
+    internal static EmitExpr StorageImageOf(TreeEmission tree, Place place) =>
+        place is RedefViewPlace { Coding: null } ? tree.Places.Read(place)
+        : place.Item.IsGroup ? throw new InvalidOperationException($"an overlapping in-place MOVE of the group '{place.Item.CobolName}': MoveOverlap chooses an in-place kind only for elementary operands")
+        : FieldImage(tree, place, "overlapping MOVE operand");
 }
