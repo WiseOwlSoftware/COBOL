@@ -460,6 +460,63 @@ def main() -> int:
                   "an unknown verdict": ({"verdict": "MAYBE", "basis": "b"}, False)}
         check("a confirm answer: CONFIRMED stands alone; WEAK carries its own witness; UNDECIDED asks its question",
               all((A.parse_answer("confirm", it, json.dumps(obj))[0] is not None) == good for obj, good in shapes.values()))
+        # AN OBLIGATIONS RUN: its population is an edition's rows by witness kind (obligations.py); each row owing an
+        # accepted test is drafted as one, its prompt asks for an accepted test, and an answer of another outcome is refused.
+        rules_2002 = [r for r in inventory_schema.edition(2002).rules() if r["kind"] in ("SR", "GR")][:3]
+        planted_facts = [dataclasses.make_dataclass("F", ["rule_id", "kind", "witness", "owes"])(*f) for f in (
+            (rules_2002[0]["id"], rules_2002[0]["kind"], "no-test", ("accepted",)),
+            (rules_2002[1]["id"], rules_2002[1]["kind"], "refusal-only", ("accepted",)),
+            (rules_2002[2]["id"], rules_2002[2]["kind"], "suite", ("accepted",)),
+            ("2002-DOC-B.1-1", "DOC", "no-test", ("determination",)))]
+        owed_run = root / "obligations-run"
+        with contextlib.redirect_stdout(io.StringIO()):
+            A.import_obligations(2002, ["no-test", "refusal-only"], owed_run, facts=lambda ed: planted_facts)
+        population = json.loads((owed_run / A.OBLIGATIONS).read_text(encoding="utf-8"))
+        check("import-obligations writes the population once: the rows of the kinds it takes, each with what it owes",
+              population["edition"] == 2002 and [r["rule-id"] for r in population["rows"]]
+              == [rules_2002[0]["id"], rules_2002[1]["id"], "2002-DOC-B.1-1"])
+        try:
+            A.import_obligations(2002, ["no-test"], owed_run, facts=lambda ed: planted_facts)
+            check("an obligations run starts empty", False)
+        except SystemExit as e:
+            check("an obligations run starts empty", "not empty" in str(e))
+        code, out = run(["plan", "--pass", "drafts", "--state", str(owed_run)], fake)
+        owed_items = A.Pass(owed_run, "drafts").items()
+        owed_text = [A.prompt_text("drafts", it) for it in owed_items.values()]
+        check("an obligations run drafts each row that owes an accepted test (a DOC row's determination is no draft), "
+              "asking for an accepted test in the edition's language",
+              code == 0 and [it["id"] for it in owed_items.values()] == [rules_2002[0]["id"], rules_2002[1]["id"]]
+              and all(it["outcome"] == A.ACCEPTED_ONLY and it["edition"] == 2002 for it in owed_items.values())
+              and all("the compiler must ACCEPT" in t and "ISO/IEC 1989:2002 COBOL program" in t
+                      and '"outcome": "output"' in t and "refused|output" not in t for t in owed_text))
+        owed_item = next(iter(owed_items.values()))
+        refused_draft = {"program": "A\nB", "expected": {"outcome": "refused", "line": 2, "control": "A\nC"}, "basis": "b"}
+        output_draft = {"program": "A", "expected": {"outcome": "output", "output": ["X"]}, "basis": "b"}
+        check("an obligations item takes an output draft and refuses a refused one, in the drafts pass and in a confirm "
+              "answer's own witness",
+              A.parse_answer("drafts", owed_item, json.dumps(output_draft))[0] is not None
+              and "owes a draft whose outcome is 'output'" in A.parse_answer("drafts", owed_item, json.dumps(refused_draft))[1]
+              and A.parse_answer("confirm", owed_item, json.dumps({"verdict": "WEAK", "basis": "b",
+                                                                    "draft": refused_draft}))[0] is None
+              and A.parse_answer("confirm", owed_item, json.dumps({"verdict": "WEAK", "basis": "b",
+                                                                    "draft": output_draft}))[0] is not None)
+        owed_p = A.Pass(owed_run, "drafts")
+        owed_p.answers_dir.mkdir(parents=True, exist_ok=True)
+        for it in owed_items.values():
+            owed_p.answer_file(A.custom_id("drafts", it["id"])).write_text(
+                json.dumps({"id": it["id"], "answer": output_draft}), encoding="utf-8", newline="\n")
+        (owed_p.dir / "runs.json").write_text(json.dumps({"runs": {
+            rules_2002[0]["id"]: {"verdict": "NO VERDICT", "reason": "the compiler crashed"},
+            rules_2002[1]["id"]: {"verdict": "MATCH", "reason": ""}}}), encoding="utf-8", newline="\n")
+        code, out = run(["plan", "--pass", "confirm", "--state", str(owed_run)], fake)
+        confirm_text = [A.prompt_text("confirm", it) for it in A.Pass(owed_run, "confirm").items().values()]
+        check("an obligations run's confirm pass asks about every draft its run judged, a NO VERDICT too (every draft "
+              "lands as a test), in the accepted-only form",
+              code == 0 and len(confirm_text) == 2 and all(
+                  "never a\nprogram the compiler must refuse" in t and '"outcome": "refused|output"' not in t
+                  for t in confirm_text))
+        code, out = run(["plan", "--pass", "verify", "--state", str(owed_run)], fake)
+        check("an obligations run's only passes are drafts and confirm", isinstance(code, str) and "obligations run" in code)
         witnessed = {p["to"][0]: ("2002", "2023") for p in (u, f, g)} | {v["to"][0]: ("2023",)}
         planted_w = lineage_reads.Witnesses(
             {f"cases/X/{t}": lineage_reads.CaseInfo(f"cases/X/{t}", root, e, e, (), (t,), None) for t, e in witnessed.items()},
