@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 /// ⛔ A PROGRAM THE CIL BACK ENDS ACCEPT RUNS AS THE C# BACK END'S DOES, AND AS THE SPEC SAYS (kb/Work PB6834 P6). Each
 /// accepted witness (<see cref="CilWitnesses"/>) is compiled by csharp, srm and cecil through
 /// <see cref="WiseOwl.Cobol.Compiler.CompilerDriver.Compile"/> and each assembly is run: every run's standard output,
-/// standard error and exit status equal the values the witness computes from its cited rule, so the three are equal to
-/// each other and to the standard.
+/// standard error and exit status, and every file it names (<see cref="CilWitnessProgram.Files"/>), equal the values the witness computes from its cited rule, so the
+/// three are equal to each other and to the standard.
 /// </summary>
 public sealed class CilEquivalenceTests
 {
@@ -35,32 +35,14 @@ public sealed class CilEquivalenceTests
                 Assert.True(witness.Stderr == run.Stderr, $"{who}: stderr\nexpected: {witness.Stderr}\nactual:   {run.Stderr}");
                 Assert.True(witness.ExitCode == run.ExitCode, $"{who}: exit status {run.ExitCode}, expected {witness.ExitCode}");
             }
-        });
-    }
-
-    /// <summary>The accepted witnesses that wait for a family's conversion, by name.</summary>
-    public static TheoryData<string> WaitingWitnesses => [.. CilWitnesses.Waiting.Select(w => w.Name)];
-
-    /// <summary>⛔ A WAITING WITNESS IS REFUSED IN THE NAME OF EXACTLY THE FAMILIES IT WAITS FOR (kb/Work PB6939; <see cref="CilWitness.AssertRefusedNaming"/>), and the C#
-    /// back end runs it as its rule says. When a conversion admits it, this fails until its Pending list is emptied, so it rejoins <see cref="CilWitnesses.Admitted"/>.</summary>
-    [Theory]
-    [MemberData(nameof(WaitingWitnesses))]
-    public void AWaitingWitness_IsRefusedNamingTheFamiliesItWaitsFor_AndRunsUnderCSharp(string name)
-    {
-        CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
-        CilWitness.WithEach(witness, CilWitness.All, compilations =>
-        {
             foreach (CilCompilation c in compilations)
-            {
-                if (c.Backend != BackendId.CSharp)
+                foreach (var (file, expected) in witness.Files)
                 {
-                    CilWitness.AssertRefusedNaming(witness, c, witness.Pending);
-                    continue;
+                    string path = Path.Combine(c.Directory, file);
+                    Assert.True(File.Exists(path), $"{BackendNames.Of(c.Backend)} on {witness}: the run wrote no {file}");
+                    string actual = File.ReadAllText(path).Replace("\r\n", "\n");
+                    Assert.True(expected == actual, $"{BackendNames.Of(c.Backend)} on {witness}: {file}\nexpected: {expected}\nactual:   {actual}");
                 }
-                Assert.True(c.Result.Success, CilWitness.Describe(c));
-                var run = CilWitness.Run(c);
-                Assert.True(witness.Expected == run.Stdout, $"csharp on {witness}: stdout\nexpected: {witness.Expected}\nactual:   {run.Stdout}");
-            }
         });
     }
 

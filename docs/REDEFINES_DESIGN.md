@@ -130,7 +130,7 @@ RENAMES THRU (GR2 — NC252A: 66 RENAME1 RENAMES NAME1 THRU NAME3): composed acc
   alphanumeric group item that includes all elementary items starting with data-name-2 …" — so in a MOVE it is NOT an
   elementary operand on EITHER side (§2023:14.9.25.4 GR4), which means no receiver-category editing when it sends and no GR6 a)
   operational-sign drop when it receives; `MoveClassifier.IsGroupPlace` is the one reader of that designation and
-  `PlaceRenderer.WriteGroupImage` routes a group-image store into one through `WriteRenames`. The
+  `PlaceTree.WriteGroupImage` routes a group-image store into one through `WriteRenames`. The
   WITHOUT-THROUGH alias is the opposite by GR1 ("all of the data attributes of data-name-2 become the data attributes of
   data-name-1"), which is why `ReferenceResolver` forwards it to the renamed item's own place and builds no `RenamesPlace`
   at all — the Tier-A/Tier-B split above is exactly this rule split, and the two must stay in step.

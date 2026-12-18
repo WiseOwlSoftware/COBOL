@@ -648,7 +648,7 @@ public sealed record BoundIntrinsicCall(
     /// the name first, THEN the reference modifier applies to the identifier on its left.
     /// <para>⛔ A RIDER ON THIS NODE, NOT A WRAPPER AROUND IT, and that is a deliberate structural choice. The
     /// alphanumeric string channel is selected by pattern-matching <c>BoundComputedOperand { Expr:
-    /// BoundIntrinsicCall }</c> at several sites (<c>OperandText.AsString</c>, the nested-argument visitor,
+    /// BoundIntrinsicCall }</c> at several sites (<c>OperandCharacters.AsString</c>, the nested-argument visitor,
     /// <c>IntrinsicArgumentRules</c>, <c>EcBinder</c>); a wrapper node would have silently stopped matching at
     /// every one of them, and the failure mode is not a compile error but a DROPPED ref-mod — the exact silent
     /// wrong answer this fix exists to remove. The rider also keeps <see cref="ResultCategory"/> correct with no
@@ -848,7 +848,7 @@ public sealed record BoundFieldOperand(Place Place) : BoundOperand;
 /// <para>This node is STRUCTURAL (the G4 invariant): the record-area <paramref name="Area"/>, the file whose
 /// connector or sort store holds the length, the resolved DEPENDING place when GR16 a) applies, and the GR4 b)
 /// group-move designation. The backend renders the slice and the length expression
-/// (<c>Lowering.Emit.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
+/// (<c>Lowering.Emit.OperandCharacters</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
 /// its current record IS the record area (§2023:13.18.43.4 GR6) — so those sites keep a plain
 /// <see cref="BoundFieldOperand"/>.</para>
 /// </summary>
@@ -1010,7 +1010,7 @@ public sealed record BoundOperandError : BoundOperand, IBoundErrorNode<BoundOper
 // ── Boolean expressions (ISO §2023:8.8.2; Phase-4 track (a) increment 2) — a SEPARATE value channel from the numeric
 //    BoundExpr and the DISPLAY/MOVE BoundOperand: a boolean value IS a '0'/'1' string (D-B1), combined by the
 //    B-AND/B-OR/B-XOR/B-NOT operators. It never enters the numeric channel (NumericRenderer) or the string
-//    channel (OperandText) — the emitter routes it through BooleanRenderer over the runtime CobolBool. ─────────
+//    channel (OperandCharacters) — the emitter routes it through BooleanRenderer over the runtime CobolBool. ─────────
 
 /// <summary>A bound boolean expression (DESIGN §11 / ISO §2023:8.8.2).</summary>
 [BoundNode]
@@ -1087,7 +1087,7 @@ public sealed record BoundBoolError : BoundBoolExpr, IBoundErrorNode<BoundBoolEr
 /// argument of a CALL or INVOKE: §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement
 /// with the argument as the sending operand", and the value that MOVE sends is taken at §2023:8.8.2 GR10's width — the largest
 /// boolean ITEM referenced (<c>Emit.BooleanRenderer.RenderAtItemWidth</c> (the C# back end)), not the relation
-/// operand's unsized image. It lets the argument ride the one MOVE receiving store (<c>ElementaryMoveConverter.ConvertSource</c>)
+/// operand's unsized image. It lets the argument ride the one MOVE receiving store (<c>ElementaryMoveConverter.Convert</c>)
 /// like every other sender, instead of a second store written beside it.</para></summary>
 public sealed record BoundBoolOperand(BoundBoolExpr Expr, bool AtItemWidth = false) : BoundOperand;
 
@@ -1253,7 +1253,7 @@ public closed record BoundStatement
     /// was raised during the evaluation of 'a', transfer would be after the END-IF"). So its RESUME landing never
     /// falls back into that statement and never writes a <c>goto</c> (which a lambda cannot hold): the statement
     /// emitter opens <c>DispatchState.OperandEvaluation</c> around it, and the ONE landing
-    /// (<c>DispatchState.ResumeTransfer</c>) unwinds to the carrying statement's <see cref="BoundActivationSite"/>.
+    /// (<c>DispatchState.ResumeLandingNode</c>) unwinds to the carrying statement's <see cref="BoundActivationSite"/>.
     /// Set at exactly two places — <c>OperandEvaluationWindow.DrainPending</c> and <c>OoBinder.OoWrapPropertyOps</c> — never by a
     /// construction site remembering to.</summary>
     public bool OperandEvaluation { get; init; }
@@ -2250,7 +2250,7 @@ public sealed record BoundSetSize(Place Target, BoundExpr Amount, int MaxSize) :
 /// the receiver's carrier directly instead of routing through a numeric store; §2023:14.9.39.3 SR32 has already confined that carrier to a
 /// standard floating-point usage. ⛔ The bound node states the FACT the standard requires, and the binder computes it from the
 /// receiver's description (<c>IeeeSpecials.Bits</c>, DOC-A.1-176), so a code generator reads the bits and never the binding rule.
-/// How to spell them is the code generator's question (<c>RuntimeApi.FloatFromBits</c>). Null exactly when <paramref name="Store"/> is set.</param>
+/// How to spell them is the code generator's question (<c>CobolFloat.FromBinary32Bits</c> / <c>FromBinary64Bits</c>). Null exactly when <paramref name="Store"/> is set.</param>
 public sealed record SetContentStore(Place Target, BoundMove? Store, ulong? IeeeBits = null);
 
 /// <summary><c>SET CONTENT OF identifier-14 … TO { FARTHEST-FROM-ZERO | NEAREST-TO-ZERO } [IN-ARITHMETIC-RANGE]

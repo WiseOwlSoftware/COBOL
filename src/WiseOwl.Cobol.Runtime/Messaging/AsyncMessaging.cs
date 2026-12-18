@@ -42,8 +42,8 @@ public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds)
 /// </summary>
 [GeneratedCodeCallable]
 public readonly record struct MessageOutcome(
-    [property: GeneratedCodeCallable] bool Successful, [property: GeneratedCodeCallable] MessageTag Tag, [property: GeneratedCodeCallable] string? Image, RecordExtents? Extents, MessageSlot[]? Slots, [property: GeneratedCodeCallable] long? Length,
-    [property: GeneratedCodeCallable] string? Raised, bool RaisedFatal, string? Detail);
+    [property: GeneratedCodeCallable] bool Successful, [property: GeneratedCodeCallable] MessageTag Tag, [property: GeneratedCodeCallable] string? Image, [property: GeneratedCodeCallable] RecordExtents? Extents, [property: GeneratedCodeCallable] MessageSlot[]? Slots, [property: GeneratedCodeCallable] long? Length,
+    [property: GeneratedCodeCallable] string? Raised, [property: GeneratedCodeCallable] bool RaisedFatal, [property: GeneratedCodeCallable] string? Detail);
 
 /// <summary>
 /// ⛔ THE ASYNCHRONOUS MESSAGING FACILITY'S STATEMENTS, AS GENERATED CODE CALLS THEM (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE;
@@ -119,7 +119,7 @@ public static class AsyncMessaging
 
     /// <summary>A received message area's leaf vector with every message tag <see cref="Resolve"/>d against the message's <paramref name="slots"/>: the vector of the
     /// area just stored from the image, whose tags hold what their positions decode to (a record struct's <c>FromImage</c>; a storage cell's positions,
-    /// <c>PlaceRenderer.ImagedGroupLeaves</c>).</summary>
+    /// <c>PlaceTree</c>'s group leaves).</summary>
     [GeneratedCodeCallable]
     public static object?[] Resolved(object?[] leaves, MessageSlot[]? slots)
     {

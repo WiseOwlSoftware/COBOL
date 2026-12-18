@@ -99,7 +99,7 @@ subsets. (Task G4.)
 
 - `src/WiseOwl.Cobol.Frontend/` — preprocessor + ANTLR lexer/parser + parse tree + diagnostics (entry type
   `WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver`; internal namespaces are `WiseOwl.Cobol.Frontend.*`).
-- `src/WiseOwl.Cobol.Compiler/` — bind → bound tree → `Lowering/` (`Lowerer`, the emitters, `CodeWriter`) → `Backend.CSharp/` (`CSharpPrinter`, `CSharpDirectiveWriter`, `RoslynBackend`) behind
+- `src/WiseOwl.Cobol.Compiler/` — bind → bound tree → `Lowering/` (`Lowerer`, the emitters, the emit tree and its `EmitBuilder`) → `Backend.CSharp/` (`CSharpPrinter`, `CSharpDirectiveWriter`, `RoslynBackend`) behind
   `CodeGenBackend`.
 - `src/WiseOwl.Cobol.Runtime/` — the runtime the generated C# calls (`CobolNum`, string ops, file connectors).
 - `src/WiseOwl.Cobol.Cli/` — the CLI shell (exe `cobol`; `--std`, default COBOL-2023).

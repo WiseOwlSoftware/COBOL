@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// reaches compiler.bound, and neither reaches the other) — written once, never restated by either side.
 /// <para>⛔ <b>KEYED ON THE FUNCTION, NEVER ON A BACKEND'S SPELLING OF IT</b> (DESIGN-backend-abstraction.md §1.2 bullet 2). Every key is an intrinsic-function-name as its catalog row spells it
 /// (<c>IntrinsicSig.Name</c>, the key <c>IntrinsicCatalog.TryGet</c> looks up): <c>"MOD"</c>, <c>"NUMVAL-C"</c>. The
-/// runtime body a backend calls for the function is that backend's spelling of the identity (the Roslyn renderer names
-/// each through a <c>nameof</c>-anchored <c>RuntimeApi</c> constant in its arms: <c>ModScaled</c>, <c>NumvalCDec</c>; the catalog row names none),
+/// runtime body a backend calls for the function is that backend's spelling of the identity (the lowering names
+/// each through a <c>nameof</c>-anchored <c>IntrinsicBody</c> constant in its arms: <c>ModScaled</c>, <c>NumvalCDec</c>; the catalog row names none),
 /// so a second backend asks these rules of the same name and spells its own call. <c>IntrinsicCarrierRuleKeyDriftTests</c> holds every key to a catalog row, so a misspelt
 /// key cannot answer false in silence.</para>
 /// </summary>

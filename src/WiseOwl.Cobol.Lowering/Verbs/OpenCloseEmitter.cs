@@ -11,6 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// Emits the OPEN (ISO §2023:14.9.27), CLOSE (§2023:14.9.6) and UNLOCK (§2023:14.9.47) statements, the implicit CLOSE of
@@ -21,12 +22,14 @@ using WiseOwl.Cobol.Lowering.Tree;
 internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, SequentialIoEmitter io)
 {
 
-    public void EmitOpen(BoundOpen o)
+    public ImmutableArray<EmitStmt> EmitOpen(BoundOpen o)
     {
-        var w = ctx.Writer;
+        var statements = ImmutableArray.CreateBuilder<EmitStmt>();
+        var (b, self) = Nodes();
+        using var family = b.Family(EmitFamily.FileInputOutput);
         foreach (var (file, mode, sharing, retry, tape, unsupported) in o.Files)
         {
-            if (unsupported is { } u) { w.Line(LoudStmt(u)); continue; }
+            if (unsupported is { } u) { statements.Add(LoudStmt(b, u)); continue; }
             // ⛔ PER FILE, NOT PER STATEMENT. §2023:14.9.27.4 GR20 makes a multi-group OPEN equal to one separate
             // OPEN statement per file-name, "each hav[ing] the same open mode specification, the
             // sharing-phrase, retry-phrase, and REWIND phrase as specified in the OPEN statement" — i.e. the
@@ -40,29 +43,50 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
             // ⛔ THE FILE IS "IN THE PROCESS OF BEING OPENED" IN THE STATEMENT'S MODE FOR ITS WHOLE EXECUTION, its USE procedure
             // included, and not beyond it (§1985:VII.4.6.4 GR5 b)–e), §2023:14.9.49.4 GR6 b)–e)): see EmitOpenScope, which places
             // the statement's run below inside the scope.
-            var body = w.OpenStatements();
+            var body = ImmutableArray.CreateBuilder<EmitStmt>();
             bool shared = sharing is not null || retry is not null;
+            var key = UseTierEmitter.FileKey(b, file, self);
+            var (assign, dynamic) = io.Registration.ExecutingAssignment(b, file);
             if (shared)
             {
-                string modeEnum = RuntimeApi.FileOpenModeExpr(mode);
-                var (retryKind, retryAmount) = io.RenderRetry(retry);
-                string shHas = sharing is not null ? "true" : "false";
-                string shVal = sharing is { } sm ? SequentialIoEmitter.RuntimeSharing(sm) : $"{RuntimeApi.Access.FileSharingAllOther}";
+                var (retryKind, retryAmount) = io.Retry(b, retry);
                 // ⛔ THE TAPE PHRASE TRAVELS ON BOTH ARMS. SHARING/RETRY and the per-file-name tape phrase are
                 // independent phrases of one general format (§2023:14.9.27.2), so an OPEN may carry both; a phrase
                 // honoured on only the plain arm would report '07' for `OPEN INPUT F WITH NO REWIND` and '00'
                 // for the same statement once a SHARING phrase was added — the two-arm dispatch this whole
                 // item is an instance of, and the same hole swallowed REVERSED.
-                w.Line($"{RuntimeApi.FileOpenShared(FileKeyExpr(file), $"{modeEnum}, {shHas}, {shVal}, {retryKind}, {retryAmount}, {RuntimeApi.OpenTapePhraseExpr(tape)}, {io.Registration.ExecutingElementArgs(file)}")};");
+                var open = RuntimeRefs.CobolFile.OpenShared;
+                body.Add(b.Do(b.Call(open, null, key, FileOperands.EnumArg(b, open, 1, FileOperands.OpenMode(mode)), b.Constant(Flag, sharing is not null),
+                    FileOperands.EnumArg(b, open, 3, sharing is { } sm ? FileOperands.Sharing(sm) : FileSharing.AllOther), FileOperands.EnumArg(b, open, 4, retryKind),
+                    retryAmount, FileOperands.EnumArg(b, open, 6, FileOperands.Tape(tape)), assign, b.Constant(Flag, dynamic),
+                    io.Registration.LinageArg(b, file))));
             }
             else
             {
-                w.Line($"{RuntimeApi.FileOpen(FileKeyExpr(file), mode, tape, io.Registration.ExecutingElementArgs(file))};");
+                var page = io.Registration.LinageArg(b, file);
+                if (tape is not BoundOpenTapePhrase.None)
+                {
+                    var open = RuntimeRefs.CobolFile.OpenTape;
+                    body.Add(b.Do(b.Call(open, null, key, FileOperands.EnumArg(b, open, 1, FileOperands.OpenMode(mode)), FileOperands.EnumArg(b, open, 2, FileOperands.Tape(tape)),
+                        assign, b.Constant(Flag, dynamic), page)));
+                }
+                else
+                {
+                    var open = mode switch
+                    {
+                        BoundOpenMode.Output => RuntimeRefs.CobolFile.OpenOutput,
+                        BoundOpenMode.Extend => RuntimeRefs.CobolFile.OpenExtend,
+                        BoundOpenMode.IO => RuntimeRefs.CobolFile.OpenIO,
+                        _ => RuntimeRefs.CobolFile.OpenInput,
+                    };
+                    body.Add(b.Do(b.Call(open, null, key, assign, b.Constant(Flag, dynamic), page)));
+                }
             }
-            if (io.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
-            io.EmitUseHook(file, "OPEN");   // a failed OPEN reaches a mode-scoped USE via the being-opened mode (GR6b)
-            foreach (var statement in EmitOpenScope(file, mode, body.Close())) w.Node(statement);
+            if (io.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
+            body.AddRange(io.EmitUseHook(file, "OPEN", out _));   // a failed OPEN reaches a mode-scoped USE via the being-opened mode (GR6b)
+            statements.AddRange(EmitOpenScope(file, mode, b.Block(body.ToImmutable())));
         }
+        return statements.ToImmutable();
     }
 
     /// <summary>⛔ THE ONE RENDERING OF AN OPEN STATEMENT'S BEING-OPENED SCOPE, shared by the explicit OPEN and the
@@ -75,7 +99,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         var (b, self) = Nodes();
         using var family = b.Family(EmitFamily.FileInputOutput);
         var begin = b.Call(RuntimeRefs.CobolFile.BeginOpen, null, UseTierEmitter.FileKey(b, file, self),
-            b.Constant(RuntimeRefs.Types.FileOpenMode, (int)RuntimeApi.OpenModeOf(mode)));
+            b.Constant(RuntimeRefs.Types.FileOpenMode, (int)FileOperands.OpenMode(mode)));
         return ModeScope(b, self, file, begin, [body]);
     }
 
@@ -88,11 +112,11 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
     /// <item>The written form's runtime entry (Table 14, §2023:14.9.6.4 GR3).</item>
     /// <item>The I-O status store: "The execution of the CLOSE statement causes the value of the I-O status associated
     /// with file-name-1 to be updated" (§2023:14.9.6.4 GR4; §1985:VII.4.2.4 GR4), into the FILE STATUS item.</item>
-    /// <item><paramref name="useProcedures"/>: the reach's own exception-procedure hook, whose text is recorded here as one run inside the
+    /// <item><paramref name="useProcedures"/>: the reach's own exception-procedure hook, whose statements stand inside the
     /// scope; or null where the rule that executes the CLOSE says that no USE procedure is executed (§2023:14.9.5.4 GR9; §1985:X.5.3.4 GR10).</item>
     /// </list>
     /// The sequence is emit-tree nodes the caller places. A step added to the CLOSE is added here, so no reach can drift from the others.</summary>
-    internal ImmutableArray<EmitStmt> EmitCloseStatement(FileModel file, BoundCloseKind kind, Action? useProcedures)
+    internal ImmutableArray<EmitStmt> EmitCloseStatement(FileModel file, BoundCloseKind kind, Func<ImmutableArray<EmitStmt>>? useProcedures)
     {
         var (b, self) = Nodes();
         using var family = b.Family(EmitFamily.FileInputOutput);
@@ -114,9 +138,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         if (io.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
         if (useProcedures is not null)
         {
-            var hook = ctx.Writer.OpenStatements();
-            useProcedures();
-            body.Add(hook.Close());
+            body.AddRange(useProcedures());
         }
         return ModeScope(b, self, file, begin, body.ToImmutable());
     }
@@ -152,9 +174,8 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
     private (EmitStmt Declaration, Local Active)? ActiveReportOf(EmitBuilder b, ModuleType? self, FileModel file)
     {
         if (ctx.Data.Reports.Visible.Where(r => ReferenceEquals(r.File, file)).ToList() is not { Count: > 0 } reports) return null;
-        var local = b.NewLocal($"__rptAct{ctx.Names.NextEc()}", new PrimitiveType(Primitive.Boolean));
-        var anyActive = reports.Select(r => (EmitExpr)b.Call(RuntimeRefs.CobolReport.get_IsActive, ReportEngine(b, self, r)))
-            .Aggregate((left, right) => b.Logical(LogicalOp.OrElse, left, right));
+        var local = b.NewLocal(ctx.Names.Next(NameStems.ReportActive), new PrimitiveType(Primitive.Boolean));
+        var anyActive = b.Chain(LogicalOp.OrElse, [.. reports.Select(r => (EmitExpr)b.Call(RuntimeRefs.CobolReport.get_IsActive, ReportEngine(b, self, r)))]);
         return (b.LocalDecl(local, anyActive), local);
     }
 
@@ -166,7 +187,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         if (ctx.Tree is { } tree) return tree.Places.ReportEngine(report.CsIndex, depth);
         if (depth != 0 || self is null)
             throw new InvalidOperationException($"the engine of report {report.CsIndex} is read {depth} programs out of a unit with no program class");
-        return b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, RuntimeApi.ReportEngineField(report.CsIndex), RuntimeRefs.Types.CobolReport, false)));
+        return b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, MemberNames.ReportEngineField(report.CsIndex), RuntimeRefs.Types.CobolReport, false)));
     }
 
     /// <summary>An OPEN's or a CLOSE's mode scope (§2023:14.9.49.4 GR6, its items b) to e)): <paramref name="begin"/>, then a <c>try</c> holding <paramref name="body"/>, then
@@ -181,6 +202,9 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
 
     private EmitBuilder? _unitBuilder;
 
+    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
+
     // ⛔ THERE IS NO COMPILE-TIME LOCK-GOVERNANCE PREDICATE, AND THERE MUST NEVER BE ONE AGAIN.
     // Whether a connector is open FOR FILE SHARING is a RUN-TIME fact: ISO §2023:9.1.15 — "The SHARING phrase on an
     // OPEN statement overrides the SHARING clause in the file control entry for establishing the sharing mode"
@@ -194,9 +218,9 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
     // `_connectorShares` probe is the ONE place governance is decided, one layer below, where the OPEN's own
     // phrase has already been recorded. There are no ungoverned entries.
 
-    public void EmitClose(BoundClose c)
+    public ImmutableArray<EmitStmt> EmitClose(BoundClose c)
     {
-        var w = ctx.Writer;
+        var statements = ImmutableArray.CreateBuilder<EmitStmt>();
         // §2023:14.9.6.4 GR10: a multi-file CLOSE is a series of IMPLICIT CLOSE statements, one per file-name-1, and a
         // RESUME NEXT STATEMENT out of one "resumes at the next implicit CLOSE statement, if any" — so each
         // iteration below is one whole statement, and anything it raises is raised at its END.
@@ -210,34 +234,40 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
             // the updated status, and a RESUME NEXT STATEMENT falls straight to the next implicit CLOSE. Raising
             // it before the close would let a RESUME AT transfer out with the file still open.
             // The checking state is the statement's enabled set (StatementRaiseDeclarations.NodeKindRaises declares the name on BoundClose).
-            string? active = null;
+            Local? active = null;
             if (ec.Enabled("EC-REPORT-NOT-TERMINATED"))
             {
                 var (b, self) = Nodes();
                 using var family = b.Family(EmitFamily.FileInputOutput);
                 if (ActiveReportOf(b, self, file) is { } report)
                 {
-                    w.Node(report.Declaration);
-                    active = report.Active.Name;
+                    statements.Add(report.Declaration);
+                    active = report.Active;
                 }
             }
-            foreach (var statement in EmitCloseStatement(file, kind, useProcedures: () => io.EmitUseHook(file, "CLOSE"))) w.Node(statement);
+            statements.AddRange(EmitCloseStatement(file, kind, useProcedures: () => io.EmitUseHook(file, "CLOSE", out _)));
             if (active is not null)
-                using (w.Block($"if ({active})"))
-                {
-                    // Nonfatal (Table 13) — -1/-2/-3 continue to the next implicit CLOSE (GR10).
-                    ec.EmitConditionRaise("EC-REPORT-NOT-TERMINATED", "§2023:14.9.6.4 GR5 — after the CLOSE completed");
-                }
+            {
+                var (b, _) = Nodes();
+                using var family = b.Family(EmitFamily.FileInputOutput);
+                // Nonfatal (Table 13) — -1/-2/-3 continue to the next implicit CLOSE (GR10).
+                statements.Add(b.If(b.Load(b.LocalAt(active)), b.Block(
+                    ec.RaiseCondition("EC-REPORT-NOT-TERMINATED", "§2023:14.9.6.4 GR5 — after the CLOSE completed"))));
+            }
         }
+        return statements.ToImmutable();
     }
 
     /// <summary>UNLOCK file [RECORD[S]] (ISO §2023:14.9.47, COBOL-2002): release the connector's record locks and set
     /// the I-O status (00, or 42 if not open). The two hooks let a USE declarative see the status like any I-O.</summary>
-    public void EmitUnlock(BoundUnlock ul)
+    public ImmutableArray<EmitStmt> EmitUnlock(BoundUnlock ul)
     {
-        var w = ctx.Writer;
-        w.Line($"{RuntimeApi.FileUnlock(FileKeyExpr(ul.File), ul.Records ? "true" : "false")};");
-        if (io.EmitStoreFileStatus(ul.File) is { } statusStore) w.Node(statusStore);
-        io.EmitUseHook(ul.File, "UNLOCK");
+        var (b, self) = Nodes();
+        using var family = b.Family(EmitFamily.FileInputOutput);
+        var statements = ImmutableArray.CreateBuilder<EmitStmt>();
+        statements.Add(b.Do(b.Call(RuntimeRefs.CobolFile.Unlock, null, UseTierEmitter.FileKey(b, ul.File, self), b.Constant(Flag, ul.Records))));
+        if (io.EmitStoreFileStatus(ul.File) is { } statusStore) statements.Add(statusStore);
+        statements.AddRange(io.EmitUseHook(ul.File, "UNLOCK", out _));
+        return statements.ToImmutable();
     }
 }

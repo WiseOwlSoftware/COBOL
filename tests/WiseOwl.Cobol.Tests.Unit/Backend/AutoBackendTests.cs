@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend;
 
 /// <summary>
 /// The default back end (kb/Work PB6838 plan sections 1, 3, F8, F9; PB6855). While no family is Lowered auto is the C# back end: it names the C# printer as the one that ran and why, and constructs no IL
-/// printer; its composition names its parts, the admission floor and the family statuses; once a family is Lowered it needs an IL printer, asks the admission predicate of the lowered tree, and a decline
+/// printer; its composition names its parts, the admission floor and the family statuses; once a family is Lowered it needs an IL emitter, asks the admission predicate of the lowered tree, and a decline
 /// is not a failure; the selection (<c>--backend</c>, else <c>WISEOWL_COBOL_BACKEND</c>, else auto) reads the one variable.
 /// </summary>
 public sealed class AutoBackendTests
@@ -25,7 +25,7 @@ public sealed class AutoBackendTests
     {
         public override BackendId Id => BackendId.CilCecil;
         internal override BackendArtifact Print(EmitModule module, BoundCompilation program, BackendOptions options) =>
-            throw new InvalidOperationException("the IL printer printed a module of the migration hatch");
+            throw new InvalidOperationException("the IL emitter printed a module Admission declined");
     }
 
     private static CompilerDriver.Result Compile(CodeGenBackend backend, out string dir)
@@ -74,7 +74,7 @@ public sealed class AutoBackendTests
     }
 
     [Fact]
-    public void WithAFamilyLowered_AnUnconvertedProgramIsDeclined_NotFailed_AndCompilesByCSharp()
+    public void WithAFamilyLowered_AProgramOfAnotherFamilyIsDeclined_NotFailed_AndCompilesByCSharp()
     {
         int constructed = 0;
         EmitFamilyStatuses lowered = EmitFamilyStatuses.Current.With(EmitFamily.Display, EmitFamilyStatus.Lowered);
@@ -85,7 +85,7 @@ public sealed class AutoBackendTests
             Assert.True(result.Success, string.Join("\n", result.Errors));
             Assert.Equal(BackendId.CSharp, result.Backend);
             // the first decline: the program shell, whose module header is a node, is not lowered
-            Assert.Contains("program definitions is converted, below the lowered the auto back end needs", result.BackendReason, StringComparison.Ordinal);
+            Assert.Contains("program definitions is not lowered, so the auto back end prints the program as C#", result.BackendReason, StringComparison.Ordinal);
             Assert.Equal(0, constructed);
         }
         finally { ScratchDirectory.Remove(dir); }

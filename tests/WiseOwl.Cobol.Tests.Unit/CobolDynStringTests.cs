@@ -1,10 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
-using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -231,39 +229,6 @@ public sealed class CobolDynStringTests
             Assert.Equal("ABCDE", CobolDynString.SetSize("ABCDE", UInt128.MaxValue, 0, 5));
             Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
         });
-    }
-
-    /// <summary>⛔ THE EMITTED CALL IS TOTAL OVER EVERY CARRIER A NumX CAN BE (the sibling of
-    /// <c>CobolTimingTests.ContinueAfterCall_IsTotalOverTheNumXCarriers_AndNarrowsNothing</c>). The carrier list is
-    /// NOT kept here: <see cref="NumXCarrier"/> is the compiler's own enumeration, so a fifth carrier fails THIS test
-    /// (the emitter throws on a carrier it does not map) before a user meets it. Each carrier reaches the
-    /// <c>CobolDynString.SetSize</c> overload of its own domain, and none is narrowed through a binary64.</summary>
-    [Fact]
-    public void SetSizeCall_IsTotalOverTheNumXCarriers_AndNarrowsNothing()
-    {
-        foreach (var carrier in Enum.GetValues<NumXCarrier>())
-        {
-            var x = carrier switch
-            {
-                NumXCarrier.Scaled => new NumX("e", 2),
-                NumXCarrier.UnsignedWide => new NumX("u", 2, U: true),
-                NumXCarrier.Sdidi => new NumX("d", 0, Dec: true),
-                NumXCarrier.Binary64 => new NumX("r", 0, Real: true),
-                _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
-            };
-            Assert.Equal(carrier, x.Carrier);
-            string call = SetEmitter.SetSizeCall(x, "cur", "9");
-            string expected = carrier switch
-            {
-                NumXCarrier.Scaled => "CobolDynString.SetSize(cur, (Int128)(e), 2, 9)",
-                NumXCarrier.UnsignedWide => "CobolDynString.SetSize(cur, (UInt128)(u), 2, 9)",
-                NumXCarrier.Sdidi => "CobolDynString.SetSize(cur, d, 9)",
-                _ => "CobolDynString.SetSize(cur, r, 9)",
-            };
-            Assert.Equal(expected, call);
-            Assert.DoesNotContain("(double)", call);
-            Assert.DoesNotContain("ToDouble", call);
-        }
     }
 
     /// <summary>⛔ THE DEFECT'S RUNTIME HALF, ARM 1 — a request past 2³² must take GR38's clamp,

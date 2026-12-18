@@ -4,13 +4,11 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>
 /// ⛔ THE COMPILER HALF OF COMMIT AND ROLLBACK (ISO §2023:9.1.18; DESIGN-runtime-library.md 2.2.1.10, "The compiler half"):
@@ -20,7 +18,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// <para><b>The data items' image.</b> Each item the clause saves (<see cref="ApplyCommitModel.Items"/>) has one string
 /// field holding its STORAGE image as of the last COMMIT (or the activation): <c>__CommitSave</c> stores
 /// <see cref="RecordAreaImage.Expr"/> into it and <c>__CommitRestore</c> stores it back through
-/// <see cref="SequentialIoEmitter.EmitImageInto"/> — the one record-area channel and its receiving inverse, arm for arm,
+/// <see cref="SequentialIoEmitter.ImageInto"/> — the one record-area channel and its receiving inverse, arm for arm,
 /// which carry every usage and shape a record area can have. The restore deposits the saved image VERBATIM
 /// (<c>storesIntoOwnItem: false</c>, <see cref="ReceivingStore.VerbatimStorageArea"/>): it returns the item to the state it was
 /// in at the COMMIT (§2023:14.9.36.4 GR3), so a boolean item is not re-converted. The usage pass makes each such group take the image round
@@ -57,7 +55,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
             if (places.Of(clause.Items[i]) is not { } place) continue;
             save.Add(b.Do(b.Store(Image(b, self, i), RecordAreaImage.Expr(tree, place))));
             // the saved image goes back through the record area's one receiving store, which takes the field's node where the place has a tree
-            restore.Add(seqIo.EmitImageInto(place, EmitHole.Text(b.Load(Image(b, self, i))), storesIntoOwnItem: false));
+            restore.Add(seqIo.ImageInto(b, place, b.Load(Image(b, self, i)), storesIntoOwnItem: false));
         }
         yield return b.Stamp(new MethodDecl(SaveMethod, [], VoidType, Nullability.Oblivious, false, Visibility.Private, b.Block(save.ToImmutable()), []))
             with { Comments = [Note(b, "ISO §2023:14.9.7.4 GR5: the data items are saved", CommentPlacement.OwnLine)] };
@@ -140,46 +138,49 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
     /// statement's file, with or without checking (§2023:14.9.49.4 GR4, GR6 a)-e)): the file-name tier when the element names
     /// the file (a containing element's GLOBAL file) and the open-mode tier by the file's open mode
     /// (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>).</summary>
-    public void EmitStatement(BoundCommitRollback n)
+    public ImmutableArray<EmitStmt> EmitStatement(BoundCommitRollback n)
     {
-        var w = ctx.Writer;
+        var tree = ctx.Tree!;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.MessagingAndTransactions);
         string verb = n.IsCommit ? "COMMIT" : "ROLLBACK";
-        string refused = $"__refused{ctx.Names.NextEc()}";
-        w.Line($"string? {refused} = {(n.IsCommit ? RuntimeApi.Commit() : RuntimeApi.Rollback())};   // {EditionInfo.Designated((n.IsCommit ? "§2023:14.9.7" : "§2023:14.9.36"))}");
-        using (w.Block($"if ({refused} is not null)"))
+        var refused = b.NewLocal(ctx.Names.Next(NameStems.TransactionRefused), Str);
+        EmitExpr Refused() => b.Load(b.LocalAt(refused));
+        var declaration = b.Commented(b.LocalDecl(refused, b.Call(n.IsCommit ? RuntimeRefs.CobolFile.Commit : RuntimeRefs.CobolFile.Rollback, null)),
+            EditionInfo.Designated(n.IsCommit ? "§2023:14.9.7" : "§2023:14.9.36"));
+        // The arms test the refused file against each file of the element's clause, then each foreign file this element can name; the last arm is the unnamed foreign one.
+        var arms = ImmutableArray.CreateBuilder<(EmitExpr Test, ImmutableArray<EmitStmt> Body)>();
+        foreach (var file in n.Files)
         {
-            bool first = true;
-            foreach (var file in n.Files)
-            {
-                using (w.Block($"{(first ? "" : "else ")}if ({refused} == {FileKeyExpr(file)})"))
-                {
-                    if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
-                    seqIo.EmitUseHook(file, verb);   // item 8's ROLLBACK is the hook's (SequentialIoEmitter.Item8Applies)
-                }
-                first = false;
-            }
-            // Another element's file: its own element stored the status (TransactionControl.Refused). The condition is
-            // raised in THIS element when a directive naming no file enabled it here, or one naming the file when this
-            // element can name it (§2023:7.3.25.4 GR6/GR8 scope a FILE phrase to the files it names), and this element's format 1
-            // declaratives are selected by the status with or
-            // without it (SequentialIoEmitter.EmitForeignFileIoCheck); when none qualified, DOC-A.1-103 decides.
-            // Item 8's ROLLBACK is the check's (SequentialIoEmitter.Item8Applies), before that termination.
-            void Foreign(FileModel? named)
-            {
-                string terminate = $"{RuntimeApi.TerminateOnRefusalWithoutStatusItem(refused, CsLiteral(verb))};";
-                if (seqIo.EmitForeignFileIoCheck(refused, named) is { } noHandler) w.Line($"if ({noHandler}) {terminate}");
-                else w.Line(terminate);
-            }
-            // A container's GLOBAL file this element can name, whose checking a directive naming it decides apart from the
-            // unnamed foreign file's (§2023:7.3.25.4 GR6/GR8): its own arm, keyed like an own file's.
-            foreach (var named in n.ForeignFiles)
-            {
-                if (!seqIo.ForeignFileCheckedApart(named)) continue;
-                using (w.Block($"{(first ? "" : "else ")}if ({refused} == {FileKeyExpr(named)})")) Foreign(named);
-                first = false;
-            }
-            if (first) Foreign(null);
-            else using (w.Block("else")) Foreign(null);
+            var body = ImmutableArray.CreateBuilder<EmitStmt>();
+            if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
+            body.AddRange(seqIo.EmitUseHook(file, verb, out _));   // item 8's ROLLBACK is the hook's (SequentialIoEmitter.Item8Applies)
+            arms.Add((UseTierEmitter.Equal(b, Refused(), UseTierEmitter.FileKey(b, file, tree.Self)), body.ToImmutable()));
         }
+        // Another element's file: its own element stored the status (TransactionControl.Refused). The condition is
+        // raised in THIS element when a directive naming no file enabled it here, or one naming the file when this
+        // element can name it (§2023:7.3.25.4 GR6/GR8 scope a FILE phrase to the files it names), and this element's format 1
+        // declaratives are selected by the status with or
+        // without it (SequentialIoEmitter.EmitForeignFileIoCheck); when none qualified, DOC-A.1-103 decides.
+        // Item 8's ROLLBACK is the check's (SequentialIoEmitter.Item8Applies), before that termination.
+        ImmutableArray<EmitStmt> Foreign(FileModel? named)
+        {
+            var body = ImmutableArray.CreateBuilder<EmitStmt>();
+            body.AddRange(seqIo.EmitForeignFileIoCheck(Refused(), out var noHandler, named));
+            EmitStmt terminate = b.Do(b.Call(RuntimeRefs.CobolFile.TerminateOnRefusalWithoutStatusItem, null, Refused(), b.Constant(Str, verb)));
+            body.Add(noHandler is null ? terminate : b.If(noHandler, b.Block(terminate)));
+            return body.ToImmutable();
+        }
+        // A container's GLOBAL file this element can name, whose checking a directive naming it decides apart from the
+        // unnamed foreign file's (§2023:7.3.25.4 GR6/GR8): its own arm, keyed like an own file's.
+        foreach (var named in n.ForeignFiles)
+            if (seqIo.ForeignFileCheckedApart(named))
+                arms.Add((UseTierEmitter.Equal(b, Refused(), UseTierEmitter.FileKey(b, named, tree.Self)), Foreign(named)));
+        var unnamed = Foreign(null);
+        // arms chain as `if (a) {…} else if (b) {…} else {foreign}`; with no arm the foreign statements stand alone
+        var tail = b.Block(unnamed);
+        for (int i = arms.Count - 1; i >= 0; i--)
+            tail = b.Block(b.If(arms[i].Test, b.Block(arms[i].Body), tail));
+        return [declaration, b.If(b.IsNull(Refused(), negated: true), tail)];
     }
 }

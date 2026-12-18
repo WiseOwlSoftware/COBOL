@@ -111,7 +111,13 @@ internal sealed class CecilModuleBuilder
                 ((MethodDefinition)Method(over.Body)).Overrides.Add(Method(over.Declaration));
             AddAttributes(cecil.CustomAttributes, seam.Attributes);
             foreach (IlFieldDef field in seam.Fields) AddAttributes(((FieldDefinition)Field(field)).CustomAttributes, field.Attributes);
-            foreach (IlMethodDef method in seam.Methods) AddAttributes(((MethodDefinition)Method(method)).CustomAttributes, method.Attributes);
+            foreach (IlMethodDef method in seam.Methods)
+            {
+                var cecilMethod = (MethodDefinition)Method(method);
+                AddAttributes(cecilMethod.CustomAttributes, method.Attributes);
+                AddAttributes(cecilMethod.MethodReturnType.CustomAttributes, method.ReturnAttributes);
+                for (int p = 0; p < method.ParameterNames.Length; p++) AddAttributes(cecilMethod.Parameters[p].CustomAttributes, method.ParameterAttributes(p));
+            }
         }
         AddAttributes(_module.Assembly.CustomAttributes, _source.AssemblyAttributes);
 
@@ -152,6 +158,14 @@ internal sealed class CecilModuleBuilder
             // Cecil writes a body exactly when its flags allow one (MethodDefinition.HasBody), the rule IlModuleValidator
             // holds the seam to.
             if (method.Body is not null) _bodies.Add((method, cecilMethod));
+        }
+        foreach (IlPropertyDef property in seam.Properties)
+        {
+            var getter = (MethodDefinition)Method(property.Getter);
+            cecil.Properties.Add(new PropertyDefinition(property.Name, Mono.Cecil.PropertyAttributes.None, getter.ReturnType)
+            {
+                HasThis = property.HasThis, GetMethod = getter, SetMethod = property.Setter is { } setter ? (MethodDefinition)Method(setter) : null,
+            });
         }
     }
 
@@ -300,7 +314,7 @@ internal sealed class CecilModuleBuilder
     private void AddAttributes(Collection<CustomAttribute> target, IReadOnlyList<IlAttribute> attributes)
     {
         foreach (IlAttribute attribute in attributes)
-            target.Add(new CustomAttribute(Method(attribute.Constructor), CecilAttributeBlob.Encode(attribute)));
+            target.Add(new CustomAttribute(Method(attribute.Constructor), IlAttributeBlob.Encode(attribute)));
     }
 
     private Document Document(IlDocument seam)

@@ -30,7 +30,7 @@ public sealed class InterfaceImplementationRulesTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.ProgramShell);
-        return new EmitModule([new EmitUnit("program Prog", b.Unconverted([], "test"), "Prog", ["Prog"])], b.Stamp(new ModuleDecl("M", build(b), [])));
+        return new EmitModule([new EmitUnit("program Prog", b.Block(), "Prog", ["Prog"])], b.Stamp(new ModuleDecl("M", build(b), [])));
     }
 
     private static MethodDecl Explicit(EmitBuilder b, RuntimeType via, string name, EmitType? returns = null, ImmutableArray<ParameterDecl> parameters = default,
@@ -50,7 +50,7 @@ public sealed class InterfaceImplementationRulesTests
     /// <summary>The program class every program has: the three abstract members of ICobolProgram (Call public, Activate and CloseFiles), the explicit ones the emitter writes
     /// (<c>Activate</c>, <c>IsCobol85</c>, <c>NonfatalDispatch</c>) and a readonly field with an initializer.</summary>
     private static TypeDecl ProgramClass(EmitBuilder b, ImmutableArray<MethodDecl>? methods = null, ImmutableArray<PropertyDecl>? properties = null, ImmutableArray<FieldDecl>? fields = null,
-        ImmutableArray<RuntimeType>? interfaces = null) =>
+        ImmutableArray<EmitType>? interfaces = null) =>
         TypeOf(b, "Prog", interfaces: interfaces ?? [Program],
             fields: fields ?? [b.Stamp(new FieldDecl("__limit", Int, Nullability.Oblivious, false, true, Visibility.Private, [], K(b, 7)))],
             methods: methods ?? [Call(b), Explicit(b, Program, "Activate"), MethodOf(b, "CloseFiles"), Explicit(b, Selector, "NonfatalDispatch", Int, [ParamOf(b, "ec", Str)])],
@@ -202,35 +202,15 @@ public sealed class InterfaceImplementationRulesTests
         Assert.Empty(EmitDeclarationChecker.AmbiguousDefaults(givers, (derived, baseKey) => Inherits(derived, baseKey) || (derived, baseKey) is ("N.IR", "N.IL"), _ => false));
     }
 
-    /// <summary>⛔ The class-body door (kb/Work PB6902): a program class whose interface members and fields stand in its door as text is not refuted by D17 or B1, which cannot
-    /// see them; the printer writes the door after the declared members and before the nested types, so the class compiles as the text did; and admission refuses the type.</summary>
+    /// <summary>⛔ A program class states every member as a node (kb/Work PB6902), so the checker sees them all: a class that lacks the members of its interface is refuted by
+    /// D17, and a body that names a field the class does not declare by B1.</summary>
     [Fact]
-    public void AClassWhoseMembersStandInItsDoor_IsNotRefuted_PrintsInPlace_AndIsNotAdmitted()
+    public void AClassMissingItsInterfaceMembers_AndAFieldItReads_IsRefuted()
     {
-        UnconvertedMembers Door(EmitBuilder b) => b.Stamp(new UnconvertedMembers([
-            new RecordedOperation(RecordedKind.Line, "public void Call(CobolArg[] args, CobolArg? returning) { }"),
-            new RecordedOperation(RecordedKind.Line, "void ICobolProgram.Activate() { }"),
-            new RecordedOperation(RecordedKind.Line, "public void CloseFiles() { }"),
-            new RecordedOperation(RecordedKind.Line, "private int __fromDoor;")], "test"));
-        // a body that names a field only the door declares: B1 cannot see it, so it does not refute it
         MethodDecl Reader(EmitBuilder b) => b.Stamp(new MethodDecl("Read", [], Int, Nullability.Oblivious, false, Visibility.Private,
-            b.Block(b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "__fromDoor", Int, false))))), []));
-        var module = Module(b =>
-        {
-            var type = ProgramClass(b, methods: [Reader(b)], properties: []);
-            return [type with { Members = [type.Fields[0], Door(b), type.Methods[0], TypeOf(b, "Inner", visibility: Visibility.Internal)] }];
-        });
-        Assert.Empty(EmitTreeChecker.Check(module));
-        string text = CSharpPrinter.Print(module);
-        // printed in declaration order: the field, the door, the method that follows it, the nested type
-        Assert.True(text.IndexOf("__limit", StringComparison.Ordinal) < text.IndexOf("void ICobolProgram.Activate()", StringComparison.Ordinal), text);
-        Assert.True(text.IndexOf("private int __fromDoor;", StringComparison.Ordinal) < text.IndexOf("Read()", StringComparison.Ordinal), text);
-        Assert.True(text.IndexOf("Read()", StringComparison.Ordinal) < text.IndexOf("class Inner", StringComparison.Ordinal), text);
-        Assert.Empty(CSharpErrors(text));
-        Assert.Contains(Admission.Decide(module, AdmissionPolicy.Explicit).Reasons, r => r.Text.Contains("raw C# text", StringComparison.Ordinal) || r.Text.Contains("still writes raw", StringComparison.Ordinal));
-        // without its door the same class is refuted: its interface members are missing (D17) and the field it reads is undeclared (B1)
+            b.Block(b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "__undeclared", Int, false))))), []));
         var bare = Module(b => [ProgramClass(b, methods: [Reader(b)], properties: [])]);
         Assert.Contains(EmitTreeChecker.Check(bare), f => f.Message.StartsWith("D17:", StringComparison.Ordinal));
-        Assert.Contains(EmitTreeChecker.Check(bare), f => f.Message.Contains("B1: ", StringComparison.Ordinal) && f.Message.Contains("__fromDoor", StringComparison.Ordinal));
+        Assert.Contains(EmitTreeChecker.Check(bare), f => f.Message.Contains("B1: ", StringComparison.Ordinal) && f.Message.Contains("__undeclared", StringComparison.Ordinal));
     }
 }

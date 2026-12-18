@@ -3,7 +3,6 @@
 
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -86,15 +85,5 @@ public sealed class ActiveClassFormalUniversalInvocationTests
                 () => CobolObject.CheckActiveClassFormal(true, "INVOKE 'M'", argument, ActiveFormal));
             Assert.Equal("EC-OO-UNIVERSAL", raised.EcName);
         });
-    }
-
-    /// <summary>The emitted <c>__CobolInvoke</c> case asks the check for each ACTIVE-CLASS formal, as it does for an
-    /// ACTIVE-CLASS returning item (one invocation, both halves), and nothing else spells the call.</summary>
-    [Fact]
-    public void TheEmittedCase_AsksTheCheckForEachActiveClassFormal()
-    {
-        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs"));
-        Assert.Contains("RuntimeApi.ObjCheckActiveClassFormal(", emitter);
-        Assert.Contains("RuntimeApi.ObjCheckActiveClassReturning(", emitter);
     }
 }

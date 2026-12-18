@@ -333,7 +333,7 @@ public enum DialectBehavior
     /// sign of the sending operand is placed in the receiving item", so at <c>--std 85</c> and <c>--std 2002</c> <c>MOVE -100 TO
     /// S99</c> stores a NEGATIVE zero (VCR row 7.85; DESIGN-data-model §2.1.1). Both editions are QUOTED. The
     /// consumers are <c>SendersSignStore.Applies</c>, which <c>StorageFormPass</c>'s promotion of the receivers that can be handed a
-    /// negative zero and <c>ElementaryMoveConverter.ConvertSource</c>'s numeric store both ask.</summary>
+    /// negative zero and <c>ElementaryMoveConverter.Convert</c>'s numeric store both ask.</summary>
     MoveSignIsTheValuesSign = 29,
     /// <summary>§2002:9.1.12 and every later edition's I-O status clause list values the 1985 text does not have (§2002:9.1.12.7 —
     /// "I-O status = 51. The input-output statement is unsuccessful due to an attempt to access a record that is currently locked by
@@ -352,7 +352,7 @@ public enum DialectBehavior
     /// adds "the initial value of that sum counter at the time of summation"; no 1985 syntax rule forbids a forward or a
     /// self addend. So at <c>--std 85</c> <c>SA SUM SB SC</c>, <c>SB SUM SC</c>, <c>SC SUM WS-A</c> gives SA the zero SB
     /// still holds, and <c>S5 SUM WS-A S5</c> is legal and doubles S5's subtotal (VCR row 7.87). Both
-    /// editions are QUOTED. The consumers are <c>ReportWriterEmitter.RegisterCrossEngineAdditions</c> (the order) and
+    /// editions are QUOTED. The consumers are <c>ReportSectionEmitter.CrossEngineAdditions</c> (the order) and
     /// <c>ReportSumResolver.ScreenRolledChains</c>'s call (the refusal).</summary>
     SumAdditionsInDependencyOrder = 31,
     /// <summary>§2023:14.9.30.4 GR15 and §2023:14.9.51.4 GR21 — a READ of a line sequential file pads a line shorter than the
@@ -721,7 +721,7 @@ public enum DialectBehavior
     /// the method-name specified in the invocation is defined in the class of the object, that method is bound" (§2002:9.3.5),
     /// and only a name found nowhere sets EC-OO-METHOD (§2002:14.8.22.3 GR7b); the bound method's formal parameters then owe
     /// §2002:14.7 conformance (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL; §2002:14.8.22.2 SR5c: refused at compile time for a
-    /// typed receiver). The consumers are <c>OoEmitter.EmitCobolInvokeCase</c> (the universal dispatch) and
+    /// typed receiver). The consumers are <c>OoEmitter.CobolInvokeCase</c> (the universal dispatch) and
     /// <c>OoBinder.ByReferenceArgumentReason</c> (the typed lane).</summary>
     MethodResolutionBySignatureMatch = 78,
     /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING

@@ -74,10 +74,12 @@ public static class FloatResultant
 
     /// <summary>The unchecked landing of an exact UNSIGNED-wide scaled value (a 16-byte unsigned COMP-5 operand,
     /// whose container range reaches 2^128 − 1 — kb/Work R10).</summary>
+    [GeneratedCodeCallable]
     public static double FromUnsignedScaled(UInt128 unscaled, int scale, CobolRounding mode, bool single) =>
         Unchecked(LandExact(false, unscaled, scale, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
+    [GeneratedCodeCallable]
     public static bool TryFromUnsignedScaled(UInt128 unscaled, int scale, CobolRounding mode, bool single, out double landed)
     {
         landed = LandExact(false, unscaled, scale, mode, single, out Outcome o);
@@ -126,14 +128,17 @@ public static class FloatResultant
         TryFromReal(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 
     /// <summary>The raising landing of an exact scaled value.</summary>
+    [GeneratedCodeCallable]
     public static double FromScaledOrRaise(Int128 unscaled, int scale, CobolRounding mode, bool single) =>
         TryFromScaled(unscaled, scale, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 
     /// <summary>The raising landing of an exact UNSIGNED-wide scaled value.</summary>
+    [GeneratedCodeCallable]
     public static double FromUnsignedScaledOrRaise(UInt128 unscaled, int scale, CobolRounding mode, bool single) =>
         TryFromUnsignedScaled(unscaled, scale, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 
     /// <summary>The raising landing of an SDIDI.</summary>
+    [GeneratedCodeCallable]
     public static double FromDecOrRaise(CobolDec v, CobolRounding mode, bool single) =>
         TryFromDec(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 

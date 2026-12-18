@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Srm;
 /// <item>the Module and Assembly rows, the assembly references in the seam's order, then <c>&lt;Module&gt;</c> and every
 /// type with its fields, methods (each body written in its final form by <see cref="SrmBodyEncoder"/>) and parameters,
 /// then the NestedClass, InterfaceImpl and MethodImpl rows in TypeDef order and the custom attributes
-/// (<see cref="SrmAttributeEncoder"/>); every reference row is made once per seam object (<see cref="SrmReferences"/>);</item>
+/// (<see cref="IlAttributeBlob"/>, the one encoding both writers store); every reference row is made once per seam object (<see cref="SrmReferences"/>);</item>
 /// <item>when a PDB is asked for, the portable PDB (<see cref="SrmPdbEncoder"/>) and a debug directory that names it
 /// <see cref="IlFinishedModule.PdbFileName"/> (CodeView, PDB checksum and Reproducible entries);</item>
 /// <item>the identity is DETERMINISTIC: the PDB id and the PE's content id are SHA-256 hashes of their content, and the
@@ -66,9 +66,27 @@ public sealed class SrmWriter : IIlWriter
                 int firstParameter = plan.FirstParameter[methodIndex++];
                 md.AddMethodDefinition(method.Flags, method.ImplFlags, md.GetOrAddString(method.Name),
                     references.MethodSignature(method.Signature), bodyOffset, MetadataTokens.ParameterHandle(firstParameter));
+                // the return value's Param row (sequence 0, no name) precedes the parameters' when its attributes need a parent (ECMA-335 II.22.33)
+                if (method.ReturnAttributes.Count > 0) md.AddParameter(ParameterAttributes.None, default, 0);
                 for (int p = 0; p < method.ParameterNames.Length; p++)
                     md.AddParameter(ParameterAttributes.None, md.GetOrAddString(method.ParameterNames[p]), p + 1);
                 debug?.AddMethod(handle, method, locals);
+            }
+        }
+
+        // the Property rows, contiguous per type in type row order, each type's run named by its PropertyMap row and each getter and setter by a MethodSemantics row (ECMA-335 II.22.34,
+        // II.22.35, II.22.28; the builder sorts MethodSemantics by its association)
+        int propertyRow = 1;
+        foreach (IlTypeDef type in plan.Types)
+        {
+            if (type.Properties.Count == 0) continue;
+            md.AddPropertyMap(plan.TypeOf(type), MetadataTokens.PropertyDefinitionHandle(propertyRow));
+            foreach (IlPropertyDef property in type.Properties)
+            {
+                PropertyDefinitionHandle handle = md.AddProperty(PropertyAttributes.None, md.GetOrAddString(property.Name), references.PropertySignature(property));
+                md.AddMethodSemantics(handle, MethodSemanticsAttributes.Getter, plan.MethodOf(property.Getter));
+                if (property.Setter is { } setter) md.AddMethodSemantics(handle, MethodSemanticsAttributes.Setter, plan.MethodOf(setter));
+                propertyRow++;
             }
         }
 
@@ -88,7 +106,17 @@ public sealed class SrmWriter : IIlWriter
             foreach (IlFieldDef field in type.Fields)
                 foreach (IlAttribute attribute in field.Attributes) AddAttribute(md, references, plan.FieldOf(field), attribute);
             foreach (IlMethodDef method in type.Methods)
+            {
                 foreach (IlAttribute attribute in method.Attributes) AddAttribute(md, references, plan.MethodOf(method), attribute);
+                int parameterRow = plan.FirstParameterOf(method);
+                if (method.ReturnAttributes.Count > 0)
+                {
+                    foreach (IlAttribute attribute in method.ReturnAttributes) AddAttribute(md, references, MetadataTokens.ParameterHandle(parameterRow), attribute);
+                    parameterRow++;
+                }
+                for (int p = 0; p < method.ParameterNames.Length; p++, parameterRow++)
+                    foreach (IlAttribute attribute in method.ParameterAttributes(p)) AddAttribute(md, references, MetadataTokens.ParameterHandle(parameterRow), attribute);
+            }
         }
 
         MethodDefinitionHandle entryPoint = module.EntryPoint is { } entry ? plan.MethodOf(entry) : default;
@@ -122,7 +150,7 @@ public sealed class SrmWriter : IIlWriter
     }
 
     private static void AddAttribute(MetadataBuilder md, SrmReferences references, EntityHandle parent, IlAttribute attribute) =>
-        md.AddCustomAttribute(parent, references.Method(attribute.Constructor), SrmAttributeEncoder.Encode(md, attribute));
+        md.AddCustomAttribute(parent, references.Method(attribute.Constructor), md.GetOrAddBlob(IlAttributeBlob.Encode(attribute)));
 
     private static byte[] Hash(IEnumerable<Blob> content)
     {

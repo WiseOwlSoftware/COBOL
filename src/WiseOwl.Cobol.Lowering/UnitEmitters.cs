@@ -34,11 +34,15 @@ internal sealed class UnitEmitters
     public EcEmitter Ec { get; }
     public ArithmeticEmitter Arith { get; }
     public AlterSwitchEmitter AlterSwitch { get; }
+    public SetSwitchesEmitter SetSwitches { get; }
+    public ExceptionPerformEmitter ExceptionPerform { get; }
+    public SearchEmitter Search { get; }
     public AcceptDisplayEmitter AcceptDisplay { get; }
     public EvaluateEmitter Evaluate { get; }
     public InitializeEmitter Initialize { get; }
     public ValidateEmitter Validate { get; }
     public CorrespondingEmitter Corresponding { get; }
+    public OperandCharacters Characters { get; }
     public InspectEmitter Inspect { get; }
     public StringEmitter Strings { get; }
     public PtrEmitter Ptr { get; }
@@ -51,21 +55,23 @@ internal sealed class UnitEmitters
     public CommunicationEmitter Communication { get; }
     public MessagingEmitter Messaging { get; }
     public ReportWriterEmitter ReportWriter { get; }
+    public ReportSectionEmitter ReportSection { get; }
     public ControlFlowEmitter ControlFlow { get; }
     public CallEmitter Call { get; }
     public StatementEmitter Statements { get; }
     public DispatchEmitter Dispatch { get; }
 
-    public UnitEmitters(CodeWriter w, DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
+    public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
         DispatchState dispatchState, EcState ecState, OoEmitter oo,
         Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
-        IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null)
+        IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
+        IReadOnlyList<DataItem>? classRegisters = null)
     {
         Places = places;
         var containerUnits = containers.ToArray();
-        Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations, element,
-            selfType is null ? null : new TreeEmission(selfType, data.StorageTier.StaticRootFields, data.StorageTier.StaticIndexCells,
-                TreeEmission.ProfileOwners(data, selfType, containerUnits), referenceBridges ?? new HashSet<string>(), OoEmitter.CellBackingBridges(data), OoEmitter.CellProperties(data), [.. containerUnits.Select(c => c.Class)]), unitType);
+        Ctx = new EmitContext(data, names, atoms, whenCompiledStamp, rangeCollations, element,
+            selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,
+                TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), OoEmitter.CellBackingBridges(data), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], OoEmitter.PointerFieldStatics(data)), unitType);
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);
@@ -73,31 +79,45 @@ internal sealed class UnitEmitters
         Cond = new ConditionRenderer(Num, Ctx, Statements, Ptr);   // an address-identifier relation operand reads through Ptr
 
         Debug = new DebugTriggerEmitter(Ctx, Places, Num);   // the data-name, file-name and cd-name USE FOR DEBUGGING triggers (docs/CONTROL_FLOW_DESIGN.md D20)
-        dispatchState.OwedBeforeTransfer = Debug.OwedBeforeTransferText;   // the RESUME landing runs the sections the abandoned statements owe
+        dispatchState.OwedBeforeTransferNodesOf = Debug.OwedStatements;
         Brackets = new ReceiverBracketEmitter(Ctx, Statements);
         Converter = new ElementaryMoveConverter(Ctx, Num);
         Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);
-        Records = new MovedRecordBuilder(Ctx, Num, Converter);
-        Arith = new ArithmeticEmitter(Ctx, Num, ecState, Ec, Brackets, Debug, Statements);
-        AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState);
+        Records = new MovedRecordBuilder(Converter);
+        Arith = new ArithmeticEmitter(Ctx, Num, Ec, Brackets, Debug, Statements);
+        AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState, Debug);
+        SetSwitches = new SetSwitchesEmitter(Ctx);
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
-        Evaluate = new EvaluateEmitter(Ctx, Cond, Statements, Debug);
-        Initialize = new InitializeEmitter(Ctx, Move, Debug);
+        Evaluate = new EvaluateEmitter(Cond, Statements, Debug, dispatchState);
+        Initialize = new InitializeEmitter(Ctx, Move, Debug, dispatchState);
         Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, Ec, Statements);
-        Inspect = new InspectEmitter(Ctx, Num, Arith);
-        Strings = new StringEmitter(Ctx, Num, Arith, Ec, Move, Brackets, Statements);
+        Characters = new OperandCharacters(Num);
+        Inspect = new InspectEmitter(Ctx, Num, Arith, Characters);
+        Strings = new StringEmitter(Ctx, Num, Arith, Ec, Move, Brackets, Statements, Characters);
         Set = new SetEmitter(Ctx, Num, Arith, Ptr, Move, Brackets, Debug);
         TableHold = new TableHoldEmitter(Ctx, Arith, Statements);   // the held form of a table(ALL) function argument
         SeqIo = new SequentialIoEmitter(Ctx, Num, Places, dispatchState, ecState, Arith, Ec, Move, Statements, Debug, Cond);
-        Validate = new ValidateEmitter(Ctx, Cond, Num, Ec, Move, Initialize, SeqIo, Places);   // the VALIDATE statement
+        Validate = new ValidateEmitter(Ctx, Cond, Num, Ec, Move, Initialize, SeqIo, Places, Statements);   // the VALIDATE statement
         KeyedIo = new KeyedIoEmitter(Ctx, Num, Places, Move, SeqIo, Statements, Debug);   // over SequentialIo's file-I/O common services
         Transactions = new TransactionEmitter(Ctx, Places, SeqIo);   // APPLY COMMIT, COMMIT, ROLLBACK
         Communication = new CommunicationEmitter(Ctx, Num, Places, SeqIo, Statements, Debug);   // the communication facility
         Messaging = new MessagingEmitter(Ctx, Num, ecState, Ec, SeqIo, Arith, Statements);   // the asynchronous messaging facility
         Sort = new SortEmitter(Ctx, Places, dispatchState, SeqIo, Move, Arith, Ec, Statements, Debug);   // no NumericRenderer since RELEASE moved to the ONE record-area channel
-        ReportWriter = new ReportWriterEmitter(Ctx, Num, Places, Converter, Cond, dispatchState, ecState, Ec);
-        ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);   // SEARCH with EC-RANGE checking and no AT END dispatches via EcEmitter.EcDispatchExpr (CA36)
+        ReportWriter = new ReportWriterEmitter(Ctx, dispatchState, ecState, Ec);
+        ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);
+        ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
+        Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
-        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportWriter, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
+        ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
+        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
+    }
+
+    /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="OoEmitter.CellProperties"/>) and the by-value bridges over a
+    /// containing program's cells, which are instance properties (<c>ProgramClassEmitter.CellBridges</c>).</summary>
+    private static IReadOnlyDictionary<string, bool> CellProperties(DataBindResult data, IReadOnlySet<string>? cellBridges)
+    {
+        var properties = new Dictionary<string, bool>(OoEmitter.CellProperties(data), StringComparer.Ordinal);
+        foreach (var bridge in cellBridges ?? new HashSet<string>()) properties[bridge] = false;
+        return properties;
     }
 }

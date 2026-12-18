@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// property (<paramref name="Parameters"/> empty).</summary>
 /// <param name="Interface">The interface that DECLARES the member (an explicit implementation names this one, never a derived interface).</param>
 /// <param name="Name">The member's name.</param>
-/// <param name="Parameters">The canonical shapes of the parameter types (<see cref="RuntimeInterfaceMembers.Shape(EmitType)"/>).</param>
+/// <param name="Parameters">The canonical shapes of the parameter types (<see cref="TypeTextParts.Shape"/>).</param>
 /// <param name="Type">The canonical shape of the return type, or of the property's type.</param>
 /// <param name="IsProperty">Whether this is a property.</param>
 /// <param name="IsAbstract">Whether an implementing type MUST implement it (C# CS0535): false for a member the interface gives a default body.</param>
@@ -37,7 +37,8 @@ internal static class RuntimeInterfaceMembers
     /// <summary>The key of an interface: its namespace-qualified metadata name.</summary>
     public static string Key(TypeRef type) => (type.Namespace.Length == 0 ? "" : type.Namespace + ".") + type.Name;
 
-    private static Type? Resolve(TypeRef type) => ByKey(Key(type));
+    /// <summary>The runtime or core-library type <paramref name="type"/> names, or null when neither declares it.</summary>
+    internal static Type? Resolve(TypeRef type) => ByKey(Key(type));
 
     private static Type? ByKey(string key) =>
         s_runtime.GetType(key, throwOnError: false)
@@ -112,34 +113,50 @@ internal static class RuntimeInterfaceMembers
         return [.. members.OrderBy(m => m.Name, StringComparer.Ordinal)];
     }
 
-    private static string Shape(ParameterInfo p) => p.ParameterType.IsByRef ? (p.IsOut ? "out " : p.IsIn ? "in " : "ref ") + Shape(p.ParameterType.GetElementType()!) : Shape(p.ParameterType);
+    /// <summary>The signature shape of a reflected parameter's type (<see cref="TypeTextParts.Shape"/>), a by-reference one as <c>ref</c>.</summary>
+    internal static string ShapeOf(Type parameterType) => EmitTypeText.Format(TreeType(parameterType), TypeTextParts.Shape);
 
-    /// <summary>The canonical shape of a reflected type, equal to <see cref="Shape(EmitType)"/> of the tree type that names it: a primitive by its C# keyword, a runtime type by its
-    /// namespace-qualified metadata name (assemblies differ between a reference assembly and the implementation, so the assembly is not part of it), an array, a generic instance.</summary>
-    private static string Shape(Type t)
+    private static string Shape(ParameterInfo p) => EmitTypeText.Format(TreeType(p), TypeTextParts.Shape);
+
+    private static string Shape(Type t) => EmitTypeText.Format(TreeType(t), TypeTextParts.Shape);
+
+    /// <summary>The tree type of a reflected parameter: a by-reference one of its kind (<c>out</c>, <c>in</c>, else <c>ref</c>).</summary>
+    private static EmitType TreeType(ParameterInfo p, ImmutableArray<EmitType> typeArguments = default) =>
+        p.ParameterType.IsByRef
+            ? new ByRefType(TreeType(p.ParameterType.GetElementType()!, typeArguments), p.IsOut ? EmitRefKind.Out : p.IsIn ? EmitRefKind.In : EmitRefKind.Ref)
+            : TreeType(p.ParameterType, typeArguments);
+
+    /// <summary>⛔ THE TREE TYPE A REFLECTED TYPE NAMES, so the runtime's metadata and the tree are compared and printed in one type system (<see cref="EmitTypeText"/>): a primitive
+    /// as its <see cref="PrimitiveType"/>, an array, a by-reference type (<c>ref</c>), a generic instance, a type's generic parameter as the tree's type argument of
+    /// <paramref name="typeArguments"/> when they are given (a delegate's <c>Func&lt;int, T&gt;</c> returns the tree's <c>T</c>) and as a <see cref="GenericParameter"/> otherwise,
+    /// and any other type as a <see cref="RuntimeType"/>. A core-library type is named through <c>System.Runtime</c>, the reference assembly the tree names it by (the
+    /// implementation assembly is not a reference a module makes); the IL emitter imports a type only from the catalogue, which refuses one it does not list.</summary>
+    internal static EmitType TreeType(Type t, ImmutableArray<EmitType> typeArguments = default)
     {
-        if (t.IsArray) return Shape(t.GetElementType()!) + "[]";
-        if (t.IsConstructedGenericType) return $"{Shape(t.GetGenericTypeDefinition())}<{string.Join(", ", t.GetGenericArguments().Select(Shape))}>";
-        if (t == typeof(void)) return "void";
-        if (t == typeof(bool)) return "bool";
-        if (t == typeof(char)) return "char";
-        if (t == typeof(sbyte)) return "sbyte";
-        if (t == typeof(byte)) return "byte";
-        if (t == typeof(short)) return "short";
-        if (t == typeof(ushort)) return "ushort";
-        if (t == typeof(int)) return "int";
-        if (t == typeof(uint)) return "uint";
-        if (t == typeof(long)) return "long";
-        if (t == typeof(ulong)) return "ulong";
-        if (t == typeof(Int128)) return "Int128";
-        if (t == typeof(UInt128)) return "UInt128";
-        if (t == typeof(float)) return "float";
-        if (t == typeof(double)) return "double";
-        if (t == typeof(decimal)) return "decimal";
-        if (t == typeof(string)) return "string";
-        if (t == typeof(object)) return "object";
-        return t.FullName ?? t.Name;
+        if (t.IsByRef) return new ByRefType(TreeType(t.GetElementType()!, typeArguments), EmitRefKind.Ref);
+        if (t.IsArray) return new ArrayType(TreeType(t.GetElementType()!, typeArguments));
+        if (t.IsGenericParameter)
+            return t.DeclaringMethod is null && !typeArguments.IsDefault ? typeArguments[t.GenericParameterPosition]
+                : new GenericParameter(t.GenericParameterPosition, t.DeclaringMethod is null ? GenericOwner.Type : GenericOwner.Method);
+        if (t.IsConstructedGenericType)
+            return new GenericInstance(TreeType(t.GetGenericTypeDefinition()), [.. t.GetGenericArguments().Select(a => TreeType(a, typeArguments))]);
+        if (s_primitives.TryGetValue(t, out var primitive)) return new PrimitiveType(primitive);
+        Type outermost = t;
+        while (outermost.DeclaringType is { } outer) outermost = outer;
+        string ns = outermost.Namespace ?? "";
+        string name = (t.FullName ?? t.Name)[(ns.Length == 0 ? 0 : ns.Length + 1)..];
+        string assembly = t.Assembly == typeof(object).Assembly ? "System.Runtime" : t.Assembly.GetName().Name!;
+        return new RuntimeType(new TypeRef(assembly, ns, name, t.IsGenericTypeDefinition ? t.GetGenericArguments().Length : 0));
     }
+
+    /// <summary>The reflected types the tree states as a <see cref="Primitive"/>.</summary>
+    private static readonly FrozenDictionary<Type, Primitive> s_primitives = new Dictionary<Type, Primitive>
+    {
+        [typeof(void)] = Primitive.Void, [typeof(bool)] = Primitive.Boolean, [typeof(char)] = Primitive.Char, [typeof(sbyte)] = Primitive.SByte, [typeof(byte)] = Primitive.Byte,
+        [typeof(short)] = Primitive.Int16, [typeof(ushort)] = Primitive.UInt16, [typeof(int)] = Primitive.Int32, [typeof(uint)] = Primitive.UInt32, [typeof(long)] = Primitive.Int64,
+        [typeof(ulong)] = Primitive.UInt64, [typeof(Int128)] = Primitive.Int128, [typeof(UInt128)] = Primitive.UInt128, [typeof(float)] = Primitive.Single,
+        [typeof(double)] = Primitive.Double, [typeof(decimal)] = Primitive.Decimal, [typeof(string)] = Primitive.String, [typeof(object)] = Primitive.Object,
+    }.ToFrozenDictionary();
 
     /// <summary>⛔ THE EXCEPTION CLASS A CATCH NAMES (rule B6): the runtime's or the core library's class <paramref name="type"/> states (a generic instance by
     /// its definition) when it is <c>System.Exception</c> or derives from it, by the same metadata; null for every other type (a module type, which the node set gives no base type; a
@@ -148,10 +165,12 @@ internal static class RuntimeInterfaceMembers
         (type switch { RuntimeType r => Resolve(r.Type), GenericInstance { Definition: RuntimeType d } => Resolve(d.Type), _ => null }) is { IsClass: true } t
             && typeof(Exception).IsAssignableFrom(t) ? t : null;
 
-    /// <summary>⛔ A DELEGATE TYPE'S <c>Invoke</c> SIGNATURE (rule B4, kb/Work PB6882), as canonical shapes: the parameters and the return type a lambda of <paramref name="delegateType"/>
-    /// must have, read from the runtime's or the core library's metadata with the delegate's generic parameters replaced by the tree's type arguments (<c>Func&lt;int, T&gt;</c> returns
-    /// the tree's <c>T</c>). Null when <paramref name="delegateType"/> names no runtime delegate of that arity.</summary>
-    public static (ImmutableArray<string> Parameters, string Return)? DelegateSignature(EmitType delegateType)
+    /// <summary>⛔ A DELEGATE TYPE'S <c>Invoke</c> SIGNATURE (rules B4 and B5, kb/Work PB6882), as tree types: the parameters and the return type a lambda or a method group of
+    /// <paramref name="delegateType"/> must have, read from the runtime's or the core library's metadata with the delegate's generic parameters replaced by the tree's type arguments
+    /// (<c>Func&lt;int, T&gt;</c> returns the tree's <c>T</c>), so every delegate, <c>Predicate&lt;T&gt;</c> and the runtime's own among them, answers by its own declaration. The
+    /// one answer the checker holds a lambda to and the IL emitter declares a lambda's method by. Null when <paramref name="delegateType"/> names no runtime delegate of that
+    /// arity.</summary>
+    public static (ImmutableArray<EmitType> Parameters, EmitType Return)? DelegateSignature(EmitType delegateType)
     {
         var (definition, args) = delegateType switch
         {
@@ -161,29 +180,6 @@ internal static class RuntimeInterfaceMembers
         };
         if (definition is null || Resolve(definition) is not { } t || !t.IsSubclassOf(typeof(MulticastDelegate)) || t.GetGenericArguments().Length != args.Length) return null;
         if (t.GetMethod("Invoke") is not { } invoke) return null;
-        string Of(Type x) => x.IsGenericParameter ? Shape(args[x.GenericParameterPosition])
-            : x.IsArray ? Of(x.GetElementType()!) + "[]"
-            : x.IsByRef ? Of(x.GetElementType()!)
-            : x.IsConstructedGenericType ? $"{Shape(x.GetGenericTypeDefinition())}<{string.Join(", ", x.GetGenericArguments().Select(Of))}>"
-            : Shape(x);
-        return ([.. invoke.GetParameters().Select(p => p.ParameterType.IsByRef ? (p.IsOut ? "out " : p.IsIn ? "in " : "ref ") + Of(p.ParameterType) : Of(p.ParameterType))], Of(invoke.ReturnType));
-    }
-
-    /// <summary>The canonical shape of a tree type, by the same rules as the reflected one.</summary>
-    public static string Shape(EmitType type) => type.Accept(ShapeOfTree.Instance);
-
-    /// <summary>The exhaustive shape of a tree type (a type kind added to the tree fails to compile here).</summary>
-    private sealed class ShapeOfTree : IEmitTypeVisitor<string>
-    {
-        public static readonly ShapeOfTree Instance = new();
-
-        public string Visit(PrimitiveType n) => EmitTypeText.PrimitiveName(n.Kind);
-        public string Visit(RuntimeType n) => Key(n.Type);
-        public string Visit(ModuleType n) => "this:" + n.QualifiedName;
-        public string Visit(ArrayType n) => Shape(n.Element) + "[]";
-        public string Visit(ByRefType n) => n.Kind.ToString().ToLowerInvariant() + " " + Shape(n.Element);
-        public string Visit(GenericInstance n) => $"{Shape(n.Definition)}<{string.Join(", ", n.Args.Select(Shape))}>";
-        public string Visit(GenericParameter n) => (n.Owner == GenericOwner.Type ? "!" : "!!") + n.Position;
-        public string Visit(NullableType n) => Shape(n.Inner);   // an annotation of a type argument is metadata, which no signature shape holds
+        return ([.. invoke.GetParameters().Select(p => TreeType(p, args))], TreeType(invoke.ReturnType, args));
     }
 }

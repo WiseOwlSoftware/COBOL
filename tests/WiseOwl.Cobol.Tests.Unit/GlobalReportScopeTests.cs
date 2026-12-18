@@ -221,7 +221,7 @@ public sealed class GlobalReportScopeTests
         string inner = Inner(cs);
         Assert.Contains("__BeforeReporting_", inner);
         Assert.Matches(new Regex(@"return __outer\.__BeforeReporting_\d+\(__gi, true\);"), inner);
-        Assert.Matches(new Regex(@"__outer\.__RPT_0\.Generate\(""DET-1"", __brSel_\d+ \?\?= "), inner);
+        Assert.Matches(new Regex(@"__outer\.__RPT_0\.Generate\(""DET-1"", __brSel_\d+ \?\? \("), inner);
         Assert.Matches(new Regex(@"case 0:\s*\{\s*(//[^\n]*\s*)?this\.__RunUse\(0, "), Outer(cs));
     }
 

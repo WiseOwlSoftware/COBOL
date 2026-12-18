@@ -57,7 +57,7 @@ public sealed class CobolSizeError : CobolFatalException
 
     /// <summary>EC-SIZE-TRUNCATION: a value the receiving item, or the rounding mode, cannot keep (§2023:14.7.5 case 3,
     /// §2023:11.9.11.2 GR3d). Generated code raises it too: an edited receiver's checked store that has no SIZE ERROR flag
-    /// to latch (<c>RuntimeApi.SizeRaisingImage</c>).</summary>
+    /// to latch.</summary>
     [GeneratedCodeCallable]
     public static CobolSizeError Truncation(string detail) => new(detail, ExceptionCatalog.SizeTruncation);
 

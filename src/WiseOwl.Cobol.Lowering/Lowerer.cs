@@ -21,7 +21,6 @@ public static class Lowerer
     /// (<see cref="Tree.EmitTreeChecker.TestHostSwitch"/>) the module is checked in throwing mode before any back end prints it (the plan's D7).</summary>
     internal static EmitModule Lower(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null)
     {
-        using var holes = Tree.EmitHole.Begin();     // the table of the converted nodes the emitters' text stands for (Tree.EmitHole)
         var module = new ProgramEmitter(inputs).Emit(comp, assemblySimpleName);
         if (Tree.EmitTreeChecker.CheckedOnEveryLowering) Tree.EmitTreeChecker.CheckOrThrow(module);
         return module;

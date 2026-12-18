@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// ⛔ THE §2023:14.6.9.2 ELEMENT MOVES AFTER A GR9 GROUP MOVE ARE A <see cref="For"/> NODE OF FAMILY MOVE (kb/Work PB6894). "Correspondingly numbered elements are moved
 /// according to the rules of the MOVE statement" up to the smaller of the two tables' current occurrence counts: one loop whose declaration states the variable and its
 /// bound, <c>for (long v = 1, vn = Math.Min(sending, receiving); v &lt;= vn; …)</c>. A <see cref="For"/> therefore states several declarators of one type, which the checker
-/// holds and both printers print (the IL printer's half is <c>IlPrinterTests</c>' <c>Sum</c>). The Roslyn IL of every program of the oracle is unchanged by the conversion.
+/// holds and both printers print (the IL emitter's half is <c>IlEmitterTests</c>' <c>Sum</c>). The Roslyn IL of every program of the oracle is unchanged by the conversion.
 /// </summary>
 public sealed class ElementMoveLoopTests
 {
@@ -41,7 +41,7 @@ public sealed class ElementMoveLoopTests
     public void TheElementMoves_AreOneForNodeOfTheMoveFamily()
     {
         var module = EmitTreeLoweringTests.Lowered(Source, dialect: 2014);
-        var loops = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).Where(o => o.Kind == RecordedKind.Statement && o.Node is For).Select(o => (For)o.Node!).ToList();
+        var loops = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).OfType<For>().ToList();
         var loop = Assert.Single(loops);
         Assert.Equal(EmitFamily.Move, loop.Origin);
         Assert.Equal(["__vlm0", "__vlm0n"], loop.Init.Select(d => d.Local.Name));

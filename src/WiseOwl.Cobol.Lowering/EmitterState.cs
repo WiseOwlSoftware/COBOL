@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
@@ -37,8 +36,8 @@ internal enum F3Region { None, Imp1, Handler, Finally, Inline }
 
 /// <summary>The PC-dispatcher state the statement emitters cooperate over (DESIGN §5): which paragraph
 /// is being emitted, the NEXT SENTENCE label, the dispatch-method name, the ONE way a statement leaves the
-/// current paragraph body (<see cref="TransferOut(string,string)"/>), and the USE-declaratives hooks.</summary>
-internal sealed class DispatchState
+/// current paragraph body (<see cref="TransferOutNodes"/>), and the USE-declaratives hooks.</summary>
+internal sealed partial class DispatchState
 {
     /// <summary>The paragraph index being emitted (for EXIT PARAGRAPH / fall-through). Written per pc case by
     /// the dispatch-method emission.</summary>
@@ -70,38 +69,6 @@ internal sealed class DispatchState
     /// (§2023:14.9.14.4 GR2), and a GOBACK passes its status only when it is false (§2023:14.9.18.4 GR3).</summary>
     public const string AsCalledField = "__asCalled";
 
-    /// <summary>The goto target NEXT SENTENCE jumps to (null in the last sentence). Written per sentence by the
-    /// paragraph-body emission.</summary>
-    public string? SentenceEndLabel { get; set; }
-
-    /// <summary>Render the bounded dispatch call for ONE resolved procedure range — the single place a
-    /// <see cref="PcRange"/> becomes a <c>__Dispatch(start, end)</c> statement (out-of-line PERFORM, SORT/MERGE
-    /// INPUT/OUTPUT PROCEDURE). <paramref name="comment"/> is appended as a trailing <c>//</c> note.
-    /// <para>⛔ An EMPTY range (a zero-paragraph section, ISO §2023:14.4.2) has no first statement to transfer to
-    /// (§2023:14.9.28.4 GR4/GR5), and the dispatcher's return test (<c>__atExit &amp;&amp; __pc == __exitPc + 1</c>) can never
-    /// fire on it — it would run from the range start to the END OF THE PC SPACE, executing the following
-    /// sections once per iteration of whatever control phrase was written. Callers must therefore emit NOTHING
-    /// for an empty range; asking for the call is an emitter bug and throws here rather than shipping that
-    /// program. Note that a LEGAL INVERTED range (GR6) also has <c>End &lt; Start</c>, so this
-    /// is <see cref="PcRange.IsEmpty"/> and never an arithmetic test.</para>
-    /// <para>The call passes the calling frame's <see cref="DirectParam"/> on and returns <c>ElementReturn.Returned</c> when the
-    /// range executed the element's return (<see cref="ReturnToActivator"/>).</para>
-    /// <para><paramref name="lastUsedFlag"/> is the name of a per-PERFORM <c>bool</c> local an ITERATIVE out-of-line PERFORM
-    /// declared before its loop (null for every other call): the call passes it as the dispatch method's <c>__lastUsed</c>
-    /// argument and sets it, so the PERFORM's first execution of the range is the explicit transfer it is and every later
-    /// one is the implicit transfer from the control mechanism, which enters an independent segment in its last-used state
-    /// (§1985:XVI.1.4.3, the last-used case (1); §1985:IV.4.4.2 GR1).</para></summary>
-    public string DispatchCall(ElementEmissionScope element, PcRange range, string comment = "", string? lastUsedFlag = null)
-    {
-        if (range.IsEmpty)
-            throw new InvalidOperationException(
-                $"internal: {element.DispatchName}{range} requested for an EMPTY procedure range — an empty specified "
-                + $"set of statements has no first statement to transfer to (ISO §2023:14.9.28.4 GR4/GR5)");
-        string arg = lastUsedFlag is null ? "" : ", " + lastUsedFlag;
-        string mark = lastUsedFlag is null ? "" : $" {lastUsedFlag} = true;";
-        return $"if ({element.DispatchName}({range.Start}, {range.End}, {DirectParam}{arg}) == {Returned}) return {Returned};{mark}{comment}";
-    }
-
     // ── The return to the activator: direct where every frame tests for it ─────────────────
     //  A GOBACK, a called program's EXIT PROGRAM and the §2023:14.6.3 implicit GOBACK end the element from whatever
     //  dispatch frame they execute in. The frames between it and the activation entry are the element's own: the top
@@ -111,29 +78,12 @@ internal sealed class DispatchState
     //  it is the thrown signal, whose exception filter in __RunUse (§2023:14.9.40.4 GR17) must see it pass.
 
     /// <summary>The parameter of every dispatch method that says the frames above it, up to the activation entry, all test
-    /// its result for <c>ElementReturn.Returned</c> (<see cref="DispatchCall"/> and the activation entry's own call).</summary>
+    /// its result for <c>ElementReturn.Returned</c> (<see cref="DispatchCallNodes"/> and the activation entry's own call).</summary>
     public const string DirectParam = "__direct";
 
     /// <summary>The index of <see cref="DirectParam"/> among a dispatch method's parameters (<c>this</c> not counted): every dispatch method is declared
     /// <c>(int __startPc, int __exitPc, bool __direct = false, …)</c>, the order <c>DispatchEmitter</c> and <c>OoEmitter</c> write and the tree's parameter place names.</summary>
     public const int DirectParamIndex = 2;
-
-    /// <summary>The direct return value, as emitted C#.</summary>
-    private const string Returned = $"{RuntimeApi.Access.ElementReturnReturned}";
-
-    /// <summary>The source element's return signal: <c>MethodReturn</c> in a method (§2023:14.9.18.4 GR4), <c>ProgramReturn</c>
-    /// in a program or a function (GR2, GR3, GR5).</summary>
-    public static string ReturnSignal(bool inMethod) => inMethod ? "MethodReturn" : "ProgramReturn";
-
-    /// <summary>Render the return of the element being emitted to its activator, from a statement of a dispatch frame: the
-    /// direct return when the frame's <see cref="DirectParam"/> says every frame above it tests for it, the thrown
-    /// <see cref="ReturnSignal"/> otherwise. The ONE spelling of that return, as text for the dispatcher's implicit GOBACK, a method's GOBACK and
-    /// the termination statements a converted family refuses, and as nodes in <see cref="ReturnToActivatorNodes"/> beside it. An operand-evaluation step may run inside a lambda, where no <c>return</c> leaves
-    /// the frame, so it always throws (the rule <see cref="TransferJump"/> states for its <c>goto</c>).</summary>
-    public string ReturnToActivator(bool inMethod) =>
-        InOperandEvaluation
-            ? $"throw new {ReturnSignal(inMethod)}();"
-            : $"if ({DirectParam}) return {Returned}; throw new {ReturnSignal(inMethod)}();";
 
     /// <summary>⛔ THE SAME RETURN AS EMIT-TREE NODES (a method's too): <c>if (__direct) return ElementReturn.Returned;</c> then <c>throw new ProgramReturn()</c>
     /// (<c>MethodReturn</c> in a method, <paramref name="inMethod"/>), and the throw alone inside an operand-evaluation step. <see cref="DirectParam"/> is the dispatch method's parameter, which the program shell's text declares, so the
@@ -146,11 +96,11 @@ internal sealed class DispatchState
         if (InOperandEvaluation) return [signal];
         var direct = b.Load(b.ParamAt(DirectParamIndex, DirectParam, new PrimitiveType(Primitive.Boolean)));
         var returned = b.Commented(b.Return(b.Constant(new PrimitiveType(Primitive.Int32), ElementReturn.Returned)),
-            $"{Returned}: every frame above returns it in turn (kb/Work PB6140)");
+            "ElementReturn.Returned: every frame above returns it in turn (kb/Work PB6140)");
         return [b.If(direct, b.Block(returned)), signal];
     }
 
-    /// <summary>Render the invocation of ONE selected declarative's use procedure — the single place a
+    /// <summary>The invocation of ONE selected declarative's use procedure — the single place a
     /// <see cref="BoundDeclarative"/> becomes a <c>__RunUse(id, start, end)</c> expression, for every selection
     /// path there is (<c>__IoCheck</c>, <c>__IoCheckEc</c>, <c>__EcDispatch</c>, <c>__EcObjDispatch</c>,
     /// <c>__RunGlobalUse</c> and the report engine's BEFORE REPORTING hook). The pair handed to
@@ -170,26 +120,40 @@ internal sealed class DispatchState
     /// pc precisely so the bounded dispatch has a range to run — because the selector must still STOP at it
     /// (§2023:14.9.49.4 GR3: "The first declarative that satisfies the selection criteria is executed and no other
     /// declaratives are executed"), which is not the same thing as emitting nothing the way
-    /// <see cref="DispatchCall"/>'s callers must. If that invariant is ever relaxed, the selector arms — not this
+    /// <see cref="DispatchCallNodes"/>'s callers must. If that invariant is ever relaxed, the selector arms — not this
     /// renderer — are what must learn to say "selected, ran nothing".</para></summary>
-    public string RunUseCall(int id, PcRange range) =>
-        $"__RunUse({id}, {NonEmpty(id, range).Start}, {range.End})";
-
-    /// <summary>The same call as a node: <c>this.__RunUse(id, start, end)</c> of the program class <paramref name="self"/>, whose <c>__RunUse</c> returns the
-    /// declarative's resume action under the EC model (<paramref name="returnsAction"/>) and nothing otherwise (DispatchEmitter.EmitUseMachinery declares it).</summary>
-    public EmitExpr RunUseNode(EmitBuilder b, ModuleType self, int id, PcRange range, bool returnsAction)
+    public EmitExpr RunUseNode(EmitBuilder b, ModuleType unitClass, int id, PcRange range, bool returnsAction)
     {
         var @int = new PrimitiveType(Primitive.Int32);
-        var method = new MethodRef(self, "__RunUse", [@int, @int, @int], returnsAction ? @int : new PrimitiveType(Primitive.Void), false, 0);
-        return b.Call(method, b.Load(b.ThisAt(self)), b.Constant(@int, id), b.Constant(@int, NonEmpty(id, range).Start), b.Constant(@int, range.End));
+        return UseMachineryCall(b, unitClass, "__RunUse", [@int, @int, @int], returnsAction ? @int : new PrimitiveType(Primitive.Void),
+            b.Constant(@int, id), b.Constant(@int, NonEmpty(id, range).Start), b.Constant(@int, range.End));
     }
 
-    /// <summary>The same call of an OO method's local function <c>__RunUse</c> (<paramref name="runUse"/>; kb/Work PB6907), which DispatchEmitter.UseMachinery declares.</summary>
-    public EmitExpr RunUseNode(EmitBuilder b, LocalFunction runUse, int id, PcRange range)
+    /// <summary>The local functions of the USE machinery of the object-oriented method being emitted (<see cref="EnterMethodUse"/>), or null outside one.</summary>
+    public MethodUseFunctions? MethodUse { get; private set; }
+
+    /// <summary>Emit an object-oriented method's body with its USE machinery's local functions <paramref name="functions"/> in force; the scope's disposal ends it.</summary>
+    public IDisposable EnterMethodUse(MethodUseFunctions functions)
     {
-        var @int = new PrimitiveType(Primitive.Int32);
-        return b.CallLocal(runUse, b.Constant(@int, id), b.Constant(@int, NonEmpty(id, range).Start), b.Constant(@int, range.End));
+        if (MethodUse is not null) throw new InvalidOperationException("internal: an object-oriented method's USE machinery is entered inside another method's");
+        MethodUse = functions;
+        return new MethodUseScope(this);
     }
+
+    private sealed class MethodUseScope(DispatchState state) : IDisposable
+    {
+        public void Dispose() => state.MethodUse = null;
+    }
+
+    /// <summary>⛔ THE CALL OF A MEMBER OF THE USE MACHINERY (the selectors <c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__RunF3</c> and <c>__EcObjDispatch</c>, the invoker
+    /// <c>__RunUse</c>, the input-output checks <c>__IoCheck</c> and <c>__IoCheckEc</c>): the local function of that name of the object-oriented method being emitted when it declares
+    /// one, else the member of the unit's class <paramref name="unitClass"/> (a program class, or the class half whose funnels serve the methods that select nothing of their own).
+    /// A method's own declaratives and Format-3 PERFORM make its selection its own (§2023:14.9.49.4 GR4 a): the source element containing the statement); the one answer every
+    /// caller reads, so no raise site, selector or input-output statement spells the choice.</summary>
+    public EmitExpr UseMachineryCall(EmitBuilder b, ModuleType unitClass, string name, ImmutableArray<EmitType> parameters, EmitType returns, params ImmutableArray<EmitExpr> args) =>
+        MethodUse?.Find(name) is { } function
+            ? b.CallLocal(function, args)
+            : b.Call(new MethodRef(unitClass, name, parameters, returns, false, 0), b.Load(b.ThisAt(unitClass)), args);
 
     private static PcRange NonEmpty(int id, PcRange range) =>
         range.IsEmpty
@@ -218,101 +182,195 @@ internal sealed class DispatchState
     public string TransferLabel { get; private set; } = "__xfer";
 
     /// <summary>Whether the dispatch method currently being emitted rendered at least one
-    /// <see cref="TransferOut(string,string)"/> — the label is planted only then, so a program with no transfers
+    /// transfer (<see cref="MarkTransfer"/>) — the label is planted only then, so a program with no transfers
     /// emits no unreferenced label (and its generated source is unchanged).</summary>
     public bool TransferUsed { get; private set; }
 
-    /// <summary>Open a transfer scope for one dispatch method, returning the previous scope for
-    /// <see cref="EndTransferScope"/> (the save/restore idiom of <see cref="SetF3Region"/>).</summary>
-    public (string Label, bool Used) BeginTransferScope(string label)
+    /// <summary>A label of a dispatch method that is declared where a statement first names it, or where the dispatcher plants it, whichever comes first: a label no statement jumps to
+    /// is declared where it stands, so a unit whose statements never name it builds the tree it built before the labels were nodes.</summary>
+    internal sealed class PendingLabel(EmitBuilder builder, string name)
     {
-        var saved = (TransferLabel, TransferUsed);
+        private LabelRef? _label;
+
+        /// <summary>The label, declared on first use.</summary>
+        public LabelRef Ref => _label ??= builder.NewLabel(name);
+    }
+
+    /// <summary>What <see cref="BeginTransferScope"/> saves: the scope of the dispatch method being left, restored by <see cref="EndTransferScope"/>.</summary>
+    internal readonly record struct TransferScope(string Label, bool Used, DispatchFrame? Frame);
+
+    /// <summary>⛔ THE NODES A DISPATCH METHOD'S STATEMENTS NAME (kb/Work PB6838 package 2-7): the builder that made the method's body, its two locals
+    /// <c>__pc</c> and <c>__atExit</c>, and the labels the paragraph bodies jump to (<see cref="TransferTarget"/>, the sentence ends, the PERFORMs'). A statement that is
+    /// nodes states a transfer as stores to those locals and a <see cref="Goto"/> of those labels, so the dispatcher, which declares them, and the statement agree on one
+    /// declaration instead of a spelling.</summary>
+    internal sealed class DispatchFrame(EmitBuilder builder, Local pc, Local atExit, PendingLabel transferTarget, LocalFunction? function)
+    {
+        /// <summary>The local function <c>__MDispatch</c> an OO method's dispatch body is, which a bounded dispatch of its own range calls; null for a program's instance <c>__Dispatch</c>.</summary>
+        public LocalFunction? Function { get; } = function;
+        public EmitBuilder Builder { get; } = builder;
+        public Local Pc { get; } = pc;
+        public Local AtExit { get; } = atExit;
+        public LabelRef TransferTarget => transferTarget.Ref;
+        public Dictionary<string, LabelRef> Labels { get; } = new(StringComparer.Ordinal);
+    }
+
+    private DispatchFrame? _frame;
+
+    /// <summary>The frame of the dispatch method being emitted: a statement is emitted inside one.</summary>
+    internal DispatchFrame Frame => _frame ?? throw new InvalidOperationException("internal: a control-flow statement was emitted outside every dispatch method");
+
+    /// <summary>The builder of the dispatch method being emitted.</summary>
+    public EmitBuilder Builder => Frame.Builder;
+
+    /// <summary>The label named <paramref name="name"/> in the dispatch method being emitted, made on first use: the planter and the jumps of a PERFORM's
+    /// <c>__pexit</c> and <c>__pcont</c>, a Format-3 PERFORM's <c>__f3fin</c> and <c>__f3end</c> and a SEARCH's labels share one declaration by name.</summary>
+    public LabelRef LabelNamed(string name)
+    {
+        var frame = Frame;
+        if (!frame.Labels.TryGetValue(name, out var label)) frame.Labels[name] = label = frame.Builder.NewLabel(name);
+        return label;
+    }
+
+    /// <summary>The label the paragraph body of the sentence being emitted jumps to for NEXT SENTENCE (null in the last sentence). Written per sentence by the paragraph-body emission.</summary>
+    public PendingLabel? SentenceEnd { get; set; }
+
+    /// <summary>Open a transfer scope for one dispatch method, returning the previous scope for
+    /// <see cref="EndTransferScope"/> (the save/restore idiom of <see cref="SetF3Region"/>). <paramref name="pc"/> and
+    /// <paramref name="atExit"/> are the method's locals <c>__pc</c> and <c>__atExit</c>, <paramref name="builder"/> the builder of its body and <paramref name="function"/> the local function it is
+    /// the body of, for an OO method.</summary>
+    internal TransferScope BeginTransferScope(string label, EmitBuilder builder, Local pc, Local atExit, LocalFunction? function)
+    {
+        var saved = new TransferScope(TransferLabel, TransferUsed, _frame);
         TransferLabel = label;
         TransferUsed = false;
+        _frame = new DispatchFrame(builder, pc, atExit, new PendingLabel(builder, label), function);
         return saved;
     }
 
-    /// <summary>Close a transfer scope opened by <see cref="BeginTransferScope"/>.</summary>
-    public void EndTransferScope((string Label, bool Used) saved) => (TransferLabel, TransferUsed) = saved;
+    /// <summary>Close a scope opened by <see cref="BeginTransferScope"/>.</summary>
+    internal void EndTransferScope(TransferScope saved) => (TransferLabel, TransferUsed, _frame) = (saved.Label, saved.Used, saved.Frame);
 
-    /// <summary>Render "leave the current paragraph body and re-dispatch at <paramref name="pcExpr"/>" — the
-    /// single place a transfer of control out of a paragraph becomes C# (GO TO and its alterable/DEPENDING forms,
-    /// EXIT PARAGRAPH §2023:14.9.14.4 GR6, EXIT SECTION GR7, NEXT SENTENCE in a last sentence §2023:14.9.19.4 GR4/GR6, and
-    /// every RESUME AT landing §2023:14.9.33.4 GR3). <paramref name="comment"/> is appended as a trailing <c>//</c>
-    /// note. Marks <see cref="TransferUsed"/> so the dispatch emission plants the label.</summary>
-    public string TransferOut(string pcExpr, string comment = "") => $"__pc = {pcExpr}; {TransferJump()}{comment}";
-
-    /// <summary>The JUMP half of <see cref="TransferOut(string,string)"/>, for the one statement that must run
-    /// something between setting <c>__pc</c> and leaving: EXIT SECTION fires the section's own return mechanism
-    /// first (§2023:14.9.14.4 GR7 "preceding any return mechanisms for that section").</summary>
-    public string TransferJump()
+    /// <summary>The program class's <c>__Dispatch</c> by its declared signature: <c>(int __startPc, int __exitPc, bool __direct = false[, bool __lastUsed = false])</c>, the last
+    /// parameter present when an independent segment's state is kept (<see cref="SegmentEntry"/>).</summary>
+    public MethodRef DispatchMethodRef(ModuleType self)
     {
-        // ⛔ AN OPERAND-EVALUATION STEP NEVER LEAVES BY `goto`: it may be running inside a
-        // per-evaluation window's lambda, where C# forbids the jump (CS0159 — the backend rejected legal COBOL),
-        // and hoisted before its statement the jump would be right only by accident. Its only transfer is the
-        // RESUME landing, which ResumeTransfer already unwinds; anything else reaching here is an emitter bug,
-        // reported as one rather than as a C# compile error against a generated path.
+        var @int = new PrimitiveType(Primitive.Int32);
+        var @bool = new PrimitiveType(Primitive.Boolean);
+        ImmutableArray<EmitType> parameters = SegmentEntry ? [@int, @int, @bool, @bool] : [@int, @int, @bool];
+        ImmutableArray<ParameterDefault> defaults = SegmentEntry
+            ? [new(DirectParamIndex, DirectParam, false), new(3, "__lastUsed", false)]
+            : [new(DirectParamIndex, DirectParam, false)];
+        return new MethodRef(self, "__Dispatch", parameters, @int, false, 0, MethodRole.Ordinary, defaults, false);
+    }
+
+    /// <summary>⛔ The ONE bounded dispatch for a resolved procedure range (out-of-line PERFORM, SORT/MERGE INPUT/OUTPUT PROCEDURE; an EMPTY range, a zero-paragraph
+    /// section, has no first statement to transfer to and is refused, §2023:14.9.28.4 GR4/GR5): the bounded dispatch that runs <paramref name="range"/> from a statement of the dispatch method being emitted, as nodes
+    /// — <c>if (__Dispatch(start, end, __direct[, flag]) == ElementReturn.Returned) return ElementReturn.Returned;</c> and, with <paramref name="lastUsed"/>, <c>flag = true;</c> —
+    /// the caller's open family stamping them. An empty range is refused as it is there.</summary>
+    public ImmutableArray<EmitStmt> DispatchCallNodes(ElementEmissionScope element, ModuleType? self, PcRange range, string comment = "", Local? lastUsed = null)
+    {
+        if (range.IsEmpty)
+            throw new InvalidOperationException(
+                $"internal: {element.DispatchName}{range} requested for an EMPTY procedure range — an empty specified "
+                + $"set of statements has no first statement to transfer to (ISO §2023:14.9.28.4 GR4/GR5)");
+        var b = Builder;
+        var @int = new PrimitiveType(Primitive.Int32);
+        var @bool = new PrimitiveType(Primitive.Boolean);
+        var args = ImmutableArray.CreateBuilder<EmitExpr>();
+        args.AddRange(b.Constant(@int, range.Start), b.Constant(@int, range.End), b.Load(b.ParamAt(DirectParamIndex, DirectParam, @bool)));
+        if (lastUsed is not null) args.Add(b.Load(b.LocalAt(lastUsed)));
+        else if (SegmentEntry && Frame.Function is null) args.Add(b.Constant(@bool, false));
+        EmitExpr call = Frame.Function is { } function
+            ? b.CallLocal(function, args.ToImmutable())
+            : self is null
+                ? throw new InvalidOperationException("internal: a program's bounded dispatch stands in a program class")
+                : b.Call(DispatchMethodRef(self), b.Load(b.ThisAt(self)), args.ToImmutable());
+        EmitStmt test = b.If(b.Binary(BinaryOp.Equal, call, b.Constant(@int, ElementReturn.Returned)), b.Block(b.Return(b.Constant(@int, ElementReturn.Returned))));
+        var list = ImmutableArray.CreateBuilder<EmitStmt>();
+        list.Add(comment.Length > 0 ? b.Commented(test, comment.TrimStart(' ', '/')) : test);
+        if (lastUsed is not null) list.Add(b.Do(b.Store(b.LocalAt(lastUsed), b.Constant(@bool, true))));
+        return list.ToImmutable();
+    }
+
+    /// <summary><see cref="ResumeLandingNode"/> outside an operand-evaluation step: a RESUME landing of <paramref name="result"/> — when it is a transfer
+    /// (<c>DispatchResult.IsTransfer</c>), the <paramref name="owed"/> after-statement debugging sections, then the explicit transfer to that pc (§2023:14.9.33.4 GR3).</summary>
+    public EmitStmt ResumeTransferNode(EmitExpr result, ImmutableArray<EmitStmt> owed)
+    {
+        if (InOperandEvaluation) throw new InvalidOperationException("internal: a RESUME landing of an operand-evaluation step unwinds, and a statement's landing is never emitted inside one");
+        var b = Builder;
+        var isTransfer = b.Call(RuntimeRefs.DispatchResult.IsTransfer, null, result);
+        return b.If(isTransfer, b.Block([.. owed, .. ExplicitTransferOutNodes(result)]));
+    }
+
+    // ── The same transfers as emit-tree nodes (kb/Work PB6838 package 2-7) ─────────────────────────────
+
+    /// <summary><c>__pc = <paramref name="pc"/>;</c>, the store the transfers share. The caller's open family stamps it.</summary>
+    public EmitStmt SetPcNode(EmitExpr pc)
+    {
+        var b = Builder;
+        return b.Do(b.Store(b.LocalAt(Frame.Pc), pc));
+    }
+
+    /// <summary><c>__pc = <paramref name="pc"/>;</c> of a compile-time pc.</summary>
+    public EmitStmt SetPcNode(int pc) => SetPcNode(Builder.Constant(new PrimitiveType(Primitive.Int32), pc));
+
+    /// <summary>The jump half of a transfer, as a node: <c>goto __xfer;</c>. The twin of <see cref="TransferJump"/>, which it keeps in step (the same refusal inside an
+    /// operand-evaluation step, the same <see cref="TransferUsed"/> mark).</summary>
+    public EmitStmt TransferJumpNode()
+    {
+        MarkTransfer();
+        return Builder.Goto(Frame.TransferTarget);
+    }
+
+    /// <summary>Mark a transfer out of the paragraph body (<see cref="TransferUsed"/>), refused inside an operand-evaluation step.</summary>
+    internal void MarkTransfer()
+    {
+        // ⛔ AN OPERAND-EVALUATION STEP NEVER LEAVES BY `goto`: it may be running inside a per-evaluation window's lambda, where C# forbids the jump (CS0159 — the backend
+        // rejected legal COBOL), and hoisted before its statement the jump would be right only by accident. Its only transfer is the RESUME landing, which
+        // ResumeLandingNode unwinds; anything else reaching here is an emitter bug, reported as one rather than as a C# compile error against a generated path.
         if (InOperandEvaluation)
             throw new InvalidOperationException(
                 "internal: a statement-level transfer was requested while emitting an operand-evaluation step "
                 + "(BoundStatement.OperandEvaluation) — only the RESUME landing may leave one, and it unwinds");
         TransferUsed = true;
-        return $"goto {TransferLabel};";
     }
 
-    /// <summary>The <see cref="TransferOut(string,string)"/> of a compile-time pc.</summary>
-    public string TransferOut(int pc, string comment = "") => TransferOut(pc.ToString(), comment);
+    /// <summary>"Leave the current paragraph body and re-dispatch at <paramref name="pc"/>": <c>__pc = pc; goto __xfer;</c>, the single place a transfer of control out of a
+    /// paragraph is stated (GO TO and its alterable/DEPENDING forms, EXIT PARAGRAPH §2023:14.9.14.4 GR6, EXIT SECTION GR7, NEXT SENTENCE in a last sentence §2023:14.9.19.4 GR4
+    /// and GR6, every RESUME AT landing §2023:14.9.33.4 GR3), marking <see cref="TransferUsed"/> so the dispatch emission plants the label.</summary>
+    public ImmutableArray<EmitStmt> TransferOutNodes(EmitExpr pc) => [SetPcNode(pc), TransferJumpNode()];
 
-    /// <summary>⛔ AN EXPLICIT TRANSFER — GO TO (and its alterable / DEPENDING forms) or a RESUME AT landing — is NOT a
-    /// paragraph falling off its end. The dispatcher's return test
-    /// (<c>__atExit &amp;&amp; __pc == __exitPc + 1</c>) is the §2023:14.6.3 GR1 implied return "from the last statement in
-    /// the procedure", so it must fire only for control that LEAVES the exit paragraph by completing it: fall-through,
-    /// EXIT PARAGRAPH (§2023:14.9.14.4 GR6), EXIT SECTION (GR7), NEXT SENTENCE in a last sentence — all
-    /// <see cref="TransferOut(string,string)"/>. A GO TO whose target is the paragraph that physically follows the
-    /// exit paragraph is an explicit transfer out of the range (§2023:14.9.28.4 GR5: the return mechanism sits after the
-    /// last statement, which never executes), so this clears <c>__atExit</c> before the jump and the test cannot mistake
-    /// the target for fall-through.</summary>
-    public string ExplicitTransferOut(string pcExpr, string comment = "") => $"__pc = {pcExpr}; {ExplicitTransferJump()}{comment}";
+    /// <summary>The twin of <see cref="ExplicitTransferJump"/>: <c>__atExit = false; goto __xfer;</c>.</summary>
+    public ImmutableArray<EmitStmt> ExplicitTransferJumpNodes()
+    {
+        var b = Builder;
+        return [b.Do(b.Store(b.LocalAt(Frame.AtExit), b.Constant(new PrimitiveType(Primitive.Boolean), false))), TransferJumpNode()];
+    }
 
-    /// <summary>The JUMP half of <see cref="ExplicitTransferOut(string,string)"/>, for the explicit transfer whose
-    /// <c>__pc</c> an earlier selector already set (GO TO … DEPENDING ON sets it inside its own selector
-    /// <c>switch</c>, §2023:14.9.17.4 GR2): it clears <c>__atExit</c> and then takes <see cref="TransferJump"/>. Every
-    /// explicit transfer — format 1, ALTERed, DEPENDING, RESUME AT — leaves through here, so the one flag-clear
-    /// cannot be forgotten by one arm (an arm that used the bare jump would let a selected target
-    /// physically after the PERFORM's exit paragraph be mistaken for the exit paragraph completing).</summary>
-    public string ExplicitTransferJump() => $"__atExit = false; {TransferJump()}";
+    /// <summary>⛔ AN EXPLICIT TRANSFER (GO TO, its alterable and DEPENDING forms, a RESUME AT landing) is not a paragraph falling off its end: <c>__pc = pc; __atExit = false;
+    /// goto __xfer;</c>. The dispatcher's return test (<c>__atExit &amp;&amp; __pc == __exitPc + 1</c>) is the §2023:14.6.3 GR1 implied return "from the last statement in the
+    /// procedure", so it fires only for control that leaves the exit paragraph by completing it; a GO TO whose target physically follows the exit paragraph is an explicit
+    /// transfer out of the range (§2023:14.9.28.4 GR5), so this clears <c>__atExit</c> before the jump.</summary>
+    public ImmutableArray<EmitStmt> ExplicitTransferOutNodes(EmitExpr pc) => [SetPcNode(pc), .. ExplicitTransferJumpNodes()];
 
-    /// <summary>The <see cref="ExplicitTransferOut(string,string)"/> of a compile-time pc.</summary>
-    public string ExplicitTransferOut(int pc, string comment = "") => ExplicitTransferOut(pc.ToString(), comment);
+    /// <summary>The after-statement debugging sections the statements being emitted owe when control leaves them (<c>DebugTriggerEmitter.OwedStatements</c>), wired by
+    /// <c>UnitEmitters</c>; none when no debug target exists. The dispatch state owns every transfer's spelling, the debug emitter owns what the statements owe, and this is the one
+    /// edge between them.</summary>
+    public Func<ImmutableArray<EmitStmt>>? OwedBeforeTransferNodesOf { get; set; }
 
-    /// <summary>Render the RESUME landing of one dispatch result: a USE declarative / Format-3 handler that
-    /// completed with RESUME AT procedure-name returns that paragraph's pc, and the raise site transfers there
-    /// (ISO §2023:14.9.33.4 GR3); a negative result is "no transfer" (normal completion, RESUME NEXT STATEMENT, or no
-    /// qualifying declarative) and falls through. Written ONCE here because every raise site there is — I/O,
-    /// CALL, pointer, SEARCH, RAISE, size-error, CONTINUE AFTER — lands the same way, and each site that spelled
-    /// it itself spelled the transfer as a capturable <c>break</c>.</summary>
-    /// <para>⛔ INSIDE AN OPERAND-EVALUATION STEP (<see cref="InOperandEvaluation"/>) THE SAME CALL UNWINDS:
-    /// see <see cref="OperandEvaluationResume"/>. Every raise site of such a step — a
-    /// function activation's propagation pickup, a §2023:15.4 subscript temporary store's size-error selection, any
-    /// raise a sending-value temp's MOVE makes — lands through this one method, so none of them decides the landing
-    /// itself and a new raise site inherits the right one.</para>
-    /// <para>⛔ THE LANDING RUNS THE AFTER-STATEMENT DEBUGGING SECTIONS the statements around the raise site owe, before it leaves them
-    /// (<see cref="OwedBeforeTransfer"/>; X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c): a RESUME AT
-    /// procedure-name is a GO TO (§2023:14.9.33.4 GR3), so control never reaches the code after the statements it abandons, exactly as for a
-    /// nested GO TO (docs/CONTROL_FLOW_DESIGN.md D20). RESUME NEXT STATEMENT continues after the lowest statement, which reaches its enclosing
-    /// statements' ordinary fires, so it owes none here.</para>
-    public string ResumeTransfer(string resultVar, string comment = "   // RESUME AT procedure-name (§2023:14.9.33.4 GR3)")
-        => InOperandEvaluation
-            ? OperandEvaluationResume(resultVar)
-            : $"if ({RuntimeApi.Access.DispatchResultIsTransfer}({resultVar})) {{ {OwedBeforeTransferText()}{ExplicitTransferOut(resultVar)} }}{comment}";
+    /// <summary>The statements that run the owed sections, as nodes.</summary>
+    public ImmutableArray<EmitStmt> OwedBeforeTransferNodes() => OwedBeforeTransferNodesOf?.Invoke() ?? [];
 
-    /// <summary>The C# that runs the after-statement debugging sections the statements being emitted owe when control leaves them
-    /// (<c>DebugTriggerEmitter.OwedBeforeTransferText</c>), wired by <c>UnitEmitters</c>; null when no debug target exists. The dispatch state
-    /// owns every transfer's spelling, the debug emitter owns what the statements owe, and this is the one edge between them.</summary>
-    public Func<string>? OwedBeforeTransfer { get; set; }
-
-    /// <summary>The statements that run the owed sections, each followed by a space, or "" when none is owed.</summary>
-    public string OwedBeforeTransferText() => OwedBeforeTransfer?.Invoke() is { Length: > 0 } text ? text + " " : "";
+    /// <summary>⛔ THE ONE RESUME LANDING, over a result expression: inside an operand-evaluation step the landing unwinds
+    /// (<c>if (DispatchResult.SuppressesFatal(result)) throw new RaiseResumeSignal(result);</c>, §2023:14.9.33.4 GR2a.2), else it is
+    /// <see cref="ResumeTransferNode"/> with the after-statement debugging sections the statements around the raise site owe.</summary>
+    public EmitStmt ResumeLandingNode(EmitExpr result)
+    {
+        var b = Builder;
+        if (!InOperandEvaluation) return ResumeTransferNode(result, OwedBeforeTransferNodes());
+        // RESUME leaves the statement the activation was specified in (§2023:14.9.33.4 GR2a.2)
+        return b.If(b.Call(RuntimeRefs.DispatchResult.SuppressesFatal, null, result), b.Block(b.Throw(b.New(RuntimeRefs.RaiseResumeSignal.New, result))));
+    }
 
     /// <summary>True while the statement emitter is emitting an operand-evaluation step
     /// (<see cref="Binding.Bound.BoundStatement.OperandEvaluation"/>) — opened by
@@ -332,25 +390,6 @@ internal sealed class DispatchState
     /// <summary>Close a scope opened by <see cref="EnterOperandEvaluation"/>.</summary>
     public void ExitOperandEvaluation(bool saved) => InOperandEvaluation = saved;
 
-    /// <summary>The RESUME landing of a dispatch result selected for a condition an OPERAND-EVALUATION step raised
-    /// or propagated (<see cref="Binding.Bound.BoundStatement.OperandEvaluation"/> — a function reference, an inline
-    /// method invocation, an object-property accessor, a §2023:15.4 subscript temporary store).
-    /// ISO §2023:14.9.33.4 GR2a.2: "for an inline invocation or a function invocation, it [the applicable statement]
-    /// is the statement in which the inline invocation or function invocation was specified", and GR2 a) 1. makes
-    /// the statement a store was evaluated for "the one in which the exception condition was raised" — so RESUME
-    /// AT NEXT STATEMENT leaves THAT statement, and GR3's RESUME AT procedure-name leaves it too. Neither can be
-    /// written here: the step may be running
-    /// inside a C# expression (a per-evaluation window's immediately-invoked lambda), where no <c>goto</c> can
-    /// leave, and even a hoisted one sits BEFORE the statement, so <see cref="ResumeTransfer"/>'s fall-through
-    /// would re-enter the very statement GR2 says to abandon. Both actions therefore unwind as
-    /// <c>RaiseResumeSignal</c> to the carrying statement's <c>BoundActivationSite</c>, which lands them with
-    /// <see cref="ResumeTransfer"/>. A declarative that completed normally (Normal) or no qualifying declarative (NoHandler)
-    /// leaves the activation's result in place and the statement continues (§2023:14.9.18.4 GR1b) "execution continues
-    /// … as specified in the rules for the activating statement after the result … is returned").</summary>
-    private static string OperandEvaluationResume(string resultVar) =>
-        $"if ({RuntimeApi.Access.DispatchResultSuppressesFatal}({resultVar})) throw new RaiseResumeSignal({resultVar});"
-        + "   // RESUME leaves the statement the activation was specified in (§2023:14.9.33.4 GR2a.2)";
-
     /// <summary>The reports whose GENERATE / TERMINATE statements in the unit being emitted pass a USE BEFORE
     /// REPORTING selector (ISO §2023:14.9.49.4 GR4 / GR8) — the reports the unit emitted a selector
     /// member for. Written per unit by <c>ReportWriterEmitter.EmitBeforeReportingSelectors</c> before any statement
@@ -364,24 +403,9 @@ internal sealed class DispatchState
     /// (<see cref="AlterSwitchEmitter.EmitSegmentState"/>).</summary>
     public bool SegmentEntry { get; set; }
 
-    /// <summary>Emit a DEBUG-CONTENTS cause + DEBUG-LINE assignment at a transfer of control, but ONLY when the
-    /// debug facility is active (else nothing — the zero-scaffolding gate). <paramref name="cause"/> is a
-    /// <c>DebugCause</c> enumerand name (the emitted file has <c>using WiseOwl.Cobol.Runtime;</c>);
-    /// <paramref name="causingLine"/> is the source line of the CAUSING (transferring) statement — the X3.23-1985
-    /// DEBUG-LINE (VCR 7.17). A non-positive line is omitted (e.g. START PROGRAM, whose DEBUG-LINE is the subject's
-    /// own first statement, applied in __RunDebug).</summary>
-    public void EmitDebugCause(ElementEmissionScope element, CodeWriter w, string cause, int causingLine = 0, PcRange? performed = null)
-    {
-        if (!element.DebugActive) return;
-        // §1985:XV.3.2.4 GR1: "Automatic execution of a debugging section is not caused by a statement appearing in a debugging section." The
-        // causing statement's place is known here, so the transfer says whether a debugging section wrote it (START PROGRAM is no statement's): the one fact
-        // __RunDebug reads, in place of a run-time flag that suppressed every trigger while any debugging section ran.
-        w.Line(DebugCauseAssignments(element, cause, causingLine, performed));
-    }
-
     /// <summary>⛔ THE SAME ASSIGNMENTS AS EMIT-TREE NODES (the dispatcher's own transfers: a paragraph's fall-through and the first activation's START PROGRAM): the
     /// fields of the program class <paramref name="self"/> that the dispatcher declares (<see cref="DebugCauseField"/> and its siblings), in the order the text writes them. None
-    /// when the debug facility is not active, as <see cref="EmitDebugCause"/> writes none.</summary>
+    /// when the debug facility is not active.</summary>
     public ImmutableArray<EmitStmt> DebugCauseNodes(ElementEmissionScope element, EmitBuilder b, ModuleType? self, string cause, int causingLine = 0, PcRange? performed = null)
     {
         if (!element.DebugActive) return [];
@@ -395,6 +419,19 @@ internal sealed class DispatchState
         set.Add(Set(DebugFromField, number, DebugEntryFrom(element, cause, performed)));
         set.Add(Set(DebugInSectionField, new PrimitiveType(Primitive.Boolean), cause != "StartProgram" && InDebugSection(element)));
         return set.ToImmutable();
+    }
+
+    /// <summary>The program class's field that says the statement last begun lies in a debugging section (recorded with <see cref="DebugLineField"/> where a debugging section monitors a USE procedure).</summary>
+    public const string DebugRaisedInSectionField = "__dbgRaisedInSection";
+
+    /// <summary>§1985:XV.3.2.4 GR21 a: the DEBUG-LINE of a USE procedure's debugging section is the statement that causes the procedure to run — <c>__dbgLine = line; __dbgRaisedInSection = …;</c>, the
+    /// two fields of the program class the dispatcher declares, as nodes.</summary>
+    public ImmutableArray<EmitStmt> DebugLineNodes(ElementEmissionScope element, EmitBuilder b, ModuleType? self, int line)
+    {
+        if (self is null) throw new InvalidOperationException("internal: a debug trigger's line is recorded in a program class, and this unit stands in none");
+        EmitStmt Set(string field, EmitType type, object value) =>
+            b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, field, type, false)), b.Constant(type, value)));
+        return [Set(DebugLineField, new PrimitiveType(Primitive.Int32), line), Set(DebugRaisedInSectionField, new PrimitiveType(Primitive.Boolean), InDebugSection(element))];
     }
 
     /// <summary>The program class's field of the next debug trigger's transfer cause (<c>DebugCause</c>), which the dispatcher declares.</summary>
@@ -411,17 +448,6 @@ internal sealed class DispatchState
 
     /// <summary>The program class's field that says the transfer was written in a debugging section (§1985:XV.3.2.4 GR1).</summary>
     public const string DebugInSectionField = "__dbgInSection";
-
-    /// <summary>The statements that record a transfer's cause for the next debug trigger: <see cref="EmitDebugCause"/>'s text, for a transfer written inside another construct's
-    /// own arm (GO TO ... DEPENDING's in-range case), where every transfer arm gives <c>__dbgInSection</c> its value with the cause.</summary>
-    public string DebugCauseAssignments(ElementEmissionScope element, string cause, int causingLine = 0, PcRange? performed = null)
-    {
-        string inSection = $"__dbgInSection = {(cause != "StartProgram" && InDebugSection(element) ? "true" : "false")};";
-        string from = $"__dbgFrom = {DebugEntryFrom(element, cause, performed)};";
-        return causingLine > 0
-            ? $"__dbgCause = DebugCause.{cause}; __dbgLine = {causingLine}; {from} {inSection}"
-            : $"__dbgCause = DebugCause.{cause}; {from} {inSection}";
-    }
 
     /// <summary>The pc a transfer's section-subject test reads (<c>__dbgFrom</c>): a section subject's debugging section runs "Immediately before each
     /// execution of the named procedure" (§1985:XV.3.2.4 GR3a), which is control reaching the section from outside it, so a transfer is "from" the
@@ -462,9 +488,9 @@ internal sealed class EcState
     public EcStatementInfo? Info { get; set; }
 
     /// <summary>True while the code being emitted runs with some statement's run-time checking state STANDING — a
-    /// guard's flags (inside an <c>EcEmitter.OpenGateFlags</c> scope) or its ambient statement context (inside
-    /// <c>EcEmitter.EmitChecked</c>'s <c>EnterStatement</c>, which the same <c>CheckingFlags</c> value carries) — and not yet re-based by an <c>EcEmitter.EnterCheckingBaseline</c> one. Read only by
-    /// <c>EnterCheckingBaseline</c>, so the all-off scope around other source statements is emitted exactly where a
+    /// guard's flags (inside an <c>EcEmitter.GateScope</c> scope) or its ambient statement context (inside
+    /// <c>EcEmitter.EmitChecked</c>'s <c>EnterStatement</c>, which the same <c>CheckingFlags</c> value carries) — and not yet re-based by an <c>EcEmitter.CheckingBaseline</c> one. Read only by
+    /// <c>CheckingBaseline</c>, so the all-off scope around other source statements is emitted exactly where a
     /// statement's checking state could leak into them, and a statement list no such statement encloses emits
     /// nothing.</summary>
     public bool FlagsStanding { get; set; }
@@ -507,18 +533,10 @@ internal sealed class EcState
     /// <summary>Pushed true (read <c>Over(false)</c>) while the report compose renders its CHECKED twin of one of its numeric renders:
     /// the compose is compiled once, outside every statement, and runs as part of whichever GENERATE or TERMINATE
     /// presents the line, so it is rendered both ways and selects at run time on the presenting statement's EC-SIZE
-    /// enablement (<c>ReportWriterEmitter.UnderPresentingChecking</c>, the one writer). Its receiver-less numeric renders
-    /// then pass that enablement, read at run time (<c>RuntimeApi.SizeChecksEnabled</c>), to the checked operators
+    /// enablement (<c>ReportSectionEmitter.UnderPresentingChecking</c>, the one writer). Its receiver-less numeric renders
+    /// then pass that enablement, read at run time, to the checked operators
     /// instead of a compile-time <see cref="SizeChecks"/>.</summary>
     public Scoped<bool> ComposeSizeChecking { get; } = new();
-
-    /// <summary>The conditions the arithmetic statement being emitted TAKES — set with
-    /// <see cref="SizeErrVar"/> by the two-phase wrapper (<c>ArithmeticEmitter.EmitArith</c>) and clear outside it.
-    /// <see cref="SizeChecks.All"/> for a statement with a SIZE ERROR phrase (§2023:14.7.5: the phrase enables checking of
-    /// every condition its operations meet); the <see cref="EnabledChecks"/> of a statement without one. A store takes the
-    /// CHECKED landing (leaving the receiver unchanged on a size error) only when <see cref="SizeChecks.Truncation"/> is
-    /// taken, and stores the low-order digits otherwise (DOC-A.1-70).</summary>
-    public SizeChecks SizeErrChecks { get; set; }
 
     /// <summary>True while the statement being emitted has EC-SIZE-TRUNCATION specifically enabled (ISO
     /// §2023:7.3.25's TURN directive; §2023:14.6.13.1.1 — "if checking for an exception condition is enabled", which is
@@ -528,31 +546,6 @@ internal sealed class EcState
     /// (<c>CallEmitter.LandedForFormal</c>) and the INVOKE lane (<c>OoEmitter</c>'s BY CONTENT arms). It lives HERE rather than in either emitter because those two lanes are one rule, and a
     /// per-emitter copy of the enablement test is how they would come to disagree.</summary>
     public bool SizeTruncationChecking => (EnabledChecks & SizeChecks.Truncation) != 0;
-
-    /// <summary>The current <c>__sizeErr</c> flag while emitting a checked arithmetic body (else null) —
-    /// statement-scoped scratch set/cleared by the ON SIZE ERROR two-phase wrapper and read by the checked
-    /// arithmetic stores (the EC↔arithmetic interlock).</summary>
-    public string? SizeErrVar { get; set; }
-
-    /// <summary>The <c>__sizeErr</c> flag for a store that takes the CHECKED LANDING: <see cref="SizeErrVar"/>
-    /// while the statement takes EC-SIZE-TRUNCATION (<see cref="SizeErrChecks"/>), else null - the store is then the
-    /// plain one, which keeps the result's low-order digits (§2023:14.6.13.1.3 GR8; docs/CONFORMANCE.md DOC-A.1-70). An enabled EC-SIZE name other than
-    /// truncation must not make the store a Try store: a truncation that is NOT enabled would leave the
-    /// receiver unchanged as if a SIZE ERROR phrase had run.</summary>
-    public string? SizeErrLandingVar => (SizeErrChecks & SizeChecks.Truncation) != 0 ? SizeErrVar : null;
-
-    /// <summary>The EC-SIZE names a NO-PHRASE arithmetic statement's size-error catches take, or null
-    /// for a statement with a SIZE ERROR phrase, whose catches take everything (§2023:14.7.5).</summary>
-    public IReadOnlyList<string>? SizeErrOnlyNames { get; set; }
-
-    /// <summary>The current EC-SIZE name local while emitting a checked arithmetic body (else null) — the
-    /// <c>&gt;&gt;TURN EC-SIZE</c> half of the interlock.</summary>
-    public string? SizeErrEcVar { get; set; }
-
-    /// <summary>The statement's outer size-error try while its header still waits for a line of code outside a receiver's own try
-    /// (<see cref="CodeWriter.DeferBlock"/>), else null: a receiver's guarded store suspends it, so a COBOL-85 statement whose
-    /// every evaluation sits inside its receivers' tries writes no outer one.</summary>
-    public CodeWriter.DeferredBlock? SizeErrOuterTry { get; set; }
 }
 
 /// <summary>How an element compiled under <c>&gt;&gt;PROPAGATE ON</c> performs the "as if a GOBACK statement with the

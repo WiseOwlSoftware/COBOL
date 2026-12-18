@@ -7,11 +7,11 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
-/// ⛔ THE NAME OF A RUNTIME ENUM'S MEMBER FOR THE C# TEXT (kb/Work PB6863). The tree holds a runtime enum constant as the integer its type's metadata gives (the IL printer needs
+/// ⛔ THE NAME OF A RUNTIME ENUM'S MEMBER FOR THE C# TEXT (kb/Work PB6863). The tree holds a runtime enum constant as the integer its type's metadata gives (the IL emitter needs
 /// nothing else, ECMA-335 II.22.9), and the C# spells it <c>CobolRounding.Truncation</c>. The name comes from the enum type itself, which is a type of the assembly the compiler is
 /// built against: this is a lookup of a type the compile already loaded, not of a member by name, and a value the type does not define is refused (the C# would be a cast, which no
 /// emitter wrote). A value of a <c>[Flags]</c> enum that is a union of its members (<c>LocaleCategorySet.Collate | LocaleCategorySet.Ctype</c>, kb/Work PB6874) is spelled as the
-/// members the union is of, in value order; the IL printer needs only the integer.
+/// members the union is of, in value order; the IL emitter needs only the integer.
 /// </summary>
 internal static class RuntimeEnumNames
 {

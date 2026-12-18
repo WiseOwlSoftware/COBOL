@@ -336,6 +336,16 @@ public sealed class CobolDynTable<T>
         return outp;
     }
 
+    /// <summary><see cref="CurrentOccurrencesAs{TOut}"/> with the state the mapping needs handed to it, so the emitted mapping is a static lambda that captures nothing (a record
+    /// struct's <c>AsVarImage</c> passes its <see cref="VarImageMode"/>).</summary>
+    [GeneratedCodeCallable]
+    public TOut[] CurrentOccurrencesAs<TState, TOut>(TState state, Func<T, TState, TOut> map)
+    {
+        var outp = new TOut[_count];
+        for (int i = 0; i < _count; i++) outp[i] = map(_store[i], state);
+        return outp;
+    }
+
     /// <summary>The element a statement creates at a 1-based occurrence number (§2023:8.5.1.9.3) as the carrier
     /// <paramref name="carrierOf"/> makes of it, when §2023:8.5.1.9.5 DEFINES that element (the table writes INITIALIZED, whose
     /// recipe is the seed <see cref="RefReceiving"/> grows with), else null: "Otherwise, the content of any unreferenced
@@ -349,6 +359,11 @@ public sealed class CobolDynTable<T>
     [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, CobolVarGroup> carrierOf) =>
         _initialized ? occurrence => carrierOf(_createdAt(occurrence)) : null;
+
+    /// <summary><see cref="CreatedAs(Func{T, CobolVarGroup})"/> with the state the carrier needs handed to it (a static lambda that captures nothing).</summary>
+    [GeneratedCodeCallable]
+    public Func<int, CobolVarGroup>? CreatedAs<TState>(TState state, Func<T, TState, CobolVarGroup> carrierOf) =>
+        _initialized ? occurrence => carrierOf(_createdAt(occurrence), state) : null;
 
     /// <summary><see cref="CreatedAs(Func{T, CobolVarGroup})"/> for a table of fixed-length elements, each rendered by
     /// <paramref name="imageOf"/> (the lambda <see cref="CurrentImage"/> concatenates) and carried as its image.</summary>

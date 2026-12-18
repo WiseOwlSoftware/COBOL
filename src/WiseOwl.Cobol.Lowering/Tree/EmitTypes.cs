@@ -72,7 +72,7 @@ public sealed record RuntimeType(TypeRef Type) : EmitType;
 public sealed record ModuleType(string QualifiedName) : EmitType;
 
 /// <summary>A reference type annotated as possibly null where it stands as a type argument (<c>CobolTable.Fill&lt;Account?&gt;</c>, the delegate of the lambda that returns it): metadata (<c>NullableAttribute</c>) the C# printer
-/// states and an IL printer drops, so it is the one place a type carries <see cref="Nullability"/>, a type argument having no declaration to hold it. It stands only as a type argument of a
+/// states and an IL emitter drops, so it is the one place a type carries <see cref="Nullability"/>, a type argument having no declaration to hold it. It stands only as a type argument of a
 /// <see cref="GenericInstance"/> or a <see cref="MethodInstance"/>, or as the element of an <see cref="ArrayType"/> (<c>CobolVarGroup[]?[]</c>, a published record's table of object references, kb/Work PB6912),
 /// and only over a reference type.</summary>
 public sealed record NullableType(EmitType Inner) : EmitType;
@@ -135,10 +135,15 @@ public abstract record MethodTarget : EmitValue
     public abstract MethodRef Definition { get; }
     /// <summary>The method's type arguments; empty for a method that is not generic.</summary>
     public abstract ImmutableArray<EmitType> TypeArguments { get; }
+
+    /// <summary>The method's identity, <c>Type.Name&lt;args&gt;(parameters)</c>. Sealed so no record below prints its members: <see cref="Definition"/> of a
+    /// <see cref="MethodRef"/> is the method itself, which a printout of every member would print without end.</summary>
+    public sealed override string ToString() =>
+        $"{Definition.DeclaringType}.{MethodName}{(TypeArguments.IsEmpty ? "" : "<" + string.Join(", ", TypeArguments) + ">")}({string.Join(", ", Definition.ParameterTypes)})";
 }
 
 /// <summary>What a method is to the language that names it: the C# printer prints a property accessor as the property (<c>x.Prop</c>, <c>x[i]</c>, <c>x.Prop = v</c>) and refuses
-/// an operator it has no arm for, rather than print a call C# cannot compile. The IL printers call every role alike.</summary>
+/// an operator it has no arm for, rather than print a call C# cannot compile. The IL emitters call every role alike.</summary>
 public enum MethodRole
 {
     /// <summary>An ordinary method.</summary>
@@ -182,7 +187,7 @@ public sealed record ParameterDefault(int Position, string Name, object? Value) 
 /// is held on its open definition (<c>DeclaringType</c> a <see cref="RuntimeType"/>, its parameters <see cref="GenericParameter"/>s); <see cref="On"/> applies it to
 /// the arguments of the receiver it is called on. <c>IsParams</c> states that the last parameter is a <c>params</c> parameter (<c>params ReadOnlySpan&lt;T&gt;</c>, <c>params T[]</c>): a call
 /// then passes that argument either as a value of the parameter's type or as an <see cref="ArrayInit"/> of its element type, the one expanded form (checker rule B3; the C# printer
-/// prints the elements as the argument list, and an IL printer builds the array and converts it to the parameter's type).</summary>
+/// prints the elements as the argument list, and an IL emitter builds the array and converts it to the parameter's type).</summary>
 public sealed record MethodRef(EmitType DeclaringType, string Name, ImmutableArray<EmitType> ParameterTypes, EmitType ReturnType, bool IsStatic, int GenericArity,
     MethodRole Role, ImmutableArray<ParameterDefault> Defaults, bool IsParams)
     : MethodTarget
@@ -248,41 +253,53 @@ public sealed record LocalFunction(int Id, string Name, EmitType Return) : EmitV
 /// <summary>A label of a method body, by unique <paramref name="Id"/> within the unit.</summary>
 public sealed record LabelRef(int Id, string Name) : EmitValue;
 
-/// <summary>The one place a type is rendered as canonical text and two types compared: the dump's spelling, shared by the checker's findings.</summary>
+/// <summary>The parts of a type a canonical text states (<see cref="EmitTypeText.Format(EmitType, TypeTextParts)"/>): each comparison names the form it means.</summary>
+[Flags]
+public enum TypeTextParts
+{
+    /// <summary>The signature shape: no assembly and no nullable annotation, so a type the tree names and the one the runtime's metadata names compare equal (a reference
+    /// assembly and its implementation differ, and an annotation is metadata no signature holds): what an interface member, a delegate's <c>Invoke</c> and an overridable
+    /// member are matched by (rules D16, B4, B5).</summary>
+    Shape = 0,
+    /// <summary>A runtime type's assembly (<c>System.Runtime:System.Int128</c>).</summary>
+    Assembly = 1,
+    /// <summary>A reference type's nullable annotation (<c>string?</c>).</summary>
+    Annotations = 2,
+    /// <summary>Everything the tree states: the dump's spelling and the checker's findings.</summary>
+    Dump = Assembly | Annotations,
+}
+
+/// <summary>The one place a type is rendered as canonical text and two types compared: one formatter, whose <see cref="TypeTextParts"/> say which facts the text states.</summary>
 public static class EmitTypeText
 {
-    /// <summary>The canonical text of <paramref name="type"/>, such as <c>WiseOwl.Cobol.Runtime.CobolNum</c>, <c>int[]</c> or <c>ref long</c>.</summary>
-    public static string Format(EmitType type) => type.Accept(Formatter.Instance);
+    /// <summary>The canonical text of <paramref name="type"/> with the parts <paramref name="parts"/> states, such as <c>System.Runtime:WiseOwl.Cobol.Runtime.CobolNum</c>,
+    /// <c>int[]</c> or <c>ref long</c>; by default everything (<see cref="TypeTextParts.Dump"/>).</summary>
+    public static string Format(EmitType type, TypeTextParts parts = TypeTextParts.Dump) => type.Accept(Formatter.Of(parts));
 
     /// <summary>The exhaustive formatter: a type kind added to the tree fails to compile here until it has its text.</summary>
-    private sealed class Formatter : IEmitTypeVisitor<string>
+    private sealed class Formatter(TypeTextParts parts) : IEmitTypeVisitor<string>
     {
-        public static readonly Formatter Instance = new();
+        private static readonly Formatter[] s_byParts = [.. Enumerable.Range(0, 4).Select(p => new Formatter((TypeTextParts)p))];
+
+        public static Formatter Of(TypeTextParts parts) => s_byParts[(int)parts];
+
+        private string Text(EmitType type) => type.Accept(this);
 
         public string Visit(PrimitiveType n) => PrimitiveName(n.Kind);
-        public string Visit(RuntimeType n) => $"{n.Type.Assembly}:{(n.Type.Namespace.Length == 0 ? "" : n.Type.Namespace + ".")}{n.Type.Name}";
+        public string Visit(RuntimeType n) =>
+            (parts.HasFlag(TypeTextParts.Assembly) ? n.Type.Assembly + ":" : "") + (n.Type.Namespace.Length == 0 ? "" : n.Type.Namespace + ".") + n.Type.Name;
         public string Visit(ModuleType n) => "this:" + n.QualifiedName;
-        public string Visit(ArrayType n) => Format(n.Element) + "[]";
-        public string Visit(ByRefType n) => $"{n.Kind.ToString().ToLowerInvariant()} {Format(n.Element)}";
-        public string Visit(GenericInstance n) => $"{Format(n.Definition)}<{string.Join(", ", n.Args.Select(Format))}>";
+        public string Visit(ArrayType n) => Text(n.Element) + "[]";
+        public string Visit(ByRefType n) => $"{n.Kind.ToString().ToLowerInvariant()} {Text(n.Element)}";
+        public string Visit(GenericInstance n) => $"{Text(n.Definition)}<{string.Join(", ", n.Args.Select(Text))}>";
         public string Visit(GenericParameter n) => (n.Owner == GenericOwner.Type ? "!" : "!!") + n.Position;
-        public string Visit(NullableType n) => Format(n.Inner) + "?";
+        public string Visit(NullableType n) => Text(n.Inner) + (parts.HasFlag(TypeTextParts.Annotations) ? "?" : "");
     }
 
-    /// <summary>Whether two types are the same type: equal canonical text, a reference type's nullable annotation (<see cref="NullableType"/>, metadata no signature or IL
-    /// holds) aside, as C# converts <c>T?</c> and <c>T</c> by identity (kb/Work PB6912: a published record's <c>CobolVarGroup[]?[]</c> parameter takes the runtime's
-    /// <c>CobolVarGroup[][]</c>).</summary>
-    public static bool Same(EmitType a, EmitType b) => ReferenceEquals(a, b) || Format(a) == Format(b) || Format(Unannotated(a)) == Format(Unannotated(b));
-
-    /// <summary>The type with every nullable annotation removed.</summary>
-    private static EmitType Unannotated(EmitType t) => t switch
-    {
-        NullableType n => Unannotated(n.Inner),
-        ArrayType a => new ArrayType(Unannotated(a.Element)),
-        ByRefType r => new ByRefType(Unannotated(r.Element), r.Kind),
-        GenericInstance g => new GenericInstance(g.Definition, [.. g.Args.Select(Unannotated)]),
-        _ => t,
-    };
+    /// <summary>Whether two types are the same type: equal text with the assembly and without annotations (<see cref="TypeTextParts.Assembly"/>), since a reference type's nullable
+    /// annotation (<see cref="NullableType"/>) is metadata no signature or IL holds and C# converts <c>T?</c> and <c>T</c> by identity (kb/Work PB6912: a published record's
+    /// <c>CobolVarGroup[]?[]</c> parameter takes the runtime's <c>CobolVarGroup[][]</c>).</summary>
+    public static bool Same(EmitType a, EmitType b) => ReferenceEquals(a, b) || Format(a, TypeTextParts.Assembly) == Format(b, TypeTextParts.Assembly);
 
     /// <summary>The C# keyword of a primitive (<c>int</c>, <c>string</c>), which is also its canonical spelling; one per <see cref="Primitive"/>, in its order
     /// (<c>EmitTreeDumpTests.ThePrimitiveNames_AlignWithThePrimitiveEnum</c> holds the two aligned).</summary>
@@ -312,7 +329,7 @@ public static class EmitTypeText
     public static EmitType Unref(EmitType type) => type is ByRefType b ? b.Element : type;
 
     /// <summary>Whether the type is a primitive of <paramref name="kind"/>.</summary>
-    public static bool Is(EmitType type, Primitive kind) => type is PrimitiveType p && p.Kind == kind;
+    public static bool Is(EmitType type, Primitive kind) => (type is NullableType n ? n.Inner : type) is PrimitiveType p && p.Kind == kind;
 
     /// <summary>Whether a value of the type is a reference the tree may assign to <c>object</c> with no conversion: a string, an array, a type this module or the
     /// runtime declares as a class is unknown here, so only the two sure cases (<c>string</c> and an array) are named.</summary>

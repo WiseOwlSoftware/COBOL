@@ -507,7 +507,7 @@ public sealed record PicInfo(
     /// numeric-edited (§2023:8.5.2.13) and its <see cref="EditMask"/> is the whole expanded string, but its VALUE is a
     /// significand with its own power of ten (the exact <c>CobolDec</c> lane), it has no fixed <see cref="Scale"/>
     /// (0 here) and no <see cref="DigitPositions"/> (0), and every edited store / read dispatches on THIS flag inside
-    /// the runtime entry helpers (<c>RuntimeApi.EditFormat</c> / <c>EditTryFormat</c> / <c>NumericRenderer.FieldNum</c>)
+    /// the runtime entry helpers (<c>CobolEdit.Format</c> / <c>TryFormat</c> / <c>NumericRenderer.FieldNum</c>)
     /// — never at a call site. The mask's structure is <c>CobolEdit.FloatMask.Parse(EditMask, commaMode)</c>, the ONE
     /// parser (the analyzer validated the form; consumers read it through the runtime type).</summary>
     public bool IsFloatEdited { get; init; }
@@ -541,7 +541,7 @@ public sealed record PicInfo(
     /// locale's LC_MONETARY at each use (§2023:13.18.40.5 GR9–r15 — <c>CobolLocaleEdit</c>), and whose
     /// <see cref="EditMask"/> is NULL (there is no fixed mask — the currency string, separators and sign are
     /// runtime locale data). ⛔ Like <see cref="IsFloatEdited"/>, every edited store / read dispatches on THIS
-    /// property inside the runtime entry helpers (<c>RuntimeApi.EditFormatFor</c> / <c>EditTryFormatFor</c> /
+    /// property inside the runtime entry helpers (<c>NumericMove.Edited</c> / <c>NumericMove.TryEdited</c> /
     /// <c>NumericRenderer.FieldNum</c>) — never at a call site.</summary>
     public LocaleEditSpec? LocaleEdit { get; init; }
 
@@ -614,7 +614,7 @@ public sealed record PicInfo(
     /// (ISO §2023:8.5.2.4 / §2023:13.18.40.4 GR7) or category national-edited (§2023:8.5.2.11 / GR10), the two categories
     /// §2023:13.18.40.5 Table 7 gives "Simple insertion" and nothing else. Read by every site that treats the two
     /// ALIKE — the MOVE / ACCEPT / STRING receiver arms, and the two whole-width-fill guards in
-    /// <c>ElementaryMoveConverter.ConvertSource</c> that must route a figurative or ALL-literal source THROUGH the editor
+    /// <c>ElementaryMoveConverter.Convert</c> that must route a figurative or ALL-literal source THROUGH the editor
     /// rather than around it (§2023:14.9.25.4 GR6: "any editing specified for … the receiving data item" applies to
     /// every valid elementary move, so an insertion position keeps its own character — <c>MOVE SPACES TO
     /// PIC XX/XX</c> yields <c>  /  </c>, NIST NC223A INI-TEST-GF-1).
@@ -710,7 +710,7 @@ public sealed record PicInfo(
     /// decimal point lies to the right of the digits, so the signed <see cref="Scale"/> is NEGATIVE — <c>PIC 99P</c>
     /// is −1). Zero for any other description. <see cref="PictureAnalyzer"/> derives the signed scale from the
     /// symbols; this reads it back, ONCE, for every consumer that needs the P positions themselves
-    /// (<c>OperandText.PExpand</c>'s sending image) or only their presence (<see cref="HasPScaling"/>).</summary>
+    /// (<c>FieldCharacters</c>' sending image) or only their presence (<see cref="HasPScaling"/>).</summary>
     public int TrailingPScaling => Category is PicCategory.Numeric && Scale < 0 ? -Scale : 0;
 
     /// <summary>The count of LEADING symbol 'P' positions of a numeric PICTURE (ISO §2023:13.18.40.4 GR14: the assumed

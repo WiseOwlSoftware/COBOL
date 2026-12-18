@@ -876,7 +876,7 @@ public static partial class CobolEdit
     /// <c>PIC XXTXX EDITING "T" IS ":"</c> renders <c>AB:CD</c> and <c>PIC NNTNN EDITING "T" IS N":"</c> renders
     /// <c>AB:CD</c> in national characters, never the mask LETTER (this arm of the dispatch had no
     /// rules parameter at all and every emit site dropped <c>PicInfo.EditingRules</c>; the compiler reaches this
-    /// method only through <c>RuntimeApi.EditFormatSimpleInsertion(value, pic)</c>, which renders the mask and the
+    /// method with the value and the picture, and renders the mask and the
     /// rules together from the one <c>PicInfo</c>). A FOR-phrase character-1 cannot occur here — §2023:13.18.40.3 SR12
     /// limits it to numeric and numeric-edited items and SR12 b) to the symbols 9 . cs P V Z — so every rule
     /// reaching this method is simple insertion.</para>

@@ -3,6 +3,7 @@
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -26,7 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// declarative's pc pair out themselves, so ONE wrong handler end (derived from paragraph SHAPE rather than from
 /// ISO §2023:14.9.49.3 SR1's "remainder of the section") would truncate the selected declarative on every USE format at
 /// once and no single place could be corrected. It is
-/// <see cref="DispatchState.RunUseCall(int, PcRange)"/>, which refuses an empty range too.</para>
+/// <see cref="DispatchState.RunUseNode"/>, which refuses an empty range too.</para>
 /// </summary>
 public sealed class ProcedureRangeEmptinessDriftTests
 {
@@ -131,15 +132,18 @@ public sealed class ProcedureRangeEmptinessDriftTests
     public void DispatchCallRefusesAnEmptyRange()
     {
         var state = new DispatchState();
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.PerformAndGoTo);
+        var @int = new PrimitiveType(Primitive.Int32);
+        state.BeginTransferScope("__xfer", b, b.NewLocal("__pc", @int), b.NewLocal("__atExit", new PrimitiveType(Primitive.Boolean)), b.NewLocalFunction("__MDispatch", @int));
 
-        // A non-empty range renders the bounded call — inverted included.
-        Assert.Equal("if (__Dispatch(2, 6, __direct) == ElementReturn.Returned) return ElementReturn.Returned;", state.DispatchCall(ElementEmissionScope.None, PcRange.Of(2, 6)));
-        Assert.Equal("if (__Dispatch(5, 4, __direct) == ElementReturn.Returned) return ElementReturn.Returned;", state.DispatchCall(ElementEmissionScope.None, PcRange.Of(5, 4)));
-        Assert.Equal("if (__Dispatch(2, 6, __direct) == ElementReturn.Returned) return ElementReturn.Returned;   // x", state.DispatchCall(ElementEmissionScope.None, PcRange.Of(2, 6), "   // x"));
+        // A non-empty range is the bounded call and its return test — inverted included.
+        Assert.IsType<If>(Assert.Single(state.DispatchCallNodes(ElementEmissionScope.None, null, PcRange.Of(2, 6))));
+        Assert.IsType<If>(Assert.Single(state.DispatchCallNodes(ElementEmissionScope.None, null, PcRange.Of(5, 4))));
 
         // An empty one is an emitter bug: the generated dispatcher's return test (__atExit && __pc == __exitPc+1)
         // cannot fire on it, so the program would run to the end of the pc space. Fail at COMPILE time instead.
-        var ex = Assert.Throws<InvalidOperationException>(() => state.DispatchCall(ElementEmissionScope.None, PcRange.EmptyAt(5)));
+        var ex = Assert.Throws<InvalidOperationException>(() => state.DispatchCallNodes(ElementEmissionScope.None, null, PcRange.EmptyAt(5)));
         Assert.Contains("EMPTY procedure range", ex.Message);
     }
 
@@ -149,17 +153,22 @@ public sealed class ProcedureRangeEmptinessDriftTests
     public void RunUseCallRefusesAnEmptyRange()
     {
         var state = new DispatchState();
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.ProgramShell);
+        var self = new ModuleType("P");
+        object?[] Arguments(int id, PcRange range) =>
+            [.. ((Call)state.RunUseNode(b, self, id, range, returnsAction: true)).Args.Select(a => ((Constant)a).Value)];
 
         // A declarative's range renders the bounded invoker. The pair is the SECTION's range and nothing
         // narrows it: ISO §2023:14.9.49.3 SR1 makes the use procedure "the remainder of the section", and
         // §2023:14.9.14.4 GR7's NOTE puts the USE return mechanism after that section's LAST paragraph.
-        Assert.Equal("__RunUse(0, 2, 6)", state.RunUseCall(0, PcRange.Of(2, 6)));
-        Assert.Equal("__RunUse(3, 9, 9)", state.RunUseCall(3, PcRange.At(9)));
+        Assert.Equal([0, 2, 6], Arguments(0, PcRange.Of(2, 6)));
+        Assert.Equal([3, 9, 9], Arguments(3, PcRange.At(9)));
 
         // An empty one cannot arise — the binder gives a zero-paragraph declarative section one no-op pc so the
         // SELECTOR can still stop at it (§2023:14.9.49.4 GR3: no other declarative may then run). Asking for the call
         // anyway is an emitter bug, not something to render.
-        var ex = Assert.Throws<InvalidOperationException>(() => state.RunUseCall(0, PcRange.EmptyAt(5)));
+        var ex = Assert.Throws<InvalidOperationException>(() => Arguments(0, PcRange.EmptyAt(5)));
         Assert.Contains("EMPTY declarative range", ex.Message);
     }
 }

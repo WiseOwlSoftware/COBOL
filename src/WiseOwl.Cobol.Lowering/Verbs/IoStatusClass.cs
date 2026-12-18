@@ -1,4 +1,3 @@
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
@@ -58,6 +57,19 @@ internal static class IoStatusClass
     /// <summary>The node twin of <see cref="Fatal(string)"/>: <c>ExceptionCatalog.IsFatalIoStatus(status)</c> (kb/Work PB6908, the EC-I-O hook).</summary>
     public static EmitExpr Fatal(EmitBuilder b, EmitExpr status) => b.Call(RuntimeRefs.ExceptionCatalog.IsFatalIoStatus, null, status);
 
+    /// <summary><see cref="Unsuccessful(string)"/> as emit-tree nodes: the status's first character is not <c>'0'</c>.</summary>
+    public static EmitExpr Unsuccessful(EmitBuilder b, EmitExpr status) =>
+        b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Chars, status, b.Constant(new PrimitiveType(Primitive.Int32), 0)), b.Constant(new PrimitiveType(Primitive.Char), SuccessfulClass));
+
+    /// <summary><see cref="Warning(string)"/> as emit-tree nodes: successful (<c>status[0] == '0'</c>) and not <c>"00"</c>.</summary>
+    public static EmitExpr Warning(EmitBuilder b, Func<EmitExpr> status) =>
+        b.Logical(LogicalOp.AndAlso, Successful(b, status()), b.Call(RuntimeRefs.String.op_Inequality, null, status(), b.Constant(new PrimitiveType(Primitive.String), "00")));
+
+    /// <summary><see cref="WriteBoundary(string)"/> as emit-tree nodes: the status is <c>"24"</c> or <c>"34"</c>.</summary>
+    public static EmitExpr WriteBoundary(EmitBuilder b, Func<EmitExpr> status) =>
+        b.Logical(LogicalOp.OrElse, b.Call(RuntimeRefs.String.op_Equality, null, status(), b.Constant(new PrimitiveType(Primitive.String), "24")),
+            b.Call(RuntimeRefs.String.op_Equality, null, status(), b.Constant(new PrimitiveType(Primitive.String), "34")));
+
     /// <summary>The class test: the status's first character (<c>string</c>'s indexer) is <paramref name="first"/>.</summary>
     private static EmitExpr FirstIs(EmitBuilder b, EmitExpr status, char first) =>
         b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.String.get_Chars, status, b.Constant(new PrimitiveType(Primitive.Int32), 0)), b.Constant(new PrimitiveType(Primitive.Char), first));
@@ -83,11 +95,5 @@ internal static class IoStatusClass
     /// Whole-value, not a class test: '2x' and '3x' each hold values that are not this.</summary>
     public static string WriteBoundary(string status) => $"({status} == \"24\" || {status} == \"34\")";
 
-    /// <summary>A FATAL exception condition — §2023:9.1.13.1: "Certain classes of I-O status values indicate fatal
-    /// exception conditions. These are: any that begin with the digit 3, 4, or 7, and any that begin with the digit
-    /// 9 that the implementor defines as fatal." The class lives in the RUNTIME (<c>ExceptionCatalog
-    /// .IsFatalIoStatus</c>, which the generated <c>__IoCheckEc</c> already asks), so this renders a call to it
-    /// rather than a second copy of the digit set. §2023:9.1.13.1 makes fatality a property of the STATUS VALUE, not of
-    /// exception checking — the SORT/MERGE implicit-transfer dispositions ask it with checking off.</summary>
-    public static string Fatal(string status) => $"global::WiseOwl.Cobol.Runtime.Exceptions.{RuntimeApi.Access.ExceptionCatalogIsFatalIoStatus}({status})";
+
 }

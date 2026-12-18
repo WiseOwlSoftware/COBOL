@@ -50,6 +50,7 @@ public sealed class EmitTreeDumpTests
                           Origin = Display
                           ConstantType: string
                           Value = "hi\n"
+                      IsBaseCall = false
 
             """;
         Assert.Equal(expected.ReplaceLineEndings("\n"), EmitTreeDump.Dump(Sample(), Root));
@@ -66,29 +67,19 @@ public sealed class EmitTreeDumpTests
     }
 
     [Fact]
-    public void TheHatch_DumpsItsRecordingAndItsSite()
+    public void AStatementScope_DumpsItsSpanRelativeToTheDocumentRoot()
     {
-        var w = new CodeWriter(textInUnitsOnly: true);
-        var run = w.OpenUnit();
-        w.Line("a;");
-        w.Indent();
-        using (w.MapStatement(RootedSpan, EmitFamily.Display)) w.Line("b;");
-        w.HideUnmappedLines(Root);
-        string text = EmitTreeDump.Dump(run.Close(), Root);
-        Assert.Contains("Recording[6]\n", text, StringComparison.Ordinal);
-        foreach (string line in new[] { "- Line \"a;\"", "- Indent", "- BeginStatement \"prog.cob\":12:8-12:30/15", "- Line \"b;\"", "- EndStatement", "- HideUnmappedLines <document root>" })
-            Assert.Contains("\n    " + line + "\n", text, StringComparison.Ordinal);
-        Assert.Contains("Site = \"EmitTreeDumpTests.cs#TheHatch_DumpsItsRecordingAndItsSite\"\n", text, StringComparison.Ordinal);
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Display);
+        string text = EmitTreeDump.Dump(b.Statement(RootedSpan, b.Block()), Root);
+        Assert.Contains("Span = \"prog.cob\":12:8-12:30/15\n", text, StringComparison.Ordinal);
     }
 
     [Fact]
     public void TheModuleDump_HoldsTheDeclarationAndEachUnit()
     {
-        var w = new CodeWriter(textInUnitsOnly: true);
-        var run = w.OpenUnit();
-        w.Line("x");
-        string text = EmitTreeDump.Dump(new EmitModule([new EmitUnit("module header", run.Close())], new ModuleDecl("M", [], []) { Origin = EmitFamily.Unconverted }));
-        Assert.StartsWith("EmitModule\n  Declaration: ModuleDecl\n    Origin = Unconverted\n    Name = \"M\"\n    Types[0]\n    AssemblyAttributes[0]\n    Namespace = null\n    Imports[0]\n  Units[1]\n    - unit \"module header\"\n      Body: UnconvertedStatements\n", text, StringComparison.Ordinal);
+        string text = EmitTreeDump.Dump(new EmitModule([new EmitUnit("module header", new Block([]) { Origin = EmitFamily.ProgramShell })], new ModuleDecl("M", [], []) { Origin = EmitFamily.ProgramShell }));
+        Assert.StartsWith("EmitModule\n  Declaration: ModuleDecl\n    Origin = ProgramShell\n    Name = \"M\"\n    Types[0]\n    AssemblyAttributes[0]\n    Namespace = null\n    Imports[0]\n  Units[1]\n    - unit \"module header\"\n      Body: Block\n", text, StringComparison.Ordinal);
     }
 
     [Fact]

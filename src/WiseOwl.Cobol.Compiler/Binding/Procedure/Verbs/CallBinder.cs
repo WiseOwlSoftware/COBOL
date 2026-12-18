@@ -347,7 +347,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // chokepoint — a direct Refs.Resolve would bypass the CONSTANT RECORD (§2023:13.18.15.3 SR2),
                 // CAPACITY-register (§2023:13.18.38.3 SR30–32), constant-name and LINE-COUNTER screens, letting a
                 // structured constant be silently overwritten by the callee (and a CAPACITY register reach
-                // PlaceRenderer.Write's internal throw — an unhandled compiler exception).
+                // PlaceTree.Write's internal throw — an unhandled compiler exception).
                 if (host.Expr.ResolveReceiving(byRefDref) is not { } p)
                     return OperandUnresolved(byRefDref, "USING argument");
                 ScreenCallOperand(p, byRefDref, CobolPassMode.Reference, formatTwo, isReturning: false);
@@ -877,9 +877,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         ctx.Data.Procedure.ClaimInterleavedReceiver(BoundCallProgram.Receivers(args, returning));
         var identification = new OperandIdentification(ctx.Data);
         var (identifiedArgs, identifiedReturning) = IdentifyAliasing(identification, args, returning);
-        identification.Queue();
         return new BoundCallProgram(literalName, dynamicName, identifiedArgs, identifiedReturning, onExc, notOnExc)
         {
+            Identify = identification.Step(),
             UsedOverflowSpelling = usedOverflow,
             IsPointerTarget = isPointerTarget,
             CalleeSignatureKnown = callee is not null,
@@ -891,7 +891,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// <summary>§2023:14.9.4.4 GR3a's once-only identification: "item identification is done for identifier-3 at the beginning of the execution of
     /// the CALL statement" and §2023:14.2.3 GR8 fixes each BY REFERENCE argument's storage area at the same point, so the ALIASING operands' places — each
     /// BY REFERENCE argument and the RETURNING identifier, in that order — are identified through <paramref name="identification"/>: the one identification
-    /// point of the statement (<see cref="BoundIdentify"/>), shared with INSPECT, STRING, UNSTRING and a user-defined function's activation. The value
+    /// point of the statement (<see cref="BoundCallProgram.Identify"/>), shared with INSPECT, STRING, UNSTRING and a user-defined function's activation. The value
     /// operands (BY CONTENT / BY VALUE snapshots) are read once when the arguments array is built.</summary>
     internal static (List<BoundCallArg> Args, Place? Returning) IdentifyAliasing(OperandIdentification identification, IReadOnlyList<BoundCallArg> args, Place? returning) =>
         ([.. args.Select(a => a.Mode == CobolPassMode.Reference && a.Place is { } p ? a with { Place = identification.Identify(p) } : a)],

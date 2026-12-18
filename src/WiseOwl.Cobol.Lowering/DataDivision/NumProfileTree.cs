@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <summary>
 /// ⛔ A NUMERIC ITEM'S RUNTIME <c>NumProfile</c> AS ONE EMIT-TREE NODE (kb/Work PB6882, plan r2 section 4.2 P2 step 2a, the leaves first). <see cref="PicInfo.ProfileValues"/> is the one statement of the members a
 /// profile states and their values; this is its node form, <c>new NumProfile { Digits = 5, … }</c>: an <see cref="ObjectInit"/> over the struct's default construction, one <see cref="PropertyInit"/> of a
-/// <see cref="Constant"/> per member, each typed by the property it sets (an enum member is the runtime's enum, never an integer in disguise). A caller that still composes text takes the node through
-/// <see cref="EmitHole.Text"/> (decision 1), so a profile is no text a second copy of the member list could drift from. A member <c>ProfileValues</c> states that this does not map fails the lookup loudly,
+/// <see cref="Constant"/> per member, each typed by the property it sets (an enum member is the runtime's enum, never an integer in disguise), so a profile
+/// is no text a second copy of the member list could drift from. A member <c>ProfileValues</c> states that this does not map fails the lookup loudly,
 /// and <c>NumProfileStatementDriftTests</c> holds every init member of <c>NumProfile</c> to that list.
 /// </summary>
 internal static class NumProfileTree

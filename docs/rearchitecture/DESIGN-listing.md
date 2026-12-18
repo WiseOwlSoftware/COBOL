@@ -580,7 +580,7 @@ returns the captured value on every later call of the same compilation, recordin
 `_whenCompiledStamp`, unchanged) and the listing builder both call it, so whichever runs first captures and the other
 reads the same instant. `CompilationInputs.CompileClock` stays the one clock seam (tests set it).
 
-Formats: WHEN-COMPILED keeps its §2023:15.99 21-character form (`RuntimeApi.DateFormat21`). The listing heading and the
+Formats: WHEN-COMPILED keeps its §2023:15.99 21-character form (`CobolDate.Format21`). The listing heading and the
 DATE-COMPILED replacement print the same instant as ISO 8601 local time with offset, `YYYY-MM-DD hh:mm:ss -05:00`;
 `DATE-COMPILED. YYYY-MM-DD hh:mm:ss -05:00.` (the "current date" form is the implementor's). A compilation that asks for
 a listing reads the clock even when the program has no WHEN-COMPILED, so `ReadsCompilationTime` is true for it: the
@@ -2022,7 +2022,12 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   backend writes, inside the backend and nowhere else, a `#line (startLine, startColumn) - (endLine, endColumn) "file"`
   directive before each COBOL statement's C# and `#line hidden` before scaffolding, from `BoundStatement.At` through the
   source map, and emits a portable PDB beside the assembly (`<out>.pdb`, `DebugInformationFormat.PortablePdb`,
-  deterministic like the assembly). The CIL backend emits the same sequence points natively. A .NET debugger then steps
+  deterministic like the assembly). The CIL backend emits the same sequence points natively, a statement's first spanning
+  the statement and each later one (its code after a statement nested in it) spanning its verb: both backends read the two
+  ends from `StatementSpan.PointEnd` and `StatementSpan.ResumedPointEnd`. A statement's first point is at its first code,
+  which follows its nested statements' when its code begins with theirs (a PERFORM WITH TEST AFTER's test), and a label
+  carries none; a loop's test and step are code of its header and carry what the C# backend's header line carries: the
+  statement's point when the header is its first code since that point, else a hidden point. A .NET debugger then steps
   through COBOL source under either backend.
 - **Coverage.** For every executable statement the parse built, the PDB holds a visible sequence point at the statement's
   COBOL position, and every visible point is at a statement's position, under either backend. The statements the standard
@@ -2084,8 +2089,7 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   debugger stops twice on that statement, at its span, the price of never giving its first code to the statement before it; the
   ON SIZE ERROR and ON EXCEPTION flags and an n TIMES count are shown kept whenever the code reads them. The writer's reading is held to Roslyn's PDB on each shape (kept
   and shown, kept and not shown, dropped, after a nested statement), and the ADD and CALL on a real compilation
-  (`ListingObjectCodeTests.AStatementsFlagStore_IsInItsOwnRange_NotThePreviousStatements`). Text captured for
-  an expression (`CodeWriter.CaptureText`) carries no directive. The file in a directive is named by the one decider
+  (`ListingObjectCodeTests.AStatementsFlagStore_IsInItsOwnRange_NotThePreviousStatements`). The file in a directive is named by the one decider
   `SourceDocuments.NameOf`, relative to the document root (next item); a path holding a quotation mark or a line end, which a
   directive cannot spell, keeps its points under the name with each replaced by `_`.
 - **The PDB** is written by `RoslynBackend.Compile` in the same emit as the assembly, to a temporary of its own renamed after the

@@ -283,12 +283,12 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // §2023:14.9.4.4 GR3a — the activation's aliasing operands are identified where it begins, as a CALL statement's are.
         var identification = new OperandIdentification(ctx.Data);
         var (identifiedArgs, identifiedReturning) = CallBinder.IdentifyAliasing(identification, callArgs, tempPlace);
-        identification.Queue();
+        var identify = identification.Step();
         Pending.Add(pointer is null
             ? new BoundCallProgram(fn.Externalized, null, identifiedArgs, identifiedReturning, null, null)
-                { IsFunction = true, CalleeSignatureKnown = true, CalleeCompiledHere = calleeCompiledHere, ReturningDescription = returningDescription }
+                { IsFunction = true, CalleeSignatureKnown = true, CalleeCompiledHere = calleeCompiledHere, ReturningDescription = returningDescription, Identify = identify }
             : new BoundCallProgram(null, pointer, identifiedArgs, identifiedReturning, null, null)
-                { IsFunction = true, IsPointerTarget = true, CalleeSignatureKnown = true, ReturningDescription = returningDescription });
+                { IsFunction = true, IsPointerTarget = true, CalleeSignatureKnown = true, ReturningDescription = returningDescription, Identify = identify });
         // The reading expression: a BoundNumRef over the temp's Place. Every general-operand chokepoint
         // (MOVE source, DISPLAY, relation operands, function arguments — IntrinsicBinder.OperandOf) maps it
         // to a BoundFieldOperand, whose Place.Item carries the cloned category into Table-16 legality, the

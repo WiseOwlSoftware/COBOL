@@ -185,7 +185,7 @@ public sealed class CilCalleeTests
     private static bool Executed(string type, string method, int edition) => (type, method) switch
     {
         (ModuleNamespace.RegistrarClass, "EnsureRegistered" or "Register") => true,
-        // the factory: a lambda of Register the IL printer hosts as a method of the registrar (IlLambdaHost), which the run unit calls to make the instance
+        // the factory: a lambda of Register the IL emitter hosts as a method of the registrar (IlLambdaHost), which the run unit calls to make the instance
         (ModuleNamespace.RegistrarClass, _) => method.StartsWith("<Register>b__", StringComparison.Ordinal),
         ("Program", "Main") => true,
         ("METHODS", "Call" or "Cancel") => true,                                  // the host entry

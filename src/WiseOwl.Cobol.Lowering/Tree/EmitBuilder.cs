@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
@@ -69,6 +68,9 @@ public sealed class EmitBuilder
     public LocalPlace LocalAt(Local local) => new(local) { Origin = Current };
     /// <summary>A parameter as a place: its index and its declared name.</summary>
     public ParamPlace ParamAt(int index, string name, EmitType type) => new(index, name, type) { Origin = Current };
+
+    /// <summary>The enclosing method's parameter at <paramref name="index"/>, named from inside one of its local functions (<see cref="EnclosingParamPlace"/>).</summary>
+    public EnclosingParamPlace EnclosingParamAt(int index, string name, EmitType type) => new(index, name, type) { Origin = Current };
     /// <summary><c>this</c> as a place.</summary>
     public ThisPlace ThisAt(EmitType self) => new(self) { Origin = Current };
     /// <summary>A field as a place; <paramref name="instance"/> is null for a static field.</summary>
@@ -93,14 +95,29 @@ public sealed class EmitBuilder
     public Load Load(EmitPlace place) => new(place) { Origin = Current };
     /// <summary>The address of a place.</summary>
     public AddressOf AddressOf(EmitPlace place, EmitRefKind kind = EmitRefKind.Ref) => new(place, kind) { Origin = Current };
+
+    /// <summary>An out variable declaration (<c>out var name</c>): the out argument that declares <paramref name="local"/> (<see cref="AddressOf.Declares"/>).</summary>
+    public AddressOf OutDeclaration(Local local) => new(LocalAt(local), EmitRefKind.Out) { Declares = true, Origin = Current };
     /// <summary>An assignment.</summary>
     public Store Store(EmitPlace place, EmitExpr value) => new(place, value) { Origin = Current };
     /// <summary>A call; <paramref name="receiver"/> is null for a static method.</summary>
     public Call Call(MethodTarget target, EmitExpr? receiver, params ImmutableArray<EmitExpr> args) => new(target, receiver, args) { Origin = Current };
+    /// <summary>A base call (<see cref="Lowering.Tree.Call.IsBaseCall"/>): <paramref name="method"/>, declared by a base class of <paramref name="self"/>, run on <c>this</c> as declared.</summary>
+    public Call BaseCall(ModuleType self, MethodTarget method, params ImmutableArray<EmitExpr> args) => new(method, Load(ThisAt(self)), args) { Origin = Current, IsBaseCall = true };
+    /// <summary>A constructor's call of its base class's constructor (<see cref="ConstructorDecl.Base"/>).</summary>
+    public BaseConstructorCall BaseConstructor(CtorRef ctor, params ImmutableArray<EmitExpr> args) => new(ctor, args) { Origin = Current };
+    /// <summary>The <c>System.Type</c> of <paramref name="operand"/> (C# <c>typeof</c>).</summary>
+    public TypeOf TypeOf(EmitType operand) => new(operand) { Origin = Current };
     /// <summary>A construction.</summary>
     public New New(CtorRef ctor, params ImmutableArray<EmitExpr> args) => new(ctor, args) { Origin = Current };
     /// <summary>A new array.</summary>
     public NewArray NewArray(EmitType element, EmitExpr length) => new(element, length) { Origin = Current };
+    /// <summary>The argument at <paramref name="position"/> of a call of <paramref name="target"/>, left out so its parameter's declared default is passed (<see cref="OmittedArgument"/>, rule B20).</summary>
+    public OmittedArgument Omitted(MethodTarget target, int position) =>
+        new(EmitTypeText.Substitute(target.Definition.ParameterTypes[position], EmitTypeText.ArgumentsOf(target.Definition.DeclaringType), target.TypeArguments)) { Origin = Current };
+    /// <summary>The argument at <paramref name="position"/> of a construction by <paramref name="ctor"/>, left out so its parameter's declared default is passed (<see cref="OmittedArgument"/>, rule B20).</summary>
+    public OmittedArgument Omitted(CtorRef ctor, int position) =>
+        new(EmitTypeText.Substitute(ctor.ParameterTypes[position], EmitTypeText.ArgumentsOf(ctor.DeclaringType), [])) { Origin = Current };
     /// <summary>An array of its elements.</summary>
     public SpanInit SpanInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
 
@@ -120,11 +137,35 @@ public sealed class EmitBuilder
     public Unary Unary(UnaryOp op, EmitExpr operand) => new(op, operand) { Origin = Current };
     /// <summary>A binary operator.</summary>
     public Binary Binary(BinaryOp op, EmitExpr left, EmitExpr right, bool isChecked = false) => new(op, left, right, isChecked) { Origin = Current };
-    /// <summary>A short-circuit operator.</summary>
-    public Logical Logical(LogicalOp op, EmitExpr left, EmitExpr right) => new(op, left, right) { Origin = Current };
+    /// <summary>A short-circuit operator over <paramref name="left"/> and <paramref name="right"/>; an operand that is itself a chain of the same operator joins this one,
+    /// since <c>(a || b) || c</c> and <c>a || (b || c)</c> are the one test <c>a || b || c</c> (each operand runs only while none before it has decided).</summary>
+    public Logical Logical(LogicalOp op, EmitExpr left, EmitExpr right) => Logical(op, [left, right]);
+    /// <summary>A short-circuit operator over <paramref name="operands"/>, two or more, each a chain of the same operator flattened into this one.</summary>
+    public Logical Logical(LogicalOp op, params ReadOnlySpan<EmitExpr> operands)
+    {
+        if (operands.Length < 2) throw new ArgumentException($"a {op} chain has at least two operands", nameof(operands));
+        var flat = ImmutableArray.CreateBuilder<EmitExpr>(operands.Length);
+        foreach (var operand in operands)
+            if (operand is Logical same && same.Op == op) flat.AddRange(same.Operands);
+            else flat.Add(operand);
+        return new(op, flat.DrainToImmutable()) { Origin = Current };
+    }
+    /// <summary>The chain of <paramref name="op"/> over <paramref name="operands"/>, one or more: a single operand is itself, no chain.</summary>
+    public EmitExpr Chain(LogicalOp op, IReadOnlyList<EmitExpr> operands) => operands.Count switch
+    {
+        0 => throw new ArgumentException($"a {op} chain has an operand", nameof(operands)),
+        1 => operands[0],
+        _ => Logical(op, [.. operands]),
+    };
     /// <summary>A conditional expression.</summary>
     public Conditional Conditional(EmitExpr condition, EmitExpr whenTrue, EmitExpr whenFalse) => new(condition, whenTrue, whenFalse) { Origin = Current };
     public ArrayLength ArrayLength(EmitExpr array) => new(array) { Origin = Current };
+    public PostIncrement PostIncrement(Local local) => new(LocalAt(local)) { Origin = Current };
+    /// <summary><c>receiver[index] op= value</c> through an indexer's accessors.</summary>
+    public IndexerCompound IndexerCompound(EmitExpr receiver, MethodTarget getter, MethodTarget setter, EmitExpr index, BinaryOp op, EmitExpr value) =>
+        new(receiver, getter, setter, index, op, value) { Origin = Current };
+    /// <summary><c>variable++</c> of a captured variable (or any variable place the checker admits).</summary>
+    public PostIncrement PostIncrement(EmitPlace place) => new(place) { Origin = Current };
     public IsPattern IsPattern(EmitExpr operand, EmitPattern pattern, Local? designation = null) => new(operand, pattern, designation) { Origin = Current };
     public PropertyPattern PropertyPattern(params ImmutableArray<PropertySubpattern> subpatterns) => new(subpatterns) { Origin = Current };
     public VarPattern VarPattern() => new() { Origin = Current };
@@ -161,22 +202,6 @@ public sealed class EmitBuilder
     public LocalFunctionCall CallLocal(LocalFunction function, params ImmutableArray<EmitExpr> args) => new(function, args) { Origin = Current };
     /// <summary>A method as a delegate (<see cref="Tree.MethodGroup"/>): a static one with no <paramref name="receiver"/>, an instance one bound to the object it evaluates to.</summary>
     public MethodGroup MethodGroup(MethodRef method, EmitType delegateType, EmitExpr? receiver = null) => new(method, delegateType, receiver) { Origin = Current };
-    /// <summary>Text an unconverted emitter wrote as an expression (the hatch). Made by the recorder, never by a converted member.</summary>
-    public UnconvertedExpr UnconvertedExpr(ImmutableArray<RecordedOperation> recording, string site, EmitType declaredType) => new(recording, site, declaredType) { Origin = Current };
-
-    /// <summary>⛔ UNCONVERTED TEXT AS AN OPERAND OF A CONVERTED NODE (kb/Work PB6863; the migration hatch's expression door): <paramref name="text"/>, which an emitter
-    /// that is not converted yet wrote or returned, becomes an <see cref="UnconvertedExpr"/> of type <paramref name="type"/> that replays it, its holes (<see cref="EmitHole"/>)
-    /// resolved. A text that is nothing but one hole is that node itself, so a node that crossed into text and back is not wrapped. Each call is a raw-text site the analyzer
-    /// refuses in a Converted family's members (WOCA0006).</summary>
-    public EmitExpr Text(string text, EmitType type, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
-    {
-        EmitHole.Check(text);
-        if (EmitHole.TryExpression(text, out var node)) return node;
-        var line = EmitHole.Has(text)
-            ? new RecordedOperation(RecordedKind.Line, EmitHole.Resolve(text, out var holes), Holes: holes)
-            : new RecordedOperation(RecordedKind.Line, text);
-        return UnconvertedExpr([line], SiteName.Of(file, member), type);
-    }
 
     // ── statements ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -230,10 +255,8 @@ public sealed class EmitBuilder
     /// <summary>A COBOL statement boundary.</summary>
     public StatementScope Statement(StatementSpan span, Block body) => new(span, body) { Origin = Current };
     /// <summary>A closure environment around <paramref name="scope"/>.</summary>
-    public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope) => new(id, fields, capturesThis, scope) { Origin = Current };
-    /// <summary>A recording of an unconverted emitter's writer calls (the hatch). Made by the recorder, never by a converted member.</summary>
-    public UnconvertedStatements Unconverted(ImmutableArray<RecordedOperation> recording, string site) => new(recording, site) { Origin = Current };
-
+    public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope, ImmutableArray<CapturedParameter> parameters = default) =>
+        new(id, fields, capturesThis, scope) { Parameters = parameters.IsDefault ? [] : parameters, Origin = Current };
     /// <summary>Attach a comment to a statement: a copy of the same kind.</summary>
     public EmitStmt Commented(EmitStmt statement, string text, CommentPlacement placement = CommentPlacement.EndOfLine) =>
         statement.WithComment(new Comment(text, placement) { Origin = Current });

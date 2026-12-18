@@ -85,19 +85,8 @@ public static class EmitTreeDump
             return ((IFormattable)value).ToString(null, CultureInfo.InvariantCulture);
         if (value is StatementSpan span)
             return $"{Quote(span.File.Length > 0 ? SourceDocuments.NameOf(span.File, documentRoot) : "")}:{span.Line}:{span.Column}-{span.EndLine}:{span.EndColumn}/{span.VerbEndColumn}";
-        if (value is RecordedOperation op) return Operation(op, documentRoot);
         throw new InvalidOperationException($"the dump has no canonical text for a {value.GetType().Name}");
     }
-
-    private static string Operation(RecordedOperation op, string? documentRoot) => op.Kind switch
-    {
-        RecordedKind.Line => op.Holes.IsDefaultOrEmpty ? $"Line {Quote(op.Text!)}"
-            : $"Line {Quote(op.Text!)} holes [{string.Join(", ", op.Holes.Select(h => Quote(Dump(h, documentRoot))))}]",
-        RecordedKind.Statement => $"Statement {Quote(Dump(op.Node!, documentRoot))}",
-        RecordedKind.HideUnmappedLines => $"HideUnmappedLines {(op.Text is null ? "null" : documentRoot is not null && op.Text == documentRoot ? "<document root>" : Quote(op.Text))}",
-        RecordedKind.BeginStatement => $"BeginStatement {Scalar(op.Span, documentRoot)}",
-        _ => op.Kind.ToString(),
-    };
 
     /// <summary>The dump's block form: a node's state, one line each.</summary>
     private sealed class BlockSink(string? documentRoot) : IEmitShapeSink

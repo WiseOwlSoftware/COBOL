@@ -15,8 +15,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// proportional to the table's DESCRIPTION, not to its element count: a `10000 x 10000` table does not compile to an
 /// array literal of one hundred million element initializers.
 /// <para>⛔ EMIT-TREE NODES (kb/Work PB6882, decision 8): each form is a node of the Tables family built with <see cref="EmitBuilder"/> and <c>RuntimeRefs</c>, and an element is a node too, composed by a producer that
-/// states nodes (no text enters here, so no hatch node is made). Elements are compared by their canonical dump (<see cref="EmitTreeDump"/>), the one equality of nodes. A caller that composes text takes a node
-/// through <see cref="EmitHole.Text"/>.</para></summary>
+/// states nodes. Elements are compared by their canonical dump (<see cref="EmitTreeDump"/>), the one equality of nodes.</para></summary>
 internal static class OccurrenceRunEmit
 {
     private static readonly PrimitiveType IntType = SeedNodes.IntType;

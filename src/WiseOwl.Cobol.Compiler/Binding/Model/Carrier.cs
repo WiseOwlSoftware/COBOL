@@ -71,9 +71,8 @@ public readonly record struct ClassRef
 }
 
 /// <summary>⛔ THE TYPE AN ELEMENTARY ITEM'S VALUE IS HELD IN, AS A FACT (kb/Work PB6849, plan finding F7). The binder decides it
-/// once (<see cref="PicInfo.Carrier"/>, <see cref="DataItem.Carrier"/>); a printer spells it from the kind (the lowering's
-/// <c>CSharpTypes</c>), and the type-identity key and the host surface read <see cref="KeyText"/>. Before it, the decision was a C#
-/// type NAME in a string every reader had to spell the same.</summary>
+/// once (<see cref="PicInfo.Carrier"/>, <see cref="DataItem.Carrier"/>); the lowering's tree states it as a type (<c>CarrierTypes</c>), and the
+/// type-identity key and the host surface read <see cref="KeyText"/>.</summary>
 /// <remarks>Closed: the one constructor is private, so a carrier is built only through the static scalar members and
 /// <see cref="ObjectReference"/>; a scalar kind never carries a class, and an object reference always names one.
 /// <c>default(Carrier)</c> is <see cref="CarrierKind.None"/>, which no reader accepts, so it can never stand for <c>long</c>.</remarks>

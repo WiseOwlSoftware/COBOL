@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
-using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using System.Collections.Immutable;
@@ -354,7 +354,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         int bits = BitLayout.WidthBits(group);
         body.Add(b.Do(b.Store(b.FieldAt(b.AddressOf(p.At("__r")), r.Image), BitLayout.IsBitItem(group)
             ? b.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null, b.Call(RuntimeRefs.CobolBits.ReadWindow, null, p["__s"], p["__at"], I(bits)), I(bits))
-            : b.Call(RuntimeRefs.String.Substring, p["__s"], Bytes(p["__at"]), I(width)))));
+            : b.Call(RuntimeRefs.String.Substring_Int32_Int32, p["__s"], Bytes(p["__at"]), I(width)))));
         body.Add(b.LocalDecl(ok, Flag(true)));
         foreach (var m in members) body.AddRange(GetMember(r, root, group, m, p, ok));
         body.Add(b.Return(Ld(ok)));
@@ -405,27 +405,17 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     }
 
     /// <summary>A layout argument, the read-only span of the integers (constant data: no allocation at the call).</summary>
-    private EmitExpr Span(IEnumerable<int> values) => b.SpanInit(Int, [.. values.Select(v => (EmitExpr)I(v))]);
+    private EmitExpr Span(IEnumerable<int> values) => CellLayoutNodes.Span(b, values);
 
     /// <summary>The element shapes of a table of variable-length elements (<c>CellGroupShape?[]</c>), or null when no component has one.</summary>
-    private EmitExpr Shapes(IReadOnlyList<CellGroupShape?>? shapes) =>
-        shapes is null || shapes.All(s => s is null) ? b.Constant(new ArrayType(RuntimeRefs.Types.CellGroupShape), null)
-        : b.ArrayInit(RuntimeRefs.Types.CellGroupShape, [.. shapes.Select(Shape)]);
-
-    private EmitExpr Shape(CellGroupShape? s) => s is null ? b.Constant(RuntimeRefs.Types.CellGroupShape, null)
-        : b.New(RuntimeRefs.CellGroupShape.New, I(s.Width), Ints(s.DynFixedAt), Ints(s.DynTable), Ints(s.DynMax), Ints(s.DynLayout), Shapes(s.Elems));
-
-    /// <summary>An <c>int[]</c> of constants: a collection expression <c>[]</c> of none is <c>Array.Empty&lt;int&gt;()</c>, as C# compiles it.</summary>
-    private EmitExpr Ints(int[] values) => values.Length == 0
-        ? b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [Int]), null)
-        : b.ArrayInit(Int, [.. values.Select(v => (EmitExpr)I(v))]);
+    private EmitExpr Shapes(IReadOnlyList<CellGroupShape?>? shapes) => CellLayoutNodes.Shapes(b, shapes);
 
     /// <summary>The image of a record the host constructed, before its members are landed: spaces, the content a group MOVE SPACES leaves — as national spaces in a
     /// national group, and zero bits in a bit group.</summary>
     private EmitExpr BlankImage(DataItem group, int width) => group.GroupUsage switch
     {
         GroupUsage.Bit => b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(Char, '\0'), I(width)),
-        GroupUsage.National => b.Call(RuntimeRefs.NationalImage.Bytes, null, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(Char, ' '), I(width / RuntimeApi.BytesPerNational))),
+        GroupUsage.National => b.Call(RuntimeRefs.NationalImage.Bytes, null, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(Char, ' '), I(width / NationalImage.BytesPerNational))),
         _ => b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(Char, ' '), I(width)),
     };
 
@@ -474,7 +464,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         var bytes = Bytes(Add(at, I(RelativeBits(root, dep) - RelativeBits(root, group))));
         return Characters(dep, buffer
             ? b.New(RuntimeRefs.String.New_CharArray_Int32_Int32, source, bytes, I(dep.ByteWidth))
-            : b.Call(RuntimeRefs.String.Substring, source, bytes, I(dep.ByteWidth)));
+            : b.Call(RuntimeRefs.String.Substring_Int32_Int32, source, bytes, I(dep.ByteWidth)));
     }
 
     /// <summary>An elementary item's characters as its host decode reads them from <paramref name="storage"/>, the item's own storage characters: a national item's
@@ -567,7 +557,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             }
             int elementWidth = m.Item.ByteWidth;
             var s = b.NewLocal("__s", RuntimeRefs.Types.StringBuilder);
-            block.Add(b.LocalDecl(s, b.New(RuntimeRefs.StringBuilder.New, Times(b.ArrayLength(Ld(a)), I(elementWidth)))));
+            block.Add(b.LocalDecl(s, b.New(RuntimeRefs.StringBuilder.New_Int32, Times(b.ArrayLength(Ld(a)), I(elementWidth)))));
             if (m.Record is { } element)
                 block.Add(Loop(_ => b.ArrayLength(Ld(a)), i => [b.Do(b.Call(RuntimeRefs.StringBuilder.Append_String, Ld(s),
                     b.Call(new RecordMethods(element).Land, b.AddressOf(b.ElementAt(Ld(a), Ld(i))), p["__parameter"], Dot(Each(path, i)))))]));
@@ -749,7 +739,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     {
         PicInfo pic = leaf.Pic!;
         EmitStmt Copy(EmitExpr chars) => b.Do(b.Call(RuntimeRefs.String.CopyTo, NationalWindow.PositionsOf(leaf) is not null ? b.Call(RuntimeRefs.NationalImage.Bytes, null, chars) : chars,
-            b.Call(new MethodInstance(RuntimeRefs.MemoryExtensions.AsSpan, [Char]), null, buffer, Bytes(at))));
+            b.Call(new MethodInstance(RuntimeRefs.MemoryExtensions.AsSpan_TArray_Int32, [Char]), null, buffer, Bytes(at))));
         switch (type.Kind)
         {
             case HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec:
@@ -832,7 +822,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
                 b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotRead, [carrier]), null, cell, Bytes(at), SeedNodes.DefaultOf(b, pic, pic.Carrier))));
             yield break;
         }
-        var chars = Characters(leaf, b.Call(RuntimeRefs.String.Substring, image, Bytes(at), I(leaf.ByteWidth)));
+        var chars = Characters(leaf, b.Call(RuntimeRefs.String.Substring_Int32_Int32, image, Bytes(at), I(leaf.ByteWidth)));
         switch (type.Kind)
         {
             case HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec:
@@ -845,7 +835,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
                 yield return assign(SeedNodes.FromInt128(b, b.Call(RuntimeRefs.CobolNum.ParseImage, null, chars, ProfileOf(leaf)), Long));
                 break;
             // The image codec's own decode (the record struct's GroupImageCodec decodes a float leaf the same way): the record's bytes are the host's, not a windowed leaf a
-            // statement reads, so NumericRenderer.WindowedNum is not the reader here. A floating-point member's host type is its own carrier (§2023:4.3's table), so the
+            // statement reads, so NumericRenderer.WindowedNode is not the reader here. A floating-point member's host type is its own carrier (§2023:4.3's table), so the
             // decode is the codec's, exactly as an elementary floating-point formal's write-back takes its cell's value.
             case HostTypeKind.Float:
                 // the carrier's explicit cast, which rounds the decoded value to the carrier's precision (conv.r4 or conv.r8, as C# emits for an identity cast of a float)

@@ -1,14 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>
 /// ⛔ THE COMPILER HALF OF THE ASYNCHRONOUS MESSAGING FACILITY (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; docs/rearchitecture/DESIGN-message-control.md §4.4, §4.5).
@@ -18,7 +19,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// <see cref="RecordAreaImage.Extents"/>, decided by the same predicate. A function or method value (SEND's identifier-1 may be one) has no record area and
 /// sends its operand text.</item>
 /// <item>RECEIVE stores the message by the receiving inverse a READ uses, arm for arm: an out-of-line identifier-1 (a variable-length group, a dynamic-length item)
-/// through <see cref="ReadEmitter.EmitOutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.EmitImageInto"/>, left-justified and space-filled as a group
+/// through <see cref="ReadEmitter.OutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.ImageInto"/>, left-justified and space-filled as a group
 /// move is (§2023:14.9.25.4). data-name-2 takes the length through the ordinary numeric store (<see cref="ArithmeticEmitter.StoreArith"/>) and data-name-1 takes the tag.</item>
 /// <item>⛔ THE EXCEPTION CONDITION IS THE RUNTIME'S, THE SELECTION THE SITE'S. <c>AsyncMessaging</c> sets the condition to exist when the statement's own
 /// <see cref="IProfiledStatement.CheckingProfile"/> enables it; the site then takes the §2023:14.6.13.1.3 / §2023:14.6.13.1.4 path over the raised name
@@ -29,127 +30,160 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec,
     SequentialIoEmitter seqIo, ArithmeticEmitter arith, IStatementSink statements)
 {
+    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Long = new(Primitive.Int64);
+
     /// <summary>SEND Format 1 (§2023:14.9.38.4 GR4 to GR6): the server tag lands in data-name-1 when a server took the message.</summary>
-    public void Emit(BoundSendToServer n)
+    public ImmutableArray<EmitStmt> Emit(BoundSendToServer n)
     {
-        var w = ctx.Writer;
-        string m = $"__msg{ctx.Names.NextEc()}";
-        string server = n.ServerLiteral is { } literal ? OperandText.AsString(literal, num) : CsLiteral(n.ServerName ?? "");
-        var (image, extents, slots) = SentMessage(n.From);
-        w.Line($"var {m} = {RuntimeApi.AsyncSendToServer(server, image, extents, slots, Checking(n))};");
-        using (w.Block($"if ({m}.Successful)"))
-            w.Line(PlaceRenderer.Write(n.Returning, $"{m}.Tag") + "   // §2023:14.9.38.4 GR6 - the tag of the server run unit and the message sent");
-        EmitOutcome(m, n.OnException, n.NotOnException);
+        var tree = ctx.Tree!;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.MessagingAndTransactions);
+        var m = b.NewLocal(ctx.Names.Next(NameStems.MessageOutcome), RuntimeRefs.Types.MessageOutcome);
+        var server = n.ServerLiteral is { } literal ? new OperandCharacters(num).AsTransferString(literal, "SEND TO") : b.Constant(Str, n.ServerName ?? "");
+        var (image, extents, slots) = SentMessage(b, n.From);
+        var declaration = b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendToServer, null, server, image, extents, slots, Checking(b, n)));
+        // GR6 - the tag of the server run unit and the message sent
+        var store = b.Commented(tree.Places.Write(n.Returning, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m)), "§2023:14.9.38.4 GR6 - the tag of the server run unit and the message sent");
+        var landing = b.If(Read(b, RuntimeRefs.MessageOutcome.get_Successful, m), b.Block(store));
+        return [declaration, landing, .. EmitOutcome(b, m, n.OnException, n.NotOnException)];
     }
 
     /// <summary>SEND Format 2 (§2023:14.9.38.4 GR7, GR8): answers the requestor data-name-2 identifies.</summary>
-    public void Emit(BoundSendResponse n)
+    public ImmutableArray<EmitStmt> Emit(BoundSendResponse n)
     {
-        string m = $"__msg{ctx.Names.NextEc()}";
-        var (image, extents, slots) = SentMessage(n.From);
-        string raising = n.Raising is { } ecName ? CsLiteral(ecName.Name) : "null";
-        ctx.Writer.Line($"var {m} = {RuntimeApi.AsyncSendResponse(PlaceRenderer.Read(n.To), image, extents, slots, raising, n.RaisingLast ? "true" : "false", Checking(n))};");
-        EmitOutcome(m, n.OnException, n.NotOnException);
+        var tree = ctx.Tree!;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.MessagingAndTransactions);
+        var m = b.NewLocal(ctx.Names.Next(NameStems.MessageOutcome), RuntimeRefs.Types.MessageOutcome);
+        var (image, extents, slots) = SentMessage(b, n.From);
+        var raising = n.Raising is { } ecName ? b.Constant(Str, ecName.Name) : b.Constant(Str, null);
+        var declaration = b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendResponse, null, tree.Places.Read(n.To), image, extents, slots, raising,
+            b.Constant(Flag, n.RaisingLast), Checking(b, n)));
+        return [declaration, .. EmitOutcome(b, m, n.OnException, n.NotOnException)];
     }
 
     /// <summary>RECEIVE (§2023:14.9.31.4): the message, its length and its sender land even when the statement is unsuccessful with a message in hand (a reply that
     /// raised, a message longer than identifier-1, §0 Q6, Q7).</summary>
-    public void Emit(BoundReceiveMessage n)
+    public ImmutableArray<EmitStmt> Emit(BoundReceiveMessage n)
     {
-        var w = ctx.Writer;
-        string m = $"__msg{ctx.Names.NextEc()}";
-        string wait = n.Wait switch
+        var tree = ctx.Tree!;
+        var b = tree.Builder;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        using var family = b.Family(EmitFamily.MessagingAndTransactions);
+        var m = b.NewLocal(ctx.Names.Next(NameStems.MessageOutcome), RuntimeRefs.Types.MessageOutcome);
+        var waitCtor = RuntimeRefs.MessageWait.New;
+        EmitExpr Wait(MessageWaitKind kind, EmitExpr seconds) => b.New(waitCtor, b.Constant(waitCtor.ParameterTypes[0], (int)kind), seconds);
+        var wait = n.Wait switch
         {
-            ReceiveWait.Poll => RuntimeApi.MessageWaitOf(MessageWaitKind.MessageReceived),
-            ReceiveWait.Seconds => RuntimeApi.MessageWaitOf(MessageWaitKind.Seconds, StatementEmitter.IntervalCall(num.Render(n.Seconds!, ReceiverContext.None))),
-            _ => RuntimeApi.MessageWaitOf(MessageWaitKind.Forever),
+            ReceiveWait.Poll => Wait(MessageWaitKind.MessageReceived, b.Constant(Long, 0L)),
+            ReceiveWait.Seconds => Wait(MessageWaitKind.Seconds, NumericRenderer.IntervalNode(num.Render(n.Seconds!, ReceiverContext.None))),
+            _ => Wait(MessageWaitKind.Forever, b.Constant(Long, 0L)),
         };
         // GR3: a message longer than identifier-1's capacity is EC-MCS-MESSAGE-LENGTH. An elementary message tag is its 8 positions (DOC-A.1-212, the token image of
         // a message tag); one that holds an OCCURS DYNAMIC table has no allocated maximum (its capacity is the implementor's maximum, §2023:8.5.1.9.1, which
         // RecordLayout.MaxRecordSize leaves out as no record holds one), so no message is too long for it.
         bool unbounded = !SlotWindow.CarriedBySlot(n.Into.Item) && DataItem.SelfAndDescendantsOf(n.Into.Item).Any(i => i.IsDynamicTable);
-        string capacity = SlotWindow.CarriedBySlot(n.Into.Item) ? n.Into.Item.ByteWidth.ToString()
-            : unbounded ? $"{nameof(AsyncMessaging)}.{nameof(AsyncMessaging.UnboundedCapacity)}"
-            : RecordLayout.MaxRecordSize(n.Into.Item).ToString();
-        w.Line($"var {m} = {RuntimeApi.AsyncReceive(PlaceRenderer.Read(n.From), capacity, wait, Checking(n))};");
-        using (w.Block($"if ({m}.Image is not null)"))
-        {
-            string image = $"{m}.Image";
-            // §2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the message" - the sender's storage positions, verbatim, stored as a record area is
-            // (a tag's positions decode as a file record's do, DOC-A.1-212). An elementary tag is its 8 positions of the message.
-            if (RecordLayout.IsOutOfLineRecord(n.Into.Item) && !SlotWindow.CarriedBySlot(n.Into.Item))
-                seqIo.Read.EmitOutOfLineInto(n.Into, image, $"{m}.Extents", fixedForm: false);
-            else if (!SlotWindow.CarriedBySlot(n.Into.Item))
-                w.Node(seqIo.EmitImageInto(n.Into, image, storesIntoOwnItem: false));
-            else
-                w.Line(PlaceRenderer.Write(n.Into, RuntimeApi.AsyncTagOf(image, $"{m}.Slots")));
-            // "The slots follow" (design section 4.4): a token names a tag of the SENDING run unit, so each tag the store decoded is resolved against the
-            // slots the message carries beside its image (AsyncMessaging.Resolved), position for position, and the vector is stored back.
-            if (HoldsTags(n.Into))
-                w.Line(PlaceRenderer.WriteGroupLeaves(n.Into, RuntimeApi.AsyncResolved(PlaceRenderer.ImagedGroupLeaves(n.Into), $"{m}.Slots")));
-            // §2023:14.6.11 GR7: the run unit's end answers an unanswered message with spaces of identifier-1's size, and an area with no allocated maximum has the
-            // size the store just recreated it to (its dynamic tables at the message's occurrences, raised to each FROM minimum), which only its current image states.
-            if (unbounded)
-                w.Line(RuntimeApi.AsyncReceived($"{m}.Tag", $"{RecordAreaImage.Of(ctx.Tree, n.Into, transfer: true)}.Length") + ";");
-        }
-        using (w.Block($"if ({m}.Length is {{ }} {m}len)"))
-            arith.StoreArith(n.Length, new NumX($"{m}len", 0), CobolRounding.Truncation);   // GR3 - "the length ... of the message received"
-        using (w.Block($"if (!{m}.Tag.IsNull)"))
-            w.Line(PlaceRenderer.Write(n.From, $"{m}.Tag") + "   // GR1 a) - the tag of the requestor whose message this is");
-        EmitOutcome(m, n.OnException, n.NotOnException);
+        int capacity = SlotWindow.CarriedBySlot(n.Into.Item) ? n.Into.Item.ByteWidth
+            : unbounded ? AsyncMessaging.UnboundedCapacity
+            : RecordLayout.MaxRecordSize(n.Into.Item);
+        body.Add(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.Receive, null, tree.Places.Read(n.From), b.Constant(Int, capacity), wait, Checking(b, n))));
+        var received = ImmutableArray.CreateBuilder<EmitStmt>();
+        EmitExpr Image() => Read(b, RuntimeRefs.MessageOutcome.get_Image, m);
+        EmitExpr Slots() => Read(b, RuntimeRefs.MessageOutcome.get_Slots, m);
+        // §2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the message" - the sender's storage positions, verbatim, stored as a record area is
+        // (a tag's positions decode as a file record's do, DOC-A.1-212). An elementary tag is its 8 positions of the message.
+        if (RecordLayout.IsOutOfLineRecord(n.Into.Item) && !SlotWindow.CarriedBySlot(n.Into.Item))
+            received.AddRange(seqIo.Read.OutOfLineInto(n.Into, Image(), Read(b, RuntimeRefs.MessageOutcome.get_Extents, m), fixedForm: false));
+        else if (!SlotWindow.CarriedBySlot(n.Into.Item))
+            received.Add(seqIo.ImageInto(b, n.Into, Image(), storesIntoOwnItem: false));
+        else
+            received.Add(tree.Places.Write(n.Into, b.Call(RuntimeRefs.AsyncMessaging.TagOf, null, Image(), Slots())));
+        // "The slots follow" (design section 4.4): a token names a tag of the SENDING run unit, so each tag the store decoded is resolved against the
+        // slots the message carries beside its image (AsyncMessaging.Resolved), position for position, and the vector is stored back.
+        if (MessagingEmitterFacts.HoldsTags(n.Into))
+            received.Add(tree.Places.WriteGroupLeaves(n.Into, b.Call(RuntimeRefs.AsyncMessaging.Resolved, null, tree.Places.ImagedGroupLeaves(n.Into), Slots())));
+        // §2023:14.6.11 GR7: the run unit's end answers an unanswered message with spaces of identifier-1's size, and an area with no allocated maximum has the
+        // size the store just recreated it to (its dynamic tables at the message's occurrences, raised to each FROM minimum), which only its current image states.
+        if (unbounded)
+            received.Add(b.Do(b.Call(RuntimeRefs.AsyncMessaging.Received, null, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m),
+                b.Call(RuntimeRefs.String.get_Length, RecordAreaImage.Expr(tree, n.Into, transfer: true)))));
+        body.Add(b.If(b.IsNull(Image(), negated: true), b.Block(received.ToImmutable())));
+        // GR3 - "the length ... of the message received", when the message carries one (a long? the outcome holds)
+        var length = b.NewLocal($"{m.Name}len", Long);
+        var lengthStore = arith.StoreArith(n.Length, new NumX(b.Load(b.LocalAt(length)), 0), CobolRounding.Truncation);
+        body.Add(b.If(b.IsPattern(Read(b, RuntimeRefs.MessageOutcome.get_Length, m), b.PropertyPattern(), length), b.Block(lengthStore)));
+        // GR1 a) - the tag of the requestor whose message this is
+        var tag = b.Commented(tree.Places.Write(n.From, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m)), "GR1 a) - the tag of the requestor whose message this is");
+        body.Add(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.MessageTag.get_IsNull, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m))), b.Block(tag)));
+        body.AddRange(EmitOutcome(b, m, n.OnException, n.NotOnException));
+        return body.ToImmutable();
     }
 
-    /// <summary>The image and the extent table of identifier-1 as the message (design section 4.4): a record area's, or a value's operand text.</summary>
-    private (string Image, string Extents, string Slots) SentMessage(BoundOperand from)
+    /// <summary>The image, the extent table and the slots of identifier-1 as the message (design section 4.4): a record area's, or a value's operand text.</summary>
+    private (EmitExpr Image, EmitExpr Extents, EmitExpr Slots) SentMessage(EmitBuilder b, BoundOperand from)
     {
+        var tree = ctx.Tree!;
         if (from is BoundFieldOperand { Place: var place })
         {
             // A strongly-typed group holding a message tag sends its transfer image (DataItem.TransferImageCapable): the sender's storage positions, a tag's as its token,
             // and beside the image a slot for each tag its token names, which the receiver resolves the positions it receives against (design section 4.4).
-            string image = place.Item.IsGroup && !place.ImageCapable && place.TransferImageCapable
-                ? StorageImage.Of(place, "SEND FROM", transfer: true)
-                : RecordAreaImage.Of(ctx.Tree, place, transfer: true);   // a variable-length group holding a tag: its one-way current-extent image
-            string slots = HoldsTags(place) ? RuntimeApi.AsyncSlotsOf(PlaceRenderer.GroupLeaves(place))
-                : SlotWindow.CarriedBySlot(place.Item) ? RuntimeApi.AsyncSlotsOf(PlaceRenderer.Read(place))   // an elementary tag: its 8 token positions, the tag beside them
-                : "[]";
-            return (image, RecordAreaImage.Extents(place, transfer: true) ?? "null", slots);
+            var image = place.Item.IsGroup && !place.ImageCapable && place.TransferImageCapable
+                ? tree.Places.StorageImage(place, transfer: true, "SEND FROM")
+                : RecordAreaImage.Expr(tree, place, transfer: true);   // a variable-length group holding a tag: its one-way current-extent image
+            var slots = MessagingEmitterFacts.HoldsTags(place) ? b.Call(RuntimeRefs.AsyncMessaging.SlotsOf, null, b.Convert(tree.Places.GroupLeaves(place), new PrimitiveType(Primitive.Object), ConversionKind.Reference))
+                : SlotWindow.CarriedBySlot(place.Item) ? b.Call(RuntimeRefs.AsyncMessaging.SlotsOf, null, b.Convert(tree.Places.Read(place), new PrimitiveType(Primitive.Object), ConversionKind.Box))   // an elementary tag: its 8 token positions, the tag beside them
+                : EmptySlots(b);
+            return (image, RecordAreaImage.ExtentsExpr(tree, place, transfer: true) ?? b.Constant(RuntimeRefs.Types.RecordExtents, null), slots);
         }
-        return (OperandText.AsTransferString(from, num, "SEND FROM"), "null", "[]");
+        return (new OperandCharacters(num).AsTransferString(from, "SEND FROM"), b.Constant(RuntimeRefs.Types.RecordExtents, null), EmptySlots(b));
     }
 
-    /// <summary>Does the message area hold message tags - a group with a message-tag member (SEND SR3 and RECEIVE SR2 leave no other slot class in it)? An elementary tag is
-    /// the other case, its own one slot (<see cref="SentMessage"/> and the RECEIVE's slot-carried store).</summary>
-    private static bool HoldsTags(Place area) => area.Item.IsGroup && SlotWindow.MembersOf(area.Item).Any();
+    private static EmitExpr EmptySlots(EmitBuilder b) => b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.MessageSlot]), null);
 
-    private static string Checking(IProfiledStatement n) => CsLiteral(n.CheckingProfile.Encoded);
+    private static EmitExpr Read(EmitBuilder b, MethodTarget property, Local outcome) => b.Call(property, b.Load(b.LocalAt(outcome)));
+
+    private static EmitExpr Checking(EmitBuilder b, IProfiledStatement n) => b.Constant(Str, n.CheckingProfile.Encoded);
 
     /// <summary>The raise (when the runtime set a condition), then the phrase pair chosen by the outcome (§0 Q8).</summary>
-    private void EmitOutcome(string m, IReadOnlyList<BoundStatement>? onException, IReadOnlyList<BoundStatement>? notOnException)
+    private ImmutableArray<EmitStmt> EmitOutcome(EmitBuilder b, Local m, IReadOnlyList<BoundStatement>? onException, IReadOnlyList<BoundStatement>? notOnException)
     {
-        var w = ctx.Writer;
+        var outcome = ImmutableArray.CreateBuilder<EmitStmt>();
         // §2023:14.6.13.1.4 GR3: a nonfatal condition a USE declarative or WHEN handled on a statement that then completes does not run its NOT phrase - the statement's
         // selection result decides, as SequentialIoEmitter.EmitNotPhrase's gate does for the I-O statements.
         // Only the selection below can handle a condition, and it runs only when the statement has no ON EXCEPTION phrase.
-        string handled = $"{m}handled";
         bool gated = ecState.Active && notOnException is not null && onException is null;
-        if (gated) w.Line($"bool {handled} = false;");
+        var handled = b.NewLocal($"{m.Name}handled", Flag);
+        if (gated) outcome.Add(b.LocalDecl(handled, b.Constant(Flag, false)));
         if (ecState.Active)
         {
             // §2023:14.6.13.1.3 GR1 / §2023:14.6.13.1.4 GR1: a conditional phrase without the NOT phrase takes the condition; otherwise the selection runs over the
             // name the message control system chose, and Table 13's fatality - known only at run time - decides the default.
-            using (w.Block($"if ({m}.Raised is {{ }} {m}name)"))
+            var name = b.NewLocal($"{m.Name}name", Str);
+            var body = ImmutableArray.CreateBuilder<EmitStmt>();
+            if (onException is null)
             {
-                if (onException is null)
-                {
-                    string r = ec.EmitSelection($"{m}name",
-                        EcEmitter.FatalTermination($"{m}name", $"{m}.Detail ?? ({m}name + \" was set to exist by a message control statement and not resumed (ISO 14.6.13.1.3 5)/7))\")"),
-                        fatalWhen: $"{m}.RaisedFatal");
-                    if (gated) w.Line($"{handled} = {RuntimeApi.Access.DispatchResultRanAHandler}({r});");
-                }
-                else w.Line("// the statement's ON EXCEPTION phrase takes the condition (§2023:14.6.13.1.3 1); §2023:14.6.13.1.4 1))");
+                EmitExpr Name() => b.Load(b.LocalAt(name));
+                body.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Coalesce(Read(b, RuntimeRefs.MessageOutcome.get_Detail, m),
+                        b.Concat(Name(), b.Constant(Str, " was set to exist by a message control statement and not resumed (ISO 14.6.13.1.3 5)/7))")))),
+                    out Local r, () => Read(b, RuntimeRefs.MessageOutcome.get_RaisedFatal, m)));
+                if (gated) body.Add(b.Do(b.Store(b.LocalAt(handled), b.Call(RuntimeRefs.DispatchResult.RanAHandler, null, b.Load(b.LocalAt(r))))));
             }
+            // else: the statement's ON EXCEPTION phrase takes the condition (§2023:14.6.13.1.3 1); §2023:14.6.13.1.4 1))
+            outcome.Add(b.If(b.IsPattern(Read(b, RuntimeRefs.MessageOutcome.get_Raised, m), b.PropertyPattern(), name), b.Block(body.ToImmutable())));
         }
-        ConditionalPhrase.EmitPair(w, statements, $"!{m}.Successful", onException, notOnException,
-            new NotPhraseCondition($"{m}.Successful", ComplementsPhrase: true, gated ? $"!{handled}" : null));
+        var notPhrase = new NotPhraseNodes(Read(b, RuntimeRefs.MessageOutcome.get_Successful, m), ComplementsPhrase: true, gated ? b.Unary(UnaryOp.Not, b.Load(b.LocalAt(handled))) : null);
+        outcome.AddRange(ConditionalPhrase.Pair(b, statements, b.Unary(UnaryOp.Not, Read(b, RuntimeRefs.MessageOutcome.get_Successful, m)), onException, notOnException, notPhrase));
+        return outcome.ToImmutable();
     }
+}
+
+/// <summary>What the message area holds, which SEND and RECEIVE both ask.</summary>
+internal static class MessagingEmitterFacts
+{
+    /// <summary>Does the message area hold message tags - a group with a message-tag member (SEND SR3 and RECEIVE SR2 leave no other slot class in it)? An elementary tag is
+    /// the other case, its own one slot.</summary>
+    public static bool HoldsTags(Place area) => area.Item.IsGroup && SlotWindow.MembersOf(area.Item).Any();
 }

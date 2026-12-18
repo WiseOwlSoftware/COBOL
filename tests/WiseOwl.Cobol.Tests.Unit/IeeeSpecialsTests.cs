@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -83,13 +84,16 @@ public sealed class IeeeSpecialsTests
         // expression by hand: that passes while every stored FLOAT-BINARY-32 signaling NaN is QUIET, because the
         // expression is right and the pipeline behind it — a JIT constant carried as a double, and a binary32
         // image lane that widens through double — quiets it. So it follows the value the whole way: the
-        // text the emitter writes (RuntimeApi.FloatFromBits over IeeeSpecials.Bits) names the runtime call and
+        // node the emitter builds (NumNodes.FloatFromBits over IeeeSpecials.Bits) names the runtime call and
         // the literal, the literal is fed to THAT call, and the result is stored through the carrier's own image
         // lane, in both byte orders, then read back — as bits, and as the carrier value the typed store takes.
         ulong expected = IeeeSpecials.Bits(which, single, negative);
-        string text = RuntimeApi.FloatFromBits(expected, single);
-        Assert.StartsWith(single ? "CobolFloat.FromBinary32Bits(0x" : "CobolFloat.FromBinary64Bits(0x", text);
-        ulong literal = Convert.ToUInt64(new string([.. text[(text.IndexOf("0x", StringComparison.Ordinal) + 2)..].TakeWhile(Uri.IsHexDigit)]), 16);
+        var b = new EmitBuilder();
+        Call call;
+        using (b.Family(EmitFamily.FloatingData))
+            call = Assert.IsType<Call>(new NumNodes(b).FloatFromBits(expected, single));
+        Assert.Equal(single ? RuntimeRefs.CobolFloat.FromBinary32Bits : RuntimeRefs.CobolFloat.FromBinary64Bits, call.Target);
+        ulong literal = Convert.ToUInt64(Assert.IsType<Constant>(Assert.Single(call.Args)).Value, System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(expected, literal);
         foreach (bool little in new[] { false, true })
         {

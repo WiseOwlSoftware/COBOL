@@ -1,39 +1,59 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
-using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
-
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
-using WiseOwl.Cobol.Lowering.DataDivision;
-using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
 /// Emits a file connector's registration with the runtime: the assignment and executing element, LINAGE, the record areas
 /// (national, SAME RECORD AREA, the record-format selector), RERUN, RESERVE, the code set and the sharing mode. One of the
-/// parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3).
+/// parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3). Every registration is a node of family
+/// <see cref="EmitFamily.FilesAndDeclaratives"/>; the per-statement operands (the executing element's assignment and LINAGE values, the operand entry a
+/// statement names) are nodes in the family of the statement that asks for them.
 /// </summary>
-internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places, ConditionRenderer conditions, SequentialIoEmitter io)
+internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places, ConditionRenderer conditions, SequentialIoEmitter io)
 {
+    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Long = new(Primitive.Int64);
+    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
+    private static readonly PrimitiveType Char = new(Primitive.Char);
 
-    /// <summary>Emit one <c>Register</c> per SELECTed file (at <c>Main</c> start): a sequential file and a report file here; a relative
-    /// or indexed file through <paramref name="keyedIo"/>'s <see cref="KeyedIoEmitter.EmitRegistration"/>, which the caller hands in so
+    private EmitBuilder B => ctx.NodeBuilder;
+
+    private PlaceTree Places => (ctx.Tree ?? throw new InvalidOperationException("a file's registration is emitted where no unit tree is open")).Places;
+
+    /// <summary>The connector key of <paramref name="file"/>: its name, or the minted-key field of an object's file (<see cref="UseTierEmitter.FileKey"/>).</summary>
+    private EmitExpr Key(EmitBuilder b, FileModel file) => UseTierEmitter.FileKey(b, file, ctx.Tree?.Self);
+
+    /// <summary><paramref name="value"/>, or the argument at <paramref name="position"/> left out so its parameter's default is passed (rule B20): a registration leaves out
+    /// what the connector defaults, so the arguments after it are named.</summary>
+    internal static EmitExpr Or(EmitBuilder b, MethodTarget target, int position, EmitExpr? value) => value ?? b.Omitted(target, position);
+
+    /// <summary>The registrations of every SELECTed file (at <c>Main</c> start): a sequential file and a report file here; a relative
+    /// or indexed file through <paramref name="keyedIo"/>'s <see cref="KeyedIoEmitter.Registration"/>, which the caller hands in so
     /// that this emitter holds no reference to the keyed one (the keyed emitter takes this one at construction). The
     /// ASSIGN target becomes a host path at run time (the runtime's <c>ResolveHostPath</c>); the record width is the FD record-area
     /// image width.</summary>
-    public void EmitFileRegistration(CodeWriter w, KeyedIoEmitter keyedIo)
+    public ImmutableArray<EmitStmt> FileRegistration(KeyedIoEmitter keyedIo)
     {
+        var b = B;
+        using var family = b.Family(EmitFamily.FilesAndDeclaratives);
+        var list = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var file in ctx.Data.Files.Declared)
         {
             if (file.IsSortMerge) continue;   // an SD is the runtime's sort work (ISO §2023:13.4.6; D-SWK) — never a host file
             // ⛔ THE RECORD-LESS ARM IS DECIDED ONCE, ABOVE THE ORGANIZATION SPLIT. Asking it
             // twice would answer differently (the sequential arm registering only a REPORT file, and
-            // KeyedIoEmitter.EmitRegistration returning outright), so a legal record-description-less FD
+            // KeyedIoEmitter.Registration returning outright), so a legal record-description-less FD
             // (ISO §2023:13.4.5.3 SR3) would produce NO file connector on either arm and its first I-O verb would abort
             // the run unit. Every such FD carries §2023:14.9.30.4 GR6's implied record description, synthesized at
             // bind time (FileControlBinder.MaterializeImpliedRecord), so exactly TWO shapes reach here with no record:
@@ -53,7 +73,8 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
                     // The width is the widest RD's LINE WIDTH, not a record length: the connector is registered as a
                     // file with NO record description, so no rule comparing its bytes with a record length (the
                     // layout notice) applies to it.
-                    w.Line($"{RuntimeApi.FileRegisterReport(FileKeyExpr(file), CsLiteral(file.AssignTarget), $"{width}", file.Optional ? "true" : "false", ctx.Data.DialectLevel, CsLiteral(file.SelectName))};");
+                    list.Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterReport, null, Key(b, file), b.Constant(Str, file.AssignTarget), b.Constant(Int, width),
+                        b.Constant(Flag, file.Optional), b.Constant(Str, file.SelectName), b.Constant(Int, ctx.Data.DialectLevel))));
                     // ⛔ The SAME connector properties every other registration declares: a report
                     // file has input-output areas (§2023:12.4.5.14.3 GR1), §2023:13.4.5.2 Format 3 prints CODE-SET for it
                     // (§2023:13.18.13.4 GR1 converts "during output operations"), and its SELECT is a Format 3 entry
@@ -61,31 +82,41 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
                     // all three: that would write native "ABC" for `FD RPT CODE-SET IS EB REPORT IS R` where the EBCDIC medium
                     // holds C1C2C3, and refuse a reader '61' on a report file declared SHARING WITH ALL OTHER as if it
                     // had written no clause.
-                    EmitAreaRegistrations(w, file);
-                    EmitSharingRegistration(w, file);
+                    list.AddRange(AreaRegistrations(b, file));
+                    list.AddRange(SharingRegistration(b, file));
                 }
                 continue;
             }
-            if (!file.IsSequential) { keyedIo.EmitRegistration(w, file); EmitSharingRegistration(w, file); continue; }   // relative/indexed connectors
-            bool lineSeq = file.Organization == FileOrganization.LineSequential;
+            if (!file.IsSequential)
+            {
+                list.AddRange(keyedIo.Registration(b, file));   // relative/indexed connectors
+                list.AddRange(SharingRegistration(b, file));
+                continue;
+            }
             // A variable-length file registers its record-size bounds (ISO §2023:13.18.43.4 GR9/GR10) — the connector
             // length-frames its records and enforces the GR14 '44' boundary checks.
             // A variable-length record (D-FRA) implies Format 2 (§2023:13.18.43.4 GR5) and reaches past
             // the character area, and so does a Format 2 clause whose integer-3 exceeds every description,
             // so the connector learns the file's largest record (FileModel.RecordReadBound, GR14/GR15's truncation bound)
             // separately from the area width it pads to.
-            string vary = file.RecordSizeVaries ? $", {file.VaryMin}, {file.VaryMax}" : "";
+            var register = RuntimeRefs.CobolFile.Register;
+            bool vary = file.RecordSizeVaries;
             int recordMax = file.RecordReadBound > file.RecordWidth ? file.RecordReadBound : 0;
-            w.Line($"{RuntimeApi.FileRegister(FileKeyExpr(file), CsLiteral(file.AssignTarget), $"{file.RecordWidth}", lineSeq ? "true" : "false", file.Optional ? "true" : "false", ctx.Data.DialectLevel, vary, CsLiteral(file.SelectName), recordMax, file.WrittenWithAdvancing)};");
-            EmitAreaRegistrations(w, file);
-            EmitRecordFormatRegistration(w, file);
-            EmitSharingRegistration(w, file);
+            list.Add(b.Do(b.Call(register, null, Key(b, file), b.Constant(Str, file.AssignTarget), b.Constant(Int, file.RecordWidth),
+                b.Constant(Flag, file.Organization == FileOrganization.LineSequential), b.Constant(Flag, file.Optional),
+                Or(b, register, 5, vary ? b.Constant(Int, file.VaryMin) : null), Or(b, register, 6, vary ? b.Constant(Int, file.VaryMax) : null),
+                b.Constant(Str, file.SelectName), b.Constant(Int, ctx.Data.DialectLevel),
+                Or(b, register, 9, recordMax > 0 ? b.Constant(Int, recordMax) : null), Or(b, register, 10, file.WrittenWithAdvancing ? b.Constant(Flag, true) : null))));
+            list.AddRange(AreaRegistrations(b, file));
+            list.AddRange(RecordFormatRegistration(b, file));
+            list.AddRange(SharingRegistration(b, file));
         }
+        return list.ToImmutable();
     }
 
-    /// <summary>⛔ THE EXECUTING RUNTIME ELEMENT'S OWN FILE-STATEMENT OPERANDS — the <c>assign, assignDynamic,
-    /// page</c> triple every emitted OPEN (and the SORT/MERGE implicit opens) passes, rendered HERE, inside the
-    /// element that runs the statement.
+    /// <summary>⛔ THE EXECUTING RUNTIME ELEMENT'S OWN ASSIGN SPECIFICATION (§2023:12.4.5.3 GR3 a)/b)), the operand every emitted OPEN (and the SORT/MERGE
+    /// statement's association of its OWN sort-merge file) passes with its LINAGE values (<see cref="LinageArg"/>), rendered HERE, inside the
+    /// element that runs the statement: the content of data-name-1 when the file control entry writes the USING phrase, else the literal/device value.
     /// <para><b>The rule.</b> ISO §2023:12.4.5.3 GR3 makes the association an act of the STATEMENT — <i>"The
     /// association occurs at the time of execution of an OPEN, SORT, or MERGE statement that referenced
     /// file-name-1"</i> — and both arms name the element that performs it: a) <i>"identified by the specification
@@ -104,38 +135,42 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// <para>An unresolvable USING operand falls back to the static specification — <c>COBOL1810</c>/
     /// <c>COBOL1811</c> (§2023:12.4.5.2 SR7) have already rejected the program, so this only keeps emission
     /// total.</para></summary>
-    internal string ExecutingElementArgs(FileModel file)
-    {
-        var (assign, dynamic) = ExecutingAssignment(file);
-        return RuntimeApi.ExecutingElementArgs(assign, dynamic, LinageArg(file));
-    }
-
-    /// <summary>⛔ THE ONE RENDERING OF THE EXECUTING ELEMENT'S ASSIGN SPECIFICATION (§2023:12.4.5.3 GR3 a)/b)): the
-    /// content of data-name-1 when the file control entry writes the USING phrase, else the literal/device value.
-    /// Shared by the OPEN entries (<see cref="ExecutingElementArgs"/>) and by the SORT/MERGE statement's association
-    /// of its OWN sort-merge file (<see cref="SortEmitter"/>), so the two cannot render the
-    /// operand differently.</summary>
-    internal (string Assign, bool Dynamic) ExecutingAssignment(FileModel file)
+    internal (EmitExpr Assign, bool Dynamic) ExecutingAssignment(EmitBuilder b, FileModel file)
     {
         if (file.AssignUsingItem is { } item && places.OccurrenceOf(item, file.AssignUsingSubscripts) is { } p)
-            // OperandText.FieldImage is THE operand-to-character-image renderer for every shape — an elementary
-            // alphanumeric leaf reads its carrier, an alphanumeric group its generated AsImage(). No second arm.
-            return (OperandText.FieldImage(p), true);
-        return (CsLiteral(file.AssignTarget), false);
+            // the item's characters (an elementary alphanumeric leaf's carrier, an alphanumeric group's image): the one operand-to-characters reader
+            return (new OperandCharacters(num).AsString(new BoundFieldOperand(p)), true);
+        return (b.Constant(Str, file.AssignTarget), false);
     }
 
-    /// <summary>The executing element's LINAGE operand values (ISO §2023:13.18.34.4 GR6) as a <c>LinagePage</c>, or
-    /// <c>null</c> for an FD with no LINAGE clause. ONE rendering for both operand forms — GR6 a) literals fold to
+    /// <summary>The executing element's LINAGE operand values (ISO §2023:13.18.34.4 GR6) as a <c>LinagePage?</c>, or
+    /// the null value for an FD with no LINAGE clause. ONE rendering for both operand forms — GR6 a) literals fold to
     /// constants, GR6 b) data-names render this element's field reads, evaluated by the runtime at the three GR6 b)
     /// times (OPEN OUTPUT completion, WRITE ADVANCING PAGE, page-overflow WRITE). Passed by every OPEN and every
     /// sequential WRITE entry, which is what makes the OO path (a class's FD) carry LINAGE for free: the statement
     /// supplies it, so there is no per-registration install for a second emit path to forget.</summary>
-    internal string LinageArg(FileModel file) =>
-        file.Linage is { } lin
-            ? RuntimeApi.LinagePageExpr(io.LinageOpExpr(lin.Body, absent: "0"),
-                io.LinageOpExpr(lin.Footing, absent: "null"),           // GR1 — an ABSENT phrase, not the value 0
-                io.LinageOpExpr(lin.Top, absent: "0"), io.LinageOpExpr(lin.Bottom, absent: "0"))
-            : "null";
+    internal EmitExpr LinageArg(EmitBuilder b, FileModel file)
+    {
+        var page = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.LinagePage]);
+        if (file.Linage is not { } lin) return b.Default(page);
+        var nullableInt = new GenericInstance(RuntimeRefs.Types.Nullable_1, [Int]);
+        // GR1: TOP and BOTTOM are zero when absent; an absent FOOTING phrase is no value at all ("no end-of-page condition independent of the page overflow
+        // condition exists"), so it is the null int? and GR6 b) 2's value rule applies to every footing start that IS specified, zero included
+        EmitExpr footing = lin.Footing is null ? b.Default(nullableInt) : b.New(RuntimeRefs.Nullable_1.New.On(Int), LinageOperand(b, lin.Footing));
+        var linage = b.New(RuntimeRefs.LinagePage.New, LinageOperand(b, lin.Body), footing, LinageOperand(b, lin.Top), LinageOperand(b, lin.Bottom));
+        return b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.LinagePage), linage);
+    }
+
+    /// <summary>The <c>int</c> value of one LINAGE clause operand (ISO §2023:13.18.34.4 GR6): the fixed literal (GR6 a), or the data item's current value (GR6 b — scale 0
+    /// by SR2's elementary-unsigned-integer rule), landed as an integer and narrowed by the ONE saturating narrowing (a bare <c>(int)</c> would wrap a 10-digit LINAGE value
+    /// back into a small page); zero for an absent TOP or BOTTOM phrase (GR1). A declared data-name that does not resolve to storage fails loud (§1.4).</summary>
+    private EmitExpr LinageOperand(EmitBuilder b, LinageOperand? op)
+    {
+        if (op is null) return b.Constant(Int, 0);
+        if (op.Literal is { } lit) return b.Constant(Int, lit);
+        if (op.Item is { } item && places.OccurrenceOf(item, op.Subscripts) is { } p) return NumericRenderer.HostInt32Node(num.FieldNum(p));
+        return b.Call(RuntimeRefs.NotImplemented.Value.On(Int), null, b.Constant(Str, $"LINAGE operand '{op.DataName}' is not resolvable to storage (ISO §2023:13.18.34.3 SR2)"));
+    }
 
     /// <summary>⛔ §2023:14.9.30.4 GR15's RECORD-AREA CATEGORY, told to the connector: "If the
     /// record-area associated with file-name-1 is specified implicitly or explicitly as ALPHANUMERIC, a trailing
@@ -145,7 +180,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// long the physical record was — so it, not the emitter, must know which space to use. The area is national
     /// exactly when a record description is (<see cref="FileModel.RecordAreaIsNational"/> over
     /// <see cref="FileModel.IsNationalRecord"/>, the ONE category reader, never a re-derivation from the leaves).
-    /// Emitted only for a national area, so every other program's registration is unchanged byte for byte.
+    /// Registered only for a national area.
     /// <para>⛔ ANY record description of the FD, not merely the WIDEST one. §2023:13.18.33.4 GR3 —
     /// "Multiple level 1 entries subordinate to a FD or SD entry represent implicit redefinitions of the same
     /// area" (§2023:9.1.2's NOTE says the same) — makes every record description of an FD describe the SAME record
@@ -156,103 +191,79 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// READ padded alphanumerically and the record area held half a national position.</para>
     /// <para>⛔ THE FLAG IS THE AREA'S, NEVER A WRITE'S. §2023:14.9.51.4 GR21/GR22 and §2023:14.9.35.4 GR17 key on
     /// <i>record-name-1</i>, which an FD carrying BOTH a national and an alphanumeric record description does not
-    /// share with its area, so a WRITE / REWRITE names its own category (<see cref="EmitWrite"/>,
-    /// <see cref="EmitRewrite"/>: <c>nationalRecord:</c>) and the connector's trailing-space strip, space fill,
+    /// share with its area, so a WRITE / REWRITE names its own category (<c>nationalRecord:</c>) and the connector's trailing-space strip, space fill,
     /// character-set screen and on-medium encoding of a written record never read this flag.</para></summary>
-    internal static void EmitNationalAreaRegistration(CodeWriter w, FileModel file)
-    {
-        if (file.RecordAreaIsNational)
-            w.Line($"{RuntimeApi.FileRegisterNationalArea(FileKeyExpr(file))};");
-    }
+    private ExprStmt? NationalAreaRegistration(EmitBuilder b, FileModel file) =>
+        file.RecordAreaIsNational ? b.Do(b.Call(RuntimeRefs.CobolFile.RegisterNationalArea, null, Key(b, file))) : null;
 
     /// <summary>⛔ THE CONNECTOR PROPERTIES a file description (or, for RESERVE, the file control entry) declares
     /// ABOUT ITS RECORD AREA, ITS INPUT-OUTPUT AREAS AND ITS MEDIUM,
-    /// emitted immediately after the registration for every organization alike — ONE call site per registration
+    /// registered immediately after the registration for every organization alike — ONE call site per registration
     /// so the next such property is a line HERE and not three edits at the registrations (kb/Work PB793).</summary>
-    internal static void EmitAreaRegistrations(CodeWriter w, FileModel file)
+    internal ImmutableArray<EmitStmt> AreaRegistrations(EmitBuilder b, FileModel file)
     {
-        EmitNationalAreaRegistration(w, file);   // §2023:14.9.30.4 GR15
+        var list = ImmutableArray.CreateBuilder<EmitStmt>();
+        void Add(EmitStmt? statement) { if (statement is not null) list.Add(statement); }
+        Add(NationalAreaRegistration(b, file));   // §2023:14.9.30.4 GR15
         // §2023:14.9.51.4 GR21 / GR22: a RECORD clause WITH the DEPENDING phrase keeps a line sequential
         // record at data-name-1's length — the connector's trailing-space strip is off for it.
-        if (file.Varying is { DependingOperand: not null })
-            w.Line($"{RuntimeApi.FileRegisterRecordLengthFromDepending(FileKeyExpr(file))};");
-        EmitCodeSetRegistration(w, file);        // §2023:13.18.13.4 GR2/GR6 (kb/Work PB793)
-        EmitReserveRegistration(w, file);        // §2023:12.4.5.14.3 GR1
-        EmitRerunRegistration(w, file);          // §1985:VII.2.12.4 GR2 d
-    }
-
-    /// <summary>The I-O-CONTROL RERUN clause's integer-1 RECORDS form (§1985:VII.2.12.4 GR2d), told to the connector:
-    /// the device implementor-name-1 names and the number of records of this file (file-name-2) between rerun points.
-    /// Emitted ONLY for a file such a clause names, so every other program's registration is unchanged byte for byte;
-    /// reached through <see cref="EmitAreaRegistrations"/>, which every registering arm calls.</summary>
-    private static void EmitRerunRegistration(CodeWriter w, FileModel file)
-    {
+        if (file.Varying is { DependingOperand: not null }) Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordLengthFromDepending, null, Key(b, file))));
+        Add(CodeSetRegistration(b, file));        // §2023:13.18.13.4 GR2/GR6 (kb/Work PB793)
+        // §2023:12.4.5.14.3 GR1's input-output area count: "If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of
+        // integer-1". Registered ONLY when the file control entry writes the clause: without it the connector keeps the implementor's count
+        // (IoAreaSizing.ImplementorInputOutputAreas, docs/CONFORMANCE.md DOC-A.1-164).
+        if (file.ReserveAreas is { } areas) Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterReserve, null, Key(b, file), b.Constant(Int, areas))));
+        // The I-O-CONTROL RERUN clause's integer-1 RECORDS form (§1985:VII.2.12.4 GR2d): the device implementor-name-1 names and the number of records of this file
+        // (file-name-2) between rerun points. Registered ONLY for a file such a clause names.
         if (file.RerunRecords is { } point)
-            w.Line($"{RuntimeApi.FileRegisterRerunRecords(FileKeyExpr(file), point.Every, CsLiteral(point.Device), CsLiteral(file.SelectName))};");
-    }
-
-    /// <summary>§2023:12.4.5.14.3 GR1's input-output area count, told to the connector: <i>"If the RESERVE clause is
-    /// specified, the number of input-output areas allocated is equal to the value of integer-1"</i>. Emitted ONLY
-    /// when the file control entry writes the clause — without it the connector keeps the implementor's count
-    /// (<c>IoAreaSizing.ImplementorInputOutputAreas</c>, docs/CONFORMANCE.md DOC-A.1-164) — so every other program's
-    /// registration is unchanged byte for byte. Reached through <see cref="EmitAreaRegistrations"/>, which every
-    /// registering arm calls — the report-file arm included.</summary>
-    private static void EmitReserveRegistration(CodeWriter w, FileModel file)
-    {
-        if (file.ReserveAreas is { } areas)
-            w.Line($"{RuntimeApi.FileRegisterReserve(FileKeyExpr(file), areas)};");
+            Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRerunRecords, null, Key(b, file), b.Constant(Long, point.Every), b.Constant(Str, point.Device), b.Constant(Str, file.SelectName))));
+        return list.ToImmutable();
     }
 
     /// <summary>⛔ THE FILE'S RECORD FORMAT, told to the connector (ISO §2023:13.18.24 FORMAT clause, §2023:13.18.51 SELECT WHEN clause; ISO/IEC
     /// 1989:2002 §2002:13.16.22, §2002:13.16.49): the FORMAT clause's kinds, one <c>RecordPlan</c> per record description entry in the order written (the
     /// order SELECT WHEN GR3 evaluates), the byte offset of the conditional variable all the clauses share (SR4), and the CODE-SET alphabet,
-    /// which a file translated item by item carries here and not in <see cref="EmitCodeSetRegistration"/>'s whole-record conversion. A file
+    /// which a file translated item by item carries here and not in <see cref="CodeSetRegistration"/>'s whole-record conversion. A file
     /// with several record description entries then registers the SELECT WHEN selector: the entries' conditions compiled, in order, over the
     /// internal image the runtime hands it — stored into the file's record area, which every record description of the file overlays
-    /// (§2023:13.18.33.4 GR3) and which the READ or WRITE that follows replaces or sends anyway. Emitted ONLY for such a file, so every other
-    /// program's registration is unchanged byte for byte.</summary>
-    internal void EmitRecordFormatRegistration(CodeWriter w, FileModel file)
+    /// (§2023:13.18.33.4 GR3) and which the READ or WRITE that follows replaces or sends anyway. Registered ONLY for such a file.</summary>
+    private ImmutableArray<EmitStmt> RecordFormatRegistration(EmitBuilder b, FileModel file)
     {
-        if (!file.TranslatesByRecord) return;
+        if (!file.TranslatesByRecord) return [];
         // A file with no record description entry formats each statement's INTO or FROM operand entry (§2002:13.16.22.3 GR2c): one plan for each, the statement
         // naming its own by the key of the plan (two entries formatted alike share one); with no such statement the file has no record to translate.
         bool byStatement = file.FormatsByStatementOperand;
         var records = byStatement ? file.StatementFormatEntries.DistinctBy(OperandEntryKey).ToList() : file.WrittenRecords.ToList();
-        if (byStatement && records.Count == 0) return;
-        string plans = string.Join(", ", records.Select(r => RenderPlan(RecordPlans.Of(r), FileModel.IsNationalRecord(r), byStatement)));
-        var kinds = file.Format ?? RecordFormatKinds.None;
-        string kindsExpr = kinds is RecordFormatKinds.None ? $"{RuntimeApi.Access.RecordFormatKindsNone}"
-            : string.Join(" | ", new[] { (RecordFormatKinds.Bit, "Bit"), (RecordFormatKinds.Character, "Character"), (RecordFormatKinds.Numeric, "Numeric") }
-                .Where(k => kinds.HasFlag(k.Item1)).Select(k => $"RecordFormatKinds.{k.Item2}"));
+        if (byStatement && records.Count == 0) return [];
+        var plans = b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. records.Select(r => Plan(b, RecordPlans.Of(r), FileModel.IsNationalRecord(r), byStatement))]);
+        var kinds = b.Constant(RuntimeRefs.Types.RecordFormatKinds, (int)(file.Format ?? RecordFormatKinds.None));
         var selecting = records.Select(r => r.SelectWhen).ToList();
         int selector = records.Count > 1 && !byStatement
             ? selecting.Select((sw, i) => sw?.Condition is { } c ? RecordLayout.OffsetInRecord(c.Parent.Root, c.Parent) : null).First(o => o is not null) ?? 0
             : -1;
-        string codeSet = file.CodeSetCorrespondence is { } map
-            ? "new char[] { " + string.Join(", ", map.Select(c => $"(char){(int)c}")) + " }"
-            : "null";
-        string key = FileKeyExpr(file);
-        string format = byStatement
-            ? $"{nameof(RecordFormat)}.{nameof(RecordFormat.ByStatementOperand)}({kindsExpr}, new string[] {{ {string.Join(", ", records.Select(r => CsLiteral(OperandEntryKey(r))))} }}, "
-                + $"new {nameof(RecordPlan)}[] {{ {plans} }}, {codeSet})"
-            : $"new {nameof(RecordFormat)}({kindsExpr}, new {nameof(RecordPlan)}[] {{ {plans} }}, {selector}, {codeSet})";
-        w.Line($"{RuntimeApi.FileRegisterRecordFormat(key, format)};");
-        if (records.Count <= 1 || byStatement) return;
-        var area = places.RecordArea(file);
-        w.Line($"{RuntimeApi.FileRegisterRecordSelector(key, "(string __sw) =>")}");
-        w.Line("{");
-        w.Indent();
-        if (area is not null) w.Node(io.EmitImageInto(area, "__sw", storesIntoOwnItem: false));
+        EmitExpr? codeSet = file.CodeSetCorrespondence is { } map ? CodeSet(b, map) : null;
+        EmitExpr format = byStatement
+            ? b.Call(RuntimeRefs.RecordFormat.ByStatementOperand, null, kinds, b.ArrayInit(Str, [.. records.Select(r => (EmitExpr)b.Constant(Str, OperandEntryKey(r)))]), plans,
+                Or(b, RuntimeRefs.RecordFormat.ByStatementOperand, 3, codeSet))
+            : b.New(RuntimeRefs.RecordFormat.New, kinds, plans, b.Constant(Int, selector), codeSet ?? b.Omitted(RuntimeRefs.RecordFormat.New, 3));
+        var list = ImmutableArray.CreateBuilder<EmitStmt>();
+        list.Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordFormat, null, Key(b, file), format)));
+        if (records.Count <= 1 || byStatement) return list.ToImmutable();
+        var image = b.Stamp(new ParameterDecl("__sw", Str, Nullability.Oblivious, null));
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (places.RecordArea(file) is { } area) body.Add(io.ImageInto(b, area, b.Load(b.ParamAt(0, "__sw", Str)), storesIntoOwnItem: false));
         for (int i = 0; i < records.Count; i++)
         {
             if (selecting[i] is not { } sw) continue;
-            if (sw.IsOther) { w.Line($"return {i};   // SELECT WHEN OTHER (§2023:13.18.51.4 GR3: always true)"); break; }
+            if (sw.IsOther) { body.Add(b.Commented(b.Return(b.Constant(Int, i)), "SELECT WHEN OTHER (§2023:13.18.51.4 GR3: always true)")); break; }
             if (sw.Condition is not { } cond || places.Of(cond.Parent) is not { } parent) continue;
-            w.Line($"if ({conditions.Render(new BoundCondition88(parent, cond))}) return {i};   // SELECT WHEN {sw.ConditionName} of '{records[i].CobolName}'");
+            body.Add(b.Commented(b.If(conditions.Node(new BoundCondition88(parent, cond)), b.Block(b.Return(b.Constant(Int, i)))),
+                $"SELECT WHEN {sw.ConditionName} of '{records[i].CobolName}'"));
         }
-        w.Line($"return {nameof(RecordFormat)}.{nameof(RecordFormat.NoSelection)};   // no record description entry selected: I-O status 45 (§2023:13.18.51.4 GR4)");
-        w.Outdent();
-        w.Line("});");
+        body.Add(b.Commented(b.Return(b.Constant(Int, RecordFormat.NoSelection)), "no record description entry selected: I-O status 45 (§2023:13.18.51.4 GR4)"));
+        var selectorLambda = b.Lambda(null, [image], b.Block(body.ToImmutable()), new GenericInstance(RuntimeRefs.Types.Func_2, [Str, Int]), isStatic: false);
+        list.Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordSelector, null, Key(b, file), selectorLambda)));
+        return list.ToImmutable();
     }
 
     /// <summary>The index, among the file's written record description entries, of the one a WRITE or REWRITE of record-name-1 names, or null when the
@@ -260,29 +271,28 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// for "REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase"), and so does every statement at <c>--std 2002</c>
     /// (§2002:13.16.49.3 GR1: "evaluated for READ, REWRITE, and WRITE statements associated with that file"), which
     /// <see cref="DialectBehavior.SelectWhenOnlyForFilePhraseStatements"/> separates. A file with one entry has nothing to select.</summary>
-    internal string? NamedRecordEntry(FileModel file, Place record, bool filePhrase)
+    internal int? NamedRecordEntry(FileModel file, Place record, bool filePhrase)
     {
         if (filePhrase || !file.TranslatesByRecord) return null;
         if (!DialectBehaviors.IsActive(DialectBehavior.SelectWhenOnlyForFilePhraseStatements, ctx.Data.DialectLevel)) return null;
         var records = file.WrittenRecords.ToList();
         if (records.Count < 2) return null;
         int index = records.IndexOf(record.Item.Root);
-        return index < 0 ? null : index.ToString();
+        return index < 0 ? null : index;
     }
 
     /// <summary>The statements a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
     /// of its INTO or FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1, c2): the index the binder gave the operand among
     /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>); a WRITE or REWRITE whose operand holds an
-    /// OCCURS DEPENDING ON table of a data item outside the entry also tells it the value, which the statement reads in the program it executes in. Null for every other statement.</summary>
+    /// OCCURS DEPENDING ON table of a data item outside the entry also tells it the value, which the statement reads in the program it executes in. None for every other statement.</summary>
     /// <param name="writes">Whether the statement puts the record on the medium: a READ reads the occurrences from the length of the record.</param>
-    internal string? NameOperandEntryStatements(FileModel file, int? statementEntry, bool writes)
+    internal ImmutableArray<EmitStmt> NameOperandEntry(EmitBuilder b, FileModel file, int? statementEntry, bool writes)
     {
-        if (statementEntry is not { } index) return null;
+        if (statementEntry is not { } index) return [];
         var entry = file.StatementFormatEntries[index];
-        string name = FileKeyExpr(file);
-        string named = $"{RuntimeApi.FileNameOperandEntry(name, CsLiteral(OperandEntryKey(entry)))};";
-        if (!writes || RecordPlans.Of(entry).OutsideCount is not { } count || places.Of(count) is not { } place) return named;
-        return named + $" {RuntimeApi.FileNameOperandOutsideCount(name, RuntimeApi.HostInt32(PlaceRenderer.CountRead(place)))};";
+        EmitStmt named = b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandEntry, null, Key(b, file), b.Constant(Str, OperandEntryKey(entry))));
+        if (!writes || RecordPlans.Of(entry).OutsideCount is not { } count || places.Of(count) is not { } place) return [named];
+        return [named, b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandOutsideCount, null, Key(b, file), new NumNodes(b).HostInt32(Places.CountRead(place))))];
     }
 
     /// <summary>⛔ THE KEY OF AN OPERAND ENTRY'S PLAN, the one name a statement and the registration both give it (<c>RecordFormat.ByStatementOperand</c>). It is
@@ -290,7 +300,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// DEPENDING ON guard, and whether the entry is national), never the entry's place in this program's list: the connector of an EXTERNAL file is one object
     /// for the run unit (§2023:13.18.22.4 GR4a), and each program that describes the file registers its own operands' plans on it, so a place in one program's
     /// list names another program's plan. Two operand entries formatted alike have one key and one plan. A plan whose entry has an OCCURS DEPENDING ON data item
-    /// outside it takes the count from the statement (<see cref="NameOperandEntryStatements"/>), never from the program that registered the plan.</summary>
+    /// outside it takes the count from the statement (<see cref="NameOperandEntry"/>), never from the program that registered the plan.</summary>
     private string OperandEntryKey(DataItem entry)
     {
         var plan = RecordPlans.Of(entry);
@@ -317,50 +327,55 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
         }
     }
 
-    /// <summary>Whether a plan step carries the numeric profile of its item (<see cref="RenderStep"/> and <see cref="OperandEntryKey"/>).</summary>
+    /// <summary>Whether a plan step carries the numeric profile of its item (<see cref="Step"/> and <see cref="OperandEntryKey"/>).</summary>
     private static bool HasProfile(PlanStep step) =>
         step.Pic is not null && step.Kind is RecordStepKind.Zoned or RecordStepKind.NationalNumeric or RecordStepKind.Numeric or RecordStepKind.Float;
 
-    /// <summary>One record description entry's plan as the runtime's <c>RecordPlan</c> constructor call.</summary>
+    /// <summary>One record description entry's plan as the runtime's <c>RecordPlan</c> construction.</summary>
     /// <param name="byStatement">The plan is an operand entry's, whose OCCURS DEPENDING ON data item outside the entry is read by the statement that names it, not by the plan.</param>
-    private string RenderPlan(RecordPlanModel plan, bool national, bool byStatement)
+    private EmitExpr Plan(EmitBuilder b, RecordPlanModel plan, bool national, bool byStatement)
     {
-        var initializers = new List<string>();
-        if (national) initializers.Add("National = true");
-        if (plan.WholeItem) initializers.Add($"{nameof(RecordPlan.WholeItem)} = true");
+        var construction = b.New(RuntimeRefs.RecordPlan.New, b.Constant(Int, plan.Width), b.ArrayInit(RuntimeRefs.Types.RecordStep, [.. plan.Steps.Select(s => Step(b, s))]));
+        var inits = ImmutableArray.CreateBuilder<MemberInit>();
+        if (national) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.National, b.Constant(Flag, true)));
+        if (plan.WholeItem) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.WholeItem, b.Constant(Flag, true)));
         // The data item an OCCURS DEPENDING ON table depends on, outside the record: a WRITE reads its value (§2002:13.16.36.3 GR7, GR9).
         if (!byStatement && plan.OutsideCount is { } count && places.Of(count) is { } place)
-            initializers.Add($"{nameof(RecordPlan.OutsideCount)} = () => {RuntimeApi.HostInt32(PlaceRenderer.CountRead(place))}");
-        return $"new {nameof(RecordPlan)}({plan.Width}, " + string.Join(", ", plan.Steps.Select(RenderStep)) + ")"
-            + (initializers.Count > 0 ? " { " + string.Join(", ", initializers) + " }" : "");
+            inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.OutsideCount,
+                b.Lambda(null, [], b.Block(b.Return(new NumNodes(b).HostInt32(Places.CountRead(place)))), new GenericInstance(RuntimeRefs.Types.Func_1, [Int]), isStatic: false)));
+        return inits.Count == 0 ? construction : b.ObjectInit(construction, inits.ToImmutable());
     }
 
-    private string RenderStep(PlanStep step)
+    /// <summary>One plan step as the runtime's <c>RecordStep</c> construction: its kind, place and width, the numeric profile of a numeric step, the bit positions of a
+    /// boolean one, and the OCCURS DEPENDING ON guard of a step inside such a table.</summary>
+    private EmitExpr Step(EmitBuilder b, PlanStep step)
     {
-        string profile = HasProfile(step) ? $", {EmitHole.Text(NumProfileTree.Of(step.Pic!, ctx.SignEncoding))}" : "";
-        string bits = step.Bits is { } b ? $"{(profile.Length == 0 ? ", default" : "")}, Bits: new int[] {{ {string.Join(", ", b)} }}" : "";
-        string guard = step.Guard is { } g
-            ? $" {{ {nameof(RecordStep.Guard)} = new {nameof(RecordGuard)}({g.CountOffset}, {g.CountLength}, "
-                + $"{(g.CountPic is { } countPic ? EmitHole.Text(NumProfileTree.Of(countPic, ctx.SignEncoding)) : "default")}, {g.Min}, {g.Max}, {g.Occurrence}) }}"
-            : "";
-        return $"new {nameof(RecordStep)}({nameof(RecordStepKind)}.{step.Kind}, {step.Offset}, {step.Length}{profile}{bits}){guard}";
+        var ctor = RuntimeRefs.RecordStep.New;
+        EmitExpr? profile = HasProfile(step) ? NumProfileTree.Of(step.Pic!, ctx.SignEncoding) : null;
+        EmitExpr? bits = step.Bits is { } positions ? b.ArrayInit(Int, [.. positions.Select(p => (EmitExpr)b.Constant(Int, p))]) : null;
+        var construction = b.New(ctor, b.Constant(RuntimeRefs.Types.RecordStepKind, (int)step.Kind), b.Constant(Int, step.Offset), b.Constant(Int, step.Length),
+            profile ?? (bits is null ? b.Omitted(ctor, 3) : b.Default(RuntimeRefs.Types.NumProfile)), bits ?? b.Omitted(ctor, 4));
+        if (step.Guard is not { } g) return construction;
+        var guard = b.New(RuntimeRefs.RecordGuard.New, b.Constant(Int, g.CountOffset), b.Constant(Int, g.CountLength),
+            g.CountPic is { } countPic ? NumProfileTree.Of(countPic, ctx.SignEncoding) : b.Default(RuntimeRefs.Types.NumProfile), b.Constant(Int, g.Min), b.Constant(Int, g.Max),
+            b.Constant(Int, g.Occurrence));
+        return b.ObjectInit(construction, b.PropertyInit(RuntimeRefs.RecordStep.Guard, guard));
     }
+
+    /// <summary>The §2023:12.3.7.4 GR7 i correspondence of a CODE-SET alphabet as the <c>char[]</c> the connector takes, indexed by medium code unit.</summary>
+    private static ArrayInit CodeSet(EmitBuilder b, IEnumerable<char> map) => b.ArrayInit(Char, [.. map.Select(c => (EmitExpr)b.Constant(Char, c))]);
 
     /// <summary>§2023:13.18.13.4 GR2's on-medium coded character set, told to the connector: the GR7 c / GR7 i
-    /// correspondence the CODE-SET clause's alphabet defines, as a char[] literal indexed by medium code unit — one
-    /// entry per character of the set (<c>CodedCharacterSet.MediumCorrespondence</c>). Emitted ONLY when the set
-    /// is not the whole-channel identity (§2023:13.18.13.4 GR7's default and NATIVE / UTF-16 need no conversion at
-    /// all), so every other program's registration is unchanged byte for byte.</summary>
-    private static void EmitCodeSetRegistration(CodeWriter w, FileModel file)
-    {
-        if (file.CodeSetCorrespondence is not { } map || file.TranslatesByRecord) return;   // a file translated by record plan carries its alphabet in the plan's format (EmitRecordFormatRegistration)
-        string literal = "new char[] { " + string.Join(", ", map.Select(c => $"(char){(int)c}")) + " }";
-        w.Line($"{RuntimeApi.FileRegisterCodeSet(FileKeyExpr(file), literal)};");
-    }
+    /// correspondence the CODE-SET clause's alphabet defines, one entry per character of the set (<c>CodedCharacterSet.MediumCorrespondence</c>). Registered ONLY when the set
+    /// is not the whole-channel identity (§2023:13.18.13.4 GR7's default and NATIVE / UTF-16 need no conversion at all); a file translated by record plan carries its
+    /// alphabet in the plan's format (<see cref="RecordFormatRegistration"/>).</summary>
+    private ExprStmt? CodeSetRegistration(EmitBuilder b, FileModel file) =>
+        file.CodeSetCorrespondence is not { } map || file.TranslatesByRecord ? null
+            : b.Do(b.Call(RuntimeRefs.CobolFile.RegisterCodeSet, null, Key(b, file), CodeSet(b, map)));
 
-    /// <summary>Emit the RECORD-LOCKING registration for a file that declares a SHARING and/or LOCK MODE clause
+    /// <summary>The RECORD-LOCKING registration for a file that declares a SHARING and/or LOCK MODE clause
     /// (Phase 4d M2-FILE-1) — it routes the file's READs through record-lock governance (§2023:9.1.16) and records the
-    /// SHARING clause's mode. Files with neither clause emit nothing: they have no LOCK MODE, so §2023:12.4.5.9.4 GR1
+    /// SHARING clause's mode. Files with neither clause register nothing: they have no LOCK MODE, so §2023:12.4.5.9.4 GR1
     /// sets no record locks for them. They are NOT outside the sharing arbitration — every OPEN is arbitrated
     /// against ISO §2023:14.9.27.4 Table 19 by <c>FileRegistry.SharedOpenAttempt</c> whether this call is emitted or
     /// not.
@@ -369,19 +384,19 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// implementor defines the sharing mode in which the file is opened"</i>; a LOCK MODE clause is not such a
     /// specification). It does not register ALL OTHER: that would answer the implementor default here, in
     /// the emitter, for one file shape only, while a clause-less file's default stays undecided.</para></summary>
-    private void EmitSharingRegistration(CodeWriter w, FileModel file)
+    private ImmutableArray<EmitStmt> SharingRegistration(EmitBuilder b, FileModel file)
     {
-        if (file.Sharing == SharingMode.None && file.LockMode is null) return;
-        // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15. Every
-        // named mode goes through the ONE rendering, SequentialIoEmitter.RuntimeSharing.
-        string sharing = file.Sharing == SharingMode.None ? "(FileSharing?)null" : SequentialIoEmitter.RuntimeSharing(file.Sharing);
-        string lockMode = (file.LockMode?.Kind ?? LockKind.None) switch
+        if (file.Sharing == SharingMode.None && file.LockMode is null) return [];
+        var register = RuntimeRefs.CobolFile.RegisterSharing;
+        // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15. Every named mode goes through the ONE mapping, FileOperands.Sharing.
+        EmitExpr sharing = file.Sharing == SharingMode.None ? b.Default(register.ParameterTypes[1])
+            : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.FileSharing), b.Constant(RuntimeRefs.Types.FileSharing, (int)FileOperands.Sharing(file.Sharing)));
+        var lockMode = (file.LockMode?.Kind ?? LockKind.None) switch
         {
-            LockKind.Manual => $"{RuntimeApi.Access.FileLockModeManual}",
-            LockKind.Automatic => $"{RuntimeApi.Access.FileLockModeAutomatic}",
-            _ => $"{RuntimeApi.Access.FileLockModeNone}",
+            LockKind.Manual => FileLockMode.Manual,
+            LockKind.Automatic => FileLockMode.Automatic,
+            _ => FileLockMode.None,
         };
-        bool multiple = file.LockMode?.Multiple ?? false;
-        w.Line($"{RuntimeApi.FileRegisterSharing(FileKeyExpr(file), $"{sharing}, {lockMode}, {(multiple ? "true" : "false")}")};");
+        return [b.Do(b.Call(register, null, Key(b, file), sharing, b.Constant(register.ParameterTypes[2], (int)lockMode), b.Constant(Flag, file.LockMode?.Multiple ?? false)))];
     }
 }

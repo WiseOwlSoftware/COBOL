@@ -78,7 +78,7 @@ public sealed class EmitTreeCheckerTests
         var refused = Findings(module);
         Assert.Contains(refused, f => f.Message.Contains("declares no type 'Account'", StringComparison.Ordinal));
         Assert.Contains(refused, f => f.Message.Contains("B9:", StringComparison.Ordinal));
-        Assert.Empty(Findings(module with { OoTypes = ["Account"] }));
+        Assert.Empty(Findings(module with { OoTypes = [new OoType("Account", new TypeRef("LIB", "Cobol.LIB", "Account", 0))] }));
     }
 
     /// <summary>B5 (kb/Work PB6977): an instance method group binds by <c>ldftn</c>, so its method may not be one an object class the module writes as text declares
@@ -93,7 +93,7 @@ public sealed class EmitTreeCheckerTests
             var m = b.NewLocal("m", account);
             return b.Block(b.LocalDecl(m, b.Constant(account, null)), Use(b, b.MethodGroup(new MethodRef(account, "Close", [], VoidT, false, 0), action, b.Load(b.LocalAt(m)))));
         });
-        Assert.Contains(Findings(module with { OoTypes = ["Account"] }), f => f.Message.Contains("B5: the method group Close is an instance method of the object type", StringComparison.Ordinal));
+        Assert.Contains(Findings(module with { OoTypes = [new OoType("Account", new TypeRef("LIB", "Cobol.LIB", "Account", 0))] }), f => f.Message.Contains("B5: the method group Close is an instance method of the object type", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -178,6 +178,7 @@ public sealed class EmitTreeCheckerTests
     [InlineData(ConversionKind.NumericWiden, "a widening conversion from long to int, which C# does not convert implicitly")]
     [InlineData(ConversionKind.NumericNarrowChecked, null)]
     [InlineData(ConversionKind.Box, "a box of long")]
+    [InlineData(ConversionKind.TryReference, "an 'as' conversion from long to int: both are references")]
     public void AConversion_HasTheOperandsItsKindStates(ConversionKind kind, string? expected)
     {
         // long -> int is identity only when the types are equal, a narrowing and never a widening; box wants a value type.
@@ -189,6 +190,14 @@ public sealed class EmitTreeCheckerTests
             expected = "a box of string, which is a reference";
         }
         AssertFinding(module, expected);
+    }
+
+    [Fact]
+    public void AnAsConversion_IsBetweenReferences_AndNeverImplicit()
+    {
+        Assert.Empty(Findings(Wrap(b => b.Block(Use(b, b.Convert(b.Constant(Obj, null), Str, ConversionKind.TryReference))))));
+        AssertFinding(Wrap(b => b.Block(b.LocalDecl(b.NewLocal("s", Str), b.Convert(b.Constant(Obj, null), Str, ConversionKind.TryReference, isImplicit: true)))),
+            "a TryReference conversion cannot be implicit");
     }
 
     [Fact]
@@ -216,7 +225,7 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Wrap(b => b.Block(Use(b, b.Binary(BinaryOp.Divide, b.Constant(Int, 1), b.Constant(Int, 1), isChecked: true)))), "has no checked form");
         AssertFinding(Wrap(b => b.Block(Use(b, b.Unary(UnaryOp.Not, b.Constant(Int, 1))))), "no operator of the tree takes it");
         AssertFinding(Wrap(b => b.Block(b.If(b.Constant(Int, 1), b.Block()))), "an if's condition is int, expected bool");
-        AssertFinding(Wrap(b => b.Block(b.Do(b.Logical(LogicalOp.AndAlso, b.Constant(Bool, true), b.Constant(Int, 1))))), "the right of AndAlso is int, expected bool");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Logical(LogicalOp.AndAlso, b.Constant(Bool, true), b.Constant(Int, 1))))), "operand 2 of AndAlso is int, expected bool");
         Assert.Empty(Findings(Wrap(b => b.Block(Use(b, b.Binary(BinaryOp.Equal, b.Constant(Int, 1), b.Constant(Int, 1)))))));
     }
 
@@ -323,7 +332,7 @@ public sealed class EmitTreeCheckerTests
             return b.Block(b.Try(b.Block(), [], b.Block(b.Goto(l))), b.Label(l));
         }), "goto 'exit' leaves a finally block");
         AssertFinding(Wrap(b => b.Block(b.Try(b.Block(), [], b.Block(b.Return())))), "a return leaves a finally block");
-        // A goto out of the try body to an enclosing label is the one leaving jump the IL printer prints as leave.
+        // A goto out of the try body to an enclosing label is the one leaving jump the IL emitter emits as leave.
         Assert.Empty(Findings(Wrap(b => { var l = b.NewLabel("exit"); return b.Block(b.Try(b.Block(b.Goto(l)), [], b.Block()), b.Label(l)); })));
     }
 
@@ -498,6 +507,23 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Through(other), "the receiver of 'Touch' is this:Prog.O");
     }
 
+    /// <summary>⛔ B23: an object's method takes the object reference (ECMA-335 III.4.2): a receiver that is the address of a class instance is a finding, the address of a struct is
+    /// its by-address receiver, and the class instance itself is the receiver C# passes.</summary>
+    [Fact]
+    public void AnObjectsMethod_TakesTheObjectReference_NotItsAddress()
+    {
+        var (klass, record) = (new ModuleType("Prog.B"), new ModuleType("Prog.S"));
+        EmitModule Through(EmitType type, bool byAddress) => Wrap(b =>
+        {
+            var x = b.NewLocal("x", type);
+            var method = new MethodRef(type, "Touch", [], VoidT, false, 0);
+            return b.Block(b.LocalDecl(x, b.Default(type)), b.Do(b.Call(method, byAddress ? b.AddressOf(b.LocalAt(x), EmitRefKind.In) : b.Load(b.LocalAt(x)))));
+        }, extraTypes: b => [TypeOf(b, "B", methods: [MethodOf(b, "Touch")]), TypeOf(b, "S", TypeDeclKind.RecordStruct, methods: [MethodOf(b, "Touch")])]);
+        Assert.Empty(Findings(Through(klass, byAddress: false)).Where(f => f.Message.Contains("the receiver of", StringComparison.Ordinal)));
+        Assert.Empty(Findings(Through(record, byAddress: true)).Where(f => f.Message.Contains("the receiver of", StringComparison.Ordinal)));
+        AssertFinding(Through(klass, byAddress: true), "B23: the receiver of 'Touch' is the address of a this:Prog.B, a reference type");
+    }
+
     /// <summary>A local ends with the block that declares it; a catch variable with its clause.</summary>
     [Fact]
     public void ALocal_IsUsedOnlyInsideTheBlockThatDeclaresIt()
@@ -590,21 +616,5 @@ public sealed class EmitTreeCheckerTests
     {
         Assert.Equal(WiseOwl.Cobol.Tests.Shared.Gate.GateLegAudit.CheckEmitTreeSwitch, EmitTreeChecker.TestHostSwitch);
         Assert.True(EmitTreeChecker.CheckedOnEveryLowering);
-    }
-
-    // ── the hatch ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-    [Fact]
-    public void TheMigrationHatch_IsPassedThroughUnchecked()
-    {
-        var w = new WiseOwl.Cobol.Lowering.CodeWriter(textInUnitsOnly: true);
-        var run = w.OpenUnit();
-        w.Line("int a = 1;");
-        var module = new WiseOwl.Cobol.Lowering.EmitModule([new WiseOwl.Cobol.Lowering.EmitUnit("program X", run.Close())], new ModuleDecl("M", [], []) { Origin = EmitFamily.Unconverted });
-        Assert.Empty(Findings(module));
-        var unit = Assert.Single(module.Units);
-        var statements = Assert.IsType<UnconvertedStatements>(unit.Body);
-        Assert.Equal(EmitFamily.Unconverted, statements.Origin);
-        Assert.Equal("EmitTreeCheckerTests.cs#TheMigrationHatch_IsPassedThroughUnchecked", statements.Site);   // a path outside src/ names its file alone
     }
 }

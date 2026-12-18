@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
@@ -63,7 +62,7 @@ public sealed class MoveIdentificationNodesTests
     public void AReceiverIdentifiedAgainAtItsStore_IsANodeThatAssignsTheDeclaredLocal()
     {
         var module = EmitTreeLoweringTests.Lowered(DebugSource, dialect: 85);
-        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).Where(o => o.Kind == RecordedKind.Statement).Select(o => o.Node!).ToList();
+        var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         var declarations = recorded.OfType<LocalDecl>().Where(d => d.Local.Name.StartsWith("__idn", StringComparison.Ordinal)).ToList();
         Assert.Equal(2, declarations.Count);
         Assert.All(declarations, d => Assert.Equal(EmitFamily.Debugging, d.Origin));
@@ -81,10 +80,10 @@ public sealed class MoveIdentificationNodesTests
     public void TheLeadingSpacesPrefill_IsOneMoveNodeBeforeTheStore()
     {
         var module = EmitTreeLoweringTests.Lowered(OverlapSource, dialect: 85);
-        var prefills = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op)
-            .Where(o => o.Kind == RecordedKind.Statement && EmitTreeDump.Dump(o.Node!).Contains("Name=\"WindowInto\"", StringComparison.Ordinal)).ToList();
+        var prefills = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node)
+            .Where(o => EmitTreeDump.Dump(o).Contains("Name=\"WindowInto\"", StringComparison.Ordinal)).ToList();
         var prefill = Assert.Single(prefills);
-        Assert.Equal(EmitFamily.Move, prefill.Node!.Origin);
+        Assert.Equal(EmitFamily.Move, prefill.Origin);
         string printed = CSharpPrinter.Print(module);
         int at = printed.IndexOf("JR = CobolString.WindowInto(JR, 1, 2, \"  \");", StringComparison.Ordinal);
         Assert.True(at >= 0, "the prefill prints as its text");

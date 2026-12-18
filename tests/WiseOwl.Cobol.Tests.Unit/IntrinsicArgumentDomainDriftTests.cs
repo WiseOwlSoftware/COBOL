@@ -129,7 +129,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
     [Fact]
     public void EveryCatalogDomain_NamesARuntimeScreen()
     {
-        // RuntimeApi.DomainArg spells the runtime enum member by the catalog member's NAME.
+        // The domain argument spells the runtime enum member by the catalog member's NAME.
         var runtime = Enum.GetNames<CobolIntrinsics.ArgumentDomain>().ToHashSet();
         foreach (var d in Enum.GetValues<IntrinsicDomain>().Where(d => d is not IntrinsicDomain.None))
             Assert.Contains(d.ToString(), runtime);

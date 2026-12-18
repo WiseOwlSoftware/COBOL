@@ -260,7 +260,7 @@ Confine to the sanctioned transient-byte boundary: materialize the arg's value i
 
 The group carrier round-trips the WHOLE struct per access: get reads a copy, set writes the entire struct back to the caller field, so subordinate-item mutations propagate as a unit at each store. A group passed BY REFERENCE is held in a `StorageCell` instead and crosses with its AREA as well (see **Area formals** below); the per-access carrier is then a window over the cell.
 
-**ODO full-allocation rule (§2023:14.2.3 GR8):** an occurs-depending group crosses the CALL boundary at its FULL maximum allocation, never the §2023:13.18.38.4 GR8 current-extent window — §2023:14.2.3 GR8 says BY REFERENCE "operates as if the formal parameter occupies the same storage area as the argument", and the *storage* is the maximum allocation (the ODO window is a *sending-operand* rule for MOVE/compare/INSPECT, not a storage-aliasing rule). BY CONTENT groups follow the same full-allocation rule (GR9 — the copy is of the record). Mechanically: `Lowering/Verbs/CallEmitter.cs::CallStringRead/CallStringWrite` are the ONE boundary read/write pair (the BY REFERENCE carrier, the BY CONTENT snapshot, the callee copy-in/copy-out, RETURNING) and bypass `OdoGroupPlace.SendingImage()`/`ReceiveInto` for the full `AsImage()`/`FromImage` forms.
+**ODO full-allocation rule (§2023:14.2.3 GR8):** an occurs-depending group crosses the CALL boundary at its FULL maximum allocation, never the §2023:13.18.38.4 GR8 current-extent window — §2023:14.2.3 GR8 says BY REFERENCE "operates as if the formal parameter occupies the same storage area as the argument", and the *storage* is the maximum allocation (the ODO window is a *sending-operand* rule for MOVE/compare/INSPECT, not a storage-aliasing rule). BY CONTENT groups follow the same full-allocation rule (GR9 — the copy is of the record). Mechanically: `Lowering/Verbs/CallArgumentNodes.cs::BoundaryImage/BoundaryStore` are the ONE boundary read/write pair (the BY REFERENCE carrier, the BY CONTENT snapshot, the callee copy-in/copy-out, RETURNING) and bypass `OdoGroupPlace.SendingImage()`/`ReceiveInto` for the full `AsImage()`/`FromImage` forms.
 
 **THE VARIABLE-LENGTH CROSSING — a THIRD carrier form (§2023:8.5.1.12).** §2023:14.9.4.3 SR12's flat
 prohibition is FORMAT 1's; a Format-2 CALL, a CALL RETURNING and an INVOKE are governed by SR25 → §2023:14.8.2.2 and
@@ -269,11 +269,11 @@ boundary carries three forms, not two:
 
 | the argument's storage | carrier | read / write |
 |---|---|---|
-| a native fixed-point leaf | `ManagedPointer<T>` over the field's own carrier type | `PlaceRenderer.Read`/`Write` |
-| a native FLOATING-POINT leaf | `ManagedPointer<double>` / `<float>` — the field's own carrier | `PlaceRenderer.Read`/`Write` |
-| any fixed-window character storage, a group included | `ManagedPointer<string>` — the record image | `CallEmitter.CallStringRead`/`CallStringWrite` |
-| a VARIABLE-LENGTH group | `ManagedPointer<CobolVarGroup>` | `PlaceRenderer.VarGroupImage`/`WriteVarGroupImage` |
-| a MANAGED SLOT — class pointer (data / program / function) or class object-reference | `ManagedPointer<ManagedPointer\|ProgramPointer\|FunctionPointer\|«class»?>` — the item's own `PicInfo.Carrier` | `PlaceRenderer.Read`/`Write` |
+| a native fixed-point leaf | `ManagedPointer<T>` over the field's own carrier type | `PlaceTree.Read`/`Write` |
+| a native FLOATING-POINT leaf | `ManagedPointer<double>` / `<float>` — the field's own carrier | `PlaceTree.Read`/`Write` |
+| any fixed-window character storage, a group included | `ManagedPointer<string>` — the record image | `CallArgumentNodes.BoundaryImage`/`BoundaryStore` |
+| a VARIABLE-LENGTH group | `ManagedPointer<CobolVarGroup>` | `PlaceTree.VarGroupImage`/`WriteVarGroupImage` |
+| a MANAGED SLOT — class pointer (data / program / function) or class object-reference | `ManagedPointer<ManagedPointer\|ProgramPointer\|FunctionPointer\|«class»?>` — the item's own `PicInfo.Carrier` | `PlaceTree.Read`/`Write` |
 | a boolean-expression-1 VALUE (§2023:14.9.4.2 Format 2 BY CONTENT) | `ManagedPointer<string>` — the §2023:8.8.2 bit-string value, taken at the largest boolean ITEM referenced (carried at run time — a slice or a function result can have a run-time length) | `BooleanRenderer.RenderAtItemWidth` (no place; `BoundCallArg.ContentBool`) |
 | an ADDRESS-IDENTIFIER argument (§2023:8.4.3.1.2 Format 9; §2023:14.9.4.3 SR3/SR4), in EVERY mode | `ManagedPointer<ManagedPointer>` (data arm, §2023:8.4.3.11) / `ManagedPointer<ProgramPointer>` (program arm, §2023:8.4.3.13) — a detached CELL holding the pointer value, never an accessor | `PtrEmitter.AddressOfText` / `ProgramRegistry.EntryOfArgument` (no place; `BoundCallArg.DataAddress` / `ProgramAddress`) |
 
@@ -327,8 +327,8 @@ view carries the `SlotWindow` coding. That view IS the item's storage, not a red
 `ActivationCrossing.Of(Place)` therefore crosses `RedefViewPlace { Coding: SlotWindow }` as the managed item it
 views, as it crosses a `VarGroupWindow` view as its variable-length group. Any other redefinition or
 reference-modification over a pointer stays excluded, because §2023:13.18.44.3 SR12/SR14 and §2023:8.4.3.3.3 SR1 bar both
-on conforming source. `PlaceRenderer.Read`/`Write` already render a slot window
-(`CobolPtr.SlotRead`/`SlotWrite`), so the Managed arm's snapshot and accessor carriers need no second rendering.
+on conforming source. `PlaceTree.Read`/`Write` build a slot window's read and store
+(`CobolPtr.SlotRead`/`SlotWrite`), so the Managed arm's snapshot and accessor carriers need no second form.
 Excluding every view sent `SET WP TO ADDRESS OF WP` followed by `CALL … BY CONTENT WP` to the character arm,
 where the compiler threw. Golden: `conformance-suite/cases/_unassigned/pb1632_pointer_arg_cell_backed` (a self-addressed
 pointer, a BASED pointer and a cell-backed program-pointer, BY CONTENT and BY REFERENCE).
@@ -421,7 +421,7 @@ product past the `Int128` carrier is rounded once at the formal's scale, and an 
 floating-point formal evaluates in binary64 as any COMPUTE into one does (D16). Where `BoundCallArg.Formal` is null
 (GR9's first branch) there is no resultant description and the receiver-less render stands - **but an SDIDI value (a
 STANDARD-DECIMAL expression, or a numeric function that returned an SDIDI) is not cut at a scale the activating element
-chose:** it crosses at its OWN exponent through `CobolArgAdapt.SdidiValue` (`NumericRenderer.SdidiOf` names
+chose:** it crosses at its OWN exponent through `CobolArgAdapt.SdidiValue` (`NumericRenderer.SdidiOfNode` names
 the value; the `Int128` cell holds the value at `-Exp` fraction digits, capped at the carrier's 38, and its `Sending`
 states the value's own characters and digits), so only the formal cuts it: a Format-1 `CALL "W" USING BY CONTENT FUNCTION
 MIN(F 3)` sends the group formal the same digits as `CALL … AS NESTED` and `MOVE` (it sent `0000100` of 0.0001, and `2000000`
@@ -467,7 +467,7 @@ operational sign and a binary one is converted to digits (GR6 a)), a boolean for
 (`CallEmitter.IsMovedFormal`: an elementary — or bit / national group — formal of a category that is not numeric,
 not slot-carried and not ANY LENGTH, whose record is the argument itself; a group formal's GR4 move is its text
 adapter's character copy), and ONE receiving half fills it (`ElementaryMoveConverter.CharacterStore`, which the MOVE statement's
-`ConvertSource` also stores through, plus `GroupRecord` for GR4):
+`Convert` also stores through, plus `ReceivingStore.GroupMoveCharacters` for GR4, the one group-move rule the MOVE statement's group-to-elementary store states):
 - *The activating element knows the formal* (`BoundCallArg.Formal` — a NESTED or GR10 a) CALL, a function, the
   typed INVOKE): it performs the MOVE itself, `MovedRecordBuilder.RecordValue` over the argument operand, and the record
   crosses as a character cell with no numeric description (`CallEmitter.MovedArgText`). The INVOKE lane reaches the
@@ -482,8 +482,8 @@ adapter's character copy), and ONE receiving half fills it (`ElementaryMoveConve
   `MoveSending.StorageImage`: an elementary formal reads the characters, but a plain-group formal's record is
   filled by GR4's move *"with no conversion"*, so `CobolArgAdapt.Text` hands such a formal the image — the one
   alphabet choice only the activated unit can make), the activated unit registers the RECEIVING half
-  as a compiled record builder (`BoundaryItem.Landing` = `MoveLanding`, rendered by `MovedRecordBuilder.MovedRecord` from
-  the formal's own description), and `ActivationConformance.LandArguments` applies it for exactly the BY CONTENT arguments
+  as a compiled record builder (`BoundaryItem.Landing` = `MoveLanding` over a static lambda whose body `MovedRecordBuilder.MovedRecord` builds
+  as nodes from the formal's own description), and `ActivationConformance.LandArguments` applies it for exactly the BY CONTENT arguments
   whose program the element has a program-specifier for — GR9's FIRST regime still crosses *"without conversion"*.
 
 **The raise needs no new machinery.** EC-SIZE-TRUNCATION is a FATAL ambient gate (`EcEmitter.FatalAmbientGates`)
@@ -520,23 +520,21 @@ refinement", are conformant (`ArgumentConformance.CallArgumentViolation` over `A
 the ONE §2023:14.8.2.3.3 verdict for a storage-less sending value: a numeric literal, an arithmetic expression or a
 boolean value).
 
-**The INVOKE lane is the same rule and was the same defect's other arm.** `OoEmitter`'s BY CONTENT arms already
-landed caller-side (§2023:14.8.2.3.3 rule 2 a): *"If the formal parameter is numeric, the conformance rules are the
-same as for a COMPUTE statement"*), but always through the UNCHECKED `CobolNum.Store`, so they were silent under
-checking too; they now take `NumericRenderer.StoreExpr(…, raiseOnSizeError:)` → `CobolNum.StoreOrRaise`, which
-is the same primitive `LandForFormal`'s checked lane uses. The numeric-LITERAL arm went through a bare
-`RuntimeApi.NumStore` and joined the other two at the same time — it had been missing the unsigned-wide lane as
-well. Witnessed per edition by `{2002,2014,2023}/pb640_call_argument_landing_checked` and
+**The INVOKE lane is the same rule.** `OoStatements`' BY CONTENT arms land caller-side (§2023:14.8.2.3.3 rule 2 a): *"If the formal parameter is numeric, the conformance rules are the
+same as for a COMPUTE statement"*), through `NumericRenderer.StoreNode(…, raiseOnSizeError:)`, whose raising kernel is
+`CobolNum.StoreOrRaise`, the primitive `LandForFormal`'s checked lane uses. The identifier, arithmetic-expression and
+numeric-LITERAL arms take that one store (`OoStatements.MethodNumericContent` for a literal-2 or an expression), the
+unsigned-wide lane included. Witnessed per edition by `{2002,2014,2023}/pb640_call_argument_landing_checked` and
 `{2002,2014,2023}/pb640_invoke_argument_landing_checked`. A FLOATING-POINT method
-formal takes the same landing through `FloatResultant` in `OoEmitter`'s float arm (`IsFloatLanding`: a fixed-point
+formal takes the same landing through `FloatResultant` in `OoStatements`' float arm (`IsFloatLanding`: a fixed-point
 or other-usage float identifier, a literal-2 or an arithmetic expression; a same-usage float identifier keeps its
-verbatim §2023:14.9.25.4 GR6c read), raising under EC-SIZE checking through `RuntimeApi.FloatResultantStoreOrRaise`;
-the binder's "fixed-point⇄float CONTENT conversion is not carried across INVOKE" refusal is retired
+verbatim §2023:14.9.25.4 GR6c read), raising under EC-SIZE checking through `NumNodes.FloatResultantStore`'s raising entry
+(`FloatResultant.FromScaledOrRaise` and its siblings by the value's lane); the binder carries a fixed-point⇄float CONTENT conversion across INVOKE
 (`conformance:cases/9.3.6-Method-invocation/pb1114_invoke_content_float_formal`, CALL lane
 `conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb1114_call_content_float_formal`, `CallAbiFloatLandingTests`). **The third sender class**: a FLOATING-POINT sender BY CONTENT into a FIXED-POINT image-carried method formal takes the SAME §2023:14.2.3 GR9 COMPUTE as a
-fixed-point sender — `OoEmitter.OoStringReadOf`'s landing asks `IsClassNumericFixedPoint` of the formal and `IsClassNumeric` of the
-sender (a COMPUTE's sending operand may be floating-point), through `NumericRenderer.StoreExpr`, which tells the lanes apart; it fell
-to a MOVE store rendering the formal's profile bare (a Roslyn CS0103), and a MOVE where §2023:14.7.5 r4 owes the EC-SIZE raise
+fixed-point sender — `OoStatements.StringRead`'s landing asks `IsClassNumericFixedPoint` of the formal and `IsClassNumeric` of the
+sender (a COMPUTE's sending operand may be floating-point), through `NumericRenderer.StoreNode`, which tells the lanes apart and
+owes the §2023:14.7.5 r4 EC-SIZE raise
 (`conformance:cases/_unassigned/pb1114_invoke_content_float_to_fixed_formal`).
 
 **THE ONE NUMERIC LANDING — `CobolArgAdapt.Land`.** Every numeric arm of the callee-side adapter
@@ -680,8 +678,8 @@ leaves the created content "undefined", and the view keeps the space fill.
 **Which occurrences the callee STORED INTO is its RECEIVING REFERENCES, recorded where they are made (last
 half).** The formal's fresh area is a `StorageCell`, and every store through a view of a class located by a data-address
 pointer (a LINKAGE item, a BASED item: `RedefinesClass.BasedPointerField`) is followed by `StorageCell.Received(offset,
-width)` over the view's window (`PlaceRenderer.Received`, wrapping every Tier-B view store: `Write`'s `RedefViewPlace` arm
-and the national group image store; the store and its record are ONE block statement, because `Write` returns one C#
+width)` over the view's window (`PlaceTree.Received`, wrapping every Tier-B view store: `Write`'s `RedefViewPlace` arm
+and the national group image store; the store and its record are ONE `Block` node, because `Write` returns one
 statement that a table SORT's place-back loop embeds as its body) — a null test unless a boundary watches the cell. The boundary starts the record once
 the area is filled (`ManagedPointer<T>.Watch(area)`, emitted after each area formal's copy-in, program and method), so the
 filling is no reference; a view over storage a store can GROW (`ManagedPointer<T>.OverStorage`: `CobolArgAdapt.Text`'s and
@@ -689,17 +687,17 @@ filling is no reference; a view over storage a store can GROW (`ManagedPointer<T
 `WriteBackVariable`) hands the record (`ReceivingReferences`, in the positions of the formal's STORAGE: its fixed run with
 each dynamic-capacity table's one-element reservation, `Geometry.StorageAt`) to `VarGroupConversion.Overlay`, and
 `OverlaidTable` / `GrownCount` raise the capacity to the highest occurrence the callee referenced as a receiving item,
-whatever image it stored there (§2023:8.5.1.9.3). ⛔ AN OCCURRENCE OF THE FORMAL'S OWN DYNAMIC-CAPACITY TABLE IS A SCOPE OF ITS OWN (its element cell, positions and component ordinals from zero), and a fixed table nested in it may face a dynamic-capacity table nested in the argument's element: a store there is recorded on the AREA's cell, keyed by the subscript path it took (`StorageCell.Received(path, offset, width)`, the path being each level's component ordinal and occurrence number, `PlaceRenderer.ReceivedScope`), never on the element cell, which the store may just have created; `ReceivingReferences.Element` reads it back per occurrence. An occurrence the argument lacked is the argument's CREATED element (its INITIALIZED default, else `CobolVarGroup.SpaceFilled`) with the formal's element stored over it, never the formal's element reshaped, so a table nested in it holds only the occurrences the callee referenced. ⛔ A BOUNDARY COPY records nothing: a formal's copy-in (program and method) and the write half of a
-BY REFERENCE argument's view or universal box of a GROUP (`CallEmitter.BoundaryCopyWrite` → `PlaceRenderer.WriteGroupCopy`,
+whatever image it stored there (§2023:8.5.1.9.3). ⛔ AN OCCURRENCE OF THE FORMAL'S OWN DYNAMIC-CAPACITY TABLE IS A SCOPE OF ITS OWN (its element cell, positions and component ordinals from zero), and a fixed table nested in it may face a dynamic-capacity table nested in the argument's element: a store there is recorded on the AREA's cell, keyed by the subscript path it took (`StorageCell.Received(path, offset, width)`, the path being each level's component ordinal and occurrence number, built by `PlaceTree.Received` from the window's cell path), never on the element cell, which the store may just have created; `ReceivingReferences.Element` reads it back per occurrence. An occurrence the argument lacked is the argument's CREATED element (its INITIALIZED default, else `CobolVarGroup.SpaceFilled`) with the formal's element stored over it, never the formal's element reshaped, so a table nested in it holds only the occurrences the callee referenced. ⛔ A BOUNDARY COPY records nothing: a formal's copy-in (program and method) and the write half of a
+BY REFERENCE argument's view or universal box of a GROUP (`CallArgumentNodes.BoundaryCopy` → `PlaceTree.WriteGroupCopy`,
 decided on the group's FULL allocation, so an occurs-depending group and a bit / national group crossing as its elementary
-value are covered too; `OoUnivCallerWrite(argumentView: true)`) store the whole image whichever positions the activated
+value are covered too; `OoStatements.UniversalWrite(argumentView: true)`) store the whole image whichever positions the activated
 element touched, so recording them would make one store a reference to every occurrence. An ELEMENTARY or
 reference-modified argument's view is written per store, so its write half is the activated element's receiving reference
 and records, and a RETURNING delivery is the statement's own store and records too; a store that reaches the area only so (a further activation's non-aliased copy) is still recognised by its
 effect, an occurrence whose image differs from the one the view showed. Goldens
 `2014/pb2690_store_of_shown_image_grows_capacity_call` and `_invoke`. ⛔ ONE SIGNAL, ON THE DATA: only a BY REFERENCE crossing's builder states it
 (the emitted `AsVarImage(__byReference: true)`, `StorageCell.VarGroupAt(byReference: true)`, reached through
-`PlaceRenderer.VarGroupBoundaryImage(…, byReference: true)` from `CallEmitter.RefCarrier`, the typed INVOKE's write-back
+`PlaceTree.VarGroupBoundaryImage(…, byReference: true)` from `CallArgumentNodes.RefCarrier`, the typed INVOKE's write-back
 argument and copy-out, and the universal box), and the structural rebuilds of the same storage keep it (`Slice`, `Concat`,
 `SplitTail`, `JoinTail`, the nested splice's `CreatedList`); a MOVE's sender, a BY CONTENT copy (§2023:14.2.3 GR9: a record
 that does "not occupy the same storage area as the argument") and every conversion's result state none, and allocate
@@ -716,8 +714,8 @@ without INITIALIZED whose callee stores the element's VALUE); negative
 **An OCCURS DEPENDING group argument's two lengths.** §2023:14.8.2.2: "For an argument or formal parameter that is
 described as an occurs-depending group item passed by reference, the maximum length is used. For an occurs-depending
 group item passed by content, the length of the argument is determined by the rules of the OCCURS clause for a
-sending data item." BY REFERENCE reads `CallEmitter.CallStringRead` (the whole allocation); BY CONTENT reads
-`CallEmitter.CallContentRead` — the §2023:13.18.38.4 GR8 current extent through `PlaceRenderer.SendingGroupImage` — at the
+sending data item." BY REFERENCE reads `CallArgumentNodes.BoundaryImage` (the whole allocation); BY CONTENT reads
+`CallArgumentNodes.ContentImage` — the §2023:13.18.38.4 GR8 current extent through `PlaceTree.SendingGroupImage` — at the
 CALL snapshot and at the INVOKE BY CONTENT arm alike. Golden `2002/pb965_odo_group_argument_length`.
 
 `CobolVarGroup` is `(string Fixed, VarComponent[] Components)` and is the §2023:8.5.1.12 model itself, not an encoding:
@@ -745,7 +743,7 @@ quantity; `Reshape` / `Overlay` convert it element by element over the element a
 `AsVarImage()`/`FromVarImage()`, gated on `DataItem.CurrentExtentImageCapable`
 — **the same** capability the §2023:14.9.11.4 GR7 DISPLAY format uses, so a group that displays is a group that
 crosses. The one crossing-form classifier is `ActivationCrossing.Of` (CALL/RETURNING, its `VarGroup` arm) and
-`OoEmitter.OoCrossingType` (the INVOKE signature, box lanes and marshaling); the ADMISSION is decided once, at
+`OoSignatureNodes.CrossingType` (the INVOKE signature, box lanes and marshaling); the ADMISSION is decided once, at
 bind, by the §2023:8.5.1.12 walk `ActivationClauses.VariableLengthViolation` asks over the descriptions — the same relation
 the argument, RETURNING and override/implements checks all read.
 
@@ -756,19 +754,17 @@ as a nested component; a FIXED-length group opposite it at the boundary converts
 like any other, element by element; goldens `2014/pb2690_fixed_group_vlg_element_tables_call` and
 `_invoke`.) (An OCCURS DEPENDING table BESIDE a dynamic member, and a runtime-length item inside a FIXED-OCCURS
 element, cross: the former rides the carrier's fixed run at its **maximum** — §2023:14.8.2.2, "the
-maximum length is used" — through `PlaceRenderer.VarGroupBoundaryImage`, the latter flattens `Occurs` times in place,
+maximum length is used" — through `PlaceTree.VarGroupBoundaryImage`, the latter flattens `Occurs` times in place,
 `VarPartKind.NestedTable`; so does an OCCURS DEPENDING table whose ELEMENTS hold runtime-length items,
 `VarPartKind.OdoTable`: all `Max` occurrences' carriers flatten in place at a boundary, and the formal's atoms unroll
-the table at its maximum, as a plain OCCURS DEPENDING table's do.) ⛔ The WRITE half does not test that predicate itself: `CallStringWrite` hands **every** non-`RedefViewPlace`
-group to `PlaceRenderer.WriteFullGroupImage`, whose arm order owns the guard, so the read/write lockstep this
-paragraph asserts is a STRUCTURAL fact rather than a coincidence two guards have to maintain. It was not, once:
-the write half carried its own `IsImageCapable` conjunct and an imageless group fell through to a raw
-`PlaceRenderer.Write`, rendering `_G = <string>;` — a backend CS0029 — while the read half correctly staged the
-loud. The exposure was not only at a CALL site: the
+the table at its maximum, as a plain OCCURS DEPENDING table's do.) ⛔ The WRITE half does not test that predicate itself: `CallArgumentNodes.BoundaryStore` hands **every** non-`RedefViewPlace`
+group to `PlaceTree.WriteFullGroupImage`, whose arm order owns the guard, so the read/write lockstep this
+paragraph asserts is a STRUCTURAL fact rather than a coincidence two guards have to maintain: an imageless group
+stages the loud in both halves and never reaches a plain `PlaceTree.Write` of a string. The pair serves more than a CALL site: the
 CALLEE's own LINKAGE formal copy-in (`ProgramEmitter`) and Report Writer's `CONTROL IS <group>` both call this
 pair, and separate compilation means the caller-side `ArgText` screen gives the callee nothing.
 
-**Area formals — group, REDEFINED and addressed formals share the argument's storage.** ISO §2023:14.2.3 GR8: "If the argument is passed by reference, the activated runtime element operates as if the formal parameter occupies the same storage area as the argument." Elementary formals are CARRIER-RESIDENT (per-access aliasing through `__lnk{Uid}.Value`). Every other formal — a group, a formal another LINKAGE entry REDEFINES, a formal whose `ADDRESS OF` is taken — is an AREA formal (`LinkageFormal.IsArea`): `PtrBindBasedAndAddressablesPass` moves its class onto a cell through the ONE forcer (`ForceStringCanonical`) and describes it exactly as a BASED item, whose implicit data-address pointer IS the formal's carrier field. At activation `CobolArgAdapt.Area` sets that pointer to the ARGUMENT'S OWN AREA — `CobolArg.Area`, the cell and the offset the argument begins at — so nothing is copied and a second formal passed the same argument, the activating element's own references while the activated one is active (a callback, a RECURSIVE re-entry), an EXTERNAL record also passed, and a contained program reaching a GLOBAL formal all see every store at once; `ADDRESS OF` the formal is the argument's address (§2023:8.4.3.11.4 GR1), and a strongly-typed group's pointer / object-reference leaves cross whole through the cell's managed slots. The ACTIVATING half: the same pass claims onto a per-instance cell (the ADDRESS OF path, `ClaimAddressableCell`) EVERY item named as a BY REFERENCE CALL USING operand or a user-defined function argument — a group, a character item and a native numeric or pointer item alike (`StorageClaimScan.ByReferenceOperands` records an operand only when it IS one identifier by §2023:14.9.4.4 GR8's one reduction, `ActivationArguments.Reduce`, never a subscript or an expression term; a CALL operand's mode is the one rule the CALL binder binds it by, `CallArgumentModes` — GR5 in Format 1, GR9 in Format 2 — and because a Format-2 callee's formals are bound after the claim, a keyword-less identifier of a Format-2 CALL is claimed as GR9 a) 1. passes it to a BY REFERENCE formal, whatever phrase an earlier argument wrote; the scan walks the compilation's parse tree once and each element asks for the slice under its own procedure division or contained program) — because the activating element cannot know whether the formal is an area: a native field cannot hold the characters a REDEFINED formal stores, so its `CobolArg` states its area (`CallEmitter.AreaOf`, also for a reference-modified or subscripted operand). A carrier-resident formal keeps the area it arrived with (`LinkageFormal.ArgumentAreaField`, `CobolArgAdapt.ArgumentArea`) and a forward of it BY REFERENCE passes that area on, so the chain A → B → C shares one storage area too. Measured cost of the claim (20,000,000 `ADD 1 TO N`, median of 3): `PIC 9(8) COMP` 1.39 s native → 5.02 s cell-backed, `PIC 9(8)` DISPLAY 1.38 s → 6.22 s — about +180 to +240 ns per store, paid only by an item the program passes BY REFERENCE. Storage that is not a cell — a non-formal LINKAGE item, method data, an operand whose area the cell cannot carry — crosses through its carrier alone, and so does every BY CONTENT argument (GR9's record is a copy) and every argument of a BY VALUE formal (GR10): `Area` then hands the formal a FRESH cell which the activation fills from the argument's carrier and, BY REFERENCE, stores back at return (`CobolArgAdapt.Aliased` tells the two apart). A VARIABLE-LENGTH group (one with a dynamic-capacity table or dynamic-length item subordinate) is an area like any other (§2023:13.18.5.3 SR2 restricts only a written BASED clause and grants no exemption from GR8): its dynamic components are the cell's slots numbered in storage order, so its area also states the component ordinal it begins at and its §2023:8.5.1.12 atoms (`CellPointer.DynBase` / `Shape`, `CallEmitter.AreaOf`), every reference through an area formal numbers its components from that ordinal (`PlaceBuilder.CellOrdinalBase`) as it displaces its characters by the offset, and `CobolArgAdapt.Area` lays a formal over the area only when the formal describes that storage or a prefix of it (`GroupCompatibility.LaysOver`); a compatible pair of another shape takes the formal's own seeded fresh cell (`DataEmitter.AreaFormalShape`), filled and stored back through the reshaping component carrier. A bit item states the area of its first bit (`CallEmitter.AreaOf`), and a contained program forwarding its container's GLOBAL formal passes the area that formal occupies. Cost: a store into a cell-backed member rebuilds the cell string, O(width) — measured; only boundary-aliased storage pays it, the same price every EXTERNAL record pays. A strongly-typed group with an object-reference or pointer leaf (`OoClassTable.LeafCarried`) has no character image, so the program ABI carries it only as a cell AREA: BY CONTENT the activating element claims the operand onto a cell (the operand scan's `SlotsOnly` arm) and states a DETACHED copy of its area — characters and references — as `CobolArg.Area` (`CobolArgAdapt.ContentRecord`, `StorageCell.CopyArea`), which IS §2023:14.2.3 GR9's record "allocated by the activating runtime element" and which `CobolArgAdapt.Area` adopts for a BY CONTENT argument as it adopts a BY REFERENCE one; a RETURNING item of that kind lives in a cell in the activated program and the CALL's receiver (or a user-defined function's result temporary) is claimed onto one and states its area, so the delivery copies the area — characters and references — into the receiver's (`CobolArgAdapt.StoreReturnArea`, `StorageCell.StoreArea`; §2023:14.2.3 GR6 NOTE 1 puts the returning item's storage in the activating element). Only storage no claim reaches (a LINKAGE item that is not a formal) is still refused at bind (COBOL1688 / COBOL1736, `ParameterConformance.SlotCarrierResidue`): a character copy would drop the references. A MOVE between two such groups of one type is their leaf vector (`PlaceRenderer.GroupLeaves` / `WriteGroupLeaves`), whatever their storage. The INVOKE lane is the same rule (the method arm): a method formal crosses as its argument's carrier, area and presence flag (OO_DESIGN D6), its resident formals alias per access and its area formals are laid over the argument's cell exactly as a program's are, and a formal of either kind passed on BY REFERENCE (to a CALL or an INVOKE) passes the area it occupies (`ElementEmissionScope.WholeFormalArea`). The argument's storage area is identified when the CALL or INVOKE begins (§2023:14.9.4.4 GR3 a; §2023:14.9.23.4 GR7a: the binder's `BoundIdentify` (`ItemIdentification.Freeze`) holds a cell-backed operand's `StorageCell` in a statement-local, because the member that names it is RE-SEATED by an activation — a method's per-activation LOCAL-STORAGE cell and an area formal's data-address pointer are saved and re-seeded at every activation of the method (§2023:8.6.4) — and a view that rendered that member at each access followed a recursive activation into ITS storage (a method passing a LOCAL-STORAGE item to itself, or to a program that INVOKEs it again, saw the inner activation's item through the outer formal).
+**Area formals — group, REDEFINED and addressed formals share the argument's storage.** ISO §2023:14.2.3 GR8: "If the argument is passed by reference, the activated runtime element operates as if the formal parameter occupies the same storage area as the argument." Elementary formals are CARRIER-RESIDENT (per-access aliasing through `__lnk{Uid}.Value`). Every other formal — a group, a formal another LINKAGE entry REDEFINES, a formal whose `ADDRESS OF` is taken — is an AREA formal (`LinkageFormal.IsArea`): `PtrBindBasedAndAddressablesPass` moves its class onto a cell through the ONE forcer (`ForceStringCanonical`) and describes it exactly as a BASED item, whose implicit data-address pointer IS the formal's carrier field. At activation `CobolArgAdapt.Area` sets that pointer to the ARGUMENT'S OWN AREA — `CobolArg.Area`, the cell and the offset the argument begins at — so nothing is copied and a second formal passed the same argument, the activating element's own references while the activated one is active (a callback, a RECURSIVE re-entry), an EXTERNAL record also passed, and a contained program reaching a GLOBAL formal all see every store at once; `ADDRESS OF` the formal is the argument's address (§2023:8.4.3.11.4 GR1), and a strongly-typed group's pointer / object-reference leaves cross whole through the cell's managed slots. The ACTIVATING half: the same pass claims onto a per-instance cell (the ADDRESS OF path, `ClaimAddressableCell`) EVERY item named as a BY REFERENCE CALL USING operand or a user-defined function argument — a group, a character item and a native numeric or pointer item alike (`StorageClaimScan.ByReferenceOperands` records an operand only when it IS one identifier by §2023:14.9.4.4 GR8's one reduction, `ActivationArguments.Reduce`, never a subscript or an expression term; a CALL operand's mode is the one rule the CALL binder binds it by, `CallArgumentModes` — GR5 in Format 1, GR9 in Format 2 — and because a Format-2 callee's formals are bound after the claim, a keyword-less identifier of a Format-2 CALL is claimed as GR9 a) 1. passes it to a BY REFERENCE formal, whatever phrase an earlier argument wrote; the scan walks the compilation's parse tree once and each element asks for the slice under its own procedure division or contained program) — because the activating element cannot know whether the formal is an area: a native field cannot hold the characters a REDEFINED formal stores, so its `CobolArg` states its area (`CallEmitter.AreaOf`, also for a reference-modified or subscripted operand). A carrier-resident formal keeps the area it arrived with (`LinkageFormal.ArgumentAreaField`, `CobolArgAdapt.ArgumentArea`) and a forward of it BY REFERENCE passes that area on, so the chain A → B → C shares one storage area too. Measured cost of the claim (20,000,000 `ADD 1 TO N`, median of 3): `PIC 9(8) COMP` 1.39 s native → 5.02 s cell-backed, `PIC 9(8)` DISPLAY 1.38 s → 6.22 s — about +180 to +240 ns per store, paid only by an item the program passes BY REFERENCE. Storage that is not a cell — a non-formal LINKAGE item, method data, an operand whose area the cell cannot carry — crosses through its carrier alone, and so does every BY CONTENT argument (GR9's record is a copy) and every argument of a BY VALUE formal (GR10): `Area` then hands the formal a FRESH cell which the activation fills from the argument's carrier and, BY REFERENCE, stores back at return (`CobolArgAdapt.Aliased` tells the two apart). A VARIABLE-LENGTH group (one with a dynamic-capacity table or dynamic-length item subordinate) is an area like any other (§2023:13.18.5.3 SR2 restricts only a written BASED clause and grants no exemption from GR8): its dynamic components are the cell's slots numbered in storage order, so its area also states the component ordinal it begins at and its §2023:8.5.1.12 atoms (`CellPointer.DynBase` / `Shape`, `CallEmitter.AreaOf`), every reference through an area formal numbers its components from that ordinal (`PlaceBuilder.CellOrdinalBase`) as it displaces its characters by the offset, and `CobolArgAdapt.Area` lays a formal over the area only when the formal describes that storage or a prefix of it (`GroupCompatibility.LaysOver`); a compatible pair of another shape takes the formal's own seeded fresh cell (`DataEmitter.AreaFormalShape`), filled and stored back through the reshaping component carrier. A bit item states the area of its first bit (`CallEmitter.AreaOf`), and a contained program forwarding its container's GLOBAL formal passes the area that formal occupies. Cost: a store into a cell-backed member rebuilds the cell string, O(width) — measured; only boundary-aliased storage pays it, the same price every EXTERNAL record pays. A strongly-typed group with an object-reference or pointer leaf (`OoClassTable.LeafCarried`) has no character image, so the program ABI carries it only as a cell AREA: BY CONTENT the activating element claims the operand onto a cell (the operand scan's `SlotsOnly` arm) and states a DETACHED copy of its area — characters and references — as `CobolArg.Area` (`CobolArgAdapt.ContentRecord`, `StorageCell.CopyArea`), which IS §2023:14.2.3 GR9's record "allocated by the activating runtime element" and which `CobolArgAdapt.Area` adopts for a BY CONTENT argument as it adopts a BY REFERENCE one; a RETURNING item of that kind lives in a cell in the activated program and the CALL's receiver (or a user-defined function's result temporary) is claimed onto one and states its area, so the delivery copies the area — characters and references — into the receiver's (`CobolArgAdapt.StoreReturnArea`, `StorageCell.StoreArea`; §2023:14.2.3 GR6 NOTE 1 puts the returning item's storage in the activating element). Only storage no claim reaches (a LINKAGE item that is not a formal) is still refused at bind (COBOL1688 / COBOL1736, `ParameterConformance.SlotCarrierResidue`): a character copy would drop the references. A MOVE between two such groups of one type is their leaf vector (`PlaceTree.GroupLeaves` / `WriteGroupLeaves`), whatever their storage. The INVOKE lane is the same rule (the method arm): a method formal crosses as its argument's carrier, area and presence flag (OO_DESIGN D6), its resident formals alias per access and its area formals are laid over the argument's cell exactly as a program's are, and a formal of either kind passed on BY REFERENCE (to a CALL or an INVOKE) passes the area it occupies (`ElementEmissionScope.WholeFormalArea`). The argument's storage area is identified when the CALL or INVOKE begins (§2023:14.9.4.4 GR3 a; §2023:14.9.23.4 GR7a: the binder's `BoundIdentify` (`ItemIdentification.Freeze`) holds a cell-backed operand's `StorageCell` in a statement-local, because the member that names it is RE-SEATED by an activation — a method's per-activation LOCAL-STORAGE cell and an area formal's data-address pointer are saved and re-seeded at every activation of the method (§2023:8.6.4) — and a view that rendered that member at each access followed a recursive activation into ITS storage (a method passing a LOCAL-STORAGE item to itself, or to a program that INVOKEs it again, saw the inner activation's item through the outer formal).
 
 **Carrier names and GLOBAL formals.** A formal's carrier is `__lnk{Uid}`, not positional: a GLOBAL formal (§2023:13.18.27.3 SR1b admits GLOBAL in the linkage section) is referenced from every contained program by the SAME carrier (rendered `__lnk{Uid}.Value`) through a ref-bridge, and a positional name collided with the contained program's own formals. The bridges a contained program declares come from ONE list, `LinkageBinder.GlobalBridgesOf` (each bridge a member name plus its `ContainerAnchor`) — per root: the field, or a Tier-B backing plus the `StorageCell` behind a cell-backed class plus a BASED class's address pointer, or a resident formal's carrier; then the omitted-presence member and the index fields. Each bridge is an emit-tree property (`ProgramClassEmitter.GlobalBridge`, kb/Work PB6902): `private ref T X => ref anchor.X;` for every member but a cell, so a store through it stores the container's storage, and `private StorageCell X => anchor.X;` for a cell (an EXTERNAL or BASED item's cell is computed per read). The container's member is a field, or a property where the backing renderers declare one (asked of the bridged root's class, which the binder hands a Backing or Cell bridge as `CallBridge.Item`: `OoEmitter.BackingIsProperty`, a cell-backed class's backing; `OoEmitter.CellIsProperty`, its cell unless the class is ADDRESS-OF-taken), and the bridge reads it as what it is: a field by its address, a by-reference property by the variable its getter returns. A Tier-A (Alias) REDEFINES view owns no member, so a GLOBAL one bridges its CANONICAL's field (`BoundUnit.AnchorOf`, the rule `PlaceBuilder.PlaceForItem` applies to every reference; §2023:13.18.27.4 GR3 makes only the SUBJECT global, the shared storage is the original's), and `BinderDriver.BindUnitData` collects the roots' bridges into a SET keyed on the emitted member, because two global roots can name one member (the records of a GLOBAL FD share one Tier-B backing). `GlobalBridgeResidenceDriftTests` (Unit) runs one row per residence.
 
@@ -877,9 +873,9 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   argument and is identified "at the beginning of the execution of the CALL statement" (§2002:14.8.4.3 GR3a, §2023:14.9.4.4
   GR3a), but the result is stored by the ACTIVATED program's delivery, through a lazy carrier over the formal, inside an
   activation whose own checking scope the raise does not share (so the lazy guard would never fire). `CallEmitter.EmitCall`
-  therefore asks `PlaceRenderer.RootGuard` of the RETURNING place (the same path-root guard every other reference renders
-  through, so a subordinate of a group formal and a redefinition view answer as the formal does) and emits
-  `PlaceRenderer.OmittedReferenceRaise` right after the identification hoist; INVOKE's RETURNING store runs in the
+  therefore asks `PlaceFacts.RootGuard` of the RETURNING place (the same path-root guard every other reference is built
+  through, so a subordinate of a group formal and a redefinition view answer as the formal does) and places
+  `PlaceTree.OmittedReferenceRaise` right after the identification hoist; INVOKE's RETURNING store runs in the
   invoking statement, through the guarded path, and needs no early raise.
   ⛔ **The recognition and the presence test span EVERY activation ABI.** The presence fact is
   `Binding/Model/OmittedProbe` — `Carrier` (a program/function formal's null carrier) or `MethodFlag` (a method
@@ -925,7 +921,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   an intrinsic function-identifier by its RESULT category (§2023:15.4) — and an arithmetic expression into a formal that
   is not numeric is asked rule 2 d)'s MOVE question of its VALUE (a numeric sender on Table 16's noninteger row:
   edited into a numeric-edited formal, refused into an alphanumeric, national, group, pointer or object-reference
-  one, verdict PB1936; `ArgText` crosses it through `ConvertSource`, the numeric literal's twin) —
+  one, verdict PB1936; `ArgText` crosses it through `Convert`, the numeric literal's twin) —
   and a constant-name needs no arm because §2023:13.10.4 GR1 has already substituted its literal. The verdict is COBOL1688 for a CALL and its twin
   COBOL2470 for a function-identifier, the same code the BY REFERENCE arm uses, because it is the same
   obligation. The same collaborator owns the bit-alignment proof (§2023:14.9.4.3 SR6/SR8 and §2023:8.4.3.2.3 SR14 —
@@ -962,7 +958,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   prototyped program, a method, a function — allocates "a data item with the same description and the same number
   of bytes as the formal parameter, where the maximum length is used if the formal parameter is described as a
   variable-occurrence data item" and MOVEs the argument into it; §2023:8.3.3.6.4 GR2 repeats the figurative to that
-  record's character positions. ONE helper, `CallEmitter.FigurativeArgumentImage`, renders the value for all three
+  record's character positions. ONE helper, `CallArgumentNodes.FigurativeArgument`, renders the value for all three
   lanes (CALL and function through `ArgText`; INVOKE through `BoundInvokeArg.ContentFill`), at
   `FigurativeFillWidth` = the formal's text-crossing window (`BoundaryImageWidth`): an elementary non-numeric
   item's positions, an alphanumeric group's record image (an OCCURS DEPENDING group at its MAXIMUM, per GR9 — no
@@ -1004,8 +1000,8 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   parse mode, a date-time format literal and the literal image — each about what the unit itself wrote or runs.
 - **A bit / national group is an ELEMENTARY item at the boundary** (§2023:14.8.2.1 / §2023:14.8.3.1 NOTE): it matches an
   elementary bit / usage-national item of the same position count (§2023:14.8.2.3.2 "Additionally" b)/c), §2023:14.8.3.3
-  2)/3)) and never an alphanumeric group, and it CROSSES in the elementary alphabet — `CallEmitter.CallStringRead` /
-  `CallStringWrite`'s as-if arm (AsBits/FromBits, AsNat/FromNat over the full allocation), which the program ABI,
+  2)/3)) and never an alphanumeric group, and it CROSSES in the elementary alphabet — `CallArgumentNodes.BoundaryImage` /
+  `CallArgumentNodes.BoundaryStore`'s as-if arm (AsBits/FromBits, AsNat/FromNat over the full allocation), which the program ABI,
   the method ABI (`OoEmitter.MethodBoundaryValue` and the formal copy-in) and every INVOKE copy route through;
   `CallEmitter.BoundaryImageWidth` is its text width and it carries no §2023:8.5.1.12 layout.
 - RETURNING a group item: an **image-form** group — every leaf `DataItem.ElementImageCapable`, i.e. character-stored OR any pinned numeric byte form (zoned DISPLAY, binary, packed, COMP-5, IEEE float, INDEX) — is carried; the caller temp deep-clones the description and the image crosses via AsImage/FromImage (§2023:8.4.3.2.4 GR1; §2023:14.2.2 SR5 places no category restriction, and none on usage either). **A function's result temporary has NO category restriction at all:** FLOAT, BOOLEAN, INDEX, data-pointer, object-reference and every group shape (strongly typed, internal REDEFINES, variable length) are carried by the receiver's own crossing form (`ActivationCrossing.Of`), and `UdfBinder.UdfReturningResidue` with its per-shape COBOL1510 refusals is deleted. The boolean-expression channel reads a boolean-returning user function through `ConditionBinder` (a `BoundBoolRef` over the result temp) beside the intrinsic `BoundBoolCall`. What is NOT yet accepted is a function-identifier of class pointer / object / index as the SENDER of a SET statement or as a CALL USING argument (those binders classify a function-identifier as an arithmetic expression), which is a consumer routing matter of its own and not a property of the result temp.
@@ -1033,7 +1029,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   it — the same residue every character view of a native numeric cell has. The character legs of a
   description-free sender (an alphanumeric item into a numeric receiver — a pair §2023:14.8.3.3 does not admit) still
   read the result's digit image, loud when there is none. An image-carried item's boundary text IS its storage,
-  of every byte form, so `CallEmitter.CallStringWrite` stores it as it stands (fitted) rather than
+  of every byte form, so `CallArgumentNodes.BoundaryStore` stores it as it stands (fitted) rather than
   decoding and re-encoding it, which lost exactly the non-digit content.
 - **⛔ The RETURNING pair's CONFORMANCE on the dynamic Format-1 lane (§2023:14.9.4.4 GR3d, §2023:14.8.3.3).**
   The AS NESTED lane checks the pair at bind (COBOL1736); a CALL located by name at run time has no bind-time
@@ -1041,7 +1037,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   numeric item's `NumProfile`, a text-carried item's fixed character length and, where the check needs it, the item's
   whole `ActivationDescription` (below) — which the activating element sends on the
   returning `CobolArg` (`CobolArg.Length` beside `Num`/`Layout`; `CallEmitter.BoundaryLength` is the one measure, in
-  `CallStringRead`'s unit) and the activated unit REGISTERS beside its formal counts (`ProgramRegistry.Register(…,
+  `CallArgumentNodes.BoundaryImage`'s unit) and the activated unit REGISTERS beside its formal counts (`ProgramRegistry.Register(…,
   returning:)`, `CallEmitter.RegisteredReturning`). `ProgramTable.CallProgram` compares them with
   `BoundaryItem.ReturningViolation` before the activation — when both sides state a description, §2023:14.8.3 whole
   (`ReturningConformance.CallReturningViolation`: the §2023:14.8.3.2 group rules, the §2023:14.8.3.3 clause identity and its ANY
@@ -1070,7 +1066,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   `ActivationDescription` a universal INVOKE carries (OO deep-dive D10), built by the ONE builder
   (`ActivationDescriptions.OfCallArgument` / `OfPlace` / `OfValue` — a literal, a figurative constant, an expression and
   NULL are described as the sending VALUE §2023:14.8.2.3.3 rule 2 names), so no second description model exists. A unit that
-  checks EC-PROGRAM-ARG-MISMATCH registers `formals:` at `ProgramRegistry.Register` (`CallEmitter.RegisteredFormal`:
+  checks EC-PROGRAM-ARG-MISMATCH registers `formals:` at `ProgramRegistry.Register` (`CallEmitter.RegisterFormal`:
   length and description), the binder describes every operand of such a CALL (`BoundCallArg.Description`,
   `BoundCallProgram.ReturningDescription`), and a CALL site that checks it states them through ONE wrapper around every
   argument shape (`CallEmitter.Described`: `Length` and `Description`; a reference-modified argument's description takes
