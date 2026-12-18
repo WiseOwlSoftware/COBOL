@@ -69,6 +69,7 @@ internal static class EmitDeclarationChecker
         new("B20", "an omitted argument (OmittedArgument) stands other than as an argument of a call or construction, or its parameter declares no default, or it states a type other than the parameter's", "CS7036, CS1503", "II.22.9 (the parameter's default is a Constant row of its Param, which the caller pushes: the callee has none of its own)"),
         new("B21", "a closure environment captures a parameter (CapturedParameter) the body does not have, or names or types it otherwise than the parameter, or captures a by-reference parameter or one parameter twice; or the body reads a captured parameter as the parameter inside the environment's scope rather than through the environment", "CS1628, CS0103", "II.10.1.3 (the parameter is copied into a field of the nested display class when the environment is made; a lambda's method reads the field, the one variable the body writes)"),
         new("B22", "two variables (locals, catch, out, pattern and captured variables, parameters of the body or of a lambda or local function in it) of one name have overlapping scopes in one function: both in one declaration space, or one in a space nested in the other's, whichever is declared first; or a lambda or local function names a variable of the function around it where a variable of its own of that name is in scope. A StatementScope's body and an environment's scope print among the enclosing block's statements, so they are no declaration space of their own", "CS0128, CS0136, CS0841", "none: IL addresses a local by its index and a parameter by its sequence; the names are the C# printer's and the PDB's"),
+        new("B23", "a call's receiver is the address (AddressOf) of a value of a reference type: the member is reached through the reference, the value itself", "none: the C# printer writes the receiver's place, so C# reaches the member through the reference whatever the tree says", "III.4.19 (callvirt and call take the object reference, not a managed pointer to the variable that holds it; the CLR reads the pointer as the object and fails at run time)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -99,7 +100,7 @@ internal static class EmitDeclarationChecker
         ["FieldDecl.IsReadOnly"] = "B1",
         ["FieldDecl.Initializer"] = "D18 B1 B2",
         // the member references a body's calls carry: a reference to a module member is checked against its declaration (B1); the call's argument rule is B2
-        ["MethodRef.DeclaringType"] = "B1",
+        ["MethodRef.DeclaringType"] = "B1 B23",
         ["MethodRef.Name"] = "B1 B2",
         ["MethodRef.ParameterTypes"] = "B1 B3",
         ["MethodRef.ReturnType"] = "B1",
