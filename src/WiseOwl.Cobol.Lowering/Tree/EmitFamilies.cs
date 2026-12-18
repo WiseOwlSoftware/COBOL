@@ -7,193 +7,106 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
-/// <summary>How far a construct family is proven under the CIL back ends (kb/Work PB6838 plan section 2.4, PB6855). The order is the admission floor's: a family
-/// below the policy's floor declines the program (<see cref="Admission"/>).</summary>
+/// <summary>Which back ends print a construct family as IL (kb/Work PB6838 plan section 2.4, PB6855). Every family builds only nodes and both IL writers print every node
+/// kind, so an explicit <c>--backend cecil</c> or <c>srm</c> takes every family; <c>--backend auto</c> takes only a family promoted by evidence (<see cref="Admission"/>).</summary>
 public enum EmitFamilyStatus
 {
-    /// <summary>Not proven under the CIL back ends: only the C# back end compiles a program that uses it.</summary>
-    Unconverted,
-    /// <summary>Its members build only nodes, and both printers print every node kind it uses. An explicit <c>--backend cecil</c> or <c>srm</c> admits it.</summary>
+    /// <summary>Printed as IL by an explicit <c>--backend cecil</c> or <c>srm</c>; <c>auto</c> prints a program that uses it with the C# back end.</summary>
     Converted,
-    /// <summary>Promoted by evidence (the plan's section 4.5): <c>auto</c> prints it as IL.</summary>
+    /// <summary>Promoted by evidence (the plan's section 4.5): <c>auto</c> prints it as IL too.</summary>
     Lowered,
-}
-
-/// <summary>A source file, or one member of one, that a family owns (<see cref="EmitFamilyRow.Sources"/>). A family's ownership is per member: a file several
-/// families share is partitioned by member, and analyzer WOCA0006 judges each raw-text site by the member that holds it (<c>ConvertedFamilyRawTextAnalyzer</c>, whose
-/// <c>Owns</c> is the one statement of what a member source owns; DESIGN-emit-tree.md section 9).</summary>
-/// <param name="File">The path under <c>src/WiseOwl.Cobol.Lowering</c>, with '/' separators.</param>
-/// <param name="Member">The <c>Type.Member</c> the family owns of a file several families share, or null for the whole file. It owns the member keyed
-/// <c>Type.Member(ParameterTypes)</c>, every overload of it, and every member of a nested type of that name; <c>ConvertedFamilySources.txt</c> writes it as
-/// <c>path#Type.Member</c> (<see cref="TableEntry"/>).</param>
-public readonly record struct FamilySource(string File, string? Member = null)
-{
-    /// <summary>This source as a line of <c>Tree/ConvertedFamilySources.txt</c>, the table analyzer WOCA0006 reads: the repository-relative path, and <c>#Type.Member</c> for a member source.</summary>
-    public string TableEntry => "src/WiseOwl.Cobol.Lowering/" + File + (Member is null ? "" : "#" + Member);
 }
 
 /// <summary>One family's row of <see cref="EmitFamilies"/>.</summary>
 /// <param name="Family">The family.</param>
 /// <param name="Title">How a diagnostic and the listing name it.</param>
 /// <param name="Status">How far it is proven under the CIL back ends.</param>
-/// <param name="Nodes">The bound-statement kinds it owns; empty for a property of the unit or a decision no statement states.</param>
-/// <param name="Sources">The lowering's source it owns.</param>
-public sealed record EmitFamilyRow(EmitFamily Family, string Title, EmitFamilyStatus Status, ImmutableArray<Type> Nodes, ImmutableArray<FamilySource> Sources);
+/// <param name="Nodes">The bound-statement kinds it owns, whose lowering opens its scope (<see cref="EmitFamilies.Of(BoundStatement)"/>); empty for a property of the unit
+/// or a decision no statement states, whose emitter opens its scope by name.</param>
+public sealed record EmitFamilyRow(EmitFamily Family, string Title, EmitFamilyStatus Status, ImmutableArray<Type> Nodes);
 
 /// <summary>
 /// THE CONSTRUCT FAMILIES, AS DATA (kb/Work PB6838 plan section 2.4, PB6855; docs/rearchitecture/DESIGN-emit-tree.md): one row per <see cref="EmitFamily"/>, the CIL back ends'
-/// former coverage table moved here and split. A row says what a family owns (the bound-statement kinds, the lowering's source) and how far it is proven under the CIL back
-/// ends (<see cref="EmitFamilyStatus"/>). <see cref="Admission"/> reads the statuses, analyzer WOCA0006 reads the Converted and Lowered rows' <see cref="Sources"/> (as
-/// <c>Tree/ConvertedFamilySources.txt</c>), and a program's back-end composition keys <see cref="EmitFamilyStatuses.Fingerprint"/>. A family moves up one row flip at a
-/// time; demotion is one flip back. The CIL witnesses (<c>CilWitnesses</c>, <c>CilRefusalWitnesses</c>) prove a Converted family's programs run under both writers as
-/// they run under the C# back end, and that a program waiting on a family is refused naming it. A shared source no row names (<c>Roslyn/LocalNames.cs</c>, <c>Roslyn/MemberNames.cs</c>) spells names and builds no node.
+/// former coverage table moved here and split. A row names the family (its title, which a refusal and the census print), the bound-statement kinds whose lowering opens
+/// its scope, and whether <c>auto</c> prints it as IL (<see cref="EmitFamilyStatus"/>). <see cref="Admission"/> reads the statuses, and a program's back-end composition
+/// keys <see cref="EmitFamilyStatuses.Fingerprint"/>. A promotion to <see cref="EmitFamilyStatus.Lowered"/> is one row's status changed; demotion is the change back. The
+/// CIL witnesses (<c>CilWitnesses</c>, <c>CilRefusalWitnesses</c>) prove each family's programs run under both writers as they run under the C# back end. Which code
+/// builds a family's nodes is the scope it opens (<see cref="EmitBuilder.Family"/>), which stamps each node's <see cref="EmitNode.Origin"/>.
 /// </summary>
 public static class EmitFamilies
 {
     /// <summary>Every family but <see cref="EmitFamily.None"/>, in <see cref="EmitFamily"/> order.</summary>
     public static ImmutableArray<EmitFamilyRow> All { get; } =
     [
-        Unit(EmitFamily.ProgramShell, "program definitions",
-            [
-                S("ProgramEmitter.cs"),
-                S("ProgramClassEmitter.cs"),
-                S("DispatchEmitter.cs"),
-                S("HostEntryEmitter.cs"),
-                S("ModuleRegistrarEmitter.cs"),
-                S("UnitEmitters.cs"), S("UseTierEmitter.cs"), S("MethodUseFunctions.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs"),
-            ]).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ContainedAndAttributedPrograms, "contained, COMMON, INITIAL and RECURSIVE programs").At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.FunctionsAndPrototypes, "function definitions and prototypes").At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ObjectOrientedUnits, "class, interface and method definitions", S("Verbs/OoEmitter.cs"), S("Verbs/OoClassMembers.cs"), S("Verbs/OoSignatureNodes.cs"),
-            S("Verbs/OoUniversalDispatch.cs"))
-            .At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ParametersAndLinkage, "parameters, RETURNING, LINKAGE and LOCAL-STORAGE data", S("ActivatedFormalEmitter.cs"), S("ActivationDescriptionTree.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ZonedIntegerData, "numeric DISPLAY integer data items", S("DataDivision/ValueInitializer.cs"), S("DataDivision/NumProfileTree.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.AlphanumericData, "alphanumeric data items", S("DataDivision/FieldInitializer.cs"), S("Roslyn/FigurativeLiterals.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.GroupRecords, "group items and records",
-            [
-            S("DataDivision/RecordStructEmitter.cs"), S("DataDivision/GroupImageCodec.cs"), S("DataDivision/PhysicalModel.cs"), S("DataDivision/GroupValueSlicer.cs"), S("DataDivision/SeedNodes.cs"),
-            S("DataDivision/ImageInitializer.cs"), S("DataDivision/InitialStateBackground.cs"), S("DataDivision/DataEmitter.cs"), S("GroupAtomTable.cs"),
-            S("Emit/RecordAreaImage.cs"),
-            S("Emit/StorageImage.cs"), S("DataDivision/GroupImageMembers.cs"), S("DataDivision/GroupVarMembers.cs"), S("DataDivision/LeafVectorMembers.cs"),
-            S("DataDivision/StructScope.cs"), S("DataDivision/RecordStructMembers.cs"),
-            ]).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.Tables, "tables (OCCURS)",
-            [
-                S("DataDivision/OccurrenceRunEmit.cs"),
-                S("Verbs/TableHoldEmitter.cs"),
-            ]).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.EditedData, "edited data items", S("Emit/NumValue.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.BinaryPackedData, "binary and packed-decimal data items", S("Emit/NumNodes.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.FloatingData, "floating-point data items").At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.NationalAndBooleanData, "national, boolean and bit data items", S("DataDivision/BitImageCodec.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ConditionNames, "condition-names", S("Emit/MembershipRenderer.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives",
-            [S("Verbs/FileRegistrationEmitter.cs"), .. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "ImageInto", "EmitStoreFileStatus"),
-             .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "Places", "Registration", "AlternateRegistration", "KeyWindowSpec", "AlternateRegistrations", "ConnectorKeyIndex",
-                 "KeyDescriptorOrder", "KeySegments", "ContiguousLayout", "KeyWindows", "KeyWindow", "Collation", "Suppression")]).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("EcRaiseSites.cs"), S("ExceptionSelectionEmitter.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ReportScreenCommunicationSections, "the REPORT, SCREEN and COMMUNICATION sections",
-            // the report engines, their construction, the presence probes and the compose methods (the screen section has no lowering of its own; the communication
-            // facility's activation is the MessagingAndTransactions row's)
-            S("Verbs/ReportSectionEmitter.cs"), S("Verbs/ReportSectionEmitter.Construction.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.Debugging, "debugging declaratives", S("Verbs/DebugTriggerEmitter.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeNodes.cs")).At(EmitFamilyStatus.Converted),
+        Unit(EmitFamily.ProgramShell, "program definitions"),
+        Unit(EmitFamily.ContainedAndAttributedPrograms, "contained, COMMON, INITIAL and RECURSIVE programs"),
+        Unit(EmitFamily.FunctionsAndPrototypes, "function definitions and prototypes"),
+        Unit(EmitFamily.ObjectOrientedUnits, "class, interface and method definitions"),
+        Unit(EmitFamily.ParametersAndLinkage, "parameters, RETURNING, LINKAGE and LOCAL-STORAGE data"),
+        Unit(EmitFamily.ZonedIntegerData, "numeric DISPLAY integer data items"),
+        Unit(EmitFamily.AlphanumericData, "alphanumeric data items"),
+        Unit(EmitFamily.GroupRecords, "group items and records"),
+        Unit(EmitFamily.Tables, "tables (OCCURS)"),
+        Unit(EmitFamily.EditedData, "edited data items"),
+        Unit(EmitFamily.BinaryPackedData, "binary and packed-decimal data items"),
+        Unit(EmitFamily.FloatingData, "floating-point data items"),
+        Unit(EmitFamily.NationalAndBooleanData, "national, boolean and bit data items"),
+        Unit(EmitFamily.ConditionNames, "condition-names"),
+        Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage"),
+        Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives"),
+        Unit(EmitFamily.ExceptionMachinery, "exception-condition checking"),
+        Unit(EmitFamily.ReportScreenCommunicationSections, "the REPORT, SCREEN and COMMUNICATION sections"),
+        Unit(EmitFamily.Debugging, "debugging declaratives"),
+        Unit(EmitFamily.Repository, "the external repository"),
 
-        Row(EmitFamily.Display, "the DISPLAY statement", [typeof(BoundDisplay)],
-            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitDisplay"), S("Verbs/DisplayNodes.cs"), S("Emit/FunctionDeviceText.cs")).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.Accept, "the ACCEPT statement", [typeof(BoundAccept)],
-            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAccept"), S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptDevice"),
-            S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptTemporal"), S("Verbs/AcceptNodes.cs")).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.Move, "the MOVE statement", [typeof(BoundMove), typeof(BoundCorresponding)],
-            [
-                S("Verbs/MoveEmitter.cs"),
-                S("Verbs/ElementaryMoveConverter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/ComputedNumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/ZeroLengthItemMove.cs"),
-                S("Verbs/MovedRecordBuilder.cs"),
-                S("Verbs/CorrespondingEmitter.cs"),
-            ]).At(EmitFamilyStatus.Converted),
+        Row(EmitFamily.Display, "the DISPLAY statement", [typeof(BoundDisplay)]),
+        Row(EmitFamily.Accept, "the ACCEPT statement", [typeof(BoundAccept)]),
+        Row(EmitFamily.Move, "the MOVE statement", [typeof(BoundMove), typeof(BoundCorresponding)]),
         Row(EmitFamily.Arithmetic, "the arithmetic statements",
-            [typeof(BoundAddTo), typeof(BoundAddGiving), typeof(BoundSubtractFrom), typeof(BoundSubtractGiving),
-             typeof(BoundMultiplyBy), typeof(BoundMultiplyGiving), typeof(BoundDivideInto), typeof(BoundDivideGiving),
-             typeof(BoundDivideRemainder), typeof(BoundCompute), typeof(BoundComputeBoolean), typeof(BoundPositionValue)],
-            [S("Verbs/ArithmeticEmitter.cs"), S("Verbs/ArithmeticEmitter.SizeError.cs"), S("Verbs/ArithmeticEmitter.Stores.cs"), S("Verbs/ArithmeticEmitter.Remainder.cs"),
-            // the node pair and its private statement run
-            .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "Pair", "Not", "Imperative")]).At(EmitFamilyStatus.Converted),
+            [typeof(BoundAddTo), typeof(BoundAddGiving), typeof(BoundSubtractFrom), typeof(BoundSubtractGiving), typeof(BoundMultiplyBy), typeof(BoundMultiplyGiving),
+             typeof(BoundDivideInto), typeof(BoundDivideGiving), typeof(BoundDivideRemainder), typeof(BoundCompute), typeof(BoundComputeBoolean),
+             typeof(BoundPositionValue)]),
         Row(EmitFamily.Termination, "the STOP, GOBACK and EXIT PROGRAM statements",
-            [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)], S("Verbs/TerminationNodes.cs")).At(EmitFamilyStatus.Converted),
+            [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)]),
         Row(EmitFamily.IfAndEvaluate, "the IF and EVALUATE statements",
             [typeof(BoundIf), typeof(BoundEvaluate), typeof(BoundNextSentence), typeof(BoundNop), typeof(BoundContinueAfter), typeof(BoundSequence),
-             typeof(BoundImplicitSeries), typeof(BoundReceiverBrackets)],
-            [
-                S("Verbs/EvaluateEmitter.cs"),
-                S("Verbs/ReceiverBracketEmitter.cs"),
-            ]).At(EmitFamilyStatus.Converted),
+             typeof(BoundImplicitSeries), typeof(BoundReceiverBrackets)]),
         Row(EmitFamily.PerformAndGoTo, "the PERFORM, GO TO and EXIT statements",
-            [typeof(BoundInlinePerform), typeof(BoundOutOfLinePerform), typeof(BoundGoTo), typeof(BoundExitParagraph), typeof(BoundExitSection), typeof(BoundExitPerform)],
-            S("Verbs/ControlFlowEmitter.cs")).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.Search, "the SEARCH statement", [typeof(BoundSearch)], S("Verbs/SearchEmitter.cs")).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.AlterAndGoToDepending, "the ALTER and GO TO DEPENDING statements",
-            [typeof(BoundAlter), typeof(BoundGoToDepending), typeof(BoundGoToAlterable)], S("Verbs/AlterSwitchEmitter.cs")).At(EmitFamilyStatus.Converted),
+            [typeof(BoundInlinePerform), typeof(BoundOutOfLinePerform), typeof(BoundGoTo), typeof(BoundExitParagraph), typeof(BoundExitSection), typeof(BoundExitPerform)]),
+        Row(EmitFamily.Search, "the SEARCH statement", [typeof(BoundSearch)]),
+        Row(EmitFamily.AlterAndGoToDepending, "the ALTER and GO TO DEPENDING statements", [typeof(BoundAlter), typeof(BoundGoToDepending), typeof(BoundGoToAlterable)]),
         Row(EmitFamily.Set, "the SET statement",
-            [typeof(BoundSetConditions), typeof(BoundSetSwitches), typeof(BoundSetTo), typeof(BoundSetUpDown),
-             typeof(BoundSetCapacity), typeof(BoundSetSize), typeof(BoundSetContent), typeof(BoundHoldTableAll)],
-            [
-                // every member but the pointer statements', which PointersAndAllocation owns
-                .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetEmitter", "EmitSetTo", "SetIndexTableRange", "EmitSetUpDown", "EmitSetCapacity",
-                    "EmitSetSize", "EmitSetContent", "StoreSetTarget", "AugmentSetTarget", "EmitSet", "ConditionLiteral", "TakesGroupImage", "Data"),
-                S("Verbs/SetNodes.cs"),
-            ]).At(EmitFamilyStatus.Converted),
+            [typeof(BoundSetConditions), typeof(BoundSetSwitches), typeof(BoundSetTo), typeof(BoundSetUpDown), typeof(BoundSetCapacity), typeof(BoundSetSize),
+             typeof(BoundSetContent), typeof(BoundHoldTableAll)]),
         Row(EmitFamily.PointersAndAllocation, "pointers, ALLOCATE and FREE",
             [typeof(BoundSetPointer), typeof(BoundSetProgramPointer), typeof(BoundSetFunctionPointer), typeof(BoundSetFunctionAddress), typeof(BoundSetEntry),
-             typeof(BoundSetPointerUpDown), typeof(BoundAllocate), typeof(BoundFree)],
-            [
-                S("Verbs/PtrEmitter.cs"), S("Roslyn/PlaceTreeAddresses.cs"),
-                .. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetPointer", "PointerAmountName", "EmitSetProgramPointer", "EmitSetFunctionPointer", "EmitSetMessageTag"),
-            ]).At(EmitFamilyStatus.Converted),
+             typeof(BoundSetPointerUpDown), typeof(BoundAllocate), typeof(BoundFree)]),
         Row(EmitFamily.StringHandling, "the INSPECT, STRING and UNSTRING statements",
-            [typeof(BoundInspect), typeof(BoundStringStmt), typeof(BoundUnstringStmt), typeof(BoundIdentify)], S("Verbs/InspectEmitter.cs"), S("Verbs/StringEmitter.cs")).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.InitializeAndValidate, "the INITIALIZE and VALIDATE statements",
-            [typeof(BoundInitialize), typeof(BoundValidate)], S("Verbs/InitializeEmitter.cs"), S("Verbs/ValidateEmitter.cs")).At(EmitFamilyStatus.Converted),
+            [typeof(BoundInspect), typeof(BoundStringStmt), typeof(BoundUnstringStmt), typeof(BoundIdentify)]),
+        Row(EmitFamily.InitializeAndValidate, "the INITIALIZE and VALIDATE statements", [typeof(BoundInitialize), typeof(BoundValidate)]),
         Row(EmitFamily.FileInputOutput, "the input-output statements",
             [typeof(BoundOpen), typeof(BoundClose), typeof(BoundUnlock), typeof(BoundWrite), typeof(BoundRead), typeof(BoundRewrite), typeof(BoundKeyedRead),
-             typeof(BoundKeyedWrite), typeof(BoundKeyedRewrite), typeof(BoundKeyedDelete), typeof(BoundKeyedStart), typeof(BoundKeyedDeleteFile)],
-            // the input-output statements; the rest of the input-output emitters' members are the FilesAndDeclaratives unit's
-            [.. M("Verbs/WriteEmitter.cs", "WriteEmitter", "EmitWrite", "EmitRewrite", "AdvanceArg", "RewriteLengthArg", "LinesExpr"),
-             .. M("Verbs/ReadEmitter.cs", "ReadEmitter", "EmitRead", "EmitRecordLanding", "StoreLandedRecord", "JudgeLandedRecord", "EmitSuccessfulLanding", "EmitReadLengthStore", "StoresRelativeKey", "EmitRelativeKeyStore", "OdoRecordExceedsMaximum"), S("Verbs/OpenCloseEmitter.cs"), S("Verbs/ReleasedRecordEmitter.cs"), S("Verbs/FileOperands.cs"), S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs"),
-             .. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "OpenClose", "Write", "Read", "Released", "Registration", "EmitUseHook", "EmitPlainIoCheck", "IoCheckCall", "EmitIoCheckEc", "EmitItem8Question", "CheckingEnabled", "EmitItem8Rollback", "Item8Applies", "EmitForeignFileIoCheck", "ForeignFileCheckedApart", "EmitUncoveredFatalTermination", "EmitNotPhrase", "InvalidPhrase", "Retry", "NoRetryAmount", "VaryingDepending", "VaryingLength", "FloorLength", "EmitRecordAreaStore", "AreaCharacterViewFor", "UseHookResult", "UncoveredFatal", "PlainIoCheck"),
-             .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "EmitRead", "EmitWrite", "EmitRewrite", "EmitDelete", "EmitDeleteFile", "EmitStart", "StartLength", "Rrn", "LengthArg")]).At(EmitFamilyStatus.Converted),
+             typeof(BoundKeyedWrite), typeof(BoundKeyedRewrite), typeof(BoundKeyedDelete), typeof(BoundKeyedStart), typeof(BoundKeyedDeleteFile)]),
         Row(EmitFamily.SortAndMerge, "the SORT, MERGE, RELEASE and RETURN statements",
-            [typeof(BoundSort), typeof(BoundTableSort), typeof(BoundMerge), typeof(BoundRelease), typeof(BoundReturn)], S("Verbs/SortEmitter.cs"), S("Verbs/SortEmitter.Table.cs")).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.ReportWriter, "the report writer statements",
-            [typeof(BoundInitiate), typeof(BoundGenerate), typeof(BoundTerminate), typeof(BoundSuppress)],
-            // the statements and the USE BEFORE REPORTING selectors they hand the engine; the report's own members and compose methods are the REPORT section row's
-            S("Verbs/ReportWriterEmitter.cs")).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.InterProgramCommunication, "the CALL and CANCEL statements", [typeof(BoundCallProgram), typeof(BoundCancel)], S("Verbs/CallEmitter.cs"),
-            S("Verbs/CallArgumentNodes.cs")).At(EmitFamilyStatus.Converted),
+            [typeof(BoundSort), typeof(BoundTableSort), typeof(BoundMerge), typeof(BoundRelease), typeof(BoundReturn)]),
+        Row(EmitFamily.ReportWriter, "the report writer statements", [typeof(BoundInitiate), typeof(BoundGenerate), typeof(BoundTerminate), typeof(BoundSuppress)]),
+        Row(EmitFamily.InterProgramCommunication, "the CALL and CANCEL statements", [typeof(BoundCallProgram), typeof(BoundCancel)]),
         Row(EmitFamily.ObjectOrientedStatements, "the object-oriented statements",
             [typeof(BoundInvoke), typeof(BoundInvokeUniversal), typeof(BoundInvokeNull), typeof(BoundSetObjectRef), typeof(BoundObjectView), typeof(BoundSelfReference),
-             typeof(BoundMethodReturn), typeof(BoundRaiseObject)],
-            S("Verbs/OoStatements.cs")).At(EmitFamilyStatus.Converted),
+             typeof(BoundMethodReturn), typeof(BoundRaiseObject)]),
         Row(EmitFamily.ExceptionStatements, "the exception-condition statements",
             [typeof(BoundEcChecked), typeof(BoundRaise), typeof(BoundResume), typeof(BoundSetLastException), typeof(BoundExceptionPerform), typeof(BoundDebugTriggered),
-             typeof(BoundActivationSite)], S("Verbs/ExceptionPerformEmitter.cs")).At(EmitFamilyStatus.Converted),
+             typeof(BoundActivationSite)]),
         Row(EmitFamily.MessagingAndTransactions, "the messaging, communication and transaction statements",
             [typeof(BoundCommunicationStatement), typeof(BoundSendToServer), typeof(BoundSendResponse), typeof(BoundReceiveMessage), typeof(BoundSetMessageTag),
-             typeof(BoundCommitRollback)],
-            S("Verbs/CommunicationEmitter.cs"), S("Verbs/MessagingEmitter.cs"), S("Verbs/TransactionEmitter.cs")).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.Locale, "the SET LOCALE statement", [typeof(BoundSetLocale), typeof(BoundSaveLocale)],
-            [.. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetLocale", "EmitSaveLocale")]).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.BinderResidue, "a statement the binder refused or deferred", [typeof(BoundUnsupported), typeof(BoundDeferredToExpansion), typeof(BoundRejected)], S("Verbs/BinderResidueNodes.cs")).At(EmitFamilyStatus.Converted),
+             typeof(BoundCommitRollback)]),
+        Row(EmitFamily.Locale, "the SET LOCALE statement", [typeof(BoundSetLocale), typeof(BoundSaveLocale)]),
+        Row(EmitFamily.BinderResidue, "a statement the binder refused or deferred", [typeof(BoundUnsupported), typeof(BoundDeferredToExpansion), typeof(BoundRejected)]),
 
-        Unit(EmitFamily.Conditions, "conditions", S("Emit/ConditionRenderer.cs"), S("Emit/ClassConditionRenderer.cs"), S("Emit/ConditionNodes.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.IntrinsicFunctions, "intrinsic functions", S("Emit/IntrinsicRenderer.cs"), S("Emit/IntrinsicRenderer.Nodes.cs"), S("Emit/IntrinsicNodes.cs"),
-            S("Emit/IntrinsicBodies.cs"), S("Emit/IntrinsicCarrierBodies.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.PlaceAccess, "data place access",
-            S("Roslyn/ReceiverContext.cs"), S("Roslyn/PlaceIdentification.cs"), S("Emit/OperandCharacters.cs"), S("Emit/FieldCharacters.cs"), S("Emit/SendingRef.cs"),
-            S("Verbs/ReceivingStore.cs"), S("Roslyn/PlaceTree.cs"), S("Roslyn/PlaceTreeRegisters.cs"), S("Roslyn/PlaceTreeRenames.cs"), S("Roslyn/PlaceTreeVarGroups.cs"),
-            S("Roslyn/PlaceTreeLeaves.cs"), S("Roslyn/PlaceFacts.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.NumericExpressions, "numeric expressions", S("Emit/NumericRenderer.cs")).At(EmitFamilyStatus.Converted),
+        Unit(EmitFamily.Conditions, "conditions"),
+        Unit(EmitFamily.IntrinsicFunctions, "intrinsic functions"),
+        Unit(EmitFamily.PlaceAccess, "data place access"),
+        Unit(EmitFamily.NumericExpressions, "numeric expressions"),
     ];
 
     private static readonly Dictionary<Type, EmitFamilyRow> s_byNode = All
@@ -212,22 +125,11 @@ public static class EmitFamilies
         s_byNode.TryGetValue(statement.GetType(), out EmitFamilyRow? row) ? row
             : throw new InvalidOperationException($"the bound statement {statement.GetType().Name} belongs to no construct family (EmitFamilies.All)");
 
-    /// <summary>Every family's source, as (family, source), in table order.</summary>
-    public static IEnumerable<(EmitFamily Family, FamilySource Source)> Sources => All.SelectMany(static row => row.Sources.Select(source => (row.Family, source)));
+    /// <summary>The row of a family no statement kind opens (a property of the unit, or a decision no statement states), which <c>auto</c> does not print as IL.</summary>
+    private static EmitFamilyRow Unit(EmitFamily family, string title) => new(family, title, EmitFamilyStatus.Converted, []);
 
-    /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>.</summary>
-    private static IEnumerable<FamilySource> M(string file, string type, params string[] members) => members.Select(member => S(file, type + "." + member));
-
-    private static EmitFamilyRow Unit(EmitFamily family, string title, params ImmutableArray<FamilySource> sources) =>
-        new(family, title, EmitFamilyStatus.Unconverted, [], sources);
-
-    private static EmitFamilyRow Row(EmitFamily family, string title, ImmutableArray<Type> nodes, params ImmutableArray<FamilySource> sources) =>
-        new(family, title, EmitFamilyStatus.Unconverted, nodes, sources);
-
-    private static FamilySource S(string file, string? member = null) => new(file, member);
-
-    /// <summary>The row <paramref name="row"/> moved to <paramref name="status"/>: a row flip (the evidence for it is its family's tests under both IL writers).</summary>
-    private static EmitFamilyRow At(this EmitFamilyRow row, EmitFamilyStatus status) => row with { Status = status };
+    /// <summary>The row of a family whose scope the lowering of each of <paramref name="nodes"/> opens, which <c>auto</c> does not print as IL.</summary>
+    private static EmitFamilyRow Row(EmitFamily family, string title, ImmutableArray<Type> nodes) => new(family, title, EmitFamilyStatus.Converted, nodes);
 }
 
 /// <summary>

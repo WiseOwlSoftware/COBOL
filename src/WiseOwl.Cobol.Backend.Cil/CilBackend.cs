@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Backend.Cil;
 /// module to the writer its derived class supplies, and deploys the program exactly as every back end does (<see cref="AssemblyPackager"/>, <see cref="OutputFileProtocol"/>).
 /// A CIL back end is this class plus an <see cref="IIlWriter"/>: <c>WiseOwl.Cobol.Backend.Cil.Srm.SrmBackend</c> and <c>WiseOwl.Cobol.Backend.Cil.Cecil.CecilBackend</c>, each
 /// in an assembly of its own that references this one and not the other.
-/// <para>⛔ A program whose tree holds a node of a family below <see cref="EmitFamilyStatus.Converted"/> is REFUSED (<see cref="Admission.Decide"/> under
-/// <see cref="AdmissionPolicy.Explicit"/>): the artifact fails with one <see cref="RefusalCode"/> diagnostic per reason, no file is written, and nothing is compiled another
+/// <para>⛔ A program whose tree <see cref="Admission.Decide"/> declines under <see cref="AdmissionPolicy.Explicit"/> (a node of no family, or one naming a class another
+/// assembly declares) is REFUSED: the artifact fails with one <see cref="RefusalCode"/> diagnostic per reason, no file is written, and nothing is compiled another
 /// way (<see cref="BackendArtifact.Refused"/>). An admitted tree the printer cannot print is the compiler's defect, never the program's: an ill-typed instruction is
 /// <see cref="IlStackTypeException.Code"/>, any other a <see cref="DefectCode"/>.</para>
 /// </summary>

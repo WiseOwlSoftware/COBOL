@@ -10,16 +10,17 @@ using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// The one admission predicate (kb/Work PB6838 plan section 3, PB6855). It walks the tree that would be printed: a node of a family below the policy's floor declines it (Lowered under auto, Converted under an explicit back end); auto stops at the first decline and an
-/// explicit back end lists every distinct one; a node of no family declines. The statuses are a snapshot a test states, so no row of the table is edited.
+/// The one admission predicate (kb/Work PB6838 plan section 3, PB6855). It walks the tree that would be printed: under auto a node of a family that is not Lowered declines
+/// it, while an explicit back end takes every family; a node of no family declines under both; auto stops at the first decline and an explicit back end lists every distinct
+/// one. The statuses are a snapshot a test states, so no row of the table is edited.
 /// </summary>
 public sealed class AdmissionTests
 {
     private static readonly EmitFamilyStatuses Current = EmitFamilyStatuses.Current;
 
-    /// <summary>The table in which every family is Unconverted: the floor each test below moves one family from, whatever the live table says.</summary>
-    private static readonly EmitFamilyStatuses Unconverted =
-        EmitFamilies.All.Aggregate(Current, static (table, row) => table.With(row.Family, EmitFamilyStatus.Unconverted));
+    /// <summary>The table in which no family is Lowered, whatever the live table says: the table each test below promotes one family from.</summary>
+    private static readonly EmitFamilyStatuses NoneLowered =
+        EmitFamilies.All.Aggregate(Current, static (table, row) => table.With(row.Family, EmitFamilyStatus.Converted));
 
     /// <summary>A module whose one statement, a write of <paramref name="family"/>, lies in the COBOL statement <paramref name="span"/>.</summary>
     private static EmitModule InStatement(EmitFamily family, StatementSpan span)
@@ -31,61 +32,49 @@ public sealed class AdmissionTests
     }
 
     [Fact]
-    public void ANodeOfAnUnconvertedFamily_DeclinesUnderBothPolicies_NamingTheFamily()
+    public void ANodeOfAFamilyNotLowered_DeclinesUnderAuto_NamingTheFamily_AndAnExplicitBackEndTakesIt()
     {
-        foreach (AdmissionPolicy policy in Enum.GetValues<AdmissionPolicy>())
-        {
-            AdmissionResult result = Admission.Decide(Sound(), policy, Unconverted);
-            Assert.False(result.Admitted);
-            AdmissionReason reason = result.Reasons[0];
-            Assert.Equal(EmitFamily.Display, reason.Family);
-            Assert.Contains("the DISPLAY statement", reason.Text, StringComparison.Ordinal);
-        }
+        AdmissionResult result = Admission.Decide(Sound(), AdmissionPolicy.Auto, NoneLowered);
+        Assert.False(result.Admitted);
+        AdmissionReason reason = Assert.Single(result.Reasons);
+        Assert.Equal(EmitFamily.Display, reason.Family);
+        Assert.Contains("the DISPLAY statement", reason.Text, StringComparison.Ordinal);
+        Assert.True(Admission.Decide(Sound(), AdmissionPolicy.Explicit, NoneLowered).Admitted);
     }
 
     [Fact]
-    public void TheFloor_IsConvertedForAnExplicitBackEnd_AndLoweredForAuto()
+    public void Auto_TakesAModuleOnceEveryFamilyItHoldsIsLowered()
     {
         EmitModule module = Sound();   // every node of the Display family
-        EmitFamilyStatuses converted = Unconverted.With(EmitFamily.Display, EmitFamilyStatus.Converted);
-        Assert.True(Admission.Decide(module, AdmissionPolicy.Explicit, converted).Admitted);
-        Assert.False(Admission.Decide(module, AdmissionPolicy.Auto, converted).Admitted);
-        EmitFamilyStatuses lowered = Unconverted.With(EmitFamily.Display, EmitFamilyStatus.Lowered);
+        EmitFamilyStatuses lowered = NoneLowered.With(EmitFamily.Display, EmitFamilyStatus.Lowered);
         Assert.True(Admission.Decide(module, AdmissionPolicy.Auto, lowered).Admitted);
-        Assert.True(Admission.Decide(module, AdmissionPolicy.Explicit, lowered).Admitted);
         Assert.Empty(Admission.Decide(module, AdmissionPolicy.Auto, lowered).Reasons);
+        Assert.True(Admission.Decide(module, AdmissionPolicy.Explicit, lowered).Admitted);
     }
 
     [Fact]
     public void ADecline_NamesTheCobolStatementTheNodeLiesIn()
     {
         var span = new StatementSpan("prog.cob", 12, 8, 12, 30, 15);
-        foreach (AdmissionPolicy policy in Enum.GetValues<AdmissionPolicy>())
-        {
-            AdmissionResult result = Admission.Decide(InStatement(EmitFamily.Move, span), policy, Unconverted);
-            Assert.False(result.Admitted);
-            AdmissionReason reason = Assert.Single(result.Reasons);
-            Assert.Equal(EmitFamily.Move, reason.Family);
-            Assert.Equal(span, reason.Span);
-            Assert.EndsWith("(prog.cob:12)", reason.ToString(), StringComparison.Ordinal);
-        }
+        AdmissionResult result = Admission.Decide(InStatement(EmitFamily.Move, span), AdmissionPolicy.Auto, NoneLowered);
+        Assert.False(result.Admitted);
+        AdmissionReason reason = Assert.Single(result.Reasons);
+        Assert.Equal(EmitFamily.Move, reason.Family);
+        Assert.Equal(span, reason.Span);
+        Assert.EndsWith("(prog.cob:12)", reason.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
     public void Auto_StopsAtTheFirstDecline_AnExplicitBackEndListsEveryDistinctOne()
     {
-        var b = new EmitBuilder();
-        EmitStmt Of(EmitFamily f)
-        {
-            using (b.Family(f)) return b.Block(b.Do(b.Call(WriteLine, null, b.Constant(Str, "x"))));
-        }
-        EmitModule module;
-        using (b.Family(EmitFamily.ProgramShell))
-            module = new EmitModule([new EmitUnit("u", b.Block(Of(EmitFamily.Display), Of(EmitFamily.Move), Of(EmitFamily.Display)))], b.Stamp(new ModuleDecl("M", [], [])));
+        // hand-built nodes of no family: an expression statement and its constant, twice, under a module declaration no scope stamped
+        EmitStmt Unattributed() => new ExprStmt(new Constant(Int, 1));
+        var module = new EmitModule([new EmitUnit("u", new Block([Unattributed(), Unattributed()]) { Origin = EmitFamily.ProgramShell })], new ModuleDecl("M", [], []));
 
-        Assert.Single(Admission.Decide(module, AdmissionPolicy.Auto, Unconverted).Reasons);
-        ImmutableArray<AdmissionReason> all = Admission.Decide(module, AdmissionPolicy.Explicit, Unconverted).Reasons;
-        Assert.Equal([EmitFamily.Display, EmitFamily.Move, EmitFamily.ProgramShell], all.Select(r => r.Family).Distinct());
+        Assert.Single(Admission.Decide(module, AdmissionPolicy.Auto, NoneLowered).Reasons);
+        ImmutableArray<AdmissionReason> all = Admission.Decide(module, AdmissionPolicy.Explicit, NoneLowered).Reasons;
+        Assert.All(all, r => Assert.Equal(EmitFamily.None, r.Family));
+        Assert.Equal(3, all.Length);   // the module declaration, the expression statement and the constant, each once
         Assert.Equal(all.Length, all.Select(r => (r.Family, r.Text)).Distinct().Count());
     }
 
