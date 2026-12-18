@@ -215,7 +215,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
                 // The copy's length is the item's own, by the one reading the binder gives FUNCTION LENGTH(field) and BYTE-LENGTH(field):
                 // positions (§2023:15.50.4 RV2/r3) and bytes (§2023:15.14.4 RV1) differ for a usage-national item.
                 return pic.IsFloat
-                    ? B.Call(RuntimeRefs.FunctionValueField.OfFloatItem, null, num.DecOperandNode(read), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), IntrinsicDoors.TransferString(a, num, "DISPLAY of"), Int(place.Item.ByteWidth))
+                    ? B.Call(RuntimeRefs.FunctionValueField.OfFloatItem, null, num.DecOperandNode(read), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), new OperandCharacters(num).AsTransferString(a, "DISPLAY of"), Int(place.Item.ByteWidth))
                     : B.Call(RuntimeRefs.FunctionValueField.OfItem, null, num.DecOperandNode(read), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), Int(ItemLength.Positions(place.Item)), Int(place.Item.ByteWidth));
             default:
                 // An arithmetic expression (GnuCOBOL evaluates it into a temporary), a register, an index: described by its value, and

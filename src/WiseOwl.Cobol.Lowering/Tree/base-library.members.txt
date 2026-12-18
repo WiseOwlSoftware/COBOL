@@ -113,6 +113,9 @@ instance [System.Runtime]System.String::TrimEnd()string
 # Intrinsic functions (Emit/IntrinsicNodes.cs, ConstantFold.Fold): a folded Int128 past the long range is its two halves, as the text wrote it.
 instance ~[System.Runtime]System.Int128::.ctor(u8,u8)void
 static ~[System.Runtime]System.ReadOnlySpan`1::op_Implicit(!0[])~[System.Runtime]System.ReadOnlySpan`1<!0>
+# A leading positional argument and a table(ALL) tail (IntrinsicRenderer.LeadThenTail): the tail is the list's span past its first element, MemoryExtensions.AsSpan(xs, 1),
+# handed to a params ReadOnlySpan<T> body through Span<T>'s implicit conversion (AsSpan is the SORT entry below).
+static ~[System.Runtime]System.Span`1::op_Implicit(~[System.Runtime]System.Span`1<!0>)~[System.Runtime]System.ReadOnlySpan`1<!0>
 #
 # The arithmetic statements (Verbs/ArithmeticEmitter*.cs, kb/Work PB6872): the unsigned subsidiary quotient of DIVIDE ... REMAINDER is Int128.Abs, and the size error
 # catch of a statement that checks a store's Int128 range names OverflowException (the C# the text wrote as global::System.OverflowException).

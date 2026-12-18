@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -180,4 +181,34 @@ internal sealed partial class IntrinsicRenderer
 
     /// <summary>The characters of a data item or group argument (<see cref="OperandCharacters.AsTransferString"/>).</summary>
     private EmitExpr FieldString(BoundFieldOperand n) => new OperandCharacters(num).AsTransferString(n, "intrinsic function argument");
+
+    // ── table(ALL) argument lists ──────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>⛔ A TABLE(ALL) ARGUMENT LIST OVER ONE ELEMENT EXPRESSION (<c>IntrinsicArguments.AllArgs&lt;T&gt;</c>, ISO §2023:15.3 AR13): the ranges of the enumerated levels, outermost
+    /// first, each a lambda over the index vector (<c>v =&gt; (long)count</c>, so a nested dynamic-capacity table's capacity reads the outer occurrence's), the element lambda, and an
+    /// optional lead lambda for the first. <paramref name="element"/> is <c>T</c>; <paramref name="elementValue"/> and <paramref name="lead"/> build each value over the index vector,
+    /// which the place tree reads as the lambda's parameter while it is built (<see cref="PlaceTree.Bind"/>).</summary>
+    private static EmitExpr TableAllArgs(EmitBuilder b, PlaceTree places, EmitType element, TableAllPlace all, Func<EmitExpr> elementValue, Func<EmitExpr>? lead)
+    {
+        var counts = all.Counts.Select(c => (EmitExpr)OverIndices(b, places, all, LongType, () => places.LongOf(places.OccurrenceCount(c)))).ToImmutableArray();
+        var range = new GenericInstance(RuntimeRefs.Types.Func_2, [IndexVector, LongType]);
+        ImmutableArray<EmitExpr> args = [b.ArrayInit(range, counts), OverIndices(b, places, all, element, elementValue)];
+        args = args.Add(lead is null ? b.Constant(new GenericInstance(RuntimeRefs.Types.Func_2, [IndexVector, element]), null) : OverIndices(b, places, all, element, lead));
+        return b.Call(new MethodInstance(RuntimeRefs.IntrinsicArguments.AllArgs, [element]), null, args);
+    }
+
+    /// <summary><paramref name="value"/> as the <paramref name="result"/> a lambda returns or an argument array holds: C#'s implicit conversion of a native integer to the <c>Int128</c> an exact element is
+    /// (<see cref="NumValue.Widened"/>) or of an <c>int</c> to a <c>long</c>; any other pair is a defect of the element's renderer.</summary>
+    private static EmitExpr Returned(EmitBuilder b, EmitExpr value, EmitType result) => value.Type == result ? value
+        : EmitTypeText.Is(result, Primitive.Int128) && NumValue.Widened(b, value) is { } wide ? wide
+        : EmitTypeText.Is(result, Primitive.Int64) && EmitTypeText.Is(value.Type, Primitive.Int32) ? b.Convert(value, result, ConversionKind.NumericWiden, isImplicit: true)
+        : throw new InvalidOperationException($"a table(ALL) element of {EmitTypeText.Format(value.Type)} where the enumeration takes {EmitTypeText.Format(result)}");
+
+    private static readonly EmitType LongType = new PrimitiveType(Primitive.Int64);
+    private static readonly EmitType IndexVector = new ArrayType(LongType);
+
+    /// <summary>The lambda <c>v =&gt; value</c> of <c>Func&lt;long[], T&gt;</c> over <paramref name="all"/>'s index vector <c>v</c>, its parameter declared to the place tree while
+    /// <paramref name="value"/> is built. It is no static lambda: an element of a program's table reads the program's fields.</summary>
+    private static Lambda OverIndices(EmitBuilder b, PlaceTree places, TableAllPlace all, EmitType result, Func<EmitExpr> value) =>
+        places.OverIndices(all, result, () => Returned(b, value(), result));
 }

@@ -1282,7 +1282,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         var e = new BoundFieldOperand(all.Element);
         var tree = ctx.RequiredTree("IntrinsicRenderer");
-        return IntrinsicDoors.TableAllArgs(tree.Builder, tree.Places, csType, all, () => element(e), lead is null ? null : () => lead(e));
+        return TableAllArgs(tree.Builder, tree.Places, csType, all, () => element(e), lead is null ? null : () => lead(e));
     }
 
     /// <summary>The argument list from position <paramref name="from"/> on as ONE <c>T[]</c> expression when a
@@ -1298,7 +1298,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         var arrayType = new ArrayType(csType);
         var parts = new List<EmitExpr>();
         var run = new List<EmitExpr>();
-        void Flush() { if (run.Count > 0) { parts.Add(IntrinsicDoors.ArrayOf(csType, run, arrayType)); run.Clear(); } }
+        void Flush() { if (run.Count > 0) { parts.Add(ArrayOfItems(csType, run.Select(item => Returned(B, item, csType)))); run.Clear(); } }
         Func<BoundOperand, EmitExpr>? firstLead = lead;   // consumed by the first argument only
         foreach (var a in ic.Args.Skip(from))
         {
@@ -1307,7 +1307,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             firstLead = null;
         }
         Flush();
-        return parts.Count == 1 ? parts[0] : IntrinsicDoors.ArgConcat(csType, parts, arrayType);
+        return parts.Count == 1 ? parts[0]
+            : B.Call(new MethodInstance(RuntimeRefs.IntrinsicArguments.ArgConcat, [csType]), null, B.ArrayInit(arrayType, [.. parts]));
     }
 
     /// <summary>A body with a LEADING positional argument and a <c>params</c> tail (PRESENT-VALUE's rate, then the
@@ -1324,8 +1325,15 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         if (ic.Args[0] is BoundFieldOperand { Place: TableAllPlace })
         {
-            string xs = NextWithVar();
-            return IntrinsicDoors.WithLeadTail(ArgArray(ic, 0, csType, render, lead)!, xs, "CobolIntrinsics", method, prefix, mid ?? [], IntrinsicNodes.ReturnOf("CobolIntrinsics", method));
+            // IntrinsicArguments.With(list, xs => CobolIntrinsics.method(prefix…, xs[0], mid…, xs.AsSpan(1))): the list is evaluated once, its first element the leading argument
+            var list = ArgArray(ic, 0, csType, render, lead)!;
+            var arrayType = new ArrayType(csType);
+            var parameter = B.Stamp(new ParameterDecl(NextWithVar(), arrayType, Nullability.Oblivious, null));
+            EmitExpr Xs() => B.Load(B.ParamAt(0, parameter.Name, arrayType));
+            var rest = B.Call(new MethodInstance(RuntimeRefs.MemoryExtensions.AsSpan_TArray_Int32, [csType]), null, Xs(), Int(1));
+            var body = Body(method, [.. prefix, B.Load(B.ElementAt(Xs(), Int(0))), .. mid ?? [], rest]);
+            var lambda = B.Lambda(null, [parameter], B.Block(B.Return(body)), new GenericInstance(RuntimeRefs.Types.Func_2, [arrayType, body.Type]), isStatic: false);
+            return B.Call(new MethodInstance(RuntimeRefs.IntrinsicArguments.With, [arrayType, body.Type]), null, list, lambda);
         }
         EmitExpr[] tail = ArgArray(ic, 1, csType, render) is { } array ? [array] : [.. ic.Args.Skip(1).Select(render)];
         return Body(method, [.. prefix, (lead ?? render)(ic.Args[0]), .. (mid ?? []), .. tail]);
@@ -2189,7 +2197,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // argument list can hold one today — but its image is alphanumeric and already written down once, so this
         // DELEGATES rather than going loud (the same delegation the field arm above makes; a loud arm here would
         // be a wrong-stage failure, as for figuratives).
-        public EmitExpr Visit(BoundCurrentRecord n) => IntrinsicDoors.String(n, owner.Num);
+        public EmitExpr Visit(BoundCurrentRecord n) => new OperandCharacters(owner.Num).AsString(n);
         public EmitExpr Visit(BoundComputedOperand n) =>
             n.Expr is BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } nested
                 ? owner.RenderStringNode(nested)   // string-class results incl. national (§2023:15.66) + boolean (§2023:15.13 — the '0'/'1' substrate)
@@ -2210,7 +2218,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // argument renders beside it. The binder bars every other numeric/integer function here (SR11/SR12), so a
             // non-admitting position still reaches Loud only through a --permissive coercion.
             : admitNumeric && n.Expr is BoundIntrinsicCall { ResultCategory: PicCategory.Numeric }
-                ? IntrinsicDoors.String(n, owner.Num)
+                ? new OperandCharacters(owner.Num).AsString(n)
             // ⛔ A COUNTER REGISTER AS A CHARACTER ARGUMENT. LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER each a
             // "temporary unsigned integer data item" of class and category numeric (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), a DATA ITEM
             // like the numeric field the field arm above images without asking which position it is at, so CONCAT (§2023:15.18.3 AR1) and
@@ -2221,7 +2229,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // r2/r3 and BASECONVERT r1 refuse LINE-/PAGE-COUNTER (binary) as they refuse a declared BINARY item, and only
             // LINAGE-COUNTER (a DISPLAY item) reaches this arm; it renders.
             : OperandCharacters.IsCounterRegister(n)
-                ? IntrinsicDoors.String(n, owner.Num)
+                ? new OperandCharacters(owner.Num).AsString(n)
             // ⛔ THE --permissive COERCION OF A COMPOUND ARITHMETIC EXPRESSION AT A CHARACTER POSITION: `TRIM (I2 + 1)`
             // is refused in every strict mode (an arithmetic expression is class numeric where TRIM requires a character class,
             // COBOL1627), and --permissive demotes the refusal to a warning and coerces. An expression holds no characters, so its
@@ -2231,7 +2239,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // item or literal is the enclosed operand's own image (above); the positions that read characters keep the error
             // (IntrinsicArgumentRules.IsCoercible), so this arm never serves them.
             : n.Expr is BoundBinary or BoundNegate or BoundPower
-                ? IntrinsicDoors.String(n, owner.Num)
+                ? new OperandCharacters(owner.Num).AsString(n)
                 : Loud(n);
         public EmitExpr Visit(BoundOperandError n) => K.Loud(NumNodes.Str, n.Feature);
         // An address-identifier is class pointer: the binder admits it only as a relation operand, which
@@ -2242,7 +2250,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         public EmitExpr Visit(BoundAddressOperand n) => K.Loud(NumNodes.Str, "address-identifier as a character argument");
         // Admitted PER-FUNCTION: the raw source-text image via the ONE OperandText channel where the
         // function's §15.x.3 rule admits a numeric literal (see StrNum); Loud everywhere else — see Str's ⛔.
-        public EmitExpr Visit(BoundNumericLiteral n) => admitNumeric ? IntrinsicDoors.String(n, owner.Num) : Loud(n);
+        public EmitExpr Visit(BoundNumericLiteral n) => admitNumeric ? new OperandCharacters(owner.Num).AsString(n) : Loud(n);
         // ⛔ A FIGURATIVE CONSTANT IS A LEGAL INTRINSIC ARGUMENT, AND ITS IMAGE IS ALREADY WRITTEN DOWN ONCE.
         // §2023:8.3.3.6.3 SR1 admits a figurative constant "whenever 'literal' appears in a format",
         // and §2023:8.4.3.2.3 SR8 makes a literal a valid argument-1 — so `FUNCTION LOWER-CASE(SPACE)` is legal source.
@@ -2255,9 +2263,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // which a local copy here could not be, since this visitor cannot reach the renderer's collating state).
         // So these delegate rather than re-deriving it — the same delegation the BoundFieldOperand arm above
         // already makes.
-        public EmitExpr Visit(BoundFigurative n) => IntrinsicDoors.String(n, owner.Num);
-        public EmitExpr Visit(BoundAllLiteral n) => IntrinsicDoors.String(n, owner.Num);
-        public EmitExpr Visit(BoundPredefinedNull n) => IntrinsicDoors.String(n, owner.Num);   // throws — never an intrinsic argument
+        public EmitExpr Visit(BoundFigurative n) => new OperandCharacters(owner.Num).AsString(n);
+        public EmitExpr Visit(BoundAllLiteral n) => new OperandCharacters(owner.Num).AsString(n);
+        public EmitExpr Visit(BoundPredefinedNull n) => new OperandCharacters(owner.Num).AsString(n);   // throws — never an intrinsic argument
         // A boolean EXPRESSION argument (§2023:8.4.3.2.3 SR8): its '0'/'1' image through the ONE boolean
         // renderer — INTEGER-OF-BOOLEAN(BIT-A B-AND BIT-B) reads the combined bit string.
         public EmitExpr Visit(BoundBoolOperand n) => BooleanRenderer.Node(n.Expr, owner.Num);

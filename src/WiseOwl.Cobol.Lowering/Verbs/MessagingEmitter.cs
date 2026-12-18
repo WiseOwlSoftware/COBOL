@@ -43,7 +43,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         var w = ctx.Writer;
         using var family = b.Family(EmitFamily.MessagingAndTransactions);
         var m = b.NewLocal($"__msg{ctx.Names.NextEc()}", RuntimeRefs.Types.MessageOutcome);
-        var server = n.ServerLiteral is { } literal ? IntrinsicDoors.TransferString(literal, num, "SEND TO") : b.Constant(Str, n.ServerName ?? "");
+        var server = n.ServerLiteral is { } literal ? new OperandCharacters(num).AsTransferString(literal, "SEND TO") : b.Constant(Str, n.ServerName ?? "");
         var (image, extents, slots) = SentMessage(b, n.From);
         w.Node(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendToServer, null, server, image, extents, slots, Checking(b, n))));
         // GR6 - the tag of the server run unit and the message sent
@@ -140,7 +140,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
                 : EmptySlots(b);
             return (image, MessagingDoors.Extents(tree, place) ?? b.Constant(RuntimeRefs.Types.RecordExtents, null), slots);
         }
-        return (IntrinsicDoors.TransferString(from, num, "SEND FROM"), b.Constant(RuntimeRefs.Types.RecordExtents, null), EmptySlots(b));
+        return (new OperandCharacters(num).AsTransferString(from, "SEND FROM"), b.Constant(RuntimeRefs.Types.RecordExtents, null), EmptySlots(b));
     }
 
     private static EmitExpr EmptySlots(EmitBuilder b) => b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.MessageSlot]), null);
