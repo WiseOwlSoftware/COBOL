@@ -132,6 +132,8 @@ internal static class IlEmitter
         public void DefineMembers(TypeDecl type, IlTypeDef def)
         {
             foreach (EmitType face in type.Interfaces) def.AddInterface(refs.Type(face));
+            // and every interface those inherit, as C# lists it (ECMA-335 II.12.2), once
+            foreach (IlType inherited in refs.InheritedInterfaces(type.Interfaces.OfType<RuntimeType>())) def.AddInterface(inherited);
             foreach (AttributeUse attribute in type.Attributes) def.AddAttribute(Attribute(attribute));
             foreach (EmitMember member in type.Members)
                 switch (member)
@@ -304,10 +306,24 @@ internal static class IlEmitter
             made.AddAttribute(new IlAttribute(refs.Imports.Method(RuntimeMembers.PreserveBaseOverridesAttribute.New), [], []));
         }
 
-        /// <summary>Whether an instance member of <paramref name="type"/> implements a member of one of its interfaces implicitly: the interface declares an instance method of the
-        /// name and signature (ECMA-334 clause 18.6.5, interface mapping).</summary>
-        private static bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
-            type.Interfaces.OfType<RuntimeType>().Any(face => IlReferences.Catalogues(face, name, parameters, returns));
+        /// <summary>Whether an instance member of <paramref name="type"/> implements a member of one of its interfaces implicitly: the interface, or one it inherits, declares an
+        /// instance method of the name and signature, abstract or default-implemented (ECMA-334 clause 18.6.5, interface mapping). Such a member takes a virtual slot, or the
+        /// CLR maps the interface's slot to its default implementation instead (ECMA-335 II.12.2).</summary>
+        private bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
+            type.Interfaces.Any(face => Declares(face, name, parameters, returns));
+
+        /// <summary>Whether the interface <paramref name="face"/> declares the instance method, or an interface it extends does: a runtime interface by the catalogue's slots, a module
+        /// interface by its own declaration's methods and getters.</summary>
+        private bool Declares(EmitType face, string name, ImmutableArray<EmitType> parameters, EmitType returns) => face switch
+        {
+            RuntimeType r => IlReferences.Declares(r, name, parameters, returns),
+            ModuleType m => refs.DeclarationOf(m) is { } decl
+                && (decl.Methods.Any(x => !x.IsStatic && x.Name == name && EmitTypeText.Same(x.Return, returns) && x.Parameters.Length == parameters.Length
+                        && x.Parameters.Select(p => p.SignatureType).Zip(parameters).All(pair => EmitTypeText.Same(pair.First, pair.Second)))
+                    || (parameters.IsEmpty && decl.Properties.Any(x => !x.IsStatic && x.GetterName == name && EmitTypeText.Same(x.Type, returns)))
+                    || decl.Interfaces.Any(inherited => Declares(inherited, name, parameters, returns))),
+            _ => false,
+        };
 
         /// <summary>Each parameter's custom attributes, on its Param row (ECMA-335 II.22.33).</summary>
         private void ParameterAttributes(IlMethodDef method, ImmutableArray<ParameterDecl> parameters)
