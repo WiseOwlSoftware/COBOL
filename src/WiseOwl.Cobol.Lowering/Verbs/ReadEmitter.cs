@@ -43,29 +43,30 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// then §2023:9.1.13.6 GR4b judges it: an OCCURS DEPENDING ON item that makes the landed record exceed the
     /// file's maximum makes the READ unsuccessful, '34', recorded the way <paramref name="verdict"/> says. The
     /// success-only steps are <see cref="EmitSuccessfulLanding"/>'s, placed by the caller where its verdict lets them
-    /// run. Returns whether the verdict can fail the READ (the file's record is judged by its own content); with
-    /// <paramref name="onlyWhenJudged"/> a file whose record is not judged lands nothing (the as-if READ, whose record
+    /// run. Returns the landing's statements; <paramref name="judged"/> is whether the verdict can fail the READ (the file's record is judged by its own
+    /// content); with <paramref name="onlyWhenJudged"/> a file whose record is not judged lands nothing (the as-if READ, whose record
     /// area is reached only to be judged).</summary>
-    internal bool EmitRecordLanding(FileModel file, EmitExpr areaImage, ReadVerdict verdict, bool onlyWhenJudged = false)
+    internal ImmutableArray<EmitStmt> EmitRecordLanding(FileModel file, EmitExpr areaImage, ReadVerdict verdict, out bool judged, bool onlyWhenJudged = false)
     {
+        judged = false;
         var tooLong = OdoRecordExceedsMaximum(file);
-        if (tooLong is null && onlyWhenJudged) return false;
-        StoreLandedRecord(file, areaImage);
-        if (tooLong is null) return false;
-        JudgeLandedRecord(file, tooLong, verdict);
-        return true;
+        if (tooLong is null && onlyWhenJudged) return [];
+        var stored = StoreLandedRecord(file, areaImage);
+        if (tooLong is null) return stored;
+        judged = true;
+        return [.. stored, JudgeLandedRecord(file, tooLong, verdict)];
     }
 
     /// <summary>The landing's first step: the record the connector holds stored in the record area (<see cref="SequentialIoEmitter.EmitRecordAreaStore"/>).</summary>
-    private void StoreLandedRecord(FileModel file, EmitExpr areaImage)
+    private ImmutableArray<EmitStmt> StoreLandedRecord(FileModel file, EmitExpr areaImage)
     {
         var b = ctx.RequiredTree("an input-output statement").Builder;
-        io.EmitRecordAreaStore(file, places.RecordArea(file), areaImage, b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, FileOperands.Key(ctx, b, file)),
+        return io.EmitRecordAreaStore(file, places.RecordArea(file), areaImage, b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, FileOperands.Key(ctx, b, file)),
             b.Call(RuntimeRefs.CobolFile.CurrentRecordExtents, null, FileOperands.Key(ctx, b, file)));
     }
 
     /// <summary>The landing's verdict (§2023:9.1.13.6 GR4b) over the condition <see cref="OdoRecordExceedsMaximum"/> states, recorded the way <paramref name="verdict"/> says.</summary>
-    private void JudgeLandedRecord(FileModel file, EmitExpr tooLong, ReadVerdict verdict)
+    private EmitStmt JudgeLandedRecord(FileModel file, EmitExpr tooLong, ReadVerdict verdict)
     {
         var b = ctx.RequiredTree("an input-output statement").Builder;
         var exceeds = b.Call(RuntimeRefs.CobolFile.ReadExceedsRecordMaximum, null, FileOperands.Key(ctx, b, file));
@@ -76,7 +77,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
             ReadVerdict.SuccessFlag(var flag) => [b.Commented(b.Do(exceeds), "§2023:9.1.13.6 GR4b — the READ is unsuccessful"), b.Do(b.Store(b.LocalAt(flag), b.Constant(Flag, false)))],
             ReadVerdict.EndTransfer(var end) => [b.Commented(b.Do(exceeds), "§2023:9.1.13.6 GR4b — the as-if READ is unsuccessful"), b.Goto(end)],
         };
-        ctx.Writer.Node(b.If(tooLong, b.Block(unsuccessful)));
+        return b.If(tooLong, b.Block(unsuccessful));
     }
 
     /// <summary>The success-only steps of the record-landing protocol, after the verdict: the just-read record's
@@ -84,20 +85,20 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// made available into the RELATIVE KEY item of a relative file (§2023:14.9.30.4 GR25, <see cref="EmitRelativeKeyStore"/>)
     /// for a READ that retrieves sequentially (<paramref name="sequentialRetrieval"/>): a random READ named its record by
     /// that item's own content.</summary>
-    internal void EmitSuccessfulLanding(FileModel file, bool sequentialRetrieval)
+    internal ImmutableArray<EmitStmt> EmitSuccessfulLanding(FileModel file, bool sequentialRetrieval)
     {
-        EmitReadLengthStore(file);
-        if (sequentialRetrieval) EmitRelativeKeyStore(file);
+        var length = EmitReadLengthStore(file);
+        return sequentialRetrieval ? [.. length, .. EmitRelativeKeyStore(file)] : length;
     }
 
     /// <summary>After a SUCCESSFUL read of a RECORD VARYING … DEPENDING file, store the just-read record's length
     /// into the DEPENDING item (ISO §2023:13.18.43.4 GR15; GR12 — an unsuccessful READ leaves it unchanged, so the call
     /// site sits inside the success branch).</summary>
-    public void EmitReadLengthStore(FileModel file)
+    public ImmutableArray<EmitStmt> EmitReadLengthStore(FileModel file)
     {
-        if (io.VaryingDepending(file) is not { } dep) return;
+        if (io.VaryingDepending(file) is not { } dep) return [];
         var b = ctx.RequiredTree("an input-output statement").Builder;
-        arith.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolFile.LastReadLength, null, FileOperands.Key(ctx, b, file)), 0), CobolRounding.Truncation);
+        return arith.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolFile.LastReadLength, null, FileOperands.Key(ctx, b, file)), 0), CobolRounding.Truncation);
     }
 
     /// <summary>Whether <paramref name="file"/> has a RELATIVE KEY item <see cref="EmitRelativeKeyStore"/> stores into.</summary>
@@ -109,11 +110,11 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// (§2023:14.9.51.4 GR29a) of a relative file, and the as-if READ NEXT / WRITE of a USING / GIVING relative file.
     /// Nothing for any other organization or a relative file with no RELATIVE KEY clause (optional for sequential
     /// access).</summary>
-    internal void EmitRelativeKeyStore(FileModel file)
+    internal ImmutableArray<EmitStmt> EmitRelativeKeyStore(FileModel file)
     {
-        if (file.Organization != FileOrganization.Relative || places.RelativeKeyOf(file) is not { } rkPlace) return;
+        if (file.Organization != FileOrganization.Relative || places.RelativeKeyOf(file) is not { } rkPlace) return [];
         var b = ctx.RequiredTree("an input-output statement").Builder;
-        arith.StoreArith(rkPlace, new NumX(b.Call(RuntimeRefs.CobolFile.RelativeSlot, null, FileOperands.Key(ctx, b, file)), 0), CobolRounding.Truncation);
+        return arith.StoreArith(rkPlace, new NumX(b.Call(RuntimeRefs.CobolFile.RelativeSlot, null, FileOperands.Key(ctx, b, file)), 0), CobolRounding.Truncation);
     }
 
     /// <summary>READ file [INTO x] [AT END …][NOT AT END …] (ISO §2023:14.9.30): on success the record image is
@@ -131,16 +132,16 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// success-only steps — the DEPENDING length store, INTO, NOT AT END — still follow the verdict. The keyed READ
     /// (<c>KeyedIoEmitter.EmitRead</c>) and the SORT/MERGE USING transfer land through the same protocol,
     /// <see cref="EmitRecordLanding(FileModel, EmitExpr, ReadVerdict, bool)"/>.</para></summary>
-    public void EmitRead(BoundRead rd)
+    public ImmutableArray<EmitStmt> EmitRead(BoundRead rd)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        if (rd.Unsupported is { } u) { w.Node(LoudStmt(b, u)); debug.LandAfterAction(); return; }
+        if (rd.Unsupported is { } u) { body.Add(LoudStmt(b, u)); body.AddRange(debug.LandAfterAction()); return body.ToImmutable(); }
         var key = FileOperands.Key(ctx, b, rd.File);
         var image = b.NewLocal($"__rd{ctx.Names.NextRead()}", Str);
         // A file with no record description entry translates the record by the entry of this READ's INTO operand (§2002:13.16.22.3 GR2 c1).
-        foreach (var statement in io.Registration.NameOperandEntry(b, rd.File, rd.FormatEntry, writes: false)) w.Node(statement);
+        body.AddRange(io.Registration.NameOperandEntry(b, rd.File, rd.FormatEntry, writes: false));
         // §2023:9.1.16 record locking on the sequential organization (P10 Step 8): EVERY READ routes through the
         // governed runtime entry — the next ordinal's pre-read conflict check (§2023:14.9.30.4 GR9, FPI unchanged on a
         // 51 per GR10a), the GR11 lock discipline, and the GR22 ADVANCING ON LOCK skip-scan. Unconditional:
@@ -166,45 +167,55 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         {
             // `bool __rok = Read(..., out var image)`: Roslyn lays the declared local out before the expression variable of its initializer
             var verdict = b.NewLocal($"__rok{ctx.Names.NextRead()}", Flag);
-            w.Node(b.LocalDecl(verdict));
-            w.Node(b.LocalDecl(image));
-            w.Node(b.Do(b.Store(b.LocalAt(verdict), cond)));
-            w.Node(b.If(b.Load(b.LocalAt(verdict)), b.Block(StatementDoor.Capture(w, b, () => { StoreLandedRecord(rd.File, b.Load(b.LocalAt(image))); JudgeLandedRecord(rd.File, tooLong, new ReadVerdict.SuccessFlag(verdict)); }))));
+            body.Add(b.LocalDecl(verdict));
+            body.Add(b.LocalDecl(image));
+            body.Add(b.Do(b.Store(b.LocalAt(verdict), cond)));
+            var landed = StoreLandedRecord(rd.File, b.Load(b.LocalAt(image)));
+            body.Add(b.If(b.Load(b.LocalAt(verdict)), b.Block([.. landed, JudgeLandedRecord(rd.File, tooLong, new ReadVerdict.SuccessFlag(verdict))])));
             cond = b.Load(b.LocalAt(verdict));
         }
-        if (tooLong is null) w.Node(b.LocalDecl(image));
-        var success = b.Block(StatementDoor.Capture(w, b, () =>
+        if (tooLong is null) body.Add(b.LocalDecl(image));
+        var success = b.Block(Success());
+        var failure = b.Block(Failure());
+        body.Add(b.If(cond, success, failure));
+        return body.ToImmutable();
+
+        ImmutableArray<EmitStmt> Success()
         {
-            if (tooLong is null) StoreLandedRecord(rd.File, b.Load(b.LocalAt(image)));
-            EmitSuccessfulLanding(rd.File, sequentialRetrieval: true);
-            if (io.EmitStoreFileStatus(rd.File) is { } statusStore) w.Node(statusStore);
+            var arm = ImmutableArray.CreateBuilder<EmitStmt>();
+            if (tooLong is null) arm.AddRange(StoreLandedRecord(rd.File, b.Load(b.LocalAt(image))));
+            arm.AddRange(EmitSuccessfulLanding(rd.File, sequentialRetrieval: true));
+            if (io.EmitStoreFileStatus(rd.File) is { } statusStore) arm.Add(statusStore);
             // ⛔ A SUCCESSFUL READ RUNS THE EC HOOK TOO: a '0x' status (04, 06, 09 …) is
             // EC-I-O-WARNING (§2023:9.1.13.1) and, with it enabled (§2023:7.3.25.4 GR4), a WHEN / USE handles it and the NOT
             // phrase below is not executed (§2023:14.6.13.1.4 2)/3). OPEN and the keyed verbs already did.
-            var hook = io.EmitUseHook(rd.File, "READ", atEndHandled: rd.AtEnd is not null, successArm: true);
+            arm.AddRange(io.EmitUseHook(rd.File, "READ", out var hook, atEndHandled: rd.AtEnd is not null, successArm: true));
             // READ … INTO is READ then MOVE THE CURRENT RECORD to the target (ISO §2023:14.9.30.4 GR4b) — the
             // move is BOUND, its sender the record sliced to the §2023:13.18.43.4 GR16 byte count
             // through the ONE builder the keyed READ and the sort RETURN also use.
             // X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c: the INTO phrase ran, so its receiver's section runs; rule 2 b: a READ that
             // delivered a record runs its file-name section, with the record read in DEBUG-CONTENTS (D20).
-            if (rd.IntoMove is { } intoMove) move.Emit(intoMove);
+            if (rd.IntoMove is { } intoMove) arm.AddRange(move.Emit(intoMove));
             using (debug.OweAfterAction())
             {
-                if (rd.NotAtEnd is { } not) io.EmitNotPhrase(hook, not);
+                if (rd.NotAtEnd is { } not) arm.AddRange(io.EmitNotPhrase(hook, not));
                 // §2023:14.9.30.4 GR13c — on a successful READ "control is transferred to the end of the READ statement,
                 // or, if the NOT AT END phrase or NOT INVALID KEY phrase is specified, to imperative-statement-2".
                 // The phrase is never conforming source on this arm (Format 1 has no INVALID KEY bracket — the
                 // binder reports COBOL1720), so this renders only under --permissive, where the bind stands and
                 // the block has to MEAN something rather than vanish. There is deliberately NO invalid-key arm: a
                 // sequential-organization READ raises no '2x' status (§2023:9.1.13.5), so the condition cannot exist.
-                if (rd.InvalidKey?.NotInvalid is { } notInvalid) io.EmitNotPhrase(hook, notInvalid);
+                if (rd.InvalidKey?.NotInvalid is { } notInvalid) arm.AddRange(io.EmitNotPhrase(hook, notInvalid));
             }
-            debug.LandAfterActionKeeping();   // after the NOT phrases, which are inside the READ; kept for the arm below: a READ that delivered none runs the section too unless its AT END statement ran
-        }));
-        var failure = b.Block(StatementDoor.Capture(w, b, () =>
+            arm.AddRange(debug.LandAfterActionKeeping());   // after the NOT phrases, which are inside the READ; kept for the arm below: a READ that delivered none runs the section too unless its AT END statement ran
+            return arm.ToImmutable();
+        }
+
+        ImmutableArray<EmitStmt> Failure()
         {
-            if (io.EmitStoreFileStatus(rd.File) is { } statusStore) w.Node(statusStore);
-            io.EmitUseHook(rd.File, "READ", atEndHandled: rd.AtEnd is not null);
+            var arm = ImmutableArray.CreateBuilder<EmitStmt>();
+            if (io.EmitStoreFileStatus(rd.File) is { } statusStore) arm.Add(statusStore);
+            arm.AddRange(io.EmitUseHook(rd.File, "READ", out _, atEndHandled: rd.AtEnd is not null));
             // The AT END imperative runs ONLY for the at end status class (§2023:14.9.30.4 GR24c) — "If, during the
             // execution of the READ statement, the at end condition exists"); every other unsuccessful status,
             // GR21's '46' included (a LOGIC ERROR, §2023:9.1.13.7 GR6), is §2023:14.9.30.4 GR13's "neither an at end nor an invalid
@@ -215,14 +226,14 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
             // so after the USE hook above, on every unsuccessful READ whose AT END statement did not run (D20).
             if (rd.AtEnd is { } at)
             {
-                var atEnd = b.Block(StatementDoor.Capture(w, b, () => statements.EmitStatementList(at)));
-                var otherwise = debug.HasFileNameAfterAction ? b.Block(StatementDoor.Capture(w, b, debug.LandFileNameAfterFailure)) : null;
-                w.Node(b.If(IoStatusClass.AtEnd(b, b.Call(RuntimeRefs.CobolFile.Status, null, key)), atEnd, otherwise));
+                var atEnd = b.Block(statements.EmitStatementList(at).Statements);
+                var otherwise = debug.HasFileNameAfterAction ? b.Block(debug.LandFileNameAfterFailure()) : null;
+                arm.Add(b.If(IoStatusClass.AtEnd(b, b.Call(RuntimeRefs.CobolFile.Status, null, key)), atEnd, otherwise));
             }
-            else debug.LandFileNameAfterFailure();
+            else arm.AddRange(debug.LandFileNameAfterFailure());
             debug.DiscardAfterAction();
-        }));
-        w.Node(b.If(cond, success, failure));
+            return arm.ToImmutable();
+        }
     }
 
     /// <summary>Make the current record available in ONE out-of-line record (D-FRA) — the

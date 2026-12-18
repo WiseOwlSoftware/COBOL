@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -21,14 +22,14 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
 
     /// <summary>WRITE record [FROM x] (ISO §2023:14.9.51): a FROM operand first MOVEs into the record area,
     /// then the record's character image is written (plain, or with print-control advancing).</summary>
-    public void EmitWrite(BoundWrite wr)
+    public ImmutableArray<EmitStmt> EmitWrite(BoundWrite wr)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        if (wr.Unsupported is { } u) { w.Node(LoudStmt(b, u)); debug.LandBeforeIo(); return; }
-        if (wr.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
-        debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
+        if (wr.Unsupported is { } u) { body.Add(LoudStmt(b, u)); body.AddRange(debug.LandBeforeIo()); return body.ToImmutable(); }
+        if (wr.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
+        body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         var name = FileOperands.Key(ctx, b, wr.File);
         var image = io.Released.SentRecordImage(wr.File, wr.Record);   // THE ONE record-area channel (D-WRT1)
         // ⛔ ONE CALL FOR EVERY WRITE SHAPE. §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): the governed
@@ -45,22 +46,22 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         EmitExpr Length() => io.VaryingLength(b, wr.File) ?? b.Constant(Int, -1);
         // §2023:14.9.51.4 GR4 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
-        var released = io.Released.BeginReleasedRecord(wr.File, wr.Record, ref image);
+        body.AddRange(io.Released.BeginReleasedRecord(wr.File, wr.Record, ref image, out var released));
         // §2023:14.9.51.4 GR21 / GR22 key the line sequential strip, fill and character set on RECORD-NAME-1's category,
         // so the statement carries it. The image sent is record-name-1's own on a line sequential
         // file (FileModel.TransfersPastRecord is false for it), so the category is the Place's.
         // A file with no record description entry translates the record by the entry of this WRITE's FROM operand (§2002:13.16.22.3 GR2 c2).
-        foreach (var statement in io.Registration.NameOperandEntry(b, wr.File, wr.FormatEntry, writes: true)) w.Node(statement);
+        body.AddRange(io.Registration.NameOperandEntry(b, wr.File, wr.FormatEntry, writes: true));
         var write = RuntimeRefs.CobolFile.WriteShared;
         var types = write.Definition.ParameterTypes;
         var extents = io.Released.SentExtents(wr.Record);
         int entry = io.Registration.NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase) ?? RecordFormat.BySelectWhen;
-        w.Node(b.Do(b.Call(write, null, name, image, Length(),
+        body.Add(b.Do(b.Call(write, null, name, image, Length(),
             FileOperands.EnumArg(b, write, 3, FileOperands.Lock(wr.Lock)), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
             io.Registration.LinageArg(b, wr.File), AdvanceArg(b, wr),
             extents ?? b.Constant(types[8], null),
             b.Constant(types[9], FileModel.IsNationalRecord(wr.Record.Item)), b.Constant(types[10], entry))));
-        io.Released.EndReleasedRecord(wr.File, wr.Record, released, Length());
+        body.AddRange(io.Released.EndReleasedRecord(wr.File, wr.Record, released, Length()));
         // The §2023:9.1.14 status SNAPSHOT for a --permissive INVALID KEY phrase. Taken HERE, before
         // the FILE STATUS store and the USE hook, for the same reason the end-of-page flag is read in the `if`
         // header below: a declarative or a phrase body may operate on this same connector and move its status.
@@ -81,9 +82,9 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         if (wr.InvalidKey is not null || wr.AtEop is not null || wr.NotAtEop is not null)
         {
             wst = b.NewLocal($"__wst{ctx.Names.NextKeyedSeq()}", new PrimitiveType(Primitive.String));
-            w.Node(b.LocalDecl(wst, b.Call(RuntimeRefs.CobolFile.Status, null, name)));
+            body.Add(b.LocalDecl(wst, b.Call(RuntimeRefs.CobolFile.Status, null, name)));
         }
-        if (io.EmitStoreFileStatus(wr.File) is { } statusStore) w.Node(statusStore);
+        if (io.EmitStoreFileStatus(wr.File) is { } statusStore) body.Add(statusStore);
         // invalidKeyHandled stays FALSE even with the phrase present: §2023:9.1.14 item 2 suppresses exception
         // processing only "if the invalid key condition exists", and on a sequential organization it never can
         // (§2023:9.1.13.5 items 1–4 all name a relative or indexed file), so every unsuccessful status here is a
@@ -92,7 +93,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // exception-checking PERFORM's WHEN or the USE declarative for GR27 a)'s EC-I-O-EOP / -OVERFLOW only
         // "If the END-OF-PAGE phrase is not specified". NOT END-OF-PAGE alone does not count —
         // it is GR28's arm for the ABSENCE of the condition.
-        var hook = io.EmitUseHook(wr.File, "WRITE", atEndHandled: wr.AtEop is not null);
+        body.AddRange(io.EmitUseHook(wr.File, "WRITE", out var hook, atEndHandled: wr.AtEop is not null));
         // END-OF-PAGE branches (ISO §2023:14.9.51.4 GR27b/GR28): an end-of-page WRITE is SUCCESSFUL — the branch runs
         // after the status store and the hook (which sets GR27 a)'s condition and, with the phrase present,
         // dispatches nothing). The flag is read in the
@@ -102,16 +103,17 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         if (wr.AtEop is not null || wr.NotAtEop is not null)
         {
             var success = IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!)));
-            var atEnd = b.Block(wr.AtEop is { } at ? StatementDoor.Capture(w, b, () => statements.EmitStatementList(at)) : []);
+            var atEnd = b.Block(wr.AtEop is { } at ? statements.EmitStatementList(at).Statements : []);
             var notEnd = wr.NotAtEop is { } not
-                ? b.Block(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!))), b.Block(ConditionalPhrase.Not(w, b, statements, not, new NotPhraseNodes(null, false, hook.NotPhraseGate)))))
+                ? b.Block(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!))), b.Block(ConditionalPhrase.Not(b, statements, not, new NotPhraseNodes(null, false, hook.NotPhraseGate)))))
                 : null;
-            w.Node(b.If(b.Logical(LogicalOp.AndAlso, success, b.Call(RuntimeRefs.CobolFile.EndOfPage, null, name)), atEnd, notEnd));
+            body.Add(b.If(b.Logical(LogicalOp.AndAlso, success, b.Call(RuntimeRefs.CobolFile.EndOfPage, null, name)), atEnd, notEnd));
         }
         // The forbidden-but-tolerated INVALID KEY pair, through THE ONE §2023:9.1.14 renderer the keyed arm uses.
         // Last, after the END-OF-PAGE branches: both are end-of-statement phrase transfers, and GR27b's EOP
         // imperative belongs to the WRITE's own general rules while §2023:9.1.14 is the outer transfer contract.
-        if (wst is not null) foreach (var statement in io.InvalidPhrase(b, wst, wr.InvalidKey, hook)) w.Node(statement);
+        if (wst is not null) body.AddRange(io.InvalidPhrase(b, wst, wr.InvalidKey, hook));
+        return body.ToImmutable();
     }
 
     /// <summary>The ADVANCING phrase of ONE WRITE statement as the runtime's <c>WriteAdvance</c> descriptor
@@ -148,14 +150,14 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             : RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
             : RecordLayout.PhysicalWidth(rw.Record.Item));
 
-    public void EmitRewrite(BoundRewrite rw)
+    public ImmutableArray<EmitStmt> EmitRewrite(BoundRewrite rw)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        if (rw.Unsupported is { } u) { w.Node(LoudStmt(b, u)); debug.LandBeforeIo(); return; }
-        if (rw.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
-        debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
+        if (rw.Unsupported is { } u) { body.Add(LoudStmt(b, u)); body.AddRange(debug.LandBeforeIo()); return body.ToImmutable(); }
+        if (rw.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
+        body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         var image = io.Released.SentRecordImage(rw.File, rw.Record);   // THE ONE record-area channel (D-WRT1)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY sequential REWRITE routes through the governed
         // runtime entry — the pre-operation conflict check on the last-read record (51 leaves the record unrewritten)
@@ -165,31 +167,32 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         EmitExpr Length() => RewriteLengthArg(b, rw);
         // §2023:14.9.35.4 GR6 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
-        var released = io.Released.BeginReleasedRecord(rw.File, rw.Record, ref image);
+        body.AddRange(io.Released.BeginReleasedRecord(rw.File, rw.Record, ref image, out var released));
         // §2023:14.9.35.4 GR17c's space fill keys on record-name-1's category, carried by the statement.
         // A file with no record description entry translates the record by the entry of this REWRITE's FROM operand (§2002:13.16.22.3 GR2 c2).
-        foreach (var statement in io.Registration.NameOperandEntry(b, rw.File, rw.FormatEntry, writes: true)) w.Node(statement);
+        body.AddRange(io.Registration.NameOperandEntry(b, rw.File, rw.FormatEntry, writes: true));
         var name = FileOperands.Key(ctx, b, rw.File);
         var rewrite = RuntimeRefs.CobolFile.RewriteShared;
         var types = rewrite.Definition.ParameterTypes;
         var extents = io.Released.SentExtents(rw.Record);
         int entry = io.Registration.NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase) ?? RecordFormat.BySelectWhen;
-        w.Node(b.Do(b.Call(rewrite, null, name, image, Length(),
+        body.Add(b.Do(b.Call(rewrite, null, name, image, Length(),
             FileOperands.EnumArg(b, rewrite, 3, FileOperands.Lock(rw.Lock)), FileOperands.EnumArg(b, rewrite, 4, retryKind), retryAmount,
             extents ?? b.Constant(types[6], null),
             b.Constant(types[7], FileModel.IsNationalRecord(rw.Record.Item)), b.Constant(types[8], entry))));
-        io.Released.EndReleasedRecord(rw.File, rw.Record, released, Length());
+        body.AddRange(io.Released.EndReleasedRecord(rw.File, rw.Record, released, Length()));
         // The §2023:9.1.14 status snapshot for a --permissive INVALID KEY phrase, taken before the status store and
         // the USE hook — the WRITE arm above carries the full reasoning.
         Local? rst = null;
         if (rw.InvalidKey is not null)
         {
             rst = b.NewLocal($"__rwst{ctx.Names.NextKeyedSeq()}", new PrimitiveType(Primitive.String));
-            w.Node(b.LocalDecl(rst, b.Call(RuntimeRefs.CobolFile.Status, null, name)));
+            body.Add(b.LocalDecl(rst, b.Call(RuntimeRefs.CobolFile.Status, null, name)));
         }
-        if (io.EmitStoreFileStatus(rw.File) is { } statusStore) w.Node(statusStore);
-        var hook = io.EmitUseHook(rw.File, "REWRITE");   // invalidKeyHandled stays false: no '2x' status is reachable here (§2023:9.1.13.5)
-        if (rst is not null) foreach (var statement in io.InvalidPhrase(b, rst, rw.InvalidKey, hook)) w.Node(statement);
+        if (io.EmitStoreFileStatus(rw.File) is { } statusStore) body.Add(statusStore);
+        body.AddRange(io.EmitUseHook(rw.File, "REWRITE", out var hook));   // invalidKeyHandled stays false: no '2x' status is reachable here (§2023:9.1.13.5)
+        if (rst is not null) body.AddRange(io.InvalidPhrase(b, rst, rw.InvalidKey, hook));
+        return body.ToImmutable();
     }
 
     /// <summary>The <c>int</c> of an ADVANCING line count (a literal or a numeric data-name), narrowed only through the saturating <c>CobolNum.Position32</c>, at compile time for

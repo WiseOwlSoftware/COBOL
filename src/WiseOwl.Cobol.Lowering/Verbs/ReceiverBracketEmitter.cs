@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -47,111 +48,126 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
 
     private readonly Stack<Scope> _scopes = new();
 
-    /// <summary>Emit <paramref name="node"/>'s inner statement with its brackets standing, and fail the compilation if any
+    /// <summary>Lower <paramref name="node"/>'s inner statement with its brackets standing, and fail the compilation if any
     /// bracket was never placed.</summary>
-    public bool Emit(BoundReceiverBrackets node)
+    public Lowered Emit(BoundReceiverBrackets node)
     {
         var scope = new Scope(node.Brackets);
         _scopes.Push(scope);
-        bool terminated, completed = false;
+        Lowered lowered;
+        bool completed = false;
         try
         {
-            terminated = statements.EmitStatement(node.Inner);
+            lowered = statements.EmitStatement(node.Inner);
             completed = true;
         }
         finally { _scopes.Pop(); }
         if (completed && node.Brackets.FirstOrDefault(b => !scope.Placed.Contains(b)) is { } unplaced)
             throw new InvalidOperationException(
                 $"internal error: {unplaced.Receiver.Face} was claimed by its statement's binder "
-                + "but no receiver store placed its steps (ReceiverBracketEmitter.Receive / Settle); emitting the statement "
+                + "but no receiver store placed its steps (ReceiverBracketEmitter.Receive / Settle); lowering the statement "
                 + "would drop its accessors or its identification");
-        return terminated;
+        return lowered;
     }
 
-    /// <summary>Whether any bracket the statement being emitted stands in has CLOSE steps: <see cref="Receive"/> then gates them on the
+    /// <summary>Whether any bracket the statement being emitted stands in has CLOSE steps: <see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}})"/> then gates them on the
     /// statement's size-error flag (§2023:14.7.7 GR4b), so the arithmetic statement must declare one. Conservative over the enclosing
     /// statements' brackets, which only costs a flag the statement did not need.</summary>
     public bool ClosesAfterStore => _scopes.Any(s => s.Brackets.Any(b => b.Close.Count > 0));
 
-    /// <summary>The statement identifies its receivers as its first operation (ISO §2023:14.6.4 GR7): emit the OPEN steps of the
-    /// brackets of <paramref name="receivers"/> now, in the order given (the statement's left-to-right order), so a later
+    /// <summary>The statement identifies its receivers as its first operation (ISO §2023:14.6.4 GR7): the OPEN steps of the
+    /// brackets of <paramref name="receivers"/>, placed now, in the order given (the statement's left-to-right order), so a later
     /// change to a subscript of identifier-3 — an earlier receiver of the same statement, a BY REFERENCE argument — does not
     /// move the receiver. A receiver that is no claimed object property (a data item, null for an absent phrase) has
     /// nothing to open. The receivers are named, never "every bracket in scope": a statement nested in another's phrase
     /// body runs inside that statement's scope, whose brackets are not its own.</summary>
-    public void Identify(params IEnumerable<Place?> receivers)
+    public ImmutableArray<EmitStmt> Identify(params IEnumerable<Place?> receivers)
     {
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var receiver in receivers)
             if (receiver is not null)
                 foreach (var (scope, bracket) in Find(receiver))
                     if (scope.Opened.Add(bracket))
-                        foreach (var step in bracket.Open) statements.EmitStatement(step);
+                        body.AddRange(Steps(bracket.Open));
+        return body.ToImmutable();
     }
 
-    /// <summary>Emit one receiver's access-and-store (<paramref name="store"/>) with its object-property accessors around
-    /// it, when it has any: the OPEN steps first unless <see cref="Identify"/> already emitted them, the CLOSE steps after.
+    /// <summary>The bracket steps <paramref name="steps"/>, each lowered as the statement it is, in order.</summary>
+    private ImmutableArray<EmitStmt> Steps(IEnumerable<BoundStatement> steps)
+    {
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        foreach (var step in steps) body.AddRange(statements.EmitStatement(step).Statements);
+        return body.ToImmutable();
+    }
+
+    /// <summary>One receiver's access-and-store (<paramref name="store"/>) with its object-property accessors around
+    /// it, when it has any: the OPEN steps first unless <see cref="Identify"/> already placed them, the CLOSE steps after.
     /// <paramref name="sizeErrorFlag"/> is the statement's size-error flag variable while size errors are being checked,
     /// else null.</summary>
-    public void Receive(Place receiver, Local? sizeErrorFlag, Action store)
+    public ImmutableArray<EmitStmt> Receive(Place receiver, Local? sizeErrorFlag, Func<ImmutableArray<EmitStmt>> store)
     {
         var found = Find(receiver);
-        if (found.Count == 0) { store(); return; }
+        if (found.Count == 0) return store();
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var (scope, bracket) in found)
         {
             if (!scope.Opened.Contains(bracket))
-                foreach (var step in bracket.Open) statements.EmitStatement(step);
+                body.AddRange(Steps(bracket.Open));
             scope.Placed.Add(bracket);
         }
         // The brackets nest: the first found opened first, so it closes last.
         var close = found.AsEnumerable().Reverse().SelectMany(f => f.Bracket.Close).ToList();
-        if (close.Count == 0) { store(); return; }
+        if (close.Count == 0)
+        {
+            body.AddRange(store());
+            return body.ToImmutable();
+        }
         if (sizeErrorFlag is null)
         {
-            store();
-            foreach (var step in close) statements.EmitStatement(step);
-            return;
+            body.AddRange(store());
+            body.AddRange(Steps(close));
+            return body.ToImmutable();
         }
         // The flag accumulates over the statement's receivers; this receiver's own outcome needs it clear around its store.
-        var w = ctx.Writer;
         var b = ctx.NodeBuilder;
         using var family = b.Family(EmitFamily.IfAndEvaluate);
         var bracketBool = new PrimitiveType(Primitive.Boolean);
         var prior = b.NewLocal($"__rb{ctx.Names.NextStoreTmp()}", bracketBool);
         EmitExpr Flag() => b.Load(b.LocalAt(sizeErrorFlag));
-        w.Node(b.LocalDecl(prior, Flag()));
-        w.Node(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Constant(bracketBool, false))));
-        store();
-        w.Node(b.If(b.Unary(UnaryOp.Not, Flag()), b.Block(StatementNodes.Written(ctx, b, () => { foreach (var step in close) statements.EmitStatement(step); }))));
-        w.Node(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Binary(BinaryOp.Or, Flag(), b.Load(b.LocalAt(prior))))));
+        body.Add(b.LocalDecl(prior, Flag()));
+        body.Add(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Constant(bracketBool, false))));
+        body.AddRange(store());
+        body.Add(b.If(b.Unary(UnaryOp.Not, Flag()), b.Block(Steps(close))));
+        body.Add(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Binary(BinaryOp.Or, Flag(), b.Load(b.LocalAt(prior))))));
+        return body.ToImmutable();
     }
 
-    /// <summary>Whether <paramref name="receiver"/>'s store has object-property accessors around it (<see cref="Receive(Place, string?, Action)"/> would emit statements
-    /// for it): a converted store that cannot place them keeps the text (kb/Work PB6874).</summary>
+    /// <summary>Whether <paramref name="receiver"/>'s store has object-property accessors around it (<see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}})"/> would
+    /// return statements for it): a converted store that cannot place them keeps the text (kb/Work PB6874).</summary>
     public bool HasBrackets(Place receiver) => Find(receiver).Count > 0;
 
-    /// <summary><see cref="Receive(Place, string?, Action)"/> for a SET-family receiver: an index-name is no data item and
+    /// <summary><see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}})"/> for a SET-family receiver: an index-name is no data item and
     /// has no accessors.</summary>
-    public void Receive(BoundSetTarget receiver, Action store)
-    {
-        if (receiver is SetPlaceTarget { Place: var place }) Receive(place, null, store);
-        else store();
-    }
+    public ImmutableArray<EmitStmt> Receive(BoundSetTarget receiver, Func<ImmutableArray<EmitStmt>> store) =>
+        receiver is SetPlaceTarget { Place: var place } ? Receive(place, null, store) : store();
 
     /// <summary>Every one of <paramref name="receivers"/> has been stored (a CALL's RETURNING item and BY REFERENCE
-    /// arguments, all at the return): emit the CLOSE steps of each bracket <see cref="Identify"/> opened, before the
+    /// arguments, all at the return): the CLOSE steps of each bracket <see cref="Identify"/> opened, placed before the
     /// statement's phrase bodies run.</summary>
-    public void Settle(params IEnumerable<Place?> receivers)
+    public ImmutableArray<EmitStmt> Settle(params IEnumerable<Place?> receivers)
     {
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var receiver in receivers)
         {
             var unsettled = Unsettled(receiver);
             foreach (var (scope, bracket) in unsettled.AsEnumerable().Reverse())
                 if (scope.Placed.Add(bracket))
-                    foreach (var step in bracket.Close) statements.EmitStatement(step);
+                    body.AddRange(Steps(bracket.Close));
         }
+        return body.ToImmutable();
     }
 
-    /// <summary>Whether <see cref="Settle"/> on <paramref name="receivers"/> would emit any CLOSE step — so a statement whose
+    /// <summary>Whether <see cref="Settle"/> on <paramref name="receivers"/> would return any CLOSE step — so a statement whose
     /// settlement must be guarded (a CALL's: only a successful activation stores, and the SET runs outside the activation's
     /// own exception partition) emits its guard only when there is something to guard.</summary>
     public bool Settles(IEnumerable<Place?> receivers) =>

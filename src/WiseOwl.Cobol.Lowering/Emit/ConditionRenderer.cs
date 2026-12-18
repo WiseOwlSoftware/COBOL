@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// activations then returns the inner predicate, so the activation executes exactly when (and only when) the
 /// containing condition evaluates (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2 — loop headers re-evaluate it per
 /// iteration, a short-circuited <c>&amp;&amp;</c>/<c>||</c> operand skips it entirely).
-/// <para>The window's pre-ops are statements <paramref name="statements"/> writes, closed as nodes by the statement door (<see cref="StatementDoor.Capture"/>): a
+/// <para>The window's pre-ops are the statements <paramref name="statements"/> lowers: a
 /// CALL activation, and a D18 function-bearing subscript's §2023:15.4 temporary STORE, which so gets the ONE arithmetic store path
 /// (scale alignment, truncation, the wide tier) rather than a second hand-written renderer. <paramref name="ptr"/> reads an address-identifier
 /// relation operand. A caller that still composes text takes the condition as a hole (<c>ConditionRenderer.Text.cs</c>).</para>
@@ -231,12 +231,12 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     public EmitExpr Visit(BoundUdfEvaluated n)
     {
         var b = K.B;
-        var steps = n.Activations.SelectMany(PreOps).ToList();
+        var steps = n.Activations.SelectMany(s => PreOps(s)).ToList();
         return K.Evaluated(b.Block([.. steps, b.Return(Node(n.Inner))]));
     }
 
     /// <summary>One pending PRE-op as statements for EXPRESSION position (inside the window above), through the ONE
-    /// statement emitter, closed by the statement door — a user-function activation exactly as a hoisted one is emitted, with
+    /// statement emitter — a user-function activation exactly as a hoisted one is emitted, with
     /// its exception arms and its §2023:14.9.18.4 GR1b propagation pickup.
     /// <para>⛔ THERE IS NO SECOND ACTIVATION TEXT. A function activation is built
     /// through the statement emitter, never through a dedicated single-statement form without a propagation pickup (a
@@ -245,12 +245,12 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     /// object or a short-circuited operand, although §2023:14.9.18.4 GR1b raises it in the activating element. The
     /// activation is marked <c>OperandEvaluation</c> at bind, so its pickup leaves by throwing to the carrying
     /// statement's <c>BoundActivationSite</c> — never by a <c>goto</c> — and it can run inside the lambda.</para></summary>
-    private IEnumerable<EmitStmt> PreOps(BoundStatement s) => StatementDoor.Capture(ctx.Writer, K.B, () => statements.EmitStatement(s));
+    private ImmutableArray<EmitStmt> PreOps(BoundStatement s) => statements.EmitStatement(s).Statements;
 
     /// <summary>Operand-evaluation steps as statements, in order, through the ONE statement emitter (<see cref="PreOps"/>): the steps a per-evaluation window (<see cref="Visit(BoundUdfEvaluated)"/>)
     /// runs, and every report-section clause operand the report section evaluates in a compose, a presence probe, a sum addition, a VARYING setting or a CODE read
     /// (<c>ReportSectionEmitter.Steps</c>) — one emission, never a second.</summary>
-    internal ImmutableArray<EmitStmt> Steps(IEnumerable<BoundStatement> steps) => [.. steps.SelectMany(PreOps)];
+    internal ImmutableArray<EmitStmt> Steps(IEnumerable<BoundStatement> steps) => [.. steps.SelectMany(s => PreOps(s))];
 
     internal EmitExpr RelationalNode(BoundRelational r)
     {

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -23,22 +24,25 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// <para>⛔ The SENDER is read per target off the store, never off <c>m.Source</c>: §2023:14.9.25.4 GR2/GR3
     /// substitute the figurative constant SPACE / ZERO for a zero-length literal-1 PER RECEIVING OPERAND
     /// (excluding a dynamic-length one), so one statement can legitimately store two different senders.
-    /// Rendering <c>m.Source</c> here is the defect that shape prevents.</para></summary>
-    public void Emit(BoundMove m)
+    /// Rendering <c>m.Source</c> here is the defect that shape prevents.</para>
+    /// <para>It returns the statements of every receiver's store, in order.</para></summary>
+    public ImmutableArray<Tree.EmitStmt> Emit(BoundMove m)
     {
+        var body = ImmutableArray.CreateBuilder<Tree.EmitStmt>();
         // ⛔ Each receiver is accessed and stored in turn, so an object-property receiver has its
         // accessors placed around ITS store (ISO §2023:14.9.25.4 GR1 — item identification for identifier-2 is performed
         // immediately before the data is moved to the respective data item).
         for (int i = 0; i < m.Targets.Count; i++)
         {
             int at = i;
-            brackets.Receive(m.Targets[at], null, () => EmitReceiver(m, at));
+            body.AddRange(brackets.Receive(m.Targets[at], null, () => EmitReceiver(m, at)));
         }
+        return body.ToImmutable();
     }
 
     /// <summary>The access-and-store of receiving operand <paramref name="i"/> of <paramref name="m"/> — the body of
     /// <see cref="Emit"/>'s per-receiver loop.</summary>
-    private void EmitReceiver(BoundMove m, int i)
+    private ImmutableArray<Tree.EmitStmt> EmitReceiver(BoundMove m, int i)
     {
         var target = m.Targets[i];
         var (source, kind, origin) = m.Stores[i];
@@ -69,13 +73,12 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         {
             var fig = MoveClassifier.ZeroLengthItemFigurative(zlSend);
             var figKind = MoveClassifier.Kind(fig, target);
-            ctx.Writer.Node(ZeroLengthItemMove.Build(ctx, new OperandCharacters(num), zlSend,
+            return [ZeroLengthItemMove.Build(ctx, new OperandCharacters(num), zlSend,
                 () => OneStatement(Stores(identified, fig, figKind, MoveSenderOrigin.ZeroLengthItem, senderFirst, default)),
-                () => OneStatement(Stores(identified, source, kind, origin, senderFirst, overlap))));
-            return;
+                () => OneStatement(Stores(identified, source, kind, origin, senderFirst, overlap)))];
         }
-        foreach (var statement in Stores(identified, source, kind, origin, senderFirst, overlap)) ctx.Writer.Node(statement);
-        EmitElementMoves(m, i);
+        var stores = Stores(identified, source, kind, origin, senderFirst, overlap);
+        return [.. stores, .. EmitElementMoves(m, i)];
     }
 
     /// <summary>The statements of ONE receiving operand's store (<see cref="EmitReceiver"/>; GR1's zero-length-item test places two of them in its arms), by the overlap the
@@ -161,9 +164,9 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// §2023:14.6.9.1's current capacities read after the transfer, to the smaller of the two: rule 1's superfluous
     /// sending elements are not moved, and rule 2's receiving elements past the sender stay space filled. Reached
     /// only from the GR9 arm (the zero-length-item route excludes it, so the two arms never interleave).</summary>
-    private void EmitElementMoves(BoundMove m, int target)
+    private ImmutableArray<Tree.EmitStmt> EmitElementMoves(BoundMove m, int target)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<Tree.EmitStmt>();
         foreach (var e in m.ElementMoves)
         {
             if (e.Target != target) continue;
@@ -172,12 +175,13 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 string reason = e.Unsupported ?? "the element moves of a variable-length group MOVE (ISO §2023:14.6.9.2)";
                 var tree = ctx.RequiredTree("MoveEmitter");
                 using var family = tree.Builder.Family(Tree.EmitFamily.Move);
-                w.Node(EmitText.LoudStmt(tree.Builder, reason));
+                body.Add(EmitText.LoudStmt(tree.Builder, reason));
                 continue;
             }
             var head = ElementLoopHeadOf(e.Var, sc, rc);
-            w.Node(ElementLoop(head, StatementDoor.Capture(w, head.Builder, () => Emit(move))));
+            body.Add(ElementLoop(head, Emit(move)));
         }
+        return body.ToImmutable();
     }
 
     /// <summary>The head of <see cref="EmitElementMoves"/>'s loop over one pair of tables as nodes of family Move: the loop variable <paramref name="var"/>, declared to

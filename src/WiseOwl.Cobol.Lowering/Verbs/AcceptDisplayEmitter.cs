@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -16,7 +18,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
     /// part of the displayed zoned representation, unlike a move to an alphanumeric receiver). The UPON device routing
     /// (§2023:14.9.11.3 SR2 / §2023:14.9.11.4 GR8): a mnemonic bound to SYSERR writes the standard-error stream; CONSOLE / SYSOUT
     /// and the no-UPON default use the standard display device (standard output) — the latter path is byte-identical.</summary>
-    public void EmitDisplay(BoundDisplay d)
+    public ImmutableArray<EmitStmt> EmitDisplay(BoundDisplay d)
     {
         // A VARIABLE-LENGTH group operand displays in the implementor-defined format §2023:14.9.11.4 GR7 leaves to
         // us, documented as CONFORMANCE.md A.1 item 57: the generated CurrentImage() — fixed
@@ -45,7 +47,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // argument cannot answer "what are this group's characters" differently.
         // A fixed-point numeric item is DISPLAY's GR1 device conversion, in the form the compilation selected
         // (--numeric-display DOC-A.1-56); every other operand is the transfer reader's, as above.
-        ctx.Writer.Node(DisplayNodes.Build(num, d, ctx.NumericDisplay));
+        return [DisplayNodes.Build(num, d, ctx.NumericDisplay)];
     }
 
     /// <summary>ACCEPT (ISO §2023:14.9.1). Format 1 (device) is the GR1–GR4 transfer: 80-character card-image records
@@ -55,14 +57,10 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
     /// (GR7–GR12) stored BY THE MOVE RULES — the bound implicit MOVE <see cref="BoundAccept.Store"/>, which the
     /// MOVE emitter renders. (The legacy stored temporal text left-justified-raw for every
     /// receiver — a §2023:14.9.1.4 GR6 deviation its exact-width NIST receivers never exposed.)</summary>
-    public void EmitAccept(BoundAccept a)
-    {
-        if (a.Kind == AcceptKind.Device) EmitAcceptDevice(a.Target);
-        else EmitAcceptTemporal(a);
-    }
+    public ImmutableArray<EmitStmt> EmitAccept(BoundAccept a) => a.Kind == AcceptKind.Device ? EmitAcceptDevice(a.Target) : EmitAcceptTemporal(a);
 
     /// <summary>The Format 1 transfer (<see cref="AcceptNodes"/>).</summary>
-    private void EmitAcceptDevice(Place target) => ctx.Writer.Node(AcceptNodes.BuildDevice(ctx, target, ctx.NumericDisplay, num.UnitDecimalPointIsComma));
+    private ImmutableArray<EmitStmt> EmitAcceptDevice(Place target) => [AcceptNodes.BuildDevice(ctx, target, ctx.NumericDisplay, num.UnitDecimalPointIsComma)];
 
     /// <summary>Format 2 — the temporal transfer (ISO §2023:14.9.1.4 GR6–GR12). Two steps, and only the FIRST is
     /// ACCEPT's: the clock reading fills the GR7–GR12 conceptual item (an unsigned integer of usage display, the
@@ -70,9 +68,9 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
     /// the MOVE statement" is the BOUND implicit MOVE <see cref="BoundAccept.Store"/>, rendered by the MOVE emitter.
     /// ⛔ This method carries no receiver-category arm: it does not write its own numeric / edited /
     /// alphanumeric / national / float / group stores — a second copy of <c>ElementaryMoveConverter.ConvertSource</c>.</summary>
-    private void EmitAcceptTemporal(BoundAccept a)
+    private ImmutableArray<EmitStmt> EmitAcceptTemporal(BoundAccept a)
     {
-        ctx.Writer.Node(AcceptNodes.BuildClock(ctx, a));
-        move.Emit(a.Store!);
+        var clock = AcceptNodes.BuildClock(ctx, a);
+        return [clock, .. move.Emit(a.Store!)];
     }
 }

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -26,7 +27,7 @@ internal sealed partial class SortEmitter
     /// rules a relation condition applies (GR19), so SORT and `IF a &gt; b` agree about the same two operands.</para>
     /// <para>The statement's statements form one scope, closure-converted as C# converts it (<see cref="Closures.Convert"/>): the comparer reads the statement's collation
     /// carriers, and the slot gather's nested selections read the element number of the selection around them.</para></summary>
-    public void EmitTableSort(BoundTableSort ts)
+    public ImmutableArray<EmitStmt> EmitTableSort(BoundTableSort ts)
     {
         var b = B;
         using var family = b.Family(EmitFamily.SortAndMerge);
@@ -44,7 +45,7 @@ internal sealed partial class SortEmitter
             case TableSortStorage.SharedArea shared: SharedAreaTableSort(ts, shared, id, weights, scope); break;
             default: throw new InvalidOperationException($"unknown table-sort storage {ts.Storage.GetType().Name}");
         }
-        Put(Closures.Convert(b, [.. scope]));
+        return Closures.Convert(b, [.. scope]);
     }
 
     /// <summary>The table's own typed element array, sorted in place (GR18, GR24).</summary>

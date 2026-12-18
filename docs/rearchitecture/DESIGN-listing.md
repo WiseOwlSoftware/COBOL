@@ -2089,8 +2089,7 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   debugger stops twice on that statement, at its span, the price of never giving its first code to the statement before it; the
   ON SIZE ERROR and ON EXCEPTION flags and an n TIMES count are shown kept whenever the code reads them. The writer's reading is held to Roslyn's PDB on each shape (kept
   and shown, kept and not shown, dropped, after a nested statement), and the ADD and CALL on a real compilation
-  (`ListingObjectCodeTests.AStatementsFlagStore_IsInItsOwnRange_NotThePreviousStatements`). Text captured for
-  an expression (`CodeWriter.CaptureText`) carries no directive. The file in a directive is named by the one decider
+  (`ListingObjectCodeTests.AStatementsFlagStore_IsInItsOwnRange_NotThePreviousStatements`). The file in a directive is named by the one decider
   `SourceDocuments.NameOf`, relative to the document root (next item); a path holding a quotation mark or a line end, which a
   directive cannot spell, keeps its points under the name with each replaced by `_`.
 - **The PDB** is written by `RoslynBackend.Compile` in the same emit as the assembly, to a temporary of its own renamed after the

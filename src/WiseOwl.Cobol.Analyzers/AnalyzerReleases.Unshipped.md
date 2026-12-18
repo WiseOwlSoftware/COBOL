@@ -12,3 +12,4 @@ WOCA0005 | WiseOwl.Messages | Error | InterpolatedMethodGroupAnalyzer: a method 
 WOCA0006 | WiseOwl.Emit | Error | ConvertedFamilyRawTextAnalyzer: raw C# text in a member of a Converted emit family
 WOCA0007 | WiseOwl.Emit | Error | ConvertedFamilyRawTextAnalyzer: the table of Converted emit families' sources is missing
 WOCA0008 | WiseOwl.Emit | Error | ConvertedFamilyRawTextAnalyzer: a table entry of the Converted emit families names no source file or member
+WOCA0009 | WiseOwl.Emit | Error | DroppedStatementsAnalyzer: the statements a lowering returns are discarded

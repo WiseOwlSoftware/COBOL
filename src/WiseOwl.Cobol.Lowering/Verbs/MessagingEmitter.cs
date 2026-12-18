@@ -36,24 +36,23 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
     private static readonly PrimitiveType Long = new(Primitive.Int64);
 
     /// <summary>SEND Format 1 (§2023:14.9.38.4 GR4 to GR6): the server tag lands in data-name-1 when a server took the message.</summary>
-    public void Emit(BoundSendToServer n)
+    public ImmutableArray<EmitStmt> Emit(BoundSendToServer n)
     {
         var tree = ctx.Tree!;
         var b = tree.Builder;
-        var w = ctx.Writer;
         using var family = b.Family(EmitFamily.MessagingAndTransactions);
         var m = b.NewLocal($"__msg{ctx.Names.NextEc()}", RuntimeRefs.Types.MessageOutcome);
         var server = n.ServerLiteral is { } literal ? new OperandCharacters(num).AsTransferString(literal, "SEND TO") : b.Constant(Str, n.ServerName ?? "");
         var (image, extents, slots) = SentMessage(b, n.From);
-        w.Node(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendToServer, null, server, image, extents, slots, Checking(b, n))));
+        var declaration = b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendToServer, null, server, image, extents, slots, Checking(b, n)));
         // GR6 - the tag of the server run unit and the message sent
         var store = b.Commented(tree.Places.Write(n.Returning, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m)), "§2023:14.9.38.4 GR6 - the tag of the server run unit and the message sent");
-        w.Node(b.If(Read(b, RuntimeRefs.MessageOutcome.get_Successful, m), b.Block(store)));
-        EmitOutcome(b, m, n.OnException, n.NotOnException);
+        var landing = b.If(Read(b, RuntimeRefs.MessageOutcome.get_Successful, m), b.Block(store));
+        return [declaration, landing, .. EmitOutcome(b, m, n.OnException, n.NotOnException)];
     }
 
     /// <summary>SEND Format 2 (§2023:14.9.38.4 GR7, GR8): answers the requestor data-name-2 identifies.</summary>
-    public void Emit(BoundSendResponse n)
+    public ImmutableArray<EmitStmt> Emit(BoundSendResponse n)
     {
         var tree = ctx.Tree!;
         var b = tree.Builder;
@@ -61,18 +60,18 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         var m = b.NewLocal($"__msg{ctx.Names.NextEc()}", RuntimeRefs.Types.MessageOutcome);
         var (image, extents, slots) = SentMessage(b, n.From);
         var raising = n.Raising is { } ecName ? b.Constant(Str, ecName.Name) : b.Constant(Str, null);
-        ctx.Writer.Node(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendResponse, null, tree.Places.Read(n.To), image, extents, slots, raising,
-            b.Constant(Flag, n.RaisingLast), Checking(b, n))));
-        EmitOutcome(b, m, n.OnException, n.NotOnException);
+        var declaration = b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendResponse, null, tree.Places.Read(n.To), image, extents, slots, raising,
+            b.Constant(Flag, n.RaisingLast), Checking(b, n)));
+        return [declaration, .. EmitOutcome(b, m, n.OnException, n.NotOnException)];
     }
 
     /// <summary>RECEIVE (§2023:14.9.31.4): the message, its length and its sender land even when the statement is unsuccessful with a message in hand (a reply that
     /// raised, a message longer than identifier-1, §0 Q6, Q7).</summary>
-    public void Emit(BoundReceiveMessage n)
+    public ImmutableArray<EmitStmt> Emit(BoundReceiveMessage n)
     {
         var tree = ctx.Tree!;
         var b = tree.Builder;
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         using var family = b.Family(EmitFamily.MessagingAndTransactions);
         var m = b.NewLocal($"__msg{ctx.Names.NextEc()}", RuntimeRefs.Types.MessageOutcome);
         var waitCtor = RuntimeRefs.MessageWait.New;
@@ -90,7 +89,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         int capacity = SlotWindow.CarriedBySlot(n.Into.Item) ? n.Into.Item.ByteWidth
             : unbounded ? AsyncMessaging.UnboundedCapacity
             : RecordLayout.MaxRecordSize(n.Into.Item);
-        w.Node(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.Receive, null, tree.Places.Read(n.From), b.Constant(Int, capacity), wait, Checking(b, n))));
+        body.Add(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.Receive, null, tree.Places.Read(n.From), b.Constant(Int, capacity), wait, Checking(b, n))));
         var received = ImmutableArray.CreateBuilder<EmitStmt>();
         EmitExpr Image() => Read(b, RuntimeRefs.MessageOutcome.get_Image, m);
         EmitExpr Slots() => Read(b, RuntimeRefs.MessageOutcome.get_Slots, m);
@@ -111,15 +110,16 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         if (unbounded)
             received.Add(b.Do(b.Call(RuntimeRefs.AsyncMessaging.Received, null, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m),
                 b.Call(RuntimeRefs.String.get_Length, RecordAreaImage.Expr(tree, n.Into, transfer: true)))));
-        w.Node(b.If(b.IsNull(Image(), negated: true), b.Block(received.ToImmutable())));
+        body.Add(b.If(b.IsNull(Image(), negated: true), b.Block(received.ToImmutable())));
         // GR3 - "the length ... of the message received", when the message carries one (a long? the outcome holds)
         var length = b.NewLocal($"{m.Name}len", Long);
-        var lengthStore = StatementDoor.Capture(w, b, () => arith.StoreArith(n.Length, new NumX(b.Load(b.LocalAt(length)), 0), CobolRounding.Truncation));
-        w.Node(b.If(b.IsPattern(Read(b, RuntimeRefs.MessageOutcome.get_Length, m), b.PropertyPattern(), length), b.Block(lengthStore)));
+        var lengthStore = arith.StoreArith(n.Length, new NumX(b.Load(b.LocalAt(length)), 0), CobolRounding.Truncation);
+        body.Add(b.If(b.IsPattern(Read(b, RuntimeRefs.MessageOutcome.get_Length, m), b.PropertyPattern(), length), b.Block(lengthStore)));
         // GR1 a) - the tag of the requestor whose message this is
         var tag = b.Commented(tree.Places.Write(n.From, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m)), "GR1 a) - the tag of the requestor whose message this is");
-        w.Node(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.MessageTag.get_IsNull, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m))), b.Block(tag)));
-        EmitOutcome(b, m, n.OnException, n.NotOnException);
+        body.Add(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.MessageTag.get_IsNull, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m))), b.Block(tag)));
+        body.AddRange(EmitOutcome(b, m, n.OnException, n.NotOnException));
+        return body.ToImmutable();
     }
 
     /// <summary>The image, the extent table and the slots of identifier-1 as the message (design section 4.4): a record area's, or a value's operand text.</summary>
@@ -148,15 +148,15 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
     private static EmitExpr Checking(EmitBuilder b, IProfiledStatement n) => b.Constant(Str, n.CheckingProfile.Encoded);
 
     /// <summary>The raise (when the runtime set a condition), then the phrase pair chosen by the outcome (§0 Q8).</summary>
-    private void EmitOutcome(EmitBuilder b, Local m, IReadOnlyList<BoundStatement>? onException, IReadOnlyList<BoundStatement>? notOnException)
+    private ImmutableArray<EmitStmt> EmitOutcome(EmitBuilder b, Local m, IReadOnlyList<BoundStatement>? onException, IReadOnlyList<BoundStatement>? notOnException)
     {
-        var w = ctx.Writer;
+        var outcome = ImmutableArray.CreateBuilder<EmitStmt>();
         // §2023:14.6.13.1.4 GR3: a nonfatal condition a USE declarative or WHEN handled on a statement that then completes does not run its NOT phrase - the statement's
         // selection result decides, as SequentialIoEmitter.EmitNotPhrase's gate does for the I-O statements.
         // Only the selection below can handle a condition, and it runs only when the statement has no ON EXCEPTION phrase.
         bool gated = ecState.Active && notOnException is not null && onException is null;
         var handled = b.NewLocal($"{m.Name}handled", Flag);
-        if (gated) w.Node(b.LocalDecl(handled, b.Constant(Flag, false)));
+        if (gated) outcome.Add(b.LocalDecl(handled, b.Constant(Flag, false)));
         if (ecState.Active)
         {
             // §2023:14.6.13.1.3 GR1 / §2023:14.6.13.1.4 GR1: a conditional phrase without the NOT phrase takes the condition; otherwise the selection runs over the
@@ -165,21 +165,18 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             if (onException is null)
             {
-                body.AddRange(StatementNodes.Written(ctx, b, () =>
-                {
-                    EmitExpr Name() => b.Load(b.LocalAt(name));
-                    var r = ec.Select(Name, () => ec.FatalTermination(Name, () => b.Coalesce(Read(b, RuntimeRefs.MessageOutcome.get_Detail, m),
-                            b.Concat(Name(), b.Constant(Str, " was set to exist by a message control statement and not resumed (ISO 14.6.13.1.3 5)/7))")))),
-                        () => Read(b, RuntimeRefs.MessageOutcome.get_RaisedFatal, m));
-                    if (gated) w.Node(b.Do(b.Store(b.LocalAt(handled), b.Call(RuntimeRefs.DispatchResult.RanAHandler, null, b.Load(b.LocalAt(r))))));
-                }));
+                EmitExpr Name() => b.Load(b.LocalAt(name));
+                body.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Coalesce(Read(b, RuntimeRefs.MessageOutcome.get_Detail, m),
+                        b.Concat(Name(), b.Constant(Str, " was set to exist by a message control statement and not resumed (ISO 14.6.13.1.3 5)/7))")))),
+                    out Local r, () => Read(b, RuntimeRefs.MessageOutcome.get_RaisedFatal, m)));
+                if (gated) body.Add(b.Do(b.Store(b.LocalAt(handled), b.Call(RuntimeRefs.DispatchResult.RanAHandler, null, b.Load(b.LocalAt(r))))));
             }
             // else: the statement's ON EXCEPTION phrase takes the condition (§2023:14.6.13.1.3 1); §2023:14.6.13.1.4 1))
-            w.Node(b.If(b.IsPattern(Read(b, RuntimeRefs.MessageOutcome.get_Raised, m), b.PropertyPattern(), name), b.Block(body.ToImmutable())));
+            outcome.Add(b.If(b.IsPattern(Read(b, RuntimeRefs.MessageOutcome.get_Raised, m), b.PropertyPattern(), name), b.Block(body.ToImmutable())));
         }
         var notPhrase = new NotPhraseNodes(Read(b, RuntimeRefs.MessageOutcome.get_Successful, m), ComplementsPhrase: true, gated ? b.Unary(UnaryOp.Not, b.Load(b.LocalAt(handled))) : null);
-        foreach (var statement in ConditionalPhrase.Pair(w, b, statements, b.Unary(UnaryOp.Not, Read(b, RuntimeRefs.MessageOutcome.get_Successful, m)), onException, notOnException, notPhrase))
-            w.Node(statement);
+        outcome.AddRange(ConditionalPhrase.Pair(b, statements, b.Unary(UnaryOp.Not, Read(b, RuntimeRefs.MessageOutcome.get_Successful, m)), onException, notOnException, notPhrase));
+        return outcome.ToImmutable();
     }
 }
 

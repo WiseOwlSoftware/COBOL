@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -11,8 +12,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
 /// <summary>The STRING / UNSTRING verb emitter: both statements as emit-tree nodes of the <see cref="EmitFamily.StringHandling"/> family (DESIGN-emit-tree.md section 4), built from
-/// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.43.4 GR3a, §2023:14.9.48.4 GR11), <see cref="PlaceTree"/> for every store and <c>RuntimeRefs</c> for every runtime call. A phrase body or an implicit MOVE
-/// another emitter writes enters through <see cref="StatementDoor"/> until that emitter converts.</summary>
+/// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.43.4 GR3a, §2023:14.9.48.4 GR11), <see cref="PlaceTree"/> for every store and <c>RuntimeRefs</c> for every runtime call. Each statement
+/// returns its nodes; a phrase body or an implicit MOVE is the statements its own emitter returns, placed where it runs.</summary>
 internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, EcEmitter ec, MoveEmitter move,
     ReceiverBracketEmitter brackets, IStatementSink statements, OperandCharacters chars)
 {
@@ -37,14 +38,14 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// is latched across sendings by the kernel (GR8a) and dispatches ON / NOT ON OVERFLOW per GR8c/GR8e/GR9 (the
     /// 2002+ EC-OVERFLOW-STRING name, GR8b, awaits the EC model; with no phrase the nonfatal condition continues
     /// execution, §2023:14.6.13.1.4, so no code is needed).</summary>
-    public void EmitString(BoundStringStmt s)
+    public ImmutableArray<EmitStmt> EmitString(BoundStringStmt s)
     {
-        var w = ctx.Writer;
         var b = ctx.NodeBuilder;
         using var family = b.Family(EmitFamily.StringHandling);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         // ⛔ The same identification for an object-property identifier-3 / identifier-4 — its object and,
         // for the read pointer, its GET — before the first operation; each SET follows that receiver's own store.
-        brackets.Identify(s.Into, s.Pointer);
+        body.AddRange(brackets.Identify(s.Into, s.Pointer));
         int id = ctx.Names.NextStrUnstr();
         var ptr = b.NewLocal($"__strPtr{id}", Long);
         var ptr0 = b.NewLocal($"__strPtr0{id}", Long);
@@ -73,9 +74,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
             // The FIRST sending follows no store of the statement, so nothing can reach its operands (GR10 needs a transfer
             // that stored before the operand is read): it is always read once, in order.
             bool first = sendings.Count == 0;
-            var src = ReadOperand(b, snd.Value, $"__strSrc{id}_{sendings.Count}", s, first, rereads);
-            var delim = snd.BySize || snd.Delimiter is null ? b.Constant(Text, null)
-                : ReadOperand(b, snd.Delimiter, $"__strDlm{id}_{sendings.Count}", s, first, rereads);
+            body.AddRange(ReadOperand(b, snd.Value, $"__strSrc{id}_{sendings.Count}", s, first, rereads, out var src));
+            EmitExpr delim;
+            if (snd.BySize || snd.Delimiter is null) delim = b.Constant(Text, null);
+            else body.AddRange(ReadOperand(b, snd.Delimiter, $"__strDlm{id}_{sendings.Count}", s, first, rereads, out delim));
             bool reachable = !first && (ReadsStorageOf(snd.Value, s.Into) || (!snd.BySize && snd.Delimiter is { } d && ReadsStorageOf(d, s.Into)));
             sendings.Add(new StringSending(src, delim, reachable, rereads));
         }
@@ -93,25 +95,26 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         var old = b.NewLocal($"__strOld{id}", Text);
         // ⛔ Identifier-3 is stored once, so an object-property identifier-3 has its SET after that store
         // (ReceiverBracketEmitter.Receive), and not after the statement's ON OVERFLOW phrase bodies.
-        brackets.Receive(s.Into, null, () =>
+        body.AddRange(brackets.Receive(s.Into, null, () =>
         {
+            var into = ImmutableArray.CreateBuilder<EmitStmt>();
             if (dynInto)
             {
-                w.Node(b.LocalDecl(old, ReadReceiverImage(b, s.Into)));
-                w.Node(b.LocalDecl(acc, b.Call(RuntimeRefs.String.ToCharArray, b.Call(RuntimeRefs.String.PadRight, Load(old),
+                into.Add(b.LocalDecl(old, ReadReceiverImage(b, s.Into)));
+                into.Add(b.LocalDecl(acc, b.Call(RuntimeRefs.String.ToCharArray, b.Call(RuntimeRefs.String.PadRight, Load(old),
                     b.Constant(Int, ReceivingStore.DynamicReceivingSize(s.Into.Item))))));
             }
             else
-                w.Node(b.LocalDecl(acc, b.Call(RuntimeRefs.String.ToCharArray, ReadReceiverImage(b, s.Into))));
+                into.Add(b.LocalDecl(acc, b.Call(RuntimeRefs.String.ToCharArray, ReadReceiverImage(b, s.Into))));
             // The POINTER item is identifier-4, written after identifier-3, so its value is taken after identifier-3 is
             // read (the order above). ReceiverBracketEmitter.Receive emits this body inline, so the locals stay in scope
             // for the store-back below.
-            w.Node(b.LocalDecl(ptr, s.Pointer is { } p0
+            into.Add(b.LocalDecl(ptr, s.Pointer is { } p0
                 ? PointerValue(b, p0)                                                // GR4 — the user's initial value (by VALUE; saturating)
                 : b.Constant(Long, 1L)));                                           // GR5 — implicit pointer of 1
-            w.Node(b.LocalDecl(ptr0, Load(ptr)));   // the starting pointer: GR6 changes the POINTER item only when a character moves
-            w.Node(b.LocalDecl(ovf, b.Constant(Bool, false)));
-            void StoreImage()
+            into.Add(b.LocalDecl(ptr0, Load(ptr)));   // the starting pointer: GR6 changes the POINTER item only when a character moves
+            into.Add(b.LocalDecl(ovf, b.Constant(Bool, false)));
+            EmitStmt StoreImage()
             {
                 if (dynInto)
                 {
@@ -121,10 +124,9 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
                         b.Call(RuntimeRefs.Math.Max_Int32_Int32, null, b.Call(RuntimeRefs.String.get_Length, Load(old)),
                             b.Convert(b.Binary(BinaryOp.Subtract, Load(ptr), b.Constant(Long, 1L)), Int, ConversionKind.NumericNarrowUnchecked)),
                         b.Call(RuntimeRefs.String.get_Length, Load(old)));
-                    WriteCharacters(b, s.Into, b.New(RuntimeRefs.String.New_CharArray_Int32_Int32, Load(acc), b.Constant(Int, 0), length));
+                    return WriteCharacters(b, s.Into, b.New(RuntimeRefs.String.New_CharArray_Int32_Int32, Load(acc), b.Constant(Int, 0), length));
                 }
-                else
-                    WriteImage(b, s.Into, b.New(RuntimeRefs.String.New_CharArray, Load(acc)));
+                return WriteImage(b, s.Into, b.New(RuntimeRefs.String.New_CharArray, Load(acc)));
             }
             for (int k = 0; k < sendings.Count; k++)
             {
@@ -135,24 +137,26 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
                 // single up-front read and emits none of this.
                 if (k > 0 && sendings[k].ReadsReceiver)
                 {
-                    StoreImage();
-                    foreach (var (local, read) in sendings[k].Rereads) w.Node(b.Do(b.Store(b.LocalAt(local), read)));
+                    into.Add(StoreImage());
+                    foreach (var (local, read) in sendings[k].Rereads) into.Add(b.Do(b.Store(b.LocalAt(local), read)));
                 }
-                w.Node(b.Do(b.Call(RuntimeRefs.CobolStringOps.StringTransfer, null, Load(acc), sendings[k].Source, sendings[k].Delimiter,
+                into.Add(b.Do(b.Call(RuntimeRefs.CobolStringOps.StringTransfer, null, Load(acc), sendings[k].Source, sendings[k].Delimiter,
                     b.AddressOf(b.LocalAt(ptr)), b.AddressOf(b.LocalAt(ovf)))));
             }
-            StoreImage();
-        });
+            into.Add(StoreImage());
+            return into.ToImmutable();
+        }));
         // GR6: the pointer item changes only as characters move. Storing it back unconditionally re-wrote an
         // unchanged pointer through its host carrier — a saturated value past long — so it is
         // stored only when it moved, and a pointer that overflowed before any transfer keeps its exact value.
         // An object-property pointer is SET with its store, so the overflow phrases read the new value.
         if (s.Pointer is { } p)
         {
-            var store = StatementDoor.Capture(w, b, () => brackets.Receive(p, null, () => arith.StoreArith(p, new NumX(Load(ptr), 0), CobolRounding.Truncation)));
-            w.Node(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)), b.Block(store)));
+            var store = brackets.Receive(p, null, () => arith.StoreArith(p, new NumX(Load(ptr), 0), CobolRounding.Truncation));
+            body.Add(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)), b.Block(store)));
         }
-        EmitOverflow(b, () => Load(ovf), "EC-OVERFLOW-STRING", s.OnOverflow, s.NotOnOverflow);   // GR8b
+        body.AddRange(EmitOverflow(b, () => Load(ovf), "EC-OVERFLOW-STRING", s.OnOverflow, s.NotOnOverflow));   // GR8b
+        return body.ToImmutable();
     }
 
     /// <summary>The POINTER item's value as the host <c>long</c> a pointer starts from (GR4 / GR11a): the item by VALUE, saturating, as <c>CobolNum.Position</c> narrows it.</summary>
@@ -162,14 +166,17 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// <summary>STRING's in-order read of one sending operand or delimiter: the <paramref name="read"/> is evaluated into
     /// <paramref name="local"/> at this point of the statement when the operand identifies at run time
     /// (<see cref="ItemIdentification.IdentifiesAtRunTime(BoundOperand)"/>), so its range tests run in statement order; a
-    /// literal or figurative constant evaluates nothing and stays inline.</summary>
-    private EmitExpr ReadInOrder(EmitBuilder b, BoundOperand operand, EmitExpr read, string name, out Local? local)
+    /// literal or figurative constant evaluates nothing and stays inline. It returns the local's declaration, and the operand's value through
+    /// <paramref name="value"/>.</summary>
+    private ImmutableArray<EmitStmt> ReadInOrder(EmitBuilder b, BoundOperand operand, EmitExpr read, string name, out EmitExpr value, out Local? local)
     {
         local = null;
-        if (!ItemIdentification.IdentifiesAtRunTime(operand)) return read;
+        value = read;
+        if (!ItemIdentification.IdentifiesAtRunTime(operand)) return [];
         local = b.NewLocal(name, Text);
-        ctx.Writer.Node(b.LocalDecl(local, read));
-        return b.Load(b.LocalAt(local));
+        var declaration = b.LocalDecl(local, read);
+        value = b.Load(b.LocalAt(local));
+        return [declaration];
     }
 
     /// <summary>One sending operand's or delimiter's characters for <c>StringTransfer</c>: its ONE rendering
@@ -181,12 +188,13 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// function is referenced at runtime" (§2023:8.4.3.2.4 GR1), so no transfer can store into it and §2023:14.9.43.4 GR10's overlap
     /// never reaches it; it is evaluated once, with the statement's other identifiers (§2023:14.6.4 GR7), whatever its
     /// arguments are, FUNCTION RANDOM and a user-defined function included.</summary>
-    private EmitExpr ReadOperand(EmitBuilder b, BoundOperand operand, string name, BoundStringStmt s, bool first, List<(Local Local, EmitExpr Read)> rereads)
+    private ImmutableArray<EmitStmt> ReadOperand(EmitBuilder b, BoundOperand operand, string name, BoundStringStmt s, bool first, List<(Local Local, EmitExpr Read)> rereads,
+        out EmitExpr value)
     {
         var read = chars.AsString(operand, category: s.CharacterCategory);
-        var value = ReadInOrder(b, operand, read, name, out var local);
+        var declared = ReadInOrder(b, operand, read, name, out value, out var local);
         if (!first && ReadsStorageOf(operand, s.Into) && local is not null) rereads.Add((local, read));
-        return value;
+        return declared;
     }
 
     /// <summary>⛔ CAN A TRANSFER OF THIS STRING REACH THIS OPERAND? (kb/Work PB1908; §2023:14.9.43.4 GR10, Annex A.2 item
@@ -220,10 +228,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// sender characters with every receiver acted upon raise the GR15b overflow. Pointer/tally write back before
     /// the ON / NOT ON OVERFLOW dispatch (GR16c/GR16e/GR17; EC-OVERFLOW-UNSTRING, GR16b, awaits the EC model). A
     /// ZERO-LENGTH identifier-1 ends the statement first of all (GR2), outside every one of those steps.</summary>
-    public void EmitUnstring(BoundUnstringStmt s)
+    public ImmutableArray<EmitStmt> EmitUnstring(BoundUnstringStmt s)
     {
-        var w = ctx.Writer;
         var b = ctx.NodeBuilder;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         using var family = b.Family(EmitFamily.StringHandling);
         // ⛔ §2023:14.6.4 GR7 — every identifier of the statement is identified ONCE, left to right, as its first operation:
         // §2023:14.9.48.4 states no other timing, so `UNSTRING S INTO I UE(I)` stores into UE(1), the
@@ -231,11 +239,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // ⛔ An object-property receiver is identified with the others — its object, and the GET of a read
         // POINTER or TALLYING item — before the first operation; each SET follows that receiver's own store. A receiving area the
         // statement never reaches keeps its identification and is not SET.
-        brackets.Identify([.. s.Receivers.SelectMany(r => new[] { r.Target, r.DelimiterIn, r.CountIn }), s.Pointer, s.Tallying]);
+        body.AddRange(brackets.Identify([.. s.Receivers.SelectMany(r => new[] { r.Target, r.DelimiterIn, r.CountIn }), s.Pointer, s.Tallying]));
         int id = ctx.Names.NextStrUnstr();
         var src = b.NewLocal($"__unsSrc{id}", Text);
         // DA4: an operand (may be a function)
-        w.Node(b.LocalDecl(src, SenderText(s)));
+        body.Add(b.LocalDecl(src, SenderText(s)));
         // §2023:14.9.48.4 GR2: "If the data item referenced by identifier-1 is a zero-length item, execution
         // of the UNSTRING statement terminates immediately." — BEFORE any initiation test, so the GR15 a) overflow
         // (a pointer of 1 is past a zero-length sender) is never evaluated, EC-OVERFLOW-UNSTRING is never set, and
@@ -245,18 +253,19 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // §1985:VI.6.27.4 has no such rule (GR17a makes a WRITTEN pointer of 1 past a size of 0 an overflow), so the guard is the
         // 2002+ rule's alone (DialectBehaviors.UnstringZeroLengthSenderTerminates); at 85 a statement with no
         // POINTER phrase from a sender of size 0 is no overflow and its first transfer happens (below).
-        var rest = StatementDoor.Capture(w, b, () => EmitUnstringBody(b, s, id, src));
+        var rest = EmitUnstringBody(b, s, id, src);
         if (DialectBehaviors.IsActive(DialectBehavior.UnstringZeroLengthSenderTerminates, ctx.Data.DialectLevel))
-            w.Node(b.If(b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(src))), b.Constant(Int, 0)), b.Block(rest)));
+            body.Add(b.If(b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(src))), b.Constant(Int, 0)), b.Block(rest)));
         else
-            foreach (var statement in rest) w.Node(statement);
+            body.AddRange(rest);
+        return body.ToImmutable();
     }
 
     /// <summary>UNSTRING after the zero-length guard: the delimiters, the pointer, the receiving areas, the pointer and tally write-back and the overflow phrases.</summary>
-    private void EmitUnstringBody(EmitBuilder b, BoundUnstringStmt s, int id, Local src)
+    private ImmutableArray<EmitStmt> EmitUnstringBody(EmitBuilder b, BoundUnstringStmt s, int id, Local src)
     {
-        var w = ctx.Writer;
         using var family = b.Family(EmitFamily.StringHandling);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var dels = b.NewLocal($"__unsDel{id}", new ArrayType(Text));
         var alls = b.NewLocal($"__unsAll{id}", new ArrayType(Bool));
         var ptr = b.NewLocal($"__unsPtr{id}", Long);
@@ -274,21 +283,21 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
             // is its single character (GR7) — a NATIONAL literal when identifier-1 is national, so its HIGH-/LOW-VALUE
             // is the national sequence's (§2023:8.3.3.6.4 GR6); a field delimiter is its FULL content —
             // trailing spaces included (GR9: the delimiter is the content of the item, so it is never trimmed).
-            w.Node(b.LocalDecl(dels, b.ArrayInit(Text, [.. s.Delimiters.Select(d => DelimiterText(s, d))])));
+            body.Add(b.LocalDecl(dels, b.ArrayInit(Text, [.. s.Delimiters.Select(d => DelimiterText(s, d))])));
             // GR7: which listed delimiters carry the ALL phrase; read only where a repeat run can follow a match.
-            if (hasAll) w.Node(b.LocalDecl(alls, b.ArrayInit(Bool, [.. s.Delimiters.Select(d => (EmitExpr)b.Constant(Bool, d.All))])));
+            if (hasAll) body.Add(b.LocalDecl(alls, b.ArrayInit(Bool, [.. s.Delimiters.Select(d => (EmitExpr)b.Constant(Bool, d.All))])));
         }
         else
-            w.Node(b.LocalDecl(dels, b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [Text]), null)));
-        w.Node(b.LocalDecl(ptr, s.Pointer is { } p0
+            body.Add(b.LocalDecl(dels, b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [Text]), null)));
+        body.Add(b.LocalDecl(ptr, s.Pointer is { } p0
             ? PointerValue(b, p0)                                                    // GR11a / GR12 — user-initialized (by VALUE; saturating)
             : b.Constant(Long, 1L)));                                                // GR11a — leftmost position
-        w.Node(b.LocalDecl(ptr0, Load(ptr)));
+        body.Add(b.LocalDecl(ptr0, Load(ptr)));
         // GR14: the receiving areas acted upon are COUNTED here (EXACT: a count is summed, never narrowed) and
         // added to the TALLYING item's content when the statement ends (D-UNS3), so an INTO or COUNT IN store into
         // the TALLYING item is part of the sum — libcob's cob_unstring_tallying after the last cob_unstring_into.
-        w.Node(b.LocalDecl(tly, nodes.W(b.Constant(Int, 0))));
-        w.Node(b.LocalDecl(ovf, b.Constant(Bool, false)));
+        body.Add(b.LocalDecl(tly, nodes.W(b.Constant(Int, 0))));
+        body.Add(b.LocalDecl(ovf, b.Constant(Bool, false)));
         var live = LiveReads.Of(s);
 
         // §1985:VI.6.27.4 GR17a is the POINTER phrase's: "the value in the data item referenced by identifier-7 is less than 1 or
@@ -297,9 +306,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // POINTER phrase the sender of size 0 at --std 85 therefore starts the first transfer of GR13 (UnstringExtract's
         // `initiating`) and GR17b finds no unexamined character; from 2002 the GR2 guard above already ended the statement,
         // and a non-empty sender holds the implicit position 1, so the test could never fire.
-        var receivers = StatementDoor.Capture(w, b, () =>
+        ImmutableArray<EmitStmt> Receivers()
         {
             using var inner = b.Family(EmitFamily.StringHandling);
+            var areas = ImmutableArray.CreateBuilder<EmitStmt>();
             // GR11 b)'s examination size is read only when it can govern: with no DELIMITED phrase, or when every
             // delimiter is an IDENTIFIER — GR9: "When neither literal-1 nor literal-2 is specified and all data items
             // referenced by identifier-2 and identifier-3 are zero-length items, it is as if the DELIMITED phrase
@@ -307,38 +317,42 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
             // identifier is a data item OR a function-identifier (§2023:8.4.3.1.2), and either may be zero-length.
             bool sizeCanGovern = s.Delimiters.All(d => d.Value is BoundFieldOperand or BoundComputedOperand);
             for (int k = 0; k < s.Receivers.Count; k++)
-                EmitReceivingArea(b, s, id, k, src, dels, alls, ptr, tly, live, hasAll, sizeCanGovern);
+                areas.AddRange(EmitReceivingArea(b, s, id, k, src, dels, alls, ptr, tly, live, hasAll, sizeCanGovern));
             // unexamined characters remain (ISO §2023:14.9.48.4 GR15b)
-            w.Node(b.If(b.Binary(BinaryOp.LessOrEqual, Load(ptr), Length64()), b.Block(b.Do(b.Store(b.LocalAt(ovf), b.Constant(Bool, true))))));
-        });
+            areas.Add(b.If(b.Binary(BinaryOp.LessOrEqual, Load(ptr), Length64()), b.Block(b.Do(b.Store(b.LocalAt(ovf), b.Constant(Bool, true))))));
+            return areas.ToImmutable();
+        }
+        var receivers = Receivers();
         if (s.Pointer is not null)
-            w.Node(b.If(b.Logical(LogicalOp.OrElse, b.Binary(BinaryOp.Less, Load(ptr), b.Constant(Long, 1L)), b.Binary(BinaryOp.Greater, Load(ptr), Length64())),
+            body.Add(b.If(b.Logical(LogicalOp.OrElse, b.Binary(BinaryOp.Less, Load(ptr), b.Constant(Long, 1L)), b.Binary(BinaryOp.Greater, Load(ptr), Length64())),
                 b.Block(b.Do(b.Store(b.LocalAt(ovf), b.Constant(Bool, true)))),                    // GR15a; GR16a terminates — no transfer
                 b.Block(receivers)));
         else
-            foreach (var statement in receivers) w.Node(statement);
+            body.AddRange(receivers);
 
         // GR14 / D-UNS3: the TALLYING item's content NOW (after every INTO and COUNT IN store) plus the count of areas
         // acted upon; without an overlap that is "its value at the beginning plus the count". Stored BEFORE the pointer
         // so that, when both name one item, the pointer is the last value stored (D-UNS3; libcob cob_unstring_finish).
         if (s.Tallying is { } t)
-            brackets.Receive(t, null, () => arith.StoreArith(t,
+            body.AddRange(brackets.Receive(t, null, () => arith.StoreArith(t,
                 new NumX(nodes.Add(NumericRenderer.AlignNode(num.AsNum(new BoundFieldOperand(t), ReceiverContext.None), 0), Load(tly)), 0),
-                CobolRounding.Truncation));
+                CobolRounding.Truncation)));
         // GR13 — stored only when the pointer moved (as in STRING), so a pointer that
         // was out of range before any examination keeps its exact value.
         if (s.Pointer is { } p)
         {
-            var store = StatementDoor.Capture(w, b, () => brackets.Receive(p, null, () => arith.StoreArith(p, new NumX(Load(ptr), 0), CobolRounding.Truncation)));
-            w.Node(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)), b.Block(store)));
+            var store = brackets.Receive(p, null, () => arith.StoreArith(p, new NumX(Load(ptr), 0), CobolRounding.Truncation));
+            body.Add(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)), b.Block(store)));
         }
-        EmitOverflow(b, () => Load(ovf), "EC-OVERFLOW-UNSTRING", s.OnOverflow, s.NotOnOverflow);   // GR16b
+        body.AddRange(EmitOverflow(b, () => Load(ovf), "EC-OVERFLOW-UNSTRING", s.OnOverflow, s.NotOnOverflow));   // GR16b
+        return body.ToImmutable();
     }
 
     /// <summary>One receiving area of an UNSTRING: its examination, its INTO, ALL-run, DELIMITER IN and COUNT IN stores and its tally (GR11).</summary>
-    private void EmitReceivingArea(EmitBuilder b, BoundUnstringStmt s, int id, int k, Local src, Local dels, Local alls, Local ptr, Local tly, LiveReads live, bool hasAll, bool sizeCanGovern)
+    private ImmutableArray<EmitStmt> EmitReceivingArea(EmitBuilder b, BoundUnstringStmt s, int id, int k, Local src, Local dels, Local alls, Local ptr, Local tly, LiveReads live,
+        bool hasAll, bool sizeCanGovern)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var r = s.Receivers[k];
         var count = b.NewLocal($"__unsCnt{id}_{k}", Long);
         var field = b.NewLocal($"__unsFld{id}_{k}", Text);
@@ -353,47 +367,51 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // D-UNS1 / D-UNS2 (GR18; A.2 item 61): an operand a store of THIS statement can reach is read again
         // before every receiving area after the first, so it is seen as the previous area's INTO, DELIMITER IN
         // and COUNT IN stores left it. The first area needs none: nothing has been stored yet.
-        if (k > 0) EmitReread(b, live, s, src, dels);
+        if (k > 0) body.AddRange(EmitReread(b, live, s, src, dels));
         // The count is declared first, as the text's `long cnt = …(out var …)` declared it: the out values follow it in the method's locals.
-        w.Node(b.LocalDecl(count));
-        w.Node(b.LocalDecl(field));
-        w.Node(b.LocalDecl(delimiter));
-        w.Node(b.LocalDecl(matched));
-        w.Node(b.Do(b.Store(b.LocalAt(count), b.Convert(b.Call(RuntimeRefs.CobolStringOps.UnstringExtract, null, Load(src), Load(dels), size, b.AddressOf(b.LocalAt(ptr)),
+        body.Add(b.LocalDecl(count));
+        body.Add(b.LocalDecl(field));
+        body.Add(b.LocalDecl(delimiter));
+        body.Add(b.LocalDecl(matched));
+        body.Add(b.Do(b.Store(b.LocalAt(count), b.Convert(b.Call(RuntimeRefs.CobolStringOps.UnstringExtract, null, Load(src), Load(dels), size, b.AddressOf(b.LocalAt(ptr)),
             b.AddressOf(b.LocalAt(field), EmitRefKind.Out), b.AddressOf(b.LocalAt(delimiter), EmitRefKind.Out), b.AddressOf(b.LocalAt(matched), EmitRefKind.Out),
             b.Constant(Bool, k == 0)), Long, ConversionKind.NumericWiden, isImplicit: true))));
         // −1: not acted upon (GR11g)
-        var acted = StatementDoor.Capture(w, b, () =>
+        ImmutableArray<EmitStmt> Acted()
         {
             using var inner = b.Family(EmitFamily.StringHandling);
+            var area = ImmutableArray.CreateBuilder<EmitStmt>();
             // GR11 c): the examined characters ARE the conceptual elementary item, moved "according to
             // the rules for the MOVE statement" — by the bound MOVE, never a private copy of its rules.
-            WriteCharacters(b, s.Examined, Load(field));
+            area.Add(WriteCharacters(b, s.Examined, Load(field)));
             if (r.ZeroFill is { } zero)
             {
                 // GR8: two contiguous delimiters zero-fill a NUMERIC receiver (the MOVE rules would give
                 // the zero-length sender's SPACE, §2023:14.9.25.4 GR1/GR2).
-                var zeroed = StatementDoor.Capture(w, b, () => move.Emit(zero));
-                var stored = StatementDoor.Capture(w, b, () => move.Emit(r.Store));
-                w.Node(b.If(b.Binary(BinaryOp.Equal, Load(count), b.Constant(Long, 0L)), b.Block(zeroed), b.Block(stored)));
+                var zeroed = move.Emit(zero);
+                var stored = move.Emit(r.Store);
+                area.Add(b.If(b.Binary(BinaryOp.Equal, Load(count), b.Constant(Long, 0L)), b.Block(zeroed), b.Block(stored)));
             }
             else
-                move.Emit(r.Store);
-            if (hasAll) EmitAllRun(b, live, s, src, dels, alls, ptr, matched);
+                area.AddRange(move.Emit(r.Store));
+            if (hasAll) area.AddRange(EmitAllRun(b, live, s, src, dels, alls, ptr, matched));
             if (r.DelimiterStore is { } ds)
             {
                 // GR11 d): the delimiting characters, the same conceptual-item shape; an end-of-data
                 // delimiting condition leaves them empty, which the MOVE rules space-fill (GR1/GR2).
                 // D-UNS2: an identifier delimiter an INTO store reached is moved as it NOW stands.
-                EmitDelimiterReread(b, live, s, matched, delimiter);
-                WriteCharacters(b, s.Delimiting!, Load(delimiter));
-                move.Emit(ds);
+                area.AddRange(EmitDelimiterReread(b, live, s, matched, delimiter));
+                area.Add(WriteCharacters(b, s.Delimiting!, Load(delimiter)));
+                area.AddRange(move.Emit(ds));
             }
-            if (r.CountIn is { } ci) brackets.Receive(ci, null, () => arith.StoreArith(ci, new NumX(Load(count), 0), CobolRounding.Truncation));   // GR11e
+            if (r.CountIn is { } ci) area.AddRange(brackets.Receive(ci, null, () => arith.StoreArith(ci, new NumX(Load(count), 0), CobolRounding.Truncation)));   // GR11e
             // GR14 — per receiver acted upon
-            w.Node(b.Do(b.Store(b.LocalAt(tly), new NumNodes(b).Add(Load(tly), b.Constant(Int, 1)))));
-        });
-        w.Node(b.If(b.Binary(BinaryOp.GreaterOrEqual, Load(count), b.Constant(Long, 0L)), b.Block(acted)));
+            area.Add(b.Do(b.Store(b.LocalAt(tly), new NumNodes(b).Add(Load(tly), b.Constant(Int, 1)))));
+            return area.ToImmutable();
+        }
+        var acted = Acted();
+        body.Add(b.If(b.Binary(BinaryOp.GreaterOrEqual, Load(count), b.Constant(Long, 0L)), b.Block(acted)));
+        return body.ToImmutable();
     }
 
     /// <summary>The sender's character image (GR11 — a field's raw image; DA4: an operand, which may be a function).
@@ -431,11 +449,12 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// <summary>Re-read the reachable sender and identifier delimiters into the working locals the examination of
     /// the next receiving area runs over (D-UNS1, D-UNS2). A fixed-length item re-reads at its initiation size; a
     /// variable-length sender (OCCURS DEPENDING ON, dynamic length) is re-read at its CURRENT extent.</summary>
-    private void EmitReread(EmitBuilder b, LiveReads live, BoundUnstringStmt s, Local src, Local dels)
+    private ImmutableArray<EmitStmt> EmitReread(EmitBuilder b, LiveReads live, BoundUnstringStmt s, Local src, Local dels)
     {
-        var w = ctx.Writer;
-        if (live.Sender) w.Node(b.Do(b.Store(b.LocalAt(src), SenderText(s))));
-        foreach (int i in live.Delimiters) w.Node(b.Do(b.Store(DelimiterSlot(b, dels, i), DelimiterText(s, s.Delimiters[i]))));
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (live.Sender) body.Add(b.Do(b.Store(b.LocalAt(src), SenderText(s))));
+        foreach (int i in live.Delimiters) body.Add(b.Do(b.Store(DelimiterSlot(b, dels, i), DelimiterText(s, s.Delimiters[i]))));
+        return body.ToImmutable();
     }
 
     private static EmitPlace DelimiterSlot(EmitBuilder b, Local dels, int i) => b.ElementAt(b.Load(b.LocalAt(dels)), b.Constant(Int, i));
@@ -447,15 +466,16 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// them, so the run is measured over what the INTO store left; an UNSTRING whose operands are disjoint, or whose
     /// delimiters are literals, renders the bare kernel call and nothing else. <paramref name="matched"/> names
     /// the local holding the matched position (<c>CobolStringOps.UnstringExtract</c>'s <c>matched</c>).</summary>
-    private void EmitAllRun(EmitBuilder b, LiveReads live, BoundUnstringStmt s, Local src, Local dels, Local alls, Local ptr, Local matched)
+    private ImmutableArray<EmitStmt> EmitAllRun(EmitBuilder b, LiveReads live, BoundUnstringStmt s, Local src, Local dels, Local alls, Local ptr, Local matched)
     {
-        var w = ctx.Writer;
-        if (live.Sender) w.Node(b.Do(b.Store(b.LocalAt(src), SenderText(s))));
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (live.Sender) body.Add(b.Do(b.Store(b.LocalAt(src), SenderText(s))));
         foreach (int i in live.Delimiters.Where(i => s.Delimiters[i].All))
-            w.Node(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(matched)), b.Constant(Int, i)),
+            body.Add(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(matched)), b.Constant(Int, i)),
                 b.Block(b.Do(b.Store(DelimiterSlot(b, dels, i), DelimiterText(s, s.Delimiters[i]))))));
-        w.Node(b.Do(b.Call(RuntimeRefs.CobolStringOps.UnstringSkipRun, null, b.Load(b.LocalAt(src)), b.Load(b.LocalAt(dels)), b.Load(b.LocalAt(alls)),
+        body.Add(b.Do(b.Call(RuntimeRefs.CobolStringOps.UnstringSkipRun, null, b.Load(b.LocalAt(src)), b.Load(b.LocalAt(dels)), b.Load(b.LocalAt(alls)),
             b.Load(b.LocalAt(matched)), b.AddressOf(b.LocalAt(ptr)))));
+        return body.ToImmutable();
     }
 
     /// <summary>DELIMITER IN receives the matched identifier delimiter's content AFTER the INTO store (D-UNS2,
@@ -463,24 +483,19 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// once the receiving area has been written), so when an INTO store reached it the live content replaces the
     /// occurrence the examination matched. <paramref name="matched"/> names the local holding the matched
     /// position (<c>CobolStringOps.UnstringExtract</c>'s <c>matched</c>, −1 for an end-of-sender examination, which stays empty).</summary>
-    private void EmitDelimiterReread(EmitBuilder b, LiveReads live, BoundUnstringStmt s, Local matched, Local delimiter)
-    {
-        var w = ctx.Writer;
-        foreach (int i in live.Delimiters)
-            w.Node(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(matched)), b.Constant(Int, i)),
-                b.Block(b.Do(b.Store(b.LocalAt(delimiter), DelimiterText(s, s.Delimiters[i]))))));
-    }
+    private ImmutableArray<EmitStmt> EmitDelimiterReread(EmitBuilder b, LiveReads live, BoundUnstringStmt s, Local matched, Local delimiter) =>
+        [.. live.Delimiters.Select(i => (EmitStmt)b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(matched)), b.Constant(Int, i)),
+            b.Block(b.Do(b.Store(b.LocalAt(delimiter), DelimiterText(s, s.Delimiters[i]))))))];
 
     /// <summary>The shared ON / NOT ON OVERFLOW dispatch (STRING GR8c/8e/GR9; UNSTRING GR16c/16e/GR17): the ON
     /// imperative runs exactly when the flag is set, the NOT imperative exactly when it is not; with neither
     /// phrase the (nonfatal) condition lets execution continue, §2023:14.6.13.1.4. Under enabled EC-OVERFLOW checking
     /// (>>TURN, §2023:7.3.25) the raise (status + the no-phrase F3 selection) precedes the phrase branch — STRING
     /// GR8b / UNSTRING GR16b via the <see cref="EcEmitter"/> overflow emission.</summary>
-    private void EmitOverflow(EmitBuilder b, Func<EmitExpr> flag, string ecName, IReadOnlyList<BoundStatement>? onOverflow, IReadOnlyList<BoundStatement>? notOnOverflow)
+    private ImmutableArray<EmitStmt> EmitOverflow(EmitBuilder b, Func<EmitExpr> flag, string ecName, IReadOnlyList<BoundStatement>? onOverflow, IReadOnlyList<BoundStatement>? notOnOverflow)
     {
-        var w = ctx.Writer;
-        ec.EmitOverflow(flag(), ecName, hasPhrase: onOverflow is not null);
-        foreach (var statement in ConditionalPhrase.ComplementaryPair(b, w, statements, flag(), onOverflow, notOnOverflow)) w.Node(statement);
+        var raised = ec.EmitOverflow(flag(), ecName, hasPhrase: onOverflow is not null);
+        return [.. raised, .. ConditionalPhrase.ComplementaryPair(b, statements, flag(), onOverflow, notOnOverflow)];
     }
 
     /// <summary>The character image of the STRING receiver, in the direction its store takes (§1985:VI.5.8.4 GR3b; §2023:13.18.38.4 GR8b):
@@ -491,11 +506,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
 
     /// <summary>Store the character <paramref name="image"/> into the conceptual dynamic-length item <paramref name="p"/> (<c>ReceivingStore.Characters</c>: a dynamic-length
     /// receiver replaces its content, truncating on the right at its maximum size and padding nothing, §2023:8.5.1.10.4).</summary>
-    private void WriteCharacters(EmitBuilder b, Place p, EmitExpr image)
+    private EmitStmt WriteCharacters(EmitBuilder b, Place p, EmitExpr image)
     {
         if (!p.Item.IsDynamicLength)
             throw new InvalidOperationException($"'{p.Item.CobolName ?? "FILLER"}' is a conceptual character item and must be dynamic-length (§2023:14.9.48.4 GR11 c, §2023:14.9.43.4 GR6)");
-        Write(p, b.Call(RuntimeRefs.CobolDynString.Store, null, image, b.Constant(Int, p.Item.DynMaxSize)));
+        return Write(p, b.Call(RuntimeRefs.CobolDynString.Store, null, image, b.Constant(Int, p.Item.DynMaxSize)));
     }
 
     /// <summary>Store a full-width character image back into the STRING receiver, preserving its storage shape
@@ -506,15 +521,15 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// (same width by construction — a national elementary item is a string of national character positions, and
     /// §2023:14.9.43.4 GR3a moves "national-to-national" with no space fill, GR7 keeping every position not written; a
     /// display boolean item is a string of '0' / '1' characters).</summary>
-    private void WriteImage(EmitBuilder b, Place p, EmitExpr image)
+    private EmitStmt WriteImage(EmitBuilder b, Place p, EmitExpr image)
     {
         // A reference-modified identifier-3 is the elementary alphanumeric unique item of §2023:8.4.3.3.4 GR6 — the
         // updated image splices into it (over a GROUP inner it must not fall into the group arm).
-        if (p is RefModPlace) { Write(p, image); return; }
+        if (p is RefModPlace) return Write(p, image);
         // A group identifier-3 (§2023:14.9.43.4 GR3a — the alphanumeric MOVE rules): the ONE group-image store.
         // The ONE group VALUE writer, in the alphabet ReadImage read (SendingGroupValue): a national group — class
         // national, so legal here by SR1 — takes its national positions, never its byte image.
-        if (p.Item.IsGroup) { ctx.Writer.Node(Places.WriteGroupValue(p, image, "STRING INTO group", AccessDir.Receiving)); return; }
+        if (p.Item.IsGroup) return Places.WriteGroupValue(p, image, "STRING INTO group", AccessDir.Receiving);
         // Every other receiver SR1 and SR5 leave legal is a string of character positions — alphanumeric, national,
         // USAGE DISPLAY boolean (a string of '0' / '1' characters, ReceivingStore.StorageArea: "display boolean ...
         // stores the characters as they are") or a numeric item of usage display or national, which holds its
@@ -533,11 +548,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // undefined (§2023:14.6.13.2 GR1) is the implementor's choice, made once for every store into a boolean item. The
         // image carries every untouched position (GR7), already boolean, so converting the whole image changes only
         // what this statement wrote.
-        Write(p, p.Item.OperandPic is { Category: PicCategory.Boolean } ? b.Call(RuntimeRefs.CobolBool.FromCharacters, null, image) : image);
+        return Write(p, p.Item.OperandPic is { Category: PicCategory.Boolean } ? b.Call(RuntimeRefs.CobolBool.FromCharacters, null, image) : image);
     }
 
     /// <summary>The store of <paramref name="value"/> into <paramref name="p"/> (<see cref="PlaceTree.Write"/>).</summary>
-    private void Write(Place p, EmitExpr value) => ctx.Writer.Node(Places.Write(p, value));
+    private EmitStmt Write(Place p, EmitExpr value) => Places.Write(p, value);
 
     /// <summary>The places of the unit's emit tree.</summary>
     private PlaceTree Places => ctx.RequiredTree("STRING and UNSTRING").Places;

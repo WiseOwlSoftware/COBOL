@@ -474,8 +474,8 @@ public sealed record MethodGroup(MethodRef Method, EmitType DelegateType, EmitEx
 }
 
 /// <summary>
-/// ⛔ THE MIGRATION HATCH, expression form (kb/Work PB6838 decision 7): the text an unconverted emitter wrote as an expression, recorded as the exact
-/// <see cref="CodeWriter"/> operations it made, with the type its caller declared for it. The C# printer replays it; the IL printer has no arm for it, and admission
+/// ⛔ THE MIGRATION HATCH, expression form (kb/Work PB6838 decision 7): the text an unconverted producer renders as an expression (<see cref="EmitBuilder.Text"/>), recorded as
+/// one line operation (<see cref="RecordedOperation"/>), with the type its caller declared for it. The C# printer replays it; the IL printer has no arm for it, and admission
 /// (<c>Admission.Decide</c>) guarantees it is never reached. Analyzer WOCA0006 refuses one in a Converted family's members.
 /// </summary>
 /// <param name="Recording">The operations, in the order they were made.</param>

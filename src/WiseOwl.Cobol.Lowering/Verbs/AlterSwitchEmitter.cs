@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ ALTER, THE ALTERABLE GO TO AND AN INDEPENDENT SEGMENT'S STATE AS EMIT-TREE NODES (kb/Work PB6838 package 2-7; ANSI X3.23-1985; CONTROL_FLOW_DESIGN D4). The program class's members
-/// (<see cref="Fields"/>, <see cref="SegmentState"/>) are <see cref="FieldDecl"/>, <see cref="PropertyDecl"/> and <see cref="MethodDecl"/> nodes the dispatcher's door takes; the
-/// statements are nodes put where the text stood.
+/// (<see cref="Fields"/>, <see cref="SegmentState"/>) are <see cref="FieldDecl"/>, <see cref="PropertyDecl"/> and <see cref="MethodDecl"/> nodes the dispatcher's door takes; each
+/// statement's lowering returns its nodes.
 /// </summary>
 internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch, DebugTriggerEmitter debug)
 {
@@ -99,24 +99,24 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     /// recent ALTER's destination; −1 (a never-ALTERed target-less GO TO, undefined per ANSI-85) exits the dispatcher loop. Like every transfer out of a paragraph it leaves through the
     /// dispatcher's transfer label, never a bare <c>break</c> a lowered container could capture. X3.23-1985 USE FOR DEBUGGING (VCR 7.17): an altered GO TO transfer is DEBUG-CONTENTS
     /// SPACES (Transfer), DEBUG-LINE the GO TO statement's own line.</summary>
-    public void EmitGoTo(BoundGoToAlterable g)
+    public ImmutableArray<EmitStmt> EmitGoTo(BoundGoToAlterable g)
     {
         var b = dispatch.Builder;
         using var family = b.Family(EmitFamily.AlterAndGoToDepending);
         var self = ctx.Tree?.Self ?? throw new InvalidOperationException("internal: an alterable GO TO stands in a program class (ALTER is a COBOL-85 construct)");
         var target = b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, g.AlterField, Int, false)));
-        StatementNodes.Put(ctx, [.. dispatch.DebugCauseNodes(ctx.Element, b, self, "Transfer", g.SourceLine), .. dispatch.ExplicitTransferOutNodes(target)]);
+        return [.. dispatch.DebugCauseNodes(ctx.Element, b, self, "Transfer", g.SourceLine), .. dispatch.ExplicitTransferOutNodes(target)];
     }
 
     /// <summary>ALTER assigns each entry's new destination pc into the target paragraph's field at the ALTER site (ANSI X3.23-1985 ALTER GR — subsequent executions of the GO TO transfer to
     /// proc-2), then runs the debugging sections the ALTER triggers (<see cref="DebugTriggerEmitter.EmitAlterTriggers"/>).</summary>
-    public void EmitAlter(BoundAlter al)
+    public ImmutableArray<EmitStmt> EmitAlter(BoundAlter al)
     {
         var b = dispatch.Builder;
         using var family = b.Family(EmitFamily.AlterAndGoToDepending);
         var self = ctx.Tree?.Self ?? throw new InvalidOperationException("internal: ALTER stands in a program class (it is a COBOL-85 construct)");
         var stores = al.Entries.Select(e => Store(b, self, e.AlterField, b.Constant(Int, e.NewPc))).ToList();
-        StatementNodes.Put(ctx, [.. stores, .. StatementNodes.Written(ctx, b, () => debug.EmitAlterTriggers(al))]);
+        return [.. stores, .. debug.EmitAlterTriggers(al)];
     }
 
     /// <summary>Collect alterable-GO-TO fields from a statement and every nested statement — recursing over the generated <see cref="BoundStatementTree.StatementChildren"/> (PHASE-07 Step 6g),

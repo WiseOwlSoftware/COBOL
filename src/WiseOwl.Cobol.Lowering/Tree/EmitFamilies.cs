@@ -57,10 +57,7 @@ public static class EmitFamilies
             [
                 S("ProgramEmitter.cs"),
                 S("ProgramClassEmitter.cs"),
-                // every member but the two doors, EmitDispatcher and EmitDispatchMethod (kb/Work PB6906 decision 9)
-                .. M("DispatchEmitter.cs", "DispatchEmitter", "Dispatcher", "DispatchBody", "EmitUseMachinery", "UsePlan", "PlanOf", "MethodUseFunctions", "EmitDebugRunner", "DebugFields",
-                    "RunDebugMethod", "DispatchMethod", "BoundedDispatch", "LastElementPc", "Param", "This", "Field", "Set", "ContainsNextSentence", "HasNextSentence",
-                    "UseProcedureExitFilter", "ProgramDoors", "BodyDoors", "LocalUse"),
+                S("DispatchEmitter.cs"),
                 S("HostEntryEmitter.cs"),
                 S("ModuleRegistrarEmitter.cs"),
                 S("UnitEmitters.cs"), S("UseTierEmitter.cs"), S("MethodUseFunctions.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs"),
@@ -129,7 +126,7 @@ public static class EmitFamilies
             [typeof(BoundIf), typeof(BoundEvaluate), typeof(BoundNextSentence), typeof(BoundNop), typeof(BoundContinueAfter), typeof(BoundSequence),
              typeof(BoundImplicitSeries), typeof(BoundReceiverBrackets)],
             [
-                S("Verbs/EvaluateEmitter.cs"), S("Verbs/StatementNodes.cs"),
+                S("Verbs/EvaluateEmitter.cs"),
                 S("Verbs/ReceiverBracketEmitter.cs"),
             ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.PerformAndGoTo, "the PERFORM, GO TO and EXIT statements",
@@ -143,7 +140,7 @@ public static class EmitFamilies
              typeof(BoundSetCapacity), typeof(BoundSetSize), typeof(BoundSetContent), typeof(BoundHoldTableAll)],
             [
                 // every member but the pointer statements', which PointersAndAllocation owns
-                .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetEmitter", "EmitSetTo", "WriteNodes", "SetIndexTableRange", "EmitSetUpDown", "EmitSetCapacity",
+                .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetEmitter", "EmitSetTo", "SetIndexTableRange", "EmitSetUpDown", "EmitSetCapacity",
                     "EmitSetSize", "EmitSetContent", "StoreSetTarget", "AugmentSetTarget", "EmitSet", "ConditionLiteral", "TakesGroupImage", "Data"),
                 S("Verbs/SetNodes.cs"),
             ]).At(EmitFamilyStatus.Converted),
@@ -224,9 +221,7 @@ public static class EmitFamilies
     /// split that leaves a raw-text member out cannot let it escape conversion unseen.</summary>
     public static ImmutableArray<FamilySource> Doors { get; } =
     [
-        S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatcher"), S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatchMethod"),
         S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"),
-        S("StatementDoor.cs", "StatementDoor.Capture"), S("StatementDoor.cs", "StatementDoor.Open"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

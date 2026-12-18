@@ -218,7 +218,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         // The EC-SIZE family's one RUN-TIME reader is the report compose a GENERATE or TERMINATE runs, compiled outside
         // every statement: those two statements alone carry it there (ExceptionState.SizeOverflowChecking,
         // SizeUnderflowChecking and SizeTruncationChecking, one per name — EcState.SizeCheckRows), through this same
-        // OpenGateScope scope (ReportWriterEmitter.EmitPresenting) — every other render and store
+        // GateScope scope (ReportWriterEmitter.EmitPresenting) — every other render and store
         // selects its kernel at compile time. These rows stay null-flagged.
         ("EC-SIZE-TRUNCATION", null),                           // §2023:14.7.4.3 GR7 / §2023:11.9.11.2 GR3d — a PROHIBITED-inexact intermediate
     ];

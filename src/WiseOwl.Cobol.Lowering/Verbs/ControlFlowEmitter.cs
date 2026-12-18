@@ -12,11 +12,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ THE CONTROL-FLOW STATEMENTS AS EMIT-TREE NODES (kb/Work PB6838 plan r2 package 2-7; DESIGN-emit-tree.md section 4): GO TO, GO TO … DEPENDING, EXIT PARAGRAPH, EXIT SECTION, EXIT PERFORM
-/// [CYCLE], NEXT SENTENCE, IF, and the inline and out-of-line PERFORM in every control form (once, TIMES, UNTIL with TEST BEFORE or AFTER, VARYING … AFTER, UNTIL EXIT). A statement is a
-/// list of nodes put where the text stood (<see cref="StatementNodes.Put"/>); a transfer out of a paragraph is a store to the dispatch method's <c>__pc</c> and a <see cref="Goto"/> of its
+/// [CYCLE], NEXT SENTENCE, IF, and the inline and out-of-line PERFORM in every control form (once, TIMES, UNTIL with TEST BEFORE or AFTER, VARYING … AFTER, UNTIL EXIT). A statement's
+/// lowering returns its list of nodes; a transfer out of a paragraph is a store to the dispatch method's <c>__pc</c> and a <see cref="Goto"/> of its
 /// transfer label (<see cref="DispatchState.TransferOutNodes"/>), a PERFORM's EXIT PERFORM and CYCLE targets are labels the loop plants (<see cref="DispatchState.LabelNamed"/>), and a
 /// loop that ends in the middle of its body (the debugging phases' TEST, the TEST AFTER of a VARYING level) ends by a <see cref="Goto"/> of a label after it, since the tree has no
-/// <c>break</c> that a nested loop could capture. What a statement nests is written by its own emitter and closed as nodes (<see cref="StatementNodes"/>); a condition is taken from
+/// <c>break</c> that a nested loop could capture. What a statement nests is lowered by its own emitter, which returns its nodes; a condition is taken from
 /// <see cref="ConditionRenderer"/>'s nodes (<see cref="ConditionRenderer.Node"/>).
 /// </summary>
 internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond, DispatchState dispatch, SetEmitter set,
@@ -31,10 +31,6 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// <summary>The program class the unit stands in, or null where it stands in none (an OO method).</summary>
     private ModuleType? Self => ctx.Tree?.Self;
 
-    private void Put(IEnumerable<EmitStmt> nodes) => StatementNodes.Put(ctx, nodes);
-
-    private ImmutableArray<EmitStmt> Written(Action write) => StatementNodes.Written(ctx, B, write);
-
     /// <summary>The debugging causes a transfer records for the next USE FOR DEBUGGING trigger (X3.23-1985 VCR 7.17; none when the facility is not active).</summary>
     private ImmutableArray<EmitStmt> Cause(string cause, int line, PcRange? performed = null) => dispatch.DebugCauseNodes(ctx.Element, B, Self, cause, line, performed);
 
@@ -48,21 +44,21 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// paragraph leaves through the dispatcher's transfer label (<see cref="DispatchState.ExplicitTransferOutNodes"/>) and never through a bare <c>break</c>, which C# binds to the innermost
     /// lowered container (an inline PERFORM's loop, a DEPENDING switch) rather than to the dispatcher. It is an EXPLICIT transfer: it clears <c>__atExit</c> so a target that physically
     /// follows a PERFORM's exit paragraph is not mistaken for the paragraph completing.</summary>
-    public void EmitGoTo(BoundGoTo n)
+    public ImmutableArray<EmitStmt> EmitGoTo(BoundGoTo n)
     {
         var b = B;
         using var family = b.Family(EmitFamily.PerformAndGoTo);
-        Put([.. Cause("Transfer", n.SourceLine), .. dispatch.ExplicitTransferOutNodes(Const(n.TargetPc))]);
+        return [.. Cause("Transfer", n.SourceLine), .. dispatch.ExplicitTransferOutNodes(Const(n.TargetPc))];
     }
 
     /// <summary>EXIT PARAGRAPH (§2023:14.9.14.4 GR6): control passes to "an implicit CONTINUE statement immediately following the last explicit statement of the current paragraph, preceding
     /// any return mechanisms for that paragraph" — pc+1, where the dispatcher's at-exit test fires the paragraph's PERFORM/SORT/USE return. GR6's NOTE names those return mechanisms
     /// (PERFORM, SORT, USE); an INLINE PERFORM is none of them, so an enclosing inline PERFORM has no standing to intercept the transfer. DEBUG-CONTENTS is "FALL THROUGH".</summary>
-    public void EmitExitParagraph(BoundExitParagraph n)
+    public ImmutableArray<EmitStmt> EmitExitParagraph(BoundExitParagraph n)
     {
         var b = B;
         using var family = b.Family(EmitFamily.PerformAndGoTo);
-        Put([.. Cause("FallThrough", n.SourceLine), .. dispatch.TransferOutNodes(Const(dispatch.CurrentPc + 1))]);
+        return [.. Cause("FallThrough", n.SourceLine), .. dispatch.TransferOutNodes(Const(dispatch.CurrentPc + 1))];
     }
 
     /// <summary>EXIT SECTION (§2023:14.9.14.4 GR7): transfer to the unnamed empty paragraph after the section's last paragraph (SectionEndPc+1) from ANY paragraph of the section. When the
@@ -71,7 +67,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// captured for the current pc, not the section end). Otherwise the transfer lands on SectionEndPc+1 exactly as EXIT PARAGRAPH does at a paragraph boundary. The <c>return</c> is
     /// the section's OWN return mechanism (GR7's "preceding any return mechanisms for that section"), a C# <c>return</c> no lowered container can capture, so it needs no label; it is
     /// reached only after <c>__pc</c> is set, which is why the assignment is first.</summary>
-    public void EmitExitSection(BoundExitSection n)
+    public ImmutableArray<EmitStmt> EmitExitSection(BoundExitSection n)
     {
         var b = B;
         using var family = b.Family(EmitFamily.PerformAndGoTo);
@@ -79,7 +75,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         var pc = b.Load(b.LocalAt(dispatch.Frame.Pc));
         EmitStmt returns = b.Commented(b.If(b.Binary(BinaryOp.Equal, exitPc, Const(n.SectionEndPc)), b.Block(b.Return(pc))),
             "§2023:14.9.14.4 GR7 — the section's PERFORM/SORT/USE return");
-        Put([.. Cause("FallThrough", n.SourceLine), dispatch.SetPcNode(n.SectionEndPc + 1), returns, dispatch.TransferJumpNode()]);
+        return [.. Cause("FallThrough", n.SourceLine), dispatch.SetPcNode(n.SectionEndPc + 1), returns, dispatch.TransferJumpNode()];
     }
 
     /// <summary>EXIT PERFORM [CYCLE] (§2023:14.9.14.4 GR4/GR5; §2023:14.9.28.4 GR16). Inside a Format-3 PERFORM: imp-1 jumps to the implicit CONTINUE before FINALLY; a handler pc-range
@@ -88,7 +84,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// §2023:14.9.28.4 GR13). A bare break or continue exits only the innermost C# loop, wrong for a multi-level VARYING (CA31/CA32).
     /// <para>⛔ THE INVARIANT IS ESTABLISHED AT BIND TIME, SO "NOT INSIDE ANY PERFORM" THROWS. ISO §2023:14.9.14.3 SR8 forbids EXIT PERFORM there and ControlFlowBinder.BindExit refuses that
     /// program, so a <see cref="BoundExitPerform"/> can only reach it from a compiler defect, and a silent fallback would hide it.</para></summary>
-    public void EmitExitPerform(BoundExitPerform n)
+    public ImmutableArray<EmitStmt> EmitExitPerform(BoundExitPerform n)
     {
         var b = B;
         using var family = b.Family(EmitFamily.PerformAndGoTo);
@@ -103,7 +99,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
                 "EXIT PERFORM emitted outside any PERFORM region (ISO §2023:14.9.14.3 SR8 is enforced at bind time by "
                 + "ControlFlowBinder.BindExit — reaching this arm means the binder admitted a statement it must refuse)"),
         };
-        Put([jump]);
+        return [jump];
     }
 
     /// <summary>NEXT SENTENCE. §2023:14.9.19.4 GR4 (the THEN phrase) and GR6 (the ELSE phrase) state the SAME transfer — "control is transferred to an implicit CONTINUE statement
@@ -111,12 +107,12 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// planted at the sentence boundary; in the LAST sentence there is no following sentence, so the implicit CONTINUE before the separator period IS the paragraph fall-through (pc+1, where
     /// the dispatcher's at-exit check handles a PERFORM return), reached through the dispatcher transfer. (A bare break would be wrong: inside an inline PERFORM it binds to the loop, so
     /// control would resume after END-PERFORM, inside the very sentence GR4/GR6 say to leave.)</summary>
-    public void EmitNextSentence(BoundNextSentence n)
+    public ImmutableArray<EmitStmt> EmitNextSentence(BoundNextSentence n)
     {
         var b = B;
         using var family = b.Family(EmitFamily.IfAndEvaluate);
-        if (dispatch.SentenceEnd is { } label) { Put([b.Goto(label.Ref)]); return; }
-        Put([.. Cause("FallThrough", n.SourceLine), .. dispatch.TransferOutNodes(Const(dispatch.CurrentPc + 1))]);
+        if (dispatch.SentenceEnd is { } label) return [b.Goto(label.Ref)];
+        return [.. Cause("FallThrough", n.SourceLine), .. dispatch.TransferOutNodes(Const(dispatch.CurrentPc + 1))];
     }
 
     /// <summary>Emit <c>GO TO … DEPENDING ON sel</c> (ISO §2023:14.9.17 Format 2; GR2): a 1-based selector picks a pc; an out-of-range value transfers nowhere and falls through to the
@@ -126,7 +122,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// <para>The in-range arm is the transfer, and its jump is the dispatcher-transfer idiom, not a <c>break</c>: the statement's own selector switch is a breakable, so a break would leave
     /// the SELECTOR and the transfer would be silently discarded. The after-statement debugging sections of the statements enclosing this one run on that arm only (the fall-through arm
     /// reaches their ordinary fires; X3.23-1985 general rules 5 d and 6 c; <see cref="DebugTriggerEmitter.LandBeforeTransfer"/>).</para></summary>
-    public void EmitGoToDepending(BoundGoToDepending d)
+    public ImmutableArray<EmitStmt> EmitGoToDepending(BoundGoToDepending d)
     {
         var b = B;
         using var family = b.Family(EmitFamily.AlterAndGoToDepending);
@@ -138,53 +134,53 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             sections.Add(b.Section([k + 1], b.Block([.. Cause("Transfer", d.SourceLine), dispatch.SetPcNode(d.Targets[k])])));   // this section's break is the SELECTOR switch's own
         var dep = b.Load(b.LocalAt(selector));
         var inRange = b.Logical(LogicalOp.AndAlso, b.Binary(BinaryOp.GreaterOrEqual, dep, Const(1)), b.Binary(BinaryOp.LessOrEqual, dep, Const(d.Targets.Count)));
-        var owed = Written(debug.LandBeforeTransfer);
+        var owed = debug.LandBeforeTransfer();
         var transfer = b.Commented(b.If(inRange, b.Block([.. owed, .. dispatch.ExplicitTransferJumpNodes()])),
             "in range → explicit transfer (ISO §2023:14.9.17.4 GR2; §2023:14.9.28.4 GR5)");
-        Put([declare, b.Switch(dep, sections.ToImmutable()), transfer]);
+        return [declare, b.Switch(dep, sections.ToImmutable()), transfer];
     }
 
     /// <summary>CONTINUE AFTER n SECONDS (§2023:14.9.9.4 GR1): the interval is evaluated ONCE and handed to the runtime on the carrier it evaluated on
     /// (<see cref="NumericRenderer.ContinueAfterNode"/>); the emitter narrows nothing. §2023:14.6.13.1.4: the NONFATAL condition EC-CONTINUE-LESS-THAN-ZERO's USE-declarative selection is
     /// made at the raise point — the runtime reports the raise and the site dispatches; the nonfatal default is to continue, so no throw arm.</summary>
-    public void EmitContinueAfter(BoundContinueAfter n)
+    public ImmutableArray<EmitStmt> EmitContinueAfter(BoundContinueAfter n)
     {
         var b = B;
         using var family = b.Family(EmitFamily.IfAndEvaluate);
         var call = NumericRenderer.ContinueAfterNode(num.Render(n.Seconds, ReceiverContext.None), n.CheckLessThanZero);
-        if (!n.CheckLessThanZero) { Put([b.Do(call)]); return; }
-        Put([b.If(call, b.Block(Written(() => ec.Select(() => b.Constant(new PrimitiveType(Primitive.String), "EC-CONTINUE-LESS-THAN-ZERO"), terminate: null))))]);
+        if (!n.CheckLessThanZero) return [b.Do(call)];
+        return [b.If(call, b.Block(ec.Select(() => b.Constant(new PrimitiveType(Primitive.String), "EC-CONTINUE-LESS-THAN-ZERO"), terminate: null, out _)))];
     }
 
     // ── IF ─────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>IF (§2023:14.9.19.4 GR1-3): the THEN statements run when the condition is true, the ELSE statements when it is false. NEXT SENTENCE in either phrase is
     /// <see cref="EmitNextSentence"/>'s.</summary>
-    public void EmitIf(BoundIf iff)
+    public ImmutableArray<EmitStmt> EmitIf(BoundIf iff)
     {
         var b = B;
         using var family = b.Family(EmitFamily.IfAndEvaluate);
         var test = Condition(iff.Condition);
-        var then = StatementNodes.List(ctx, b, statements, iff.Then, out _);
-        var otherwise = iff.Else.Count > 0 ? StatementNodes.List(ctx, b, statements, iff.Else, out _) : null;
-        Put([b.If(test, then, otherwise)]);
+        var then = b.Block(statements.EmitStatementList(iff.Then).Statements);
+        var otherwise = iff.Else.Count > 0 ? b.Block(statements.EmitStatementList(iff.Else).Statements) : null;
+        return [b.If(test, then, otherwise)];
     }
 
     // ── PERFORM ───────────────────────────────────────────────────────────────────────────────────────────
 
     // EmitPerform(inline:true) brackets the body with a fresh F3Region.Inline(pid) + the __pcont/__pexit labels, so an EXIT PERFORM here targets THIS loop and a nested inline PERFORM
     // (setting its OWN Inline id) targets the inner loop — §2023:14.9.14.4 GR5a "the most closely preceding, and as yet unterminated, inline PERFORM".
-    public void EmitInlinePerform(BoundInlinePerform p)
+    public ImmutableArray<EmitStmt> EmitInlinePerform(BoundInlinePerform p)
     {
         var b = B;
         using var family = b.Family(EmitFamily.PerformAndGoTo);
-        Put(Perform(p.Control, () => StatementNodes.Statements(ctx, b, statements, p.Body), inline: true));
+        return Perform(p.Control, () => statements.EmitStatementList(p.Body).Statements, inline: true);
     }
 
     /// <summary>An out-of-line PERFORM is a recursive bounded <c>Dispatch(start, end)</c> over the target pc range (the C# call stack is the return-address stack, DESIGN §5.4).
     /// X3.23-1985 USE FOR DEBUGGING (VCR 7.17): every transfer into the range from the PERFORM's control mechanism, the first included, is DEBUG-CONTENTS "PERFORM LOOP"
     /// (§1985:XV.3.2.4 GR20), in every loop form.</summary>
-    public void EmitOutOfLinePerform(BoundOutOfLinePerform p)
+    public ImmutableArray<EmitStmt> EmitOutOfLinePerform(BoundOutOfLinePerform p)
     {
         var b = B;
         using var family = b.Family(EmitFamily.PerformAndGoTo);
@@ -193,10 +189,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         // count, GR10's condition tests, GR13's augments and the return — around a body that does nothing, and no transfer of control takes place (GR5). It must NOT reach the
         // dispatcher: the return test cannot fire on an empty range, which is why DispatchCallNodes refuses one.
         if (p.Range.IsEmpty)
-        {
-            Put(Perform(p.Control, static () => [], inline: false));
-            return;
-        }
+            return Perform(p.Control, static () => [], inline: false);
         // §1985:XVI.1.4.3: the PERFORM's first execution of the range is an explicit transfer, and every later one an implicit transfer from the control mechanism (§1985:IV.4.4.2 GR1),
         // which enters an independent segment in its last-used state. The flag is unique to this statement and declared where the statement runs, so each execution of the PERFORM
         // starts with its explicit entry; a unit with no independent segment emits no flag.
@@ -216,7 +209,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         }
         else
             output.AddRange(Perform(p.Control, () => PerformedRange(p, lastUsed), inline: false));
-        Put(output);
+        return [.. output];
     }
 
     /// <summary>One execution of an out-of-line PERFORM's range — the bounded dispatch, and, for a PERFORM that ENTERS A DECLARATIVE from the nondeclarative portion in a unit that has
@@ -232,13 +225,13 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     private ImmutableArray<EmitStmt> PerformedRange(BoundOutOfLinePerform p, Local? lastUsed)
     {
         var b = B;
-        ImmutableArray<EmitStmt> Range() => Written(() => statements.EmitProcedureRange(p.Range, lastUsed: lastUsed));
+        ImmutableArray<EmitStmt> Range() => statements.EmitProcedureRange(p.Range, lastUsed: lastUsed);
         if (!(p.EntersDeclarative && ctx.Element.UnitHasResume)) return Range();
         int id = ctx.Names.NextEc();
         var signal = b.NewLocal($"__rp{id}", RuntimeRefs.Types.ResumeSignal);
         var body = b.Block(Range());
         var target = b.Call(RuntimeRefs.ResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal)));
-        var landing = b.Commented(dispatch.ResumeTransferNode(target, Written(debug.LandBeforeTransfer)),
+        var landing = b.Commented(dispatch.ResumeTransferNode(target, debug.LandBeforeTransfer()),
             "§2023:14.9.33.4 GR2b NEXT STATEMENT → after the range's last statement; GR3 procedure-name → GO TO");
         return [b.Try(body, [b.Catch(RuntimeRefs.Types.ResumeSignal, signal, null, b.Block(landing))])];
     }
@@ -293,7 +286,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             return [b.If(Condition(until), b.Block(b.Goto(exit)))];
         var held = b.NewLocal($"__dbgt{ctx.Names.NextLoop()}", Bool);
         var declare = b.LocalDecl(held, Condition(until));
-        var phase = Written(() => debug.EmitLoopPhase(_loop, DebugWhen.LoopTest, level));
+        var phase = debug.EmitLoopPhase(_loop, DebugWhen.LoopTest, level);
         return [declare, .. phase, b.If(b.Load(b.LocalAt(held)), b.Block(b.Goto(exit)))];
     }
 
@@ -417,14 +410,14 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     private ImmutableArray<EmitStmt> InitVaryingLevel(PerformVarying v, VaryingLevel lv)
     {
         var init = InitVaryingTarget(v, lv);
-        return [.. init, .. Written(() => debug.EmitLoopPhase(_loop, DebugWhen.LoopInit, LevelOf(lv)))];
+        return [.. init, .. debug.EmitLoopPhase(_loop, DebugWhen.LoopInit, LevelOf(lv))];
     }
 
     /// <summary>A level's augment, then the section that runs "immediately after each … modification … of the data item" (general rule 5 c / 6 b).</summary>
     private ImmutableArray<EmitStmt> AugmentLevel(VaryingLevel lv)
     {
         var augment = Augment(lv);
-        return [.. augment, .. Written(() => debug.EmitLoopPhase(_loop, DebugWhen.LoopAugment, LevelOf(lv)))];
+        return [.. augment, .. debug.EmitLoopPhase(_loop, DebugWhen.LoopAugment, LevelOf(lv))];
     }
 
     /// <summary>Initialize a PERFORM VARYING (or AFTER) level's target from its FROM operand (GR13).
@@ -440,7 +433,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         var output = new List<EmitStmt>();
         NumX from = RenderPerEvaluation(lv.From, output);
         if (lv.Var is not SetIndexTarget)
-            output.AddRange(Written(() => brackets.Receive(lv.Var, () => set.StoreSetTarget(lv.Var, from))));   // GR12: identified as it is set
+            output.AddRange(brackets.Receive(lv.Var, () => set.StoreSetTarget(lv.Var, from)));   // GR12: identified as it is set
         else
             output.AddRange(SetNodes.Landed(ctx, num, from, "PERFORM VARYING index-name FROM", (b, places, landed) =>
                 [.. RangeCheckedFrom(b, v, lv, landed), SetNodes.Occurrence(b, places, lv.Var, landed)]));
@@ -463,11 +456,11 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     {
         var output = new List<EmitStmt>();
         NumX by = RenderPerEvaluation(lv.By, output);
-        output.AddRange(Written(() => brackets.Receive(lv.Var, () => set.AugmentSetTarget(lv.Var, down: false, by, "PERFORM VARYING"))));
+        output.AddRange(brackets.Receive(lv.Var, () => set.AugmentSetTarget(lv.Var, down: false, by, "PERFORM VARYING")));
         return [.. output];
     }
 
-    /// <summary>Render a varying-phrase operand AT the setting or augmenting operation that reads it, writing any function activations it carries as STATEMENTS immediately before that
+    /// <summary>Render a varying-phrase operand AT the setting or augmenting operation that reads it, placing any function activations it carries as STATEMENTS immediately before that
     /// operation (into <paramref name="before"/>) — ISO §2023:14.9.28.4 GR12: "Item identification for identifier-3, identifier-4, identifier-6, identifier-7, index-name-2, and index-name-4
     /// is done each time the content of the data item referenced by the identifier or the index referenced by the index-name is used in a setting or augmenting operation", and
     /// §2023:8.4.3.2.4 GR1/GR6a makes a function-identifier's value "determined when the function is referenced at runtime".
@@ -478,7 +471,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     private NumX RenderPerEvaluation(BoundExpr e, List<EmitStmt> before)
     {
         if (e is not BoundUdfEvaluatedExpr w) return num.RenderOperandLike(e);
-        before.AddRange(Written(() => { foreach (var activation in w.Activations) statements.EmitStatement(activation); }));
+        foreach (var activation in w.Activations) before.AddRange(statements.EmitStatement(activation).Statements);
         return num.RenderOperandLike(w.Inner);
     }
 

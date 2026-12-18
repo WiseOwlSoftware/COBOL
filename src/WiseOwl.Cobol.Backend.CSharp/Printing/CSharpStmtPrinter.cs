@@ -6,9 +6,8 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
-/// ⛔ THE C# PRINTER'S STATEMENTS (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3): each statement node is written as lines into the line-directive writer, as the emitters wrote
-/// the same statement through the <c>CodeWriter</c> (<c>stmt;</c> on one line, a block as its header, <c>{</c>, the indented body and <c>}</c>), so a converted site prints as it did and
-/// the writer's directives and sequence points are the writer's, unchanged. A comment of <see cref="CommentPlacement.EndOfLine"/> follows its statement after three spaces, as the 500
+/// ⛔ THE C# PRINTER'S STATEMENTS (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3): each statement node is written as lines into the line-directive writer
+/// (<c>stmt;</c> on one line, a block as its header, <c>{</c>, the indented body and <c>}</c>), and the writer places the directives and sequence points. A comment of <see cref="CommentPlacement.EndOfLine"/> follows its statement after three spaces, as the 500
 /// citations of the emitted text do. A statement kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm.
 /// </summary>
 internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions) : IEmitStmtVisitor<bool>, ISwitchCaseVisitor<string>

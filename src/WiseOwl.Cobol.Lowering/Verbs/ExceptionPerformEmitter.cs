@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// (<see cref="DispatchState.LabelNamed"/>).</summary>
 internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dispatch, IStatementSink statements)
 {
-    /// <summary>A statement with its comment, except inside a text capture, where a statement stands as one bare line.</summary>
-    private EmitStmt Note(EmitBuilder b, EmitStmt statement, string text) => ctx.Writer.IsCapturingText ? statement : b.Commented(statement, text);
+    /// <summary>A statement with its comment.</summary>
+    private static EmitStmt Note(EmitBuilder b, EmitStmt statement, string text) => b.Commented(statement, text);
 
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType IntT = new(Primitive.Int32);
@@ -27,25 +27,26 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
     /// NON-fatal exit path (normal fall-off / imp-1 EXIT-PERFORM goto / a handler EXIT-PERFORM caught here); a fatal,
     /// unresumed EC throws PAST it (the chosen standard-defect default, §9.6 Q5). The frame pops in the finally
     /// BEFORE FINALLY so imp-5 behaves as if in a Format-2 PERFORM (GR21).</summary>
-    public void EmitExceptionPerform(BoundExceptionPerform p)
+    public ImmutableArray<EmitStmt> EmitExceptionPerform(BoundExceptionPerform p)
     {
         var tree = ctx.RequiredTree("ExceptionPerformEmitter: an exception-checking PERFORM");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.ExceptionStatements);
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         int n = p.PerformId;
 
         // Install the interceptor frame: the tier-ordered WHEN matcher closure (pure match arithmetic + __RunF3;
         // no goto/RESUME/EXIT inside it, so C#'s no-goto-out-of-a-lambda restriction never bites).
-        w.Node(b.Do(b.Call(RuntimeRefs.ExceptionState.PushPerformFrame, null,
+        body.Add(b.Do(b.Call(RuntimeRefs.ExceptionState.PushPerformFrame, null,
             b.ObjectInit(b.New(RuntimeRefs.PerformFrame.New), b.PropertyInit(RuntimeRefs.PerformFrame.Matcher, Matcher(b, tree, p))))));
 
-        ImmutableArray<EmitStmt> Imp1() => StatementNodes.Written(ctx, b, () =>
+        ImmutableArray<EmitStmt> Imp1()
         {
             var s = dispatch.SetF3Region(F3Region.Imp1, n);
-            statements.EmitStatementList(p.Imp1);   // inline, bound under the GR14 overlay
+            var imp1 = statements.EmitStatementList(p.Imp1).Statements;   // inline, bound under the GR14 overlay
             dispatch.RestoreF3Region(s);
-        });
+            return imp1;
+        }
         // The handler EXIT-PERFORM catch (only when a handler contains EXIT PERFORM) sits in a NESTED try so it
         // is inside the finally that pops the frame; without it, imp-1 goes directly under the outer try.
         ImmutableArray<EmitStmt> protectedBody = Imp1();
@@ -55,21 +56,22 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
             var filter = b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.ExitPerformSignal.get_Id, b.Load(b.LocalAt(signal))), b.Constant(IntT, n));
             protectedBody = [b.Try(b.Block(protectedBody), [b.Catch(RuntimeRefs.Types.ExitPerformSignal, signal, filter, b.Block())])];   // handler EXIT PERFORM → §2023:14.9.14.4 GR4
         }
-        w.Node(b.Try(b.Block(protectedBody), [], b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.PopPerformFrame, null)))));
-        w.Node(Note(b, b.Label(dispatch.LabelNamed($"__f3fin{n}")), "implicit CONTINUE preceding FINALLY (§2023:14.9.14.4 GR4 / §2023:14.9.28.4 GR16)"));
+        body.Add(b.Try(b.Block(protectedBody), [], b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.PopPerformFrame, null)))));
+        body.Add(Note(b, b.Label(dispatch.LabelNamed($"__f3fin{n}")), "implicit CONTINUE preceding FINALLY (§2023:14.9.14.4 GR4 / §2023:14.9.28.4 GR16)"));
         if (p.FinallyBody is { } fb)
         {
             var s = dispatch.SetF3Region(F3Region.Finally, n);
             // §2023:14.9.28.4 GR14 covers imp-5 too: the implicit POP ALL sits "immediately preceding the END PERFORM
             // phrase", so FINALLY runs inside the TURN OFF ALL window just as the WHEN bodies do. The binder bound
             // imp-5 under that window, and the run-time half is the nested-list checking scope every statement list
-            // opens (EcEmitter.EnterNestedStatements): its statements set only their own flags, and
+            // opens (EcEmitter.NestedStatements): its statements set only their own flags, and
             // a standing guard's flags are re-based to all-off around them. A `goto` out of that scope to __f3end is
             // legal C#, so EXIT PERFORM in imp-5 (§2023:14.9.28.4 GR16) still reaches the implicit CONTINUE.
-            statements.EmitStatementList(fb);   // imp-5 inline; skipped on the fatal-throw path
+            body.AddRange(statements.EmitStatementList(fb).Statements);   // imp-5 inline; skipped on the fatal-throw path
             dispatch.RestoreF3Region(s);
         }
-        w.Node(Note(b, b.Label(dispatch.LabelNamed($"__f3end{n}")), "end of PERFORM"));
+        body.Add(Note(b, b.Label(dispatch.LabelNamed($"__f3end{n}")), "end of PERFORM"));
+        return body.ToImmutable();
     }
 
     /// <summary>The F3 matcher closure: one <c>if (test) return __RunF3(...)</c> per WHEN operand, SORTED into the
