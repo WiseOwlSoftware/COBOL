@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// </list>
 /// The spaces are the ones the C# printer writes: a body, each braced block, a <c>for</c>'s or <c>while</c>'s header, a catch. A <see cref="StatementScope"/>'s body and a
 /// <see cref="DisplayClassDecl"/>'s scope print among the enclosing block's statements, so they are no space of their own, and the generated names of two statements of one
-/// block share its space. The IL printers address a variable by its identity, so the rule is the C# printer's and the PDB's; the checker holds every back end to it, so a
+/// block share its space. The IL emitters address a variable by its identity, so the rule is the C# printer's and the PDB's; the checker holds every back end to it, so a
 /// generated name that collides is refused under each. One instance serves a member's body and the bodies nested in it, shared by reference, as the spaces nest across them.
 /// </summary>
 internal sealed class DeclarationSpaces
