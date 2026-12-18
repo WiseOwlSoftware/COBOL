@@ -311,7 +311,7 @@ internal sealed class CecilModuleBuilder
     private void AddAttributes(Collection<CustomAttribute> target, IReadOnlyList<IlAttribute> attributes)
     {
         foreach (IlAttribute attribute in attributes)
-            target.Add(new CustomAttribute(Method(attribute.Constructor), CecilAttributeBlob.Encode(attribute)));
+            target.Add(new CustomAttribute(Method(attribute.Constructor), IlAttributeBlob.Encode(attribute)));
     }
 
     private Document Document(IlDocument seam)

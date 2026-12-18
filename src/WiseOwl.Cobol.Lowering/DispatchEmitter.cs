@@ -294,8 +294,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var pc = b.NewLocal("__pc", Int);
         var atExit = b.NewLocal("__atExit", Bool);
         var savedXfer = dispatchState.BeginTransferScope(ctx.Element.DispatchName == "__Dispatch" ? "__xfer" : "__mxfer", b, pc, atExit, dispatchFunction);
-        // an OO method's dispatch body is its local function's (design SSOT §9.10): the method's parameters its places read are captured there
-        using var functionBody = dispatchFunction is not null ? ctx.Tree!.Places.EnterLocalFunction() : (PlaceTree.LocalFunctionBody?)null;
         EmitExpr Pc() => b.Load(b.LocalAt(pc));
         EmitExpr ExitPc() => b.Load(b.ParamAt(1, "__exitPc", Int));
 

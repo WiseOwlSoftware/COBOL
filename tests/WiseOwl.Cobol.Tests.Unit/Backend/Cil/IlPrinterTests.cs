@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Backend.Cil.Printing;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
@@ -18,6 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 public sealed class IlPrinterTests
 {
     private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Single = new(Primitive.Single);
 
     private static EmitModule Probe()
@@ -294,6 +296,49 @@ public sealed class IlPrinterTests
             Assert.Equal(1308, (int)capturing.GetMethod("Captures")!.Invoke(null, [2, 3])!);
             Type frame = capturing.GetNestedTypes(System.Reflection.BindingFlags.NonPublic).Single();
             Assert.Equal(["k", "n"], frame.GetFields().Select(f => f.Name).Order(StringComparer.Ordinal));
+        });
+    }
+
+    /// <summary>⛔ An OO method's formal presence read by a lambda inside the method's dispatcher (an OO method's statements stand in its local function <c>__MDispatch</c>; a view
+    /// or selector lambda there reads a guarded formal's presence, §2023:14.9.23.4 GR10). The method declares its parameters to the places (<see cref="PlaceTree.DeclareParameters"/>),
+    /// a place reads one as its local (<see cref="PlaceTree.MethodParameter"/>), and <see cref="Closures.Body"/> is the one mapping: the parameter a lambda reads is captured
+    /// (rule B21), so the function and the lambda read the one variable. <c>static int Read(bool __omitted0) { int __MDispatch() { Func&lt;bool&gt; omitted = () =&gt; __omitted0;
+    /// int r = 0; if (omitted()) r = r + 10; if (__omitted0) r = r + 1; return r; } return __MDispatch(); }</c> returns 11 for an omitted argument and 0 for a present one.</summary>
+    [Theory]
+    [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]
+    public void ALambdaInAMethodsLocalFunction_ReadsAFormalsPresenceParameter_AsACapturedVariable(string writer)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.ObjectOrientedStatements);
+        var places = new PlaceTree(b, "OoPresence", _ => false, new Dictionary<string, string>(), new HashSet<string>(), new Dictionary<string, bool>(), new Dictionary<string, bool>(), [],
+            new Dictionary<string, bool>());
+        var flag = b.NewLocal("__omitted0", Bool);
+        places.DeclareParameters([flag]);
+        var funcOfBool = new GenericInstance(RuntimeRefs.Types.Func_1, [Bool]);
+        var omitted = b.NewLocal("omitted", funcOfBool);
+        var r = b.NewLocal("r", Int);
+        var dispatch = b.NewLocalFunction("__MDispatch", Int);
+        EmitStmt Bump(int by) => b.Do(b.Store(b.LocalAt(r), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(r)), b.Constant(Int, by))));
+        var body = Closures.Body(b, [flag], [
+            b.LocalFunctionDecl(dispatch, [], b.Block(
+                b.LocalDecl(omitted, b.Lambda(null, [], b.Block(b.Return(places.MethodParameter("__omitted0"))), funcOfBool, isStatic: false)),
+                b.LocalDecl(r, b.Constant(Int, 0)),
+                b.If(b.Call(RuntimeRefs.Func_1.Invoke.On(Bool), b.Load(b.LocalAt(omitted))), b.Block(Bump(10))),
+                b.If(places.MethodParameter("__omitted0"), b.Block(Bump(1))),
+                b.Return(b.Load(b.LocalAt(r))))),
+            b.Return(b.CallLocal(dispatch))]);
+        var read = b.Stamp(new MethodDecl("Read", [b.Stamp(new ParameterDecl("__omitted0", Bool, Nullability.Oblivious, null))], Int, Nullability.Oblivious, true, Visibility.Public,
+            b.Block(body), []));
+        var module = new EmitModule([], b.Stamp(new ModuleDecl("IlOoPresenceProbe",
+            [b.Stamp(new TypeDecl("OoPresence", TypeDeclKind.StaticClass, Visibility.Public, [], [read], []))], [])));
+        Assert.Empty(EmitTreeChecker.Check(module));
+        Emitted emitted = Emitted.Write(Writers.Of(writer), IlPrinter.Print(module, new BackendOptions("IlOoPresenceProbe.dll", "IlOoPresenceProbe", EditionInfo.Latest, EmitPdb: false)));
+        Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
+        emitted.Run(a =>
+        {
+            var method = a.GetTypes().Single(t => t.Name == "OoPresence").GetMethod("Read")!;
+            Assert.Equal(11, (int)method.Invoke(null, [true])!);
+            Assert.Equal(0, (int)method.Invoke(null, [false])!);
         });
     }
 
