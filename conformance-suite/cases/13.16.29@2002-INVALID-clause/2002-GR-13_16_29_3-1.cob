@@ -1,0 +1,27 @@
+      *>--- conformance-case
+      *> id: 2002-GR-13_16_29_3-1
+      *> rules: [2002-GR-13.16.29.3-1]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.29.3 GR1 (INVALID clause). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the confirmation pass's redraft (WEAK original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVCLS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-REC.
+          05 WS-A PIC 99 INVALID WHEN WS-A > 50.
+          05 WS-F PIC X VALIDATE-STATUS IS "E" WHEN ERROR FOR WS-A.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MOVE "N" TO WS-F
+           MOVE 75 TO WS-A
+           DISPLAY WS-F
+           VALIDATE WS-REC
+           DISPLAY WS-F
+           STOP RUN.

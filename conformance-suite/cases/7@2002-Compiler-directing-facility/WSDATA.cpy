@@ -1,0 +1,1 @@
+       01  WS-A PIC X(6) VALUE WS-VAL.

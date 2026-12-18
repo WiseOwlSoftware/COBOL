@@ -1,0 +1,134 @@
+      *>--- conformance-case
+      *> id: 2002-SR-11_2_2-7
+      *> rules: [2002-SR-11.2.2-7]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:11.2.2 SR7 (CLASS-ID paragraph). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       CLASS-ID. X INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SAYX.
+       PROCEDURE DIVISION.
+           DISPLAY "SAYX".
+       END METHOD SAYX.
+       END OBJECT.
+       END CLASS X.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. Y INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SAYY.
+       PROCEDURE DIVISION.
+           DISPLAY "SAYY".
+       END METHOD SAYY.
+       END OBJECT.
+       END CLASS Y.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. Z INHERITS X Y.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS X
+           CLASS Y.
+       END CLASS Z.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. B INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS X.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R USAGE OBJECT REFERENCE X.
+       PROCEDURE DIVISION RETURNING R.
+           DISPLAY "B-M"
+           INVOKE X "NEW" RETURNING R.
+       END METHOD M.
+       END OBJECT.
+       END CLASS B.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. C INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS Y.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R USAGE OBJECT REFERENCE Y.
+       PROCEDURE DIVISION RETURNING R.
+           DISPLAY "C-M"
+           INVOKE Y "NEW" RETURNING R.
+       END METHOD M.
+       END OBJECT.
+       END CLASS C.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. A INHERITS B C.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS B
+           CLASS C
+           CLASS Z.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. M OVERRIDE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R USAGE OBJECT REFERENCE Z.
+       PROCEDURE DIVISION RETURNING R.
+           DISPLAY "A-M"
+           INVOKE Z "NEW" RETURNING R.
+       END METHOD M.
+       END OBJECT.
+       END CLASS A.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAIN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS A
+           CLASS Z.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  OA USAGE OBJECT REFERENCE A.
+       01  OZ USAGE OBJECT REFERENCE Z.
+       PROCEDURE DIVISION.
+           INVOKE A "NEW" RETURNING OA
+           INVOKE OA "M" RETURNING OZ
+           INVOKE OZ "SAYX"
+           INVOKE OZ "SAYY"
+           STOP RUN.
+       END PROGRAM MAIN.

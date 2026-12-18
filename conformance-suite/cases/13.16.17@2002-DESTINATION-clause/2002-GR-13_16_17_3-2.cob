@@ -1,0 +1,29 @@
+      *>--- conformance-case
+      *> id: 2002-GR-13_16_17_3-2
+      *> rules: [2002-GR-13.16.17.3-2]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.17.3 GR2 (DESTINATION clause). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DESTGR2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-OUT PIC X(3) VALUE "ZZZ".
+       01 WS-NUM PIC 9(2) VALUE 0.
+       01 WS-IN.
+          05 IN-CODE PIC X(3) DESTINATION IS WS-OUT.
+          05 IN-NUM  PIC 9(2) DESTINATION IS WS-NUM.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MOVE "ABC" TO IN-CODE
+           MOVE 42 TO IN-NUM
+           VALIDATE WS-IN
+           DISPLAY WS-OUT
+           DISPLAY WS-NUM
+           STOP RUN.

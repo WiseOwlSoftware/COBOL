@@ -1,0 +1,64 @@
+      *>--- conformance-case
+      *> id: 2002-GR-9_3_7_1_2-10
+      *> rules: [2002-GR-9.3.7.1.2-10]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:9.3.7.1.2 GR10 (Conformance for object orientation). An
+      *> output test: the program must translate and run at 2002 and
+      *> DISPLAY exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from the confirmation pass's redraft (WRONG
+      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. Ifc.
+       OPTIONS.
+           ENTRY-CONVENTION IS COBOL.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GetVal.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC 9(3).
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD GetVal.
+       END INTERFACE Ifc.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. Cls INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE Ifc.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS Ifc.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GetVal.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC 9(3).
+       PROCEDURE DIVISION RETURNING R.
+           MOVE 42 TO R.
+       END METHOD GetVal.
+       END OBJECT.
+       END CLASS Cls.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MainP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS Cls
+           INTERFACE Ifc.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 OC USAGE OBJECT REFERENCE Cls.
+       01 OI USAGE OBJECT REFERENCE Ifc.
+       01 V PIC 9(3).
+       PROCEDURE DIVISION.
+           INVOKE Cls "NEW" RETURNING OC
+           SET OI TO OC
+           INVOKE OI "GetVal" RETURNING V
+           DISPLAY V
+           STOP RUN.
+       END PROGRAM MainP.

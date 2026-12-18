@@ -1,0 +1,37 @@
+      *>--- conformance-case
+      *> id: 2002-SR-13_16_58_2-3-legal
+      *> rules: [2002-SR-13.16.58.2-3]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.58.2 SR3 (USAGE clause). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USGBIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 GRP USAGE BINARY.
+          05 A PIC 9(4).
+          05 B PIC S9(4).
+       01 C PIC S9(5) COMPUTATIONAL.
+       01 P PIC 9(3) PACKED-DECIMAL.
+       01 D PIC 9(4).
+       01 E PIC -9(4).
+       PROCEDURE DIVISION.
+           MOVE 1234 TO A
+           COMPUTE B = A - 2000
+           COMPUTE C = A + 3
+           COMPUTE P = 125 + 200
+           MOVE A TO D
+           DISPLAY D
+           MOVE B TO E
+           DISPLAY E
+           MOVE C TO D
+           DISPLAY D
+           MOVE P TO D
+           DISPLAY D
+           STOP RUN.

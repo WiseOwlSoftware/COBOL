@@ -1,0 +1,25 @@
+      *>--- conformance-case
+      *> id: 2002-SR-13_16_14_2-13
+      *> rules: [2002-SR-13.16.14.2-13]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.14.2 SR13 (COLUMN clause). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COLPLUS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NAME PIC X(5) VALUE "ALPHA".
+       SCREEN SECTION.
+       01 SCR-REC.
+          05 LINE 1 COLUMN 1 VALUE "NAME:".
+          05 COLUMN PLUS 2 PIC X(5) FROM WS-NAME.
+       PROCEDURE DIVISION.
+           DISPLAY "SCREEN DEFINED"
+           DISPLAY WS-NAME
+           STOP RUN.

@@ -1,0 +1,43 @@
+      *>--- conformance-case
+      *> id: 2002-SR-8_4_2_12_2-3
+      *> rules: [2002-SR-8.4.2.12.2-3]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:8.4.2.12.2 SR3 (Program-address-identifier). An output
+      *> test: the program must translate and run at 2002 and DISPLAY
+      *> exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from the confirmation pass's redraft (WRONG
+      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBP-PROTO AS "SUBP" IS PROTOTYPE.
+       PROCEDURE DIVISION.
+       END PROGRAM SUBP-PROTO.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBP.
+       PROCEDURE DIVISION.
+           DISPLAY "IN SUBP"
+           GOBACK.
+       END PROGRAM SUBP.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM SUBP-PROTO AS "SUBP".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 PP USAGE PROGRAM-POINTER.
+       PROCEDURE DIVISION.
+           SET PP TO NULL
+           SET PP TO ADDRESS OF PROGRAM SUBP-PROTO
+           IF PP NOT = NULL
+               DISPLAY "NOT NULL"
+           ELSE
+               DISPLAY "NULL"
+           END-IF
+           CALL PP
+           DISPLAY "DONE"
+           STOP RUN.
+       END PROGRAM MAINP.

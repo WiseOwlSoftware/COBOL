@@ -1,0 +1,62 @@
+      *>--- conformance-case
+      *> id: 2002-GR-14_8_47_3-37
+      *> rules: [2002-GR-14.8.47.3-37]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:14.8.47.3 GR37 (WRITE statement). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRTINV.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IDX-FILE ASSIGN TO "WRTINV.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS SEQUENTIAL
+               RECORD KEY IS IDX-KEY
+               FILE STATUS IS WS-STAT.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IDX-FILE.
+       01  IDX-REC.
+           05 IDX-KEY  PIC X.
+           05 IDX-DATA PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  WS-STAT PIC XX.
+       01  WS-EOF  PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT IDX-FILE
+           MOVE "2" TO IDX-KEY
+           MOVE "TWO" TO IDX-DATA
+           WRITE IDX-REC
+               INVALID KEY DISPLAY "INVALID 2 " WS-STAT
+               NOT INVALID KEY DISPLAY "OK 2 " WS-STAT
+           END-WRITE
+           MOVE "1" TO IDX-KEY
+           MOVE "ONE" TO IDX-DATA
+           WRITE IDX-REC
+               INVALID KEY DISPLAY "INVALID 1 " WS-STAT
+               NOT INVALID KEY DISPLAY "OK 1 " WS-STAT
+           END-WRITE
+           MOVE "3" TO IDX-KEY
+           MOVE "THREE" TO IDX-DATA
+           WRITE IDX-REC
+               INVALID KEY DISPLAY "INVALID 3 " WS-STAT
+               NOT INVALID KEY DISPLAY "OK 3 " WS-STAT
+           END-WRITE
+           CLOSE IDX-FILE
+           OPEN INPUT IDX-FILE
+           PERFORM UNTIL WS-EOF = "Y"
+               READ IDX-FILE
+                   AT END MOVE "Y" TO WS-EOF
+                   NOT AT END DISPLAY "READ " IDX-KEY
+               END-READ
+           END-PERFORM
+           CLOSE IDX-FILE
+           STOP RUN.

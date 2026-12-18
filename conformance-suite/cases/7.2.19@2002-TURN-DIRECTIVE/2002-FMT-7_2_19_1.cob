@@ -1,0 +1,32 @@
+      *>--- conformance-case
+      *> id: 2002-FMT-7_2_19_1
+      *> rules: [2002-FMT-7.2.19.1]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:7.2.19.1 (TURN directive). An output test: the program
+      *> must translate and run at 2002 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TURNTEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A PIC 9 VALUE 9.
+       01 B PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       >>TURN EC-SIZE EC-BOUND-SUBSCRIPT CHECKING ON WITH LOCATION
+           ADD 1 TO A
+               ON SIZE ERROR DISPLAY "SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "NO ERROR"
+           END-ADD
+           DISPLAY A
+       >>TURN EC-SIZE CHECKING OFF
+           ADD 2 TO B
+               ON SIZE ERROR DISPLAY "SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "NO ERROR"
+           END-ADD
+           DISPLAY B
+           STOP RUN.

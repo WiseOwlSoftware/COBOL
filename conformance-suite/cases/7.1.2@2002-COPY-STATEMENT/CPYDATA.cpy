@@ -1,0 +1,1 @@
+       01  WS-MSG PIC X(9) VALUE "COPIED OK".

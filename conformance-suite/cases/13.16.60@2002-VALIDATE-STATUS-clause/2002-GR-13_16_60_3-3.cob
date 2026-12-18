@@ -1,0 +1,37 @@
+      *>--- conformance-case
+      *> id: 2002-GR-13_16_60_3-3
+      *> rules: [2002-GR-13.16.60.3-3]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.60.3 GR3 (VALIDATE-STATUS clause). An output test:
+      *> the program must translate and run at 2002 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from the confirmation pass's redraft (WRONG original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VSNOERR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 REC.
+          05 F-A PIC 9.
+          05 F-B PIC 9.
+       01 STAT.
+          05 S-A PIC X VALIDATE-STATUS IS "Y" WHEN NO ERROR
+                FOR F-A.
+          05 S-B PIC X VALIDATE-STATUS IS "C" WHEN NO ERROR
+                ON CONTENT FOR F-B.
+          05 S-E PIC X VALIDATE-STATUS IS "E" WHEN ERROR
+                ON FORMAT FOR F-B.
+          05 S-N PIC X VALIDATE-STATUS IS "N" WHEN NO ERROR
+                FOR F-B.
+       PROCEDURE DIVISION.
+           MOVE "5X" TO REC
+           MOVE ALL "-" TO STAT
+           VALIDATE REC
+           DISPLAY "S-A=" S-A
+           DISPLAY "S-B=" S-B
+           DISPLAY "S-E=" S-E
+           DISPLAY "S-N=" S-N
+           STOP RUN.

@@ -1,0 +1,35 @@
+      *>--- conformance-case
+      *> id: 2002-GR-13_14_3-4
+      *> rules: [2002-GR-13.14.3-4]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.14.3 GR4 (Data description entry). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+000100 IDENTIFICATION DIVISION.
+000200 PROGRAM-ID. VALFMT4.
+000300 DATA DIVISION.
+000400 WORKING-STORAGE SECTION.
+000500 01  WS-CODE PIC X VALUE SPACE.
+000600     88  CODE-OK VALID WHEN VALUE "A" THRU "C".
+000700 PROCEDURE DIVISION.
+000800 MAIN-PARA.
+000900     MOVE "B" TO WS-CODE
+001000     IF CODE-OK
+001100         DISPLAY "B IS OK"
+001200     ELSE
+001300         DISPLAY "B IS NOT OK"
+001400     END-IF
+001500     MOVE "Z" TO WS-CODE
+001600     IF CODE-OK
+001700         DISPLAY "Z IS OK"
+001800     ELSE
+001900         DISPLAY "Z IS NOT OK"
+002000     END-IF
+002100     SET CODE-OK TO TRUE
+002200     DISPLAY "SET GIVES " WS-CODE
+002300     STOP RUN.

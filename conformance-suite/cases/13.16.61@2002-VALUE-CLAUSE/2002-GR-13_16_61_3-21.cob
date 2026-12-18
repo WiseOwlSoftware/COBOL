@@ -1,0 +1,40 @@
+      *>--- conformance-case
+      *> id: 2002-GR-13_16_61_3-21
+      *> rules: [2002-GR-13.16.61.3-21]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.61.3 GR21 (VALUE clause). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the confirmation pass's redraft (WRONG original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALCV21.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 IN-REC.
+          05 N PIC 99.
+             88 N-RANGE VALUES 10 THRU 20 ARE VALID.
+       01 IN-ALPHA REDEFINES IN-REC PIC XX.
+       01 ST-REC.
+          05 S-FMT PIC X
+             VALIDATE-STATUS IS "E" WHEN ERROR ON FORMAT FOR N.
+          05 S-CNT PIC X
+             VALIDATE-STATUS IS "E" WHEN ERROR ON CONTENT FOR N.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MOVE "15" TO IN-ALPHA
+           MOVE "--" TO ST-REC
+           VALIDATE IN-REC
+           DISPLAY "15 " S-FMT S-CNT
+           MOVE "05" TO IN-ALPHA
+           MOVE "--" TO ST-REC
+           VALIDATE IN-REC
+           DISPLAY "05 " S-FMT S-CNT
+           MOVE "AB" TO IN-ALPHA
+           MOVE "--" TO ST-REC
+           VALIDATE IN-REC
+           DISPLAY "AB " S-FMT S-CNT
+           STOP RUN.

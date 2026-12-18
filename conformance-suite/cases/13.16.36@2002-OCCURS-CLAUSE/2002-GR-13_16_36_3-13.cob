@@ -1,0 +1,54 @@
+      *>--- conformance-case
+      *> id: 2002-GR-13_16_36_3-13
+      *> rules: [2002-GR-13.16.36.3-13]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.36.3 GR13 (OCCURS clause). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCDEP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT-FILE ASSIGN TO "OCCDEP.OUT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT-FILE REPORT IS RPT.
+       WORKING-STORAGE SECTION.
+       01  WS-N  PIC 9 VALUE 3.
+       01  WS-L1 PIC 999.
+       01  WS-L2 PIC 999.
+       01  WS-L3 PIC 999.
+       01  WS-D  PIC 999.
+       REPORT SECTION.
+       RD  RPT
+           PAGE LIMIT 60 LINES
+           HEADING 1
+           FIRST DETAIL 1
+           LAST DETAIL 58.
+       01  DET TYPE DETAIL.
+           05  LINE PLUS 1 OCCURS 1 TO 5 TIMES DEPENDING ON WS-N.
+               10  COLUMN 1 PIC X(3) VALUE "ROW".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT RPT-FILE
+           INITIATE RPT
+           GENERATE DET
+           MOVE LINE-COUNTER OF RPT TO WS-L1
+           GENERATE DET
+           MOVE LINE-COUNTER OF RPT TO WS-L2
+           MOVE 1 TO WS-N
+           GENERATE DET
+           MOVE LINE-COUNTER OF RPT TO WS-L3
+           TERMINATE RPT
+           CLOSE RPT-FILE
+           SUBTRACT WS-L1 FROM WS-L2 GIVING WS-D
+           DISPLAY WS-D
+           SUBTRACT WS-L2 FROM WS-L3 GIVING WS-D
+           DISPLAY WS-D
+           STOP RUN.
