@@ -77,9 +77,11 @@ Frontend and Compiler can share ONE `ConstructRegistry` + `EditionSeverityPolicy
 the parse-layer metadata copy and the two preprocessor severity copies in one move. `WiseOwl.Cobol.Editions` holds pure data
 + policy, no ANTLR, no Roslyn — it is genuinely leaf.
 
-> Deferred (not now): a separate `WiseOwl.Cobol.BoundTree` assembly. The bound tree stays inside `WiseOwl.Cobol.Compiler` — it is
-> consumed only by the binder and emitter which are both in Compiler; a separate assembly would add a boundary with no
-> second consumer. The second and third back ends (CIL; DESIGN-backend-abstraction §3) are now planned, each in its own assembly, and reach the bound tree through `InternalsVisibleTo` until a public surface is designed (kb/Work PB6832, package W9).
+> Deferred (not now): a separate `WiseOwl.Cobol.BoundTree` assembly. The bound tree stays inside `WiseOwl.Cobol.Compiler`. Its
+> consumers outside the compiler are the lowering (`WiseOwl.Cobol.Lowering`, which turns it into the emit tree) and the three back
+> ends (`WiseOwl.Cobol.Backend.CSharp`, `.Backend.Cil` with its Cecil and SRM writers; DESIGN-backend-abstraction §3), each in its
+> own assembly; the lowering and the back ends that read the tree reach it through `InternalsVisibleTo` until a public surface is
+> designed (kb/Work PB4273, PB6832).
 
 ### 2.2 Namespace policy — complete the rename NOW (do not wait for G8)
 

@@ -116,9 +116,9 @@ Default (no VALUE): alphanumeric→spaces, numeric→0 (unscaled), index→1, po
 > **Backend note (dual backend, SSOT §18 #23).** The backend-NEUTRAL content of a `Place` is its STRUCTURED
 > resolution — the member-path segments, the bound subscript expressions, the ref-mod start/length bound
 > expressions, the REDEFINES tier/backing, and the bound `DataItem`/`PicInfo`. The `Read()`/`Write()` C#-text
-> methods are the RoslynBackend's RENDERING of that structure; the future CilBackend (behind `CodeGenBackend`,
-> three back ends, each its own assembly (DESIGN-backend-abstraction §3)) consumes the same structured `Place` and performs its OWN private lowering — it never
-> sees the C# strings. Keep the structure primary and the string emission in the renderer; never let a bound
+> methods are the RoslynBackend's RENDERING of that structure; the CIL back ends (behind `CodeGenBackend`,
+> three back ends, each its own assembly (DESIGN-backend-abstraction §3)) print the same emit tree, lowered once from the same structured `Place`, as IL — they never
+> see the C# strings. Keep the structure primary and the string emission in the renderer; never let a bound
 > node carry a pre-rendered C# fragment where the structured form is feasible (G4 discipline).
 Concrete kinds:
   • MemberPlace(path)        Read=`path`            Write=`path = rhs;`           (qualified+nested+array indices folded into one access string)
