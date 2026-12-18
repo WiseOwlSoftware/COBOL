@@ -460,6 +460,47 @@ def main() -> int:
                   "an unknown verdict": ({"verdict": "MAYBE", "basis": "b"}, False)}
         check("a confirm answer: CONFIRMED stands alone; WEAK carries its own witness; UNDECIDED asks its question",
               all((A.parse_answer("confirm", it, json.dumps(obj))[0] is not None) == good for obj, good in shapes.values()))
+        # THE REVIEW PASS: a run of its own, its items a list the fleet prepares from the suite; each request shows the
+        # rule, its clause (the cached group), the test and the runs, in the item's edition; a verdict but RIGHT carries
+        # the accepted test that replaces the old one, and IMPLEMENTOR names the words that leave the choice.
+        rule_2002 = next(r for r in inventory_schema.edition(2002).rules() if r["kind"] == "GR")
+        review_item = {"id": rule_2002["id"], "rule": rule_2002, "edition": 2002,
+                       "test": {"id": "t1", "program": "       PROGRAM-ID. P.", "expected": {"outcome": "output",
+                                                                                     "output": ["X"]}},
+                       "clause": [{"citation": rule_2002["citation"], "text": rule_2002["text"]}],
+                       "wiseowl": "PASS", "gnucobol": "FAIL: it did not translate", "lint": [],
+                       "facts": {"reserved": ["ACCEPT", "ZERO"], "functions": ["ABS"]}}
+        review_file = root / "review-items.json"
+        review_file.write_text(json.dumps([review_item, {k: v for k, v in review_item.items() if k != "lint"}]),
+                               encoding="utf-8", newline="\n")
+        reviewed = root / "review-run"
+        code, out = run(["plan", "--pass", "review", "--state", str(reviewed), "--review", str(review_file)], fake)
+        check("a review plan refuses an item that lacks a field", isinstance(code, str) and "lint" in code)
+        review_file.write_text(json.dumps([review_item]), encoding="utf-8", newline="\n")
+        code, out = run(["plan", "--pass", "review", "--state", str(reviewed), "--review", str(review_file)], fake)
+        planned_review = next(iter(A.Pass(reviewed, "review").items().values()))
+        shared_r, group_r, own_r = A.prompt_parts("review", planned_review)
+        check("a review request: the edition's words in the shared text, the clause as its group, the rule, the test "
+              "and both runs as its own",
+              code == 0 and "ISO/IEC 1989:2002 COBOL" in shared_r and "THE 2002 RESERVED WORDS:\nACCEPT ZERO" in shared_r
+              and "{year}" not in shared_r and rule_2002["citation"] in group_r and "PROGRAM-ID. P." in own_r
+              and "GNUCOBOL AT 2002: FAIL: it did not translate" in own_r and "THE 2002 RULE (§2002:" in own_r)
+        output_draft_r = {"program": "A", "expected": {"outcome": "output", "output": ["X"]}, "basis": "b"}
+        review_shapes = {"RIGHT": ({"verdict": "RIGHT", "basis": "b"}, True),
+                         "WRONG without its test": ({"verdict": "WRONG", "basis": "b"}, False),
+                         "WEAK with an accepted test": ({"verdict": "WEAK", "basis": "b", "draft": output_draft_r}, True),
+                         "WRONG with a refused test": ({"verdict": "WRONG", "basis": "b", "draft": {
+                             "program": "A\nB", "expected": {"outcome": "refused", "line": 2, "control": "A\nC"},
+                             "basis": "b"}}, False),
+                         "IMPLEMENTOR without the choice": ({"verdict": "IMPLEMENTOR", "basis": "b",
+                                                             "draft": output_draft_r}, False),
+                         "IMPLEMENTOR with the choice": ({"verdict": "IMPLEMENTOR", "basis": "b", "implementor": "w",
+                                                          "draft": output_draft_r}, True),
+                         "a confirm verdict": ({"verdict": "CONFIRMED", "basis": "b"}, False)}
+        check("a review answer: RIGHT stands alone; WRONG, WEAK and IMPLEMENTOR carry an accepted test; IMPLEMENTOR names "
+              "the choice",
+              all((A.parse_answer("review", planned_review, json.dumps(obj))[0] is not None) == good
+                  for obj, good in review_shapes.values()))
         # AN OBLIGATIONS RUN: its population is an edition's rows by witness kind (obligations.py); each row owing an
         # accepted test is drafted as one, its prompt asks for an accepted test, and an answer of another outcome is refused.
         rules_2002 = [r for r in inventory_schema.edition(2002).rules() if r["kind"] in ("SR", "GR")][:3]
@@ -1134,7 +1175,13 @@ def main() -> int:
                                       "locator": "VI.5.8.3", "text": boxed["text"],
                                       "clause": {"locator": "VI.5.8", "document": "X3.23-1985", "module": "Nucleus",
                                                  "subject": "THE OCCURS CLAUSE", "rules": 1, "sample": [boxed["text"]]},
-                                      "clauses_2023": A.clauses_2023(RULES_2023)}) for p in A.PROMPTS}
+                                      "clauses_2023": A.clauses_2023(RULES_2023)}) for p in A.PROMPTS if p != "review"}
+        # a review item is a placed test with its rule and clause (plan_review), a shape of its own
+        texts["review"] = A.prompt_text("review", {"id": "c1", "rule": boxed, "edition": 1985,
+                                                   "clause": [{"citation": "c", "text": boxed["text"]}],
+                                                   "test": {"program": "P", "expected": {"outcome": "output", "output": []}},
+                                                   "wiseowl": "PASS", "gnucobol": "", "lint": [],
+                                                   "facts": {"reserved": [], "functions": []}})
         check("every pass's preamble defines the box side the catalog marks a level-2 box with",
               all(f"between two {side} marks" in t and "<ins>" not in t for t in texts.values())
               and rule_catalog_1985.box_of(boxed["text"], "SR") == "whole")

@@ -10,8 +10,8 @@ WHY. The lint refuses `DISPLAY N` of a numeric item: the standard leaves the for
 implementor (§3.3; ISO 14.9.11.4 GR 1), so a test that displays one witnesses nothing portable. A numeric-edited item's
 display form is fixed by its PICTURE, so the rewrite is `MOVE N TO N-E` and `DISPLAY N-E` with `N-E PIC Z..Z9`. The
 picture's zero suppression is the ONLY change the output may undergo: leading zeros of a digit run become spaces and
-nothing else differs. Each rewritten program is RUN at 85 and its output compared with the test's own `.out` under
-exactly that rule (`zero_suppressed`); a test that differs is left alone (verdict DIFF), and only a proven one is
+nothing else differs. Each rewritten program is RUN at the editions its test accepts and its output compared with the
+test's own `.out` under exactly that rule (`zero_suppressed`); a test that differs is left alone (verdict DIFF), and only a proven one is
 written (`--apply`), with its `.out` replaced by the new output; the `portable: unverified` mark stays for clear.py,
 which removes it and lets the lint judge the rewritten text.
 
@@ -548,14 +548,15 @@ def zero_suppressed(old: str, new: str) -> bool:
 def expected_outputs(path: Path, text: str) -> dict[Path, str]:
     """Each expected-output file the test's editions read (`<id>.<edition>.out` where it exists, else `<id>.out`, §3.1,
     generate.py `outputs`), with the first edition that reads it: the program is proved at that edition, so a test whose
-    expected output differs by edition has every file proved by its own run. The test is proved at 85 first. Skip when an
-    expected output varies by a named item (`<id>.<item>=<value>.out`), which this tool does not run."""
+    expected output differs by edition has every file proved by its own run. The test is proved at the editions it
+    accepts, its earliest first (a test accepted at 2002 alone is never run at 85, which may refuse its language). Skip
+    when an expected output varies by a named item (`<id>.<item>=<value>.out`), which this tool does not run."""
     accept = re.search(r"^(?:      )?\*> accept: (?:\[(?P<list>[^\]]*)\]|\{from: *(?P<start>[0-9]+)\})", text, re.M)
     if accept and accept["start"]:       # `{from: <edition>}`: that edition and every later one (§3.5)
         named = list(EDITIONS[EDITIONS.index(accept["start"]):])
     else:
         named = [x.strip() for x in (accept["list"].split(",") if accept else [])]
-    editions = ["85"] + [e for e in named if e and e != "85"]
+    editions = sorted({e for e in named if e in EDITIONS}, key=EDITIONS.index) or ["85"]
     for out in path.parent.glob(glob.escape(path.stem) + ".*.out"):
         tail = out.name[len(path.stem) + 1:-len(".out")]
         if tail not in EDITIONS:
