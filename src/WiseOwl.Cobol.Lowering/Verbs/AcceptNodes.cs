@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -17,8 +16,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// of the device's digits under <c>digits</c>), a floating-point one <c>AcceptSource.DeviceFloat</c>. Format 2 (GR6 to GR12) is the clock reading stored into the statement's
 /// conceptual item (<see cref="BoundAccept.Conceptual"/>, an unsigned integer of usage display), the one step ACCEPT owns; GR6's transfer "according to the rules for the MOVE
 /// statement" is the bound MOVE the MOVE emitter writes after it.
-/// <para><b>What it refuses.</b> A receiver whose place <see cref="PlaceTree"/> has no tree (a REDEFINES view's window, a numeric byte view, an occurs-depending group's current
-/// extent) keeps <see cref="AcceptDisplayEmitter"/>'s text, so a refusal is the unconverted path and never another meaning.</para>
+/// <para>Every receiver §2023:14.9.1.3 SR1 admits is built; a place <see cref="PlaceTree"/> states no tree for is a defect it reports by name
+/// (<see cref="PlaceTree.UnbuiltPlaceException"/>).</para>
 /// </summary>
 internal static class AcceptNodes
 {
@@ -26,19 +25,15 @@ internal static class AcceptNodes
     private static readonly PrimitiveType Single = new(Primitive.Single);
     private static readonly PrimitiveType Double = new(Primitive.Double);
 
-    /// <summary>The Format 1 transfer into <paramref name="target"/> as one statement, or false when the receiver is one the tree cannot state.</summary>
+    /// <summary>The Format 1 transfer into <paramref name="target"/> as one statement.</summary>
     /// <param name="form">The <c>--numeric-display</c> form (<see cref="EmitContext.NumericDisplay"/>), read by <see cref="AcceptDisplayEmitter"/> alone.</param>
     /// <param name="comma">The unit's decimal separator mode (DECIMAL-POINT IS COMMA).</param>
-    public static bool TryBuildDevice(EmitContext ctx, Place target, NumericDisplayForm form, bool comma, [NotNullWhen(true)] out EmitStmt? statement)
+    public static EmitStmt BuildDevice(EmitContext ctx, Place target, NumericDisplayForm form, bool comma)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.RequiredTree("ACCEPT FROM a device");
         var b = tree.Builder;
-        var places = tree.Places;
         using var family = b.Family(EmitFamily.Accept);
-        try { statement = Device(b, places, target, form, comma); }
-        catch (PlaceTree.UnbuiltPlaceException) { statement = null; }
-        return statement is not null;
+        return Device(b, tree.Places, target, form, comma);
     }
 
     /// <summary>The clock reading of <paramref name="a"/> stored into its conceptual item (§2023:14.9.1.4 GR7 to GR12), or false when the item is one the tree cannot state.</summary>
@@ -50,28 +45,32 @@ internal static class AcceptNodes
         return Clock(b, tree.Places, a);
     }
 
-    /// <summary>The statement of Format 1, or null for a receiver this class does not state; an unbuilt place throws <see cref="PlaceTree.UnbuiltPlaceException"/>.</summary>
-    private static EmitStmt? Device(EmitBuilder b, PlaceTree places, Place target, NumericDisplayForm form, bool comma)
+    /// <summary>The statement of Format 1 (GR1 to GR5): <c>AcceptSource.Device(n)</c> returns exactly n characters, aligned left, space-padded and the excess ignored, so each receiver
+    /// shape stores it whole.</summary>
+    private static EmitStmt Device(EmitBuilder b, PlaceTree places, Place target, NumericDisplayForm form, bool comma)
     {
         var item = target.Item;
         // A reference-modified receiver: the slice's evaluated length IS the transfer size, and the splice left-justifies and space-fills into the slice (§2023:8.4.3.3.4 GR6),
         // which coincides with GR4's left-aligned store.
         if (target is RefModPlace slice) return places.Write(slice, b.Call(RuntimeRefs.AcceptSource.Device, null, places.SlicePositions(slice)));
-        // The transfer size is the receiver's AT EXECUTION (GR3, GR4; an ANY LENGTH receiver's is its carrier's, §2023:13.18.2.4 GR1b).
-        if (ReceivingStore.CharacterPositions(b, places, target) is not { } size) return null;
+        // The transfer size is the receiver's AT EXECUTION (GR3, GR4; an ANY LENGTH receiver's is its carrier's, §2023:13.18.2.4 GR1b; an occurs-depending group's its current
+        // extent, §2023:13.18.38.4 GR8a).
+        var size = ReceivingStore.CharacterPositions(b, places, target);
         if (item.IsGroup)
         {
-            // A group receives the device characters positionally: an alphanumeric group's character image (§2023:14.9.25.4 GR4), a bit or national group the elementary item of
-            // its as-if PICTURE (§2023:13.18.29.4 GR1b, GR2b), m boolean or m national positions.
+            // A group receives the device characters positionally through the one group value writer: an alphanumeric group's character image (§2023:14.9.25.4 GR4), a bit or
+            // national group the elementary item of its as-if PICTURE (§2023:13.18.29.4 GR1b, GR2b), m boolean or m national positions.
             var device = b.Call(item.GroupUsage is GroupUsage.Bit ? RuntimeRefs.AcceptSource.DeviceBoolean : RuntimeRefs.AcceptSource.Device, null, size);
-            return target is RedefViewPlace || item.IsAsIfElementary ? places.Write(target, device) : places.WriteGroupImage(target, device);
+            return places.WriteGroupValue(target, device, "ACCEPT into group");
         }
         var pic = item.Pic!;
         switch (pic)
         {
             case { Category: PicCategory.Numeric, IsFloat: false }:
             {
-                if (NumericMove.StoreCarrier(target, out _) is not { } carrier || !places.TryProfile(item, out var profile)) return null;
+                var carrier = NumericMove.StoreCarrier(target, out _)
+                    ?? throw new InvalidOperationException($"ACCEPT into '{item.CobolName}': a fixed-point receiver with no numeric store carrier (NumericMove.StoreCarrier)");
+                var profile = places.Profile(item);
                 // The device window is CHARACTERS (digits and a SIGN SEPARATE position), never the item's byte width; every numeric receiver converts (GR1) and is then stored in
                 // its own form, the image of a receiver that holds one.
                 var converted = form is NumericDisplayForm.Decimal
@@ -82,8 +81,7 @@ internal static class AcceptNodes
             case { Category: PicCategory.Numeric } fpic:
             {
                 // GR1 leaves the conversion to the implementor and SR1 does not exclude a float receiver: the device record read as the inverse of the DISPLAY image
-                // (AcceptSource.DeviceFloat), in the receiver's own format; it is no MOVE, so no EC-DATA-OVERFLOW.
-                if (target is not (MemberPlace or DynTablePlace)) return null;
+                // (AcceptSource.DeviceFloat), in the receiver's own format; it is no MOVE, so no EC-DATA-OVERFLOW. A windowed receiver re-encodes its IEEE window bytes.
                 var real = b.Call(RuntimeRefs.AcceptSource.DeviceFloat, null, b.Constant(Bool, fpic.IsSingle));
                 var value = fpic.IsSingle ? b.Convert(real, Single, ConversionKind.NumericNarrowUnchecked) : b.Convert(real, Double, ConversionKind.Identity);
                 return places.WriteCarrier(target, value);

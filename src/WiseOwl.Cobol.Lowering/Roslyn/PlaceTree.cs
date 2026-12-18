@@ -759,10 +759,13 @@ internal sealed partial class PlaceTree
     private EmitExpr CurrentChars(OdoGroupPlace o) => _b.Call(RuntimeRefs.CobolTable.OdoExtentChars, null, ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs),
         _b.Constant(Int, o.MaxOccurs), _b.Constant(Int, o.FixedUnits), _b.Constant(Int, o.ElemUnits), _b.Constant(Int, o.TrailingUnits), _b.Constant(Int, o.PositionsPerCharacter));
 
-    /// <summary>A bit or national occurs-depending group's current extent (§2023:13.18.38.4 GR8) in the positions of its value channel: a bit group's bit positions,
+    /// <summary>⛔ THE CURRENT SIZE OF AN OCCURS-DEPENDING GROUP OPERAND (§2023:13.18.38.4 GR8), an <c>int</c> in the positions of its value channel, the length of the string
+    /// <see cref="SendingGroupValue"/> reads: an alphanumeric group's character positions of its storage image (<see cref="CurrentChars"/>); a bit group's bit positions,
     /// <c>CobolTable.OdoExtentTrimmed</c> (the last occurrence's trailing filler not counted); a national group's national positions, its character extent over the bytes per
-    /// national position (<see cref="RuntimeApi.BytesPerNational"/>, D-N1).</summary>
-    private EmitExpr CurrentPositions(OdoGroupPlace o) => o.Item.GroupUsage is GroupUsage.Bit
+    /// national position (<see cref="RuntimeApi.BytesPerNational"/>, D-N1). A receiver's size at execution (ACCEPT, UNSTRING: <c>ReceivingStore.CharacterPositions</c>) asks it too,
+    /// so the size and the value cannot disagree.</summary>
+    public EmitExpr CurrentPositions(OdoGroupPlace o) => !o.Item.IsAsIfElementary ? CurrentChars(o)
+        : o.Item.GroupUsage is GroupUsage.Bit
         ? _b.Call(RuntimeRefs.CobolTable.OdoExtentTrimmed, null, ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs), _b.Constant(Int, o.MaxOccurs),
             _b.Constant(Int, o.FixedUnits), _b.Constant(Int, o.ElemUnits), _b.Constant(Int, o.TrailingUnits))
         : _b.Binary(BinaryOp.Divide, CurrentChars(o), _b.Constant(Int, RuntimeApi.BytesPerNational));

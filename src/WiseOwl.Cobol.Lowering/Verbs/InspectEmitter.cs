@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
 /// <summary>The INSPECT verb emitter: the statement as emit-tree nodes of the <see cref="EmitFamily.StringHandling"/> family (DESIGN-emit-tree.md section 4), built from
-/// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.22.4 GR4), <see cref="PlaceTree"/> for the store and <c>RuntimeRefs</c> for every runtime call. A phrase body or a store another
-/// emitter still writes as text enters through <see cref="StatementDoor"/> and <see cref="StringHandlingDoors"/>.</summary>
+/// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.22.4 GR4), <see cref="PlaceTree"/> for the store and <c>RuntimeRefs</c> for every runtime call. A phrase body another
+/// emitter still writes as text enters through <see cref="StatementDoor"/>.</summary>
 internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, OperandCharacters chars)
 {
     private static readonly PrimitiveType Text = new(Primitive.String);
@@ -230,7 +230,6 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
     /// incompatible data).</summary>
     private void EmitStore(EmitBuilder b, Place p, EmitExpr image)
     {
-        var w = ctx.Writer;
         // A reference-modified identifier-1 is the elementary alphanumeric unique item of §2023:8.4.3.3.4 GR6 — the
         // replaced image splices into it (a GROUP inner does not fall into the group arm).
         if (p is RefModPlace) { Write(p, image); return; }
@@ -240,7 +239,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         // an occurs-depending group splices back over exactly its current-count part, positions past it unmodified.
         if (p.Item.IsGroup)
         {
-            StringHandlingDoors.WriteGroupValue(w, p, image, "INSPECT REPLACING/CONVERTING into group", AccessDir.Sending);
+            ctx.Writer.Node(Places.WriteGroupValue(p, image, "INSPECT REPLACING/CONVERTING into group", AccessDir.Sending));
             return;
         }
         // ⛔ A NUMERIC ELEMENTARY identifier-1 IS CHARACTER-IMAGE STORED — INSPECT is its character channel
@@ -271,20 +270,16 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
                 // ORIGINAL's sign, not INSPECT's sending read of the operand (§2023:14.6.13.2 GR2 attaches to the
                 // reference of the content, which is the image read above; a second check inside one statement
                 // would report one reference as two).
-                if (ctx.Tree is { } tree && tree.Places.TryRead(p, out var current) && tree.Places.TryProfile(p.Item, out var profile))
-                    Write(p, b.Call(RuntimeRefs.CobolNum.RetainSign, null, image, current, profile));
-                else
-                    StringHandlingDoors.Write(w, p, StringHandlingDoors.RetainSign(b, p, image));
+                Write(p, b.Call(RuntimeRefs.CobolNum.RetainSign, null, image, Places.Read(p), Places.Profile(p.Item)));
                 return;
             }
         }
         Write(p, image);   // character-image stored: alphanumeric, numeric-edited, a numeric item's image
     }
 
-    /// <summary>The store of <paramref name="value"/> into <paramref name="p"/>: the node <see cref="PlaceTree"/> builds, or the text door for a place it has no tree for.</summary>
-    private void Write(Place p, EmitExpr value)
-    {
-        if (ctx.Tree is { } tree && tree.Places.TryWrite(p, value, out var store)) ctx.Writer.Node(store);
-        else StringHandlingDoors.Write(ctx.Writer, p, value);
-    }
+    /// <summary>The store of <paramref name="value"/> into <paramref name="p"/> (<see cref="PlaceTree.Write"/>).</summary>
+    private void Write(Place p, EmitExpr value) => ctx.Writer.Node(Places.Write(p, value));
+
+    /// <summary>The places of the unit's emit tree.</summary>
+    private PlaceTree Places => ctx.RequiredTree("INSPECT").Places;
 }

@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
 /// <summary>The STRING / UNSTRING verb emitter: both statements as emit-tree nodes of the <see cref="EmitFamily.StringHandling"/> family (DESIGN-emit-tree.md section 4), built from
-/// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.43.4 GR3a, §2023:14.9.48.4 GR11), <see cref="PlaceTree"/> for every store and <c>RuntimeRefs</c> for every runtime call. A phrase body, an implicit MOVE or a
-/// numeric store another emitter writes enters through <see cref="StatementDoor"/> and <see cref="StringHandlingDoors"/> until that emitter converts.</summary>
+/// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.43.4 GR3a, §2023:14.9.48.4 GR11), <see cref="PlaceTree"/> for every store and <c>RuntimeRefs</c> for every runtime call. A phrase body or an implicit MOVE
+/// another emitter writes enters through <see cref="StatementDoor"/> until that emitter converts.</summary>
 internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, EcEmitter ec, MoveEmitter move,
     ReceiverBracketEmitter brackets, IStatementSink statements, OperandCharacters chars)
 {
@@ -349,7 +349,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // ANY LENGTH formal's argument length, a reference modifier's evaluated length), asked of the ONE
         // receiving-size reader (not a binder integer, which would be 1 for ANY LENGTH and would leave a
         // reference-modified receiver unimplemented).
-        var size = sizeCanGovern ? StringHandlingDoors.ExaminationSize(b, r.Target) : b.Constant(Int, 0);
+        var size = sizeCanGovern ? ReceivingStore.ExaminationSize(b, Places, r.Target) : b.Constant(Int, 0);
         // D-UNS1 / D-UNS2 (GR18; A.2 item 61): an operand a store of THIS statement can reach is read again
         // before every receiving area after the first, so it is seen as the previous area's INTO, DELIMITER IN
         // and COUNT IN stores left it. The first area needs none: nothing has been stored yet.
@@ -487,7 +487,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// a group holding an OCCURS DEPENDING ON table whose object lies inside the group is a receiving item of its MAXIMUM
     /// length, so the image read here is as long as the one <see cref="WriteImage"/> stores.</summary>
     private EmitExpr ReadReceiverImage(EmitBuilder b, Place p) =>
-        p is OdoGroupPlace ? StringHandlingDoors.ReceivingGroupValue(b, p) : chars.AsString(new BoundFieldOperand(p));
+        p is OdoGroupPlace ? Places.ReceivingGroupValue(p) : chars.AsString(new BoundFieldOperand(p));
 
     /// <summary>Store the character <paramref name="image"/> into the conceptual dynamic-length item <paramref name="p"/> (<c>ReceivingStore.Characters</c>: a dynamic-length
     /// receiver replaces its content, truncating on the right at its maximum size and padding nothing, §2023:8.5.1.10.4).</summary>
@@ -508,14 +508,13 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// display boolean item is a string of '0' / '1' characters).</summary>
     private void WriteImage(EmitBuilder b, Place p, EmitExpr image)
     {
-        var w = ctx.Writer;
         // A reference-modified identifier-3 is the elementary alphanumeric unique item of §2023:8.4.3.3.4 GR6 — the
         // updated image splices into it (over a GROUP inner it must not fall into the group arm).
         if (p is RefModPlace) { Write(p, image); return; }
         // A group identifier-3 (§2023:14.9.43.4 GR3a — the alphanumeric MOVE rules): the ONE group-image store.
         // The ONE group VALUE writer, in the alphabet ReadImage read (SendingGroupValue): a national group — class
         // national, so legal here by SR1 — takes its national positions, never its byte image.
-        if (p.Item.IsGroup) { StringHandlingDoors.WriteGroupValue(w, p, image, "STRING INTO group", AccessDir.Receiving); return; }
+        if (p.Item.IsGroup) { ctx.Writer.Node(Places.WriteGroupValue(p, image, "STRING INTO group", AccessDir.Receiving)); return; }
         // Every other receiver SR1 and SR5 leave legal is a string of character positions — alphanumeric, national,
         // USAGE DISPLAY boolean (a string of '0' / '1' characters, ReceivingStore.StorageArea: "display boolean ...
         // stores the characters as they are") or a numeric item of usage display or national, which holds its
@@ -537,10 +536,9 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         Write(p, p.Item.OperandPic is { Category: PicCategory.Boolean } ? b.Call(RuntimeRefs.CobolBool.FromCharacters, null, image) : image);
     }
 
-    /// <summary>The store of <paramref name="value"/> into <paramref name="p"/>: the node <see cref="PlaceTree"/> builds, or the text door for a place it has no tree for.</summary>
-    private void Write(Place p, EmitExpr value)
-    {
-        if (ctx.Tree is { } tree && tree.Places.TryWrite(p, value, out var store)) ctx.Writer.Node(store);
-        else StringHandlingDoors.Write(ctx.Writer, p, value);
-    }
+    /// <summary>The store of <paramref name="value"/> into <paramref name="p"/> (<see cref="PlaceTree.Write"/>).</summary>
+    private void Write(Place p, EmitExpr value) => ctx.Writer.Node(Places.Write(p, value));
+
+    /// <summary>The places of the unit's emit tree.</summary>
+    private PlaceTree Places => ctx.RequiredTree("STRING and UNSTRING").Places;
 }
