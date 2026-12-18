@@ -149,10 +149,9 @@ public static class EmitFamilies
             [typeof(BoundSetConditions), typeof(BoundSetSwitches), typeof(BoundSetTo), typeof(BoundSetUpDown),
              typeof(BoundSetCapacity), typeof(BoundSetSize), typeof(BoundSetContent), typeof(BoundHoldTableAll)],
             [
-                // every member but the doors (the text stores of the shapes the unconverted place and numeric lanes still render, and the stores PERFORM VARYING and SEARCH ride) and
-                // the pointer statements', which PointersAndAllocation owns
-                .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetEmitter", "EmitSetTo", "WriteNodes", "SetIndexTableRange", "IdentifiedAtStore", "EmitSetUpDown", "EmitSetCapacity",
-                    "EmitSetSize", "EmitSetContent", "EmitSet", "ConditionLiteral", "TakesGroupImage", "Data", "SetSizeCall", "LandingNames"),
+                // every member but the pointer statements', which PointersAndAllocation owns
+                .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetEmitter", "EmitSetTo", "WriteNodes", "SetIndexTableRange", "EmitSetUpDown", "EmitSetCapacity",
+                    "EmitSetSize", "EmitSetContent", "StoreSetTarget", "AugmentSetTarget", "EmitSet", "ConditionLiteral", "TakesGroupImage", "Data"),
                 S("Verbs/SetNodes.cs"),
             ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.PointersAndAllocation, "pointers, ALLOCATE and FREE",
@@ -239,9 +238,6 @@ public static class EmitFamilies
             "EmitGroupMove", "VariableLengthGroupMove"),
         S("Verbs/InitializeDoors.cs"),
         S("Verbs/MessagingDoors.cs"), S("Verbs/FileDoors.cs"),
-        .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText",
-            "LandAmount", "StoreSetTarget", "AugmentSetTargetText", "CsLiteral"),
-        S("Verbs/ControlFlowDoors.cs"),
         S("Verbs/ArithmeticEmitter.Text.cs"),
         S("Verbs/DebugDoors.cs"), S("EcDoors.cs"),
         // the pointer, CALL, CANCEL and activation families' doors (wave D2)

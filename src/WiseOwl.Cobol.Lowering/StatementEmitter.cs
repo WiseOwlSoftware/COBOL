@@ -360,8 +360,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundResume n) => _ecEmit.EmitResume(n);   // RESUME (§2023:14.9.33) — unwinds, unless GR1 makes it a CONTINUE
     public bool Visit(BoundSetLastException n)
     {
-        if (SetNodes.TryClearException(_ctx, out var node)) _ctx.Writer.Node(node);
-        else _ctx.Writer.Line($"{RuntimeApi.Access.ExceptionStateClear}();   // SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 F13)");
+        _ctx.Writer.Node(SetNodes.ClearException(_ctx));
         return false;
     }
 }

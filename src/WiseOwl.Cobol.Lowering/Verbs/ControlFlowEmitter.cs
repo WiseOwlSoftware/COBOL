@@ -428,11 +428,11 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     }
 
     /// <summary>Initialize a PERFORM VARYING (or AFTER) level's target from its FROM operand (GR13).
-    /// <para>An INDEX-NAME target takes the FROM value through THE ONE SET-family amount landing (<see cref="SetEmitter.LandAmount"/>) — §2023:13.18.38.4 GR2 names PERFORM VARYING beside SET and
+    /// <para>An INDEX-NAME target takes the FROM value through THE ONE SET-family amount landing (<see cref="SetNodes.Landed"/>) — §2023:13.18.38.4 GR2 names PERFORM VARYING beside SET and
     /// SEARCH as a statement that "creates a value for the index", and makes a value outside the implementor's index range the EC-RANGE-INDEX case. The former bare <c>(long)(Align(…, 0))</c>
     /// narrowing WRAPPED such a value silently, and §2023:14.9.28.3 SR4a admits an integer data item of up to 31 digits as the FROM operand, so the wrap is reachable from conforming source.
     /// Inside that success leg, when EC-RANGE-PERFORM-VARYING checking is enabled (§2023:14.9.28.4 GR3) and the FROM operand is a data item, the fatal EC is raised for a non-positive value
-    /// (<see cref="ControlFlowDoors.VaryingIndexInit"/>). GR3 governs FROM initialization only, so the BY/augment sites are unaffected; a literal FROM and an index-name FROM are out of GR3 scope.</para>
+    /// (<see cref="RangeCheckedFrom"/>). GR3 governs FROM initialization only, so the BY/augment sites are unaffected; a literal FROM and an index-name FROM are out of GR3 scope.</para>
     /// <para>A NUMERIC induction variable (§2023:14.9.28.3 SR2 — the only other legal VARYING identifier) is a PICTURE store with its own §2023:14.7 size rules and has no index range, so it
     /// keeps the plain store.</para></summary>
     private ImmutableArray<EmitStmt> InitVaryingTarget(PerformVarying v, VaryingLevel lv)
@@ -442,9 +442,20 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         if (lv.Var is not SetIndexTarget)
             output.AddRange(Written(() => brackets.Receive(lv.Var, () => set.StoreSetTarget(lv.Var, from))));   // GR12: identified as it is set
         else
-            output.AddRange(ControlFlowDoors.VaryingIndexInit(ctx, B, set, v, lv, from));
+            output.AddRange(SetNodes.Landed(ctx, num, from, "PERFORM VARYING index-name FROM", (b, places, landed) =>
+                [.. RangeCheckedFrom(b, v, lv, landed), SetNodes.Occurrence(b, places, lv.Var, landed)]));
         return [.. output];
     }
+
+    /// <summary>§2023:14.9.28.4 GR3: when EC-RANGE-PERFORM-VARYING checking is enabled and "an identifier is specified in the associated FROM phrase", a non-positive initial value of an
+    /// index-name induction variable raises the fatal condition, before the index is set. ⛔ THE GUARD ASKS THE RULE'S QUESTION, NOT THE NODE'S C# TYPE: §2023:8.4.3.1.2 prints THREE
+    /// identifier formats (a qualified-and-subscripted data-name, a function-identifier and a reference-modified identifier), and the binder decides the kind once
+    /// (<see cref="VaryingOperandKind"/>), so <c>FROM FUNCTION INTEGER(WS-Z)</c> over a zero takes the checked path like a data-name.</summary>
+    private static ImmutableArray<EmitStmt> RangeCheckedFrom(EmitBuilder b, PerformVarying v, VaryingLevel lv, EmitExpr landed) =>
+        v.CheckIndexRange && lv.FromKind is VaryingOperandKind.Identifier
+            ? [b.Do(b.Call(RuntimeRefs.ExceptionState.PerformVaryingIndexError, null, landed,
+                b.Constant(new PrimitiveType(Primitive.String), "PERFORM VARYING index-name initialized from a non-positive item (ISO 14.9.28.4 GR3)")))]
+            : [];
 
     /// <summary>Augment a PERFORM VARYING (or AFTER) level's induction variable by its BY operand (GR13), the variable identified as it is augmented (GR12) — an object-property variable's
     /// accessors around THIS store.</summary>

@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
@@ -15,17 +14,16 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE SET STATEMENT AS EMIT-TREE NODES (kb/Work PB6874; the plan's P1a-4; DESIGN-emit-tree.md section 4). The second family conversion of the PB6838 pilot, after
 /// <see cref="AlphanumericMove"/>: each format is built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime call, with no hole and no text of its own.
-/// <para><b>What it converts.</b> SET Format 1 and 2 (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name and index-data-item receivers (native, or holding their image), and a Format 1 fixed-point numeric receiver held in its native carrier or its storage image (GR2c, the MOVE's store), with an amount that is an
-/// integer or floating-point literal, an index-name, an index data item, or a fixed-point or floating-point numeric data item, held in its native carrier or stored as its image (<see cref="AmountOf"/>, three lanes); Format 3 (external switches); Format 4 (condition-names TO TRUE or FALSE, the VALUE recipe's node stored into the
-/// conditional variable); Format 13 (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a
-/// dynamic table's capacity) with the same amounts; Formats 11 and 12 (the run unit's locale state);
-/// and the canonical floating-point values of Format 15 (the numeric-content arm of Format 15 is the MOVE the binder built, <c>NumericMove</c>'s). The pointer formats 7, 8, 9, 10 and 17
-/// and the address-identifiers are <see cref="PtrEmitter"/>'s. The amount is evaluated ONCE through the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not
-/// result in an integer", or lies outside the implementor range, is the unsuccessful statement with every receiver unchanged), and every receiver is stored inside the landing's success leg.</para>
-/// <para><b>What it refuses, and keeps as text.</b> An amount that is an arithmetic expression or a function (its value is <c>NumericRenderer</c>'s text, the arithmetic family's
-/// to convert), a floating-point numeric receiver, a receiver with object-property accessors
-/// around its store, a place <see cref="PlaceTree"/> has no tree for (among them a receiver identified again at its store into a local its statement declared as text). A refusal builds nothing and allocates nothing, and the
-/// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: a conditional variable that is a REDEFINES view, an occurs-depending group or a group with no image, and Format 5.</para>
+/// <para><b>What it builds.</b> Every SET format but the pointer formats 7, 8, 9, 10 and 17 and the address-identifiers, which are <see cref="PtrEmitter"/>'s: Format 1 and 2
+/// (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name, index-data-item and fixed-point numeric receivers (GR2a to GR2c), a receiver with object-property accessors
+/// stored inside them; Format 3 (external switches); Format 4 (condition-names TO TRUE or FALSE, the VALUE recipe's node stored into the conditional variable); Format 13
+/// (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a dynamic table's capacity); Formats 11 and 12 (the run unit's locale state); Format 15's canonical floating-point values (its
+/// numeric-content arm is the MOVE the binder built, <c>NumericMove</c>'s); Format 16 (a dynamic-length item's size). The amount of Formats 1, 2 and 14 is evaluated ONCE through
+/// the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not result in an integer", or lies outside the implementor range, is the
+/// unsuccessful statement with every receiver unchanged), and every receiver is stored inside the landing's success leg; PERFORM VARYING's index-name initialization takes the
+/// same landing (<see cref="Landed"/>, §2023:13.18.38.4 GR2). The augment of an index (<see cref="Augment"/>) is the one PERFORM VARYING and SEARCH ride too.</para>
+/// <para>A place <see cref="PlaceTree"/> states no tree for is a defect it reports by name (<see cref="PlaceTree.UnbuiltPlaceException"/>); a receiver no SET general rule
+/// describes (a floating-point item) is refused by name.</para>
 /// </summary>
 internal static class SetNodes
 {
@@ -39,14 +37,11 @@ internal static class SetNodes
     // ── Format 3 ───────────────────────────────────────────────────────────────────────────────
 
     /// <summary><c>SET mnemonic-name… TO {ON | OFF}</c> (§2023:14.9.39 Format 3, GR5): one assignment of the run unit's switch store per (switch, position) pair, in source order.</summary>
-    public static bool TrySwitches(EmitContext ctx, BoundSetSwitches s, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
+    public static ImmutableArray<EmitStmt> Switches(EmitContext ctx, BoundSetSwitches s)
     {
-        statements = default;
-        if (ctx.Tree is not { } tree) return false;
-        var b = tree.Builder;
+        var b = ctx.RequiredTree("SET mnemonic-name").Builder;
         using var family = b.Family(EmitFamily.Set);
-        statements = [.. s.Switches.Select(sw => (EmitStmt)b.Do(b.Call(RuntimeRefs.ExternalSwitches.Set, null, b.Constant(Text, sw.Name), b.Constant(Bool, sw.On))))];
-        return true;
+        return [.. s.Switches.Select(sw => (EmitStmt)b.Do(b.Call(RuntimeRefs.ExternalSwitches.Set, null, b.Constant(Text, sw.Name), b.Constant(Bool, sw.On))))];
     }
 
     // ── Format 4 ───────────────────────────────────────────────────────────────────────────────
@@ -55,182 +50,135 @@ internal static class SetNodes
     /// literal <see cref="SetEmitter.ConditionLiteral"/> chooses (GR6 the first VALUE literal, GR7 the FALSE literal), "placed in the conditional variable according to the rules for
     /// the VALUE clause": the one §2023:13.18.63 VALUE recipe's node (<see cref="DataEmitter.ValueOf"/>), stored into an ordinary group through its image
     /// (<see cref="PlaceTree.WriteGroupImage"/>, §2023:14.9.25.4 GR4) and into any other variable through <see cref="PlaceTree.Write"/> (a bit or national group by its
-    /// value, §2023:13.18.29.4 GR1b and GR2b; a variable stored as its image takes the recipe's image, which its access path types as the string it is, kb/Work PB6890).
-    /// False, and nothing is written, when any variable is a place <see cref="PlaceTree"/> builds no store for (a coded REDEFINES view, an occurs-depending group, a group
-    /// with no image): the statement keeps <see cref="SetEmitter.EmitSet"/>'s text.</summary>
-    public static bool TryConditions(EmitContext ctx, DataEmitter data, BoundSetConditions set, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
+    /// value, §2023:13.18.29.4 GR1b and GR2b; a variable stored as its image takes the recipe's image, which its access path types as the string it is, kb/Work PB6890).</summary>
+    public static ImmutableArray<EmitStmt> Conditions(EmitContext ctx, DataEmitter data, BoundSetConditions set)
     {
-        statements = default;
-        if (ctx.Tree is not { } tree) return false;
-        var b = tree.Builder;
-        using var family = b.Family(EmitFamily.Set);
+        var tree = ctx.RequiredTree("SET condition-name");
+        using var family = tree.Builder.Family(EmitFamily.Set);
         var stores = ImmutableArray.CreateBuilder<EmitStmt>(set.Sets.Count);
         foreach (var (variable, condition, toTrue) in set.Sets)
         {
             var value = data.ValueOf(variable.Item, SetEmitter.ConditionLiteral(condition, toTrue));
-            bool image = SetEmitter.TakesGroupImage(variable.Item);
-            if (!PlaceTree.TryBuild(() => image ? tree.Places.WriteGroupImage(variable, value) : tree.Places.Write(variable, value), out var store)) return false;
-            stores.Add(store);
+            stores.Add(SetEmitter.TakesGroupImage(variable.Item) ? tree.Places.WriteGroupImage(variable, value) : tree.Places.Write(variable, value));
         }
-        statements = stores.ToImmutable();
-        return true;
+        return stores.ToImmutable();
     }
 
     // ── Formats 1 and 2 ────────────────────────────────────────────────────────────────────────
 
     /// <summary>The statements of <c>SET receivers TO value</c> (Format 1) or of <c>SET index-names UP/DOWN BY amount</c> (Format 2; <paramref name="down"/> says which, and
-    /// <paramref name="value"/> is then the amount), or false when any operand is refused. <paramref name="tableRange"/> is the edition's table-range test
-    /// (<c>SetEmitter.SetIndexTableRange</c>, §2002:14.8.35.3 GR2a.1 and GR3b), which Format 1 applies only to an arithmetic-expression sender.</summary>
-    public static bool TryIndexes(EmitContext ctx, ReceiverBracketEmitter brackets, DebugTriggerEmitter debug, IReadOnlyList<BoundSetTarget> targets, BoundExpr value,
-        bool? down, bool tableRange, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
+    /// <paramref name="value"/> is then the amount). <paramref name="tableRange"/> is the edition's table-range test (<c>SetEmitter.SetIndexTableRange</c>, §2002:14.8.35.3 GR2a.1
+    /// and GR3b), which Format 1 applies only to an arithmetic-expression sender. GR2: each receiver is identified as it is changed, so an object-property receiver's accessors go
+    /// around ITS store (<see cref="ReceiverBracketEmitter"/>), and a debugging section that describes it reads the identification its store made (§1985:VI.6.23.4 GR3d: "Any
+    /// subscripting associated with identifier-1 is evaluated immediately before the value of the respective data item is changed").</summary>
+    public static ImmutableArray<EmitStmt> Indexes(EmitContext ctx, NumericRenderer num, ReceiverBracketEmitter brackets, DebugTriggerEmitter debug,
+        IReadOnlyList<BoundSetTarget> targets, BoundExpr value, bool? down, bool tableRange)
     {
-        statements = default;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.RequiredTree("SET index-name");
         var b = tree.Builder;
+        var places = tree.Places;
         using var family = b.Family(EmitFamily.Set);
-        // A Format 1 receiver is identified immediately before its value is changed, into the locals a debugging section of the statement reads (SetEmitter.IdentifiedAtStore);
-        // Format 2's text augments the receiver as written, and so does its node.
-        IReadOnlyList<BoundSetTarget> receivers = down is null
-            ? [.. targets.Select(t => t is SetPlaceTarget sp ? sp with { Place = debug.IdentifiedAtStore(sp.Place) } : t)]
-            : targets;
-        for (int k = 0; k < targets.Count; k++)
-            if (!IsTarget(targets[k], receivers[k], down is null, brackets, tree.Places)) return false;
-        if (AmountOf(ctx, b, tree.Places, value, landed: true) is not { } amount) return false;
         string verb = down is { } d ? $"SET index-name {(d ? "DOWN" : "UP")} BY" : "SET index-name TO";
-        var landing = Land(ctx, b, amount, down is null ? SetAmountRule.IndexTo : SetAmountRule.IndexBy, verb, "set");
+        var landing = Land(ctx, b, LandedAmount(ctx, b, places, num, value), down is null ? SetAmountRule.IndexTo : SetAmountRule.IndexBy, verb, "set");
         var stores = ImmutableArray.CreateBuilder<EmitStmt>();
-        foreach (var t in receivers)
+        foreach (var written in targets)
         {
-            var cell = t is SetIndexTarget ix ? tree.Places.IndexCellPlace(ix.IndexField) : null;
-            long? highest = t is SetIndexTarget { Highest: { } h } && tableRange ? h : null;
-            var current = cell is not null ? (EmitExpr)b.Load(cell) : tree.Places.Read(((SetPlaceTarget)t).Place);
-            var landed = (EmitExpr)b.Load(b.LocalAt(landing.Value));
-            EmitStmt store;
+            long? highest = written is SetIndexTarget { Highest: { } h } && tableRange ? h : null;
+            EmitExpr Landed() => b.Load(b.LocalAt(landing.Value));
             if (down is { } dir)
             {
-                var by = Widen(b, landed);
-                var result = highest is { } top
-                    ? b.Call(RuntimeRefs.SetIndexTableRange.AugmentWithinTable, null, current, by, b.Constant(Bool, dir), b.Constant(Long, top), b.Constant(Text, verb))
-                    : b.Call(RuntimeRefs.CobolIndex.Augment, null, current, by, b.Constant(Bool, dir), b.Constant(Text, verb));
-                store = Store(b, tree.Places, t, cell, result);
+                var by = Widen(b, Landed());
+                if (highest is { } top && written is SetIndexTarget ix)
+                {
+                    // §2002:14.8.35.3 GR3b: a result outside the table is unsuccessful for THAT receiver.
+                    var cell = places.IndexCellPlace(ix.IndexField);
+                    stores.Add(b.Do(b.Store(cell, b.Call(RuntimeRefs.SetIndexTableRange.AugmentWithinTable, null, b.Load(cell), by, b.Constant(Bool, dir), b.Constant(Long, top),
+                        b.Constant(Text, verb)))));
+                }
+                else stores.Add(Augmented(b, places, written, dir, by, verb));
+            }
+            else if (highest is { } limit)
+            {
+                // §2002:14.8.35.3 GR2a.1: a value outside its table is unsuccessful for THAT receiver (an index-name receiver under the edition's table-range rule).
+                stores.Add(b.If(b.Call(RuntimeRefs.SetIndexTableRange.WithinTable, null, Landed(), b.Constant(Long, limit), b.Constant(Text, verb)),
+                    b.Block(Occurrence(b, places, written, Landed()))));
             }
             else
             {
-                store = Store(b, tree.Places, t, cell, landed);
-                // §2002:14.8.35.3 GR2a.1: a value outside its table is unsuccessful for THAT receiver (an index-name receiver under the edition's table-range rule).
-                if (highest is { } limit)
-                    store = b.If(b.Call(RuntimeRefs.SetIndexTableRange.WithinTable, null, landed, b.Constant(Long, limit), b.Constant(Text, verb)), b.Block(store));
+                var receiver = written is SetPlaceTarget sp ? sp with { Place = debug.IdentifiedAtStore(sp.Place) } : written;
+                if (written is SetPlaceTarget { Place: var bracketed } && brackets.HasBrackets(bracketed))
+                    stores.AddRange(StatementNodes.Written(ctx, b, () => brackets.Receive(written, () => ctx.Writer.Node(Occurrence(b, places, receiver, Landed())))));
+                else stores.Add(Occurrence(b, places, receiver, Landed()));
             }
-            stores.Add(store);
         }
-        statements = [.. landing.Declarations, b.If(landing.Succeeded, b.Block(stores.ToImmutable()))];
-        return true;
+        return [.. landing.Declarations, b.If(landing.Succeeded, b.Block(stores.ToImmutable()))];
     }
 
-    /// <summary>⛔ THE AUGMENT OF A SET-STYLE TARGET BY ±<paramref name="amount"/> AS NODES (§2023:14.9.39.4 GR4a; <c>SetEmitter.AugmentSetTarget</c>'s index arms, which PERFORM VARYING and SEARCH
-    /// ride too): an index-name's cell, or a native index data item, becomes <c>CobolIndex.Augment(index, (Int128)amount, down, detail)</c>, the guarded augment that raises EC-RANGE-INDEX
-    /// rather than wrap. False for a receiver whose shape this does not build (a numeric data item's PICTURE store, a windowed index item), which the caller writes.</summary>
-    public static bool TryAugment(EmitContext ctx, BoundSetTarget t, bool down, NumX amount, string detail, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
+    /// <summary>⛔ THE STORE OF AN OCCURRENCE NUMBER INTO A SET-STYLE TARGET (§2023:14.9.39.4 GR2a to GR2c; PERFORM VARYING's index-name initialization, §2023:14.9.28.4 GR13):
+    /// an index-name's cell or an index data item takes the integer <paramref name="value"/> unchanged (GR2a, GR2b: an index IS its occurrence number, through the one carrier
+    /// store, <see cref="PlaceTree.WriteCarrier"/>, which encodes the eight bytes of an index item that holds its image); a fixed-point numeric data item "is set to the
+    /// occurrence number of the table element referenced by index-name-2" (GR2c), the integer stored through its PICTURE as the MOVE's truncating store
+    /// (<see cref="NumericMove.Truncated"/>), its image encoded for an item that holds one. <paramref name="value"/> SHALL have come through the landing
+    /// (<see cref="Land"/>): the integrality and range guards are stated over the value before it reaches the <c>long</c> carrier.</summary>
+    public static EmitStmt Occurrence(EmitBuilder b, PlaceTree places, BoundSetTarget t, EmitExpr value)
     {
-        statements = default;
-        if (ctx.Tree is not { } tree) return false;
+        if (t is SetIndexTarget ix) return b.Do(b.Store(places.IndexCellPlace(ix.IndexField), value));
+        var place = ((SetPlaceTarget)t).Place;
+        return place.Item switch
+        {
+            { IsGroup: false, Pic.Usage: Usage.Index } => places.WriteCarrier(place, value),
+            { IsGroup: false, Pic: { Category: PicCategory.Numeric, IsFloat: false } } =>
+                places.WriteCarrier(place, NumericMove.Truncated(b, new NumValue(value, 0), places.Profile(place.Item))),
+            var item => throw new InvalidOperationException(
+                $"SET: the receiver '{item.CobolName}' is neither an index data item nor a fixed-point numeric item (ISO §2023:14.9.39.4 GR2)"),
+        };
+    }
+
+    /// <summary>⛔ THE AUGMENT OF A SET-STYLE INDEX BY ±<paramref name="amount"/> (§2023:14.9.39.4 GR4a; SET UP/DOWN BY, and PERFORM VARYING's and SEARCH's varied index,
+    /// §2023:14.9.37.4 GR3 b and c): <paramref name="amount"/> aligned to scale 0 and widened to the <c>Int128</c> the guard takes, so a 31-digit BY operand reaches it unwrapped.
+    /// A numeric data item varied by PERFORM is its PICTURE's store, <c>SetEmitter.AugmentSetTarget</c>'s.</summary>
+    public static EmitStmt Augment(EmitContext ctx, BoundSetTarget t, bool down, NumX amount, string detail)
+    {
+        var tree = ctx.RequiredTree("the augment of an index");
         var b = tree.Builder;
-        EmitPlace? cell = null;
-        EmitExpr current;
+        using var family = b.Family(EmitFamily.Set);
+        var aligned = NumericRenderer.AlignNode(amount, 0);
+        var by = NumValue.Widened(b, aligned)
+            ?? throw new InvalidOperationException($"{detail}: an augment amount of type {EmitTypeText.Format(aligned.Type)} has no Int128 widening");
+        return Augmented(b, tree.Places, t, down, by, detail);
+    }
+
+    /// <summary>The guarded augment of one index, <c>CobolIndex.Augment(index, amount, down, detail)</c>, which raises EC-RANGE-INDEX and leaves the index unchanged for a result
+    /// outside the implementor range (§2023:14.9.39.4 GR4a; §2023:13.18.38.4 GR2) where a sum formed in the carrier would wrap: an index-name's cell; a native index data
+    /// item's <c>long</c>; an index data item that holds its image decoded through its profile (<c>CobolNum.ParseImage</c>: an index data item's class and category are INDEX, not
+    /// numeric, §2023:13.18.60.4 GR10, so §2023:14.6.13.2 GR2's sending check is not about it) and the result re-encoded by the carrier store.</summary>
+    private static EmitStmt Augmented(EmitBuilder b, PlaceTree places, BoundSetTarget t, bool down, EmitExpr by, string detail)
+    {
+        EmitExpr Guarded(EmitExpr index) => b.Call(RuntimeRefs.CobolIndex.Augment, null, index, by, b.Constant(Bool, down), b.Constant(Text, detail));
         switch (t)
         {
             case SetIndexTarget ix:
-                cell = tree.Places.IndexCellPlace(ix.IndexField);
-                current = b.Load(cell);
-                break;
-            case SetPlaceTarget { Place: var p } when p.Item is { StoreAsImage: false, Pic.Usage: Usage.Index } && tree.Places.TryRead(p, out var read) && EmitTypeText.Is(read.Type, Primitive.Int64):
-                current = read;
-                break;
+                var cell = places.IndexCellPlace(ix.IndexField);
+                return b.Do(b.Store(cell, Guarded(b.Load(cell))));
+            case SetPlaceTarget { Place: var p } when p.Item is { IsGroup: false, StoreAsImage: false, Pic.Usage: Usage.Index }:
+                return places.WriteCarrier(p, Guarded(places.Read(p)));
+            case SetPlaceTarget { Place: var p } when p.Item is { IsGroup: false, Pic.Usage: Usage.Index }:
+                var decoded = b.Convert(b.Call(RuntimeRefs.CobolNum.ParseImage, null, places.Read(p), places.Profile(p.Item)), Long, ConversionKind.UserDefined, false,
+                    RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64);
+                return places.WriteCarrier(p, Guarded(decoded));
             default:
-                return false;
+                throw new InvalidOperationException($"{detail}: the augment of a {t.GetType().Name} that is no index (a numeric item is its PICTURE's store)");
         }
-        using var family = b.Family(EmitFamily.Set);
-        var aligned = NumericRenderer.AlignNode(amount, 0);
-        // Int128, not long: a 31-digit BY operand must reach the guard unwrapped.
-        var by = aligned.Type switch
-        {
-            PrimitiveType { Kind: Primitive.Int128 } => aligned,
-            PrimitiveType { Kind: Primitive.Int32 } => b.Convert(aligned, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32),
-            PrimitiveType { Kind: Primitive.Int64 } => Widen(b, aligned),
-            _ => null,
-        };
-        if (by is null) return false;
-        var result = b.Call(RuntimeRefs.CobolIndex.Augment, null, current, by, b.Constant(Bool, down), b.Constant(Text, detail));
-        statements = [Store(b, tree.Places, t, cell, result)];
-        return true;
     }
-
-    /// <summary>The store of one receiver: an index-name's cell or an index data item takes the occurrence number unchanged (§2023:14.9.39.4 GR2a, GR2b); a numeric data
-    /// item "is set to the occurrence number of the table element referenced by index-name-2" (GR2c), the integer stored through its PICTURE as the MOVE's truncating
-    /// store (<see cref="NumericMove.Truncated"/>). Either value reaches the receiver through the one carrier store (<see cref="PlaceTree.WriteCarrier"/>), which encodes the
-    /// image of a receiver that holds one.</summary>
-    private static EmitStmt Store(EmitBuilder b, PlaceTree places, BoundSetTarget t, EmitPlace? cell, EmitExpr value)
-    {
-        if (cell is not null) return b.Do(b.Store(cell, value));
-        var place = ((SetPlaceTarget)t).Place;
-        // an index data item takes the occurrence number as it is; a numeric item the Int128 its PICTURE's truncating store returns
-        if (IsImageReceiver(place) || NumericReceiver(place.Item) is not null)
-            value = NumericMove.Truncated(b, new NumValue(value, 0), places.Profile(place.Item));
-        return places.TryWrite(place, places.CarrierForm(place, value), out var store) ? store
-            : throw new InvalidOperationException("a place that built a read has no store (PlaceTree.Write)");
-    }
-
-    /// <summary>A receiver this conversion stores (<paramref name="t"/> as written, <paramref name="receiver"/> as its store identifies it), whose store has no accessors
-    /// around it: an index-name; a native index data item
-    /// (§2023:14.9.39.4 GR2a and GR2b) whose read builds as a <c>long</c>; or, in Format 1 only (<paramref name="format1"/>, Format 2's receiving operand being index-name-3), a
-    /// numeric data item held in its native carrier (GR2c, <see cref="NumericReceiver"/>) or in its storage image (<see cref="IsImageReceiver"/>) whose profile the unit
-    /// can name.</summary>
-    private static bool IsTarget(BoundSetTarget t, BoundSetTarget receiver, bool format1, ReceiverBracketEmitter brackets, PlaceTree places) => receiver switch
-    {
-        SetIndexTarget => true,
-        SetPlaceTarget when t is SetPlaceTarget { Place: var written } && brackets.HasBrackets(written) => false,
-        SetPlaceTarget { Place: var p } when p.Item is { StoreAsImage: false, Pic.Usage: Usage.Index } =>
-            places.TryRead(p, out var read) && EmitTypeText.Is(read.Type, Primitive.Int64),
-        SetPlaceTarget { Place: var p } when IsImageIndexItem(p) =>
-            places.TryProfile(p.Item, out _) && places.TryRead(p, out var image) && EmitTypeText.Is(image.Type, Primitive.String),
-        SetPlaceTarget { Place: var p } when format1 && p is MemberPlace or DynTablePlace && NumericReceiver(p.Item) is not null =>
-            places.TryProfile(p.Item, out _) && places.TryRead(p, out _),
-        SetPlaceTarget { Place: var p } when format1 && IsImageReceiver(p) =>
-            places.TryProfile(p.Item, out _) && places.TryRead(p, out var numericImage) && EmitTypeText.Is(numericImage.Type, Primitive.String),
-        _ => false,
-    };
-
-    /// <summary>A fixed-point numeric data item a SET stores the occurrence number into (§2023:14.9.39.4 GR2c) as its storage image: an elementary item stored as its image
-    /// (<see cref="DataItem.StoreAsImage"/>) or the byte window of a REDEFINES view, the two places of <see cref="PlaceFacts.HoldsNumericImage"/> a SET receiver names; an
-    /// index data item and a floating-point item are not.</summary>
-    private static bool IsImageReceiver(Place p) =>
-        HoldsImage(p) && p.Item is { IsGroup: false, Pic: { Category: PicCategory.Numeric, IsFloat: false, Usage: not Usage.Index } };
-
-    /// <summary>An index data item that holds its storage image (a windowed item, a cell window: <see cref="HoldsImage"/>), whose eight occurrence-number bytes a SET receiver
-    /// stores unchanged (§2023:14.9.39.4 GR2a and GR2b: <c>CobolNum.FormatImage</c> of the occurrence number through the item's profile, <c>SetEmitter.StoreSetTarget</c>'s
-    /// windowed index arm, <c>PlaceRenderer.WriteCarrier</c>) and an amount decodes (<see cref="NumValue.OfImage"/>).</summary>
-    private static bool IsImageIndexItem(Place p) => HoldsImage(p) && p.Item is { IsGroup: false, Pic.Usage: Usage.Index };
-
-    /// <summary>A place of an elementary item whose storage is its image that SET reads and writes as that image: <see cref="NumValue.IsImagePlace"/>'s places
-    /// that <see cref="PlaceFacts.HoldsNumericImage"/> answers for.</summary>
-    private static bool HoldsImage(Place p) => NumValue.IsImagePlace(p) && PlaceFacts.HoldsNumericImage(p);
-
-    /// <summary>The native carrier of a numeric data item a SET stores the occurrence number into (§2023:14.9.39.4 GR2c), <see cref="NumericMove.NativeCarrier"/>'s rule;
-    /// null for an index data item and for every item the MOVE's store refuses.</summary>
-    private static PrimitiveType? NumericReceiver(DataItem item) =>
-        item.Pic is { Usage: Usage.Index } ? null : NumericMove.NativeCarrier(item);
 
     // ── Format 13 ──────────────────────────────────────────────────────────────────────────────
 
     /// <summary><c>SET LAST EXCEPTION TO OFF</c> (§2023:14.9.39 Format 13): the one runtime call that clears the last-exception status.</summary>
-    public static bool TryClearException(EmitContext ctx, [NotNullWhen(true)] out EmitStmt? statement)
+    public static EmitStmt ClearException(EmitContext ctx)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree) return false;
-        var b = tree.Builder;
+        var b = ctx.RequiredTree("SET LAST EXCEPTION TO OFF").Builder;
         using var family = b.Family(EmitFamily.Set);
-        statement = b.Do(b.Call(RuntimeRefs.ExceptionState.Clear, null));
-        return true;
+        return b.Do(b.Call(RuntimeRefs.ExceptionState.Clear, null));
     }
 
     // ── Formats 11 and 12: the locale ──────────────────────────────────────────────────────────
@@ -277,32 +225,33 @@ internal static class SetNodes
 
     /// <summary>One receiver of <c>SET CONTENT OF … TO {FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING}</c> (§2023:14.9.39 Format 15, GR33 to GR35): the receiver's
     /// carrier written bit for bit from the encoding the binder recorded (<see cref="SetContentStore.IeeeBits"/>), through the runtime's one opaque from-bits call (a JIT floating
-    /// constant would quiet a signaling NaN). A receiver stored through an image window keeps the text.</summary>
-    public static bool TryIeeeStore(EmitContext ctx, SetContentStore st, [NotNullWhen(true)] out EmitStmt? statement)
+    /// constant would quiet a signaling NaN). No numeric store path carries an infinity or a NaN, and SR32 has confined the receiver to a standard floating-point usage, so the
+    /// carrier IS the ISO/IEC 60559:2020 interchange format the rules name; a receiver that holds its image takes its IEEE window bytes through the one carrier store
+    /// (<see cref="PlaceTree.WriteCarrier"/>).</summary>
+    public static EmitStmt IeeeStore(EmitContext ctx, SetContentStore st)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree || st.IeeeBits is not { } bits || st.Target.Item.StoreAsImage) return false;
+        var tree = ctx.RequiredTree("SET CONTENT OF");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Set);
+        ulong bits = st.IeeeBits ?? throw new InvalidOperationException("SET CONTENT OF: a numeric-content store is the MOVE the binder built, never an IEEE store");
         var value = st.Target.Item.Pic!.IsSingle
             ? b.Call(RuntimeRefs.CobolFloat.FromBinary32Bits, null, b.Constant(new PrimitiveType(Primitive.UInt32), (uint)bits))
             : b.Call(RuntimeRefs.CobolFloat.FromBinary64Bits, null, b.Constant(new PrimitiveType(Primitive.UInt64), bits));
-        return tree.Places.TryWrite(st.Target, value, out statement);
+        return tree.Places.WriteCarrier(st.Target, value);
     }
 
     // ── Format 14 ──────────────────────────────────────────────────────────────────────────────
 
-    /// <summary><c>SET capacity-register {TO | UP BY | DOWN BY} amount</c> (§2023:14.9.39 Format 14, GR29): the amount landed once (it must be a nonnegative integer), then the
-    /// owning dynamic table's capacity set, raised or lowered through the runtime.</summary>
-    public static bool TryCapacity(EmitContext ctx, BoundSetCapacity s, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
+    /// <summary><c>SET capacity-register {TO | UP BY | DOWN BY} amount</c> (§2023:14.9.39 Format 14, GR29): the amount landed once (it must be a nonnegative integer; GR30's minimum
+    /// clamp cannot stand in for the test, which rejects the operand before any new capacity is formed), then the owning dynamic table's capacity set, raised or lowered through the
+    /// runtime, which seeds new occurrences (§2023:8.5.1.9.5) and raises EC-FLOW-SEARCH when a SEARCH of the table is active (GR31).</summary>
+    public static ImmutableArray<EmitStmt> Capacity(EmitContext ctx, NumericRenderer num, BoundSetCapacity s)
     {
-        statements = default;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.RequiredTree("SET capacity-register");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Set);
-        if (AmountOf(ctx, b, tree.Places, s.Amount, landed: true) is not { } amount) return false;
-        if (!PlaceTree.TryBuild(() => tree.Places.PathValue(s.Table, AccessDir.Sending), out var receiver)) return false;
-        var landing = Land(ctx, b, amount, SetAmountRule.Capacity, $"SET capacity-register {SetCapacityKinds.Text(s.Kind)}", "cap");
+        var landing = Land(ctx, b, LandedAmount(ctx, b, tree.Places, num, s.Amount), SetAmountRule.Capacity, $"SET capacity-register {SetCapacityKinds.Text(s.Kind)}", "cap");
+        var receiver = tree.Places.PathValue(s.Table, AccessDir.Sending);
         var method = s.Kind switch
         {
             SetCapacityKind.To => RuntimeRefs.CobolDynTable_1.SetCapacity,
@@ -313,24 +262,23 @@ internal static class SetNodes
         EmitExpr landed = b.Load(b.LocalAt(landing.Value));
         if (s.Kind == SetCapacityKind.To) landed = Widen(b, landed);
         var call = b.Do(b.Call(PlaceTree.Instance(method, (GenericInstance)receiver.Type), receiver, landed));
-        statements = [.. landing.Declarations, b.If(landing.Succeeded, b.Block(call))];
-        return true;
+        return [.. landing.Declarations, b.If(landing.Succeeded, b.Block(call))];
     }
 
     // ── Format 16 ──────────────────────────────────────────────────────────────────────────────
 
     /// <summary><c>SET SIZE OF data-name TO amount</c> (§2023:14.9.39 Format 16): the dynamic-length item takes <c>CobolDynString.SetSize</c> of its current content and the amount
     /// evaluated once on its own lane, the runtime holding GR37 to GR39 (the sign and toward-zero truncation of the exact value, the clamp to the LIMIT, the space fill of grown
-    /// positions): an exact amount as its scaled <c>Int128</c> (an unsigned 16-byte item's <c>UInt128</c> through that overload) and scale, a floating-point item's binary64
-    /// value and a floating-point literal's decimal value on their own overloads, never lifted; <see cref="SetEmitter.SetSizeCall"/>'s arms, as nodes. The amount is
-    /// <see cref="AmountOf"/>'s; an arithmetic expression and a place with no tree (a dynamic-length LINKAGE item, whose read is the runtime's agreement) keep the text.</summary>
-    public static bool TrySize(EmitContext ctx, BoundSetSize s, [NotNullWhen(true)] out EmitStmt? statement)
+    /// positions, and the nonfatal EC-STORAGE-NOT-AVAIL of the clamp): an exact amount as its scaled <c>Int128</c> (an unsigned 16-byte value's <c>UInt128</c> through that
+    /// overload) and scale, a binary64 value and a standard decimal value on their own overloads, never lifted or narrowed (a fraction in (−1, 0) still raises, and
+    /// 2.99999999999999999 truncates to 2 where a binary64 image is 3.0).</summary>
+    public static EmitStmt Size(EmitContext ctx, NumericRenderer num, BoundSetSize s)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.RequiredTree("SET SIZE OF");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Set);
-        if (AmountOf(ctx, b, tree.Places, s.Amount, landed: false) is not { } amount || !tree.Places.TryRead(s.Target, out var current)) return false;
+        var amount = AmountOf(ctx, b, tree.Places, s.Amount, landed: false) ?? Rendered(b, num.Render(s.Amount, ReceiverContext.None));
+        var current = tree.Places.Read(s.Target);
         var limit = b.Constant(Int, s.MaxSize);
         var resized = amount.Lane switch
         {
@@ -339,7 +287,7 @@ internal static class SetNodes
             _ => b.Call(NumValue.IsUnsignedWide(amount.Value) ? RuntimeRefs.CobolDynString.SetSize_String_UInt128_Int32_Int32 : RuntimeRefs.CobolDynString.SetSize_String_Int128_Int32_Int32,
                 null, current, amount.Value, b.Constant(Int, amount.Scale), limit),
         };
-        return tree.Places.TryWrite(s.Target, resized, out statement);
+        return tree.Places.Write(s.Target, resized);
     }
 
     // ── the landing ────────────────────────────────────────────────────────────────────────────
@@ -347,13 +295,29 @@ internal static class SetNodes
     /// <summary>The landing of one amount: its two declared locals, the call that says whether it succeeded, and the integral occurrence number it leaves.</summary>
     private readonly record struct Landing(ImmutableArray<EmitStmt> Declarations, EmitExpr Succeeded, Local Value);
 
-    /// <summary>⛔ THE LANDING OF A SET AMOUNT (<c>SetEmitter.LandAmount</c>, one arm per lane): <c>Int128 __amtN = amount; … CobolIndex.TryAmount(__amtN, scale, rule, detail,
+    /// <summary>⛔ PERFORM VARYING'S INDEX-NAME INITIALIZATION THROUGH THE SET LANDING (§2023:14.9.28.4 GR13 a; §2023:13.18.38.4 GR2 names PERFORM VARYING beside SET and SEARCH as a
+    /// statement that creates a value for an index, and makes a value outside the implementor range the EC-RANGE-INDEX case): the FROM value <paramref name="from"/> landed once,
+    /// and the statements <paramref name="body"/> builds over the landed occurrence number inside the landing's success leg.</summary>
+    public static ImmutableArray<EmitStmt> Landed(EmitContext ctx, NumericRenderer num, NumX from, string detail, Func<EmitBuilder, PlaceTree, EmitExpr, ImmutableArray<EmitStmt>> body)
+    {
+        var tree = ctx.RequiredTree(detail);
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.Set);
+        var landing = Land(ctx, b, Rendered(b, num.LandedAmount(from)), SetAmountRule.IndexTo, detail, "pv");
+        return [.. landing.Declarations, b.If(landing.Succeeded, b.Block(body(b, tree.Places, b.Load(b.LocalAt(landing.Value)))))];
+    }
+
+    /// <summary>The names of the two locals one landing declares, from the statement's number <paramref name="id"/> (<see cref="NameAllocator.NextSet"/>): the raw amount and the
+    /// landed occurrence number.</summary>
+    private static (string Raw, string Value) LandingNames(int id, string prefix) => ($"__amt{id}", $"__{prefix}{id}");
+
+    /// <summary>⛔ THE LANDING OF A SET AMOUNT, one arm per lane: <c>Int128 __amtN = amount; … CobolIndex.TryAmount(__amtN, scale, rule, detail,
     /// out __setN)</c> for an exact scaled amount, <c>TryAmountReal</c> over a binary64 one and <c>TryAmountDec</c> over a standard decimal one, so the integrality and range
-    /// tests of §2023:14.9.39.4 GR2a.1, GR3 and GR29 run on the value in its own domain. The names are the ones the text gives them, taken from the same counter, so a
-    /// converted statement and a text one number their temporaries alike.</summary>
+    /// tests of §2023:14.9.39.4 GR2a.1, GR3 and GR29 run on the value in its own domain (a binary64 amount keeps its <c>double</c>, so the integrality test runs on it rather than
+    /// on a truncation that would bypass the raise; a magnitude past the 64-bit index carrier is a value the runtime sees rather than a wrap).</summary>
     private static Landing Land(EmitContext ctx, EmitBuilder b, Amount amount, SetAmountRule rule, string detail, string prefix)
     {
-        var (rawName, valueName) = SetEmitter.LandingNames(ctx.Names.NextSet(), prefix);
+        var (rawName, valueName) = LandingNames(ctx.Names.NextSet(), prefix);
         var raw = b.NewLocal(rawName, amount.LocalType);
         var value = b.NewLocal(valueName, Long);
         var rawValue = b.Load(b.LocalAt(raw));
@@ -387,8 +351,8 @@ internal static class SetNodes
     /// stored as its image; or a floating-point numeric data item, its binary64 read (<see cref="NumericMove.FloatRead"/>, or <see cref="NumValue.RealOfImage"/> for one
     /// stored as its image). <paramref name="landed"/> is <c>NumericRenderer.LandedAmount</c>'s question: an amount the landing or a pointer takes is lifted into the
     /// standard decimal item under the decimal engine (<c>NumericRenderer.DecOperand</c>: a data item's exact binary value rounded once by the engine's mode, a function's
-    /// approximation by its shortest round-trip decimal), where SET SIZE takes the binary64 value as it is. An arithmetic expression is refused: its value is
-    /// <c>NumericRenderer</c>'s expression text, which has no tree until the arithmetic family's expressions convert.</summary>
+    /// approximation by its shortest round-trip decimal), where SET SIZE takes the binary64 value as it is. Any other amount (an arithmetic expression, a function) is
+    /// <see cref="Rendered"/>'s.</summary>
     private static Amount? AmountOf(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundExpr e, bool landed) => e switch
     {
         BoundNumLiteral { Text: var t } => NumericMove.Literal(b, t) is { } fixedPoint
@@ -397,6 +361,25 @@ internal static class SetNodes
         BoundIndexRef ix => new Amount(Widen(b, b.Load(places.IndexCellPlace(ix.IndexField))), 0, AmountLane.Scaled),
         BoundNumRef { Place: var p } => IndexItem(b, places, p) ?? NumericItem(b, places, p) ?? FloatItem(ctx, b, places, p, landed),
         _ => null,
+    };
+
+    /// <summary>The amount of a landing (<paramref name="value"/>, Formats 1, 2 and 14): <see cref="AmountOf"/>'s, else the renderer's value on the carrier the integrality and
+    /// range rules need (<see cref="NumericRenderer.LandedAmount"/>).</summary>
+    private static Amount LandedAmount(EmitContext ctx, EmitBuilder b, PlaceTree places, NumericRenderer num, BoundExpr value) =>
+        AmountOf(ctx, b, places, value, landed: true) ?? Rendered(b, num.LandedAmount(num.Render(value, ReceiverContext.None)));
+
+    /// <summary>A rendered amount on its lane, total over the carriers a value can have (<see cref="NumX.Carrier"/>; an exact intermediate is settled by the renderer before it
+    /// leaves): a binary64 value and a standard decimal value as they are, an unsigned 16-byte value's <c>UInt128</c> at its scale, and every other scaled value widened to the
+    /// <c>Int128</c> the landing and SET SIZE take.</summary>
+    private static Amount Rendered(EmitBuilder b, NumX x) => x.Carrier switch
+    {
+        NumXCarrier.Binary64 => new Amount(x.Node, 0, AmountLane.Binary64),
+        NumXCarrier.Sdidi => new Amount(x.Node, 0, AmountLane.Decimal),
+        NumXCarrier.UnsignedWide => new Amount(NumValue.IsUnsignedWide(x.Node) ? x.Node
+            : throw new InvalidOperationException($"an unsigned-wide amount of type {EmitTypeText.Format(x.Node.Type)}"), x.Scale, AmountLane.Scaled),
+        NumXCarrier.Scaled => new Amount(NumValue.Widened(b, x.Node)
+            ?? throw new InvalidOperationException($"a scaled amount of type {EmitTypeText.Format(x.Node.Type)} has no Int128 widening"), x.Scale, AmountLane.Scaled),
+        var carrier => throw new InvalidOperationException($"a SET amount on the carrier {carrier}"),
     };
 
     /// <summary>An index data item's occurrence number: its <c>long</c> read widened, or, for an item stored as its image, its eight bytes decoded through its own profile
@@ -409,7 +392,7 @@ internal static class SetNodes
         return places.TryRead(p, out var read) && EmitTypeText.Is(read.Type, Primitive.Int64) ? new Amount(Widen(b, read), 0, AmountLane.Scaled) : null;
     }
 
-    /// <summary>A fixed-point numeric data item's value at its picture's scale (<c>NumericRenderer.FieldNumCore</c>'s native arm, which <c>SetEmitter.LandAmount</c> lands
+    /// <summary>A fixed-point numeric data item's value at its picture's scale (<c>NumericRenderer.FieldNumCore</c>'s native arm, which the landing takes
     /// unchanged): its <c>long</c> or <c>ulong</c> carrier widened to <c>Int128</c> through <c>Int128</c>'s implicit operator, an <c>Int128</c> carrier as it is, and an
     /// unsigned 16-byte binary item's <c>UInt128</c> as it is, which each consumer takes on its own lane (<see cref="Exact"/> for the landing and the pointer, the
     /// <c>UInt128</c> overload for SIZE). An item stored as its image is its decoded value on the same two lanes (<see cref="NumValue.OfImage"/>, an ordinary sending

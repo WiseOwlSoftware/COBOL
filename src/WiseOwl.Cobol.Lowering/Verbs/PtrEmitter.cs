@@ -189,7 +189,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <summary><c>SET pointer… {UP|DOWN} BY n</c> (§2023:14.9.39 Format 10): the amount evaluates ONCE, then each pointer moves by n character positions (GR20). Every rule over the
     /// statement lives in the runtime's <c>CobolPtr</c>: GR18's NULL trap, GR19's integrality test on the AMOUNT (EC-SIZE-ADDRESS) and GR20's range test on the RESULTING ADDRESS
     /// (EC-RANGE-PTR).
-    /// <para>⛔ THREE lanes, the shape of <see cref="SetEmitter.LandAmount"/>'s by construction: a NATIVE-FLOAT amount keeps its <c>double</c> so the integrality test runs on the double
+    /// <para>⛔ THREE lanes, the shape of the SET landing's (<see cref="SetNodes"/>) by construction: a NATIVE-FLOAT amount keeps its <c>double</c> so the integrality test runs on the double
     /// (<c>UpByAmountReal</c>), an SDIDI amount keeps its <c>CobolDec</c> so the test runs on its own exponent (<c>UpByAmountDec</c>), and every other amount arrives as its EXACT scaled
     /// <c>Int128</c> with its scale (<c>UpByAmount</c>). A fourth lane narrowing to <c>long</c> would WRAP the magnitude GR20 rejects: <c>SET P UP BY 18446744073709551618</c> would
     /// displace by 2. DOWN is a flag, never a negated amount, which at the carrier's boundary would be the overflow the guard exists to catch. The amount
