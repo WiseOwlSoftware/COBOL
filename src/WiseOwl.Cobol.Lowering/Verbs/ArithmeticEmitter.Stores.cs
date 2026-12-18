@@ -113,7 +113,7 @@ internal sealed partial class ArithmeticEmitter
             // ROUNDED MODE PROHIBITED and an inexact transfer is a size error that leaves the receiver UNCHANGED
             // (§2023:14.7.4.3 GR7 — the ROUNDED phrase's rule, not §2023:14.7.5's): TryStore answers false for a scaled value,
             // and a float or SDIDI value's landing raises it inside the statement's catch.
-            return CheckedLanding(scope, NewLocal($"__sv{ctx.Names.NextStoreTmp()}", Wide),
+            return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Wide),
                 landed => value.Dec ? B.Call(RuntimeRefs.CobolNum.TryStore_CobolDec_RefNumProfile_CobolRounding_RefInt128, null, value.Node, profile, Mode(mode), landed)
                     : value.Real ? B.Call(RuntimeRefs.CobolNum.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
                         K.FloatToScaled(value.Node, value.Approximate, recvScale, mode, true), Int(recvScale), profile, Mode(mode), landed)
@@ -151,7 +151,7 @@ internal sealed partial class ArithmeticEmitter
             WriteCarrier(target, B.Convert(landed, carrier, carrier.Kind == Primitive.Double ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked));
         var (entry, tryEntry, leading) = FloatResultantEntry(value);
         if (_scope is { LandingFlag: not null } scope)
-            return CheckedLanding(scope, NewLocal($"__sv{ctx.Names.NextStoreTmp()}", new PrimitiveType(Primitive.Double)),
+            return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), new PrimitiveType(Primitive.Double)),
                 landed => B.Call(tryEntry, null, [.. leading, Mode(mode), Flag(floatPic.IsSingle), landed]), Store);
         return [Store(B.Call(entry, null, [.. leading, Mode(mode), Flag(floatPic.IsSingle)]))];
     }
@@ -177,7 +177,7 @@ internal sealed partial class ArithmeticEmitter
     private ImmutableArray<EmitStmt> FloatEditedStore(Place target, PicInfo pic, NumX value, CobolRounding mode)
     {
         if (_scope is { LandingFlag: not null } scope)
-            return CheckedLanding(scope, NewLocal($"__sv{ctx.Names.NextStoreTmp()}", Text),
+            return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text),
                 landed => NumericMove.TryEditedFloat(B, value, target.Item, mode, landed), image => WritePlace(target, image));
         return [WritePlace(target, NumericMove.EditedFloat(B, value, target.Item, mode))];
     }
@@ -192,7 +192,7 @@ internal sealed partial class ArithmeticEmitter
         if (_scope is { LandingFlag: not null } scope)
         {
             var landed = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: true), scale);
-            return CheckedLanding(scope, NewLocal($"__sv{ctx.Names.NextStoreTmp()}", Text), image => NumericMove.TryEdited(B, landed, item, image), shown => WritePlace(target, shown));
+            return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text), image => NumericMove.TryEdited(B, landed, item, image), shown => WritePlace(target, shown));
         }
         return [WritePlace(target, NumericMove.Edited(B, new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: false), scale), item))];
     }

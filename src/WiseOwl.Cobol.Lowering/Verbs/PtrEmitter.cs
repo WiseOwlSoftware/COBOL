@@ -123,7 +123,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     // ── SET Formats 7, 8, 9 and 17: a handle copied ─────────────────────────────────────────────
 
     /// <summary>The kind of handle a pointer-format SET copies: it decides the family whose scope the nodes stand in, the runtime's NULL constant and the stem of the local a
-    /// several-receiver statement evaluates the sender into (<c>EmitContext.SendOnceName</c>'s).</summary>
+    /// several-receiver statement evaluates the sender into (<see cref="NameStems.SetPointerOnce"/> and its siblings).</summary>
     internal enum HandleKind { DataPointer, ProgramPointer, FunctionPointer, MessageTag }
 
     /// <summary>One receiver of a handle copy: an identifier (<paramref name="Item"/>), or for a data pointer the BASED item whose implicit data-address pointer <c>ADDRESS OF
@@ -160,8 +160,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         if (sender is not null && kind != HandleKind.MessageTag && receivers.Count > 1)
         {
-            string stem = kind switch { HandleKind.DataPointer => SetEmitter.PointerStem, HandleKind.ProgramPointer => SetEmitter.ProgramPointerStem, _ => SetEmitter.FunctionPointerStem };
-            var once = b.NewLocal(ctx.SendOnceName(stem), value.Type);
+            var stem = kind switch { HandleKind.DataPointer => NameStems.SetPointerOnce, HandleKind.ProgramPointer => NameStems.SetProgramPointerOnce, _ => NameStems.SetFunctionPointerOnce };
+            var once = b.NewLocal(ctx.Names.Next(stem), value.Type);
             body.Add(b.LocalDecl(once, value));
             foreach (var r in receivers) body.Add(Store(r, b.Load(b.LocalAt(once))));
             return body.ToImmutable();
@@ -200,7 +200,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         NumX x = num.LandedAmount(num.Render(s.Amount, ReceiverContext.None));
         var amount = x.Dec || x.Real ? x.Node
             : NumValue.Widened(b, x.Node) ?? throw new InvalidOperationException($"internal: a SET pointer amount of the carrier {EmitTypeText.Format(x.Node.Type)} has no Int128 widening");
-        var by = b.NewLocal(SetEmitter.PointerAmountName(ctx.Names.NextPtr()), amount.Type);
+        var by = b.NewLocal(ctx.Names.Next(NameStems.PointerAmount), amount.Type);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         body.Add(b.LocalDecl(by, amount));
         foreach (var t in s.Targets)
@@ -235,7 +235,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         using var family = b.Family(EmitFamily.PointersAndAllocation);
         var fill = b.Constant(Char, s.Initialized ? '\0' : _background.AllocateFill());
-        var notAvail = b.NewLocal($"__notAvail{ctx.Names.NextPtr()}", Bool);
+        var notAvail = b.NewLocal(ctx.Names.Next(NameStems.NotAvailable), Bool);
         body.Add(b.LocalDecl(notAvail));
         EmitExpr Out() => b.AddressOf(b.LocalAt(notAvail), EmitRefKind.Out);
         if (s.Based is { } based)
@@ -296,7 +296,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var op in s.Operands)
         {
-            var notAlloc = b.NewLocal($"__notAlloc{ctx.Names.NextPtr()}", Bool);
+            var notAlloc = b.NewLocal(ctx.Names.Next(NameStems.NotAllocated), Bool);
             body.Add(b.LocalDecl(notAlloc));
             var freed = b.Call(RuntimeRefs.CobolPtr.Free, null, tree.Places.Read(op), b.AddressOf(b.LocalAt(notAlloc), EmitRefKind.Out));
             body.Add(tree.Places.Write(op, freed));
@@ -320,10 +320,10 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var b = tree.Builder;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         using var family = b.Family(EmitFamily.PointersAndAllocation);
-        int id = ctx.Names.NextPtr();
-        var name = b.NewLocal($"__ppNm{id}", Text);
-        var notFound = b.NewLocal($"__ppNf{id}", Bool);
-        var located = b.NewLocal($"__ppE{id}", RuntimeRefs.Types.ProgramPointer);
+        int id = ctx.Names.Ordinal(NameSequence.Pointer);
+        var name = b.NewLocal(NameStems.ProgramPointerName.At(id), Text);
+        var notFound = b.NewLocal(NameStems.ProgramPointerNotFound.At(id), Bool);
+        var located = b.NewLocal(NameStems.ProgramPointerEntry.At(id), RuntimeRefs.Types.ProgramPointer);
         body.Add(b.LocalDecl(name, UnitName(s.NameLiteral, s.NamePlace)));
         body.Add(b.LocalDecl(notFound));
         body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.EntryOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
@@ -353,10 +353,10 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var b = tree.Builder;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         using var family = b.Family(EmitFamily.PointersAndAllocation);
-        int id = ctx.Names.NextPtr();
-        var name = b.NewLocal($"__fpNm{id}", Text);
-        var notFound = b.NewLocal($"__fpNf{id}", Bool);
-        var located = b.NewLocal($"__fpA{id}", RuntimeRefs.Types.FunctionPointer);
+        int id = ctx.Names.Ordinal(NameSequence.Pointer);
+        var name = b.NewLocal(NameStems.FunctionPointerName.At(id), Text);
+        var notFound = b.NewLocal(NameStems.FunctionPointerNotFound.At(id), Bool);
+        var located = b.NewLocal(NameStems.FunctionPointerAddress.At(id), RuntimeRefs.Types.FunctionPointer);
         body.Add(b.LocalDecl(name, UnitName(s.NameLiteral, s.NamePlace)));
         body.Add(b.LocalDecl(notFound));
         body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.FunctionAddressOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
@@ -364,7 +364,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         ImmutableArray<EmitStmt> Stores() => [.. s.Targets.Select(t => tree.Places.Write(t, b.Load(b.LocalAt(located))))];
         if (s.ExpectedFormals >= 0)
         {
-            var bad = b.NewLocal($"__fpBad{id}", Bool);
+            var bad = b.NewLocal(NameStems.FunctionPointerBad.At(id), Bool);
             var matches = b.Call(RuntimeRefs.ProgramRegistry.FunctionSignatureMatches, null, b.Load(b.LocalAt(located)), b.Constant(Int, s.ExpectedFormals));
             body.Add(b.Commented(b.LocalDecl(bad, b.Unary(UnaryOp.Not, matches)), "§2023:14.9.39.4 GR14 / §2023:13.18.60.4 GR26"));
             var stores = b.Block(Stores());

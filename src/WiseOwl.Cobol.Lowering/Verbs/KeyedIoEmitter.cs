@@ -233,9 +233,9 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = rd.File;
         var key = FileOperands.Key(ctx, b, file);
-        int id = ctx.Names.NextKeyedSeq();
-        var st = b.NewLocal($"__kst{id}", Str);
-        var img = b.NewLocal($"__kim{id}", Str);
+        int id = ctx.Names.Ordinal(NameSequence.Keyed);
+        var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
+        var img = b.NewLocal(NameStems.KeyedImage.At(id), Str);
         // The RECORD AREA is the LARGEST record description (PlaceTable.RecordArea, §2023:13.18.33.4
         // GR3 — multi-01 FDs share one area; a READ makes the record available in the WHOLE area, so a shorter Records[0] must not
         // truncate the splice — RL106A's 56/102-char pair left a stale tail).
@@ -395,8 +395,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             }
             body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
         }
-        int id = ctx.Names.NextKeyedSeq();
-        var st = b.NewLocal($"__kst{id}", Str);
+        int id = ctx.Names.Ordinal(NameSequence.Keyed);
+        var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
         var wimg = seqIo.Released.SentRecordImage(file, wr.Record);   // THE ONE record-area channel (D-WRT1, PB1907)
         // §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): EVERY keyed WRITE routes through the governed entry — single
         // locking releases the connector's prior lock, WITH LOCK locks the record written. Unconditional:
@@ -451,8 +451,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             }
             body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
         }
-        int id = ctx.Names.NextKeyedSeq();
-        var st = b.NewLocal($"__kst{id}", Str);
+        int id = ctx.Names.Ordinal(NameSequence.Keyed);
+        var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
         var rimg = seqIo.Released.SentRecordImage(file, rw.Record);   // THE ONE record-area channel (D-WRT1, PB1907)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY keyed REWRITE routes through the governed entry —
         // another connector's lock on the target blocks it (RETRY re-checks, else 51; the record is unrewritten).
@@ -504,8 +504,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         Place? area = places.RecordArea(file);
         var image = seqIo.Released.RecordAreaSendImage(file) ?? b.Constant(Str, "");   // the WHOLE area
         var areaExtents = area is not null ? seqIo.Released.SentExtents(area) : null;
-        int id = ctx.Names.NextKeyedSeq();
-        var st = b.NewLocal($"__kst{id}", Str);
+        int id = ctx.Names.Ordinal(NameSequence.Keyed);
+        var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
         // §2023:9.1.16/§2023:14.9.10.4 GR6-GR7 (P10 Step 8): EVERY DELETE routes through the governed entry — a record
         // locked by another connector shall not be deleted (RETRY re-checks, else 51). Unconditional: the runtime governs the removal for EVERY connector, opted in or not — which
         // is what stops a clause-less connector DELETING a record another one holds locked.
@@ -532,8 +532,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // 612, Phase-4 track d). After a successful delete, the same name's next OPEN INPUT reports '35'
         // (file not available) — the golden's round-trip. GR12's multiple file-names are bound as one
         // BoundKeyedDeleteFile per name, so this emitter always sees exactly one.
-        int id = ctx.Names.NextKeyedSeq();
-        var st = b.NewLocal($"__kst{id}", Str);
+        int id = ctx.Names.Ordinal(NameSequence.Keyed);
+        var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
         // A RETRY phrase re-attempts the §2023:14.9.10.4 GR15 file-sharing-conflict check ('62' — the physical file
         // open by another connector); the plain form keeps the existing single-attempt entry. The OVERRIDE
         // phrase (GR18) travels to the runtime as the flag that suppresses the fixed-file-attribute match —
@@ -574,8 +574,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = sta.File;
         var key = FileOperands.Key(ctx, b, file);
-        int id = ctx.Names.NextKeyedSeq();
-        var st = b.NewLocal($"__kst{id}", Str);
+        int id = ctx.Names.Ordinal(NameSequence.Keyed);
+        var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
         if (sta.Mode != KeyedStartMode.Key)
             body.Add(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.StartFirstLast, null, key, b.Constant(Flag, sta.Mode == KeyedStartMode.Last))));
         else if (file.Organization == FileOrganization.Relative)

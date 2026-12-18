@@ -348,7 +348,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     private EmitExpr RaisingImage(DataItem target, Func<EmitExpr, EmitExpr> tryFormat)
     {
         var b = B;
-        var image = b.NewLocal($"__sv{ctx.Names.NextStoreTmp()}", StringType);
+        var image = b.NewLocal(ctx.Names.Next(NameStems.StoredValue), StringType);
         string detail = $"the value cannot be stored in the numeric-edited item {target.CobolName ?? "FILLER"}: it is further from zero "
             + "than its picture permits, or ROUNDED MODE IS PROHIBITED and it is inexact (ISO §2023:14.7.5 — EC-SIZE-TRUNCATION)";
         return b.Conditional(tryFormat(b.OutDeclaration(image)), b.Load(b.LocalAt(image)),
@@ -447,14 +447,14 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             // (a reference-modified sender never reaches here: it is alphanumeric, so SenderMayBeNegative refused it)
             case BoundFieldOperand { Place: not TableAllPlace and var place } when SendersSignStore.HoldsNegativeZero(place.Item):
             {
-                var image = b.NewLocal($"__sg{ctx.Names.NextStoreTmp()}", StringType);
+                var image = b.NewLocal(ctx.Names.Next(NameStems.SenderHeld), StringType);
                 var profile = Tree.Places.Profile(place.Item);
                 n = NumericRenderer.WindowedNode(b.Load(b.LocalAt(image)), place.Item, place.Item.Pic!, SendingRef.MoveToNumeric, WindowedRead.Arithmetic, profile);
                 return new(b.Call(RuntimeRefs.CobolNum.ImageIsNegative, null, b.Load(b.LocalAt(image)), Tree.Places.Profile(place.Item)), (Tree.Places.Read(place), image));
             }
             default:
             {
-                var variable = b.NewLocal($"__sg{ctx.Names.NextStoreTmp()}", n.Node.Type);
+                var variable = b.NewLocal(ctx.Names.Next(NameStems.SenderHeld), n.Node.Type);
                 var value = n.Node;
                 n = n with { Node = b.Load(b.LocalAt(variable)), WithPrecision = null };
                 return new(b.Call(IsNegativeOf(value.Type), null, b.Load(b.LocalAt(variable))), (value, variable));

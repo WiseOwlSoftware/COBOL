@@ -1327,7 +1327,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // IntrinsicArguments.With(list, xs => CobolIntrinsics.method(prefix…, xs[0], mid…, xs.AsSpan(1))): the list is evaluated once, its first element the leading argument
             var list = ArgArray(ic, 0, csType, render, lead)!;
             var arrayType = new ArrayType(csType);
-            var parameter = B.Stamp(new ParameterDecl(NextWithVar(), arrayType, Nullability.Oblivious, null));
+            // a fresh name for each binding: one may stand in another's list, and a nested binding's parameter must not hide the outer one
+            var parameter = B.Stamp(new ParameterDecl(ctx.RequiredTree("IntrinsicRenderer").Names.Next(NameStems.TableAllArguments), arrayType, Nullability.Oblivious, null));
             EmitExpr Xs() => B.Load(B.ParamAt(0, parameter.Name, arrayType));
             var rest = B.Call(new MethodInstance(RuntimeRefs.MemoryExtensions.AsSpan_TArray_Int32, [csType]), null, Xs(), Int(1));
             var body = Body(method, [.. prefix, B.Load(B.ElementAt(Xs(), Int(0))), .. mid ?? [], rest]);
@@ -1338,9 +1339,6 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         return Body(method, [.. prefix, (lead ?? render)(ic.Args[0]), .. (mid ?? []), .. tail]);
     }
 
-    /// <summary>A fresh name for a <c>IntrinsicArguments.With</c> binding — nested bindings must not shadow.</summary>
-    private string NextWithVar() => $"__xs{_withSerial++}";
-    private int _withSerial;
 
     /// <summary>Does any argument arrive as a Dec (SDIDI) or float carrier, before any landing?</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question; the rendered text is discarded, so no value semantics apply.</remarks>

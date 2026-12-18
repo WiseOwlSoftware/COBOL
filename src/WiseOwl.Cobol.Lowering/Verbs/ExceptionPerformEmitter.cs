@@ -52,12 +52,12 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
         ImmutableArray<EmitStmt> protectedBody = Imp1();
         if (p.HandlerHasExit)
         {
-            var signal = b.NewLocal($"__eps{n}", RuntimeRefs.Types.ExitPerformSignal);
+            var signal = b.NewLocal(NameStems.ExitPerformSignal.At(n), RuntimeRefs.Types.ExitPerformSignal);
             var filter = b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.ExitPerformSignal.get_Id, b.Load(b.LocalAt(signal))), b.Constant(IntT, n));
             protectedBody = [b.Try(b.Block(protectedBody), [b.Catch(RuntimeRefs.Types.ExitPerformSignal, signal, filter, b.Block())])];   // handler EXIT PERFORM → §2023:14.9.14.4 GR4
         }
         body.Add(b.Try(b.Block(protectedBody), [], b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.PopPerformFrame, null)))));
-        body.Add(Note(b, b.Label(dispatch.LabelNamed($"__f3fin{n}")), "implicit CONTINUE preceding FINALLY (§2023:14.9.14.4 GR4 / §2023:14.9.28.4 GR16)"));
+        body.Add(Note(b, b.Label(dispatch.LabelNamed(NameStems.ExceptionPerformFinally.At(n))), "implicit CONTINUE preceding FINALLY (§2023:14.9.14.4 GR4 / §2023:14.9.28.4 GR16)"));
         if (p.FinallyBody is { } fb)
         {
             var s = dispatch.SetF3Region(F3Region.Finally, n);
@@ -70,7 +70,7 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
             body.AddRange(statements.EmitStatementList(fb).Statements);   // imp-5 inline; skipped on the fatal-throw path
             dispatch.RestoreF3Region(s);
         }
-        body.Add(Note(b, b.Label(dispatch.LabelNamed($"__f3end{n}")), "end of PERFORM"));
+        body.Add(Note(b, b.Label(dispatch.LabelNamed(NameStems.ExceptionPerformEnd.At(n))), "end of PERFORM"));
         return body.ToImmutable();
     }
 

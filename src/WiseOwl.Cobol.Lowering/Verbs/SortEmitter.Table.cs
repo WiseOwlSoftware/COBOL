@@ -31,7 +31,7 @@ internal sealed partial class SortEmitter
     {
         var b = B;
         using var family = b.Family(EmitFamily.SortAndMerge);
-        int id = ctx.Names.NextSort();
+        int id = ctx.Names.Ordinal(NameSequence.Sort);
         var scope = new List<EmitStmt>();
         // The GR5 carriers are materialized BEFORE the comparer lambda (a local declared inside it would be
         // rebuilt on every comparison) and only for the classes this statement's keys actually use. `carriers`
@@ -59,7 +59,7 @@ internal sealed partial class SortEmitter
         // The WHOLE-TABLE path, an index for each ENCLOSING table (§2023:8.4.2.3.3 SR5e); the sort writes the table, so an
         // enclosing dynamic-capacity level is reached through its receiving accessor.
         var tableValue = tree.PathValue(typed.Array, AccessDir.Receiving);
-        var table = b.NewLocal($"__ta{id}", tableValue.Type);
+        var table = b.NewLocal(NameStems.TableArray.At(id), tableValue.Type);
         scope.Add(b.Commented(b.LocalDecl(table, tableValue), "SORT table (ISO §2023:14.9.40.4 GR18/GR24, Format 2 — in place)"));
         // Through CobolTable.SortInPlace, never a bare Enumerable.OrderBy: the framework's array sort re-throws a
         // comparer's exception as InvalidOperationException, which would hide a key comparison's fatal COBOL
@@ -78,9 +78,9 @@ internal sealed partial class SortEmitter
             // elements are then placed back by that permutation (GR24) — every element is copied out BEFORE the first is
             // written back, so no placing disturbs an element still to be read. The windows read the LIVE array, which
             // the sort leaves untouched until the numbers are final.
-            var oc = b.NewLocal($"__oc{id}", span);
-            var ix = b.NewLocal($"__ix{id}", new ArrayType(Int));
-            var cp = b.NewLocal($"__cp{id}", new ArrayType(element));
+            var oc = b.NewLocal(NameStems.TableOccurrences.At(id), span);
+            var ix = b.NewLocal(NameStems.TableOrder.At(id), new ArrayType(Int));
+            var cp = b.NewLocal(NameStems.TableCopy.At(id), new ArrayType(element));
             scope.Add(b.LocalDecl(oc, Occurrences()));
             scope.Add(b.LocalDecl(ix, b.NewArray(Int, b.Call(RuntimeRefs.Span_1.get_Length.On(element), b.AddressOf(b.LocalAt(oc))))));
             scope.Add(ElementLoop(id, () => b.ArrayLength(b.Load(b.LocalAt(ix))), at => b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(ix)), b.Load(b.LocalAt(at))), b.Load(b.LocalAt(at))))));
@@ -88,7 +88,7 @@ internal sealed partial class SortEmitter
                 places.Window(key.Key, [.. outer, CSharpLocal.OneBased(v.Name)])
                 ?? throw new InvalidOperationException($"SORT table '{ts.Table.CobolName}': no window for '{key.Key.CobolName}' — the binder checked it (kb/Work PB599)")),
                 shared: true);
-            var tc = b.NewLocal($"__tc{id}", compare.DelegateType);
+            var tc = b.NewLocal(NameStems.TableComparer.At(id), compare.DelegateType);
             scope.Add(b.LocalDecl(tc, compare));
             scope.Add(b.Commented(SortInPlace(Int, b.Call(new MethodInstance(RuntimeRefs.MemoryExtensions.AsSpan_TArray, [Int]), null, b.Load(b.LocalAt(ix))), tc),
                 "GR19 — the element order; stable (GR3c)"));
@@ -106,7 +106,7 @@ internal sealed partial class SortEmitter
                     new FieldRef(access.Type as ModuleType ?? throw new InvalidOperationException($"table-sort key member '{member.CobolName}' is read from a {EmitTypeText.Format(access.Type)}, not a record struct"),
                         member.ClrName, member.FieldTreeType(), false)))),
             shared: false);
-        var sortComparer = b.NewLocal($"__tc{id}", comparer.DelegateType);
+        var sortComparer = b.NewLocal(NameStems.TableComparer.At(id), comparer.DelegateType);
         scope.Add(b.LocalDecl(sortComparer, comparer));
         scope.Add(b.Commented(SortInPlace(element, Occurrences(), sortComparer), "GR24 — placed back in data-name-2"));
     }
@@ -128,15 +128,15 @@ internal sealed partial class SortEmitter
             places.Window(item, [.. shared.OuterIndexExprs, occurrence, .. inner])
                 ?? throw new InvalidOperationException(
                     $"SORT table '{ts.Table.CobolName}': no window for '{item.CobolName}' — the binder checked it (kb/Work PB1175)");
-        var n = b.NewLocal($"__n{id}", Int);
-        var ix = b.NewLocal($"__ix{id}", new ArrayType(Int));
+        var n = b.NewLocal(NameStems.TableCount.At(id), Int);
+        var ix = b.NewLocal(NameStems.TableOrder.At(id), new ArrayType(Int));
         EmitExpr N() => b.Load(b.LocalAt(n));
         scope.Add(b.Commented(b.LocalDecl(n, Int32Count(ts.Count)),
             "SORT table over a shared-storage area (ISO §2023:14.9.40.4 GR18/GR20/GR24, Format 2; §2023:13.18.44.4 GR1)"));
         scope.Add(b.LocalDecl(ix, b.NewArray(Int, N())));
         scope.Add(ElementLoop(id, N, at => b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(ix)), b.Load(b.LocalAt(at))), b.Load(b.LocalAt(at))))));
         var compare = KeyComparer(ts, weights, Int, (key, v) => tree.Read(At(key.Key, CSharpLocal.OneBased(v.Name))), shared: true);
-        var tc = b.NewLocal($"__tc{id}", compare.DelegateType);
+        var tc = b.NewLocal(NameStems.TableComparer.At(id), compare.DelegateType);
         scope.Add(b.LocalDecl(tc, compare));
         scope.Add(b.Commented(SortInPlace(Int, b.Call(new MethodInstance(RuntimeRefs.MemoryExtensions.AsSpan_TArray, [Int]), null, b.Load(b.LocalAt(ix))), tc),
             "GR19 — the element order; stable (GR3c)"));
@@ -151,7 +151,7 @@ internal sealed partial class SortEmitter
         EmitExpr ReadElement(Place p) => carried ? tree.CellVarGroupCarrier(p) : tree.Read(p);
         EmitStmt WriteElement(Place p, EmitExpr value) => carried ? tree.WriteCellVarGroupStorage(p, value) : tree.Write(p, value);
         EmitType image = carried ? RuntimeRefs.Types.CobolVarGroup : Str;
-        var images = b.NewLocal($"__im{id}", new ArrayType(image));
+        var images = b.NewLocal(NameStems.TableImages.At(id), new ArrayType(image));
         scope.Add(b.LocalDecl(images, b.NewArray(image, N())));
         scope.Add(ElementLoop(id, N, at => Bound(at, () =>
             b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(images)), b.Load(b.LocalAt(at))), ReadElement(At(ts.Table, CSharpLocal.OneBased(at.Name))))))));
@@ -178,13 +178,13 @@ internal sealed partial class SortEmitter
             EmitExpr Gather(int depth, List<Position> inner)
             {
                 if (depth == levels.Count) return tree.Read(At(member, element, inner));
-                var q = b.NewLocal($"__q{id}_{slot}_{depth}", Int);
+                var q = b.NewLocal(NameStems.TableSlotOccurrence.At(id, slot, depth), Int);
                 var count = LevelCount(levels[depth], element, inner);
                 return Selected(b.Call(RuntimeRefs.Enumerable.Range, null, b.Constant(Int, 0), count), q,
                     () => Gather(depth + 1, [.. inner, CSharpLocal.OneBased(q.Name)]));
             }
             var gathered = Selected(b.Call(RuntimeRefs.Enumerable.Range, null, b.Constant(Int, 0), N()), k, () => Gather(0, []));
-            var sv = b.NewLocal($"__sl{id}_{j}", gathered.Type);
+            var sv = b.NewLocal(NameStems.TableSlot.At(id, j), gathered.Type);
             scope.Add(b.LocalDecl(sv, gathered));
             slots.Add(sv);
         }
@@ -204,7 +204,7 @@ internal sealed partial class SortEmitter
                 EmitStmt PlaceBack(int depth, Func<EmitExpr> from, List<Position> inner)
                 {
                     if (depth == depthCount) return tree.Write(At(member, CSharpLocal.OneBased(at.Name), inner), from());
-                    var q = b.NewLocal($"__q{id}_{slot}_{depth}", Int);
+                    var q = b.NewLocal(NameStems.TableSlotOccurrence.At(id, slot, depth), Int);
                     return b.For([b.LocalDecl(q, b.Constant(Int, 0))], b.Binary(BinaryOp.Less, b.Load(b.LocalAt(q)), b.ArrayLength(from())), b.PostIncrement(q),
                         b.Block(Bound(q, () => PlaceBack(depth + 1, () => b.Load(b.ElementAt(from(), b.Load(b.LocalAt(q)))), [.. inner, CSharpLocal.OneBased(q.Name)]))));
                 }
@@ -226,7 +226,7 @@ internal sealed partial class SortEmitter
     private For ElementLoop(int id, Func<EmitExpr> bound, Func<Local, EmitStmt> body)
     {
         var b = B;
-        var at = b.NewLocal($"__e{id}", Int);
+        var at = b.NewLocal(NameStems.TableElement.At(id), Int);
         return b.For([b.LocalDecl(at, b.Constant(Int, 0))], b.Binary(BinaryOp.Less, b.Load(b.LocalAt(at)), bound()), b.PostIncrement(at), b.Block(body(at)));
     }
 
@@ -370,8 +370,8 @@ internal sealed partial class SortEmitter
     {
         var (def, national, program, name, why) = cls switch
         {
-            CollatingClass.Alphanumeric => (c.Alphanumeric, false, ctx.Data.Configuration.Collating, $"__sw{id}", "statement COLLATING SEQUENCE (GR5a)"),
-            CollatingClass.National => (c.National, true, ctx.Data.Configuration.NationalCollating, $"__swn{id}", "statement COLLATING SEQUENCE FOR NATIONAL (GR5a)"),
+            CollatingClass.Alphanumeric => (c.Alphanumeric, false, ctx.Data.Configuration.Collating, NameStems.TableWeights.At(id), "statement COLLATING SEQUENCE (GR5a)"),
+            CollatingClass.National => (c.National, true, ctx.Data.Configuration.NationalCollating, NameStems.TableNationalWeights.At(id), "statement COLLATING SEQUENCE FOR NATIONAL (GR5a)"),
             _ => (null, false, null, "", ""),
         };
         if (def is null) return null;
