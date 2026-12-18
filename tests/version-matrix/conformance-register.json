@@ -1,5 +1,5 @@
 {
- "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 carries each §7 row's key and the first 64 characters of its determination, enough for every schema determination-prefix; the prose behind it is not data and is not here. determinations carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the unfalsifiable-under-determination arm names (kb/Work PB5831).",
+ "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 carries each §7 row's key and the first 64 characters of its determination, enough for every schema determination-prefix; the prose behind it is not data and is not here. determinations carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the unfalsifiable-under-determination arm names (kb/Work PB5831). annexB1of2002 carries each §10 row's key (the 2002 rule-id it determines), the §7 keys it shares and its determination's lead.",
  "annexA1": [
   {
    "key": "DOC-A.1-1",
@@ -850,6 +850,7 @@
    "lead": "Item **221** provides mnemonic-name-1, so this item is LIVE. The"
   }
  ],
+ "annexB1of2002": [],
  "determinations": [
   "D-85-ADVANCING-ZERO",
   "D-85-ARGUMENT-BREACH",

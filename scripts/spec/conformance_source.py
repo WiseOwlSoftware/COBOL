@@ -52,6 +52,11 @@ EXTENSIONS_SECTION = "3.2"
 FACILITIES_SECTION = "4"
 A4_SECTION = "5"
 A1_SECTION = "7"
+#: The ISO/IEC 1989:2002 Annex B.1 register: each 2002 implementor-defined item's determination at `--std 2002`, keyed by the
+#: 2002 row's rule-id (`2002-DOC-B.1-<n>`, the anchor `kinds.DOC.anchor-template` computes for it), each either the §7
+#: determination of the A.1 item(s) it shares (its `Shares` cell) or its own. An edition's annex is its own section: §7's
+#: rows, numbers and audit are 2023's Annex A.1 (`audit_annex_a1.py`), and a 2002 item is checked against 2002's catalog.
+B1_2002_SECTION = "10"
 
 #: A section heading: `## 7. Annex A.1 …` or `### 3.2 Nonstandard extensions …` — its level, its number, nothing after the
 #: number but the full stop the top-level headings carry.
@@ -73,7 +78,7 @@ _FACILITY = re.compile(r"^[0-9]+\.\s+\*\*(.+?)\*\*", re.MULTILINE)
 PROSE = "prose"
 #: A section of determinations: top-level bullets, each opening `- **<D-KEY>` (sections 3 and 3.1).
 BULLETS = "bullets"
-#: A section whose entries are the rows of one table, keyed by the first cell (sections 2, 3.2, 5, 7, 8 and 9.1).
+#: A section whose entries are the rows of one table, keyed by the first cell (sections 2, 3.2, 5, 7, 8, 9.1 and 10).
 TABLE = "table"
 #: A section whose entries are `#### <key>` blocks in the order written (§4, the facilities and their determinations).
 BLOCKS = "blocks"
@@ -81,7 +86,7 @@ BLOCKS = "blocks"
 #: The kind of every section that has entries; every other numbered section is PROSE. A new section with entries is a row
 #: here, read by the shape check and the cut alike.
 KINDS = {"2": TABLE, "3": BULLETS, "3.1": BULLETS, "3.2": TABLE, "4": BLOCKS, "5": TABLE, "7": TABLE, "8": TABLE,
-         "9.1": TABLE}
+         "9.1": TABLE, "10": TABLE}
 
 
 def _conformance_1985(root: pathlib.Path) -> tuple[str, tuple[str, ...]]:
@@ -144,6 +149,20 @@ class Section7Row(NamedTuple):
     element: str        #: the A.1 element the row claims to be about
     determination: str  #: WHAT WE DO — the determination itself
     pinned: str         #: the spec-derived test-ref(s) that pin it, or '—'
+
+
+class B1Row(NamedTuple):
+    """One data row of the §10 register of ISO/IEC 1989:2002 Annex B.1, by cell."""
+
+    key: str            #: the 2002 inventory rule-id it discharges, `2002-DOC-B.1-<n>`
+    element: str        #: the B.1 element: the 2002 catalog's subject, the item's citation and its own cross-reference
+    shares: str         #: the §7 row key(s) whose determination it shares (`DOC-A.1-<m>`, several joined by `; `), or '—'
+    determination: str  #: WHAT WE DO at `--std 2002`: the shared determination's scope at 2002, or the row's own
+    pinned: str         #: the spec-derived test-ref(s) that pin an own determination, or '—'
+
+    def shared_keys(self) -> list[str]:
+        """The §7 row keys the `Shares` cell names, in the order written; none for '—'."""
+        return [] if self.shares.strip() in ("", "—") else [k.strip().strip("`") for k in self.shares.split(";")]
 
 
 class Section(NamedTuple):
@@ -310,6 +329,10 @@ class Conformance:
             raise ValueError(f"{PATH_REL} §7 repeats the row key(s) {repeated}: a row key names ONE "
                              f"determination (file a further determination of an item under its id plus a letter)")
         return {r.key: r.determination for r in rows}
+
+    def b1_2002_rows(self) -> list[B1Row]:
+        """Every data row of the §10 register of ISO/IEC 1989:2002 Annex B.1, in document order."""
+        return [B1Row(c[0], c[1], _cell(c, 2), _cell(c, 3), _cell(c, 4)) for c in self.rows(B1_2002_SECTION)]
 
     def derivation_rows(self, number: str) -> list[DerivationRow]:
         """Every data row of the §8 derivation register (section `number`), in document order."""

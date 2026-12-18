@@ -29,7 +29,8 @@ EXPECTED = (
     "## 5. Annex A.4\n\n| A.4 # | Module |\n|---|---|\n| A.4.2 | m |\n\n"
     "## 7. Annex A.1\n\n| A.1 item | E |\n|---|---|\n| DOC-A.1-9 | e |\n\n"
     "## 8. Derivations\n\n| Rule | Arm |\n|---|---|\n| DRV-GR-1-1 | a |\n\n"
-    "## 9. A claim\n\nThe frame.\n\nthe computed part\n\n### 9.1 Its exceptions\n\n| Rule | Ground |\n|---|---|\n| `x-1` | g |\n")
+    "## 9. A claim\n\nThe frame.\n\nthe computed part\n\n### 9.1 Its exceptions\n\n| Rule | Ground |\n|---|---|\n| `x-1` | g |\n\n"
+    "## 10. Annex B.1 of 2002\n\n| B.1 item | E |\n|---|---|\n| 2002-DOC-B.1-1 | e |\n")
 
 
 def _plant(root: pathlib.Path) -> pathlib.Path:
@@ -66,6 +67,8 @@ def _plant(root: pathlib.Path) -> pathlib.Path:
     put("9/index.md", cs.with_frontmatter({"heading": "## 9. A claim", "generated": "planted"}, "The frame."))
     put("9.1/index.md", cs.with_frontmatter({"heading": "### 9.1 Its exceptions", "columns": ["Rule", "Ground"]}, ""))
     put("9.1/x-1.md", cs.with_frontmatter({"cells": ["`x-1`", "g"]}, ""))
+    put("10/index.md", cs.with_frontmatter({"heading": "## 10. Annex B.1 of 2002", "columns": ["B.1 item", "E"]}, ""))
+    put("10/2002-DOC-B.1-1.md", cs.with_frontmatter({"cells": ["2002-DOC-B.1-1", "e"]}, ""))
     return base
 
 
