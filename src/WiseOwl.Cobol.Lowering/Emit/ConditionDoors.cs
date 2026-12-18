@@ -23,7 +23,7 @@ internal static class ConditionDoors
     /// <summary><paramref name="text"/> as an expression of <paramref name="type"/>.</summary>
     public static EmitExpr Text(string text, EmitType type)
     {
-        var b = NumXText.SharedBuilder;
+        var b = NumNodes.Shared.B;
         using (b.Family(EmitFamily.Conditions))
             return b.Text(text, type);
     }

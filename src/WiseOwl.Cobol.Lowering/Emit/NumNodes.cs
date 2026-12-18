@@ -28,8 +28,11 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary>The builder the nodes are made by.</summary>
     public EmitBuilder B => b;
 
-    /// <summary>The kernels over the builder every text caller of the numeric renderer shares (<see cref="NumXText"/>).</summary>
-    public static NumNodes Shared => new(NumXText.SharedBuilder);
+    [ThreadStatic] private static EmitBuilder? s_shared;
+
+    /// <summary>The kernels over the builder the numeric, condition and intrinsic renderers share, one per thread: a value they build is stamped with the family each opens, and
+    /// it stands wherever its consumer places it in the unit's tree.</summary>
+    public static NumNodes Shared => new(s_shared ??= new EmitBuilder());
 
     // ── constants ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

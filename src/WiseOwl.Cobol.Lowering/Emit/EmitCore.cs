@@ -280,24 +280,9 @@ internal readonly record struct NumX(EmitExpr Node, int Scale, bool Dec = false,
     bool Approximate = false, int Digits = 0, bool Wide = false, int? Precision = null, EmitExpr? WithPrecision = null,
     bool Exact = false)
 {
-    /// <summary>⛔ THE VALUE AS TEXT, for a consumer that is not converted yet: the node as a hole (<see cref="EmitHole.Text"/>), which the C# printer prints as the node's C#. A
-    /// text a consumer assigns (<c>x with { Expr = … }</c>) enters the tree through <see cref="NumXText"/>, typed by this value's carrier. The text door dies with the
-    /// consumers' conversion (the switchover).</summary>
-    public string Expr
-    {
-        // a node that is only a consumer's own text goes back out as that text, so text passing through the value is the text it was
-        get => Node is UnconvertedExpr { Recording: [{ Kind: RecordedKind.Line, Text: { } plain } line] } && line.Holes.IsDefaultOrEmpty ? plain : EmitHole.Text(Node);
-        init => Node = NumXText.Wrap(value, Dec, Real, U, Wide, Exact);
-    }
-
-    /// <summary>A value an unconverted producer wrote as C# text (an intrinsic function's body, a snapshot's name): the text enters the tree through <see cref="NumXText"/>, typed by
-    /// the carrier its flags name. <paramref name="WithPrecision"/> is the same text spelling of the paired value.</summary>
-    public NumX(string Expr, int Scale, bool Dec = false, bool Real = false, bool U = false, bool Approximate = false, int Digits = 0, bool Wide = false,
-        int? Precision = null, string? WithPrecision = null, bool Exact = false)
-        : this(NumXText.Wrap(Expr, Dec, Real, U, Wide, Exact), Scale, Dec, Real, U, Approximate, Digits, Wide, Precision,
-            WithPrecision is null ? null : NumXText.WrapWithPrecision(WithPrecision), Exact)
-    {
-    }
+    /// <summary>⛔ THE VALUE AS TEXT, for a consumer that is not converted yet: the node as a hole (<see cref="EmitHole.Text"/>), which the C# printer prints as the node's C#. It
+    /// dies with the consumers' conversion (the switchover).</summary>
+    public string Expr => EmitHole.Text(Node);
 
     /// <summary>⛔ AN SDIDI VALUE WHOSE PRECISION ONLY THE RUN TIME KNOWS: a
     /// <see cref="Dec"/> with no compile-time <see cref="Precision"/>, such as a NUMVAL value, a power formed on the SDIDI or

@@ -74,10 +74,10 @@ internal sealed class MovedRecordBuilder(EmitContext ctx, ElementaryMoveConverte
         var pic = record.OperandPic!;
         string cfg = ArithmeticEmitter.BwzFlag(record) + ctx.EditCfg(pic);
         if (pic.IsFloatEdited)
-            return RuntimeApi.EditFormatFor(pic, new NumX(RuntimeApi.MoveSendingExactValue(sending), 0, Dec: true), "", "", cfg);
+            return RuntimeApi.EditFormatFor(pic, new NumX(NumericDoors.Text(RuntimeApi.MoveSendingExactValue(sending), RuntimeRefs.Types.CobolDec), 0, Dec: true), "", "", cfg);
         int scale = pic.ReceiverScale();
         string aligned = RuntimeApi.MoveSendingAtScale(sending, scale);
-        return RuntimeApi.EditFormatFor(pic, new NumX(aligned, scale), aligned, $"{scale}", cfg);
+        return RuntimeApi.EditFormatFor(pic, new NumX(NumericDoors.Text(aligned, new PrimitiveType(Primitive.Int64)), scale), aligned, $"{scale}", cfg);
     }
 
     /// <summary>§2023:14.9.25.4 GR4's GROUP MOVE into an elementary RECORD: the sending group's storage image

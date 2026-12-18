@@ -21,7 +21,7 @@ internal static class IntrinsicDoors
     /// <summary><paramref name="text"/> as an expression of <paramref name="type"/>.</summary>
     public static EmitExpr Text(string text, EmitType type)
     {
-        var b = NumXText.SharedBuilder;
+        var b = NumNodes.Shared.B;
         using (b.Family(EmitFamily.IntrinsicFunctions))
             return b.Text(text, type);
     }
