@@ -46,40 +46,70 @@ internal static class ManagedDebugger
         var shim = new DbgShim(NativeLibrary.Load(DbgShimPath()));
         CreateProcessForLaunchResult launch = shim.CreateProcessForLaunch($"\"{DotnetHost()}\" \"{dll}\"", true, IntPtr.Zero, Path.GetDirectoryName(dll));
 
+        var session = new Session(dll, methodToken, ilOffset, fields);
         CorDebug? cordebug = null;
+        CorDebugProcess? process = null;
+        Exception? attachFailure = null;
         HRESULT startup = HRESULT.E_FAIL;
-        using var started = new ManualResetEventSlim();
-        // the delegate is held until the runtime has started: dbgshim calls it from a thread of its own
+        using var attached = new ManualResetEventSlim();
+        // ⛔ THE DEBUGGER ATTACHES INSIDE THE CALLBACK, as netcoredbg does: dbgshim lets the runtime go on starting when the callback returns, so a debugger that attached
+        // after it could miss the module's load and the line, and the session's result would depend on how fast the test's thread woke. The delegate is kept alive until
+        // the callback has run, on a thread of dbgshim's own.
         PSTARTUP_CALLBACK onStartup = (pCordb, _, hr) =>
         {
             startup = hr;
-            if (pCordb != IntPtr.Zero) cordebug = new CorDebug(ClrDebug.Extensions.GetObjectForIUnknown<ICorDebug>(pCordb));
-            started.Set();
+            try
+            {
+                if (pCordb == IntPtr.Zero) return;
+                cordebug = new CorDebug(ClrDebug.Extensions.GetObjectForIUnknown<ICorDebug>(pCordb));
+                cordebug.Initialize();
+                cordebug.SetManagedHandler(session.Callbacks);
+                process = cordebug.DebugActiveProcess(launch.ProcessId, false);
+            }
+            catch (Exception e)
+            {
+                attachFailure = e;
+            }
+            finally
+            {
+                attached.Set();
+            }
         };
         IntPtr registration = shim.RegisterForRuntimeStartup(launch.ProcessId, onStartup, IntPtr.Zero);
         shim.ResumeProcess(launch.ResumeHandle);
         shim.CloseResumeHandle(launch.ResumeHandle);
         try
         {
-            if (!started.Wait(ObservationBudget.UnitMs))
+            if (!attached.Wait(ObservationBudget.UnitMs))
                 throw new TimeoutException($"{dll}: the runtime did not start within {ObservationBudget.UnitMs} ms");
             GC.KeepAlive(onStartup);
-            if (cordebug is null) throw new InvalidOperationException($"{dll}: dbgshim reported the runtime's start-up with {startup} and no ICorDebug");
-
-            var session = new Session(dll, methodToken, ilOffset, fields);
-            cordebug.Initialize();
-            cordebug.SetManagedHandler(session.Callbacks);
-            CorDebugProcess process = cordebug.DebugActiveProcess(launch.ProcessId, false);
+            if (attachFailure is not null) throw new InvalidOperationException($"{dll}: the debugger did not attach at the runtime's start-up", attachFailure);
+            if (process is null) throw new InvalidOperationException($"{dll}: dbgshim reported the runtime's start-up with {startup} and no ICorDebug");
             bool ended = session.Ended.Wait(ObservationBudget.UnitMs);
             if (!ended) process.TryTerminate(1);
-            cordebug.TryTerminate();
             if (session.Failure is { } failure) throw new InvalidOperationException($"{dll}: the debugger failed at an event", failure);
             if (!ended) throw new TimeoutException($"{dll}: the program did not end under the debugger within {ObservationBudget.UnitMs} ms (stop: {session.Stop?.ToString() ?? "none"})");
             return (session.Stop ?? throw new InvalidOperationException($"{dll}: the program ended and never reached line {line} of {document}")) with { Hits = session.Hits };
         }
         finally
         {
+            cordebug?.TryTerminate();
             shim.TryUnregisterForRuntimeStartup(registration);
+            if (!session.Ended.IsSet) KillIfRunning(launch.ProcessId);
+        }
+    }
+
+    /// <summary>End the debuggee a failed session left running (its exit was never reported, so its id is still its own).</summary>
+    private static void KillIfRunning(int processId)
+    {
+        try
+        {
+            using var debuggee = System.Diagnostics.Process.GetProcessById(processId);
+            if (!debuggee.HasExited) debuggee.Kill();
+        }
+        catch (ArgumentException)
+        {
+            // no process of that id: it has ended and been reaped
         }
     }
 
