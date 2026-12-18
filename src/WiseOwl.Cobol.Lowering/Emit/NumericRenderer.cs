@@ -1827,7 +1827,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// capacity check downstream); a float under a STANDARD mode is converted in first (§2023:8.8.1.5.1 — the mode
     /// beats the float branch, NUMERIC_DESIGN.md D3) and lands the same way. A float under NATIVE
     /// arithmetic stays binary64 — the consumer's own float arm applies (every consumer has one: the intrinsic
-    /// argument intake, <c>SetEmitter.LandAmount</c>, <c>PtrEmitter</c>, <c>CallEmitter</c>'s BY VALUE arm; none uses a fixed lane that
+    /// argument intake, <c>SetNodes</c>' landing, <c>PtrEmitter</c>, <c>CallEmitter</c>'s BY VALUE arm; none uses a fixed lane that
     /// truncates a float sender at a working scale).
     /// <para>⛔ <c>A ** 2</c> is an SDIDI intermediate under native arithmetic, as is every STANDARD-DECIMAL expression, so every
     /// consumer that read <c>x.Expr</c> as a native carrier — <c>(long)(x.Expr)</c> in the pointer and CALL BY
@@ -1849,7 +1849,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// to <c>Int128</c> at a fixed working scale, which truncates a fraction the rule asks about (§2002:14.8.35.3 GR16:
     /// "If arithmetic-expression-3 does not evaluate to an integer, the EC-SIZE-ADDRESS exception") and overflows on an
     /// integer the range rule rejects (GR17). The consumers dispatch on <see cref="NumX.Carrier"/> and call the runtime's
-    /// <c>SetAmount.Land</c> overload for it: <c>SetEmitter.LandAmount</c>, <c>PtrEmitter.EmitSetPointerUpDown</c>,
+    /// <c>SetAmount.Land</c> overload for it: <c>SetNodes</c>' landing, <c>PtrEmitter.EmitSetPointerUpDown</c>,
     /// <c>KeyedIoEmitter</c>'s START WITH LENGTH.</summary>
     public NumX LandedAmount(NumX x)
     {
