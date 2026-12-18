@@ -557,7 +557,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             }
             int elementWidth = m.Item.ByteWidth;
             var s = b.NewLocal("__s", RuntimeRefs.Types.StringBuilder);
-            block.Add(b.LocalDecl(s, b.New(RuntimeRefs.StringBuilder.New, Times(b.ArrayLength(Ld(a)), I(elementWidth)))));
+            block.Add(b.LocalDecl(s, b.New(RuntimeRefs.StringBuilder.New_Int32, Times(b.ArrayLength(Ld(a)), I(elementWidth)))));
             if (m.Record is { } element)
                 block.Add(Loop(_ => b.ArrayLength(Ld(a)), i => [b.Do(b.Call(RuntimeRefs.StringBuilder.Append_String, Ld(s),
                     b.Call(new RecordMethods(element).Land, b.AddressOf(b.ElementAt(Ld(a), Ld(i))), p["__parameter"], Dot(Each(path, i)))))]));

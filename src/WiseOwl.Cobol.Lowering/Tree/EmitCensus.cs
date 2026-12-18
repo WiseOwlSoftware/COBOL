@@ -26,87 +26,29 @@ public sealed record EmitTreeCensus(ImmutableSortedDictionary<EmitFamily, Family
 
 /// <summary>
 /// THE CENSUS OF A LOWERED MODULE (kb/Work PB6861; the Cecil parity plan's section 4.1 W1-5, section 2.5): which families built the nodes of the tree that would be printed, and how
-/// many of the nodes are still raw text. It is the same walk <see cref="Admission"/> makes (the shape walk reads each node's own <see cref="EmitNode.Origin"/>), never a pre-scan
+/// many of the nodes are still raw text. It is the walk <see cref="Admission"/> decides from (<see cref="EmitAttribution"/>, which reads each node's own <see cref="EmitNode.Origin"/>), never a pre-scan
 /// of the bound tree, so the families reported are the families the printer would meet. The backend writes <c>FamiliesUsed</c> beside a compile, which
 /// the architecture oracle's observation reads.
 /// </summary>
 public static class EmitCensus
 {
-    /// <summary>The census of <paramref name="module"/>.</summary>
+    /// <summary>The census of <paramref name="module"/>: every node <see cref="EmitAttribution.Walk"/> attributes, by its origin family, a recording's converted nodes among them (a
+    /// family that converts a statement is census-visible, kb/Work PB6861, and a recording's text is still its one raw node).</summary>
     public static EmitTreeCensus Of(EmitModule module)
     {
-        ArgumentNullException.ThrowIfNull(module);
-        var walker = new Walker();
-        foreach (EmitUnit unit in module.Units)
-            EmitShape.Describe(unit.Body, walker);
-        EmitShape.Describe(module.Declaration, walker);
-        return walker.Result();
-    }
-
-    private sealed class Walker : IEmitShapeSink
-    {
-        private sealed class Frame(string kind)
+        var families = new SortedDictionary<EmitFamily, FamilyNodeCount>();
+        var sites = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        EmitAttribution.Walk(module, node =>
         {
-            public readonly string Kind = kind;
-            public EmitFamily Family;
-            public bool IsNode;
-            public string? Site;
-        }
-
-        private readonly Stack<Frame> _stack = new();
-        private readonly SortedDictionary<EmitFamily, FamilyNodeCount> _families = [];
-        private readonly SortedDictionary<string, int> _sites = new(StringComparer.Ordinal);
-
-        public EmitTreeCensus Result() =>
-            new(_families.ToImmutableSortedDictionary(), _sites.ToImmutableSortedDictionary(StringComparer.Ordinal));
-
-        public void Begin(string kind) => _stack.Push(new Frame(kind));
-
-        public void End()
-        {
-            Frame frame = _stack.Pop();
-            if (!frame.IsNode) return;   // a type or a member reference states no origin: it is no node of a family
-            bool raw = frame.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers);
-            _families.TryGetValue(frame.Family, out FamilyNodeCount count);
-            _families[frame.Family] = new FamilyNodeCount(count.Nodes + 1, count.RawNodes + (raw ? 1 : 0));
-            if (raw)
+            families.TryGetValue(node.Family, out FamilyNodeCount count);
+            families[node.Family] = new FamilyNodeCount(count.Nodes + 1, count.RawNodes + (node.Raw ? 1 : 0));
+            if (node.Raw)
             {
-                string site = frame.Site ?? "(no site)";
-                _sites[site] = _sites.GetValueOrDefault(site) + 1;
+                string site = node.Site ?? "(no site)";
+                sites[site] = sites.GetValueOrDefault(site) + 1;
             }
-        }
-
-        public void Scalar(string name, object? value)
-        {
-            if (_stack.Count == 0) return;
-            Frame top = _stack.Peek();
-            switch (name, value)
-            {
-                case ("Origin", EmitFamily origin): top.Family = origin; top.IsNode = true; break;
-                case ("Site", string site) when top.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers): top.Site = site; break;
-            }
-        }
-
-        public void Child(string name, object? node)
-        {
-            if (node is not null) EmitShape.Describe(node, this);
-        }
-
-        public void BeginList(string name, int count) { }
-
-        public void EndList() { }
-
-        public void Item(object? node) => Child("", node);
-
-        /// <summary>A recording's converted nodes (<see cref="RecordedOperation.Node"/>, the statements, and <see cref="RecordedOperation.Holes"/>, the expressions of a recorded line;
-        /// kb/Work PB6863) are walked where the recording stands, as <see cref="EmitTreeChecker"/> checks them: a family that converts a statement is census-visible
-        /// (kb/Work PB6861), and a recording's text is still its one raw node.</summary>
-        public void ScalarItem(object? value)
-        {
-            if (value is not RecordedOperation op) return;
-            if (op.Node is not null) EmitShape.Describe(op.Node, this);
-            if (!op.Holes.IsDefaultOrEmpty)
-                foreach (EmitNode hole in op.Holes) EmitShape.Describe(hole, this);
-        }
+            return true;
+        });
+        return new(families.ToImmutableSortedDictionary(), sites.ToImmutableSortedDictionary(StringComparer.Ordinal));
     }
 }

@@ -261,7 +261,7 @@ public sealed class CilWriterRefusalTests
             return RawBody([Zero, Ret], locals: [local], scopes: [new IlLocalScope(0, 2, -1, [local])]);
         })),
 
-        // ---- custom attributes (SrmAttributeEncoder) ----
+        // ---- custom attributes (IlAttributeBlob) ----
         new("an attribute given fewer arguments than its constructor takes", "takes 2 arguments and is given 1", OnAssembly((m, bcl) => Attribute(m, bcl, [Str, IlFixtures.Bool], Text("x")))),
         new("an attribute whose constructor takes an object", "is an object parameter", OnAssembly((m, bcl) => Attribute(m, bcl, [IlPrimitiveType.Of(IlPrimitive.Object)], Text("x")))),
         new("an attribute whose constructor takes an object array", "is an object parameter", OnAssembly((m, bcl) =>

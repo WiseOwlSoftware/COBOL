@@ -405,7 +405,7 @@ internal sealed partial class EcEmitter
                     var statement = b.NewLocal("__szs", StrT);
                     return b.Concat(b.Constant(StrT, "size error and not resumed (ISO 14.7.5; 14.6.13.1.3 #5/#7)"),
                         b.Conditional(b.IsPattern(b.Call(RuntimeRefs.ExceptionState.get_LastStatement, null), b.PropertyPattern(), statement),
-                            b.Concat(b.Constant(StrT, " in "), b.Call(RuntimeRefs.String.TrimEnd, b.Load(b.LocalAt(statement)))), b.Constant(StrT, "")));
+                            b.Concat(b.Constant(StrT, " in "), b.Call(RuntimeRefs.String.TrimEnd_None, b.Load(b.LocalAt(statement)))), b.Constant(StrT, "")));
                 }));
         });
         ctx.Writer.Node(b.If(test, b.Block(body)));

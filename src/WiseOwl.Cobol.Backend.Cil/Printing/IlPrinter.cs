@@ -426,22 +426,8 @@ internal static class IlPrinter
                 _ => throw new IlModelException($"the enum constant of {EmitTypeText.Format(type)} holds a {underlying.GetType().Name}"),
             }, Convert.ToInt64(underlying, System.Globalization.CultureInfo.InvariantCulture));
 
-        private static IlPrimitive PrimitiveOf(Primitive kind) => kind switch
-        {
-            Primitive.Boolean => IlPrimitive.Boolean,
-            Primitive.Char => IlPrimitive.Char,
-            Primitive.SByte => IlPrimitive.SByte,
-            Primitive.Byte => IlPrimitive.Byte,
-            Primitive.Int16 => IlPrimitive.Int16,
-            Primitive.UInt16 => IlPrimitive.UInt16,
-            Primitive.Int32 => IlPrimitive.Int32,
-            Primitive.UInt32 => IlPrimitive.UInt32,
-            Primitive.Int64 => IlPrimitive.Int64,
-            Primitive.UInt64 => IlPrimitive.UInt64,
-            Primitive.Single => IlPrimitive.Single,
-            Primitive.Double => IlPrimitive.Double,
-            Primitive.String => IlPrimitive.String,
-            _ => throw new IlModelException($"an attribute argument of {kind}"),
-        };
+        /// <summary>The built-in type of an attribute value (ECMA-335 II.23.3): a CLI built-in other than <c>void</c> and <c>object</c> (<see cref="IlReferences.CliPrimitiveOf"/>).</summary>
+        private static IlPrimitive PrimitiveOf(Primitive kind) =>
+            IlReferences.CliPrimitiveOf(kind) is { } cli and not (IlPrimitive.Void or IlPrimitive.Object) ? cli : throw new IlModelException($"an attribute argument of {kind}");
     }
 }

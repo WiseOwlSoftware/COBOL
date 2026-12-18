@@ -54,9 +54,9 @@ internal static class Closures
     {
         if (!scope.Any(s => s is LocalDecl or For) && parameters.IsEmpty) return scope;
         // what each lambda of the scope reads: the locals, and whether it reads this
-        var lambdas = scope.SelectMany(Find<Lambda>).Select(lambda =>
+        var lambdas = scope.SelectMany(EmitWalk.Find<Lambda>).Select(lambda =>
         {
-            var places = Find<EmitPlace>(lambda.Body);
+            var places = EmitWalk.Find<EmitPlace>(lambda.Body);
             return (Locals: places.OfType<LocalPlace>().Select(l => l.Local.Id).ToHashSet(), This: places.Any(p => p is ThisPlace));
         }).ToList();
         var read = lambdas.SelectMany(l => l.Locals).ToHashSet();
@@ -101,7 +101,7 @@ internal static class Closures
             var body = EmitRewrite.Rewrite(lambda.Body, Map);
             if (ReferenceEquals(body, lambda.Body) || lambda.EnvironmentId is not null) return ReferenceEquals(body, lambda.Body) ? lambda : lambda with { Body = body };
             // the lambda names the innermost environment it reads: a for's, inside the scope's own
-            var environments = Find<CapturedPlace>(body).Select(p => p.EnvironmentId).Where(forEnvironmentIds.Contains).ToList();
+            var environments = EmitWalk.Find<CapturedPlace>(body).Select(p => p.EnvironmentId).Where(forEnvironmentIds.Contains).ToList();
             return lambda with { Body = body, EnvironmentId = environments.Count > 0 ? environments[0] : blockEnvironment };
         }
 
@@ -147,31 +147,5 @@ internal static class Closures
     /// <summary>Whether a lambda of the environment <paramref name="environment"/> under <paramref name="scope"/> reads <c>this</c>: a for's environment (<see cref="For.Environment"/>)
     /// then holds it, as a <see cref="DisplayClassDecl"/> states it does, so the lambda's method reaches the instance.</summary>
     public static bool CapturesThis(int environment, EmitNode scope) =>
-        Find<Lambda>(scope).Any(l => l.EnvironmentId == environment && Find<ThisPlace>(l.Body).Count > 0);
-
-    /// <summary>Every node of kind <typeparamref name="T"/> at or under <paramref name="root"/>, through the generated walk of each kind's state.</summary>
-    private static List<T> Find<T>(object root) where T : class
-    {
-        var found = new List<T>();
-        new Collector<T>(found).Child("", root);
-        return found;
-    }
-
-    private sealed class Collector<T>(List<T> found) : IEmitShapeSink where T : class
-    {
-        public void Begin(string kind) { }
-        public void End() { }
-        public void Scalar(string name, object? value) { }
-        public void BeginList(string name, int count) { }
-        public void EndList() { }
-        public void ScalarItem(object? value) { }
-        public void Item(object? node) => Child("", node);
-
-        public void Child(string name, object? node)
-        {
-            if (node is null) return;
-            if (node is T t) found.Add(t);
-            EmitShape.Describe(node, this);
-        }
-    }
+        EmitWalk.Find<Lambda>(scope).Any(l => l.EnvironmentId == environment && EmitWalk.Find<ThisPlace>(l.Body).Count > 0);
 }
