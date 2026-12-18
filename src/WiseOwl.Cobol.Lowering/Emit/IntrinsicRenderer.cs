@@ -1861,10 +1861,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         return ic.RefMod is { } rm ? RefModOf(value, rm) : value;
     }
 
-    /// <summary>A reference-modified function result's slice (§2023:8.4.3.3.4 GR5, read-only by §2023:8.4.3.2.3 SR1): the place tree's own slice over the value, or the door's text for a unit
-    /// with no place tree.</summary>
+    /// <summary>A reference-modified function result's slice (§2023:8.4.3.3.4 GR5, read-only by §2023:8.4.3.2.3 SR1): the place tree's own slice over the value.</summary>
     private EmitExpr RefModOf(EmitExpr value, RefModSpec rm) =>
-        ctx.Tree?.Places is { } places ? places.RefModOfValue(value, rm) : IntrinsicDoors.RefMod(value, rm);
+        ctx.RequiredTree("a reference-modified function result").Places.RefModOfValue(value, rm);
 
     /// <summary>Render an alphanumeric-result intrinsic as a C# string expression. An INSTANCE channel (P7
     /// Step 12 — the context-free static twin is deleted): numeric-kind arguments render through the ONE
@@ -2158,7 +2157,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         BoundStringLiteral { Category: PicCategory.Boolean } sl => B.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null, Txt(sl.Value), Int(sl.Value.Length)),
         // A COUNTER REGISTER is a data item with a description (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), so its storage is that
         // description's bytes, not the display image Str gives a character argument.
-        BoundComputedOperand c when OperandCharacters.IsCounterRegister(c) => IntrinsicDoors.StorageOfCounter(c, Num),
+        BoundComputedOperand c when OperandCharacters.IsCounterRegister(c) => StorageImage.OfCounterRegister(c, Num),
         _ => Str(op),
     };
 
@@ -2261,6 +2260,6 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         public EmitExpr Visit(BoundPredefinedNull n) => IntrinsicDoors.String(n, owner.Num);   // throws — never an intrinsic argument
         // A boolean EXPRESSION argument (§2023:8.4.3.2.3 SR8): its '0'/'1' image through the ONE boolean
         // renderer — INTEGER-OF-BOOLEAN(BIT-A B-AND BIT-B) reads the combined bit string.
-        public EmitExpr Visit(BoundBoolOperand n) => IntrinsicDoors.Boolean(n.Expr, owner.Num);
+        public EmitExpr Visit(BoundBoolOperand n) => BooleanRenderer.Node(n.Expr, owner.Num);
     }
 }

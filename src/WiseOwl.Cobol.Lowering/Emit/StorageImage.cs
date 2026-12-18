@@ -17,14 +17,14 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 internal static class StorageImage
 {
     /// <summary>The STORAGE image of a counter register (CONVERT's ANY source, §2023:15.19.3 AR7: the storage bits, never the display
-    /// image): LINAGE-COUNTER's description is a DISPLAY integer item, whose storage IS its zoned digits (<see cref="OperandText.AsString"/>), and
+    /// image): LINAGE-COUNTER's description is a DISPLAY integer item, whose storage IS its zoned digits (<see cref="OperandCharacters.AsString"/>), and
     /// LINE-/PAGE-COUNTER's is the 32-bit unsigned binary item <see cref="PicInfo.ReportCounterItem"/>, whose bytes are the ones the
     /// storage codec gives any declared item of that description, through the profile the report's counter item declares
     /// (<c>ReportModel.PageCounterRegister</c>, the one the receiving place reads). So CONVERT of PAGE-COUNTER and CONVERT of a
     /// declared BINARY-LONG UNSIGNED item agree, and FUNCTION BYTE-LENGTH's 4 matches.</summary>
-    public static string OfCounterRegister(BoundComputedOperand op, NumericRenderer num) => op.Expr is BoundReportCounterRef report
+    public static EmitExpr OfCounterRegister(BoundComputedOperand op, NumericRenderer num) => op.Expr is BoundReportCounterRef report
         ? num.CounterStorageImage(report)
-        : OperandText.AsString(op, num);
+        : new OperandCharacters(num).AsString(op);
 
     /// <summary>⛔ <b>THE SENDING OPERAND OF A NON-ELEMENTARY MOVE — ISO §2023:14.9.25.4 GR4, asked in BOTH
     /// directions</b>. GR4: "Any move that is not an elementary move, and does not reference a
@@ -45,7 +45,7 @@ internal static class StorageImage
     /// literal or function) or usage BIT (a boolean function) has a representation of its own, UTF-16BE pairs or packed
     /// bits, that the text is not: see the last arm.</para>
     /// <para>A <c>BoundCurrentRecord</c> also keeps <see cref="OperandText.AsString"/>, which routes it to
-    /// <see cref="RecordAreaImage.CurrentRecord"/> — the record-area STORAGE image sliced to §2023:13.18.43.4 GR16's byte count,
+    /// <see cref="OperandCharacters.CurrentRecord"/> — the record-area STORAGE image sliced to §2023:13.18.43.4 GR16's byte count,
     /// i.e. this same channel plus the rule only that operand has.</para></summary>
     public static string GroupMoveSender(BoundOperand op, NumericRenderer num, string context) =>
         PlaceRenderer.Hole((TreeEmission tree) => GroupMoveSender(tree, new OperandCharacters(num), op, context));

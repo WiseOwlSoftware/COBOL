@@ -726,6 +726,16 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return new(new(pic.Scale, Digits: pic.UnscaledDigitBound), () => PlaceValue(p));
     }
 
+    /// <summary>A report counter's STORAGE image (CONVERT's ANY source, §2023:15.19.3 AR7): the bytes of its implicit description, the 32-bit
+    /// unsigned binary item <see cref="PicInfo.ReportCounterItem"/>, through the profile the report's counter item declares
+    /// (<c>ReportModel.PageCounterRegister</c>, which the receiving place also reads) — the storage codec's one answer for any item of
+    /// that description.</summary>
+    public EmitExpr CounterStorageImage(BoundReportCounterRef n)
+    {
+        using var scope = Numeric();
+        return NumValue.ImageOfNarrowed(K.B, Visit(n).Node, UnitProfile(n.Report.PageCounterRegister));
+    }
+
     /// <summary>The operation a group's value is read for when it stands in a numeric position, named in the island's failure.</summary>
     private const string NumericGroupUse = "numeric use of group item";
 

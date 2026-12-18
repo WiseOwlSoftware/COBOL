@@ -96,7 +96,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         _line = n.SourceLine;
         _identified = n.Identifications.ToDictionary<DebugIdentification, Place>(i => i.Written, (IEqualityComparer<Place>)ReferenceEqualityComparer.Instance!);
         // The references the fires describe are identified once, before anything of the statement runs (the binder's step, rendered).
-        if (n.Identify is { } identify) PlaceIdentification.Declare(ctx, EmitFamily.Debugging, identify, DebugDoors.Line(ctx));
+        if (n.Identify is { } identify) PlaceIdentification.Declare(ctx, EmitFamily.Debugging, identify);
         var fires = n.Fires;
         var phraseIndices = fires.Where(f => f.Phrases is not null).SelectMany(f => f.Phrases!).Distinct().Order().ToList();
         var (flags, stored) = DeclareFlags(fires, phraseIndices);
@@ -198,7 +198,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     public void IdentifyAgain(Place written)
     {
         if (!_identified.TryGetValue(written, out var identification)) return;
-        PlaceIdentification.Declare(ctx, EmitFamily.Debugging, identification.Again, DebugDoors.Line(ctx));   // identifier-1 identified where its implicit statement begins (kb/Work PB5385)
+        PlaceIdentification.Declare(ctx, EmitFamily.Debugging, identification.Again);   // identifier-1 identified where its implicit statement begins (kb/Work PB5385)
     }
 
     /// <summary>The flag that records whether the statement now being emitted stored into <paramref name="receiver"/>'s item, when a fire of the item alone
@@ -356,7 +356,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// a cd-name (rule 23 e), or the referenced item's storage image.</summary>
     private EmitExpr Contents(EmitBuilder b, DebugFire fire) => fire.Contents switch
     {
-        DebugContents.Register => DebugDoors.CounterImage(ctx, new BoundComputedOperand(fire.Target.Register!), num),
+        DebugContents.Register => StorageImage.OfCounterRegister(new BoundComputedOperand(fire.Target.Register!), num),
         DebugContents.Spaces => b.Constant(Str, ""),
         DebugContents.FileRecord => places.RecordArea(fire.Target.File!) is { } area ? RecordAreaImage.Expr(Tree, area, use: AreaUse.Whole) : b.Constant(Str, ""),
         _ when fire.Target.Kind is DebugTargetKind.CdName => RecordAreaImage.Expr(Tree, fire.Referenced!),
@@ -428,7 +428,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
             if (index is null) continue;
             if (place is TableAllPlace whole && index is PositionLocalElement e && e.Vector == whole.Indices) break;
             if (numbers.Count >= WiseOwl.Cobol.Runtime.DebugItem.MaxSubscriptLevels) break;
-            numbers.Add(PlaceTree.TryBuild(() => Tree.Places.PositionAsLong(index), out var occurrence) ? occurrence : DebugDoors.Position(ctx, index));
+            numbers.Add(Tree.Places.PositionAsLong(index));
         }
         return numbers.ToImmutable();
     }
