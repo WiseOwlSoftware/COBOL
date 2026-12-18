@@ -54,7 +54,14 @@ internal static class IlEmitter
         var imports = new ReferenceImporter(module, catalogs.ToDictionary(c => c.Key, c => c.Value.Path, StringComparer.OrdinalIgnoreCase));
         var refs = new IlReferences(module, imports, CsNames.ModuleNamespaceOf(options.AssemblyName).ClrName, tree.OoTypes,
             catalogs.ToDictionary(c => c.Key, c => c.Value.Catalog, StringComparer.OrdinalIgnoreCase));
-        IlDocument Document(string file) => module.Document(SourceDocuments.NameOf(file, options.DocumentRoot));
+        // every sequence point names its file; the name is resolved once per file, not once per point (kb/Work PB7254)
+        var documents = new Dictionary<string, IlDocument>(StringComparer.Ordinal);
+        IlDocument Document(string file)
+        {
+            if (!documents.TryGetValue(file, out IlDocument? document))
+                documents.Add(file, document = module.Document(SourceDocuments.NameOf(file, options.DocumentRoot)));
+            return document;
+        }
         var printer = new Printer(refs, Document);
 
         // What the C# compiler adds to every assembly it builds and the IL emitter adds the same way: non-exception throws are wrapped (ECMA-335 I.10.5).

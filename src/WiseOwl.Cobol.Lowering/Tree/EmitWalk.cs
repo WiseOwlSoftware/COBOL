@@ -5,11 +5,13 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>⛔ THE ONE WALK OF A SUBTREE'S NODES: every node at or under a root, through the generated description of each kind's state (<see cref="EmitShape.Describe"/>), so a
 /// property added to a kind is walked by existing. <see cref="Closures"/> finds what a lambda reads with it and <see cref="LocalFunctionFrames"/> what a local function captures.
-/// (<see cref="EmitAttribution"/> is the module walk that attributes each node to its family; the checker, the dump and the rewrite have walks of their own shape.)</summary>
+/// (<see cref="EmitAttribution"/> is the module walk that attributes each node to its family; the checker, the dump and the rewrite have walks of their own shape.)
+/// <para>It walks nodes, never values: an <see cref="EmitValue"/> (a type, a member reference, a local, a label) holds no node, so the walk does not describe one. A body holds a
+/// type under nearly every expression, and describing each made this walk, run on every body the IL emitter prints, cost more than the nodes did (kb/Work PB7254).</para></summary>
 internal static class EmitWalk
 {
     /// <summary>Every node of kind <typeparamref name="T"/> at or under <paramref name="root"/>, in walk order.</summary>
-    public static List<T> Find<T>(object? root) where T : class
+    public static List<T> Find<T>(EmitNode? root) where T : EmitNode
     {
         var found = new List<T>();
         Walk(root, node =>
@@ -21,10 +23,11 @@ internal static class EmitWalk
     }
 
     /// <summary>Walk every node at or under <paramref name="root"/>, before its children; <paramref name="enter"/> says whether to walk under the node.</summary>
-    public static void Walk(object? root, Func<object, bool> enter) => new Sink(enter).Child("", root);
+    public static void Walk(EmitNode? root, Func<EmitNode, bool> enter) => new Sink(enter).Child("", root);
 
-    private sealed class Sink(Func<object, bool> enter) : IEmitShapeSink
+    private sealed class Sink(Func<EmitNode, bool> enter) : IEmitShapeSink
     {
+        public bool DescribesScalars => false;
         public void Begin(string kind) { }
         public void End() { }
         public void Scalar(string name, object? value) { }
@@ -35,8 +38,8 @@ internal static class EmitWalk
 
         public void Child(string name, object? node)
         {
-            if (node is null || !enter(node)) return;
-            EmitShape.Describe(node, this);
+            if (node is not EmitNode n || !enter(n)) return;
+            EmitShape.Describe(n, this);
         }
     }
 }
