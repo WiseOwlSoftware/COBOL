@@ -68,6 +68,13 @@ A ninth pass serves the 1985 transcription, not the change records:
                                                                                    # answers them, only its drafts pass
                                                                                    # (each needs-own-witness rule, asked
                                                                                    # in the run's edition)
+    python scripts/spec/audit_batch.py import-obligations --edition 2002 --witness no-test,refusal-only --state NEW
+                                                                                   # a run whose population is an
+                                                                                   # edition's unmet obligations
+                                                                                   # (obligations.py): its drafts pass
+                                                                                   # drafts an ACCEPTED test of each
+                                                                                   # row owing one, its confirm pass
+                                                                                   # checks every judged draft
     python scripts/spec/audit_batch.py results --state DIR                       # DIR/results.json: each rule's disposition
     python scripts/spec/audit_batch.py misprint-leads --state DIR                 # DIR/misprint-leads.json: each misprint
                                                                                    # the misprints pass reports
@@ -333,6 +340,65 @@ The JSON object: {"verdict": "MISPRINT|CLEAN", "misprints": [{"printed": "the mi
 rule prints them", "intended": "the words the sense requires", "context": "the 1985 rule's words around it, exactly as
 printed, at most 120 characters"}], "reason": "at most 200 characters"}; "misprints" is empty exactly when CLEAN.""",
 }
+#: THE ACCEPTED-ONLY FORM of the drafts and confirm prompts, for an item whose obligation is an accepted test (an
+#: obligations run's item, `outcome: output`: an edition's catalog row owes "an accepted test whose output shows the rule's
+#: effect", and a syntax rule "an accepted test of the legal form", DESIGN-conformance-suite.md section 6.1). Each is the
+#: pass's own prompt with its outcome sentences replaced, every anchor required (`_replaced`), so the two forms never drift
+#: apart elsewhere.
+ACCEPTED_ONLY_EDITS: dict[str, tuple[tuple[str, str], ...]] = {
+    "drafts": (
+        ("""and state the outcome the rule requires: either the compiler must
+refuse the program, or the program must run and DISPLAY the exact lines given. Use only language the {year} standard defines.
+A program the compiler must refuse violates the rule on exactly one line and nothing else: give that line's number (counting
+the program's first line as 1) and a control, the same program with that line made conforming, which the compiler must
+accept, so that a refusal is tied to the rule and never to another error.""",
+         """and that the compiler must ACCEPT: legal {year} COBOL that compiles,
+runs and DISPLAYs the exact lines given, lines whose content follows from this rule's words, so that a compiler that
+implemented the rule wrongly would DISPLAY other lines. For a rule that restricts or forbids a form, write the form the rule
+permits, used where the rule governs it, and DISPLAY what that use produces. Derive every expected line from the {year}
+text alone, never from what some compiler prints; where the text leaves a value to the implementor, DISPLAY only what does
+not depend on that choice. Use only language the {year} standard defines."""),
+        ("""{"outcome": "refused|output",
+"output": ["each DISPLAYed line", ...], "line": the violating line's number, "control": "the conforming program"},
+"basis": "the words of the rule that decide the outcome, at most 200 characters", "files": {"NAME.cpy": "the library
+text"}}; "output" is given for output only, "line" and "control" for refused only, and "files" only when the program or its
+control COPYs a library text:""",
+         """{"outcome": "output",
+"output": ["each DISPLAYed line", ...]}, "basis": "the words of the rule that decide the outcome, at most 200
+characters", "files": {"NAME.cpy": "the library text"}}; "outcome" is always "output", and "files" is given only when the
+program COPYs a library text:"""),
+    ),
+    "confirm": (
+        ("""separated by \\n", "expected": {"outcome": "refused|output", "output": ["each DISPLAYed line", ...], "line": the violating
+line's number, "control": "the conforming program"}, """,
+         """separated by \\n", "expected": {"outcome": "output", "output": ["each DISPLAYed line", ...]}, """),
+        (""""outcome"
+is exactly "refused" (the compiler must refuse the program) or "output" (it runs and DISPLAYs exactly those lines, a list
+of strings); "output" for output only, "line" (counting the program's first line as 1) and "control" for refused only,
+"files" only when the program or its control COPYs a library text.""",
+         """"outcome"
+is exactly "output": the witness is a program the compiler must ACCEPT, which runs and DISPLAYs exactly those lines (a list
+of strings) whose content follows from this rule's words (for a rule that restricts a form, the form it permits), with no
+"line" and no "control"; "files" only when the program COPYs a library text."""),
+        ("""a refusal
+violates the rule on exactly one line and carries the same program with that line made conforming as its control.""",
+         """never a
+program the compiler must refuse."""),
+    ),
+}
+#: The outcome an accepted-only item's every draft has.
+ACCEPTED_ONLY = "output"
+
+
+def _replaced(text: str, edits: Iterable[tuple[str, str]]) -> str:
+    """`text` with each `(anchor, replacement)` applied; an anchor the text does not hold exactly once is refused."""
+    for anchor, replacement in edits:
+        if text.count(anchor) != 1:
+            raise ValueError(f"{TOOL}: a prompt edit's anchor is not in the prompt exactly once: {anchor[:60]!r}")
+        text = text.replace(anchor, replacement)
+    return text
+
+
 #: The output tokens of one reply, for the estimate before a canary has measured them (thinking included).
 #: The recheck's is its canary's measured mean (22,300 over 20 replies on state-route).
 EST_OUTPUT_TOKENS = {"route": 1200, "map": 1500, "verify": 1500, "claims": 1200, "drafts": 2500, "confirm": 2500,
@@ -818,6 +884,8 @@ def plan_drafts(state: pathlib.Path) -> list[dict[str, Any]]:
     withholds or disputes its decision."""
     if (state / READS).exists():
         return plan_imported_drafts(state)
+    if (state / OBLIGATIONS).exists():
+        return plan_obligation_drafts(state)
     disp = final_dispositions(state)
     items = Pass(state, "map").items()
     chained = change_kinds().chained.name
@@ -840,20 +908,37 @@ def plan_imported_drafts(state: pathlib.Path) -> list[dict[str, Any]]:
             for it in Pass(state, "map").items().values() if it["id"] in wanted]
 
 
+def plan_obligation_drafts(state: pathlib.Path) -> list[dict[str, Any]]:
+    """An obligations run's drafts (`import-obligations`): each row of its population that owes an accepted test
+    (obligations.py `owed`: a GR, RV, AR, SR or FMT row), with its rule as the edition's catalog quotes it, the run's
+    edition, and the outcome ACCEPTED_ONLY, so the prompt asks for an accepted test and an answer of another outcome is
+    refused. A row that owes no accepted test (a DOC row, which owes a determination) is no draft."""
+    population = json.loads((state / OBLIGATIONS).read_text(encoding="utf-8"))
+    year = population["edition"]
+    by_rule = {r["id"]: r for r in edition(year).rules()}
+    return [{"id": row["rule-id"], "rule": quoted_rule(by_rule[row["rule-id"]]), "edition": year, "outcome": ACCEPTED_ONLY}
+            for row in population["rows"] if "accepted" in row["owes"]]
+
+
 def plan_confirm(state: pathlib.Path) -> list[dict[str, Any]]:
     """Each draft the compiler judged (run_drafts.py's `drafts/runs.json`), with its rule, its edition, the draft and the
     compiler's verdict and reason: a MATCH is checked to witness its rule, never only to agree with the writer (a refusal
     for another error matches too); a MISMATCH is judged by the text, the draft right (a candidate defect, confirmed by
-    hand before it is filed) or wrong (its own redraft). A NO VERDICT (the harness could not run it) is not asked."""
+    hand before it is filed) or wrong (its own redraft). A NO VERDICT (the harness could not run it) is not asked, except
+    in an obligations run, whose every draft lands as a test (a crash or a hang is the compiler's failure on it): there it
+    is judged by the text like a MISMATCH."""
     runs_file = Pass(state, "drafts").dir / "runs.json"
     if not runs_file.exists():
         raise SystemExit(f"{TOOL}: {runs_file} is missing: run run_drafts.py over the drafts first")
     runs = json.loads(runs_file.read_text(encoding="utf-8"))["runs"]
     drafts = answers_by_id(state, "drafts")
     return [{"id": it["id"], "rule": it["rule"], "edition": it.get("edition", 1985), "draft": drafts[it["id"]],
-             "run_verdict": run["verdict"], "run_reason": run.get("reason", "")}
+             "run_verdict": run["verdict"], "run_reason": run.get("reason", ""),
+             **({"outcome": it["outcome"]} if it.get("outcome") else {})}
             for it in Pass(state, "drafts").items().values()
-            if (run := runs.get(it["id"]) or {}).get("verdict") in ("MATCH", "MISMATCH") and it["id"] in drafts]
+            if (run := runs.get(it["id"]) or {}).get("verdict") in (
+                ("MATCH", "MISMATCH", "NO VERDICT") if it.get("outcome") else ("MATCH", "MISMATCH"))
+            and it["id"] in drafts]
 
 
 def plan_adjudicate(state: pathlib.Path) -> list[dict[str, Any]]:
@@ -968,6 +1053,8 @@ def prompt_parts(pass_name: str, item: dict[str, Any]) -> tuple[str, str, str]:
         # The edition the draft is written in: the item's (an imported run's plan names it), else 1985, the run the
         # pass was built for. Filled with replace, never format: the prompt's JSON shape holds braces of its own.
         year = int(item.get("edition", 1985))
+        if item.get("outcome") == ACCEPTED_ONLY:
+            shared = _replaced(shared, ACCEPTED_ONLY_EDITS[pass_name])
         shared = shared.replace("{standard}", DRAFT_STANDARDS[year]).replace("{year}", str(year))
     if pass_name in WITH_CANDIDATES:
         group = (f"THE 2023 CANDIDATES FROM THE CLAUSES THAT HOLD THE 1985 RULE'S FEATURE:\n"
@@ -1077,6 +1164,15 @@ def draft_problem(draft: Any) -> str:
     return ""
 
 
+def outcome_problem(item: dict[str, Any], draft: dict[str, Any]) -> str:
+    """Why a well-shaped draft is not the one `item` asks for, or "": an item that names its `outcome` (an obligations run's,
+    ACCEPTED_ONLY) takes a draft of that outcome alone."""
+    wanted = item.get("outcome")
+    if wanted and draft["expected"]["outcome"] != wanted:
+        return f"this rule owes a draft whose outcome is {wanted!r}, not {draft['expected']['outcome']!r}"
+    return ""
+
+
 def parse_answer(pass_name: str, item: dict[str, Any], text: str) -> tuple[dict[str, Any] | None, str]:
     """The reply as the pass's answer, or None and why it is not one. The answer is the ONE JSON value that starts at the
     reply's first `{`, read to its own end (`raw_decode`), so a fence, prose or a stray brace after it is never part of it:
@@ -1093,7 +1189,7 @@ def parse_answer(pass_name: str, item: dict[str, Any], text: str) -> tuple[dict[
     if not isinstance(obj, dict):
         return None, "not an object"
     if pass_name == "drafts":
-        why = draft_problem(obj)
+        why = draft_problem(obj) or outcome_problem(item, obj)
         return (None, why) if why else (obj, "")
     if obj.get("verdict") not in verdicts(pass_name):
         return None, f"verdict {obj.get('verdict')!r}"
@@ -1124,7 +1220,8 @@ def parse_answer(pass_name: str, item: dict[str, Any], text: str) -> tuple[dict[
         if kind and kind.chained and any(str(v or "").strip() for v in exception.values()):
             return None, f"a refusal that became an exception condition is a change, never {obj['verdict']}"
     if pass_name == "confirm":
-        if obj["verdict"] in ("WEAK", "WRONG") and (why := draft_problem(obj.get("draft"))):
+        if obj["verdict"] in ("WEAK", "WRONG") and (why := draft_problem(obj.get("draft"))
+                                                     or outcome_problem(item, obj["draft"])):
             return None, f"a {obj['verdict']} answer carries its own witness: {why}"
         if obj["verdict"] == "UNDECIDED" and not str(obj.get("question") or "").strip():
             return None, "an UNDECIDED answer asks the question the texts leave open"
@@ -1511,6 +1608,39 @@ def witnesses_of(newer: int) -> Any:
 #: An audit run IMPORTED from reads (`import_reads`) names its read records here; its passes are the reads', never a
 #: model's: no plan, submit, retry, collect or withdraw runs in it, and no Message Batches call is made on its path.
 READS = "reads.json"
+#: An obligations run's population (`import-obligations`): the edition, the witness kinds it takes, and each row of those
+#: kinds with what it owes.
+OBLIGATIONS = "obligations.json"
+
+
+def import_obligations(year: int, kinds: list[str], state: pathlib.Path,
+                       facts: Callable[[str], Iterable[Any]] | None = None) -> int:
+    """`import-obligations`: a run whose population is an edition's UNMET OBLIGATIONS (DESIGN-conformance-suite.md section
+    6.1, section 8 Stage 3): every row of the edition's catalog whose witness kind (conformance-suite/harness/obligations.py
+    `classify`) is one of `kinds`, with what it owes, written once as the run's OBLIGATIONS file. Its only model passes are
+    drafts and confirm: `plan --pass drafts` drafts each row that owes an accepted test (`plan_obligation_drafts`). The
+    population is fixed when the run starts, so placing witnesses (which moves rows to other kinds) never changes a plan.
+    `facts` is obligations.py's `facts_of_repository` (a self-test plants its own)."""
+    if state.exists() and any(state.iterdir()):
+        raise SystemExit(f"{TOOL}: {state} is not empty: an obligations run starts empty")
+    if facts is None:
+        sys.path.insert(0, str(spec_pdf.REPO / "conformance-suite" / "harness"))
+        import obligations  # noqa: PLC0415  (the one classification of an edition's rows by witness)
+        if unknown := sorted(set(kinds) - set(obligations.WITNESS)):
+            raise SystemExit(f"{TOOL}: {unknown} are no witness kinds of obligations.py ({', '.join(obligations.WITNESS)})")
+        facts = lambda ed: obligations.facts_of_repository(ed)[0]   # noqa: E731
+    spelling = edition(year).spelling
+    rows = [{"rule-id": f.rule_id, "kind": f.kind, "witness": f.witness, "owes": list(f.owes)}
+            for f in facts(spelling) if f.witness in kinds]
+    state.mkdir(parents=True, exist_ok=True)
+    write_atomic(state / OBLIGATIONS, json.dumps({"edition": year, "witness": kinds, "rows": rows}, indent=1,
+                                                 ensure_ascii=False) + "\n")
+    tally = collections.Counter(r["witness"] for r in rows)
+    drafted = sum(1 for r in rows if "accepted" in r["owes"])
+    print(f"import-obligations: {len(rows)} row(s) of the {year} catalog ({dict(sorted(tally.items()))}); {drafted} owe "
+          f"an accepted test and are drafted -> {state}\n  then: python scripts/spec/audit_batch.py plan --pass drafts "
+          f"--state {state}", flush=True)
+    return 0
 
 
 def import_reads(year: int, reads: pathlib.Path, asked: pathlib.Path | None, record: pathlib.Path,
@@ -1657,6 +1787,12 @@ def build_parser() -> argparse.ArgumentParser:
     ir.add_argument("--asked", help="the directory of the slices' inputs (<slice>.json: the flags each slice asked)")
     ir.add_argument("--record", help="where the read records are written (default: tests/version-matrix/"
                                      "lineage-reads-<edition>/, tracked; a scratch directory for a dry run)")
+    io = sub.add_parser("import-obligations", help="start a run whose population is an edition's unmet obligations "
+                                                   "(conformance-suite/harness/obligations.py): its drafts pass drafts "
+                                                   "an accepted test of each row that owes one")
+    common(io, key=False, pass_arg=False)
+    io.add_argument("--edition", type=int, required=True, help="the held edition whose catalog rows are drafted")
+    io.add_argument("--witness", required=True, help="the witness kinds taken, comma-separated (no-test,refusal-only,...)")
     return ap
 
 
@@ -1700,7 +1836,11 @@ def main(argv: list[str] | None = None, client_factory: Callable[[ApiKey], Any] 
         import lineage_reads  # noqa: PLC0415
         return import_reads(a.edition, pathlib.Path(a.reads), pathlib.Path(a.asked) if a.asked else None,
                             pathlib.Path(a.record) if a.record else lineage_reads.reads_dir(a.edition), state)
+    if a.cmd == "import-obligations":
+        return import_obligations(a.edition, [k for k in a.witness.split(",") if k], state)
     p = Pass(state, a.pass_name)
+    if (state / OBLIGATIONS).exists() and a.cmd != "status" and p.name not in ("drafts", "confirm"):
+        raise SystemExit(f"{TOOL}: {state} is an obligations run ({OBLIGATIONS}): its only passes are drafts and confirm")
     if (state / READS).exists() and a.cmd != "status" and p.name not in ("drafts", "confirm"):
         raise SystemExit(f"{TOOL}: {state} was imported from reads ({READS}): its {p.name} pass holds the reads' answers, "
                          "which no model answers")
