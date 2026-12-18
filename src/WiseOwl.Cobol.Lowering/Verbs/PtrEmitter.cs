@@ -113,7 +113,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         {
             RefModPlace slice => places.TryRead(slice, out var read) ? read : null,
             { Item.IsGroup: true } group => PlaceTree.TryBuild(() => places.SendingGroupValue(group), out var value) ? value : null,
-            _ => AlphanumericMove.HoldsItsCharacters(name) && places.TryRead(name, out var read) ? read : null,
+            _ => PlaceFacts.HoldsItsCharacters(name) && places.TryRead(name, out var read) ? read : null,
         };
         if (characters is not { Type: PrimitiveType { Kind: Primitive.String } }) characters = new OperandCharacters(num).FieldImage(name);
         int level = ctx.Data.DialectLevel;

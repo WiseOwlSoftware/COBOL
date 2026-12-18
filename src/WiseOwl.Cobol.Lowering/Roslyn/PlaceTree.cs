@@ -266,7 +266,7 @@ internal sealed partial class PlaceTree
         // a variable-length group of a cell-backed class receiving a character value: a contiguous image (§2023:8.5.1.11.2), decomposed by the one take step (D-FRA) with each
         // component's layout code bare of its structure (the contiguous image is the data alone), the cell reached RECEIVING (§2023:8.5.1.9.3)
         VarGroupWindow g => Received(v, recordReceipt, _b.Do(_b.Call(RuntimeRefs.StorageCell.StoreContiguousAt, Value(Walk(g.Cell, AccessDir.Receiving)), Int32Of(v.Offset),
-            _b.Constant(Int, v.Width), Int32Of(g.DynBase), Ints(g.DynFixedAt), Ints(g.DynMax), Ints(g.DynUnitCodes), Ints(g.DynTable), OdoTailOf(g.Odo), rhs,
+            _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynMax), CellLayoutNodes.Span(_b, g.DynUnitCodes), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), rhs,
             _b.Constant(RuntimeRefs.Types.RecordExtents, null), _b.Constant(Bool, false), _b.Constant(Int, int.MaxValue)))),
     };
 
@@ -1099,6 +1099,14 @@ internal sealed partial class PlaceTree
     /// (§2023:13.18.27.4 GR2) the container's, which the emitted C# reaches by lookup through the enclosing class (kb/Work PB6886). A profile no class of the unit's chain
     /// declares (an item outside the program's data) is refused (<see cref="UnbuiltPlaceException"/>).</summary>
     public EmitExpr Profile(DataItem item) => _b.AddressOf(ProfileField(item), EmitRefKind.In);
+
+    /// <summary><see cref="Profile(DataItem)"/> stamped with <paramref name="family"/>: the profile a node built by another builder names (a seed's, <c>SeedNodes</c>; the shared
+    /// numeric builder's, <c>NumericRenderer.UnitProfile</c>), standing in that builder's family.</summary>
+    public EmitExpr Profile(DataItem item, EmitFamily family)
+    {
+        using (_b.Family(family))
+            return Profile(item);
+    }
 
     /// <summary>The numeric profile of <paramref name="item"/> as a value, for the runtime members that hold it by value: a SORT or MERGE key descriptor
     /// (<c>CobolSort.Key</c>, whose numeric key decodes through it) and the activation boundary's adoption and RETURNING delivery (<c>CobolArgAdapt</c>).</summary>

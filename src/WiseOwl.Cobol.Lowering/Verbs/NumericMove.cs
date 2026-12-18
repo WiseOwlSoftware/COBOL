@@ -46,7 +46,6 @@ internal static class NumericMove
     private static readonly PrimitiveType UWide = new(Primitive.UInt128);
     private static readonly MethodRef StoreUnsigned = RuntimeRefs.CobolNum.StoreU;
     private static readonly PrimitiveType Text = new(Primitive.String);
-    private static readonly MethodRef ParseWide = RuntimeRefs.Int128.Parse;
     private static readonly MethodRef FromAlphanumericSending = RuntimeRefs.CobolNum.FromAlphanumericSending;
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly MethodRef EditFormat = RuntimeRefs.CobolEdit.Format;
@@ -542,9 +541,8 @@ internal static class NumericMove
     /// <summary>⛔ THE ONE BINARY64 READ OF A FLOATING-POINT ITEM HELD IN ITS NATIVE CARRIER, as nodes: <c>NumericRenderer.ReadOf</c>'s floating-point arm, the item's
     /// <c>float</c> or <c>double</c> read explicitly as <c>double</c>, checked by <c>CobolFloat.Sending</c> where <paramref name="sending"/>'s context checks a standard
     /// floating-point usage (§2023:14.6.13.2 GR3, <see cref="SendingRefRules.FloatChecked"/>), and whether the item holds an approximation (a function's frozen value,
-    /// <see cref="DataItem.HoldsApproximation"/>). The MOVE's floating-point sender and a SET amount (<c>SetNodes</c>) read it here. Null for any other place, and for an
-    /// item stored as its image (<see cref="NumValue.RealOfImage"/>).</summary>
-    internal static (EmitExpr Value, bool Approximate)? FloatRead(EmitBuilder b, PlaceTree places, Place place, SendingRef sending)
+    /// <see cref="DataItem.HoldsApproximation"/>). The MOVE's floating-point sender reads it here. Null for any other place, and for an item stored as its image.</summary>
+    private static (EmitExpr Value, bool Approximate)? FloatRead(EmitBuilder b, PlaceTree places, Place place, SendingRef sending)
     {
         if (place is not (MemberPlace or DynTablePlace)
             || place.Item is not { IsGroup: false, StoreAsImage: false, Pic: { IsFloat: true } pic } item
@@ -593,20 +591,20 @@ internal static class NumericMove
     /// <summary>A fixed-point literal's unscaled value and scale, <c>EmitText.UnscaledLit</c>'s pair, carried as <c>EmitText.IntLiteralCore</c> decides: a <c>long</c>
     /// constant, or <c>Int128.Parse</c> of its digits past 18; null for a floating-point literal (its exact value is the SDIDI's, <c>NumericRenderer.LiteralNum</c>) and
     /// for a magnitude past <c>Int128</c> (the unsigned-wide lane, which only a compiler-synthesized literal reaches).</summary>
-    internal static NumValue? Literal(EmitBuilder b, string text)
+    private static NumValue? Literal(EmitBuilder b, string text)
     {
         if (FloatingPointLiteral(text) is not null || !NumericLiteral.TryUnscaledParts(text, out string digits, out int scale)) return null;
         return IntegerConstant(b, digits) is { } unscaled ? new NumValue(unscaled, scale) : null;
     }
 
-    /// <summary>A signed integer's digits as <c>EmitText.IntLiteralCore</c> carries them: a <c>long</c> constant up to 18 digits, <c>Int128.Parse</c> of its digits past
-    /// them; null for a magnitude past <c>Int128</c> (the unsigned-wide lane).</summary>
-    private static EmitExpr? IntegerConstant(EmitBuilder b, string signedDigits) => EmitText.IntLiteralCore(signedDigits).Carrier switch
+    /// <summary>A signed integer's digits as the one integer-literal builder carries them (<see cref="NumNodes.IntLiteral"/>: a <c>long</c> constant up to 18 digits,
+    /// <c>Int128.Parse</c> of its digits past them); null for a magnitude past <c>Int128</c>, the unsigned-wide lane, which this package's native stores do not take: such a
+    /// sender takes <c>ElementaryMoveConverter.Convert</c>'s store, which renders the same literal through the same builder.</summary>
+    private static EmitExpr? IntegerConstant(EmitBuilder b, string signedDigits)
     {
-        "long" => b.Constant(Long, long.Parse(signedDigits, System.Globalization.CultureInfo.InvariantCulture)),
-        "Int128" => b.Call(ParseWide, null, b.Constant(Text, signedDigits)),
-        _ => null,
-    };
+        var literal = new NumNodes(b).IntLiteral(signedDigits, out bool unsigned);
+        return unsigned ? null : literal;
+    }
 
     /// <summary>⛔ THE ONE TEST OF A FLOATING-POINT LITERAL ON THE DECIMAL LANE, <c>NumericRenderer.LiteralNum</c>'s: a literal written in floating-point form whose
     /// exact value parses, as its significand and power of ten (§2023:8.3.3.3.3 GR5); null for every other text.</summary>
@@ -631,8 +629,8 @@ internal static class NumericMove
 
     /// <summary>⛔ A FLOATING-POINT LITERAL'S EXACT VALUE AS A STANDARD DECIMAL ITEM (§2023:8.3.3.3.3 GR5), <c>NumericRenderer.LiteralNum</c>'s floating-point arm as nodes:
     /// <c>CobolDec.FromParsed(significand, exponent, mode)</c> under the decimal engine's mode (<see cref="NumericRenderer.IntermediateRoundingOf"/>). The MOVE's decimal
-    /// sender and a SET amount (<c>SetNodes</c>) take it here; null for a literal of any other form.</summary>
-    internal static EmitExpr? FloatingLiteral(EmitContext ctx, EmitBuilder b, string text) =>
+    /// sender takes it here; null for a literal of any other form.</summary>
+    private static EmitExpr? FloatingLiteral(EmitContext ctx, EmitBuilder b, string text) =>
         FloatingPointLiteral(text) is var (significand, exponent)
         && IntegerConstant(b, significand.ToString(System.Globalization.CultureInfo.InvariantCulture)) is { } digits
             ? b.Call(RuntimeRefs.CobolDec.FromParsed, null, NumValue.Widened(b, digits) ?? digits, b.Constant(Int, exponent),
@@ -667,7 +665,7 @@ internal static class NumericMove
     }
 
     /// <summary>⛔ THE STORE OF A SCALED VALUE INTO A NATIVE FIXED-POINT RECEIVER (<c>NumericRenderer.StoreNode</c> narrowed by <c>NumValue.Narrowed</c>, as nodes),
-    /// which the MOVE and a SET statement's numeric receiver (<see cref="SetNodes"/>) share: <c>CobolNum.Store</c> aligns the sender's unscaled value at the receiver's
+    /// the MOVE's: <c>CobolNum.Store</c> aligns the sender's unscaled value at the receiver's
     /// scale, truncating on either end (§2023:14.6.8.2 GR4), and keeps the receiver's digits; an unsigned 16-byte sender's <c>UInt128</c> enters <c>CobolNum.StoreU</c>, the
     /// unsigned-wide lane's store. A <c>long</c> or <c>ulong</c> carrier takes the result through <c>Int128</c>'s explicit narrowing, exact since the stored value fits the
     /// receiver's digits; a <c>UInt128</c> carrier through <c>Int128</c>'s explicit operator to <c>UInt128</c>, the reinterpretation of the container's bits the text writes
@@ -677,7 +675,7 @@ internal static class NumericMove
 
     /// <summary>The <c>Int128</c> <c>CobolNum.Store</c> (or <c>StoreU</c> for an unsigned 16-byte value) returns, the value aligned at the receiver's scale with truncation
     /// (§2023:14.6.8.2 GR4).</summary>
-    internal static EmitExpr Truncated(EmitBuilder b, NumValue value, EmitExpr profile)
+    private static EmitExpr Truncated(EmitBuilder b, NumValue value, EmitExpr profile)
     {
         var rounding = b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation);
         return NumValue.IsUnsignedWide(value.Unscaled)

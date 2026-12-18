@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using static WiseOwl.Cobol.Lowering.Roslyn.PlaceFacts;
@@ -38,7 +39,7 @@ internal sealed partial class PlaceTree
         {
             // the cell's window holds the OCCURS DEPENDING table at its maximum as the trailing storage of its run (SR22); the count cuts the carrier's run to the extent
             VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => _b.Call(RuntimeRefs.StorageCell.VarGroupAt, Value(Walk(g.Cell, AccessDir.Sending)),
-                Int32Of(v.Offset), _b.Constant(Int, v.Width), Int32Of(g.DynBase), Ints(g.DynFixedAt), Ints(g.DynTable), OdoTailOf(g.Odo), CellCount(count), Shapes(g.DynElem),
+                Int32Of(v.Offset), _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), CellCount(count), CellLayoutNodes.Shapes(_b, g.DynElem),
                 _b.Constant(Bool, byReference)),
             VarGroupComposition.Loud { Item: var item } => Loud(RuntimeRefs.Types.CobolVarGroup, TierCIsland.Reason(item, context)),
             // a statement's read asks a LINKAGE dynamic-length member to agree with its clause; the boundary's own copy-out references nothing
@@ -66,7 +67,7 @@ internal sealed partial class PlaceTree
     private EmitExpr CellContiguous(RedefViewPlace v, VarGroupWindow g, EmitExpr count, bool transfer) =>
         (transfer ? v.Item.CurrentExtentTransferImageCapable : v.Item.CurrentExtentImageCapable)
             ? _b.Call(RuntimeRefs.StorageCell.ContiguousAt, Value(Walk(g.Cell, AccessDir.Sending)), Int32Of(v.Offset), _b.Constant(Int, v.Width), Int32Of(g.DynBase),
-                Ints(g.DynFixedAt), Ints(g.DynTable), OdoTailOf(g.Odo), count, Shapes(g.DynElem))
+                CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), count, CellLayoutNodes.Shapes(_b, g.DynElem))
             : Loud(Text, TierCIsland.Reason(v.Item, "variable-length group image of"));
 
     /// <summary>⛔ THE EXTENT TABLE THAT TRAVELS BESIDE <see cref="CurrentImage"/> (docs/CONFORMANCE.md D-FRA (v)): where each variable-length component of the group ends in that
@@ -76,7 +77,7 @@ internal sealed partial class PlaceTree
         ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) switch
         {
             VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => _b.Call(RuntimeRefs.StorageCell.ContiguousExtentsAt, Value(Walk(g.Cell, AccessDir.Sending)),
-                _b.Constant(Int, v.Width), Int32Of(g.DynBase), Ints(g.DynFixedAt), Ints(g.DynMax), Ints(g.DynStructure), Ints(g.DynTable), OdoTailOf(g.Odo), CellCount(count)),
+                _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynMax), CellLayoutNodes.Span(_b, g.DynStructure), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), CellCount(count)),
             VarGroupComposition.Loud => _b.Constant(RuntimeRefs.Types.RecordExtents, null),
             VarGroupComposition.Struct { Inner: var inner, Odo: var odo } =>
                 StructCall(inner, AccessDir.Sending, t => RecordStructMembers.CurrentExtents(t, odo is not OdoCount.NoTable), [.. StructCount(odo)]),
@@ -96,8 +97,8 @@ internal sealed partial class PlaceTree
         OdoGroupPlace o => WriteVarGroupImageAt(o.Inner, carrier, context, formalStorage, count),
         // a formal's copy-in keeps each dynamic-length member's whole content here too (a variable-length group formal's fresh area is a cell)
         RedefViewPlace { Coding: VarGroupWindow g } v => _b.Do(_b.Call(RuntimeRefs.StorageCell.StoreVarGroupAt, Value(Walk(g.Cell, AccessDir.Receiving)), Int32Of(v.Offset),
-            _b.Constant(Int, v.Width), Int32Of(g.DynBase), Ints(g.DynFixedAt), Ints(g.DynMax), Ints(g.DynStructure), Ints(g.DynTable), OdoTailOf(g.Odo),
-            count ?? _b.Constant(Int, g.Odo.Max), carrier, Shapes(g.DynElem), _b.Constant(Bool, formalStorage))),
+            _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynMax), CellLayoutNodes.Span(_b, g.DynStructure), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo),
+            count ?? _b.Constant(Int, g.Odo.Max), carrier, CellLayoutNodes.Shapes(_b, g.DynElem), _b.Constant(Bool, formalStorage))),
         _ when !group.Item.CurrentExtentImageCapable => LoudStatement(TierCIsland.Reason(group.Item, context)),
         _ => _b.Do(GroupTargetCall(group, t => RecordStructMembers.FromVarImage(t, DataItem.HasOdoBeneath(group.Item)),
             DataItem.HasOdoBeneath(group.Item) ? [carrier, _b.Constant(Bool, formalStorage), count ?? _b.Constant(Int, int.MaxValue)] : [carrier, _b.Constant(Bool, formalStorage)])),
@@ -146,7 +147,7 @@ internal sealed partial class PlaceTree
     private EmitExpr ContiguousStore(VarGroupComposition composition, EmitExpr record, EmitExpr extents, bool fixedForm, EmitExpr? count) => composition switch
     {
         VarGroupComposition.Cell { View: var v, Window: var g } => _b.Call(RuntimeRefs.StorageCell.StoreContiguousAt, Value(Walk(g.Cell, AccessDir.Receiving)), Int32Of(v.Offset),
-            _b.Constant(Int, v.Width), Int32Of(g.DynBase), Ints(g.DynFixedAt), Ints(g.DynMax), Ints(g.DynStructure), Ints(g.DynTable), OdoTailOf(g.Odo), record, extents,
+            _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynMax), CellLayoutNodes.Span(_b, g.DynStructure), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), record, extents,
             _b.Constant(Bool, fixedForm), count ?? _b.Constant(Int, int.MaxValue)),
         VarGroupComposition.Struct { Inner: var inner } => GroupTargetCall(inner, RecordStructMembers.FromContiguousImage,
             [record, extents, _b.Constant(Bool, fixedForm), count ?? _b.Constant(Int, int.MaxValue)]),
@@ -210,31 +211,10 @@ internal sealed partial class PlaceTree
     private Call GroupTargetCall(Place group, Func<ModuleType, MethodRef> member, ImmutableArray<EmitExpr> args) =>
         StructCall(group, group is DynTablePlace ? AccessDir.Receiving : AccessDir.Sending, member, args);
 
-    /// <summary>The OCCURS DEPENDING table a group holds as its trailing storage, as the runtime's <c>OdoTail</c>, or <c>default</c> for a group that holds none.</summary>
-    private EmitExpr OdoTailOf(OdoTail odo) => odo.Max <= 0
-        ? _b.Default(RuntimeRefs.Types.OdoTail)
-        : _b.New(RuntimeRefs.OdoTail.New, _b.Constant(Int, odo.Elem), _b.Constant(Int, odo.Max), _b.Constant(Int, odo.Comps), _b.Constant(Int, odo.Lead),
-            _b.Constant(Int, odo.PositionsPerCharacter), _b.Constant(Int, odo.Trailing));
+    /// <summary>The value of type <paramref name="type"/> that fails loud when it is reached (<see cref="NumNodes.Loud"/>, <c>NotImplemented.Value&lt;T&gt;</c>; DESIGN §1.4):
+    /// the Tier-C island.</summary>
+    private EmitExpr Loud(EmitType type, string reason) => new NumNodes(_b).Loud(type, reason);
 
-    /// <summary>A layout argument of the cell's group helpers, the read-only span of the integers (constant data: no allocation at the call).</summary>
-    private EmitExpr Ints(IEnumerable<int> values) => _b.SpanInit(Int, [.. values.Select(v => (EmitExpr)_b.Constant(Int, v))]);
-
-    /// <summary>The element shapes of the components that are dynamic-capacity tables of variable-length elements (<c>CellGroupShape?[]</c>), or null when no component has one.</summary>
-    private EmitExpr Shapes(IReadOnlyList<CellGroupShape?>? shapes) =>
-        shapes is null || shapes.All(static s => s is null) ? _b.Constant(new ArrayType(RuntimeRefs.Types.CellGroupShape), null)
-        : _b.ArrayInit(RuntimeRefs.Types.CellGroupShape, [.. shapes.Select(Shape)]);
-
-    private EmitExpr Shape(CellGroupShape? s) => s is null ? _b.Constant(RuntimeRefs.Types.CellGroupShape, null)
-        : _b.New(RuntimeRefs.CellGroupShape.New, _b.Constant(Int, s.Width), IntArray(s.DynFixedAt), IntArray(s.DynTable), IntArray(s.DynMax), IntArray(s.DynLayout), Shapes(s.Elems));
-
-    /// <summary>An <c>int[]</c> of constants: a collection expression <c>[]</c> of none is <c>Array.Empty&lt;int&gt;()</c>, as C# compiles it.</summary>
-    private EmitExpr IntArray(int[] values) => values.Length == 0
-        ? _b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [Int]), null)
-        : _b.ArrayInit(Int, [.. values.Select(v => (EmitExpr)_b.Constant(Int, v))]);
-
-    /// <summary>The value of type <paramref name="type"/> that fails loud when it is reached (<c>NotImplemented.Value&lt;T&gt;</c>; DESIGN §1.4): the Tier-C island.</summary>
-    private EmitExpr Loud(EmitType type, string reason) => _b.Call(new MethodInstance(RuntimeRefs.NotImplemented.Value, [type]), null, _b.Constant(Text, reason));
-
-    /// <summary>The statement that fails loud when it is reached (<c>NotImplemented.Run</c>): the Tier-C island of a store.</summary>
-    private EmitStmt LoudStatement(string reason) => _b.Do(_b.Call(RuntimeRefs.NotImplemented.Run, null, _b.Constant(Text, reason)));
+    /// <summary>The statement that fails loud when it is reached (<see cref="EmitText.LoudStmt(EmitBuilder, string)"/>): the Tier-C island of a store.</summary>
+    private EmitStmt LoudStatement(string reason) => EmitText.LoudStmt(_b, reason);
 }

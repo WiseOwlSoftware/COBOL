@@ -158,7 +158,7 @@ internal sealed partial class GroupImageCodec
 
     /// <summary>A native numeric leaf's carrier as its storage image: <see cref="NumValue.ImageOfCarrier"/>, the one encoder, with the leaf's profile as the unit names it.</summary>
     internal static EmitExpr ImageOfCarrier(EmitContext ctx, EmitBuilder b, EmitExpr value, DataItem item) =>
-        NumValue.ImageOfCarrier(b, value, item, SeedNodes.Profile(ctx, b, item));
+        NumValue.ImageOfCarrier(b, value, item, ctx.RequiredTree("a seed\'s profile").Places.Profile(item, b.Current));
 
     /// <summary>⛔ THE ONE carrier decoder — the inverse of <see cref="CarrierImage"/>: the member's CHARACTER image (<paramref name="chars"/>) as its stored carrier. A native fixed-point leaf
     /// decodes through its own profile and is cast to its CLR storage type; a FLOAT leaf takes the IEEE bit-reinterpretation lane, because the Int128 lane's cast would numerically CONVERT the
@@ -169,7 +169,7 @@ internal sealed partial class GroupImageCodec
         var pic = leaf.Pic!;
         var type = CarrierTypes.Of(leaf.Carrier);
         if (pic.IsFloat) return b.Convert(SeedNodes.ParseImageFloat(ctx, b, chars, leaf, pic.IsSingle), type, ConversionKind.Identity);
-        return SeedNodes.FromInt128(b, b.Call(RuntimeRefs.CobolNum.ParseImage, null, chars, SeedNodes.Profile(ctx, b, leaf)), type);
+        return SeedNodes.FromInt128(b, b.Call(RuntimeRefs.CobolNum.ParseImage, null, chars, ctx.RequiredTree("a seed\'s profile").Places.Profile(leaf, b.Current)), type);
     }
 
     private static EmitExpr CarrierFromChars(StructScope s, PhysicalModel.Physical f, EmitExpr chars) =>

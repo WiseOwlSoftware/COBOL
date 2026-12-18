@@ -269,7 +269,7 @@ internal sealed partial class CallEmitter
         // Not a canonical numeric literal — the binder has already diagnosed it (COBOL1661, the §2023:8.3.3.3.3 SR2/SR3 form checks): loud, never a silent value.
         if (!NumericLiteral.TryUnscaledParts(literalText, out string unscaled, out int scale))
             return NewArg(mode, Cell(Text, LoudText($"CALL USING numeric literal '{literalText}'")));
-        var literal = SeedNodes.IntLiteral(b, unscaled);
+        var literal = new NumNodes(b).IntLiteral(unscaled, out _);
         int digits = unscaled.Count(char.IsAsciiDigit);
         return NewArg(mode, Cell(literal.Type, literal), ValueProfile(digits, scale, signed: unscaled.Contains('-')));
     }

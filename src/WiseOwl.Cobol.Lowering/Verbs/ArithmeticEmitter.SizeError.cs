@@ -26,7 +26,7 @@ internal sealed partial class ArithmeticEmitter
     /// and does nothing — <c>CobolSizeError.IsProhibitedInexact</c>). Every other condition is not enabled, so it propagates: a zero divisor or an exponentiation-rule
     /// violation ends the run unit exactly as it does with checking off (DOC-A.1-70), where a family-wide catch would latch it, drop it and go on with the receiver
     /// unchanged. A statement WITH the phrase catches everything: §2023:14.7.5 enables checking of all of it. So does a COBOL-85 statement without it, which checks nothing and
-    /// ends only itself (§1985:VI.6.4.2 p3; <see cref="EmitArith(SizeErrorPhrase?, bool, Action{bool}, bool)"/>).</para></summary>
+    /// ends only itself (§1985:VI.6.4.2 p3; <see cref="EmitArith"/>).</para></summary>
     private ImmutableArray<CatchClause> SizeCatches(Local? flag, Local? ecn, IReadOnlyList<string>? only, ImmutableArray<EmitStmt> alsoOnCatch = default)
     {
         var also = alsoOnCatch.IsDefault ? [] : alsoOnCatch;
@@ -61,7 +61,7 @@ internal sealed partial class ArithmeticEmitter
     /// they would have had. A single statement-wide try would let one receiver's PROHIBITED/overflow raise
     /// abandon every receiver to its right. <paramref name="mode"/> is the receiver's ROUNDED mode: a PROHIBITED
     /// receiver of an unchecked statement keeps its value on an inexact transfer (<see cref="KeepsOnProhibitedInexact"/>).</summary>
-    private void GuardedStore(bool inSizeError, Place receiver, CobolRounding mode, Action<Place> emitOne)
+    private ImmutableArray<EmitStmt> GuardedStore(bool inSizeError, Place receiver, CobolRounding mode, Func<Place, ImmutableArray<EmitStmt>> emitOne)
         => KeepsOnProhibitedInexact(inSizeError, mode, () => ReceiverStore(inSizeError, receiver, emitOne));
 
     /// <summary>One receiver's compute+store with its object-property accessors around it
@@ -69,22 +69,22 @@ internal sealed partial class ArithmeticEmitter
     /// through the place it is handed: the receiver as its store identifies it, "immediately before" the result is stored in it
     /// (§1985:VI.6.4.6 GR2's left-to-right sequence of single results, §1985:VI.6.11.4 GR4's REMAINDER), which a debugging section for the item
     /// reads too (<see cref="DebugTriggerEmitter.IdentifiedAtStore"/>).</summary>
-    private void ReceiverStore(bool inSizeError, Place receiver, Action<Place> emitOne)
+    private ImmutableArray<EmitStmt> ReceiverStore(bool inSizeError, Place receiver, Func<Place, ImmutableArray<EmitStmt>> emitOne)
     {
         var at = debug.IdentifiedAtStore(receiver);
         var scope = _scope;
-        Bracketed(receiver, inSizeError ? scope?.Flag : null, () =>
+        return Bracketed(receiver, inSizeError ? scope?.Flag : null, () =>
         {
-            if (!inSizeError) { emitOne(at); return; }
+            if (!inSizeError) return emitOne(at);
             if (scope?.Flag is not { } flag)
             {
                 // A FLAGLESS STATEMENT (EmitArith): the store's own try and catches are the whole guard, and it is the statement's outer
                 // try's too, so the statement does not open that one for it.
-                var own = B.Try(B.Block(Capture(() => emitOne(at))), SizeCatches(null, null, null));
+                var own = B.Try(B.Block(emitOne(at)), SizeCatches(null, null, null));
                 _guarded.Add(own);
-                Add(own);
-                return;
+                return [own];
             }
+            var run = ImmutableArray.CreateBuilder<EmitStmt>();
             // A debugging section for the item alone (§1985:XV.3.2.4 GR6) follows a statement that "causes the content of the data item … to be changed": the
             // receiver whose store the size error skipped (§1985:VI.6.4.2: its content is unchanged) is not one. The statement's flag is lent to this receiver, so
             // "did it fail" is asked of this store alone, and handed back with what an earlier receiver left in it.
@@ -92,30 +92,31 @@ internal sealed partial class ArithmeticEmitter
             Local? earlier = stored is null ? null : NewLocal($"__dbgWas{ctx.Names.NextEc()}", Bool);
             if (earlier is not null)
             {
-                Add(B.LocalDecl(earlier, Load(flag)));
-                Add(Assign(flag, Flag(false)));
+                run.Add(B.LocalDecl(earlier, Load(flag)));
+                run.Add(Assign(flag, Flag(false)));
             }
-            Add(B.Try(B.Block(Capture(() => emitOne(at))), SizeCatches(flag, scope.Ec, scope.OnlyNames)));
+            run.Add(B.Try(B.Block(emitOne(at)), SizeCatches(flag, scope.Ec, scope.OnlyNames)));
             // "{stored}Ok" is whether an earlier receiver store of the same item succeeded: an item named as a receiver twice has changed, whatever the later store did.
             if (earlier is not null)
             {
                 var storedLocal = stored!.Value.Stored;
                 var okLocal = stored.Value.Ok;
-                Add(B.If(Load(flag),
+                run.Add(B.If(Load(flag),
                     B.Block(B.If(Not(Load(okLocal)), B.Block(Assign(storedLocal, Flag(false))))),
                     B.Block(B.Do(B.Store(B.LocalAt(storedLocal), B.Store(B.LocalAt(okLocal), Flag(true)))))));
-                Add(Assign(flag, B.Binary(BinaryOp.Or, Load(flag), Load(earlier))));
+                run.Add(Assign(flag, B.Binary(BinaryOp.Or, Load(flag), Load(earlier))));
             }
+            return run.ToImmutable();
         });
     }
 
     /// <summary><paramref name="body"/> with <paramref name="receiver"/>'s object-property accessors around it, when it has any: the accessors are the statements
-    /// <see cref="ReceiverBracketEmitter"/> returns, lowered outside the run being built (<see cref="Isolated"/>).</summary>
-    private void Bracketed(Place receiver, Local? flag, Action body)
+    /// <see cref="ReceiverBracketEmitter"/> returns, lowered outside the two-phase shape being built (<see cref="Isolated"/>), <paramref name="body"/>'s inside it.</summary>
+    private ImmutableArray<EmitStmt> Bracketed(Place receiver, Local? flag, Func<ImmutableArray<EmitStmt>> body)
     {
-        if (!brackets.HasBrackets(receiver)) { body(); return; }
+        if (!brackets.HasBrackets(receiver)) return body();
         var scope = _scope;
-        Add(Isolated(() => brackets.Receive(receiver, flag, () => Under(scope, body))));
+        return Isolated(() => brackets.Receive(receiver, flag, () => Under(scope, body)));
     }
 
     /// <summary>⛔ §2023:14.7.4.3 RULE 7 IN A STATEMENT WITH NO SIZE ERROR PHRASE AND CHECKING OFF. "If the
@@ -129,10 +130,10 @@ internal sealed partial class ArithmeticEmitter
     /// goes on to the next receiver: a zero divisor or any other size error keeps its own disposition. A statement with
     /// a SIZE ERROR phrase or EC-SIZE checking (<paramref name="inSizeError"/>) needs none: its own catch takes the raise
     /// and sets the flag. A receiver of any other mode gets nothing, so the common store is unchanged.</summary>
-    private void KeepsOnProhibitedInexact(bool inSizeError, CobolRounding mode, Action emit)
+    private ImmutableArray<EmitStmt> KeepsOnProhibitedInexact(bool inSizeError, CobolRounding mode, Func<ImmutableArray<EmitStmt>> emit)
     {
-        if (inSizeError || mode != CobolRounding.Prohibited) { emit(); return; }
-        Add(ProhibitedInexactKeep(B, ctx.Names, Capture(emit)));
+        if (inSizeError || mode != CobolRounding.Prohibited) return emit();
+        return [ProhibitedInexactKeep(B, ctx.Names, emit())];
     }
 
     /// <summary>⛔ THE ONE EMITTED SHAPE OF §2023:14.7.4.3 RULE 7'S UNCHECKED KEEP: <paramref name="body"/>'s compute-and-store inside a try whose one catch takes
@@ -164,23 +165,11 @@ internal sealed partial class ArithmeticEmitter
     /// changes, rule 4); the ON / NOT ON SIZE ERROR imperative then runs once. With no phrase the stores run
     /// unchecked (the plain <c>Store</c> path) — behavior unchanged — save in a COBOL-85 arithmetic statement (the overload below).
     /// </summary>
-    public ImmutableArray<EmitStmt> EmitArith(SizeErrorPhrase? sizeErr, Func<bool, ImmutableArray<EmitStmt>> emitStores, bool readsFlag = false) =>
-        EmitArith(sizeErr, arithmeticStatement: true, ise => Add(Foreign(() => emitStores(ise))), readsFlag);
-
-    /// <summary>The statements the caller of the public entry lowers, in the order it returns them: the CORRESPONDING emitter's hoisted operands and its deferral region
-    /// stand beside the stores it asks for, and each store it asks for is an entry of its own (<see cref="Top"/>, not joined to the run), whose statements it places.</summary>
-    private ImmutableArray<EmitStmt> Foreign(Func<ImmutableArray<EmitStmt>> write)
-    {
-        bool active = _active;
-        _active = false;
-        try { return write(); }
-        finally { _active = active; }
-    }
-
-    /// <summary><see cref="EmitArith(SizeErrorPhrase?, Func{bool, ImmutableArray{EmitStmt}}, bool)"/> for an arithmetic statement
-    /// (<paramref name="arithmeticStatement"/>) or for an expression that rides its shape without being one (a position
-    /// value, <see cref="EmitPositionValue"/>).</summary>
-    private ImmutableArray<EmitStmt> EmitArith(SizeErrorPhrase? sizeErr, bool arithmeticStatement, Action<bool> emitStores, bool readsFlag = false) => Top(() =>
+    /// <param name="emitStores">The statements of the stores, given whether they stand in the two-phase shape.</param>
+    /// <param name="readsFlag">Whether a store reads the statement's flag (a REMAINDER store).</param>
+    /// <param name="arithmeticStatement">False for an expression that rides the shape without being an arithmetic statement (a position value,
+    /// <see cref="EmitPositionValue"/>).</param>
+    public ImmutableArray<EmitStmt> EmitArith(SizeErrorPhrase? sizeErr, Func<bool, ImmutableArray<EmitStmt>> emitStores, bool readsFlag = false, bool arithmeticStatement = true) => Entry(() =>
     {
         // EC-SIZE checking (>>TURN … EC-SIZE … CHECKING ON, ISO §2023:7.3.25): an ENABLED statement routes through
         // the same two-phase TryStore/try-catch shape even WITHOUT the phrase, latching WHICH Table 13 condition
@@ -198,7 +187,7 @@ internal sealed partial class ArithmeticEmitter
         // exception condition (§2023:14.7.5), which is the shape below for every later edition.
         bool catchesEveryCondition = sizeErr is null && ecSize.Count == 0 && arithmeticStatement
             && !DialectBehaviors.IsActive(DialectBehavior.UnphrasedSizeErrorIsFatal, ctx.Data.DialectLevel);
-        if (sizeErr is null && ecSize.Count == 0 && !catchesEveryCondition) { emitStores(false); return; }
+        if (sizeErr is null && ecSize.Count == 0 && !catchesEveryCondition) return emitStores(false);
 
         // ⛔ A STATEMENT NOTHING READS THE OUTCOME OF DECLARES NO FLAG. A COBOL-85 statement without the phrase takes every raise and goes on (above), so its flag
         // is read only where a store consults it: a REMAINDER store (<paramref name="readsFlag"/>), an object-property accessor's SET that a size error skips, or a debugging section for a
@@ -211,14 +200,13 @@ internal sealed partial class ArithmeticEmitter
             // The outer try opens at the first statement that is not a receiver's own guarded store, and holds everything after it.
             int first = 0;
             while (first < run.Length && _guarded.Contains(run[first])) first++;
-            if (first == run.Length) { Add(run); return; }
-            Add(run.Take(first));
-            Add(B.Try(B.Block([.. run.Skip(first)]), SizeCatches(null, null, null)));
-            return;
+            if (first == run.Length) return run;
+            return [.. run.Take(first), B.Try(B.Block([.. run.Skip(first)]), SizeCatches(null, null, null))];
         }
 
+        var statement = ImmutableArray.CreateBuilder<EmitStmt>();
         var flag = NewLocal($"__sizeErr{ctx.Names.NextSizeErr()}", Bool);
-        Add(B.LocalDecl(flag, Flag(false)));
+        statement.Add(B.LocalDecl(flag, Flag(false)));
         // ⛔ THE PHRASE ENABLES CHECKING ITSELF. "When the SIZE ERROR phrase is specified for an arithmetic statement, checking for
         // the size error condition is enabled for the arithmetic operations that take place in developing and storing the result
         // of that arithmetic statement" (§2002:14.6.4; §2023:14.7.5 the same), and an enabled condition that exists "is raised, the
@@ -230,7 +218,7 @@ internal sealed partial class ArithmeticEmitter
         if (statusNames.Count > 0)
         {
             ecnVar = NewLocal($"__sizeEc{ctx.Names.NextEc()}", Text);
-            Add(B.LocalDecl(ecnVar, Str("")));
+            statement.Add(B.LocalDecl(ecnVar, Str("")));
         }
         // ⛔ WHICH CONDITIONS THIS STATEMENT TAKES: the phrase takes every one (§2023:14.7.5); without
         // it only the names whose checking is enabled are taken (§2023:14.6.13.1.1). The renders choose their checked kernels
@@ -245,14 +233,15 @@ internal sealed partial class ArithmeticEmitter
         // (a zero divisor): no receiver was stored, so no debugging section for the item alone follows (§1985:XV.3.2.4 GR6).
         var body = Under(scope, () => emitStores(true));
         ImmutableArray<EmitStmt> cleared = [.. debug.StoreFlags.Select(f => Assign(f.Stored, Flag(false)))];
-        Add(B.Try(B.Block(body), SizeCatches(flag, ecnVar, scope.OnlyNames, cleared)));
+        statement.Add(B.Try(B.Block(body), SizeCatches(flag, ecnVar, scope.OnlyNames, cleared)));
 
         // With an ON SIZE ERROR phrase the phrase takes the condition (§2023:14.6.13.1.3 #1): the last exception status is set and the phrase runs below. Without one the
         // §2023:14.9.49 F3 selection and the fatal default follow (every EC-SIZE-* is fatal, Table 13), which the exception family's emitter builds.
-        if (ecnVar is not null && sizeErr?.OnError is not null) Add(SizeStatus(flag, ecnVar, statusNames));
-        else if (ecnVar is not null) Add(Isolated(() => ec.EmitSizeHandling(() => Load(flag), () => Load(ecnVar), statusNames, hasPhrase: false)));
+        if (ecnVar is not null && sizeErr?.OnError is not null) statement.Add(SizeStatus(flag, ecnVar, statusNames));
+        else if (ecnVar is not null) statement.AddRange(Isolated(() => ec.EmitSizeHandling(() => Load(flag), () => Load(ecnVar), statusNames, hasPhrase: false)));
 
-        Add(ConditionalPhrase.Pair(B, new PhraseStatements(this, statements), Load(flag), sizeErr?.OnError, sizeErr?.NotOnError,
+        statement.AddRange(ConditionalPhrase.Pair(B, new PhraseStatements(this, statements), Load(flag), sizeErr?.OnError, sizeErr?.NotOnError,
             new NotPhraseNodes(Not(Load(flag)), ComplementsPhrase: true, Gate: null)));
+        return statement.ToImmutable();
     });
 }

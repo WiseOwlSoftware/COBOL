@@ -26,8 +26,6 @@ internal static class SeedNodes
     public static readonly PrimitiveType DoubleType = new(Primitive.Double);
 
     private static readonly CtorRef StringOfFill = new(StringType, [CharType, IntType]);
-    private static readonly MethodRef Int128Parse = new(Int128Type, "Parse", [StringType], Int128Type, true, 0);
-    private static readonly MethodRef UInt128Parse = new(UInt128Type, "Parse", [StringType], UInt128Type, true, 0);
     private static readonly MethodRef Int128FromLong = Operator(Int128Type, "op_Implicit", LongType);
     private static readonly MethodRef Int128FromInt = Operator(Int128Type, "op_Implicit", new PrimitiveType(Primitive.Int32));
     private static readonly MethodRef UInt128FromInt = Operator(UInt128Type, "op_Explicit", new PrimitiveType(Primitive.Int32));
@@ -58,14 +56,6 @@ internal static class SeedNodes
 
     /// <summary>A fill run that is the empty string when it is zero wide (no <c>new string(c, 0)</c> allocation).</summary>
     public static EmitExpr FillRunOrEmpty(EmitBuilder b, char fill, int length) => length <= 0 ? Text(b, "") : FillRun(b, fill, length);
-
-    /// <summary>The unscaled integer <paramref name="signedDigits"/> as the carrier <see cref="EmitText.IntLiteralCore"/> gives it: a <c>long</c> constant while it fits, else <c>Int128.Parse("…")</c> or <c>UInt128.Parse("…")</c>.</summary>
-    public static EmitExpr IntLiteral(EmitBuilder b, string signedDigits) => EmitText.IntLiteralCore(signedDigits).Carrier switch
-    {
-        "long" => b.Constant(LongType, long.Parse(signedDigits, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture)),
-        "Int128" => b.Call(Int128Parse, null, Text(b, signedDigits)),
-        _ => b.Call(UInt128Parse, null, Text(b, signedDigits)),
-    };
 
     /// <summary>A number's literal in the item's CARRIER, the conversion stated: an unsigned <c>BinaryCapacity</c> item carries <c>ulong</c> or <c>UInt128</c> (kb/Work R10), and its non-negative source literal of
     /// at most 31 digits (ISO §2023:8.3.3.3.2) converts exactly; a signed item of more than 18 digits carries <c>Int128</c>, which a <c>long</c> literal converts to through <c>Int128</c>'s operator (the
@@ -119,16 +109,6 @@ internal static class SeedNodes
         _ => pic.Digits > 18 ? b.Convert(b.Constant(new PrimitiveType(Primitive.Int32), 0), Int128Type, ConversionKind.UserDefined, false, Int128FromInt) : b.Constant(LongType, 0L),
     };
 
-    /// <summary>The item's profile as the argument <c>in</c> of a <c>CobolNum</c> image call: the field of the class that declares it, as the unit's tree names it
-    /// (<see cref="PlaceTree.Profile"/>: a GLOBAL item of a containing program is the container's field, §2023:13.18.27.4 GR2), stamped with the family of the seed
-    /// <paramref name="b"/> builds.</summary>
-    public static EmitExpr Profile(EmitContext ctx, EmitBuilder b, DataItem item)
-    {
-        var tree = ctx.RequiredTree($"the profile of '{item.CobolName ?? "FILLER"}'");
-        using (tree.Builder.Family(b.Current))
-            return tree.Places.Profile(item);
-    }
-
     /// <summary><c>CobolNum.FormatImage(number, profile)</c>: the item's number in its pinned byte form. The overload is the one C# picks for the number's own type: a non-negative <c>long</c> binds <c>ulong</c> (an implicit
     /// constant conversion), a negative one <c>Int128</c>.</summary>
     public static EmitExpr FormatImage(EmitContext ctx, EmitBuilder b, EmitExpr number, DataItem item)
@@ -138,7 +118,7 @@ internal static class SeedNodes
         var method = EmitTypeText.Is(number.Type, Primitive.UInt64) ? RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile
             : EmitTypeText.Is(number.Type, Primitive.UInt128) ? RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile
             : RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile;
-        return b.Call(method, null, number, Profile(ctx, b, item));
+        return b.Call(method, null, number, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
     }
 
     /// <summary>A COMP-1 / COMP-2 item's numeric VALUE literal as a constant of its carrier: a <c>float</c> for a short item, rounded from the decimal text itself and not through a <c>double</c>, else a <c>double</c>.</summary>
@@ -153,11 +133,11 @@ internal static class SeedNodes
     /// <summary>The FLOAT encode lane: <c>CobolNum.FormatImageSingle((float)(value), profile)</c> for a binary32 item, else <c>FormatImageFloat(value, profile)</c>; <paramref name="value"/> is the item's
     /// own <see cref="FloatLiteral"/>.</summary>
     public static EmitExpr FormatImageFloat(EmitContext ctx, EmitBuilder b, EmitExpr value, DataItem item, bool single) =>
-        b.Call(single ? RuntimeRefs.CobolNum.FormatImageSingle : RuntimeRefs.CobolNum.FormatImageFloat, null, value, Profile(ctx, b, item));
+        b.Call(single ? RuntimeRefs.CobolNum.FormatImageSingle : RuntimeRefs.CobolNum.FormatImageFloat, null, value, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
 
     /// <summary>The value a float item's native carrier takes from its image: <c>CobolNum.ParseImageSingle</c> (binary32) or <c>ParseImageFloat</c>.</summary>
     public static EmitExpr ParseImageFloat(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item, bool single) =>
-        b.Call(single ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, Profile(ctx, b, item));
+        b.Call(single ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
 
     /// <summary><c>CobolString.Store(value, width)</c>: the alphanumeric MOVE-rules store.</summary>
     public static EmitExpr StrStore(EmitBuilder b, EmitExpr value, int width) =>
@@ -197,7 +177,7 @@ internal static class SeedNodes
     public static EmitExpr LocaleEdit(EmitBuilder b, PicInfo pic, Int128 unscaled, int scale, bool blankWhenZero)
     {
         var le = pic.LocaleEdit!;
-        return b.Call(RuntimeRefs.CobolLocaleEdit.Format, null, ToInt128(b, IntLiteral(b, unscaled.ToString(CultureInfo.InvariantCulture))), Int(b, scale), Text(b, le.Picture),
+        return b.Call(RuntimeRefs.CobolLocaleEdit.Format, null, ToInt128(b, new NumNodes(b).IntLiteral(unscaled.ToString(CultureInfo.InvariantCulture), out _)), Int(b, scale), Text(b, le.Picture),
             b.Constant(StringType, le.Locale.Tag), Int(b, le.Size), b.Constant(BoolType, blankWhenZero));
     }
 

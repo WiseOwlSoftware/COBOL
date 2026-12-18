@@ -33,7 +33,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// processed" (GR5), and one outside the operand (identifier-1 pins another occurrence of a table above it) is not referenced by the statement at all (§2023:13.18.62.4 GR6).</para>
 /// <para>Every occurrence variable the stages walk (<see cref="ValidateLoop.Var"/>, <see cref="ValidatePinned.Var"/>, <see cref="ValidateStatusDimension.Var"/>) and every VARYING
 /// counter (<see cref="ValidateCounter.Counter"/>) is a <see cref="Local"/> declared to <see cref="PlaceTree"/> where its loop or block declares it, so an element's place, a
-/// condition and an implicit MOVE inside the walk read it as nodes.</para></summary>
+/// condition and an implicit MOVE inside the walk read it as nodes.</para>
+/// <para>Every member returns the statements it builds, in the order they run (DESIGN-emit-tree.md section 4, "How a lowering hands back its statements"); a stage's
+/// visitors return each step's.</para></summary>
 internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, NumericRenderer num, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize,
     SequentialIoEmitter io, PlaceTable places, IStatementSink statements)
 {
@@ -75,9 +77,9 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// or a RESUME NEXT STATEMENT out of stage five's declarative (<see cref="EmitStageFive"/>); so the label is placed.</summary>
     private bool _endReached;
 
-    /// <summary>Puts back the record a statement filled with spaces for its stages (§2023:14.9.50.4 GR8), before anything outside the statement can
-    /// read it: stage five's declaratives, a raise of EC-VALIDATE-VARYING, the statement's end; null when the statement fills none.</summary>
-    private Action? _restoreRecord;
+    /// <summary>The statement that puts back the record a statement filled with spaces for its stages (§2023:14.9.50.4 GR8), before anything outside the statement
+    /// can read it: stage five's declaratives, a raise of EC-VALIDATE-VARYING, the statement's end; null when the statement fills none.</summary>
+    private Func<EmitStmt>? _restoreRecord;
 
     /// <summary>The indicator of each element a VALIDATE-STATUS clause names (<see cref="ValidateStatusTarget"/>).</summary>
     private readonly Dictionary<ValidateStatusTarget, Local> _targets = new(ReferenceEqualityComparer.Instance);
@@ -97,42 +99,19 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
     private PlaceTree Tree => (ctx.Tree ?? throw new InvalidOperationException("ValidateEmitter: the unit has no emit tree (every program class and OO class half has one)")).Places;
 
-    private List<EmitStmt> _run = [];   // the statements of the body being built, in the order they execute (Written collects a nested body)
-
-    private void Put(EmitStmt statement) => _run.Add(statement);
-
-    /// <summary>Place the statements another emitter returned (a MOVE, an INITIALIZE, a raise, an operand-evaluation step) where they run.</summary>
-    private void Put(ImmutableArray<EmitStmt> statements) => _run.AddRange(statements);
-
-    /// <summary>Put the statements of a scope that declares walk variables (a loop's variable, a VARYING clause's counters): where a condition's per-evaluation window (a lambda,
+    /// <summary>The statements of a scope that declares walk variables (a loop's variable, a VARYING clause's counters): where a condition's per-evaluation window (a lambda,
     /// §2023:8.4.3.2.4 GR1) reads one, the variable is captured (<see cref="Closures.Convert"/>), and the scope gets a block of its own, as the next stage declares the same names.</summary>
-    private void PutScope(ImmutableArray<EmitStmt> scope)
+    private ImmutableArray<EmitStmt> Scoped(ImmutableArray<EmitStmt> scope)
     {
         var converted = Closures.Convert(B, scope);
-        if (Closures.NeedsBlock(converted)) Put(B.Block(converted));
-        else foreach (var statement in converted) Put(statement);
+        return Closures.NeedsBlock(converted) ? [B.Block(converted)] : converted;
     }
 
-    /// <summary>The block of a scope that declares walk variables, captured where a window reads one (<see cref="PutScope"/>).</summary>
+    /// <summary>The block of a scope that declares walk variables, captured where a window reads one (<see cref="Scoped"/>).</summary>
     private Block ScopeBlock(ImmutableArray<EmitStmt> scope) => B.Block(Closures.Convert(B, scope));
 
-    /// <summary>The statements <paramref name="write"/> puts, as a body of their own (a block, a branch, a loop's body).</summary>
-    private ImmutableArray<EmitStmt> Written(Action write)
-    {
-        var saved = _run;
-        _run = [];
-        try
-        {
-            write();
-            return [.. _run];
-        }
-        finally { _run = saved; }
-    }
-
     /// <summary>The VALIDATE statement's nodes.</summary>
-    public ImmutableArray<EmitStmt> Emit(BoundValidate v) => Written(() => EmitValidate(v));
-
-    private void EmitValidate(BoundValidate v)
+    public ImmutableArray<EmitStmt> Emit(BoundValidate v)
     {
         bool anyContent = v.Elements().Any(e => e.ContentValid is not null), anyRelation = v.Elements().Any(e => e.RelationInvalid is not null);
         bool raisesFormat = ec.EnabledHere(FormatEc);
@@ -150,12 +129,13 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         bool checks = raisesFormat || raisesContent || raisesRelation || raisesVarying || v.Activates || v.Statuses.Count > 0;
         // No exception-name of the facility is enabled at this statement, no condition it evaluates activates a function and no element has a DESTINATION clause: no stage has an
         // effect (ISO §2023:14.9.50.4 GR5, GR6 e), and the statement builds nothing.
-        if (!checks && !distributes) return;
+        if (!checks && !distributes) return [];
         // No element of the operand has a check: no stage applies and none is raised (ISO §2023:14.9.50.4 GR4).
-        if (!v.Elements().Any() && !v.Activates && v.Statuses.Count == 0) return;
+        if (!v.Elements().Any() && !v.Activates && v.Statuses.Count == 0) return [];
 
         var b = B;
         using var family = b.Family(EmitFamily.InitializeAndValidate);
+        var run = ImmutableArray.CreateBuilder<EmitStmt>();
         int id = ctx.Names.NextEc();
         var indicators = new Dictionary<ValidateElement, Local>(ReferenceEqualityComparer.Instance);
         if (checks)
@@ -163,7 +143,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             {
                 var indicator = b.NewLocal($"__vi{id}_{indicators.Count}", Int);
                 indicators[element] = indicator;
-                Put(b.Commented(b.LocalDecl(indicator, I(Valid)), "internal indicator, initially valid (ISO §2023:14.9.50.4 GR5)"));
+                run.Add(b.Commented(b.LocalDecl(indicator, I(Valid)), "internal indicator, initially valid (ISO §2023:14.9.50.4 GR5)"));
             }
         bool runsContent = checks && anyContent, runsRelation = checks && anyRelation;
 
@@ -176,7 +156,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             int dimensions = target.Item.Item.SubscriptArity;
             var indicator = b.NewLocal($"__vt{id}_{_targets.Count}", dimensions == 0 ? Int : IndicatorsByOccurrence(dimensions));
             _targets[target] = indicator;
-            Put(dimensions == 0
+            run.Add(dimensions == 0
                 ? b.Commented(b.LocalDecl(indicator, I(NotProcessed)), "the internal indicator of an element a VALIDATE-STATUS clause names (ISO §2023:14.9.50.4 GR5)")
                 : b.Commented(b.LocalDecl(indicator, b.New(RuntimeRefs.Dictionary_2.New.On(KeyType(dimensions), Int))),
                     "per occurrence processed: the internal indicator of an element a VALIDATE-STATUS clause names (ISO §2023:14.9.50.4 GR5)"));
@@ -194,7 +174,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         if (runsRelation)
             foreach (var element in v.Elements().Where(e => e.ContentValid is not null && e.RelationInvalid is not null && looped.Contains(e)))
             {
-                var held = HeldList($"__vs{id}_{stillValid.Count}", $"__vc{id}_{stillValid.Count}", Bool, "per occurrence: still valid after stage three (GR5)");
+                run.AddRange(HeldList($"__vs{id}_{stillValid.Count}", $"__vc{id}_{stillValid.Count}", Bool, "per occurrence: still valid after stage three (GR5)", out var held));
                 stillValid[element] = held;
             }
 
@@ -218,10 +198,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                 {
                     var single = b.NewLocal(record, Long);
                     counts[loop] = new Held(single, null);
-                    Put(b.Commented(b.LocalDecl(single, b.Constant(Long, 0L)), "the occurrences every stage processes, read by stage one (§2023:14.9.50.4 GR7c)"));
+                    run.Add(b.Commented(b.LocalDecl(single, b.Constant(Long, 0L)), "the occurrences every stage processes, read by stage one (§2023:14.9.50.4 GR7c)"));
                 }
-                else counts[loop] = HeldList(record, $"__vnc{id}_{counts.Count}", Long,
-                    "per entry to the table: its occurrences, read by stage one (§2023:14.9.50.4 GR7c)");
+                else
+                {
+                    run.AddRange(HeldList(record, $"__vnc{id}_{counts.Count}", Long, "per entry to the table: its occurrences, read by stage one (§2023:14.9.50.4 GR7c)",
+                        out var list));
+                    counts[loop] = list;
+                }
             }
         }
 
@@ -234,13 +218,16 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         {
             string record = $"__vp{id}_{presence.Count}";
             if (inLoop)
-                presence[present] = HeldList(record, $"__vpc{id}_{presence.Count}", Bool,
-                    "per occurrence: condition-2 of a PRESENT WHEN clause (§2023:13.18.41.4 GR5)");
+            {
+                run.AddRange(HeldList(record, $"__vpc{id}_{presence.Count}", Bool, "per occurrence: condition-2 of a PRESENT WHEN clause (§2023:13.18.41.4 GR5)",
+                    out var list));
+                presence[present] = list;
+            }
             else
             {
                 var single = b.NewLocal(record, Bool);
                 presence[present] = new Held(single, null);
-                Put(b.Commented(b.LocalDecl(single, b.Constant(Bool, false)), "condition-2 of a PRESENT WHEN clause (§2023:13.18.41.4 GR5)"));
+                run.Add(b.Commented(b.LocalDecl(single, b.Constant(Bool, false)), "condition-2 of a PRESENT WHEN clause (§2023:13.18.41.4 GR5)"));
             }
         }
         // The statement's end. A raise of EC-VALIDATE-VARYING ends the statement, which is unsuccessful (§2023:13.18.64.4 GR6): a RESUME NEXT
@@ -252,27 +239,27 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
         // The number of occurrences of the occurs-depending table identifier-1 holds, held from the DEPENDING item as the statement begins, so every
         // reference made before stage one meets the table reads a value the statement holds (§2023:14.9.50.4 GR7 c; BoundValidate.Counts).
-        Steps(v.Counts);
+        run.AddRange(Steps(v.Counts));
 
         // The default values the later stages read (§2002:13.16.16.3 GR2, GR3): one per element, whatever the occurrence, held in its temporary
         // ahead of stage one, which establishes it where GR1's circumstance holds (each reader asks that per occurrence).
-        Establish(v.Defaults);
+        run.AddRange(Establish(v.Defaults));
 
         // §2023:14.9.50.4 GR8: identifier-1 in a record of a RECORD VARYING ... DEPENDING file is "processed by the VALIDATE statement as though filled
         // or extended on the right, as applicable, by spaces" beyond the record length the DEPENDING item holds. The statement changes no content
         // (GR5), so the record is filled for the stages and its own image put back before anything outside the statement reads it.
         _restoreRecord = null;
         if (v.VaryingRecordFile is { } varying && io.VaryingDepending(varying) is { } depending && places.Of(v.Written.Item.Root) is { } fileRecord)
-            FillRecordBeyondLength(id, varying, depending, fileRecord);
+            run.AddRange(FillRecordBeyondLength(id, varying, depending, fileRecord));
 
         // Stage one — format validation (GR6 a): every element with a PICTURE, SIGN or USAGE check, in definition order.
-        Stage("VALIDATE — stage one, format validation (ISO §2023:14.9.50.4 GR6 a; §2002:14.8.46.3 GR6a)",
-            () => Walk(v.Steps, new FormatStage(this, indicators), plan, first: true));
+        run.AddRange(Stage("VALIDATE — stage one, format validation (ISO §2023:14.9.50.4 GR6 a; §2002:14.8.46.3 GR6a)",
+            Walk(v.Steps, new FormatStage(this, indicators), plan, first: true)));
 
         if (distributes)
             // Stage two — input distribution (GR6 b): each DESTINATION clause's moves, in definition order (§2002:13.16.17.3 GR1-GR6).
-            Stage("VALIDATE — stage two, input distribution (§2002:14.8.46.3 GR6b; §2002:13.16.17.3)",
-                () => Walk(v.Steps, new DistributionStage(this), plan, first: false));
+            run.AddRange(Stage("VALIDATE — stage two, input distribution (§2002:14.8.46.3 GR6b; §2002:13.16.17.3)",
+                Walk(v.Steps, new DistributionStage(this), plan, first: false)));
 
         // Stage three runs whenever the stages do and an element has a content check: its answer sets EC-VALIDATE-CONTENT, gates stage four (an
         // element invalid on content does not undergo a relation check, GR5) and activates the functions its WHEN conditions reference; it runs in
@@ -281,87 +268,88 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             // Stage three — content validation (GR6 c): each element's CLASS tests and content-validation entries, in definition order except that
             // a subordinate is checked before its group (§2002:14.8.46.3 GR6c: "content validation on the subordinate data item is applied before
             // content validation on the group item"). An elementary occurrence invalid on format is not checked (GR5).
-            Stage("VALIDATE — stage three, content validation (ISO §2023:14.9.50.4 GR6 c; §2002:14.8.46.3 GR6c)",
-                () => Walk(v.Steps, new ElementStage(GroupOrder.AfterSubordinates, e => ContentCheck(e, indicators, stillValid)), plan, first: false));
+            run.AddRange(Stage("VALIDATE — stage three, content validation (ISO §2023:14.9.50.4 GR6 c; §2002:14.8.46.3 GR6c)",
+                Walk(v.Steps, new ElementStage(GroupOrder.AfterSubordinates, e => ContentCheck(e, indicators, stillValid)), plan, first: false)));
 
         if (runsRelation)
             // Stage four — relation validation (GR6 d): each element's INVALID clauses, a subordinate before its group (§2002:14.8.46.3 GR6d:
             // "relation validation on the subordinate data item is applied before relation validation on the group item"). The clause takes effect
             // only while the indicator is still valid (§2023:13.18.31.4 GR2): an occurrence invalid on format or on content is not checked (GR5).
-            Stage("VALIDATE — stage four, relation validation (ISO §2023:14.9.50.4 GR6 d; §2002:14.8.46.3 GR6d)",
-                () => Walk(v.Steps, new ElementStage(GroupOrder.AfterSubordinates, e => RelationCheck(e, indicators, stillValid, looped)), plan, first: false));
+            run.AddRange(Stage("VALIDATE — stage four, relation validation (ISO §2023:14.9.50.4 GR6 d; §2002:14.8.46.3 GR6d)",
+                Walk(v.Steps, new ElementStage(GroupOrder.AfterSubordinates, e => RelationCheck(e, indicators, stillValid, looped)), plan, first: false)));
 
-        _restoreRecord?.Invoke();
-        EmitStageFive(indicators, raisesFormat, raisesContent, raisesRelation, id, end);
-        EmitStatuses(v, id);
+        if (_restoreRecord is { } restore) run.Add(restore());
+        run.AddRange(EmitStageFive(indicators, raisesFormat, raisesContent, raisesRelation, id, end));
+        run.AddRange(EmitStatuses(v, id));
         if (_endReached)
-            Put(b.Commented(b.Label(end), "the end of the VALIDATE, reached early by a RESUME NEXT STATEMENT (§2023:14.9.33.4 GR2; §2023:14.9.50.4 GR3)"));
+            run.Add(b.Commented(b.Label(end), "the end of the VALIDATE, reached early by a RESUME NEXT STATEMENT (§2023:14.9.33.4 GR2; §2023:14.9.50.4 GR3)"));
+        return run.ToImmutable();
     }
 
     /// <summary>A stage's walk, its banner the comment over its first statement.</summary>
-    private void Stage(string banner, Action walk)
-    {
-        var written = Written(walk);
-        for (int i = 0; i < written.Length; i++) Put(i == 0 ? B.Commented(written[i], banner, CommentPlacement.OwnLine) : written[i]);
-    }
+    private ImmutableArray<EmitStmt> Stage(string banner, ImmutableArray<EmitStmt> walk) =>
+        Bannered(walk, banner);
+
+    /// <summary><paramref name="statements"/>, <paramref name="banner"/> the comment over the first.</summary>
+    private ImmutableArray<EmitStmt> Bannered(ImmutableArray<EmitStmt> statements, string banner) =>
+        [.. statements.Select((statement, i) => i == 0 ? B.Commented(statement, banner, CommentPlacement.OwnLine) : statement)];
 
     /// <summary>The operand-evaluation steps <paramref name="steps"/> (a DEPENDING item's hold, a function a default or a counter's expression activates), each through the one
     /// statement emitter, where the statement stands.</summary>
-    private void Steps(IEnumerable<BoundStatement> steps)
-    {
-        foreach (var step in steps) Put(statements.EmitStatement(step).Statements);
-    }
+    private ImmutableArray<EmitStmt> Steps(IEnumerable<BoundStatement> steps) =>
+        [.. steps.SelectMany(step => statements.EmitStatement(step).Statements)];
 
     /// <summary>§2023:14.9.50.4 GR8's fill of a record of a RECORD VARYING ... DEPENDING file beyond the record length its DEPENDING item holds: the record's image saved, the
     /// length read (§2023:13.18.43.4 GR13a), and while the length falls short of the image the image filled beyond it (<c>CobolFile.FilledBeyond</c>, the file's short-record
     /// fill) and stored as the record's; <see cref="_restoreRecord"/> stores the saved image back. A record the tree builds no store into is a defect of the record-area store, and it
     /// surfaces.</summary>
-    private void FillRecordBeyondLength(int id, FileModel varying, Place depending, Place fileRecord)
+    private ImmutableArray<EmitStmt> FillRecordBeyondLength(int id, FileModel varying, Place depending, Place fileRecord)
     {
         var b = B;
         var saved = b.NewLocal($"__vr{id}", Str);
         var length = b.NewLocal($"__vrl{id}", Long);
-        Put(b.Commented(b.LocalDecl(saved, Tree.GroupImage(fileRecord, transfer: false)), "the record, put back after stage four (GR5)"));
-        Put(b.Commented(b.LocalDecl(length, Tree.LongOf(Tree.CountRead(depending))), "the record length the DEPENDING item holds (§2023:13.18.43.4 GR13a)"));
+        var savedDecl = b.Commented(b.LocalDecl(saved, Tree.GroupImage(fileRecord, transfer: false)), "the record, put back after stage four (GR5)");
+        var lengthDecl = b.Commented(b.LocalDecl(length, Tree.LongOf(Tree.CountRead(depending))), "the record length the DEPENDING item holds (§2023:13.18.43.4 GR13a)");
         EmitExpr Short() => b.Binary(BinaryOp.Less, b.Load(b.LocalAt(length)),
             b.Convert(b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(saved))), Long, ConversionKind.NumericWiden));
         EmitStmt ImageInto(EmitExpr image) =>
             RecordAreaStore.TryImageInto(ctx.Tree!, fileRecord, image, storesIntoOwnItem: false, out var store) ? store
                 : throw new InvalidOperationException($"VALIDATE: the record area '{fileRecord.Item.CobolName}' of a RECORD VARYING DEPENDING file has no tree for its image store "
                     + "(RecordAreaStore.TryImageInto), so §2023:14.9.50.4 GR8's fill cannot be built");
-        Put(b.If(Short(), b.Block(ImageInto(b.Call(RuntimeRefs.CobolFile.FilledBeyond, null, b.Load(b.LocalAt(saved)), b.Load(b.LocalAt(length)),
-            b.Constant(Bool, varying.ShortRecordFillNational))))));
-        _restoreRecord = () => Put(b.If(Short(), b.Block(ImageInto(b.Load(b.LocalAt(saved))))));
+        var fill = b.If(Short(), b.Block(ImageInto(b.Call(RuntimeRefs.CobolFile.FilledBeyond, null, b.Load(b.LocalAt(saved)), b.Load(b.LocalAt(length)),
+            b.Constant(Bool, varying.ShortRecordFillNational)))));
+        _restoreRecord = () => b.If(Short(), b.Block(ImageInto(b.Load(b.LocalAt(saved)))));
+        return [savedDecl, lengthDecl, fill];
     }
 
     /// <summary>Stage three for one element: its content test, asked only where its format test holds (GR5), its answer recorded for stage four where the element lies in a
     /// table and has an INVALID clause (<paramref name="stillValid"/>).</summary>
-    private void ContentCheck(ValidateElement e, Dictionary<ValidateElement, Local> indicators, Dictionary<ValidateElement, Held> stillValid)
+    private ImmutableArray<EmitStmt> ContentCheck(ValidateElement e, Dictionary<ValidateElement, Local> indicators, Dictionary<ValidateElement, Held> stillValid)
     {
-        if (e.ContentValid is not { } content || !indicators.TryGetValue(e, out var indicator)) return;
+        if (e.ContentValid is not { } content || !indicators.TryGetValue(e, out var indicator)) return [];
         var b = B;
         const string why = "invalid on content; the content is unchanged (GR5)";
         if (stillValid.TryGetValue(e, out var held))
         {
             // The occurrence's answer, recorded for stage four: the content is checked only when the format test holds (GR5).
             var answer = b.NewLocal(held.Record.Name + "v", Bool);
-            Put(b.LocalDecl(answer, e.FormatValid is { } checkedFormat ? b.Logical(LogicalOp.AndAlso, cond.Node(checkedFormat), cond.Node(content)) : cond.Node(content)));
+            var declaration = b.LocalDecl(answer, e.FormatValid is { } checkedFormat ? b.Logical(LogicalOp.AndAlso, cond.Node(checkedFormat), cond.Node(content)) : cond.Node(content));
             EmitExpr notAnswer = b.Unary(UnaryOp.Not, b.Load(b.LocalAt(answer)));
-            Put(b.Commented(b.If(e.FormatValid is { } format1 ? b.Logical(LogicalOp.AndAlso, notAnswer, cond.Node(format1)) : notAnswer,
-                b.Block(Flag(indicator, InvalidOnContent))), why));
-            Put(b.Do(b.Call(RuntimeRefs.List_1.Add.On(Bool), b.Load(b.LocalAt(held.Record)), b.Load(b.LocalAt(answer)))));
-            return;
+            var flagged = b.Commented(b.If(e.FormatValid is { } format1 ? b.Logical(LogicalOp.AndAlso, notAnswer, cond.Node(format1)) : notAnswer,
+                b.Block(Flag(indicator, InvalidOnContent))), why);
+            return [declaration, flagged, b.Do(b.Call(RuntimeRefs.List_1.Add.On(Bool), b.Load(b.LocalAt(held.Record)), b.Load(b.LocalAt(answer))))];
         }
         EmitExpr invalid = e.FormatValid is { } format
             ? b.Logical(LogicalOp.AndAlso, cond.Node(format), b.Unary(UnaryOp.Not, cond.Node(content)))
             : b.Unary(UnaryOp.Not, cond.Node(content));
-        Put(b.Commented(b.If(invalid, b.Block(Flag(indicator, InvalidOnContent))), why));
+        return [b.Commented(b.If(invalid, b.Block(Flag(indicator, InvalidOnContent))), why)];
     }
 
     /// <summary>Stage four for one element: its INVALID clauses' relation, asked only while the occurrence is still valid (§2023:13.18.31.4 GR2; GR5).</summary>
-    private void RelationCheck(ValidateElement e, Dictionary<ValidateElement, Local> indicators, Dictionary<ValidateElement, Held> stillValid, HashSet<ValidateElement> looped)
+    private ImmutableArray<EmitStmt> RelationCheck(ValidateElement e, Dictionary<ValidateElement, Local> indicators, Dictionary<ValidateElement, Held> stillValid,
+        HashSet<ValidateElement> looped)
     {
-        if (e.RelationInvalid is not { } relation || !indicators.TryGetValue(e, out var indicator)) return;
+        if (e.RelationInvalid is not { } relation || !indicators.TryGetValue(e, out var indicator)) return [];
         var b = B;
         var invalid = new List<EmitExpr>(3);
         if (stillValid.TryGetValue(e, out var held))
@@ -371,7 +359,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         else if (e.FormatValid is { } format)
             invalid.Add(cond.Node(format));   // an occurrence with no content check: its format test, asked again of unchanged content
         invalid.Add(cond.Node(relation));
-        Put(b.Commented(b.If(b.Chain(LogicalOp.AndAlso, invalid), b.Block(Flag(indicator, InvalidOnRelation))), "invalid on relation; the content is unchanged (GR5)"));
+        return [b.Commented(b.If(b.Chain(LogicalOp.AndAlso, invalid), b.Block(Flag(indicator, InvalidOnRelation))), "invalid on relation; the content is unchanged (GR5)")];
     }
 
     /// <summary>Stage five, error indication (§2023:14.9.50.4 GR6e), over the internal indicators of the elements: each condition whose kind an
@@ -382,9 +370,10 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// the selection, so EXCEPTION-STATUS in the declarative names the condition that caused it (§2023:14.6.13.1.1). A RESUME NEXT STATEMENT out of the
     /// declarative leaves the statement at <paramref name="end"/>, past the VALIDATE-STATUS clauses (§2023:14.9.33.4 GR2; §2023:14.9.50.4 GR3); a
     /// declarative that completes normally continues the statement "as if the exception condition had not been set to exist" (§2023:14.9.50.4 GR6).</summary>
-    private void EmitStageFive(Dictionary<ValidateElement, Local> indicators, bool raisesFormat, bool raisesContent, bool raisesRelation, int id, LabelRef end)
+    private ImmutableArray<EmitStmt> EmitStageFive(Dictionary<ValidateElement, Local> indicators, bool raisesFormat, bool raisesContent, bool raisesRelation, int id,
+        LabelRef end)
     {
-        if (indicators.Count == 0) return;
+        if (indicators.Count == 0) return [];
         // Stage five — error indication (GR6 e): "If any of these internal indicators is set to invalid on format, an EC-VALIDATE-FORMAT exception
         // condition is set to exist, if any of these internal indicators is set to invalid on content, an EC-VALIDATE-CONTENT exception condition is
         // set to exist, and if any of these internal indicators is set to invalid on relation, an EC-VALIDATE-RELATION exception condition is set to
@@ -393,35 +382,37 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         if (raisesFormat) raised.Add((FormatEc, InvalidOnFormat, "VALIDATE: an element is invalid on format (ISO §2023:14.9.50.4 GR6e)"));
         if (raisesContent) raised.Add((ContentEc, InvalidOnContent, "VALIDATE: an element is invalid on content (ISO §2023:14.9.50.4 GR6e)"));
         if (raisesRelation) raised.Add((RelationEc, InvalidOnRelation, "VALIDATE: an element is invalid on relation (ISO §2023:14.9.50.4 GR6e)"));
-        if (raised.Count == 0) return;
+        if (raised.Count == 0) return [];
         var b = B;
+        var run = ImmutableArray.CreateBuilder<EmitStmt>();
         var kinds = b.NewLocal($"__vk{id}", Int);
-        Put(b.Commented(b.LocalDecl(kinds, indicators.Values.Select(i => (EmitExpr)b.Load(b.LocalAt(i))).Aggregate((all, next) => b.Binary(BinaryOp.Or, all, next))),
+        run.Add(b.Commented(b.LocalDecl(kinds, indicators.Values.Select(i => (EmitExpr)b.Load(b.LocalAt(i))).Aggregate((all, next) => b.Binary(BinaryOp.Or, all, next))),
             "VALIDATE — stage five, error indication (ISO §2023:14.9.50.4 GR6e); the first condition raised selects (ISO §2023:14.9.49.4 GR11)", CommentPlacement.OwnLine));
         Local? selected = raised.Count > 1 ? b.NewLocal($"__vx{id}", Bool) : null;
         if (selected is not null)
-            Put(b.Commented(b.LocalDecl(selected, b.Constant(Bool, false)), "a condition of this statement has been raised, and selected (ISO §2023:14.9.49.4 GR11)"));
+            run.Add(b.Commented(b.LocalDecl(selected, b.Constant(Bool, false)), "a condition of this statement has been raised, and selected (ISO §2023:14.9.49.4 GR11)"));
         for (int i = 0; i < raised.Count; i++)
         {
             var (name, kind, why) = raised[i];
             bool firstRaised = i == 0;
-            var body = Written(() =>
-            {
-                Put(ec.EmitConditionSet(name, why));
-                if (firstRaised) Select(name);
-                else Put(b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(selected!))), b.Block(Written(() => Select(name)))));
-            });
-            Put(b.If(b.Binary(BinaryOp.NotEqual, b.Binary(BinaryOp.And, b.Load(b.LocalAt(kinds)), I(kind)), I(0)), b.Block(body)));
+            var set = ec.EmitConditionSet(name, why);
+            ImmutableArray<EmitStmt> body = firstRaised
+                ? [.. set, .. Select(name)]
+                : [.. set, b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(selected!))), b.Block(Select(name)))];
+            run.Add(b.If(b.Binary(BinaryOp.NotEqual, b.Binary(BinaryOp.And, b.Load(b.LocalAt(kinds)), I(kind)), I(0)), b.Block(body)));
         }
+        return run.ToImmutable();
 
-        void Select(string name)
+        ImmutableArray<EmitStmt> Select(string name)
         {
-            if (selected is not null) Put(b.Do(b.Store(b.LocalAt(selected), b.Constant(Bool, true))));
-            Put(ec.SelectCondition(name, out var r));
-            if (!ec.UnitHasDispatchFunnel) return;   // no declarative and no WHEN phrase: nothing can RESUME
+            var selecting = ImmutableArray.CreateBuilder<EmitStmt>();
+            if (selected is not null) selecting.Add(b.Do(b.Store(b.LocalAt(selected), b.Constant(Bool, true))));
+            selecting.AddRange(ec.SelectCondition(name, out var r));
+            if (!ec.UnitHasDispatchFunnel) return selecting.ToImmutable();   // no declarative and no WHEN phrase: nothing can RESUME
             _endReached = true;
-            Put(b.Commented(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(r)), I(DispatchResult.ResumeNext)), b.Block(b.Goto(end))),
+            selecting.Add(b.Commented(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(r)), I(DispatchResult.ResumeNext)), b.Block(b.Goto(end))),
                 "RESUME NEXT STATEMENT (ISO §2023:14.9.33.4 GR2; §2023:14.9.50.4 GR3)"));
+            return selecting.ToImmutable();
         }
     }
 
@@ -432,66 +423,60 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// (GR2); NO ERROR where it is valid on those kinds (GR3); an occurrence not processed is neither (GR7). The clause that takes effect moves
     /// literal-1 or identifier-1 to the subject (GR4). Where none does and a clause names an element of the operand at that occurrence, the subject is
     /// initialized (GR6, GR7); otherwise it is unchanged.</summary>
-    private void EmitStatuses(BoundValidate v, int id)
+    private ImmutableArray<EmitStmt> EmitStatuses(BoundValidate v, int id)
     {
-        if (v.Statuses.Count == 0) return;
+        if (v.Statuses.Count == 0) return [];
         var b = B;
         int entryNumber = 0, read = 0;
-        var written = Written(() =>
+        var written = ImmutableArray.CreateBuilder<EmitStmt>();
+        foreach (var entry in v.Statuses)
         {
-            foreach (var entry in v.Statuses)
+            string doneName = $"__vsd{id}_{entryNumber}", referencedName = $"__vsr{id}_{entryNumber}";
+            entryNumber++;
+            ImmutableArray<EmitStmt> Occurrence(int dimension)
             {
-                string doneName = $"__vsd{id}_{entryNumber}", referencedName = $"__vsr{id}_{entryNumber}";
-                entryNumber++;
-                void Occurrence(int dimension)
+                if (dimension < entry.Occurrences.Count)
                 {
-                    if (dimension < entry.Occurrences.Count)
-                    {
-                        var d = entry.Occurrences[dimension];
-                        var o = b.NewLocal(LocalNames.Of(d.Var), Long);
-                        Tree.Declare(d.Var, o);
-                        // each occurrence of the subject (GR8)
-                        PutScope([For(o, b.Constant(Long, (long)d.Occurs), Written(() => Occurrence(dimension + 1)))]);
-                        return;
-                    }
-                    var done = b.NewLocal(doneName, Bool);
-                    var referenced = b.NewLocal(referencedName, Bool);
-                    var subject = Written(() =>
-                    {
-                        Put(b.LocalDecl(done, b.Constant(Bool, false)));
-                        Put(b.LocalDecl(referenced, b.Constant(Bool, false)));
-                        foreach (var clause in entry.Clauses)
-                        {
-                            if (clause.For.Count == 0) continue;   // it names no element of this operand
-                            // the clauses in the order written, until one takes effect (GR5)
-                            Put(b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(done))), b.Block(Written(() =>
-                            {
-                                var effects = new List<EmitExpr>(clause.For.Count);
-                                foreach (var r in clause.For)
-                                {
-                                    var state = b.NewLocal($"__vss{id}_{read++}", Int);
-                                    DeclareState(r, state);
-                                    Put(b.Commented(b.If(b.Binary(BinaryOp.NotEqual, b.Load(b.LocalAt(state)), I(NotAnElement)),
-                                        b.Block(b.Do(b.Store(b.LocalAt(referenced), b.Constant(Bool, true))))), "identifier-2 references an element of the operand (GR6)"));
-                                    effects.Add(Effect(state, clause.Error, (int)clause.On));
-                                }
-                                // the implicit MOVE into the subject (GR4)
-                                Put(b.If(b.Chain(LogicalOp.OrElse, effects), b.Block([.. move.Emit(clause.Move),
-                                    b.Do(b.Store(b.LocalAt(done), b.Constant(Bool, true)))])));
-                            }))));
-                        }
-                        // GR6, GR7: an implicit INITIALIZE without the VALUE or REPLACING phrases
-                        Put(b.If(b.Logical(LogicalOp.AndAlso, b.Unary(UnaryOp.Not, b.Load(b.LocalAt(done))), b.Load(b.LocalAt(referenced))),
-                            b.Block(initialize.Emit(entry.Initialize))));
-                    });
-                    Put(b.Commented(b.Block(subject), "one occurrence of the subject of a VALIDATE-STATUS entry (§2023:13.18.62.4 GR8)", CommentPlacement.OwnLine));
+                    var d = entry.Occurrences[dimension];
+                    var o = b.NewLocal(LocalNames.Of(d.Var), Long);
+                    Tree.Declare(d.Var, o);
+                    // each occurrence of the subject (GR8)
+                    return Scoped([For(o, b.Constant(Long, (long)d.Occurs), Occurrence(dimension + 1))]);
                 }
-                Occurrence(0);
+                var done = b.NewLocal(doneName, Bool);
+                var referenced = b.NewLocal(referencedName, Bool);
+                var subject = ImmutableArray.CreateBuilder<EmitStmt>();
+                subject.Add(b.LocalDecl(done, b.Constant(Bool, false)));
+                subject.Add(b.LocalDecl(referenced, b.Constant(Bool, false)));
+                foreach (var clause in entry.Clauses)
+                {
+                    if (clause.For.Count == 0) continue;   // it names no element of this operand
+                    // the clauses in the order written, until one takes effect (GR5)
+                    var notDone = b.Unary(UnaryOp.Not, b.Load(b.LocalAt(done)));
+                    var clauseRun = ImmutableArray.CreateBuilder<EmitStmt>();
+                    var effects = new List<EmitExpr>(clause.For.Count);
+                    foreach (var r in clause.For)
+                    {
+                        var state = b.NewLocal($"__vss{id}_{read++}", Int);
+                        clauseRun.AddRange(DeclareState(r, state));
+                        clauseRun.Add(b.Commented(b.If(b.Binary(BinaryOp.NotEqual, b.Load(b.LocalAt(state)), I(NotAnElement)),
+                            b.Block(b.Do(b.Store(b.LocalAt(referenced), b.Constant(Bool, true))))), "identifier-2 references an element of the operand (GR6)"));
+                        effects.Add(Effect(state, clause.Error, (int)clause.On));
+                    }
+                    // the implicit MOVE into the subject (GR4)
+                    clauseRun.Add(b.If(b.Chain(LogicalOp.OrElse, effects), b.Block([.. move.Emit(clause.Move),
+                        b.Do(b.Store(b.LocalAt(done), b.Constant(Bool, true)))])));
+                    subject.Add(b.If(notDone, b.Block(clauseRun.ToImmutable())));
+                }
+                // GR6, GR7: an implicit INITIALIZE without the VALUE or REPLACING phrases
+                subject.Add(b.If(b.Logical(LogicalOp.AndAlso, b.Unary(UnaryOp.Not, b.Load(b.LocalAt(done))), b.Load(b.LocalAt(referenced))),
+                    b.Block(initialize.Emit(entry.Initialize))));
+                return [b.Commented(b.Block(subject.ToImmutable()), "one occurrence of the subject of a VALIDATE-STATUS entry (§2023:13.18.62.4 GR8)", CommentPlacement.OwnLine)];
             }
-        });
-        for (int i = 0; i < written.Length; i++)
-            Put(i == 0 ? b.Commented(written[i], "VALIDATE — stage five, the VALIDATE-STATUS clauses that name an element of the operand, in data-division order "
-                + "(ISO §2023:14.9.50.4 GR6 e; §2023:13.18.62.4)", CommentPlacement.OwnLine) : written[i]);
+            written.AddRange(Occurrence(0));
+        }
+        return Bannered(written.ToImmutable(), "VALIDATE — stage five, the VALIDATE-STATUS clauses that name an element of the operand, in data-division order "
+            + "(ISO §2023:14.9.50.4 GR6 e; §2023:13.18.62.4)");
     }
 
     /// <summary>Whether the clause takes effect on the state <paramref name="state"/> one of its identifier-2s holds (§2023:13.18.62.4 GR2, GR3): ERROR where the state is a kind,
@@ -513,49 +498,41 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
     /// <summary>Declare <paramref name="state"/>, the indicator one VALIDATE-STATUS clause reads: the element's at the occurrence the read names, not processed where stage one did
     /// not reach it, and <see cref="NotAnElement"/> where the occurrence lies outside the operand (identifier-1's subscripts pin another occurrence of a table above it).</summary>
-    private void DeclareState(ValidateStatusRead r, Local state)
+    private ImmutableArray<EmitStmt> DeclareState(ValidateStatusRead r, Local state)
     {
         var b = B;
         var indicator = _targets[r.Target];
-        if (r.Occurrence.Count == 0)
-        {
-            Put(b.LocalDecl(state, b.Load(b.LocalAt(indicator))));
-            return;
-        }
+        if (r.Occurrence.Count == 0) return [b.LocalDecl(state, b.Load(b.LocalAt(indicator)))];
         var pinned = r.Target.Pinned;
         EmitExpr absent = pinned.Count == 0 ? I(NotProcessed)
             : b.Conditional(b.Chain(LogicalOp.AndAlso, [.. pinned.Select((p, d) => (EmitExpr)b.Binary(BinaryOp.Equal, Tree.LongPositionOf(r.Occurrence[d]), Tree.LongPositionOf(p)))]),
                 I(NotProcessed), I(NotAnElement));
         var found = b.NewLocal(state.Name + "v", Int);
         var dictionary = (GenericInstance)indicator.Type;
-        Put(b.LocalDecl(state));
-        Put(b.LocalDecl(found));
-        Put(b.Do(b.Store(b.LocalAt(state), b.Conditional(
+        return [b.LocalDecl(state), b.LocalDecl(found), b.Do(b.Store(b.LocalAt(state), b.Conditional(
             b.Call(RuntimeRefs.Dictionary_2.TryGetValue.On([.. dictionary.Args]), b.Load(b.LocalAt(indicator)), Key(r.Occurrence), b.AddressOf(b.LocalAt(found), EmitRefKind.Out)),
-            b.Load(b.LocalAt(found)), absent))));
+            b.Load(b.LocalAt(found)), absent)))];
     }
 
     /// <summary>A marked element at one occurrence (<see cref="ValidateStatusMark"/>): stage one (<paramref name="first"/>) records it processed, valid
     /// so far (§2023:14.9.50.4 GR5), and every stage adds the kinds the elements of <paramref name="body"/> take to its indicator (<see cref="Flag"/>).</summary>
-    private void Mark(ValidateStatusMark m, bool first, Action body)
+    private ImmutableArray<EmitStmt> Mark(ValidateStatusMark m, bool first, Func<ImmutableArray<EmitStmt>> body)
     {
         var b = B;
         var indicator = _targets[m.Target];
-        var block = Written(() =>
+        var block = ImmutableArray.CreateBuilder<EmitStmt>();
+        var slot = new Slot(indicator, null);
+        if (m.Occurrence.Count > 0)
         {
-            var slot = new Slot(indicator, null);
-            if (m.Occurrence.Count > 0)
-            {
-                var key = b.NewLocal(indicator.Name + "k", KeyType(m.Occurrence.Count));
-                Put(b.LocalDecl(key, Key(m.Occurrence)));
-                slot = new Slot(indicator, key);
-            }
-            if (first) Put(b.Commented(slot.Assign(b, I(Valid)), "processed: its indicator is assigned the initial valid value (GR5)"));
-            _marks.Add(slot);
-            body();
-            _marks.RemoveAt(_marks.Count - 1);
-        });
-        Put(b.Commented(b.Block(block), "an element a VALIDATE-STATUS clause names, at this occurrence (ISO §2023:14.9.50.4 GR5)", CommentPlacement.OwnLine));
+            var key = b.NewLocal(indicator.Name + "k", KeyType(m.Occurrence.Count));
+            block.Add(b.LocalDecl(key, Key(m.Occurrence)));
+            slot = new Slot(indicator, key);
+        }
+        if (first) block.Add(b.Commented(slot.Assign(b, I(Valid)), "processed: its indicator is assigned the initial valid value (GR5)"));
+        _marks.Add(slot);
+        block.AddRange(body());
+        _marks.RemoveAt(_marks.Count - 1);
+        return [b.Commented(b.Block(block.ToImmutable()), "an element a VALIDATE-STATUS clause names, at this occurrence (ISO §2023:14.9.50.4 GR5)", CommentPlacement.OwnLine)];
     }
 
     /// <summary>The statement that adds <paramref name="kind"/> to an element's indicator and to the indicator of every marked element enclosing it
@@ -606,26 +583,28 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// it (§2023:13.18.64.4 GR3: "For the first occurrence, the value of arithmetic-expression-1 is moved to data-name-1 ... For the second and
     /// subsequent occurrences, the value of arithmetic-expression-2 is added to data-name-1"), in the order written, so a BY may read a counter the
     /// clause set before it.</summary>
-    private void EstablishCounters(IReadOnlyList<ValidateCounter> counters, Local occurrence, LabelRef? unsuccessful)
+    private ImmutableArray<EmitStmt> EstablishCounters(IReadOnlyList<ValidateCounter> counters, Local occurrence, LabelRef? unsuccessful)
     {
-        if (counters.Count == 0) return;
+        if (counters.Count == 0) return [];
         var b = B;
-        Put(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(occurrence)), b.Constant(Long, 1L)),
-            b.Block(Written(() => { foreach (var c in counters) SetCounter(c, first: true, unsuccessful); })),
-            b.Block(Written(() => { foreach (var c in counters) SetCounter(c, first: false, unsuccessful); }))));
+        return [b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(occurrence)), b.Constant(Long, 1L)),
+            b.Block([.. counters.SelectMany(c => SetCounter(c, first: true, unsuccessful))]),
+            b.Block([.. counters.SelectMany(c => SetCounter(c, first: false, unsuccessful))]))];
     }
 
     /// <summary>Fill the temporaries of <paramref name="defaults"/>: the statement's default values ahead of stage one
     /// (<see cref="BoundValidate.Defaults"/>), or, by stage one at each occurrence once the counters hold its values, the cell of a default that
     /// depends on the occurrence (<see cref="ValidateLoop.Establishes"/>, <see cref="ValidatePinned.Establishes"/>). Each runs its selection steps first (<see cref="ValidateDefault.Reads"/>).</summary>
-    private void Establish(IReadOnlyList<ValidateDefault> defaults)
+    private ImmutableArray<EmitStmt> Establish(IReadOnlyList<ValidateDefault> defaults)
     {
+        var run = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var d in defaults)
         {
-            Steps(d.Reads);
-            if (d.FromClause is { } fromClause) Put(move.Emit(fromClause));
-            if (d.Initialize is { } init) Put(initialize.Emit(init));
+            run.AddRange(Steps(d.Reads));
+            if (d.FromClause is { } fromClause) run.AddRange(move.Emit(fromClause));
+            if (d.Initialize is { } init) run.AddRange(initialize.Emit(init));
         }
+        return run.ToImmutable();
     }
 
     /// <summary>One counter at one occurrence: arithmetic-expression-1 moved to it (<paramref name="first"/>) or arithmetic-expression-2 added, each
@@ -634,7 +613,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// content of the receiving items is undefined" (§2023:13.18.64.4 GR6), raised here when its checking is enabled. A scale-0 fixed-point value is
     /// an integer by construction. <paramref name="unsuccessful"/> is the statement's end label when the condition is raised, null when its checking
     /// is not enabled.</summary>
-    private void SetCounter(ValidateCounter c, bool first, LabelRef? unsuccessful)
+    private ImmutableArray<EmitStmt> SetCounter(ValidateCounter c, bool first, LabelRef? unsuccessful)
     {
         var b = B;
         var counter = _counters[c.Counter];
@@ -643,13 +622,11 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         EmitStmt Land(EmitExpr value, string why) => b.Commented(b.Do(b.Store(b.LocalAt(counter),
             first ? value : b.Call(RuntimeRefs.Int128.op_Addition, null, b.Load(b.LocalAt(counter)), value))), why);
         if ((first ? c.From : c.By) is not { } e)
-        {
-            Put(Land(WideOf(b.Constant(Int, 1)), $"VARYING {c.Name}: no {phrase} phrase ({rule})"));
-            return;
-        }
+            return [Land(WideOf(b.Constant(Int, 1)), $"VARYING {c.Name}: no {phrase} phrase ({rule})")];
+        var run = ImmutableArray.CreateBuilder<EmitStmt>();
         if (e is BoundUdfEvaluatedExpr carried)
         {
-            Steps(carried.Activations);
+            run.AddRange(Steps(carried.Activations));
             e = carried.Inner;
         }
         NumX x = num.Render(e, ReceiverContext.None);
@@ -665,29 +642,30 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             var unscaled = NumericRenderer.AlignNode(x, x.Scale);
             if (x.Scale == 0 && !x.U)
             {
-                Put(Land(WideOf(unscaled), $"VARYING {c.Name} {phrase} ({rule})"));
-                return;
+                run.Add(Land(WideOf(unscaled), $"VARYING {c.Name} {phrase} ({rule})"));
+                return run.ToImmutable();
             }
             args = [WideOf(unscaled), b.Constant(Int, x.Scale)];
             integer = RuntimeRefs.VaryingCounters.Integer_Int128_Int32_RefBoolean;
         }
         var integral = b.NewLocal(counter.Name + "ok", Bool);
-        Put(b.LocalDecl(integral));
+        run.Add(b.LocalDecl(integral));
         var landed = b.Call(integer, null, [.. args, b.AddressOf(b.LocalAt(integral), EmitRefKind.Out)]);
         if (unsuccessful is null)
         {
-            Put(Land(landed, $"VARYING {c.Name} {phrase} ({rule}; EC-VALIDATE-VARYING not enabled)"));
-            return;
+            run.Add(Land(landed, $"VARYING {c.Name} {phrase} ({rule}; EC-VALIDATE-VARYING not enabled)"));
+            return run.ToImmutable();
         }
-        Put(Land(landed, $"VARYING {c.Name} {phrase} ({rule})"));
+        run.Add(Land(landed, $"VARYING {c.Name} {phrase} ({rule})"));
         string why = $"VALIDATE: VARYING {c.Name} {phrase} evaluated to a noninteger value (ISO §2023:13.18.64.4 GR6)";
-        Put(b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(integral))), b.Block(Written(() =>
-        {
-            _restoreRecord?.Invoke();
-            Put(ec.RaiseCondition(VaryingEc, why, () => b.Constant(Str, why)));
-            _endReached = true;
-            Put(b.Commented(b.Goto(unsuccessful), "resumed: the statement is unsuccessful and ends here (§2023:13.18.64.4 GR6; §2023:14.9.33.4 GR2a)"));
-        }))));
+        var notIntegral = b.Unary(UnaryOp.Not, b.Load(b.LocalAt(integral)));
+        var raise = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (_restoreRecord is { } restore) raise.Add(restore());
+        raise.AddRange(ec.RaiseCondition(VaryingEc, why, () => b.Constant(Str, why)));
+        _endReached = true;
+        raise.Add(b.Commented(b.Goto(unsuccessful), "resumed: the statement is unsuccessful and ends here (§2023:13.18.64.4 GR6; §2023:14.9.33.4 GR2a)"));
+        run.Add(b.If(notIntegral, b.Block(raise.ToImmutable())));
+        return run.ToImmutable();
     }
 
     /// <summary><paramref name="value"/> as the <c>Int128</c> a counter holds: an <c>int</c> or <c>long</c> through <c>Int128</c>'s implicit operator, as C# converts it.</summary>
@@ -705,15 +683,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
     private EmitExpr I(int value) => B.Constant(Int, value);
 
-    /// <summary>A list a stage-one walk fills in walk order and every later stage reads back by its cursor: both declared here.</summary>
-    private Held HeldList(string record, string cursor, EmitType element, string why)
+    /// <summary>The declarations of a list a stage-one walk fills in walk order and every later stage reads back by its cursor (<paramref name="held"/>).</summary>
+    private ImmutableArray<EmitStmt> HeldList(string record, string cursor, EmitType element, string why, out Held held)
     {
         var b = B;
         var list = b.NewLocal(record, new GenericInstance(RuntimeRefs.Types.List_1, [element]));
         var at = b.NewLocal(cursor, Int);
-        Put(b.Commented(b.LocalDecl(list, b.New(RuntimeRefs.List_1.New.On(element))), why));
-        Put(b.LocalDecl(at, I(0)));
-        return new Held(list, at);
+        held = new Held(list, at);
+        return [b.Commented(b.LocalDecl(list, b.New(RuntimeRefs.List_1.New.On(element))), why), b.LocalDecl(at, I(0))];
     }
 
     /// <summary>What stage one holds for the later stages: one local (<paramref name="Cursor"/> null), or a list read back in walk order by its cursor.</summary>
@@ -744,11 +721,11 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             : Assign(b, b.Binary(BinaryOp.Or, Read(b), kind));
     }
 
-    /// <summary>A stage whose rendering of one element is the given action, taking a group where <paramref name="order"/> says.</summary>
-    private sealed class ElementStage(GroupOrder order, Action<ValidateElement> render) : IValidateElementStage
+    /// <summary>A stage whose rendering of one element is the given function, taking a group where <paramref name="order"/> says.</summary>
+    private sealed class ElementStage(GroupOrder order, Func<ValidateElement, ImmutableArray<EmitStmt>> render) : IValidateElementStage
     {
         public GroupOrder Order => order;
-        public void Element(ValidateElement e) => render(e);
+        public ImmutableArray<EmitStmt> Element(ValidateElement e) => render(e);
     }
 
     /// <summary>Where a stage takes a group that is an element of its own (<see cref="ValidateGroup"/>) against its subordinates.</summary>
@@ -764,20 +741,23 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// <summary>One stage over the steps, through the generated exhaustive step visitor: a new kind of step is a compile error here,
     /// never a step whose test is left out. A loop renders once for every stage, over the count stage one fixed when the plan holds it; a present
     /// subject is evaluated by the <paramref name="first"/> stage, stage one, and read back by every later one (<see cref="StagePlan.Presence"/>).</summary>
-    private void Walk(IReadOnlyList<ValidateStep> steps, IValidateElementStage stage, StagePlan plan, bool first)
+    private ImmutableArray<EmitStmt> Walk(IReadOnlyList<ValidateStep> steps, IValidateElementStage stage, StagePlan plan, bool first)
     {
         var b = B;
+        var run = ImmutableArray.CreateBuilder<EmitStmt>();
         if (!first)
             foreach (var cursor in plan.Presence.Values.Select(p => p.Cursor).Concat(plan.Counts.Values.Select(c => c.Cursor)))
-                if (cursor is not null) Put(b.Do(b.Store(b.LocalAt(cursor), I(0))));
+                if (cursor is not null) run.Add(b.Do(b.Store(b.LocalAt(cursor), I(0))));
         var walker = new StageWalker(this, stage, plan, first);
-        foreach (var step in steps) step.Accept(walker);
+        foreach (var step in steps) run.AddRange(step.Accept(walker));
+        return run.ToImmutable();
     }
 
     /// <summary>What every stage's walk shares: the occurrence counts stage one fixed (§2002:14.8.46.3 GR7c), and the record of each PRESENT WHEN
     /// clause's answer with its read cursor, null for a subject outside every loop.</summary>
     private sealed record StagePlan(Dictionary<ValidateLoop, Held> Counts, Dictionary<ValidatePresent, Held> Presence,
-        Action<IReadOnlyList<ValidateCounter>, Local> EstablishCounters, Action<IReadOnlyList<ValidateDefault>> Establish, Action<ValidateStatusMark, bool, Action> Mark);
+        Func<IReadOnlyList<ValidateCounter>, Local, ImmutableArray<EmitStmt>> EstablishCounters, Func<IReadOnlyList<ValidateDefault>, ImmutableArray<EmitStmt>> Establish,
+        Func<ValidateStatusMark, bool, Func<ImmutableArray<EmitStmt>>, ImmutableArray<EmitStmt>> Mark);
 
     /// <summary>The present subjects (<see cref="ValidatePresent"/>) of a step, each with whether a loop encloses it, through the exhaustive visitor.</summary>
     private sealed class PresentSubjects(bool inLoop) : IValidateStepVisitor<IEnumerable<(ValidatePresent Present, bool InLoop)>>
@@ -809,28 +789,34 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     private interface IValidateElementStage
     {
         GroupOrder Order { get; }
-        void Element(ValidateElement e);
+        ImmutableArray<EmitStmt> Element(ValidateElement e);
     }
 
-    private sealed class StageWalker(ValidateEmitter owner, IValidateElementStage stage, StagePlan plan, bool first) : IValidateStepVisitor<bool>
+    /// <summary>One stage's walk of the steps: each visit returns the statements of its step.</summary>
+    private sealed class StageWalker(ValidateEmitter owner, IValidateElementStage stage, StagePlan plan, bool first) : IValidateStepVisitor<ImmutableArray<EmitStmt>>
     {
         private EmitBuilder B => owner.B;
 
-        public bool Visit(ValidateElement e)
+        public ImmutableArray<EmitStmt> Visit(ValidateElement e) => stage.Element(e);
+
+        /// <summary>The statements of <paramref name="steps"/>, in order.</summary>
+        private ImmutableArray<EmitStmt> Each(IEnumerable<ValidateStep> steps)
         {
-            stage.Element(e);
-            return false;
+            var run = ImmutableArray.CreateBuilder<EmitStmt>();
+            foreach (var step in steps) run.AddRange(step.Accept(this));
+            return run.ToImmutable();
         }
 
-        public bool Visit(ValidateLoop l)
+        public ImmutableArray<EmitStmt> Visit(ValidateLoop l)
         {
             var b = B;
+            var run = ImmutableArray.CreateBuilder<EmitStmt>();
             // §2023:14.9.50.4 GR7c: the DEPENDING item is evaluated as soon as the format validation stage meets the table; the count every stage
             // reads (l.Count) is that hold.
-            if (first && l.Hold.Count > 0) owner.Steps(l.Hold);
+            if (first && l.Hold.Count > 0) run.AddRange(owner.Steps(l.Hold));
             // A loop the binder kept for its hold alone: no occurrence has a step, and no counter's expression activates a function.
             if (l.Body.Count == 0 && (!first || l.Establishes.Count == 0) && !l.Counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
-                return false;
+                return run.ToImmutable();
             EmitExpr count = owner.Tree.OccurrenceCount(l.Count);
             if (plan.Counts.TryGetValue(l, out var held))
             {
@@ -838,7 +824,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                 // §2023:14.9.50.4 GR7c: stage one reads the count where it meets the table; every later stage reads stage one's.
                 if (held.Cursor is null)
                 {
-                    if (first) owner.Put(b.Commented(b.Do(b.Store(b.LocalAt(held.Record), count)), read));
+                    if (first) run.Add(b.Commented(b.Do(b.Store(b.LocalAt(held.Record), count)), read));
                     count = b.Load(b.LocalAt(held.Record));
                 }
                 else
@@ -846,113 +832,106 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                     var entry = b.NewLocal(held.Record.Name + "e", Long);
                     if (first)
                     {
-                        owner.Put(b.Commented(b.LocalDecl(entry, count), read));
-                        owner.Put(b.Do(b.Call(RuntimeRefs.List_1.Add.On(Long), b.Load(b.LocalAt(held.Record)), b.Load(b.LocalAt(entry)))));
+                        run.Add(b.Commented(b.LocalDecl(entry, count), read));
+                        run.Add(b.Do(b.Call(RuntimeRefs.List_1.Add.On(Long), b.Load(b.LocalAt(held.Record)), b.Load(b.LocalAt(entry)))));
                     }
-                    else owner.Put(b.Commented(b.LocalDecl(entry, held.Next(b, Long)), "the count stage one held for this entry (GR7c)"));
+                    else run.Add(b.Commented(b.LocalDecl(entry, held.Next(b, Long)), "the count stage one held for this entry (GR7c)"));
                     count = b.Load(b.LocalAt(entry));
                 }
             }
             if (l.Counters.Count == 0)
             {
-                Occurrences(l, count);
-                return false;
+                run.AddRange(Occurrences(l, count));
+                return run.ToImmutable();
             }
             // The counters of the table's VARYING clause, "an independent temporary integer data item that shall be large enough to contain the
             // maximum expected value" (§2023:13.18.64.4 GR1): Int128, the widest native fixed-point carrier, one per stage's walk.
-            var block = owner.Written(() =>
-            {
-                DeclareCounters(l.Counters);
-                Occurrences(l, count);
-            });
-            owner.Put(b.Commented(owner.ScopeBlock(block), $"VARYING {string.Join(", ", l.Counters.Select(c => c.Name))}: established for each occurrence at this stage (§2023:13.18.64.4 GR3)",
+            ImmutableArray<EmitStmt> block = [.. DeclareCounters(l.Counters), .. Occurrences(l, count)];
+            run.Add(b.Commented(owner.ScopeBlock(block), $"VARYING {string.Join(", ", l.Counters.Select(c => c.Name))}: established for each occurrence at this stage (§2023:13.18.64.4 GR3)",
                 CommentPlacement.OwnLine));
-            return false;
+            return run.ToImmutable();
         }
 
         /// <summary>The counters of a VARYING clause, each an <c>Int128</c> local starting at zero, declared to the place tree for the conditions and places that read it.</summary>
-        private void DeclareCounters(IReadOnlyList<ValidateCounter> counters)
+        private ImmutableArray<EmitStmt> DeclareCounters(IReadOnlyList<ValidateCounter> counters)
         {
             var b = B;
+            var declarations = ImmutableArray.CreateBuilder<EmitStmt>(counters.Count);
             foreach (var c in counters)
             {
                 var counter = b.NewLocal(LocalNames.Of(c.Counter), Wide);
                 owner.Tree.Declare(c.Counter, counter);
                 owner._counters[c.Counter] = counter;
-                owner.Put(b.LocalDecl(counter, owner.WideOf(b.Constant(Int, 0))));
+                declarations.Add(b.LocalDecl(counter, owner.WideOf(b.Constant(Int, 0))));
             }
+            return declarations.MoveToImmutable();
         }
 
-        private void Occurrences(ValidateLoop l, EmitExpr count)
+        private ImmutableArray<EmitStmt> Occurrences(ValidateLoop l, EmitExpr count)
         {
             var b = B;
             var i = b.NewLocal(LocalNames.Of(l.Var), Long);
             owner.Tree.Declare(l.Var, i);
-            owner.PutScope([owner.For(i, count, owner.Written(() =>
-            {
-                plan.EstablishCounters(l.Counters, i);
-                if (first) plan.Establish(l.Establishes);   // stage one assigns each occurrence's default to its cell (§2023:13.18.17.4 GR1)
-                foreach (var step in l.Body) step.Accept(this);
-            }))]);
+            var body = ImmutableArray.CreateBuilder<EmitStmt>();
+            body.AddRange(plan.EstablishCounters(l.Counters, i));
+            if (first) body.AddRange(plan.Establish(l.Establishes));   // stage one assigns each occurrence's default to its cell (§2023:13.18.17.4 GR1)
+            body.AddRange(Each(l.Body));
+            return owner.Scoped([owner.For(i, count, body.ToImmutable())]);
         }
 
         /// <summary>The one occurrence identifier-1 pins in a table whose entry wrote a VARYING clause: its counters established for occurrences 1
         /// through the pinned one at this stage (§2023:13.18.64.4 GR3), the defaults that read them, then the steps below it, once.</summary>
-        public bool Visit(ValidatePinned p)
+        public ImmutableArray<EmitStmt> Visit(ValidatePinned p)
         {
             var b = B;
-            var block = owner.Written(() =>
-            {
-                DeclareCounters(p.Counters);
-                var o = b.NewLocal(LocalNames.Of(p.Var), Long);
-                owner.Tree.Declare(p.Var, o);
-                owner.Put(owner.For(o, owner.Tree.LongPositionOf(p.Occurrence), owner.Written(() => plan.EstablishCounters(p.Counters, o))));
-                if (first) plan.Establish(p.Establishes);   // stage one assigns the occurrence's default to its cell (§2023:13.18.17.4 GR1)
-                foreach (var step in p.Body) step.Accept(this);
-            });
-            owner.Put(b.Commented(owner.ScopeBlock(block),
-                $"VARYING {string.Join(", ", p.Counters.Select(c => c.Name))}: identifier-1 is one occurrence; the counters hold its values (§2023:13.18.64.4 GR3)", CommentPlacement.OwnLine));
-            return false;
+            var block = ImmutableArray.CreateBuilder<EmitStmt>();
+            block.AddRange(DeclareCounters(p.Counters));
+            var o = b.NewLocal(LocalNames.Of(p.Var), Long);
+            owner.Tree.Declare(p.Var, o);
+            var position = owner.Tree.LongPositionOf(p.Occurrence);
+            block.Add(owner.For(o, position, plan.EstablishCounters(p.Counters, o)));
+            if (first) block.AddRange(plan.Establish(p.Establishes));   // stage one assigns the occurrence's default to its cell (§2023:13.18.17.4 GR1)
+            block.AddRange(Each(p.Body));
+            return [b.Commented(owner.ScopeBlock(block.ToImmutable()),
+                $"VARYING {string.Join(", ", p.Counters.Select(c => c.Name))}: identifier-1 is one occurrence; the counters hold its values (§2023:13.18.64.4 GR3)", CommentPlacement.OwnLine)];
         }
 
-        public bool Visit(ValidateGroup g)
+        public ImmutableArray<EmitStmt> Visit(ValidateGroup g)
         {
-            if (stage.Order is GroupOrder.BeforeSubordinates) stage.Element(g.Group);
-            foreach (var step in g.Members) step.Accept(this);
-            if (stage.Order is GroupOrder.AfterSubordinates) stage.Element(g.Group);
-            return false;
+            var run = ImmutableArray.CreateBuilder<EmitStmt>();
+            if (stage.Order is GroupOrder.BeforeSubordinates) run.AddRange(stage.Element(g.Group));
+            run.AddRange(Each(g.Members));
+            if (stage.Order is GroupOrder.AfterSubordinates) run.AddRange(stage.Element(g.Group));
+            return run.ToImmutable();
         }
 
         /// <summary>An element a VALIDATE-STATUS clause names, at this occurrence (<see cref="ValidateEmitter.Mark"/>).</summary>
-        public bool Visit(ValidateStatusMark m)
-        {
-            plan.Mark(m, first, () => { foreach (var step in m.Body) step.Accept(this); });
-            return false;
-        }
+        public ImmutableArray<EmitStmt> Visit(ValidateStatusMark m) => plan.Mark(m, first, () => Each(m.Body));
 
         /// <summary>A present subject: stage one evaluates condition-2 and records the answer (§2023:13.18.41.4 GR5); every stage processes the subject
         /// and its subordinates only where it is true (GR5 a, b).</summary>
-        public bool Visit(ValidatePresent p)
+        public ImmutableArray<EmitStmt> Visit(ValidatePresent p)
         {
             var b = B;
+            var run = ImmutableArray.CreateBuilder<EmitStmt>();
             var held = plan.Presence[p];
             const string evaluated = "PRESENT WHEN condition-2, evaluated at the beginning of format validation (§2023:13.18.41.4 GR5)";
             EmitExpr present;
             if (!first) present = held.Cursor is null ? b.Load(b.LocalAt(held.Record)) : held.Next(b, Bool);
             else if (held.Cursor is null)
             {
-                owner.Put(b.Commented(b.Do(b.Store(b.LocalAt(held.Record), owner.Cond.Node(p.Present))), evaluated));
+                run.Add(b.Commented(b.Do(b.Store(b.LocalAt(held.Record), owner.Cond.Node(p.Present))), evaluated));
                 present = b.Load(b.LocalAt(held.Record));
             }
             else
             {
                 var answer = b.NewLocal(held.Record.Name + "t", Bool);
-                owner.Put(b.Commented(b.LocalDecl(answer, owner.Cond.Node(p.Present)), evaluated));
-                owner.Put(b.Do(b.Call(RuntimeRefs.List_1.Add.On(Bool), b.Load(b.LocalAt(held.Record)), b.Load(b.LocalAt(answer)))));
+                run.Add(b.Commented(b.LocalDecl(answer, owner.Cond.Node(p.Present)), evaluated));
+                run.Add(b.Do(b.Call(RuntimeRefs.List_1.Add.On(Bool), b.Load(b.LocalAt(held.Record)), b.Load(b.LocalAt(answer)))));
                 present = b.Load(b.LocalAt(answer));
             }
-            owner.Put(b.If(present, b.Block(owner.Written(() => { foreach (var step in p.Body) step.Accept(this); }))));
-            return false;
+            run.Add(b.If(present, b.Block(Each(p.Body))));
+            return run.ToImmutable();
         }
     }
 
@@ -963,12 +942,12 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     {
         public GroupOrder Order => GroupOrder.BeforeSubordinates;
 
-        public void Element(ValidateElement e)
+        public ImmutableArray<EmitStmt> Element(ValidateElement e)
         {
-            if (e.FormatValid is not { } format || !indicators.TryGetValue(e, out var indicator)) return;
+            if (e.FormatValid is not { } format || !indicators.TryGetValue(e, out var indicator)) return [];
             var b = owner.B;
-            owner.Put(b.Commented(b.If(b.Unary(UnaryOp.Not, owner.Cond.Node(format)), b.Block(owner.Flag(indicator, InvalidOnFormat))),
-                "invalid on format; the content is unchanged (GR5)"));
+            return [b.Commented(b.If(b.Unary(UnaryOp.Not, owner.Cond.Node(format)), b.Block(owner.Flag(indicator, InvalidOnFormat))),
+                "invalid on format; the content is unchanged (GR5)")];
         }
     }
 
@@ -978,21 +957,20 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     {
         public GroupOrder Order => GroupOrder.BeforeSubordinates;
 
-        public void Element(ValidateElement e)
+        public ImmutableArray<EmitStmt> Element(ValidateElement e)
         {
-            if (e.FromActual is not { } fromActual) return;
-            if (e.DefaultApplies is not { } applies)
-            {
-                foreach (var m in fromActual) owner.Put(owner.Moves.Emit(m));
-                return;
-            }
+            if (e.FromActual is not { } fromActual) return [];
+            if (e.DefaultApplies is not { } applies) return Moved(fromActual);
             var b = owner.B;
             var test = owner.Cond.Node(applies);
-            var established = b.Block(e.FromDefault is { } fromDefault ? owner.Written(() => { foreach (var m in fromDefault) owner.Put(owner.Moves.Emit(m)); }) : []);
-            var actual = b.Block(owner.Written(() => { foreach (var m in fromActual) owner.Put(owner.Moves.Emit(m)); }));
-            owner.Put(e.FromDefault is null
+            var established = b.Block(e.FromDefault is { } fromDefault ? Moved(fromDefault) : []);
+            var actual = b.Block(Moved(fromActual));
+            return [e.FromDefault is null
                 ? b.Commented(b.If(test, established, actual), "DEFAULT NONE: a default is established, so the receivers are unchanged (§2002:13.16.17.3 GR4)")
-                : b.If(test, established, actual));
+                : b.If(test, established, actual)];
         }
+
+        /// <summary>The MOVEs <paramref name="moves"/>, in the order written (GR6).</summary>
+        private ImmutableArray<EmitStmt> Moved(IEnumerable<BoundMove> moves) => [.. moves.SelectMany(m => owner.Moves.Emit(m))];
     }
 }

@@ -1235,8 +1235,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 // guard the INVOKE ran under, and the activator's flags come back on return. Taken HERE, after
                 // __CobolInvoke's §2023:14.9.23.4 GR7c check has read the activator's EC-OO-UNIVERSAL half.
                 var baseline = b.NewLocal("__ckM", RuntimeRefs.Types.CheckingFlags);
-                activation.Add(b.Commented(b.LocalDecl(baseline, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null)), "the method's checking baseline (§2023:7.3.25.4 GR6)"));
-                EmitStmt Restore() => b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(baseline))));
+                activation.Add(b.Commented(EcEmitter.PushedBaseline(b, baseline), "the method's checking baseline (§2023:7.3.25.4 GR6)"));
+                EmitStmt Restore() => EcEmitter.RestoredChecking(b, baseline);
                 if (nfInstall)
                 {
                     // the selector over this method's declaratives: the EC funnel's selection over the raised name and no file, or none

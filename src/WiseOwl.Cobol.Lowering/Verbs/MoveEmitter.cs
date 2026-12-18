@@ -119,11 +119,9 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// written into the receiver, the sender first (<see cref="PlaceIdentification.SenderFirst(Tree.EmitBuilder, bool, BoundOperand, Place, Tree.EmitExpr, Tree.EmitType, Func{Tree.EmitExpr, Tree.EmitStmt?})"/>).
     /// An ANY LENGTH receiver stores at the CARRIER's current length (§2023:13.18.2.4 GR1: the item is n repetitions of its picture symbol, n the activating argument's
     /// length). A reference-modified receiver is <see cref="SliceStore"/>'s. The family packages that state a store of their own shapes more directly take theirs first:
-    /// <see cref="AlphanumericMove"/> (an alphanumeric or national sender and receiver), <see cref="NumericMove"/> (a numeric receiver of a native carrier) and
-    /// <see cref="ComputedNumericMove"/> (a computed sender).</summary>
+    /// <see cref="NumericMove"/> (a numeric receiver of a native carrier) and <see cref="ComputedNumericMove"/> (a computed sender).</summary>
     private Tree.EmitStmt ElementaryStore(Place target, BoundOperand source, MoveKind kind, bool senderFirst)
     {
-        if (kind is MoveKind.Convert && AlphanumericMove.TryBuild(ctx, target, source, senderFirst, out var characters)) return characters;
         if (NumericMove.TryBuild(ctx, target, source, senderFirst, out var number)) return number;
         if (kind is MoveKind.Convert && ComputedNumericMove.TryBuild(ctx, num, target, source, senderFirst, out var computed)) return computed;
         var tree = RequiredTree();

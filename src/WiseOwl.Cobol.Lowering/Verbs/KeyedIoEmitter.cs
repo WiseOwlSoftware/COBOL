@@ -213,17 +213,10 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         return Binding.Model.RecordLayout.OffsetOf(key, occurrence) is { } off ? (off, null) : null;
     }
 
-    /// <summary>The §2023:12.4.5.7 key collating sequence as a runtime <c>CobolCollation</c> — the program's <c>__COLLATE</c> when the key's alphabet IS the program
-    /// collating sequence, else an inline carrier (<see cref="CollationEmit.Node"/>) — or null for native order, which the registration leaves out.</summary>
-    private EmitExpr? Collation(EmitBuilder b, AlphabetDef? def)
-    {
-        if (def is null) return null;
-        var collation = RuntimeRefs.Types.CobolCollation;
-        if (ReferenceEquals(def, ctx.Data.Configuration.Collating))
-            return b.Load(b.FieldAt(null, new FieldRef(new ModuleType(ctx.UnitType ?? throw new InvalidOperationException("a key's collating carrier is named outside every unit")),
-                ObjectComputerEmit.ProgramCollation, collation, true)));
-        return b.Convert(CollationEmit.Node(b, def.Table, def.Locale, def.IsNational), collation, ConversionKind.Reference);
-    }
+    /// <summary>The §2023:12.4.5.7 key collating sequence as a runtime <c>CobolCollation</c> (<see cref="ObjectComputerEmit.CollationOf"/> against the alphanumeric program
+    /// collating sequence), or null for native order, which the registration leaves out.</summary>
+    private EmitExpr? Collation(EmitBuilder b, AlphabetDef? def) =>
+        ObjectComputerEmit.CollationOf(b, ctx.RequiredTree("a key's collating sequence"), ctx.Data.Configuration, def, national: false);
 
     /// <summary>§2023:12.4.5.6.4 GR6's key suppression value, already sized to the key (FileControlBinder.KeySuppressionOf), or null for none: the connector compares key
     /// IMAGES, so a national key's value rides the ONE national serializer (<c>NationalImage.Bytes</c>).</summary>
