@@ -97,21 +97,30 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         if (!frame.Functions.IsEmpty)
         {
             IlLambdaHost.FrameLayout layout = printer._layout = lambdas.Lay(frame, isStatic);
-            foreach (LocalFunctionDecl function in frame.Functions)
-            {
-                IlMethodDef method = layout.Methods[function.Function.Id];
-                var functionPrinter = new IlBodyPrinter(refs, isStatic, function.Parameters, function.Function.Return, lambdas, document, function.Body, environment: null)
-                {
-                    _layout = layout,
-                    _frameArgument = layout.Type is null ? null : function.Parameters.Length + (isStatic ? 0 : 1),
-                    _inFunction = true,
-                };
-                method.Body = functionPrinter.Finish(function.Body, function.Function.Return, method.Signature);
-            }
+            // a function that reads a closure environment of the body is printed after the body, which makes the environment's class where it opens it
+            if (frame.Environments.IsEmpty) PrintFunctions(refs, lambdas, document, isStatic, layout);
         }
         printer.HoistCapturedParameters();
         prologue?.Invoke(printer);
-        return printer.Finish(body, returns, signature);
+        IlBody printed = printer.Finish(body, returns, signature);
+        if (printer._layout is { Frame.Environments.IsEmpty: false } held) PrintFunctions(refs, lambdas, document, isStatic, held);
+        return printed;
+    }
+
+    /// <summary>Print the body of each local function <paramref name="layout"/> lays out into its method.</summary>
+    private static void PrintFunctions(IlReferences refs, IlLambdaHost lambdas, Func<string, IlDocument> document, bool isStatic, IlLambdaHost.FrameLayout layout)
+    {
+        foreach (LocalFunctionDecl function in layout.Frame.Functions)
+        {
+            IlMethodDef method = layout.Methods[function.Function.Id];
+            var functionPrinter = new IlBodyPrinter(refs, isStatic, function.Parameters, function.Function.Return, lambdas, document, function.Body, environment: null)
+            {
+                _layout = layout,
+                _frameArgument = layout.Type is null ? null : function.Parameters.Length + (isStatic ? 0 : 1),
+                _inFunction = true,
+            };
+            method.Body = functionPrinter.Finish(function.Body, function.Function.Return, method.Signature);
+        }
     }
 
     /// <summary>Print <paramref name="body"/>, which returns <paramref name="returns"/>, and its return block: the IL of a method or of a local function.</summary>
@@ -696,6 +705,15 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _environments.Add(id, environment);
         _environmentLocals.Add(id, instance);
         _environmentScope.Add(environment);
+        // a local function of this body reads the environment: the frame holds its instance (LocalFunctionFrames), from where it is made
+        if (_layout is { Type: { } frameType } layout && layout.Frame.HoldsEnvironment(id))
+        {
+            IlFieldDef held = frameType.DefineField($"<>8__env{id}", FieldAttributes.Public, environment.Type);
+            layout.HeldEnvironments.Add(id, (held, environment));
+            FrameAddress();
+            _il.Emit(IlOp.Ldloc, instance);
+            _il.Emit(IlOp.Stfld, held);
+        }
         return environment;
     }
 
@@ -713,6 +731,12 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         if (_environmentLocals.TryGetValue(id, out IlLocal? local))
         {
             _il.Emit(IlOp.Ldloc, local);
+            return;
+        }
+        if (_inFunction && _layout is { } layout && layout.HeldEnvironments.TryGetValue(id, out var held))
+        {
+            FrameAddress();
+            _il.Emit(IlOp.Ldfld, held.Field);
             return;
         }
         if (_self is null) throw new IlModelException($"closure environment {id} is not in scope");
@@ -745,9 +769,18 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         }
     }
 
+    /// <summary>The closure environment <paramref name="id"/> in scope here: one this body or an environment it is a lambda of made, or, in a local function, one the body that
+    /// declares it made and the frame holds (<see cref="IlLambdaHost.FrameLayout.HeldEnvironments"/>).</summary>
+    private bool TryEnvironment(int id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IlEnvironment? environment)
+    {
+        if (_environments.TryGetValue(id, out environment)) return true;
+        if (_inFunction && _layout is { } layout && layout.HeldEnvironments.TryGetValue(id, out var held)) { environment = held.Environment; return true; }
+        return false;
+    }
+
     /// <summary>The field of the captured variable <paramref name="place"/> names.</summary>
     private IlFieldDef CapturedField(CapturedPlace place) =>
-        _environments.TryGetValue(place.EnvironmentId, out IlEnvironment? environment) && environment.Fields.TryGetValue(place.Variable.Id, out IlFieldDef? field)
+        TryEnvironment(place.EnvironmentId, out IlEnvironment? environment) && environment.Fields.TryGetValue(place.Variable.Id, out IlFieldDef? field)
             ? field
             : throw new IlModelException($"closure environment {place.EnvironmentId} holds no variable '{place.Variable.Name}' here");
 
@@ -1524,7 +1557,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         if (n.EnvironmentId is { } id)
         {
-            if (!_environments.TryGetValue(id, out IlEnvironment? environment)) throw new IlModelException($"a lambda of closure environment {id}, which is not in scope");
+            if (!TryEnvironment(id, out IlEnvironment? environment)) throw new IlModelException($"a lambda of closure environment {id}, which is not in scope");
             _lambdas.Emit(_il, n, environment, () => PushEnvironment(id));
         }
         else _lambdas.Emit(_il, n, PushThis);
@@ -1854,6 +1887,8 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 case Switch s: foreach (SwitchSection x in s.Sections) Walk(x.Body, regions, found); if (s.Default is { } sd) Walk(sd, regions, found); break;
                 case StringSwitch s: foreach (StringSwitchSection x in s.Sections) Walk(x.Body, regions, found); if (s.Default is { } ssd) Walk(ssd, regions, found); break;
                 case StatementScope sc: Walk(sc.Body, regions, found); break;
+                // a closure environment's scope is the statements it stands for, in the same protected regions (Visit(DisplayClassDecl) prints them in place)
+                case DisplayClassDecl dc: Walk(dc.Scope, regions, found); break;
                 case Try t:
                     // a try with a finally and catches is a try-catch inside the try-finally (Visit(Try)): the inner region is the same body
                     ImmutableArray<Block> inner = t.Finally is not null && !t.Catches.IsEmpty ? regions.Add(t.Body).Add(t.Body) : regions.Add(t.Body);

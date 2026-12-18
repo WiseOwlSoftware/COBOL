@@ -13,21 +13,29 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// own parameters (an instance method where the body has an instance). A parameter of the enclosing method a local function names (<see cref="EnclosingParamPlace"/>) is a field
 /// of the frame too, copied there at the method's entry, and the method reads and writes it through the frame from then on, so the method and its functions share one variable.
 /// A function that captures nothing still takes the frame when the body has one, so a call between two functions hands it on unchanged.
+/// A closure environment of the enclosing body (<see cref="CapturedPlace"/>, a <see cref="DisplayClassDecl"/> the body opens around the function's declaration) that a local
+/// function reads is a field of the frame too: the environment's instance, stored there when the body opens it, as the C# compiler hands a local function the display class of
+/// the variables it captures from an enclosing lambda scope. The function reads a captured variable through that instance, so the body, its lambdas and its functions share it.
 /// <para>What the frame cannot hold is refused with its reason: a by-reference frame lives in the body's activation, so no lambda may call a local function or read a captured
-/// local (a delegate outlives the activation); a local function declared inside another would need a frame of its own per activation of the outer one, which no emitter
-/// builds; and a local function's body reads no closure environment (<see cref="CapturedPlace"/>) it does not open.</para>
+/// local (a delegate outlives the activation); and a local function declared inside another would need a frame of its own per activation of the outer one, which no emitter
+/// builds.</para>
 /// </summary>
 internal static class LocalFunctionFrames
 {
     /// <summary>The local functions <paramref name="Functions"/> a body declares, in the order it declares them, and the locals <paramref name="Captured"/> of the body one of them
     /// reads without declaring, in the order of their ids, then the parameters <paramref name="Parameters"/> of the enclosing method one of them names, in the order of their indexes
-    /// (the frame's fields). Empty <paramref name="Captured"/> and <paramref name="Parameters"/> are no frame.</summary>
-    public sealed record Frame(ImmutableArray<LocalFunctionDecl> Functions, ImmutableArray<Local> Captured, ImmutableArray<EnclosingParamPlace> Parameters)
+    /// (the frame's fields), and the closure environments <paramref name="Environments"/> of the body one of them reads, by id. Empty <paramref name="Captured"/>,
+    /// <paramref name="Parameters"/> and <paramref name="Environments"/> are no frame.</summary>
+    public sealed record Frame(ImmutableArray<LocalFunctionDecl> Functions, ImmutableArray<Local> Captured, ImmutableArray<EnclosingParamPlace> Parameters,
+        ImmutableArray<int> Environments)
     {
         private readonly ImmutableHashSet<int> _captured = [.. Captured.Select(l => l.Id)];
 
         /// <summary>Whether the body holds a frame the functions take by reference.</summary>
-        public bool HasFrame => !Captured.IsEmpty || !Parameters.IsEmpty;
+        public bool HasFrame => !Captured.IsEmpty || !Parameters.IsEmpty || !Environments.IsEmpty;
+
+        /// <summary>Whether a local function reads the closure environment <paramref name="id"/> of the body, whose instance the frame then holds.</summary>
+        public bool HoldsEnvironment(int id) => Environments.Contains(id);
 
         /// <summary>Whether <paramref name="local"/> lives in the frame.</summary>
         public bool Holds(Local local) => _captured.Contains(local.Id);
@@ -39,19 +47,19 @@ internal static class LocalFunctionFrames
         var functions = new List<LocalFunctionDecl>();
         var lambdas = new List<Lambda>();
         new Walker(functions, lambdas, insideFunction: null).Child("", body);
-        if (functions.Count == 0) return new Frame([], [], []);
+        if (functions.Count == 0) return new Frame([], [], [], []);
         var captured = new SortedDictionary<int, Local>();
         var parameters = new SortedDictionary<int, EnclosingParamPlace>();
+        var environments = new SortedSet<int>();
         foreach (var function in functions)
         {
             var reads = new References();
             reads.Child("", function.Body);
-            if (reads.Environments.Count > 0)
-                throw new InvalidOperationException($"the local function '{function.Function.Name}' reads the captured variable '{reads.Environments[0].Variable.Name}' of an environment it does not open: a frame holds locals, not environments");
+            foreach (var place in reads.Environments.Where(p => !reads.Opened.Contains(p.EnvironmentId))) environments.Add(place.EnvironmentId);
             foreach (var local in reads.Read.Values.Where(l => !reads.Declared.Contains(l.Id))) captured[local.Id] = local;
             foreach (var parameter in reads.Parameters) parameters.TryAdd(parameter.Index, parameter);
         }
-        var frame = new Frame([.. functions], [.. captured.Values], [.. parameters.Values]);
+        var frame = new Frame([.. functions], [.. captured.Values], [.. parameters.Values], [.. environments]);
         foreach (var lambda in lambdas)
         {
             var reads = new References();
@@ -87,12 +95,13 @@ internal static class LocalFunctionFrames
         }
     }
 
-    /// <summary>The locals a body reads or writes and those it declares, the closure environments it reads through, and the local functions it calls.</summary>
+    /// <summary>The locals a body reads or writes and those it declares, the closure environments it reads through and those it opens, and the local functions it calls.</summary>
     private sealed class References : Sink
     {
         public readonly Dictionary<int, Local> Read = [];
         public readonly HashSet<int> Declared = [];
         public readonly List<CapturedPlace> Environments = [];
+        public readonly HashSet<int> Opened = [];
         public readonly List<LocalFunction> Calls = [];
         public readonly List<EnclosingParamPlace> Parameters = [];
 
@@ -107,7 +116,8 @@ internal static class LocalFunctionFrames
                 case CapturedPlace c: Environments.Add(c); break;
                 case LocalFunctionCall call: Calls.Add(call.Function); break;
                 case EnclosingParamPlace p: Parameters.Add(p); break;
-                case DisplayClassDecl e: foreach (var field in e.Fields) Declared.Add(field.Id); break;
+                case DisplayClassDecl e: Opened.Add(e.Id); foreach (var field in e.Fields) Declared.Add(field.Id); break;
+                case For { Environment: { } forEnvironment }: Opened.Add(forEnvironment); break;
             }
             return true;
         }
