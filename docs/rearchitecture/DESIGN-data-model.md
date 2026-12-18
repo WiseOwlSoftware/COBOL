@@ -27,6 +27,9 @@
 
 ## 1. The current problem (grounded in the code)
 
+This section records the problems this design removes. The single C# emitter it names is gone; `MarkStoreAsImage`
+is `StorageFormPass`'s (`src/WiseOwl.Cobol.Compiler/Binding/Passes/StorageFormPass.cs`).
+
 The compiler has **one canonical lvalue contract** (`Place`, `Binding/Model/Place.cs`) but **no canonical value
 representation**. A single COBOL value can be stored five structurally different ways, and *which one* is decided by
 facts scattered across three layers and, for the pivotal case, **mutated late**:
@@ -50,10 +53,9 @@ PROCEDURE DIVISION binding**. Today it is realized by mutating `DataItem.StoreAs
 
 - binder data pass — `DataBinder.cs:255,1562,1577`, `LinkageBinder.cs`, `ReportSectionBinder.cs:352`
 - binder procedure pass — `StatementBinder.MoveFigurative.cs:123,262`
-- **the emitter writes the binder's data model** — `CSharpEmitter.MarkStoreAsImage` (`CSharpEmitter.cs:50-68`),
+- **the emitter writes the binder's data model** — the emitter's `MarkStoreAsImage` (now `StorageFormPass`'s),
   driven from `WholeGroupReferenced`, which `ReferenceResolver` itself mutates *during* procedure resolution
-  (`ReferenceResolver.cs:280,303`), plus an OO re-sync (`CSharpEmitter.Oo.cs:697`) and a CompilerTemp re-sync
-  (`CSharpEmitter.Call.cs:118`).
+  (`ReferenceResolver.cs:280,303`), plus an OO re-sync and a CompilerTemp re-sync in the emitter.
 
 Consequences, all called out by the survey/critique:
 
@@ -76,7 +78,7 @@ Consequences, all called out by the survey/critique:
   `IsCanonical`, `StoreAsImage`, `TypeName`, `StrongType`, `Uid`). Validity is phase-dependent with no guard.
 - **Implicit pass ordering.** `DataBinder.BindResolve` runs ~15 passes ordered only by call sequence + comments
   (`DataBinder.cs:210-232`); the *real* middle-end orchestration (another ~12 passes incl. `MarkStoreAsImage`) is
-  hidden inside `CSharpEmitter.CallEmitRunUnit` (`CSharpEmitter.Call.cs`). No pass declares what it requires/produces.
+  hidden inside the emitter's run-unit entry. No pass declares what it requires/produces.
 - **Duplicated physical-width geometry.** `DataItem.ImageWidth` (`:283`), `OdoModel.PhysicalWidth` (`:155`), and
   `FieldEmitter`'s layout each compute record character offsets/widths independently and *must agree*
   (`OdoModel.cs:154` comment: "mirrors FieldEmitter's physical layout"). Sort/Keyed add two more copies.
@@ -928,7 +930,7 @@ together, so the standard's own sentence is the only independent oracle.
 
 Route **every** VALUE / figurative-literal recognition through ONE `CobolLiteral.Decode` in a low layer both Binding
 and CodeGen reference (companion `Common/` codec). Delete the hard-coded `"`-delimiter tests at `EmitCore.cs:162-168`,
-`FieldEmitter.cs:329-332`, `CSharpEmitter.ReportWriter.cs:99` and the triplicated `DecodeCobolString`
+`FieldEmitter.cs:329-332`, the emitter's Report-Writer SOURCE VALUE decode and the triplicated `DecodeCobolString`
 (`StatementBinder.cs:1814`, `EmitCore.cs:133`, `DataBinder.cs:719`). Add conformance goldens for apostrophe-delimited
 elementary / group / `ALL 'x'` / Report-Writer SOURCE VALUEs. This closes the confirmed silent-miscompile and enforces
 "one string-literal boundary" as part of the data-model cleanup.
@@ -948,7 +950,7 @@ elementary / group / `ALL 'x'` / Report-Writer SOURCE VALUEs. This closes the co
 | create | — | `Binding/Model/StrongTypeModel.cs` | Homes §2023:8.5.3.1's `SameType`/`EquivalentTypeDeclarations`/`TypeAnchor` moved off `DataItem`. |
 | create | — | `Common/CobolLiteral.cs` | One literal decoder; fixes the apostrophe-VALUE silent bug (§2.8). |
 | delete | `DataItem.StoreAsImage` setter (`DataItem.cs:169`) | — | Replaced by `Storage is CharImage` (§2.1); removes the late-mutated cross-layer flag. |
-| delete | `CSharpEmitter.MarkStoreAsImage` (`CSharpEmitter.cs:50-68`) | — | Cross-layer write-back eliminated; logic moves into StorageFormPass. |
+| delete | the emitter's `MarkStoreAsImage` | — | Cross-layer write-back eliminated; logic moves into StorageFormPass. |
 | move | `OdoGroupPlace` (`OdoModel.cs:89`) | `Binding/Place.cs` | Consolidate the Place hierarchy under one file (§2.2). |
 | create | — | `Binding/PlaceDecorator` base (in `Place.cs`) | Common base for wrapping places (§2.2). |
 | move | `SameType`/`TypeAnchor`/`StrongRoot` logic (`DataItem.cs:74-133`) | `StrongTypeModel` | Strong-typing is not core shape (§2.4). |
@@ -977,7 +979,7 @@ unit test asserting, over the whole conformance corpus, that the new pass's per-
 **Phase D1 — Own `WholeGroupReferenced`.**
 Add `UsageCollectionPass` computing `WholeGroupReferenced` from the bound tree. Assert it equals the set the
 `ReferenceResolver` mutation produced. Then delete the `ReferenceResolver.cs:280,303` writes and
-`CSharpEmitter.MarkStoreAsImage`, having `StorageFormPass` consume the pass's set. The Conformance tests cover it (this touches the whole-group path — NC247A/ODO and group-MOVE goldens are the sentinels).
+the emitter's `MarkStoreAsImage`, having `StorageFormPass` consume the pass's set. The Conformance tests cover it (this touches the whole-group path — NC247A/ODO and group-MOVE goldens are the sentinels).
 
 **Phase D2 — Flip readers to `Storage`.**
 Migrate the ~119 `StoreAsImage`/`IsCharacterImage`/`ImageWidth`/`FieldType` sites to `Storage`/`RecordLayout`,
@@ -1008,7 +1010,7 @@ before a reader is flipped. Each later phase is a self-contained commit.
 ## 5. Risks
 
 1. **Whole-group promotion parity (highest).** `StorageFormPass` must reproduce `MarkStoreAsImage` *exactly*,
-   including the fixed-OCCURS-under-whole-group recursion (`CSharpEmitter.cs:59-65`), the OO re-sync
+   including the fixed-OCCURS-under-whole-group recursion, the OO re-sync
    (`Oo.cs:697`), CompilerTemp clones (`Call.cs:118`), Linkage (`Linkage.cs:275`) and Reports (`Reports.cs:352`)
    sites. *Mitigation:* the D0 corpus-wide equivalence test is mandatory before any deletion; the sentinels are the
    group-MOVE and ODO goldens.

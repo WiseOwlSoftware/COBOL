@@ -249,7 +249,7 @@ error. This is the structural enforcement of the project's "fail LOUD" culture.
   `CSharpPrinter` of `WiseOwl.Cobol.Backend.CSharp` prints the module into the directive-writing
   `CSharpDirectiveWriter` that places each statement's sequence point (kb/Work PB6838). Mirrors the
   legacy `Emission/` split (the legacy `CilEmitter` hit 2458 lines before it was split — direct evidence).
-  *(Rejected: one growing `CSharpEmitter` god class.)*
+  *(Rejected: one growing emitter god class.)*
 - **One `NameAllocator`** owns C#-identifier generation: case-insensitive normalization (COBOL `FOO`==`foo`);
   namespace segregation by prefix (COBOL data `d_`; temporaries `__t`; dispatcher locals a fixed reserved set
   `{pc, startPc, exitPc, Main, Dispatch}`); **paragraphs get no identifier — they are pc indices**, so an entire

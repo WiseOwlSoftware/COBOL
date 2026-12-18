@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using WiseOwl.Cobol.Lowering.Tree;
 
-/// <summary>The OO EMIT half (P7 Step 9m, BATCH-3b; direct-wired at 9n — the BIND half stays on the
-/// CSharpEmitter bind-host facade behind the P6→P9 <c>IOoBindHost</c> seam): class/factory/interface unit
+/// <summary>The OO EMIT half (the BIND half is <c>OoDriver</c>'s, run from
+/// <c>BinderDriver.Bind</c>): class/factory/interface unit
 /// emission, INVOKE (typed · instance · D10 universal), SET object-ref, and the per-method LOCAL dispatcher.
 /// RUN-UNIT scope — reads the per-unit collaborators through the LIVE <see cref="ProgramEmitter.Current"/>
 /// root: class-unit emission RE-CREATES the whole per-unit set mid-run (<see cref="ProgramEmitter.BeginUnit"/>),

@@ -7,8 +7,8 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>The MOVE/ADD/SUBTRACT CORRESPONDING emitter (P7 Step 9c — a real collaborator over the per-unit
-/// <see cref="EmitContext"/>, extracted from the CSharpEmitter partial of the same name).</summary>
+/// <summary>The MOVE/ADD/SUBTRACT CORRESPONDING emitter (a collaborator over the per-unit
+/// <see cref="EmitContext"/>).</summary>
 internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, ArithmeticEmitter arith, EcEmitter ec, IStatementSink statements)
 {
     private static readonly PrimitiveType Text = new(Primitive.String);
