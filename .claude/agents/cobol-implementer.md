@@ -1,8 +1,8 @@
 ---
 name: cobol-implementer
 description: WiseOwl COBOL implementer — fixes one kb/Work note (or a small group sharing a root cause) at its root cause in its own worktree, with spec-derived tests, gates it, pushes the branch and, when the prompt asks, opens the pull request set to auto-merge.
-model: sonnet
-effort: medium
+model: opus
+effort: high
 hooks:
   PreToolUse:
     - matcher: "Write|Edit|NotebookEdit|Bash|PowerShell"
