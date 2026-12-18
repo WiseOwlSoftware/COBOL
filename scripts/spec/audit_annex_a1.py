@@ -474,6 +474,12 @@ def evaluate(register: dict[int, dict], text: str) -> tuple[list[str], dict[int,
     if conformance.find_section(conformance_source.A1_SECTION) is not None:
         for body in conformance.shape(conformance_source.A1_SECTION).bodies:
             keys[body.key] += 1
+    # ⚙ AND A 2002 B.1 ROW'S SHARES CELL: §10 names the §7 row whose determination a 2002 item shares by its key, a
+    # reference the register audit (`docchecks/register.py`) holds to an existing §7 row, so it is no prose mention either.
+    for row in conformance.b1_2002_rows():
+        for key in row.shared_keys():
+            if ITEM_KEY_RX.match(key):
+                keys[key] += 1
 
     seen_tokens = collections.Counter(TOKEN_RX.findall(text))
     for token, count in sorted(seen_tokens.items()):
