@@ -61,6 +61,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
 
     private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
 
     /// <summary>The CD's activation member of this program instance, as a read.</summary>
     private EmitExpr Activation(EmitBuilder b, CommunicationDescription cd)

@@ -43,7 +43,7 @@ public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds)
 [GeneratedCodeCallable]
 public readonly record struct MessageOutcome(
     [property: GeneratedCodeCallable] bool Successful, [property: GeneratedCodeCallable] MessageTag Tag, [property: GeneratedCodeCallable] string? Image, [property: GeneratedCodeCallable] RecordExtents? Extents, [property: GeneratedCodeCallable] MessageSlot[]? Slots, [property: GeneratedCodeCallable] long? Length,
-    [property: GeneratedCodeCallable] string? Raised, bool RaisedFatal, string? Detail);
+    [property: GeneratedCodeCallable] string? Raised, [property: GeneratedCodeCallable] bool RaisedFatal, [property: GeneratedCodeCallable] string? Detail);
 
 /// <summary>
 /// ⛔ THE ASYNCHRONOUS MESSAGING FACILITY'S STATEMENTS, AS GENERATED CODE CALLS THEM (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE;

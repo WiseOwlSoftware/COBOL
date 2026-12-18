@@ -57,9 +57,7 @@ public static class EmitFamilies
         Unit(EmitFamily.ProgramShell, "program definitions",
             [
                 S("ProgramEmitter.cs"),
-                // every member but the door, ClassBody (kb/Work PB6939, PB6906 decision 9)
-                .. M("ProgramClassEmitter.cs", "ProgramClassEmitter", "ProgramClassEmitter", "EmitProgramClass", "ActivateBody", "QualifiedClassName", "FormalPresence",
-                    "GlobalPresence", "ReferenceBridges", "IsByReference", "GlobalBridge", "Anchored", "OutTo", "AreaCarrier", "Note", "ChainHasGlobalUse", "EmitRunGlobalUse"),
+                S("ProgramClassEmitter.cs"),
                 // every member but the two doors, EmitDispatcher and EmitDispatchMethod (kb/Work PB6906 decision 9)
                 .. M("DispatchEmitter.cs", "DispatchEmitter", "Dispatcher", "DispatchBody", "EmitUseMachinery", "UsePlan", "PlanOf", "MethodUseFunctions", "EmitDebugRunner", "DebugFields",
                     "RunDebugMethod", "DispatchMethod", "BoundedDispatch", "LastElementPc", "Param", "This", "Field", "Set", "ContainsNextSentence", "HasNextSentence",
@@ -229,13 +227,9 @@ public static class EmitFamilies
     public static ImmutableArray<FamilySource> Doors { get; } =
     [
         S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatcher"), S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatchMethod"),
-        S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"), S("ProgramClassEmitter.cs", "ProgramClassEmitter.ClassBody"),
-        S("StatementDoor.cs", "StatementDoor.Capture"), S("Roslyn/UnconvertedCallerStoreHole.cs", "UnconvertedCallerStoreHole.TryWrite"),
-        S("Verbs/MessagingDoors.cs"),
+        S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"),
+        S("StatementDoor.cs", "StatementDoor.Capture"), S("StatementDoor.cs", "StatementDoor.Open"), S("Roslyn/UnconvertedCallerStoreHole.cs", "UnconvertedCallerStoreHole.TryWrite"),
         S("Verbs/ArithmeticEmitter.Text.cs"),
-        S("EcDoors.cs"),
-        // the pointer, CALL, CANCEL and activation families' doors (wave D2)
-        S("Verbs/InterProgramDoors.cs"), S("Verbs/CallEmitter.Doors.cs"), S("EmitterState.Doors.cs"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

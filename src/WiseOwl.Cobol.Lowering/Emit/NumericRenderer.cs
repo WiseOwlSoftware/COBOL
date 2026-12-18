@@ -1680,6 +1680,23 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         };
     }
 
+    /// <summary>⛔ THE INTERVAL OF A RECEIVE'S WAIT, ONE ARM PER CARRIER, THE SIBLING OF <see cref="ContinueAfterNode"/> (DESIGN-message-control.md §0 Q5): <c>CobolTiming.Interval</c>
+    /// takes CONTINUE AFTER's sign and whole seconds (§2023:14.9.9.4 GR1) from the value in its own domain, the rule CONTINUE AFTER suspends by, so a RECEIVE waits exactly as long as the CONTINUE
+    /// statement would. A carrier this switch does not map throws.</summary>
+    public static EmitExpr IntervalNode(NumX x)
+    {
+        using var scope = Numeric();
+        var b = K.B;
+        return x.Carrier switch
+        {
+            NumXCarrier.Binary64 => b.Call(RuntimeRefs.CobolTiming.Interval_Double, null, x.Node),
+            NumXCarrier.Sdidi => b.Call(RuntimeRefs.CobolTiming.Interval_CobolDec, null, x.Node),
+            NumXCarrier.UnsignedWide => b.Call(RuntimeRefs.CobolTiming.Interval_UInt128_Int32, null, x.Node, K.I(x.Scale)),
+            NumXCarrier.Scaled => b.Call(RuntimeRefs.CobolTiming.Interval_Int128_Int32, null, K.W(x.Node), K.I(x.Scale)),
+            _ => throw new InvalidOperationException($"a RECEIVE's wait: no interval call for the carrier {x.Carrier}"),
+        };
+    }
+
     /// <summary>The <see cref="HostInt32Node"/> twin for a host <c>long</c> (<c>CobolNum.Position</c>): a PERFORM's TIMES count (§2023:14.9.28.4 GR7).</summary>
     public static EmitExpr HostInt64Node(NumX x)
     {

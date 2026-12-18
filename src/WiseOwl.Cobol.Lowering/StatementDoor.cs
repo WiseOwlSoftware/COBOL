@@ -36,4 +36,12 @@ internal static class StatementDoor
         write();
         return run.CloseAsNodes(b);
     }
+
+    /// <summary>A run of statements that spans calls rather than one <c>write</c> (a checking scope's protected statements, <c>EcEmitter.OpenGateScope</c>): opened here, filled by
+    /// whatever the caller's emitters write until the owner closes it as nodes (<see cref="CodeWriter.StatementRun.CloseAsNodes"/>). A text capture cannot hold a run, so a scope
+    /// opened inside one is a shape this door does not build.</summary>
+    public static CodeWriter.StatementRun Open(CodeWriter w, [CallerFilePath] string file = "", [CallerMemberName] string member = "") =>
+        w.IsCapturingText
+            ? throw new InvalidOperationException($"a statement run opened by {member} inside a text capture, which holds no run (an operand-evaluation window's statements are text)")
+            : w.OpenStatements(file, member);
 }
