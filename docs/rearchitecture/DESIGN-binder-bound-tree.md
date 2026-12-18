@@ -772,7 +772,7 @@ item and the matching zero-length literal into twin receivers, the two images re
 
 **A group SENDER's value has one reader, and a group move's receiving AREA is in storage units**. `PlaceRenderer.SendingGroupValue` is the §2023:13.18.29.4 dispatch — a bit group sends its boolean
 positions, a national group its national positions, an alphanumeric group its storage image — and every
-consumer asks it (`OperandText.FieldAsString`, `NumericRenderer.FieldNumCore`, the zero-length test); a numeric
+consumer asks it (`OperandText.FieldAsString`, `NumericRenderer.ReadOf`, the zero-length test); a numeric
 decoder reading every group through the image alone would decode a national group's UTF-16BE bytes as digits
 into `PIC 9(3)`. GR4's group move into an ELEMENTARY receiver (`MoveEmitter.EmitGroupToElementaryMove`) fits the
 sending image to the receiver's STORAGE width (`DataItem.ByteWidth`) and decodes the receiver's representation

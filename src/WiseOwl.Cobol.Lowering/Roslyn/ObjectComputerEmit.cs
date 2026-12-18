@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Globalization;
 using System.Collections.Immutable;
@@ -117,29 +118,38 @@ internal static class ObjectComputerEmit
     /// <summary>The type's classification field (<see cref="Members"/> declares it; a method declares a local of the same name, <see cref="ClassificationLocal"/>).</summary>
     private const string ClassificationField = "__CLASSIFY";
 
-    /// <summary>The method-body local — a method is re-entered on the same object, so its classification is an activation LOCAL the method's dispatch local function captures (the
-    /// renderers name <c>__CLASSIFY</c> either way).</summary>
-    public static EmitStmt ClassificationLocal(EmitBuilder b, ClassificationSpec cls) =>
-        b.Commented(b.LocalDecl(b.NewLocal(ClassificationField, RuntimeRefs.Types.CharacterClassification), ClassificationResolve(b, cls)),
+    /// <summary>The identity of the method-body classification local (<see cref="ClassificationLocal"/>), which <see cref="Classification"/> asks the place tree for.</summary>
+    private static readonly CSharpLocal ClassificationLocalIdentity = new(ClassificationField);
+
+    /// <summary>The method-body local — a method is re-entered on the same object, so its classification is an activation LOCAL the method's dispatch local function captures,
+    /// declared to <paramref name="tree"/>'s places so every selector of the method reads it (<see cref="Classification"/>).</summary>
+    public static EmitStmt ClassificationLocal(TreeEmission tree, ClassificationSpec cls)
+    {
+        var b = tree.Builder;
+        var local = b.NewLocal(ClassificationField, RuntimeRefs.Types.CharacterClassification);
+        tree.Places.Declare(ClassificationLocalIdentity, local);
+        return b.Commented(b.LocalDecl(local, ClassificationResolve(b, cls)),
             "CHARACTER CLASSIFICATION of the class (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2 — per method activation)");
+    }
 
-    /// <summary>⛔ THE ONE SELECTOR of which character classification governs an operand — the
-    /// argument text <c>, __CLASSIFY.For(national)</c> that BOTH consumers ISO §2023:12.3.6.4 GR7 names append: a) "the
-    /// uppercase and lowercase mappings of characters for the UPPER-CASE and LOWER-CASE intrinsic functions" and
-    /// b) "the classification of characters for class tests ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER".
-    /// GR5 a)–e) establish the initial ALPHANUMERIC classification and f)–j) the initial NATIONAL one, so the
-    /// operand's class chooses between them — asked of THE ONE operand-category reader
-    /// (<see cref="IntrinsicResultType.OperandCategory"/>), never a raw <c>Pic</c>: a national GROUP is category
-    /// national (§2023:13.18.29.4 GR2b), a ref-modified national item keeps class national (§2023:8.4.3.3.4 GR6), and a
-    /// national function result carries its own category. The two private two-case copies this replaced read
-    /// <c>Place.Item.Pic</c>, null for every group, so <c>FUNCTION UPPER-CASE(NG)</c> over a GROUP-USAGE NATIONAL
-    /// group mapped case through the ALPHANUMERIC locale where its elementary twin used the national one.</summary>
-    public static string ClassificationArg(WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperand op)
-        => $", {ClassificationExpr(op)}";
+    /// <summary>⛔ THE ONE SELECTOR of which character classification governs an operand, <c>__CLASSIFY.For(national)</c>, for BOTH consumers ISO §2023:12.3.6.4 GR7 names:
+    /// a) "the uppercase and lowercase mappings of characters for the UPPER-CASE and LOWER-CASE intrinsic functions" (and the ANYCASE matchers, whose "LOWER-CASE function
+    /// without the LOCALE argument" fold takes the classification by §2023:15.57.4 RV3) and b) "the classification of characters for class tests ALPHABETIC, ALPHABETIC-LOWER,
+    /// ALPHABETIC-UPPER". GR5 a)–e) establish the initial ALPHANUMERIC classification and f)–j) the initial NATIONAL one, so the operand's class chooses between them — asked of
+    /// THE ONE operand-category reader (<see cref="IntrinsicResultType.OperandCategory"/>), never a raw <c>Pic</c>: a national GROUP is category national (§2023:13.18.29.4 GR2b),
+    /// a ref-modified national item keeps class national (§2023:8.4.3.3.4 GR6), and a national function result carries its own category. The receiver is the method's own local
+    /// in an object's method (<see cref="ClassificationLocal"/>), the program class's field otherwise. <paramref name="b"/> is the builder of the caller's family.</summary>
+    public static EmitExpr Classification(EmitBuilder b, TreeEmission tree, WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperand op)
+    {
+        EmitExpr classification = tree.Places.TryLocal(ClassificationLocalIdentity, out var local)
+            ? b.Load(b.LocalAt(local))
+            : b.Load(b.FieldAt(b.Load(b.ThisAt(tree.Self)), new FieldRef(tree.Self, ClassificationField, RuntimeRefs.Types.CharacterClassification, false)));
+        return b.Call(RuntimeRefs.CharacterClassification.For, classification,
+            b.Constant(new PrimitiveType(Primitive.Boolean), IntrinsicResultType.OperandCategory(op) is PicCategory.National));
+    }
 
-    /// <summary>The selector as an expression - <c>__CLASSIFY.For(national)</c> - for a consumer that names the argument
-    /// (the ANYCASE matchers, whose "LOWER-CASE function without the LOCALE argument" fold takes the classification by
-    /// §2023:15.57.4 RV3) rather than appending it positionally.</summary>
-    public static string ClassificationExpr(WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperand op)
-        => $"__CLASSIFY.For({(IntrinsicResultType.OperandCategory(op) is PicCategory.National ? "true" : "false")})";
+    /// <summary>The unit's program collating sequence carrier (§2023:12.3.6.4 GR11), <see cref="ProgramCollation"/>, or its national twin <see cref="NationalProgramCollation"/>
+    /// (GR9): the static field <see cref="Members"/> declares in the unit's own type. <paramref name="b"/> is the builder of the caller's family.</summary>
+    public static EmitExpr CollationCarrier(EmitBuilder b, TreeEmission tree, bool national) =>
+        b.Load(b.FieldAt(null, new FieldRef(tree.Self, national ? NationalProgramCollation : ProgramCollation, RuntimeRefs.Types.CobolCollation, true)));
 }

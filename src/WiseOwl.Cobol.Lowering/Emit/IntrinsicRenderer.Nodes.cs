@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using Named = WiseOwl.Cobol.Lowering.Emit.IntrinsicNodes.Named;
@@ -72,7 +73,7 @@ internal sealed partial class IntrinsicRenderer
     private IEnumerable<Named> AnycaseClassification(BoundIntrinsicCall ic) =>
         ctx.Data.Configuration.Classification is not null
         && (ic.Anycase || (ic.SubstituteModes?.Any(m => (m & 4) != 0) ?? false))
-            ? [new Named("classification", IntrinsicDoors.Classification(ic.Args[0]))] : [];
+            ? [new Named("classification", Classification(ic.Args[0]))] : [];
 
     private IEnumerable<Named> DigitCapFlag =>
         ArithmeticModes.NumvalDigitCap(ctx.CurrentOptions.Arithmetic) is var cap && cap != ArithmeticModes.DefaultDigitCap
@@ -87,8 +88,29 @@ internal sealed partial class IntrinsicRenderer
     private IEnumerable<Named> LeapSecondFlag => Flag("leapSecond", ctx.Data.LeapSecond);
 
     /// <summary>The program collating sequence the PCS-relative functions name as their trailing argument, or none.</summary>
-    private static EmitExpr[] Collate(BoundIntrinsicCall ic) =>
-        ic.Collate ? [IntrinsicDoors.Collation(false)] : ic.CollateNat ? [IntrinsicDoors.Collation(true)] : [];
+    private EmitExpr[] Collate(BoundIntrinsicCall ic) =>
+        ic.Collate ? [Collation(national: false)] : ic.CollateNat ? [Collation(national: true)] : [];
+
+    /// <summary>The unit's program collating sequence carrier (<see cref="ObjectComputerEmit.CollationCarrier"/>), the national one when <paramref name="national"/>.</summary>
+    private EmitExpr Collation(bool national)
+    {
+        using var own = Own();
+        return ObjectComputerEmit.CollationCarrier(B, ctx.RequiredTree("a collating sequence argument"), national);
+    }
+
+    /// <summary>The character classification that governs <paramref name="operand"/> (<see cref="ObjectComputerEmit.Classification"/>).</summary>
+    private EmitExpr Classification(BoundOperand operand)
+    {
+        using var own = Own();
+        return ObjectComputerEmit.Classification(B, ctx.RequiredTree("a classification argument"), operand);
+    }
+
+    /// <summary>A file connector's key (<see cref="UseTierEmitter.FileKey"/>).</summary>
+    private EmitExpr FileKey(FileModel file)
+    {
+        using var own = Own();
+        return UseTierEmitter.FileKey(B, file, ctx.RequiredTree("a file connector's key").Self);
+    }
 
     // ── the §2023:15.3 integer intake ──────────────────────────────────────────────────────────────────────────────────────────
 

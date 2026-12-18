@@ -392,7 +392,7 @@ internal static class SetNodes
         return places.TryRead(p, out var read) && EmitTypeText.Is(read.Type, Primitive.Int64) ? new Amount(Widen(b, read), 0, AmountLane.Scaled) : null;
     }
 
-    /// <summary>A fixed-point numeric data item's value at its picture's scale (<c>NumericRenderer.FieldNumCore</c>'s native arm, which the landing takes
+    /// <summary>A fixed-point numeric data item's value at its picture's scale (<c>NumericRenderer.ReadOf</c>'s native arm, which the landing takes
     /// unchanged): its <c>long</c> or <c>ulong</c> carrier widened to <c>Int128</c> through <c>Int128</c>'s implicit operator, an <c>Int128</c> carrier as it is, and an
     /// unsigned 16-byte binary item's <c>UInt128</c> as it is, which each consumer takes on its own lane (<see cref="Exact"/> for the landing and the pointer, the
     /// <c>UInt128</c> overload for SIZE). An item stored as its image is its decoded value on the same two lanes (<see cref="NumValue.OfImage"/>, an ordinary sending

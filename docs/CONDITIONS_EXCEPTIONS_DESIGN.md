@@ -273,7 +273,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   CHARACTER WINDOW (a Tier-B REDEFINES view, or a whole-group-aliased `StoreAsImage` leaf) can hold content that
   fails its own class condition — a native-carrier leaf can only hold digits, which is exactly why
   `ConditionRenderer` folds `IS NUMERIC` on one to the compile-time constant `true`. The two chokepoints mirror the
-  float pair one for one: the numeric-value read (`NumericRenderer.FieldNumCore`'s `StoreAsImage` arm →
+  float pair one for one: the numeric-value read (`NumericRenderer.ReadOf`'s `StoreAsImage` arm →
   `CobolNum.ParseImageSending`) and the string-image read (`OperandText.FieldAsString` / `NonTextBytes` →
   `CobolNum.SendingImage` for the ZONED pass-through, whose stored image IS its text and must NOT be
   decode-and-reformatted — that would silently turn the incompatible content into zeros). So ADD, SUBTRACT,
@@ -306,7 +306,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   dispatch) and the runtime raise sites consult the flag. Both are **always-emitted** (the singular pattern —
   `CobolString.RefMod`, not an emit-time fork) so a directive-free build is byte-identical (the flag defaults OFF ⇒
   the wrap is a pass-through). **EC-DATA-NOT-FINITE (§2023:14.6.13.2 GR3)** is wrapped at the TWO float sending-read
-  chokepoints — the numeric-value read (`NumericRenderer.FieldNumCore` line 140 → `RuntimeApi.FloatSending`) and the
+  chokepoints — the numeric-value read (`NumericRenderer.ReadOf` line 140 → `RuntimeApi.FloatSending`) and the
   string-image read (`OperandText.FieldAsString` float arm → `RuntimeApi.FloatSending`) — so DISPLAY, STRING,
   MOVE-to-alphanumeric/group, arithmetic, relations, level-88, intrinsic args, and a different-usage float MOVE
   source all raise for a NaN/±Inf content. **`CobolFloat.Sending`** raises the fatal EC. The **four exemptions** are

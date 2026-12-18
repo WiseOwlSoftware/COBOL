@@ -45,16 +45,6 @@ internal static class IntrinsicDoors
     public static EmitExpr StorageOfCounter(BoundComputedOperand c, NumericRenderer num) => Text(StorageImage.OfCounterRegister(c, num), Str);
 
 
-    /// <summary>The unit's program collating sequence field (<see cref="ObjectComputerEmit.ProgramCollation"/>, or the national one).</summary>
-    public static EmitExpr Collation(bool national) =>
-        Text(national ? ObjectComputerEmit.NationalProgramCollation : ObjectComputerEmit.ProgramCollation, RuntimeRefs.Types.CobolCollation);
-
-    /// <summary>The unit's character classification selector (<see cref="ObjectComputerEmit.ClassificationExpr"/>), the <c>LocaleFacts</c> it answers.</summary>
-    public static EmitExpr Classification(BoundOperand op) => Text(ObjectComputerEmit.ClassificationExpr(op), RuntimeRefs.Types.LocaleFacts);
-
-    /// <summary>A file connector's key (<see cref="EmitText.FileKeyExpr"/>).</summary>
-    public static EmitExpr FileKey(FileModel f) => Text(EmitText.FileKeyExpr(f), Str);
-
     /// <summary>⛔ A TABLE(ALL) ARGUMENT LIST OVER ONE ELEMENT EXPRESSION (<c>IntrinsicArguments.AllArgs&lt;T&gt;</c>, ISO §2023:15.3 AR13): the ranges of the enumerated levels, outermost
     /// first, each a lambda over the index vector (<c>v =&gt; (long)count</c>, so a nested dynamic-capacity table's capacity reads the outer occurrence's), the element lambda, and an
     /// optional lead lambda for the first. <paramref name="element"/> is <c>T</c>; <paramref name="elementValue"/> and <paramref name="lead"/> build each value over the index vector,

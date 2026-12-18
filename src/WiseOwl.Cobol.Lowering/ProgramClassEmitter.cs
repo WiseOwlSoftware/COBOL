@@ -61,13 +61,7 @@ internal sealed class ProgramClassEmitter
         var formals = data.Linkage.Formals
             .Select(f =>
             {
-                // A CARRIER-RESIDENT formal has no Place (its storage IS the carrier's Value), so it is classified from its
-                // own DataItem; a non-resident formal whose item resolves to NO place keeps the character arm, whose copy-in
-                // stages the existing loud — an unresolvable formal must not acquire a silently-typed cell.
-                Place? place = f.CarrierResident ? null : places.Of(f.Item);
-                var crossing = f.CarrierResident ? ActivationCrossing.Of(f.Item)
-                    : place is null ? CallCrossing.Text
-                    : ActivationCrossing.Of(place);
+                var crossing = ActivatedFormalEmitter.CrossingOf(f, places, out var place);
                 return (Formal: f, Place: place, Crossing: crossing, Carrier: ActivatedFormalEmitter.FormalCarrierType(f, crossing));
             })
             .ToList();
@@ -132,7 +126,7 @@ internal sealed class ProgramClassEmitter
                 if (f.IsArea)
                 {
                     if (f.Item.OmittedGuard is { } aog)
-                        w.Member(FormalPresence(b, aog.PresenceName, b.Load(AreaCarrier(b, data, self, f))));
+                        w.Member(FormalPresence(b, aog.PresenceName, ActivatedFormalEmitter.CarrierPointer(b, data, self, f, crossing)));
                     continue;
                 }
                 // The UNBOUND seed (ISO §2023:13.7.4 GR3 and GR5 — a linkage item referenced outside an activation that
@@ -164,8 +158,7 @@ internal sealed class ProgramClassEmitter
                 // The presence member every guarded reference to this formal reads: Uid-keyed, so
                 // a contained program's GLOBAL bridge of it (BinderDriver) cannot collide with its own formals.
                 if (f.Item.OmittedGuard is { } og)
-                    w.Member(FormalPresence(b, og.PresenceName, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, cell, false))),
-                        RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference)));
+                    w.Member(FormalPresence(b, og.PresenceName, ActivatedFormalEmitter.CarrierPointer(b, data, self, f, crossing)));
             }
 
             // the opaque-ABI Call method, a blank line after the formals' members

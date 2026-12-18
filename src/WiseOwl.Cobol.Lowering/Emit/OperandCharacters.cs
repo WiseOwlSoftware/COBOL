@@ -127,6 +127,21 @@ internal sealed class OperandCharacters(NumericRenderer num)
             : b.Call(RuntimeRefs.String.PadRight, text, b.Constant(Int, size));
     }
 
+    /// <summary>⛔ THE CHARACTER IMAGE OF AN OPERAND OF A CHARACTER COMPARISON (§1985:VI.6.3.1.1.2 GR1, §2023:8.8.4.2.5): the sending image, except at --std 85 where the numeric
+    /// operand is the temporary <see cref="AsComparisonTemporary1985"/> states. A numeric literal is its digits whatever <paramref name="deSign"/> says (§1985:IV.4.2.2.2.2 GR4).</summary>
+    public EmitExpr AsComparisonString(BoundOperand op, bool deSign, int dialectLevel)
+    {
+        deSign |= op is BoundNumericLiteral;
+        return dialectLevel < 2002 ? AsComparisonTemporary1985(op, deSign) : AsString(op, deSign);
+    }
+
+    /// <summary>The characters of a boolean item <paramref name="p"/>: a bit group's boolean image (<see cref="FieldImage"/>), an elementary boolean item's own read.</summary>
+    public EmitExpr BooleanItemRead(Place p)
+    {
+        using var own = Own();
+        return p.Item.IsAsIfElementary ? FieldImage(p) : Places.Read(p);
+    }
+
     /// <summary>⛔ THE ONE-WAY CHARACTERS OF A READ-ONLY CONSUMER (DISPLAY, a MOVE's sending group, an intrinsic function's string argument): <see cref="AsString"/>, except that a
     /// variable-length group is its current-extent image (DOC-A.1-57) and a strongly-typed group with a class pointer or object leaf its storage image, each such leaf its 8
     /// positions (DOC-A.1-56, D-SLOT). Comparison and read-back keep <see cref="AsString"/>: that image is neither injective nor invertible.</summary>
@@ -180,10 +195,26 @@ internal sealed class OperandCharacters(NumericRenderer num)
         return b.Call(RuntimeRefs.CobolNum.FormatFunctionText, null, K.W(x.Node), b.Constant(Int, x.Scale), sign, comma);
     }
 
-    /// <summary>The current record (§2023:14.9.30.4 GR4b, §2023:14.9.34.4 GR5b): the record area's image (or, where the RECORD clause sizes the record beyond every description, the
-    /// connector's current record) windowed to §2023:13.18.43.4 GR16's byte count from position 1. Zero is a legal length: the record is then a zero-length item.</summary>
-    private EmitExpr CurrentRecord(BoundCurrentRecord n)
+    /// <summary>THE CURRENT RECORD's character image — the sending operand of a <c>READ … INTO</c> /
+    /// <c>RETURN … INTO</c> implicit MOVE (ISO §2023:14.9.30.4 GR4b / §2023:14.9.34.4 GR5b: the record area's image
+    /// (through THE ONE record-area channel, <see cref="RecordAreaImage.Expr"/>) sliced to the §2023:13.18.43.4 GR16 byte count. The slice starts at
+    /// position 1 because the record occupies the leading positions of the area; the area's remaining positions
+    /// are padding, and sending them would send positions that are not part of the record. The area is read WHOLE (<see cref="AreaUse.Whole"/>): the positions that
+    /// participate are fixed by §1985:VII.3.8.4 GR12 alone, so an OCCURS DEPENDING item of the area's first record description
+    /// does not cut the sender short.
+    /// <para>ZERO IS A LEGAL LENGTH here and must not raise EC-BOUND-REF-MOD: GR16's closing sentence is "If the
+    /// number of bytes determined as above is zero, the record is a zero-length item", and §2023:14.9.25.4 GR1/GR2
+    /// then space-fill the receiver — which is exactly what a zero-length window moves. It is an image WINDOW
+    /// (<c>CobolString.Window</c>), not a reference modification the program wrote, so no range
+    /// violation exists to raise.</para>
+    /// <para>⛔ WHERE THE RECORD CLAUSE SIZES THE RECORD LARGER THAN EVERY DESCRIPTION
+    /// (<see cref="FileModel.RecordClauseExceedsDescriptions"/>) the record area holds only the
+    /// description-wide leading part of the record, so the image is the CONNECTOR's current record, which the READ made
+    /// available at its own length (<c>CobolFile.CurrentRecord</c>; the sort store's returned image for a RETURN): the
+    /// record §2023:13.18.43.4 GR6/GR7 sizes and GR16 counts.</para></summary>
+    public EmitExpr CurrentRecord(BoundCurrentRecord n)
     {
+        using var own = Own();
         var b = B;
         var key = UseTierEmitter.FileKey(b, n.File, Tree.Self);
         EmitExpr area = n.File.RecordClauseExceedsDescriptions

@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
@@ -76,7 +77,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // diagnosis B3) and the test never reads the field raw. An unsigned 16-byte COMP-5 variable (UInt128) beside a wide VALUE
         // (Int128) takes the same CompareU arm `IF U = literal` takes, and the float, SDIDI and scaled arms apply with no second
         // copy of them here.
-        EmitExpr? read = isString ? ConditionDoors.OperandString(subject, num) : null;
+        EmitExpr? read = isString ? new OperandCharacters(num).AsString(subject) : null;
         var tests = c.Condition.Values.Select(v => MembershipTest(subject, read, c.Parent.Item, cat, isString, v.Low, v.High,
             c.CheckRangeInvalid, c.Condition.Collation)).ToList();
         // ⛔ TOTAL OVER AN EMPTY VALUE SET. §2023:13.16.2 formats 3 and 4 both print the value-clause
@@ -212,7 +213,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         if (parent.OperandPic is { LocaleEdit: not null } lpic
             && !raw.StartsWith('"') && !raw.StartsWith('\'')
             && ValueClauseImage.TryParseNumeric(raw, out var uv, out int sc))
-            return new(ConditionDoors.LocaleEditCompose(lpic, uv, sc, parent.BlankWhenZero), IsFigSeed: false);
+            return new(SeedNodes.LocaleEdit(K.B, lpic, uv, sc, parent.BlankWhenZero), IsFigSeed: false);
         if (parent.OperandPic is { Category: PicCategory.NumericEdited } npic
             && ValueClauseImage.EditedImageOfNumericValue(ctx.Data.DialectLevel,
                     parent, npic, raw) is { } edited)

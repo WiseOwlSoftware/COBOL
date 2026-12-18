@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// (scale alignment, truncation, the wide tier) rather than a second hand-written renderer. <paramref name="ptr"/> reads an address-identifier
 /// relation operand. A caller that still composes text takes the condition as a hole (<c>ConditionRenderer.Text.cs</c>).</para>
 /// </summary>
-internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext ctx, IStatementSink statements, PtrEmitter ptr) : IBoundConditionVisitor<EmitExpr>
+internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext ctx, IStatementSink statements, PtrEmitter ptr, PlaceTable places) : IBoundConditionVisitor<EmitExpr>
 {
     private static ConditionNodes K => ConditionNodes.Shared;
 
@@ -126,7 +126,20 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     /// <summary>§2023:8.8.4.8 — the formal carrier's IsNull IS the omitted-argument
     /// condition; the CA10-checked GR12 raise lives in the carrier's accessors, never here (testing presence
     /// is one of the rule's two sanctioned reference forms).</summary>
-    public EmitExpr Visit(BoundOmittedCondition n) => K.Negated(ConditionDoors.Omitted(n.Probe), n.Negated);
+    public EmitExpr Visit(BoundOmittedCondition n) => K.Negated(Omitted(n.Probe), n.Negated);
+
+    /// <summary>The formal's presence fact (§2023:8.8.4.8.4 GR1): a program formal's null carrier (<see cref="ActivatedFormalEmitter.CarrierOmitted"/>), a method formal's
+    /// presence parameter (<see cref="PlaceTree.MethodPresence"/>).</summary>
+    private EmitExpr Omitted(OmittedProbe probe)
+    {
+        using var scope = Scope();
+        var tree = ctx.RequiredTree("an omitted-argument condition");
+        return probe switch
+        {
+            OmittedProbe.Carrier c => ActivatedFormalEmitter.CarrierOmitted(K.B, ctx.Data, places, tree.Self, c),
+            OmittedProbe.MethodFlag m => tree.Places.MethodPresence(m),
+        };
+    }
 
     // A simple boolean condition (ISO §2023:8.8.4.3.4 GR1): true iff the boolean value is 1.
     public EmitExpr Visit(BoundBooleanCondition n) => K.IsTrue(BooleanRenderer.Node(n.Expr, num));
@@ -182,11 +195,11 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
 
     // A user-defined class (§2023:8.8.4.4 / §2023:12.3.7): operand consists entirely of the class's member characters.
     public EmitExpr Visit(BoundUserClassCondition n) =>
-        K.Negated(K.InClass(ConditionDoors.OperandString(n.Operand, num, sending: SendingRef.ClassCondition), n.Members), n.Negated);
+        K.Negated(K.InClass(new OperandCharacters(num).AsString(n.Operand, sending: SendingRef.ClassCondition), n.Members), n.Negated);
 
     // An alphabet-name class (§2023:8.8.4.4.4 GR3a): membership of the alphabet's coded character set.
     public EmitExpr Visit(BoundCodedSetClassCondition n) =>
-        K.Negated(K.InCodedSet(ConditionDoors.OperandString(n.Operand, num, sending: SendingRef.ClassCondition), (int)Enum.Parse<WiseOwl.Cobol.Runtime.CobolClass.CodedSetKind>(n.Kind)), n.Negated);
+        K.Negated(K.InCodedSet(new OperandCharacters(num).AsString(n.Operand, sending: SendingRef.ClassCondition), (int)Enum.Parse<WiseOwl.Cobol.Runtime.CobolClass.CodedSetKind>(n.Kind)), n.Negated);
 
     // VALIDATE's format check of an edited item (§2023:13.18.40.4 GR15, GR19): the content is one its PICTURE admits. Read as a class
     // condition reads its operand, so the check itself raises no EC-DATA-INCOMPATIBLE (§2023:14.6.13.2: the content is inspected to classify it).
@@ -194,7 +207,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     {
         var pic = n.Operand.Place.Item.Pic!;
         var b = K.B;
-        EmitExpr read = ConditionDoors.OperandString(n.Operand, num, sending: SendingRef.ClassCondition);
+        EmitExpr read = new OperandCharacters(num).AsString(n.Operand, sending: SendingRef.ClassCondition);
         bool blankWhenZero = n.Operand.Place.Item.BlankWhenZero;
         if (pic.LocaleEdit is { } le)
             return b.Call(RuntimeRefs.CobolLocaleEdit.ConformsToPicture, null, read, K.S(le.Picture), b.Constant(new PrimitiveType(Primitive.String), le.Locale.Tag), K.Flag(blankWhenZero));
@@ -205,7 +218,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
                     b.Constant(new PrimitiveType(Primitive.String), pic.CurrencyString), K.Flag(blankWhenZero));
         // an alphanumeric-edited or national-edited item: its 'A' positions are asked of the ALPHABETIC class test under the classification, null for the coded character set's
         EmitExpr classification = ctx.Data.Configuration.Classification is not null
-            ? ConditionDoors.Classification(n.Operand)
+            ? ObjectComputerEmit.Classification(b, ctx.RequiredTree("an edited item's conformance"), n.Operand)
             : b.Constant(RuntimeRefs.Types.LocaleFacts, null);
         return b.Call(RuntimeRefs.CobolEdit.SimpleInsertionConforms, null, read, K.S(pic.EditMask!), NumericMove.EditRules(b, pic), classification);
     }
@@ -260,7 +273,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         if (IsObj(r.Left) || IsObj(r.Right))
         {
             EmitExpr ObjRead(BoundOperand o) => o is BoundFieldOperand f
-                ? ConditionDoors.PlaceRead(f.Place, ConditionNodes.ObjectType) : K.B.Constant(ConditionNodes.ObjectType, null);
+                ? num.PlaceValue(f.Place) : K.B.Constant(ConditionNodes.ObjectType, null);
             return K.Identity(r.Op, K.ReferenceEquals(ObjRead(r.Left), ObjRead(r.Right)));
         }
         // Data-pointer relations (Phase-4b; §2023:8.8.4.2.16 — ManagedPointer.SameTarget: both-NULL / same-storage;
@@ -276,7 +289,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         {
             EmitExpr PtrRead(BoundOperand o) => o switch
             {
-                BoundFieldOperand f => ConditionDoors.PlaceRead(f.Place, RuntimeRefs.Types.ManagedPointer),
+                BoundFieldOperand f => num.PlaceValue(f.Place),
                 BoundAddressOperand ao => ptr.AddressOperand(ao),
                 _ => K.DataPointerNull(),
             };
@@ -291,7 +304,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         {
             EmitExpr PpRead(BoundOperand o) => o switch
             {
-                BoundFieldOperand f => ConditionDoors.PlaceRead(f.Place, RuntimeRefs.Types.ProgramPointer),
+                BoundFieldOperand f => num.PlaceValue(f.Place),
                 BoundAddressOperand ao => ptr.AddressOperand(ao),
                 _ => K.ProgramPointerNull(),
             };
@@ -305,7 +318,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         if (IsFp(r.Left) || IsFp(r.Right))
         {
             EmitExpr FpRead(BoundOperand o) =>
-                o is BoundFieldOperand f ? ConditionDoors.PlaceRead(f.Place, RuntimeRefs.Types.FunctionPointer) : K.FunctionPointerNull();
+                o is BoundFieldOperand f ? num.PlaceValue(f.Place) : K.FunctionPointerNull();
             return K.Identity(r.Op, K.SameFunctionTarget(FpRead(r.Left), FpRead(r.Right)));
         }
         // Message-tag relations (§2023:8.8.4.2.14: "The operands are equal if they reference the same message requestor or
@@ -316,7 +329,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         if (IsMt(r.Left) || IsMt(r.Right))
         {
             EmitExpr MtRead(BoundOperand o) =>
-                o is BoundFieldOperand f ? ConditionDoors.PlaceRead(f.Place, RuntimeRefs.Types.MessageTag) : K.MessageTagNull();
+                o is BoundFieldOperand f ? num.PlaceValue(f.Place) : K.MessageTagNull();
             return K.Identity(r.Op, K.SameParty(MtRead(r.Left), MtRead(r.Right)));
         }
         // Boolean-EXPRESSION relations (ISO §2023:8.8.4.2.2 Format 2): when either side is a boolean expression
@@ -367,7 +380,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     /// <summary>ISO §2023:8.8.4.2.17 — "A comparison of two compatible groups, one or both of which is a variable-length
     /// group, proceeds from left to right as described under 8.8.4.2.7, Comparison of alphanumeric operands",
     /// with corresponding tables compared by §2023:14.6.9.3 and dynamic-length items at their current length. Each operand
-    /// is its ONE §2023:8.5.1.12 carrier in its own shape (<see cref="PlaceRenderer.VarGroupOperand"/> — the MOVE's GR9
+    /// is its ONE §2023:8.5.1.12 carrier in its own shape (<see cref="PlaceTree.VarGroupOperand"/> — the MOVE's GR9
     /// reader), and <c>VarGroupComparison.Compare</c> walks the PAIR's correspondence over the two shapes (a
     /// fixed table opposite a dynamic-capacity one, a table of variable-length elements compared element by element),
     /// under the alphanumeric program collating sequence §2023:8.8.4.2.7 names. A USAGE BIT member is laid by §2023:8.5.1.6.3's
@@ -376,9 +389,9 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     {
         if (r.Left is not BoundFieldOperand { Place: var lp } || r.Right is not BoundFieldOperand { Place: var rp })
             return K.Loud(new PrimitiveType(Primitive.Boolean), "a variable-length group compared with an operand that is not a group");
-        var left = ConditionDoors.VarGroupOperand(lp, "a compared variable-length group",
+        var left = VarGroupOperand(lp, "a compared variable-length group",
                        "a fixed-length group compared with a variable-length group");
-        var right = ConditionDoors.VarGroupOperand(rp, "a compared variable-length group",
+        var right = VarGroupOperand(rp, "a compared variable-length group",
                         "a fixed-length group compared with a variable-length group");
         if (left is not var (lc, ls) || right is not var (rc, rs))
             return K.Loud(new PrimitiveType(Primitive.Boolean), TierCIsland.Reason((left is null ? lp : rp).Item,
@@ -413,8 +426,8 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // every category question in this file is.
         static bool Object(BoundOperand o) =>
             Plain(o) is { } f && f.Place.Item.OperandPic?.Category is PicCategory.Numeric or PicCategory.NumericEdited;
-        EmitExpr? left = Bwz(r.Left) && Object(r.Right) ? K.IsBlanked(ConditionDoors.OperandString(r.Left, num)) : null;
-        EmitExpr? right = Bwz(r.Right) && Object(r.Left) ? K.IsBlanked(ConditionDoors.OperandString(r.Right, num)) : null;
+        EmitExpr? left = Bwz(r.Left) && Object(r.Right) ? K.IsBlanked(new OperandCharacters(num).AsString(r.Left)) : null;
+        EmitExpr? right = Bwz(r.Right) && Object(r.Left) ? K.IsBlanked(new OperandCharacters(num).AsString(r.Right)) : null;
         return left is null ? right : right is null ? left : K.B.Logical(LogicalOp.OrElse, left, right);
     }
 
@@ -426,7 +439,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // shorter operand right-extended with boolean ZEROS — never the alphanumeric program collating
         // sequence (equality-only + class purity are bind-enforced, 0844).
         if (cmp is CollatingClass.Boolean)
-            return K.Against0(r.Op, K.Compare(ConditionDoors.OperandString(r.Left, num), ConditionDoors.OperandString(r.Right, num), Weights.Boolean));
+            return K.Against0(r.Op, K.Compare(new OperandCharacters(num).AsString(r.Left), new OperandCharacters(num).AsString(r.Right), Weights.Boolean));
         // NATIONAL relations (§2023:8.8.4.2.9/.10): full ordering under the NATIONAL collating sequence — the
         // default is the UTF-16 code-unit ordinal (D-N3; NATIVE/UCS-4 are that same identity), and a
         // NON-native ALPHABET … FOR NATIONAL sequence rides the national carrier (§2023:12.3.6.4 GR11). The
@@ -434,7 +447,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // table would alias national chars through `& 0xFF` — is deliberately absent). A mixed alphanumeric
         // operand converts to national by the D-N4 Latin-1 identity (§2023:8.8.4.2.6).
         if (cmp is CollatingClass.National)
-            return K.Against0(r.Op, K.Compare(ConditionDoors.OperandString(r.Left, num, deSign: true), ConditionDoors.OperandString(r.Right, num, deSign: true), NationalWeights));
+            return K.Against0(r.Op, K.Compare(new OperandCharacters(num).AsString(r.Left, deSign: true), new OperandCharacters(num).AsString(r.Right, deSign: true), NationalWeights));
         if (OperandCharacters.IsString(r.Left) || OperandCharacters.IsString(r.Right))
         {
             // An ALPHANUMERIC comparison (§2023:8.8.4.2.7) under the alphanumeric program collating sequence. `cmp` is
@@ -460,7 +473,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     /// keep, and its size "in standard data format characters is equal to the number of digits" (§1985:IV.4.2.2.2.2 GR4), so the
     /// operand "treated as though it were moved to a group item of the same size" (§1985:VI.6.3.1.1.2 GR2) is the digits a
     /// MOVE of the literal to a group stores (<c>MoveEmitter</c>, D-B4), never the source text with its sign.</para></summary>
-    private EmitExpr ComparisonText(BoundOperand op, bool deSign) => ConditionDoors.ComparisonString(op, num, deSign, ctx.Data.DialectLevel);
+    private EmitExpr ComparisonText(BoundOperand op, bool deSign) => new OperandCharacters(num).AsComparisonString(op, deSign, ctx.Data.DialectLevel);
 
     /// <summary>⛔ WHETHER A CHARACTER COMPARISON OF THE PAIR (<paramref name="a"/>, <paramref name="b"/>) READS A SIGNED
     /// NUMERIC OPERAND WITHOUT ITS OPERATIONAL SIGN — the ONE answer for the direct string relation (the EVALUATE range
@@ -698,17 +711,25 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         };
 
     /// <summary>The program's alphanumeric collating carrier (§2023:12.3.6.4 GR11), or the native sequence when no PROGRAM COLLATING SEQUENCE is declared.</summary>
-    internal Weights ProgramWeights => ctx.Data.Configuration.Collating is null ? Weights.Native : new(CollationField(ObjectComputerEmit.ProgramCollation));
+    internal Weights ProgramWeights => ctx.Data.Configuration.Collating is null ? Weights.Native : new(CollationField(national: false));
 
     /// <summary>The NATIONAL twin of <see cref="ProgramWeights"/> (§2023:12.3.6.4 GR9/GR11): a non-native NATIONAL sequence's carrier, else the native one (the D-N3 ordinal identity).</summary>
-    internal Weights NationalWeights => ctx.Data.Configuration.NationalCollating is null ? Weights.Native : new(CollationField(ObjectComputerEmit.NationalProgramCollation));
+    internal Weights NationalWeights => ctx.Data.Configuration.NationalCollating is null ? Weights.Native : new(CollationField(national: true));
 
-    /// <summary>The <c>CobolCollation</c> carrier field <paramref name="name"/> of the unit's own type (<c>ObjectComputerEmit.Members</c> declares it).</summary>
-    private EmitExpr CollationField(string name)
+    /// <summary>The unit's <c>CobolCollation</c> carrier field (<see cref="ObjectComputerEmit.CollationCarrier"/>), the national one when <paramref name="national"/>.</summary>
+    private EmitExpr CollationField(bool national)
     {
         using var scope = Scope();   // a carrier is asked for outside a condition's build too (the report section's CONTROL break test)
-        return K.B.Load(K.B.FieldAt(null,
-            new FieldRef(new ModuleType(ctx.UnitType ?? throw new InvalidOperationException("a collating carrier is named outside every unit")), name, RuntimeRefs.Types.CobolCollation, true)));
+        return ObjectComputerEmit.CollationCarrier(K.B, ctx.RequiredTree("a collating carrier"), national);
+    }
+
+    /// <summary>The §2023:8.5.1.12 carrier of a group operand that meets a variable-length group, in its own shape (<see cref="PlaceTree.VarGroupOperand"/>), or null when the
+    /// operand cannot be composed.</summary>
+    private (EmitExpr Carrier, GroupAtom[] Shape)? VarGroupOperand(Place group, string variableContext, string fixedContext)
+    {
+        var tree = ctx.RequiredTree("a variable-length group comparison");
+        using var scope = tree.Builder.Family(EmitFamily.PlaceAccess);
+        return tree.Places.VarGroupOperand(group, variableContext, fixedContext);
     }
 
     /// <summary>Read a relation operand as a '0'/'1' boolean string (for a boolean-expression relation): a
@@ -719,11 +740,11 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     {
         BoundBoolOperand b => BooleanRenderer.Node(b.Expr, num),
         // A bit GROUP's boolean value is its bit string (AsBits — OperandText's as-if arm), not the struct.
-        BoundFieldOperand f => ConditionDoors.BooleanItemRead(num, f.Place),
+        BoundFieldOperand f => new OperandCharacters(num).BooleanItemRead(f.Place),
         BoundStringLiteral { Category: PicCategory.Boolean } s => K.S(s.Value),
         BoundFigurative { Kind: 'Z' } => K.S("0"),
         // A boolean-result function reference — its '0'/'1' image through the ONE string channel.
-        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Boolean } } => ConditionDoors.OperandString(o, num),
+        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Boolean } } => new OperandCharacters(num).AsString(o),
         _ => K.Loud(new PrimitiveType(Primitive.String), $"boolean relation operand '{o.GetType().Name}'"),
     };
 

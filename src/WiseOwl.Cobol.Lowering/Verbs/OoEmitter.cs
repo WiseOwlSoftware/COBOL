@@ -1037,7 +1037,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             if (Ctx.Data.Configuration.Classification is { } cls)
                 // The class's CHARACTER CLASSIFICATION, resolved at THIS method's activation (ISO §2023:12.3.6.4 GR8; §2023:14.6.6 GR2 —
                 // a method is a runtime element) into a local the method's dispatch local function captures.
-                activation.Add(ObjectComputerEmit.ClassificationLocal(b, cls));
+                activation.Add(ObjectComputerEmit.ClassificationLocal(tree, cls));
             // LINKAGE roots → locals: a formal seeds from its parameter (copy-in; the copy-out below realizes
             // the BY REFERENCE write-through at the method boundary); the RETURNING item and unattached
             // entries start at their initial state (§2023:14.2.3 GR6 — callee-allocated). An OMITTED formal
