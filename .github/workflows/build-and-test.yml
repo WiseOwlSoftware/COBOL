@@ -1,7 +1,8 @@
 name: Build and Test
 
 # What this workflow is for: build the compiler and run its test populations (Unit,
-# Characterization, Conformance and the NIST goldens at --std 2023 --permissive) on Linux and on Windows. Nothing else
+# Characterization, Conformance and the NIST goldens at --std 2023 --permissive) on Linux and on Windows, and on Linux
+# the Conformance population again under each CIL writer (WISEOWL_COBOL_BACKEND=cecil, =srm). Nothing else
 # runs here; the slow corpora (the NIST corpus through the CLI, the GnuCOBOL differential, fuzzing) run in nightly.yml.
 #
 # WHICH EVENT RUNS THE MATRIX:
@@ -163,6 +164,23 @@ jobs:
         env:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Conformance.observations.log
         run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration Release --logger "trx;LogFileName=Conformance.trx" --results-directory TestResults/${{ runner.os }}-shard
+      # ── EVERY BACK END TAKES EVERY PROGRAM (kb/Work PB7251; DESIGN-backend-abstraction.md): the Conformance population
+      # again under each CIL writer. `auto`, the default, is the C# back end exactly while no emit family is Lowered, so
+      # the step above holds Roslyn alone; these two hold the IL emitter and both writers. Linux only: the IL emitter and
+      # the writers hold no OS branch, and Windows runs the default leg. `ci-gate` checks each run's union is the
+      # Conformance population, case by case, as for the default run. ──
+      - name: Conformance under the Cecil back end, this shard
+        if: ${{ !cancelled() }}
+        env:
+          WISEOWL_COBOL_BACKEND: cecil
+          WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Conformance.observations.log
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration Release --logger "trx;LogFileName=Conformance-cecil.trx" --results-directory TestResults/${{ runner.os }}-shard
+      - name: Conformance under the SRM back end, this shard
+        if: ${{ !cancelled() }}
+        env:
+          WISEOWL_COBOL_BACKEND: srm
+          WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Conformance.observations.log
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration Release --logger "trx;LogFileName=Conformance-srm.trx" --results-directory TestResults/${{ runner.os }}-shard
       # ── INV-1-STRONG (VERSION_TEST_MATRIX_DESIGN §8; rearch P3 step 8), A STEP OF EVERY LINUX SHARD: the full NIST golden
       # battery must re-run BYTE-EXACT at the shipping default edition in migration mode (--std 2023 --permissive) — the
       # roadmap's fatal-challenge criterion (a construct whose 2023 output differs from its 85 output is an un-gated
@@ -491,6 +509,12 @@ jobs:
                 --trx shards/test-results-$os-shard-*/$assembly.trx \
                 || { echo "::error::POPULATION MISMATCH ($assembly, $os): the shards' union is not the discovered population — see the names above (a shard whose artifact upload failed after its retries is absent here: its job's warning names it)"; fail=1; }
             done
+          done
+          for backend in cecil srm; do
+            python3 scripts/test_population.py check --label "Conformance under $backend (Linux shards)" --assembly Conformance --leg Linux \
+              --listing shards/test-results-Linux-shard-1/Conformance.list.txt \
+              --trx shards/test-results-Linux-shard-*/Conformance-$backend.trx \
+              || { echo "::error::POPULATION MISMATCH (Conformance under $backend): the Linux shards did not run the Conformance population exactly once under $backend"; fail=1; }
           done
           if true; then
             python3 scripts/test_population.py check --label "INV-1-strong (Linux shards)" --method NistProgram_MatchesGolden \
