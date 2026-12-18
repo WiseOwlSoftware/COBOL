@@ -353,13 +353,16 @@ No library's types cross the writer seam (§3.5). The
 branch-level lowering is shared by the two CIL writers and by no other back end, so DESIGN.md §1.1's "no shared
 branch-level IR" holds: the C# printer preserves structure and has no lowered form.
 
+- **A custom attribute's value blob is encoded once, in the seam** (`Backend.Cil/Model/IlAttributeBlob.cs`, ECMA-335
+  II.23.3), from the model's typed values alone, so no writer resolves an assembly to encode one; each writer stores the
+  bytes as they are.
 - **`Backend.Cil.Srm`** appends to SRM's builders and blobs (an append-only model: a row-order planning pass, then the
-  body, attribute, reference and PDB encoders) and carries no third-party dependency, because
+  body, reference and PDB encoders) and carries no third-party dependency, because
   System.Reflection.Metadata ships in the shared framework.
 - **`Backend.Cil.Cecil`** builds through Cecil's mutable object graph (`CecilModuleBuilder`) and takes the `Mono.Cecil`
-  package. Cecil resolves referenced assemblies on read, and on write when an attribute has an enum-typed argument, so
-  its writer installs `NoLoadAssemblyResolver`, which never loads from disk: references are built by hand from the
-  seam's data.
+  package. Cecil resolves referenced assemblies on read, and on write when it encodes an attribute with an enum-typed
+  argument, so its writer hands Cecil the finished blob (`new CustomAttribute(ctor, blob)`) and installs
+  `NoLoadAssemblyResolver`, which never loads from disk: references are built by hand from the seam's data.
 - **`CilBackend : TreePrinterBackend`** is the common half of both: it admits the tree (`Admission.Decide`, floor
   `Converted`), prints it (`IlPrinter.Print`), and writes the PE (and the portable PDB when `BackendOptions.EmitPdb`) through the file protocol of every back end
   (`OutputFileProtocol.Replace`, the PDB after the assembly), then `AssemblyPackager.Package`. A back end is
