@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -14,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// never the MOVE statement; it reaches the MOVE's one elementary conversion through <c>converter</c>
 /// (<see cref="ElementaryMoveConverter.ConvertSource"/> and its receiving half <see cref="ElementaryMoveConverter.CharacterStore"/>), so the record a
 /// boundary fills and the item a MOVE statement fills cannot be taught different rules.</summary>
-internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, ElementaryMoveConverter converter)
+internal sealed class MovedRecordBuilder(EmitContext ctx, ElementaryMoveConverter converter)
 {
     /// <summary>⛔ THE VALUE OF A RECORD THAT EXISTS ONLY AS A VALUE, FILLED BY A MOVE — the C# expression
     /// of a FIXED- or DYNAMIC-length elementary record of <paramref name="record"/>'s description after a MOVE from
@@ -27,11 +28,10 @@ internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, E
     /// alphanumeric to alphanumeric elementary move, except that there is no conversion" — the sender's storage through
     /// the one representation codec, fitted to the record's bytes and decoded into its characters exactly as
     /// <c>MoveEmitter.EmitGroupToElementaryMove</c> decodes a receiving place — and every other sender is the elementary
-    /// conversion <see cref="ElementaryMoveConverter.ConvertSource"/>, editing and alignment included (GR6).</para></summary>
-    public string RecordValue(BoundOperand source, DataItem record) =>
-        MoveClassifier.IsGroupSender(source)
-            ? GroupRecord(record, StorageImage.GroupMoveSender(source, num, "group MOVE into"))
-            : converter.ConvertSource(source, record);
+    /// conversion <see cref="ElementaryMoveConverter.Convert"/>, editing and alignment included (GR6). Both are the MOVE's own nodes
+    /// (<see cref="ElementaryMoveConverter.GroupSenderImage"/> for the group sender).</para></summary>
+    public EmitExpr RecordValue(BoundOperand source, DataItem record) =>
+        MoveClassifier.IsGroupSender(source) ? converter.GroupSenderImage(source, record) : converter.Convert(source, record);
 
     /// <summary>⛔ THE SAME RECORD, FILLED AT THE ACTIVATION BOUNDARY — the C# expression of
     /// <see cref="RecordValue"/>'s record over a sending operand known only at run time, <paramref name="sending"/> (a C#

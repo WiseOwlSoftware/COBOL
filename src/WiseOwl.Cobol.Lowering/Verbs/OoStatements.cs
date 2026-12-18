@@ -252,12 +252,12 @@ internal sealed partial class OoEmitter
         // BY CONTENT boolean-expression-1 / boolean literal-2 (§2023:14.9.23.2) — its OWN value channel (D-B1: a '0'/'1' bit string), rendered by the BOOLEAN renderer at the
         // width §2023:8.8.2 GR10 states (the largest boolean item referenced). FIRST in the chain because a boolean and an alphanumeric formal are both string-carried, and the
         // string arm below reads a Source or a literal this argument does not have.
-        if (a.ContentBool is { } cb) return InterProgramDoors.Text(b, U.Call.BooleanArgumentRecord(cb, a.Formal), Str);
+        if (a.ContentBool is { } cb) return U.Call.BooleanArgumentRecord(b, cb, a.Formal);
         // A figurative-constant / ALL-literal literal-2: §2023:14.2.3 GR9's MOVE into the method formal's allocated record, filled to that record's character positions
         // (§2023:8.3.3.6.4 GR2) by the ONE argument fill the CALL and function lanes use; an ELEMENTARY non-numeric formal's record is the MOVE's, so an edited formal's insertion
         // positions keep their own characters (`SPACE` into PIC XX/XX is "  /  ", §2023:14.9.25.4 GR6).
         if (a.ContentFill is { } fill)
-            return CallEmitter.IsMovedFormal(a.Formal) ? InterProgramDoors.Text(b, U.Records.RecordValue(fill, a.Formal), Str) : U.Call.FigurativeArgument(fill, a.Formal);
+            return CallEmitter.IsMovedFormal(a.Formal) ? U.Records.RecordValue(fill, a.Formal) : U.Call.FigurativeArgument(fill, a.Formal);
         if (OoVarGroupCarried(a.Formal))
         {
             // §2023:14.8.2.2's variable-length sentence at the INVOKE boundary: the carrier is the group's §2023:8.5.1.12 components, not a width-fitted image. ⛔ A FIXED-length
@@ -300,7 +300,7 @@ internal sealed partial class OoEmitter
         // ⛔ A STRONG GROUP WITH NO CHARACTER IMAGE: the argument is of the formal's type (bind proved it), so it crosses as its leaf vector — a fresh vector, so BY CONTENT is a
         // copy and BY REFERENCE is copied back. FIRST among the group arms: StringCarried is true of every group.
         if (ActivationCrossing.LeafCarried(a.Formal)) return places.GroupLeaves(a.Source!);
-        if (a.Formal.IsGroup || (stringCarried && a.Source?.Item.IsGroup == true)) return GroupArgument(b, a);
+        if (a.Formal.IsGroup || (stringCarried && a.Source?.Item.IsGroup == true)) return GroupArgument(b, tree, a);
         if (stringCarried) return StringArgument(b, tree, a, profile);
         // The PICTURE-less carriers (object reference, data pointer, program pointer) cross VERBATIM: no picture, no scale and no character image, so the crossing is a
         // reference or handle copy. An ADDRESS-IDENTIFIER argument crosses the same verbatim carrier, its value the ONE address-operand node — a detached pointer value
@@ -343,11 +343,11 @@ internal sealed partial class OoEmitter
     /// of the argument): the leading formal-width characters cross, and the write-back splices the prefix back (<see cref="InvokeArgumentStore"/>). BY CONTENT pads and truncates
     /// per MOVE; an ELEMENTARY USAGE BIT / NATIONAL argument into a plain GROUP formal, and a literal, cross as their storage image (§2023:14.9.25.4 GR4; docs/CONFORMANCE.md
     /// D-B3, D-B4), and a group argument BY CONTENT into an elementary formal is GR9's MOVE into the formal's record (MovedRecordBuilder.RecordValue).</summary>
-    private EmitExpr GroupArgument(EmitBuilder b, BoundInvokeArg a)
+    private EmitExpr GroupArgument(EmitBuilder b, TreeEmission tree, BoundInvokeArg a)
     {
         int fw = a.Formal.IsGroup ? CallEmitter.BoundaryImageWidth(a.Formal) : CallEmitter.ElementaryFormalWindow(a.Formal);
         BoundOperand? literal = a.StringLiteral is { } sl ? sl : a.NumericLiteral is { } nl ? new BoundNumericLiteral(nl) : null;
-        EmitExpr GroupMoveSender(BoundOperand sender) => InterProgramDoors.Text(b, StorageImage.GroupMoveSender(sender, Num, "INVOKE argument"), Str);
+        EmitExpr GroupMoveSender(BoundOperand sender) => StorageImage.GroupMoveSender(tree, new OperandCharacters(Num), sender, "INVOKE argument");
         EmitExpr read = a.Source is { } gsp
             ? a.ByContent
                 ? a.Formal.IsPlainGroup && StorageImage.CarrierDiffersFromStorage(gsp) ? GroupMoveSender(new BoundFieldOperand(gsp)) : U.Call.ContentImage(gsp)
@@ -357,7 +357,7 @@ internal sealed partial class OoEmitter
             : a is { ContentFunctionValue: true, ContentExpr: { } fn } ? GroupMoveSender(new BoundComputedOperand(fn) { FunctionValue = true })
             : throw new InvalidOperationException("an INVOKE argument into a group formal is neither an identifier, a literal nor a numeric function");
         if (a.ByContent && CallEmitter.IsMovedFormal(a.Formal) && (a.Source is { } gms ? new BoundFieldOperand(gms) : literal) is { } moved)
-            return InterProgramDoors.Text(b, U.Records.RecordValue(moved, a.Formal), Str);
+            return U.Records.RecordValue(moved, a.Formal);
         return StringStore(b, read, b.Constant(Int, fw));
     }
 
@@ -369,15 +369,15 @@ internal sealed partial class OoEmitter
         if (a.Source is { } sp) return StringRead(b, tree, sp, a, profile);
         if (a.StringLiteral is { } slit)
             return a.Formal.IsAnyLength ? b.Constant(Str, slit.Value)
-                : CallEmitter.IsMovedFormal(a.Formal) ? InterProgramDoors.Text(b, U.Records.RecordValue(slit, a.Formal), Str)
+                : CallEmitter.IsMovedFormal(a.Formal) ? U.Records.RecordValue(slit, a.Formal)
                 : StringStore(b, b.Constant(Str, slit.Value), b.Constant(Int, CallEmitter.ElementaryFormalWindow(a.Formal)));
         BoundOperand sender = a.ContentExpr is { } cexpr ? new BoundComputedOperand(cexpr) : new BoundNumericLiteral(a.NumericLiteral!);
-        return InterProgramDoors.Text(b, U.Converter.ConvertSource(sender, a.Formal), Str);
+        return U.Converter.Convert(sender, a.Formal);
     }
 
-    /// <summary><c>CobolString.Store(value, width)</c>: the characters fitted to <paramref name="width"/> positions, padded with spaces on the right (§2023:14.9.25.4 GR6a).</summary>
-    private static EmitExpr StringStore(EmitBuilder b, EmitExpr value, EmitExpr width) =>
-        b.Call(RuntimeRefs.CobolString.Store, null, value, width, b.Omitted(RuntimeRefs.CobolString.Store, 2), b.Omitted(RuntimeRefs.CobolString.Store, 3));
+    /// <summary>The characters fitted to <paramref name="width"/> positions, padded with spaces on the right (§2023:14.9.25.4 GR6a): the alphanumeric MOVE's one fit
+    /// (<see cref="AlphanumericMove.Fit(EmitBuilder, EmitExpr, EmitExpr, bool)"/>), unjustified.</summary>
+    private static EmitExpr StringStore(EmitBuilder b, EmitExpr value, EmitExpr width) => AlphanumericMove.Fit(b, value, width, justified: false);
 
     /// <summary>An identifier argument into an ELEMENTARY string-carried formal. An ANY LENGTH formal takes the argument's characters AT the argument's length (ISO §2023:13.18.2.4
     /// GR1); a BY REFERENCE argument crosses as it reads. ⛔ A FIXED-POINT NUMERIC formal carried as its image (a redefined formal) BY CONTENT from a numeric argument (a float one
@@ -393,8 +393,8 @@ internal sealed partial class OoEmitter
             return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(Num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), fp.Scale, Required(profile, a),
                 raiseOnSizeError: ecState.SizeTruncationChecking), Required(profile, a));
         return fp.Category is PicCategory.Alphanumeric && sp.Item.Pic?.Category == PicCategory.Alphanumeric && fp.EditMask is null
-            ? InterProgramDoors.Text(b, ReceivingStore.Characters(a.Formal, EmitHole.Text(read), $"{Math.Max(1, fp.Length)}"), Str)
-            : InterProgramDoors.Text(b, U.Converter.ConvertSource(new BoundFieldOperand(sp), a.Formal), Str);
+            ? U.Converter.CharacterStore(a.Formal, read, () => b.Constant(Int, Math.Max(1, fp.Length)))
+            : U.Converter.Convert(new BoundFieldOperand(sp), a.Formal);
     }
 
     /// <summary>A same-usage floating-point argument's value on the item's OWN carrier (§2023:14.9.25.4 GR6c's "without change", which a windowed binary32 decoded through binary64

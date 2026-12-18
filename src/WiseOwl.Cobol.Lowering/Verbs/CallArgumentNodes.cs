@@ -91,8 +91,8 @@ internal sealed partial class CallEmitter
         // known the value crosses as itself at §2023:8.8.2 rule 10's width (GR9's first regime).
         if (a.ContentBool is { } cb)
             return NewArg(a.Mode, Cell(Text, a.Formal is { } bf
-                ? InterProgramDoors.Text(b, BooleanArgumentRecord(cb, bf), Text)
-                : InterProgramDoors.Text(b, BooleanRenderer.RenderAtItemWidth(cb, num), Text)));
+                ? BooleanArgumentRecord(b, cb, bf)
+                : BooleanRenderer.NodeAtItemWidth(cb, num)));
         // ⛔ AN ADDRESS-IDENTIFIER CROSSES AS A DETACHED POINTER VALUE IN EVERY MODE: §2023:14.9.4.3 SR4 makes it a SENDING operand even BY REFERENCE and SR5 withholds the
         // receiving role, so the carrier is a cell holding "the unique data item of class pointer" §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create (Annex D.6.5.6.4: "it will
         // never be updated even when passed by reference"). The mode still rides the wire for the activated element's adapters.
@@ -135,7 +135,7 @@ internal sealed partial class CallEmitter
         // §2023:14.2.3 GR9's MOVE leg: the record of a known non-numeric formal's description, filled by the MOVE, read through the same omitted-formal guard as the
         // snapshot below (§2023:8.8.4.8.4 GR1c, §2023:14.9.4.4 GR12).
         if (MovedFormal(a) is { } record)
-            return MovedArg(Forwarded(probe, Cell(Text, InterProgramDoors.Text(b, records.RecordValue(new BoundFieldOperand(p), record), Text))));
+            return MovedArg(Forwarded(probe, Cell(Text, records.RecordValue(new BoundFieldOperand(p), record))));
         // ⛔ …and a KNOWN GROUP FORMAL's is GR4's non-elementary MOVE: "no conversion of data from one form of internal representation to another", so a USAGE BIT or
         // USAGE NATIONAL elementary argument crosses as its STORAGE image, the one codec a MOVE to the group uses (StorageImage.GroupMoveSender).
         if (GroupFormal(a) is not null && StorageImage.CarrierDiffersFromStorage(p))
@@ -168,7 +168,7 @@ internal sealed partial class CallEmitter
             // §2023:14.2.3 GR9's MOVE leg for every operand shape a MOVE can send, into the record of a known non-numeric formal's description: `12.5` into PIC ZZ9.99 is
             // edited and `-5` into PIC X(4) loses its sign (§2023:14.9.25.4 GR6), a literal into a JUSTIFIED formal is right-justified.
             case { } sent when sent is not BoundPredefinedNull && MovedFormal(a) is { } record:
-                return MovedArg(Cell(Text, InterProgramDoors.Text(b, records.RecordValue(sent, record), Text)));
+                return MovedArg(Cell(Text, records.RecordValue(sent, record)));
             // ⛔ A national literal (usage national, §2023:8.3.3.5.4 GR3a) into a KNOWN GROUP formal is GR4's unconverted move, so it crosses as its storage image; into any other
             // formal it crosses as its characters.
             case BoundStringLiteral s:
@@ -288,7 +288,7 @@ internal sealed partial class CallEmitter
     private EmitExpr MovedArg(EmitExpr carrier) => NewArg(CobolPassMode.Content, carrier);
 
     /// <summary>A group move's sending image of <paramref name="sender"/> (<see cref="StorageImage.GroupMoveSender"/>, the Move family's text).</summary>
-    private EmitExpr GroupMoveSender(BoundOperand sender) => InterProgramDoors.Text(B, StorageImage.GroupMoveSender(sender, num, "CALL argument"), Text);
+    private EmitExpr GroupMoveSender(BoundOperand sender) => StorageImage.GroupMoveSender(Tree, new OperandCharacters(num), sender, "CALL argument");
 
     /// <summary>The ONE value of a figurative-constant / ALL-literal argument: the fill at the record's width (§2023:8.3.3.6.4 GR2), in the formal's own category for HIGH-/LOW-VALUE.</summary>
     internal EmitExpr FigurativeArgument(BoundOperand fill, DataItem? formal)
@@ -446,7 +446,7 @@ internal sealed partial class CallEmitter
         var op = new BoundFieldOperand(p);
         // A group's characters ARE its storage image (GR4): the one alphabet, so no image.
         var sending = MoveClassifier.IsGroupSender(op)
-            ? NewSending(InterProgramDoors.Text(b, StorageImage.GroupMoveSender(op, num, "CALL argument"), Text), null, group: true)
+            ? NewSending(GroupMoveSender(op), null, group: true)
             : ElementarySending(op);
         return ctx.Element.WholeFormalProbe(p) is { } probe ? b.Conditional(Omitted(probe), b.Constant(NullableSending, null), sending) : sending;
     }
