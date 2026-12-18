@@ -68,6 +68,7 @@ internal static class EmitDeclarationChecker
         new("B19", "the enclosing method's parameter (EnclosingParamPlace) stands outside the body of a local function, names no parameter of the enclosing method by its index, name and type, or names one passed by reference (kb/Work PB7251 wave D)", "CS0103, CS1628", "none: the IL printers hold a captured parameter in the body's frame, copied at the method's entry, and refuse a by-reference one"),
         new("B20", "an omitted argument (OmittedArgument) stands other than as an argument of a call or construction, or its parameter declares no default, or it states a type other than the parameter's", "CS7036, CS1503", "II.22.9 (the parameter's default is a Constant row of its Param, which the caller pushes: the callee has none of its own)"),
         new("B21", "a closure environment captures a parameter (CapturedParameter) the body does not have, or names or types it otherwise than the parameter, or captures a by-reference parameter or one parameter twice; or the body reads a captured parameter as the parameter inside the environment's scope rather than through the environment", "CS1628, CS0103", "II.10.1.3 (the parameter is copied into a field of the nested display class when the environment is made; a lambda's method reads the field, the one variable the body writes)"),
+        new("B22", "two variables (locals, catch, out, pattern and captured variables, parameters of the body or of a lambda or local function in it) of one name have overlapping scopes in one function: both in one declaration space, or one in a space nested in the other's, whichever is declared first; or a lambda or local function names a variable of the function around it where a variable of its own of that name is in scope. A StatementScope's body and an environment's scope print among the enclosing block's statements, so they are no declaration space of their own", "CS0128, CS0136, CS0841", "none: IL addresses a local by its index and a parameter by its sequence; the names are the C# printer's and the PDB's"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -138,7 +139,7 @@ internal static class EmitDeclarationChecker
         ["BaseConstructorCall.Ctor"] = "D23 B1",
         ["BaseConstructorCall.Args"] = "D23 B1 B2",
         ["MethodDecl.HidesInherited"] = "D21 D23",
-        ["ParameterDecl.Name"] = "D3 D12",
+        ["ParameterDecl.Name"] = "D3 D12 B22",
         ["ParameterDecl.Type"] = "D10 D12 D14 B4",
         ["ParameterDecl.Nullability"] = "D11",
         ["ParameterDecl.DefaultValue"] = "D12",
