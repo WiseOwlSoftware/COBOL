@@ -21,7 +21,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     internal const string PointerStem = "setPtr", ProgramPointerStem = "setPp", FunctionPointerStem = "setFp";
 
     /// <summary>The DATA DIVISION emitter of THIS unit, built once on first use — the SET lane reaches it for
-    /// exactly one thing: <see cref="DataEmitter.ValueImageOf"/>, the ONE §2023:13.18.63 VALUE recipe §2023:14.9.39.4 GR6
+    /// exactly one thing: <see cref="DataEmitter.ValueOf"/>, the ONE §2023:13.18.63 VALUE recipe §2023:14.9.39.4 GR6
     /// places a level-88 literal by. Lazy and cached for the same reason the report lane's twin
     /// is (<see cref="ReportWriterEmitter"/>): a DataEmitter builds a PhysicalModel and its four collaborators,
     /// and a program with no <c>SET condition-name</c> must not pay for one.</summary>

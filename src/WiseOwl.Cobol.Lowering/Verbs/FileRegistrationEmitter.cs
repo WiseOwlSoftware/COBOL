@@ -388,9 +388,9 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     {
         if (file.Sharing == SharingMode.None && file.LockMode is null) return [];
         var register = RuntimeRefs.CobolFile.RegisterSharing;
-        // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15. Every named mode goes through the ONE mapping, FileDoors.SharingOf.
+        // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15. Every named mode goes through the ONE mapping, FileOperands.Sharing.
         EmitExpr sharing = file.Sharing == SharingMode.None ? b.Default(register.ParameterTypes[1])
-            : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.FileSharing), b.Constant(RuntimeRefs.Types.FileSharing, (int)FileDoors.SharingOf(file.Sharing)));
+            : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.FileSharing), b.Constant(RuntimeRefs.Types.FileSharing, (int)FileOperands.Sharing(file.Sharing)));
         var lockMode = (file.LockMode?.Kind ?? LockKind.None) switch
         {
             LockKind.Manual => FileLockMode.Manual,

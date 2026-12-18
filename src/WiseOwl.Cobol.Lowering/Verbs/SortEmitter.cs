@@ -28,7 +28,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
     private static readonly PrimitiveType Obj = new(Primitive.Object);
 
-    private EmitBuilder B => FileDoors.Builder(ctx);
+    private EmitBuilder B => ctx.RequiredTree("an input-output statement").Builder;
 
     private TreeEmission Tree => ctx.Tree ?? throw new InvalidOperationException("a SORT, MERGE, RELEASE or RETURN statement is emitted where no unit tree is open");
 
@@ -43,7 +43,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     private Block Captured(Action write) => B.Block(StatementDoor.Capture(ctx.Writer, B, write));
 
     /// <summary>The connector key of <paramref name="file"/>, the store's name for a sort-merge file.</summary>
-    private EmitExpr Key(FileModel file) => FileDoors.Key(ctx, B, file);
+    private EmitExpr Key(FileModel file) => FileOperands.Key(ctx, B, file);
 
     private EmitExpr Status(FileModel file) => B.Call(RuntimeRefs.CobolFile.Status, null, Key(file));
 
@@ -334,8 +334,8 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // statement-written direction — this loop renders no READ statement of the program's.
         var read = RuntimeRefs.CobolFile.ReadShared;
         var types = read.Definition.ParameterTypes;
-        var retrieved = IoStatusClass.Successful(b, b.Call(read, null, Key(input), b.Constant(types[1], false), FileDoors.EnumArg(b, read, 2, FileRecordLock.None),
-            b.Constant(types[3], false), b.Constant(types[4], true), FileDoors.EnumArg(b, read, 5, FileRetryKind.None), b.Constant(types[6], 0L),
+        var retrieved = IoStatusClass.Successful(b, b.Call(read, null, Key(input), b.Constant(types[1], false), FileOperands.EnumArg(b, read, 2, FileRecordLock.None),
+            b.Constant(types[3], false), b.Constant(types[4], true), FileOperands.EnumArg(b, read, 5, FileRetryKind.None), b.Constant(types[6], 0L),
             b.OutDeclaration(tmp)));
         var each = Captured(() =>
         {
@@ -496,7 +496,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             var write = RuntimeRefs.CobolFile.WriteShared;
             var types = write.Definition.ParameterTypes;
             Put(b.Commented(b.LocalDecl(ws, b.Call(write, null, Key(output), b.Load(b.LocalAt(tmp)), b.Constant(types[2], -1),
-                    FileDoors.EnumArg(b, write, 3, FileRecordLock.None), FileDoors.EnumArg(b, write, 4, FileRetryKind.None), b.Constant(types[5], 0L),
+                    FileOperands.EnumArg(b, write, 3, FileRecordLock.None), FileOperands.EnumArg(b, write, 4, FileRetryKind.None), b.Constant(types[5], 0L),
                     seqIo.Registration.LinageArg(b, output), b.Omitted(write, 7), Extents(),
                     output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9), b.Omitted(write, 10))),
                 "implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)"));
@@ -574,9 +574,9 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             if (sharing is { } sm)
             {
                 var open = RuntimeRefs.CobolFile.OpenShared;
-                Put(b.Commented(b.Do(b.Call(open, null, Key(file), FileDoors.EnumArg(b, open, 1, RuntimeApi.OpenModeOf(mode)), b.Constant(Flag, true),
-                    FileDoors.EnumArg(b, open, 3, FileDoors.SharingOf(sm)), FileDoors.EnumArg(b, open, 4, FileRetryKind.None), b.Constant(open.Definition.ParameterTypes[5], 0L),
-                    FileDoors.EnumArg(b, open, 6, OpenTapePhrase.None), assign, b.Constant(Flag, dynamic), seqIo.Registration.LinageArg(b, file))), ruleComment));
+                Put(b.Commented(b.Do(b.Call(open, null, Key(file), FileOperands.EnumArg(b, open, 1, FileOperands.OpenMode(mode)), b.Constant(Flag, true),
+                    FileOperands.EnumArg(b, open, 3, FileOperands.Sharing(sm)), FileOperands.EnumArg(b, open, 4, FileRetryKind.None), b.Constant(open.Definition.ParameterTypes[5], 0L),
+                    FileOperands.EnumArg(b, open, 6, OpenTapePhrase.None), assign, b.Constant(Flag, dynamic), seqIo.Registration.LinageArg(b, file))), ruleComment));
             }
             else
             {

@@ -1387,7 +1387,7 @@ result does not feed it — decision 20.
   national-edited or numeric-edited receiver, or a JUSTIFIED one, the MOVE of the raw literal edits, right-aligns or
   blanks what the VALUE clause did not (§2023:13.18.63.4 GR7/GR8, §2023:13.18.63.3 SR11): `PIC XXBXX VALUE "AB CD"` became
   `AB  C`. Those receivers (`InitializeBinder.ValueIsNotAMoveResult`) bind an `InitializeStoreValue`, which
-  `InitializeEmitter` renders through `DataEmitter.ValueImageOf` — the ONE §2023:13.18.63 recipe the declaration, a
+  `InitializeEmitter` renders through `DataEmitter.ValueOf` — the ONE §2023:13.18.63 recipe the declaration, a
   report field and `SET condition-name TO TRUE` already share. Every other receiver keeps the MOVE of
   `InitializeValueOperand`.
   **`category-name` IS A SET, not a word**: §2023:14.9.20.2's figure encloses THIRTEEN category names in

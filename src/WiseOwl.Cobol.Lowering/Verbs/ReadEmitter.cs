@@ -60,16 +60,16 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// <summary>The landing's first step: the record the connector holds stored in the record area (<see cref="SequentialIoEmitter.EmitRecordAreaStore"/>).</summary>
     private void StoreLandedRecord(FileModel file, EmitExpr areaImage)
     {
-        var b = FileDoors.Builder(ctx);
-        io.EmitRecordAreaStore(file, places.RecordArea(file), areaImage, b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, FileDoors.Key(ctx, b, file)),
-            b.Call(RuntimeRefs.CobolFile.CurrentRecordExtents, null, FileDoors.Key(ctx, b, file)));
+        var b = ctx.RequiredTree("an input-output statement").Builder;
+        io.EmitRecordAreaStore(file, places.RecordArea(file), areaImage, b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, FileOperands.Key(ctx, b, file)),
+            b.Call(RuntimeRefs.CobolFile.CurrentRecordExtents, null, FileOperands.Key(ctx, b, file)));
     }
 
     /// <summary>The landing's verdict (§2023:9.1.13.6 GR4b) over the condition <see cref="OdoRecordExceedsMaximum"/> states, recorded the way <paramref name="verdict"/> says.</summary>
     private void JudgeLandedRecord(FileModel file, EmitExpr tooLong, ReadVerdict verdict)
     {
-        var b = FileDoors.Builder(ctx);
-        var exceeds = b.Call(RuntimeRefs.CobolFile.ReadExceedsRecordMaximum, null, FileDoors.Key(ctx, b, file));
+        var b = ctx.RequiredTree("an input-output statement").Builder;
+        var exceeds = b.Call(RuntimeRefs.CobolFile.ReadExceedsRecordMaximum, null, FileOperands.Key(ctx, b, file));
         // A switch expression over the closed verdict, so a new verdict that states no statements is CS8509.
         ImmutableArray<EmitStmt> unsuccessful = verdict switch
         {
@@ -97,8 +97,8 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     public void EmitReadLengthStore(FileModel file)
     {
         if (io.VaryingDepending(file) is not { } dep) return;
-        var b = FileDoors.Builder(ctx);
-        arith.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolFile.LastReadLength, null, FileDoors.Key(ctx, b, file)), 0), CobolRounding.Truncation);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
+        arith.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolFile.LastReadLength, null, FileOperands.Key(ctx, b, file)), 0), CobolRounding.Truncation);
     }
 
     /// <summary>Whether <paramref name="file"/> has a RELATIVE KEY item <see cref="EmitRelativeKeyStore"/> stores into.</summary>
@@ -113,8 +113,8 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     internal void EmitRelativeKeyStore(FileModel file)
     {
         if (file.Organization != FileOrganization.Relative || places.RelativeKeyOf(file) is not { } rkPlace) return;
-        var b = FileDoors.Builder(ctx);
-        arith.StoreArith(rkPlace, new NumX(b.Call(RuntimeRefs.CobolFile.RelativeSlot, null, FileDoors.Key(ctx, b, file)), 0), CobolRounding.Truncation);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
+        arith.StoreArith(rkPlace, new NumX(b.Call(RuntimeRefs.CobolFile.RelativeSlot, null, FileOperands.Key(ctx, b, file)), 0), CobolRounding.Truncation);
     }
 
     /// <summary>READ file [INTO x] [AT END …][NOT AT END …] (ISO §2023:14.9.30): on success the record image is
@@ -135,11 +135,10 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     public void EmitRead(BoundRead rd)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (rd.Unsupported is { } u) { w.Node(LoudStmt(b, u)); debug.LandAfterAction(); return; }
-        string name = FileKeyExpr(rd.File);
-        var key = FileDoors.Key(ctx, b, rd.File);
+        var key = FileOperands.Key(ctx, b, rd.File);
         var image = b.NewLocal($"__rd{ctx.Names.NextRead()}", Str);
         // A file with no record description entry translates the record by the entry of this READ's INTO operand (§2002:13.16.22.3 GR2 c1).
         foreach (var statement in io.Registration.NameOperandEntry(b, rd.File, rd.FormatEntry, writes: false)) w.Node(statement);
@@ -154,10 +153,10 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         // there is no second place to drop it (a dropped kind would turn `READ … PREVIOUS` into a forward read).
         var read = RuntimeRefs.CobolFile.ReadShared;
         var types = read.Definition.ParameterTypes;
-        var (_, retryAmount) = io.RenderRetry(rd.Locks.Retry);
+        var (retryKind, retryAmount) = io.Retry(b, rd.Locks.Retry);
         EmitExpr ReadOk() => IoStatusClass.Successful(b, b.Call(read, null, key, b.Constant(types[1], rd.Kind == ReadKind.Previous),
-            FileDoors.EnumArg(b, read, 2, FileDoors.Lock(rd.Locks.Lock)), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
-            FileDoors.EnumArg(b, read, 5, FileDoors.RetryKindOf(rd.Locks.Retry)), FileDoors.Amount(b, retryAmount), b.AddressOf(b.LocalAt(image), EmitRefKind.Out)));
+            FileOperands.EnumArg(b, read, 2, FileOperands.Lock(rd.Locks.Lock)), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
+            FileOperands.EnumArg(b, read, 5, retryKind), retryAmount, b.AddressOf(b.LocalAt(image), EmitRefKind.Out)));
         // §2023:9.1.13.6 GR4b: a record that LANDS with an OCCURS DEPENDING ON item making it too long
         // makes the READ unsuccessful — '34' — so the verdict on the READ is known only after the area store, and
         // every success-only step (length store, INTO, NOT AT END) follows the verdict, not the physical retrieval.
@@ -324,7 +323,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         long limit = max;
         for (int guard = 0; BytesAt(limit + 1) <= fdMax && guard < (1 << 22); guard++) limit++;
         while (limit >= 0 && BytesAt(limit) > fdMax) limit--;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         var tree = ctx.Tree ?? throw new InvalidOperationException($"the record of '{file.CobolName}' is judged where no unit tree is open");
         return b.Binary(BinaryOp.Greater, tree.Places.LongOf(tree.Places.CountRead(dep)), b.Constant(new PrimitiveType(Primitive.Int64), limit));
     }

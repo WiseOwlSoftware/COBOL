@@ -235,10 +235,10 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     public void EmitRead(BoundKeyedRead rd)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = rd.File;
-        var key = FileDoors.Key(ctx, b, file);
+        var key = FileOperands.Key(ctx, b, file);
         int id = ctx.Names.NextKeyedSeq();
         var st = b.NewLocal($"__kst{id}", Str);
         var img = b.NewLocal($"__kim{id}", Str);
@@ -258,7 +258,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 debug.LandAfterAction();
                 return;
             }
-            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, FileDoors.Amount(b, rrn))));
+            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
         }
         // §2023:9.1.16 record-lock governance (Phase 4d): EVERY read is governed — 51 when another connector holds
         // the record's lock (unless IGNORING LOCK), else the WITH LOCK / AUTOMATIC lock is acquired. It lands
@@ -278,7 +278,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // `var st = Read(..., out var img)`: Roslyn lays the declared local out before the expression variable of its initializer.
         w.Node(b.LocalDecl(st));
         w.Node(b.LocalDecl(img));
-        var (_, retryAmount) = seqIo.RenderRetry(rd.Locks.Retry);
+        var (retryKind, retryAmount) = seqIo.Retry(b, rd.Locks.Retry);
         switch (rd.Kind)
         {
             case ReadKind.Next:
@@ -287,8 +287,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 var read = RuntimeRefs.CobolFile.ReadShared;
                 var types = read.Definition.ParameterTypes;
                 w.Node(b.Do(b.Store(b.LocalAt(st), b.Call(read, null, key, b.Constant(types[1], rd.Kind == ReadKind.Previous),
-                    FileDoors.EnumArg(b, read, 2, FileDoors.Lock(rd.Locks.Lock)), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
-                    FileDoors.EnumArg(b, read, 5, FileDoors.RetryKindOf(rd.Locks.Retry)), FileDoors.Amount(b, retryAmount), b.AddressOf(b.LocalAt(img), EmitRefKind.Out)))));
+                    FileOperands.EnumArg(b, read, 2, FileOperands.Lock(rd.Locks.Lock)), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
+                    FileOperands.EnumArg(b, read, 5, retryKind), retryAmount, b.AddressOf(b.LocalAt(img), EmitRefKind.Out)))));
                 break;
             }
             default:
@@ -305,8 +305,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 var read = RuntimeRefs.CobolFile.ReadKeyedShared;
                 var types = read.Definition.ParameterTypes;
                 w.Node(b.Do(b.Store(b.LocalAt(st), b.Call(read, null, key, b.Constant(types[1], ConnectorKeyIndex(file, rd.KeyIndex)), keyImage,
-                    FileDoors.EnumArg(b, read, 3, FileDoors.Lock(rd.Locks.Lock)), b.Constant(types[4], rd.Locks.IgnoringLock),
-                    FileDoors.EnumArg(b, read, 5, FileDoors.RetryKindOf(rd.Locks.Retry)), FileDoors.Amount(b, retryAmount), b.AddressOf(b.LocalAt(img), EmitRefKind.Out),
+                    FileOperands.EnumArg(b, read, 3, FileOperands.Lock(rd.Locks.Lock)), b.Constant(types[4], rd.Locks.IgnoringLock),
+                    FileOperands.EnumArg(b, read, 5, retryKind), retryAmount, b.AddressOf(b.LocalAt(img), EmitRefKind.Out),
                     keyExtents ?? b.Constant(types[8], null)))));
                 break;
             }
@@ -379,10 +379,10 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     public void EmitWrite(BoundKeyedWrite wr)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = wr.File;
-        var key = FileDoors.Key(ctx, b, file);
+        var key = FileOperands.Key(ctx, b, file);
         if (wr.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
         debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
@@ -394,7 +394,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 w.Node(LoudStmt(b, $"relative WRITE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
                 return;
             }
-            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, FileDoors.Amount(b, rrn))));
+            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
         }
         int id = ctx.Names.NextKeyedSeq();
         var st = b.NewLocal($"__kst{id}", Str);
@@ -403,7 +403,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // locking releases the connector's prior lock, WITH LOCK locks the record written. Unconditional:
         // only the runtime can see an OPEN's own SHARING phrase (§2023:9.1.15), and it governs
         // every connector. §2023:13.18.43.4 GR13a rides in `lenArg`.
-        var (_, retryAmount) = seqIo.RenderRetry(wr.Retry);
+        var (retryKind, retryAmount) = seqIo.Retry(b, wr.Retry);
         var lenArg = LengthArg(b, file, wr.Record);   // an 85 format 3 record no shorter than its keys
         // The LINAGE page rides the governed entry through the SAME helper the sequential surface uses; for a
         // keyed FD it renders `null` because ISO §2023:13.4.5.2 Format 2 (relative-or-indexed) carries no
@@ -417,7 +417,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // A keyed WRITE has no ADVANCING phrase, so the call leaves `advance` out: a record with an extent table passes `areaExtents` after the omitted argument, by name
         // (OmittedArgument), and one without leaves both to their defaults.
         w.Node(b.LocalDecl(st, b.Call(write, null, key, wimg, lenArg,
-            FileDoors.EnumArg(b, write, 3, FileDoors.Lock(wr.Lock)), FileDoors.EnumArg(b, write, 4, FileDoors.RetryKindOf(wr.Retry)), FileDoors.Amount(b, retryAmount),
+            FileOperands.EnumArg(b, write, 3, FileOperands.Lock(wr.Lock)), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
             seqIo.Registration.LinageArg(b, file), b.Omitted(write, 7), extents ?? b.Omitted(write, 8),
             b.Omitted(write, 9), b.Omitted(write, 10))));
         seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg);
@@ -435,11 +435,10 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     public void EmitRewrite(BoundKeyedRewrite rw)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = rw.File;
-        string name = FileKeyExpr(file);
-        var key = FileDoors.Key(ctx, b, file);
+        var key = FileOperands.Key(ctx, b, file);
         if (rw.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
         debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
@@ -450,7 +449,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 w.Node(LoudStmt(b, $"relative REWRITE on '{file.CobolName}' without a resolvable RELATIVE KEY item"));
                 return;
             }
-            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, FileDoors.Amount(b, rrn))));
+            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
         }
         int id = ctx.Names.NextKeyedSeq();
         var st = b.NewLocal($"__kst{id}", Str);
@@ -459,7 +458,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // another connector's lock on the target blocks it (RETRY re-checks, else 51; the record is unrewritten).
         // Unconditional: the OPEN's own SHARING phrase (§2023:9.1.15) is invisible here, and the
         // runtime body (§2023:13.18.43.4 GR13a / §2023:14.9.35.4 GR20) governs every connector, opted in or not.
-        var (_, retryAmount) = seqIo.RenderRetry(rw.Retry);
+        var (retryKind, retryAmount) = seqIo.Retry(b, rw.Retry);
         var lenArg = LengthArg(b, file, rw.Record);   // an 85 format 3 record no shorter than its keys
         // §2023:14.9.35.4 GR6 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
@@ -468,7 +467,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var types = rewrite.Definition.ParameterTypes;
         var extents = seqIo.Released.SentExtents(rw.Record);
         w.Node(b.LocalDecl(st, b.Call(rewrite, null, key, rimg, lenArg,
-            FileDoors.EnumArg(b, rewrite, 3, FileDoors.Lock(rw.Lock)), FileDoors.EnumArg(b, rewrite, 4, FileDoors.RetryKindOf(rw.Retry)), FileDoors.Amount(b, retryAmount),
+            FileOperands.EnumArg(b, rewrite, 3, FileOperands.Lock(rw.Lock)), FileOperands.EnumArg(b, rewrite, 4, retryKind), retryAmount,
             extents ?? b.Constant(types[6], null), b.Constant(types[7], false), b.Constant(types[8], RecordFormat.BySelectWhen))));
         seqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg);
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
@@ -481,10 +480,10 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     public void EmitDelete(BoundKeyedDelete del)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = del.File;
-        var key = FileDoors.Key(ctx, b, file);
+        var key = FileOperands.Key(ctx, b, file);
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
         {
             // §2023:14.9.10.4 GR4 — relative random/dynamic deletes the record named by the RELATIVE KEY item.
@@ -494,7 +493,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 debug.LandAfterAction();
                 return;
             }
-            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, FileDoors.Amount(b, rrn))));
+            w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.SetRelativeKey, null, key, rrn)));
         }
         // §2023:14.9.10.4 GR3 — indexed random/dynamic deletes by the PRIME RECORD KEY's current content; DELETE carries
         // no record operand, so the key value is sliced from the record area image (GR8 — the area is unchanged).
@@ -509,10 +508,10 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // §2023:9.1.16/§2023:14.9.10.4 GR6-GR7 (P10 Step 8): EVERY DELETE routes through the governed entry — a record
         // locked by another connector shall not be deleted (RETRY re-checks, else 51). Unconditional: the runtime governs the removal for EVERY connector, opted in or not — which
         // is what stops a clause-less connector DELETING a record another one holds locked.
-        var (_, retryAmount) = seqIo.RenderRetry(del.Retry);
+        var (retryKind, retryAmount) = seqIo.Retry(b, del.Retry);
         var delete = RuntimeRefs.CobolFile.DeleteShared;
         var types = delete.Definition.ParameterTypes;
-        w.Node(b.LocalDecl(st, b.Call(delete, null, key, image, FileDoors.EnumArg(b, delete, 2, FileDoors.RetryKindOf(del.Retry)), FileDoors.Amount(b, retryAmount),
+        w.Node(b.LocalDecl(st, b.Call(delete, null, key, image, FileOperands.EnumArg(b, delete, 2, retryKind), retryAmount,
             areaExtents ?? b.Constant(types[4], null))));
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "DELETE", invalidKeyHandled: del.InvalidKey?.Invalid is not null);
@@ -523,9 +522,9 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     public void EmitDeleteFile(BoundKeyedDeleteFile df)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        var key = FileDoors.Key(ctx, b, df.File);
+        var key = FileOperands.Key(ctx, b, df.File);
         // §2023:14.9.10 Format 2 applies to EVERY organization (GR13/GR14/GR16): the sequential connector now
         // exposes its host path, so the runtime DeleteFile handles it uniformly with relative/indexed (DEVLOG
         // 612, Phase-4 track d). After a successful delete, the same name's next OPEN INPUT reports '35'
@@ -540,9 +539,9 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // a program that wrote OVERRIDE precisely to opt out.
         if (df.Retry is { } retry)
         {
-            var (_, retryAmount) = seqIo.RenderRetry(retry);
+            var (retryKind, retryAmount) = seqIo.Retry(b, retry);
             var delete = RuntimeRefs.CobolFile.DeleteFile_String_FileRetryKind_Int64_Boolean;
-            w.Node(b.LocalDecl(st, b.Call(delete, null, key, FileDoors.EnumArg(b, delete, 1, FileDoors.RetryKindOf(retry)), FileDoors.Amount(b, retryAmount), b.Constant(delete.Definition.ParameterTypes[3], df.Override))));
+            w.Node(b.LocalDecl(st, b.Call(delete, null, key, FileOperands.EnumArg(b, delete, 1, retryKind), retryAmount, b.Constant(delete.Definition.ParameterTypes[3], df.Override))));
         }
         else
             w.Node(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.DeleteFile_String_Boolean, null, key, b.Constant(RuntimeRefs.CobolFile.DeleteFile_String_Boolean.Definition.ParameterTypes[1], df.Override))));
@@ -559,7 +558,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // executed" (§2023:14.6.13.1.4 2)/3)): the hook's NotPhraseGate, as every other I-O verb's.
         using (debug.OweAfterAction())
             foreach (var statement in ConditionalPhrase.Pair(w, b, statements, IoStatusClass.Unsuccessful(b, b.Load(b.LocalAt(st))), df.OnException, df.NotOnException,
-                new NotPhraseNodes(IoStatusClass.Successful(b, b.Load(b.LocalAt(st))), ComplementsPhrase: false, FileDoors.Gate(b, hook))))
+                new NotPhraseNodes(IoStatusClass.Successful(b, b.Load(b.LocalAt(st))), ComplementsPhrase: false, hook.NotPhraseGate)))
                 w.Node(statement);
         debug.LandAfterAction();   // §1985:XV.3.2.4 GR2 c: a DELETE statement that references file-name-1, after its USE procedure and phrases
     }
@@ -569,10 +568,10 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     public void EmitStart(BoundKeyedStart sta)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = sta.File;
-        var key = FileDoors.Key(ctx, b, file);
+        var key = FileOperands.Key(ctx, b, file);
         int id = ctx.Names.NextKeyedSeq();
         var st = b.NewLocal($"__kst{id}", Str);
         if (sta.Mode != KeyedStartMode.Key)
@@ -580,8 +579,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         else if (file.Organization == FileOrganization.Relative)
         {
             // §2023:14.9.41.4 GR9/GR10 — numeric comparison against the RELATIVE KEY item's value (typed read).
-            string rrn = RuntimeApi.HostInt64(NumericRenderer.Align(num.FieldNum(sta.Operand!), 0));
-            w.Node(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.StartRelative, null, key, b.Constant(Str, Emit.CSharpOperators.Spell(sta.Op)), FileDoors.Amount(b, rrn))));
+            var rrn = NumericRenderer.HostInt64Node(num.FieldNum(sta.Operand!));
+            w.Node(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.StartRelative, null, key, b.Constant(Str, Emit.CSharpOperators.Spell(sta.Op)), rrn)));
         }
         else
         {
@@ -621,16 +620,16 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // former int cast of `Align(expr, 0)` truncated 2.5 to 2 and wrapped 4294967297 to 1 before the connector's
             // bound test ran, so both positioned with '00'. The lanes are the SET landing's (SetNodes): the exact
             // scaled Int128 with its scale, the SDIDI value, or the native double — the fraction and the magnitude both survive.
-            string len = sta.Length is { } le
-                ? StartLength(num.LandedAmount(num.Render(le, ReceiverContext.None)), natBytes)
-                : RuntimeApi.StartKeyLengthWidth(sta.NamedKey?.ByteWidth ?? sta.Operand!.Item.ByteWidth);
+            var len = sta.Length is { } le
+                ? StartLength(b, num.LandedAmount(num.Render(le, ReceiverContext.None)), natBytes)
+                : b.Call(RuntimeRefs.StartKeyLength.OfWidth, null, b.Constant(Int, sta.NamedKey?.ByteWidth ?? sta.Operand!.Item.ByteWidth));
             var areaImage = seqIo.Released.RecordAreaSendImage(file) ?? b.Constant(Str, "");   // THE ONE record-area channel, the WHOLE area
             var areaExtents = places.RecordArea(file) is { } extentArea
                 ? seqIo.Released.SentExtents(extentArea) : null;   // its extent table (D-FRA (v))
             var start = RuntimeRefs.CobolFile.StartIndexed;
             var types = start.Definition.ParameterTypes;
             w.Node(b.LocalDecl(st, b.Call(start, null, key, b.Constant(Int, ConnectorKeyIndex(file, sta.KeyIndex)), b.Constant(Str, Emit.CSharpOperators.Spell(sta.Op)), areaImage,
-                FileDoors.Expr(b, len, types[4]), areaExtents ?? b.Constant(types[5], null))));
+                len, areaExtents ?? b.Constant(types[5], null))));
         }
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "START", invalidKeyHandled: sta.InvalidKey?.Invalid is not null);
@@ -638,31 +637,31 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         debug.LandAfterAction();   // §1985:XV.3.2.4 GR2 c: "after the execution of any DELETE or START statement" — the USE procedure and the INVALID KEY phrases are part of it
     }
 
-    /// <summary>The <c>StartKeyLength</c> expression for a WITH LENGTH count already funnelled to its exact lane
-    /// (<c>LandedAmount</c>): the native double, the SDIDI value, or the scaled <c>Int128</c> with its scale.</summary>
-    private static string StartLength(NumX x, int unitWidth) =>
-        x.Real ? RuntimeApi.StartKeyLengthReal(x.Expr, unitWidth)
-        : x.Dec ? RuntimeApi.StartKeyLengthDec(x.Expr, unitWidth)
-        : RuntimeApi.StartKeyLengthScaled(x.Expr, $"{x.Scale}", unitWidth);
+    /// <summary>The <c>StartKeyLength</c> for a WITH LENGTH count already funnelled to its exact lane (<c>LandedAmount</c>): the native double
+    /// (<c>StartKeyLength.OfReal</c>), the SDIDI value (<c>OfDec</c>), or the scaled <c>Int128</c> with its scale (<c>OfScaled</c>), each with the width of one character position
+    /// <paramref name="unitWidth"/> in bytes.</summary>
+    private static EmitExpr StartLength(EmitBuilder b, NumX x, int unitWidth)
+    {
+        var k = new NumNodes(b);
+        return x.Real ? b.Call(RuntimeRefs.StartKeyLength.OfReal, null, k.AsDouble(x.Node), k.I(unitWidth))
+            : x.Dec ? b.Call(RuntimeRefs.StartKeyLength.OfDec, null, x.Node, k.I(unitWidth))
+            : b.Call(RuntimeRefs.StartKeyLength.OfScaled, null, k.W(x.Node), k.I(x.Scale), k.I(unitWidth));
+    }
 
     // ── Shared keyed emission helpers ──────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The C# <c>long</c> expression reading the file's RELATIVE KEY item (the RRN travels through the
-    /// typed field — §2023:12.4.5.13; the item is OUTSIDE the record, SR3), or null when the file has none.</summary>
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
 
-    private string? Rrn(FileModel file)
-    {
-        if (places.RelativeKeyOf(file) is not { } place) return null;
-        return RuntimeApi.HostInt64(NumericRenderer.Align(num.FieldNum(place), 0));
-    }
+    /// <summary>The <c>long</c> the file's RELATIVE KEY item holds, through the saturating integer landing (the RRN travels through the typed field — §2023:12.4.5.13; the
+    /// item is OUTSIDE the record, SR3), or null when the file has none.</summary>
+    private EmitExpr? Rrn(FileModel file) => places.RelativeKeyOf(file) is { } place ? NumericRenderer.HostInt64Node(num.FieldNum(place)) : null;
 
     /// <summary>The record-length argument of a keyed WRITE or REWRITE of <paramref name="record"/>: the DEPENDING item's count for a RECORD VARYING … DEPENDING file
-    /// (§2023:13.18.43.4 GR13a, <see cref="SequentialIoEmitter.VaryingLengthArg"/>), the 1985 format 3 floor (<see cref="SequentialIoEmitter.FloorLength"/>), else -1, the
+    /// (§2023:13.18.43.4 GR13a, <see cref="SequentialIoEmitter.VaryingLength"/>), the 1985 format 3 floor (<see cref="SequentialIoEmitter.FloorLength"/>), else -1, the
     /// image's own length.</summary>
     private EmitExpr LengthArg(EmitBuilder b, FileModel file, Place record) =>
-        seqIo.VaryingLengthArg(file) is { } varying ? FileDoors.Number(b, varying)
-        : SequentialIoEmitter.FloorLength(ctx.Tree!, file, record) ?? b.Constant(Int, -1);
+        seqIo.VaryingLength(b, file)
+        ?? SequentialIoEmitter.FloorLength(ctx.Tree!, file, record) ?? b.Constant(Int, -1);
 }

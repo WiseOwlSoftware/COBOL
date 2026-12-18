@@ -638,7 +638,7 @@ GR3 a) — "if the selection subject is a numeric data item or a boolean data it
 **⛔ AND THE STORE IS NOT A RECIPE OF THE SET EMITTER'S AT ALL**. GR6 does not describe a
 store; it says the literal "*is placed in the conditional variable according to the rules for the VALUE clause*",
 which names a recipe that already exists. `SetEmitter.EmitSet` therefore calls
-`DataEmitter.ValueImageOf` → `ValueInitializer.InitializerFrom` — the SAME method that renders the conditional
+`DataEmitter.ValueOf` → `ValueInitializer.InitializerFrom` — the SAME method that renders the conditional
 variable's OWN VALUE clause and the report section's format-4 operand — and spells no part of the composition
 itself. It carries no private three-arm switch: every arm that recipe has and such a switch lacks would be a
 silent wrong answer: a NUMERIC-EDITED variable stored the raw literal text where §2023:13.18.63.3 SR6 composes the

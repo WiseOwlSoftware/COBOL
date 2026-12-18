@@ -24,13 +24,12 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     public void EmitWrite(BoundWrite wr)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (wr.Unsupported is { } u) { w.Node(LoudStmt(b, u)); debug.LandBeforeIo(); return; }
         if (wr.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
         debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
-        string nameText = FileKeyExpr(wr.File);
-        var name = FileDoors.Key(ctx, b, wr.File);
+        var name = FileOperands.Key(ctx, b, wr.File);
         var image = io.Released.SentRecordImage(wr.File, wr.Record);   // THE ONE record-area channel (D-WRT1)
         // ⛔ ONE CALL FOR EVERY WRITE SHAPE. §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): the governed
         // WRITE — single locking releases the connector's prior lock, WITH LOCK locks the record written — and
@@ -42,8 +41,8 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // together — would silently drop both phrases. UNCONDITIONAL: the decision is made where the OPEN's own
         // SHARING phrase is visible (§2023:9.1.15), and the runtime body governs every connector.
         // Status lands on the connector either way.
-        var (_, retryAmount) = io.RenderRetry(wr.Retry);
-        string lenArg = io.VaryingLengthArg(wr.File) ?? "-1";
+        var (retryKind, retryAmount) = io.Retry(b, wr.Retry);
+        EmitExpr Length() => io.VaryingLength(b, wr.File) ?? b.Constant(Int, -1);
         // §2023:14.9.51.4 GR4 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
         var released = io.Released.BeginReleasedRecord(wr.File, wr.Record, ref image);
@@ -56,12 +55,12 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         var types = write.Definition.ParameterTypes;
         var extents = io.Released.SentExtents(wr.Record);
         int entry = io.Registration.NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase) ?? RecordFormat.BySelectWhen;
-        w.Node(b.Do(b.Call(write, null, name, image, FileDoors.Number(b, lenArg),
-            FileDoors.EnumArg(b, write, 3, FileDoors.Lock(wr.Lock)), FileDoors.EnumArg(b, write, 4, FileDoors.RetryKindOf(wr.Retry)), FileDoors.Amount(b, retryAmount),
-            io.Registration.LinageArg(b, wr.File), FileDoors.Expr(b, AdvanceArg(wr), types[7]),
+        w.Node(b.Do(b.Call(write, null, name, image, Length(),
+            FileOperands.EnumArg(b, write, 3, FileOperands.Lock(wr.Lock)), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
+            io.Registration.LinageArg(b, wr.File), AdvanceArg(b, wr),
             extents ?? b.Constant(types[8], null),
             b.Constant(types[9], FileModel.IsNationalRecord(wr.Record.Item)), b.Constant(types[10], entry))));
-        io.Released.EndReleasedRecord(wr.File, wr.Record, released, FileDoors.Number(b, lenArg));
+        io.Released.EndReleasedRecord(wr.File, wr.Record, released, Length());
         // The §2023:9.1.14 status SNAPSHOT for a --permissive INVALID KEY phrase. Taken HERE, before
         // the FILE STATUS store and the USE hook, for the same reason the end-of-page flag is read in the `if`
         // header below: a declarative or a phrase body may operate on this same connector and move its status.
@@ -105,7 +104,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             var success = IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!)));
             var atEnd = b.Block(wr.AtEop is { } at ? StatementDoor.Capture(w, b, () => statements.EmitStatementList(at)) : []);
             var notEnd = wr.NotAtEop is { } not
-                ? b.Block(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!))), b.Block(ConditionalPhrase.Not(w, b, statements, not, new NotPhraseNodes(null, false, FileDoors.Gate(b, hook))))))
+                ? b.Block(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!))), b.Block(ConditionalPhrase.Not(w, b, statements, not, new NotPhraseNodes(null, false, hook.NotPhraseGate)))))
                 : null;
             w.Node(b.If(b.Logical(LogicalOp.AndAlso, success, b.Call(RuntimeRefs.CobolFile.EndOfPage, null, name)), atEnd, notEnd));
         }
@@ -121,13 +120,11 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// PLACEMENT the binder already decided. ⛔ There was a third arm for COBOL-2023's combined form carrying a
     /// SECOND amount; §2023:14.9.51.2 prints one operand and GR25 a) defines one advance, so the combination is a
     /// placement (present, then advance) and renders through the Before arm.</summary>
-    private string AdvanceArg(BoundWrite wr)
-    {
-        if (wr.Advancing is { } adv)
-            return $"new WriteAdvance(WriteAdvanceKind.{(adv.Before ? "Before" : "After")}, "
-                + $"{(adv.Page ? "-1" : LinesExpr(adv.Lines!))})";
-        return $"{RuntimeApi.Access.WriteAdvanceNone}";
-    }
+    private EmitExpr AdvanceArg(EmitBuilder b, BoundWrite wr) =>
+        wr.Advancing is { } adv
+            ? b.New(RuntimeRefs.WriteAdvance.New, b.Constant(RuntimeRefs.Types.WriteAdvanceKind, (int)(adv.Before ? WriteAdvanceKind.Before : WriteAdvanceKind.After)),
+                adv.Page ? b.Constant(Int, -1) : LinesExpr(b, adv.Lines!))
+            : b.Call(RuntimeRefs.WriteAdvance.get_None, null);
 
     /// <summary>The record-length argument of a sequential-organization REWRITE — §2023:13.18.43.4 GR13's number of
     /// bytes in the record, which §2023:14.9.35.4 GR16 (record sequential: '44' unless it EQUALS the replaced record's)
@@ -146,15 +143,15 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// lets the file process only its one record size, so §1985:VII.4.5.4 GR10's equality holds for a shorter description and the
     /// length is the runtime's −1, the file's fixed record width, which pads the image as WRITE does; from 2002 a record is its
     /// description's size (§2002:13.16.41.3 GR3) and the length is that size.</para></summary>
-    private string RewriteLengthArg(BoundRewrite rw, string? dependingArg) =>
-        dependingArg ?? (rw.File.RecordSizeVaries || !DialectBehaviors.IsActive(DialectBehavior.FixedFileRewriteCountsFileRecordSize, ctx.Data.DialectLevel) ? "-1"
-            : (RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
-                : RecordLayout.PhysicalWidth(rw.Record.Item)).ToString());
+    private EmitExpr RewriteLengthArg(EmitBuilder b, BoundRewrite rw) =>
+        io.VaryingLength(b, rw.File) ?? b.Constant(Int, rw.File.RecordSizeVaries || !DialectBehaviors.IsActive(DialectBehavior.FixedFileRewriteCountsFileRecordSize, ctx.Data.DialectLevel) ? -1
+            : RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
+            : RecordLayout.PhysicalWidth(rw.Record.Item));
 
     public void EmitRewrite(BoundRewrite rw)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (rw.Unsupported is { } u) { w.Node(LoudStmt(b, u)); debug.LandBeforeIo(); return; }
         if (rw.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
@@ -164,24 +161,24 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // runtime entry — the pre-operation conflict check on the last-read record (51 leaves the record unrewritten)
         // and the GR12 lock discipline. Unconditional, and the runtime body governs every
         // connector, opted in or not. The status lands on the connector either way.
-        var (_, retryAmount) = io.RenderRetry(rw.Retry);
-        string rwLenArg = RewriteLengthArg(rw, io.VaryingLengthArg(rw.File));
+        var (retryKind, retryAmount) = io.Retry(b, rw.Retry);
+        EmitExpr Length() => RewriteLengthArg(b, rw);
         // §2023:14.9.35.4 GR6 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
         var released = io.Released.BeginReleasedRecord(rw.File, rw.Record, ref image);
         // §2023:14.9.35.4 GR17c's space fill keys on record-name-1's category, carried by the statement.
         // A file with no record description entry translates the record by the entry of this REWRITE's FROM operand (§2002:13.16.22.3 GR2 c2).
         foreach (var statement in io.Registration.NameOperandEntry(b, rw.File, rw.FormatEntry, writes: true)) w.Node(statement);
-        var name = FileDoors.Key(ctx, b, rw.File);
+        var name = FileOperands.Key(ctx, b, rw.File);
         var rewrite = RuntimeRefs.CobolFile.RewriteShared;
         var types = rewrite.Definition.ParameterTypes;
         var extents = io.Released.SentExtents(rw.Record);
         int entry = io.Registration.NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase) ?? RecordFormat.BySelectWhen;
-        w.Node(b.Do(b.Call(rewrite, null, name, image, FileDoors.Number(b, rwLenArg),
-            FileDoors.EnumArg(b, rewrite, 3, FileDoors.Lock(rw.Lock)), FileDoors.EnumArg(b, rewrite, 4, FileDoors.RetryKindOf(rw.Retry)), FileDoors.Amount(b, retryAmount),
+        w.Node(b.Do(b.Call(rewrite, null, name, image, Length(),
+            FileOperands.EnumArg(b, rewrite, 3, FileOperands.Lock(rw.Lock)), FileOperands.EnumArg(b, rewrite, 4, retryKind), retryAmount,
             extents ?? b.Constant(types[6], null),
             b.Constant(types[7], FileModel.IsNationalRecord(rw.Record.Item)), b.Constant(types[8], entry))));
-        io.Released.EndReleasedRecord(rw.File, rw.Record, released, FileDoors.Number(b, rwLenArg));
+        io.Released.EndReleasedRecord(rw.File, rw.Record, released, Length());
         // The §2023:9.1.14 status snapshot for a --permissive INVALID KEY phrase, taken before the status store and
         // the USE hook — the WRITE arm above carries the full reasoning.
         Local? rst = null;
@@ -195,16 +192,18 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         if (rst is not null) foreach (var statement in io.InvalidPhrase(b, rst, rw.InvalidKey, hook)) w.Node(statement);
     }
 
-    /// <summary>The C# <c>int</c> expression for an ADVANCING line count (a literal or a numeric data-name), narrowed
-    /// only through the saturating <c>RuntimeApi.HostInt32</c> / <c>HostInt32Literal</c>: a cast wrapped
+    /// <summary>The <c>int</c> of an ADVANCING line count (a literal or a numeric data-name), narrowed only through the saturating <c>CobolNum.Position32</c>, at compile time for
+    /// a literal and at run time for an identifier (<see cref="NumericRenderer.HostInt32Node"/>): a cast wrapped
     /// a 10-digit count, and a literal past <c>int</c> was CS0221. A count past the carrier advances
     /// 2,147,483,647 lines — docs/CONFORMANCE.md §3 "Integer operands and host carriers".</summary>
-    private string LinesExpr(BoundOperand lines) => lines switch
+    private EmitExpr LinesExpr(EmitBuilder b, BoundOperand lines) => lines switch
     {
-        BoundNumericLiteral n => RuntimeApi.HostInt32Literal(n.Text),
-        BoundOperandError e => LoudValue("int", e.Feature),
+        BoundNumericLiteral n => b.Constant(Int, CobolNum.Position32(CobolNum.IntegerLiteralValue(n.Text))),
+        BoundOperandError e => new NumNodes(b).Loud(Int, e.Feature),
         // An integer identifier (§2023:14.9.51.3 SR14 — identifier-2 an integer data item) reads by VALUE through the ONE integer
         // landing (a raw read mis-counts a P-scaled item).
-        _ => RuntimeApi.HostInt32(NumericRenderer.Align(num.AsNum(lines, ReceiverContext.None), 0)),
+        _ => NumericRenderer.HostInt32Node(num.AsNum(lines, ReceiverContext.None)),
     };
+
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
 }

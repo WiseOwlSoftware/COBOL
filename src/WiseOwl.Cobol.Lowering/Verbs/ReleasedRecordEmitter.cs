@@ -67,7 +67,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     internal Local? BeginReleasedRecord(FileModel file, Place record, ref EmitExpr image)
     {
         if (!ReleasedRecordNeedsAlsoAvailable(file, record)) return null;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         var local = b.NewLocal($"__rel{ctx.Names.NextKeyedSeq()}", new PrimitiveType(Primitive.String));
         ctx.Writer.Node(b.LocalDecl(local, image));
         image = b.Load(b.LocalAt(local));
@@ -81,8 +81,8 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     {
         if (released is null) return;
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
-        var success = IoStatusClass.Successful(b, b.Call(RuntimeRefs.CobolFile.Status, null, FileDoors.Key(ctx, b, file)));
+        var b = ctx.RequiredTree("an input-output statement").Builder;
+        var success = IoStatusClass.Successful(b, b.Call(RuntimeRefs.CobolFile.Status, null, FileOperands.Key(ctx, b, file)));
         w.Node(b.If(success, b.Block(StatementDoor.Capture(w, b, () =>
             EmitReleasedRecordAlsoAvailable(file, record, ReleasedRecord(b, released, length), SentExtents(record))))));
     }
@@ -100,7 +100,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// <paramref name="extents"/> its extent table or null — never re-read from the record area after the statement.</summary>
     internal void EmitReleasedRecordAlsoAvailable(FileModel file, Place released, EmitExpr releasedRecord, EmitExpr? extents)
     {
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         if (io.AreaCharacterViewFor(file, released.Item) is { } chars) ctx.Writer.Node(io.ImageInto(b, chars, releasedRecord, storesIntoOwnItem: false));
         foreach (var record in file.OutOfLineRecordsOfArea(released.Item))
             if (places.Of(record) is { } place)
