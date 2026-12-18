@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ⛔ THE MEMBER REFERENCES OF THE ORACLE POPULATION'S ASSEMBLIES, HELD AGAINST THE GENERATED CATALOGUE (kb/Work PB6850, drift
 /// test D3). A compiled COBOL program names the runtime and the base library through MemberRefs; the CIL back ends import
 /// every such reference from <c>RuntimeMembers</c> (the runtime's <c>[GeneratedCodeCallable]</c> members and
-/// <c>Catalog/base-library.members.txt</c>), so a member a generated assembly calls that the catalogue lacks is a lowering
+/// <c>Lowering/Tree/base-library.members.txt</c>), so a member a generated assembly calls that the catalogue lacks is a lowering
 /// that could not be written. <see cref="Missing"/> compiles the cases (each compile observed through
 /// <see cref="ArchOracle.AssemblySink"/>), reads each assembly's MemberRefs with <see cref="CanonicalSignatures"/> and answers
 /// the ones the catalogue does not hold, keyed in the form the catalogue's manifest accepts, so a missing member is a paste.
@@ -66,7 +66,7 @@ internal static class MemberReferenceCensus
         }
         if (missing.Count == 0) return 0;
         stdout.WriteLine("error: a runtime member: mark it [GeneratedCodeCallable] in the runtime. A base-library member: add the line to "
-            + "src/WiseOwl.Cobol.Backend.Cil/Catalog/base-library.members.txt (the base-library manifest)");
+            + "src/WiseOwl.Cobol.Lowering/Tree/base-library.members.txt (the base-library manifest)");
         foreach ((string key, string first) in missing) stdout.WriteLine($"missing: {key}    (first in {first})");
         return 5;
     }
