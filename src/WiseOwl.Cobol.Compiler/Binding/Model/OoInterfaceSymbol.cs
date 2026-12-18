@@ -112,6 +112,13 @@ public sealed class OoInterfaceSymbol
     /// <c>ObjectClassNames.AllPrototypes</c>.</summary>
     internal IReadOnlyCollection<OoMethodSymbol> PresentedInherited { get; private set; } = [];
 
+    /// <summary>The interface whose method <paramref name="m"/> (one of <c>ObjectClassNames.AllPrototypes</c> of this interface) is, reached through a reference to this
+    /// interface: the nearest of its INHERITS closure (<see cref="InheritedClosure"/>) that declares <paramref name="m"/> as its own prototype or presents it
+    /// (<see cref="PresentedInherited"/>, §2023:11.6.3 SR5: the inheriting interface has ONE method of that name).</summary>
+    public OoInterfaceSymbol Presenting(OoMethodSymbol m) =>
+        InheritedClosure(includeSelf: true).FirstOrDefault(i => i._protoList.Contains(m) || i.PresentedInherited.Contains(m))
+        ?? throw new InvalidOperationException($"the method '{m.Name}' is no method of the interface '{Name}'");
+
     /// <summary>Set <see cref="PresentedInherited"/> (the name tier's chosen set, in the order first chosen).</summary>
     internal void Present(IReadOnlyCollection<OoMethodSymbol> chosen) => PresentedInherited = chosen;
 }

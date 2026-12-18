@@ -73,6 +73,14 @@ public sealed record BoundInvoke(
     public BoundStatement WithCheckingProfile(WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile profile)
         => this with { CheckingProfile = profile };
 
+    /// <summary>The class the method was resolved in (§2023:9.3.6): the receiver's class for an INVOKE through a typed object reference or a class-name, null when the method
+    /// was found otherwise (SELF, SUPER, an interface's prototype, a property's accessor). Its emitted derivation names the type that declares the method's C# member
+    /// (<c>OoClassSymbol.DefinitionSite</c>): a class that carries its superclass as a copy declares the copy's methods in a type of its own.</summary>
+    public OoClassSymbol? ReceiverClass { get; init; }
+
+    /// <summary>The interface the method was resolved in (§2023:14.9.23.3 SR4e): the receiver's interface for an INVOKE through a reference described with an interface-name, null
+    /// otherwise. The interface that declares the method's C# member is the one that presents it (<c>OoInterfaceSymbol.Presenting</c>).</summary>
+    public OoInterfaceSymbol? ReceiverInterface { get; init; }
 }
 
 /// <summary>One bound INVOKE argument (deep-dive D6; §2023:14.9.23.4 GR6): the FORMAL it corresponds to
@@ -118,7 +126,7 @@ public sealed record BoundInvokeArg(
     /// appears in a format"). Its OWN channel, not a spelling of <see cref="StringLiteral"/>: its
     /// value has no length of its own — §2023:14.2.3 GR9's MOVE into the formal's allocated record sizes it
     /// (§2023:8.3.3.6.4 GR2) and the formal's category picks HIGH-/LOW-VALUE's sequence — so the emitter renders it
-    /// through the ONE argument fill the CALL and function lanes use (<c>CallEmitter.FigurativeArgumentImage</c>).
+    /// through the ONE argument fill the CALL and function lanes use (<c>CallArgumentNodes.FigurativeArgument</c>).
     /// BY CONTENT by construction: a literal never meets SR9 (§2023:14.9.23.4 GR6a.2).</summary>
     public BoundOperand? ContentFill { get; init; }
 

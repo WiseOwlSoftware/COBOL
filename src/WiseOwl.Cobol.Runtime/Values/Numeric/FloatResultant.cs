@@ -128,14 +128,17 @@ public static class FloatResultant
         TryFromReal(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 
     /// <summary>The raising landing of an exact scaled value.</summary>
+    [GeneratedCodeCallable]
     public static double FromScaledOrRaise(Int128 unscaled, int scale, CobolRounding mode, bool single) =>
         TryFromScaled(unscaled, scale, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 
     /// <summary>The raising landing of an exact UNSIGNED-wide scaled value.</summary>
+    [GeneratedCodeCallable]
     public static double FromUnsignedScaledOrRaise(UInt128 unscaled, int scale, CobolRounding mode, bool single) =>
         TryFromUnsignedScaled(unscaled, scale, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 
     /// <summary>The raising landing of an SDIDI.</summary>
+    [GeneratedCodeCallable]
     public static double FromDecOrRaise(CobolDec v, CobolRounding mode, bool single) =>
         TryFromDec(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 

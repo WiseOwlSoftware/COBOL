@@ -128,12 +128,12 @@ public static class Admission
 
         public void Child(string name, object? node)
         {
-            // A node that names a class or interface of the compilation names the type the OO emitter writes as text: no TypeDecl declares it for a back end that prints the tree
-            // (EmitModule.OoTypes), so the program waits on the family that declares classes, whatever family the node naming it is of.
-            if (node is ModuleType type && ooTypes.Contains(type.QualifiedName) && statuses.Of(EmitFamily.ObjectOrientedUnits) < _floor
-                && _seen.Add((EmitFamily.ObjectOrientedUnits, type.QualifiedName, null)))
-                Reasons.Add(new AdmissionReason(EmitFamily.ObjectOrientedUnits, _stack.Count > 0 ? _stack.Peek().Span : null, null,
-                    $"{TitleOf(EmitFamily.ObjectOrientedUnits)} is {statuses.Of(EmitFamily.ObjectOrientedUnits).ToString().ToLowerInvariant()}: the class {type.QualifiedName} is declared as text, which no back end prints"));
+            // A node that names a class or interface the module does not declare (EmitModule.OoTypes: one imported from the external repository, which another assembly declares,
+            // or an expansion written apart) names a type the tree states nothing more of: the IL printer references no type of another assembly until plan r2 P3 names it by
+            // its assembly, so the program waits on the repository, whatever family the node naming it is of.
+            if (node is ModuleType type && ooTypes.Contains(type.QualifiedName) && _seen.Add((EmitFamily.Repository, type.QualifiedName, null)))
+                Reasons.Add(new AdmissionReason(EmitFamily.Repository, _stack.Count > 0 ? _stack.Peek().Span : null, null,
+                    $"{TitleOf(EmitFamily.Repository)} names the class {type.QualifiedName}, which another assembly declares and the IL printer does not reference yet"));
             if (node is not null && !Done) EmitShape.Describe(node, this);
         }
 

@@ -268,8 +268,5 @@ public sealed class ConformanceClausesEditionTests
             }
         }
         Assert.True(found >= 4, $"the scan found {found} compiler-side calls; the pattern no longer matches the code");
-        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs"));
-        Assert.Contains("ConformanceChapter.Of(", emitter, StringComparison.Ordinal);
-        Assert.Contains(".Field}", emitter, StringComparison.Ordinal);
     }
 }
