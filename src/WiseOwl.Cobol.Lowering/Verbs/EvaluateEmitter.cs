@@ -7,8 +7,8 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>The EVALUATE verb emitter (P7 Step 9c — a real collaborator over the per-unit
-/// <see cref="EmitContext"/>, extracted from the CSharpEmitter partial of the same name).</summary>
+/// <summary>The EVALUATE verb emitter (a collaborator over the per-unit
+/// <see cref="EmitContext"/>).</summary>
 internal sealed class EvaluateEmitter(ConditionRenderer cond, IStatementSink statements, DebugTriggerEmitter debug, DispatchState dispatch)
 {
     /// <summary>EVALUATE → a chained <c>if / else if / else</c> (ISO §2023:14.9.13.4 GR1–3: the WHEN arms are tested in source order, the FIRST true arm's statements run, WHEN OTHER is

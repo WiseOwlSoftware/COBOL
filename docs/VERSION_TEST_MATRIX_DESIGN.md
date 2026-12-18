@@ -159,7 +159,7 @@ they cover ~70% of real dialect collisions and exercise all five gating patterns
   (dual-backend discipline, G4: ALL semantics live in the binder/bound tree behind `CodeGenBackend`; emitters only
   render): an edition-variant behavior is resolved at bind time and carried in the bound tree in edition-resolved
   form, so the Roslyn emitter AND the future Cecil/CIL backend satisfy INV-3 for free. Do NOT pass `dialectLevel`
-  into `CSharpEmitter`/`OperandText`/`ConditionRenderer` for semantic decisions (the §3 INV-3 hook; not needed until
+  into the lowering's emitters and renderers (`ConditionRenderer`, `OperandCharacters`) for semantic decisions (the §3 INV-3 hook; not needed until
   a real behavior-variant appears, but the seam belongs bind-side).
 - **`WiseOwlCobolCompiler.CompileAndRun` and `NistDifferentialTests` hard-code `DialectLevel: 85`** — add a target-edition
   parameter (the differential `ICompilerUnderTest` gains a dialect). `WiseOwlCobolTestBase` already exposes a

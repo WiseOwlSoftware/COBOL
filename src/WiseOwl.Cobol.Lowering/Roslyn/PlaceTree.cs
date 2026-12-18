@@ -14,10 +14,8 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// ⛔ THE ELEMENTARY ACCESS OF A PLACE, AS NODES (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4): the read, the write and the path of an
 /// elementary place, built as <see cref="EmitBuilder"/> nodes typed from the path's own facts (<see cref="AccessSegment.Type"/>, <see cref="StorageTypes"/>), never from text. The
 /// caller opens its family scope (<c>using (b.Family(EmitFamily.Move))</c>); every node made here carries it.
-/// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (no program class's code names it), a
-/// REDEFINES view whose window is coded (a bit, national, pointer-slot, dynamic-slot or variable-length-group window), a store through a view of a pointer-located class
-/// that records its receipt, a decorator other than a reference-modified slice over an item read as characters and a group's image or bit or national positions (<see cref="GroupImagePlace"/>, <see cref="BitImagePlace"/>, <see cref="NatImagePlace"/>, stored back only when the group is no occurs-depending one), an elementary item's byte view (<see cref="NumericImagePlace"/>, <see cref="NationalBytesPlace"/>) (but an occurs-depending group's sending image or value, <see cref="SendingGroupImage"/> and <see cref="SendingGroupValue"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement) throw
-/// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
+/// <para><b>What it refuses, loudly.</b> A form it states no tree for throws <see cref="UnbuiltPlaceException"/> naming what is missing (each <c>Unbuilt</c> call
+/// names one); a caller that converts only where its places build asks <see cref="TryRead"/> or <see cref="TryWrite"/>, and a place it cannot build never prints as another.</para>
 /// </summary>
 internal sealed partial class PlaceTree
 {
@@ -970,7 +968,7 @@ internal sealed partial class PlaceTree
         // C# promotes it (an int loop counter's term stays an int until it meets a long)
         PositionOffset o => o.Terms.Aggregate(PositionOf(o.Origin), (at, t) => Arithmetic(BinaryOp.Add, at,
             Arithmetic(BinaryOp.Multiply, Arithmetic(BinaryOp.Subtract, TermIndex(t), LongConstant(1)), LongConstant(t.Stride)))),
-        // A pointer's displacement states no type of its own yet: the pointer family adds it (kb/Work PB6878).
+        // a pointer's displacement is its long offset into the cell storage it addresses (CobolPtr.OffsetOf)
         PositionPointerOffset ptr => _b.Call(RuntimeRefs.CobolPtr.OffsetOf, null, Pointer(ptr.PointerField)),
         // the component ordinal base is the runtime's int: it stays an int where it meets an int (Arithmetic), as C# promotes it
         PositionPointerDynBase ptr => _b.Call(RuntimeRefs.CobolPtr.DynBaseOf, null, Pointer(ptr.PointerField)),

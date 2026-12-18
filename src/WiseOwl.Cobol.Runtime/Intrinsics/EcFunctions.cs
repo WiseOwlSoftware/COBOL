@@ -52,7 +52,7 @@ public static class EcFunctions
     /// originated from RAISE / EXIT RAISING / GOBACK RAISING (r1b — there is no file connector); else the
     /// two-character I-O status followed by the file-name as specified in the SELECT clause (r1c). The stored
     /// connector key carries the per-program qualification prefix (<c>PROG::NAME</c> / <c>::EXT::NAME</c> — an
-    /// emit-side namespace, CSharpEmitter.Call.cs); the SELECT-spelled name is the part after the last
+    /// emit-side namespace, <c>FileRegistryKey</c>); the SELECT-spelled name is the part after the last
     /// <c>::</c>, stripped here so the one stored key serves both dispatch and display.</summary>
     [GeneratedCodeCallable]
     public static string File()
