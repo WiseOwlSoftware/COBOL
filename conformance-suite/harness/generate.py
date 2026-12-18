@@ -1716,7 +1716,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     problems += bad_diagnostics + bad_options
     measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
     problems += bad_measured
-    register: set[str] | None = None  # §7's row keys, read on first use: only the completeness report asks (kb/Work PB4453)
+    register: set[str] | None = None  # the register's row keys (§7 and §10), read on first use: only the completeness report asks (kb/Work PB4453)
 
     def determined(row: dict[str, Any]) -> bool:
         nonlocal register
