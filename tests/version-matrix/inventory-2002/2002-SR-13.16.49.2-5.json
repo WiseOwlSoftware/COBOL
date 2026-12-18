@@ -3,6 +3,6 @@
  "rule-digest": "e3562f892add",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#Screen",
- "test-ref": "conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_sr5_first_elementary_item",
+ "test-ref": "conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_sr5_first_elementary_item; conformance:cases/13.16.49@2002-SELECT-WHEN-clause/2002-SR-13_16_49_2-5",
  "notes": "kb/Work PB5578: the FORMAT and SELECT WHEN clauses (Annex A.4.8) are provided (docs/conformance/5/A.4.8.md). §2002:13.16.49.2 SR5."
 }

@@ -3,6 +3,6 @@
  "rule-digest": "4579f2732172",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportNextGroupClause",
- "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb5079-next-group-without-line-legal",
+ "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb5079-next-group-without-line-legal; conformance:cases/13.16.35@2002-NEXT-GROUP-clause/2002-FMT-13_16_35_1",
  "notes": "Own verdict from the read lineage-reads-2002/u-52.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer FMT-13.18.37.2, witnessed at 2002 by the cases test-ref names. The read: General format identical (both braces). Report section only. Pointer witnesses hold at 2002. Cited: §2002:13.16.35. retired-witness: conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)"
 }
