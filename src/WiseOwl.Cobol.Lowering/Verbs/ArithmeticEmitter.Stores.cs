@@ -107,7 +107,7 @@ internal sealed partial class ArithmeticEmitter
     private void FixedStore(Place target, NumX value, CobolRounding mode)
     {
         var item = target.Item;
-        var profile = NumericDoors.Profile(ctx, item);
+        var profile = ctx.RequiredTree("an arithmetic store").Places.Profile(item);
         // A float (Real) arithmetic result lands into this FIXED receiver via the runtime's ToScaled at the receiver
         // scale with the receiver's ROUNDED mode (D16), then flows through the ordinary store funnel (rescale
         // identity ⇒ no double-rounding; capacity + SIZE ERROR still apply). A STANDARD-DECIMAL intermediate stores

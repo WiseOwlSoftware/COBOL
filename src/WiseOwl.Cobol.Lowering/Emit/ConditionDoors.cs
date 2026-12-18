@@ -56,9 +56,6 @@ internal static class ConditionDoors
     /// <summary>The place's read in the type its item's carrier has (a float's own <c>float</c> or <c>double</c>, a numeric image's string).</summary>
     public static EmitExpr CarrierRead(Place p) => NumericDoors.PlaceRead(p);
 
-    /// <summary>The numeric profile of <paramref name="item"/> (the tree's reference where the unit has one).</summary>
-    public static EmitExpr Profile(EmitContext ctx, DataItem item) => NumericDoors.Profile(ctx, item);
-
     /// <summary>A formal's omitted-argument test (<see cref="CallEmitter.OmittedTest"/>), a <c>bool</c>.</summary>
     public static EmitExpr Omitted(OmittedProbe probe) => BoolText(CallEmitter.OmittedTest(probe));
 

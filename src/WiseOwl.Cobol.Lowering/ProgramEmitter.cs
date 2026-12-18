@@ -202,7 +202,8 @@ internal sealed class ProgramEmitter
             // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
             // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
             Unit("host entries", [], null, new HostEntryEmitter(comp.SignEncoding, _atoms,
-                (data, entryClass) => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None, unitType: entryClass)),
+                (data, entryClass, profiled) => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None,
+                    TreeEmission.OfHostEntry(entryClass, profiled))),
                 comp.Edition).Emit(comp.EntryUnits,
                 units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
             Unit("module trailer", [], null,

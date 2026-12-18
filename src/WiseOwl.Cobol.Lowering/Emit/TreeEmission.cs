@@ -56,16 +56,30 @@ internal sealed class TreeEmission
         Places = new PlaceTree(Builder, selfType, isStaticMember, profileOwners, referenceBridges, cellBridges, cellProperties, containerClasses, pointerFields);
     }
 
+    /// <summary>The tree of a host-entry class (<c>HostEntryEmitter</c>), whose code is the fresh cells of the records the host builds an area of: every member of the class is
+    /// static, and the numeric profiles its seeds name are the class's own fields (<paramref name="declaredProfiles"/>, the items whose <c>_P_</c> fields the host entry declares);
+    /// a seed that names any other profile is refused (<see cref="PlaceTree.UnbuiltPlaceException"/>).</summary>
+    public static TreeEmission OfHostEntry(string entryClass, IEnumerable<DataItem> declaredProfiles)
+    {
+        var owners = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var item in declaredProfiles) owners[item.ProfileName] = entryClass;
+        return new TreeEmission(entryClass, static _ => true, owners, new HashSet<string>(), new Dictionary<string, bool>(), new Dictionary<string, bool>(), [],
+            new Dictionary<string, bool>());
+    }
+
     /// <summary>⛔ THE CLASS THAT DECLARES EACH <c>NumProfile</c> A UNIT'S CODE MAY NAME: every profile of the unit's own data (<c>RecordStructEmitter.ProfiledItems</c>, the one
     /// answer for the declarations) is a field of <paramref name="selfType"/>, and every profile of a GLOBAL item of a containing program (§2023:13.18.27.4 GR2: a contained
-    /// program references it, the container holds it) is a field of the nearest container whose data declares it, named by that container's class. The registers a report
+    /// program references it, the container holds it) and of an item a containing program's GLOBAL file or entry names in its own clauses (the unit's I-O and VALIDATE statements
+    /// reach it through the file or the record) is a field of the container whose data declares it, named by that container's class (the second kind is a container item the
+    /// unit's place table holds, <c>PlaceTable.Holds</c>). The registers a report
     /// declares outside the storage forest, each SUM entry's (§2023:13.18.54.4 GR1) and PAGE-COUNTER's (§2023:8.4.3.15.4 GR1), are fields of the class of the program whose RD
     /// declares the report (<c>ReportSectionEmitter.EmitReportMembers</c>), a GLOBAL report's those of its container's.</summary>
     /// <param name="containers">The unit's containing programs' data, nearest first, each with its class's qualified name.</param>
+    /// <param name="places">The unit's place table: the container items its statements can reach.</param>
     /// <param name="classRegisters">The registers the unit's class declares outside its data: the 1985 DEBUG-SUB-1, DEBUG-SUB-2 and DEBUG-SUB-3 of a debug-active program
     /// (§1985:XV.3.2.4 GR10; <c>DispatchEmitter.DebugFields</c>), whose profiles are fields of the class.</param>
     public static IReadOnlyDictionary<string, string> ProfileOwners(DataBindResult data, string selfType, IEnumerable<(DataBindResult Data, string Class)> containers,
-        IEnumerable<DataItem> classRegisters)
+        PlaceTable? places, IEnumerable<DataItem> classRegisters)
     {
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var item in RecordStructEmitter.ProfiledItems(data)) owners[item.ProfileName] = selfType;
@@ -74,7 +88,8 @@ internal sealed class TreeEmission
         foreach (var (containerData, containerClass) in containers)
         {
             foreach (var item in RecordStructEmitter.ProfiledItems(containerData))
-                if (item.IsGlobalName) owners.TryAdd(item.ProfileName, containerClass);
+                if (item.IsGlobalName || (places ?? throw new InvalidOperationException("a contained program has no place table")).Holds(item))
+                    owners.TryAdd(item.ProfileName, containerClass);
             foreach (var register in ReportRegisters(containerData, globalOnly: true)) owners.TryAdd(register.ProfileName, containerClass);
         }
         return owners;

@@ -38,8 +38,6 @@ internal sealed partial class NumericRenderer
     internal static string Real(NumX x) => EmitHole.Text(RealOf(x));
     public string? SdidiOf(NumX x) => SdidiOfNode(x) is { } dec ? EmitHole.Text(dec) : null;
     public static string EditedLanding(NumX value, int scale, CobolRounding mode, bool checkedLanding) => EmitHole.Text(EditedLandingNode(value, scale, mode, checkedLanding));
-    public static string StoreExpr(NumX value, int recvScale, string profile, CobolRounding mode = CobolRounding.Truncation, bool raiseOnSizeError = false) =>
-        EmitHole.Text(StoreNode(value, recvScale, NumericDoors.Profile(profile), mode, raiseOnSizeError));
 
     /// <summary>The value, scale and profile argument run of a store (<see cref="StoreNode"/>'s arguments), one hole each, for the arithmetic emitter's text store.</summary>
     public static string StoreArgs(NumX value, int recvScale, CobolRounding mode, string profile, bool checkedLanding)
@@ -50,6 +48,15 @@ internal sealed partial class NumericRenderer
             : $"{value.Expr}, {value.Scale}, {profile}";
     }
 
+
+    /// <summary>The numeric profile of <paramref name="item"/> as the tree of the unit being emitted references it (<see cref="PlaceTree.Profile"/>), for a text caller that has
+    /// no <see cref="EmitContext"/>, stamped with the family the shared numeric builder has open.</summary>
+    internal static EmitExpr UnitProfile(DataItem item)
+    {
+        var tree = TreeEmission.Current ?? throw new InvalidOperationException($"the profile of '{item.CobolName}' is named where no unit's tree is open");
+        using (tree.Builder.Family(K.B.Current))
+            return tree.Places.Profile(item);
+    }
 
     /// <summary>A NATIVE carrier's value decoded from its item's STORAGE image — the ONE crossing decode, a COPY of
     /// the content and never an arithmetic read, so a binary32 item takes the binary32 lane. Every
@@ -62,7 +69,7 @@ internal sealed partial class NumericRenderer
     internal static string CarrierOfImage(string image, DataItem item)
     {
         using var scope = K.B.Family(EmitFamily.BinaryPackedData);
-        return EmitHole.Text(NumValue.CarrierOfImage(K.B, Typed(image, StringType), item, NumericDoors.Profile(item.ProfileName)));
+        return EmitHole.Text(NumValue.CarrierOfImage(K.B, Typed(image, StringType), item, UnitProfile(item)));
     }
 
     /// <summary>The item's STORAGE image encoded from a native carrier value — the inverse of
@@ -70,7 +77,7 @@ internal sealed partial class NumericRenderer
     internal static string ImageOfCarrier(string value, DataItem item)
     {
         using var scope = K.B.Family(EmitFamily.BinaryPackedData);
-        return EmitHole.Text(NumValue.ImageOfCarrier(K.B, Typed(value, CarrierTypes.Of(item.Pic!.Carrier)), item, NumericDoors.Profile(item.ProfileName)));
+        return EmitHole.Text(NumValue.ImageOfCarrier(K.B, Typed(value, CarrierTypes.Of(item.Pic!.Carrier)), item, UnitProfile(item)));
     }
 
     /// <summary>A native carrier value in the storage form of <paramref name="item"/> itself: its image when the item is stored as
@@ -112,6 +119,6 @@ internal sealed partial class NumericRenderer
     {
         using var scope = Numeric();
         return
-        EmitHole.Text(NumValue.ImageOfNarrowed(K.B, Visit(n).Node, NumericDoors.Profile(n.Report.PageCounterRegister.ProfileName)));
+        EmitHole.Text(NumValue.ImageOfNarrowed(K.B, Visit(n).Node, UnitProfile(n.Report.PageCounterRegister)));
     }
 }
