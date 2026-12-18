@@ -856,7 +856,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         ModuleMethod(n, method);
         ReadOnlyThisCall(n, method, n.Receiver);
         if (n.IsBaseCall) BaseCall(n, method);
-        else if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
+        else if (n.Receiver is { } receiver)
+        {
+            var actual = Value(receiver);
+            Instance(n, actual, method.DeclaringType, $"the receiver of '{method.Name}'");
+            // ⛔ B23: a receiver's address is a value type's, whose member C# reaches through its place; a reference type's member is reached through the reference, its value
+            if (receiver is AddressOf && EmitTypeText.Unref(actual) is var addressed && addressed is not GenericParameter && !EmitDeclarationChecker.IsValueType(_types, addressed))
+                Report(n, $"B23: the receiver of '{method.Name}' is the address of a {T(addressed)}, a reference type, whose member a call reaches through its value");
+        }
         Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams, method.Defaults);
         return n.Type;
     }
