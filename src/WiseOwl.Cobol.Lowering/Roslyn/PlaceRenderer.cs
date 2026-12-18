@@ -883,16 +883,6 @@ internal static class PlaceRenderer
             ? (group is OdoGroupPlace o && PlaceFacts.UsesCurrentExtent(o, dir) ? ReceiveInto(o, value) : WriteGroupImage(group, value, context))
         : ElementaryWrite(group, value, ChannelOf(group.Item), dir);
 
-    /// <summary>⛔ THE CURRENT SIZE, IN REFERENCE-MODIFICATION POSITIONS, OF AN OCCURS-DEPENDING GROUP OPERAND — the
-    /// quantity a read of <c>G (n:m)</c> measures its leftmost position against, because the read slices the SENDING
-    /// string (<see cref="SendingGroupValue"/>), whose length is exactly this: bit positions for a bit group
-    /// (<see cref="LengthExpr"/>), national positions for a national group, character
-    /// positions of the storage image otherwise (<see cref="CharLengthExpr"/>). §2023:8.4.3.3.4 GR5 tests a position against
-    /// "the area of identifier-1", and §2023:13.18.38.4 GR8 makes that area the group's current extent.
-    /// The three arms are the three channels <see cref="SendingGroupValue"/> chooses between, so an operand that needs
-    /// the SIZE and not the string — ADDRESS OF — cannot disagree with the read.</summary>
-    public static string CurrentPositionsExpr(OdoGroupPlace p) => Positions(p, ChannelOf(p.Item));
-
     /// <summary>⛔ THE C# <c>int</c> EXPRESSION OF A SLICE'S EVALUATED LENGTH — §2023:8.4.3.3.4 GR5c: the specified length,
     /// through the ONE saturating narrowing of a reference modifier's length, or for the omitted form
     /// "up to and including the rightmost position of the data item referenced by identifier-1" from the leftmost one,
@@ -956,14 +946,4 @@ internal static class PlaceRenderer
         AllCount.ReportDepending d => RuntimeApi.ReportDependingCount(
             RuntimeApi.HostInt32(CountRead(d.Depending)), d.MinOccurs, d.MaxOccurs),
     };
-
-    /// <summary>The ranges of a <see cref="TableAllPlace"/>'s enumerated levels, outermost first, each a C# lambda over the index vector
-    /// (<c>v =&gt; (long)(count)</c>), so a nested dynamic-capacity table's capacity reads the OUTER occurrence's: the one spelling the
-    /// two enumerations of the place share — a table(ALL) argument list (<c>IntrinsicArguments.AllArgs</c>) and a whole table's storage image
-    /// (<c>CobolTable.AllImage</c>).</summary>
-    public static IEnumerable<string> AllCountLambdas(TableAllPlace all)
-    {
-        string v = LocalNames.Of(all.Indices.Local);
-        return all.Counts.Select(c => $"{v} => (long)({OccurrenceCount(c)})");
-    }
 }

@@ -383,7 +383,7 @@ internal static class SetNodes
     };
 
     /// <summary>An index data item's occurrence number: its <c>long</c> read widened, or, for an item stored as its image, its eight bytes decoded through its own profile
-    /// by the tree's one windowed reader (<see cref="NumValue.OfImage"/>, <c>NumericRenderer.WindowedNum</c>'s signed lane).</summary>
+    /// by the tree's one windowed reader (<see cref="NumValue.OfImage"/>, <c>NumericRenderer.WindowedNode</c>'s signed lane).</summary>
     private static Amount? IndexItem(EmitBuilder b, PlaceTree places, Place p)
     {
         if (p.Item is not { IsGroup: false, Pic.Usage: Usage.Index }) return null;

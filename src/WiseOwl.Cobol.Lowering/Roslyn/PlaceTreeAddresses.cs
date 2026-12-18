@@ -29,9 +29,4 @@ internal sealed partial class PlaceTree
     /// as the slice states them (<see cref="SliceLengthOf"/>), tested against <paramref name="size"/>, identifier-1's positions.</summary>
     public EmitExpr RefModStartOffset(RefModSpec spec, EmitExpr size) =>
         _b.Call(RuntimeRefs.CobolString.RefModStartOffset, null, ToOccurrence(PositionOf(spec.Start)), SliceLengthOf(spec.Length), size, _b.Constant(Bool, spec.AllowZeroLength));
-
-    /// <summary>The current size of an occurs-depending group operand in the positions a reference modifier counts (§2023:13.18.38.4 GR8, §2023:8.4.3.3.4 GR5), an <c>int</c>: the
-    /// character positions of its storage image, or for a group that is as-if elementary the bit or national positions of its value (<see cref="CurrentPositions"/>), the three
-    /// channels <see cref="SendingGroupValue"/> reads, so an operand that needs the size cannot disagree with the read.</summary>
-    public EmitExpr CurrentExtentPositions(OdoGroupPlace o) => o.Item.IsAsIfElementary ? CurrentPositions(o) : CurrentChars(o);
 }

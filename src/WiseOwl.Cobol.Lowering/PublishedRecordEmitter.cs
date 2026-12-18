@@ -835,7 +835,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
                 yield return assign(SeedNodes.FromInt128(b, b.Call(RuntimeRefs.CobolNum.ParseImage, null, chars, ProfileOf(leaf)), Long));
                 break;
             // The image codec's own decode (the record struct's GroupImageCodec decodes a float leaf the same way): the record's bytes are the host's, not a windowed leaf a
-            // statement reads, so NumericRenderer.WindowedNum is not the reader here. A floating-point member's host type is its own carrier (§2023:4.3's table), so the
+            // statement reads, so NumericRenderer.WindowedNode is not the reader here. A floating-point member's host type is its own carrier (§2023:4.3's table), so the
             // decode is the codec's, exactly as an elementary floating-point formal's write-back takes its cell's value.
             case HostTypeKind.Float:
                 // the carrier's explicit cast, which rounds the decoded value to the carrier's precision (conv.r4 or conv.r8, as C# emits for an identity cast of a float)

@@ -762,8 +762,8 @@ internal sealed partial class PlaceTree
     /// <summary>⛔ THE CURRENT SIZE OF AN OCCURS-DEPENDING GROUP OPERAND (§2023:13.18.38.4 GR8), an <c>int</c> in the positions of its value channel, the length of the string
     /// <see cref="SendingGroupValue"/> reads: an alphanumeric group's character positions of its storage image (<see cref="CurrentChars"/>); a bit group's bit positions,
     /// <c>CobolTable.OdoExtentTrimmed</c> (the last occurrence's trailing filler not counted); a national group's national positions, its character extent over the bytes per
-    /// national position (<see cref="RuntimeApi.BytesPerNational"/>, D-N1). A receiver's size at execution (ACCEPT, UNSTRING: <c>ReceivingStore.CharacterPositions</c>) asks it too,
-    /// so the size and the value cannot disagree.</summary>
+    /// national position (<see cref="RuntimeApi.BytesPerNational"/>, D-N1). A receiver's size at execution (ACCEPT, UNSTRING: <c>ReceivingStore.CharacterPositions</c>) and the
+    /// area a reference modifier of an address-identifier tests (§2023:8.4.3.3.4 GR5, <c>PtrEmitter</c>) ask it too, so the size and the value cannot disagree.</summary>
     public EmitExpr CurrentPositions(OdoGroupPlace o) => !o.Item.IsAsIfElementary ? CurrentChars(o)
         : o.Item.GroupUsage is GroupUsage.Bit
         ? _b.Call(RuntimeRefs.CobolTable.OdoExtentTrimmed, null, ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs), _b.Constant(Int, o.MaxOccurs),

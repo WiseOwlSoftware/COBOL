@@ -690,7 +690,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// (<see cref="DataItem.StoreAsImage"/>: whole-group-aliased / Tier-B), decoded from <paramref name="image"/>
     /// through the leaf's own profile. Three lanes, chosen by the PICTURE, and every reader that needs a windowed
     /// leaf's VALUE — the numeric renderer's own place arm, the table SORT's key comparer, a float item's
-    /// content copy (<see cref="FloatCarrierRead"/>) and the operand text of a non-zoned windowed leaf
+    /// content copy (<see cref="FloatCarrier"/>) and the operand text of a non-zoned windowed leaf
     /// (<c>OperandText.NonTextBytes</c>) — reaches them HERE, so a new lane lands once:
     /// <list type="bullet">
     /// <item>FLOAT — the window holds the item's IEEE interchange bytes and decodes through the distinctly-named
