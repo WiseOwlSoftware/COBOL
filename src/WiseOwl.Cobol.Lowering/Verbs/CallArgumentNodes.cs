@@ -124,7 +124,7 @@ internal sealed partial class CallEmitter
             // A CARRIER-RESIDENT formal's carrier IS the caller's storage (GR8), so passing it through is both the presence fact and the aliasing, and its argument's AREA
             // rides along, so an area formal of the next activation is laid over the same positions.
             if (forward is { CarrierResident: true } resident)
-                return NewArg(CobolPassMode.Reference, InterProgramDoors.FormalCarrier(b, resident.CarrierField), profile, atoms, ArgumentAreaNode(p));
+                return NewArg(CobolPassMode.Reference, ActivatedFormalEmitter.CarrierPointer(b, Tree, resident, ctx.Element.FormalCrossings[resident]), profile, atoms, ArgumentAreaNode(p));
             // ...and a carrier-resident METHOD formal's carrier is its method local, which stands for the argument's storage in the same way. It holds a cell of the formal's
             // initial state when the formal was omitted, so the presence is carried on from the formal's flag (GR1c).
             if (ResidentMethodFormal(p) is { } local)
@@ -313,7 +313,7 @@ internal sealed partial class CallEmitter
     /// reads its presence parameter, the one the method being built declared (<see cref="PlaceTree.MethodPresence"/>).</summary>
     internal EmitExpr Omitted(OmittedProbe probe) => probe switch
     {
-        OmittedProbe.Carrier c => B.Call(RuntimeRefs.ManagedPointer.get_IsNull, InterProgramDoors.FormalCarrier(B, c.CarrierField)),
+        OmittedProbe.Carrier c => ActivatedFormalEmitter.CarrierOmitted(B, Tree, ctx.Element, c),
         OmittedProbe.MethodFlag m => Tree.Places.MethodPresence(m),
     };
 

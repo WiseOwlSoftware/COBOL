@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// (scale alignment, truncation, the wide tier) rather than a second hand-written renderer. <paramref name="ptr"/> reads an address-identifier
 /// relation operand. A caller that still composes text takes the condition as a hole (<c>ConditionRenderer.Text.cs</c>).</para>
 /// </summary>
-internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext ctx, IStatementSink statements, PtrEmitter ptr, PlaceTable places) : IBoundConditionVisitor<EmitExpr>
+internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext ctx, IStatementSink statements, PtrEmitter ptr) : IBoundConditionVisitor<EmitExpr>
 {
     private static ConditionNodes K => ConditionNodes.Shared;
 
@@ -136,7 +136,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         var tree = ctx.RequiredTree("an omitted-argument condition");
         return probe switch
         {
-            OmittedProbe.Carrier c => ActivatedFormalEmitter.CarrierOmitted(K.B, ctx.Data, places, tree.Self, c),
+            OmittedProbe.Carrier c => ActivatedFormalEmitter.CarrierOmitted(K.B, tree, ctx.Element, c),
             OmittedProbe.MethodFlag m => tree.Places.MethodPresence(m),
         };
     }
