@@ -475,10 +475,12 @@ composes the C# printer and the IL emitter over the one emit tree:
   assembly, namespace and name) is a TypeRef in that assembly's scope. The IL emitter reads the assemblies of
   `CodeGenOptions.RepositoryReferences` once (`ReferencedAssemblyCatalog`, the compiler's metadata reader, which writes each
   member's signature in the runtime catalogue's canonical text), resolves a member of such a class by that text
-  (`IlReferences.Method`, `Field`), an interface it implements by its declared members (`InterfaceDeclares`), and a base call
-  (`base.M()`) to the most derived declaration in the base chain, the module's own copies and the referenced assembly's
-  classes alike (`IlReferences.BaseCallTarget`, ECMA-334 12.8.15). A class's base type is set in a pass after every type
-  is defined, so a class may derive from a copy declared after it.
+  (`IlReferences.Method`, `Field`), an interface it implements by its declared and extended interfaces' members
+  (`InterfaceDeclares`), and a base call (`base.M()`) to the most derived declaration in the base chain: the module's own
+  classes and copies, then the referenced assembly's classes by their metadata, then the first runtime class, through which
+  the loader finds the inherited override (`IlReferences.BaseMethod`, ECMA-334 12.8.15). A class's base type is set in a
+  pass after every type is defined, and a MethodImpl row (an explicit implementation, a covariant override) after every
+  member is, so a class may derive from, and override, a class or copy declared after it.
 - Which IL writer `auto` uses is a measurement of the IL emitter (plan amendment 12, PB6838 P3). The current default is
   Cecil, `Backends.Create(BackendId.Auto)`.
 - `CodeGenBackend.Composition` and `.ClosureAssemblies` feed the compiled-program cache key (`CompiledProgramCache`
