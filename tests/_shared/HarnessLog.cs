@@ -14,10 +14,12 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// </summary>
 internal static class HarnessLog
 {
-    /// <summary>The log file: <c>WISEOWL_COBOL_HARNESS_LOG</c>, or one in the temp directory when no gate names one.</summary>
+    /// <summary>The log file: <c>WISEOWL_COBOL_HARNESS_LOG</c>, or one in the SYSTEM temp directory when no gate names one
+    /// (<see cref="ScratchDirectory.SystemTemp"/>, outside the test process's root, which goes when the process ends: the log
+    /// is read after the run).</summary>
     public static string Path { get; } =
         Environment.GetEnvironmentVariable("WISEOWL_COBOL_HARNESS_LOG")
-        ?? System.IO.Path.Combine(System.IO.Path.GetTempPath(), "wiseowl-cobol-harness-observations.log");
+        ?? System.IO.Path.Combine(ScratchDirectory.SystemTemp, "wiseowl-cobol-harness-observations.log");
 
     /// <summary>Say, on standard error and in this log, that a test's scratch <paramref name="path"/> could not be deleted
     /// and why, and what becomes of it (<paramref name="then"/>). THE one report of a failed test cleanup
