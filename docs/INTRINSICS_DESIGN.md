@@ -94,7 +94,7 @@ The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering
 
 **Rejected alternatives.** Per-edition grammar gating — availability is a binding-time property of an identical token stream, and the diagnostic must NAME the function and editions. A separate per-edition allowlist file — duplicates the catalog (two mechanisms for one job, the banned anti-pattern).
 
-## C# mapping (the RoslynBackend rendering; the future CilBackend renders the same bound nodes via the same runtime entry points)
+## C# mapping (the RoslynBackend rendering; the CIL back ends print the same emit tree as IL, calling the same runtime entry points)
 
 RETURN-TYPE DISCIPLINE (§2023:15.2) — the spine, with examples:
 
@@ -136,7 +136,7 @@ THE CATALOG (declarative, in WiseOwl.Cobol.Compiler.Binding):
 
 BINDER HOOK — the function-call operand cell binds to a structured node the
 backends render (ALL semantics — availability per D8, arity/category checks, table(ALL) expansion, MAX/MIN resolution —
-happen in the binder; the sketch below is the RoslynBackend RENDERING; a future CilBackend renders the SAME node as a
+happen in the binder; the sketch below is the RoslynBackend RENDERING; the CIL back ends print the SAME emit-tree node as a
 direct call to the same `WiseOwl.Cobol.Runtime` method):
 
   // Args are BoundOperand (not BoundExpr — string-argument functions take alphanumeric operands, see the status

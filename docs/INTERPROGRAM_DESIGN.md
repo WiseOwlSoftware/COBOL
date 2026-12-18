@@ -202,7 +202,7 @@ use — §2023:13.18.60.4 GR25 binds the item whatever loads it (kb/Work PB935).
 
 ## C# mapping
 
-> Dual-backend rule (SSOT §18 #23): ALL semantics in this section live in backend-neutral bound nodes behind `CodeGenBackend` (three back ends, each its own assembly (DESIGN-backend-abstraction §3)); what follows is the RoslynBackend's C# rendering. Bound nodes carry structured forms (pass mode, carrier construction mode, caller PicMeta) — never pre-rendered C#-specific fragments; a future CIL backend renders the same bound semantics with its own private lowering.
+> Dual-backend rule (SSOT §18 #23): ALL semantics in this section live in backend-neutral bound nodes behind `CodeGenBackend` (three back ends, each its own assembly (DESIGN-backend-abstraction §3)); what follows is the RoslynBackend's C# rendering. Bound nodes carry structured forms (pass mode, carrier construction mode, caller PicMeta) — never pre-rendered C#-specific fragments; the CIL back ends print the same emit tree, lowered once from the same bound nodes, as IL.
 
 PASSING MODES — caller side:
   BY REFERENCE: CALL "INC" USING CTR.  (01 CTR PIC 9(4))  ->  _INC.Run(ManagedRef<long>.OverField(()=>CTR, v=>CTR=v));   // callee mutation visible

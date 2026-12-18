@@ -399,8 +399,9 @@ dependency-free seam-proof (PHASE-16 Milestone 0), not a shipped back end.
   lowering and the emit tree, the generated runtime catalogue, `AssemblyPackager` and `OutputFileProtocol`, the ONE
   `WiseOwl.Cobol.Runtime`.
 - **Shared by the two CIL back ends only** (`Backend.Cil`): the structure→branch lowering, branch sizing and every
-  final instruction form, max stack, clause and scope ordering, reference interning, the runtime catalogue, the
-  coverage table and the writer seam.
+  final instruction form, max stack, clause and scope ordering, reference interning, the runtime member catalogue
+  and the writer seam. The construct-family table (`EmitFamilies`) and `Admission` are the lowering's, shared by every
+  back end.
 - **Per back end**: the C# printer or the IL emitter, the assembly writer (`CSharpCompilation` vs SRM builders vs Cecil
   `ModuleDefinition`, each with its PDB writer), and `.g.cs` (the C# back end only).
 

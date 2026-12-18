@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Lowering;
 
 
 /// <summary>
-/// The RUN-UNIT emission orchestrator (P7 Step 9n — the inter-program half formerly on the
-/// <c>CSharpEmitter.Call</c> partial; INTERPROGRAM_DESIGN D1–D5; ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.2 /
+/// The RUN-UNIT emission orchestrator (the inter-program half;
+/// INTERPROGRAM_DESIGN D1–D5; ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.2 /
 /// §2023:8.4.6.3): the module preamble, the MULTI-UNIT unit loop (every top-level program unit and every contained
 /// program compiles — one instantiable C# class per program, nested programs as nested classes, ONE
 /// <c>.g.cs</c> / ONE assembly, the first unit as entry — design D3, SSOT §18 #8), the program-class plumbing

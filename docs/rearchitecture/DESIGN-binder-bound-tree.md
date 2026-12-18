@@ -34,6 +34,9 @@ semantic-normalization-on-the-bound-tree, and the structured **emit tree** below
 
 ## 1. Current problem (grounded)
 
+This section records the problems this design removes. The single C# emitter it names is gone: its work is the
+lowering's emitters (`src/WiseOwl.Cobol.Lowering`), and its binding half is `BindPipeline`, run by `BinderDriver`.
+
 The binding middle-end is one of the two worst architectural-debt centers in the tree. Five concrete,
 code-anchored problems:
 
@@ -49,8 +52,8 @@ asserts that a pass's inputs were produced. Reordering, inserting, or a future f
 mis-computes with no failure. This is the exact "check gated on the wrong condition → silent mis-compile" class
 the rearchitecture targets.
 
-There is a SECOND, hidden pass pipeline: the real middle-end orchestrator is `CSharpEmitter.CallEmitRunUnit`
-(`Backend.CSharp/CSharpEmitter.Call.cs:88-147`) — ~12 more implicit sequential passes (collect units, bind
+There is a SECOND, hidden pass pipeline: the real middle-end orchestrator is the emitter's run-unit
+entry — ~12 more implicit sequential passes (collect units, bind
 interface/class/program data, validate overrides, bind bodies, build the UDF table, bind procedures, re-sync
 `StoreAsImage`, `MarkStoreAsImage`, compute the EC gate, qualify file connectors) buried INSIDE the codegen
 class. The driver's own phase names (Bind / Emit / Roslyn) are a fiction: there is no Binder phase boundary.
@@ -61,7 +64,7 @@ class. The driver's own phase names (Bind / Emit / Roslyn) are a fiction: there 
 `Reports`, `WholeGroupReferenced`, `OoPendingPropertyOps`, `CompilerTemps.Clones`, …). These ARE the module's API.
 Downstream phases both read AND write them: `ReferenceResolver` writes `WholeGroupReferenced` during procedure
 binding (`ReferenceResolver.cs:280,303`); `StatementBinder.MoveFigurative` writes `DataItem.StoreAsImage`;
-`CSharpEmitter` writes `StoreAsImage` via `MarkStoreAsImage` AFTER binding and re-syncs `CompilerTemps.Clones`.
+The emitter writes `StoreAsImage` via `MarkStoreAsImage` AFTER binding and re-syncs `CompilerTemps.Clones`.
 There is no ownership boundary and no immutability — every collection is an open write channel.
 
 Name lookup is quadrupled: `LookupData`, `LookupDataInScopeOf`, `TryGetVisibleIndexField`, `IndexFieldFor` —
@@ -78,7 +81,7 @@ object with no enforced boundary.
 
 ### 1.4 Hand-maintained god-switches, no exhaustiveness
 Statement dispatch is two parallel hand-switches kept in lockstep by convention: `BindStatementCore`
-(`StatementBinder.cs:170-231`, ~50 arms) and `EmitStatement` (`CSharpEmitter.cs:347-...`, ~79 cases), each
+(`StatementBinder.cs:170-231`, ~50 arms) and the emitter's `EmitStatement` (~79 cases), each
 ending in a loud `_ =>` / `default` that defers an unhandled node to a RUNTIME `LoudStmt`/`BoundUnsupported`
 rather than a compile error. The same bound tree is walked by ≥5 more independent type-switches
 (`BoundStores.StoreKindOf`, `NumericRenderer.Render/AsNum`, `OperandText.AsString/IsString`,
@@ -88,7 +91,7 @@ zero compiler help; a forgotten arm ships as a runtime throw.
 ### 1.5 Smart emitter / semantics leaking past the bound tree
 The bound tree is supposed to be the SSOT (`BoundTree.cs:7-13` — "the backend renders the bound tree, it never
 re-walks the parse tree"). In practice the emitter re-derives semantics the binder resolved: `EmitMove`'s
-`ConvertSource` re-classifies MOVE category at emit time (`CSharpEmitter.cs:481-501,714`); the emitter reads
+`ConvertSource` re-classifies MOVE category at emit time; the emitter reads
 binder-set `DataItem.StoreAsImage`/`IsStrongGroup`/`ImageWidth` — a binder→emitter channel OUTSIDE the bound
 tree; and binder verb partials assemble runtime C# STRINGS directly (`CobolTable.At(...)`, `RefReceiving(v)`,
 `$"{Path}.{child.CsName}"` in `Initialize.cs:327-385`) — bind-time code building emit-time C#, blurring the §2
@@ -301,7 +304,7 @@ public sealed record BoundMove(Place Target, BoundOperand Source, MoveKind Kind,
 // Storage form (§3.4) travels on the Place/operand, not read off a mutated DataItem flag.
 ```
 
-`ConvertSource`'s emit-time category switch (`CSharpEmitter.cs:714`) is deleted; `EmitMove` reads `move.Kind`.
+`ConvertSource`'s emit-time category switch is deleted; `EmitMove` reads `move.Kind`.
 The emitter stops reading `DataItem.StoreAsImage`/`IsStrongGroup` — those facts arrive on the bound node.
 
 **AS BUILT, the classification is PER RECEIVING OPERAND and carries the SENDER with it.** One `MOVE` has a list
@@ -416,8 +419,8 @@ HIGH). The data-model sibling design defines a single computed `StorageForm` dis
 Float / Double / StringImage / TierBWindow / TierCByte / DynTable / ObjectRef / Pointer). This binder design owns
 WHERE it is computed: **`StorageFormPass`, a single pass running after `ProcedureBindPass`** so it sees all facts
 including whole-group procedure-division use. It writes `StorageForm` as an init-only fact through the builder;
-after the pipeline it is immutable. `CSharpEmitter.MarkStoreAsImage` (`CSharpEmitter.cs:50-68`) and the
-`CompilerTemps.Clones` re-sync are DELETED. The FILE-record whole-group loop at `DataBinder.cs:238-257` folds into
+after the pipeline it is immutable. `MarkStoreAsImage` is `StorageFormPass`'s, and code generation writes no
+`StoreAsImage` and re-syncs no `CompilerTemps.Clones`. The FILE-record whole-group loop at `DataBinder.cs:238-257` folds into
 `StorageFormPass` (it is the same rule). This removes the last emitter→binder write-back.
 
 ### 3.5 God-class decomposition — collaborators over `BinderContext`
@@ -1167,7 +1170,7 @@ the Roslyn backend spells `__idn<serial>` (`LocalNames`), so a family's move ren
 |---|---|---|---|
 | create | — | `Binding/Pipeline/IBindPass.cs`, `BindPipeline.cs`, `BindManifest.cs`, `Capability.cs`, `BindContext.cs` | Explicit, DAG-validated pass ordering; the structural cure for §1.1 |
 | split | `DataBinder.BindResolve` (`DataBinder.cs:210-258`) | ~15 `IBindPass` classes (`ExpandTypesPass`, `RedefinesClassifyPass`, …) | Each pass declares Requires/Produces; ordering asserted at startup |
-| move | binder half of `CSharpEmitter.CallEmitRunUnit` (`CSharpEmitter.Call.cs:88-147`) | `ProcedureBindPass` + `StorageFormPass` + `ExternalGlobalPass` in `BindPipeline` | Extract the hidden second pipeline out of CodeGen into the real Binder phase |
+| move | binder half of the emitter's run-unit entry | `ProcedureBindPass` + `StorageFormPass` + `ExternalGlobalPass` in `BindPipeline` | Extract the hidden second pipeline out of CodeGen into the real Binder phase |
 | create | — | `Binding/Model/BoundCompilation.cs`, `BoundUnit.cs`, `DataModel.cs` | Immutable result the emitter consumes; ends the mutable-blackboard API |
 | create | — | `Binding/Model/SymbolTable.cs` + `SymbolTableBuilder.cs` | One scoped resolver; write only via builder inside passes |
 | merge/delete | `LookupData`, `LookupDataInScopeOf`, `TryGetVisibleIndexField`, `IndexFieldFor` | `DataNames.TryResolve*` (scope-aware) | Collapse the lookup quadruple; scoped lookup is the ONLY lookup |
@@ -1177,11 +1180,11 @@ the Roslyn backend spells `__idn<serial>` (`LocalNames`), so a family's move ren
 | create | — | `Binding/Validation/StatementValidation.cs` | Move inline `data.Edition.Error` SR/edition gates out of the binder |
 | create | — | `Binding/Bound/BoundVisitor.g` (source generator) + `IBoundStatementVisitor<T>` etc. in `BoundTree.cs` | Exhaustive dispatch; missing arm = compile error |
 | refactor | `BindStatementCore` switch (`StatementBinder.cs:170-231`) | thin `Accept`-dispatching binder table (parse→bound stays a switch; it is the ONE parse-tree seam) | Parse dispatch is inherently a switch; only the BOUND-tree consumers become visitors |
-| refactor | `EmitStatement` switch (`CSharpEmitter.cs:347`), `BoundStores.StoreKindOf`, `NumericRenderer`, `ConditionRenderer`, `OperandText` | `IBoundStatementVisitor<T>` implementations | Delete the loud `_ =>` defaults; exhaustiveness by type system |
+| refactor | the emitter's `EmitStatement` switch, `BoundStores.StoreKindOf`, `NumericRenderer`, `ConditionRenderer`, `OperandText` | `IBoundStatementVisitor<T>` implementations | Delete the loud `_ =>` defaults; exhaustiveness by type system |
 | add | `BoundMove` (`BoundTree.cs:317`) et al. | `MoveKind` + `StorageForm` fields on the node | MOVE classification computed once in binder; `EmitMove`/`ConvertSource` become pure renderers |
 | create | — | `Binding/Pipeline/StorageFormPass.cs` | Single owner of the storage-form decision, after procedure binding |
-| delete | `CSharpEmitter.MarkStoreAsImage` (`CSharpEmitter.cs:50-68`), `CompilerTemps.Clones` re-sync, FILE whole-group loop (`DataBinder.cs:238-257`) | folded into `StorageFormPass` | Remove the emitter→binder write-back; one StoreAsImage rule |
-| rename | `StatementBinder.Accept.cs`, `CSharpEmitter.Accept.cs` (the ACCEPT *verb*) | `Binding/Procedure/Verbs/AcceptDisplayBinder.cs` + `Lowering/Verbs/AcceptDisplayEmitter.cs` (the AcceptDisplay* names) | End the Visitor-term collision once a real visitor exists |
+| delete | the emitter's `MarkStoreAsImage`, `CompilerTemps.Clones` re-sync, FILE whole-group loop (`DataBinder.cs:238-257`) | folded into `StorageFormPass` | Remove the emitter→binder write-back; one StoreAsImage rule |
+| rename | `StatementBinder.Accept.cs` and the emitter's ACCEPT partial (the ACCEPT *verb*) | `Binding/Procedure/Verbs/AcceptDisplayBinder.cs` + `Lowering/Verbs/AcceptDisplayEmitter.cs` (the AcceptDisplay* names) | End the Visitor-term collision once a real visitor exists |
 | rename | `BoundStores` | `BoundStoreAnalysis` | It is an analysis, not storage |
 | create | — | `Common/CobolLiteral.cs` (Decode), `Binding/RecordLayout.cs`, `Binding/PhraseBlocks.cs`, `DataItem.Root` | One canonical helper per job (dedup) |
 | move | `ReferenceResolver` subscript readers (`SegmentsOf`/`BindPosition`/`WindowScopeOf` — the hand-rolled token splitter is gone, and positions are the typed `Position` carrier, §3.9) | `NameResolver` collaborator | Thin the resolver; it becomes an orchestrator over SymbolTable |
@@ -1196,8 +1199,8 @@ The migration is a sequence of behavior-preserving refactors, ordered so each st
 1. **Introduce the pass framework as a no-op wrapper first.** Wrap each existing `BindResolve` method body in an
    `IBindPass` with correct `Requires`/`Produces`, keep the SAME call order, add `BindPipeline.ValidateDag()`.
    Zero behavior change; the manifest now documents the order and the DAG assert catches future reorders. (This alone retires §1.1's silent-reorder risk.)
-2. **Extract the binder half of `CallEmitRunUnit` into passes.** Move `ProcedureBindPass`/`ExternalGlobalPass`
-   into the pipeline; `CSharpEmitter` calls `BindPipeline.Run` and then only emits. The driver's Phase 2 splits
+2. **Extract the binder half of the emitter's run-unit entry into passes.** Move `ProcedureBindPass`/`ExternalGlobalPass`
+   into the pipeline; `BinderDriver` runs `BindPipeline`, and the lowering only lowers. The driver's Phase 2 splits
    into Bind + Emit (a pure move).
 3. **Wrap the mutable collections behind `SymbolTableBuilder`/read-only views WITHOUT changing lookup semantics.**
    Keep `LookupData` etc. as thin shims over `DataNames.TryResolve` initially; delete the shims once all callers
