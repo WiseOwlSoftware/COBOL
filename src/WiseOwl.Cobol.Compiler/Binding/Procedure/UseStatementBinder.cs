@@ -59,7 +59,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
     /// (§2023:13.18.27.4 GR1; IC234A's contained USE names the outer's GLOBAL file).
     /// Format 2 (BEFORE REPORTING, SR9) names a report group — the section becomes the group's
     /// before-reporting hook, invoked by the report engine just before the group is produced (GR8; wired in
-    /// <c>CSharpEmitter.ReportWriter.cs</c>). The same group shall not appear in two such statements (SR9).</summary>
+    /// <c>ReportWriterEmitter.EmitBeforeReportingSelectors</c>). The same group shall not appear in two such statements (SR9).</summary>
     public DeclScope? DeclBindUse(Core.UseStatementContext use, string sectionName)
     {
         bool global = use.GLOBAL() is not null;

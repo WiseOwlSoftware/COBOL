@@ -186,11 +186,12 @@ Tracks: **F**=foundation · **R**=rearchitecture · **I**=feature/ISO · **C**=c
 | ◐ | 13 | I | HIGH | 11,12 | M4 (COBOL-2023) deltas + EC remnants + behavior rows; the open work is in `kb/Work/` (`work.py next`) | `kb/Work/` |
 | ◐ | 14 | I | HIGH | 03,13 | **Step 0: the FOUR-EDITION SPEC-TRACEABILITY INVENTORY (the D13 definition-of-done instrument: every clause/statement/function/directive/format × edition mapped LIVE/STAGED/DISPOSED/GAP; + Step 0a authority-sufficiency + Step 0b SR-enforcement)** + **the D17 OO MANDATORY-SURFACE OPENING WAVE** → matrix closure (VCR zero-todo); §11 analyses A4/A6 run here | Part II §PHASE-14 |
 | ◐ | 15 | C | MED/HIGH | 14 | **= v1.0 (D14: 100% conforming across four editions).** G8 legacy retirement (Cuts 1, 2 and 2.5 are decoupled from v1.0) + §2023:4.2.16 conformance docs + runtime namespace flip (Cut 3) + **§"CUT 2.5" D10 SUBSCRIPT-mode removal** | Part II §PHASE-15 |
-| ☐ | 16 | R/I | HIGH | 07 (seam) ; 08 (full) | **= v2 (D14: off the conformance critical path). CIL/Cecil backend + backend-neutrality proof** (`--backend srm`, equivalence harness) | Part II §PHASE-16 |
+| ◐ | 16 | R/I | HIGH | 07 (seam) ; 08 (full) | **= v2 (D14: off the conformance critical path). CIL/Cecil backend + backend-neutrality proof.** Every construct family lowers to emit-tree nodes, and the C# printer and both IL writers (`--backend csharp`, `cecil`, `srm`) take every program; CI runs the Conformance population under each (kb/Work PB7251). Open: promoting families to `Lowered` so `--backend auto` writes IL (kb/Work PB6838), the IL image's debuggability (PB7250) and nullable metadata (PB7252) | Part II §PHASE-16 |
 
-> **Phase 16 sequencing:** its cheap *seam-proof* milestone (Milestone 0: proving `CodeGenBackend` is real and the
-> bound tree carries no C#) belongs to PHASE-16. The full
-> `CilBackend` build-out proceeds behind the backend-equivalence harness. See `PHASE-16` for the milestone breakdown.
+> **Phase 16 sequencing:** the emit tree is complete: the lowering builds only nodes (`DESIGN-emit-tree.md`), and every family's
+> status in `EmitFamilies` is `Converted`, so an explicit `cecil` or `srm` writes IL for every program while `auto` is still the
+> C# back end exactly. A family becomes `Lowered`, and `auto` writes IL for it, when the tests and CI show its programs behave
+> through the IL emitter as through C# (kb/Work PB6838). See `PHASE-16` for the milestone breakdown.
 
 > **Version-conformance pipeline (cross-cutting driver, `DESIGN-version-conformance-pipeline.md`).** The
 > `VersionConformancePass` over the bound tree funnels every compiler-embedded `ConstructRegistry.Check` call site and is the SOLE edition
@@ -292,14 +293,14 @@ file:line in the cited `SURVEY-*.md` ROADMAP GAP CHECK sections).
 - **R4 — Data-model: the OO cross-unit `StorageForm` harmonization is the real risk** *(→ PHASE-05).* The `StorageForm`
   bet is validated (COMP-3 is the same `long` as DISPLAY; the ~5 concurrent numeric representations the
   pre-rearchitecture engine reconciled only by mutating a public `StoreAsImage` flag are now one computed `StorageForm`). But the OO override-
-  harmonize step (`CSharpEmitter.Oo.cs:694`) is a *pairwise cross-unit* reconciliation between two independently-bound
+  harmonize step (the OO crossing harmonize in `BindPipeline`) is a *pairwise cross-unit* reconciliation between two independently-bound
   formals — the design assumes it collapses to "one declarative per-item rule" and under-specifies it; it is the hardest
   parity risk. Also: the Tier-C `byte[]` codec (D8) stays unimplemented, so the "unified" model still cannot represent
   common mixed-usage REDEFINES; and the `Place`-from-`StorageForm` mapping must distinguish *phantom* items (CAPACITY
   register, RENAMES alias) from real stored ones. *(SURVEY-xcut-data-model-coherence.md)*
 - **R5 — Encapsulation: pillars adequate, 4 refinements** *(→ PHASE-06/07/09).* The plan's `BinderContext` +
   `SymbolTable` + immutable `BoundCompilation` (deleting `MarkStoreAsImage`) fix all three worst offenders (emitter
-  mutating `DataItem`; the bind pipeline living inside `CSharpEmitter.CallEmitRunUnit`; the public-dictionary
+  mutating `DataItem`; the bind pipeline living inside the emitter, now `BindPipeline` run by `BinderDriver`; the public-dictionary
   blackboard). Refinements: (a) the P6 `OoBindCallbacks` seam temporarily re-introduces an emitter→binder callback —
   P9 removes it; (b) the settable `DataBinder.OoClasses` handshake is a write channel not in the
   Step-5 sealing list; (c) `WholeGroupReferenced` needs a named `UsageCollectionPass` owner, not the resolver's
