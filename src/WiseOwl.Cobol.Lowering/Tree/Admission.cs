@@ -5,19 +5,19 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
-/// <summary>Which printer the decision is for, and so the status a family needs for the IL printer to take its nodes (kb/Work PB6855, the plan's section 3).</summary>
+/// <summary>Which printer the decision is for (kb/Work PB6855, the plan's section 3).</summary>
 public enum AdmissionPolicy
 {
     /// <summary><c>auto</c>: the IL printer takes a module whose every node is of a <see cref="EmitFamilyStatus.Lowered"/> family. The walk stops at the first decline.</summary>
     Auto,
-    /// <summary>An explicit <c>--backend cecil</c> or <c>srm</c>: the floor is <see cref="EmitFamilyStatus.Converted"/>, and every decline is reported.</summary>
+    /// <summary>An explicit <c>--backend cecil</c> or <c>srm</c>: the IL printer takes a node of every family, and every decline is reported.</summary>
     Explicit,
 }
 
 /// <summary>One reason the IL printer does not take a module.</summary>
 /// <param name="Family">The family that built the node (<see cref="EmitNode.Origin"/>).</param>
 /// <param name="Span">The COBOL statement the node lies in, or null outside every <see cref="StatementScope"/>.</param>
-/// <param name="Text">The reason, in a few words naming the family and what it still does.</param>
+/// <param name="Text">The reason, in a few words naming the family.</param>
 public sealed record AdmissionReason(EmitFamily Family, StatementSpan? Span, string Text)
 {
     /// <inheritdoc/>
@@ -33,11 +33,11 @@ public sealed record AdmissionResult(bool Admitted, ImmutableArray<AdmissionReas
 /// ⛔ THE ONE ADMISSION PREDICATE (kb/Work PB6838 plan section 3, PB6855): whether the IL printer takes an <see cref="EmitModule"/>. It walks the tree that would be
 /// printed, so the decision cannot disagree with the program: there is no pre-scan of the bound tree and the IL printer has no refusal logic of its own.
 /// <list type="number">
-/// <item>A node whose <see cref="EmitNode.Origin"/> family has a status below the policy's floor declines it: <see cref="EmitFamilyStatus.Lowered"/> under <see cref="AdmissionPolicy.Auto"/>,
-/// <see cref="EmitFamilyStatus.Converted"/> under <see cref="AdmissionPolicy.Explicit"/>. A shape lowered by another family's code carries that family's origin, so the cross-family
-/// decision is recorded by the code that made it.</item>
+/// <item>Under <see cref="AdmissionPolicy.Auto"/>, a node whose <see cref="EmitNode.Origin"/> family is not <see cref="EmitFamilyStatus.Lowered"/> declines it. A shape lowered by
+/// another family's code carries that family's origin, so the cross-family decision is recorded by the code that made it.</item>
+/// <item>Under both, a node that names a class or interface another assembly declares (<see cref="EmitModule.OoTypes"/>) declines it, as the external repository's.</item>
+/// <item>Under both, a node of no family (<see cref="EmitFamily.None"/>) declines it: a defect the checker reports too, so a module never reaches IL with an unattributed node.</item>
 /// </list>
-/// A node of no family (<see cref="EmitFamily.None"/>) is a defect the checker reports, and declines too, so a module never reaches IL with an unattributed node.
 /// </summary>
 public static class Admission
 {
@@ -48,7 +48,6 @@ public static class Admission
         ArgumentNullException.ThrowIfNull(module);
         var current = statuses ?? EmitFamilyStatuses.Current;
         var ooTypes = module.OoTypes.IsDefault ? [] : module.OoTypes.ToHashSet(StringComparer.Ordinal);
-        var floor = policy == AdmissionPolicy.Auto ? EmitFamilyStatus.Lowered : EmitFamilyStatus.Converted;
         var seen = new HashSet<(EmitFamily, string)>();
         var reasons = new List<AdmissionReason>();
         // under auto the first decline is the answer; an explicit back end reports every distinct one
@@ -75,9 +74,8 @@ public static class Admission
         {
             var family = node.Family;
             string? text = family == EmitFamily.None ? $"a {node.Kind} was built outside every family scope"
-                : current.Of(family) < floor
-                    ? $"{TitleOf(family)} is {current.Of(family).ToString().ToLowerInvariant()}, below the {floor.ToString().ToLowerInvariant()} the {(policy == AdmissionPolicy.Auto ? "auto" : "explicit")} back end needs"
-                    : null;
+                : policy == AdmissionPolicy.Auto && current.Of(family) != EmitFamilyStatus.Lowered ? $"{TitleOf(family)} is not lowered, so the auto back end prints the program as C#"
+                : null;
             if (text is not null) Decline(family, node.Span, text);
         }
     }

@@ -640,7 +640,6 @@
       "WiseOwl.Cobol.Tests.Unit.ConstructRegistryDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.ContextSensitiveWordsDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.ControlClauseCitationDriftTests": 0.1,
-      "WiseOwl.Cobol.Tests.Unit.ConvertedFamilyRawTextAnalyzerTests": 4.9,
       "WiseOwl.Cobol.Tests.Unit.CopyConditionalProcessorTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.CopyReplacingBarredWordTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.CopyReplacingNestedCopyTests": 0.0,

@@ -363,8 +363,8 @@ branch-level IR" holds: the C# printer preserves structure and has no lowered fo
   package. Cecil resolves referenced assemblies on read, and on write when it encodes an attribute with an enum-typed
   argument, so its writer hands Cecil the finished blob (`new CustomAttribute(ctor, blob)`) and installs
   `NoLoadAssemblyResolver`, which never loads from disk: references are built by hand from the seam's data.
-- **`CilBackend : TreePrinterBackend`** is the common half of both: it admits the tree (`Admission.Decide`, floor
-  `Converted`), prints it (`IlPrinter.Print`), and writes the PE (and the portable PDB when `BackendOptions.EmitPdb`) through the file protocol of every back end
+- **`CilBackend : TreePrinterBackend`** is the common half of both: it admits the tree (`Admission.Decide` under
+  the explicit policy), prints it (`IlPrinter.Print`), and writes the PE (and the portable PDB when `BackendOptions.EmitPdb`) through the file protocol of every back end
   (`OutputFileProtocol.Replace`, the PDB after the assembly), then `AssemblyPackager.Package`. A back end is
   `CilBackend` plus an `IIlWriter`.
 - **The repository attributes are the compiler's, not a back end's.** `RepositoryAttributes`
@@ -447,12 +447,12 @@ a writer's doing; only heap order and identifiers may differ, and one module giv
 ### 3.6 Construct families, coverage as data, and refusal
 
 `EmitFamilies.All` (`WiseOwl.Cobol.Lowering/Tree/EmitFamilies.cs`) is the coverage of the lowering as data: one row per
-`EmitFamily`, with its `Title` (how a diagnostic names it), its `EmitFamilyStatus` (`Unconverted`, `Converted` or
-`Lowered`), the bound-statement types it owns and the `Sources` (the lowering files, or one member of a file, that
-write it). A family is a set of bound-statement kinds (DISPLAY, MOVE, the arithmetic statements, STOP and GOBACK, the
+`EmitFamily`, with its `Title` (how a diagnostic names it), its `EmitFamilyStatus` (`Converted`, which an explicit
+`--backend srm|cecil` prints, or `Lowered`, which `auto` prints too) and the bound-statement types whose lowering opens its
+scope. Which code builds a family's nodes is the scope it opens, which stamps each node's `Origin`. A family is a set of bound-statement kinds (DISPLAY, MOVE, the arithmetic statements, STOP and GOBACK, the
 control-flow statements, SET, the file statements, and so on) or a property of the program that no statement states
 (the program shell, zoned integer data, other data, conditions, intrinsic functions, place access, numeric
-expressions). The table is the one place that says what is converted and what is lowered; the refusal a user reads, the
+expressions). The table is the one place that says what is lowered; the refusal a user reads, the
 admission of the tree and the cache key's fingerprint (`EmitFamilyStatuses.Fingerprint`) all come from it. The CIL back
 ends read it and keep no table of their own (kb/Work PB6855 moved it here from `Backend.Cil/Families/CilFamilies.cs`).
 
@@ -462,14 +462,14 @@ composes the C# printer and an IL printer over the one emit tree:
 - With no family `Lowered` it is the C# back end exactly: no tree is walked for admission and no IL printer is
   constructed, so a default compile loads no `Backend.Cil*` assembly and no Mono.Cecil. `BackendArtifact.Chosen` names `csharp` and `ChosenReason` says no family is lowered yet.
 - Otherwise it lowers once, asks `Admission.Decide` of the tree (a walk of the emit tree by the generated shape sink: every
-  node is judged by its `Origin`, and a raw-text node, a family below the floor, a node of no origin or a non-raw node
-  under the migration hatch each decline with a reason), and prints that SAME module with one printer. A decline is a
-  reason, not a diagnostic: the program compiles by C#. The admission floor is `Lowered` under `auto` and `Converted`
-  under an explicit `--backend srm|cecil`, whose own refusal (`CIL0001`) names a family below it.
+  node is judged by its `Origin`, and a node of a family that is not `Lowered`, a node of no origin or a node naming a
+  class another assembly declares each decline with a reason), and prints that SAME module with one printer. A decline is
+  a reason, not a diagnostic: the program compiles by C#. An explicit `--backend srm|cecil` takes every family, and its own
+  refusal (`CIL0001`) names only a node of no origin or a class another assembly declares.
 - Which IL writer `auto` uses is a measurement of the IL printer (plan amendment 12, PB6838 P3). The current default is
   Cecil, `Backends.Create(BackendId.Auto)`.
 - `CodeGenBackend.Composition` and `.ClosureAssemblies` feed the compiled-program cache key (`CompiledProgramCache`
-  format 8): auto's composition names its writer, the admission floor and the fingerprint of the family statuses, so
+  format 8): auto's composition names its writer, the status it admits (`lowered`) and the fingerprint of the family statuses, so
   promoting or demoting one family is a different key; its closure is the C# part's, plus the IL part's once a family
   is `Lowered`.
 - The selection is `--backend`, else the variable `WISEOWL_COBOL_BACKEND`, else `auto` (`BackendSelection`); a name that
@@ -487,29 +487,27 @@ composes the C# printer and an IL printer over the one emit tree:
 
 **Refusal.** A program that uses what the lowering does not compile is refused, never compiled another way:
 
-- Admission is the tree's (`Admission.Decide`, §3.6): every node is judged by the family that stamped it, and a node of
-  a family below `Converted`, or raw C# text an unconverted producer recorded, declines. There is no separate predicate
-  that could drift from the printer: what the lowering built as nodes of a Converted family is what the printer prints.
+- Admission is the tree's (`Admission.Decide`, §3.6): every node is judged by the family that stamped it. Under an explicit
+  back end a node of no family declines, and so does a node naming a class another assembly declares, which the IL printer
+  does not reference yet (the external repository's). There is no separate predicate that could drift from the printer:
+  what the lowering built is what the printer prints.
 - Every decline is reported, once per family and site, with the source position of the statement that holds it.
   `CilBackend` then writes no file and returns a `BackendArtifact` with `Refused = true` and one error diagnostic per
   decline.
 - The diagnostic code is `CIL0001` (`CilBackend.RefusalCode`), the CIL back ends' own identifier as Roslyn's `CS` codes are
   the C# back end's: it says nothing against the source. The message names the back end, the family and the back end
-  that compiles the program: "the srm back end does not compile this program yet: *the ADD, SUBTRACT, MULTIPLY, DIVIDE
-  and COMPUTE statements still recorded as raw C# text by ...*; compile it with --backend csharp". Raw text a member-level
-  door records (the program class's unconverted members) names no family.
+  that compiles the program: "the srm back end does not compile this program yet: *the external repository names the
+  class X, which another assembly declares and the IL printer does not reference yet*; compile it with --backend csharp".
 - `CompilerDriver` maps a refused artifact to `Outcome.BackendRefused`, distinct from `Outcome.BackendError` (a back end
   failed on a program it should compile: the compiler is wrong, exit 70). The command line returns exit status **69**
   (POSIX sysexits `EX_UNAVAILABLE`) for `BackendRefused`: the program is legal and another back end compiles it. The
   listing's outcome is `ListingOutcome.BackendRefused`.
 
-Every concrete bound statement type belongs to exactly one family (`EmitFamilies`); every family that is `Converted` or
-`Lowered` has a witness program that compiles under both writers, runs, and gives the C# back end's output
-(`CilWitnesses`); the frontier witnesses (`CilRefusalWitnesses`) each name the families a program waits on, and the test
-holds the refusal to exactly that set, so converting a family turns its witnesses into programs that must run as C# runs
-them. `ConvertedFamilySources.txt` (read by analyzer WOCA0006) lists the sources of the `Converted` and
-`Lowered` families, and the analyzer holds those members free of raw C# text (per member; DESIGN-emit-tree.md
-section 9). Lowering the next family is: write its arms, change its status in `EmitFamilies.All`, and give it its witnesses.
+Every concrete bound statement type belongs to exactly one family (`EmitFamilies`); every family has a witness program
+that compiles under both writers, runs, and gives the C# back end's output (`CilWitnesses`); the frontier witnesses
+(`CilRefusalWitnesses`) each name the families a program waits on, and the test holds the refusal to exactly that set.
+The node set has no text node, so no family can write C# text (DESIGN-emit-tree.md section 9). Promoting a family to
+`auto` is: change its status to `Lowered` in `EmitFamilies.All` on the evidence of its witnesses.
 
 ---
 

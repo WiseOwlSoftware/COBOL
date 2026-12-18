@@ -37,28 +37,21 @@ public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
                    DISPLAY "NOT REACHED".
         """;
 
-    /// <summary>The families a pilot program's nodes come from, Converted: the rows P4 promotes (plan r2 section 4.2).</summary>
-    private static readonly EmitFamily[] Pilot =
-        [EmitFamily.ProgramShell, EmitFamily.ZonedIntegerData, EmitFamily.AlphanumericData, EmitFamily.Move, EmitFamily.Display, EmitFamily.Termination];
-
-    private static EmitFamilyStatuses PilotConverted() =>
-        Pilot.Aggregate(EmitFamilyStatuses.Current, (statuses, family) => statuses.With(family, EmitFamilyStatus.Converted));
-
     [Fact]
-    public void ThePilotProgram_IsNodesOnly_AndAdmittedOnceItsFamiliesAreConverted()
+    public void ThePilotProgram_IsNodesOnly_TakenByAnExplicitBackEnd_AndByAutoOnceEveryFamilyIsLowered()
     {
         EmitModule module = EmitTreeLoweringTests.Lowered(Source, 2023);
         Assert.Empty(EmitTreeChecker.Check(module));
-        AdmissionResult admitted = Admission.Decide(module, AdmissionPolicy.Explicit, PilotConverted());
-        Assert.True(admitted.Admitted, string.Join("\n", admitted.Reasons));
-        // the live table's pilot rows are Converted (kb/Work PB6939), so the explicit back end takes it today
-        AdmissionResult today = Admission.Decide(module, AdmissionPolicy.Explicit);
-        Assert.True(today.Admitted, string.Join("\n", today.Reasons));
-        // and with every family Unconverted it declines it, naming a family in each reason
-        EmitFamilyStatuses unconverted = EmitFamilies.All.Aggregate(EmitFamilyStatuses.Current, static (t, row) => t.With(row.Family, EmitFamilyStatus.Unconverted));
-        AdmissionResult before = Admission.Decide(module, AdmissionPolicy.Explicit, unconverted);
+        AdmissionResult explicitly = Admission.Decide(module, AdmissionPolicy.Explicit);
+        Assert.True(explicitly.Admitted, string.Join("\n", explicitly.Reasons));
+        // auto declines while a family its nodes come from is not Lowered, naming a construct family, and takes it once every family is
+        EmitFamilyStatuses none = EmitFamilies.All.Aggregate(EmitFamilyStatuses.Current, static (t, row) => t.With(row.Family, EmitFamilyStatus.Converted));
+        AdmissionResult before = Admission.Decide(module, AdmissionPolicy.Auto, none);
         Assert.False(before.Admitted);
         Assert.All(before.Reasons, r => Assert.True(r.Family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions, r.Text));
+        EmitFamilyStatuses all = EmitFamilies.All.Aggregate(EmitFamilyStatuses.Current, static (t, row) => t.With(row.Family, EmitFamilyStatus.Lowered));
+        AdmissionResult after = Admission.Decide(module, AdmissionPolicy.Auto, all);
+        Assert.True(after.Admitted, string.Join("\n", after.Reasons));
     }
 
     [Theory]
