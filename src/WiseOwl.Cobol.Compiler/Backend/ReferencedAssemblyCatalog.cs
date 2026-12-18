@@ -55,7 +55,8 @@ internal sealed class ReferencedAssemblyCatalog
             foreach (FieldDefinitionHandle f in type.GetFields())
                 if (texts.Field(md.GetFieldDefinition(f), declaring) is { } signature) members.Add(new ReferencedMember(signature, false));
             types[(md.GetString(type.Namespace), md.GetString(type.Name))] =
-                new ReferencedType(declaring, (type.Attributes & TypeAttributes.Interface) != 0, texts.BaseOf(type), members.ToImmutable());
+                new ReferencedType(declaring, (type.Attributes & TypeAttributes.Interface) != 0, type.BaseType.IsNil ? null : texts.NameOf(type.BaseType),
+                    [.. type.GetInterfaceImplementations().Select(i => texts.NameOf(md.GetInterfaceImplementation(i).Interface)).OfType<ReferencedTypeName>()], members.ToImmutable());
         }
         return new ReferencedAssemblyCatalog(assembly, types);
     }
@@ -84,17 +85,16 @@ internal sealed class ReferencedAssemblyCatalog
             catch (UnstatedSignatureException) { return null; }
         }
 
-        /// <summary>The class <paramref name="type"/> derives from, by its home; null for an interface, or a base that is a constructed type.</summary>
-        public ReferencedTypeName? BaseOf(TypeDefinition type)
+        /// <summary>The top-level type <paramref name="handle"/> names (a base class or an implemented interface), by its home; null for a nested or a constructed type.</summary>
+        public ReferencedTypeName? NameOf(EntityHandle handle)
         {
-            if (type.BaseType.IsNil) return null;
-            switch (type.BaseType.Kind)
+            switch (handle.Kind)
             {
                 case HandleKind.TypeDefinition:
-                    TypeDefinition defined = md.GetTypeDefinition((TypeDefinitionHandle)type.BaseType);
+                    TypeDefinition defined = md.GetTypeDefinition((TypeDefinitionHandle)handle);
                     return defined.GetDeclaringType().IsNil ? new ReferencedTypeName(assembly, md.GetString(defined.Namespace), md.GetString(defined.Name)) : null;
                 case HandleKind.TypeReference:
-                    TypeReference reference = md.GetTypeReference((TypeReferenceHandle)type.BaseType);
+                    TypeReference reference = md.GetTypeReference((TypeReferenceHandle)handle);
                     string scope = reference.ResolutionScope.Kind switch
                     {
                         HandleKind.AssemblyReference => md.GetString(md.GetAssemblyReference((AssemblyReferenceHandle)reference.ResolutionScope).Name),
@@ -215,8 +215,10 @@ internal sealed class ReferencedAssemblyCatalog
 /// <param name="Text">Its canonical text, <c>[asm]Ns.Name</c>, with <c>~</c> before a value type.</param>
 /// <param name="IsInterface">Whether it is an interface.</param>
 /// <param name="BaseType">The top-level class it derives from; null for an interface.</param>
+/// <param name="Interfaces">The top-level interfaces it implements or, for an interface, extends (its InterfaceImpl rows, ECMA-335 II.22.23).</param>
 /// <param name="Members">Its methods (constructors included) and fields, each by its canonical text.</param>
-internal sealed record ReferencedType(string Text, bool IsInterface, ReferencedTypeName? BaseType, ImmutableArray<ReferencedMember> Members);
+internal sealed record ReferencedType(string Text, bool IsInterface, ReferencedTypeName? BaseType, ImmutableArray<ReferencedTypeName> Interfaces,
+    ImmutableArray<ReferencedMember> Members);
 
 /// <summary>A top-level type by its home: the simple name of the assembly that declares it, its namespace and its name.</summary>
 internal sealed record ReferencedTypeName(string Assembly, string Namespace, string Name);

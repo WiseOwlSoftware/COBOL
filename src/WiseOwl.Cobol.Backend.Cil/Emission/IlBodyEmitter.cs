@@ -974,17 +974,24 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         bool viaCall = definition.IsStatic;
         if (n.IsBaseCall)
         {
-            // a base call (rule B17): `this`, then `call` of the most derived declaration in the base chain, which runs that body and never an override (ECMA-335 III.3.19)
-            if (definition.IsStatic || n.Receiver is not Load { Place: ThisPlace self } load) throw new IlModelException($"the base call of {definition.Name} has no receiver this (rule B17)");
-            Emit(load);
+            // a base call (rule B17): `this`, then `call` of the implementation the direct base class has (IlReferences.BaseMethod), never a virtual dispatch (ECMA-335 III.3.19)
+            if (definition.IsStatic || n.Receiver is not Load { Place: ThisPlace { SelfType: ModuleType enclosing } } self)
+                throw new IlModelException($"the base call of {definition.Name} has no receiver this (rule B17)");
+            Emit(self);
             Arguments(definition, n.Args);
-            _il.Emit(IlOp.Call, _refs.BaseCallTarget(self.SelfType, n.Target));
+            _il.Emit(IlOp.Call, _refs.BaseMethod(enclosing, n.Target));
             return default;
         }
         if (n.Receiver is { } receiver)
         {
             if (definition.IsStatic) throw new IlModelException($"a receiver for the static method {definition.Name}");
-            if (IsValueType(receiver.Type) || receiver.Type is ByRefType)
+            if (receiver.Type is ByRefType { Element: var referenced } && !IsValueType(referenced))
+            {
+                // a by-ref to a reference is read through (ldind.ref) to the object the method runs on, as C# calls through a ref or in variable of a class type
+                Emit(receiver);
+                _il.Emit(IlOp.Ldind_Ref);
+            }
+            else if (IsValueType(receiver.Type) || receiver.Type is ByRefType)
             {
                 EmitAddress(receiver);
                 viaCall = true;
