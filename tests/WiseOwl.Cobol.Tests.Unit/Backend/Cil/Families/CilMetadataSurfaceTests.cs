@@ -23,10 +23,10 @@ public sealed class CilMetadataSurfaceTests
     public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
 
     /// <summary>⛔ The accepted witnesses whose public surface waits for the CIL back ends' nullable metadata (kb/Work PB7252): a class's public methods take and return
-    /// reference types (an OO method's <c>ManagedPointer&lt;string&gt;</c> parameter, <c>__CobolInvoke</c>'s method name), whose annotations the C# image states and the CIL images
+    /// reference types (an OO method's <c>ManagedPointer&lt;string&gt;</c> parameter, <c>__CobolInvoke</c>'s method name, a class's factory properties, a user function's <c>Call</c>), whose annotations the C# image states and the CIL images
     /// do not yet; a published record struct's members likewise (the record's string members, its synthesized <c>Equals</c> and operators). Each is held by
     /// <see cref="AWitnessWaitingOnNullableMetadata_HasTheSamePublicSurface_ButItsAnnotations"/> until PB7252 lands; then it leaves this list.</summary>
-    private static readonly ImmutableHashSet<string> WaitingOnNullableMetadata = ["ooforms", "pubgroup"];
+    private static readonly ImmutableHashSet<string> WaitingOnNullableMetadata = ["ooforms", "pubgroup", "ispat", "postinc"];
 
     /// <summary>The accepted witnesses whose whole public surface, annotations included, is compared.</summary>
     public static TheoryData<string> SurfaceWitnesses => [.. CilWitnesses.Admitted.Select(w => w.Name).Where(n => !WaitingOnNullableMetadata.Contains(n))];

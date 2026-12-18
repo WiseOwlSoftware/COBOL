@@ -804,7 +804,15 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         ModuleMethod(n, method);
         ReadOnlyThisCall(n, method, n.Receiver);
         if (n.IsBaseCall) BaseCall(n, method);
-        else if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
+        else if (n.Receiver is { } receiver)
+        {
+            var actual = Value(receiver);
+            // a struct's method takes its receiver by address; an object's takes the object reference, never a managed pointer to it (ECMA-335 III.4.2: callvirt's receiver is an
+            // object reference; III.3.19: call's `this` of a reference type is one too): C# passes a class receiver by value, so an IL emitter given its address calls on the pointer
+            if (actual is ByRefType { Element: var element } && IsReference(element))
+                Report(n, $"the receiver of '{method.Name}' is the address of a {T(element)}, a reference: an object's method takes the object reference itself");
+            Instance(n, actual, method.DeclaringType, $"the receiver of '{method.Name}'");
+        }
         Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams, method.Defaults);
         return n.Type;
     }

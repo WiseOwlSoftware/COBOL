@@ -1455,6 +1455,222 @@ internal static class CilWitnesses
         """), "§2023:13.18.62.4 GR2-GR8, §2023:14.9.50.4 GR6",
         "[A BADB CON E 2VV R]\n[A OK          V VR]\n[A BAD*************]\n[***********E*2****]\n");
 
+    // ── Pattern tests, switch expressions and increments: the IL emitter's SwitchExpr, IsPattern and PostIncrement ────────────────────────────────────────────
+
+    /// <summary>A table's VALUE runs as a switch expression over the occurrence number (OccurrenceRunEmit). T's two FROM phrases (§2023:13.18.63.4 GR12, GR13): 5 reused
+    /// from T(1) to T(2), then 7 and 8 reused in turn from T(3) to T(7): <c>5578787</c> (a relational arm <c>&lt;= 2</c>, then the second run's phase, a constant arm over the
+    /// remainder). D is a dynamic-capacity table: its initial capacity is the minimum 1 raised to the TO phrase's largest subscript-2, 5, which lies inside [1, 9]
+    /// (§2023:13.18.63.4 GR16a); "A" and "B" fill D(1) and D(2), "C" fills D(3) to D(5) (GR12, GR13), each run an arm <c>&gt;= first and &lt;= last</c>: <c>ABCCC.</c></summary>
+    public static readonly CilWitnessProgram SwitchExpressions = new("swexpr", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SWEXPR.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 TG.
+            05 T PIC 9 OCCURS 7
+                 VALUES ARE 5 FROM (1) TO (2) 7 8 FROM (3) TO (7).
+        01 DG.
+            05 D PIC X OCCURS DYNAMIC CAPACITY IN DC FROM 1 TO 9
+                 VALUES ARE "A" "B" FROM (1) TO (2) "C" FROM (3) TO (5).
+        01 I PIC 9.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            DISPLAY TG
+            PERFORM VARYING I FROM 1 BY 1 UNTIL I > DC
+                DISPLAY D (I) WITH NO ADVANCING
+            END-PERFORM
+            DISPLAY "."
+            STOP RUN.
+        """), "§2023:13.18.63.4 GR12, GR13, GR16a", "5578787\nABCCC.\n");
+
+    /// <summary>A format 4 declarative's selection is a type pattern test, <c>__obj is PA or __FACTORY_PA</c> (EcEmitter's object dispatch). RAISE OC: PC's declarative is
+    /// the one whose class the object is an instance of (§2023:14.9.49.4 GR14a): <c>C</c>. RAISE OB: OB is an instance of PB, a subclass of PA, so PA's declarative runs, and
+    /// EXCEPTION-OBJECT is OB, not OA: <c>A-OF-B</c>. RAISE OA: <c>A-OF-A</c>. Each declarative completes normally, so execution continues with the statement after its RAISE
+    /// (§2023:14.6.13.1.5): <c>END</c>.</summary>
+    public static readonly CilWitnessProgram TypePatterns = new("ispat", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. ISPAT.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS PA
+            CLASS PB
+            CLASS PC.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 OA USAGE OBJECT REFERENCE PA.
+        01 OB USAGE OBJECT REFERENCE PB.
+        01 OC USAGE OBJECT REFERENCE PC.
+        PROCEDURE DIVISION.
+        DECLARATIVES.
+        DA SECTION.
+            USE AFTER EXCEPTION OBJECT PA.
+        DA-P.
+            IF EXCEPTION-OBJECT = OA
+                DISPLAY "A-OF-A"
+            ELSE
+                DISPLAY "A-OF-B"
+            END-IF.
+        DC SECTION.
+            USE AFTER EXCEPTION OBJECT PC.
+        DC-P.
+            DISPLAY "C".
+        END DECLARATIVES.
+        MAIN SECTION.
+        MAIN-P.
+            INVOKE PA "NEW" RETURNING OA
+            INVOKE PB "NEW" RETURNING OB
+            INVOKE PC "NEW" RETURNING OC
+            RAISE OC
+            RAISE OB
+            RAISE OA
+            DISPLAY "END"
+            STOP RUN.
+        END PROGRAM ISPAT.
+
+        IDENTIFICATION DIVISION.
+        CLASS-ID. PA INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        END CLASS PA.
+
+        IDENTIFICATION DIVISION.
+        CLASS-ID. PB INHERITS FROM PA.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS PA.
+        END CLASS PB.
+
+        IDENTIFICATION DIVISION.
+        CLASS-ID. PC INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        END CLASS PC.
+        """), "§2023:14.9.49.4 GR14a, §2023:14.6.13.1.5", "C\nA-OF-B\nA-OF-A\nEND\n");
+
+    /// <summary>The fatal size error's message reads the statement's name back through a property pattern, <c>LastStatement is { } __szs</c> (EcRaiseSites), here null, so the
+    /// test is false and no name follows. ADD 5 TO N forms 13, further from zero than N's one digit permits: EC-SIZE-TRUNCATION (§2023:14.7.5), whose checking is on, with no
+    /// SIZE ERROR phrase and no declarative; it is fatal (§2023:14.6.13.1.6, Table 13), so the run unit terminates abnormally (§2023:14.6.13.1.3 GR7) after <c>BEFORE</c>,
+    /// with DOC-A.1-70's message and exit status 1.</summary>
+    public static readonly CilWitnessProgram PropertyPatternFatal = new("szfatal", 2023, Fixed(">>TURN EC-SIZE CHECKING ON\n") + Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SZFATAL.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9 VALUE 8.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            DISPLAY "BEFORE"
+            ADD 5 TO N
+            DISPLAY "NOT REACHED"
+            STOP RUN.
+        """), "§2023:14.7.5, §2023:14.6.13.1.3 GR7 (DOC-A.1-70)", "BEFORE\n", ExitCode: 1)
+    {
+        Stderr = "abnormal run-unit termination: EC-SIZE-TRUNCATION (fatal): size error and not resumed (ISO 14.7.5; 14.6.13.1.3 #5/#7)\n",
+    };
+
+    /// <summary>VALIDATE steps through T's occurrences with a captured counter, <c>__val0++</c> on a field of the closure environment whose lambda evaluates the WHEN condition.
+    /// Each occurrence is processed independently (§2023:14.9.50.4 GR7b), and its content validation entry's WHEN condition is evaluated (§2023:13.18.63.4 GR27), which
+    /// activates TRACE when the condition references it (§2023:8.4.3.2.4 GR1): <c>CHECK X</c> once for each of the three occurrences. "Q" is in the entry's set, so nothing is
+    /// raised, and the run continues: <c>DONE</c>.</summary>
+    public static readonly CilWitnessProgram CapturedIncrement = new("postinc", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        FUNCTION-ID. TRACE.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 TAG PIC X.
+        01 RES PIC 9.
+        PROCEDURE DIVISION USING TAG RETURNING RES.
+            DISPLAY "CHECK " TAG
+            MOVE 1 TO RES
+            GOBACK.
+        END FUNCTION TRACE.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. POSTINC.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            FUNCTION TRACE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 G.
+            05 T OCCURS 3.
+                10 X PIC X VALUE "Q".
+                    88 VALUE "Q" VALID WHEN FUNCTION TRACE("X") = 1.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            VALIDATE G
+            DISPLAY "DONE"
+            STOP RUN.
+        END PROGRAM POSTINC.
+        """), "§2023:14.9.50.4 GR7b, §2023:13.18.63.4 GR27, §2023:8.4.3.2.4 GR1", "CHECK X\nCHECK X\nCHECK X\nDONE\n");
+
+    /// <summary>A guarded record step is a record struct built with an object initializer, <c>new RecordStep(…) { Guard = … }</c>, whose constructor's trailing argument is left
+    /// out (rule B20): its parameter's default is pushed. FORMAT CHARACTER NUMERIC DATA formats the record's elementary entries (§2002:13.16.22.3 GR3), F-ITEM occurring N
+    /// times (§2002:13.16.36.3 GR7). The WRITE writes SZ's 7 bytes (§2002:13.16.41.3 GR13a): "ABC" and two binary items. The READ, made with N and SZ zero, sets SZ to the 7
+    /// bytes read (GR15), and with N 2 again the record shows what was written: <c>ABC -0007 +0012 07</c>.</summary>
+    public static readonly CilWitnessProgram FormatGuardedStep = new("fmtodo", 2002, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. FMTODO.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT F ASSIGN TO "fmtodo.dat" ORGANIZATION IS SEQUENTIAL.
+        DATA DIVISION.
+        FILE SECTION.
+        FD F RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+                DEPENDING ON SZ
+            FORMAT CHARACTER NUMERIC DATA.
+        01 F-REC.
+            05 F-TAG PIC X(3).
+            05 F-ITEM PIC S9(4) COMP OCCURS 0 TO 3 TIMES DEPENDING ON N.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9.
+        01 SZ PIC 99.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            OPEN OUTPUT F
+            MOVE 2 TO N
+            MOVE "ABC" TO F-TAG
+            MOVE -7 TO F-ITEM (1)
+            MOVE 12 TO F-ITEM (2)
+            MOVE 7 TO SZ
+            WRITE F-REC
+            CLOSE F
+            MOVE 0 TO N
+            MOVE 0 TO SZ
+            INITIALIZE F-REC
+            OPEN INPUT F
+            READ F
+            CLOSE F
+            MOVE 2 TO N
+            DISPLAY F-TAG " " F-ITEM (1) " " F-ITEM (2) " " SZ
+            STOP RUN.
+        """), "§2002:13.16.22.3 GR3, §2002:13.16.36.3 GR7, §2002:13.16.41.3 GR13a, GR15", "ABC -0007 +0012 07\n");
+
+    /// <summary>An unsigned 16-byte COMP-5 item's initial value past the long range is <c>Int128.Parse</c> of its digits, converted to its <c>UInt128</c> carrier by
+    /// <c>Int128</c>'s explicit operator (the type that declares it). VALUE takes effect before the first statement (§2023:13.18.63.4 GR4c); DISPLAY shows the container's
+    /// 39 digits (DOC-A.1-56 (a)): <c>000000000000000009999999999999999999999</c>; ADD 1 makes it 10^22 (§2023:14.9.2.4 GR1): <c>000000000000000010000000000000000000000</c>.</summary>
+    public static readonly CilWitnessProgram UnsignedWideSeed = new("u128seed", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. U128SEED.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 U PIC 9(31) COMP-5 VALUE 9999999999999999999999.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            DISPLAY U
+            ADD 1 TO U
+            DISPLAY U
+            STOP RUN.
+        """), "§2023:13.18.63.4 GR4c, §2023:14.9.2.4 GR1 (DOC-A.1-56)",
+        "000000000000000009999999999999999999999\n000000000000000010000000000000000000000\n");
+
     // ── SORT and MERGE: the nodes of the SortAndMerge family ───────────────────────────────────────────────────────────────
 
     /// <summary>The format 2 SORT of a table. "3C1A5E2B4D" in E's five elements, sorted ASCENDING KEY K: the elements are compared by their keys under the relation
@@ -1815,5 +2031,5 @@ internal static class CilWitnesses
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
          RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals,
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
-         OoForms];
+         OoForms, SwitchExpressions, TypePatterns, PropertyPatternFatal, CapturedIncrement, FormatGuardedStep, UnsignedWideSeed];
 }
