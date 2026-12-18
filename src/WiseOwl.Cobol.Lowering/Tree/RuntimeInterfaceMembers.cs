@@ -130,7 +130,7 @@ internal static class RuntimeInterfaceMembers
     /// as its <see cref="PrimitiveType"/>, an array, a by-reference type (<c>ref</c>), a generic instance, a type's generic parameter as the tree's type argument of
     /// <paramref name="typeArguments"/> when they are given (a delegate's <c>Func&lt;int, T&gt;</c> returns the tree's <c>T</c>) and as a <see cref="GenericParameter"/> otherwise,
     /// and any other type as a <see cref="RuntimeType"/>. A core-library type is named through <c>System.Runtime</c>, the reference assembly the tree names it by (the
-    /// implementation assembly is not a reference a module makes); the IL printer imports a type only from the catalogue, which refuses one it does not list.</summary>
+    /// implementation assembly is not a reference a module makes); the IL emitter imports a type only from the catalogue, which refuses one it does not list.</summary>
     internal static EmitType TreeType(Type t, ImmutableArray<EmitType> typeArguments = default)
     {
         if (t.IsByRef) return new ByRefType(TreeType(t.GetElementType()!, typeArguments), EmitRefKind.Ref);
@@ -168,7 +168,7 @@ internal static class RuntimeInterfaceMembers
     /// <summary>⛔ A DELEGATE TYPE'S <c>Invoke</c> SIGNATURE (rules B4 and B5, kb/Work PB6882), as tree types: the parameters and the return type a lambda or a method group of
     /// <paramref name="delegateType"/> must have, read from the runtime's or the core library's metadata with the delegate's generic parameters replaced by the tree's type arguments
     /// (<c>Func&lt;int, T&gt;</c> returns the tree's <c>T</c>), so every delegate, <c>Predicate&lt;T&gt;</c> and the runtime's own among them, answers by its own declaration. The
-    /// one answer the checker holds a lambda to and the IL printer declares a lambda's method by. Null when <paramref name="delegateType"/> names no runtime delegate of that
+    /// one answer the checker holds a lambda to and the IL emitter declares a lambda's method by. Null when <paramref name="delegateType"/> names no runtime delegate of that
     /// arity.</summary>
     public static (ImmutableArray<EmitType> Parameters, EmitType Return)? DelegateSignature(EmitType delegateType)
     {

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// an argument out before one it passes names every later argument it passes (C#'s <c>areaExtents: x</c> after the skipped <c>advance</c> of <c>CobolFile.WriteShared</c>), and
 /// Roslyn, which then evaluates the named arguments into temporaries before the call, compiles that call to other IL than the call that passes the default positionally (kb/Work
 /// PB7251, wave D3: the keyed WRITE of a record with an extent table, the indexed registration's <c>primeCollation:</c> after the skipped record-size bounds). The C# printer
-/// prints the arguments after the first omitted one by name; an IL printer pushes the default.
+/// prints the arguments after the first omitted one by name; an IL emitter pushes the default.
 /// </summary>
 public sealed record OmittedArgument(EmitType ParameterType) : EmitExpr
 {

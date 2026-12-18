@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 /// statements) included, and exactly one point at that span; the two PDBs' points are equal. Every other visible point resumes a statement that encloses
 /// another, spanning its verb (<see cref="StatementSpan.ResumedPointEnd"/>): the statement's code after the nested one (a WHEN's test after the previous
 /// WHEN's statements, an inline PERFORM's step and test) is its own, so the debugger never shows the nested statement's line while it runs. A statement after an
-/// unconditional STOP RUN or GOBACK in its paragraph is unreachable, has no code and so no point (kb/Work PB6867: the IL printer prints no statement after an unconditional transfer, as the C# compiler
+/// unconditional STOP RUN or GOBACK in its paragraph is unreachable, has no code and so no point (kb/Work PB6867: the IL emitter emits no statement after an unconditional transfer, as the C# compiler
 /// compiles none);</item>
 /// <item>the C# back end's PDB is a comparison, not the authority (Roslyn is a guide): the set of its distinct visible spans is exactly the CIL points.</item>
 /// </list>

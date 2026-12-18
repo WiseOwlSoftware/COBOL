@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 
-namespace WiseOwl.Cobol.Backend.Cil.Printing;
+namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
 /// ⛔ THE IL PRINTER (the plan's section 1; DESIGN-emit-tree.md section 1; DESIGN-backend-abstraction section 3): the emit tree the C# printer prints,
@@ -23,14 +23,14 @@ namespace WiseOwl.Cobol.Backend.Cil.Printing;
 /// its <c>&lt;Name&gt;k__BackingField</c> and its two accessors; a record struct's constructor zeroes the instance and calls no base, and its equality, hash and printing members
 /// are synthesized (<see cref="IlRecordStructMembers"/>); the assembly carries <c>RuntimeCompatibility(WrapNonExceptionThrows = true)</c>; and the entry point is the module's one
 /// static <c>Main</c>.</para>
-/// <para>What the seam does not state, the IL printer cannot write, and each is a named deviation from the Roslyn image (DESIGN-backend-abstraction section 3.6): a constant
+/// <para>What the seam does not state, the IL emitter cannot write, and each is a named deviation from the Roslyn image (DESIGN-backend-abstraction section 3.6): a constant
 /// (<see cref="ConstDecl"/>) is no literal field, since a body uses the <see cref="Constant"/> itself; a parameter's default value is no Constant row. A property is its getter and the
 /// Property row that names it, as C# writes it. A parameter or return-value attribute is refused, loudly.</para>
 /// </summary>
-internal static class IlPrinter
+internal static class IlEmitter
 {
     /// <summary>Print <paramref name="tree"/>, an admitted module, as the IL of the assembly <paramref name="options"/> names.</summary>
-    public static IlModule Print(EmitModule tree, BackendOptions options)
+    public static IlModule Emit(EmitModule tree, BackendOptions options)
     {
         ArgumentNullException.ThrowIfNull(tree);
         ArgumentNullException.ThrowIfNull(options);
@@ -45,7 +45,7 @@ internal static class IlPrinter
         IlDocument Document(string file) => module.Document(SourceDocuments.NameOf(file, options.DocumentRoot));
         var printer = new Printer(refs, Document);
 
-        // What the C# compiler adds to every assembly it builds and the IL printer adds the same way: non-exception throws are wrapped (ECMA-335 I.10.5).
+        // What the C# compiler adds to every assembly it builds and the IL emitter adds the same way: non-exception throws are wrapped (ECMA-335 I.10.5).
         module.AddAssemblyAttribute(new IlAttribute(imports.Method(RuntimeMembers.RuntimeCompatibilityAttribute.New), [],
             [new IlAttributeNamedArgument(false, nameof(System.Runtime.CompilerServices.RuntimeCompatibilityAttribute.WrapNonExceptionThrows),
                 new IlAttributePrimitive(IlPrimitive.Boolean, true))]));
@@ -101,7 +101,7 @@ internal static class IlPrinter
                 // an interface is abstract, extends nothing but the interfaces it lists, and holds the statics and nested types C# 8 gives it (ECMA-335 II.10.1.4)
                 TypeDeclKind.Class => TypeAttributes.BeforeFieldInit,
                 TypeDeclKind.Interface => TypeAttributes.Interface | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit,
-                _ => throw new IlModelException($"the IL printer prints no {type.Kind} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)"),
+                _ => throw new IlModelException($"the IL emitter emits no {type.Kind} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)"),
             };
             TypeAttributes visibility = (outer, type.Visibility) switch
             {
@@ -169,7 +169,7 @@ internal static class IlPrinter
                         DefineAutoProperty(type, def, a);
                         break;
                     default:
-                        throw new IlModelException($"the IL printer prints no {member.GetType().Name}");
+                        throw new IlModelException($"the IL emitter emits no {member.GetType().Name}");
                 }
             if (type.Kind == TypeDeclKind.RecordStruct) IlRecordStructMembers.Define(refs, type, def);
             // What C# gives a class that declares no constructor (ECMA-334 clause 15.11.5) and a type whose static fields have initializers (clause 15.12).
@@ -359,30 +359,30 @@ internal static class IlPrinter
                     case MethodDecl m:
                         IlMethodDef method = _methods[m];
                         lambdas.Member = m.Name;
-                        method.Body = IlBodyPrinter.Print(refs, lambdas, document, m.IsStatic, m.Parameters, m.Return, m.Body, method.Signature);
+                        method.Body = IlBodyEmitter.Print(refs, lambdas, document, m.IsStatic, m.Parameters, m.Return, m.Body, method.Signature);
                         break;
                     case PropertyDecl p:
                         IlMethodDef getter = _getters[p];
                         lambdas.Member = p.GetterName;
-                        getter.Body = IlBodyPrinter.Print(refs, lambdas, document, p.IsStatic, [], p.Type, p.Getter, getter.Signature);
+                        getter.Body = IlBodyEmitter.Print(refs, lambdas, document, p.IsStatic, [], p.Type, p.Getter, getter.Signature);
                         break;
                     case ConstructorDecl c:
                         IlMethodDef ctor = _constructors[c];
                         lambdas.Member = ConstructorDecl.MetadataName;
-                        ctor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, c.Parameters, Void(), c.Body, ctor.Signature, p => InstancePrologue(p, instanceInits, type, def, c.Base));
+                        ctor.Body = IlBodyEmitter.Print(refs, lambdas, document, false, c.Parameters, Void(), c.Body, ctor.Signature, p => InstancePrologue(p, instanceInits, type, def, c.Base));
                         break;
                 }
             if (_defaultConstructors.TryGetValue(def, out IlMethodDef? implicitCtor))
             {
                 lambdas.Member = ConstructorDecl.MetadataName;
-                implicitCtor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, [], Void(), new Block([]), implicitCtor.Signature, p => InstancePrologue(p, instanceInits, type, def, null));
+                implicitCtor.Body = IlBodyEmitter.Print(refs, lambdas, document, false, [], Void(), new Block([]), implicitCtor.Signature, p => InstancePrologue(p, instanceInits, type, def, null));
             }
             if (_staticConstructors.TryGetValue(def, out IlMethodDef? cctor))
             {
                 lambdas.Member = ".cctor";
                 // the static field initializers, then the declared type initializer's body (ECMA-334 clause 15.12; rule D24: at most one)
                 Block declared = type.StaticConstructors is [var initializer] ? initializer.Body : new Block([]);
-                cctor.Body = IlBodyPrinter.Print(refs, lambdas, document, true, [], Void(), declared, cctor.Signature, p =>
+                cctor.Body = IlBodyEmitter.Print(refs, lambdas, document, true, [], Void(), declared, cctor.Signature, p =>
                 {
                     foreach (FieldDecl f in type.Fields.Where(f => f.IsStatic && f.Initializer is not null))
                     {
@@ -398,7 +398,7 @@ internal static class IlPrinter
         /// <summary>What every instance constructor of a class runs before its body (ECMA-334 clause 15.11.3): the instance field initializers in textual order, then
         /// the base's constructor: <c>object</c>'s for a class with no base type, the one the constructor's base call names (rule D23), or, for the constructor C# gives a
         /// derived class that declares none, the base's parameterless one (ECMA-334 clause 15.11.5).</summary>
-        private void InstancePrologue(IlBodyPrinter printer, FieldDecl[] initialized, TypeDecl type, IlTypeDef def, BaseConstructorCall? call)
+        private void InstancePrologue(IlBodyEmitter printer, FieldDecl[] initialized, TypeDecl type, IlTypeDef def, BaseConstructorCall? call)
         {
             if (type.Kind == TypeDeclKind.RecordStruct)
             {

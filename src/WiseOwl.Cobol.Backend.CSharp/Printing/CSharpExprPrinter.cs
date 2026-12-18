@@ -24,7 +24,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 {
     /// <summary>⛔ THE SPELLING OF AN EXPLICIT INTERFACE SPECIFIER (kb/Work PB6902): C# names the method that implements an interface member explicitly by the
     /// specifier AS WRITTEN, an alias qualifier included (<c>global::N.I.M</c> is the metadata name of <c>int global::N.I.M()</c>), while ECMA-335 II.22.27 names it by
-    /// the interface's full name (<c>N.I.M</c>, what the IL printer writes). So the specifier is the interface's simple name when the module imports its namespace
+    /// the interface's full name (<c>N.I.M</c>, what the IL emitter writes). So the specifier is the interface's simple name when the module imports its namespace
     /// (a module type never spells an imported type's simple name, <c>CsNames.ImportedTypeNames</c>), and its <see cref="CSharpTypeText"/> spelling otherwise.</summary>
     public string InterfaceSpecifier(EmitType type) => type is RuntimeType runtime ? InterfaceSpecifier(runtime) : CSharpTypeText.Of(type);
 
@@ -123,7 +123,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
             ? $"global::{moduleNamespace}.{name}"
             : CSharpTypeText.Of(declaring);
 
-    /// <summary>The receiver of a member access: a struct's address (<see cref="AddressOf"/>, which the IL printer takes as <c>ldflda</c>) is the struct's place, since C# reaches a member of a
+    /// <summary>The receiver of a member access: a struct's address (<see cref="AddressOf"/>, which the IL emitter takes as <c>ldflda</c>) is the struct's place, since C# reaches a member of a
     /// struct place by name; any other receiver is an operand.</summary>
     private string Receiver(EmitExpr receiver) => receiver switch
     {

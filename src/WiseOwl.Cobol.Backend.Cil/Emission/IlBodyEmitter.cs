@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Tree;
 
-namespace WiseOwl.Cobol.Backend.Cil.Printing;
+namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
 /// ⛔ ONE METHOD BODY OF THE EMIT TREE, PRINTED AS IL (the plan's sections 2.1 to 2.3; DESIGN-emit-tree.md section 2). The tree states structured control,
@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Printing;
 /// the method's one return block, as C# does.</item>
 /// </list>
 /// </summary>
-internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<IlBodyPrinter.Unit>
+internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<IlBodyEmitter.Unit>
 {
     /// <summary>The value an expression arm returns: none (it pushed its value).</summary>
     internal readonly struct Unit;
@@ -68,7 +68,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private IlLocal? _frameLocal;
     private bool _inFunction;                    // the body is a local function's: a ParamPlace is its own parameter, an EnclosingParamPlace the method's in the frame
 
-    private IlBodyPrinter(IlReferences refs, bool isStatic, ImmutableArray<ParameterDecl> parameters, EmitType returns, IlLambdaHost lambdas,
+    private IlBodyEmitter(IlReferences refs, bool isStatic, ImmutableArray<ParameterDecl> parameters, EmitType returns, IlLambdaHost lambdas,
         Func<string, IlDocument> document, Block body, IlEnvironment? environment)
     {
         _self = environment;
@@ -90,9 +90,9 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// <summary>The IL of <paramref name="body"/>, a method's whose parameters are <paramref name="parameters"/> and which returns <paramref name="returns"/>.
     /// <paramref name="prologue"/> prints first, outside every scope (a constructor's field initializers and base call); <paramref name="signature"/> is the method's.</summary>
     public static IlBody Print(IlReferences refs, IlLambdaHost lambdas, Func<string, IlDocument> document, bool isStatic, ImmutableArray<ParameterDecl> parameters,
-        EmitType returns, Block body, IlMethodSignature signature, Action<IlBodyPrinter>? prologue = null, IlEnvironment? environment = null)
+        EmitType returns, Block body, IlMethodSignature signature, Action<IlBodyEmitter>? prologue = null, IlEnvironment? environment = null)
     {
-        var printer = new IlBodyPrinter(refs, isStatic, parameters, returns, lambdas, document, body, environment);
+        var printer = new IlBodyEmitter(refs, isStatic, parameters, returns, lambdas, document, body, environment);
         LocalFunctionFrames.Frame frame = LocalFunctionFrames.Of(body);
         if (!frame.Functions.IsEmpty)
         {
@@ -113,7 +113,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         foreach (LocalFunctionDecl function in layout.Frame.Functions)
         {
             IlMethodDef method = layout.Methods[function.Function.Id];
-            var functionPrinter = new IlBodyPrinter(refs, isStatic, function.Parameters, function.Function.Return, lambdas, document, function.Body, environment: null)
+            var functionPrinter = new IlBodyEmitter(refs, isStatic, function.Parameters, function.Function.Return, lambdas, document, function.Body, environment: null)
             {
                 _layout = layout,
                 _frameArgument = layout.Type is null ? null : function.Parameters.Length + (isStatic ? 0 : 1),
@@ -126,7 +126,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// <summary>Print <paramref name="body"/>, which returns <paramref name="returns"/>, and its return block: the IL of a method or of a local function.</summary>
     private IlBody Finish(Block body, EmitType returns, IlMethodSignature signature)
     {
-        IlBodyPrinter printer = this;
+        IlBodyEmitter printer = this;
         bool completes = printer.Statement(body);
         if (completes)
         {
@@ -453,7 +453,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                         Emit(g.Guard);
                         break;
                     default:
-                        throw new IlModelException($"the IL printer prints no {c.GetType().Name} case");
+                        throw new IlModelException($"the IL emitter emits no {c.GetType().Name} case");
                 }
                 _il.Branch(IlOp.Brtrue, labels[s]);
             }
@@ -857,7 +857,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 _il.Emit(IlOp.Ldc_R8, d);
                 return;
             default:
-                throw new IlModelException($"the IL printer pushes no constant of {value.GetType().Name} ({EmitTypeText.Format(type)})");
+                throw new IlModelException($"the IL emitter pushes no constant of {value.GetType().Name} ({EmitTypeText.Format(type)})");
         }
     }
 
@@ -1164,7 +1164,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 _il.Emit(IlOp.Stfld, _refs.Field(f.Field));
                 return;
             default:
-                throw new IlModelException($"the IL printer prints no {init.GetType().Name}");
+                throw new IlModelException($"the IL emitter emits no {init.GetType().Name}");
         }
     }
 
@@ -1229,7 +1229,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 _il.Emit(IlOp.Isinst, _refs.Type(n.To));
                 break;
             default:
-                throw new IlModelException($"the IL printer prints no {n.Kind} conversion");
+                throw new IlModelException($"the IL emitter emits no {n.Kind} conversion");
         }
         return default;
 
@@ -1297,7 +1297,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 _il.Emit(IlOp.Ldc_I4, 0);
                 _il.Emit(IlOp.Ceq);
                 break;
-            default: throw new IlModelException($"the IL printer prints no {n.Op}");
+            default: throw new IlModelException($"the IL emitter emits no {n.Op}");
         }
         return default;
     }
@@ -1336,7 +1336,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             case BinaryOp.Greater: _il.Emit(unsigned ? IlOp.Cgt_Un : IlOp.Cgt); break;
             case BinaryOp.LessOrEqual: _il.Emit(unsigned || floating ? IlOp.Cgt_Un : IlOp.Cgt); Negate(); break;
             case BinaryOp.GreaterOrEqual: _il.Emit(unsigned || floating ? IlOp.Clt_Un : IlOp.Clt); Negate(); break;
-            default: throw new IlModelException($"the IL printer prints no {n.Op}");
+            default: throw new IlModelException($"the IL emitter emits no {n.Op}");
         }
         return;
 
@@ -1624,7 +1624,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 LoadIndirect(d.Type);
                 return;
             default:
-                throw new IlModelException($"the IL printer reads no {place.GetType().Name}");
+                throw new IlModelException($"the IL emitter reads no {place.GetType().Name}");
         }
     }
 
@@ -1678,7 +1678,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 _il.Emit(IlOp.Ldloca, temporary);
                 return;
             default:
-                throw new IlModelException($"the IL printer takes the address of no {place.GetType().Name}");
+                throw new IlModelException($"the IL emitter takes the address of no {place.GetType().Name}");
         }
     }
 
@@ -1751,7 +1751,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 StoreIndirect(d.Type);
                 break;
             default:
-                throw new IlModelException($"the IL printer stores to no {place.GetType().Name}");
+                throw new IlModelException($"the IL emitter stores to no {place.GetType().Name}");
         }
         if (kept is not null) _il.Emit(IlOp.Ldloc, kept);
     }
@@ -1867,7 +1867,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private static bool IsTrue(EmitExpr condition) => condition is Constant { Value: true };
 
     private static IlModelException Unprinted(EmitNode node) =>
-        new($"the IL printer prints no {node.GetType().Name} yet: the family package that first admits one to an IL writer adds its arm (kb/Work PB6838 plan section 4.3)");
+        new($"the IL emitter emits no {node.GetType().Name} yet: the family package that first admits one to an IL writer adds its arm (kb/Work PB6838 plan section 4.3)");
 
     /// <summary>Where each label of a body stands: the try bodies and handlers that enclose it, outermost first, so a jump knows whether it leaves one.</summary>
     private static class LabelRegions

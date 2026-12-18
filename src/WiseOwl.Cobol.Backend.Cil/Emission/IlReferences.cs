@@ -7,13 +7,13 @@ using WiseOwl.Cobol.Backend.Cil.Catalog;
 using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Lowering.Tree;
 
-namespace WiseOwl.Cobol.Backend.Cil.Printing;
+namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
 /// ⛔ HOW THE IL PRINTER NAMES A TYPE OR A MEMBER (the plan's section 2.1 "Members by exact identity"; DESIGN-backend-abstraction section 3.6): an emit-tree
 /// <see cref="EmitType"/>, <see cref="MethodTarget"/>, <see cref="CtorRef"/> or <see cref="FieldRef"/> becomes the seam's reference.
 /// <list type="bullet">
-/// <item>A type or member this module declares (<see cref="ModuleType"/>) is the definition <see cref="IlPrinter"/> made from its <see cref="TypeDecl"/>.</item>
+/// <item>A type or member this module declares (<see cref="ModuleType"/>) is the definition <see cref="IlEmitter"/> made from its <see cref="TypeDecl"/>.</item>
 /// <item>A runtime or base-library member is a <b>catalogue entry</b> (<see cref="RuntimeMembers"/>, imported through <see cref="ReferenceImporter"/>), found by the member's identity
 /// as the tree states it: declaring definition, name, generic arity, parameter and return types. The tree states no custom modifier (an <c>in</c> parameter's
 /// <c>modreq(InAttribute)</c>) and no value-type mark, so the lookup key is the catalogue's canonical text without them; the import then reads the entry's full text, so the
@@ -88,7 +88,7 @@ internal sealed partial class IlReferences
         GenericInstance g => _module.Generic(Type(g.Definition) as IlNamedType
             ?? throw new IlModelException($"{EmitTypeText.Format(g.Definition)} is applied to type arguments but is no named type"), [.. g.Args.Select(Type)]),
         GenericParameter gp => gp.Owner == GenericOwner.Type ? IlGenericParameterType.OfType(gp.Position) : IlGenericParameterType.OfMethod(gp.Position),
-        _ => throw new IlModelException($"the IL printer names no {type.GetType().Name}"),
+        _ => throw new IlModelException($"the IL emitter names no {type.GetType().Name}"),
     };
 
     private IlType PrimitiveOf(Primitive kind) => CliPrimitiveOf(kind) is { } cli ? IlPrimitiveType.Of(cli)
@@ -115,7 +115,7 @@ internal sealed partial class IlReferences
         Primitive.String => IlPrimitive.String,
         Primitive.Object => IlPrimitive.Object,
         Primitive.Int128 or Primitive.UInt128 or Primitive.Decimal => null,
-        _ => throw new IlModelException($"the IL printer names no primitive {kind}"),
+        _ => throw new IlModelException($"the IL emitter names no primitive {kind}"),
     };
 
     private IlType Runtime(TypeRef type)

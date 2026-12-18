@@ -31,7 +31,7 @@ legal source, is debt, recorded as a `kind: decision` note.
   gate runs them.
 - The emit idiom (`docs/rearchitecture/DESIGN-emit-tree.md`): a lowering builds emit-tree nodes with `EmitBuilder` and
   returns its statements as `ImmutableArray<EmitStmt>` (§4; WOCA0009 fails the build when returned statements are
-  dropped). There is no text path: the C# and IL printers print the same tree.
+  dropped). There is no text path: the C# printer prints the tree as source, and the IL emitter translates the same tree to IL.
 - Every bug is a pattern: the other arms of the dispatch, found by grep, are fixed in the same change.
 - A defect that needs a redesign becomes a `kb/Work` note with its repro and code site.
 - Diagnostic codes: `session_probe.py` prints the next free one; codes live in `DiagnosticCatalog`

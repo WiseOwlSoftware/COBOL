@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using System.Reflection;
-using WiseOwl.Cobol.Backend.Cil.Printing;
+using WiseOwl.Cobol.Backend.Cil.Emission;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering;
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// <summary>
 /// ⛔ AN INTERFACE IS A TYPE THE TREE DECLARES (kb/Work PB7251 wave C1; ISO §2023:11.6, the INTERFACE-ID's contract): a <see cref="TypeDeclKind.Interface"/> holds abstract
 /// <see cref="MethodSlot.Abstract"/> methods, the static fields a unit's numeric profiles need, and the interfaces it extends (a module interface by <see cref="ModuleType"/>). The
-/// checker admits it (rule D21 holds what it may not hold), the C# printer prints the interface Roslyn compiles, and the IL printer prints the metadata the loader reads: an
+/// checker admits it (rule D21 holds what it may not hold), the C# printer prints the interface Roslyn compiles, and the IL emitter emits the metadata the loader reads: an
 /// abstract interface type, an abstract virtual slot per method, an interface list, and its statics initialized by a type initializer.
 /// </summary>
 public sealed class InterfaceDeclarationTests
@@ -78,7 +78,7 @@ public sealed class InterfaceDeclarationTests
     public void TheIlPrinter_WritesAnAbstractInterfaceTheLoaderReads(string writer)
     {
         var options = new BackendOptions("InterfaceProbe.dll", "InterfaceProbe", EditionInfo.Latest, EmitPdb: false);
-        Emitted emitted = Emitted.Write(Writers.Of(writer), IlPrinter.Print(Contract("InterfaceProbe"), options));
+        Emitted emitted = Emitted.Write(Writers.Of(writer), IlEmitter.Emit(Contract("InterfaceProbe"), options));
         Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
         emitted.Run(a =>
         {
