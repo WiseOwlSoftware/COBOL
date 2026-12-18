@@ -248,11 +248,11 @@ public sealed class PlaceTreeTests
 
     /// <summary>A root guarded by a *-ARG-OMITTED condition (§2023:14.9.4.4 GR12) is the runtime guard around the root's storage, the text's own form: a storage root through the
     /// guard's <c>ref</c> result, a carrier-resident formal's carrier passed through the guard and then read for its value, each reading the presence member its carrier's
-    /// <see cref="OmittedProbe"/> names; a method formal's presence, the parameter its method declared (<see cref="PlaceTree.DeclareParameter"/>), and an undeclared one refuses by name.</summary>
+    /// <see cref="OmittedProbe"/> names; a method formal's presence, the local its method declared for the parameter (<see cref="PlaceTree.DeclareParameters"/>), and an undeclared one refuses by name.</summary>
     [Fact]
     public void AGuardedRoot_IsTheRuntimeGuard_AndAMethodFormalsPresenceIsItsDeclaredParameter()
     {
-        var (tree, _, printer, scope) = Make();
+        var (tree, b, printer, scope) = Make();
         using var family = scope;
         var guard = new OmittedFormalGuard(new OmittedProbe.Carrier("__lnk1"), ActivatedElementKind.Program, "F");
         var guarded = new AccessPath([TestSegments.RootField("F", Long, guard)]);
@@ -268,7 +268,7 @@ public sealed class PlaceTreeTests
 
         var method = new AccessPath([TestSegments.RootField("G", Long, new OmittedFormalGuard(new OmittedProbe.MethodFlag("__omitted2"), ActivatedElementKind.Method, "G"))]);
         Assert.Contains("parameter __omitted2", Assert.Throws<InvalidOperationException>(() => tree.PathPlace(method, AccessDir.Sending)).Message);
-        tree.DeclareParameter(8, "__omitted2", new PrimitiveType(Primitive.Boolean));
+        tree.DeclareParameters([b.NewLocal("__omitted2", new PrimitiveType(Primitive.Boolean))]);
         Assert.Equal("OmittedFormal.Ref(ref G, __omitted2, ActivatedElementKind.Method, \"G\")", printer.Print(tree.PathPlace(method, AccessDir.Sending)));
     }
 

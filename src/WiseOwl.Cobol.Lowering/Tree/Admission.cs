@@ -43,129 +43,54 @@ public sealed record AdmissionResult(bool Admitted, ImmutableArray<AdmissionReas
 /// </summary>
 public static class Admission
 {
-    /// <summary>Decide whether the IL printer takes <paramref name="module"/>, reading family statuses from <paramref name="statuses"/> (<see cref="EmitFamilyStatuses.Current"/> when null).</summary>
+    /// <summary>Decide whether the IL printer takes <paramref name="module"/>, reading family statuses from <paramref name="statuses"/> (<see cref="EmitFamilyStatuses.Current"/> when null).
+    /// Every node of the tree, a recording's converted nodes included, is judged where <see cref="EmitAttribution.Walk"/> attributes it: the units first, so a decline names the
+    /// emitter that still writes text, then the module's own declaration.</summary>
     public static AdmissionResult Decide(EmitModule module, AdmissionPolicy policy, EmitFamilyStatuses? statuses = null)
     {
         ArgumentNullException.ThrowIfNull(module);
-        var walker = new Walker(policy, statuses ?? EmitFamilyStatuses.Current, module.OoTypes.IsDefault ? [] : [.. module.OoTypes]);
-        // The units first: a decline names the emitter that still writes text, and the module's own declaration (built under the hatch's family until the program shell
-        // converts) follows them.
-        foreach (EmitUnit unit in module.Units)
-            walker.Walk(unit.Body, unit.Name);
-        walker.Walk(module.Declaration, "module");
-        return new AdmissionResult(walker.Reasons.Count == 0, [.. walker.Reasons]);
-    }
-
-    /// <summary>The structural pass: one frame per node, the family and the enclosing statement span read from the node's own state (<see cref="EmitShape"/>).</summary>
-    private sealed class Walker(AdmissionPolicy policy, EmitFamilyStatuses statuses, HashSet<string> ooTypes) : IEmitShapeSink
-    {
-        private sealed class Frame(string kind, StatementSpan? span)
+        var current = statuses ?? EmitFamilyStatuses.Current;
+        var ooTypes = module.OoTypes.IsDefault ? [] : module.OoTypes.ToHashSet(StringComparer.Ordinal);
+        var floor = policy == AdmissionPolicy.Auto ? EmitFamilyStatus.Lowered : EmitFamilyStatus.Converted;
+        var seen = new HashSet<(EmitFamily, string, string?)>();
+        var reasons = new List<AdmissionReason>();
+        // under auto the first decline is the answer; an explicit back end reports every distinct one
+        bool Done() => policy == AdmissionPolicy.Auto && reasons.Count > 0;
+        void Decline(EmitFamily family, StatementSpan? span, string? site, string text)
         {
-            public readonly string Kind = kind;
-            public StatementSpan? Span = span;
-            public EmitFamily Family;
-            public bool IsNode;
-            public string? Site;
-            /// <summary>A raw-text node's recording: the statements open where the walk stands in it, innermost last, and whether its span is the statement it records as
-            /// text (<see cref="ScalarItem"/>).</summary>
-            public Stack<(StatementSpan Span, EmitFamily Family)>? OpenStatements;
-            public bool Located;
-            /// <summary>The construct family of the statement a raw-text node records as text, once located.</summary>
-            public EmitFamily StatementFamily;
+            if (seen.Add((family, text, site))) reasons.Add(new AdmissionReason(family, span, site, text));
         }
-
-        private readonly Stack<Frame> _stack = new();
-        private readonly HashSet<(EmitFamily, string, string?)> _seen = [];
-        private readonly EmitFamilyStatus _floor = policy == AdmissionPolicy.Auto ? EmitFamilyStatus.Lowered : EmitFamilyStatus.Converted;
-
-        public List<AdmissionReason> Reasons { get; } = [];
-
-        /// <summary>True once the walk has what it needs: the first decline under <see cref="AdmissionPolicy.Auto"/>.</summary>
-        public bool Done => policy == AdmissionPolicy.Auto && Reasons.Count > 0;
-
-        public void Walk(object node, string root)
+        EmitAttribution.Walk(module, node =>
         {
-            if (!Done) EmitShape.Describe(node, this);
-        }
-
-        public void Begin(string kind) => _stack.Push(new Frame(kind, _stack.Count > 0 ? _stack.Peek().Span : null));
-
-        public void End()
-        {
-            Frame frame = _stack.Pop();
-            if (Done || !frame.IsNode) return;   // a type or a member reference states no origin: it is no node of a family
-            bool raw = frame.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers);
-            string? text = null;
-            // A raw-text node is declined in the name of the statement it records as text when it records one (a sentence's run, opened by the member that holds
-            // it), else in its own family's name, else by its site alone.
-            if (raw && frame.StatementFamily is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions)
-                frame.Family = frame.StatementFamily;
-            if (raw)
-                text = frame.Family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions
-                    ? $"{TitleOf(frame.Family)} still recorded as raw C# text by {frame.Site ?? "an emitter"}"
-                    : $"raw C# text recorded by {frame.Site ?? "an emitter"}";
-            else if (frame.Family == EmitFamily.None)
-                text = $"a {frame.Kind} was built outside every family scope";
-            else if (frame.Family == EmitFamily.Unconverted)
-                text = $"a {frame.Kind} built by the migration hatch, which no family owns yet";
-            else if (statuses.Of(frame.Family) < _floor)
-                text = $"{TitleOf(frame.Family)} is {statuses.Of(frame.Family).ToString().ToLowerInvariant()}, below the {_floor.ToString().ToLowerInvariant()} the {(policy == AdmissionPolicy.Auto ? "auto" : "explicit")} back end needs";
-            if (text is not null && _seen.Add((frame.Family, text, frame.Site)))
-                Reasons.Add(new AdmissionReason(frame.Family, frame.Span, raw ? frame.Site : null, text));
-        }
-
-        public void Scalar(string name, object? value)
-        {
-            if (_stack.Count == 0) return;
-            Frame top = _stack.Peek();
-            switch (name, value)
-            {
-                case ("Origin", EmitFamily origin): top.Family = origin; top.IsNode = true; break;
-                case ("Site", string site) when top.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers): top.Site = site; break;
-                case ("Span", StatementSpan span): top.Span = span; break;
-            }
-        }
-
-        public void Child(string name, object? node)
+            Judge(node);
+            return !Done();
+        }, (type, span) =>
         {
             // A node that names a class or interface the module does not declare (EmitModule.OoTypes: one imported from the external repository, which another assembly declares,
             // or an expansion written apart) names a type the tree states nothing more of: the IL printer references no type of another assembly until plan r2 P3 names it by
             // its assembly, so the program waits on the repository, whatever family the node naming it is of.
-            if (node is ModuleType type && ooTypes.Contains(type.QualifiedName) && _seen.Add((EmitFamily.Repository, type.QualifiedName, null)))
-                Reasons.Add(new AdmissionReason(EmitFamily.Repository, _stack.Count > 0 ? _stack.Peek().Span : null, null,
-                    $"{TitleOf(EmitFamily.Repository)} names the class {type.QualifiedName}, which another assembly declares and the IL printer does not reference yet"));
-            if (node is not null && !Done) EmitShape.Describe(node, this);
-        }
+            if (!Done() && ooTypes.Contains(type.QualifiedName))
+                Decline(EmitFamily.Repository, span, null, $"{TitleOf(EmitFamily.Repository)} names the class {type.QualifiedName}, which another assembly declares and the IL printer does not reference yet");
+        });
+        return new AdmissionResult(reasons.Count == 0, [.. reasons]);
 
-        public void BeginList(string name, int count) { }
-
-        public void EndList() { }
-
-        public void Item(object? node) => Child("", node);
-
-        /// <summary>A raw-text node's recorded operation: the node's span becomes the innermost statement open at its first line of text, so the reason names the statement
-        /// still written as text, and not the member that opened the run (a sentence's run holds statements recorded as nodes too).</summary>
-        public void ScalarItem(object? value)
+        void Judge(AttributedNode node)
         {
-            if (value is not RecordedOperation op || _stack.Count == 0) return;
-            Frame top = _stack.Peek();
-            if (top.Kind is not (nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers)) || top.Located) return;
-            switch (op.Kind)
-            {
-                case RecordedKind.BeginStatement when op.Span is { } span:
-                    (top.OpenStatements ??= new()).Push((span, op.Family));
-                    break;
-                case RecordedKind.EndStatement when top.OpenStatements is { Count: > 0 } open:
-                    open.Pop();
-                    break;
-                case RecordedKind.Line when top.OpenStatements is { Count: > 0 } open:
-                    (top.Span, top.StatementFamily) = open.Peek();
-                    top.Located = true;
-                    break;
-            }
+            // A raw-text node is declined in the name of the statement it records as text when it records one (a sentence's run, opened by the member that holds it), else in
+            // its own family's name, else by its site alone.
+            var family = node.Raw && node.RecordedFamily is { } recorded && IsConstruct(recorded) ? recorded : node.Family;
+            string? text = node.Raw
+                ? IsConstruct(family) ? $"{TitleOf(family)} still recorded as raw C# text by {node.Site ?? "an emitter"}" : $"raw C# text recorded by {node.Site ?? "an emitter"}"
+                : family == EmitFamily.None ? $"a {node.Kind} was built outside every family scope"
+                : family == EmitFamily.Unconverted ? $"a {node.Kind} built by the migration hatch, which no family owns yet"
+                : current.Of(family) < floor
+                    ? $"{TitleOf(family)} is {current.Of(family).ToString().ToLowerInvariant()}, below the {floor.ToString().ToLowerInvariant()} the {(policy == AdmissionPolicy.Auto ? "auto" : "explicit")} back end needs"
+                    : null;
+            if (text is not null) Decline(family, node.Span, node.Raw ? node.Site : null, text);
         }
-
-        private static string TitleOf(EmitFamily family) =>
-            family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions ? EmitFamilies.Of(family).Title : family.ToString();
     }
+
+    private static bool IsConstruct(EmitFamily family) => family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions;
+
+    private static string TitleOf(EmitFamily family) => IsConstruct(family) ? EmitFamilies.Of(family).Title : family.ToString();
 }

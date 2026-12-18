@@ -193,7 +193,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         var b = tree.Builder;
         Tree.EmitExpr bound;
         using (b.Family(Tree.EmitFamily.Move))
-            bound = b.Call(Tree.RuntimeRefs.Math.Min, null, tree.Places.OccurrenceCount(sending), tree.Places.OccurrenceCount(receiving));
+            bound = b.Call(Tree.RuntimeRefs.Math.Min_Int64_Int64, null, tree.Places.OccurrenceCount(sending), tree.Places.OccurrenceCount(receiving));
         string v = LocalNames.Of(var);
         var index = b.NewLocal(v, ElementIndex);
         tree.Places.Declare(var, index);

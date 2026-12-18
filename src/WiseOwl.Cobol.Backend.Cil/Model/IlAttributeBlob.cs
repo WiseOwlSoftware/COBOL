@@ -4,35 +4,36 @@ using System.Buffers.Binary;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Text;
-using WiseOwl.Cobol.Backend.Cil.Model;
 
-namespace WiseOwl.Cobol.Backend.Cil.Cecil;
+namespace WiseOwl.Cobol.Backend.Cil.Model;
 
 /// <summary>
-/// A custom attribute's value blob (ECMA-335 II.23.3), encoded from the seam's typed values alone (kb/Work PB6834).
-/// The Cecil writer hands Cecil the finished blob (<c>new CustomAttribute(ctor, blob)</c>), which Cecil writes as given:
-/// Cecil's own encoder resolves an enumeration's assembly from disk to learn its underlying type (D1 re-run section 2.4),
-/// and the seam already states that type (<see cref="IlAttributeEnum.Underlying"/>), so nothing is ever resolved.
+/// ⛔ THE ONE ENCODING OF A CUSTOM ATTRIBUTE'S VALUE BLOB (ECMA-335 II.23.3; kb/Work PB6834), from the seam's typed values alone, so no
+/// assembly is ever resolved: an enumeration states its underlying type and its serialized name (<see cref="IlAttributeEnum"/>). Every writer
+/// stores these bytes as they are: the SRM writer through <c>MetadataBuilder.GetOrAddBlob</c>, the Cecil writer through
+/// <c>new CustomAttribute(ctor, blob)</c> (Cecil's own encoder would load an enumeration's assembly to learn its underlying type).
+/// <para>The blob is the prolog 0x0001, the fixed arguments, the named-argument count and the named arguments. A fixed argument is written
+/// untagged, as its constructor parameter's type states it; a named argument is FIELD (0x53) or PROPERTY (0x54), its FieldOrPropType
+/// written from its value's own kind (an array SZARRAY then its element's), its name, then its value. The attribute has passed
+/// <see cref="IlModuleValidator"/>: one fixed argument per constructor parameter, each agreeing with it; every value boxed as its kind and
+/// fitting it; no boxed <c>object</c> and no array of arrays, which II.23.3 cannot state.</para>
 /// </summary>
-internal static class CecilAttributeBlob
+public static class IlAttributeBlob
 {
-    // ECMA-335 II.23.1.16: the element types a custom-attribute blob names.
+    // ECMA-335 II.23.1.16: the element types a custom-attribute blob names, and II.23.3's named-argument kinds.
     private const byte SzArray = 0x1D;
     private const byte Enum = 0x55;
     private const byte NamedField = 0x53;
     private const byte NamedProperty = 0x54;
 
-    /// <summary>The blob of <paramref name="attribute"/>: prolog, one fixed argument per constructor parameter (its type
-    /// from the constructor's signature, so no type tag), the named-argument count, then each named argument with its
-    /// FieldOrPropType from its value.</summary>
+    /// <summary>The value blob of <paramref name="attribute"/>.</summary>
     public static byte[] Encode(IlAttribute attribute)
     {
-        ImmutableArray<IlType> parameters = attribute.Constructor.Signature.Parameters;
         ImmutableArray<IlAttributeValue> fixedArguments = attribute.FixedArguments.IsDefault ? [] : attribute.FixedArguments;
         ImmutableArray<IlAttributeNamedArgument> named = attribute.NamedArguments.IsDefault ? [] : attribute.NamedArguments;
         var blob = new List<byte>(64) { 0x01, 0x00 };
-        for (int i = 0; i < parameters.Length; i++) WriteValue(blob, fixedArguments[i]);
-        WriteUInt16(blob, (ushort)named.Length);
+        foreach (IlAttributeValue argument in fixedArguments) WriteValue(blob, argument);
+        WriteUInt16(blob, checked((ushort)named.Length));
         foreach (IlAttributeNamedArgument argument in named)
         {
             blob.Add(argument.IsField ? NamedField : NamedProperty);
@@ -43,6 +44,8 @@ internal static class CecilAttributeBlob
         return [.. blob];
     }
 
+    /// <summary>A named argument's FieldOrPropType (ECMA-335 II.23.3): a built-in type's element type, ENUM and the enumeration's
+    /// serialized name, or SZARRAY and the element's.</summary>
     private static void WriteFieldOrPropType(List<byte> blob, IlAttributeValue value)
     {
         switch (value)
@@ -54,6 +57,8 @@ internal static class CecilAttributeBlob
                 blob.Add(Enum);
                 WriteSerString(blob, e.SerializedTypeName);
                 break;
+            case IlAttributeArray { Element: IlAttributeArray }:
+                throw new UnreachableException("IlModuleValidator admits no array of arrays (ECMA-335 II.23.3 cannot state one)");
             case IlAttributeArray a:
                 blob.Add(SzArray);
                 WriteFieldOrPropType(blob, a.Element);
@@ -63,6 +68,8 @@ internal static class CecilAttributeBlob
         }
     }
 
+    /// <summary>A value as its type states it, untagged: a built-in value, an enumeration's in its underlying type's width, or an array's
+    /// element count (0xFFFFFFFF for the null array) and its elements.</summary>
     private static void WriteValue(List<byte> blob, IlAttributeValue value)
     {
         switch (value)
@@ -73,12 +80,10 @@ internal static class CecilAttributeBlob
             case IlAttributeEnum e:
                 WriteInteger(blob, e.Underlying, e.Value);
                 break;
+            case IlAttributeArray { Elements.IsDefault: true }:
+                WriteUInt32(blob, uint.MaxValue);
+                break;
             case IlAttributeArray a:
-                if (a.Elements.IsDefault)
-                {
-                    WriteUInt32(blob, uint.MaxValue);
-                    break;
-                }
                 WriteUInt32(blob, (uint)a.Elements.Length);
                 foreach (IlAttributeValue element in a.Elements) WriteValue(blob, element);
                 break;
@@ -118,7 +123,8 @@ internal static class CecilAttributeBlob
             case IlPrimitive.SByte or IlPrimitive.Byte: blob.Add(unchecked((byte)value)); break;
             case IlPrimitive.Int16 or IlPrimitive.UInt16: WriteUInt16(blob, unchecked((ushort)value)); break;
             case IlPrimitive.Int32 or IlPrimitive.UInt32: WriteUInt32(blob, unchecked((uint)value)); break;
-            default: WriteUInt64(blob, unchecked((ulong)value)); break;
+            case IlPrimitive.Int64 or IlPrimitive.UInt64: WriteUInt64(blob, unchecked((ulong)value)); break;
+            default: throw new UnreachableException($"IlModuleValidator admits no enumeration over {underlying}");
         }
     }
 
@@ -141,7 +147,7 @@ internal static class CecilAttributeBlob
         _ => throw new UnreachableException($"IlModuleValidator admits no attribute value of {kind}"),
     };
 
-    /// <summary>A SerString: 0xFF for null, else the UTF-8 byte count compressed (ECMA-335 II.23.2) and the bytes.</summary>
+    /// <summary>A SerString (ECMA-335 II.23.3): 0xFF for null, else the UTF-8 byte count compressed (II.23.2) and the bytes.</summary>
     private static void WriteSerString(List<byte> blob, string? text)
     {
         if (text is null)
@@ -154,6 +160,7 @@ internal static class CecilAttributeBlob
         blob.AddRange(bytes);
     }
 
+    /// <summary>An unsigned compressed integer (ECMA-335 II.23.2): one, two or four bytes, big-endian, the high bits stating the width.</summary>
     private static void WriteCompressed(List<byte> blob, int value)
     {
         switch (value)

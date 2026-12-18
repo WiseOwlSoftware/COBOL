@@ -897,12 +897,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         string? superTarget = null)
     {
         var tree = Ctx.Tree!;
-        // the method ABI's parameters, which a place of the body reads by name (a formal's presence, and the area a forwarded formal passes on)
-        using (tree.Builder.Family(EmitFamily.ObjectOrientedUnits))
-        {
-            var abi = OoSignatureNodes.Parameters(tree.Builder, m, null);
-            for (int i = 0; i < abi.Length; i++) tree.Places.DeclareParameter(i, abi[i].Name, abi[i].Type);
-        }
         string name = superTarget ?? m.ClrName;
         // The method's declaration (kb/Work PB7251 wave D): the one method ABI's signature (OoSignatureNodes), its slot in the type (SlotOf; a SUPER target is a direct,
         // non-virtual method), and with the method's repository record its attributes (DESIGN-external-repository §6.2).
@@ -924,6 +918,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var checks = tree.Builder;   // the unit's builder, whose places the subject's read and write build
             using var family = checks.Family(EmitFamily.ObjectOrientedStatements);
             var places = tree.Places;
+            places.DeclareParameters([]);   // an accessor reads its one formal itself, never a formal's presence or area
             var subjPlace = Places.Of(subject);
             var parameters = OoSignatureNodes.Parameters(checks, m, record);
             var accessor = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -954,6 +949,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var parameters = OoSignatureNodes.Parameters(b, m, record);
             // The body reads and stores the method's parameters as locals, one per parameter (Closures.Body makes them the parameters, captured where a view's lambda reads one).
             var parameterLocals = parameters.Select(p => b.NewLocal(p.Name, p.Type)).ToImmutableArray();
+            tree.Places.DeclareParameters(parameterLocals);   // a place of the body reads a formal's presence, and the area a forwarded formal passes on, by name
             EmitExpr Parameter(int index) => b.Load(b.LocalAt(parameterLocals[index]));
             int FormalIndex(OoFormal f)
             {

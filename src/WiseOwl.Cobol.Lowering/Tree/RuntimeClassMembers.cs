@@ -30,7 +30,7 @@ internal static class RuntimeClassMembers
             RuntimeInterfaceMembers.Resolve(type) is { IsValueType: false } t && RuntimeInterfaceMembers.Resolve(target) is { IsValueType: false } a && a.IsAssignableFrom(t));
 
     /// <summary>The access an override of the runtime class <paramref name="owner"/>'s virtual, non-final instance member <paramref name="name"/> of the parameter shapes
-    /// <paramref name="parameters"/> (<see cref="RuntimeInterfaceMembers.Shape"/>) states from a module of its own: public for a public member, protected for a protected or
+    /// <paramref name="parameters"/> (<see cref="TypeTextParts.Shape"/>) states from a module of its own: public for a public member, protected for a protected or
     /// <c>protected internal</c> one (ECMA-335 II.10.3.3, <c>famorassem</c> narrowed to <c>family</c> across assemblies); null when there is no such member.</summary>
     public static Visibility? OverridableAccess(TypeRef owner, string name, ImmutableArray<string> parameters) =>
         s_overridable.GetOrAdd(RuntimeInterfaceMembers.Key(owner) + "::" + RuntimeInterfaceMembers.SignatureKey(name, parameters), _ =>

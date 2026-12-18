@@ -115,28 +115,17 @@ internal sealed partial class PlaceTree
         return local;
     }
 
-    /// <summary>Declare that <paramref name="name"/>, of <paramref name="type"/>, is parameter <paramref name="index"/> of the method being built (<see cref="MethodParameter"/>): a
-    /// formal's presence parameter (<see cref="OmittedProbe.MethodFlag"/>, a <c>bool</c> TRUE when the argument was omitted) and its area parameter, which a forward of the formal
-    /// passes on. Every method declares its own parameters before its body, so a later method's declaration replaces an earlier one of the same name.</summary>
-    public void DeclareParameter(int index, string name, EmitType type) => _parameters[name] = (index, type);
-
-    private readonly Dictionary<string, (int Index, EmitType Type)> _parameters = [];
-    private int _inLocalFunction;
-
-    /// <summary>Open the body of a local function of the method being built (an OO method's <c>__MDispatch</c>, design SSOT §9.10), for the returned scope's life: a parameter
-    /// of the method a place reads there (a formal's presence or area parameter, <see cref="DeclareParameter"/>) is the enclosing method's, captured (<see cref="EnclosingParamPlace"/>),
-    /// not a parameter of the function.</summary>
-    public LocalFunctionBody EnterLocalFunction()
+    /// <summary>Declare that the method being built reads each of its parameters as the local of <paramref name="locals"/> named for it (<see cref="MethodParameter"/>): a formal's
+    /// presence parameter (<see cref="OmittedProbe.MethodFlag"/>, a <c>bool</c> TRUE when the argument was omitted) and its area parameter, which a forward of the formal passes on.
+    /// The method's body names its parameters as locals and <see cref="Closures.Body"/> makes each the parameter, the enclosing method's in a local function's body, or a captured
+    /// variable where a lambda reads it: the one parameter mapping. Every method declares its own parameters before its body, replacing the last method's.</summary>
+    public void DeclareParameters(ImmutableArray<Local> locals)
     {
-        _inLocalFunction++;
-        return new LocalFunctionBody(this);
+        _parameters.Clear();
+        foreach (var local in locals) _parameters.Add(local.Name, local);
     }
 
-    /// <summary>The scope <see cref="EnterLocalFunction"/> opens; its disposal closes it.</summary>
-    public readonly struct LocalFunctionBody(PlaceTree places) : IDisposable
-    {
-        public void Dispose() => places._inLocalFunction--;
-    }
+    private readonly Dictionary<string, Local> _parameters = [];
 
     /// <summary>⛔ THE ONE BINDING OF A STATEMENT LOCAL TO A PLACE THAT IS NO LOCAL OF THE BODY, for the returned scope's life: a lambda's own parameter (<see cref="ParamPlace"/>, a
     /// table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), or the local <see cref="Closures.Lambda"/> turns into one, or a variable a closure
@@ -528,17 +517,17 @@ internal sealed partial class PlaceTree
 
     /// <summary>The boolean that is TRUE when the argument was omitted (<see cref="OmittedProbe"/>, the formal's one presence fact): a program or function formal's presence member
     /// of the program class (<see cref="OmittedProbe.Carrier.PresenceMember"/>), read through its getter; a method formal's, the parameter of the method its emitter declared
-    /// (<see cref="DeclareParameter"/>).</summary>
+    /// (<see cref="DeclareParameters"/>).</summary>
     private EmitExpr Presence(OmittedProbe presence) => presence switch
     {
         OmittedProbe.Carrier carrier => _b.Call(new MethodRef(_self, "get_" + carrier.PresenceMember, [], Bool, false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))),
         OmittedProbe.MethodFlag flag => MethodParameter(flag.FlagParam),
     };
 
-    /// <summary>The parameter <paramref name="name"/> of the method being built (<see cref="DeclareParameter"/>), read through the enclosing method inside its dispatcher.</summary>
-    public EmitExpr MethodParameter(string name) => _parameters.TryGetValue(name, out var parameter)
-        ? _b.Load(_inLocalFunction > 0 ? _b.EnclosingParamAt(parameter.Index, name, parameter.Type) : _b.ParamAt(parameter.Index, name, parameter.Type))
-        : throw new InvalidOperationException($"PlaceTree: the parameter {name} of a method formal, which the method being built did not declare (DeclareParameter)");
+    /// <summary>The parameter <paramref name="name"/> of the method being built, read as the local its body names it by (<see cref="DeclareParameters"/>).</summary>
+    public EmitExpr MethodParameter(string name) => _parameters.TryGetValue(name, out var local)
+        ? _b.Load(_b.LocalAt(local))
+        : throw new InvalidOperationException($"PlaceTree: the parameter {name} of a method formal, which the method being built did not declare (DeclareParameters)");
 
     /// <summary>The engine of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>): the program class's instance field <see cref="RuntimeApi.ReportEngineField"/>
     /// names, which holds the <c>CobolReport</c> that maintains the report's LINE-COUNTER and PAGE-COUNTER (§2023:8.4.3.15.4 GR1). A GLOBAL report's counters are global
