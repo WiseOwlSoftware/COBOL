@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>⛔ THE CALL AND CANCEL STATEMENTS AS EMIT-TREE NODES (ISO §2023:14.9.4, §2023:14.9.5; DESIGN-emit-tree.md section 4, the InterProgramCommunication family): the
 /// activation with its BY REFERENCE / CONTENT / VALUE arguments (<c>CallArgumentNodes.cs</c>), the EC-PROGRAM catch arms of §2023:14.9.4.4 GR3h, the activating statement's
 /// tail (the RAISING propagation pickup of §2023:14.9.18.4 GR1b and §2023:14.9.40.4 GR17's question), and the facts both ends of an activation share: what a formal registers,
-/// which formals the activating element lands or moves into, and the boundary widths. The INVOKE lane (<c>OoEmitter</c>) builds its arguments and its tail here too. The text
-/// twins the unconverted callers still compose (and the GOBACK / EXIT PROGRAM forms <c>TerminationNodes</c> refuses) are <c>CallEmitter.Doors.cs</c>.</summary>
+/// which formals the activating element lands or moves into, and the boundary widths. The INVOKE lane (<c>OoEmitter</c>) builds its arguments and its tail here too.
+/// GOBACK and EXIT PROGRAM are <c>TerminationNodes</c>' statements, placed here.</summary>
 internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, EcState ecState,
     EcEmitter ec, MoveEmitter move, MovedRecordBuilder records, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
 {
@@ -27,23 +27,18 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// (<see cref="BoundCallProgram.Identify"/>) is evaluated first, into the variables of the activation's closure environment, because the accessor carriers read that storage
     /// from inside their lambdas for the whole activation. With no exception phrase a failed activation propagates (§2023:14.6.13.1); with ON EXCEPTION the failure runs
     /// its imperative and control falls to the end of the CALL (GR3h); NOT ON EXCEPTION runs only on a successful return that propagated nothing (GR3i).</summary>
-    public bool EmitCall(BoundCallProgram c)
+    public Lowered EmitCall(BoundCallProgram c)
     {
         var tree = Tree;
         var b = tree.Builder;
-        var w = ctx.Writer;
         using var family = b.Family(EmitFamily.InterProgramCommunication);
         if (c.Identify is not { } identify)
-        {
-            Activation(c);
-            return false;
-        }
+            return Lowered.Through(Activation(c));
         // the accessors read the identification from inside their lambdas, so its locals are the variables of the statement's closure environment
         return PlaceIdentification.InCaptureFrame(ctx, tree, () =>
         {
-            PlaceIdentification.Declare(ctx, EmitFamily.InterProgramCommunication, identify);
-            Activation(c);
-            return false;
+            var declared = PlaceIdentification.Declare(ctx, EmitFamily.InterProgramCommunication, identify);
+            return Lowered.Through([.. declared, .. Activation(c)]);
         });
     }
 
@@ -52,18 +47,18 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     internal static bool CapturesIdentification(BoundStatement s) => s is BoundCallProgram { Identify: not null };
 
     /// <summary>The activation's statements after its identification (<see cref="EmitCall"/>).</summary>
-    private void Activation(BoundCallProgram c)
+    private ImmutableArray<EmitStmt> Activation(BoundCallProgram c)
     {
         var b = B;
-        var w = ctx.Writer;
+        var stmts = ImmutableArray.CreateBuilder<EmitStmt>();
         // §2023:14.9.4.4 GR12 + GR3a: RETURNING identifier-3 is an ordinary reference, not an argument, so when it is (part of) a formal parameter whose argument was omitted
         // the reference raises EC-PROGRAM-ARG-OMITTED right here, in this CALL's own checking scope.
         if (c.Returning is { } returned && PlaceFacts.RootGuard(returned) is { } omittedGuard)
-            w.Node(Tree.Places.OmittedReferenceRaise(omittedGuard));
+            stmts.Add(Tree.Places.OmittedReferenceRaise(omittedGuard));
         // ⛔ The same identification for an object-property receiver — its object, and the GET of a BY REFERENCE argument — here; its SET runs at the return (Settle below),
         // before either EXCEPTION phrase reads it.
         var receivers = BoundCallProgram.Receivers(c.Args, c.Returning).ToList();
-        brackets.Identify(receivers);
+        stmts.AddRange(brackets.Identify(receivers));
         // §2023:14.9.4.4 GR3d's ACTIVATING half: this statement's TURN state.
         var invocation = b.Do(Invocation(c, argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH")));
         var ecProg = EnabledProgramNames();
@@ -75,20 +70,20 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         if (!hasOn && ecProg.Count == 0 && ecOther.Count == 0)
         {
             // Nothing catches: the condition leaves the statement and takes §2023:14.6.13.1. A NOT ON phrase is reached only by a normal return (GR3i).
-            w.Node(invocation);
-            brackets.Settle(receivers);
-            var propagatedBare = EmitActivationReturned(c, reportRaised: c.NotOnException is not null);
+            stmts.Add(invocation);
+            stmts.AddRange(brackets.Settle(receivers));
+            stmts.AddRange(EmitActivationReturned(c, out var propagatedBare, reportRaised: c.NotOnException is not null));
             if (c.NotOnException is { } notBare)
-                foreach (var statement in ConditionalPhrase.Not(w, b, statements, notBare, NotOnException(null, propagatedBare))) w.Node(statement);
-            return;
+                stmts.AddRange(ConditionalPhrase.Not(b, statements, notBare, NotOnException(null, propagatedBare)));
+            return stmts.ToImmutable();
         }
         int id = ctx.Names.NextCall();
         Local? callErr = hasPhrase ? b.NewLocal($"__callErr{id}", Bool) : null;
-        if (callErr is not null) w.Node(b.LocalDecl(callErr, b.Constant(Bool, false)));
+        if (callErr is not null) stmts.Add(b.LocalDecl(callErr, b.Constant(Bool, false)));
         // ⛔ A RECEIVING PROPERTY'S SET RUNS OUTSIDE THE ACTIVATION'S EXCEPTION PARTITION: a condition the SET method raises arises after a SUCCESSFUL call, which GR3i hands to
         // §2023:14.6.13.1, never to ON EXCEPTION; so the SET is settled after the try, on a successful return only.
         Local? called = brackets.Settles(receivers) ? b.NewLocal($"__callOk{id}", Bool) : null;
-        if (called is not null) w.Node(b.LocalDecl(called, b.Constant(Bool, false)));
+        if (called is not null) stmts.Add(b.LocalDecl(called, b.Constant(Bool, false)));
         var body = called is null ? b.Block(invocation) : b.Block(invocation, b.Do(b.Store(b.LocalAt(called), b.Constant(Bool, true))));
         // The arms, in the ONE order that keeps each reachable (a narrower filter precedes a broader one): 1. enabled EC-PROGRAM-* / EC-EXTERNAL-* (status set, then the phrase,
         // item 1, or the declaratives, item 2); 2. enabled non-EC-PROGRAM carriers (status set, then the declaratives ALWAYS, item 2's second disjunct); 3. UNenabled
@@ -104,17 +99,17 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
             catches.Add(b.Catch(RuntimeRefs.Types.CobolCallException, failed, filter, b.Block(b.Commented(b.Do(b.Store(b.LocalAt(callErr!), b.Constant(Bool, true))),
                 "§2023:14.9.4.4 GR3h item 1 (checking not enabled → no status is set) / GR3i"))));
         }
-        w.Node(b.Try(body, catches.ToImmutable()));
+        stmts.Add(b.Try(body, catches.ToImmutable()));
         if (called is not null)
-            w.Node(b.If(b.Load(b.LocalAt(called)), b.Block(StatementDoor.Capture(w, b, () => brackets.Settle(receivers)))));
+            stmts.Add(b.If(b.Load(b.LocalAt(called)), b.Block(brackets.Settle(receivers))));
         else
-            brackets.Settle(receivers);   // nothing to close: marks an accessor-less bracket placed
+            stmts.AddRange(brackets.Settle(receivers));   // nothing to close: marks an accessor-less bracket placed
         // §2023:14.9.4.4 GR3i's two outcomes of a SUCCESSFUL call are ALTERNATIVES: the propagation is picked up FIRST — before either phrase body, which also keeps an
         // activation inside a phrase body from consuming THIS CALL's staging — and NOT ON EXCEPTION runs only when the pickup raised nothing.
-        var propagated = EmitActivationReturned(c, reportRaised: c.NotOnException is not null);
+        stmts.AddRange(EmitActivationReturned(c, out var propagated, reportRaised: c.NotOnException is not null));
         if (callErr is not null)
-            foreach (var statement in ConditionalPhrase.Pair(w, b, statements, b.Load(b.LocalAt(callErr)), c.OnException, c.NotOnException, NotOnException(callErr, propagated)))
-                w.Node(statement);
+            stmts.AddRange(ConditionalPhrase.Pair(b, statements, b.Load(b.LocalAt(callErr)), c.OnException, c.NotOnException, NotOnException(callErr, propagated)));
+        return stmts.ToImmutable();
     }
 
     /// <summary>The test of the CALL statement's NOT ON EXCEPTION arm (<see cref="ConditionalPhrase"/> builds it) — ISO §2023:14.9.4.4 GR3i: imperative-statement-2 runs only
@@ -225,7 +220,6 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     private CatchClause CallEcCatch(List<string> ecNames, bool byPhrase, Local? phraseFlag)
     {
         var b = B;
-        var w = ctx.Writer;
         var failed = b.NewLocal($"__ce{ctx.Names.NextEc()}", RuntimeRefs.Types.CobolCallException);
         EmitExpr Name() => EcNameOf(failed);
         var named = ecNames.Select(n => (EmitExpr)b.Call(RuntimeRefs.String.op_Equality, null, Name(), b.Constant(Text, n))).Aggregate((l, r) => b.Logical(LogicalOp.OrElse, l, r));
@@ -235,7 +229,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         if (phraseFlag is not null)
             body.Add(b.Commented(b.Do(b.Store(b.LocalAt(phraseFlag), b.Constant(Bool, true))), "the activation failed — GR3i's NOT ON phrase shall not run"));
         if (!byPhrase)
-            body.AddRange(StatementDoor.Capture(w, b, () => ec.Select(Name, () => ec.FatalTermination(Name, () => b.Call(RuntimeRefs.Exception.get_Message, b.Convert(b.Load(b.LocalAt(failed)), RuntimeRefs.Exception.get_Message.DeclaringType, ConversionKind.Reference))))));
+            body.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Call(RuntimeRefs.Exception.get_Message, b.Convert(b.Load(b.LocalAt(failed)), RuntimeRefs.Exception.get_Message.DeclaringType, ConversionKind.Reference))), out _));
         return b.Catch(RuntimeRefs.Types.CobolCallException, failed, b.Logical(LogicalOp.AndAlso, NotTransferred(failed), named), b.Block(body.ToImmutable()));
     }
 
@@ -252,24 +246,24 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// of the range, so it comes last. The CALL lane and the INVOKE lane (every <c>OoEmitter</c> form) both end here. ⛔ The request is TAKEN before the pickup and ACTED ON after
     /// it: the pickup can run the activator's own USE procedure, which may activate again, and that nested activation's tail would otherwise consume THIS activation's request.
     /// The GR17 question is unconditional: the activated element can be another compilation group's.</summary>
-    /// <returns><see cref="PropagationPickup"/>'s raised flag.</returns>
-    public Local? EmitActivationReturned(IProfiledStatement site, bool reportRaised = false)
+    /// <returns>The tail's statements; <paramref name="raised"/> is <see cref="PropagationPickup"/>'s raised flag.</returns>
+    public ImmutableArray<EmitStmt> EmitActivationReturned(IProfiledStatement site, out Local? raised, bool reportRaised = false)
     {
         var b = B;
-        var w = ctx.Writer;
         using var family = b.Family(EmitFamily.InterProgramCommunication);
         if (!ecState.Active)
         {
             // No pickup is emitted, so nothing runs between the return and the question: ask it at once.
-            w.Node(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.AfterActivationReturn, null)),
-                "§2023:14.9.40.4 GR17 - a declarative's EXIT PROGRAM / GOBACK ended the SORT this activation ran in"));
-            return null;
+            raised = null;
+            return [b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.AfterActivationReturn, null)),
+                "§2023:14.9.40.4 GR17 - a declarative's EXIT PROGRAM / GOBACK ended the SORT this activation ran in")];
         }
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var taken = b.NewLocal($"__gr17{ctx.Names.NextEc()}", RuntimeRefs.CobolSort.TakeActivationReturnTermination.ReturnType);
-        w.Node(b.Commented(b.LocalDecl(taken, b.Call(RuntimeRefs.CobolSort.TakeActivationReturnTermination, null)), "§2023:14.9.40.4 GR17 request of THIS activation's return"));
-        var raised = PropagationPickup(site, reportRaised);
-        w.Node(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.TerminateAfterActivation, null, b.Load(b.LocalAt(taken)))), "§2023:14.9.40.4 GR17 - after the pickup"));
-        return raised;
+        body.Add(b.Commented(b.LocalDecl(taken, b.Call(RuntimeRefs.CobolSort.TakeActivationReturnTermination, null)), "§2023:14.9.40.4 GR17 request of THIS activation's return"));
+        body.AddRange(PropagationPickup(site, reportRaised, out raised));
+        body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.TerminateAfterActivation, null, b.Load(b.LocalAt(taken)))), "§2023:14.9.40.4 GR17 - after the pickup"));
+        return body.ToImmutable();
     }
 
     /// <summary>⛔ THE ACTIVATOR-SIDE PICKUP of a callee-staged <c>GOBACK / EXIT PROGRAM / method-return … RAISING</c> exception condition — ISO §2023:14.9.18.4 GR1b, RAISED HERE,
@@ -278,58 +272,60 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// (item 3), else becomes the NAMED EC-OO-EXCEPTION (item 4), which the named arm raises only if its checking is enabled HERE. A NAMED condition is raised iff the ACTIVATOR's
     /// checking state (<paramref name="site"/>'s <see cref="WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile"/>) enables it, then the Format-3 selection runs over the
     /// DYNAMIC name, honoring RESUME, with the propagated fatal flag gating the default. Emitted only in a group that uses the EC machinery (<c>EcState.Active</c>).</summary>
-    /// <returns>With <paramref name="reportRaised"/>, the <c>bool</c> local that is true once a propagated condition was RAISED here — the §2023:14.9.4.4 GR3i "propagated" test
-    /// the CALL's NOT ON EXCEPTION phrase keys on. Null when no pickup is emitted or no caller asked.</returns>
-    private Local? PropagationPickup(IProfiledStatement site, bool reportRaised)
+    /// <returns>The pickup's statements. <paramref name="raised"/>: with <paramref name="reportRaised"/>, the <c>bool</c> local that is true once a propagated condition was
+    /// RAISED here — the §2023:14.9.4.4 GR3i "propagated" test the CALL's NOT ON EXCEPTION phrase keys on. Null when no pickup is emitted or no caller asked.</returns>
+    private ImmutableArray<EmitStmt> PropagationPickup(IProfiledStatement site, bool reportRaised, out Local? raised)
     {
-        if (!ecState.Active) return null;
+        raised = null;
+        if (!ecState.Active) return [];
         var b = B;
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         int id = ctx.Names.NextEc();
-        Local? raised = reportRaised ? b.NewLocal($"__praised{id}", Bool) : null;
-        if (raised is not null) w.Node(b.LocalDecl(raised, b.Constant(Bool, false)));
-        EmitStmt Raised() => b.Do(b.Store(b.LocalAt(raised!), b.Constant(Bool, true)));
+        Local? raisedFlag = raised = reportRaised ? b.NewLocal($"__praised{id}", Bool) : null;
+        if (raisedFlag is not null) body.Add(b.LocalDecl(raisedFlag, b.Constant(Bool, false)));
+        EmitStmt Raised() => b.Do(b.Store(b.LocalAt(raisedFlag!), b.Constant(Bool, true)));
         var propagatedObject = b.NewLocal($"__po{id}", ((ByRefType)RuntimeRefs.ExceptionState.TakePropagatedObject.ParameterTypes[0]).Element);
-        w.Node(b.LocalDecl(propagatedObject));
-        var objectArm = StatementDoor.Capture(w, b, () =>
+        body.Add(b.LocalDecl(propagatedObject));
+        ImmutableArray<EmitStmt> ObjectArm()
         {
+            var arm = ImmutableArray.CreateBuilder<EmitStmt>();
             EmitExpr Obj() => b.Load(b.LocalAt(propagatedObject));
-            w.Node(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, Obj())), "GR1b2 — the current exception object HERE (the activator)"));
+            arm.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, Obj())), "GR1b2 — the current exception object HERE (the activator)"));
             var result = b.NewLocal($"__or{id}", Int);
-            w.Node(b.Commented(b.LocalDecl(result, ec.ObjectDispatch(Obj())), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
+            arm.Add(b.Commented(b.LocalDecl(result, ec.ObjectDispatch(Obj())), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
             EmitExpr Result() => b.Load(b.LocalAt(result));
-            w.Node(b.Commented(dispatch.ResumeLandingNode(Result()), "RESUME AT procedure-name"));
+            arm.Add(b.Commented(dispatch.ResumeLandingNode(Result()), "RESUME AT procedure-name"));
             // The object was RAISED here iff a USE AFTER EXCEPTION OBJECT declarative took it; one no declarative took becomes the NAMED EC-OO-EXCEPTION below, raised (and
             // reported) only by the named arm's activator-checking gate.
             var noHandler = b.Constant(Int, WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NoHandler);
-            if (raised is not null) w.Node(b.If(b.Binary(BinaryOp.NotEqual, Result(), noHandler), b.Block(Raised())));
+            if (raisedFlag is not null) arm.Add(b.If(b.Binary(BinaryOp.NotEqual, Result(), noHandler), b.Block(Raised())));
             var unhandled = ImmutableArray.CreateBuilder<EmitStmt>();
             // Item 3 — under >>PROPAGATE ON the activator re-propagates it; it returns, so what follows is item 4.
             if (ec.ObjectPropagation(Obj) is { } propagate) unhandled.Add(b.Commented(propagate, "§2023:14.6.13.1.5 item 3"));
             // Item 4 — "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase, instead of an exception object": re-staged as that NAMED propagation.
             unhandled.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.ConvertObjectPropagationToNamed, null)), "§2023:14.6.13.1.5 item 4"));
-            w.Node(b.Commented(b.If(b.Binary(BinaryOp.Equal, Result(), noHandler), b.Block(unhandled.ToImmutable())),
+            arm.Add(b.Commented(b.If(b.Binary(BinaryOp.Equal, Result(), noHandler), b.Block(unhandled.ToImmutable())),
                 "no declarative took it: item 3 (PROPAGATE ON), else item 4", CommentPlacement.OwnLine));
-        });
-        w.Node(b.Commented(b.If(b.Call(RuntimeRefs.ExceptionState.TakePropagatedObject, null, b.AddressOf(b.LocalAt(propagatedObject), EmitRefKind.Out)), b.Block(objectArm)),
+            return arm.ToImmutable();
+        }
+        var objectArm = ObjectArm();
+        body.Add(b.Commented(b.If(b.Call(RuntimeRefs.ExceptionState.TakePropagatedObject, null, b.AddressOf(b.LocalAt(propagatedObject), EmitRefKind.Out)), b.Block(objectArm)),
             "§2023:14.6.13.1.5 — an exception OBJECT propagated", CommentPlacement.OwnLine));
         var takeParameters = RuntimeRefs.ExceptionState.TakeRaisedPropagation.ParameterTypes;
         var name = b.NewLocal($"__pn{id}", ((ByRefType)takeParameters[1]).Element);
         var fatal = b.NewLocal($"__pf{id}", ((ByRefType)takeParameters[2]).Element);
-        w.Node(b.LocalDecl(name));
-        w.Node(b.LocalDecl(fatal));
-        var namedArm = StatementDoor.Capture(w, b, () =>
-        {
-            if (raised is not null) w.Node(Raised());
-            EmitExpr Name() => b.Load(b.LocalAt(name));
-            // The propagated name — and so its fatality — is chosen at run time: the staged flag gates the default.
-            ec.Select(Name, () => ec.FatalTermination(Name, () => b.Constant(Text,
-                "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed (ISO 14.9.18; 14.6.13.1.3 #6/#7)")), fatalWhen: () => b.Load(b.LocalAt(fatal)));
-        });
-        w.Node(b.Commented(b.If(b.Call(RuntimeRefs.ExceptionState.TakeRaisedPropagation, null, b.Constant(Text, site.CheckingProfile.Encoded),
-                b.AddressOf(b.LocalAt(name), EmitRefKind.Out), b.AddressOf(b.LocalAt(fatal), EmitRefKind.Out)), b.Block(namedArm)),
+        body.Add(b.LocalDecl(name));
+        body.Add(b.LocalDecl(fatal));
+        var namedArm = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (raisedFlag is not null) namedArm.Add(Raised());
+        EmitExpr Name() => b.Load(b.LocalAt(name));
+        // The propagated name — and so its fatality — is chosen at run time: the staged flag gates the default.
+        namedArm.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Constant(Text,
+            "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed (ISO 14.9.18; 14.6.13.1.3 #6/#7)")), out _, fatalWhen: () => b.Load(b.LocalAt(fatal))));
+        body.Add(b.Commented(b.If(b.Call(RuntimeRefs.ExceptionState.TakeRaisedPropagation, null, b.Constant(Text, site.CheckingProfile.Encoded),
+                b.AddressOf(b.LocalAt(name), EmitRefKind.Out), b.AddressOf(b.LocalAt(fatal), EmitRefKind.Out)), b.Block(namedArm.ToImmutable())),
             "§2023:14.9.18.4 GR1b — raised HERE iff checking is enabled HERE", CommentPlacement.OwnLine));
-        return raised;
+        return body.ToImmutable();
     }
 
     // ── CANCEL ─────────────────────────────────────────────────────────────────────────────────
@@ -338,18 +334,19 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// <see cref="CobolCallException"/> runs the §2023:14.6.13.1.3 sequence (status, F3 selection, fatal default) instead of crashing raw: §2023:14.9.5.2 gives CANCEL no
     /// conditional phrase, and every name it can raise (EC-PROGRAM-CANCEL-ACTIVE) is raised OUTSIDE any activation, so the arm's <c>!ControlTransferred</c> filter is vacuously
     /// true here.</summary>
-    public void EmitCancel(BoundCancel c)
+    public ImmutableArray<EmitStmt> EmitCancel(BoundCancel c)
     {
         var b = B;
-        var w = ctx.Writer;
         using var family = b.Family(EmitFamily.InterProgramCommunication);
         var ecProg = EnabledProgramNames();
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var (literal, dynamic) in c.Targets)
         {
             var cancel = b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null, Name(literal, dynamic), b.Constant(Text, ctx.Element.SelfPath),
                 b.Constant(Bool, c.RefusesEveryActiveProgram)));
-            w.Node(ecProg.Count == 0 ? cancel : b.Try(b.Block(cancel), [CallEcCatch(ecProg, byPhrase: false, phraseFlag: null)]));
+            body.Add(ecProg.Count == 0 ? cancel : b.Try(b.Block(cancel), [CallEcCatch(ecProg, byPhrase: false, phraseFlag: null)]));
         }
+        return body.ToImmutable();
     }
 
     // ── The site's facts ───────────────────────────────────────────────────────────────────────
@@ -709,21 +706,15 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
 
     /// <summary>GOBACK (ISO §2023:14.9.18): the statements before the RETURNING move into the header RETURNING item (GR2, the activation result), the move, then the RAISING
     /// staging, the main program's status and the return to THIS program's activation entry (<see cref="TerminationNodes.Goback"/>).</summary>
-    public bool EmitGoback(BoundGoback g)
+    public Lowered EmitGoback(BoundGoback g)
     {
-        var w = ctx.Writer;
         var (before, after) = TerminationNodes.Goback(ctx, dispatch, ec, num, g);
-        foreach (var node in before) w.Node(node);
-        if (g.ReturningMove is { } returning) move.Emit(returning);
-        foreach (var node in after) w.Node(node);
-        return true;
+        ImmutableArray<EmitStmt> returning = g.ReturningMove is { } returningMove ? move.Emit(returningMove) : [];
+        return Lowered.Transfer([.. before, .. returning, .. after]);
     }
 
     /// <summary>EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2; <see cref="TerminationNodes.ExitProgram"/>).</summary>
-    public void EmitExitProgram(BoundExitProgram ep)
-    {
-        foreach (var node in TerminationNodes.ExitProgram(ctx, dispatch, ec, debug, ep)) ctx.Writer.Node(node);
-    }
+    public ImmutableArray<EmitStmt> EmitExitProgram(BoundExitProgram ep) => TerminationNodes.ExitProgram(ctx, dispatch, ec, debug, ep);
 
     /// <summary>A method GOBACK's RAISING phrase staged for the activator (§2023:14.9.18.4 GR1b; <see cref="TerminationNodes.RaisingStage"/>).</summary>
     public EmitStmt RaisingStage(BoundRaising r) => TerminationNodes.RaisingStage(ctx, ec, r);

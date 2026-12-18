@@ -61,7 +61,7 @@ internal sealed class UnitEmitters
     public StatementEmitter Statements { get; }
     public DispatchEmitter Dispatch { get; }
 
-    public UnitEmitters(CodeWriter w, DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
+    public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
         DispatchState dispatchState, EcState ecState, OoEmitter oo,
         Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
         IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
@@ -69,7 +69,7 @@ internal sealed class UnitEmitters
     {
         Places = places;
         var containerUnits = containers.ToArray();
-        Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations, element,
+        Ctx = new EmitContext(data, names, atoms, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,
                 TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), OoEmitter.CellBackingBridges(data), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], OoEmitter.PointerFieldStatics(data)), unitType);
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
@@ -88,7 +88,7 @@ internal sealed class UnitEmitters
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState, Debug);
         SetSwitches = new SetSwitchesEmitter(Ctx);
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
-        Evaluate = new EvaluateEmitter(Ctx, Cond, Statements, Debug, dispatchState);
+        Evaluate = new EvaluateEmitter(Cond, Statements, Debug, dispatchState);
         Initialize = new InitializeEmitter(Ctx, Move, Debug, dispatchState);
         Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, Ec, Statements);
         Characters = new OperandCharacters(Num);

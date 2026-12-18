@@ -11,10 +11,8 @@ namespace WiseOwl.Cobol.Analyzers;
 
 /// <summary>⛔ A FIX IN A CONVERTED FAMILY IS WRITTEN WITH <c>EmitBuilder</c>, NEVER AS TEXT (WOCA0006, WOCA0007, WOCA0008; kb/Work PB6857, PB6838 plan section 2.5, docs/rearchitecture/DESIGN-emit-tree.md section 9). A construct family whose emit-tree status is Converted or
 /// Lowered builds nodes only; both printers print every node kind it uses. Raw C# in a MEMBER that family owns would put text back into the tree
-/// the Cecil back end reads, so it is a build error: a call of a text-recording method (any method of <c>CodeWriter</c> but the ones that write a node, <see cref="IsRawText"/>, of its writing half
-/// <c>CSharpRecorder</c>, or the <c>Close</c> of a run of text nested in either, such as <c>MemberRun.Close</c>), or a method group of one
-/// (<c>lines.ForEach(w.Line)</c>, <c>Action&lt;string&gt; e = w.Line</c>), one of the builder's hatch doors (<c>EmitBuilder.Text</c>,
-/// <c>Unconverted</c>, <c>UnconvertedExpr</c>), or a hatch node made by <c>new</c> (<c>UnconvertedStatements</c>, <c>UnconvertedExpr</c>,
+/// the Cecil back end reads, so it is a build error: a call of one of the builder's hatch doors (<c>EmitBuilder.Text</c>, <c>TextStatement</c>, <c>UnconvertedExpr</c>;
+/// <see cref="IsRawText"/>) or a method group of one (<c>Func&lt;string, UnconvertedStatements&gt; f = b.TextStatement</c>), or a hatch node made by <c>new</c> (<c>UnconvertedStatements</c>, <c>UnconvertedExpr</c>,
 /// <c>UnconvertedMembers</c>). A member of an Unconverted family may write text as before; admission (<c>Admission.Decide</c>) keeps the CIL back ends off
 /// that text, and this rule keeps it out of a Converted family's members.
 /// <para><b>THE UNIT IS THE MEMBER.</b> A family owns a whole file or, in a file several families share, members of it
@@ -49,27 +47,19 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
     /// <summary>The additional file that lists the converted families' sources.</summary>
     public const string TableFileName = "ConvertedFamilySources.txt";
 
-    /// <summary>The namespace of the recorder types.</summary>
+    /// <summary>The lowering's namespace: the builder and the hatch nodes are in its <c>.Tree</c> namespace.</summary>
     public const string LoweringNamespace = "WiseOwl.Cobol.Lowering";
 
     /// <summary>The assembly that holds the emit families: the one compilation that must carry the table.</summary>
     public const string LoweringAssembly = "WiseOwl.Cobol.Lowering";
 
-    /// <summary>The types whose methods record text: the writer today, its writing half after the split (W1-1).</summary>
-    private static readonly ImmutableHashSet<string> Recorders = ImmutableHashSet.Create(StringComparer.Ordinal, "CodeWriter", "CSharpRecorder");
-
-    /// <summary>The recorder's members that write no text: a converted node (<c>Node</c>, <c>Member</c>), the recording read back (<c>ToString</c>; a property such as
-    /// <c>TextRecords</c> is no method, so no raw text), or the collectors of nodes that refuse text (<c>CollectMembers</c>, <c>CollectStatements</c>, which throw on a run
-    /// that holds any).</summary>
-    private static readonly ImmutableHashSet<string> NodeWriters = ImmutableHashSet.Create(StringComparer.Ordinal, "Node", "Member", "ToString", "CollectMembers", "CollectStatements");
-
     /// <summary>The builder's members that make a hatch node from text.</summary>
-    private static readonly ImmutableHashSet<string> HatchDoors = ImmutableHashSet.Create(StringComparer.Ordinal, "Text", "Unconverted", "UnconvertedExpr");
+    private static readonly ImmutableHashSet<string> HatchDoors = ImmutableHashSet.Create(StringComparer.Ordinal, "Text", "TextStatement", "UnconvertedExpr");
 
     /// <summary>The hatch nodes: a node that carries recorded text.</summary>
     private static readonly ImmutableHashSet<string> HatchNodes = ImmutableHashSet.Create(StringComparer.Ordinal, "UnconvertedStatements", "UnconvertedExpr", "UnconvertedMembers");
 
-    /// <summary>How a member is keyed: the containing types and the member with its parameter types (<c>EcEmitter.EmitChecked(CodeWriter, BoundStatement)</c>),
+    /// <summary>How a member is keyed: the containing types and the member with its parameter types (<c>EcEmitter.EmitChecked(BoundStatement)</c>),
     /// the shape of the keys in <c>UnconvertedCSharpSites.json</c>, which the ratchet writes by <see cref="MemberKey"/> itself.</summary>
     private static readonly SymbolDisplayFormat MemberFormat = new(
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypes,
@@ -216,20 +206,10 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    /// <summary>Whether <paramref name="method"/> records raw C#: a method of a recorder that writes text (every one but those in <see cref="NodeWriters"/>, which write a converted
-    /// node or read the recording, so a method added to the recorder is text until it is listed there), <c>Close</c> of a run of text nested in a recorder (the door the run
-    /// recorded), or one of the builder's hatch doors, which make a node of text the family did not convert (<c>EmitBuilder.Text</c>, <c>Unconverted</c> and <c>UnconvertedExpr</c>; kb/Work PB6863).
-    /// <c>CodeWriter.Node</c> and <c>Member</c> are not raw text: the node they take was built by the builder (DESIGN-emit-tree.md section 9).</summary>
-    public static bool IsRawText(IMethodSymbol method)
-    {
-        var type = method.ContainingType;
-        if (type is null) return false;
-        if (type.Name == "EmitBuilder" && Namespace(type) == LoweringNamespace + ".Tree") return HatchDoors.Contains(method.Name);
-        if (Recorders.Contains(type.Name) && Namespace(type) == LoweringNamespace) return !NodeWriters.Contains(method.Name);
-        for (var t = type.ContainingType; t is not null; t = t.ContainingType)
-            if (Recorders.Contains(t.Name) && Namespace(t) == LoweringNamespace) return method.Name == "Close";
-        return false;
-    }
+    /// <summary>Whether <paramref name="method"/> records raw C#: one of the builder's hatch doors, which make a node of text the family did not convert
+    /// (<c>EmitBuilder.Text</c>, <c>TextStatement</c> and <c>UnconvertedExpr</c>; kb/Work PB6863). Every other builder member makes a node (DESIGN-emit-tree.md section 9).</summary>
+    public static bool IsRawText(IMethodSymbol method) =>
+        method.ContainingType is { Name: "EmitBuilder" } type && Namespace(type) == LoweringNamespace + ".Tree" && HatchDoors.Contains(method.Name);
 
     /// <summary>Refuses the raw-text site at <paramref name="context"/>'s operation when the member that holds it is a Converted family's: its file is listed whole,
     /// or a member entry of its file owns the member.</summary>

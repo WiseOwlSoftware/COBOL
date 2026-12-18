@@ -75,12 +75,13 @@ internal static class PlaceIdentification
     /// <summary>⛔ AN IDENTIFICATION POINT AS NODES: each fragment of <paramref name="step"/> is a <see cref="LocalDecl"/> of <paramref name="family"/> holding the position or
     /// the root's storage <see cref="PlaceTree"/> builds, and its local is declared to the place tree, so a place that names it (the debugging family's stores, which identify a
     /// receiver again into it: <see cref="IdentifyingLocal"/>) builds as nodes. An identification again assigns the local its statement-start step declared (§2023:14.6.4 GR7).
-    /// A fragment the place tree cannot build is refused (<see cref="UnbuiltPlaceException"/>).</summary>
-    public static void Declare(EmitContext ctx, EmitFamily family, BoundIdentify step)
+    /// A fragment the place tree cannot build is refused (<see cref="UnbuiltPlaceException"/>). Returns the step's statements.</summary>
+    public static ImmutableArray<EmitStmt> Declare(EmitContext ctx, EmitFamily family, BoundIdentify step)
     {
         var tree = ctx.RequiredTree("an identification point");
         var b = tree.Builder;
         using var scope = b.Family(family);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var fragment in step.Fragments)
         {
             var value = fragment.Value is { } position ? tree.Places.PositionOf(position) : tree.Places.RootStorage(fragment.Cell!);
@@ -88,33 +89,32 @@ internal static class PlaceIdentification
             {
                 if (!tree.Places.TryLocal(fragment.Local, out var declared))
                     throw new InvalidOperationException($"an identification again of {fragment.Local}, which its statement-start step did not declare");
-                ctx.Writer.Node(b.Do(b.Store(b.LocalAt(declared), value)));
+                body.Add(b.Do(b.Store(b.LocalAt(declared), value)));
                 continue;
             }
             var local = b.NewLocal(LocalNames.Of(fragment.Local), value.Type);
-            ctx.Writer.Node(b.LocalDecl(local, value));
+            body.Add(b.LocalDecl(local, value));
             tree.Places.Declare(fragment.Local, local);
         }
+        return body.ToImmutable();
     }
 
     /// <summary>⛔ THE SCOPE OF A CLOSURE ENVIRONMENT'S CAPTURED IDENTIFICATION: a statement whose accessors read its identified storage from inside lambdas (a CALL's BY REFERENCE
-    /// carriers, ISO §2023:14.9.4.4 GR3a and §2023:14.2.3 GR8) declares its identification as ordinary locals (<see cref="Declare"/>), and the frame hands the statements it wrote to
+    /// carriers, ISO §2023:14.9.4.4 GR3a and §2023:14.2.3 GR8) declares its identification as ordinary locals (<see cref="Declare"/>), and the frame hands the statements <paramref name="body"/> returns to
     /// <see cref="Closures.Convert(EmitBuilder, ImmutableArray{EmitStmt})"/>, which makes each local a lambda reads a captured variable of one environment over them. A statement that
     /// wraps a capturing statement and reads the same identified places after it (the after-statement fires of a debugging section, which read the triggering CALL's identified
     /// operand, X3.23-1985 USE FOR DEBUGGING GR5 d and §1985:IV.4.3.8) opens the frame first, around both, and the inner statement joins it. When no lambda reads a local, the
-    /// statements stand as they were written.</summary>
-    public static T InCaptureFrame<T>(EmitContext ctx, TreeEmission tree, Func<T> body)
+    /// statements stand as they were lowered.</summary>
+    public static Lowered InCaptureFrame(EmitContext ctx, TreeEmission tree, Func<Lowered> body)
     {
         if (tree.Places.CaptureFrameOpen) return body();
         var b = tree.Builder;
-        T result = default!;
-        ImmutableArray<EmitStmt> scope;
+        Lowered inner;
         tree.Places.CaptureFrameOpen = true;
-        try { scope = StatementDoor.Capture(ctx.Writer, b, () => result = body()); }
+        try { inner = body(); }
         finally { tree.Places.CaptureFrameOpen = false; }
         // the environment stands in the statement's own scope, as the text declared the locals there: each identification local has the binder's name of its own in the
         // element (LocalNames.Of), so no name declared after the statement reuses one of its variables, and no block of its own is needed (Closures.NeedsBlock)
-        foreach (var statement in Closures.Convert(b, scope)) ctx.Writer.Node(statement);
-        return result;
+        return inner with { Statements = Closures.Convert(b, inner.Statements) };
     }
 }

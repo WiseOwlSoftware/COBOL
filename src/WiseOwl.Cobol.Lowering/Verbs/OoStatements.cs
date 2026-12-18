@@ -25,29 +25,14 @@ internal sealed partial class OoEmitter
     private static readonly EmitType NullableObject = new NullableType(new PrimitiveType(Primitive.Object));
     private static readonly IReadOnlyDictionary<string, TypeDecl> NoDeclaredTypes = new Dictionary<string, TypeDecl>();
 
-    /// <summary>Emit one bound INVOKE (deep-dive D5/D6 — the binder already resolved the call form and validated §2023:14.8.2 strict conformance; this states the type-preserving
-    /// marshaling).</summary>
-    public void EmitInvoke(BoundInvoke inv)
+    /// <summary>The statements of one bound INVOKE (deep-dive D5/D6 — the binder already resolved the call form and validated §2023:14.8.2 strict conformance; this states the
+    /// type-preserving marshaling).</summary>
+    public ImmutableArray<EmitStmt> EmitInvoke(BoundInvoke inv) => inv.Form switch
     {
-        switch (inv.Form)
-        {
-            case InvokeForm.New:
-            case InvokeForm.NewSelf:
-            case InvokeForm.NewSuper:
-            case InvokeForm.NewSuperOf:
-                EmitNew(inv);
-                return;
-            case InvokeForm.Instance:
-            case InvokeForm.Self:
-            case InvokeForm.Super:
-            case InvokeForm.SuperOf:
-            case InvokeForm.Factory:
-                EmitInstanceInvoke(inv);
-                return;
-            default:
-                throw new InvalidOperationException($"OoEmitter: the binder produced an INVOKE of no call form ('{inv.Form}')");
-        }
-    }
+        InvokeForm.New or InvokeForm.NewSelf or InvokeForm.NewSuper or InvokeForm.NewSuperOf => EmitNew(inv),
+        InvokeForm.Instance or InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf or InvokeForm.Factory => EmitInstanceInvoke(inv),
+        _ => throw new InvalidOperationException($"OoEmitter: the binder produced an INVOKE of no call form ('{inv.Form}')"),
+    };
 
     /// <summary>Whether the sequence <paramref name="s"/> identifies its operands (<see cref="BoundIdentify"/>) ahead of an INVOKE among its own steps: the INVOKE's BY REFERENCE views
     /// read the identified storage from inside their lambdas for the whole activation (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8), so the sequence is one capture frame
@@ -64,11 +49,11 @@ internal sealed partial class OoEmitter
     /// EC-OO-RESOURCE, when checking for it is enabled, is raised from inside New — before any value could be
     /// delivered. The result is narrowed to the receiving item's type: the binder's §2023:14.8.3.3 check proved it
     /// conforms, and New's declared result is <c>BASE</c>.</summary>
-    private void EmitNew(BoundInvoke inv)
+    private ImmutableArray<EmitStmt> EmitNew(BoundInvoke inv)
     {
         var b = Statement(out var tree, out var family);
         using var scope = family;
-        var w = Ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var ret = inv.Returning!;
         var self = tree.Self;
         var newMethod = RuntimeRefs.__FACTORY_BASE.__New;
@@ -87,7 +72,7 @@ internal sealed partial class OoEmitter
             // is terminated" there, so the receiving item is untouched when it raises.
             var read = tree.Places.Read(recv);
             var factory = b.NewLocal($"__nf{Ctx.Names.NextStoreTmp()}", read.Type);
-            w.Node(b.Commented(b.LocalDecl(factory, RequireNonNull(b, read, read.Type)), "§2023:14.9.23.4 GR5"));
+            body.Add(b.Commented(b.LocalDecl(factory, RequireNonNull(b, read, read.Type)), "§2023:14.9.23.4 GR5"));
             // a reference typed by an interface (a carried class's factory interface, which declares BASE's New among its methods: EmitClassInterfaces) calls the
             // interface's member; any other is a factory class, which derives from the runtime's factory base
             var calledOn = recv.Item.Pic?.ObjectRef is { IsClrInterface: true } ? newMethod with { DeclaringType = ObjectTypeOf(recv) } : newMethod;
@@ -95,9 +80,10 @@ internal sealed partial class OoEmitter
         }
         else
             call = b.Call(newMethod, b.Call(FactoryInstanceGetter(FactoryClassOf(inv.ClassClrName)), null));
-        w.Node(b.Commented(tree.Places.Write(ret, b.Constant(new NullableType(ObjectTypeOf(ret)), null)), "§2023:16.2.1.2 GR2 — NULL unless New creates the object"));
-        w.Node(b.Commented(tree.Places.Write(ret, AsObjectOf(b, call, ret)), "INVOKE … \"New\" (ISO §2023:16.2.1.2)"));
-        U.Call.EmitActivationReturned(inv);   // a NEW OVERRIDE is a user method: it returns like any other
+        body.Add(b.Commented(tree.Places.Write(ret, b.Constant(new NullableType(ObjectTypeOf(ret)), null)), "§2023:16.2.1.2 GR2 — NULL unless New creates the object"));
+        body.Add(b.Commented(tree.Places.Write(ret, AsObjectOf(b, call, ret)), "INVOKE … \"New\" (ISO §2023:16.2.1.2)"));
+        body.AddRange(U.Call.EmitActivationReturned(inv, out _));   // a NEW OVERRIDE is a user method: it returns like any other
+        return body.ToImmutable();
     }
 
     /// <summary>Whether the class or factory type <paramref name="clrName"/> lives in another assembly: a class or interface IMPORTED
@@ -116,11 +102,11 @@ internal sealed partial class OoEmitter
     /// is laid over it). Subscripts evaluate once at the beginning (GR7a — the binder's <c>BoundIdentify</c> froze them). Every other argument is a detached cell: BY CONTENT
     /// crossings CONVERT into the formal's description per §2023:14.8.2.3.3 (COMPUTE/MOVE/SET), composing the formal's value or image through the OWNER class's internal profiles.
     /// The RETURNING delivery follows the call — identifier-4's store is the FINAL effect (GR8).</summary>
-    private void EmitInstanceInvoke(BoundInvoke inv)
+    private ImmutableArray<EmitStmt> EmitInstanceInvoke(BoundInvoke inv)
     {
         var b = Statement(out var tree, out var family);
         using var scope = family;
-        var w = Ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var m = inv.Method ?? throw new InvalidOperationException($"OoEmitter: the typed INVOKE of '{inv.MethodClrName}' carries no method symbol");
         int id = Ctx.Names.NextOoInvoke();
         var argList = ImmutableArray.CreateBuilder<EmitExpr>();
@@ -154,7 +140,7 @@ internal sealed partial class OoEmitter
                 continue;
             }
             var tmp = b.NewLocal($"__iv{id}_{i}", crossing);
-            w.Node(b.LocalDecl(tmp, forwarded is null ? value : b.Conditional(Presence(), b.Default(crossing), value)));
+            body.Add(b.LocalDecl(tmp, forwarded is null ? value : b.Conditional(Presence(), b.Default(crossing), value)));
             argList.Add(b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Load(b.LocalAt(tmp))));
             argList.Add(NoArea(b));
             argList.Add(Presence());
@@ -171,12 +157,13 @@ internal sealed partial class OoEmitter
             // GR8 — capture the result AT RETURN and store into identifier-4 LAST (the final effect of the INVOKE; every BY REFERENCE argument already holds the method's
             // stores — its carrier was a view over it).
             var result = b.NewLocal($"__ivr{id}", call.Type);
-            w.Node(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
-            w.Node(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
+            body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
+            body.Add(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
         }
         else
-            w.Node(b.Commented(b.Do(call), "INVOKE (§2023:14.9.23; null receiver → EC-OO-NULL, §2023:14.9.23.4 GR5)"));
-        U.Call.EmitActivationReturned(inv);   // after GR8: identifier-4 already holds the result
+            body.Add(b.Commented(b.Do(call), "INVOKE (§2023:14.9.23; null receiver → EC-OO-NULL, §2023:14.9.23.4 GR5)"));
+        body.AddRange(U.Call.EmitActivationReturned(inv, out _));   // after GR8: identifier-4 already holds the result
+        return body.ToImmutable();
     }
 
     /// <summary>The call of the method an INVOKE names, on the object its form names: SELF's object (§2023:8.4.3.8.4 GR1), a SUPER call (GR3/GR4, <see cref="SuperCall"/>), the
@@ -472,7 +459,6 @@ internal sealed partial class OoEmitter
     private EmitStmt InvokeArgumentStore(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, Place src, EmitExpr value, EmitExpr received, out bool overStorage)
     {
         var places = tree.Places;
-        var w = Ctx.Writer;
         overStorage = false;
         if (OoVarGroupCarried(a.Formal))
         {
@@ -530,7 +516,6 @@ internal sealed partial class OoEmitter
     private EmitStmt ReturningDelivery(EmitBuilder b, TreeEmission tree, DataItem rs, Place recv, EmitExpr result)
     {
         var places = tree.Places;
-        var w = Ctx.Writer;
         const string Context = "INVOKE RETURNING delivery into";
         if (OoVarGroupCarried(rs) && recv.DescribedItem is { } ri && ActivationCrossing.Of(recv) is not CallCrossing.VarGroup && ItemCategory.IsGroupItem(ri)
             && VariableLengthCompatibility.GroupAtoms(rs) is { } rsShape && VariableLengthCompatibility.GroupAtoms(ri) is { } riShape)
@@ -585,11 +570,11 @@ internal sealed partial class OoEmitter
     /// <summary>Caller-side universal dispatch (D-U6): box every argument per ITS OWN descriptor's canonical form, dispatch through the GR5 null guard with the bind-normalized
     /// literal or the runtime-normalized identifier-2 value, and deliver RETURNING (GR8) through the receiver's own storage form. Every identifier argument's box is LIVE over the
     /// argument (SR6 — all BY REFERENCE; §2023:14.2.3 GR8): the callee's formal is a view over it and its area is the argument's cell, so there is no copy-out.</summary>
-    public void EmitUniversalInvoke(BoundInvokeUniversal u)
+    public ImmutableArray<EmitStmt> EmitUniversalInvoke(BoundInvokeUniversal u)
     {
         var b = Statement(out var tree, out var family);
         using var scope = family;
-        var w = Ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         int id = Ctx.Names.NextStoreTmp();
         var argType = RuntimeRefs.Types.CobolInvokeArg;
         var boxes = ImmutableArray.CreateBuilder<EmitExpr>();
@@ -628,9 +613,9 @@ internal sealed partial class OoEmitter
                 : live);
         }
         var boxArray = b.NewLocal($"__ua{id}", new ArrayType(argType));
-        w.Node(b.LocalDecl(boxArray, b.ArrayInit(argType, boxes.ToImmutable())));
+        body.Add(b.LocalDecl(boxArray, b.ArrayInit(argType, boxes.ToImmutable())));
         var returned = b.NewLocal($"__ur{id}", u.Returning is not null ? argType : new NullableType(argType));
-        w.Node(b.LocalDecl(returned, u.ReturningDescription is { } rd && u.Returning is not null
+        body.Add(b.LocalDecl(returned, u.ReturningDescription is { } rd && u.Returning is not null
             ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, ActivationDescriptionTree.Of(rd))
             : b.Constant(new NullableType(argType), null)));
         EmitExpr selector = u.MethodLiteral is { } lit
@@ -639,11 +624,12 @@ internal sealed partial class OoEmitter
             // is (the one unit-name reader, PtrEmitter.UnitName), then normalized for dispatch
             : b.Call(RuntimeRefs.CobolObject.NormalizeMethodName, null, U.Ptr.UnitName(null, u.MethodSource!));
         var receiver = RequireNonNull(b, tree.Places.Read(u.Receiver), ObjectTypeOf(u.Receiver));
-        w.Node(b.Do(b.Call(RuntimeRefs.CobolObject.__CobolInvoke, receiver, selector, b.Load(b.LocalAt(boxArray)), b.Load(b.LocalAt(returned)))));
+        body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__CobolInvoke, receiver, selector, b.Load(b.LocalAt(boxArray)), b.Load(b.LocalAt(returned)))));
         if (u.Returning is { } ret)
-            w.Node(b.Commented(UniversalWrite(b, tree, ret, b.Call(RuntimeRefs.CobolInvokeArg.get_Value, b.Load(b.LocalAt(returned))), argumentView: false),
+            body.Add(b.Commented(UniversalWrite(b, tree, ret, b.Call(RuntimeRefs.CobolInvokeArg.get_Value, b.Load(b.LocalAt(returned))), argumentView: false),
                 "RETURNING delivery (§2023:14.9.23.4 GR8)"));
-        U.Call.EmitActivationReturned(u);   // the universal path returns identically (D-EO6)
+        body.AddRange(U.Call.EmitActivationReturned(u, out _));   // the universal path returns identically (D-EO6)
+        return body.ToImmutable();
     }
 
     /// <summary><c>new CobolInvokeArg(description[, value])</c>, the trailing defaults left to the constructor.</summary>
@@ -680,7 +666,6 @@ internal sealed partial class OoEmitter
     /// INVOKE statement's own store into its receiving item (§2023:14.9.23.4 GR8), recorded like any other store (<see cref="CallEmitter.BoundaryStore"/>).</para></summary>
     private EmitStmt UniversalWrite(EmitBuilder b, TreeEmission tree, Place p, EmitExpr box, bool argumentView)
     {
-        var w = Ctx.Writer;
         if (p is RefModPlace) return tree.Places.Write(p, FromObject(b, box, Str));
         if (ActivationCrossing.Of(p) is CallCrossing.VarGroup) return tree.Places.WriteVarGroupImage(p, FromObject(b, box, RuntimeRefs.Types.CobolVarGroup), "INVOKE copy-out into");
         if (ActivationCrossing.LeafCarried(p.Item)) return tree.Places.WriteGroupLeaves(p, FromObject(b, box, new ArrayType(NullableObject)));
@@ -701,22 +686,22 @@ internal sealed partial class OoEmitter
     /// null-receiver guard every instance dispatch goes through (<c>CobolObject.RequireNonNull</c>) — the same checking-gated raise an INVOKE through a data item holding NULL takes,
     /// inside the same statement guard (the EC-OO-NULL row of <c>StatementRaiseDeclarations.NodeKindRaises</c>), so a USE declarative on EC-OO-NULL receives it exactly as it does
     /// that one.</summary>
-    public void EmitNullInvoke(BoundInvokeNull n)
+    public ImmutableArray<EmitStmt> EmitNullInvoke(BoundInvokeNull n)
     {
         var b = Statement(out _, out var family);
         using (family)
-            Ctx.Writer.Node(b.Commented(b.Do(RequireNonNull(b, b.Constant(new NullableType(RuntimeRefs.Types.CobolObject), null), RuntimeRefs.Types.CobolObject)),
-                "INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)"));
+            return [b.Commented(b.Do(RequireNonNull(b, b.Constant(new NullableType(RuntimeRefs.Types.CobolObject), null), RuntimeRefs.Types.CobolObject)),
+                "INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)")];
     }
 
     /// <summary>SET Format 5 (D-U7; §2023:14.9.39.4 GR9/GR10): copy the ONE sender reference into each target in
     /// order. The cast renders total: conformance was bind-checked (0867), and C# reference conversions
     /// cover the widening directions (typed→universal, subclass→base, null, this).</summary>
-    public void EmitSetObjectRef(BoundSetObjectRef s)
+    public ImmutableArray<EmitStmt> EmitSetObjectRef(BoundSetObjectRef s)
     {
         var b = Statement(out var tree, out var family);
         using var scope = family;
-        var w = Ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var str = new PrimitiveType(Primitive.String);
         if (s.FromExceptionObject)
         {
@@ -731,15 +716,15 @@ internal sealed partial class OoEmitter
                 var td = tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal;
                 if (td.IsUniversal)
                 {
-                    w.Node(b.Commented(tree.Places.Write(tp, AsObjectOf(b, register, tp)), "SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)"));
+                    body.Add(b.Commented(tree.Places.Write(tp, AsObjectOf(b, register, tp)), "SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)"));
                     continue;
                 }
                 var narrowed = b.Call(new MethodInstance(RuntimeRefs.CobolObject.NarrowUniversal, [ObjectTypeOf(tp)]), null,
                     b.Convert(register, new PrimitiveType(Primitive.Object), ConversionKind.Reference, isImplicit: false),
                     b.Constant(str, $"SET {tp.Item.CobolName} TO EXCEPTION-OBJECT"), b.Constant(str, "ISO §2023:8.4.3.6.3 SR2; §2023:14.6.13.1.6 Table 13"));
-                w.Node(b.Commented(tree.Places.Write(tp, narrowed), "SET typed TO EXCEPTION-OBJECT (runtime-narrowed)"));
+                body.Add(b.Commented(tree.Places.Write(tp, narrowed), "SET typed TO EXCEPTION-OBJECT (runtime-narrowed)"));
             }
-            return;
+            return body.ToImmutable();
         }
         // §2023:14.9.39.4 GR9 — the reference is stored in each receiver "in the order specified", so the SENDER is
         // evaluated once. NULL / SELF / a factory singleton are constants; only a data-item read
@@ -755,19 +740,20 @@ internal sealed partial class OoEmitter
         {
             var read = tree.Places.Read(s.Source!);
             var once = b.NewLocal(Ctx.SendOnceName("setOr"), read.Type);
-            w.Node(b.Commented(b.LocalDecl(once, read), "ONE evaluation of the sending operand (ISO §2023:14.9.39.4 GR16)"));
+            body.Add(b.Commented(b.LocalDecl(once, read), "ONE evaluation of the sending operand (ISO §2023:14.9.39.4 GR16)"));
             sender = _ => b.Load(b.LocalAt(once));
         }
         else sender = _ => tree.Places.Read(s.Source!);
         foreach (var tp in s.Targets)
-            w.Node(b.Commented(tree.Places.Write(tp, AsObjectOf(b, sender(tp), tp)), "SET F5 (ISO §2023:14.9.39.4 GR9 — reference copy)"));
+            body.Add(b.Commented(tree.Places.Write(tp, AsObjectOf(b, sender(tp), tp)), "SET F5 (ISO §2023:14.9.39.4 GR9 — reference copy)"));
+        return body.ToImmutable();
     }
 
     /// <summary>An object-view's pre-op (ISO §2023:8.4.3.5.4): store identifier-1's reference into the
     /// view's temporary under the AS phrase's description. GR7's UNIVERSAL view checks nothing — every object is a
     /// <c>CobolObject</c>, so the reference converts up; every other description takes the run-time conformance
     /// check (GR2–GR6, EC-OO-CONFORMANCE).</summary>
-    public void EmitObjectView(BoundObjectView v)
+    public ImmutableArray<EmitStmt> EmitObjectView(BoundObjectView v)
     {
         var b = Statement(out var tree, out var family);
         using var scope = family;
@@ -777,17 +763,17 @@ internal sealed partial class OoEmitter
             : b.Call(new MethodInstance(RuntimeRefs.CobolObject.ObjectView, [CarrierTypes.OfClass(v.View.Class)]), null,
                 b.Convert(source, new PrimitiveType(Primitive.Object), ConversionKind.Reference, isImplicit: false),
                 b.Constant(new PrimitiveType(Primitive.Boolean), v.View.Only), b.Constant(new PrimitiveType(Primitive.String), v.Written));
-        Ctx.Writer.Node(b.Commented(tree.Places.Write(v.Target, viewed), "object-view (ISO §2023:8.4.3.5.4)"));
+        return [b.Commented(tree.Places.Write(v.Target, viewed), "object-view (ISO §2023:8.4.3.5.4)")];
     }
 
     /// <summary>SELF as an identifier operand (ISO §2023:8.4.3.8.4 GR1): store the reference to the object the
     /// method was invoked on into the ACTIVE-CLASS temporary. The object is of that class by GR1, so nothing is
     /// checked.</summary>
-    public void EmitSelfReference(BoundSelfReference s)
+    public ImmutableArray<EmitStmt> EmitSelfReference(BoundSelfReference s)
     {
         var b = Statement(out var tree, out var family);
         using var scope = family;
-        Ctx.Writer.Node(b.Commented(tree.Places.Write(s.Target, AsObjectOf(b, b.Load(b.ThisAt(tree.Self)), s.Target)), "SELF (ISO §2023:8.4.3.8.4 GR1)"));
+        return [b.Commented(tree.Places.Write(s.Target, AsObjectOf(b, b.Load(b.ThisAt(tree.Self)), s.Target)), "SELF (ISO §2023:8.4.3.8.4 GR1)")];
     }
 
     /// <summary>The builder and places of an object-oriented statement, under its family's scope (<paramref name="family"/>, which the caller disposes).</summary>

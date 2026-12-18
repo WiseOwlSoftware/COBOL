@@ -107,7 +107,7 @@ internal static class SetNodes
             {
                 var receiver = written is SetPlaceTarget sp ? sp with { Place = debug.IdentifiedAtStore(sp.Place) } : written;
                 if (written is SetPlaceTarget { Place: var bracketed } && brackets.HasBrackets(bracketed))
-                    stores.AddRange(StatementNodes.Written(ctx, b, () => brackets.Receive(written, () => ctx.Writer.Node(Occurrence(b, places, receiver, Landed())))));
+                    stores.AddRange(brackets.Receive(written, () => [Occurrence(b, places, receiver, Landed())]));
                 else stores.Add(Occurrence(b, places, receiver, Landed()));
             }
         }

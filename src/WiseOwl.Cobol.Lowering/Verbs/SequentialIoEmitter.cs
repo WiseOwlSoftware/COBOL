@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -77,21 +78,30 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <see cref="EmitItem8Question"/> and <see cref="EmitItem8Rollback"/> state: every
     /// arm below asks its question before the declarative dispatch and runs the ROLLBACK after it, before a RESUME
     /// transfers control or DOC-A.1-103 ends the run unit.</para>
-    public UseHookResult EmitUseHook(FileModel file, string verb, bool atEndHandled = false, bool invalidKeyHandled = false,
+    /// <para>Returns the hook's statements; <paramref name="hook"/> is what it tells the statement.</para>
+    public ImmutableArray<EmitStmt> EmitUseHook(FileModel file, string verb, out UseHookResult hook, bool atEndHandled = false, bool invalidKeyHandled = false,
         bool onExceptionHandled = false, LabelRef? notNormalLabel = null, bool sortMergeTransfer = false, bool verbDisposes = false,
         Local? useCompleted = null, bool successArm = false)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         var key = FileOperands.Key(ctx, b, file);
-        return Hook();
+        hook = Hook();
+        return body.ToImmutable();
 
         // Item 8's question where no EC-I-O name is enabled for the file at this statement (checking not enabled), or
         // null — nothing emitted — where item 8 cannot apply.
         Local? Item8Question() => Item8Applies(file, sortMergeTransfer, onExceptionHandled, successArm)
-            ? EmitItem8Question(b, key, b.Constant(Flag, false))
+            ? Placed(EmitItem8Question(b, key, b.Constant(Flag, false), out var due), due)
             : null;
+
+        // Places a helper's statements in the hook's body and hands back the value it produced.
+        T Placed<T>(ImmutableArray<EmitStmt> statements, T value)
+        {
+            body.AddRange(statements);
+            return value;
+        }
 
         // The hook proper: every arm ends in its UseHookResult (the parameters are the method's own).
         UseHookResult Hook()
@@ -108,7 +118,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             void Completed(EmitExpr value)
             {
                 if (useCompleted is { } used)
-                    w.Node(b.Commented(b.LocalDecl(used, value), "an applicable USE procedure ran and completed normally"));
+                    body.Add(b.Commented(b.LocalDecl(used, value), "an applicable USE procedure ran and completed normally"));
             }
             // §2023:14.6.13.1.2 #1: a declarative that executes a RESUME does not complete normally. The ≥ 0 arm above
             // each of these already leaves the statement (a transfer of control), so the arm this adds is the
@@ -116,14 +126,14 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             void NotNormal(Local result)
             {
                 if (notNormalLabel is not { } label) return;
-                w.Node(b.Commented(b.If(b.Call(RuntimeRefs.DispatchResult.TerminatesSortMerge, null, b.Load(b.LocalAt(result))), b.Block(b.Goto(label))),
+                body.Add(b.Commented(b.If(b.Call(RuntimeRefs.DispatchResult.TerminatesSortMerge, null, b.Load(b.LocalAt(result))), b.Block(b.Goto(label))),
                     "the procedure did not complete normally (§2023:14.6.13.1.2 #1) — the SORT/MERGE statement ends (§2023:14.9.33.4 GR2 a) 1.; §2023:14.9.24.4 GR7, GR12)"));
             }
             EmitExpr Is(Local result, int value) => b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(result)), b.Constant(Int, value));
             if (ec.IoMaskFor(file) is not 0 and var mask)
             {
-                var result = EmitIoCheckEc(b, key, file, mask, atEndHandled, invalidKeyHandled, onExceptionHandled,
-                    sortMergeTransfer, verbDisposes, successArm);
+                body.AddRange(EmitIoCheckEc(b, key, file, mask, atEndHandled, invalidKeyHandled, onExceptionHandled,
+                    sortMergeTransfer, verbDisposes, successArm, out var result));
                 NotNormal(result);
                 Completed(b.Logical(LogicalOp.OrElse, Is(result, Runtime.Exceptions.DispatchResult.Normal), Is(result, Runtime.Exceptions.DispatchResult.HandledNonfatal)));
                 // Checking enabled for THIS status's condition has already terminated (or dispatched) inside __IoCheckEc;
@@ -136,7 +146,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             }
             if (!ctx.Element.UseDecls)
             {
-                EmitItem8Rollback(b, Item8Question());   // no declarative: the question and the ROLLBACK are adjacent
+                body.AddRange(EmitItem8Rollback(b, Item8Question()));   // no declarative: the question and the ROLLBACK are adjacent
                 Completed(b.Constant(Flag, false));
                 return new UseHookResult(false, null, Uncovered(null));
             }
@@ -147,8 +157,8 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // The plain format 1 hook: the question, the selection, item 8's ROLLBACK and the RESUME transfer, written once
             // (EmitPlainIoCheck) for this file and for another element's (EmitForeignFileIoCheck). The termination below
             // turns on whether a procedure ran, so the answer is captured when the file has no FILE STATUS clause.
-            var plain = EmitPlainIoCheck(b, key, Item8Question(), atEndHandled, invalidKeyHandled, useCompleted,
-                needRan: file.FileStatusOperand is null);
+            body.AddRange(EmitPlainIoCheck(b, key, Item8Question(), atEndHandled, invalidKeyHandled, useCompleted,
+                needRan: file.FileStatusOperand is null, out var plain));
             if (plain.Result is { } plainResult)
             {
                 NotNormal(plainResult);
@@ -176,7 +186,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             {
                 if (file.FileStatusOperand is not null || onExceptionHandled || successArm) return null;
                 if (sortMergeTransfer) return new UncoveredFatal(noProcedure);
-                EmitUncoveredFatalTermination(file, verb, noProcedure);
+                body.AddRange(EmitUncoveredFatalTermination(file, verb, noProcedure));
                 return null;
             }
         }
@@ -195,28 +205,24 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// that can end in one. It answers only whether a procedure ran (and, returning, completed normally): captured into
     /// <paramref name="ranVar"/> (else a generated <see cref="PlainIoCheck.RanVar"/> when <paramref name="needRan"/>), and
     /// discarded when neither is wanted.</para></summary>
-    private PlainIoCheck EmitPlainIoCheck(EmitBuilder b, EmitExpr key, Local? item8, bool atEnd, bool invalidKey, Local? ran, bool needRan)
+    private ImmutableArray<EmitStmt> EmitPlainIoCheck(EmitBuilder b, EmitExpr key, Local? item8, bool atEnd, bool invalidKey, Local? ran, bool needRan, out PlainIoCheck check)
     {
-        var w = ctx.Writer;
         var call = IoCheckCall(b, key, atEnd, invalidKey);
         if (ecState.Active)
         {
             var result = b.NewLocal($"__ior{ctx.Names.NextEc()}", Int);
-            w.Node(b.LocalDecl(result, call));
-            EmitItem8Rollback(b, item8);
-            EmitResumeLanding(b, result);
-            return new PlainIoCheck(result, null);
+            check = new PlainIoCheck(result, null);
+            return [b.LocalDecl(result, call), .. EmitItem8Rollback(b, item8), ResumeLanding(b, result)];
         }
         if (ran is null && needRan) ran = b.NewLocal($"__ran{ctx.Names.NextEc()}", Flag);
-        if (ran is not null) w.Node(b.Commented(b.LocalDecl(ran, call), "an applicable USE procedure ran and completed normally"));
-        else w.Node(b.Do(call));
-        EmitItem8Rollback(b, item8);
-        return new PlainIoCheck(null, ran);
+        EmitStmt selection = ran is not null ? b.Commented(b.LocalDecl(ran, call), "an applicable USE procedure ran and completed normally") : b.Do(call);
+        check = new PlainIoCheck(null, ran);
+        return [selection, .. EmitItem8Rollback(b, item8)];
     }
 
     /// <summary>The transfer a declarative's RESUME asks for, read from the selection's <paramref name="result"/> (§2023:14.9.33.4 GR3): the dispatch frame's landing
     /// (<see cref="DispatchState.ResumeLandingNode"/>).</summary>
-    private void EmitResumeLanding(EmitBuilder b, Local result) => ctx.Writer.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(result))));
+    private EmitStmt ResumeLanding(EmitBuilder b, Local result) => dispatch.ResumeLandingNode(b.Load(b.LocalAt(result)));
 
     /// <summary>The call of the generated <c>__IoCheck(file, atEnd, invalidKey)</c>: a member of the program class, or the local function of an object's method
     /// (<see cref="DispatchState.UseMachineryCall"/>).</summary>
@@ -235,26 +241,29 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// the statement's own checking for the raised name, and its ROLLBACK runs after it, before the transfer
     /// (<see cref="Item8Applies"/>; <paramref name="file"/> null is another element's file, whose commit control only
     /// the runtime knows).</summary>
-    private Local EmitIoCheckEc(EmitBuilder b, EmitExpr key, FileModel? file, int mask, bool atEnd, bool invalidKey, bool onException,
-        bool sortMergeTransfer, bool verbDisposes, bool successArm)
+    private ImmutableArray<EmitStmt> EmitIoCheckEc(EmitBuilder b, EmitExpr key, FileModel? file, int mask, bool atEnd, bool invalidKey, bool onException,
+        bool sortMergeTransfer, bool verbDisposes, bool successArm, out Local result)
     {
-        var w = ctx.Writer;
-        Local? item8 = Item8Applies(file, sortMergeTransfer, onException, successArm)
-            ? EmitItem8Question(b, key, CheckingEnabled(b, key, mask))
-            : null;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        Local? item8 = null;
+        if (Item8Applies(file, sortMergeTransfer, onException, successArm))
+        {
+            body.AddRange(EmitItem8Question(b, key, CheckingEnabled(b, key, mask), out var due));
+            item8 = due;
+        }
         int locMask = ec.IoLocMaskFor(file);
         var (stmt, loc) = locMask != 0
             ? (b.Constant(Str, ecState.Info!.StatementName), b.Constant(Str, ecState.Info!.Location))
             : (b.Constant(Str, null), b.Constant(Str, null));
-        var result = b.NewLocal($"__ior{ctx.Names.NextEc()}", Int);
+        result = b.NewLocal($"__ior{ctx.Names.NextEc()}", Int);
         // the class's __IoCheckEc, or an object's method's own local function (EcEmitter.EmitIoCheckEc)
-        w.Node(b.LocalDecl(result, dispatch.UseMachineryCall(b, ctx.RequiredTree("SequentialIoEmitter: an input-output statement").Self, "__IoCheckEc",
+        body.Add(b.LocalDecl(result, dispatch.UseMachineryCall(b, ctx.RequiredTree("SequentialIoEmitter: an input-output statement").Self, "__IoCheckEc",
             [Str, Flag, Flag, Flag, Int, Int, Str, Str, Flag], Int,
             key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey), b.Constant(Flag, onException), b.Constant(Int, mask), b.Constant(Int, locMask), stmt, loc,
             b.Constant(Flag, verbDisposes))));
-        EmitItem8Rollback(b, item8);
-        EmitResumeLanding(b, result);
-        return result;
+        body.AddRange(EmitItem8Rollback(b, item8));
+        body.Add(ResumeLanding(b, result));
+        return body.ToImmutable();
     }
 
     /// <summary>⛔ §2023:14.6.13.1.3 ITEM 8's ROLLBACK — THE ONE RULE, written once.
@@ -283,11 +292,10 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>Item 8's question (<see cref="Item8Applies"/>), asked at the raise: declares and returns the bool that the
     /// ROLLBACK is due. <paramref name="checkingEnabled"/> is the C# test that checking for the raised condition is
     /// enabled at the statement.</summary>
-    private Local EmitItem8Question(EmitBuilder b, EmitExpr key, EmitExpr checkingEnabled)
+    private ImmutableArray<EmitStmt> EmitItem8Question(EmitBuilder b, EmitExpr key, EmitExpr checkingEnabled, out Local due)
     {
-        var due = b.NewLocal($"__item8_{ctx.Names.NextEc()}", Flag);
-        ctx.Writer.Node(b.Commented(b.LocalDecl(due, b.Call(RuntimeRefs.CobolFile.RollbackDueOnFatal, null, key, checkingEnabled)), "ISO §2023:14.6.13.1.3 item 8, asked at the raise"));
-        return due;
+        due = b.NewLocal($"__item8_{ctx.Names.NextEc()}", Flag);
+        return [b.Commented(b.LocalDecl(due, b.Call(RuntimeRefs.CobolFile.RollbackDueOnFatal, null, key, checkingEnabled)), "ISO §2023:14.6.13.1.3 item 8, asked at the raise")];
     }
 
     /// <summary>The test that checking for the EC-I-O condition the file's last operation raised is enabled at this statement: the raised name's bit in the statement's
@@ -298,10 +306,8 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     /// <summary>Item 8's ROLLBACK (<see cref="Item8Applies"/>): after the declarative, before any transfer; nothing when
     /// <paramref name="due"/> is null (item 8 cannot apply).</summary>
-    private void EmitItem8Rollback(EmitBuilder b, Local? due)
-    {
-        if (due is not null) ctx.Writer.Node(b.Commented(b.If(b.Load(b.LocalAt(due)), b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.RollbackOnFatal, null)))), "ISO §2023:14.6.13.1.3 item 8"));
-    }
+    private static ImmutableArray<EmitStmt> EmitItem8Rollback(EmitBuilder b, Local? due) =>
+        due is null ? [] : [b.Commented(b.If(b.Load(b.LocalAt(due)), b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.RollbackOnFatal, null)))), "ISO §2023:14.6.13.1.3 item 8")];
 
     /// <summary>⛔ A FATAL I-O STATUS ON A FILE THIS ELEMENT DOES NOT DESCRIBE:
     /// the file of another element's APPLY COMMIT clause whose COMMIT or ROLLBACK the medium refused, named at run
@@ -321,26 +327,28 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// (<see cref="EmitPlainIoCheck"/>, the one <see cref="EmitUseHook"/> writes for an own file) selects it, the
     /// file-name tier when this element names the file (a containing element's GLOBAL file) and the open-mode tier by the
     /// file's open mode; only a unit with no format 1 declarative has nothing to select.</para>
-    /// Returns the C# test that no declarative qualified (the run unit then ends under DOC-A.1-103 unless an element gives
-    /// the file a FILE STATUS item), or null when nothing could qualify.</summary>
-    public EmitExpr? EmitForeignFileIoCheck(EmitExpr key, FileModel? named = null)
+    /// Returns its statements; <paramref name="noHandler"/> is the C# test that no declarative qualified (the run unit then ends under DOC-A.1-103 unless an
+    /// element gives the file a FILE STATUS item), or null when nothing could qualify.</summary>
+    public ImmutableArray<EmitStmt> EmitForeignFileIoCheck(EmitExpr key, out EmitExpr? noHandler, FileModel? named = null)
     {
-        var w = ctx.Writer;
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (ec.IoMaskFor(named) is not (not 0 and var mask))
         {
-            var item8 = EmitItem8Question(b, key, b.Constant(Flag, false));
+            var question = EmitItem8Question(b, key, b.Constant(Flag, false), out var item8);
             if (!ctx.Element.UseDecls)
             {
-                EmitItem8Rollback(b, item8);   // no declarative: question and ROLLBACK adjacent
-                return null;
+                noHandler = null;
+                return [.. question, .. EmitItem8Rollback(b, item8)];   // no declarative: question and ROLLBACK adjacent
             }
-            var plain = EmitPlainIoCheck(b, key, item8, atEnd: false, invalidKey: false, ran: null, needRan: true);
-            return plain.Result is { } plainResult ? NoHandler(b, plainResult) : b.Unary(UnaryOp.Not, b.Load(b.LocalAt(plain.Ran!)));
+            var check = EmitPlainIoCheck(b, key, item8, atEnd: false, invalidKey: false, ran: null, needRan: true, out var plain);
+            noHandler = plain.Result is { } plainResult ? NoHandler(b, plainResult) : b.Unary(UnaryOp.Not, b.Load(b.LocalAt(plain.Ran!)));
+            return [.. question, .. check];
         }
-        return NoHandler(b, EmitIoCheckEc(b, key, named, mask, atEnd: false, invalidKey: false, onException: false,
-            sortMergeTransfer: false, verbDisposes: false, successArm: false));
+        var raise = EmitIoCheckEc(b, key, named, mask, atEnd: false, invalidKey: false, onException: false,
+            sortMergeTransfer: false, verbDisposes: false, successArm: false, out var result);
+        noHandler = NoHandler(b, result);
+        return raise;
 
         static EmitExpr NoHandler(EmitBuilder b, Local result) =>
             b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(result)), b.Constant(Int, Runtime.Exceptions.DispatchResult.NoHandler));
@@ -358,26 +366,25 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <c>CobolFile.TerminateOnUncoveredFatalStatus</c>. <paramref name="noProcedure"/> is the C# test that nothing
     /// covered it (null: nothing could). Called by every explicit statement's hook (<see cref="EmitUseHook"/>) and by the
     /// SORT/MERGE implicit transfers' disposition; <paramref name="verb"/> names the statement in the message.</summary>
-    internal void EmitUncoveredFatalTermination(FileModel file, string verb, EmitExpr? noProcedure)
+    internal ImmutableArray<EmitStmt> EmitUncoveredFatalTermination(FileModel file, string verb, EmitExpr? noProcedure)
     {
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         var key = FileOperands.Key(ctx, b, file);
         var fatal = IoStatusClass.Fatal(b, b.Call(RuntimeRefs.CobolFile.Status, null, key));
         var cond = noProcedure is null ? fatal : b.Logical(LogicalOp.AndAlso, fatal, noProcedure);
-        ctx.Writer.Node(b.If(cond, b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.TerminateOnUncoveredFatalStatus, null, key, b.Constant(Str, verb))))));
+        return [b.If(cond, b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.TerminateOnUncoveredFatalStatus, null, key, b.Constant(Str, verb)))))];
     }
 
     /// <summary>A NOT phrase's body (rendered by <see cref="ConditionalPhrase.Not"/>), behind <see cref="UseHookResult.NotPhraseGate"/> when the statement's hook can
     /// interrupt a successful completion — else the bare list, so a build with no enabled EC-I-O
     /// name emits byte-identical text. It takes the whole <paramref name="hook"/>, never its gate string: a caller
     /// with no hook to pass cannot render a NOT phrase here, so the gate cannot be dropped on the way.</summary>
-    internal void EmitNotPhrase(UseHookResult hook, IReadOnlyList<BoundStatement> body)
+    internal ImmutableArray<EmitStmt> EmitNotPhrase(UseHookResult hook, IReadOnlyList<BoundStatement> body)
     {
-        var w = ctx.Writer;
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        foreach (var statement in ConditionalPhrase.Not(w, b, statements, body, new NotPhraseNodes(null, ComplementsPhrase: false, hook.NotPhraseGate))) w.Node(statement);
+        return ConditionalPhrase.Not(b, statements, body, new NotPhraseNodes(null, ComplementsPhrase: false, hook.NotPhraseGate));
     }
 
 
@@ -428,11 +435,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     private static EmitExpr NoRetryAmount(EmitBuilder b) => b.Constant(new PrimitiveType(Primitive.Int64), 0L);
 
     /// <summary><see cref="EmitInvalid"/> as nodes: the INVALID KEY / NOT INVALID KEY pair over the status local <paramref name="st"/> (§2023:9.1.14), through <see cref="ConditionalPhrase.Pair"/>.</summary>
-    internal System.Collections.Immutable.ImmutableArray<EmitStmt> InvalidPhrase(EmitBuilder b, Local st, KeyedInvalidKey? ik, UseHookResult hook)
+    internal ImmutableArray<EmitStmt> InvalidPhrase(EmitBuilder b, Local st, KeyedInvalidKey? ik, UseHookResult hook)
     {
         if (ik is null) return [];
         EmitExpr Status() => b.Load(b.LocalAt(st));
-        return ConditionalPhrase.Pair(ctx.Writer, b, statements, IoStatusClass.InvalidKey(b, Status()), ik.Invalid, ik.NotInvalid,
+        return ConditionalPhrase.Pair(b, statements, IoStatusClass.InvalidKey(b, Status()), ik.Invalid, ik.NotInvalid,
             new NotPhraseNodes(IoStatusClass.Successful(b, Status()), ComplementsPhrase: false, hook.NotPhraseGate));
     }
 
@@ -474,8 +481,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// sent with (<paramref name="currentExtents"/> — D-FRA (v)), through
     /// <see cref="ReadEmitter.OutOfLineInto"/>. Every READ organization and the sort RETURN route here, so no transfer
     /// can reach one half of the area and not the other.</summary>
-    public void EmitRecordAreaStore(FileModel file, Place? area, EmitExpr areaImage, EmitExpr currentRecord, EmitExpr currentExtents)
+    public ImmutableArray<EmitStmt> EmitRecordAreaStore(FileModel file, Place? area, EmitExpr areaImage, EmitExpr currentRecord, EmitExpr currentExtents)
     {
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
         // D-FRA (vi): a file of FIXED-length records holds a variable-length record in its fixed form, so the record
         // this READ just retrieved is decomposed at the members' maximum widths and each drops its space padding.
@@ -484,18 +492,19 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         {
             if (RecordLayout.IsOutOfLineRecord(area.Item))
             {
-                foreach (var node in Read.OutOfLineInto(area, currentRecord, currentExtents, fixedForm)) ctx.Writer.Node(node);
+                body.AddRange(Read.OutOfLineInto(area, currentRecord, currentExtents, fixedForm));
                 // A file whose every record is out of line has no character window of its own, but a file of its
                 // SAME RECORD AREA clause may: the shared character area holds the record too (§2023:12.4.6.4.4 GR2;
                 // the READ twin of the released-record rule). It takes the CURRENT RECORD, not the
                 // area image: an out-of-line file's area image is cut to its own character width, which is not the record.
-                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) ctx.Writer.Node(ImageInto(b, peerChars, currentRecord, storesIntoOwnItem: false));
+                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) body.Add(ImageInto(b, peerChars, currentRecord, storesIntoOwnItem: false));
             }
-            else ctx.Writer.Node(ImageInto(b, area, areaImage, storesIntoOwnItem: file.AreaHasOneDescription));
+            else body.Add(ImageInto(b, area, areaImage, storesIntoOwnItem: file.AreaHasOneDescription));
         }
         foreach (var record in file.OutOfLineRecords)
             if (places.Of(record) is { } place)
-                foreach (var node in Read.OutOfLineInto(place, currentRecord, currentExtents, fixedForm)) ctx.Writer.Node(node);
+                body.AddRange(Read.OutOfLineInto(place, currentRecord, currentExtents, fixedForm));
+        return body.ToImmutable();
     }
 
     /// <summary>⛔ THE CHARACTER-WINDOW RECORD a released OUT-OF-LINE (or FILE-phrase) record must reach for the shared character area to
@@ -528,7 +537,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// RECORD AREA peer's view, the "also available" store of a released record) and an APPLY COMMIT restore (§2023:14.9.36.4
     /// GR3, back to the state at the last COMMIT) hold bytes another description reads, so converting them would rewrite
     /// that description's content.</para>
-    /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it (<c>CodeWriter.Node</c>, or a converted member's statement list). The
+    /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it among the statements it returns, or in a converted member's statement list. The
     /// store is <see cref="RecordAreaStore.TryImageInto"/>'s nodes; a group record with no character image (a pointer or object leaf the file carries no token for) is the
     /// loud Tier-C island (§1.4), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
     public EmitStmt ImageInto(EmitBuilder b, Place record, EmitExpr image, bool storesIntoOwnItem)
@@ -542,7 +551,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     /// <summary>After an I/O verb, the statement that stores the file's two-character I-O status into its FILE STATUS item (ISO §2023:9.1.13.1), or null when the
     /// SELECT declared none.
-    /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it (<c>CodeWriter.Node</c>, or a converted member's statement list). The
+    /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it among the statements it returns, or in a converted member's statement list. The
     /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes; a DECLARED FILE STATUS name that did not resolve, and a group item with no character image, are loud
     /// (§1.4), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
     public EmitStmt? EmitStoreFileStatus(FileModel file)

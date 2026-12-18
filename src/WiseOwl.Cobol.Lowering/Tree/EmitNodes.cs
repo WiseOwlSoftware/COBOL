@@ -109,7 +109,7 @@ public abstract record EmitMember : EmitDecl
     /// prints them, the IL printer ignores them, and they never change the member's meaning.</summary>
     public ImmutableArray<Comment> Comments { get; init; } = [];
 
-    /// <summary>Trivia: the blank lines the C# printer writes before the member, where the text it replaced wrote them (<see cref="Lowering.CodeWriter.Member"/>). No metadata
+    /// <summary>Trivia: the blank lines the C# printer writes before the member, where the text it replaced wrote them. No metadata
     /// or IL states it.</summary>
     public int BlankLinesBefore { get; init; }
 }

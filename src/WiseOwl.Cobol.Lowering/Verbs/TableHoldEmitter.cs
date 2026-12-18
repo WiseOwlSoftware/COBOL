@@ -26,7 +26,7 @@ internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith,
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
 
-    public void Emit(BoundHoldTableAll hold) => StatementNodes.Put(ctx, [Nodes(hold)]);
+    public ImmutableArray<EmitStmt> Emit(BoundHoldTableAll hold) => [Nodes(hold)];
 
     /// <summary>The hold as one block of nodes. A level whose count has no tree (<see cref="PlaceTree.UnbuiltPlaceException"/>) is a defect of the place tree, and it surfaces.</summary>
     private EmitStmt Nodes(BoundHoldTableAll hold)
@@ -57,11 +57,11 @@ internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith,
                 b.Convert(Stored(), Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64))));
             body.Add(b.Do(b.Store(b.LocalAt(stored), b.Constant(Long, 0L))));
         }
-        var copy = StatementNodes.Written(ctx, b, () => statements.EmitStatement(hold.Copy));
+        var copy = statements.EmitStatement(hold.Copy).Statements;
         body.Add(Walk(b, places, hold, 0, source, [b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(held)), b.Constant(Int, 0)), Next())), .. copy]));
         // the count is a numeric data item, stored through its PICTURE
         if (hold.Count is { } countItem)
-            body.AddRange(StatementNodes.Written(ctx, b, () => arith.StoreArith(countItem, new NumX(Stored(), 0), CobolRounding.Truncation)));
+            body.AddRange(arith.StoreArith(countItem, new NumX(Stored(), 0), CobolRounding.Truncation));
         // §2023:15.3 AR14: an ALL that yields no argument is EC-ARGUMENT-FUNCTION, raised where the argument is evaluated (GR2).
         body.Add(b.Do(b.Call(RuntimeRefs.IntrinsicArguments.RequireOccurrences, null, Stored())));
         return b.Commented(b.Block(body.ToImmutable()), "hold the table(ALL) argument at its place in the argument list (ISO §2023:8.4.3.2.4 GR2, §2023:15.3)",

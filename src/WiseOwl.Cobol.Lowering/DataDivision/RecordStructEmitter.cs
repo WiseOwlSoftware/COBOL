@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <see cref="DataEmitter"/>.</summary>
 internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, GroupImageCodec codec, ImageInitializer images, FieldInitializer fields)
 {
-    /// <summary>Emit every WORKING-STORAGE / FILE-SECTION type, profile, index field, and root field.</summary>
-    public void Emit()
+    /// <summary>Every WORKING-STORAGE / FILE-SECTION type, profile, index field, and root field, as the member nodes of the unit's class, in declaration order.</summary>
+    public ImmutableArray<EmitMember> Emit()
     {
-        var w = ctx.Writer;
-        foreach (var root in ctx.Data.Forest.Roots) EmitStructTypeDecls(root, w);
+        var members = ImmutableArray.CreateBuilder<EmitMember>();
+        foreach (var root in ctx.Data.Forest.Roots) StructTypeDecls(root, members);
         // FLOATS INCLUDED: a float leaf's profile carries the Ieee byte form its image
         // lanes dispatch on — an IsFloat:false filter would leave a float leaf in a group referencing a `_P_n`
         // the emitter never declared (CS0103 in generated code).
@@ -26,7 +26,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         // generated file (the cross-class-profile rule).
         // Each profile and root field is a member node of its item's data family, the family its initializer was built under.
         foreach (var item in ProfiledItems(ctx.Data))
-            w.Member(Field(item.ProfileName, RuntimeRefs.Types.NumProfile, NumProfileTree.Of(item.Pic!, ctx.SignEncoding), isStatic: true, isReadOnly: true, Visibility.Internal));
+            members.Add(Field(item.ProfileName, RuntimeRefs.Types.NumProfile, NumProfileTree.Of(item.Pic!, ctx.SignEncoding), isStatic: true, isReadOnly: true, Visibility.Internal));
         // Programs are instantiable classes (interprogram design D3): root + index fields are INSTANCE fields —
         // a fresh instance IS the §2023:14.6.2.3.2 initial state; the registry's cached singleton IS last-used state.
         // EXCEPT the static channel (StaticRootFields/StaticIndexCells): a RECURSIVE unit's WS is STATIC data
@@ -41,15 +41,16 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
             if (!ctx.Data.Linkage.SuppressedRootFields.Contains(idx.Cell))
                 // A RECURSIVE unit's WS table cell rides its table's static storage (RouteStaticUnitStorage —
                 // a last-used table with per-activation indexes would silently lose SET positions).
-                w.Member(IndexCell(idx));
+                members.Add(IndexCell(idx));
         // (A METHOD's table cells are never here: a method owns no WORKING-STORAGE, §2023:13.5.3 SR1, and its LOCAL/LINKAGE
         // table cells are per-activation method locals, emitted in OoEmitMethod.)
         foreach (var f in phys.RootPhysicals())
             if (!ctx.Data.Linkage.SuppressedRootFields.Contains(f.Name))
                 // A static-channel root is a STATIC field: a RECURSIVE unit's WS (§2023:13.5.4 GR1 — see
                 // RouteStaticUnitStorage).
-                w.Member(Field(f.Name, FieldType(f), fields.InitOf(f), ctx.Data.StorageTier.StaticRootFields.Contains(f.Name), isReadOnly: false, Visibility.Private, f.Comment));
-        if (ctx.Data.EmitsStaticReset) w.Member(StaticReset());
+                members.Add(Field(f.Name, FieldType(f), fields.InitOf(f), ctx.Data.StorageTier.StaticRootFields.Contains(f.Name), isReadOnly: false, Visibility.Private, f.Comment));
+        if (ctx.Data.EmitsStaticReset) members.Add(StaticReset());
+        return members.ToImmutable();
     }
 
     /// <summary>A field of the program's data, stamped with the family that built its initializer, the item's own data family, and its end-of-line comment.</summary>
@@ -169,7 +170,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
             ? (cls.BackingClrName, images.AreaImage(root, cls.Width))
             : null;
 
-    private void EmitStructTypeDecls(DataItem item, CodeWriter w)
+    private void StructTypeDecls(DataItem item, ImmutableArray<EmitMember>.Builder members)
     {
         if (!item.IsGroup) return;
         // ⛔ A GROUP COLLAPSED INTO A TIER-B REDEFINES BACKING HAS NO TYPE, because it has no FIELD: the whole
@@ -182,13 +183,13 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         // AsImage()/AsBits() could only ever have been "", which is a FALSE contract for a group that occupies
         // storage, and PlaceRenderer never calls them for a view (a RedefViewPlace's Read is its window).
         if (item.Class is { Tier: RedefinesTier.StringCanonical }) return;
-        foreach (var child in item.Children) EmitStructTypeDecls(child, w);   // nested types first (any order is fine)
-        w.Member(StructDecl(item, w));
+        foreach (var child in item.Children) StructTypeDecls(child, members);   // nested types first (any order is fine)
+        members.Add(StructDecl(item));
     }
 
     /// <summary>The record struct of one group (§2023:13.18.38 and the group items' storage, DESIGN §4): a private <c>record struct</c> nested in the unit's class, a public field
     /// per physical child and the group's image members.</summary>
-    private TypeDecl StructDecl(DataItem item, CodeWriter w)
+    private TypeDecl StructDecl(DataItem item)
     {
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.GroupRecords);

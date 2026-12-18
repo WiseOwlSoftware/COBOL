@@ -392,7 +392,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// never a host connector. The registration is FileRegistrationEmitter's nodes; the report construction is ReportSectionEmitter's.</summary>
     /// <para>⛔ Nothing else installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21) and the LINAGE operand values (§2023:13.18.34.4 GR6b) travel with
     /// the OPEN/WRITE statements that read them, so this constructor and DispatchEmitter's <c>__Activate</c> cannot drift apart on them.</para>
-    private ImmutableArray<EmitMember> FileMembers(string csName, EmitType baseType, DataBindResult data, CodeWriter w)
+    private ImmutableArray<EmitMember> FileMembers(string csName, EmitType baseType, DataBindResult data)
     {
         var hostFiles = data.Files.Declared.Where(f => !f.IsSortMerge).ToList();
         if (hostFiles.Count == 0) return [];
@@ -422,7 +422,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <c>ProgramClassEmitter.EmitProgramClass</c>. Returns the class unit's text, in order: each type half's and each class
     /// interface's run of the module's top-level text, which the module's builder places as the unit's body (kb/Work PB6980).
     /// </summary>
-    public (ImmutableArray<TypeDecl> Halves, ImmutableArray<TypeDecl> Interfaces, ImmutableArray<TypeDecl> Copies) EmitClassUnit(OoClassUnit cls, IReadOnlyList<OoClassUnit> group, CodeWriter w)
+    public (ImmutableArray<TypeDecl> Halves, ImmutableArray<TypeDecl> Interfaces, ImmutableArray<TypeDecl> Copies) EmitClassUnit(OoClassUnit cls, IReadOnlyList<OoClassUnit> group)
     {
         // The INSTANCE class (D1/D2 + slice 3a: `: BASE` when the class INHERITS, else the CobolObject runtime root; Roslyn
         // needs no declaration ordering). A class with several superclasses derives from its FIRST, through the copies it
@@ -468,7 +468,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         _frame = new(cls.Symbol, 0, Factory: false, publishes);
         var text = ImmutableArray.CreateBuilder<TypeDecl>();
         text.Add(EmitTypeHalf(cls.Name, cls.Symbol.ClrName, cls.Symbol.HalfKey(factory: false), instBase, instFaces,
-            cls.Data, cls.Places, cls.Bound, cls.Symbol.Methods, w,
+            cls.Data, cls.Places, cls.Bound, cls.Symbol.Methods,
             headerMembers: instExtras,
             sealedType: cls.Symbol.IsFinal,
             typeAttributes: instAttributes,
@@ -509,7 +509,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             extras.Add(AdoptRunUnitStorageOverride(members, cls.Symbol.FactoryClrName, BaseAdoption(cls.Symbol, group), adopt));
         _frame = new(cls.Symbol, 0, Factory: true, publishes);
         text.Add(EmitTypeHalf(cls.Name, cls.Symbol.FactoryClrName, cls.Symbol.HalfKey(factory: true), facBase, facFaces,
-            cls.FactoryData, cls.FactoryPlaces, cls.FactoryBound, cls.Symbol.FactoryMethods, w, headerMembers: extras,
+            cls.FactoryData, cls.FactoryPlaces, cls.FactoryBound, cls.Symbol.FactoryMethods, headerMembers: extras,
             sealedType: cls.Symbol.IsFinal,
             typeAttributes: record is null ? [] : [.. RepositoryAttributes.PropertyAttributes(record.Class!, factory: true)],
             methodRecords: methodRecords?.Skip(cls.Symbol.Methods.Count).ToList()));
@@ -517,7 +517,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
 
         var copied = ImmutableArray.CreateBuilder<TypeDecl>();
         for (int k = 0; k < copyUnits.Count; k++)
-            copied.AddRange(EmitCopy(cls.Symbol, copies, k, copyUnits[k], publishes, w));
+            copied.AddRange(EmitCopy(cls.Symbol, copies, k, copyUnits[k], publishes));
         // the module's order is the types' order in its metadata: the halves, the class interfaces, then the copies
         return (text.ToImmutable(), cls.Symbol.IsCarried ? EmitClassInterfaces(cls.Symbol) : [], copied.ToImmutable());
     }
@@ -606,7 +606,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// implements its class's interfaces, so the object is an object of that class (§2023:9.3.9), and the interfaces of each copy
     /// stacked below it whose lineage holds it (<see cref="OoClassSymbol.CopiesImplementedAt"/>). No repository record: the copy is
     /// no unit (§2023:6.2 "Anchoring"). Returns its two halves' runs of the module's top-level text, the instance half first.</summary>
-    private ImmutableArray<TypeDecl> EmitCopy(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int k, OoClassUnit of, bool publishes, CodeWriter w)
+    private ImmutableArray<TypeDecl> EmitCopy(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int k, OoClassUnit of, bool publishes)
     {
         var copied = of.Symbol;
         var halves = ImmutableArray.CreateBuilder<TypeDecl>(2);
@@ -629,7 +629,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             {
                 halves.Add(EmitTypeHalf(copied.Name, factory ? NamingConvention.FactoryClassName(type) : type, copied.HalfKey(factory), copyBase, copyFaces,
                     factory ? of.FactoryData : of.Data, factory ? of.FactoryPlaces : of.Places, factory ? of.FactoryBound : of.Bound,
-                    factory ? copied.FactoryMethods : copied.Methods, w,
+                    factory ? copied.FactoryMethods : copied.Methods,
                     headerMembers: adapterExtras, typeInitializer: typeInitializer,
                     sealedType: false, typeAttributes: [], methodRecords: null, emits: m => cls.CopyRenders(k + 1, m)));
             }
@@ -706,7 +706,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// module's top-level text.</summary>
     private TypeDecl EmitTypeHalf(string cobolName, string csName, string describerPath, EmitType baseType, IReadOnlyList<string> interfaces,
         DataBindResult data, PlaceTable places, BoundProgram bound, IReadOnlyList<OoMethodSymbol> roster,
-        CodeWriter w, IReadOnlyList<EmitMember> headerMembers, bool sealedType,
+        IReadOnlyList<EmitMember> headerMembers, bool sealedType,
         IReadOnlyList<AttributeApplication> typeAttributes, IReadOnlyList<MethodRecord>? methodRecords, Func<OoMethodSymbol, bool>? emits = null,
         StaticConstructorDecl? typeInitializer = null)
     {
@@ -714,33 +714,33 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
         // A class half is a source element of its own: its facts are built once, as the root of its unit's
         // emission context, so nothing of the program or class half emitted before it is in force here.
-        program.BeginUnit(w, data, places, container: null, ElementEmissionScope.OfClassHalf(bound), selfType: csName);
+        program.BeginUnit(data, places, container: null, ElementEmissionScope.OfClassHalf(bound), selfType: csName);
         dispatch.BeforeReportingSelectors.Clear();   // no GR4 report selector crosses into a class unit
 
-        // The class's members, in declaration order: the nodes its producers write.
-        var classMembers = w.CollectMembers(() =>
+        // The class's members, in declaration order: the nodes its producers return.
+        var classMembers = ImmutableArray.CreateBuilder<EmitMember>();
         {
-            if (typeInitializer is not null) w.Member(typeInitializer);
-            foreach (var member in headerMembers) w.Member(member);
+            if (typeInitializer is not null) classMembers.Add(typeInitializer);
+            foreach (var member in headerMembers) classMembers.Add(member);
             var fields = new DataEmitter(Ctx);
-            fields.Emit();   // WS → INSTANCE fields (D3/D11); method WS → statics; VALUE inits = field initializers (D4)
+            classMembers.AddRange(fields.Emit());   // WS → INSTANCE fields (D3/D11); method WS → statics; VALUE inits = field initializers (D4)
             // The class's OBJECT-COMPUTER members (ISO §2023:12.3.6 — §2023:11.3: a CLASS-ID's ENVIRONMENT DIVISION applies to its
             // methods): __COLLATE / __COLLATE_NAT as per-type constants, from the ONE helper the program emitter uses
             // (a method that compares or cases reads them, so a class that did not declare them would fail with CS0103). The
             // classification is NOT a field of a class: a method is re-entered on the same object, so each method body
             // resolves its own activation LOCAL (EmitMethod).
-            foreach (var member in ObjectComputerEmit.Members(new EmitBuilder(), data, classificationField: false)) w.Member(member);
+            foreach (var member in ObjectComputerEmit.Members(new EmitBuilder(), data, classificationField: false)) classMembers.Add(member);
             var self = new ModuleType(csName);
             var members = new EmitBuilder();
-            foreach (var member in ExternalBackings(members, data, self)) w.Member(member);   // M2-OO-1i inc 5: a class EXTERNAL FD record → the shared run-unit cell
+            foreach (var member in ExternalBackings(members, data, self)) classMembers.Add(member);   // M2-OO-1i inc 5: a class EXTERNAL FD record → the shared run-unit cell
             // §2023:14.9.23.4 GR7d: each METHOD activation checks the external items its statements can
             // reference — this factory's or object's — so the half renders their registrations once, and every method
             // prologue passes them to the activation boundary with its own §2023:14.8.4.1 mask (EmitMethod).
             if (WantsExternalDescribes(data) && roster.Count > 0)
-                w.Member(ExternalDescribes(members, data, describerPath, classHalf: true));
-            foreach (var member in PointerBackings(members, data, self)) w.Member(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data
-            foreach (var member in U.ReportSection.EmitReportMembers()) w.Member(member);   // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
-            foreach (var member in FileMembers(csName, baseType, data, w)) w.Member(member);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
+                classMembers.Add(ExternalDescribes(members, data, describerPath, classHalf: true));
+            foreach (var member in PointerBackings(members, data, self)) classMembers.Add(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data
+            foreach (var member in U.ReportSection.EmitReportMembers()) classMembers.Add(member);   // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
+            foreach (var member in FileMembers(csName, baseType, data)) classMembers.Add(member);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
             // A method file verb under >>TURN EC-I-O … CHECKING emits an __IoCheckEc call (§2023:9.1.13.1 fatal-status
             // default); the class type must declare it. A class has no USE declaratives (Declaratives == null), so
             // EcEmitIoCheckEc reduces to the status→EC bridge — no __RunUse/__EcDispatch needed (M2-OO-1i review).
@@ -751,15 +751,15 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // own facts (ElementEmissionScope.OfClassMembers). Byte-identical when no method has F3 (HasF3Perform false ⇒ flag false).
             using (Ctx.EnterElement(Ctx.Element.OfClassMembers(bound, roster)))
             {
-                if (bound.Ec is { HasIoChecked: true } && U.Ec.EmitIoCheckEc([], local: null) is { } ioCheck) w.Member(ioCheck);
-                if (bound.Ec is { HasF3Perform: true } && U.Ec.EmitEcPerformMember(local: null) is { } perform) w.Member(perform);   // the raise-site funnel, once per class (§9.10.1-C1)
+                if (bound.Ec is { HasIoChecked: true } && U.Ec.EmitIoCheckEc([], local: null) is { } ioCheck) classMembers.Add(ioCheck);
+                if (bound.Ec is { HasF3Perform: true } && U.Ec.EmitEcPerformMember(local: null) is { } perform) classMembers.Add(perform);   // the raise-site funnel, once per class (§9.10.1-C1)
             }
             if (bound.Paragraphs.Count > 0)
             {
                 // the paragraph count of every method: one pc space
                 var constants = Ctx.Tree!.Builder;
                 using var constantFamily = constants.Family(EmitFamily.ObjectOrientedUnits);
-                w.Member(constants.Stamp(new ConstDecl("__N", Visibility.Private, constants.Constant(Int, bound.Paragraphs.Count))));
+                classMembers.Add(constants.Stamp(new ConstDecl("__N", Visibility.Private, constants.Constant(Int, bound.Paragraphs.Count))));
             }
             // A SUPER TARGET of this type (OoClassSymbol.SuperTargets) renders its body under the non-virtual target
             // name, which a SUPER call reaches directly, and its method slot, when the type has one, calls it.
@@ -775,21 +775,21 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 bool slot = emits?.Invoke(roster[i]) ?? true;
                 if (!everyTarget && !targets.Contains(roster[i]))
                 {
-                    if (slot) EmitMethod(bound, roster[i], bound.Methods![i], fields, w, methodRecords?[i]);
+                    if (slot) classMembers.Add(EmitMethod(bound, roster[i], bound.Methods![i], fields, methodRecords?[i]));
                     continue;
                 }
                 string target = NamingConvention.SuperTargetName(roster[i].Owner, roster[i].ClrName);
-                EmitMethod(bound, roster[i], bound.Methods![i], fields, w, record: null, superTarget: target);
-                if (slot) w.Member(SuperTargetSlot(slots, self, roster[i], target, methodRecords?[i]));
+                classMembers.Add(EmitMethod(bound, roster[i], bound.Methods![i], fields, record: null, superTarget: target));
+                if (slot) classMembers.Add(SuperTargetSlot(slots, self, roster[i], target, methodRecords?[i]));
             }
-            foreach (var entry in SuperEntries(slots, self)) w.Member(entry);
+            foreach (var entry in SuperEntries(slots, self)) classMembers.Add(entry);
             // D10: the universal-dispatch switch (BOTH halves — a universal reference can hold a factory object)
-            foreach (var member in CobolInvokeMembers(self, cobolName, emits is null ? roster : [.. roster.Where(emits)])) w.Member(member);
-        });
+            foreach (var member in CobolInvokeMembers(self, cobolName, emits is null ? roster : [.. roster.Where(emits)])) classMembers.Add(member);
+        }
         var typeBuilder = Ctx.Tree!.Builder;
         using var family = typeBuilder.Family(EmitFamily.ObjectOrientedUnits);
         return typeBuilder.Stamp(new TypeDecl(csName, sealedType ? TypeDeclKind.SealedClass : TypeDeclKind.Class, Visibility.Public,
-            [.. interfaces.Select(i => (EmitType)new ModuleType(i))], classMembers, [.. typeAttributes.Select(a => RepositoryAttributeNodes.Node(typeBuilder, a))]) { BaseType = baseType });
+            [.. interfaces.Select(i => (EmitType)new ModuleType(i))], classMembers.ToImmutable(), [.. typeAttributes.Select(a => RepositoryAttributeNodes.Node(typeBuilder, a))]) { BaseType = baseType });
     }
 
     /// <summary>The factory singleton class of the class an INVOKE names by class-name (the New and Factory forms): the
@@ -893,7 +893,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// </summary>
     /// <para>With <paramref name="superTarget"/> the body renders under that NON-virtual name instead, a SUPER TARGET
     /// (<see cref="OoClassSymbol.SuperTargets"/>), and the method's slot is <see cref="SuperTargetSlot"/>.</para>
-    private void EmitMethod(BoundProgram bound, OoMethodSymbol m, BoundMethod boundMethod, DataEmitter fields, CodeWriter w, MethodRecord? record,
+    private MethodDecl EmitMethod(BoundProgram bound, OoMethodSymbol m, BoundMethod boundMethod, DataEmitter fields, MethodRecord? record,
         string? superTarget = null)
     {
         var tree = Ctx.Tree!;
@@ -939,12 +939,11 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 // PROPERTY SET (GR2): the subject receives the formal's value, through the subject's place
                 accessor.Add(subjPlace is null ? checks.Do(checks.Store(places.MemberPlace(subject.ClrName, subject.ElementTreeType()), value)) : places.Write(subjPlace, value));
             }
-            w.Member(Declared(checks, parameters, checks.Block(accessor.ToImmutable())));
-            return;
+            return Declared(checks, parameters, checks.Block(accessor.ToImmutable()));
         }
         // METHOD-ID (ISO §2023:11.7)
         {
-            // The body is nodes of the object-oriented statements family (kb/Work PB7003), and of each family its statements and selection machinery build (CodeWriter.CollectStatements).
+            // The body is nodes of the object-oriented statements family (kb/Work PB7003), and of each family its statements and selection machinery build.
             var b = tree.Builder;
             using var family = b.Family(EmitFamily.ObjectOrientedStatements);
             var parameters = OoSignatureNodes.Parameters(b, m, record);
@@ -1208,7 +1207,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 var mdispatch = b.NewLocalFunction("__MDispatch", Int);
                 bool methodIoChecked = mDecls.Count > 0 && bound.Ec is { HasIoChecked: true };
                 using var methodUse = methodSelects ? dispatch.EnterMethodUse(U.Dispatch.MethodUseFunctions(b, mDecls, methodIoChecked, methodF3)) : null;
-                activation.AddRange(w.CollectStatements(b, place =>
+                // the selection machinery's local functions and __MDispatch, placed in order (DispatchEmitter.LocalUse)
+                var machinery = ImmutableArray.CreateBuilder<EmitStmt>();
+                Action<EmitStmt> place = machinery.Add;
                 {
                     U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, place);
                     if (methodSelects)
@@ -1223,16 +1224,17 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                             methodF3 && bound.F3HandlerBasePc is int cb ? bound.Paragraphs.Count - cb : 0,
                             hasIoChecked: methodIoChecked, hasF3Perform: methodF3, new DispatchEmitter.LocalUse(b, mdispatch, place));
                     var dispatchBody = methodF3
-                        ? U.Dispatch.EmitDispatchMethod(bound, w, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
+                        ? U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
                             m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1, mdispatch)
-                        : U.Dispatch.EmitDispatchMethod(bound, w, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true, dispatchFunction: mdispatch);
+                        : U.Dispatch.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true, dispatchFunction: mdispatch);
                     // int __MDispatch(int __startPc, int __exitPc, bool __direct = false): the default serves the text that still calls it (the report writer's selectors)
                     place(b.LocalFunctionDecl(mdispatch,
                         [
                             b.Stamp(new ParameterDecl("__startPc", Int, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__exitPc", Int, Nullability.Oblivious, null)),
                             b.Stamp(new ParameterDecl(DispatchState.DirectParam, Bool, Nullability.Oblivious, b.Constant(Bool, false))),
                         ], dispatchBody));
-                }));
+                }
+                activation.AddRange(machinery.ToImmutable());
                 dispatch.BeforeReportingSelectors.Clear();   // the selectors are this method's locals — no other unit's statement may name them
                 // The ACTIVATION boundary's checking scope (the INVOKE twin of ProgramTable.CallProgram):
                 // the method's statements are its own source text (§2023:7.3.25.4 GR6), so they start from all-off whatever
@@ -1315,7 +1317,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // the activation's locals a view or a selector reads are captured variables of its scope (Closures.Convert), as C# captures them
             body.Add(b.Commented(b.Try(b.Block(Closures.Convert(b, activation.ToImmutable())), [], b.Block(ending.ToImmutable())),
                 "§2023:15.65.4 — the activation ends with the method, and its frame's facts with it (kb/Work PB6294)", CommentPlacement.OwnLine));
-            w.Member(Declared(b, parameters, b.Block(Closures.Body(b, parameterLocals, body.ToImmutable()))));
+            return Declared(b, parameters, b.Block(Closures.Body(b, parameterLocals, body.ToImmutable())));
         }
     }
 
@@ -1366,12 +1368,12 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// (the SAME builder class methods use, <see cref="OoSignatureNodes"/>); the prototypes' numeric profiles and group struct types are interface STATICS (C# 8+) so
     /// cross-unit CONTENT conversions can qualify them. Its repository record (ISO §2023:8.13; DESIGN-external-repository §6.2) is its attributes: its <c>[CobolUnit]</c> always,
     /// and with <c>--repository-update on</c> its facts, tables and properties here and each prototype's on its method.</summary>
-    public TypeDecl EmitInterfaceUnit(OoInterfaceSymbol iface, CodeWriter w)
+    public TypeDecl EmitInterfaceUnit(OoInterfaceSymbol iface)
     {
         var data = ifaceData[iface];
         // Interface units emit no statements, so the per-unit resolver is never consulted — and none can
         // exist: interfaces emit FIRST, before any program/class unit begins.
-        program.BeginUnit(w, data, null!, container: null, ElementEmissionScope.None, selfType: iface.ClrName);
+        program.BeginUnit(data, null!, container: null, ElementEmissionScope.None, selfType: iface.ClrName);
         var b = Ctx.Tree!.Builder;
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
         var record = ifaceRecords.GetValueOrDefault(iface);
@@ -1381,7 +1383,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             attributes.AddRange(RepositoryAttributes.TableAttributes(record).Concat(RepositoryAttributes.PropertyAttributes(record.Class!, factory: false))
                 .Select(a => RepositoryAttributeNodes.Node(b, a)));
         var members = ImmutableArray.CreateBuilder<EmitMember>();
-        members.AddRange(w.CollectMembers(() => new DataEmitter(Ctx).Emit()));   // profiles + struct types only (LINKAGE roots are suppressed)
+        members.AddRange(new DataEmitter(Ctx).Emit());   // profiles + struct types only (LINKAGE roots are suppressed)
         MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Abstract(b, proto, proto, methodRecord, hides);
         for (int i = 0; i < iface.Prototypes.Count; i++)
             members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: false));   // METHOD-ID (prototype, §2023:10.6.2 SR4f)

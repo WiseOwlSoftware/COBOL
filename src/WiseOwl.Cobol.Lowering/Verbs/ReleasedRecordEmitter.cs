@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -62,29 +63,29 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// <summary>The first half of a released record's "also available" rule (see
     /// <see cref="ReleasedRecordNeedsAlsoAvailable"/>): when it applies, declares the local that holds the record
     /// image the statement sends and rewrites <paramref name="image"/> to that local, so the statement and the store
-    /// after it (<see cref="EndReleasedRecord"/>) use one evaluation. Returns the local's name, or null when the rule
-    /// has nowhere to store and the statement renders exactly as before.</summary>
-    internal Local? BeginReleasedRecord(FileModel file, Place record, ref EmitExpr image)
+    /// after it (<see cref="EndReleasedRecord"/>) use one evaluation. Returns the local's declaration; <paramref name="released"/> is the local, or null when
+    /// the rule has nowhere to store and the statement renders exactly as before (no statement).</summary>
+    internal ImmutableArray<EmitStmt> BeginReleasedRecord(FileModel file, Place record, ref EmitExpr image, out Local? released)
     {
-        if (!ReleasedRecordNeedsAlsoAvailable(file, record)) return null;
+        released = null;
+        if (!ReleasedRecordNeedsAlsoAvailable(file, record)) return [];
         var b = ctx.RequiredTree("an input-output statement").Builder;
         var local = b.NewLocal($"__rel{ctx.Names.NextKeyedSeq()}", new PrimitiveType(Primitive.String));
-        ctx.Writer.Node(b.LocalDecl(local, image));
+        EmitStmt declaration = b.LocalDecl(local, image);
         image = b.Load(b.LocalAt(local));
-        return local;
+        released = local;
+        return [declaration];
     }
 
     /// <summary>The second half: after the statement, on a SUCCESSFUL completion only (§2023:14.9.35.4 GR6 "a successful
     /// execution"; the status is the connector's), store the released record — at the length GR13 gives it (<paramref name="length"/>, -1 for the image's
     /// own) — into the other records of the area. A null <paramref name="released"/> (the rule has nothing to do) emits nothing.</summary>
-    internal void EndReleasedRecord(FileModel file, Place record, Local? released, EmitExpr length)
+    internal ImmutableArray<EmitStmt> EndReleasedRecord(FileModel file, Place record, Local? released, EmitExpr length)
     {
-        if (released is null) return;
-        var w = ctx.Writer;
+        if (released is null) return [];
         var b = ctx.RequiredTree("an input-output statement").Builder;
         var success = IoStatusClass.Successful(b, b.Call(RuntimeRefs.CobolFile.Status, null, FileOperands.Key(ctx, b, file)));
-        w.Node(b.If(success, b.Block(StatementDoor.Capture(w, b, () =>
-            EmitReleasedRecordAlsoAvailable(file, record, ReleasedRecord(b, released, length), SentExtents(record))))));
+        return [b.If(success, b.Block(EmitReleasedRecordAlsoAvailable(file, record, ReleasedRecord(b, released, length), SentExtents(record))))];
     }
 
     /// <summary>The record a statement released, at its released length: <c>CobolFile.ReleasedRecord(image, length)</c> over the local <see cref="BeginReleasedRecord"/> held it in.</summary>
@@ -98,12 +99,14 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// Emitted only after a SUCCESSFUL statement (§2023:14.9.35.4 GR6 says "a successful execution"). The released
     /// record is the statement's own — <paramref name="releasedRecord"/> is it at its released length (<see cref="ReleasedRecord"/>) and
     /// <paramref name="extents"/> its extent table or null — never re-read from the record area after the statement.</summary>
-    internal void EmitReleasedRecordAlsoAvailable(FileModel file, Place released, EmitExpr releasedRecord, EmitExpr? extents)
+    internal ImmutableArray<EmitStmt> EmitReleasedRecordAlsoAvailable(FileModel file, Place released, EmitExpr releasedRecord, EmitExpr? extents)
     {
         var b = ctx.RequiredTree("an input-output statement").Builder;
-        if (io.AreaCharacterViewFor(file, released.Item) is { } chars) ctx.Writer.Node(io.ImageInto(b, chars, releasedRecord, storesIntoOwnItem: false));
+        var statements = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (io.AreaCharacterViewFor(file, released.Item) is { } chars) statements.Add(io.ImageInto(b, chars, releasedRecord, storesIntoOwnItem: false));
         foreach (var record in file.OutOfLineRecordsOfArea(released.Item))
             if (places.Of(record) is { } place)
-                foreach (var node in io.Read.OutOfLineInto(place, releasedRecord, extents)) ctx.Writer.Node(node);
+                statements.AddRange(io.Read.OutOfLineInto(place, releasedRecord, extents));
+        return statements.ToImmutable();
     }
 }

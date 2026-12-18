@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -14,12 +15,12 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </summary>
 internal static class BinderResidueNodes
 {
-    /// <summary>The loud statement of the unsupported construct <paramref name="n"/>, put where the statement stands.</summary>
-    public static void Unsupported(EmitContext ctx, DispatchState dispatch, BoundUnsupported n)
+    /// <summary>The loud statement of the unsupported construct <paramref name="n"/>, which stands where the statement stands.</summary>
+    public static ImmutableArray<EmitStmt> Unsupported(EmitContext ctx, DispatchState dispatch, BoundUnsupported n)
     {
         var b = dispatch.Builder;
         using var family = b.Family(EmitFamily.BinderResidue);
-        StatementNodes.Put(ctx, [EmitText.LoudStmt(b, n.Feature)]);
+        return [EmitText.LoudStmt(b, n.Feature)];
     }
 
     /// <summary>A skeleton's bound tree is never emitted (<c>OoDriver.SkeletonClasses</c>): reaching one here is a pipeline defect.</summary>

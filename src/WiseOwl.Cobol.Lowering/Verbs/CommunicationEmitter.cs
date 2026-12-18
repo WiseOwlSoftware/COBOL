@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -74,7 +75,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     private static EmitExpr EnumArg<T>(EmitBuilder b, MethodTarget target, int parameter, T value) where T : struct, System.Enum =>
         b.Constant(target.Definition.ParameterTypes[parameter], Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture));
 
-    public void Emit(BoundCommunicationStatement n)
+    public ImmutableArray<EmitStmt> Emit(BoundCommunicationStatement n)
     {
         var tree = ctx.Tree!;
         var b = tree.Builder;
@@ -84,30 +85,25 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         switch (n.Verb)
         {
             case CommunicationVerb.AcceptMessageCount:
-                StoreArea(n, b.Call(RuntimeRefs.MessageControl.AcceptMessageCount, null, image));
-                break;
+                return StoreArea(n, b.Call(RuntimeRefs.MessageControl.AcceptMessageCount, null, image));
             case CommunicationVerb.Enable or CommunicationVerb.Disable:
             {
                 var key = n.Key is { } written ? new OperandCharacters(num).AsTransferString(written, "the KEY phrase of") : b.Constant(Str, null);
                 var call = n.Verb is CommunicationVerb.Enable ? RuntimeRefs.MessageControl.Enable : RuntimeRefs.MessageControl.Disable;
-                StoreArea(n, b.Call(call, null, cd, EnumArg(b, call, 1, n.Cd.Format), EnumArg(b, call, 2, n.Path), image, key));
-                break;
+                return StoreArea(n, b.Call(call, null, cd, EnumArg(b, call, 1, n.Cd.Format), EnumArg(b, call, 2, n.Path), image, key));
             }
             case CommunicationVerb.Purge:
-                StoreArea(n, b.Call(RuntimeRefs.MessageControl.Purge, null, cd, EnumArg(b, RuntimeRefs.MessageControl.Purge, 1, n.Cd.Format), image));
-                break;
+                return StoreArea(n, b.Call(RuntimeRefs.MessageControl.Purge, null, cd, EnumArg(b, RuntimeRefs.MessageControl.Purge, 1, n.Cd.Format), image));
             case CommunicationVerb.Send:
             {
                 var text = n.Text is { } from ? SendingText(b, from) : b.Constant(Str, null);
                 var indicator = n.IndicatorItem is { } item
                     ? b.Call(RuntimeRefs.MessageControl.IndicatorOf, null, new OperandCharacters(num).AsTransferString(item, "SEND WITH"))
                     : EnumArg(b, RuntimeRefs.MessageControl.Send, 4, n.Indicator);
-                StoreArea(n, b.Call(RuntimeRefs.MessageControl.Send, null, cd, EnumArg(b, RuntimeRefs.MessageControl.Send, 1, n.Cd.Format), image, text, indicator));
-                break;
+                return StoreArea(n, b.Call(RuntimeRefs.MessageControl.Send, null, cd, EnumArg(b, RuntimeRefs.MessageControl.Send, 1, n.Cd.Format), image, text, indicator));
             }
             case CommunicationVerb.Receive:
-                EmitReceive(b, n, cd);
-                break;
+                return EmitReceive(b, n, cd);
             default:
                 throw new InvalidOperationException($"unknown communication statement {n.Verb}");
         }
@@ -145,42 +141,38 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         return b.ArrayInit(RuntimeRefs.Types.StandardDataPart, [.. parts.Select(Part)]);
     }
 
-    private void StoreArea(BoundCommunicationStatement n, EmitExpr call) =>
-        ctx.Writer.Node(seqIo.ImageInto(ctx.NodeBuilder, n.Area, call, storesIntoOwnItem: false));
+    private ImmutableArray<EmitStmt> StoreArea(BoundCommunicationStatement n, EmitExpr call) =>
+        [seqIo.ImageInto(ctx.NodeBuilder, n.Area, call, storesIntoOwnItem: false)];
 
     /// <summary>A.2.5.3 GR3-GR5: the receipt fills the area and the receiving item, and its answer picks the phrase.</summary>
-    private void EmitReceive(EmitBuilder b, BoundCommunicationStatement n, EmitExpr cd)
+    private ImmutableArray<EmitStmt> EmitReceive(EmitBuilder b, BoundCommunicationStatement n, EmitExpr cd)
     {
-        var w = ctx.Writer;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var tree = ctx.Tree!;
         // §1985:IV.4.3.8: identifier-1 was identified by the binder (BoundIdentify), before the MCS updates the CD, so the receipt lands in the place the statement identified.
         var into = n.Into!;
         var receive = RuntimeRefs.MessageControl.Receive;
         var receipt = b.NewLocal($"__receipt{ctx.Names.NextEc()}", RuntimeRefs.Types.CommunicationReceipt);
         EmitExpr Read(MethodTarget property) => b.Call(property, b.Load(b.LocalAt(receipt)));
-        w.Node(b.LocalDecl(receipt, b.Call(receive, null, cd, EnumArg(b, receive, 1, n.Cd.Format), RecordAreaImage.Expr(tree, n.Area), b.Constant(Flag, n.Segment),
+        body.Add(b.LocalDecl(receipt, b.Call(receive, null, cd, EnumArg(b, receive, 1, n.Cd.Format), RecordAreaImage.Expr(tree, n.Area), b.Constant(Flag, n.Segment),
             RecordAreaImage.Expr(tree, into, use: AreaUse.Receiving), b.Constant(Flag, n.NoData is not null))));
-        w.Node(seqIo.ImageInto(b, n.Area, Read(RuntimeRefs.CommunicationReceipt.get_Area), storesIntoOwnItem: false));
+        body.Add(seqIo.ImageInto(b, n.Area, Read(RuntimeRefs.CommunicationReceipt.get_Area), storesIntoOwnItem: false));
         // A reference-modified receiver is a window, whose write splices; the image store is for an item's whole storage.
-        if (into is RefModPlace) w.Node(tree.Places.Write(into, Read(RuntimeRefs.CommunicationReceipt.get_Into)));
-        else w.Node(seqIo.ImageInto(b, into, Read(RuntimeRefs.CommunicationReceipt.get_Into), storesIntoOwnItem: false));
+        if (into is RefModPlace) body.Add(tree.Places.Write(into, Read(RuntimeRefs.CommunicationReceipt.get_Into)));
+        else body.Add(seqIo.ImageInto(b, into, Read(RuntimeRefs.CommunicationReceipt.get_Into), storesIntoOwnItem: false));
         // §1985:XV.3.2.4 GR8 b: a cd-name's section runs after a RECEIVE "that does not result in the execution of the NO DATA
         // imperative-statement". The WITH DATA statements are inside the RECEIVE (§1985:XIV.3.5.4 GR4), so the section lands after them.
         if (n.WithData is null && n.NoData is null)
         {
-            foreach (var landing in StatementDoor.Capture(w, b, debug.LandAfterAction)) w.Node(landing);
-            return;
+            body.AddRange(debug.LandAfterAction());
+            return body.ToImmutable();
         }
-        var data = StatementDoor.Capture(w, b, () =>
-        {
-            using (debug.OweAfterAction())
-                if (n.WithData is { } yes) statements.EmitStatementList(yes);
-            debug.LandAfterAction();
-        });
-        var noData = StatementDoor.Capture(w, b, () =>
-        {
-            if (n.NoData is { } no) statements.EmitStatementList(no);
-        });
-        w.Node(b.If(Read(RuntimeRefs.CommunicationReceipt.get_DataAvailable), b.Block(data), b.Block(noData)));
+        var data = ImmutableArray.CreateBuilder<EmitStmt>();
+        using (debug.OweAfterAction())
+            if (n.WithData is { } yes) data.AddRange(statements.EmitStatementList(yes).Statements);
+        data.AddRange(debug.LandAfterAction());
+        var noData = n.NoData is { } no ? statements.EmitStatementList(no).Statements : [];
+        body.Add(b.If(Read(RuntimeRefs.CommunicationReceipt.get_DataAvailable), b.Block(data.ToImmutable()), b.Block(noData)));
+        return body.ToImmutable();
     }
 }

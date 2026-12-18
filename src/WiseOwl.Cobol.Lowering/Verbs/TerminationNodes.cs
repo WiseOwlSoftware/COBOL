@@ -168,7 +168,8 @@ internal static class TerminationNodes
         return test;
     }
 
-    private static EmitExpr AsCalled(EmitBuilder b, TreeEmission tree) =>
+    /// <summary>The program class's <c>__asCalled</c> flag: true during a CALL activation (the one read of it the termination statements and their text forms share).</summary>
+    internal static EmitExpr AsCalled(EmitBuilder b, TreeEmission tree) =>
         b.Load(b.FieldAt(b.Load(b.ThisAt(tree.Self)), new FieldRef(tree.Self, DispatchState.AsCalledField, Bool, false)));
 
     /// <summary>The status passed to the operating system (§2023:14.9.42.4 GR2, GR3, GR5): the implementor's error or normal indication, 1 or 0, or a value's integer.</summary>
