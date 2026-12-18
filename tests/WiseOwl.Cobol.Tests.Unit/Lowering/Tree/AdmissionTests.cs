@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -108,20 +107,18 @@ public sealed class AdmissionTests
     }
 
     [Fact]
-    public void ARealLoweredProgram_IsDeclined_ByTheEmitterThatStillWritesItsText()
+    public void ARealLoweredProgram_IsDeclinedByAutoAtTheFirstFamilyBelowLowered_AndTakenByExplicit()
     {
-        // a group parameter's copy-in into the group's storage is the place renderer's text still (InterProgramDoors.TextStatement)
+        // a group parameter's copy-in into the group's storage was the last place-renderer text (kb/Work PB7251); it is a node now, like every other emitter's output
         EmitModule module = EmitTreeLoweringTests.Lowered(EmitTreeLoweringTests.Source
             .Replace("       PROCEDURE DIVISION.\n", "       LINKAGE SECTION.\n       01 G.\n           05 A PIC 9.\n           05 B PIC X(2).\n"
                 + "       PROCEDURE DIVISION USING G.\n"));
-        // auto stops at the first decline: the module header's unit, an empty block of the program shell, a family still unconverted
+        // auto stops at the first decline: the module header's unit, an empty block of the program shell, a family Converted and not Lowered
         AdmissionResult first = Admission.Decide(module, AdmissionPolicy.Auto);
         Assert.False(first.Admitted);
         Assert.Equal(EmitFamily.ProgramShell, Assert.Single(first.Reasons).Family);
-        // explicit reports every decline, among them each emitter that still records text
+        // explicit takes it: every family it holds is Converted, and no emitter records raw C# text
         AdmissionResult every = Admission.Decide(module, AdmissionPolicy.Explicit);
-        Assert.False(every.Admitted);
-        Assert.Contains(every.Reasons, r => r.Site is not null && Regex.IsMatch(r.Site, @"^WiseOwl\.Cobol\.Lowering/(\w+/)*[\w.]+\.cs#\w+$")
-            && r.Text.Contains("raw C# text", StringComparison.Ordinal));
+        Assert.True(every.Admitted, string.Join("\n", every.Reasons));
     }
 }

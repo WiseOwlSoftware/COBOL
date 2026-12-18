@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
@@ -389,7 +388,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.Pointer or HostTypeKind.ObjectReference or HostTypeKind.MessageTag =>
                     NewCell(f.Host, Value()),
                 HostTypeKind.Text when d.IsAnyLength =>
-                    NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandVariable, null, Value(), I(RuntimeApi.UnstatedBoundaryLength), Flag(pic.Category is PicCategory.Boolean), S(f.Name), member)),
+                    NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandVariable, null, Value(), I(CobolArg.Unstated), Flag(pic.Category is PicCategory.Boolean), S(f.Name), member)),
                 HostTypeKind.Text when d.IsDynamicLength =>
                     NewCell(Str, b.Call(RuntimeRefs.HostLanding.LandVariable, null, Value(), I(d.DynMaxSize), Flag(pic.Category is PicCategory.Boolean), S(f.Name), member)),
                 HostTypeKind.Text =>
@@ -461,7 +460,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         /// <summary><c>new CobolArg(mode, carrier, num, …, Area: area)</c>, every argument stated (the C# printer leaves out the trailing ones at their defaults).</summary>
         private EmitExpr NewArg(CobolPassMode mode, EmitExpr carrier, EmitExpr num, EmitExpr? area) =>
             b.New(RuntimeRefs.CobolArg.New, b.Constant(RuntimeRefs.Types.CobolPassMode, (int)mode), carrier, num, b.Constant(new ArrayType(RuntimeRefs.Types.GroupAtom), null),
-                I(RuntimeApi.UnstatedBoundaryLength), b.Constant(RuntimeRefs.Types.ActivationDescription, null), area ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
+                I(CobolArg.Unstated), b.Constant(RuntimeRefs.Types.ActivationDescription, null), area ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
                 b.Constant(NullableOf(RuntimeRefs.Types.MoveSending), null));
 
         /// <summary>⛔ THE ARGUMENT OVER THE DETACHED STORAGE, stating what a CALL site that checks EC-PROGRAM-ARG-MISMATCH

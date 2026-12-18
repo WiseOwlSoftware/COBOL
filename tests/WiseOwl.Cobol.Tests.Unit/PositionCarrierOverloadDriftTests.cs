@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </para>
 /// <para>
 /// ⚠ This is the drift guard the fix is paired with, not a restatement of it. The code generator holds two sets of carrier
-/// kinds (<c>RuntimeApi.PositionReadCarriers</c>, <c>RuntimeApi.PositionDigitsCarriers</c>); adding an overload without widening
+/// kinds (<c>PlaceTree.PositionReadCarriers</c>, <c>PlaceTree.PositionDigitsCarriers</c>); adding an overload without widening
 /// them leaves the fast path routing a carrier it could now render, and widening them without the overload puts the CS1503
 /// back. Both directions fail here. The kinds are spelled by the C# printer (<c>CSharpTypes.EmitType</c>, the one spelling the
 /// emitted read carries, kb/Work PB6849). The BINDER decides a direct read from the item's description alone
@@ -95,10 +95,10 @@ public sealed class PositionCarrierOverloadDriftTests
     [Fact]
     public void NumericCarriers_AreExactlyTheProfileArityReadOverloads()
     {
-        var declared = Printed(RuntimeApi.PositionReadCarriers);
+        var declared = Printed(PlaceTree.PositionReadCarriers);
         var actual = ProfileArityCarriers(NumericRead, nameof(CobolPosition<PositionUse.Subscript>.Read));
         Assert.True(declared.SetEquals(actual),
-            $"RuntimeApi.PositionReadCarriers = [{string.Join(", ", declared)}] but "
+            $"PlaceTree.PositionReadCarriers = [{string.Join(", ", declared)}] but "
             + $"CobolPosition<use>.Read(x, in NumProfile) accepts [{string.Join(", ", actual)}]. A carrier declared here with "
             + "no overload puts the CS1503 back (kb/Work PB201); an overload with no entry here leaves the fast path "
             + "routing work it could now render.");
@@ -109,10 +109,10 @@ public sealed class PositionCarrierOverloadDriftTests
     [Fact]
     public void NonNumericCarriers_AreExactlyTheDigitsOverloads()
     {
-        var declared = Printed(RuntimeApi.PositionDigitsCarriers);
+        var declared = Printed(PlaceTree.PositionDigitsCarriers);
         var actual = OneArgumentCarriers(typeof(CobolPosition), nameof(CobolPosition.Digits));
         Assert.True(declared.SetEquals(actual),
-            $"RuntimeApi.PositionDigitsCarriers = [{string.Join(", ", declared)}] but "
+            $"PlaceTree.PositionDigitsCarriers = [{string.Join(", ", declared)}] but "
             + $"CobolPosition.Digits(x) accepts [{string.Join(", ", actual)}].");
     }
 
@@ -148,7 +148,7 @@ public sealed class PositionCarrierOverloadDriftTests
             Assert.DoesNotContain("double", set);
             Assert.DoesNotContain("float", set);
         }
-        foreach (IReadOnlySet<CarrierKind> set in new[] { RuntimeApi.PositionReadCarriers, RuntimeApi.PositionDigitsCarriers })
+        foreach (IReadOnlySet<CarrierKind> set in new[] { PlaceTree.PositionReadCarriers, PlaceTree.PositionDigitsCarriers })
         {
             Assert.DoesNotContain(CarrierKind.Double, set);
             Assert.DoesNotContain(CarrierKind.Single, set);
@@ -178,13 +178,13 @@ public sealed class PositionCarrierOverloadDriftTests
                         if (category is PicCategory.Group)
                             item.AddMember(new DataItem { Level = 10, ClrName = "Y", CobolName = "Y", Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display, 1, 0, 0, false) });
                         bool numeric = category is PicCategory.Numeric;
-                        var carriers = numeric ? RuntimeApi.PositionReadCarriers : RuntimeApi.PositionDigitsCarriers;
+                        var carriers = numeric ? PlaceTree.PositionReadCarriers : PlaceTree.PositionDigitsCarriers;
                         bool admitted = PositionBinder.HasDirectRead(item, numeric);
                         if (admitted != carriers.Contains(item.Carrier.Kind))
                             disagreements.Add($"{category}/{usage}/{digits}/{(signed ? "signed" : "unsigned")}: carrier {item.Carrier.Kind}, admitted {admitted}");
                     }
         Assert.True(disagreements.Count == 0,
-            "PositionBinder.HasDirectRead and RuntimeApi's position-read carrier sets disagree (kb/Work PB6301): "
+            "PositionBinder.HasDirectRead and PlaceTree's position-read carrier sets disagree (kb/Work PB6301): "
             + string.Join("; ", disagreements.Distinct().Take(20)));
     }
 }

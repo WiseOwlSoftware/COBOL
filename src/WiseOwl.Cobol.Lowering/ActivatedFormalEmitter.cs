@@ -119,25 +119,17 @@ internal sealed class ActivatedFormalEmitter
         };
     }
 
-    /// <summary>The <c>T</c> of the formal's <c>ManagedPointer&lt;T&gt;</c> field, one per crossing form, as C# text (the carrier drift and ABI pins read it).
-    /// Native AND Managed carry the formal's OWN cell type: a wide or unsigned numeric
-    /// formal gets its own carrier-typed cell, never a <c>ManagedPointer&lt;long&gt;</c> its carrier-typed reads could
-    /// not compile against, and a pointer/object-reference formal gets its own cell, never a
-    /// <c>ManagedPointer&lt;string&gt;</c> SPACE IMAGE that every reference to it would be a Roslyn CS1503 against. A
-    /// VARIABLE-LENGTH group formal takes the §2023:8.5.1.12 component carrier: its storage has no fixed record window.
-    /// <para>⛔ THE INVARIANT <c>LinkageCarrierDriftTests</c> pins: a formal crosses as a CHARACTER IMAGE only
-    /// when its own storage IS a C# string. Any class the data model gives a non-string carrier and this
-    /// dispatch does not name is therefore a RED TEST, not a silently space-filled cell.</para></summary>
-    internal static string FormalCarrierType(LinkageFormal f, CallCrossing crossing) => crossing switch
-    {
-        CallCrossing.Native or CallCrossing.Managed => f.Item.EmitElementType(),
-        CallCrossing.VarGroup => RuntimeApi.VarGroupType,
-        _ => "string",
-    };
+    /// <summary>An ANY LENGTH item's initial character — a clear bit for a boolean item, a space otherwise (the alphanumeric and national initial state). ONE answer for the
+    /// program ABI's <c>CobolArgAdapt.ReturningSeed</c> and the method ABI's <c>__retLen</c> seed (<c>OoEmitter</c>).</summary>
+    internal static char AnyLengthFillChar(PicInfo pic) => pic.Category is PicCategory.Boolean ? '0' : ' ';
 
-    /// <summary>⛔ THE NODE TWIN OF <see cref="FormalCarrierType"/> (kb/Work PB6902): the same <c>T</c> as the tree's type, for the program class's carrier and presence members
-    /// and the <c>Call</c> body. Native AND Managed are the item's element type (<see cref="StorageTypes.ElementTreeType"/>, the twin of <c>EmitElementType</c>), a variable-length
-    /// group the component carrier, every other crossing the character image.</summary>
+    /// <summary>The <c>T</c> of the formal's <c>ManagedPointer&lt;T&gt;</c> field, one per crossing form, for the program class's carrier and presence members and the
+    /// <c>Call</c> body (kb/Work PB6902). Native AND Managed carry the formal's OWN cell type (<see cref="StorageEmitTypes.ElementTreeType"/>): a wide or unsigned numeric
+    /// formal gets its own carrier-typed cell, never a <c>ManagedPointer&lt;long&gt;</c> its carrier-typed reads could not compile against, and a pointer/object-reference
+    /// formal gets its own cell, never a <c>ManagedPointer&lt;string&gt;</c> SPACE IMAGE. A VARIABLE-LENGTH group formal takes the §2023:8.5.1.12 component carrier: its
+    /// storage has no fixed record window. Every other crossing is the character image.
+    /// <para>⛔ THE INVARIANT <c>LinkageCarrierDriftTests</c> pins: a formal crosses as a CHARACTER IMAGE only when its own storage IS a C# string. Any class the data model gives
+    /// a non-string carrier and this dispatch does not name is therefore a RED TEST, not a silently space-filled cell.</para></summary>
     internal static EmitType FormalCarrierTreeType(LinkageFormal f, CallCrossing crossing) => crossing switch
     {
         CallCrossing.Native or CallCrossing.Managed => f.Item.ElementTreeType(),
@@ -150,7 +142,7 @@ internal sealed class ActivatedFormalEmitter
     /// cleared), boundary copy-out for copied formals, and RETURNING delivery (GR7). <paramref name="seeds"/> is the program class's one DataEmitter, which composes the formals'
     /// unbound values; <paramref name="call"/> is the unit's activating half, whose boundary image and copy this half shares.</summary>
     internal MethodDecl EmitCallMethod(
-        BoundUnit unit, List<(LinkageFormal Formal, Place? Place, CallCrossing Crossing, string Carrier)> formals,
+        BoundUnit unit, List<(LinkageFormal Formal, Place? Place, CallCrossing Crossing)> formals,
         DataEmitter seeds, EmitContext ctx, ModuleType self, MethodRef activate, CallEmitter call)
     {
         var tree = ctx.Tree!;
@@ -166,13 +158,13 @@ internal sealed class ActivatedFormalEmitter
             // activation boundary calls ICobolProgram.DescribeExternals() before Call(). Keeping it here would make every EC-EXTERNAL raise indistinguishable from an exception
             // escaping the callee's BODY, which is the fact GR3i turns on.
             if (!unit.Initial && !unit.Recursive) body.AddRange(AutomaticData(b, tree, self, unit, ctx));
-            foreach (var (f, place, crossing, _) in formals) body.AddRange(Adoption(b, tree, call, f, place, crossing, seeds, copyLocals));
+            foreach (var (f, place, crossing) in formals) body.AddRange(Adoption(b, tree, call, f, place, crossing, seeds, copyLocals));
             // An ANY LENGTH RETURNING item (§2023:13.18.2.3 SR3b) has no length of its own: §2023:13.18.2.4 GR1b makes it "the length of the corresponding … returning item of
             // the activating runtime element", which only the activator's receiver (__ret) states. The item is seeded with that length before the first statement runs, so
             // FUNCTION LENGTH, a MOVE and the delivery below all see n.
             if (ctx.Element.ReturningPlace is { DescribedItem: { IsAnyLength: true, Pic: { } anyPic } } anyRet)
                 body.Add(tree.Places.Write(anyRet, b.Call(RuntimeRefs.CobolArgAdapt.ReturningSeed, null, Ret(b),
-                    b.Constant(new PrimitiveType(Primitive.Char), RuntimeApi.AnyLengthFillChar(anyPic)), b.Constant(Int, anyPic.Length))));
+                    b.Constant(new PrimitiveType(Primitive.Char), ActivatedFormalEmitter.AnyLengthFillChar(anyPic)), b.Constant(Int, anyPic.Length))));
         }
         body.Add(b.Do(b.Store(asCalled, b.Constant(Flag, true))));
         // The activation's LOCAL-STORAGE cells end with it (ISO §2023:8.6.4 — "persists while that instance of the runtime element is in active state"), for EVERY kind of
@@ -203,7 +195,7 @@ internal sealed class ActivatedFormalEmitter
             var signal = b.Catch(RuntimeRefs.Types.SortTerminationSignal, null,
                 b.Call(RuntimeRefs.SortTerminationSignal.EndsActivation, null, b.AddressOf(b.LocalAt(done))), b.Block(b.Rethrow()));
             var copies = ImmutableArray.CreateBuilder<EmitStmt>();
-            foreach (var (f, place, crossing, _) in copyOuts)
+            foreach (var (f, place, crossing) in copyOuts)
             {
                 var carrierType = FormalCarrierTreeType(f, crossing);
                 var (copyCarrier, guard) = copyLocals.TryGetValue(f, out var local)

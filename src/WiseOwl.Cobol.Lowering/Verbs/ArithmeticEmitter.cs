@@ -344,13 +344,13 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
     public void EmitPositionValue(BoundPositionValue p)
         => EmitArith(null, arithmeticStatement: false, ise =>
         {
-            var (carrier, value) = NumericRenderer.IntakeCarrier(
+            var value = NumericRenderer.IntakeCarrier(
                 num.Render(p.Value, ReceiverContext.None with { Checks = TakenBy(ise) }));
             var use = p.RefMod ? RuntimeRefs.Types.PositionUse_RefMod : RuntimeRefs.Types.PositionUse_Subscript;
-            var read = carrier switch
+            var read = value.Carrier switch
             {
-                RuntimeApi.IntegerArgCarrier.Real => B.Call(RuntimeRefs.CobolPosition_1.ValueReal.On(use), null, value.Node),
-                RuntimeApi.IntegerArgCarrier.Dec => B.Call(RuntimeRefs.CobolPosition_1.ValueDec.On(use), null, value.Node),
+                NumXCarrier.Binary64 => B.Call(RuntimeRefs.CobolPosition_1.ValueReal.On(use), null, value.Node),
+                NumXCarrier.Sdidi => B.Call(RuntimeRefs.CobolPosition_1.ValueDec.On(use), null, value.Node),
                 _ => B.Call(RuntimeRefs.CobolPosition_1.Value.On(use), null, NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale)),
             };
             GuardedStore(ise, p.Temp, CobolRounding.Truncation, at => StoreNodes(at, new NumX(read, 0), CobolRounding.Truncation));

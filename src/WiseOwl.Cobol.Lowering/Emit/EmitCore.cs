@@ -107,32 +107,8 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// every execution of the statement that names it.</summary>
     public GroupAtomTable Atoms { get; } = atoms;
 
-    /// <summary>⛔ ONE EVALUATION, N STORES — the emitter half of every "… is stored in each data item referenced
-    /// by identifier-N <b>in the order specified</b>" rule. ISO §2023:14.9.39.4 GR12 / GR14 / GR16 /
-    /// GR18 each state it for a SET format: the address is "identified" once and then stored into every receiver,
-    /// with only the RECEIVER's item identification repeated ("done immediately before the value of that data
-    /// item is changed"). Declaring the sender's value in a local is what makes the emitted code say that;
-    /// pasting the sender's expression text into N stores says the opposite, and a receiver that aliases the
-    /// sender then poisons every store after it.
-    /// <para>Returns the expression unchanged when there is at most one receiver — the text is emitted once
-    /// anyway, so the local would be pure noise. The arithmetic family's <c>ArithmeticEmitter.Snapshot</c> is
-    /// the same rule for a §2023:14.7.7 GR4 intermediate, and <c>Binding.Procedure.SendingValueTemp</c> is the same
-    /// rule for §2023:14.9.25.4 GR1's intermediate result item, which needs a COBOL description rather than a C#
-    /// local because a MOVE's receivers each CONVERT from it.</para></summary>
-    /// <param name="expr">The sender's C# expression. It must be a well-typed initializer (never the bare
-    /// <c>null</c> literal — a <c>TO NULL</c> sender is a constant and needs no local).</param>
-    /// <param name="receivers">How many receiving operands will read it.</param>
-    /// <param name="stem">The generated local's name stem, so the emitted C# reads as the statement it came from.</param>
-    public string SendOnce(string expr, int receivers, string stem)
-    {
-        if (receivers <= 1) return expr;
-        string tmp = SendOnceName(stem);
-        Writer.Line($"var {tmp} = {expr};   // ONE evaluation of the sending operand (ISO §2023:14.9.39.4 GR16)");
-        return tmp;
-    }
-
     /// <summary>The name of the local that carries a sender evaluated once: <c>__</c>, <paramref name="stem"/> and the unit's next store-temporary number. The one spelling of it
-    /// for the text (<see cref="SendOnce"/>) and the tree (<c>SetNodes</c>).</summary>
+    /// for the tree (<c>SetNodes</c>): §2023:14.9.39.4 GR12's one evaluation stored into each receiver in the order specified.</summary>
     public string SendOnceName(string stem) => $"__{stem}{Names.NextStoreTmp()}";
 
     /// <summary>⛔ THE COMPILATION'S DISPLAY OVER-PUNCH CONVENTION (kb/Work PB803;
@@ -183,31 +159,6 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
             CollatingClass.Alphanumeric => CollateArg,
             _ => "",
         };
-
-    /// <summary>The editing-config suffix for a generated <c>CobolEdit</c> call over <paramref name="pic"/>'s
-    /// mask (named arguments, composing after any <c>blankWhenZero:</c>): the mask's currency STRING when it is
-    /// not the single character <c>$</c> (ISO §2023:12.3.7.4 GR13 — the mask itself is canonical, its symbol already
-    /// <c>$</c>; <c>PictureAnalyzer</c> recorded the string on <see cref="PicInfo.CurrencyString"/>, so a unit with
-    /// SEVERAL currency signs edits each item with ITS string — AR-15.68.3-3) and DECIMAL-POINT IS
-    /// COMMA when set (GR14). Empty under the default config, so the generated code of an ordinary program is
-    /// unchanged. The ONE producer of these arguments — used by the orchestrator's MOVE/arithmetic edited stores,
-    /// ACCEPT/STRING's edited receivers and the renderer's DeEdit, over BOTH numeric-edited forms (fixed-point
-    /// <c>Format</c>/<c>TryFormat</c>/<c>DeEdit</c> and floating-point <c>FormatFloatStore</c>/<c>TryFormatFloat</c>/
-    /// <c>DeEditFloat</c>).
-    /// <para>⛔ It also carries the item's PICTURE EDITING rules (<see cref="RuntimeApi.EditsArg"/>). They were a
-    /// SEPARATE suffix every caller had to remember to append, and the two floating-point arms were exactly the
-    /// callers that did not — harmless only while COBOL1658 refused every EDITING phrase on that form; once the
-    /// IS form is admitted (§2023:13.18.40.3 SR12 bars only the FOR form's extended symbols) a dropped
-    /// suffix renders the mask LETTER. One producer, so the next edited-store site cannot drop it.</para></summary>
-    public string EditCfg(PicInfo? pic) =>
-        // A format-2 (LOCALE) item takes NEITHER argument: the currency string is the LOCALE's (§2023:13.18.40.5 GR9)
-        // and DECIMAL-POINT IS COMMA has no effect on locale editing (§2023:12.3.7.4 GR14) — and CobolLocaleEdit's
-        // signature has no such parameters, so leaking either is a generated-code CS1739.
-        pic?.LocaleEdit is not null ? ""
-        : (pic?.CurrencyString is { } cur
-            ? $", currencyString: {CSharpLiteral.Format(cur, quote: true)}" : "")
-        + (pic?.DecimalPointIsComma == true ? ", commaMode: true" : "")
-        + RuntimeApi.EditsArg(pic?.EditingRules);
 
     // FigFill lives in FigurativeConstants since P7 Step 4 (the ONE figurative service).
 }
@@ -280,9 +231,7 @@ internal readonly record struct NumX(EmitExpr Node, int Scale, bool Dec = false,
     bool Approximate = false, int Digits = 0, bool Wide = false, int? Precision = null, EmitExpr? WithPrecision = null,
     bool Exact = false)
 {
-    /// <summary>⛔ THE VALUE AS TEXT, for a consumer that is not converted yet: the node as a hole (<see cref="EmitHole.Text"/>), which the C# printer prints as the node's C#. It
-    /// dies with the consumers' conversion (the switchover).</summary>
-    public string Expr => EmitHole.Text(Node);
+
 
     /// <summary>⛔ AN SDIDI VALUE WHOSE PRECISION ONLY THE RUN TIME KNOWS: a
     /// <see cref="Dec"/> with no compile-time <see cref="Precision"/>, such as a NUMVAL value, a power formed on the SDIDI or
@@ -333,34 +282,9 @@ internal enum NumXCarrier { Scaled, UnsignedWide, Sdidi, Binary64 }
 /// numeric-literal → unscaled-<c>long</c> conversions.</summary>
 internal static class EmitText
 {
-    /// <summary>A C# statement that fails loud at run time for an unsupported construct (DESIGN §1.4).</summary>
-    public static string LoudStmt(string feature) => $"{RuntimeApi.Access.NotImplementedRun}({CsLiteral(feature)});";
-
-    /// <summary><see cref="LoudStmt(string)"/> as an emit-tree node, its one node form: the statement <c>NotImplemented.Run(feature)</c>.</summary>
+    /// <summary>A statement that fails loud at run time for an unsupported construct (DESIGN §1.4): <c>NotImplemented.Run(feature)</c>.</summary>
     public static Tree.ExprStmt LoudStmt(Tree.EmitBuilder b, string feature) =>
         b.Do(b.Call(Tree.RuntimeRefs.NotImplemented.Run, null, b.Constant(new Tree.PrimitiveType(Tree.Primitive.String), feature)));
-
-    /// <summary>A C# expression (typed <paramref name="csType"/>) that fails loud at run time when reached.</summary>
-    public static string LoudValue(string csType, string feature) =>
-        $"{RuntimeApi.Access.NotImplementedValue}<{csType}>({CsLiteral(feature)})";
-
-    /// <summary>Render a .NET string as a safely-escaped C# string literal.</summary>
-    public static string CsLiteral(string value) => CSharpLiteral.Format(value, quote: true);
-
-    /// <summary>Render a char as a C# char literal, ALWAYS in the <c>'\uXXXX'</c> escape form. One form for every
-    /// character means the NUL, the space and U+FFFF — the three the §2023:11.9.10.4 GR5 fill map produces — need no
-    /// per-character casing, and no emitted literal can ever contain a raw control character or a quote.</summary>
-    public static string CsCharLiteral(char c) => $"'\\u{(int)c:X4}'";
-
-    /// <summary>The C# expression evaluating to file <paramref name="f"/>'s runtime connector key — the ONE way a
-    /// connector is addressed at OPEN/READ/WRITE/CLOSE/registration/STATUS/USE-selection (feedback_one_mechanism_per_job).
-    /// For a program, EXTERNAL or SD file it is the qualified-name literal; for a per-object instance or factory file
-    /// (M2-OO-1i; ISO §2023:9.3.9) it is the object's minted-key field <c>this.__fkey_X</c> (ISO §2023:9.3.1 — one connector per object
-    /// instance). Until an instance file sets <see cref="FileModel.InstanceKeyField"/> this is byte-identical to
-    /// <c>CsLiteral(f.CobolName)</c>, so routing every connector-key site through this helper is behaviour-neutral
-    /// for all existing files (the refactor is proven by the full battery, not a new golden).</summary>
-    public static string FileKeyExpr(FileModel f) =>
-        f.InstanceKeyField is { } fld ? $"this.{fld}" : CsLiteral(f.CobolName);
 
     /// <summary>The character value of a figurative <c>ALL literal-1</c> in a WIDTH-SPECIFIED context (a VALUE clause /
     /// a fixed-length receiver / a compared-with operand; ISO §2023:8.3.3.6.4 GR2): the literal is repeated character by
@@ -370,10 +294,8 @@ internal static class EmitText
     /// <para>⛔ THE RULE ITSELF LIVES IN THE RUNTIME (<c>CobolString.FigToWidth</c>) — a relation
     /// condition sizes the same figurative at RUNTIME (the associated operand may be a reference-modified or
     /// function-result item whose character-position count is not a compile-time property), and the constant fold
-    /// must not be a second copy of GR2 that can drift from it. The call goes through
-    /// <see cref="RuntimeApi.FigToWidthFold"/> rather than naming the runtime type here, because the P7 Step 4b
-    /// ratchet makes <c>RuntimeApi</c> the ONE CodeGen file that names the runtime.</para></summary>
-    public static string RepeatToWidth(string literal, int width) => RuntimeApi.FigToWidthFold(literal, width);
+    /// must not be a second copy of GR2 that can drift from it: the fold calls it at compile time.</para></summary>
+    public static string RepeatToWidth(string literal, int width) => WiseOwl.Cobol.Runtime.CobolString.FigToWidth(literal, width);
 
     // The ALL literal-1 form (ISO §2023:8.3.3.6.2 Format 6 / §2023:8.3.3.6.4 GR9) is not forwarded from here: every
     // CodeGen reader of a VALUE / level-88 operand asks FigurativeConstants.Classify, which parts Formats 1-5

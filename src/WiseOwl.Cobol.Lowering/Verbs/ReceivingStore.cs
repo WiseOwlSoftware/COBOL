@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
@@ -26,19 +27,6 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </summary>
 internal static class ReceivingStore
 {
-    /// <summary>The store expression for <paramref name="sendingChars"/> (a C# string expression holding the
-    /// sending operand's characters) into the elementary alphanumeric / national <paramref name="target"/>.
-    /// <paramref name="width"/> is the fixed-length receiver's width expression (its PICTURE length, or an
-    /// ANY LENGTH receiver's runtime length); a dynamic-length receiver has no width and ignores it.</summary>
-    public static string Characters(DataItem target, string sendingChars, string width) =>
-        target.IsDynamicLength
-            ? RuntimeApi.DynStore(sendingChars, target.DynMaxSize.ToString())
-            // ⛔ A BOOLEAN receiver is never stored through here: the area a GR4 group move fits is decoded and converted
-            // to boolean positions by StorageCharacters (D-B5), and an elementary character
-            // MOVE takes ElementaryMoveConverter.CharacterStore's StrStoreBoolean. The fit here pads with spaces and the
-            // conversion makes every space a boolean zero, which is the §2023:14.6.8.6 zero fill.
-            : RuntimeApi.StrStoreAligned(sendingChars, width, target.Justified);
-
     /// <summary>Whether <paramref name="item"/>'s storage AREA (the bytes a GR4 group move fits, <see cref="StorageBytes"/>)
     /// IS its characters — the pass-through arm of the representation decode (<see cref="StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/>), which decodes a NATIONAL item's UTF-16BE
     /// pairs and a USAGE BIT item's packed bits and takes every other string-backed item's bytes as they are. The ONE
@@ -56,12 +44,7 @@ internal static class ReceivingStore
     /// empty item unwritable by STRING — every character an overflow (measured before this fix).</summary>
     public static int DynamicReceivingSize(DataItem target) => target.DynMaxSize;
 
-    /// <summary>The width of an ANY LENGTH receiving operand — its CARRIER's current length, because ISO §2023:13.18.2.4
-    /// GR1 b) makes n "the length of the corresponding argument or returning item of the activating runtime
-    /// element", never the one symbol its PICTURE spells. The ONE spelling, read by the
-    /// MOVE store (<c>MoveEmitter</c>) and by <see cref="ExaminationSize"/>, so the size a statement examines and
-    /// the size it stores cannot disagree about the same receiver.</summary>
-    public static string AnyLengthWidth(Place target) => $"{PlaceRenderer.Read(target)}.Length";
+
 
     /// <summary>The position count of a FIXED-length item in its OWN units: national character positions (<see cref="NationalWindow.WindowPositionsOf"/>, a national group's
     /// as-if N(m) included), boolean BIT positions (the operand PICTURE length, a bit group's as-if 1(m) included), else its character positions. An ANY LENGTH receiver's
@@ -175,7 +158,7 @@ internal static class ReceivingStore
     /// moved into a national group (whole or reference-modified) would take the sending bytes as its characters.</para></summary>
     private static EmitExpr StorageBytes(EmitBuilder b, DataItem item, EmitExpr positions) => item.OperandPic switch
     {
-        { Usage: Usage.National } => b.Binary(BinaryOp.Multiply, positions, b.Constant(NodeInt, RuntimeApi.BytesPerNational)),
+        { Usage: Usage.National } => b.Binary(BinaryOp.Multiply, positions, b.Constant(NodeInt, NationalImage.BytesPerNational)),
         { Usage: Usage.Bit } => b.Binary(BinaryOp.Divide, b.Binary(BinaryOp.Add, positions, b.Constant(NodeInt, BitLayout.BitsPerCharacter - 1)),
             b.Constant(NodeInt, BitLayout.BitsPerCharacter)),
         _ => positions,
@@ -196,8 +179,8 @@ internal static class ReceivingStore
     }
 
     /// <summary>The store of a storage image that is a DYNAMIC-LENGTH receiver's whole new content, as nodes (<c>GroupMove.BuildToElementary</c>'s dynamic-length arm):
-    /// <see cref="ContentCharacters"/>' decode (a national item's UTF-16BE pairs, <c>NationalImage.FromStorage</c>, design D-N8) stored by <see cref="Characters"/>'
-    /// dynamic-length arm, <c>CobolDynString.Store</c> at the item's maximum (§2023:8.5.1.10.4: "the new value becomes the content of the item"; "If the maximum length is
+    /// the content decode (a national item's UTF-16BE pairs, <c>NationalImage.FromStorage</c>, design D-N8) stored by the
+    /// dynamic-length store, <c>CobolDynString.Store</c> at the item's maximum (§2023:8.5.1.10.4: "the new value becomes the content of the item"; "If the maximum length is
     /// reached, the value is truncated on the right as necessary").</summary>
     internal static EmitStmt DynamicContent(EmitBuilder b, PlaceTree places, Place target, EmitExpr image)
     {
@@ -218,12 +201,12 @@ internal static class ReceivingStore
             ? DynamicCharacters(b, item, item.OperandPic is { Usage: Usage.National } ? b.Call(RuntimeRefs.NationalImage.FromStorage, null, image) : image)
             : StorageCharacters(b, item, AlphanumericMove.Fit(b, image, StorageBytes(b, item), item.Justified), booleanPositions: true);
 
-    /// <summary><see cref="Characters"/>' dynamic-length arm as nodes: <paramref name="characters"/> become the whole new content of the dynamic-length <paramref name="target"/>,
+    /// <summary>The dynamic-length character store: <paramref name="characters"/> become the whole new content of the dynamic-length <paramref name="target"/>,
     /// truncated on the right at its maximum (§2023:8.5.1.10.4: "If the maximum length is reached, the value is truncated on the right as necessary"), <c>CobolDynString.Store</c>.</summary>
     internal static EmitExpr DynamicCharacters(EmitBuilder b, DataItem target, EmitExpr characters) =>
         b.Call(RuntimeRefs.CobolDynString.Store, null, characters, b.Constant(NodeInt, target.DynMaxSize));
 
-    /// <summary><see cref="AnyLengthWidth(Place)"/> as nodes: the <c>Length</c> of the ANY LENGTH <paramref name="target"/>'s read, its carrier's current length
+    /// <summary>The width of an ANY LENGTH receiving operand: the <c>Length</c> of the ANY LENGTH <paramref name="target"/>'s read, its carrier's current length
     /// (§2023:13.18.2.4 GR1b). Throws <see cref="UnbuiltPlaceException"/> when the place has no tree.</summary>
     internal static EmitExpr AnyLengthWidth(EmitBuilder b, PlaceTree places, Place target) => b.Call(RuntimeRefs.String.get_Length, places.Read(target));
 
@@ -246,20 +229,6 @@ internal static class ReceivingStore
         var fitted = AlphanumericMove.Fit(b, area, StorageBytes(b, item, Positions()), justified: false);
         return places.Write(slice, StorageCharacters(b, item, fitted, Positions, booleanPositions: false));
     }
-
-    /// <summary>The CHARACTERS a DYNAMIC-LENGTH item takes from a storage image that is its whole new content — the
-    /// decode half of <see cref="StorageArea"/> for the receiver with no position count of its own (§2023:8.5.1.10.4: "The
-    /// new length of the dynamic-length elementary item is determined by the length of new content"). A national
-    /// item's content is the image's UTF-16BE pairs, an odd tail completed with the alphanumeric space (design D-N8:
-    /// a GROUP sender into <c>PIC N DYNAMIC LENGTH</c> must not take the group's bytes as its
-    /// characters, which would make three bytes three national positions and <c>LENGTH</c> say 6); an alphanumeric item's
-    /// is the bytes as they are (§2023:8.5.1.10.1: a dynamic-length item is alphanumeric or national). Asked by the GR4
-    /// group MOVE and by the READ of an elementary dynamic-length record, so the two transfers decode alike.</summary>
-    public static string ContentCharacters(DataItem item, string image) => item.OperandPic switch
-    {
-        { Usage: Usage.National } => RuntimeApi.NatFromStorage(image),
-        _ => image,
-    };
 
     /// <summary>⛔ THE SIZE OF A RECEIVING OPERAND IN CHARACTER POSITIONS AT EXECUTION, an <c>int</c>: the one answer to "how big is the receiver" for every statement whose rules are
     /// written over the receiver's size rather than over a MOVE, ACCEPT format 1 (§2023:14.9.1.4 GR3, GR4: "the same size as the receiving data item") and UNSTRING's examined size

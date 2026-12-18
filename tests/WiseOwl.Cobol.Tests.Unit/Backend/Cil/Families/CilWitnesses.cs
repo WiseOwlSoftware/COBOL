@@ -1142,10 +1142,68 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.4.4 GR3h, §2023:14.6.13.1.1", "NF\nEC-PROGRAM-NOT-FOUND           \n");
 
+    /// <summary>A CALL's arguments by reference and by content, and its RETURNING item. The formal P occupies the argument A's storage (§2023:14.2.3 GR8); Q and H are records
+    /// the activating element allocated and moved N and G into (GR9). SUBF shows them, <c>ABC 42 X7</c>, then moves into all three and its RETURNING item. Back in the caller
+    /// A holds what SUBF stored, N and G are unchanged, and RV holds SUBF's result (§2023:14.9.4.4 GR4): <c>ZZZ 42 X7 123</c>.</summary>
+    public static readonly CilWitnessProgram CallUsing = new("callusing", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. CALLFORMALS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC X(3) VALUE "ABC".
+        01 N PIC 9(2) VALUE 42.
+        01 G.
+           05 G1 PIC X VALUE "X".
+           05 G2 PIC 9 VALUE 7.
+        01 RV PIC 9(3) VALUE 0.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            CALL "SUBF" USING BY REFERENCE A
+                BY CONTENT N BY CONTENT G
+                RETURNING RV.
+            DISPLAY A " " N " " G1 G2 " " RV.
+            STOP RUN.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SUBF.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 P PIC X(3).
+        01 Q PIC 9(2).
+        01 H.
+           05 H1 PIC X.
+           05 H2 PIC 9.
+        01 R PIC 9(3).
+        PROCEDURE DIVISION USING P Q H RETURNING R.
+        SUB-P.
+            DISPLAY P " " Q " " H1 H2.
+            MOVE "ZZZ" TO P.
+            MOVE 9 TO Q.
+            MOVE "Y" TO H1.
+            MOVE 123 TO R.
+            GOBACK.
+        END PROGRAM SUBF.
+        END PROGRAM CALLFORMALS.
+        """), "§2023:14.2.3 GR8, GR9, §2023:14.9.4.4 GR4", "ABC 42 X7\nZZZ 42 X7 123\n");
+
+    /// <summary>A program whose formal parameter is a group: its host entry class publishes the group's record struct (DESIGN-external-repository §6.2), one public auto-property
+    /// per member. Run as the run unit's first program it is passed no argument and never refers to G; GOBACK ends the run unit (§2023:14.9.18.4 GR3), normally and with no
+    /// output (§2023:14.9.42.4 GR4).</summary>
+    public static readonly CilWitnessProgram PublishedGroup = new("pubgroup", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. RPUBGROUP.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 G.
+           05 A PIC 9.
+           05 B PIC X(2).
+        PROCEDURE DIVISION USING G.
+        MAIN-PARA.
+            GOBACK.
+        """), "§2023:14.9.18.4 GR3, §2023:14.9.42.4 GR4", "");
+
     /// <summary>The activated element's LINKAGE and LOCAL-STORAGE data and its RETURNING item. TWICE's formal X receives the literal 21 (§2023:14.2.3 GR9), TWICE adds 21
     /// to it in its RETURNING item, and the function's value is the temporary item that item describes (§2023:8.4.3.2.4 GR1), 42 at PIC 9(3): <c>042</c>. SUBR's
-    /// LOCAL-STORAGE item is allocated and set to its initial state each time SUBR is activated (§2023:8.6.4), so each of the two CALLs shows <c>6</c>. (A CALL's
-    /// RETURNING target is carried as its image, whose DISPLAY is still the Display family's text, so the program-to-program delivery is the rcallusing frontier's.)</summary>
+    /// LOCAL-STORAGE item is allocated and set to its initial state each time SUBR is activated (§2023:8.6.4), so each of the two CALLs shows <c>6</c>.</summary>
     public static readonly CilWitnessProgram LinkageFormals = new("linkformals", 2023, Fixed("""
         IDENTIFICATION DIVISION.
         FUNCTION-ID. TWICE.
@@ -1755,7 +1813,7 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, PerformUntil, PerformTestAfter, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, LinkageFormals,
+         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals,
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
          OoForms];
 }

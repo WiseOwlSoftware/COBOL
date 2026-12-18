@@ -412,15 +412,22 @@ public sealed class IlTypeDef : IlNamedType
     /// <summary>Its properties (Property rows, ECMA-335 II.22.34), in declaration order.</summary>
     public IReadOnlyList<IlPropertyDef> Properties => _properties;
 
-    /// <summary>Define a read-only property: the Property row named <paramref name="name"/> whose getter is <paramref name="getter"/>, a parameterless method of this type
-    /// (its MethodSemantics row, ECMA-335 II.22.28). The property's type and whether it is an instance property are the getter's return type and <c>HasThis</c>
-    /// (II.23.2.5).</summary>
-    public IlPropertyDef DefineProperty(string name, IlMethodDef getter)
+    /// <summary>Define a property: the Property row named <paramref name="name"/> whose getter is <paramref name="getter"/>, a parameterless method of this type, and whose
+    /// setter, when it has one, is <paramref name="setter"/>, a method of this type that takes one value of the property's type and returns nothing (their MethodSemantics rows,
+    /// ECMA-335 II.22.28). The property's type and whether it is an instance property are the getter's return type and <c>HasThis</c> (II.23.2.5).</summary>
+    public IlPropertyDef DefineProperty(string name, IlMethodDef getter, IlMethodDef? setter = null)
     {
         Module.ThrowIfFinished();
         if (!ReferenceEquals(getter.DeclaringType, this)) throw new IlModelException($"the getter {getter} of the property {FullName}::{name} is not a method of {FullName}");
         if (getter.Signature.Parameters.Length != 0) throw new IlModelException($"the getter {getter} of the property {FullName}::{name} takes parameters: an indexer is no property this model states");
-        var property = new IlPropertyDef(this, name, getter);
+        if (setter is not null)
+        {
+            if (!ReferenceEquals(setter.DeclaringType, this)) throw new IlModelException($"the setter {setter} of the property {FullName}::{name} is not a method of {FullName}");
+            if (setter.Signature.Parameters is not [var value] || !value.Equals(getter.Signature.ReturnType) || !setter.Signature.ReturnType.Equals(IlPrimitiveType.Of(IlPrimitive.Void))
+                || setter.Signature.HasThis != getter.Signature.HasThis)
+                throw new IlModelException($"the setter {setter} of the property {FullName}::{name} does not take one value of the getter's type and return nothing, on the getter's instance");
+        }
+        var property = new IlPropertyDef(this, name, getter, setter);
         _properties.Add(property);
         return property;
     }
@@ -619,10 +626,11 @@ public sealed class IlMethodDef : IlMethod
     public override string ToString() => $"{DeclaringType}::{Name}";
 }
 
-/// <summary>A read-only property a type defines (<see cref="IlTypeDef.DefineProperty"/>): its name and its getter, whose return type is the property's type.</summary>
+/// <summary>A property a type defines (<see cref="IlTypeDef.DefineProperty"/>): its name, its getter, whose return type is the property's type, and its setter if it has one.</summary>
 public sealed class IlPropertyDef
 {
-    internal IlPropertyDef(IlTypeDef declaringType, string name, IlMethodDef getter) => (DeclaringType, Name, Getter) = (declaringType, name, getter);
+    internal IlPropertyDef(IlTypeDef declaringType, string name, IlMethodDef getter, IlMethodDef? setter) =>
+        (DeclaringType, Name, Getter, Setter) = (declaringType, name, getter, setter);
 
     /// <summary>The type that defines it.</summary>
     public IlTypeDef DeclaringType { get; }
@@ -632,6 +640,9 @@ public sealed class IlPropertyDef
 
     /// <summary>The getter, a parameterless method of <see cref="DeclaringType"/>.</summary>
     public IlMethodDef Getter { get; }
+
+    /// <summary>The setter, a method of <see cref="DeclaringType"/> taking one value of <see cref="PropertyType"/>; null for a read-only property.</summary>
+    public IlMethodDef? Setter { get; }
 
     /// <summary>The property's type: the getter's return type.</summary>
     public IlType PropertyType => Getter.Signature.ReturnType;

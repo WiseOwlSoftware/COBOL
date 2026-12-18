@@ -70,14 +70,28 @@ public sealed class CilCliTests
         string dir = ScratchDirectory.Create($"cil-cli-refused-{backend}-");
         try
         {
+            if (witness.Repository is { } repository)
+            {
+                // the external repository the witness reads, published into the output directory first by the C# back end (DESIGN-external-repository section 9.3)
+                string published = Path.Combine(dir, "repository.cob");
+                File.WriteAllText(published, repository);
+                var (madeExit, _, madeError) = Command([published, "--backend", "csharp", "-o", Path.Combine(dir, "repository.dll")]);
+                Assert.True(madeExit == 0, $"csharp: the repository module: exit {madeExit}\n{madeError}");
+            }
             string source = Path.Combine(dir, witness.SourceFile);
             File.WriteAllText(source, witness.Source);
-            var (exit, _, error) = Command([source, "--backend", backend, "-o", Path.Combine(dir, witness.AssemblyFile)]);
+            string dll = Path.Combine(dir, witness.AssemblyFile);
+            var (exit, _, error) = Command([source, "--backend", backend, "-o", dll]);
             Assert.True(exit == 69, $"{backend}: exit {exit}, not 69\n{error}");
             Assert.Contains("CIL0001", error, StringComparison.Ordinal);
             Assert.Contains($"the {backend} back end does not compile", error, StringComparison.Ordinal);
-            Assert.Empty(Directory.EnumerateFiles(dir, "*.dll"));
-            Assert.Empty(Directory.EnumerateFiles(dir, "*.pdb"));
+            Assert.False(File.Exists(dll), $"{backend}: the refused compilation wrote {dll}");
+            Assert.False(File.Exists(Path.ChangeExtension(dll, ".pdb")), $"{backend}: the refused compilation wrote its PDB");
+            if (witness.Repository is null)
+            {
+                Assert.Empty(Directory.EnumerateFiles(dir, "*.dll"));
+                Assert.Empty(Directory.EnumerateFiles(dir, "*.pdb"));
+            }
         }
         finally { ScratchDirectory.Remove(dir); }
     }

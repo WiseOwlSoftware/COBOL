@@ -19,8 +19,10 @@ namespace WiseOwl.Cobol.Backend.Cil.Printing;
 /// <para>It prints in three passes, so a body may name a type or member declared after it: the types (nested ones inside their declarers), then every member's definition in the order
 /// the declaration holds them (<see cref="TypeDecl.Members"/>), then the bodies. What C# synthesizes it synthesizes the same way: a sealed class that declares no constructor gets a
 /// public parameterless one; instance field initializers run at the start of every instance constructor, before <c>object</c>'s; static field initializers make the static
-/// constructor; an interface member a public method matches by name and signature is implemented by it (a virtual final new-slot method, ECMA-335 II.12.2); the assembly carries
-/// <c>RuntimeCompatibility(WrapNonExceptionThrows = true)</c>; and the entry point is the module's one static <c>Main</c>.</para>
+/// constructor; an interface member a public method matches by name and signature is implemented by it (a virtual final new-slot method, ECMA-335 II.12.2); an auto-property is
+/// its <c>&lt;Name&gt;k__BackingField</c> and its two accessors; a record struct's constructor zeroes the instance and calls no base, and its equality, hash and printing members
+/// are synthesized (<see cref="IlRecordStructMembers"/>); the assembly carries <c>RuntimeCompatibility(WrapNonExceptionThrows = true)</c>; and the entry point is the module's one
+/// static <c>Main</c>.</para>
 /// <para>What the seam does not state, the IL printer cannot write, and each is a named deviation from the Roslyn image (DESIGN-backend-abstraction section 3.6): a constant
 /// (<see cref="ConstDecl"/>) is no literal field, since a body uses the <see cref="Constant"/> itself; a parameter's default value is no Constant row. A property is its getter and the
 /// Property row that names it, as C# writes it. A parameter or return-value attribute is refused, loudly.</para>
@@ -163,11 +165,15 @@ internal static class IlPrinter
                         break;   // pass 1 defined it
                     case StaticConstructorDecl:
                         break;   // the type initializer, defined below with the static field initializers it runs after
-                    case AutoPropertyDecl or UnconvertedMembers:
+                    case AutoPropertyDecl a:
+                        DefineAutoProperty(type, def, a);
+                        break;
+                    case UnconvertedMembers:
                         throw new IlModelException($"the IL printer prints no {member.GetType().Name} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)");
                     default:
                         throw new IlModelException($"the IL printer prints no {member.GetType().Name}");
                 }
+            if (type.Kind == TypeDeclKind.RecordStruct) IlRecordStructMembers.Define(refs, type, def);
             // What C# gives a class that declares no constructor (ECMA-334 clause 15.11.5) and a type whose static fields have initializers (clause 15.12).
             if (type.Kind is TypeDeclKind.SealedClass or TypeDeclKind.Class && type.Constructors.IsEmpty)
             {
@@ -208,10 +214,49 @@ internal static class IlPrinter
                 refs.Declare(def, m.Name, parameters, made);
                 CovariantOverride(def, made, m.Overridden, m.Return);
             }
+            // a struct's readonly member (C#'s readonly modifier, ECMA-334 clause 16.4.12) carries IsReadOnlyAttribute, as Roslyn marks it
+            if (m.IsReadOnly) made.AddAttribute(new IlAttribute(refs.Imports.Method(RuntimeMembers.IsReadOnlyAttribute.New), [], []));
             foreach (AttributeUse attribute in m.Attributes) made.AddAttribute(Attribute(attribute));
             foreach (AttributeUse attribute in m.ReturnAttributes) made.AddReturnAttribute(Attribute(attribute));
             ParameterAttributes(made, m.Parameters);
             return made;
+        }
+
+        /// <summary>⛔ AN AUTO-PROPERTY AS ROSLYN LOWERS ONE (ECMA-334 clause 15.7.4; ECMA-335 II.22.34, II.22.28): the private backing field <c>&lt;Name&gt;k__BackingField</c>
+        /// marked <c>CompilerGenerated</c>, the getter <c>get_Name</c> that loads it and the setter <c>set_Name(T value)</c> that stores it, each <c>CompilerGenerated</c> (and the
+        /// getter of a struct's instance property <c>IsReadOnly</c>, as C# makes an auto getter of a struct readonly), and the Property row naming both. No body names the field
+        /// (the node's rule): a body reaches the property through its accessors, which <see cref="IlReferences.Declare(IlTypeDef, string, ImmutableArray{EmitType}, IlMethodDef)"/>
+        /// makes callable by their <see cref="MethodRef"/>s.</summary>
+        private void DefineAutoProperty(TypeDecl type, IlTypeDef def, AutoPropertyDecl a)
+        {
+            IlType valueType = refs.Type(a.Type);
+            IlAttribute compilerGenerated = new(refs.Imports.Method(RuntimeMembers.CompilerGeneratedAttribute.New), [], []);
+            IlFieldDef backing = def.DefineField($"<{a.Name}>k__BackingField", FieldAttributes.Private | (a.IsStatic ? FieldAttributes.Static : 0), valueType);
+            backing.AddAttribute(compilerGenerated);
+            MethodAttributes flags = MethodAccess(a.Visibility) | MethodAttributes.HideBySig | MethodAttributes.SpecialName | (a.IsStatic ? MethodAttributes.Static : 0);
+
+            var getterSignature = new IlMethodSignature(!a.IsStatic, valueType, []);
+            IlMethodDef getter = def.DefineMethod(a.GetterName, flags, getterSignature, []);
+            if (!a.IsStatic && type.Kind == TypeDeclKind.RecordStruct) getter.AddAttribute(new IlAttribute(refs.Imports.Method(RuntimeMembers.IsReadOnlyAttribute.New), [], []));
+            getter.AddAttribute(compilerGenerated);
+            var get = new IlBodyBuilder();
+            if (a.IsStatic) get.Emit(IlOp.Ldsfld, backing);
+            else { get.EmitArgument(IlOp.Ldarg, 0); get.Emit(IlOp.Ldfld, backing); }
+            get.Emit(IlOp.Ret);
+            getter.Body = get.Build(getterSignature);
+            refs.Declare(def, a.GetterName, [], getter);
+
+            var setterSignature = new IlMethodSignature(!a.IsStatic, Void, [valueType]);
+            IlMethodDef setter = def.DefineMethod(a.SetterName, flags, setterSignature, ["value"]);
+            setter.AddAttribute(compilerGenerated);
+            var set = new IlBodyBuilder();
+            if (a.IsStatic) { set.EmitArgument(IlOp.Ldarg, 0); set.Emit(IlOp.Stsfld, backing); }
+            else { set.EmitArgument(IlOp.Ldarg, 0); set.EmitArgument(IlOp.Ldarg, 1); set.Emit(IlOp.Stfld, backing); }
+            set.Emit(IlOp.Ret);
+            setter.Body = set.Build(setterSignature);
+            refs.Declare(def, a.SetterName, [a.Type], setter);
+
+            def.DefineProperty(a.Name, getter, setter);
         }
 
         private IlMethodDef DefineGetter(TypeDecl type, IlTypeDef def, PropertyDecl p)
@@ -326,13 +371,13 @@ internal static class IlPrinter
                     case ConstructorDecl c:
                         IlMethodDef ctor = _constructors[c];
                         lambdas.Member = ConstructorDecl.MetadataName;
-                        ctor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, c.Parameters, Void(), c.Body, ctor.Signature, p => InstancePrologue(p, instanceInits, type, c.Base));
+                        ctor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, c.Parameters, Void(), c.Body, ctor.Signature, p => InstancePrologue(p, instanceInits, type, def, c.Base));
                         break;
                 }
             if (_defaultConstructors.TryGetValue(def, out IlMethodDef? implicitCtor))
             {
                 lambdas.Member = ConstructorDecl.MetadataName;
-                implicitCtor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, [], Void(), new Block([]), implicitCtor.Signature, p => InstancePrologue(p, instanceInits, type, null));
+                implicitCtor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, [], Void(), new Block([]), implicitCtor.Signature, p => InstancePrologue(p, instanceInits, type, def, null));
             }
             if (_staticConstructors.TryGetValue(def, out IlMethodDef? cctor))
             {
@@ -355,14 +400,23 @@ internal static class IlPrinter
         /// <summary>What every instance constructor of a class runs before its body (ECMA-334 clause 15.11.3): the instance field initializers in textual order, then
         /// the base's constructor: <c>object</c>'s for a class with no base type, the one the constructor's base call names (rule D23), or, for the constructor C# gives a
         /// derived class that declares none, the base's parameterless one (ECMA-334 clause 15.11.5).</summary>
-        private void InstancePrologue(IlBodyPrinter printer, FieldDecl[] initialized, TypeDecl type, BaseConstructorCall? call)
+        private void InstancePrologue(IlBodyPrinter printer, FieldDecl[] initialized, TypeDecl type, IlTypeDef def, BaseConstructorCall? call)
         {
+            if (type.Kind == TypeDeclKind.RecordStruct)
+            {
+                // A struct's constructor calls no base constructor (ECMA-334 clause 16.4.9), and every field it does not assign is its default (C# 11's auto-default structs):
+                // the instance is zeroed first, then the initializers and the body assign what they state.
+                if (call is not null) throw new IlModelException($"the record struct {type.Name}'s constructor states a base call, which a struct has none of");
+                printer.Builder.EmitArgument(IlOp.Ldarg, 0);
+                printer.Builder.Emit(IlOp.Initobj, def);
+            }
             foreach (FieldDecl f in initialized)
             {
                 printer.Builder.EmitArgument(IlOp.Ldarg, 0);
                 printer.Push(f.Initializer!);
                 printer.Builder.Emit(IlOp.Stfld, _fields[f]);
             }
+            if (type.Kind == TypeDeclKind.RecordStruct) return;
             if (call is not null) printer.BaseConstructor(call);
             else if (type.BaseType is { } baseType) printer.BaseConstructor(new BaseConstructorCall(new CtorRef(baseType, []), []));
             else

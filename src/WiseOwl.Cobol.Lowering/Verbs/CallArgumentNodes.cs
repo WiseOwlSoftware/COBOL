@@ -58,7 +58,7 @@ internal sealed partial class CallEmitter
     {
         var b = B;
         return b.New(RuntimeRefs.CobolArg.New, Mode(mode), AsPointer(carrier), NullableProfileOf(profile), atoms ?? b.Constant(AtomArray, null),
-            b.Constant(Int, RuntimeApi.UnstatedBoundaryLength), b.Constant(RuntimeRefs.Types.ActivationDescription, null), area ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
+            b.Constant(Int, CobolArg.Unstated), b.Constant(RuntimeRefs.Types.ActivationDescription, null), area ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
             b.Constant(NullableSending, null));
     }
 
@@ -428,7 +428,7 @@ internal sealed partial class CallEmitter
     {
         if (!describe) return built;
         var b = B;
-        int length = a.Place is { } p ? ArgumentLength(p) : RuntimeApi.UnstatedBoundaryLength;
+        int length = a.Place is { } p ? ArgumentLength(p) : CobolArg.Unstated;
         EmitExpr? description = a.Description is not { } d ? null
             : a.Place is RefModPlace slice
                 ? b.CloneWith(ActivationDescriptionTree.Of(d), b.PropertyInit(RuntimeRefs.ActivationDescription.Positions,

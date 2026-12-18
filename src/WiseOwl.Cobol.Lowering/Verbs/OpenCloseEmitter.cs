@@ -188,7 +188,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         if (ctx.Tree is { } tree) return tree.Places.ReportEngine(report.CsIndex, depth);
         if (depth != 0 || self is null)
             throw new InvalidOperationException($"the engine of report {report.CsIndex} is read {depth} programs out of a unit with no program class");
-        return b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, RuntimeApi.ReportEngineField(report.CsIndex), RuntimeRefs.Types.CobolReport, false)));
+        return b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, MemberNames.ReportEngineField(report.CsIndex), RuntimeRefs.Types.CobolReport, false)));
     }
 
     /// <summary>An OPEN's or a CLOSE's mode scope (§2023:14.9.49.4 GR6, its items b) to e)): <paramref name="begin"/>, then a <c>try</c> holding <paramref name="body"/>, then

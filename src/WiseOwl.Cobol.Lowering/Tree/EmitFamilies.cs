@@ -46,8 +46,7 @@ public sealed record EmitFamilyRow(EmitFamily Family, string Title, EmitFamilySt
 /// (<see cref="EmitFamilyStatus"/>). <see cref="Admission"/> reads the statuses, analyzer WOCA0006 reads the Converted and Lowered rows' <see cref="Sources"/> (as
 /// <c>Tree/ConvertedFamilySources.txt</c>), and a program's back-end composition keys <see cref="EmitFamilyStatuses.Fingerprint"/>. A family moves up one row flip at a
 /// time; demotion is one flip back. The CIL witnesses (<c>CilWitnesses</c>, <c>CilRefusalWitnesses</c>) prove a Converted family's programs run under both writers as
-/// they run under the C# back end, and that a program waiting on a family is refused naming it. A shared renderer no row names (<c>PlaceRenderer</c>'s siblings in <c>Roslyn/RuntimeApi.cs</c>, <c>Roslyn/LocalNames.cs</c>) is partitioned by member
-/// as each family's package converts its members.
+/// they run under the C# back end, and that a program waiting on a family is refused naming it. A shared source no row names (<c>Roslyn/LocalNames.cs</c>, <c>Roslyn/MemberNames.cs</c>) spells names and writes no text.
 /// </summary>
 public static class EmitFamilies
 {
@@ -86,7 +85,6 @@ public static class EmitFamilies
             [
                 S("DataDivision/OccurrenceRunEmit.cs"),
                 S("Verbs/TableHoldEmitter.cs"),
-                S("Roslyn/PositionRenderer.cs"),
             ]).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.EditedData, "edited data items", S("Emit/NumValue.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.BinaryPackedData, "binary and packed-decimal data items", S("Emit/NumNodes.cs")).At(EmitFamilyStatus.Converted),
@@ -195,7 +193,7 @@ public static class EmitFamilies
         Unit(EmitFamily.IntrinsicFunctions, "intrinsic functions", S("Emit/IntrinsicRenderer.cs"), S("Emit/IntrinsicRenderer.Nodes.cs"), S("Emit/IntrinsicNodes.cs"),
             S("Emit/IntrinsicBodies.cs"), S("Emit/IntrinsicCarrierBodies.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.PlaceAccess, "data place access",
-            S("Roslyn/PlaceRenderer.cs"), S("Roslyn/ReceiverContext.cs"), S("Roslyn/PlaceIdentification.cs"), S("Emit/OperandText.cs"), S("Emit/OperandCharacters.cs"), S("Emit/FieldCharacters.cs"), S("Emit/SendingRef.cs"),
+            S("Roslyn/ReceiverContext.cs"), S("Roslyn/PlaceIdentification.cs"), S("Emit/OperandCharacters.cs"), S("Emit/FieldCharacters.cs"), S("Emit/SendingRef.cs"),
             S("Verbs/ReceivingStore.cs"), S("Roslyn/PlaceTree.cs"), S("Roslyn/PlaceTreeRegisters.cs"), S("Roslyn/PlaceTreeRenames.cs"), S("Roslyn/PlaceTreeVarGroups.cs"),
             S("Roslyn/PlaceTreeLeaves.cs"), S("Roslyn/PlaceFacts.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.NumericExpressions, "numeric expressions", S("Emit/NumericRenderer.cs")).At(EmitFamilyStatus.Converted),
@@ -228,8 +226,7 @@ public static class EmitFamilies
     [
         S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatcher"), S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatchMethod"),
         S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"),
-        S("StatementDoor.cs", "StatementDoor.Capture"), S("StatementDoor.cs", "StatementDoor.Open"), S("Roslyn/UnconvertedCallerStoreHole.cs", "UnconvertedCallerStoreHole.TryWrite"),
-        S("Verbs/ArithmeticEmitter.Text.cs"),
+        S("StatementDoor.cs", "StatementDoor.Capture"), S("StatementDoor.cs", "StatementDoor.Open"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

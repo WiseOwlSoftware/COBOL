@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -52,16 +51,12 @@ internal static class TerminationNodes
         return list.ToImmutable();
     }
 
-    /// <summary>X3.23-1985 <c>STOP literal</c>: the literal communicated to the operator, one line on the standard error stream; execution continues. False in a unit with no
-    /// program class.</summary>
-    public static bool TryStopLiteral(EmitContext ctx, BoundStopLiteral n, [NotNullWhen(true)] out EmitStmt? statement)
+    /// <summary>X3.23-1985 <c>STOP literal</c>: the literal communicated to the operator, one line on the standard error stream; execution continues.</summary>
+    public static EmitStmt StopLiteral(EmitContext ctx, BoundStopLiteral n)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree) return false;
-        var b = tree.Builder;
+        var b = TreeOf(ctx).Builder;
         using var family = b.Family(EmitFamily.Termination);
-        statement = b.Do(b.Call(RuntimeRefs.TextWriter.WriteLine, b.Call(RuntimeRefs.Console.get_Error, null), b.Constant(Text, n.Text)));
-        return true;
+        return b.Do(b.Call(RuntimeRefs.TextWriter.WriteLine, b.Call(RuntimeRefs.Console.get_Error, null), b.Constant(Text, n.Text)));
     }
 
     // ── GOBACK and EXIT PROGRAM ────────────────────────────────────────────────────────────────

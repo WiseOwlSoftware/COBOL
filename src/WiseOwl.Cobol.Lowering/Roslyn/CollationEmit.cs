@@ -16,19 +16,6 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// </summary>
 internal static class CollationEmit
 {
-    /// <summary>The carrier of a NON-identity alphabet of either class, as the C# text an unconverted emitter composes around it: the node
-    /// <see cref="Node(EmitBuilder, CollatingTable?, LocaleCollatingSpec?, bool)"/> builds, carried as a hole (<see cref="EmitHole.Text"/>), so the constructor is
-    /// spelled once.</summary>
-    public static string New(AlphabetDef def) => New(def.Table, def.Locale, def.IsNational);
-
-    /// <summary>The text form of <see cref="Node(EmitBuilder, CollatingTable?, LocaleCollatingSpec?, bool)"/> (a hole), for an emitter that still writes text.</summary>
-    public static string New(CollatingTable? table, LocaleCollatingSpec? locale, bool national)
-    {
-        var b = new EmitBuilder();
-        using var shell = b.Family(EmitFamily.ProgramShell);
-        return EmitHole.Text(Node(b, table, locale, national));
-    }
-
     /// <summary>⛔ THE carrier constructor, over the two components EVERY alphabet definition reduces to — the
     /// §2023:12.3.7.4 GR7 k table or the LOCALE arm — and the ONE bit that chooses the runtime class (kb/Work PB6902: a node, so a converted
     /// member states it and a text emitter takes it as a hole through <see cref="New(CollatingTable?, LocaleCollatingSpec?, bool)"/>). A second caller

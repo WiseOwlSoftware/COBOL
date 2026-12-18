@@ -323,7 +323,7 @@ public sealed class GroupMoveTests
             Assert.Contains(line, printed, StringComparison.Ordinal);
     }
 
-    /// <summary>The loud statement of a Tier-C island has one node form, which prints as its text form does (<c>NotImplemented.Run(feature);</c>, DESIGN §1.4).</summary>
+    /// <summary>The loud statement of a Tier-C island is one node, which prints as <c>NotImplemented.Run(feature);</c> (DESIGN §1.4), the feature an escaped C# string.</summary>
     [Fact]
     public void TheLoudStatementNode_PrintsAsItsText()
     {
@@ -331,7 +331,7 @@ public sealed class GroupMoveTests
         using var family = b.Family(EmitFamily.Move);
         var loud = WiseOwl.Cobol.Lowering.Emit.EmitText.LoudStmt(b, "MOVE to group 'G' with \"x\"");
         Assert.Equal(EmitFamily.Move, loud.Origin);
-        Assert.Equal(WiseOwl.Cobol.Lowering.Emit.EmitText.LoudStmt("MOVE to group 'G' with \"x\""),
+        Assert.Equal("NotImplemented.Run(\"MOVE to group 'G' with \\\"x\\\"\");",
             WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(loud.Expr) + ";");
     }
 

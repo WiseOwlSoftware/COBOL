@@ -92,48 +92,6 @@ internal static class CilRefusalWitnesses
             """), "ALTER and the GO TO it alters"),
         R("rinitialize", 2023, Program("RINITIALIZE", "", "    INITIALIZE N."), "INITIALIZE"),
         R("rcall", 2023, Program("RCALL", "", "    CALL \"SUBPROG\"."), "CALL"),
-        // §2023:14.2.3 GR8 and GR9, §2023:14.9.4.4 GR4: the callee shows ABC 42 X7, the caller then ZZZ 42 X7 123. A BY REFERENCE argument's area is the place access
-        // family's positions (CallEmitter.AreaNode), recorded as text until that family converts.
-        R("rcallusing", 2023, CilWitnesses.Fixed("""
-            IDENTIFICATION DIVISION.
-            PROGRAM-ID. CALLFORMALS.
-            DATA DIVISION.
-            WORKING-STORAGE SECTION.
-            01 A PIC X(3) VALUE "ABC".
-            01 N PIC 9(2) VALUE 42.
-            01 G.
-               05 G1 PIC X VALUE "X".
-               05 G2 PIC 9 VALUE 7.
-            01 RV PIC 9(3) VALUE 0.
-            PROCEDURE DIVISION.
-            MAIN-P.
-                CALL "SUBF" USING BY REFERENCE A
-                    BY CONTENT N BY CONTENT G
-                    RETURNING RV.
-                DISPLAY A " " N " " G1 G2 " " RV.
-                STOP RUN.
-            IDENTIFICATION DIVISION.
-            PROGRAM-ID. SUBF.
-            DATA DIVISION.
-            LINKAGE SECTION.
-            01 P PIC X(3).
-            01 Q PIC 9(2).
-            01 H.
-               05 H1 PIC X.
-               05 H2 PIC 9.
-            01 R PIC 9(3).
-            PROCEDURE DIVISION USING P Q H RETURNING R.
-            SUB-P.
-                DISPLAY P " " Q " " H1 H2.
-                MOVE "ZZZ" TO P.
-                MOVE 9 TO Q.
-                MOVE "Y" TO H1.
-                MOVE 123 TO R.
-                GOBACK.
-            END PROGRAM SUBF.
-            END PROGRAM CALLFORMALS.
-        
-            """), "CALL USING BY REFERENCE and BY CONTENT, and the activated program's formals and RETURNING item", Unconverted),
         R("rset", 2023, Program("RSET", "", "    SET SW1 TO ON.",
             "ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    SWITCH-1 IS SW1 ON STATUS IS SW1-ON."),
             "SET of a switch"),
@@ -241,20 +199,6 @@ internal static class CilRefusalWitnesses
             MAIN-PARA.
                 GOBACK.
             """), "a parameter"),
-        // a group formal: the host entry class publishes its record struct (the Repository family, DESIGN-external-repository §6.2), which the IL printer takes, and the
-        // formal's adaptation and pointer cells are nodes; its copy-in into the group's storage is the place renderer's text still (InterProgramDoors.TextStatement)
-        R("rpubgroup", 2023, CilWitnesses.Fixed("""
-            IDENTIFICATION DIVISION.
-            PROGRAM-ID. RPUBGROUP.
-            DATA DIVISION.
-            LINKAGE SECTION.
-            01 G.
-               05 A PIC 9.
-               05 B PIC X(2).
-            PROCEDURE DIVISION USING G.
-            MAIN-PARA.
-                GOBACK.
-            """), "a group parameter, whose record the host entry publishes", Unconverted),
         R("rlocal", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RLOCAL.

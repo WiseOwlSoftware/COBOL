@@ -177,8 +177,11 @@ static ~[System.Runtime]System.Int64::Parse(string,[System.Runtime]System.IForma
 static [System.Runtime]System.Globalization.CultureInfo::get_InvariantCulture()[System.Runtime]System.Globalization.CultureInfo
 #
 # The types and members the IL printers name for the shapes the C# compiler builds from the same tree (a lambda's delegate, a span over constant data, a
-# module's and a member's attributes), and those the oracle population's assemblies reference (the D3 census, kb/Work PB6850).
+# module's and a member's attributes, a record struct's synthesized members: IEquatable`1, EqualityComparer`1, StringBuilder, Printing/IlRecordStructMembers.cs),
+# and those the oracle population's assemblies reference (the D3 census, kb/Work PB6850).
 type [System.Runtime]System.Object
+type [System.Runtime]System.IEquatable`1
+type [System.Runtime]System.Text.StringBuilder
 type [System.Runtime]System.ValueType
 type ~[System.Runtime]System.Int128
 type [System.Runtime]System.Action

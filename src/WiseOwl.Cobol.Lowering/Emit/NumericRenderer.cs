@@ -1680,6 +1680,26 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         };
     }
 
+    /// <summary>The numeric profile of <paramref name="item"/> as the tree of the unit being emitted references it (<see cref="PlaceTree.Profile"/>), for a caller that has no
+    /// <see cref="EmitContext"/>, stamped with the family the shared numeric builder has open.</summary>
+    internal static EmitExpr UnitProfile(DataItem item)
+    {
+        var tree = TreeEmission.Current ?? throw new InvalidOperationException($"the profile of '{item.CobolName}' is named where no unit's tree is open");
+        using (tree.Builder.Family(K.B.Current))
+            return tree.Places.Profile(item);
+    }
+
+    /// <summary>A value on its INTAKE carrier — the exact scaled <c>Int128</c>, the SDIDI or binary64 — after the unsigned-wide lane has funnelled through <see cref="DeU"/>: the
+    /// carrier the subscript / reference-modifier position (<c>ArithmeticEmitter.EmitPositionValue</c>) keys its <c>CobolPosition</c> read on, so a new carrier is one arm
+    /// of that switch and an unsigned-wide value reaching it is a defect of the funnel.</summary>
+    internal static NumX IntakeCarrier(NumX a)
+    {
+        a = DeU(a);
+        return a.Carrier is NumXCarrier.Binary64 or NumXCarrier.Sdidi or NumXCarrier.Scaled
+            ? a
+            : throw new InvalidOperationException($"unsigned-wide operand survived the Widen funnel ({a.Carrier})");
+    }
+
     /// <summary>⛔ THE INTERVAL OF A RECEIVE'S WAIT, ONE ARM PER CARRIER, THE SIBLING OF <see cref="ContinueAfterNode"/> (DESIGN-message-control.md §0 Q5): <c>CobolTiming.Interval</c>
     /// takes CONTINUE AFTER's sign and whole seconds (§2023:14.9.9.4 GR1) from the value in its own domain, the rule CONTINUE AFTER suspends by, so a RECEIVE waits exactly as long as the CONTINUE
     /// statement would. A carrier this switch does not map throws.</summary>

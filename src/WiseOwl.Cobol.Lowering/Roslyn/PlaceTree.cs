@@ -81,7 +81,7 @@ internal sealed partial class PlaceTree
     /// cell-backed classes (EXTERNAL, ADDRESS OF, BASED), each a by-reference property over its cell, static or not (<c>OoEmitter.CellBackingBridges</c>). <paramref name="cellProperties"/>
     /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>OoEmitter.CellProperties</c>): a
     /// root of that name is the value its getter returns, which is no place. <paramref name="containerClasses"/> are the qualified names of the
-    /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="RuntimeApi.OuterField"/> passes (<see cref="ReportEngine"/>).
+    /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="MemberNames.OuterField"/> passes (<see cref="ReportEngine"/>).
     /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields of the class), each to whether it is static
     /// (<c>OoEmitter.PointerFieldStatics</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
     public PlaceTree(EmitBuilder builder, string selfType, Func<string, bool> isStaticMember,
@@ -430,7 +430,7 @@ internal sealed partial class PlaceTree
 
     private EmitExpr SliceLengthOf(Position? length) => length switch
     {
-        null => ToOccurrence(LongConstant(RuntimeApi.OmittedRefModLengthValue)),
+        null => ToOccurrence(LongConstant(CobolString.OmittedRefModLength)),
         { Int32Literal: >= 0 } fixedLength => ToOccurrence(PositionOf(fixedLength)),
         { } specified => _b.Call(SpecifiedRefModLength, null, ToOccurrence(PositionOf(specified))),
     };
@@ -555,11 +555,11 @@ internal sealed partial class PlaceTree
     public EmitPlace ReportEnginePlace(int reportIndex, int depth)
     {
         var (declaring, instance) = Outer(depth);
-        return _b.FieldAt(instance, new FieldRef(declaring, RuntimeApi.ReportEngineField(reportIndex), RuntimeRefs.Types.CobolReport, false));
+        return _b.FieldAt(instance, new FieldRef(declaring, MemberNames.ReportEngineField(reportIndex), RuntimeRefs.Types.CobolReport, false));
     }
 
     /// <summary>The instance of the program class <paramref name="depth"/> programs out of the unit (0, the unit's own) and its type: <c>this</c> read through each contained
-    /// class's <see cref="RuntimeApi.OuterField"/> in turn (<c>RuntimeApi.OuterChain</c>'s walk). A depth past the unit's containers is a binder defect, refused as one.</summary>
+    /// class's <see cref="MemberNames.OuterField"/> in turn (<c>RuntimeApi.OuterChain</c>'s walk). A depth past the unit's containers is a binder defect, refused as one.</summary>
     private (ModuleType Declaring, EmitExpr Instance) Outer(int depth)
     {
         if (depth < 0 || depth > _containers.Length)
@@ -568,7 +568,7 @@ internal sealed partial class PlaceTree
         EmitExpr instance = _b.Load(_b.ThisAt(_self));
         foreach (var outer in _containers.AsSpan(0, depth))
         {
-            instance = _b.Load(_b.FieldAt(instance, new FieldRef(type, RuntimeApi.OuterField, outer, false)));
+            instance = _b.Load(_b.FieldAt(instance, new FieldRef(type, MemberNames.OuterField, outer, false)));
             type = outer;
         }
         return (type, instance);
@@ -766,13 +766,13 @@ internal sealed partial class PlaceTree
     /// <summary>⛔ THE CURRENT SIZE OF AN OCCURS-DEPENDING GROUP OPERAND (§2023:13.18.38.4 GR8), an <c>int</c> in the positions of its value channel, the length of the string
     /// <see cref="SendingGroupValue"/> reads: an alphanumeric group's character positions of its storage image (<see cref="CurrentChars"/>); a bit group's bit positions,
     /// <c>CobolTable.OdoExtentTrimmed</c> (the last occurrence's trailing filler not counted); a national group's national positions, its character extent over the bytes per
-    /// national position (<see cref="RuntimeApi.BytesPerNational"/>, D-N1). A receiver's size at execution (ACCEPT, UNSTRING: <c>ReceivingStore.CharacterPositions</c>) and the
+    /// national position (<see cref="NationalImage.BytesPerNational"/>, D-N1). A receiver's size at execution (ACCEPT, UNSTRING: <c>ReceivingStore.CharacterPositions</c>) and the
     /// area a reference modifier of an address-identifier tests (§2023:8.4.3.3.4 GR5, <c>PtrEmitter</c>) ask it too, so the size and the value cannot disagree.</summary>
     public EmitExpr CurrentPositions(OdoGroupPlace o) => !o.Item.IsAsIfElementary ? CurrentChars(o)
         : o.Item.GroupUsage is GroupUsage.Bit
         ? _b.Call(RuntimeRefs.CobolTable.OdoExtentTrimmed, null, ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs), _b.Constant(Int, o.MaxOccurs),
             _b.Constant(Int, o.FixedUnits), _b.Constant(Int, o.ElemUnits), _b.Constant(Int, o.TrailingUnits))
-        : _b.Binary(BinaryOp.Divide, CurrentChars(o), _b.Constant(Int, RuntimeApi.BytesPerNational));
+        : _b.Binary(BinaryOp.Divide, CurrentChars(o), _b.Constant(Int, NationalImage.BytesPerNational));
 
     /// <summary>⛔ THE ONE WRITER OF A GROUP OPERAND'S VALUE, the receiving twin of <see cref="SendingGroupValue"/> over the same three kinds of group (§2023:13.18.29.4): a bit group
     /// takes its boolean positions and a national group its national positions (<see cref="ElementaryWrite"/>, GR1b and GR2b), an alphanumeric group its character image
@@ -1064,6 +1064,16 @@ internal sealed partial class PlaceTree
         PositionOperator.Multiply => BinaryOp.Multiply,
         _ => throw new InvalidOperationException($"PlaceTree has no operator for {op}"),
     };
+
+    /// <summary>The carrier kinds <c>CobolPosition&lt;TUse&gt;.Read(x, profile)</c> declares a parameter for (<see cref="PositionRead"/>'s arms): a numeric item admitted as a
+    /// direct position read (<c>PositionBinder.HasDirectRead</c>) is read through its own carrier, so the set is exactly the overloads the runtime declares
+    /// (<c>PositionCarrierOverloadDriftTests</c> holds both directions).</summary>
+    internal static readonly System.Collections.Frozen.FrozenSet<CarrierKind> PositionReadCarriers = System.Collections.Frozen.FrozenSet.Create(
+        CarrierKind.Int64, CarrierKind.String, CarrierKind.Int128, CarrierKind.UInt64, CarrierKind.UInt128);
+
+    /// <summary>The carrier kinds <c>CobolPosition.Digits(x)</c> declares a parameter for (<see cref="PositionOfItem"/>'s digits arm): a NON-numeric position operand, which
+    /// only <c>--permissive</c> admits (COBOL0844), held to the runtime overloads by the same drift test.</summary>
+    internal static readonly System.Collections.Frozen.FrozenSet<CarrierKind> PositionDigitsCarriers = System.Collections.Frozen.FrozenSet.Create(CarrierKind.Int64, CarrierKind.String);
 
     /// <summary>The <c>CobolPosition&lt;TUse&gt;.Read</c> overload that takes a value of <paramref name="type"/>, or null when the runtime has none.</summary>
     private static MethodRef? PositionRead(EmitType type) => type switch

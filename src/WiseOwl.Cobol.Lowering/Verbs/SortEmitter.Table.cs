@@ -84,7 +84,7 @@ internal sealed partial class SortEmitter
             scope.Add(b.LocalDecl(ix, b.NewArray(Int, b.Call(RuntimeRefs.Span_1.get_Length.On(element), b.AddressOf(b.LocalAt(oc))))));
             scope.Add(ElementLoop(id, () => b.ArrayLength(b.Load(b.LocalAt(ix))), at => b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(ix)), b.Load(b.LocalAt(at))), b.Load(b.LocalAt(at))))));
             var compare = KeyComparer(ts, weights, Int, (key, v) => tree.Read(
-                places.Window(key.Key, [.. outer, PositionRenderer.OneBased(v.Name)])
+                places.Window(key.Key, [.. outer, CSharpLocal.OneBased(v.Name)])
                 ?? throw new InvalidOperationException($"SORT table '{ts.Table.CobolName}': no window for '{key.Key.CobolName}' — the binder checked it (kb/Work PB599)")),
                 shared: true);
             var tc = b.NewLocal($"__tc{id}", compare.DelegateType);
@@ -134,7 +134,7 @@ internal sealed partial class SortEmitter
             "SORT table over a shared-storage area (ISO §2023:14.9.40.4 GR18/GR20/GR24, Format 2; §2023:13.18.44.4 GR1)"));
         scope.Add(b.LocalDecl(ix, b.NewArray(Int, N())));
         scope.Add(ElementLoop(id, N, at => b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(ix)), b.Load(b.LocalAt(at))), b.Load(b.LocalAt(at))))));
-        var compare = KeyComparer(ts, weights, Int, (key, v) => tree.Read(At(key.Key, PositionRenderer.OneBased(v.Name))), shared: true);
+        var compare = KeyComparer(ts, weights, Int, (key, v) => tree.Read(At(key.Key, CSharpLocal.OneBased(v.Name))), shared: true);
         var tc = b.NewLocal($"__tc{id}", compare.DelegateType);
         scope.Add(b.LocalDecl(tc, compare));
         scope.Add(b.Commented(SortInPlace(Int, b.Call(new MethodInstance(RuntimeRefs.MemoryExtensions.AsSpan_TArray, [Int]), null, b.Load(b.LocalAt(ix))), tc),
@@ -153,7 +153,7 @@ internal sealed partial class SortEmitter
         var images = b.NewLocal($"__im{id}", new ArrayType(image));
         scope.Add(b.LocalDecl(images, b.NewArray(image, N())));
         scope.Add(ElementLoop(id, N, at => Bound(at, () =>
-            b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(images)), b.Load(b.LocalAt(at))), ReadElement(At(ts.Table, PositionRenderer.OneBased(at.Name))))))));
+            b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(images)), b.Load(b.LocalAt(at))), ReadElement(At(ts.Table, CSharpLocal.OneBased(at.Name))))))));
         // An element's pointer-class members ride the area's managed SLOTS, not its bytes (D-SLOT, DOC-A.1-210):
         // the image holds only their reserved placeholder positions, so each such member's value is read with
         // its element BEFORE the first write and written back by the same permutation AFTER the images, which
@@ -172,7 +172,7 @@ internal sealed partial class SortEmitter
             var member = slotMembers[j];
             var levels = SlotWindow.InnerLevelsOf(member, ts.Table);
             var k = b.NewLocal("__k", Int);
-            var element = PositionRenderer.OneBased(k.Name);
+            var element = CSharpLocal.OneBased(k.Name);
             int slot = j;
             EmitExpr Gather(int depth, List<Position> inner)
             {
@@ -180,14 +180,14 @@ internal sealed partial class SortEmitter
                 var q = b.NewLocal($"__q{id}_{slot}_{depth}", Int);
                 var count = LevelCount(levels[depth], element, inner);
                 return Selected(b.Call(RuntimeRefs.Enumerable.Range, null, b.Constant(Int, 0), count), q,
-                    () => Gather(depth + 1, [.. inner, PositionRenderer.OneBased(q.Name)]));
+                    () => Gather(depth + 1, [.. inner, CSharpLocal.OneBased(q.Name)]));
             }
             var gathered = Selected(b.Call(RuntimeRefs.Enumerable.Range, null, b.Constant(Int, 0), N()), k, () => Gather(0, []));
             var sv = b.NewLocal($"__sl{id}_{j}", gathered.Type);
             scope.Add(b.LocalDecl(sv, gathered));
             slots.Add(sv);
         }
-        scope.Add(b.Commented(ElementLoop(id, N, at => Bound(at, () => WriteElement(At(ts.Table, PositionRenderer.OneBased(at.Name)),
+        scope.Add(b.Commented(ElementLoop(id, N, at => Bound(at, () => WriteElement(At(ts.Table, CSharpLocal.OneBased(at.Name)),
                 b.Load(b.ElementAt(b.Load(b.LocalAt(images)), b.Load(b.ElementAt(b.Load(b.LocalAt(ix)), b.Load(b.LocalAt(at))))))))),
             "GR24 — placed back in data-name-2"));
         for (int j = 0; j < slotMembers.Count; j++)
@@ -202,10 +202,10 @@ internal sealed partial class SortEmitter
                 return Bound(at, () => PlaceBack(0, () => b.Load(b.ElementAt(b.Load(b.LocalAt(sv)), b.Load(b.ElementAt(b.Load(b.LocalAt(ix)), b.Load(b.LocalAt(at)))))), []));
                 EmitStmt PlaceBack(int depth, Func<EmitExpr> from, List<Position> inner)
                 {
-                    if (depth == depthCount) return tree.Write(At(member, PositionRenderer.OneBased(at.Name), inner), from());
+                    if (depth == depthCount) return tree.Write(At(member, CSharpLocal.OneBased(at.Name), inner), from());
                     var q = b.NewLocal($"__q{id}_{slot}_{depth}", Int);
                     return b.For([b.LocalDecl(q, b.Constant(Int, 0))], b.Binary(BinaryOp.Less, b.Load(b.LocalAt(q)), b.ArrayLength(from())), b.PostIncrement(q),
-                        b.Block(Bound(q, () => PlaceBack(depth + 1, () => b.Load(b.ElementAt(from(), b.Load(b.LocalAt(q)))), [.. inner, PositionRenderer.OneBased(q.Name)]))));
+                        b.Block(Bound(q, () => PlaceBack(depth + 1, () => b.Load(b.ElementAt(from(), b.Load(b.LocalAt(q)))), [.. inner, CSharpLocal.OneBased(q.Name)]))));
                 }
             }), "GR24 — the element's managed slots travel with its image"));
         }

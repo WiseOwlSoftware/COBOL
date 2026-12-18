@@ -143,8 +143,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundStopLiteral n)
     {
         // X3.23-1985 STOP literal: communicate to the operator (stderr), then continue (BoundTree doc).
-        if (TerminationNodes.TryStopLiteral(_ctx, n, out var node)) { _ctx.Writer.Node(node); return false; }
-        _ctx.Writer.Line($"global::System.Console.Error.WriteLine({CSharpLiteral.Format(n.Text, quote: true)});");
+        _ctx.Writer.Node(TerminationNodes.StopLiteral(_ctx, n));
         return false;
     }
 
