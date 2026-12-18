@@ -136,13 +136,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     {
         // STOP RUN … WITH {NORMAL|ERROR} STATUS [value] (§2023:14.9.42.4 GR5): pass the status to the OS (the process
         // exit code) before unwinding. No status phrase ⇒ no SetExitStatus (exit stays 0 — byte-identical default).
-        if (TerminationNodes.TryStopRun(_ctx, n, out var nodes))
-        {
-            foreach (var node in nodes) _ctx.Writer.Node(node);
-            return true;
-        }
-        if (n.Status is { } st) _ctx.Writer.Line(RuntimeApi.SetExitStatus(_num.ExitStatus(st)) + ";");
-        _ctx.Writer.Line("throw new StopRun();");
+        foreach (var node in TerminationNodes.StopRun(_ctx, _num, n)) _ctx.Writer.Node(node);
         return true;
     }
 
@@ -174,159 +168,6 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundSendToServer n) { _messaging.Emit(n); return false; }
     public bool Visit(BoundSendResponse n) { _messaging.Emit(n); return false; }
     public bool Visit(BoundReceiveMessage n) { _messaging.Emit(n); return false; }
-    /// <summary>⛔ THE INTERVAL OF A RECEIVE'S CONTINUE AFTER, ONE ARM PER CARRIER, THE SIBLING OF <see cref="ContinueAfterCall"/> (DESIGN-message-control.md
-    /// §0 Q5): <c>CobolTiming.Interval</c> takes GR1's sign and whole seconds from the value in its own domain, the rule CONTINUE AFTER suspends by, so a RECEIVE waits exactly as
-    /// long as the CONTINUE statement would. A carrier this switch does not map throws.</summary>
-    internal static string IntervalCall(NumX x) => x.Carrier switch
-    {
-        NumXCarrier.Binary64 or NumXCarrier.Sdidi => RuntimeApi.TimingInterval(x.Expr),
-        NumXCarrier.UnsignedWide => RuntimeApi.TimingIntervalScaled($"(UInt128)({x.Expr})", x.Scale.ToString()),
-        NumXCarrier.Scaled => RuntimeApi.TimingIntervalScaled($"(Int128)({x.Expr})", x.Scale.ToString()),
-        _ => throw new InvalidOperationException($"CONTINUE AFTER: no interval call for the carrier {x.Carrier}"),
-    };
-
-    public bool Visit(BoundContinueAfter n) { _controlFlow.EmitContinueAfter(n); return false; }
-
-    public bool Visit(BoundImplicitSeries n)
-    {
-        // The implicit statements of a multi-operand verb, rendered consecutively — ISO §2023:14.9.20.4 GR3 and its six
-        // siblings (see BoundImplicitSeries). There is NOTHING to emit for the boundary itself: the boundary IS
-        // each member's own statement site, which EcNameSetBinder.EcWrap gave it by distributing the checked wrapper, and
-        // a declarative's RESUME … NEXT STATEMENT then falls out of that member's guard into the next member.
-        // "Terminates" iff the last member does — a member that transfers control behaves exactly as the separate
-        // statement the standard says it is.
-        bool terminated = false;
-        foreach (var member in n.Members) terminated = EmitStatement(member);
-        return terminated;
-    }
-
-    public bool Visit(BoundReceiverBrackets n) => _brackets.Emit(n);   // the accessors go around each receiver
-
-    public bool Visit(BoundSequence n)
-    {
-        // Render children consecutively (D-P2); "terminates" iff the last child does (a GET/SET
-        // wrapper never changes the wrapped statement's fall-through shape).
-        bool Steps()
-        {
-            bool terminated = false;
-            foreach (var step in n.Steps) terminated = EmitStatement(step);
-            return terminated;
-        }
-        // An INVOKE's BY REFERENCE views read the identification its sequence declared from inside their lambdas (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8): the sequence is
-        // one capture frame around both.
-        if (!OoEmitter.CapturesIdentification(n) || _ctx.Tree is not { } tree) return Steps();
-        using var statements = tree.Builder.Family(Tree.EmitFamily.ObjectOrientedStatements);
-        return PlaceIdentification.InCaptureFrame(_ctx, tree, Steps);
-    }
-
-    public bool Visit(BoundNextSentence n) { _controlFlow.EmitNextSentence(n); return true; }
-
-    public bool Visit(BoundUnsupported n) { BinderResidueNodes.Unsupported(_ctx, _dispatchState, n); return false; }
-    // A skeleton's bound tree is never emitted (OoDriver.SkeletonClasses): reaching one here is a pipeline defect.
-    public bool Visit(BoundDeferredToExpansion n) => throw BinderResidueNodes.Deferred(n);
-
-    /// <summary>A refusal can never be compiled into a program: <see cref="BoundRejected.Report"/>
-    /// recorded an error, and an error fails the compile before code generation. Arriving here means that
-    /// invariant broke, and emitting anything — a no-op, a loud stage — would ship a statement the source got wrong.</summary>
-    public bool Visit(BoundRejected n) => throw BinderResidueNodes.Rejected(n);
-
-    // ── DISPLAY / MOVE / arithmetic ──────────────────────────────────────────────────────────────────────────
-    public bool Visit(BoundDisplay n) { _acceptDisplay.EmitDisplay(n); return false; }
-    public bool Visit(BoundMove n) { _move.Emit(n); return false; }
-    public bool Visit(BoundAddTo n) { _arith.EmitInPlace(n.Targets, "+", n.Addends, n.SizeError); return false; }
-    public bool Visit(BoundAddGiving n) { _arith.EmitGiving(n.Targets, rcv => _num.Fold(n.Addends, rcv), n.SizeError); return false; }
-    public bool Visit(BoundSubtractFrom n) { _arith.EmitInPlace(n.Targets, "-", n.Minuends, n.SizeError); return false; }
-    public bool Visit(BoundSubtractGiving n) { _arith.EmitGiving(n.Targets, rcv => _num.Combine(_num.Render(n.From, rcv), "-", _num.Fold(n.Minuends, rcv), rcv), n.SizeError); return false; }
-    public bool Visit(BoundMultiplyBy n) { _arith.EmitInPlace(n.Targets, "*", [n.A], n.SizeError); return false; }
-    public bool Visit(BoundMultiplyGiving n) { _arith.EmitMultiplyGiving(n.Targets, n.A, n.B, n.SizeError); return false; }
-    public bool Visit(BoundDivideInto n) { _arith.EmitDivide(n.Targets, null, n.Divisor, n.SizeError); return false; }
-    public bool Visit(BoundDivideGiving n) { _arith.EmitDivide(n.Targets, n.Dividend, n.Divisor, n.SizeError); return false; }
-    public bool Visit(BoundDivideRemainder n) { _arith.EmitDivideRemainder(n); return false; }
-    public bool Visit(BoundCompute n) { _arith.EmitCompute(n); return false; }
-    public bool Visit(BoundComputeBoolean n) { _arith.EmitComputeBoolean(n); return false; }
-    public bool Visit(BoundPositionValue n) { _arith.EmitPositionValue(n); return false; }
-    public bool Visit(BoundIdentify n)
-    {
-        PlaceIdentification.Declare(_ctx, Tree.EmitFamily.PlaceAccess, n);
-        return false;
-    }
-
-    // ── Conditionals / loops / SEARCH / EVALUATE ─────────────────────────────────────────────────────────────
-    public bool Visit(BoundIf n) { _controlFlow.EmitIf(n); return false; }
-    public bool Visit(BoundInlinePerform n) { _controlFlow.EmitInlinePerform(n); return false; }
-    public bool Visit(BoundExceptionPerform n) { _exceptionPerform.EmitExceptionPerform(n); return false; }
-    public bool Visit(BoundOutOfLinePerform n) { _controlFlow.EmitOutOfLinePerform(n); return false; }
-    public bool Visit(BoundSetConditions n) { _set.EmitSet(n); return false; }
-    public bool Visit(BoundSetSwitches n) { _setSwitches.EmitSetSwitches(n); return false; }
-    public bool Visit(BoundAlter n) { _alterSwitch.EmitAlter(n); return false; }
-    public bool Visit(BoundGoToAlterable n) { _alterSwitch.EmitGoTo(n); return true; }
-    public bool Visit(BoundSetTo n) { _set.EmitSetTo(n); return false; }
-    public bool Visit(BoundSetUpDown n) { _set.EmitSetUpDown(n); return false; }
-    public bool Visit(BoundSetCapacity n) { _set.EmitSetCapacity(n); return false; }
-    public bool Visit(BoundHoldTableAll n) { _tableHold.Emit(n); return false; }
-    public bool Visit(BoundSetSize n) { _set.EmitSetSize(n); return false; }
-    public bool Visit(BoundSetContent n) { _set.EmitSetContent(n); return false; }
-    public bool Visit(BoundSearch n) { _search.EmitSearch(n); return false; }
-    public bool Visit(BoundEvaluate n) { _evaluate.Emit(n); return false; }
-    public bool Visit(BoundInspect n) { _inspect.Emit(n); return false; }
-    public bool Visit(BoundCorresponding n) { _corresponding.Emit(n); return false; }
-
-    // ── Sequential file I/O ──────────────────────────────────────────────────────────────────────────────────
-    public bool Visit(BoundOpen n) { _seqIo.OpenClose.EmitOpen(n); return false; }
-    public bool Visit(BoundClose n) { _seqIo.OpenClose.EmitClose(n); return false; }
-    public bool Visit(BoundUnlock n) { _seqIo.OpenClose.EmitUnlock(n); return false; }
-    public bool Visit(BoundWrite n) { _seqIo.Write.EmitWrite(n); return false; }
-    public bool Visit(BoundRead n) { _seqIo.Read.EmitRead(n); return false; }
-    public bool Visit(BoundRewrite n) { _seqIo.Write.EmitRewrite(n); return false; }
-
-    // ── Keyed (relative/indexed) file I/O ────────────────────────────────────────────────────────────────────
-    public bool Visit(BoundKeyedRead n) { _keyedIo.EmitRead(n); return false; }
-    public bool Visit(BoundKeyedWrite n) { _keyedIo.EmitWrite(n); return false; }
-    public bool Visit(BoundKeyedRewrite n) { _keyedIo.EmitRewrite(n); return false; }
-    public bool Visit(BoundKeyedDelete n) { _keyedIo.EmitDelete(n); return false; }
-    public bool Visit(BoundKeyedStart n) { _keyedIo.EmitStart(n); return false; }
-    public bool Visit(BoundKeyedDeleteFile n) { _keyedIo.EmitDeleteFile(n); return false; }
-
-    // ── SORT / MERGE / RELEASE / RETURN ──────────────────────────────────────────────────────────────────────
-    public bool Visit(BoundSort n) { _sort.EmitSort(n); return false; }
-    public bool Visit(BoundTableSort n) { _sort.EmitTableSort(n); return false; }
-    public bool Visit(BoundMerge n) { _sort.EmitMerge(n); return false; }
-    public bool Visit(BoundRelease n) { _sort.EmitRelease(n); return false; }
-    public bool Visit(BoundReturn n) { _sort.EmitReturn(n); return false; }
-
-    // ── STRING / UNSTRING / ACCEPT / INITIALIZE ──────────────────────────────────────────────────────────────
-    public bool Visit(BoundStringStmt n) { _strings.EmitString(n); return false; }
-    public bool Visit(BoundUnstringStmt n) { _strings.EmitUnstring(n); return false; }
-    public bool Visit(BoundAccept n) { _acceptDisplay.EmitAccept(n); return false; }
-    public bool Visit(BoundInitialize n) { _initialize.Emit(n); return false; }
-    public bool Visit(BoundValidate n) { _validate.Emit(n); return false; }
-
-    // ── Report Writer (ISO §2023:14.9) ────────────────────────────────────────────────────────────────────────────
-    public bool Visit(BoundInitiate n) { _reportWriter.EmitInitiate(n); return false; }     // §2023:14.9.21
-    public bool Visit(BoundGenerate n) { _reportWriter.EmitGenerate(n); return false; }     // §2023:14.9.16
-    public bool Visit(BoundTerminate n) { _reportWriter.EmitTerminate(n); return false; }   // §2023:14.9.46
-    public bool Visit(BoundSuppress n) { _reportWriter.EmitSuppress(n); return false; }     // §2023:14.9.45
-
-    // ── Interprogram: CALL / CANCEL / EXIT PROGRAM / GOBACK ──────────────────────────────────────────────────
-    public bool Visit(BoundCallProgram n) => _call.EmitCall(n);
-    public bool Visit(BoundCancel n) { _call.EmitCancel(n); return false; }
-    public bool Visit(BoundExitProgram n) { _call.EmitExitProgram(n); return false; }
-    public bool Visit(BoundGoback n) => _call.EmitGoback(n);
-
-    // ── OO: INVOKE / SET object ref (ISO §2023:14.9.23/§2023:14.9.39; deep-dive D5/D8/D10) ─────────────────────────────
-    public bool Visit(BoundInvoke n) { _oo.EmitInvoke(n); return false; }                 // §2023:14.9.23
-    public bool Visit(BoundInvokeUniversal n) { _oo.EmitUniversalInvoke(n); return false; }   // D10 universal dispatch (GR7c)
-    public bool Visit(BoundInvokeNull n) { _oo.EmitNullInvoke(n); return false; }          // INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)
-    public bool Visit(BoundSetObjectRef n) { _oo.EmitSetObjectRef(n); return false; }      // SET F5 (§2023:14.9.39; D-U7)
-    public bool Visit(BoundObjectView n) { _oo.EmitObjectView(n); return false; }          // object-view pre-op (§2023:8.4.3.5)
-    public bool Visit(BoundSelfReference n) { _oo.EmitSelfReference(n); return false; }    // SELF as an identifier operand (§2023:8.4.3.8)
-
-    // ── Pointers: SET / ALLOCATE / FREE (ISO §2023:14.9.39/§2023:14.9.3/§2023:14.9.15; Phase-4b) ────────────────────────────
-    public bool Visit(BoundSetPointer n) { _set.EmitSetPointer(n); return false; }               // SET F7 (the whole printed receiving list)
-    public bool Visit(BoundSetLocale n) { _set.EmitSetLocale(n); return false; }                 // SET LOCALE F11 (T1)
-    public bool Visit(BoundSaveLocale n) { _set.EmitSaveLocale(n); return false; }               // SET … TO LOCALE F12 (T1)
-    public bool Visit(BoundSetProgramPointer n) { _set.EmitSetProgramPointer(n); return false; } // SET program-pointer F9 (P10 Step 7)
-    public bool Visit(BoundSetFunctionPointer n) { _set.EmitSetFunctionPointer(n); return false; } // SET function-pointer F8
     public bool Visit(BoundSetMessageTag n) { _set.EmitSetMessageTag(n); return false; }         // SET message-tag F17
     public bool Visit(BoundSetFunctionAddress n) { _ptr.EmitSetFunctionAddress(n); return false; } // SET … TO ADDRESS OF FUNCTION (ISO §2023:8.4.3.12)
     public bool Visit(BoundSetEntry n) { _ptr.EmitSetEntry(n); return false; }                   // SET … TO ENTRY (§2023:8.4.3.13)
@@ -339,8 +180,9 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
         // method GOBACK/EXIT METHOD (D8). GR1b (§2023:14.9.18.4): the RAISING stages BEFORE the throw; the entry's
         // catch(MethodReturn) still delivers the RETURNING local + copy-outs, so the INVOKE-site pickup sees the
         // exception only AFTER the result — the result-before-exception ordering for free (D-EO6).
-        if (n.Raising is { } mrr) _call.EmitRaisingStage(mrr, "GOBACK");
-        _ctx.Writer.Line($"{_dispatchState.ReturnToActivator(inMethod: true)}   // terminate the METHOD only — at the method entry (ISO §2023:14.9.18.4 GR4)");
+        if (n.Raising is { } mrr) _ctx.Writer.Node(_call.RaisingStage(mrr));
+        foreach (var node in _dispatchState.ReturnToActivatorNodes(_ctx.NodeBuilder, "terminate the METHOD only — at the method entry (ISO §2023:14.9.18.4 GR4)", inMethod: true))
+            _ctx.Writer.Node(node);
         return true;
     }
 

@@ -148,11 +148,10 @@ internal sealed class ActivatedFormalEmitter
     /// <summary>The opaque-ABI <c>Call</c> method of the program class <paramref name="self"/> (<c>ICobolProgram.Call</c>), every statement a node: the activation's automatic
     /// data re-initialized, positional formal mapping (ISO §2023:14.2.3 GR2), the activation (<paramref name="activate"/>, <c>__Activate()</c>, between <c>__asCalled</c> set and
     /// cleared), boundary copy-out for copied formals, and RETURNING delivery (GR7). <paramref name="seeds"/> is the program class's one DataEmitter, which composes the formals'
-    /// unbound values; <paramref name="call"/> is the unit's activating half, whose boundary image and copy this half shares; <paramref name="w"/> only reaches the doors of the
-    /// values other families still render as text.</summary>
+    /// unbound values; <paramref name="call"/> is the unit's activating half, whose boundary image and copy this half shares.</summary>
     internal MethodDecl EmitCallMethod(
         BoundUnit unit, List<(LinkageFormal Formal, Place? Place, CallCrossing Crossing, string Carrier)> formals,
-        DataEmitter seeds, EmitContext ctx, CodeWriter w, ModuleType self, MethodRef activate, CallEmitter call)
+        DataEmitter seeds, EmitContext ctx, ModuleType self, MethodRef activate, CallEmitter call)
     {
         var tree = ctx.Tree!;
         var b = tree.Builder;
@@ -167,12 +166,12 @@ internal sealed class ActivatedFormalEmitter
             // activation boundary calls ICobolProgram.DescribeExternals() before Call(). Keeping it here would make every EC-EXTERNAL raise indistinguishable from an exception
             // escaping the callee's BODY, which is the fact GR3i turns on.
             if (!unit.Initial && !unit.Recursive) body.AddRange(AutomaticData(b, tree, self, unit, ctx));
-            foreach (var (f, place, crossing, _) in formals) body.AddRange(Adoption(b, tree, w, call, self, unit, f, place, crossing, seeds, copyLocals));
+            foreach (var (f, place, crossing, _) in formals) body.AddRange(Adoption(b, tree, call, f, place, crossing, seeds, copyLocals));
             // An ANY LENGTH RETURNING item (§2023:13.18.2.3 SR3b) has no length of its own: §2023:13.18.2.4 GR1b makes it "the length of the corresponding … returning item of
             // the activating runtime element", which only the activator's receiver (__ret) states. The item is seeded with that length before the first statement runs, so
             // FUNCTION LENGTH, a MOVE and the delivery below all see n.
             if (ctx.Element.ReturningPlace is { DescribedItem: { IsAnyLength: true, Pic: { } anyPic } } anyRet)
-                body.Add(InterProgramDoors.WriteOne(w, tree, anyRet, b.Call(RuntimeRefs.CobolArgAdapt.ReturningSeed, null, Ret(b),
+                body.Add(tree.Places.Write(anyRet, b.Call(RuntimeRefs.CobolArgAdapt.ReturningSeed, null, Ret(b),
                     b.Constant(new PrimitiveType(Primitive.Char), RuntimeApi.AnyLengthFillChar(anyPic)), b.Constant(Int, anyPic.Length))));
         }
         body.Add(b.Do(b.Store(asCalled, b.Constant(Flag, true))));
@@ -209,12 +208,12 @@ internal sealed class ActivatedFormalEmitter
                 var carrierType = FormalCarrierTreeType(f, crossing);
                 var (copyCarrier, guard) = copyLocals.TryGetValue(f, out var local)
                     ? (b.Load(b.LocalAt(local)), (EmitExpr)b.IsNull(b.Load(b.LocalAt(local)), negated: true))
-                    : (b.Load(CarrierField(b, self, f, carrierType)), b.Call(RuntimeRefs.CobolArgAdapt.Present, null, Args(b), b.Constant(Int, f.Position)));
+                    : (b.Load(CarrierField(tree, f, carrierType)), b.Call(RuntimeRefs.CobolArgAdapt.Present, null, Args(b), b.Constant(Int, f.Position)));
                 EmitExpr value = crossing switch
                 {
-                    CallCrossing.VarGroup => InterProgramDoors.Text(b, PlaceRenderer.VarGroupBoundaryImage(place!, "LINKAGE formal copy-out of"), RuntimeRefs.Types.CobolVarGroup),
+                    CallCrossing.VarGroup => tree.Places.VarGroupBoundaryImage(place!, "LINKAGE formal copy-out of"),
                     CallCrossing.Text => call.BoundaryImage(place!),
-                    _ => InterProgramDoors.Read(tree, place!),
+                    _ => tree.Places.Read(place!),
                 };
                 copies.Add(b.If(guard, b.Block(b.Do(b.Call(RuntimeRefs.ManagedPointer_1.set_Value.On(carrierType), copyCarrier, value)))));
             }
@@ -281,16 +280,16 @@ internal sealed class ActivatedFormalEmitter
     /// not a cell — gets a fresh area FILLED from the argument's carrier; a BY REFERENCE one is stored back at return, and its fresh area records the receiving references made
     /// through it (<c>ManagedPointer.Watch</c>), which a view over storage a store can grow takes back at return. A formal whose area no cell carries (DataBinder.CellCanCarry) is
     /// the one shape whose carrier field takes the copy itself.</para></summary>
-    private IEnumerable<EmitStmt> Adoption(EmitBuilder b, TreeEmission tree, CodeWriter w, CallEmitter call, ModuleType self, BoundUnit unit, LinkageFormal f, Place? place,
+    private IEnumerable<EmitStmt> Adoption(EmitBuilder b, TreeEmission tree, CallEmitter call, LinkageFormal f, Place? place,
         CallCrossing crossing, DataEmitter seeds, Dictionary<LinkageFormal, Local> copyLocals)
     {
         var position = b.Constant(Int, f.Position);
         var carrierType = FormalCarrierTreeType(f, crossing);
         if (f.CarrierResident)
         {
-            yield return b.Do(b.Store(CarrierField(b, self, f, carrierType), FormalAdopt(b, tree, f, crossing, CallEmitter.ElementaryFormalWindow(f.Item), seeds)));
+            yield return b.Do(b.Store(CarrierField(tree, f, carrierType), FormalAdopt(b, tree, f, crossing, CallEmitter.ElementaryFormalWindow(f.Item), seeds)));
             if (f.KeepsArgumentArea)
-                yield return b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, f.ArgumentAreaField, RuntimeRefs.Types.CellPointer, false)),
+                yield return b.Do(b.Store(tree.Places.ArgumentAreaPlace(f.ArgumentAreaField),
                     b.Call(RuntimeRefs.CobolArgAdapt.ArgumentArea, null, Args(b), position)));
             yield break;
         }
@@ -298,10 +297,10 @@ internal sealed class ActivatedFormalEmitter
         EmitExpr guard = b.Call(RuntimeRefs.CobolArgAdapt.Present, null, Args(b), position);
         EmitExpr copyCarrier;
         var filled = ImmutableArray.CreateBuilder<EmitStmt>();
-        FieldPlace? area = null;
+        EmitPlace? area = null;
         if (f.IsArea)
         {
-            area = ProgramClassEmitter.AreaCarrier(b, unit.Data, self, f);
+            area = tree.Places.PointerFieldPlace(f.CarrierField);
             var (shape, fresh) = seeds.AreaFormalShape(b, f.Item);
             yield return b.Do(b.Store(area, b.Convert(b.Call(RuntimeRefs.CobolArgAdapt.Area_CobolArgArray_Int32_Int32_Boolean_GroupAtomArray_Func_StorageCell, null,
                 Args(b), position, b.Constant(Int, f.Item.Class!.Width), b.Constant(Flag, f.ByValue), shape, fresh), RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference, isImplicit: true)));
@@ -314,15 +313,15 @@ internal sealed class ActivatedFormalEmitter
         }
         else
         {
-            yield return b.Do(b.Store(CarrierField(b, self, f, carrierType), adopt));
-            copyCarrier = b.Load(CarrierField(b, self, f, carrierType));
+            yield return b.Do(b.Store(CarrierField(tree, f, carrierType), adopt));
+            copyCarrier = b.Load(CarrierField(tree, f, carrierType));
         }
         var value = b.Call(RuntimeRefs.ManagedPointer_1.get_Value.On(carrierType), copyCarrier);
-        filled.Add(place is null ? InterProgramDoors.TextStatement(w, b, LoudStmt($"LINKAGE formal '{f.Item.CobolName}' is not resolvable to storage"))
-            : crossing is CallCrossing.VarGroup ? InterProgramDoors.TextStatement(w, b, PlaceRenderer.WriteVarGroupImage(place, EmitHole.Text(value), "LINKAGE formal copy-in of", formalStorage: true))
+        filled.Add(place is null ? LoudStmt(b, $"LINKAGE formal '{f.Item.CobolName}' is not resolvable to storage")
+            : crossing is CallCrossing.VarGroup ? tree.Places.WriteVarGroupImage(place, value, "LINKAGE formal copy-in of", formalStorage: true)
             : crossing is CallCrossing.Text ? call.BoundaryCopy(place, value)
             // Native AND Managed write the storage's own value — for a managed slot that is the reference itself, never an image of it.
-            : InterProgramDoors.WriteOne(w, tree, place, value));
+            : tree.Places.Write(place, value));
         if (area is not null && !f.ByValue && place is not null)
             filled.Add(b.Do(b.Call(RuntimeRefs.ManagedPointer_1.Watch.On(carrierType), copyCarrier, b.Load(area))));
         yield return b.If(guard, b.Block(filled.ToImmutable()));
@@ -345,7 +344,7 @@ internal sealed class ActivatedFormalEmitter
     /// bridge over the container's (§2023:13.18.27.4 GR2).</summary>
     internal static EmitExpr CarrierPointer(EmitBuilder b, TreeEmission tree, LinkageFormal f, CallCrossing crossing) =>
         f.IsArea ? b.Load(tree.Places.PointerFieldPlace(f.CarrierField))
-        : b.Convert(b.Load(tree.Places.FormalCarrierPlace(f.CarrierField, new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [FormalCarrierTreeType(f, crossing)]))),
+        : b.Convert(b.Load(CarrierField(tree, f, FormalCarrierTreeType(f, crossing))),
             RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference);
 
     /// <summary>⛔ THE PROGRAM ARM OF THE PRESENCE FACT (§2023:8.8.4.8.4 GR1; <see cref="OmittedProbe.Carrier"/>): true when the argument of the formal whose carrier is
@@ -358,9 +357,10 @@ internal sealed class ActivatedFormalEmitter
         return b.Call(RuntimeRefs.ManagedPointer.IsNull.Getter!, CarrierPointer(b, tree, formal, element.FormalCrossings[formal]));
     }
 
-    /// <summary>The formal's carrier field, the instance's <c>ManagedPointer&lt;T&gt;</c> the program class declares for it.</summary>
-    private static FieldPlace CarrierField(EmitBuilder b, ModuleType self, LinkageFormal f, EmitType carrierType) =>
-        b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [carrierType]), false));
+    /// <summary>The formal's carrier field, the <c>ManagedPointer&lt;T&gt;</c> the program class declares for it (<see cref="PlaceTree.FormalCarrierPlace"/>, the one place form
+    /// <see cref="CarrierPointer"/> reads too).</summary>
+    private static EmitPlace CarrierField(TreeEmission tree, LinkageFormal f, EmitType carrierType) =>
+        tree.Places.FormalCarrierPlace(f.CarrierField, new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [carrierType]));
 
     /// <summary>⛔ THE RETURNING DELIVERY (ISO §2023:14.6.5 — "The result of the execution of a program, function, or
     /// method that specifies a RETURNING phrase in its procedure division header, is the content of the data
@@ -384,14 +384,14 @@ internal sealed class ActivatedFormalEmitter
         var atoms = call.BoundaryAtomsNode(ret);
         if (ActivationCrossing.Of(ret) is CallCrossing.VarGroup)
             return b.Call(RuntimeRefs.CobolArgAdapt.StoreReturn_Nullable_CobolArg_CobolVarGroup_GroupAtomArray, null, Ret(b),
-                InterProgramDoors.Text(b, PlaceRenderer.VarGroupBoundaryImage(ret, "RETURNING item"), RuntimeRefs.Types.CobolVarGroup),
+                tree.Places.VarGroupBoundaryImage(ret, "RETURNING item"),
                 atoms ?? throw new InvalidOperationException($"variable-length RETURNING item '{ret.Item.CobolName}' has no §2023:8.5.1.12 atoms"));
         var profile = ret.DescribedItem is { Pic: { Category: PicCategory.Numeric, IsFloat: false, Usage: not Usage.Index } } item ? tree.Places.ProfileValue(item) : null;
         if (CallEmitter.CallPlaceIsString(ret))
             return atoms is not null
                 ? b.Call(RuntimeRefs.CobolArgAdapt.StoreReturnGroup, null, Ret(b), call.BoundaryImage(ret), atoms)
                 : StoreReturn(b, call.BoundaryImage(ret), profile);
-        var value = InterProgramDoors.Read(tree, ret);
+        var value = tree.Places.Read(ret);
         // an object reference of an interface type crosses as the universal object reference, the type StoreReturn<T> constrains T to
         if (ret.DescribedItem?.Pic?.ObjectRef is { IsClrInterface: true }) value = b.Convert(value, RuntimeRefs.Types.CobolObject, ConversionKind.Reference);
         return StoreReturn(b, value, profile);

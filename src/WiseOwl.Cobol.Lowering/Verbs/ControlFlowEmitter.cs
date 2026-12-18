@@ -153,7 +153,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         using var family = b.Family(EmitFamily.IfAndEvaluate);
         var call = NumericRenderer.ContinueAfterNode(num.Render(n.Seconds, ReceiverContext.None), n.CheckLessThanZero);
         if (!n.CheckLessThanZero) { Put([b.Do(call)]); return; }
-        Put([b.If(call, b.Block(Written(() => ec.EmitSelection("\"EC-CONTINUE-LESS-THAN-ZERO\"", terminate: null))))]);
+        Put([b.If(call, b.Block(Written(() => ec.Select(() => b.Constant(new PrimitiveType(Primitive.String), "EC-CONTINUE-LESS-THAN-ZERO"), terminate: null))))]);
     }
 
     // ── IF ─────────────────────────────────────────────────────────────────────────────────────────────────

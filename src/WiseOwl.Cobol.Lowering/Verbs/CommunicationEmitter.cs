@@ -124,11 +124,24 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         var text = new OperandCharacters(num).AsTransferString(from, "SEND FROM");
         if (ctx.Data.DialectLevel >= 2002 || from is not BoundFieldOperand { Place: { } place } || place is RefModPlace) return text;
         if (place.Item.IsGroup)
-            return ItemLength.StandardLayout(place.Item) is { } layout ? MessagingDoors.StandardDataImage(b, text, layout) : text;
+            return ItemLength.StandardLayout(place.Item) is { } layout ? b.Call(RuntimeRefs.CobolStandardData.Image, null, text, StandardParts(b, layout)) : text;
         // A signed binary or packed item's DISPLAY image has a leading minus, a character the size does not count (§1985:VI.5.9.4 GR8d).
         return place.Item.Pic is { Signed: true } pic && ItemLength.IsStoredAsDigits(pic)
-            ? MessagingDoors.StandardDataCharacters(b, text, place.Item.ProfileName)
+            ? b.Call(RuntimeRefs.CobolStandardData.Characters, null, text, ctx.Tree!.Places.Profile(place.Item))
             : text;
+    }
+
+    /// <summary>The layout of a group in standard data format (<see cref="ItemLength.StandardLayout"/>) as the <c>StandardDataPart[]</c> <c>CobolStandardData.Image</c> composes the
+    /// characters from: each part's offset and width, the profile of an item stored as binary or packed decimal, its occurrences and its members, an argument left at its default
+    /// where the part states none.</summary>
+    private EmitExpr StandardParts(EmitBuilder b, IReadOnlyList<ItemLength.StandardPart> parts)
+    {
+        var ctor = RuntimeRefs.StandardDataPart.New;
+        EmitExpr Part(ItemLength.StandardPart part) => b.New(ctor, b.Constant(Int, part.Offset), b.Constant(Int, part.Width),
+            part.Converted is { } item ? b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.NumProfile), ctx.Tree!.Places.ProfileValue(item)) : b.Omitted(ctor, 2),
+            part.Count != 1 ? b.Constant(Int, part.Count) : b.Omitted(ctor, 3),
+            part.Members is { } members ? StandardParts(b, members) : b.Omitted(ctor, 4));
+        return b.ArrayInit(RuntimeRefs.Types.StandardDataPart, [.. parts.Select(Part)]);
     }
 
     private void StoreArea(BoundCommunicationStatement n, EmitExpr call) =>
@@ -148,7 +161,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
             RecordAreaImage.Expr(tree, into, use: AreaUse.Receiving), b.Constant(Flag, n.NoData is not null))));
         w.Node(seqIo.ImageInto(b, n.Area, Read(RuntimeRefs.CommunicationReceipt.get_Area), storesIntoOwnItem: false));
         // A reference-modified receiver is a window, whose write splices; the image store is for an item's whole storage.
-        if (into is RefModPlace) foreach (var splice in MessagingDoors.Write(w, tree, into, Read(RuntimeRefs.CommunicationReceipt.get_Into))) w.Node(splice);
+        if (into is RefModPlace) w.Node(tree.Places.Write(into, Read(RuntimeRefs.CommunicationReceipt.get_Into)));
         else w.Node(seqIo.ImageInto(b, into, Read(RuntimeRefs.CommunicationReceipt.get_Into), storesIntoOwnItem: false));
         // §1985:XV.3.2.4 GR8 b: a cd-name's section runs after a RECEIVE "that does not result in the execution of the NO DATA
         // imperative-statement". The WITH DATA statements are inside the RECEIVE (§1985:XIV.3.5.4 GR4), so the section lands after them.

@@ -47,8 +47,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         var (image, extents, slots) = SentMessage(b, n.From);
         w.Node(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendToServer, null, server, image, extents, slots, Checking(b, n))));
         // GR6 - the tag of the server run unit and the message sent
-        var store = MessagingDoors.Write(w, tree, n.Returning, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m))
-            .Select(statement => b.Commented(statement, "§2023:14.9.38.4 GR6 - the tag of the server run unit and the message sent")).ToImmutableArray();
+        var store = b.Commented(tree.Places.Write(n.Returning, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m)), "§2023:14.9.38.4 GR6 - the tag of the server run unit and the message sent");
         w.Node(b.If(Read(b, RuntimeRefs.MessageOutcome.get_Successful, m), b.Block(store)));
         EmitOutcome(b, m, n.OnException, n.NotOnException);
     }
@@ -62,7 +61,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         var m = b.NewLocal($"__msg{ctx.Names.NextEc()}", RuntimeRefs.Types.MessageOutcome);
         var (image, extents, slots) = SentMessage(b, n.From);
         var raising = n.Raising is { } ecName ? b.Constant(Str, ecName.Name) : b.Constant(Str, null);
-        ctx.Writer.Node(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendResponse, null, MessagingDoors.Read(tree, n.To), image, extents, slots, raising,
+        ctx.Writer.Node(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendResponse, null, tree.Places.Read(n.To), image, extents, slots, raising,
             b.Constant(Flag, n.RaisingLast), Checking(b, n))));
         EmitOutcome(b, m, n.OnException, n.NotOnException);
     }
@@ -81,7 +80,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         var wait = n.Wait switch
         {
             ReceiveWait.Poll => Wait(MessageWaitKind.MessageReceived, b.Constant(Long, 0L)),
-            ReceiveWait.Seconds => Wait(MessageWaitKind.Seconds, MessagingDoors.Interval(b, num.Render(n.Seconds!, ReceiverContext.None))),
+            ReceiveWait.Seconds => Wait(MessageWaitKind.Seconds, NumericRenderer.IntervalNode(num.Render(n.Seconds!, ReceiverContext.None))),
             _ => Wait(MessageWaitKind.Forever, b.Constant(Long, 0L)),
         };
         // GR3: a message longer than identifier-1's capacity is EC-MCS-MESSAGE-LENGTH. An elementary message tag is its 8 positions (DOC-A.1-212, the token image of
@@ -91,19 +90,18 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         int capacity = SlotWindow.CarriedBySlot(n.Into.Item) ? n.Into.Item.ByteWidth
             : unbounded ? AsyncMessaging.UnboundedCapacity
             : RecordLayout.MaxRecordSize(n.Into.Item);
-        w.Node(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.Receive, null, MessagingDoors.Read(tree, n.From), b.Constant(Int, capacity), wait, Checking(b, n))));
+        w.Node(b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.Receive, null, tree.Places.Read(n.From), b.Constant(Int, capacity), wait, Checking(b, n))));
         var received = ImmutableArray.CreateBuilder<EmitStmt>();
         EmitExpr Image() => Read(b, RuntimeRefs.MessageOutcome.get_Image, m);
         EmitExpr Slots() => Read(b, RuntimeRefs.MessageOutcome.get_Slots, m);
         // §2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the message" - the sender's storage positions, verbatim, stored as a record area is
         // (a tag's positions decode as a file record's do, DOC-A.1-212). An elementary tag is its 8 positions of the message.
         if (RecordLayout.IsOutOfLineRecord(n.Into.Item) && !SlotWindow.CarriedBySlot(n.Into.Item))
-            received.AddRange(StatementDoor.Capture(w, b, () => seqIo.Read.EmitOutOfLineInto(n.Into, EmitHole.Text(Image()),
-                EmitHole.Text(Read(b, RuntimeRefs.MessageOutcome.get_Extents, m)), fixedForm: false)));
+            received.Add(seqIo.Read.OutOfLineInto(n.Into, Image(), Read(b, RuntimeRefs.MessageOutcome.get_Extents, m), fixedForm: false));
         else if (!SlotWindow.CarriedBySlot(n.Into.Item))
             received.Add(seqIo.ImageInto(b, n.Into, Image(), storesIntoOwnItem: false));
         else
-            received.AddRange(MessagingDoors.Write(w, tree, n.Into, b.Call(RuntimeRefs.AsyncMessaging.TagOf, null, Image(), Slots())));
+            received.Add(tree.Places.Write(n.Into, b.Call(RuntimeRefs.AsyncMessaging.TagOf, null, Image(), Slots())));
         // "The slots follow" (design section 4.4): a token names a tag of the SENDING run unit, so each tag the store decoded is resolved against the
         // slots the message carries beside its image (AsyncMessaging.Resolved), position for position, and the vector is stored back.
         if (MessagingEmitterFacts.HoldsTags(n.Into))
@@ -119,7 +117,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         var lengthStore = StatementDoor.Capture(w, b, () => arith.StoreArith(n.Length, new NumX(b.Load(b.LocalAt(length)), 0), CobolRounding.Truncation));
         w.Node(b.If(b.IsPattern(Read(b, RuntimeRefs.MessageOutcome.get_Length, m), b.PropertyPattern(), length), b.Block(lengthStore)));
         // GR1 a) - the tag of the requestor whose message this is
-        var tag = MessagingDoors.Write(w, tree, n.From, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m)).Select(store => b.Commented(store, "GR1 a) - the tag of the requestor whose message this is")).ToImmutableArray();
+        var tag = b.Commented(tree.Places.Write(n.From, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m)), "GR1 a) - the tag of the requestor whose message this is");
         w.Node(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.MessageTag.get_IsNull, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m))), b.Block(tag)));
         EmitOutcome(b, m, n.OnException, n.NotOnException);
     }
@@ -136,9 +134,9 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
                 ? tree.Places.StorageImage(place, transfer: true, "SEND FROM")
                 : RecordAreaImage.Expr(tree, place, transfer: true);   // a variable-length group holding a tag: its one-way current-extent image
             var slots = MessagingEmitterFacts.HoldsTags(place) ? b.Call(RuntimeRefs.AsyncMessaging.SlotsOf, null, b.Convert(tree.Places.GroupLeaves(place), new PrimitiveType(Primitive.Object), ConversionKind.Reference))
-                : SlotWindow.CarriedBySlot(place.Item) ? b.Call(RuntimeRefs.AsyncMessaging.SlotsOf, null, b.Convert(MessagingDoors.Read(tree, place), new PrimitiveType(Primitive.Object), ConversionKind.Box))   // an elementary tag: its 8 token positions, the tag beside them
+                : SlotWindow.CarriedBySlot(place.Item) ? b.Call(RuntimeRefs.AsyncMessaging.SlotsOf, null, b.Convert(tree.Places.Read(place), new PrimitiveType(Primitive.Object), ConversionKind.Box))   // an elementary tag: its 8 token positions, the tag beside them
                 : EmptySlots(b);
-            return (image, MessagingDoors.Extents(tree, place) ?? b.Constant(RuntimeRefs.Types.RecordExtents, null), slots);
+            return (image, RecordAreaImage.ExtentsExpr(tree, place, transfer: true) ?? b.Constant(RuntimeRefs.Types.RecordExtents, null), slots);
         }
         return (new OperandCharacters(num).AsTransferString(from, "SEND FROM"), b.Constant(RuntimeRefs.Types.RecordExtents, null), EmptySlots(b));
     }
@@ -167,12 +165,13 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             if (onException is null)
             {
-                body.AddRange(StatementDoor.Capture(w, b, () =>
+                body.AddRange(StatementNodes.Written(ctx, b, () =>
                 {
-                    string r = ec.EmitSelection(name.Name,
-                        EcEmitter.FatalTermination(name.Name, $"{m.Name}.Detail ?? ({name.Name} + \" was set to exist by a message control statement and not resumed (ISO 14.6.13.1.3 5)/7))\")"),
-                        fatalWhen: $"{m.Name}.RaisedFatal");
-                    if (gated) w.Node(b.Do(b.Store(b.LocalAt(handled), b.Call(RuntimeRefs.DispatchResult.RanAHandler, null, MessagingDoors.Number(b, r)))));
+                    EmitExpr Name() => b.Load(b.LocalAt(name));
+                    var r = ec.Select(Name, () => ec.FatalTermination(Name, () => b.Coalesce(Read(b, RuntimeRefs.MessageOutcome.get_Detail, m),
+                            b.Concat(Name(), b.Constant(Str, " was set to exist by a message control statement and not resumed (ISO 14.6.13.1.3 5)/7))")))),
+                        () => Read(b, RuntimeRefs.MessageOutcome.get_RaisedFatal, m));
+                    if (gated) w.Node(b.Do(b.Store(b.LocalAt(handled), b.Call(RuntimeRefs.DispatchResult.RanAHandler, null, b.Load(b.LocalAt(r))))));
                 }));
             }
             // else: the statement's ON EXCEPTION phrase takes the condition (§2023:14.6.13.1.3 1); §2023:14.6.13.1.4 1))

@@ -59,7 +59,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         // §2023:14.9.4.4 GR12 + GR3a: RETURNING identifier-3 is an ordinary reference, not an argument, so when it is (part of) a formal parameter whose argument was omitted
         // the reference raises EC-PROGRAM-ARG-OMITTED right here, in this CALL's own checking scope.
         if (c.Returning is { } returned && PlaceFacts.RootGuard(returned) is { } omittedGuard)
-            InterProgramDoors.Line(w)(PlaceRenderer.OmittedReferenceRaise(omittedGuard));
+            w.Node(Tree.Places.OmittedReferenceRaise(omittedGuard));
         // ⛔ The same identification for an object-property receiver — its object, and the GET of a BY REFERENCE argument — here; its SET runs at the return (Settle below),
         // before either EXCEPTION phrase reads it.
         var receivers = BoundCallProgram.Receivers(c.Args, c.Returning).ToList();
@@ -161,7 +161,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         var tree = Tree;
         var b = tree.Builder;
         bool describe = DescribesOperands(c, argMismatchChecking);
-        EmitExpr? target = c.IsPointerTarget && c.DynamicName is BoundFieldOperand pf ? InterProgramDoors.Read(tree, pf.Place) : null;
+        EmitExpr? target = c.IsPointerTarget && c.DynamicName is BoundFieldOperand pf ? tree.Places.Read(pf.Place) : null;
         EmitExpr? name = target is null ? Name(c.LiteralName, c.DynamicName) : null;
         var callerPath = b.Constant(Text, ctx.Element.SelfPath);
         var args = ArgsArray(c, describe);
@@ -706,4 +706,25 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// answer for the CALL callee's resident carrier and the INVOKE argument / copy-out windows.</summary>
     internal static int ElementaryFormalWindow(DataItem formal) =>
         Math.Max(1, formal.StoreAsImage ? formal.ImageWidth : formal.Pic!.Length);
+
+    /// <summary>GOBACK (ISO §2023:14.9.18): the statements before the RETURNING move into the header RETURNING item (GR2, the activation result), the move, then the RAISING
+    /// staging, the main program's status and the return to THIS program's activation entry (<see cref="TerminationNodes.Goback"/>).</summary>
+    public bool EmitGoback(BoundGoback g)
+    {
+        var w = ctx.Writer;
+        var (before, after) = TerminationNodes.Goback(ctx, dispatch, ec, num, g);
+        foreach (var node in before) w.Node(node);
+        if (g.ReturningMove is { } returning) move.Emit(returning);
+        foreach (var node in after) w.Node(node);
+        return true;
+    }
+
+    /// <summary>EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2; <see cref="TerminationNodes.ExitProgram"/>).</summary>
+    public void EmitExitProgram(BoundExitProgram ep)
+    {
+        foreach (var node in TerminationNodes.ExitProgram(ctx, dispatch, ec, debug, ep)) ctx.Writer.Node(node);
+    }
+
+    /// <summary>A method GOBACK's RAISING phrase staged for the activator (§2023:14.9.18.4 GR1b; <see cref="TerminationNodes.RaisingStage"/>).</summary>
+    public EmitStmt RaisingStage(BoundRaising r) => TerminationNodes.RaisingStage(ctx, ec, r);
 }

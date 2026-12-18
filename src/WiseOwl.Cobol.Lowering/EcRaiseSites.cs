@@ -201,7 +201,7 @@ internal sealed partial class EcEmitter
         using var family = b.Family(EmitFamily.ExceptionStatements);
         var w = ctx.Writer;
         int id = ctx.Names.NextEc();
-        w.Node(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, ObjectOperand(ro.Source))), "§2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel"));
+        w.Node(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, b.Convert(ctx.Tree!.Places.Read(ro.Source), RuntimeRefs.Types.CobolObject, ConversionKind.Reference))), "§2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel"));
         var r = b.NewLocal($"__r{id}", IntT);
         w.Node(b.LocalDecl(r, ObjectDispatch(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null))));
         w.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
@@ -454,7 +454,7 @@ internal sealed partial class EcEmitter
         foreach (var f in flags) ctx.Writer.Node(b.Do(b.Call(GateSetter(f), null, b.Constant(BoolT, true))));
         bool standing = ecState.FlagsStanding;
         ecState.FlagsStanding = true;
-        return OpenScope(saved, standing);
+        return new CheckingScope(this, ctx.Writer.OpenStatements(), saved, standing);
     }
 
     /// <summary>The setter of the ambient flag <paramref name="flag"/> (<c>ExceptionState.&lt;Flag&gt;</c>).</summary>
@@ -475,12 +475,12 @@ internal sealed partial class EcEmitter
         var saved = b.NewLocal($"__ck{ctx.Names.NextEc()}", RuntimeRefs.Types.CheckingFlags);
         ctx.Writer.Node(Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null)), "other source statements: checking baseline (§2023:7.3.25.4 GR5/GR6)"));
         ecState.FlagsStanding = false;
-        return OpenScope(saved, savedStanding: true);
+        return new CheckingScope(this, ctx.Writer.OpenStatements(), saved, savedStanding: true);
     }
 
     /// <summary>The scope <see cref="OpenGateScope"/> / <see cref="EnterCheckingBaseline"/> hand out; <c>default</c> is the no-op scope. Disposing it closes the statements written since it
     /// opened as a <c>try</c> whose <c>finally</c> is the ONE restore.</summary>
-    internal readonly struct CheckingScope(EcEmitter owner, CodeWriter.StatementRun? run, Local saved, bool savedStanding) : IDisposable
+    internal readonly struct CheckingScope(EcEmitter owner, CodeWriter.StatementRun run, Local saved, bool savedStanding) : IDisposable
     {
         public void Dispose()
         {
@@ -489,13 +489,12 @@ internal sealed partial class EcEmitter
         }
     }
 
-    private void CloseScope(CodeWriter.StatementRun? run, Local saved, bool savedStanding)
+    private void CloseScope(CodeWriter.StatementRun run, Local saved, bool savedStanding)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         var restore = b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(saved)))));
-        if (run is null) CloseTextScope(restore);
-        else ctx.Writer.Node(b.Try(b.Block(run.CloseAsNodes(b)), [], restore));
+        ctx.Writer.Node(b.Try(b.Block(run.CloseAsNodes(b)), [], restore));
         ecState.FlagsStanding = savedStanding;
     }
 

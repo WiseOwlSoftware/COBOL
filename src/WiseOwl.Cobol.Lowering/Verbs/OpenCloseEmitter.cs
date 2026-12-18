@@ -253,7 +253,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
                 using var family = b.Family(EmitFamily.FileInputOutput);
                 // Nonfatal (Table 13) — -1/-2/-3 continue to the next implicit CLOSE (GR10).
                 w.Node(b.If(b.Load(b.LocalAt(active)), b.Block(StatementDoor.Capture(w, b, () =>
-                    ec.EmitConditionRaise("EC-REPORT-NOT-TERMINATED", "§2023:14.9.6.4 GR5 — after the CLOSE completed")))));
+                    ec.RaiseCondition("EC-REPORT-NOT-TERMINATED", "§2023:14.9.6.4 GR5 — after the CLOSE completed")))));
             }
         }
     }
