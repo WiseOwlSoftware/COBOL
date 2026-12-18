@@ -2789,7 +2789,8 @@ lowercase with Annex C. Three pieces, each in one place:
   A LITERAL that names a word (an AS literal, a CALL / CANCEL / `ADDRESS OF` target, an INVOKE method name)
   is source text too, so it is written in the same spelling when it is formed (`ExternalizedNames.FormInEdition`,
   `OoBinder.OoMethodNameOf`); a name held in a data item is formed by the same function, which the
-  emitted C# calls with the compiled program's edition (`RuntimeApi.ExternalizedNameInEdition`),
+  emitted program calls with the compiled program's edition (`ExternalizedNames.FormInEdition`, a `RuntimeRefs` member the CALL and
+  `ADDRESS OF PROGRAM` lowerings name),
   because the run time compares every name by the 2023 table and carries no edition of its own. A C# identifier derived from a word keeps its extended letters, escaping only those C# cannot hold
   (`DataItem.IdentifierCharacters`); one whose word IS the identity (a class, interface, method, property, program
   or formal) is `DataItem.WordIdentifier`, the `Sanitize` of the word's `UpperFold`, so two spellings of one word are
@@ -3276,7 +3277,7 @@ unchanged.
 > node from the parse to the code generator (DESIGN-binder-bound-tree.md §3.9). The binder reads each position's PARSE NODE
 > (`PositionBinder.BindPosition`); a position it cannot read term by term binds that same node through the
 > expression binder into the §2023:15.4 temporary (`StatementBinder.BindPositionTemporary`); every offset and ordinal of the
-> place model is a `PositionOffset`; and only `CodeGen.PositionRenderer` turns a position into C#.
+> place model is a `PositionOffset`; and only `PlaceTree.PositionOf` turns a position into emit-tree nodes.
 
 ### 9.1 Goal
 A subscript list, a ref-mod and a FUNCTION argument list parse as real grammar nodes (`arithmeticExpression`, the existing

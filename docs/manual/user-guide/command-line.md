@@ -56,7 +56,7 @@ runtime library and produces the same output for a program it compiles.
 
 | `--backend` | How the assembly is made |
 |---|---|
-| `auto` (default) | the compiler picks per program: while no construct family is lowered to IL it is exactly `csharp`; later it writes IL for a program every construct of which the IL printer owns, else C#. Which IL writer `auto` uses is decided by measurement; today it is Cecil. The `--timings` line and the listing header name the choice and, when it declined IL, why (a decline is never an error) |
+| `auto` (default) | the compiler picks per program: while no construct family is lowered to IL it is exactly `csharp`; later it writes IL for a program every construct of which the IL emitter owns, else C#. Which IL writer `auto` uses is decided by measurement; today it is Cecil. The `--timings` line and the listing header name the choice and, when it declined IL, why (a decline is never an error) |
 | `csharp` | the compiler writes C# (`hello.g.cs`) and Roslyn compiles it; it compiles every program |
 | `srm` | the compiler writes the intermediate language directly with System.Reflection.Metadata; no C# and no `.g.cs` |
 | `cecil` | the same with Mono.Cecil |
