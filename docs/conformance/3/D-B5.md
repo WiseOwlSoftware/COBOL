@@ -41,6 +41,6 @@
   as zero. (`MOVE "A1Z" TO G` leaves `A1Z` in a boolean member of the group G.) VALUE cannot reach it (§2023:13.18.63.3 SR10: the literals of a boolean item's VALUE clause are boolean
   literals), UNSTRING refuses a boolean receiver (§2023:14.9.48.3 SR4) and a .NET host's string landing into a boolean formal is
   REFUSED when it holds a character other than `0` or `1` (`HostLanding.RequireClass`). Written once, in
-  `CobolBool.FromCharacters` and its fitting store `CobolBool.Store` (`RuntimeApi.StrStoreBoolean` is the only emitter of
-  that store); witnessed by `conformance:wiseowl/cases/14.9.25-MOVE/pb3666_boolean_receiver_converts_characters` and
+  `CobolBool.FromCharacters` and its fitting store `CobolBool.Store` (`RuntimeRefs.CobolBool.Store`, the one runtime member
+  every boolean store calls); witnessed by `conformance:wiseowl/cases/14.9.25-MOVE/pb3666_boolean_receiver_converts_characters` and
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3666_dynamic_table_group_move`, and `unit:CobolBoolTests.Store_ConvertsEachCharacterThenFits`.

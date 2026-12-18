@@ -211,15 +211,15 @@ public sealed record BackendArtifact(
 `IBoundStatementVisitor<T>` / `IBoundExprVisitor<T>` / `IBoundConditionVisitor<T>` / operand + bool visitors are
 source-generated from `[BoundNode]`. Those interfaces + the generated `Accept<T>` + the sealed hierarchy are the
 **shared model walk**. The lowering (`WiseOwl.Cobol.Lowering`) implements them once, for every back end, and builds the emit
-tree (DESIGN-emit-tree.md); each back end prints that tree and reads no bound statement:
+tree (DESIGN-emit-tree.md); the C# printer prints the tree as source; the IL emitter translates it to an IL module, which the Cecil or SRM writer writes as an assembly; neither reads a bound statement:
 
-| Concern | The lowering (every back end) | C# back end | CIL back ends (one printer shared by the two writers; the writers read only the finished `IlModule`) |
+| Concern | The lowering (every back end) | C# back end | CIL back ends (one emitter shared by the two writers; the writers read only the finished `IlModule`) |
 |---|---|---|---|
-| statement dispatch | `StatementEmitter : IBoundStatementVisitor<bool>` → statement nodes | `CSharpPrinter` | `IlBodyPrinter` (`Backend.Cil/Printing/`) |
+| statement dispatch | `StatementEmitter : IBoundStatementVisitor<bool>` → statement nodes | `CSharpPrinter` | `IlBodyEmitter` (`Backend.Cil/Emission/`) |
 | numeric expr | `ExpressionRenderer` → expression nodes | printed as C# | emitted onto an `IlBodyBuilder` (IL stack) |
 | condition | `ConditionRenderer` → condition nodes | printed as C# | a branch by kind to a label |
 | lvalue | `PlaceRenderer` → place nodes | C# read/write | `ldfld`/`stfld`/`ldelema`… |
-| control flow | structured nodes (`if`/`while`/`switch`) | preserved | structure→branch lowering in the IL printer, shared by the two CIL writers and by no other back end (SSOT §1.1) |
+| control flow | structured nodes (`if`/`while`/`switch`) | preserved | structure→branch lowering in the IL emitter, shared by the two CIL writers and by no other back end (SSOT §1.1) |
 
 The **exhaustiveness guarantee is inherited for free**: a new `BoundStatement` leaf is a compile error in
 `StatementEmitter`, the one visitor every back end's code comes from.
@@ -243,7 +243,7 @@ serves it, and nothing in a compile reads a reflection object or looks a member 
   the one manifest `Lowering/Tree/base-library.members.txt` (one canonical signature a line, exactly as `CatalogSignature`
   writes it, a value type's declaring type marked `~`; `type ` names a type), which it resolves against the compilation's
   reference assemblies, so a line naming a member no reference defines, or naming one in another spelling, is a build error.
-  The Lowering reads the same file into `RuntimeRefs`, so the tree and the IL printers name one list.
+  The Lowering reads the same file into `RuntimeRefs`, so the tree and the IL emitter name one list.
   Each entry is `MemberEntry(Signature, Parameters)` or `TypeEntry(Signature)`: the **canonical signature text** and the
   parameters' names and defaults. `RuntimeMembers.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding`,
   `RuntimeMembers.Types.Int128` and `RuntimeMembers.AllMembers` are generated names; a runtime member that is renamed or
@@ -269,7 +269,7 @@ serves it, and nothing in a compile reads a reflection object or looks a member 
   every catalogue entry is a definition in the reference assemblies and the runtime.
 
 The C# printer keeps emitting text (`RuntimeApi` names members with `nameof`), and the emit tree of PB6838 will call
-`RuntimeMembers` entries from the lowering for both printers (plan r2 section 4.2, P1a).
+`RuntimeMembers` entries from the lowering for the C# printer and the IL emitter (plan r2 section 4.2, P1a).
 
 ### 2.4 The one CLR name allocator — `CsNames.Allocate`
 
@@ -346,8 +346,8 @@ building emit-tree nodes through `EmitBuilder`, and, for a family not yet conver
 framework refs), and hands packaging to `AssemblyPackager` (kb/Work PB6838, PB6839; `DESIGN-emit-tree.md`). It is the
 **only** owner of Roslyn.
 
-**The CIL back ends: two writers under one printer.** Both are direct CIL writers that emit no C# and need no Roslyn.
-They print the same `EmitModule` the C# printer prints (`Backend.Cil/Printing/IlPrinter.cs`, kb/Work PB6939), lowering its
+**The CIL back ends: two writers under one emitter.** Both are direct CIL writers that emit no C# and need no Roslyn.
+The IL emitter (`Backend.Cil/Emission/IlEmitter.cs`, kb/Work PB6939) translates the same `EmitModule` the C# printer prints as source to an IL module, which the Cecil or SRM writer writes as an assembly, lowering its
 structured control to branches privately; admission is the tree's (§3.6), and a CIL back end reads no bound statement.
 No library's types cross the writer seam (§3.5). The
 branch-level lowering is shared by the two CIL writers and by no other back end, so DESIGN.md §1.1's "no shared
@@ -364,7 +364,7 @@ branch-level IR" holds: the C# printer preserves structure and has no lowered fo
   argument, so its writer hands Cecil the finished blob (`new CustomAttribute(ctor, blob)`) and installs
   `NoLoadAssemblyResolver`, which never loads from disk: references are built by hand from the seam's data.
 - **`CilBackend : TreePrinterBackend`** is the common half of both: it admits the tree (`Admission.Decide` under
-  the explicit policy), prints it (`IlPrinter.Print`), and writes the PE (and the portable PDB when `BackendOptions.EmitPdb`) through the file protocol of every back end
+  the explicit policy), translates it to an IL module (`IlEmitter.Emit`), and writes the PE (and the portable PDB when `BackendOptions.EmitPdb`) through the file protocol of every back end
   (`OutputFileProtocol.Replace`, the PDB after the assembly), then `AssemblyPackager.Package`. A back end is
   `CilBackend` plus an `IIlWriter`.
 - **The repository attributes are the compiler's, not a back end's.** `RepositoryAttributes`
@@ -457,16 +457,16 @@ admission of the tree and the cache key's fingerprint (`EmitFamilyStatuses.Finge
 ends read it and keep no table of their own (kb/Work PB6855 moved it here from `Backend.Cil/Families/CilFamilies.cs`).
 
 **`auto`, the default back end (kb/Work PB6838 plan section 3, kb/Work PB6855).** `AutoBackend` (`WiseOwl.Cobol.Lowering`)
-composes the C# printer and an IL printer over the one emit tree:
+composes the C# printer and the IL emitter over the one emit tree:
 
-- With no family `Lowered` it is the C# back end exactly: no tree is walked for admission and no IL printer is
+- With no family `Lowered` it is the C# back end exactly: no tree is walked for admission and no IL emitter is
   constructed, so a default compile loads no `Backend.Cil*` assembly and no Mono.Cecil. `BackendArtifact.Chosen` names `csharp` and `ChosenReason` says no family is lowered yet.
 - Otherwise it lowers once, asks `Admission.Decide` of the tree (a walk of the emit tree by the generated shape sink: every
   node is judged by its `Origin`, and a node of a family that is not `Lowered`, a node of no origin or a node naming a
-  class another assembly declares each decline with a reason), and prints that SAME module with one printer. A decline is
+  class another assembly declares each decline with a reason), and translates that SAME module with the one IL emitter. A decline is
   a reason, not a diagnostic: the program compiles by C#. An explicit `--backend srm|cecil` takes every family, and its own
   refusal (`CIL0001`) names only a node of no origin or a class another assembly declares.
-- Which IL writer `auto` uses is a measurement of the IL printer (plan amendment 12, PB6838 P3). The current default is
+- Which IL writer `auto` uses is a measurement of the IL emitter (plan amendment 12, PB6838 P3). The current default is
   Cecil, `Backends.Create(BackendId.Auto)`.
 - `CodeGenBackend.Composition` and `.ClosureAssemblies` feed the compiled-program cache key (`CompiledProgramCache`
   format 8): auto's composition names its writer, the status it admits (`lowered`) and the fingerprint of the family statuses, so
@@ -476,7 +476,7 @@ composes the C# printer and an IL printer over the one emit tree:
   is no back end is an error naming its source, never a default. `--emit-csharp` is accepted under `auto` and `csharp`,
   where the `.g.cs` is always printed, and refused under `srm` and `cecil`.
 - The phases are `Lower` (the one lowering), then `PrintCSharp` (the C# printer) or, under a CIL back end, `PrintIl`
-  (admission and the IL printer) and `WriteIl` (the writer). An IL printer's internal failure on a tree it admitted is
+  (admission and the IL emitter) and `WriteIl` (the writer). The IL emitter's internal failure on a tree it admitted is
   `CIL0003` (`IlModelException`), a defect of the compiler, never a refusal.
 - `IlBodyBuilder` types the evaluation stack as it walks a body's control flow (`IlStackTypes`): an
   operand, store, argument, return or join of a verification type its rule does not accept (ECMA-335 III.1.5,
@@ -488,7 +488,7 @@ composes the C# printer and an IL printer over the one emit tree:
 **Refusal.** A program that uses what the lowering does not compile is refused, never compiled another way:
 
 - Admission is the tree's (`Admission.Decide`, §3.6): every node is judged by the family that stamped it. Under an explicit
-  back end a node of no family declines, and so does a node naming a class another assembly declares, which the IL printer
+  back end a node of no family declines, and so does a node naming a class another assembly declares, which the IL emitter
   does not reference yet (the external repository's). There is no separate predicate that could drift from the printer:
   what the lowering built is what the printer prints.
 - Every decline is reported, once per family and site, with the source position of the statement that holds it.
@@ -497,7 +497,7 @@ composes the C# printer and an IL printer over the one emit tree:
 - The diagnostic code is `CIL0001` (`CilBackend.RefusalCode`), the CIL back ends' own identifier as Roslyn's `CS` codes are
   the C# back end's: it says nothing against the source. The message names the back end, the family and the back end
   that compiles the program: "the srm back end does not compile this program yet: *the external repository names the
-  class X, which another assembly declares and the IL printer does not reference yet*; compile it with --backend csharp".
+  class X, which another assembly declares and the IL emitter does not reference yet*; compile it with --backend csharp".
 - `CompilerDriver` maps a refused artifact to `Outcome.BackendRefused`, distinct from `Outcome.BackendError` (a back end
   failed on a program it should compile: the compiler is wrong, exit 70). The command line returns exit status **69**
   (POSIX sysexits `EX_UNAVAILABLE`) for `BackendRefused`: the program is legal and another back end compiles it. The

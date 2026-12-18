@@ -21,7 +21,7 @@ order: 19
 > violation), and a LITERAL violation against a fixed-size item is refused at compile time before it can run (A.1 item 69).
 > Slices the COMPILER chooses — a REDEFINES view, an occurs-depending group's current extent, an INVOKE/CALL
 > boundary prefix, the current record of a READ … INTO — are not reference modifications the program wrote, go through
-> `CobolString.Window` / `WindowInto` (`RuntimeApi.StrWindow` / `StrWindowInto`), and keep their lenient
+> `CobolString.Window` / `WindowInto` (built by `PlaceTree`), and keep their lenient
 > space-extending semantics. Pinned by
 > `RefModUncheckedTerminationTests`, `negative:pb1707-refmod-literal-out-of-range`, and the checked arm by
 > `2023/l1_fatal_ec_runtime_detection`.

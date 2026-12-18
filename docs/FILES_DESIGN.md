@@ -127,14 +127,14 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   (§2023:8.5.1.10.4); a pointer record is not reached.
 - **WRITE / REWRITE / RELEASE** send `RecordAreaImage.SendImage`, which is `RecordAreaImage.Of` — whose
   out-of-line arms are the contiguous `CurrentImage()` of a variable-length group
-  (`PlaceRenderer.VarGroupCurrentImage`), a dynamic-length record's content, and the zero-length image of a pointer
+  (`PlaceTree.CurrentImage`), a dynamic-length record's content, and the zero-length image of a pointer
   record — except that a record holding a member that names a DYNAMIC LENGTH STRUCTURE is sent in its MEDIUM form
   (below).
 - **THE EXTENT TABLE** (CONFORMANCE.md §3 D-FRA (v)). With two or more variable-length components
   the contiguous image cannot be inverted, so a variable-length group record is sent beside
   `RecordAreaImage.Extents` — the generated `CurrentExtents()` (`CobolContiguousLayout.ExtentsOf` over
   `AsVarImage()`), or `StorageCell.ContiguousExtentsAt` for a cell-backed group, arm for arm the twin of the image
-  (`PlaceRenderer.VarGroupCurrentExtents`). It is a `RecordExtents` (each component's fixed-run offset and current
+  (`PlaceTree.CurrentExtents`). It is a `RecordExtents` (each component's fixed-run offset and current
   length) passed as the named `areaExtents` argument of `CobolFile.WriteShared` / `RewriteShared` /
   `ReadKeyedShared` / `StartIndexed` / `DeleteShared` and of `CobolSort.Release` / `ReleaseStatement`. It is framing,
   never record data (§2023:12.4.5.11.4 GR1): `RecordFraming` writes it after a frame's length word, flagged by bit 31 of
@@ -209,7 +209,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   (`ForceStringCanonical`): a dynamic-length record's content and a variable-length group's dynamic members ride
   the cell's DYNAMIC SLOTS (`Place.DynSlotWindow` / `VarGroupWindow`, DATA_MODEL_DESIGN D-SLOT), a
   pointer record its managed slot. The READ / WRITE halves above are unchanged: they already go through
-  `PlaceRenderer`, whose cell arms compose and decompose the same contiguous image. It is not staged loud
+  `PlaceTree`, whose cell arms compose and decompose the same contiguous image. It is not staged loud
   (COBOL0899): the character half alone would split GR4 b)'s one area in two.
 
 **Rejected alternatives.** Stage the shapes loud (rejects legal source); make the record area a
@@ -746,7 +746,7 @@ beside it in the SAME grammar production, would be read by NOBODY. `VersionConfo
 A phrase's own boolean is a phrase's own opportunity to be forgotten — the two-arm dispatch one layer up.
 
 **The shape.** ONE enum, three members, four hops: `BoundOpenTapePhrase` on `BoundOpenFile.Tape` →
-`RuntimeApi.OpenTapePhraseExpr` (the ONE seam between the backend-neutral bound tree and the runtime enum) →
+`FileOperands.Tape` (the ONE seam between the backend-neutral bound tree and the runtime enum) →
 `OpenTapePhrase` on `CobolFile.OpenTape` / `CobolFile.OpenShared` → `FileRegistry.OpenCore`'s ONE effect
 switch, one arm per phrase (`NoRewindPhraseEffect`, `ReversedPhraseEffect`). The syntax rules are DATA:
 `OpenTapePhraseRule` carries a NAMED row per phrase — its organization predicate and its admitted open modes,
@@ -1497,7 +1497,7 @@ and this processor has it.
 and the runtime key is a `KeySegment[]` (offset, length, and the record type's layout when a variable-length
 member precedes the window, D-KWV). `IndexedConnector.KeyOf` concatenates the windows through the ONE slice a
 one-window key takes, so the SOURCE form is not a special case of anything: registration
-(`KeyedIoEmitter.KeySegments`, `RuntimeApi.KeySegments`), uniqueness, ordering, START's partial key (§2023:14.9.41.4
+(`KeyedIoEmitter.KeySegments`, one `RuntimeRefs.KeySegment` construction per window), uniqueness, ordering, START's partial key (§2023:14.9.41.4
 GR17 a)/b): the first n characters of the concatenation) and D10's store header (format version 5 records each
 key as its segment count and windows; §2023:12.4.5.12.4 GR3 makes every window's location a fixed attribute) all read
 the same list.
@@ -1571,12 +1571,11 @@ connector had locked with `'00'`, where §2023:14.9.30.4 GR9/GR10 b) require the
 `'51'`. Adding `RETRY 0 TIMES` — a behavioural no-op by §2023:14.7.9.3 GR4a — changed the answer, because the
 predicate could see the RETRY phrase and could not see the OPEN.
 
-**The shape.** There is no compile-time governance predicate and there is no ungoverned renderer. `RuntimeApi`
-exposes exactly one renderer per record verb — `FileReadShared`/`FileReadSharedOk`, `FileWriteShared`,
-`FileRewriteShared`, `FileDeleteShared`, and `FileReadKeyedShared` for the Format-2 random read (
-collapsed its two halves — an ungoverned `FileReadKeyed` plus a post-read `FileReadLockGovern` patch — into that
-ONE governed entry, because §2023:14.9.30.4 GR10 a)/d) require the file position indicator and the key of reference to
-be UNCHANGED on a conflict, which a post-read adjustment cannot deliver) — and every emitter renders it
+**The shape.** There is no compile-time governance predicate and there is no ungoverned entry. The runtime
+exposes exactly one governed entry per record verb, which the lowering names through `RuntimeRefs.CobolFile` —
+`ReadShared`, `WriteShared`, `RewriteShared`, `DeleteShared`, and `ReadKeyedShared` for the Format-2 random read
+(ONE governed entry, because §2023:14.9.30.4 GR10 a)/d) require the file position indicator and the key of reference to
+be UNCHANGED on a conflict, which a post-read adjustment cannot deliver) — and every emitter calls it
 unconditionally. Governance is then decided ONE layer down, in
 `FileRegistry`, where the OPEN's own phrase has already been recorded. The cost of the change is one
 dictionary probe per record verb on the non-sharing path, replacing a compile-time branch that produced the same
@@ -1743,18 +1742,17 @@ prior to the execution of … any applicable exception processing statements"* a
 FILE STATUS item with it, so the USE procedure these same rules invoke on the next emitted line sees the status
 THIS open produced — the `'61'` among them.
 
-**Drift is compile-enforced, not test-enforced.** `RuntimeApi.FileOpenInput` and `FileOpenOutput` — renderers
-whose whole defect was the parameter they did not take — are **deleted**, and a ⛔ block stands where they were.
-There is no phrase-less implicit-open renderer left for a fifth implicit open to reach by accident; a new one
-has exactly one landing place, and it has to say which sharing mode its rule names.
+**Drift is compile-enforced, not test-enforced.** `EmitImplicitOpen` takes the sharing mode as a parameter
+(`SharingMode?`), so there is no phrase-less implicit-open renderer for a fifth implicit open to reach by accident;
+a new one has exactly one landing place, and it has to say which sharing mode its rule names.
 
 **Rejected alternatives.** *Pass the override through the plain `Open` entry* — the plain entry's whole contract
 is that it carries no phrase; adding one there would re-merge the two arms §2023:14.9.27.4 GR23 separates. *Decide
 the USING condition in `FileRegistry`* — the condition reads the file control entry, which the emitter holds and
 the registry would have to re-derive from a second copy of the same fact. *Render `OpenShared` with
 `hasSharingOverride: false` on the otherwise arm* — it would register the connector as a record-locking
-participant that the standard never made one. *A drift TEST asserting the old renderers are unused* — a test
-that can go stale where a deletion cannot.
+participant that the standard never made one. *A drift TEST asserting no implicit open omits the sharing mode* — a test
+that can go stale where a required parameter cannot.
 
 **What is NOT observable, and where it is tested instead.** `SHARING WITH NO OTHER`'s exclusive half is
 unreachable from a single-threaded COBOL program: no statement of the program's runs between the implicit OPEN
