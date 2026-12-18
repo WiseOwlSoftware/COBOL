@@ -354,7 +354,15 @@ public sealed class IlBodyBuilder
         // 5. Sequence points and scopes.
         foreach (IlSequencePoint point in _points)
             if (point.Instruction >= n) throw new IlModelException("a sequence point after the last instruction");
-        var scopeOrder = Enumerable.Range(0, _scopes.Count).Where(i => HoldsNamedLocal(i)).ToArray();
+        // A scope is written when it holds an instruction and names a local, as Roslyn writes a block's scope only when the block declares one (kb/Work PB7250): a scope
+        // that names none is no row, and what it encloses is nested in its nearest written encloser. The root is written whenever any scope is, so every written scope
+        // has a written encloser. A scope that holds no instruction (a block that declares a local and prints no code) is written nowhere: its locals are live at no
+        // instruction, so no debugger stop can show them.
+        var kept = new bool[_scopes.Count];
+        for (int i = 1; i < _scopes.Count; i++)
+            kept[i] = _scopes[i].Start < _scopes[i].End && _scopes[i].Locals.Count > 0;
+        kept[0] = _scopes[0].Locals.Count > 0 || kept.Any(k => k);
+        var scopeOrder = Enumerable.Range(0, _scopes.Count).Where(i => kept[i]).ToArray();
         Array.Sort(scopeOrder, (x, y) =>
         {
             OpenScope sx = _scopes[x], sy = _scopes[y];
@@ -368,7 +376,6 @@ public sealed class IlBodyBuilder
         foreach (int index in scopeOrder)
         {
             OpenScope scope = _scopes[index];
-            if (scope.Start >= scope.End) throw new IlModelException($"a local scope [{scope.Start},{scope.End}) holds no instruction");
             int parent = scope.Parent;
             while (parent >= 0 && !newIndex.ContainsKey(parent)) parent = _scopes[parent].Parent;
             scopes.Add(new IlLocalScope(scope.Start, scope.End, parent < 0 ? -1 : newIndex[parent], [.. scope.Locals]));
@@ -376,23 +383,6 @@ public sealed class IlBodyBuilder
 
         // code and offsets are this call's own arrays, handed over without a copy
         return new IlBody(ImmutableCollectionsMarshal.AsImmutableArray(code), ImmutableCollectionsMarshal.AsImmutableArray(offsets), maxStack, [.. _locals], orderedRegions.MoveToImmutable(), [.. _points], scopes.MoveToImmutable());
-
-        // A scope is written when it or a scope inside it names a local: the PDB holds no empty scope, and the root is
-        // kept whenever any scope is, so every written scope has a written encloser.
-        bool HoldsNamedLocal(int index)
-        {
-            if (_scopes[index].Locals.Count > 0) return true;
-            for (int i = index + 1; i < _scopes.Count; i++)
-                if (_scopes[i].Locals.Count > 0 && Encloses(index, i)) return true;
-            return false;
-        }
-
-        bool Encloses(int outer, int inner)
-        {
-            for (int p = _scopes[inner].Parent; p >= 0; p = _scopes[p].Parent)
-                if (p == outer) return true;
-            return false;
-        }
     }
 
     private static IlOp LocalForm(IlOp op, int index) => (op, index) switch
