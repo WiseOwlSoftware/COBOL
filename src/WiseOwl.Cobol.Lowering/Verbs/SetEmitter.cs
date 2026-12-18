@@ -18,9 +18,6 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, PtrEmitter ptr, MoveEmitter move,
     ReceiverBracketEmitter brackets, DebugTriggerEmitter debug)
 {
-    /// <summary>The stems of the locals a several-receiver pointer SET evaluates its one sender into (<see cref="EmitContext.SendOnceName"/>), in the text and in <c>SetNodes</c>.</summary>
-    internal const string PointerStem = "setPtr", ProgramPointerStem = "setPp", FunctionPointerStem = "setFp";
-
     /// <summary>The DATA DIVISION emitter of THIS unit, built once on first use — the SET lane reaches it for
     /// exactly one thing: <see cref="DataEmitter.ValueOf"/>, the ONE §2023:13.18.63 VALUE recipe §2023:14.9.39.4 GR6
     /// places a level-88 literal by. Lazy and cached for the same reason the report lane's twin
@@ -78,9 +75,6 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// <summary><c>SET identifier TO LOCALE {LC_ALL | USER-DEFAULT}</c> (ISO §2023:14.9.39 Format 12; GR26/GR27): a saved-locale
     /// handle into the data-pointer.</summary>
     public ImmutableArray<EmitStmt> EmitSaveLocale(BoundSaveLocale s) => [SetNodes.SaveLocale(ctx, s)];
-
-    /// <summary>The name of the local one SET pointer UP/DOWN BY carries its amount in, from the unit's pointer-statement number.</summary>
-    internal static string PointerAmountName(int id) => $"__ptrBy{id}";
 
     /// <summary><c>SET program-pointer… TO {NULL | program-pointer}</c> (ISO §2023:14.9.39 Format 9; P10 Step 7):
     /// a straight carrier copy — the Format-4 data-pointer twin over <c>ProgramPointer</c>.</summary>

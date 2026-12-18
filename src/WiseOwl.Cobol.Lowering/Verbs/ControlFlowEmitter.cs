@@ -91,10 +91,10 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         var (region, id) = dispatch.F3Cur;
         EmitStmt jump = region switch
         {
-            F3Region.Imp1 => b.Goto(dispatch.LabelNamed($"__f3fin{id}")),
+            F3Region.Imp1 => b.Goto(dispatch.LabelNamed(NameStems.ExceptionPerformFinally.At(id))),
             F3Region.Handler => b.Throw(b.New(RuntimeRefs.ExitPerformSignal.New, Const(id))),
-            F3Region.Finally => b.Goto(dispatch.LabelNamed($"__f3end{id}")),
-            F3Region.Inline => b.Goto(dispatch.LabelNamed(n.Cycle ? $"__pcont{id}" : $"__pexit{id}")),
+            F3Region.Finally => b.Goto(dispatch.LabelNamed(NameStems.ExceptionPerformEnd.At(id))),
+            F3Region.Inline => b.Goto(dispatch.LabelNamed(n.Cycle ? NameStems.PerformContinue.At(id) : NameStems.PerformExit.At(id))),
             _ => throw new InvalidOperationException(
                 "EXIT PERFORM emitted outside any PERFORM region (ISO §2023:14.9.14.3 SR8 is enforced at bind time by "
                 + "ControlFlowBinder.BindExit — reaching this arm means the binder admitted a statement it must refuse)"),
@@ -126,8 +126,8 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     {
         var b = B;
         using var family = b.Family(EmitFamily.AlterAndGoToDepending);
-        int id = ctx.Names.NextDep();
-        var selector = b.NewLocal($"__dep{id}", Int);
+        int id = ctx.Names.Ordinal(NameSequence.Depending);
+        var selector = b.NewLocal(NameStems.DependingSelector.At(id), Int);
         var declare = b.LocalDecl(selector, NumericRenderer.HostInt32Node(num.AsNum(d.Selector, ReceiverContext.None)));
         var sections = ImmutableArray.CreateBuilder<SwitchSection>();
         for (int k = 0; k < d.Targets.Count; k++)
@@ -197,7 +197,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         Local? lastUsed = null;
         if (dispatch.SegmentEntry)
         {
-            lastUsed = b.NewLocal($"__segIter{ctx.Names.NextLoop()}", Bool);
+            lastUsed = b.NewLocal(ctx.Names.Next(NameStems.SegmentIteration), Bool);
             output.Add(b.Commented(b.LocalDecl(lastUsed, b.Constant(Bool, false)), "false until the range has been entered once (§1985:XVI.1.4.3)"));
         }
         if (ctx.Element.DebugActive)
@@ -227,8 +227,8 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         var b = B;
         ImmutableArray<EmitStmt> Range() => statements.EmitProcedureRange(p.Range, lastUsed: lastUsed);
         if (!(p.EntersDeclarative && ctx.Element.UnitHasResume)) return Range();
-        int id = ctx.Names.NextEc();
-        var signal = b.NewLocal($"__rp{id}", RuntimeRefs.Types.ResumeSignal);
+        int id = ctx.Names.Ordinal(NameSequence.Exception);
+        var signal = b.NewLocal(NameStems.ResumePerform.At(id), RuntimeRefs.Types.ResumeSignal);
         var body = b.Block(Range());
         var target = b.Call(RuntimeRefs.ResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal)));
         var landing = b.Commented(dispatch.ResumeTransferNode(target, debug.LandBeforeTransfer()),
@@ -253,11 +253,11 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         {
             if (!inline) return Loop(control, body, inline: false);
             var b = B;
-            int pid = ctx.Names.NextLoop();
+            int pid = ctx.Names.Ordinal(NameSequence.Loop);
             var saved = dispatch.SetF3Region(F3Region.Inline, pid);
-            var loop = Loop(control, () => [.. body(), b.Label(dispatch.LabelNamed($"__pcont{pid}"))], inline: true);
+            var loop = Loop(control, () => [.. body(), b.Label(dispatch.LabelNamed(NameStems.PerformContinue.At(pid)))], inline: true);
             dispatch.RestoreF3Region(saved);
-            return [.. loop, b.Label(dispatch.LabelNamed($"__pexit{pid}"))];
+            return [.. loop, b.Label(dispatch.LabelNamed(NameStems.PerformExit.At(pid)))];
         }
         finally { (_loop, _varying) = (savedLoop, savedVarying); }
     }
@@ -273,7 +273,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         var b = B;
         if (!DebugTriggerEmitter.HasLoopPhase(_loop, DebugWhen.LoopTest, level))
             return [b.While(b.Unary(UnaryOp.Not, Condition(until)), b.Block(inner()))];
-        var exit = b.NewLabel($"__pend{ctx.Names.NextLoop()}");
+        var exit = b.NewLabel(ctx.Names.Next(NameStems.PerformEnd));
         var test = TestExit(until, level, exit);
         return [b.Loop(b.Block([.. test, .. inner()])), b.Label(exit)];
     }
@@ -284,7 +284,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         var b = B;
         if (!DebugTriggerEmitter.HasLoopPhase(_loop, DebugWhen.LoopTest, level))
             return [b.If(Condition(until), b.Block(b.Goto(exit)))];
-        var held = b.NewLocal($"__dbgt{ctx.Names.NextLoop()}", Bool);
+        var held = b.NewLocal(ctx.Names.Next(NameStems.DebugTriggerHeld), Bool);
         var declare = b.LocalDecl(held, Condition(until));
         var phase = debug.EmitLoopPhase(_loop, DebugWhen.LoopTest, level);
         return [declare, .. phase, b.If(b.Load(b.LocalAt(held)), b.Block(b.Goto(exit)))];
@@ -307,10 +307,10 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             {
                 // The TIMES count is determined ONCE at the start of the PERFORM (ISO §2023:14.9.28.4 GR7) — the body modifying the count item must not change the iteration count
                 // (NC102A PFM-TEST-F2-6); a zero or negative count runs the body zero times.
-                int id = ctx.Names.NextLoop();
+                int id = ctx.Names.Ordinal(NameSequence.Loop);
                 if (t.Count is BoundOperandError error) return [CountError(error)];
-                var count = b.NewLocal($"__n{id}", Long);
-                var counter = b.NewLocal($"__i{id}", Long);
+                var count = b.NewLocal(NameStems.TimesCount.At(id), Long);
+                var counter = b.NewLocal(NameStems.TimesCounter.At(id), Long);
                 var declare = b.LocalDecl(count, Count(t.Count));
                 var loop = b.For([b.LocalDecl(counter, b.Constant(Long, 0L))], b.Binary(BinaryOp.Less, b.Load(b.LocalAt(counter)), b.Load(b.LocalAt(count))),
                     b.Store(b.LocalAt(counter), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(counter)), b.Constant(Long, 1L))), b.Block(body()));
@@ -319,7 +319,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             case PerformUntil u when u.TestAfter && DebugTriggerEmitter.HasLoopPhase(_loop, DebugWhen.LoopTest, 0):
             {
                 // X3.23-1985 USE FOR DEBUGGING general rule 5 c / 6 b: the condition is evaluated, the section runs, then the loop decides.
-                var exit = b.NewLabel($"__pend{ctx.Names.NextLoop()}");
+                var exit = b.NewLabel(ctx.Names.Next(NameStems.PerformEnd));
                 var first = body();
                 return [b.Loop(b.Block([.. first, .. TestExit(u.Until, 0, exit)])), b.Label(exit)];
             }
@@ -388,7 +388,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             output.AddRange(After(0));
             ImmutableArray<EmitStmt> After(int k)
             {
-                var exit = b.NewLabel($"__pend{ctx.Names.NextLoop()}");
+                var exit = b.NewLabel(ctx.Names.Next(NameStems.PerformEnd));
                 ImmutableArray<EmitStmt> inner;
                 if (k == levels.Count - 1) inner = body();
                 else

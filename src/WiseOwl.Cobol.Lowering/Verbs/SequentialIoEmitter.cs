@@ -210,11 +210,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         var call = IoCheckCall(b, key, atEnd, invalidKey);
         if (ecState.Active)
         {
-            var result = b.NewLocal($"__ior{ctx.Names.NextEc()}", Int);
+            var result = b.NewLocal(ctx.Names.Next(NameStems.IoResult), Int);
             check = new PlainIoCheck(result, null);
             return [b.LocalDecl(result, call), .. EmitItem8Rollback(b, item8), ResumeLanding(b, result)];
         }
-        if (ran is null && needRan) ran = b.NewLocal($"__ran{ctx.Names.NextEc()}", Flag);
+        if (ran is null && needRan) ran = b.NewLocal(ctx.Names.Next(NameStems.IoRan), Flag);
         EmitStmt selection = ran is not null ? b.Commented(b.LocalDecl(ran, call), "an applicable USE procedure ran and completed normally") : b.Do(call);
         check = new PlainIoCheck(null, ran);
         return [selection, .. EmitItem8Rollback(b, item8)];
@@ -255,7 +255,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         var (stmt, loc) = locMask != 0
             ? (b.Constant(Str, ecState.Info!.StatementName), b.Constant(Str, ecState.Info!.Location))
             : (b.Constant(Str, null), b.Constant(Str, null));
-        result = b.NewLocal($"__ior{ctx.Names.NextEc()}", Int);
+        result = b.NewLocal(ctx.Names.Next(NameStems.IoResult), Int);
         // the class's __IoCheckEc, or an object's method's own local function (EcEmitter.EmitIoCheckEc)
         body.Add(b.LocalDecl(result, dispatch.UseMachineryCall(b, ctx.RequiredTree("SequentialIoEmitter: an input-output statement").Self, "__IoCheckEc",
             [Str, Flag, Flag, Flag, Int, Int, Str, Str, Flag], Int,
@@ -294,7 +294,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// enabled at the statement.</summary>
     private ImmutableArray<EmitStmt> EmitItem8Question(EmitBuilder b, EmitExpr key, EmitExpr checkingEnabled, out Local due)
     {
-        due = b.NewLocal($"__item8_{ctx.Names.NextEc()}", Flag);
+        due = b.NewLocal(ctx.Names.Next(NameStems.IoItem8), Flag);
         return [b.Commented(b.LocalDecl(due, b.Call(RuntimeRefs.CobolFile.RollbackDueOnFatal, null, key, checkingEnabled)), "ISO §2023:14.6.13.1.3 item 8, asked at the raise")];
     }
 

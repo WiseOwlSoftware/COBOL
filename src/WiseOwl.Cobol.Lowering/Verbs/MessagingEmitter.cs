@@ -41,7 +41,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         var tree = ctx.Tree!;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.MessagingAndTransactions);
-        var m = b.NewLocal($"__msg{ctx.Names.NextEc()}", RuntimeRefs.Types.MessageOutcome);
+        var m = b.NewLocal(ctx.Names.Next(NameStems.MessageOutcome), RuntimeRefs.Types.MessageOutcome);
         var server = n.ServerLiteral is { } literal ? new OperandCharacters(num).AsTransferString(literal, "SEND TO") : b.Constant(Str, n.ServerName ?? "");
         var (image, extents, slots) = SentMessage(b, n.From);
         var declaration = b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendToServer, null, server, image, extents, slots, Checking(b, n)));
@@ -57,7 +57,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         var tree = ctx.Tree!;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.MessagingAndTransactions);
-        var m = b.NewLocal($"__msg{ctx.Names.NextEc()}", RuntimeRefs.Types.MessageOutcome);
+        var m = b.NewLocal(ctx.Names.Next(NameStems.MessageOutcome), RuntimeRefs.Types.MessageOutcome);
         var (image, extents, slots) = SentMessage(b, n.From);
         var raising = n.Raising is { } ecName ? b.Constant(Str, ecName.Name) : b.Constant(Str, null);
         var declaration = b.LocalDecl(m, b.Call(RuntimeRefs.AsyncMessaging.SendResponse, null, tree.Places.Read(n.To), image, extents, slots, raising,
@@ -73,7 +73,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         var b = tree.Builder;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         using var family = b.Family(EmitFamily.MessagingAndTransactions);
-        var m = b.NewLocal($"__msg{ctx.Names.NextEc()}", RuntimeRefs.Types.MessageOutcome);
+        var m = b.NewLocal(ctx.Names.Next(NameStems.MessageOutcome), RuntimeRefs.Types.MessageOutcome);
         var waitCtor = RuntimeRefs.MessageWait.New;
         EmitExpr Wait(MessageWaitKind kind, EmitExpr seconds) => b.New(waitCtor, b.Constant(waitCtor.ParameterTypes[0], (int)kind), seconds);
         var wait = n.Wait switch

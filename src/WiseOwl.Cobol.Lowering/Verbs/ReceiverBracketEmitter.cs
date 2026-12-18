@@ -132,7 +132,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         var b = ctx.NodeBuilder;
         using var family = b.Family(EmitFamily.IfAndEvaluate);
         var bracketBool = new PrimitiveType(Primitive.Boolean);
-        var prior = b.NewLocal($"__rb{ctx.Names.NextStoreTmp()}", bracketBool);
+        var prior = b.NewLocal(ctx.Names.Next(NameStems.ReceiverBracket), bracketBool);
         EmitExpr Flag() => b.Load(b.LocalAt(sizeErrorFlag));
         body.Add(b.LocalDecl(prior, Flag()));
         body.Add(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Constant(bracketBool, false))));

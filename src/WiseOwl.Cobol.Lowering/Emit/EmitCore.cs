@@ -95,21 +95,16 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// around the method's LOCAL-STORAGE initializers and restores it; null everywhere else.</summary>
     public IReadOnlyList<DataItem>? ActivationLocalRoots { get; set; }
 
-    /// <summary>The RUN-UNIT-scoped unique-name allocator (P7 Step 9a) — the SAME instance rides every per-unit
-    /// context of one generated module, so minted temporaries never collide across units.</summary>
+    /// <summary>The RUN-UNIT-scoped allocator of the names the lowering numbers (<see cref="NameAllocator"/>) — the SAME instance rides every per-unit context of one generated
+    /// module, so a number a construct takes never repeats across units. ⛔ ONE EVALUATION, N STORES: a several-receiver SET's sender evaluated once (ISO §2023:14.9.39.4 GR12,
+    /// GR14, GR16, GR18: the address is "identified" once and then stored into every receiver) is a local of a <see cref="NameSequence.StoreTemporary"/> stem
+    /// (<see cref="NameStems.SetPointerOnce"/> and its siblings), as the arithmetic family's §2023:14.7.7 GR4 snapshot is.</summary>
     public NameAllocator Names { get; } = names;
 
     /// <summary>The RUN-UNIT-scoped table of §2023:8.5.1.12 atom arrays — the SAME instance rides every per-unit
     /// context of one generated module, and states each distinct array once as a static field instead of allocating it at
     /// every execution of the statement that names it.</summary>
     public GroupAtomTable Atoms { get; } = atoms;
-
-    /// <summary>⛔ ONE EVALUATION, N STORES — the name of the local that carries a sender evaluated once (<c>__</c>, <paramref name="stem"/> and the unit's next
-    /// store-temporary number), the emitter half of every "… is stored in each data item referenced by identifier-N <b>in the order specified</b>" rule. ISO §2023:14.9.39.4
-    /// GR12 / GR14 / GR16 / GR18 each state it for a SET format: the address is "identified" once and then stored into every receiver, with only the RECEIVER's item
-    /// identification repeated. The SET lowerings (<c>SetNodes</c>, <c>PtrEmitter</c>, <c>OoStatements</c>) declare the sender's value in a local of this name when a
-    /// statement has more than one receiver. The arithmetic family's <c>ArithmeticEmitter.Snapshot</c> is the same rule for a §2023:14.7.7 GR4 intermediate.</summary>
-    public string SendOnceName(string stem) => $"__{stem}{Names.NextStoreTmp()}";
 
     /// <summary>⛔ THE COMPILATION'S DISPLAY OVER-PUNCH CONVENTION (kb/Work PB803;
     /// Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b) — the CLI's <c>--sign-encoding</c>, read from the ONE

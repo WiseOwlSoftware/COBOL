@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
@@ -33,6 +34,7 @@ public sealed class EmitDeclarationRulesTests
     private static readonly EmitType FuncOfIntToLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, Long]);
     private static readonly EmitType PredicateOfInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Predicate`1", 1)), [Int]);
     private static readonly EmitType ComparisonOfLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Comparison`1", 1)), [Long]);
+    private static readonly EmitType FuncOfIntToInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, Int]);
     private static readonly EmitType FuncOfIntToNullableLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, new NullableType(Long)]);
 
     /// <summary>B2's sound counterpart: at a typed target (a local's initializer, a store, a return, an array element) C# applies the conversion the tree states, so there an
@@ -243,6 +245,13 @@ public sealed class EmitDeclarationRulesTests
         { "B21", "B21: the captured parameter 3 does not exist (the body has 1)" },
         { "B21b", "B21: the captured parameter 0 is named 'x', not 'y'" },
         { "B21c", "B21: the parameter 'x' is read where closure environment" },
+        { "B22", "B22: the local 'x' is declared in the declaration space of the local 'x' (C# CS0128)" },
+        { "B22b", "B22: the local 'x' is declared in the scope of the local 'x', which an enclosing declaration space of the same function declares (C# CS0136)" },
+        { "B22c", "B22: the local 'x' is declared in a declaration space that encloses the local 'x', declared before it in a nested one of the same function (C# CS0136)" },
+        { "B22d", "B22: the captured variable 'x' is named where the parameter 'x' of a nested function is in scope" },
+        { "B22e", "B22: the local 't' is declared in the declaration space of the local 't' (C# CS0128)" },
+        { "B23", "B23: the receiver of 'ToUpperInvariant' is the address of a" },
+        { "B22f", "B22: the local 'n' is declared in the scope of the parameter 'n'" },
         { "B17", "B17: the base call names 'M' of this:Other, which is no base class of Derived" },
         { "B17b", "B17: the base call of 'M' has a receiver other than this" },
         { "B17c", "B17: the base call of 'M' stands in a lambda" },
@@ -552,6 +561,25 @@ public sealed class EmitDeclarationRulesTests
         "B21c" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(b.Return(b.Load(b.ParamAt(0, "x", Int)))),
             [new CapturedParameter(0, b.NewLocal("x", Int)) { Origin = EmitFamily.Display }])), ret: Int,
             parameters: [new ParameterDecl("x", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+        // B22: the names of a function's variables (two generated locals of one stem, a fixed name of a construct that nests)
+        "B22" => Wrap(b => b.Block(b.LocalDecl(b.NewLocal("x", Int), K(b, 0)), b.LocalDecl(b.NewLocal("x", Int), K(b, 1)))),
+        "B22b" => Wrap(b => b.Block(b.LocalDecl(b.NewLocal("x", Int), K(b, 0)), b.Block(b.LocalDecl(b.NewLocal("x", Int), K(b, 1))))),
+        "B22c" => Wrap(b => b.Block(b.Block(b.LocalDecl(b.NewLocal("x", Int), K(b, 1))), b.LocalDecl(b.NewLocal("x", Int), K(b, 0)))),
+        "B22d" => Wrap(b =>
+        {
+            // the lambda's own parameter is named x as well: the printed `(int x) => x` would return the parameter, not the captured local
+            var x = b.NewLocal("x", Int);
+            var own = b.NewLocal("x", Int);
+            var lambda = Closures.Lambda(b, [own], [b.Return(b.Load(b.LocalAt(x)))], FuncOfIntToInt, isStatic: false);
+            return b.Block(Closures.Convert(b, [b.LocalDecl(x, K(b, 5)), b.Return(lambda)]));
+        }, ret: FuncOfIntToInt),
+        // two statements of one block print among its statements, so their locals share its declaration space
+        "B22e" => Wrap(b => b.Block(
+            b.Statement(new StatementSpan("prog.cob", 12, 8, 12, 30, 15), b.Block(b.LocalDecl(b.NewLocal("t", Int), K(b, 0)))),
+            b.Statement(new StatementSpan("prog.cob", 13, 8, 13, 30, 15), b.Block(b.LocalDecl(b.NewLocal("t", Int), K(b, 1)))))),
+        "B22f" => Wrap(b => b.Block(b.LocalDecl(b.NewLocal("n", Int), K(b, 0))), parameters: [new ParameterDecl("n", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+        // B23: a reference type's member is reached through the reference, never through the address of the variable that holds it
+        "B23" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(Str, "ToUpperInvariant", [], Str, false, 0), b.AddressOf(b.ParamAt(0, "s", Str))))), parameters: [new ParameterDecl("s", Str, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
         "B15" => Wrap(b => b.Block(b.Do(b.CallLocal(b.NewLocalFunction("f", Int))))),
         "B15b" => Wrap(b =>
         {
@@ -661,6 +689,22 @@ public sealed class EmitDeclarationRulesTests
         string text = PrintDeclared(module);
         Assert.Contains("return (int x, int z) => { x = x + z; return (int y) => (x + y) + (bias + n); };", text, StringComparison.Ordinal);
         Assert.Empty(CSharpErrors(text));
+    }
+
+    /// <summary>⛔ B22 follows C#: a lambda's variable may have the name of a variable of the function around it (C# 8 lets it shadow) when the lambda does not name the outer
+    /// one, as the DYNAMIC table seeds' nested <c>(int __i) =&gt; …</c> do. The tree is clean and the printed C# compiles, and B22d is the case it must refuse.</summary>
+    [Fact]
+    public void ALambdaVariable_ThatShadowsAnOuterOneItDoesNotName_IsClean_AndCompiles()
+    {
+        var module = Wrap(b =>
+        {
+            var x = b.NewLocal("x", Int);
+            var own = b.NewLocal("x", Int);
+            var lambda = Closures.Lambda(b, [own], [b.Return(b.Load(b.LocalAt(own)))], FuncOfIntToInt, isStatic: true);
+            return b.Block(Closures.Convert(b, [b.LocalDecl(x, K(b, 5)), b.Return(lambda)]));
+        }, ret: FuncOfIntToInt);
+        Assert.Empty(EmitTreeChecker.Check(module));
+        Assert.Empty(CSharpErrors(PrintDeclared(module)));
     }
 
     /// <summary>⛔ A delegate's <c>Invoke</c> is its own declaration's (rules B4 and B5; <see cref="RuntimeInterfaceMembers.DelegateSignature"/>), never a guess from its name:
@@ -796,6 +840,11 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B15d", "CS0841")]
     [InlineData("B15e", "CS0165")]
     [InlineData("B18", "CS8639")]
+    [InlineData("B22", "CS0128")]
+    [InlineData("B22b", "CS0136")]
+    [InlineData("B22c", "CS0136")]
+    [InlineData("B22e", "CS0128")]
+    [InlineData("B22f", "CS0136")]
     [InlineData("B19b", "CS1628")]
     [InlineData("B19c", "CS0103")]
     [InlineData("D23b", "CS0115")]

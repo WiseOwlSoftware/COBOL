@@ -47,8 +47,8 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
         // subscripts / reference modifier, left to right, in the BoundIdentify step that precedes this statement, so the statement
         // addresses the locals; nothing here reads a subscript variable again (GR19: a format 3's second pass shares the first's).
         var ins = statement;
-        int id = ctx.Names.NextInspectTmp();
-        var img = b.NewLocal($"__ins{id}", Text);
+        int id = ctx.Names.Ordinal(NameSequence.Inspect);
+        var img = b.NewLocal(NameStems.InspectImage.At(id), Text);
         // identifier-1 is read as its character image whatever its SHAPE — a field, or (Format 1 only) a
         // function-identifier. The STORE below is what the shape constrains.
         var readImage = chars.AsItemCharacters(ins.Target, deSign: true);
@@ -87,7 +87,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
             if (op is null) return b.Constant(Text, null);
             var read = chars.AsItemCharacters(op, deSign: true, cat);
             if (op is BoundFieldOperand || !ItemIdentification.IdentifiesAtRunTime(op)) return read;
-            var local = b.NewLocal($"__insOp{id}_{onceCount++}", Text);
+            var local = b.NewLocal(NameStems.InspectOperand.At(id, onceCount++), Text);
             body.Add(b.LocalDecl(local, read));
             return b.Load(b.LocalAt(local));
         }
@@ -107,7 +107,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
             EmitExpr Tally() => b.Call(RuntimeRefs.CobolInspect.Tally, null, Image(),
                 Ints(t.Select(x => TallyKind(x.Kind))), Strings(tallyOps.Select(o => o.Pattern)), Strings(tallyOps.Select(o => o.Before)), Strings(tallyOps.Select(o => o.After)),
                 back, BeforeFromLeftmost());
-            var cnt = b.NewLocal($"__cnt{id}", Counts);
+            var cnt = b.NewLocal(NameStems.InspectCounts.At(id), Counts);
             body.Add(b.LocalDecl(cnt, Tally()));
             // One add per operand, in source order — the same counter may appear under several operands and
             // accumulates each count (GR11 — INSPECT adds, it never initializes).
