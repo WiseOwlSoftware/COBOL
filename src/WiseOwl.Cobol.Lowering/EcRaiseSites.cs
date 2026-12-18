@@ -471,7 +471,7 @@ internal sealed partial class EcEmitter
         using (b.Family(EmitFamily.ExceptionMachinery))
         {
             saved = b.NewLocal($"__ck{ctx.Names.NextEc()}", RuntimeRefs.Types.CheckingFlags);
-            push = Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null)), "other source statements: checking baseline (§2023:7.3.25.4 GR5/GR6)");
+            push = Note(PushedBaseline(b, saved), "other source statements: checking baseline (§2023:7.3.25.4 GR5/GR6)");
         }
         ecState.FlagsStanding = false;
         return [push, Restoring(saved, savedStanding: true, body())];
@@ -483,11 +483,18 @@ internal sealed partial class EcEmitter
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
-        var restore = b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(saved)))));
-        var scope = b.Try(b.Block(statements), [], restore);
+        var scope = b.Try(b.Block(statements), [], b.Block(RestoredChecking(b, saved)));
         ecState.FlagsStanding = savedStanding;
         return scope;
     }
+
+    /// <summary>⛔ THE OPENING OF A CHECKING BASELINE (§2023:7.3.25.4 GR6: other source text starts from every flag off): <paramref name="saved"/> declared to the flags
+    /// <c>ExceptionState.PushAllCheckingOff</c> saves as it turns them off. <see cref="CheckingBaseline"/>, a USE procedure's invoker (<c>DispatchEmitter</c>) and a method's
+    /// activation (<c>OoEmitter</c>) open theirs here, and each closes it with <see cref="RestoredChecking"/>.</summary>
+    internal static EmitStmt PushedBaseline(EmitBuilder b, Local saved) => b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null));
+
+    /// <summary>The close of a checking baseline <see cref="PushedBaseline"/> opened: <c>ExceptionState.RestoreChecking(saved)</c>.</summary>
+    internal static EmitStmt RestoredChecking(EmitBuilder b, Local saved) => b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(saved))));
 
     /// <summary>The EC region of a NESTED SOURCE statement list — an IF branch, an inline-PERFORM body, an ON SIZE ERROR / AT END / INVALID KEY phrase, a SEARCH or EVALUATE arm,
     /// imperative-statement-1 or the FINALLY phrase of an exception-checking PERFORM — around <paramref name="body"/>, which lowers the list. <see cref="EcState.Info"/> is the region of the

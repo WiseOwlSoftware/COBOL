@@ -368,20 +368,19 @@ internal sealed partial class SortEmitter
     /// of one class share it) placed in <paramref name="scope"/>.</summary>
     private Func<EmitExpr>? TableWeights(SortCollation c, CollatingClass cls, int id, Dictionary<CollatingClass, Local> carriers, List<EmitStmt> scope)
     {
-        var (def, program, field, name, why) = cls switch
+        var (def, national, program, name, why) = cls switch
         {
-            CollatingClass.Alphanumeric => (c.Alphanumeric, ctx.Data.Configuration.Collating, ObjectComputerEmit.ProgramCollation, $"__sw{id}", "statement COLLATING SEQUENCE (GR5a)"),
-            CollatingClass.National => (c.National, ctx.Data.Configuration.NationalCollating, ObjectComputerEmit.NationalProgramCollation, $"__swn{id}",
-                "statement COLLATING SEQUENCE FOR NATIONAL (GR5a)"),
-            _ => (null, null, "", "", ""),
+            CollatingClass.Alphanumeric => (c.Alphanumeric, false, ctx.Data.Configuration.Collating, $"__sw{id}", "statement COLLATING SEQUENCE (GR5a)"),
+            CollatingClass.National => (c.National, true, ctx.Data.Configuration.NationalCollating, $"__swn{id}", "statement COLLATING SEQUENCE FOR NATIONAL (GR5a)"),
+            _ => (null, false, null, "", ""),
         };
         if (def is null) return null;
         var b = B;
-        if (ReferenceEquals(def, program)) return () => Weights(def, program, field)!;
+        if (ReferenceEquals(def, program)) return () => Weights(def, national)!;
         if (!carriers.TryGetValue(cls, out var carrier))
         {
             carriers[cls] = carrier = b.NewLocal(name, RuntimeRefs.Types.CobolCollation);
-            scope.Add(b.Commented(b.LocalDecl(carrier, Weights(def, program, field)), why));
+            scope.Add(b.Commented(b.LocalDecl(carrier, Weights(def, national)), why));
         }
         return () => b.Load(b.LocalAt(carrier));
     }

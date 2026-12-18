@@ -44,6 +44,14 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
     /// <summary>The type a field is declared with: an object reference's annotation stands on the declaration, so a reference to the field is of its class (rule D10).</summary>
     public static EmitType Declared(EmitType type) => type is NullableType { Inner: var reference } ? reference : type;
 
+    /// <summary>The element type of the table field <paramref name="f"/>: its fixed array's element, or its dynamic-capacity table's type argument.</summary>
+    public static EmitType ElementTypeOf(PhysicalModel.Physical f) => Declared(f.Type) switch
+    {
+        ArrayType a => a.Element,
+        GenericInstance { Args: [var element] } => element,
+        var other => throw new InvalidOperationException($"the table field '{f.Name}' is of {other}, no table"),
+    };
+
     /// <summary>The place of the physical field <paramref name="f"/> of this struct.</summary>
     public FieldPlace Place(PhysicalModel.Physical f) => b.FieldAt(This, new FieldRef(Self, f.Name, Declared(f.Type), false));
 

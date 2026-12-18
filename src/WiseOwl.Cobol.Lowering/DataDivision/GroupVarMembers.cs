@@ -66,11 +66,11 @@ internal sealed partial class GroupImageCodec
             VarPartKind.DynLeaf or VarPartKind.DynTable or VarPartKind.DynGroupTable => CurrentMemberImage(s, p, null),
             VarPartKind.Nested => b.Call(RecordStructMembers.CurrentImage(StructScope.StructOf(p.Item!), DataItem.HasOdoBeneath(p.Item!)),
                 b.AddressOf(s.Place(p.Field), EmitRefKind.In), DataItem.HasOdoBeneath(p.Item!) ? [OdoLoad(s)] : []),
-            VarPartKind.NestedTable => b.Call(RuntimeRefs.String.Concat_StringArray, null, s.ConvertAll(s.Read(s.Place(p.Field)), ElementTypeOf(p.Field), SeedNodes.StringType,
+            VarPartKind.NestedTable => b.Call(RuntimeRefs.String.Concat_StringArray, null, s.ConvertAll(s.Read(s.Place(p.Field)), StructScope.ElementTypeOf(p.Field), SeedNodes.StringType,
                 e => b.Call(RecordStructMembers.CurrentImage(StructScope.StructOf(p.Item!), false), b.AddressOf(ElementOf(e), EmitRefKind.In)))),
             // The first __odo occurrences, each at its own current extent (§2023:13.18.38.4 GR8).
-            VarPartKind.OdoTable => b.Call(new MethodInstance(RuntimeRefs.CobolTable.ConcatImages, [ElementTypeOf(p.Field)]), null, s.Read(s.Place(p.Field)), OdoLoad(s),
-                StaticLambda(s, ElementTypeOf(p.Field), SeedNodes.StringType,
+            VarPartKind.OdoTable => b.Call(new MethodInstance(RuntimeRefs.CobolTable.ConcatImages, [StructScope.ElementTypeOf(p.Field)]), null, s.Read(s.Place(p.Field)), OdoLoad(s),
+                StaticLambda(s, StructScope.ElementTypeOf(p.Field), SeedNodes.StringType,
                     e => b.Call(RecordStructMembers.CurrentImage(StructScope.StructOf(p.Item!), false), b.AddressOf(ElementOf(e), EmitRefKind.In)))),
             _ => throw new InvalidOperationException($"unknown variable-length part {p.Kind}"),
         };
@@ -79,14 +79,6 @@ internal sealed partial class GroupImageCodec
     /// <summary>The image of a member holding the OCCURS DEPENDING table, truncated to the table's current count.</summary>
     private static EmitExpr OdoPrefixImage(StructScope s, VarPart p) =>
         s.Substring(AsImageNode(s, p.Field), s.I(0), s.B.Binary(BinaryOp.Subtract, s.I(OdoMemberTail.Of(p).MemberWidth), CutAt(s, OdoMemberTail.Of(p).Tail, OdoLoad(s))));
-
-    /// <summary>The element type of the table field <paramref name="f"/> (its array's element, or its dynamic-capacity table's type argument).</summary>
-    private static EmitType ElementTypeOf(PhysicalModel.Physical f) => StructScope.Declared(f.Type) switch
-    {
-        ArrayType a => a.Element,
-        GenericInstance { Args: [var element] } => element,
-        var other => throw new InvalidOperationException($"the table field '{f.Name}' is of {other}, no table"),
-    };
 
     /// <summary>The lambda <c>static (T __e) =&gt; body</c> of a <c>Func&lt;T, R&gt;</c>.</summary>
     private static EmitExpr StaticLambda(StructScope s, EmitType element, EmitType result, Func<EmitExpr, EmitExpr> body)

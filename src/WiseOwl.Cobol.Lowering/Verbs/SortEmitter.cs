@@ -119,8 +119,8 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         var b = B;
         var init = RuntimeRefs.CobolSort.Init;
         var types = init.Definition.ParameterTypes;
-        return b.Do(b.Call(init, null, Key(sd), Keys(keys), Weights(collating.Alphanumeric, ctx.Data.Configuration.Collating, ObjectComputerEmit.ProgramCollation) ?? b.Constant(types[2], null),
-            Weights(collating.National, ctx.Data.Configuration.NationalCollating, ObjectComputerEmit.NationalProgramCollation) ?? b.Constant(types[3], null)));
+        return b.Do(b.Call(init, null, Key(sd), Keys(keys), Weights(collating.Alphanumeric, national: false) ?? b.Constant(types[2], null),
+            Weights(collating.National, national: true) ?? b.Constant(types[3], null)));
     }
 
     private EmitStmt EnterProcedure(FileModel sd, bool output) => B.Do(B.Call(RuntimeRefs.CobolSort.EnterProcedure, null, Key(sd), B.Constant(Flag, output)));
@@ -974,17 +974,6 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         _ => throw new ArgumentOutOfRangeException(nameof(cls), cls, "unmapped collating class"),
     };
 
-    /// <summary>A collation argument for a statement's GR5-resolved sequence <paramref name="def"/>: null for the native order, the compiled carrier field
-    /// (<paramref name="programField"/>) when the resolved sequence IS the program's sequence <paramref name="programSequence"/>, else the statement alphabet's own carrier (a
-    /// non-program statement alphabet has no field of its own — ST108A/ST137A shape).</summary>
-    private EmitExpr? Weights(AlphabetDef? def, AlphabetDef? programSequence, string programField)
-    {
-        if (def is null) return null;
-        var b = B;
-        var collation = RuntimeRefs.Types.CobolCollation;
-        if (ReferenceEquals(def, programSequence))
-            return b.Load(b.FieldAt(null, new FieldRef(new ModuleType(ctx.UnitType ?? throw new InvalidOperationException("a statement's collating carrier is named outside every unit")),
-                programField, collation, true)));
-        return b.Convert(CollationEmit.Node(b, def.Table, def.Locale, def.IsNational), collation, ConversionKind.Reference);
-    }
+    /// <summary>A collation argument for a statement's GR5-resolved sequence <paramref name="def"/> (<see cref="ObjectComputerEmit.CollationOf"/>).</summary>
+    private EmitExpr? Weights(AlphabetDef? def, bool national) => ObjectComputerEmit.CollationOf(B, ctx.RequiredTree("a statement's collating sequence"), ctx.Data.Configuration, def, national);
 }
