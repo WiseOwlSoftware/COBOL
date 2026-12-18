@@ -273,13 +273,13 @@ internal sealed partial class PlaceTree
     /// <summary>The store of <paramref name="rhs"/> through the window of the REDEFINES view <paramref name="v"/>, <c>PlaceRenderer.WriteView</c>: the byte window
     /// (<see cref="WindowWrite"/>) or the window's own coding (<see cref="CodedWindowWrite"/>), which is the value alphabet a bit or national group view is written in too
     /// (§2023:13.18.29.4 GR1b, GR2b).</summary>
-    private EmitStmt WriteView(RedefViewPlace v, EmitExpr rhs) => v.Coding switch
+    private EmitStmt WriteView(RedefViewPlace v, EmitExpr rhs, bool recordReceipt = true) => v.Coding switch
     {
-        null => WindowWrite(v, rhs),
-        BitWindow or NationalWindow or DynSlotWindow or SlotWindow => CodedWindowWrite(v, rhs),
+        null => WindowWrite(v, rhs, recordReceipt),
+        BitWindow or NationalWindow or DynSlotWindow or SlotWindow => CodedWindowWrite(v, rhs, recordReceipt),
         // a variable-length group of a cell-backed class receiving a character value: a contiguous image (§2023:8.5.1.11.2), decomposed by the one take step (D-FRA) with each
         // component's layout code bare of its structure (the contiguous image is the data alone), the cell reached RECEIVING (§2023:8.5.1.9.3)
-        VarGroupWindow g => Received(v, _b.Do(_b.Call(RuntimeRefs.StorageCell.StoreContiguousAt, Value(Walk(g.Cell, AccessDir.Receiving)), Int32Of(v.Offset),
+        VarGroupWindow g => Received(v, recordReceipt, _b.Do(_b.Call(RuntimeRefs.StorageCell.StoreContiguousAt, Value(Walk(g.Cell, AccessDir.Receiving)), Int32Of(v.Offset),
             _b.Constant(Int, v.Width), Int32Of(g.DynBase), Ints(g.DynFixedAt), Ints(g.DynMax), Ints(g.DynUnitCodes), Ints(g.DynTable), OdoTailOf(g.Odo), rhs,
             _b.Constant(RuntimeRefs.Types.RecordExtents, null), _b.Constant(Bool, false), _b.Constant(Int, int.MaxValue)))),
     };
@@ -315,10 +315,10 @@ internal sealed partial class PlaceTree
     /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/>: <c>PlaceRenderer.ByteWindowWrite</c>, the backing reached
     /// RECEIVING on both sides (a backing inside an element of a dynamic-capacity table is created by the receiving accessor, §2023:8.5.1.9.3) and spliced at the view's
     /// window, every other character of the one storage area kept (§2023:13.18.44.4 GR1). A view of a pointer-located class records the store on its cell (<see cref="Received"/>).</summary>
-    private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image)
+    private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image, bool recordReceipt = true)
     {
         var spliced = _b.Call(WindowInto, null, Value(Walk(v.Backing, AccessDir.Receiving)), WindowStart(v), _b.Constant(Int, v.Width), image, _b.Constant(Char, ' '));
-        return Received(v, Store(Walk(v.Backing, AccessDir.Receiving), spliced));
+        return Received(v, recordReceipt, Store(Walk(v.Backing, AccessDir.Receiving), spliced));
     }
 
     /// <summary>The store <paramref name="store"/> through the view <paramref name="v"/>, recorded as a receiving reference on its area's cell when the view is one of a class located by a
@@ -326,9 +326,9 @@ internal sealed partial class PlaceTree
     /// <c>StorageCell.Received</c> of the window's offset and width, so a caller that embeds the store where one statement stands keeps the record with it. A window in an element
     /// cell of one of the area's dynamic-capacity tables passes the subscript path its cell path took (each level's component ordinal and one-based occurrence number, outermost
     /// first), so the record lands on the AREA's cell, the one a boundary watches; a cell path of any other shape is an internal fault.</summary>
-    private EmitStmt Received(RedefViewPlace v, EmitStmt store)
+    private EmitStmt Received(RedefViewPlace v, bool recordReceipt, EmitStmt store)
     {
-        if (!PlaceFacts.RecordsReceipt(v) || v is not { Cell.Segments: [RootSegment area, ..] cell }) return store;
+        if (!recordReceipt || !PlaceFacts.RecordsReceipt(v) || v is not { Cell.Segments: [RootSegment area, ..] cell }) return store;
         var areaCell = Value(Walk(new AccessPath([area]), AccessDir.Sending));
         var offset = ToLong(PositionOf(v.Offset));
         var width = _b.Constant(Int, v.Width);
@@ -345,24 +345,31 @@ internal sealed partial class PlaceTree
         return _b.Block(store, _b.Do(_b.Call(RuntimeRefs.StorageCell.Received_ReadOnlySpan_Int64_Int64_Int32, areaCell, _b.SpanInit(Long, path.ToImmutable()), offset, width)));
     }
 
+    /// <summary>⛔ A BOUNDARY COPY OF A GROUP'S WHOLE IMAGE (<c>CallArgumentNodes.BoundaryCopy</c>: the write half of a BY REFERENCE argument's view or universal box, and a
+    /// formal's copy-in; <paramref name="v"/> is the group's full allocation, an occurs-depending wrapper unwrapped): the activated element's image of the whole group, stored
+    /// through the view's window WITHOUT recording a receiving reference (<see cref="Received"/>). The image covers every position of the group whichever ones the activated
+    /// element stored into, so recording it would make a store into one occurrence a reference to all of them; the activated element's own references were recorded on its own
+    /// area, and a store that reaches this storage only so is still recognised by its effect (<c>VarGroupConversion.OverlaidTable</c>).</summary>
+    public EmitStmt WriteGroupCopy(RedefViewPlace v, EmitExpr image) => WriteView(v, image, recordReceipt: false);
+
     /// <summary>The store of <paramref name="rhs"/> through the coded window of <paramref name="v"/>, <c>PlaceRenderer.WriteView</c>'s arms: a USAGE BIT member's boolean
     /// positions, stored first to exactly its count with §2023:14.6.8.6's boolean-ZERO fill (<c>CobolBool.Store</c>) and spliced into the backing bit by bit
     /// (<c>CobolBits.WriteWindow</c>: two members may share one byte, §2023:8.5.1.6.3); a national member's positions spliced as UTF-16BE pairs (<c>NationalImage.WriteWindow</c>);
     /// a dynamic-length member's content stored on its cell's slot (<c>StorageCell.SetDynAt</c>, a national one as its UTF-16BE bytes), the cell reached RECEIVING
     /// (§2023:8.5.1.9.3). Every other byte of the area is untouched (§2023:13.18.44.4 GR1). A view of a pointer-located class records the store on its cell, as the byte window does
     /// (<see cref="Received"/>).</summary>
-    private EmitStmt CodedWindowWrite(RedefViewPlace v, EmitExpr rhs)
+    private EmitStmt CodedWindowWrite(RedefViewPlace v, EmitExpr rhs, bool recordReceipt)
     {
         if (v.Coding is DynSlotWindow slot)
         {
             var content = v.ViewItem.ImageUnit > 1 ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, rhs) : rhs;
-            return Received(v, _b.Do(_b.Call(RuntimeRefs.StorageCell.SetDynAt, Value(Walk(slot.Cell, AccessDir.Receiving)), Int32Of(slot.Ordinal), content)));
+            return Received(v, recordReceipt, _b.Do(_b.Call(RuntimeRefs.StorageCell.SetDynAt, Value(Walk(slot.Cell, AccessDir.Receiving)), Int32Of(slot.Ordinal), content)));
         }
         // a pointer-class member's managed slot of the shared area, its own positions given the value's pointer image by the runtime's one store beside the slot and no other
         // member's positions touched (§2023:13.18.44.4 GR1; §2023:14.9.3.4 GR9): CobolPtr.SlotWrite, the twin of SlotRead
         if (v.Coding is SlotWindow pointerSlot)
             return EmitTypeText.Same(rhs.Type, v.ViewItem.ElementTreeType())
-                ? Received(v, _b.Do(_b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotWrite, [v.ViewItem.ElementTreeType()]), null,
+                ? Received(v, recordReceipt, _b.Do(_b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotWrite, [v.ViewItem.ElementTreeType()]), null,
                     Value(Walk(pointerSlot.Cell, AccessDir.Receiving)), Int32Of(v.Offset), rhs)))
                 : throw Unbuilt($"a store of a {EmitTypeText.Format(rhs.Type)} into the {EmitTypeText.Format(v.ViewItem.ElementTreeType())} slot of a pointer-class member (the slot holds the reference, never its image)");
         var backing = Value(Walk(v.Backing, AccessDir.Receiving));
@@ -373,7 +380,7 @@ internal sealed partial class PlaceTree
             NationalWindow national => _b.Call(RuntimeRefs.NationalImage.WriteWindow, null, backing, Int32Of(v.Offset), _b.Constant(Int, national.Positions), rhs),
             _ => throw new InvalidOperationException($"CodedWindowWrite has no arm for a {v.Coding!.GetType().Name}"),
         };
-        return Received(v, Store(Walk(v.Backing, AccessDir.Receiving), spliced));
+        return Received(v, recordReceipt, Store(Walk(v.Backing, AccessDir.Receiving), spliced));
     }
 
     /// <summary>The content of a dynamic-length member on its cell's slot, <c>RuntimeApi.CellDynRead</c>: <c>StorageCell.DynAt</c> of the member's ordinal, a national member's
@@ -525,6 +532,14 @@ internal sealed partial class PlaceTree
             return new Access(null, _b.Call(new MethodInstance(OmittedCarrier, [type]), null, Loaded(storage), presence, kind, formal), null, root.Type);
         return Placed(_b.DerefAt(_b.Call(new MethodInstance(OmittedRef, [type]), null, _b.AddressOf(Place(storage, "a guarded root"), EmitRefKind.Ref), presence, kind, formal)), root);
     }
+
+    /// <summary>⛔ A REFERENCE THAT HAPPENS WITHOUT AN ACCESS: <c>if (presence) OmittedFormal.Raise(kind, "formal");</c>, the raise <see cref="Guarded"/>'s guard makes, for a reference
+    /// whose storage is not accessed where it is referenced. A CALL's RETURNING item is identified "at the beginning of the execution of the CALL statement" (§2023:14.9.4.4 GR3a),
+    /// which is a reference to it (GR12), while the value is stored only when the activated program delivers it, inside an activation whose own checking scope the raise would
+    /// not be in.</summary>
+    public EmitStmt OmittedReferenceRaise(OmittedFormalGuard guard) =>
+        _b.If(Presence(guard.Presence), _b.Block(_b.Do(_b.Call(RuntimeRefs.OmittedFormal.Raise, null,
+            _b.Constant(RuntimeRefs.Types.ActivatedElementKind, (int)guard.Kind), _b.Constant(new PrimitiveType(Primitive.String), guard.FormalName)))));
 
     /// <summary>The boolean that is TRUE when the argument was omitted (<see cref="OmittedProbe"/>, the formal's one presence fact): a program or function formal's presence member
     /// of the program class (<see cref="OmittedProbe.Carrier.PresenceMember"/>), read through its getter; a method formal's, the parameter of the method its emitter declared

@@ -68,11 +68,11 @@ internal sealed class ProgramClassEmitter
 
         var b = _owner.Current.Ctx.Tree!.Builder;
         using var shell = b.Family(EmitFamily.ProgramShell);
-        // The members in declaration order (kb/Work PB6902): ONE run of members holds the class body (ClassBody, the door), each member node written into it where it
-        // stands (CodeWriter.Member) and each stretch an emitter still writes as text recorded in place between them, so the class is written in the order it always was
-        // and a blank line before a member is that member's trivia.
+        // The members in declaration order (kb/Work PB6902): each member node the shell and the data division's producers write (CodeWriter.Member) is collected
+        // where it stands, so the class is written in the order it always was and a blank line before a member is that member's trivia; a producer that writes a member
+        // as C# text throws (CodeWriter.CollectMembers).
         var program = (RuntimeType)RuntimeRefs.Types.ICobolProgram;
-        ImmutableArray<EmitMember> members = ClassBody(w, () =>
+        ImmutableArray<EmitMember> members = w.CollectMembers(() =>
         {
             FieldDecl Field(string name, EmitType type, bool isStatic = false, bool isReadOnly = false) =>
                 b.Stamp(new FieldDecl(name, type, type is ModuleType ? Nullability.NotNull : Nullability.Oblivious, isStatic, isReadOnly, Visibility.Private, []));
@@ -162,7 +162,7 @@ internal sealed class ProgramClassEmitter
             }
 
             // the opaque-ABI Call method, a blank line after the formals' members
-            w.Member(_formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, w, self, ActivateBody(unit), _owner.Current.Call) with { BlankLinesBefore = 1 });
+            w.Member(_formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, self, ActivateBody(unit), _owner.Current.Call) with { BlankLinesBefore = 1 });
             // ⛔ THE MAIN-PROGRAM ENTRY BINDS NO FORMAL (ISO §2023:13.7.4 GR3 and GR5; docs/CONFORMANCE.md DOC-A.1-116):
             // an AREA formal no earlier Call laid over an argument still holds its class's never-set NULL
             // data-address pointer, so it takes the same category-default cell an omitted argument gives it
@@ -176,7 +176,7 @@ internal sealed class ProgramClassEmitter
             {
                 // CobolArgAdapt.Unbound over the formal's shape and fresh cell (DataEmitter.AreaFormalShape)
                 var (shape, fresh) = dataEmitter.AreaFormalShape(b, f.Item);
-                var carrier = AreaCarrier(b, data, self, f);
+                var carrier = _owner.Current.Ctx.Tree!.Places.PointerFieldPlace(f.CarrierField);
                 activate.Add(b.Do(b.Store(carrier, b.Call(RuntimeRefs.CobolArgAdapt.Unbound, null, b.Load(carrier), b.Constant(new PrimitiveType(Primitive.Int32), f.Item.Class!.Width), shape, fresh))));
             }
             // §2023:14.8.4: the main-program activation registers its external descriptions too (the ACTIVATOR mask is zero there, store-only). A CALLed activation gets
@@ -255,17 +255,6 @@ internal sealed class ProgramClassEmitter
             foreach (var child in unit.Children) w.Member(EmitProgramClass(child, w));
         });
         return b.Stamp(new TypeDecl(unit.ClassName, TypeDeclKind.SealedClass, Visibility.Internal, [program], members, []));
-    }
-
-    /// <summary>⛔ THE CLASS BODY'S DOOR (kb/Work PB6906 decision 9, PB6939): the one run of members a program class is written into, opened, filled by
-    /// <paramref name="write"/> and closed. The member nodes the shell and every converted family write (<see cref="CodeWriter.Member"/>) come back as themselves;
-    /// a stretch of text a producer still writes between them (the data division's unconverted families) comes back as the <see cref="UnconvertedMembers"/> hatch,
-    /// which admission declines by this site. It belongs to no family until those producers convert (<see cref="EmitFamilies.Doors"/>).</summary>
-    private static ImmutableArray<EmitMember> ClassBody(CodeWriter w, Action write)
-    {
-        var run = w.OpenMembers();
-        write();
-        return run.Close();
     }
 
     private static readonly EmitType VoidType = new PrimitiveType(Primitive.Void);
@@ -382,15 +371,6 @@ internal sealed class ProgramClassEmitter
             type = outer;
         }
         return (at, type, receiver);
-    }
-
-    /// <summary>An AREA formal's carrier, the class's implicit data-address pointer: static on a static channel exactly as <c>OoEmitter.PointerBackings</c>
-    /// declares it (<see cref="StorageTierSlice.StaticBasedBridgeAddrs"/>).</summary>
-    /// <summary>An AREA formal's carrier: its class's data-address pointer field, static when the class's based bridge is (a RECURSIVE unit's static storage).</summary>
-    internal static FieldPlace AreaCarrier(EmitBuilder b, DataBindResult data, ModuleType self, LinkageFormal f)
-    {
-        bool isStatic = data.StorageTier.StaticBasedBridgeAddrs.Contains(f.CarrierField);
-        return b.FieldAt(isStatic ? null : b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, RuntimeRefs.Types.ManagedPointer, isStatic));
     }
 
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);

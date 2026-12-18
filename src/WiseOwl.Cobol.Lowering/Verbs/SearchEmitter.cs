@@ -127,10 +127,10 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         // WHEN; >=0 = RESUME AT a procedure (the dispatcher transfer idiom — a `break` would be
         // captured by an inline PERFORM around the SEARCH); -1/-2/-3 (declarative ran / RESUME
         // NEXT / no handler) fall through to the end of the SEARCH (nonfatal — §2023:14.6.13.1.4 #3/#4).
-        if (ecVar is not null)
+        if (ecVar is { } raised)
         {
-            var selection = StatementNodes.Written(ctx, b, () => ec.EmitSelection(ecVar.Name, terminate: null));   // EC-RANGE-SEARCH-INDEX / -NO-MATCH: both nonfatal (Table 13)
-            list.Add(b.If(b.IsNull(b.Load(b.LocalAt(ecVar)), negated: true), b.Block(selection)));
+            var selection = StatementNodes.Written(ctx, b, () => ec.Select(() => b.Load(b.LocalAt(raised)), terminate: null));   // EC-RANGE-SEARCH-INDEX / -NO-MATCH: both nonfatal (Table 13)
+            list.Add(b.If(b.IsNull(b.Load(b.LocalAt(raised)), negated: true), b.Block(selection)));
         }
         bool terminated = false;
         if (s.AtEnd is { } at) list.AddRange(StatementNodes.List(ctx, b, statements, at, out terminated).Statements);

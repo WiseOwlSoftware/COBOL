@@ -387,7 +387,7 @@ internal sealed partial class OoEmitter
     /// elementary character store (which right-justifies a JUSTIFIED formal, §2023:14.9.25.4 GR6a).</summary>
     private EmitExpr StringRead(EmitBuilder b, TreeEmission tree, Place sp, BoundInvokeArg a, EmitExpr? profile)
     {
-        var read = InterProgramDoors.Read(tree, sp is RefModPlace || ActivationCrossing.StringCarried(sp.Item) ? sp : new NumericImagePlace(sp));
+        var read = tree.Places.Read(sp is RefModPlace || ActivationCrossing.StringCarried(sp.Item) ? sp : new NumericImagePlace(sp));
         if (!a.ByContent || a.Formal.IsAnyLength || a.Formal.Pic is not { } fp) return read;
         if (fp.IsClassNumericFixedPoint && sp.DescribedItem is { Pic.IsClassNumeric: true })
             return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(Num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), fp.Scale, Required(profile, a),
@@ -403,7 +403,7 @@ internal sealed partial class OoEmitter
     private EmitExpr FloatContent(EmitBuilder b, TreeEmission tree, Place p)
     {
         var pic = p.Item.Pic!;
-        var read = InterProgramDoors.Read(tree, p);
+        var read = tree.Places.Read(p);
         if (p.Item.StoreAsImage) return NumericRenderer.WindowedNode(read, p.Item, pic, SendingRef.SameUsageMove, WindowedRead.Content, tree.Places.Profile(p.Item)).Node;
         return SendingRef.SameUsageMove.FloatChecked(pic) ? new NumNodes(b).FloatSending(read) : read;
     }
@@ -507,18 +507,18 @@ internal sealed partial class OoEmitter
             return U.Call.BoundaryCopy(src, b.Concat(value, tail));
         }
         // The universal crossing narrows back into the argument: §2023:14.8.2.3.2 rule 4 / §2023:14.8.2.3.3 proved the argument is of the active class, so the cast cannot fail.
-        if (OoIsActiveClassFormal(a.Formal)) return InterProgramDoors.WriteOne(w, tree, src, b.Convert(value, src.Item.ElementTreeType(), ConversionKind.Reference));
-        if (src is RefModPlace) return InterProgramDoors.WriteOne(w, tree, src, value);   // the slice is spliced back (§2023:8.4.3.3.4 GR6)
+        if (OoIsActiveClassFormal(a.Formal)) return tree.Places.Write(src, b.Convert(value, src.Item.ElementTreeType(), ConversionKind.Reference));
+        if (src is RefModPlace) return tree.Places.Write(src, value);   // the slice is spliced back (§2023:8.4.3.3.4 GR6)
         if (ActivationCrossing.StringCarried(a.Formal))
-            return InterProgramDoors.WriteOne(w, tree, ActivationCrossing.StringCarried(src.Item) ? src : new NumericImagePlace(src), value);
-        return InterProgramDoors.WriteOne(w, tree, src, PlaceFacts.HoldsNumericImage(src) ? NumValue.ImageOfCarrier(b, value, src.Item, tree.Places.Profile(src.Item)) : value);
+            return tree.Places.Write(ActivationCrossing.StringCarried(src.Item) ? src : new NumericImagePlace(src), value);
+        return tree.Places.Write(src, PlaceFacts.HoldsNumericImage(src) ? NumValue.ImageOfCarrier(b, value, src.Item, tree.Places.Profile(src.Item)) : value);
     }
 
     /// <summary>A RETURNING receiver's length in character positions — the n of §2023:13.18.2.4 GR1b when the method's RETURNING item is ANY LENGTH: a varying receiver (ANY LENGTH,
     /// DYNAMIC LENGTH, a reference-modified window) is measured at run time; a group is its image width; any other elementary item its PICTURE's length.</summary>
     private static EmitExpr ReceiverLength(EmitBuilder b, TreeEmission tree, Place recv) =>
         recv is RefModPlace || recv.Item is { IsAnyLength: true } or { IsDynamicLength: true }
-            ? b.Call(RuntimeRefs.String.get_Length, InterProgramDoors.Read(tree, recv))
+            ? b.Call(RuntimeRefs.String.get_Length, tree.Places.Read(recv))
             : b.Constant(Int, recv.Item.IsGroup ? CallEmitter.BoundaryImageWidth(recv.Item) : CallEmitter.ElementaryFormalWindow(recv.Item));
 
     /// <summary>⛔ THE RETURNING DELIVERY OF A TYPED INVOKE (§2023:14.9.23.4 GR8; §2023:14.8.3.3), the result <paramref name="result"/> stored into identifier-4 LAST. A pair with ONE
@@ -543,16 +543,16 @@ internal sealed partial class OoEmitter
             return places.WriteVarGroupImage(recv, b.Call(RuntimeRefs.VarGroupConversion.FromImage, null, result, AtomsNode(b, rsFixedShape), AtomsNode(b, recvVarShape)), Context);
         if (ActivationCrossing.LeafCarried(rs)) return places.WriteGroupLeaves(recv, result);
         if (rs.IsGroup || recv.Item.IsGroup) return U.Call.BoundaryStore(recv, result);
-        if (recv is RefModPlace) return InterProgramDoors.WriteOne(w, tree, recv, result);
-        if (recv.Item.Pic is { Category: PicCategory.ObjectReference }) return InterProgramDoors.WriteOne(w, tree, recv, AsObjectOf(b, result, recv));
+        if (recv is RefModPlace) return tree.Places.Write(recv, result);
+        if (recv.Item.Pic is { Category: PicCategory.ObjectReference }) return tree.Places.Write(recv, AsObjectOf(b, result, recv));
         bool retString = ActivationCrossing.StringCarried(rs);
         if (retString == ActivationCrossing.StringCarried(recv.Item))
-            return InterProgramDoors.WriteOne(w, tree, recv,
-                recv.Item.IsAnyLength ? StringStore(b, result, b.Call(RuntimeRefs.String.get_Length, InterProgramDoors.Read(tree, recv)))
+            return tree.Places.Write(recv,
+                recv.Item.IsAnyLength ? StringStore(b, result, b.Call(RuntimeRefs.String.get_Length, tree.Places.Read(recv)))
                 : rs.IsAnyLength && recv.Item.Pic is { } rvp ? StringStore(b, result, b.Constant(Int, Math.Max(1, rvp.Length)))
                 : result);
         var profile = places.Profile(recv.Item);
-        return InterProgramDoors.WriteOne(w, tree, recv, retString ? NumValue.CarrierOfImage(b, result, recv.Item, profile) : NumValue.ImageOfCarrier(b, result, recv.Item, profile));
+        return tree.Places.Write(recv, retString ? NumValue.CarrierOfImage(b, result, recv.Item, profile) : NumValue.ImageOfCarrier(b, result, recv.Item, profile));
     }
 
     /// <summary>True when a BY CONTENT argument lands in a FLOATING-POINT method formal by the §2023:14.2.3 GR9 COMPUTE: the formal is floating-point, and the argument is a
@@ -664,13 +664,13 @@ internal sealed partial class OoEmitter
     /// <see cref="OoUnivNativeBoxOverImage"/>. Any other GROUP is string-carried, so its box is its character IMAGE, the ONE boundary reader the CALL and the typed INVOKE use.
     /// <see cref="UniversalWrite"/> carries the twin of every arm here.</summary>
     private EmitExpr UniversalRead(EmitBuilder b, TreeEmission tree, Place p) =>
-        p is RefModPlace ? InterProgramDoors.Read(tree, p)
+        p is RefModPlace ? tree.Places.Read(p)
         : ActivationCrossing.Of(p) is CallCrossing.VarGroup ? tree.Places.VarGroupBoundaryImage(p, "INVOKE argument", byReference: true)
         : ActivationCrossing.LeafCarried(p.Item) ? tree.Places.GroupLeaves(p)
         : p.Item.IsGroup ? U.Call.BoundaryImage(p)
-        : OoUnivImageBridged(p.Item) ? InterProgramDoors.Read(tree, new NumericImagePlace(p))
-        : OoUnivNativeBoxOverImage(p.Item) ? NumValue.CarrierOfImage(b, InterProgramDoors.Read(tree, p), p.Item, tree.Places.Profile(p.Item))
-        : InterProgramDoors.Read(tree, p);
+        : OoUnivImageBridged(p.Item) ? tree.Places.Read(new NumericImagePlace(p))
+        : OoUnivNativeBoxOverImage(p.Item) ? NumValue.CarrierOfImage(b, tree.Places.Read(p), p.Item, tree.Places.Profile(p.Item))
+        : tree.Places.Read(p);
 
     /// <summary>The caller's copy-out or RETURNING delivery of a universal box — the twin of <see cref="UniversalRead"/>, arm for arm. The box comes back in the argument's own form
     /// (a smaller formal group's write-back is spliced over the argument's image by the callee, §2023:14.8.2.2 SR1), so a fixed group takes its whole image back through the
@@ -681,18 +681,18 @@ internal sealed partial class OoEmitter
     private EmitStmt UniversalWrite(EmitBuilder b, TreeEmission tree, Place p, EmitExpr box, bool argumentView)
     {
         var w = Ctx.Writer;
-        if (p is RefModPlace) return InterProgramDoors.WriteOne(w, tree, p, FromObject(b, box, Str));
+        if (p is RefModPlace) return tree.Places.Write(p, FromObject(b, box, Str));
         if (ActivationCrossing.Of(p) is CallCrossing.VarGroup) return tree.Places.WriteVarGroupImage(p, FromObject(b, box, RuntimeRefs.Types.CobolVarGroup), "INVOKE copy-out into");
         if (ActivationCrossing.LeafCarried(p.Item)) return tree.Places.WriteGroupLeaves(p, FromObject(b, box, new ArrayType(NullableObject)));
         if (p.Item.IsGroup) return argumentView ? U.Call.BoundaryCopy(p, FromObject(b, box, Str)) : U.Call.BoundaryStore(p, FromObject(b, box, Str));
         if (OoUnivNativeBoxOverImage(p.Item))
-            return InterProgramDoors.WriteOne(w, tree, p, NumValue.ImageOfCarrier(b, FromObject(b, box, CarrierTypes.Of(p.Item.Pic!.Carrier)), p.Item, tree.Places.Profile(p.Item)));
-        if (ActivationCrossing.StringCarried(p.Item)) return InterProgramDoors.WriteOne(w, tree, p, FromObject(b, box, Str));
-        if (OoUnivImageBridged(p.Item)) return InterProgramDoors.WriteOne(w, tree, new NumericImagePlace(p), FromObject(b, box, Str));
+            return tree.Places.Write(p, NumValue.ImageOfCarrier(b, FromObject(b, box, CarrierTypes.Of(p.Item.Pic!.Carrier)), p.Item, tree.Places.Profile(p.Item)));
+        if (ActivationCrossing.StringCarried(p.Item)) return tree.Places.Write(p, FromObject(b, box, Str));
+        if (OoUnivImageBridged(p.Item)) return tree.Places.Write(new NumericImagePlace(p), FromObject(b, box, Str));
         if (p.Item.Pic is { Category: PicCategory.ObjectReference })
-            return InterProgramDoors.WriteOne(w, tree, p, b.Call(new MethodInstance(RuntimeRefs.CobolObject.NarrowUniversal, [ObjectTypeOf(p)]), null, box,
+            return tree.Places.Write(p, b.Call(new MethodInstance(RuntimeRefs.CobolObject.NarrowUniversal, [ObjectTypeOf(p)]), null, box,
                 b.Constant(Str, $"INVOKE (universal) delivery into '{p.Item.CobolName}'"), b.Constant(Str, "ISO §2023:14.9.23.4 GR7c; §2023:14.8.3.3")));
-        return InterProgramDoors.WriteOne(w, tree, p, FromObject(b, box, p.Item.ElementTreeType()));
+        return tree.Places.Write(p, FromObject(b, box, p.Item.ElementTreeType()));
     }
 
     // ── INVOKE NULL, SET object reference, object view, SELF ───────────────────────────────────────

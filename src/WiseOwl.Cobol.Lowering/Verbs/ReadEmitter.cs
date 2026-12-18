@@ -232,47 +232,43 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// <c>FromContiguousImage</c>; a dynamic-length record takes the record as its new content (§2023:8.5.1.10.4 —
     /// "the new value becomes the content of the item", truncated on the right at its maximum; a NATIONAL one
     /// decodes the record's byte pairs first, the inverse of its NatBytes image); a pointer or message-tag record decodes the 8-position token the file carried;
-    /// an object-reference record has no character image, so the record does not reach it and its value is unchanged.</summary>
-    internal void EmitOutOfLineInto(Place record, string currentRecord, string currentExtents, bool fixedForm = false)
+    /// an object-reference record has no character image, so the record does not reach it and its value is unchanged (an empty statement).</summary>
+    internal EmitStmt OutOfLineInto(Place record, EmitExpr currentRecord, EmitExpr? currentExtents, bool fixedForm = false)
     {
-        var w = ctx.Writer;
+        var tree = ctx.Tree!;
+        var b = tree.Builder;
         var item = record.Item;
         if (item.IsGroup)
-        {
-            w.Line(PlaceRenderer.WriteVarGroupContiguous(record, currentRecord, currentExtents,
-                $"record area '{item.CobolName}' read", fixedForm));
-            return;
-        }
+            return tree.Places.WriteVarGroupContiguous(record, currentRecord, currentExtents ?? b.Constant(RuntimeRefs.Types.RecordExtents, null),
+                $"record area '{item.CobolName}' read", fixedForm);
         if (item.IsDynamicLength)
         {
-            // §2023:12.3.7.4 GR18 / GR19: a record that names a DYNAMIC LENGTH STRUCTURE holds its data
-            // between its length field and its delimiter, and the structure itself says where the data ends — the
-            // exact inverse of RecordAreaImage.SendImage's elementary arm. The data is then the item's image.
+            // §2023:12.3.7.4 GR18 / GR19: a record that names a DYNAMIC LENGTH STRUCTURE holds its data between its length field and its delimiter, and the structure itself
+            // says where the data ends — the exact inverse of RecordAreaImage.SendImage's elementary arm. The data is then the item's image.
             var structure = RecordLayout.StructureOf(item);
-            string data = currentRecord;
+            var statements = ImmutableArray.CreateBuilder<EmitStmt>();
+            EmitExpr data = currentRecord;
             if (structure is not null)
             {
-                data = $"__dyn{ctx.Names.NextKeyedSeq()}";
-                w.Line($"string {data} = {RuntimeApi.DynStructureUnframe(structure.Code, currentRecord)};");
+                var framed = b.NewLocal($"__dyn{ctx.Names.NextKeyedSeq()}", Str);
+                statements.Add(b.LocalDecl(framed, b.Call(RuntimeRefs.CobolDynStructure.UnframeWith, null, b.Constant(Int, structure.Code), currentRecord)));
+                data = b.Load(b.LocalAt(framed));
             }
-            string content = ReceivingStore.ContentCharacters(item, data);
-            // D-FRA (vi): the fixed form of a dynamic-length record fills its whole field with the content and spaces;
-            // the spaces are padding, never data (the group arm drops them member by member, in Decompose). A
-            // STRUCTURED record's data is already exact — its length field or delimiter ended it — so a trailing space
-            // of the data is data, never padding.
-            if (fixedForm && structure is null) content = $"({content}).TrimEnd(' ')";
-            w.Line(PlaceRenderer.Write(record, ReceivingStore.Characters(item, content, "0")));   // the ONE elementary character store
-            return;
+            var content = item.OperandPic is { Usage: Usage.National } ? b.Call(RuntimeRefs.NationalImage.FromStorage, null, data) : data;
+            // D-FRA (vi): the fixed form of a dynamic-length record fills its whole field with the content and spaces; the spaces are padding, never data (the group arm drops
+            // them member by member, in Decompose). A STRUCTURED record's data is already exact — its length field or delimiter ended it — so a trailing space of the data is
+            // data, never padding.
+            if (fixedForm && structure is null) content = b.Call(RuntimeRefs.String.TrimEnd_Char, content, b.Constant(new PrimitiveType(Primitive.Char), ' '));
+            statements.Add(tree.Places.Write(record, ReceivingStore.DynamicCharacters(b, item, content)));   // the ONE dynamic-length character store
+            return statements.Count == 1 ? statements[0] : b.Block(statements.ToImmutable());
         }
-        // A pointer or message-tag record decodes the 8-position token the file carried (the exact inverse of
-        // RecordAreaImage.Of's elementary slot arm); an object-reference record has no character image, so nothing of
-        // the record lands in it (A.1 items 210/216, D-FRA).
+        // A pointer or message-tag record decodes the 8-position token the file carried (the exact inverse of RecordAreaImage's elementary slot arm); an object-reference
+        // record has no character image, so nothing of the record lands in it (A.1 items 210/216, D-FRA).
         if (SlotWindow.CarriesTokenImage(item))
-        {
-            w.Line(PlaceRenderer.Write(record, RuntimeApi.SlotFromImage(item, RuntimeApi.StrStore(currentRecord, $"{item.ByteWidth}"))));
-            return;
-        }
-        w.Line($"// '{item.CobolName}' — object-reference record: no character image, the READ leaves its value unchanged (D-FRA)");
+            return tree.Places.Write(record, GroupImageMembers.SlotFromImage(b, item,
+                b.Call(RuntimeRefs.CobolString.Store, null, currentRecord, b.Constant(Int, item.ByteWidth), b.Constant(new PrimitiveType(Primitive.Boolean), false),
+                    b.Constant(new PrimitiveType(Primitive.Char), ' '))));
+        return b.Commented(b.Block(), $"'{item.CobolName}' — object-reference record: no character image, the READ leaves its value unchanged (D-FRA)");
     }
 
     /// <summary>⛔ THE C# CONDITION "the record the READ just landed is made too long by its OCCURS DEPENDING ON item",

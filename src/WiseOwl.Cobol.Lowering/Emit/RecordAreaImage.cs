@@ -131,18 +131,4 @@ internal static class RecordAreaImage
     /// <see cref="Expr"/> and <see cref="ExtentsExpr"/> whose image is a contiguous composition.</summary>
     private static bool IsVarGroupRecord(Place record) =>
         record.Item.IsGroup && RecordLayout.IsVariableLengthRecord(record.Item);
-
-    /// <summary>§2023:13.18.43.4 GR16's two arms, rendered — "the number of bytes in the current record that
-    /// participate as the sending operands in the implicit MOVE statement": GR16 a) "If data-name-1 is specified,
-    /// by the content of the data item referenced by data-name-1" (the SAME expression GR13 a) renders for
-    /// RELEASE/REWRITE/WRITE — <c>SequentialIoEmitter.VaryingLength</c>; one rule text, one renderer), and
-    /// GR16 b) "If data-name-1 is not specified, by the value that would have been moved into the data item
-    /// referenced by data-name-1 had data-name-1 been specified" — GR15's just-read length, which the runtime
-    /// already holds per connector (a READ) or per sort store (a RETURN).</summary>
-    public static string CurrentRecordLength(BoundCurrentRecord n) =>
-        n.Depending is { } dep
-            ? RuntimeApi.HostInt32(PlaceRenderer.CountRead(dep))
-            : $"(int){(n.File.IsSortMerge
-                ? RuntimeApi.SortLastReturnedLength(EmitText.FileKeyExpr(n.File))
-                : RuntimeApi.FileLastReadLength(EmitText.FileKeyExpr(n.File)))}";
 }

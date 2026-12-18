@@ -150,7 +150,7 @@ internal sealed partial class CallEmitter
             ? ReadOnlyTextView(ContentImage(p))
             : ActivationCrossing.Of(p) switch
             {
-                CallCrossing.VarGroup => Cell(VarGroup, InterProgramDoors.Text(b, PlaceRenderer.VarGroupBoundaryImage(p, "CALL argument"), VarGroup)),
+                CallCrossing.VarGroup => Cell(VarGroup, Tree.Places.VarGroupBoundaryImage(p, "CALL argument")),
                 CallCrossing.Text => Cell(Text, ContentImage(p)),
                 // Native and Managed both snapshot the storage's own value into a detached cell of its own carrier — GR9/GR10's allocated record, whose filling is "a COMPUTE
                 // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
@@ -243,13 +243,8 @@ internal sealed partial class CallEmitter
         EmitTypeText.Is(value.Type, Primitive.Int32) ? B.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32)
         : NumValue.Widened(B, value) ?? throw new InvalidOperationException($"internal: a CALL argument's fixed-point value of type {EmitTypeText.Format(value.Type)} has no Int128 widening");
 
-    /// <summary>A native or managed place's value as its item's carrier type (<c>ElementTreeType</c>), the type the argument's cell is of: the place tree's read, or the
-    /// place access family's text where the tree builds none.</summary>
-    private EmitExpr CarrierRead(Place p)
-    {
-        var carrier = p.Item.ElementTreeType();
-        return Tree.Places.TryRead(p, out var read) ? CarrierValue(carrier, read) : InterProgramDoors.Text(B, PlaceRenderer.Read(p), carrier);
-    }
+    /// <summary>A native or managed place's value as its item's carrier type (<c>ElementTreeType</c>), the type the argument's cell is of.</summary>
+    private EmitExpr CarrierRead(Place p) => CarrierValue(p.Item.ElementTreeType(), Tree.Places.Read(p));
 
     /// <summary>A read as the carrier type: the read itself, or its upcast to an object reference's carrier. The read and the carrier are of one type for every native
     /// and managed item (the carrier IS the storage, §2023:14.2.3 GR8), so any other pair is a defect.</summary>
@@ -470,7 +465,7 @@ internal sealed partial class CallEmitter
             return b.Call(RuntimeRefs.CobolArgAdapt.WithValueSending, null, built, b.Constant(imageParameter, null), b.Constant(Bool, false));
         if (a.Value is BoundComputedOperand computed)
             return b.Call(RuntimeRefs.CobolArgAdapt.WithValueSending, null, built,
-                StorageImage.Converter(computed) is { } converter ? InterProgramDoors.Text(b, converter, imageParameter) : b.Constant(imageParameter, null), b.Constant(Bool, approximateReal));
+                StorageImage.Converter(b, computed, imageParameter) ?? b.Constant(imageParameter, null), b.Constant(Bool, approximateReal));
         EmitExpr? sending = a.Place is { } p ? PlaceSending(p) : a.Value switch
         {
             BoundStringLiteral or BoundNumericLiteral => ElementarySending(a.Value),
@@ -503,7 +498,7 @@ internal sealed partial class CallEmitter
     {
         var b = B;
         var chars = new OperandCharacters(num).AsString(op, deSign: true);
-        var image = StorageImage.IfDiffers(op, num, "CALL argument") is { } text ? InterProgramDoors.Text(b, text, Text) : null;
+        var image = StorageImage.IfDiffers(Tree, new OperandCharacters(num), op, "CALL argument");
         bool numeric = op switch
         {
             BoundNumericLiteral => true,
@@ -547,9 +542,8 @@ internal sealed partial class CallEmitter
             // argument's STORAGE: a formal's fixed table past a dynamic-capacity table's capacity sees, and creates, the occurrences the table creates (§2023:14.2.3 GR8).
             case CallCrossing.VarGroup:
             {
-                var read = InterProgramDoors.Text(b, PlaceRenderer.VarGroupBoundaryImage(p, "CALL argument", byReference: true), VarGroup);
-                return OverField(VarGroup, read, value => InterProgramDoors.TextStatement(ctx.Writer, b,
-                    PlaceRenderer.WriteVarGroupImage(p, EmitHole.Text(value), "CALL boundary copy into")));
+                var read = tree.Places.VarGroupBoundaryImage(p, "CALL argument", byReference: true);
+                return OverField(VarGroup, read, value => tree.Places.WriteVarGroupImage(p, value, "CALL boundary copy into"));
             }
             case CallCrossing.Text:
                 return OverField(Text, BoundaryImage(p), value => BoundaryCopy(p, value));
@@ -558,7 +552,7 @@ internal sealed partial class CallEmitter
             default:
             {
                 var carrier = p.Item.ElementTreeType();
-                return OverField(carrier, CarrierRead(p), value => InterProgramDoors.WriteOne(ctx.Writer, tree, p, value));
+                return OverField(carrier, CarrierRead(p), value => tree.Places.Write(p, value));
             }
         }
     }
@@ -593,12 +587,9 @@ internal sealed partial class CallEmitter
         var b = tree.Builder;
         var places = tree.Places;
         if (p is RefModPlace slice) return new OperandCharacters(num).FieldImage(slice);
-        if (IsAsIfGroupCrossing(p))
-            return PlaceTree.TryBuild(() => places.SendingGroupValue(FullAllocation(p)), out var value) ? value
-                : InterProgramDoors.Text(b, PlaceRenderer.SendingGroupValue(FullAllocation(p)), Text);
-        if (p.Item.IsGroup)
-            return PlaceTree.TryBuild(() => places.GroupImage(p, transfer: false), out var image) ? image : InterProgramDoors.Text(b, PlaceRenderer.GroupImage(p), Text);
-        if (IsImageCarriedNumeric(p)) return InterProgramDoors.Read(tree, p);
+        if (IsAsIfGroupCrossing(p)) return places.SendingGroupValue(FullAllocation(p));
+        if (p.Item.IsGroup) return places.GroupImage(p, transfer: false);
+        if (IsImageCarriedNumeric(p)) return tree.Places.Read(p);
         return new OperandCharacters(num).FieldImage(p);
     }
 
@@ -607,9 +598,7 @@ internal sealed partial class CallEmitter
     internal EmitExpr ContentImage(Place p)
     {
         if (p is not OdoGroupPlace) return BoundaryImage(p);
-        var tree = Tree;
-        return PlaceTree.TryBuild(() => tree.Places.SendingGroupValue(p), out var value) ? value
-            : InterProgramDoors.Text(tree.Builder, PlaceRenderer.SendingGroupValue(p, "CALL BY CONTENT argument"), Text);
+        return Tree.Places.SendingGroupValue(p);
     }
 
     /// <summary>⛔ A BOUNDARY COPY of a character image into its storage — the write half of a BY REFERENCE argument's view and a formal's copy-in: <see cref="BoundaryStore"/>,
@@ -617,7 +606,7 @@ internal sealed partial class CallEmitter
     /// return, whichever occurrences the activated element stored into).</summary>
     internal EmitStmt BoundaryCopy(Place p, EmitExpr value) =>
         p.Item.IsGroup && FullAllocation(p) is RedefViewPlace v
-            ? InterProgramDoors.TextStatement(ctx.Writer, B, PlaceRenderer.WriteGroupCopy(v, EmitHole.Text(value)))
+            ? Tree.Places.WriteGroupCopy(v, value)
             : BoundaryStore(p, value);
 
     /// <summary>⛔ THE BOUNDARY WRITE HALF (the mirror of <see cref="BoundaryImage"/> arm for arm): a reference-modified operand splices
@@ -627,14 +616,40 @@ internal sealed partial class CallEmitter
     {
         var tree = Tree;
         var b = tree.Builder;
-        var w = ctx.Writer;
-        if (p is RefModPlace) return InterProgramDoors.WriteOne(w, tree, p, value);
-        if (IsAsIfGroupCrossing(p)) return InterProgramDoors.WriteOne(w, tree, FullAllocation(p), value);
+        if (p is RefModPlace) return tree.Places.Write(p, value);
+        if (IsAsIfGroupCrossing(p)) return tree.Places.Write(FullAllocation(p), value);
         if (p.Item.IsGroup && p is not RedefViewPlace)
-            return PlaceTree.TryBuild(() => tree.Places.WriteFullGroupImage(p, value), out var stored) ? stored
-                : InterProgramDoors.TextStatement(w, b, PlaceRenderer.WriteFullGroupImage(p, EmitHole.Text(value), "CALL boundary copy"));
+            return tree.Places.WriteFullGroupImage(p, value);
         if (IsImageCarriedNumeric(p))
-            return InterProgramDoors.WriteOne(w, tree, p, b.Call(RuntimeRefs.CobolString.Store, null, value, b.Constant(Int, p.Item.ImageWidth), b.Constant(Bool, false), b.Constant(new PrimitiveType(Primitive.Char), ' ')));
-        return InterProgramDoors.WriteOne(w, tree, p, value);
+            return tree.Places.Write(p, b.Call(RuntimeRefs.CobolString.Store, null, value, b.Constant(Int, p.Item.ImageWidth), b.Constant(Bool, false), b.Constant(new PrimitiveType(Primitive.Char), ' ')));
+        return tree.Places.Write(p, value);
+    }
+
+    /// <summary>⛔ THE RECORD OF A KNOWN FORMAL FILLED FROM A BOOLEAN VALUE — the C# string
+    /// expression a BY CONTENT boolean-expression-1 or boolean literal-2 (<paramref name="value"/>) crosses as into
+    /// <paramref name="formal"/>, for the CALL and function lanes (<see cref="ArgCarrierText"/>) and the INVOKE lane alike.
+    /// <para>⛔ ANY LENGTH IS TESTED FIRST, AND THE ORDER IS THE WHOLE POINT. §2023:13.18.2.3 SR1 admits the picture symbol '1'
+    /// as well as 'N' and 'X', so a category-BOOLEAN formal can carry ANY LENGTH — and §2023:13.18.2.4 GR1b then makes n "the
+    /// length of the corresponding argument", not the one symbol its PICTURE spells (measured: `01 AL PIC 1 ANY LENGTH`
+    /// received B"1000" as B"1" while the category test came first). Otherwise §2023:14.8.2.3.3 rule 2d makes the crossing a MOVE
+    /// with the argument as its sending operand, so the value is that MOVE's sender (<see cref="BoundBoolOperand"/>, at
+    /// §2023:8.8.2 GR10's width) and the record is the MOVE's own (<see cref="MovedRecordBuilder.RecordValue"/>): the one receiving
+    /// store of every category — a BOOLEAN receiver pads and truncates in boolean ZEROS (§2023:14.6.8.6), an ALPHANUMERIC or
+    /// NATIONAL one in spaces with the boolean characters moved as-is (§2023:14.9.25.4 GR6a — "If the sending item is of class
+    /// boolean, its boolean value shall be moved"), an alphanumeric-edited or national-edited one EDITS them (GR6 —
+    /// `B"10"` into PIC XBX is "1 0"), and a JUSTIFIED one right-justifies — and a plain GROUP formal takes the characters
+    /// as §2023:14.9.25.4 GR4's group move does, an alphanumeric copy to the group's image width, space-filled.
+    /// There is no second store of a boolean beside the MOVE's (a hand-written one would skip the editing).
+    /// A NUMERIC formal never reaches here: §2023:14.8.2.3.3 rule 2 a) refuses a boolean sender at bind (COBOL0828).</para></summary>
+    internal EmitExpr BooleanArgumentRecord(EmitBuilder b, BoundBoolExpr value, DataItem formal)
+    {
+        var sender = new BoundBoolOperand(value, AtItemWidth: true);
+        if (formal.IsAnyLength) return new OperandCharacters(num).AsString(sender);
+        if (formal.IsPlainGroup)
+            return AlphanumericMove.Fit(b, new OperandCharacters(num).AsString(sender), BoundaryImageWidth(formal), justified: false);
+        return IsMovedFormal(formal)
+            ? records.RecordValue(sender, formal)
+            : throw new InvalidOperationException(
+                $"CallEmitter.BooleanArgumentRecord: a BY CONTENT boolean argument reached formal '{formal.CobolName}', which no MOVE fills (bind refuses it)");
     }
 }

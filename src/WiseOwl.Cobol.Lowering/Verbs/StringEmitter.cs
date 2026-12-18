@@ -152,7 +152,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
             var store = StatementDoor.Capture(w, b, () => brackets.Receive(p, null, () => arith.StoreArith(p, new NumX(Load(ptr), 0), CobolRounding.Truncation)));
             w.Node(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)), b.Block(store)));
         }
-        EmitOverflow(b, Load(ovf), "EC-OVERFLOW-STRING", s.OnOverflow, s.NotOnOverflow);   // GR8b
+        EmitOverflow(b, () => Load(ovf), "EC-OVERFLOW-STRING", s.OnOverflow, s.NotOnOverflow);   // GR8b
     }
 
     /// <summary>The POINTER item's value as the host <c>long</c> a pointer starts from (GR4 / GR11a): the item by VALUE, saturating, as <c>CobolNum.Position</c> narrows it.</summary>
@@ -332,7 +332,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
             var store = StatementDoor.Capture(w, b, () => brackets.Receive(p, null, () => arith.StoreArith(p, new NumX(Load(ptr), 0), CobolRounding.Truncation)));
             w.Node(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)), b.Block(store)));
         }
-        EmitOverflow(b, Load(ovf), "EC-OVERFLOW-UNSTRING", s.OnOverflow, s.NotOnOverflow);   // GR16b
+        EmitOverflow(b, () => Load(ovf), "EC-OVERFLOW-UNSTRING", s.OnOverflow, s.NotOnOverflow);   // GR16b
     }
 
     /// <summary>One receiving area of an UNSTRING: its examination, its INTO, ALL-run, DELIMITER IN and COUNT IN stores and its tally (GR11).</summary>
@@ -476,11 +476,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// phrase the (nonfatal) condition lets execution continue, §2023:14.6.13.1.4. Under enabled EC-OVERFLOW checking
     /// (>>TURN, §2023:7.3.25) the raise (status + the no-phrase F3 selection) precedes the phrase branch — STRING
     /// GR8b / UNSTRING GR16b via the <see cref="EcEmitter"/> overflow emission.</summary>
-    private void EmitOverflow(EmitBuilder b, EmitExpr flag, string ecName, IReadOnlyList<BoundStatement>? onOverflow, IReadOnlyList<BoundStatement>? notOnOverflow)
+    private void EmitOverflow(EmitBuilder b, Func<EmitExpr> flag, string ecName, IReadOnlyList<BoundStatement>? onOverflow, IReadOnlyList<BoundStatement>? notOnOverflow)
     {
         var w = ctx.Writer;
-        ec.EmitOverflow(EmitHole.Text(flag), ecName, hasPhrase: onOverflow is not null);
-        foreach (var statement in ConditionalPhrase.ComplementaryPair(b, w, statements, flag, onOverflow, notOnOverflow)) w.Node(statement);
+        ec.EmitOverflow(flag(), ecName, hasPhrase: onOverflow is not null);
+        foreach (var statement in ConditionalPhrase.ComplementaryPair(b, w, statements, flag(), onOverflow, notOnOverflow)) w.Node(statement);
     }
 
     /// <summary>The character image of the STRING receiver, in the direction its store takes (§1985:VI.5.8.4 GR3b; §2023:13.18.38.4 GR8b):
