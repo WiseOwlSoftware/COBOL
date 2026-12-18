@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// <param name="Family">The family that built the node (<see cref="EmitNode.Origin"/>).</param>
 /// <param name="Kind">The node's kind.</param>
 /// <param name="Span">The COBOL statement the node lies in, or null outside every <see cref="StatementScope"/>.</param>
-public sealed record AttributedNode(EmitFamily Family, string Kind, StatementSpan? Span);
+public readonly record struct AttributedNode(EmitFamily Family, string Kind, StatementSpan? Span);
 
 /// <summary>
 /// ⛔ THE ONE ATTRIBUTION WALK OF A MODULE (kb/Work PB6855, PB6861): every node of the tree that would be printed, with the family its own <see cref="EmitNode.Origin"/> names,
@@ -31,41 +31,41 @@ public static class EmitAttribution
 
     private sealed class Walker(Func<AttributedNode, bool> visit) : IEmitShapeSink
     {
-        private sealed class Frame(string kind, StatementSpan? span)
-        {
-            public readonly string Kind = kind;
-            public StatementSpan? Span = span;
-            public EmitFamily Family;
-            public bool IsNode;
-        }
+        /// <summary>One node being described: its kind, the statement it lies in, and the family its origin names.</summary>
+        private readonly record struct Frame(string Kind, EmitFamily Family, StatementSpan? Span);
 
-        private readonly Stack<Frame> _stack = new();
+        private readonly List<Frame> _stack = [];
+        private EmitNode? _entering;
         private bool _stopped;
 
-        public void Begin(string kind) => _stack.Push(new Frame(kind, _stack.Count > 0 ? _stack.Peek().Span : null));
+        /// <summary>The walk reads a node's origin and statement from the node itself (<see cref="Child"/>), so it is handed no scalar.</summary>
+        public bool DescribesScalars => false;
+
+        public void Begin(string kind)
+        {
+            EmitNode node = _entering!;
+            StatementSpan? outer = _stack.Count > 0 ? _stack[^1].Span : null;
+            _stack.Add(new Frame(kind, node.Origin, node is StatementScope scope ? scope.Span : outer));
+        }
 
         public void End()
         {
-            Frame frame = _stack.Pop();
-            if (_stopped || !frame.IsNode) return;   // a type or a member reference states no origin: it is no node of a family
+            Frame frame = _stack[^1];
+            _stack.RemoveAt(_stack.Count - 1);
+            if (_stopped) return;
             if (!visit(new AttributedNode(frame.Family, frame.Kind, frame.Span))) _stopped = true;
         }
 
-        public void Scalar(string name, object? value)
-        {
-            if (_stack.Count == 0) return;
-            Frame top = _stack.Peek();
-            switch (name, value)
-            {
-                case ("Origin", EmitFamily origin): top.Family = origin; top.IsNode = true; break;
-                case ("Span", StatementSpan span): top.Span = span; break;
-            }
-        }
+        public void Scalar(string name, object? value) { }
 
+        /// <summary>A child node is described; an <see cref="EmitValue"/> (a type, a member reference, a local, a label) is not: it states no origin, so it is no
+        /// node of a family, and it holds only values and scalars, so no node lies under it. A program's tree holds a type under nearly every expression, and
+        /// describing each cost more than the nodes did (kb/Work PB7254).</summary>
         public void Child(string name, object? node)
         {
-            if (node is null || _stopped) return;
-            EmitShape.Describe(node, this);
+            if (node is not EmitNode n || _stopped) return;
+            _entering = n;
+            EmitShape.Describe(n, this);
         }
 
         public void BeginList(string name, int count) { }

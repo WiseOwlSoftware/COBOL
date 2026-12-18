@@ -267,7 +267,10 @@ or looks a member up by name:
   import throws `IlModelException`: a reference to the open definition would pass the module validator and fail only when
   the program ran. `Named(TypeEntry)` is the one way to the open definition. The few places where the
   compiler's own data names a runtime member (the repository attributes the binder builds, the members of a `NumProfile` its
-  picture states) go through `CatalogIndex`, which answers an entry or fails loudly.
+  picture states) go through `CatalogIndex`, which answers an entry or fails loudly. A member's signature text is decoded
+  once per module (`ReferenceImporter.Shape`), and the IL emitter resolves each type, call target, constructor and field
+  node of the tree once (`IlReferences`, by the node's reference), since the runtime's are shared `RuntimeRefs` nodes a
+  program names thousands of times (kb/Work PB7254).
 - **D3:** every member reference to the runtime or the base library in a compiled program is a catalogue entry, and
   every catalogue entry is a definition in the reference assemblies and the runtime.
 
@@ -434,7 +437,9 @@ a writer's doing; only heap order and identifiers may differ, and one module giv
   `ldloc`/`stloc`/`ldarg`/`ldc.i4` macros by operand; the branches and `leave` by a grow-only sizing pass that reaches
   the least fixed point), computes every byte offset and the max stack by walking control flow from the entry and every
   handler (ECMA-335 III.1.7.4), orders the exception clauses inner before outer (I.12.4.2.5) and the local scopes as the
-  portable PDB requires (start ascending, length descending). No writer and not the IL emitter chooses a form, so Cecil's
+  portable PDB requires (start ascending, length descending). The walk keeps the typed stack only where more than one
+  path can enter (a branch, `leave` or `switch` target, a handler's or filter's first instruction), and a builder builds
+  one body (kb/Work PB7254). No writer and not the IL emitter chooses a form, so Cecil's
   silent over-long `br.s` and SRM's silent unsorted scopes cannot be reached.
 - **It fails loudly there.** An unmarked label, a stack underflow, two paths that meet at different depths, a `ret` at
   the wrong depth, control that falls off the end, and a region whose labels are out of order each throw

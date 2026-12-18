@@ -38,6 +38,14 @@ internal sealed partial class IlReferences
     private readonly Dictionary<(IlTypeDef, string, string), IlMethodDef> _methods = [];
     private readonly Dictionary<(IlTypeDef, string), IlFieldDef> _fields = [];
     private readonly Dictionary<string, IlType> _runtimeTypes = new(StringComparer.Ordinal);
+
+    /// <summary>What each type, call target, constructor and field node of the tree names, by the node: the answer is a function of the node's value (every reference it
+    /// makes is the module's interned one, and every module member is declared before a body names it), and the runtime's are shared nodes (<c>RuntimeRefs</c>) that a
+    /// program names thousands of times, whose catalogue key would otherwise be spelled again at each (kb/Work PB7254).</summary>
+    private readonly Dictionary<EmitType, IlType> _typeNodes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<MethodTarget, IlMethod> _methodNodes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<CtorRef, IlMethod> _ctorNodes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<FieldRef, IlField> _fieldNodes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<string, TypeRef> _ooHomes;
     private readonly IReadOnlyDictionary<string, ReferencedAssemblyCatalog> _catalogs;
     private readonly Dictionary<TypeRef, (ReferencedType Type, Dictionary<string, ReferencedMember> Members)> _foreign = [];
@@ -124,7 +132,13 @@ internal sealed partial class IlReferences
     // ── types ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The seam's type for <paramref name="type"/>. A nullability annotation is metadata the seam does not carry (DESIGN-emit-tree section 2).</summary>
-    public IlType Type(EmitType type) => type switch
+    public IlType Type(EmitType type)
+    {
+        if (!_typeNodes.TryGetValue(type, out IlType? made)) _typeNodes.Add(type, made = TypeOf(type));
+        return made;
+    }
+
+    private IlType TypeOf(EmitType type) => type switch
     {
         PrimitiveType p => PrimitiveOf(p.Kind),
         RuntimeType r => Runtime(r.Type),
@@ -201,6 +215,12 @@ internal sealed partial class IlReferences
     /// <summary>The seam's method for the call target <paramref name="target"/>.</summary>
     public IlMethod Method(MethodTarget target)
     {
+        if (!_methodNodes.TryGetValue(target, out IlMethod? made)) _methodNodes.Add(target, made = MethodOf(target));
+        return made;
+    }
+
+    private IlMethod MethodOf(MethodTarget target)
+    {
         MethodRef definition = target.Definition;
         IlMethod made = Method(definition.DeclaringType, definition.Name, definition.ParameterTypes, definition.ReturnType, definition.IsStatic, definition.GenericArity);
         return target.TypeArguments.IsDefaultOrEmpty ? made : _module.MethodInstance(made, [.. target.TypeArguments.Select(Type)]);
@@ -237,7 +257,7 @@ internal sealed partial class IlReferences
             if (members.TryGetValue(MemberKey(Key(through.Assembly, Qualified(through)), definition.Name, definition.ParameterTypes, definition.ReturnType, isStatic: false,
                     arity: 0), out ReferencedMember? found))
             {
-                SignatureReader.MemberShape shape = SignatureReader.Member(_imports, _module, found.Signature);
+                SignatureReader.MemberShape shape = _imports.Shape(found.Signature);
                 return _module.MethodRef(shape.Declaring, shape.Name, shape.Signature ?? throw new IlModelException($"{found.Signature} is a field, not a method"));
             }
             through = type.BaseType is { } b ? HomeOf(b) : null;
@@ -249,7 +269,13 @@ internal sealed partial class IlReferences
     }
 
     /// <summary>The seam's constructor for <paramref name="ctor"/>.</summary>
-    public IlMethod Constructor(CtorRef ctor) =>
+    public IlMethod Constructor(CtorRef ctor)
+    {
+        if (!_ctorNodes.TryGetValue(ctor, out IlMethod? made)) _ctorNodes.Add(ctor, made = ConstructorOf(ctor));
+        return made;
+    }
+
+    private IlMethod ConstructorOf(CtorRef ctor) =>
         Method(ctor.DeclaringType, ConstructorDecl.MetadataName, ctor.ParameterTypes, new PrimitiveType(Primitive.Void), false, 0);
 
     /// <summary>The constructor of the delegate type <paramref name="delegateType"/>: <c>.ctor(object, native int)</c> (ECMA-335 II.14.6.1).</summary>
@@ -333,7 +359,7 @@ internal sealed partial class IlReferences
             if (ForeignMember(m, key, "the method") is { } foreign)
             {
                 if (!arguments.IsDefaultOrEmpty) throw new IlModelException($"the object type {m.QualifiedName} of another assembly is applied to type arguments");
-                SignatureReader.MemberShape shape = SignatureReader.Member(_imports, _module, foreign.Signature);
+                SignatureReader.MemberShape shape = _imports.Shape(foreign.Signature);
                 return _module.MethodRef(shape.Declaring, shape.Name, shape.Signature ?? throw new IlModelException($"{foreign.Signature} is a field, not a method"));
             }
             IlTypeDef type = ModuleTypeOf(m.QualifiedName);
@@ -354,13 +380,19 @@ internal sealed partial class IlReferences
     /// <summary>The seam's field for <paramref name="field"/>.</summary>
     public IlField Field(FieldRef field)
     {
+        if (!_fieldNodes.TryGetValue(field, out IlField? made)) _fieldNodes.Add(field, made = FieldOf(field));
+        return made;
+    }
+
+    private IlField FieldOf(FieldRef field)
+    {
         (EmitType definition, ImmutableArray<EmitType> arguments) = field.DeclaringType is GenericInstance g ? (g.Definition, g.Args) : (field.DeclaringType, []);
         string key = "field " + (field.IsStatic ? "static " : "instance ") + TypeKey(definition) + "::" + field.Name + ":" + TypeKey(field.Type);
         if (definition is ModuleType m)
         {
             if (ForeignMember(m, key, "the field") is { } foreign)
             {
-                SignatureReader.MemberShape shape = SignatureReader.Member(_imports, _module, foreign.Signature);
+                SignatureReader.MemberShape shape = _imports.Shape(foreign.Signature);
                 return _module.FieldRef(shape.Declaring, shape.Name, shape.FieldType ?? throw new IlModelException($"{foreign.Signature} is a method, not a field"));
             }
             IlTypeDef type = ModuleTypeOf(m.QualifiedName);
