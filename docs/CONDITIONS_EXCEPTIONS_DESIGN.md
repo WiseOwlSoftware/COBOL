@@ -89,8 +89,8 @@ OO mechanism (feedback_one_mechanism_per_job):
   took is `EcEmitter.ObjectPropagationReturn`, emitted in the pickup's `-3` arm ahead of item 4 (see
   "Automatic propagation" below). Object VIEWS (EC-OO-CONFORMANCE) stay 0899-named; method declaratives are
   implemented (the METHOD-SCOPED SELECTION paragraph below); the
-  interface / FACTORY-OF / ACTIVE-CLASS legs of the RAISING phrase are implemented (above: the operand end and the header end). Every exception-object raise site renders its operand through
-  `RuntimeApi.AsExceptionObject`, the one explicit conversion an interface-typed reference needs.
+  interface / FACTORY-OF / ACTIVE-CLASS legs of the RAISING phrase are implemented (above: the operand end and the header end). Every exception-object raise site converts its operand to `CobolObject` through
+  an explicit `Reference` conversion node (`ConversionKind.Reference`), the one explicit conversion an interface-typed reference needs.
 
 
 ## Summary
@@ -253,9 +253,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   can deposit a character that is no boolean value, and rule 1 makes referencing it EC-DATA-INCOMPATIBLE —
   measured, not assumed: `MOVE "1Q01"` into the window then `COMPUTE R = B` propagated the `Q` straight into the
   boolean RESULT. **`CobolBool.Sending`** raises it, at BOTH boolean sending-read channels: the value channel
-  (`BooleanRenderer`'s `BoundBoolRef`) and the character channel (`OperandText.SendingVerbatim`, which is also
-  the one place the three verbatim-read returns in `FieldAsString` now decide the category question — they each
-  spelled a bare `PlaceRenderer.Read(p)` before, which is a shape a per-category rule cannot live in).
+  (`BooleanRenderer`'s `BoundBoolRef`) and the character channel (`FieldCharacters`' verbatim read, the one place a character read of an item whose
+  stored image is its value decides the category question, which a bare `PlaceTree.Read` could not hold).
   **`CobolClass.IsBoolean`** is §2023:8.8.4.4.4 GR3 e's predicate for the class condition; rule 1's test differs from it
   at exactly ZERO LENGTH — the class condition is false there (§2023:8.8.4.4.4 GR1) while rule 1 has no content to
   call invalid (the clause's closing paragraph), and zero-length boolean operands are ordinary (§2023:8.8.2 NOTE 2) —
@@ -306,8 +305,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   dispatch) and the runtime raise sites consult the flag. Both are **always-emitted** (the singular pattern —
   `CobolString.RefMod`, not an emit-time fork) so a directive-free build is byte-identical (the flag defaults OFF ⇒
   the wrap is a pass-through). **EC-DATA-NOT-FINITE (§2023:14.6.13.2 GR3)** is wrapped at the TWO float sending-read
-  chokepoints — the numeric-value read (`NumericRenderer.ReadOf` line 140 → `RuntimeApi.FloatSending`) and the
-  string-image read (`OperandText.FieldAsString` float arm → `RuntimeApi.FloatSending`) — so DISPLAY, STRING,
+  chokepoints — the numeric-value read (`NumericRenderer.ReadOf`'s float arm → `CobolFloat.Sending`) and the
+  string-image read (`FieldCharacters`' float arm → `CobolFloat.Sending`) — so DISPLAY, STRING,
   MOVE-to-alphanumeric/group, arithmetic, relations, level-88, intrinsic args, and a different-usage float MOVE
   source all raise for a NaN/±Inf content. **`CobolFloat.Sending`** raises the fatal EC. The **four exemptions** are
   realized as a RAW (unwrapped) read at exactly the exempt sites, named by `SendingRef` (above): a **class

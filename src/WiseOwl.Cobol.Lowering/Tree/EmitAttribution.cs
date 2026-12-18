@@ -13,7 +13,7 @@ public sealed record AttributedNode(EmitFamily Family, string Kind, StatementSpa
 /// <summary>
 /// ⛔ THE ONE ATTRIBUTION WALK OF A MODULE (kb/Work PB6855, PB6861): every node of the tree that would be printed, with the family its own <see cref="EmitNode.Origin"/> names,
 /// read through the generated description of each kind's state (<see cref="EmitShape"/>), never a pre-scan of the bound tree. <see cref="Admission"/> decides from it whether the
-/// IL printer takes the module, and <see cref="EmitCensus"/> counts it, so the two cannot disagree on which nodes the tree holds.
+/// IL emitter takes the module, and <see cref="EmitCensus"/> counts it, so the two cannot disagree on which nodes the tree holds.
 /// <para>The units are walked first, then the module's declaration.</para>
 /// </summary>
 public static class EmitAttribution

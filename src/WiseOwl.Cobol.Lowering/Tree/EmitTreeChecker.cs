@@ -26,7 +26,7 @@ public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findi
 }
 
 /// <summary>
-/// ⛔ THE EMIT TREE'S OWN CHECK (kb/Work PB6838, PB6848; the plan's section 3, D7): what the IL printer would otherwise discover as a corrupt image, found in the tree, in the
+/// ⛔ THE EMIT TREE'S OWN CHECK (kb/Work PB6838, PB6848; the plan's section 3, D7): what the IL emitter would otherwise discover as a corrupt image, found in the tree, in the
 /// lowering's terms. It checks that
 /// <list type="bullet">
 /// <item>every node carries a family (<see cref="EmitNode.Origin"/> is not <see cref="EmitFamily.None"/>) and every <see cref="ModuleType"/> names a declared type or an object type the module does not declare (<see cref="EmitModule.OoTypes"/>);</item>

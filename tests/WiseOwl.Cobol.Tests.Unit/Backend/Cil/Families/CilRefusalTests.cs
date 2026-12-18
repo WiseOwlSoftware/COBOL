@@ -34,7 +34,7 @@ public sealed class CilRefusalTests
                     continue;
                 }
                 string who = CilWitness.Describe(c);
-                Assert.True(c.Result.Success, $"{who}\nthe witness names no pending family, so the IL printer must take it");
+                Assert.True(c.Result.Success, $"{who}\nthe witness names no pending family, so the IL emitter must take it");
                 var run = CilWitness.Run(c);
                 Assert.True(expected.Stdout == run.Stdout, $"{who}: stdout\nexpected (csharp): {expected.Stdout}\nactual:            {run.Stdout}");
                 Assert.True(expected.Stderr == run.Stderr, $"{who}: stderr\nexpected (csharp): {expected.Stderr}\nactual:            {run.Stderr}");

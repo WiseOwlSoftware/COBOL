@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// simple name module-wide. C# names such a type by its simple name from every scope that sees it (a contained program's class is nested in its container's, so it reads the
 /// container's structs bare), the generated names are unique to a data description, and every producer of a group's type
 /// (<c>StorageTypes</c>, <c>PlaceTree</c>, the seeds) names it by that name without knowing the class that declares it. A second private record struct of one simple name is refused by D1.
-/// The checker (<c>EmitTreeChecker.Declare</c>) and the IL printer (<c>IlPrinter.DefineType</c>) read the key from here.
+/// The checker (<c>EmitTreeChecker.Declare</c>) and the IL emitter (<c>IlEmitter.DefineType</c>) read the key from here.
 /// </summary>
 public static class ModuleTypeKeys
 {

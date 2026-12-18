@@ -358,7 +358,7 @@ Current LTS (`net10.0` until .NET 12 LTS), moving within the next LTS's first su
 release, no multi-targeting (no user base; the compiler deploys its own runtime).
 
 ### 3.9 The emission axis
-Roslyn renders the host-entry classes, the record structs and every attribute as C# (`RepositoryAttributes` is the one place what an attribute states is decided; `RepositoryAttributeNodes` builds each application as emit-tree nodes, which the C# printer prints as attribute text and an IL printer encodes as a blob, kb/Work PB6912). A direct backend emits the same types and the same `RepositoryRecord`
+Roslyn renders the host-entry classes, the record structs and every attribute as C# (`RepositoryAttributes` is the one place what an attribute states is decided; `RepositoryAttributeNodes` builds each application as emit-tree nodes, which the C# printer prints as attribute text and the IL emitter encodes as a blob, kb/Work PB6912). A direct backend emits the same types and the same `RepositoryRecord`
 through `MetadataBuilder` (§17.4 proves equal decoding). The repository requires no direct emission; adopting one for
 other reasons costs that backend's slices, not these.
 
@@ -2666,7 +2666,7 @@ and 6 stand alone; 3 needs 1, 2 and the boundary's cell carrier; 4 needs 3; 5 ne
 piece that finds this list incomplete makes the restructuring and corrects the list (CLAUDE.md rule 5).
 
 1. **Namespace, registration and the version guard.** `CsNames.ModuleNamespaceOf`;
-   `RuntimeApi.ModuleRecordAttribute` / `RegisterModule`; `ModuleRegistrarEmitter.EmitModuleRegistrar`; `RuntimeAbi`
+   `RepositoryAttributes.ModuleAttribute` (built as a node by `RepositoryAttributeNodes`) / `ProgramRegistry.RegisterModule`; `ModuleRegistrarEmitter.EmitModuleRegistrar`; `RuntimeAbi`
    (`Version`, `CallAbi`, `Skew`); `WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute`; `ProgramTable.RegisterModule`
    and the attribute-reading `ProbeSiblingModule` (over the locator), whose failure reasons the not-found messages carry;
    the tests `ModuleRegistrationTests` and `ModuleRegistrationHostTests`. The shape: the one-segment `namespace Cobol.<S>` and `global::` on every emitted type;

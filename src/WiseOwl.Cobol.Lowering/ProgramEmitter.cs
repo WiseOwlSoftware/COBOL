@@ -111,7 +111,7 @@ internal sealed class ProgramEmitter
         using var shell = b.Family(EmitFamily.ProgramShell);
         // The module's namespace, imports and record (DESIGN-external-repository §4.5, §6.2): a declaration of the program shell, which the C# printer
         // writes as the file's header (the generated-code banner, the nullable and warning pragmas, the line mapping DESIGN-listing.md section 6.9 needs, the assembly
-        // attribute, the namespace and its using directives) and the IL printer as the assembly's attributes. Every emitted type lives in Cobol.<S>, and every name outside
+        // attribute, the namespace and its using directives) and the IL emitter as the assembly's attributes. Every emitted type lives in Cobol.<S>, and every name outside
         // it is global::-rooted: the using directives sit INSIDE the namespace and name their namespaces from global::, so a simple name such as CobolNum finds the
         // runtime's type before C# searches the enclosing Cobol namespace, and a qualified one is written global::System.… — an assembly named System, WiseOwl or CobolNum
         // (whose namespace Cobol.System … is a member of Cobol) captures neither (CS0234 / CS0118 on legal source otherwise).

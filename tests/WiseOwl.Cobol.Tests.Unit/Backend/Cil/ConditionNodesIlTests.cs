@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using WiseOwl.Cobol.Backend.Cil.Printing;
+using WiseOwl.Cobol.Backend.Cil.Emission;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
 /// ⛔ THE CONDITION NODES RUN ON IL (DESIGN-emit-tree.md section 4, the Conditions and ConditionNames families): a module whose methods return the nodes <see cref="ConditionNodes"/> and
-/// <see cref="MembershipRenderer"/> build, printed by <see cref="IlPrinter"/>, written by each IL writer, verified by ILVerify and run. Every expected value is the rule's, not a run's:
+/// <see cref="MembershipRenderer"/> build, printed by <see cref="IlEmitter"/>, written by each IL writer, verified by ILVerify and run. Every expected value is the rule's, not a run's:
 /// the character comparison of §2023:8.8.4.2.7 (an unequal-length operand is extended on the right with spaces), the through range of §2023:14.7.8 GR2 (it "includes all values collating at the
 /// starting value and all successive ascending values ... up to and including all values collating at the ending value") and the NUMERIC class of §2023:8.8.4.4.4 GR3 n 2 (all digits).
 /// The short circuits are the two arms of <see cref="LogicalOp"/>: the right operand of AND is not evaluated when the left is false, nor the right of OR when the left is true.
@@ -79,7 +79,7 @@ public sealed class ConditionNodesIlTests
     }
 
     private static Emitted Print(string writer) =>
-        Emitted.Write(Writers.Of(writer), IlPrinter.Print(Probe(), new BackendOptions("ConditionNodesProbe.dll", "ConditionNodesProbe", EditionInfo.Latest, EmitPdb: false)));
+        Emitted.Write(Writers.Of(writer), IlEmitter.Emit(Probe(), new BackendOptions("ConditionNodesProbe.dll", "ConditionNodesProbe", EditionInfo.Latest, EmitPdb: false)));
 
     [Theory]
     [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]

@@ -208,7 +208,7 @@ same storage, its components numbered from the area's component ordinal (`CellPo
 own seeded cell filled through the component carrier. A strongly-typed group with an object-reference or pointer leaf, fixed or variable-length
 (`OoClassTable.LeafCarried` — no character image) crosses as its LEAF VECTOR; where one side lives in a cell (an area
 formal, or a group claimed onto a cell because it is passed BY REFERENCE) the vector is composed and distributed member by
-member through `PlaceCursor` (`PlaceRenderer.GroupLeaves` / `WriteGroupLeaves`), in its record struct's field order, so
+member through `PlaceCursor` (`PlaceTree.GroupLeaves` / `WriteGroupLeaves`), in its record struct's field order, so
 the managed slots cross whole (no REDEFINES can sit inside such a type, §2023:13.18.44.3 SR14). The
 argument's storage is identified ONCE, when the statement begins (§2023:14.6.4 7; §2023:14.9.23.4 GR7a: the binder's identification point, `BoundIdentify`, built by `OoBinder.Identified`,
 holds a cell-backed class's `StorageCell` in a statement-local, so a recursive activation that re-seats a method's
@@ -252,10 +252,10 @@ no asker carries rule text of its own.
 **A GROUP formal or RETURNING item crosses as its CHARACTER IMAGE, through THE ONE CHANNEL.** §2023:14.2.3 GR8 makes
 a BY REFERENCE formal "occupy the same storage area as the argument" and §2023:14.9.23.4 GR8 delivers the RETURNING
 item; WiseOwl COBOL realizes both through the generated `AsImage()`/`FromImage()` round trip. ⛔ `OoEmitter` does
-**not** spell that round trip itself — it routes every group crossing through `PlaceRenderer.GroupImage` /
-`PlaceRenderer.WriteFullGroupImage` (the law stated in `GroupImage`'s doc-comment: "THE ONE reader — a consumer
-that spells `.AsImage()` itself is wrong for the window shape"), building the boundary root's `Place` with
-`OoEmitter.MethodRootPlace` because a method's LINKAGE/LOCAL roots are C# **locals**, not fields (D3). A Tier-B
+**not** spell that round trip itself — it routes every group crossing through `PlaceTree.GroupImage` /
+`PlaceTree.WriteFullGroupImage`, the one reader and writer of a group's character image whatever its storage shape (a
+consumer that called `AsImage()` itself would be wrong for a window), building the boundary root's `Place` with
+`OoEmitter.MethodRootPlace` because a method's LINKAGE/LOCAL roots are **locals** of the method body, not fields (D3). A Tier-B
 REDEFINES canonical root is the exception handled before that call: its storage IS its string backing local
 (`MethodRedefinesBackingDecl`) at the **class** width, since a wider level-01 redefiner needs the full backing
 (§2023:13.18.44.3 SR8), not the canonical view's width.
@@ -267,8 +267,8 @@ typed or universal) with a subordinate ACTIVE-CLASS object reference is COBOL272
 a subordinate object reference to a strong type declaration, and §2023:14.8.2.2 / §2023:14.8.3.2 require the argument and the
 formal (the two returning items) to be "of the same type". Such a group crosses a typed INVOKE as `object?[]`, the
 vector of its record struct's PHYSICAL fields (`OoClassTable.LeafCarried` selects it, ahead of `StringCarried`, in
-`OoSignatureNodes.CrossingType`; `RecordStructEmitter.EmitLeafMethods` gives that struct and every struct nested in it `AsLeaves()` and
-an instance `WithLeaves`; `PlaceRenderer.GroupLeaves` / `WriteGroupLeaves` are the one reader and writer): an elementary
+`OoSignatureNodes.CrossingType`; `RecordStructEmitter.LeafMembers` gives that struct and every struct nested in it `AsLeaves()` and
+an instance `WithLeaves`; `PlaceTree.GroupLeaves` / `WriteGroupLeaves` are the one reader and writer): an elementary
 field by value (an object reference as the reference), a fixed table as a copy of its array, a nested group by its own
 vector, a dynamic-length item as its current content and a dynamic-capacity table as its current occurrences in its
 element's form. `WithLeaves` is an instance method because a dynamic-capacity table is recreated in the
@@ -337,7 +337,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    carrier's ceiling, which every group formal fits — and the evaluated length at the boundary — on
    the universal lane through the box's evaluated description (EC-OO-UNIVERSAL when it is shorter than the formal), on
    the typed lane through the carrier: such a slice states its storage AREA with its evaluated length
-   (`CallEmitter.AreaOf` over `PlaceRenderer.SliceLength`, `CellPointer.Extent`), so a group formal is laid over a slice
+   (`CallArgumentNodes.AreaNode` over `PlaceTree.SlicePositions`, `CellPointer.Extent`), so a group formal is laid over a slice
    at least as long as itself and holds a SHORTER one padded to the formal's width, the write-back splicing through the
    slice, truncated to it; the 3 e) ANY LENGTH item is read through §2023:14.8.2.3.2
    "Additionally" d)/e) on BOTH lanes (`ActivationDescription.AnyLengthClauses`: the argument compared as if it were

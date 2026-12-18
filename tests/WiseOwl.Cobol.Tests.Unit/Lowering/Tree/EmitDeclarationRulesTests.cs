@@ -731,7 +731,7 @@ public sealed class EmitDeclarationRulesTests
     }
 
     /// <summary>A local function (kb/Work PB6907) the checker admits prints as C# Roslyn compiles: declared after its call, it reads and writes a local of the enclosing body
-    /// assigned before the call, takes a parameter with a default, calls another local function, and the IL printer refuses the body that holds it.</summary>
+    /// assigned before the call, takes a parameter with a default, calls another local function, and the IL emitter refuses the body that holds it.</summary>
     [Fact]
     public void ALocalFunction_ThatCapturesAnAssignedLocal_PrintsAsCSharpRoslynCompiles()
     {

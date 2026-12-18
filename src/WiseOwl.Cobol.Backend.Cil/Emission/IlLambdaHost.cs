@@ -5,10 +5,10 @@ using WiseOwl.Cobol.Backend.Cil.Catalog;
 using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Lowering.Tree;
 
-namespace WiseOwl.Cobol.Backend.Cil.Printing;
+namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
-/// ⛔ WHERE A LAMBDA'S BODY GOES (the plan's section 2.1, closures): the tree states a <see cref="Lambda"/> and the IL printer lays it out. A lambda that captures
+/// ⛔ WHERE A LAMBDA'S BODY GOES (the plan's section 2.1, closures): the tree states a <see cref="Lambda"/> and the IL emitter lays it out. A lambda that captures
 /// nothing is a private method of the type whose member holds it; a static one's delegate is made once and cached in a private static field, as C# caches it (C# puts both in a
 /// nested <c>&lt;&gt;c</c> class, a private layout no caller sees), and one that captures <c>this</c> binds the method to the instance.
 /// <para>A closure environment (<see cref="DisplayClassDecl"/>) is a sealed class nested in the host type, as C# lays out a display class (ECMA-335 II.10.1.3): a field per
@@ -36,7 +36,7 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
     }
 
     /// <summary>Define the methods of <paramref name="frame"/>'s local functions, and its frame type when they capture a local, for a body that is static when
-    /// <paramref name="isStatic"/>; the bodies are printed afterwards (<see cref="IlBodyPrinter"/>), so a function's body can call one declared after it.</summary>
+    /// <paramref name="isStatic"/>; the bodies are printed afterwards (<see cref="IlBodyEmitter"/>), so a function's body can call one declared after it.</summary>
     public FrameLayout Lay(LocalFunctionFrames.Frame frame, bool isStatic)
     {
         int ordinal = _displayClasses++;
@@ -123,7 +123,7 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
         var signature = new IlMethodSignature(true, refs.Type(new PrimitiveType(Primitive.Void)), []);
         IlMethodDef constructor = environment.DefineMethod(ConstructorDecl.MetadataName,
             MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName, signature, []);
-        constructor.Body = IlBodyPrinter.Print(refs, this, document, false, [], new PrimitiveType(Primitive.Void), new Block([]), signature, printer =>
+        constructor.Body = IlBodyEmitter.Print(refs, this, document, false, [], new PrimitiveType(Primitive.Void), new Block([]), signature, printer =>
         {
             printer.Builder.EmitArgument(IlOp.Ldarg, 0);
             printer.Builder.Emit(IlOp.Call, refs.Imports.Method(RuntimeMembers.Object.New));
@@ -138,7 +138,7 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
         IlMethodDef method = owner.DefineMethod(name,
             (environment is null ? MethodAttributes.Private : MethodAttributes.Assembly) | MethodAttributes.HideBySig | (isStatic ? MethodAttributes.Static : 0),
             signature, [.. lambda.Parameters.Select(p => p.Name)]);
-        method.Body = IlBodyPrinter.Print(refs, this, document, isStatic, lambda.Parameters, returns, lambda.Body, signature, environment: environment);
+        method.Body = IlBodyEmitter.Print(refs, this, document, isStatic, lambda.Parameters, returns, lambda.Body, signature, environment: environment);
         return method;
     }
 
