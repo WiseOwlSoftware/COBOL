@@ -87,7 +87,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
                 break;
             case CommunicationVerb.Enable or CommunicationVerb.Disable:
             {
-                var key = n.Key is { } written ? IntrinsicDoors.TransferString(written, num, "the KEY phrase of") : b.Constant(Str, null);
+                var key = n.Key is { } written ? new OperandCharacters(num).AsTransferString(written, "the KEY phrase of") : b.Constant(Str, null);
                 var call = n.Verb is CommunicationVerb.Enable ? RuntimeRefs.MessageControl.Enable : RuntimeRefs.MessageControl.Disable;
                 StoreArea(n, b.Call(call, null, cd, EnumArg(b, call, 1, n.Cd.Format), EnumArg(b, call, 2, n.Path), image, key));
                 break;
@@ -99,7 +99,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
             {
                 var text = n.Text is { } from ? SendingText(b, from) : b.Constant(Str, null);
                 var indicator = n.IndicatorItem is { } item
-                    ? b.Call(RuntimeRefs.MessageControl.IndicatorOf, null, IntrinsicDoors.TransferString(item, num, "SEND WITH"))
+                    ? b.Call(RuntimeRefs.MessageControl.IndicatorOf, null, new OperandCharacters(num).AsTransferString(item, "SEND WITH"))
                     : EnumArg(b, RuntimeRefs.MessageControl.Send, 4, n.Indicator);
                 StoreArea(n, b.Call(RuntimeRefs.MessageControl.Send, null, cd, EnumArg(b, RuntimeRefs.MessageControl.Send, 1, n.Cd.Format), image, text, indicator));
                 break;
@@ -115,13 +115,13 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     /// <summary>⛔ THE TEXT OF SEND's identifier-1. §1985:XIV.3.6.4 GR3 counts the text length against "the size of the data
     /// item referenced by identifier-1", and "the size of an elementary data item or a group item is the number of characters in
     /// standard data format of the item" (§1985:IV.4.3.4), so at --std 85 an elementary item and a group are measured, and
-    /// transferred, in the same characters: an elementary binary or packed item as its digits (<see cref="IntrinsicDoors.TransferString(BoundOperand, NumericRenderer, string)"/>),
+    /// transferred, in the same characters: an elementary binary or packed item as its digits (<see cref="OperandCharacters.AsTransferString"/>),
     /// and a group with such an item as its storage image with each of them replaced by its digits
     /// (<c>CobolStandardData.Image</c>), the size <see cref="ItemLength.StandardDataFormatCharacters"/> counts. From 2002 the CD's records
     /// are measured in storage positions (<c>CommunicationSectionBinder.CheckRecords</c>) and a group is its storage image.</summary>
     private EmitExpr SendingText(EmitBuilder b, BoundOperand from)
     {
-        var text = IntrinsicDoors.TransferString(from, num, "SEND FROM");
+        var text = new OperandCharacters(num).AsTransferString(from, "SEND FROM");
         if (ctx.Data.DialectLevel >= 2002 || from is not BoundFieldOperand { Place: { } place } || place is RefModPlace) return text;
         if (place.Item.IsGroup)
             return ItemLength.StandardLayout(place.Item) is { } layout ? MessagingDoors.StandardDataImage(b, text, layout) : text;

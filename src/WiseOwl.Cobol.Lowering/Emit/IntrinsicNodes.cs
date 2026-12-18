@@ -190,6 +190,9 @@ internal readonly struct IntrinsicNodes(EmitBuilder b)
                 return (b.New(RuntimeRefs.Nullable_1.New.On(inner), argument), 1);
             case GenericInstance { Definition: RuntimeType { Type.Name: "ReadOnlySpan`1" }, Args: [var spanElement] } when argument.Type is ArrayType array && EmitTypeText.Same(array.Element, spanElement):
                 return (b.Convert(argument, parameter, ConversionKind.UserDefined, false, RuntimeRefs.ReadOnlySpan_1.op_Implicit.On(spanElement)), 1);
+            case GenericInstance { Definition: RuntimeType { Type.Name: "ReadOnlySpan`1" }, Args: [var readOnlyElement] }
+                when argument.Type is GenericInstance { Definition: RuntimeType { Type.Name: "Span`1" }, Args: [var spanOf] } && EmitTypeText.Same(spanOf, readOnlyElement):
+                return (b.Convert(argument, parameter, ConversionKind.UserDefined, false, RuntimeRefs.Span_1.op_Implicit.On(readOnlyElement)), 1);
             default:
                 return null;
         }
