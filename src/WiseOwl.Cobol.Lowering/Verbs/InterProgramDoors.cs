@@ -70,8 +70,4 @@ internal static class InterProgramDoors
 
     /// <summary>A writer of the C# text lines another family renders (an identification fragment the place tree does not build, the omitted-RETURNING raise).</summary>
     public static Action<string> Line(CodeWriter w) => w.Line;
-
-    /// <summary>The carrier of a formal of the activated element the activation forwards (§2023:8.8.4.8.4 GR1c): the formal's field, which the activated element's
-    /// declaration (<c>ActivatedFormalEmitter</c>) names in text.</summary>
-    public static EmitExpr FormalCarrier(EmitBuilder b, string carrierField) => b.Text(carrierField, RuntimeRefs.Types.ManagedPointer);
 }

@@ -71,6 +71,7 @@ internal enum EmittedElementKind
 /// class or method, which deliver results through the method RETURNING.</param>
 /// <param name="Formals">The program's PROCEDURE DIVISION USING formals and the container formals it sees as GLOBAL names, so a
 /// CALL site recognizes an argument that IS a whole formal (§2023:8.8.4.8.4 GR1c).</param>
+/// <param name="FormalCrossings">The crossing of each of <paramref name="Formals"/> (<see cref="ActivatedFormalEmitter.CrossingOf"/>), which types its carrier field.</param>
 /// <param name="MethodFormals">The method's formals, the method arm of the same recognition.</param>
 internal sealed record ElementEmissionScope(
     EmittedElementKind Kind,
@@ -94,6 +95,7 @@ internal sealed record ElementEmissionScope(
     string SelfPath,
     Place? ReturningPlace,
     IReadOnlyList<LinkageFormal> Formals,
+    IReadOnlyDictionary<LinkageFormal, CallCrossing> FormalCrossings,
     IReadOnlyList<OoFormal> MethodFormals)
 {
     /// <summary>The calling path of a CALL or CANCEL written outside a program: a method is contained in no program, so
@@ -115,7 +117,7 @@ internal sealed record ElementEmissionScope(
         GlobalDeclIds: [], DispatchName: ProgramDispatch, DebugActive: false,
         DebugByPc: Enumerable.Empty<BoundDebugSubject>().ToLookup(s => s.SubjectPc), DebugUseProcedure: false, DebugSectionRanges: [],
         UnitHasF3: false, UnitHasF3Perform: false, UnitHasF4: false, Propagation: null, PdRaisingObjectCsTypes: [],
-        SelfPath: NoProgramPath, ReturningPlace: null, Formals: [], MethodFormals: []);
+        SelfPath: NoProgramPath, ReturningPlace: null, Formals: [], FormalCrossings: new Dictionary<LinkageFormal, CallCrossing>(), MethodFormals: []);
 
     /// <summary>The facts of the program or function <paramref name="unit"/>. <paramref name="outerGlobalUse"/> is whether a
     /// containing program declares USE … GLOBAL procedures (§2023:14.9.49.4 GR4b), and <paramref name="outerClass"/> the qualified
@@ -124,6 +126,9 @@ internal sealed record ElementEmissionScope(
     {
         var bound = unit.Bound;
         var data = unit.Data;
+        // §2023:8.8.4.8.4 GR1c forwarding of this unit's own formals AND of every container formal it sees
+        // as a GLOBAL name, whose forward passes on the same carrier, presence and argument area.
+        LinkageFormal[] formals = [.. data.Linkage.Formals, .. unit.InheritedFormals];
         return None with
         {
             Kind = EmittedElementKind.Program,
@@ -155,10 +160,19 @@ internal sealed record ElementEmissionScope(
             PdRaisingObjectCsTypes = EcState.RaisingObjectCsTypes(unit.RaisingObjects),
             SelfPath = unit.RegistryKey,
             ReturningPlace = data.Linkage.Returning is { } ret ? places.Of(ret) : null,
-            // §2023:8.8.4.8.4 GR1c forwarding of this unit's own formals AND of every container formal it sees
-            // as a GLOBAL name, whose forward passes on the same carrier, presence and argument area.
-            Formals = [.. data.Linkage.Formals, .. unit.InheritedFormals],
+            Formals = formals,
+            FormalCrossings = formals.ToDictionary(f => f, f => DeclaredCrossing(unit, f)),
         };
+    }
+
+    /// <summary>The crossing of <paramref name="formal"/> as the program that declares it classifies it (<see cref="ActivatedFormalEmitter.CrossingOf"/> over that program's place
+    /// table): <paramref name="unit"/> itself for its own formal, the containing program for a formal it sees as a GLOBAL name (§2023:13.18.27.4 GR2), whose carrier field the
+    /// container declares.</summary>
+    private static CallCrossing DeclaredCrossing(BoundUnit unit, LinkageFormal formal)
+    {
+        for (var declaring = unit; declaring is not null; declaring = declaring.Parent)
+            if (declaring.Data.Linkage.Formals.Contains(formal)) return ActivatedFormalEmitter.CrossingOf(formal, declaring.Places, out _);
+        throw new InvalidOperationException($"the formal '{formal.Item.CobolName}' is declared by no program containing the unit");
     }
 
     /// <summary>The facts of a class half (<paramref name="bound"/> is the class's one pc space): it owns no USE declaratives,

@@ -126,7 +126,7 @@ internal sealed class ProgramClassEmitter
                 if (f.IsArea)
                 {
                     if (f.Item.OmittedGuard is { } aog)
-                        w.Member(FormalPresence(b, aog.PresenceName, ActivatedFormalEmitter.CarrierPointer(b, data, self, f, crossing)));
+                        w.Member(FormalPresence(b, aog.PresenceName, ActivatedFormalEmitter.CarrierPointer(b, _owner.Current.Ctx.Tree!, f, crossing)));
                     continue;
                 }
                 // The UNBOUND seed (ISO §2023:13.7.4 GR3 and GR5 — a linkage item referenced outside an activation that
@@ -158,7 +158,7 @@ internal sealed class ProgramClassEmitter
                 // The presence member every guarded reference to this formal reads: Uid-keyed, so
                 // a contained program's GLOBAL bridge of it (BinderDriver) cannot collide with its own formals.
                 if (f.Item.OmittedGuard is { } og)
-                    w.Member(FormalPresence(b, og.PresenceName, ActivatedFormalEmitter.CarrierPointer(b, data, self, f, crossing)));
+                    w.Member(FormalPresence(b, og.PresenceName, ActivatedFormalEmitter.CarrierPointer(b, _owner.Current.Ctx.Tree!, f, crossing)));
             }
 
             // the opaque-ABI Call method, a blank line after the formals' members

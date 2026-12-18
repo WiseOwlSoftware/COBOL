@@ -76,7 +76,7 @@ internal sealed class UnitEmitters
         Num = new NumericRenderer(Ctx, ecState);
         Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);
         Ptr = new PtrEmitter(Ctx, Num, ecState, Ec);
-        Cond = new ConditionRenderer(Num, Ctx, Statements, Ptr, places);   // an address-identifier relation operand reads through Ptr
+        Cond = new ConditionRenderer(Num, Ctx, Statements, Ptr);   // an address-identifier relation operand reads through Ptr
 
         Debug = new DebugTriggerEmitter(Ctx, Places, Num);   // the data-name, file-name and cd-name USE FOR DEBUGGING triggers (docs/CONTROL_FLOW_DESIGN.md D20)
         dispatchState.OwedBeforeTransferNodesOf = Debug.OwedStatements;
