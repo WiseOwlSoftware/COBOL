@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// THE figurative-constant service (P7 Step 4; DESIGN-codegen-backend §2.5 rationale #6): the ONE
 /// word-recognition table and the ONE fill-character computation, consolidating the divergent copies
 /// (<c>EmitText.FigurativeFill</c>, <c>EmitContext.FigFill</c> ×2, <c>FieldEmitter.FillCharFor</c>,
-/// <c>ConditionRenderer.FigurativeFillChar</c>, <c>CSharpEmitter.FigurativeWordFill</c>, and the Report-Writer
+/// <c>ConditionRenderer.FigurativeFillChar</c>, the emitter's figurative word fill, and the Report-Writer
 /// word map). ISO §2023:8.3.3.6: HIGH-/LOW-VALUE under a PROGRAM COLLATING SEQUENCE are the sequence's extreme
 /// CHARACTERS (GR6/GR7 + §2023:12.3.7.4 GR8/GR9 — character identity, not just comparison weight), natively
 /// U+FFFF/U+0000 (WiseOwl.Cobol.Runtime.NativeCollatingSequence, owner R52); category national/boolean use their OWN sequence, so the alphanumeric

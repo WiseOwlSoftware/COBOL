@@ -80,7 +80,7 @@ THREE THINGS A NAIVE "it's all strings" DESIGN GETS WRONG, all handled here: (1)
 > C#-specific fragments where a structured form is feasible: the bound tree carries STRUCTURED operands (operand
 > kinds, patterns, BEFORE/AFTER regions, send/target lists — never pre-rendered C# fragments), and every backend
 > renders the same statement-level calls into the shared `WiseOwl.Cobol.Runtime` entry points
-> (`CobolStrings`/`CobolString`/`CobolNum`); a future CilBackend does its own private lowering to the identical
+> (`CobolStrings`/`CobolString`/`CobolNum`); the CIL back ends print the same emit tree as IL calls to the identical
 > runtime methods.
 
 RUNTIME CLASS: `public static class WiseOwl.Cobol.Runtime.CobolStrings` (ported from legacy `InspectRuntime` + `StorageArea` STRING/UNSTRING). All algorithms operate on `string`/`char[]`; no byte arrays.
@@ -164,7 +164,7 @@ Two consequences of the literal rule are witnessed by `conformance:cases/14.9.22
 
 ### The lvalue/subscript/ref-mod grammar shape: `FIELD(3:5)` and `TBL(I)` parse identically as `cobolWord subscriptPart` where subscriptPart is a flat `subToken*` sequence in lexer SUBSCRIPT mode; the binder distinguishes ref-mod by the presence of SUB_COLON (CobolParserCore.g4 lines 362-403).
 
-The BINDER (`ReferenceResolver`) must replicate the legacy discrimination: scan the subToken sequence; if it contains SUB_COLON → ref-mod (split into leftmost arithmetic-expr : length arithmetic-expr, producing a `RefModPlace` wrapping the inner `Place`); else → subscript list (a subscripted `MemberPlace`). Each backend then only RENDERS the resulting `Place`'s read/write forms (RoslynBackend → `CobolString.RefMod`/`SpliceInto`; a future CilBackend renders its own) — semantics stay in the binder per the dual-backend discipline (SSOT §18 #23). refModPart (default-mode `arithmeticExpression COLON arithmeticExpression?`) is the alternative shape when not after an identifier. Both feed `CobolString.RefMod`/`CobolString.SpliceInto`.
+The BINDER (`ReferenceResolver`) must replicate the legacy discrimination: scan the subToken sequence; if it contains SUB_COLON → ref-mod (split into leftmost arithmetic-expr : length arithmetic-expr, producing a `RefModPlace` wrapping the inner `Place`); else → subscript list (a subscripted `MemberPlace`). Each backend then only RENDERS the resulting `Place`'s read/write forms (RoslynBackend → `CobolString.RefMod`/`SpliceInto`; the CIL back ends print the same emit tree as IL) — semantics stay in the binder per the dual-backend discipline (SSOT §18 #23). refModPart (default-mode `arithmeticExpression COLON arithmeticExpression?`) is the alternative shape when not after an identifier. Both feed `CobolString.RefMod`/`CobolString.SpliceInto`.
 
 ### STRING WITH POINTER and UNSTRING WITH POINTER/TALLYING write the pointer/tally back, but those are numeric items at arbitrary scale; STRING GR7 requires only written dest positions change.
 
