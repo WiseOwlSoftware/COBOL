@@ -59,6 +59,7 @@ internal sealed partial class PlaceTree
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
 
     private readonly EmitBuilder _b;
+    private readonly NameAllocator _names;     // the unit's numbering (NameLifetime.Unit): a data-name-1 search's label
     private readonly ModuleType _self;
     private readonly Func<string, bool> _isStaticMember;
     private readonly IReadOnlyDictionary<string, string> _profileOwners;
@@ -81,12 +82,13 @@ internal sealed partial class PlaceTree
     /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="MemberNames.OuterField"/> passes (<see cref="ReportEngine"/>).
     /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields of the class), each to whether it is static
     /// (<c>OoEmitter.PointerFieldStatics</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
-    public PlaceTree(EmitBuilder builder, string selfType, Func<string, bool> isStaticMember,
+    public PlaceTree(EmitBuilder builder, NameAllocator names, string selfType, Func<string, bool> isStaticMember,
         IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges,
         IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
     {
         _pointerFields = pointerFields;
         _b = builder;
+        _names = names;
         _self = new ModuleType(selfType);
         _isStaticMember = isStaticMember;
         _profileOwners = profileOwners;

@@ -77,12 +77,12 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
                 stmts.AddRange(ConditionalPhrase.Not(b, statements, notBare, NotOnException(null, propagatedBare)));
             return stmts.ToImmutable();
         }
-        int id = ctx.Names.NextCall();
-        Local? callErr = hasPhrase ? b.NewLocal($"__callErr{id}", Bool) : null;
+        int id = ctx.Names.Ordinal(NameSequence.Call);
+        Local? callErr = hasPhrase ? b.NewLocal(NameStems.CallError.At(id), Bool) : null;
         if (callErr is not null) stmts.Add(b.LocalDecl(callErr, b.Constant(Bool, false)));
         // ⛔ A RECEIVING PROPERTY'S SET RUNS OUTSIDE THE ACTIVATION'S EXCEPTION PARTITION: a condition the SET method raises arises after a SUCCESSFUL call, which GR3i hands to
         // §2023:14.6.13.1, never to ON EXCEPTION; so the SET is settled after the try, on a successful return only.
-        Local? called = brackets.Settles(receivers) ? b.NewLocal($"__callOk{id}", Bool) : null;
+        Local? called = brackets.Settles(receivers) ? b.NewLocal(NameStems.CallSucceeded.At(id), Bool) : null;
         if (called is not null) stmts.Add(b.LocalDecl(called, b.Constant(Bool, false)));
         var body = called is null ? b.Block(invocation) : b.Block(invocation, b.Do(b.Store(b.LocalAt(called), b.Constant(Bool, true))));
         // The arms, in the ONE order that keeps each reachable (a narrower filter precedes a broader one): 1. enabled EC-PROGRAM-* / EC-EXTERNAL-* (status set, then the phrase,
@@ -94,7 +94,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         if (ecOther.Count > 0) catches.Add(CallEcCatch(ecOther, byPhrase: false, callErr));
         if (hasOn)
         {
-            var failed = b.NewLocal($"__cp{ctx.Names.NextEc()}", RuntimeRefs.Types.CobolCallException);
+            var failed = b.NewLocal(ctx.Names.Next(NameStems.CallProgramException), RuntimeRefs.Types.CobolCallException);
             var filter = b.Logical(LogicalOp.AndAlso, NotTransferred(failed), b.Call(RuntimeRefs.CobolCallException.IsProgramOrExternal, null, EcNameOf(failed)));
             catches.Add(b.Catch(RuntimeRefs.Types.CobolCallException, failed, filter, b.Block(b.Commented(b.Do(b.Store(b.LocalAt(callErr!), b.Constant(Bool, true))),
                 "§2023:14.9.4.4 GR3h item 1 (checking not enabled → no status is set) / GR3i"))));
@@ -220,7 +220,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     private CatchClause CallEcCatch(List<string> ecNames, bool byPhrase, Local? phraseFlag)
     {
         var b = B;
-        var failed = b.NewLocal($"__ce{ctx.Names.NextEc()}", RuntimeRefs.Types.CobolCallException);
+        var failed = b.NewLocal(ctx.Names.Next(NameStems.CallException), RuntimeRefs.Types.CobolCallException);
         EmitExpr Name() => EcNameOf(failed);
         var named = ecNames.Select(n => (EmitExpr)b.Call(RuntimeRefs.String.op_Equality, null, Name(), b.Constant(Text, n))).Aggregate((l, r) => b.Logical(LogicalOp.OrElse, l, r));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -259,7 +259,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
                 "§2023:14.9.40.4 GR17 - a declarative's EXIT PROGRAM / GOBACK ended the SORT this activation ran in")];
         }
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        var taken = b.NewLocal($"__gr17{ctx.Names.NextEc()}", RuntimeRefs.CobolSort.TakeActivationReturnTermination.ReturnType);
+        var taken = b.NewLocal(ctx.Names.Next(NameStems.ActivationTermination), RuntimeRefs.CobolSort.TakeActivationReturnTermination.ReturnType);
         body.Add(b.Commented(b.LocalDecl(taken, b.Call(RuntimeRefs.CobolSort.TakeActivationReturnTermination, null)), "§2023:14.9.40.4 GR17 request of THIS activation's return"));
         body.AddRange(PropagationPickup(site, reportRaised, out raised));
         body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.TerminateAfterActivation, null, b.Load(b.LocalAt(taken)))), "§2023:14.9.40.4 GR17 - after the pickup"));
@@ -280,18 +280,18 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         if (!ecState.Active) return [];
         var b = B;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        int id = ctx.Names.NextEc();
-        Local? raisedFlag = raised = reportRaised ? b.NewLocal($"__praised{id}", Bool) : null;
+        int id = ctx.Names.Ordinal(NameSequence.Exception);
+        Local? raisedFlag = raised = reportRaised ? b.NewLocal(NameStems.PropagatedRaised.At(id), Bool) : null;
         if (raisedFlag is not null) body.Add(b.LocalDecl(raisedFlag, b.Constant(Bool, false)));
         EmitStmt Raised() => b.Do(b.Store(b.LocalAt(raisedFlag!), b.Constant(Bool, true)));
-        var propagatedObject = b.NewLocal($"__po{id}", ((ByRefType)RuntimeRefs.ExceptionState.TakePropagatedObject.ParameterTypes[0]).Element);
+        var propagatedObject = b.NewLocal(NameStems.PropagatedObject.At(id), ((ByRefType)RuntimeRefs.ExceptionState.TakePropagatedObject.ParameterTypes[0]).Element);
         body.Add(b.LocalDecl(propagatedObject));
         ImmutableArray<EmitStmt> ObjectArm()
         {
             var arm = ImmutableArray.CreateBuilder<EmitStmt>();
             EmitExpr Obj() => b.Load(b.LocalAt(propagatedObject));
             arm.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, Obj())), "GR1b2 — the current exception object HERE (the activator)"));
-            var result = b.NewLocal($"__or{id}", Int);
+            var result = b.NewLocal(NameStems.ObjectDispatchResult.At(id), Int);
             arm.Add(b.Commented(b.LocalDecl(result, ec.ObjectDispatch(Obj())), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
             EmitExpr Result() => b.Load(b.LocalAt(result));
             arm.Add(b.Commented(dispatch.ResumeLandingNode(Result()), "RESUME AT procedure-name"));
@@ -312,8 +312,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         body.Add(b.Commented(b.If(b.Call(RuntimeRefs.ExceptionState.TakePropagatedObject, null, b.AddressOf(b.LocalAt(propagatedObject), EmitRefKind.Out)), b.Block(objectArm)),
             "§2023:14.6.13.1.5 — an exception OBJECT propagated", CommentPlacement.OwnLine));
         var takeParameters = RuntimeRefs.ExceptionState.TakeRaisedPropagation.ParameterTypes;
-        var name = b.NewLocal($"__pn{id}", ((ByRefType)takeParameters[1]).Element);
-        var fatal = b.NewLocal($"__pf{id}", ((ByRefType)takeParameters[2]).Element);
+        var name = b.NewLocal(NameStems.PropagatedName.At(id), ((ByRefType)takeParameters[1]).Element);
+        var fatal = b.NewLocal(NameStems.PropagatedFatal.At(id), ((ByRefType)takeParameters[2]).Element);
         body.Add(b.LocalDecl(name));
         body.Add(b.LocalDecl(fatal));
         var namedArm = ImmutableArray.CreateBuilder<EmitStmt>();
