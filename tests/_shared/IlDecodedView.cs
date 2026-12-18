@@ -502,7 +502,18 @@ internal static class IlDecodedView
         foreach (ImportScopeHandle ih in p.ImportScopes)
         {
             ImportScope scope = p.GetImportScope(ih);
-            w.Append(CultureInfo.InvariantCulture, $"import-scope {ImportScopeIndex(ih)} parent={(scope.Parent.IsNil ? "none" : ImportScopeIndex(scope.Parent))} imports={Hex(p.GetBlobBytes(scope.ImportsBlob))}\n");
+            w.Append(CultureInfo.InvariantCulture, $"import-scope {ImportScopeIndex(ih)} parent={(scope.Parent.IsNil ? "none" : ImportScopeIndex(scope.Parent))}\n");
+            // decoded: the blob holds blob-heap offsets and type tokens, which writers number differently
+            foreach (ImportDefinition import in scope.GetImports())
+            {
+                w.Append("  import ").Append(import.Kind);
+                if (!import.Alias.IsNil) w.Append(" alias=").Append(Utf8(p, import.Alias));
+                if (!import.TargetAssembly.IsNil) w.Append(" assembly=").Append(names.Token(import.TargetAssembly));
+                // the target is a type or a namespace by the kind, and the accessor of the other throws
+                if (import.Kind is ImportDefinitionKind.ImportType or ImportDefinitionKind.AliasType) w.Append(" type=").Append(names.Type(import.TargetType));
+                else if (!import.TargetNamespace.IsNil) w.Append(" namespace=").Append(Utf8(p, import.TargetNamespace));
+                w.Append('\n');
+            }
         }
         Section(w, "custom-debug", p.CustomDebugInformation.Select(h =>
         {
@@ -512,6 +523,8 @@ internal static class IlDecodedView
         Section(w, "pdb-table-rows", new[] { TableIndex.StateMachineMethod, TableIndex.LocalConstant }
             .Select(t => p.GetTableRowCount(t) == 0 ? null : $"{t}={p.GetTableRowCount(t)}").OfType<string>());
     }
+
+    private static string Utf8(MetadataReader p, BlobHandle h) => Quote(System.Text.Encoding.UTF8.GetString(p.GetBlobBytes(h)));
 
     private static string ImportScopeIndex(ImportScopeHandle h) => MetadataTokens.GetRowNumber(h).ToString(CultureInfo.InvariantCulture);
 

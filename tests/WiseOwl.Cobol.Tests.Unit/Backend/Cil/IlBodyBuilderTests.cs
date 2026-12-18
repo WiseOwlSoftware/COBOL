@@ -365,8 +365,8 @@ public sealed class IlBodyBuilderTests
     }
 
     /// <summary>Scopes are listed start ascending, then longest first (the portable PDB's LocalScope order); a scope that
-    /// names no local and encloses none that does is not written, and a written scope's parent is its nearest written
-    /// encloser.</summary>
+    /// names no local is not written, though it encloses one that does (Roslyn writes a block's scope only when the block
+    /// declares a local, kb/Work PB7250), and a written scope's parent is its nearest written encloser.</summary>
     [Fact]
     public void Scopes_AreOrderedAndEmptyOnesDropped()
     {
@@ -374,7 +374,7 @@ public sealed class IlBodyBuilderTests
         {
             b.DeclareLocal(I4, "ROOT");
             b.Emit(IlOp.Nop);                                       // 0
-            b.OpenLocalScope();                                     // A [1,4): no local of its own, encloses B
+            b.OpenLocalScope();                                     // A [1,4): no local of its own, encloses B: dropped
             b.Emit(IlOp.Nop);                                       // 1
             b.OpenLocalScope();                                     // B [2,4)
             b.DeclareLocal(I4, "B");
@@ -389,8 +389,26 @@ public sealed class IlBodyBuilderTests
             b.Emit(IlOp.Nop); b.Emit(IlOp.Ret);                     // 5, 6
             b.CloseLocalScope();
         });
-        Assert.Equal([(0, 7, -1, "ROOT"), (1, 4, 0, ""), (2, 4, 1, "B"), (5, 7, 0, "D")],
+        Assert.Equal([(0, 7, -1, "ROOT"), (2, 4, 0, "B"), (5, 7, 0, "D")],
             body.Scopes.Select(s => (s.Start, s.End, s.Parent, string.Join(",", s.Locals.Select(l => l.Name)))));
+    }
+
+    /// <summary>A scope that holds no instruction is not written, though it names a local (a block that declares a local and prints no code, kb/Work PB7250): the local is
+    /// live at no instruction, so no stop can show it. It stays a slot of the body.</summary>
+    [Fact]
+    public void AScopeWithNoInstruction_IsNotWritten()
+    {
+        IlBody body = Build(b =>
+        {
+            b.DeclareLocal(I4, "ROOT");
+            b.Emit(IlOp.Nop);
+            b.OpenLocalScope();
+            b.DeclareLocal(I4, "X");
+            b.CloseLocalScope();
+            b.Emit(IlOp.Ret);
+        });
+        Assert.Equal([(0, 2, -1, "ROOT")], body.Scopes.Select(s => (s.Start, s.End, s.Parent, string.Join(",", s.Locals.Select(l => l.Name)))));
+        Assert.Equal(2, body.Locals.Length);
     }
 
     /// <summary>A body that names no local writes no scope.</summary>
@@ -441,7 +459,6 @@ public sealed class IlBodyBuilderTests
         { "a local of another body", b => { b.Emit(IlOp.Ldloc, new IlBodyBuilder().DeclareLocal(I4)); b.Emit(IlOp.Ret); }, null },
         { "a scope left open", b => { b.OpenLocalScope(); b.Emit(IlOp.Ret); }, null },
         { "the root scope closed", b => b.CloseLocalScope(), null },
-        { "a scope with no instruction", b => { b.Emit(IlOp.Nop); b.OpenLocalScope(); b.DeclareLocal(I4, "X"); b.CloseLocalScope(); b.Emit(IlOp.Ret); }, null },
         { "a sequence point that is not a span", b => b.MarkSequencePoint(new IlDocument("a"), 2, 1, 1, 1), null },
         { "a sequence point at the hidden line", b => b.MarkSequencePoint(new IlDocument("a"), IlSequencePoint.HiddenLine, 1, IlSequencePoint.HiddenLine, 2), null },
         { "a sequence point after the last instruction", b => { b.Emit(IlOp.Ret); b.MarkSequencePoint(new IlDocument("a"), 1, 1, 1, 2); }, null },
