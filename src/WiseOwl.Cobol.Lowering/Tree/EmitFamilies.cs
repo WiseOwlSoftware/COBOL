@@ -65,8 +65,7 @@ public static class EmitFamilies
                     "RunDebugMethod", "DispatchMethod", "BoundedDispatch", "LastElementPc", "Param", "This", "Field", "Set", "ContainsNextSentence", "HasNextSentence",
                     "UseProcedureExitFilter", "ProgramDoors", "BodyDoors", "LocalUse"),
                 S("HostEntryEmitter.cs"),
-                // every member but EmitEntryWrapper, the door of a formal the MOVE's record builder writes as text (kb/Work PB6906 decision 9)
-                .. M("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter", "EmitModuleRegistrar", "RegisterUnit", "Registration", "Call", "EmitMain", "EmitEmptyEntry"),
+                S("ModuleRegistrarEmitter.cs"),
                 S("UnitEmitters.cs"), S("UseTierEmitter.cs"), S("MethodUseFunctions.cs"), S("Roslyn/ObjectComputerEmit.cs"), S("Roslyn/CollationEmit.cs"), S("Emit/RangeCollationFields.cs"),
             ]).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ContainedAndAttributedPrograms, "contained, COMMON, INITIAL and RECURSIVE programs").At(EmitFamilyStatus.Converted),
@@ -116,9 +115,7 @@ public static class EmitFamilies
             S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitAcceptTemporal"), S("Verbs/AcceptNodes.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.Move, "the MOVE statement", [typeof(BoundMove), typeof(BoundCorresponding)],
             [
-                // every member but the doors, the text stores of the shapes the unconverted place and data families still render (kb/Work PB6939, PB6906 decision 9)
-                .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "Emit", "EmitReceiver", "TryNode", "EmitElementMoves", "ElementLoopHeadOf", "ElementLoop", "ElementLoopHead",
-                    "TryOverlapPrefill", "TryInPlaceStore", "GroupRoute"),
+                S("Verbs/MoveEmitter.cs"),
                 S("Verbs/ElementaryMoveConverter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/ComputedNumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/ZeroLengthItemMove.cs"),
                 S("Verbs/MovedRecordBuilder.cs"),
                 S("Verbs/CorrespondingEmitter.cs"),
@@ -234,15 +231,11 @@ public static class EmitFamilies
         S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatcher"), S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatchMethod"),
         S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"), S("ProgramClassEmitter.cs", "ProgramClassEmitter.ClassBody"),
         S("StatementDoor.cs", "StatementDoor.Capture"), S("Roslyn/UnconvertedCallerStoreHole.cs", "UnconvertedCallerStoreHole.TryWrite"),
-        .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
-            "EmitGroupMove", "VariableLengthGroupMove"),
         S("Verbs/MessagingDoors.cs"),
         S("Verbs/ArithmeticEmitter.Text.cs"),
         S("EcDoors.cs"),
         // the pointer, CALL, CANCEL and activation families' doors (wave D2)
         S("Verbs/InterProgramDoors.cs"), S("Verbs/CallEmitter.Doors.cs"), S("EmitterState.Doors.cs"),
-        // the object-oriented families' doors (wave D6)
-        S("Verbs/OoEmitter.Doors.cs"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

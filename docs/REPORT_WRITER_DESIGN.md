@@ -80,7 +80,7 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   `NumProfile` statics are emitted by the RW emitter (`ReportWriterEmitter`) — the field emitter only walks the
   storage forest.
 - ⛔ **TWO CLAUSES FILL A PRINTABLE ITEM AND THEY ARE NOT THE SAME RULE**. A **SOURCE** operand
-  renders through the orchestrator's ONE MOVE conversion (`ElementaryMoveConverter.ConvertSource`), so a numeric SOURCE
+  renders through the orchestrator's ONE MOVE conversion (`ElementaryMoveConverter.Convert`), so a numeric SOURCE
   edits through the printable PICTURE exactly like `MOVE src TO item` (alignment, truncation, editing,
   JUSTIFIED, BLANK WHEN ZERO) — §2023:13.18.53.4 GR1 verbatim. A SOURCE operand that is a GROUP item is a group
   sender, which converts nothing (§2023:14.9.25.4 GR4; §1985:VI.6.19.4 GR5): `TransferImage` asks
@@ -404,7 +404,7 @@ off-by-one through every later counter check.
   counter's integral AND fractional digits from that item's own PICTURE, so that transfer is always
   scale-identical. The mode reaches the accumulation through `NumericRenderer.Align`'s one optional parameter.
   ⛔ **The implicit COMPUTE's mode reaches EVERY printable-item category**:
-  `ElementaryMoveConverter.ConvertSource` threads it into the numeric store, the numeric-edited landing (a native sender whose
+  `ElementaryMoveConverter.Convert` threads it into the numeric store, the numeric-edited landing (a native sender whose
   fraction the item drops takes `NumericRenderer.EditedLandingNode` with the mode, because the formatter's own alignment
   only truncates; `SOURCE IS WS-F ROUNDED` printed 1.55 as 1 into Z9) and the floating-point edited store
   (`RuntimeApi.EditFormatFloat` with the mode, never the MOVE's truncation). **ROUNDED MODE IS PROHIBITED** (§2023:14.7.4.3
@@ -439,7 +439,7 @@ off-by-one through every later counter check.
   intermediate past its range raises EC-SIZE-OVERFLOW under EC-SIZE-OVERFLOW checking alone (not only under EC-SIZE-TRUNCATION) and ONLY there: a range condition whose checking the
   presenting statement does not enable takes the not-enabled disposition, the IEEE value (DOC-A.1-70, DOC-A.1-179).
   (2) **The raising final transfer** (no-phrase rule 4, §2023:14.7.4.3 GR7): per implicit COMPUTE, under
-  `ExceptionState.SizeTruncationChecking` (`ElementaryMoveConverter.ConvertSource`'s `raiseOnSizeError`, rendered with the checked
+  `ExceptionState.SizeTruncationChecking` (`ElementaryMoveConverter.Convert`'s `raiseOnSizeError`, rendered with the checked
   kernels: each numeric arm's checked landing and Try store, a failed store thrown as EC-SIZE-TRUNCATION —
   `CobolNum.StoreOrRaise`, `RuntimeApi.SizeRaisingImage`), and the checking-off transfer otherwise (the low-order
   digits, DOC-A.1-70, or the rule-7 keep). Each raise leaves the compose for the presenting statement's guard, which
@@ -700,7 +700,7 @@ off-by-one through every later counter check.
   the OPEN falls into the keyed-organization else-branch and every report write silently no-ops).
 - Per line: `private string __RPT_C_{r}_{g}_{l}()` — a space-filled `ReportLineImage` of LineWidth
   (`__RPT_n.NewLine()`), each field placed at its COLUMN (`__RPT_n.Place`) with the image its own clause
-  gives it (`ConvertSource` for a SOURCE operand, the VALUE recipe for a VALUE operand — see §3), taken from
+  gives it (`Convert` for a SOURCE operand, the VALUE recipe for a VALUE operand — see §3), taken from
   `ReportFieldModel.SourceAt(rep)` so each repetition of a multiple COLUMN entry gets its own operand. A SOURCE
   identifier-1 arrives as the BOUND OPERAND the one operand binder made of it (`FieldReferenceSource.Value`) and takes
   the same one conversion as every other operand; SOURCE counters/sums/VARYING counters render through `NumericRenderer`

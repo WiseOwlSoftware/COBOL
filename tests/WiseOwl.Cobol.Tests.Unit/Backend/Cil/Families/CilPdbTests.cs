@@ -276,7 +276,7 @@ public sealed class CilPdbTests
         md.MethodDefinitions.Single(h => md.GetMethodDefinition(h) is var m && md.GetString(m.Name) == "__Dispatch"
             && md.GetString(md.GetTypeDefinition(m.GetDeclaringType()).Name) == programClass);
 
-    /// <summary>The span of every statement of the witness's bound program, nested statements included (<see cref="Preorder"/>), as the lowering marks it (the end column
+    /// <summary>The span of every statement of the witness's bound programs (its units and its class units' halves, <see cref="StatementReachability.Programs"/>), nested statements included (<see cref="Preorder"/>), as the lowering marks it (the end column
     /// exclusive, at least one past the start), and whether an unconditional STOP RUN or GOBACK precedes it in its paragraph (<see cref="StatementReachability"/>, the one reading the CIL census shares).
     /// The test binds the source through the front end alone, whose spans name the text and count columns from the program
     /// text area, so a statement is matched to a point by its lines and width (<see cref="Point.Shape"/>).</summary>
@@ -284,8 +284,9 @@ public sealed class CilPdbTests
     {
         var compilation = RepositoryCodecTests.BindFile(Path.Combine(c.Directory, c.Witness.SourceFile), c.Witness.Edition, c.Witness.Format);
         var statements = new List<Statement>();
-        foreach (var unit in compilation.Units)
-            foreach (var (top, ended) in StatementReachability.Of(unit.Bound))
+        // every bound program that holds statements, the class units' object and factory halves (their methods' statements) included, as the CIL census reads them
+        foreach (var program in StatementReachability.Programs(compilation))
+            foreach (var (top, ended) in StatementReachability.Of(program))
             {
                 if (top.Span is null) throw new InvalidOperationException($"{top.GetType().Name} of {c.Witness} has no span");
                 foreach (BoundStatement statement in Preorder(top))
