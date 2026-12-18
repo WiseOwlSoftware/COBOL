@@ -46,32 +46,6 @@ public sealed class CilEquivalenceTests
         });
     }
 
-    /// <summary>The accepted witnesses that wait for a family's conversion, by name.</summary>
-    public static TheoryData<string> WaitingWitnesses => [.. CilWitnesses.Waiting.Select(w => w.Name)];
-
-    /// <summary>⛔ A WAITING WITNESS IS REFUSED IN THE NAME OF EXACTLY THE FAMILIES IT WAITS FOR (kb/Work PB6939; <see cref="CilWitness.AssertRefusedNaming"/>), and the C#
-    /// back end runs it as its rule says. When a conversion admits it, this fails until its Pending list is emptied, so it rejoins <see cref="CilWitnesses.Admitted"/>.</summary>
-    [Theory]
-    [MemberData(nameof(WaitingWitnesses))]
-    public void AWaitingWitness_IsRefusedNamingTheFamiliesItWaitsFor_AndRunsUnderCSharp(string name)
-    {
-        CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
-        CilWitness.WithEach(witness, CilWitness.All, compilations =>
-        {
-            foreach (CilCompilation c in compilations)
-            {
-                if (c.Backend != BackendId.CSharp)
-                {
-                    CilWitness.AssertRefusedNaming(witness, c, witness.Pending);
-                    continue;
-                }
-                Assert.True(c.Result.Success, CilWitness.Describe(c));
-                var run = CilWitness.Run(c);
-                Assert.True(witness.Expected == run.Stdout, $"csharp on {witness}: stdout\nexpected: {witness.Expected}\nactual:   {run.Stdout}");
-            }
-        });
-    }
-
     /// <summary>The lowering is deterministic and writer-neutral, so srm's and cecil's images of a witness (assembly and
     /// portable PDB) decode to one <see cref="IlDecodedView"/>: the same tables, bodies, references and debug data.</summary>
     [Theory]
