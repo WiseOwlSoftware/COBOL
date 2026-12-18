@@ -159,6 +159,29 @@ internal sealed partial class IlReferences
         return target.TypeArguments.IsDefaultOrEmpty ? made : _module.MethodInstance(made, [.. target.TypeArguments.Select(Type)]);
     }
 
+    /// <summary>⛔ THE TARGET OF A BASE CALL (C# <c>base.M(…)</c>, ECMA-334 clause 12.8.15): the implementation of <c>M</c> the direct base class of <paramref name="self"/> has,
+    /// the nearest declaration or override on its base chain. The tree names the slot by its declaration (<c>CobolObject.__CobolInvoke</c>), and <c>call</c> runs the method it
+    /// names as declared (ECMA-335 III.3.19), so naming that declaration would skip every override between it and the caller (the standard class BASE's New and
+    /// FactoryObject arms, an intermediate class's dispatch). A module class on the chain that declares the method is its definition; past the module, the reference names the
+    /// method through the first runtime class on the chain, which the loader resolves by searching that class and its bases (ECMA-335 II.22.25), as Roslyn names an inherited
+    /// override.</summary>
+    public IlMethod BaseMethod(ModuleType self, MethodTarget target)
+    {
+        MethodRef definition = target.Definition;
+        if (!target.TypeArguments.IsDefaultOrEmpty || definition.GenericArity > 0)
+            throw new IlModelException($"the base call of {definition.Name} names a generic method, which no base call of the tree does");
+        EmitType? chain = DeclarationOf(self)?.BaseType;
+        while (chain is ModuleType m)
+        {
+            if (_methods.TryGetValue((ModuleTypeOf(m.QualifiedName), definition.Name, ParametersKey(definition.ParameterTypes)), out IlMethodDef? declared)) return declared;
+            chain = DeclarationOf(m)?.BaseType;
+        }
+        if (chain is RuntimeType through && definition.DeclaringType is RuntimeType && TypeKey(through) != TypeKey(definition.DeclaringType))
+            return _module.MethodRef(Runtime(through.Type), definition.Name, _imports.Signature(Entry(definition.DeclaringType, definition.Name, definition.ParameterTypes,
+                definition.ReturnType, isStatic: false, arity: 0)));
+        return Method(target);
+    }
+
     /// <summary>The seam's constructor for <paramref name="ctor"/>.</summary>
     public IlMethod Constructor(CtorRef ctor) =>
         Method(ctor.DeclaringType, ConstructorDecl.MetadataName, ctor.ParameterTypes, new PrimitiveType(Primitive.Void), false, 0);
@@ -174,10 +197,30 @@ internal sealed partial class IlReferences
         return _imports.Method(entry, arguments.IsDefaultOrEmpty ? default : [.. arguments.Select(Type)]);
     }
 
-    /// <summary>Whether the catalogue holds the instance method <paramref name="name"/> of <paramref name="declaring"/> with these parameter and return types: what an interface
-    /// declares, for the implicit implementation of one of its members.</summary>
-    public static bool Catalogues(RuntimeType declaring, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
-        CatalogMembers.Value.ContainsKey(MemberKey(declaring, name, parameters, returns, isStatic: false, arity: 0));
+    /// <summary>Whether the runtime interface <paramref name="face"/>, or an interface it inherits, declares the instance method <paramref name="name"/> with these parameter
+    /// and return types: the interface mapping of an implicit implementation (ECMA-334 clause 18.6.5), over every slot the catalogue holds for an implemented interface.</summary>
+    public static bool Declares(RuntimeType face, string name, ImmutableArray<EmitType> parameters, EmitType returns)
+    {
+        string tail = "::" + name + "(" + ParametersKey(parameters) + ")" + TypeKey(returns);
+        return InterfaceClosure(TypeKey(face)).Any(key => CatalogMembers.Value.ContainsKey("instance " + key + tail));
+    }
+
+    /// <summary>The seam's types of the interfaces the runtime interfaces <paramref name="declared"/> inherit and do not themselves include, each once: a class implementing
+    /// an interface lists every interface it inherits too (ECMA-335 II.12.2, as C# lists them).</summary>
+    public IEnumerable<IlType> InheritedInterfaces(IEnumerable<RuntimeType> declared)
+    {
+        string[] keys = [.. declared.Select(face => TypeKey(face))];
+        return keys.SelectMany(key => InterfaceClosure(key).Skip(1)).Distinct(StringComparer.Ordinal).Except(keys, StringComparer.Ordinal)
+            .Select(key => SignatureReader.Type(_imports, _module, CatalogTypes.Value[key]));
+    }
+
+    /// <summary>The key of <paramref name="face"/> followed by the keys of every interface it inherits, from the catalogue's <c>InterfaceBases</c>.</summary>
+    private static IEnumerable<string> InterfaceClosure(string face) =>
+        CatalogInterfaceBases.Value.TryGetValue(face, out string[]? inherited) ? inherited.Prepend(face) : [face];
+
+    private static readonly Lazy<Dictionary<string, string[]>> CatalogInterfaceBases = new(() =>
+        RuntimeMembers.InterfaceBases.GroupBy(p => p.Interface.Signature, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(p => p.Base.Signature).ToArray(), StringComparer.Ordinal));
 
     private IlMethod Method(EmitType declaringType, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic, int arity)
     {
@@ -188,10 +231,15 @@ internal sealed partial class IlReferences
             return _methods.TryGetValue((type, name, ParametersKey(parameters)), out IlMethodDef? def) ? def
                 : throw new IlModelException($"the tree calls {m.QualifiedName}.{name}({ParametersKey(parameters)}), which the module does not declare");
         }
-        string key = MemberKey(definition, name, parameters, returns, isStatic, arity);
-        MemberEntry entry = CatalogMembers.Value.TryGetValue(key, out MemberEntry? found) ? found
-            : throw new IlModelException($"the catalogue (RuntimeMembers) holds no member {key}: the tree names a member no generated code may call");
+        MemberEntry entry = Entry(definition, name, parameters, returns, isStatic, arity);
         return _imports.Method(entry, arguments.IsDefaultOrEmpty ? default : [.. arguments.Select(Type)]);
+    }
+
+    private static MemberEntry Entry(EmitType definition, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic, int arity)
+    {
+        string key = MemberKey(definition, name, parameters, returns, isStatic, arity);
+        return CatalogMembers.Value.TryGetValue(key, out MemberEntry? found) ? found
+            : throw new IlModelException($"the catalogue (RuntimeMembers) holds no member {key}: the tree names a member no generated code may call");
     }
 
     /// <summary>The seam's field for <paramref name="field"/>.</summary>

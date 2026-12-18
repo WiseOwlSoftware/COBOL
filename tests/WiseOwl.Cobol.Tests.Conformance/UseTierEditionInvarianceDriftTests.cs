@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -29,6 +30,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// re-introduction of ANY per-edition condition, in any of them, whether or not a golden happens to exercise
 /// that arm. The complement is asserted too: a run in which a selector was never emitted FAILS, so the test
 /// can never pass by comparing nothing (feedback_measure_the_selectors_complement).</para>
+/// <para><b>Why the C# back end, whichever back end the run selects.</b> The selectors are the shared lowering's (the emit tree every back
+/// end writes from), and the C# back end is the one that renders that tree as text; an IL back end writes the same tree as method bodies
+/// whose metadata tokens shift with whatever else an edition's module holds, so its bytes are no edition-neutral comparison. The program is
+/// therefore compiled by the C# back end, and the determination it guards holds for every back end.</para>
 /// </summary>
 public sealed class UseTierEditionInvarianceDriftTests
 {
@@ -159,7 +164,7 @@ public sealed class UseTierEditionInvarianceDriftTests
             string src = Path.Combine(dir, "usetier.cob");
             src = CompiledProgramCache.StageSource(src, Source.Replace("{0}", directives));
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "usetier.dll"), SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "usetier.dll"), SourceFormat: TestSourceFormat.Inline), BackendId.CSharp);
             Assert.True(r.Success, $"--std {edition}: " + string.Join("\n", r.Errors));
             Assert.NotNull(r.GeneratedCsPath);
             return File.ReadAllText(r.GeneratedCsPath!);
