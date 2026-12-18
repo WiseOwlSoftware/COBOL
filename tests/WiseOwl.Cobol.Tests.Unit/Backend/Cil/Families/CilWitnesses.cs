@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
 /// THE WITNESSES OF THE CIL BACK ENDS (kb/Work PB6834 P6, PB6939): the lead's probes, and one program per shape of the Converted families the
-/// IL printer prints (<see cref="Admitted"/>), or of a family it waits on (<see cref="Waiting"/>). Each expected output is COMPUTED FROM THE RULE ITS
+/// IL printer prints (<see cref="Admitted"/>). Each expected output is COMPUTED FROM THE RULE ITS
 /// <see cref="CilWitnessProgram.Rule"/> cites, worked in the comment above it, never copied from a run; every citation
 /// was checked with <c>scripts/spec/cite.py --check</c>.
 /// <para>The decimal device form of a numeric item is the implementor-defined conversion of §2023:14.9.11.4 GR1, as
@@ -1220,7 +1220,7 @@ internal static class CilWitnesses
             READ F AT END DISPLAY "EOF" FS.
             CLOSE F.
             STOP RUN.
-        """), "§2023:9.1.13.2 GR1, §2023:9.1.13.4 GR1", "00\n00\nABCDE00\nEOF10\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.FileInputOutput] };
+        """), "§2023:9.1.13.2 GR1, §2023:9.1.13.4 GR1", "00\n00\nABCDE00\nEOF10\n");
 
     /// <summary>An indexed file registered with an alternate record key. Three records are written in prime-key order 002, 001, 003 with alternate keys BB, CC, AA. START on the
     /// alternate key makes it the key of reference (§2023:14.9.41.4 GR16), and each READ NEXT then retrieves by that key's value in the file's collating sequence
@@ -1256,7 +1256,7 @@ internal static class CilWitnesses
             READ IX NEXT. DISPLAY IR.
             CLOSE IX.
             STOP RUN.
-        """), "§2023:14.9.41.4 GR16, §2023:14.9.30.4 GR21a", "003AA\n002BB\n001CC\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.FileInputOutput] };
+        """), "§2023:14.9.41.4 GR16, §2023:14.9.30.4 GR21a", "003AA\n002BB\n001CC\n");
 
     /// <summary>A USE procedure for a file whose OPEN fails. OPEN INPUT of a file not described as optional whose physical file is not present is status 35
     /// (§2023:9.1.13.6 GR5); the procedure for the file runs when the condition occurs (§2023:14.9.49.4 GR6a), and control returns to the statement after the OPEN:
@@ -1534,7 +1534,7 @@ internal static class CilWitnesses
             READ OUTF AT END DISPLAY "EOF" FS3.
             CLOSE OUTF.
         """), "§2023:14.9.40.4 GR12, GR15, §2023:14.9.24.4 GR3, GR12, §2023:9.1.13.2 GR1",
-        "S00\n1AAA\n2BBB\n3CCC\nEOF10\nM00\n3CCC\n2BBB\n1AAA\nEOF10\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.FileInputOutput] };
+        "S00\n1AAA\n2BBB\n3CCC\nEOF10\nM00\n3CCC\n2BBB\n1AAA\nEOF10\n");
 
     /// <summary>ooforms: classes, an interface and the INVOKE forms (kb/Work PB7251 wave D6). ACCT "NEW" makes an instance whose BAL is 0; DEPOSIT 10 adds 10 and BALANCE
     /// returns 10 into N (§2023:14.9.23.4 GR8): <c>A 00010</c>. A SAVINGS object's DEPOSIT overrides ACCT's: it adds 1 to its formal, which the argument N is (no phrase on
@@ -1747,8 +1747,6 @@ internal static class CilWitnesses
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
-    /// <summary>The accepted witnesses that wait for a family's conversion (<see cref="CilWitnessProgram.Pending"/>).</summary>
-    public static IReadOnlyList<CilWitnessProgram> Waiting => [.. All.Where(static w => w.Pending.Count > 0)];
 
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
