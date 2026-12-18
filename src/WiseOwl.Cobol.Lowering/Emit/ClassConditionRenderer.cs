@@ -92,7 +92,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
             // an infinity or a NaN is NOT numeric, so the typed-field fold below would answer it wrongly.
             ? IsStandardFloat(fld!) ? FloatTest(fld!, FloatClassTest.Finite)
             : windowedNumeric
-                ? k.NumericImage(ConditionDoors.CarrierRead(fld!.Place), ConditionDoors.Profile(ctx, fld.Place.Item))
+                ? k.NumericImage(ConditionDoors.CarrierRead(fld!.Place), ctx.RequiredTree("a class condition").Places.Profile(fld.Place.Item))
                 : k.Flag(true)
             // §2023:8.8.4.4.4 GR3n.2) — a NON-numeric-category operand (alphanumeric / edited / national, a ref-mod
             // slice included) is numeric iff its content "consists entirely of the characters 0, 1, 2, 3, …, 9",
@@ -144,7 +144,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// window's raw bits. Never a decoded or widened value (see <c>CobolFloatClass</c>).</summary>
     private EmitExpr FloatTest(BoundFieldOperand f, FloatClassTest test) =>
         f.Place is RedefViewPlace || f.Place.Item.StoreAsImage
-            ? K.FloatClassImage(ConditionDoors.CarrierRead(f.Place), ConditionDoors.Profile(ctx, f.Place.Item), test)
+            ? K.FloatClassImage(ConditionDoors.CarrierRead(f.Place), ctx.RequiredTree("a class condition").Places.Profile(f.Place.Item), test)
             : K.FloatClass(ConditionDoors.CarrierRead(f.Place), test);
 
     private static EmitExpr Loud(string feature) => K.Loud(new PrimitiveType(Primitive.Boolean), feature);

@@ -120,10 +120,15 @@ internal static class SeedNodes
         _ => pic.Digits > 18 ? b.Convert(b.Constant(new PrimitiveType(Primitive.Int32), 0), Int128Type, ConversionKind.UserDefined, false, Int128FromInt) : b.Constant(LongType, 0L),
     };
 
-    /// <summary>The item's profile as the argument <c>in</c> of a <c>CobolNum</c> image call: the static field of the unit's type that holds it (<c>DataItem.ProfileName</c>).</summary>
-    public static EmitExpr Profile(EmitContext ctx, EmitBuilder b, DataItem item) =>
-        b.AddressOf(b.FieldAt(null, new FieldRef(new ModuleType(ctx.UnitType
-            ?? throw new InvalidOperationException($"the profile of '{item.CobolName ?? "FILLER"}' is named where no unit is open (EmitContext.UnitType)")), item.ProfileName, RuntimeRefs.Types.NumProfile, true)), EmitRefKind.In);
+    /// <summary>The item's profile as the argument <c>in</c> of a <c>CobolNum</c> image call: the field of the class that declares it, as the unit's tree names it
+    /// (<see cref="PlaceTree.Profile"/>: a GLOBAL item of a containing program is the container's field, §2023:13.18.27.4 GR2), stamped with the family of the seed
+    /// <paramref name="b"/> builds.</summary>
+    public static EmitExpr Profile(EmitContext ctx, EmitBuilder b, DataItem item)
+    {
+        var tree = ctx.RequiredTree($"the profile of '{item.CobolName ?? "FILLER"}'");
+        using (tree.Builder.Family(b.Current))
+            return tree.Places.Profile(item);
+    }
 
     /// <summary><c>CobolNum.FormatImage(number, profile)</c>: the item's number in its pinned byte form. The overload is the one C# picks for the number's own type: a non-negative <c>long</c> binds <c>ulong</c> (an implicit
     /// constant conversion), a negative one <c>Int128</c>.</summary>

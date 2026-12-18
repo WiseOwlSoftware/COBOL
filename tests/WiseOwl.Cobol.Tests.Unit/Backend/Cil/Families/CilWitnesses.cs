@@ -1056,6 +1056,37 @@ internal static class CilWitnesses
         END PROGRAM EXTGLOB.
         """), "§2023:13.18.22.4 GR1, §2023:13.18.27.4 GR2", "ABC42\nXYZ43\n");
 
+    /// <summary>V and its condition-names are global names (§2023:13.18.27.4 GR1), which the contained INNERP references without describing them (GR2). The group MOVE makes G's
+    /// storage its image, so V is stored as its image and a SET of its condition-name encodes the value through V's numeric profile, which the containing program's class declares.
+    /// SET V-ON TO TRUE places V-ON's VALUE literal 5 in V (§2023:14.9.39.4 GR6), so INNERP shows <c>+005</c>; SET V-OFF TO TRUE places 9, which OUTERP shows after INNERP
+    /// returns: <c>+009</c> (a signed item's device form, DOC-A.1-56).</summary>
+    public static readonly CilWitnessProgram GlobalConditionStore = new("globalcond", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. OUTERP.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 G GLOBAL.
+            05 V PIC S9(3).
+                88 V-ON VALUE 5.
+                88 V-OFF VALUE 9.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            MOVE "007" TO G.
+            CALL "INNERP".
+            DISPLAY V.
+            STOP RUN.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. INNERP.
+        PROCEDURE DIVISION.
+        INNER-P.
+            SET V-ON TO TRUE.
+            DISPLAY V.
+            SET V-OFF TO TRUE.
+            GOBACK.
+        END PROGRAM INNERP.
+        END PROGRAM OUTERP.
+        """), "§2023:13.18.27.4 GR1, §2023:13.18.27.4 GR2, §2023:14.9.39.4 GR6", "+005\n+009\n");
+
     // ── CALL and CANCEL ───────
 
     /// <summary>The activations of a contained program, by a literal and by an identifier's value (§2023:14.9.4.4 GR3b), each a CALL of INNER in its last-used state
@@ -1730,7 +1761,7 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, PerformUntil, PerformTestAfter, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, CallForms, CallChecked, LinkageFormals,
+         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, LinkageFormals,
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
          OoForms];
 }

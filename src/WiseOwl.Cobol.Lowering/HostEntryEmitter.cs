@@ -40,12 +40,12 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 /// <param name="atoms">The module's one §2023:8.5.1.12 atom table (<c>ProgramEmitter._atoms</c>, emitted after the entries): the
 /// shape a variable-length record's area states, so the activated program's formal is laid over it.</param>
-/// <param name="dataEmitterFor">A unit's data-division emitter over the host-entry class named (its numeric profiles are that class's), which states the DESCRIPTION'S fresh cell of a formal
-/// (<see cref="DataEmitter.FreshArea"/>) for a record the host builds an area of.</param>
+/// <param name="dataEmitterFor">A unit's data-division emitter over the host-entry class named, whose tree names the numeric profiles given as that class's fields
+/// (<see cref="TreeEmission.OfHostEntry"/>), which states the DESCRIPTION'S fresh cell of a formal (<see cref="DataEmitter.FreshArea"/>) for a record the host builds an area of.</param>
 /// <param name="editionYear">The ISO edition the compilation targets, which names the condition a function's locate miss raises
 /// (<see cref="Editions.ExceptionNameRule.NameInEdition"/>).</param>
 internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable atoms,
-    Func<DataBindResult, string, DataEmitter> dataEmitterFor, int editionYear)
+    Func<DataBindResult, string, IReadOnlyList<DataItem>, DataEmitter> dataEmitterFor, int editionYear)
 {
     /// <summary>Emit the host-entry class of every unit the compilation publishes (<paramref name="entryUnits"/>,
     /// <see cref="BoundCompilation.EntryUnits"/>: DESIGN-external-repository §7.2), each named by the one allocator in the module
@@ -119,8 +119,9 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (type.Kind is HostTypeKind.Group && PublishedRecordEmitter.HoldsSlots(description) && PublishedRecordEmitter.HoldsComponents(description))
             {
                 seed = $"__hs{n}";
-                seeds.Add((seed, dataEmitterFor(unit.Data, className).FreshArea(description, description.ByteWidth, firstOrdinal: 0)));
-                foreach (var leaf in DataItem.DescendantsOf(description).Where(d => d.IsElementary && d.Pic is { Category: PicCategory.Numeric }))
+                var profiled = DataItem.DescendantsOf(description).Where(d => d.IsElementary && d.Pic is { Category: PicCategory.Numeric }).ToList();
+                seeds.Add((seed, dataEmitterFor(unit.Data, className, profiled).FreshArea(description, description.ByteWidth, firstOrdinal: 0)));
+                foreach (var leaf in profiled)
                     if (seedProfiles.Add(leaf.ProfileName))
                         profiles.Add((leaf.ProfileName, NumProfileTree.Of(leaf.Pic!, signEncoding)));
             }

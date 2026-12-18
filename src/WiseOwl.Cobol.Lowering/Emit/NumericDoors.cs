@@ -17,7 +17,6 @@ internal static class NumericDoors
 {
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Str = new(Primitive.String);
-    private static readonly ByRefType ProfileType = new(RuntimeRefs.Types.NumProfile, EmitRefKind.In);
 
     /// <summary><paramref name="text"/> as an expression of <paramref name="type"/>.</summary>
     public static EmitExpr Text(string text, EmitType type)
@@ -41,20 +40,6 @@ internal static class NumericDoors
 
     /// <summary>The group item's image a numeric use of it decodes (<see cref="PlaceRenderer.SendingGroupValue"/>).</summary>
     public static EmitExpr GroupImage(Place p) => Text(PlaceRenderer.SendingGroupValue(p, "numeric use of group item", transfer: true), Str);
-
-    /// <summary>The numeric profile named <paramref name="name"/> (<c>_P_n</c>), passed by <c>in</c> reference.</summary>
-    public static EmitExpr Profile(string name) =>
-        // a profile written as a bare hole of the profile VALUE (a profile another file builds in place, an object initializer) is no by-reference argument: it goes as the text
-        // of an in argument, which C# allows for a value
-        EmitHole.TryExpression(name, out var node) && node.Type is not ByRefType ? Text($"({name})", ProfileType) : Text(name, ProfileType);
-
-    /// <summary>The numeric profile of <paramref name="item"/>: the tree's own reference where the unit has one, else its name.</summary>
-    public static EmitExpr Profile(EmitContext? ctx, DataItem item) => Profile(ctx?.Tree, item);
-
-    /// <summary>The numeric profile of <paramref name="item"/>: <paramref name="tree"/>'s own reference (<see cref="PlaceTree.TryProfile"/>, the class that declares it) where
-    /// the unit has a tree that knows it, else its name.</summary>
-    public static EmitExpr Profile(TreeEmission? tree, DataItem item) =>
-        tree is not null && tree.Places.TryProfile(item, out var profile) ? profile : Profile(item.ProfileName);
 
     /// <summary>An index's 1-based occurrence number, the index field.</summary>
     public static EmitExpr Index(EmitContext ctx, string field)
