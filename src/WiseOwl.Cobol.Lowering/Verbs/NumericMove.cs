@@ -167,7 +167,7 @@ internal static class NumericMove
         }
         EmitExpr Captured(EmitExpr read, PrimitiveType type, Func<EmitExpr, EmitExpr> store)
         {
-            var held = b.NewLocal($"__sg{ctx.Names.NextStoreTmp()}", type);
+            var held = b.NewLocal(ctx.Names.Next(NameStems.SenderHeld), type);
             return b.Conditional(b.IsPattern(read, b.VarPattern(), held), store(b.Load(b.LocalAt(held))), b.Default(Text));
         }
         switch (sender)

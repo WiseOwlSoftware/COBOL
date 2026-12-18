@@ -29,7 +29,7 @@ internal sealed class ProgramEmitter
     // The run-unit-scoped emitter state (Step 9b — EmitterState.cs): three cohesive per-scope objects the
     // collaborator emitters receive explicitly. The per-unit/per-statement mutation discipline is documented
     // on each; NameAllocator is ONE per run unit so unique-name sequences span units (Step 9a).
-    private readonly NameAllocator _names = new();
+    private readonly NameAllocator _names = new(NameLifetime.RunUnit);
     private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names
     private readonly DispatchState _dispatchState = new();
     private readonly EcState _ecState = new();

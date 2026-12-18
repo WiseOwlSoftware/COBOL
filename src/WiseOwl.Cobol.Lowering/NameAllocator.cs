@@ -3,48 +3,41 @@
 
 namespace WiseOwl.Cobol.Lowering;
 
-/// <summary>
-/// The ONE unique-name allocator for emitted C# temporaries and labels (P7 Step 9a; DESIGN-codegen-backend §2.5
-/// collaborator table). Exactly ONE instance per RUN UNIT — created by the run-unit emission entry and threaded
-/// onto every per-unit <see cref="Emit.EmitContext"/> as <c>Names</c> — so minted names never collide across the
-/// units, classes, and interfaces of one generated module (the counters were formerly 15 run-unit-lifetime
-/// <c>CSharpEmitter</c> instance fields scattered over 9 partials). Each counter keeps its OWN sequence: the
-/// per-counter <c>Next*()</c> methods reproduce the historical per-field sequences byte-exactly (the emitted-C#
-/// characterization snapshots are the gate — a shared sequence would renumber every temp).
-/// </summary>
-internal sealed class NameAllocator
+/// <summary>How long a <see cref="NameAllocator"/>'s numbering lasts: the run unit's (one module, so a name a construct numbers never repeats across its units) or one unit's
+/// tree (<c>TreeEmission</c>, so it starts again in each).</summary>
+internal enum NameLifetime
 {
-    private int _dep;         // GO TO … DEPENDING selectors (__dep)
-    private int _sizeErr;     // ON SIZE ERROR flags (__sizeErr)
-    private int _storeTmp;    // checked-store out-vars / snapshot temps (__ie/__q/__be/__sv; OO invoke stores)
-    private int _read;        // READ out-image temporaries (__rd)
-    private int _ec;          // EC locals (__ior/__sizeEc/…; shared by the core hook, the EC wrappers, and CALL)
-    private int _loop;        // PERFORM TIMES loop locals (nested inline performs must not collide)
-    private int _set;         // SET-family amount landings (__set/__cap/__amt; PERFORM VARYING's FROM __pv; SET SIZE __sz)
-    private int _search;      // SEARCH loop labels
-    private int _call;        // CALL activation temporaries
-    private int _inspectTmp;  // INSPECT image/count/magnitude locals (__ins…)
-    private int _keyedSeq;    // keyed status/image temporaries (__kstN/__kimN)
-    private int _ooInvoke;    // OO INVOKE temporaries
-    private int _ptr;         // pointer temporaries (__ptrBy/__notAlloc)
-    private int _sort;        // sort-family temporaries (__srt)
-    private int _strUnstr;    // STRING/UNSTRING locals
-    private int _debugPhrases;    // the evaluated-phrase flags of a debug-triggering EVALUATE or SEARCH (__dbgPhrase)
+    /// <summary>One allocator for the run unit, threaded onto every unit's <c>EmitContext.Names</c>.</summary>
+    RunUnit,
 
-    public int NextDep() => _dep++;
-    public int NextDebugPhrases() => _debugPhrases++;
-    public int NextSizeErr() => _sizeErr++;
-    public int NextStoreTmp() => _storeTmp++;
-    public int NextRead() => _read++;
-    public int NextEc() => _ec++;
-    public int NextLoop() => _loop++;
-    public int NextSet() => _set++;
-    public int NextSearch() => _search++;
-    public int NextCall() => _call++;
-    public int NextInspectTmp() => _inspectTmp++;
-    public int NextKeyedSeq() => _keyedSeq++;
-    public int NextOoInvoke() => _ooInvoke++;
-    public int NextPtr() => _ptr++;
-    public int NextSort() => _sort++;
-    public int NextStrUnstr() => _strUnstr++;
+    /// <summary>One allocator for each unit's tree, <c>TreeEmission.Names</c>.</summary>
+    Unit,
+}
+
+/// <summary>
+/// ⛔ THE ONE ALLOCATOR OF THE NAMES THE LOWERING NUMBERS (DESIGN-emit-tree.md §4, "Generated names"): every local, lambda parameter and label a construct may repeat or nest
+/// gets its name from <see cref="Next"/>, or from <see cref="Ordinal"/> and the stems of <see cref="NameStems"/> when one number names a construct's several variables. A stem
+/// draws from its <see cref="NameSequence"/>; the sequences keep the numbering the names have always had, so a name, the PDB's local and a display-class field do not move.
+/// A name the lowering spells with no number is legal only where its construct cannot repeat or nest in one function (a member it generates whole, a frame a method declares
+/// once); checker rule B22 proves every name of every body on every lowering, so a collision of either kind is refused under every back end.
+/// </summary>
+internal sealed class NameAllocator(NameLifetime lifetime)
+{
+    private readonly int[] _next = new int[Enum.GetValues<NameSequence>().Length];
+
+    /// <summary>The numbering this allocator keeps.</summary>
+    public NameLifetime Lifetime { get; } = lifetime;
+
+    /// <summary>The name of <paramref name="stem"/> with the next number of its sequence.</summary>
+    public string Next(NameStem stem) => stem.At(Ordinal(stem.Sequence));
+
+    /// <summary>The next number of <paramref name="sequence"/>: the number every name of one construct carries (<see cref="NameStem.At(int)"/>).</summary>
+    /// <exception cref="InvalidOperationException">The sequence is numbered by the bound tree, or lasts another lifetime than this allocator's.</exception>
+    public int Ordinal(NameSequence sequence)
+    {
+        var lifetime = NameStems.LifetimeOf(sequence)
+            ?? throw new InvalidOperationException($"the {sequence} names are numbered by the bound tree, not by the allocator");
+        if (lifetime != Lifetime) throw new InvalidOperationException($"the {sequence} names are numbered for a {lifetime}, and this allocator numbers a {Lifetime}");
+        return _next[(int)sequence]++;
+    }
 }

@@ -675,7 +675,7 @@ internal sealed partial class ReportSectionEmitter(
     private EmitExpr KeptOnProhibitedInexact(ReportFieldModel f, EmitExpr image, EmitExpr? raising, List<EmitStmt> before)
     {
         var b = B;
-        var kept = b.NewLocal($"__rimg{ctx.Names.NextEc()}", Str);
+        var kept = b.NewLocal(ctx.Names.Next(NameStems.ReportImage), Str);
         before.Add(b.Commented(b.LocalDecl(kept, b.Constant(Str, new string(' ', f.PrintItem.DisplayTextWidth))), "the unchanged printable item (§2023:14.7.4.3 GR7)"));
         var keep = ArithmeticEmitter.ProhibitedInexactKeep(b, ctx.Names, [b.Do(b.Store(b.LocalAt(kept), image))]);
         before.Add(raising is null

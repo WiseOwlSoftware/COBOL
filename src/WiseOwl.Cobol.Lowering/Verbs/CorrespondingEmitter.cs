@@ -84,7 +84,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     private ImmutableArray<EmitStmt> Deferred(Func<ImmutableArray<EmitStmt>> emitPairs)
     {
         if (!ec.Enabled("EC-DATA-INCOMPATIBLE")) return emitPairs();
-        string pending = PendingName(ctx.Names.NextEc());
+        string pending = PendingName(ctx.Names.Ordinal(NameSequence.Exception));
         var tree = ctx.RequiredTree("CorrespondingEmitter");
         return DeferralRegion(tree.Builder, pending, emitPairs());
     }
@@ -108,7 +108,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     }
 
     /// <summary>The name of the local that latches a CORRESPONDING statement's deferred EC-DATA-INCOMPATIBLE detail, from the unit's exception-check number.</summary>
-    private static string PendingName(int id) => $"__corrInc{id}";
+    private static string PendingName(int id) => NameStems.CorrespondingIncompatible.At(id);
 
     /// <summary>Anchor each group operand ONCE before the first pair (none for a 1985 MOVE, whose binder hoists nothing: §1985:VI.6.19.4 GR1) (§2023:14.7.6 — all item identification, including
     /// the group operands' subscripts, is done at the START of the statement, not per implied statement): a

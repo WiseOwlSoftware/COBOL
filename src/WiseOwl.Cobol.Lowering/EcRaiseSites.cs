@@ -54,7 +54,7 @@ internal sealed partial class EcEmitter
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        var r = b.NewLocal($"__r{ctx.Names.NextEc()}", IntT);
+        var r = b.NewLocal(ctx.Names.Next(NameStems.RaiseResult), IntT);
         result = r;
         body.Add(b.LocalDecl(r, DispatchCall(ecName(), b.Constant(StrT, ""))));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
@@ -179,11 +179,11 @@ internal sealed partial class EcEmitter
             return statements.EmitStatement(site.Inner);
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionStatements);
-        int id = ctx.Names.NextEc();
+        int id = ctx.Names.Ordinal(NameSequence.Exception);
         var inner = statements.EmitStatement(site.Inner).Statements;
         // A `goto` out of a catch CLAUSE is legal C#, so the landing uses the dispatcher-transfer idiom. Through, conservatively: a RESUME may continue after a statement that
         // otherwise transfers.
-        return Lowered.Through([b.Try(b.Block(inner), [ResumeCatch(b, "__as" + id, "RESUME after a condition an operand activation propagated: the statement it was specified in (§2023:14.9.33.4 GR2 a) 2./3.; GR3)")])]);
+        return Lowered.Through([b.Try(b.Block(inner), [ResumeCatch(b, NameStems.ActivationResume.At(id), "RESUME after a condition an operand activation propagated: the statement it was specified in (§2023:14.9.33.4 GR2 a) 2./3.; GR3)")])]);
     }
 
     /// <summary><c>catch (RaiseResumeSignal name) { landing of name.TargetPc }</c>: a RESUME a runtime raise site or an operand activation propagated, landed where the statement it was
@@ -202,10 +202,10 @@ internal sealed partial class EcEmitter
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionStatements);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        int id = ctx.Names.NextEc();
+        int id = ctx.Names.Ordinal(NameSequence.Exception);
         body.Add(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, b.Convert(ctx.Tree!.Places.Read(ro.Source), RuntimeRefs.Types.CobolObject, ConversionKind.Reference))),
             "§2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel"));
-        var r = b.NewLocal($"__r{id}", IntT);
+        var r = b.NewLocal(NameStems.RaiseResult.At(id), IntT);
         body.Add(b.LocalDecl(r, ObjectDispatch(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null))));
         body.Add(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
         // Normal/ResumeNext/NoHandler: declarative completed / RESUME NEXT / no match: continue after RAISE (§2023:14.9.29.4 GR2); the continue-after-RAISE path IS the normal exit
@@ -235,8 +235,8 @@ internal sealed partial class EcEmitter
         {
             var b = B;
             using var family = b.Family(EmitFamily.ExceptionStatements);
-            int id = ctx.Names.NextEc();
-            var entered = b.NewLocal($"__ecs{id}", RuntimeRefs.ExceptionState.EnterStatement.ReturnType);
+            int id = ctx.Names.Ordinal(NameSequence.Exception);
+            var entered = b.NewLocal(NameStems.EnteredStatement.At(id), RuntimeRefs.ExceptionState.EnterStatement.ReturnType);
             var enter = b.LocalDecl(entered, b.Call(RuntimeRefs.ExceptionState.EnterStatement, null, b.Constant(StrT, ec.Info.StatementName), b.Constant(StrT, ec.Info.Location),
                 b.ArrayInit(StrT, [.. locNames.Select(name => (EmitExpr)b.Constant(StrT, name))])));
             // The context is part of the run-time checking state (CheckingFlags.Statement), so while it stands the checking state is not the baseline: other source text reached from inside
@@ -267,7 +267,7 @@ internal sealed partial class EcEmitter
         var gates = NonfatalAmbientGates.Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)).ToList();
         if (gates.Count == 0) return EmitArgOrPlain(ec);
         var b = B;
-        int id = ctx.Names.NextEc();
+        int id = ctx.Names.Ordinal(NameSequence.Exception);
         // save / set / RESTORE — never reset. Through, conservatively: the inner dispatch may itself resume past a transfer.
         return Lowered.Through(GateScope([.. gates.Select(g => g.Flag)], () =>
         {
@@ -277,7 +277,7 @@ internal sealed partial class EcEmitter
             // would be dead text in every such program (the zero-scaffolding invariant applies to what CAN happen). A `goto` out of a catch CLAUSE is legal C# (only a finally BLOCK may not
             // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site.
             ImmutableArray<CatchClause> catches = UnitHasDispatchFunnel
-                ? [ResumeCatch(b, "__nr" + id, "RESUME out of a runtime-site nonfatal raise: AT procedure-name transfers (§2023:14.9.33.4 GR3), AT NEXT STATEMENT abandons the interrupted statement (GR2)")]
+                ? [ResumeCatch(b, NameStems.NonfatalResume.At(id), "RESUME out of a runtime-site nonfatal raise: AT procedure-name transfers (§2023:14.9.33.4 GR3), AT NEXT STATEMENT abandons the interrupted statement (GR2)")]
                 : [];
             // with no catch the guarded statements stand as they are: the scope's own try carries the restore
             return catches.IsEmpty ? inner : [b.Try(b.Block(inner), catches)];
@@ -298,13 +298,13 @@ internal sealed partial class EcEmitter
             return statements.EmitStatement(ec.Inner);
 
         var b = B;
-        int id = ctx.Names.NextEc();
+        int id = ctx.Names.Ordinal(NameSequence.Exception);
         // save / set / RESTORE — never reset; the null-flag gates set nothing, so they open no scope. Through, conservatively: the catch can resume past an inner transfer.
         return Lowered.Through(GateScope([.. gates.Where(g => g.Flag is not null).Select(g => g.Flag!)], () =>
         {
             using var family = b.Family(EmitFamily.ExceptionStatements);
             var inner = statements.EmitStatement(ec.Inner).Statements;
-            var raised = b.NewLocal($"__af{id}", RuntimeRefs.Types.CobolFatalException);
+            var raised = b.NewLocal(NameStems.ActivationFatal.At(id), RuntimeRefs.Types.CobolFatalException);
             EmitExpr Raised() => b.Load(b.LocalAt(raised));
             EmitExpr RaisedName() => b.Call(RuntimeRefs.CobolFatalException.get_EcName, Raised());
             // One gate: the raised name is the literal; two or more: the actual __af.EcName drives the status/dispatch.
@@ -443,7 +443,7 @@ internal sealed partial class EcEmitter
         Local saved;
         using (b.Family(EmitFamily.ExceptionMachinery))
         {
-            saved = b.NewLocal($"__ck{ctx.Names.NextEc()}", RuntimeRefs.Types.CheckingFlags);
+            saved = b.NewLocal(ctx.Names.Next(NameStems.SavedChecking), RuntimeRefs.Types.CheckingFlags);
             opening.Add(Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.SaveChecking, null)), "this statement's checking scope (§2023:7.3.25.4 GR6)"));
             foreach (var f in flags) opening.Add(b.Do(b.Call(GateSetter(f), null, b.Constant(BoolT, true))));
         }
@@ -470,7 +470,7 @@ internal sealed partial class EcEmitter
         EmitStmt push;
         using (b.Family(EmitFamily.ExceptionMachinery))
         {
-            saved = b.NewLocal($"__ck{ctx.Names.NextEc()}", RuntimeRefs.Types.CheckingFlags);
+            saved = b.NewLocal(ctx.Names.Next(NameStems.SavedChecking), RuntimeRefs.Types.CheckingFlags);
             push = Note(PushedBaseline(b, saved), "other source statements: checking baseline (§2023:7.3.25.4 GR5/GR6)");
         }
         ecState.FlagsStanding = false;
