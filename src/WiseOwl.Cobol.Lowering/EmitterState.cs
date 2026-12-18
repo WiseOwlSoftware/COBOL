@@ -10,8 +10,8 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Lowering;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  The emitter's mutable state model (P7 Step 9b; the phase doc's AS-BUILT PLAN). The cross-partial mutable
-//  fields formerly scattered over the CSharpEmitter partials become cohesive objects so the Step-9 collaborator
+//  The emitter's mutable state model (P7 Step 9b; the phase doc's AS-BUILT PLAN). The emitters' shared
+//  mutable fields are cohesive objects, so the collaborator
 //  emitters receive their shared state EXPLICITLY (ctor-threaded), never through a god class's private fields. The two
 //  here are RUN-UNIT lifetime (fields of ProgramEmitter since Step 9n, like NameAllocator) and hold only what is
 //  written while an element's code is emitted (the pc, the transfer scope, the statement's checking state); the facts of
