@@ -95,12 +95,12 @@ internal sealed partial class CallEmitter
     /// as §2023:14.9.25.4 GR4's group move does, an alphanumeric copy to the group's image width, space-filled.
     /// There is no second store of a boolean beside the MOVE's (a hand-written one would skip the editing).
     /// A NUMERIC formal never reaches here: §2023:14.8.2.3.3 rule 2 a) refuses a boolean sender at bind (COBOL0828).</para></summary>
-    internal string BooleanArgumentRecord(BoundBoolExpr value, DataItem formal)
+    internal EmitExpr BooleanArgumentRecord(EmitBuilder b, BoundBoolExpr value, DataItem formal)
     {
         var sender = new BoundBoolOperand(value, AtItemWidth: true);
-        if (formal.IsAnyLength) return OperandText.AsString(sender, num);
+        if (formal.IsAnyLength) return new OperandCharacters(num).AsString(sender);
         if (formal.IsPlainGroup)
-            return RuntimeApi.StrStore(OperandText.AsString(sender, num), $"{BoundaryImageWidth(formal)}");
+            return AlphanumericMove.Fit(b, new OperandCharacters(num).AsString(sender), BoundaryImageWidth(formal), justified: false);
         return IsMovedFormal(formal)
             ? records.RecordValue(sender, formal)
             : throw new InvalidOperationException(

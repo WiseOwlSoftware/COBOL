@@ -1621,7 +1621,7 @@ internal static class CilWitnesses
         """), "§2023:14.9.23.4 GR6, GR7, GR8, §2023:8.4.3.8.4 GR1",
         "A 00010\nN 00011\nU 00023\nSAVINGS\nSAVINGS\n")
     {
-        // the IL printer waits on the text the BY CONTENT argument doors CALL and INVOKE share still write into these statements (InterProgramDoors)
+        // the IL printer waits on the area a BY REFERENCE argument occupies, still text (CallEmitter.AreaOf over the place access family's positions)
         Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.ObjectOrientedStatements],
     };
 

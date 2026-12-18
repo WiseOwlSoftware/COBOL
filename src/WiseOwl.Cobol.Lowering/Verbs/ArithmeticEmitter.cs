@@ -251,7 +251,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
     /// §2023:14.7.7-shaped once-evaluation).</summary>
     public void EmitComputeBoolean(BoundComputeBoolean cb) => Top(() =>
     {
-        EmitExpr value = NumericDoors.Text(BooleanRenderer.RenderAtItemWidth(cb.Rhs, num), Text);
+        EmitExpr value = BooleanRenderer.NodeAtItemWidth(cb.Rhs, num);
         // One evaluation for multiple receivers (a boolean expr can read an item a prior receiver aliases).
         if (cb.Targets.Count > 1)
         {
