@@ -18,7 +18,8 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 /// no admitted family builds is a defect that throws (the back end reports it as <c>CIL0003</c>).
 /// <para>It prints in three passes, so a body may name a type or member declared after it: the types (nested ones inside their declarers) and then their base types, so a class
 /// may derive from one declared after it (a class and the copies it carries, §2002:9.3.9 NOTE), then every member's definition in the order
-/// the declaration holds them (<see cref="TypeDecl.Members"/>), then the bodies. What C# synthesizes it synthesizes the same way: a sealed class that declares no constructor gets a
+/// the declaration holds them (<see cref="TypeDecl.Members"/>) and, once all are defined, the MethodImpl rows that name a member another type declares (an explicit
+/// implementation, a covariant override, whose overridden method may be a superclass's declared later), then the bodies. What C# synthesizes it synthesizes the same way: a sealed class that declares no constructor gets a
 /// public parameterless one; instance field initializers run at the start of every instance constructor, before <c>object</c>'s; static field initializers make the static
 /// constructor; an interface member a public method matches by name and signature is implemented by it (a virtual final new-slot method, ECMA-335 II.12.2); an auto-property is
 /// its <c>&lt;Name&gt;k__BackingField</c> and its two accessors; a record struct's constructor zeroes the instance and calls no base, and its equality, hash and printing members
@@ -65,6 +66,7 @@ internal static class IlEmitter
         foreach (TypeDecl type in tree.Declaration.Types) printer.DefineType(type, null, "", types);
         foreach ((TypeDecl decl, IlTypeDef def) in types) printer.DefineBase(decl, def);
         foreach ((TypeDecl decl, IlTypeDef def) in types) printer.DefineMembers(decl, def);
+        printer.BindOverrides();
         foreach ((TypeDecl decl, IlTypeDef def) in types) printer.PrintBodies(decl, def);
         if (main is not null) module.EntryPoint = printer.MethodOf(main);
         return module;
@@ -95,6 +97,7 @@ internal static class IlEmitter
         private readonly Dictionary<IlTypeDef, IlMethodDef> _defaultConstructors = [];
         private readonly Dictionary<IlTypeDef, IlMethodDef> _staticConstructors = [];
         private readonly Dictionary<FieldDecl, IlFieldDef> _fields = new(ReferenceEqualityComparer.Instance);
+        private readonly List<(IlTypeDef Def, IlMethodDef Body, MethodRef Declaration)> _overrides = [];
 
         public IlMethodDef MethodOf(MethodDecl method) => _methods[method];
 
@@ -145,6 +148,15 @@ internal static class IlEmitter
         }
 
         // ── pass 2: the members' definitions ─────────────────────────────────────────────────────────────────────────
+
+        /// <summary>Pass 2b: each MethodImpl row (ECMA-335 II.22.27) an explicit implementation or a covariant override states, once every member is defined: the
+        /// declaration it names may be a member of a type the module declares after the implementing one (a subclass written before its superclass, §2023:11.3, or an
+        /// interface after the class that implements it), whose definition pass 2 has not yet made when the implementing member is defined.</summary>
+        public void BindOverrides()
+        {
+            foreach ((IlTypeDef def, IlMethodDef body, MethodRef declaration) in _overrides) def.AddOverride(body, refs.Method(declaration));
+            _overrides.Clear();
+        }
 
         public void DefineMembers(TypeDecl type, IlTypeDef def)
         {
@@ -220,7 +232,7 @@ internal static class IlEmitter
             else if (m.ExplicitInterface is { } face)
             {
                 made = def.DefineMethod(InterfaceName(face) + "." + m.Name, ExplicitFlags, signature, [.. m.Parameters.Select(p => p.Name)]);
-                def.AddOverride(made, refs.Method(new MethodRef(face, m.Name, parameters, m.Return, false, 0)));
+                _overrides.Add((def, made, new MethodRef(face, m.Name, parameters, m.Return, false, 0)));
             }
             else
             {
@@ -282,7 +294,7 @@ internal static class IlEmitter
             if (p.ExplicitInterface is { } face)
             {
                 IlMethodDef getter = def.DefineMethod(InterfaceName(face) + "." + p.GetterName, ExplicitFlags | MethodAttributes.SpecialName, signature, []);
-                def.AddOverride(getter, refs.Method(new MethodRef(face, p.GetterName, [], p.Type, false, 0)));
+                _overrides.Add((def, getter, new MethodRef(face, p.GetterName, [], p.Type, false, 0)));
                 def.DefineProperty(InterfaceName(face) + "." + p.Name, getter);
                 return getter;
             }
@@ -319,7 +331,7 @@ internal static class IlEmitter
         private void CovariantOverride(IlTypeDef def, IlMethodDef made, MethodRef? overridden, EmitType returns)
         {
             if (overridden is null || EmitTypeText.Same(overridden.ReturnType, returns)) return;
-            def.AddOverride(made, refs.Method(overridden));
+            _overrides.Add((def, made, overridden));
             made.AddAttribute(new IlAttribute(refs.Imports.Method(RuntimeMembers.PreserveBaseOverridesAttribute.New), [], []));
         }
 

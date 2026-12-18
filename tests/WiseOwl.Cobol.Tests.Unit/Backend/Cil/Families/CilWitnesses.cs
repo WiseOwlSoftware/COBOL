@@ -2570,6 +2570,71 @@ internal static class CilWitnesses
         END CLASS MD.
         """), "§2023:11.3.4 GR4, §2023:14.9.23.4 GR7b, §2023:9.3.6", "B SEES X1\nC SEES X1\nD ASKS\nC SEES X1\nB SEES X1\n");
 
+    /// <summary>oolater: a subclass written before its superclass (§2023:11.3's classes of one compilation group, in any order), so every member of OLD that overrides one of
+    /// OLC (its GET PROPERTY N, and the factory's object creation, whose return is the subclass) names a member of a class the module declares after it. The PROPERTY clause
+    /// defines OLC's GET and SET methods for N (§2023:13.18.42.4 GR1, GR2), and OLD overrides the GET (§2023:11.7.3 SR3), which an invocation of an OLD object resolves to
+    /// (§2023:9.3.6): <c>D=9</c>; an OLC object's implicit GET returns N's VALUE 1, <c>C=1</c>; its implicit SET stores 5, <c>C=5</c>; and OLD's override ignores the stored
+    /// value, <c>D=9</c>. STOP RUN, a normal termination.</summary>
+    public static readonly CilWitnessProgram OoLater = new("oolater", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. OOLATER.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS OLC
+            CLASS OLD
+            PROPERTY N.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A USAGE OBJECT REFERENCE OLD.
+        01 B USAGE OBJECT REFERENCE OLC.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            INVOKE OLD "NEW" RETURNING A.
+            INVOKE OLC "NEW" RETURNING B.
+            DISPLAY "D=" N OF A.
+            DISPLAY "C=" N OF B.
+            MOVE 5 TO N OF B.
+            DISPLAY "C=" N OF B.
+            MOVE 7 TO N OF A.
+            DISPLAY "D=" N OF A.
+            STOP RUN.
+        END PROGRAM OOLATER.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. OLD INHERITS FROM OLC.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS OLC.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. GET PROPERTY N OVERRIDE.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 LK PIC 9.
+        PROCEDURE DIVISION RETURNING LK.
+        MAIN-PARA.
+            MOVE 9 TO LK.
+        END METHOD.
+        END OBJECT.
+        END CLASS OLD.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. OLC INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9 VALUE 1 PROPERTY.
+        PROCEDURE DIVISION.
+        END OBJECT.
+        END CLASS OLC.
+        """), "§2023:13.18.42.4 GR1, §2023:13.18.42.4 GR2, §2023:11.7.3 SR3, §2023:9.3.6", "D=9\nC=1\nC=5\nD=9\n");
+
     /// <summary>The accepted witnesses the IL emitter takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -2583,6 +2648,6 @@ internal static class CilWitnesses
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
          RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals,
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, NamesTimesAndTableSorts, NamesCallAndTableSort, NamesValidateVarying, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
-         OoForms, OoImport, OoMulti, PerformFormat3InAMethod, MethodUseDeclarative, ReferenceModifiedArgumentInAMethod, DynamicTableGroupArgument,
+         OoForms, OoImport, OoMulti, OoLater, PerformFormat3InAMethod, MethodUseDeclarative, ReferenceModifiedArgumentInAMethod, DynamicTableGroupArgument,
          ExternalDataMismatch, OoUniversalBase, OoFinalAndProperty, DynamicTableGroupMove];
 }
