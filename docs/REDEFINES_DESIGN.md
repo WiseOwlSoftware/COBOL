@@ -97,8 +97,8 @@ WiseOwl COBOL stores a datum as its VALUE (PIC 9(4)→a long holding unscaled 12
 > code-generation decision once, in the emit tree (SSOT §18 #23). For this subsystem: the tier classification,
 > `RedefinesClass`, and the one-canonical + computed-accessor-view semantics live in the backend-neutral
 > binder/data model (`RedefinesModel.cs`) — "computed accessor" is the backend-neutral concept. This section shows
-> how the PRIMARY Roslyn backend renders it as C# properties; a future CIL backend  renders the
-> SAME model with its own private lowering (get/set method pairs over the same canonical). No REDEFINES semantics
+> how the PRIMARY Roslyn backend renders it as C# properties; the CIL back ends print the
+> emit tree lowered from the SAME model as IL (get/set method pairs over the same canonical). No REDEFINES semantics
 > may exist only in the rendered C#; `BackingClrName` and friends are CLR names the model allocates once for every backend (DESIGN-backend-abstraction §2.4), not semantics.
 
 TIER A (alias): 01 WS-COUNTER PIC 9(4). / 01 WS-COUNT-ALIAS REDEFINES WS-COUNTER PIC 9(4). →
