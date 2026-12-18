@@ -39,12 +39,12 @@ public sealed class SrmWriter : IIlWriter
         var md = new MetadataBuilder();
         var il = new BlobBuilder();
         var bodies = new MethodBodyStreamEncoder(il);
-        SrmPdbEncoder? debug = pdb is null ? null : new SrmPdbEncoder(module);
 
         ReservedBlob<GuidHandle> mvid = md.ReserveGuid();
         md.AddModule(0, md.GetOrAddString(module.ModuleName), mvid.Handle, default, default);
         md.AddAssembly(md.GetOrAddString(module.AssemblyName), module.AssemblyVersion, default, default, default, AssemblyHashAlgorithm.Sha1);
         var references = new SrmReferences(md, module, plan);
+        SrmPdbEncoder? debug = pdb is null ? null : new SrmPdbEncoder(module, references);
 
         md.AddTypeDefinition(default, default, md.GetOrAddString("<Module>"), default,
             MetadataTokens.FieldDefinitionHandle(1), MetadataTokens.MethodDefinitionHandle(1));

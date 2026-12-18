@@ -50,7 +50,7 @@ public static class IlModuleValidator
         private readonly HashSet<object> _operands = new(ReferenceEqualityComparer.Instance);
 
         /// <summary>The kinds of place a rule is checked at (<see cref="Where"/>).</summary>
-        private enum Place { BaseType, Interface, Field, Declaration, Method, Return, Parameter, Parent, Instance, Local, CatchClause, Attribute, Instruction }
+        private enum Place { BaseType, Interface, Field, Declaration, Method, Return, Parameter, Parent, Instance, Local, CatchClause, Attribute, Instruction, ImportAlias }
 
         /// <summary>Where a rule is checked, as a message names it. It is spelled only when a rule is broken: the walk visits every operand of
         /// every body, and spelling each place before its check cost more than the checks (kb/Work PB7254).</summary>
@@ -71,6 +71,7 @@ public static class IlModuleValidator
                 Place.CatchClause => $"a catch clause of {subject}",
                 Place.Attribute => $"the attribute {subject}",
                 Place.Instruction => $"{subject}: instruction {index} ({((IlMethodDef)subject).Body!.Instructions[index].Op})",
+                Place.ImportAlias => $"the type the import alias {subject} names",
                 _ => throw new InvalidOperationException($"no spelling for the place {kind}"),
             };
         }
@@ -90,10 +91,34 @@ public static class IlModuleValidator
 
             foreach (IlTypeDef type in module.Types) TypeDefinition(type);
             foreach (IlAttribute attribute in module.AssemblyAttributes) Attribute(attribute);
+            if (module.ImportScope is { } importScope)
+                foreach (IlImportScope scope in importScope.FromRoot())
+                    foreach (IlImport import in scope.Imports)
+                        ImportOf(import);
 
             foreach (IlDocument document in module.Documents)
                 if (!_pointed.Contains(document))
                     throw new IlModelException($"the document {document.Name} is named by no sequence point");
+        }
+
+        /// <summary>An import of an import scope: a namespace by a name, an alias by a name and a type the PE names by a token
+        /// (Portable PDB v1.0, Imports blob: <c>AliasType</c> names a TypeDefOrRefOrSpec).</summary>
+        private void ImportOf(IlImport import)
+        {
+            switch (import)
+            {
+                case IlNamespaceImport { Namespace.Length: 0 }:
+                    throw new IlModelException("an import scope imports the namespace with no name");
+                case IlNamespaceImport:
+                    return;
+                case IlTypeAliasImport { Alias.Length: 0 } alias:
+                    throw new IlModelException($"an import scope names {alias.Type} by an empty alias");
+                case IlTypeAliasImport alias:
+                    Token(alias.Type, new Where(Place.ImportAlias, alias.Alias));
+                    return;
+                default:
+                    throw new IlModelException($"an import of no known kind: {import}");
+            }
         }
 
         private void Collect(IlTypeDef type)
