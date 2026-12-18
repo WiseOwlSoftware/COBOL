@@ -142,7 +142,18 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     ///     D-B5: §2023:14.6.8.6 transfers "after any necessary conversion" and no rule names the conversion
     ///     of a character that is not a boolean one) and then pads and left-fills with boolean ZEROS (§2023:14.6.8.6;
     ///     JUSTIFIED §2023:13.18.32.4 GR2), so DISPLAY of the item and the boolean operators over it agree.</item>
-    /// </list></summary>
+    /// </list>
+    /// <para>⛔ THE BOOLEAN-RECEIVER STORE (<c>CobolBool.Store</c>) is the one every emitter that stores CHARACTERS into a boolean item asks (a storage-area store, a GR4 group
+    /// move or a READ, asks <c>ReceivingStore.StorageCharacters</c>, which converts through <c>CobolBool.FromCharacters</c>). The determination, word for word in
+    /// docs/DATA_MODEL_DESIGN.md D19 and docs/CONFORMANCE.md D-B5, pinned by the DOC AUDITS gate audit (<c>scripts/docchecks/design.py</c>):</para>
+    /// <para>Every STORE into a boolean item converts its characters. That includes a GR4 group move (the decoded
+    /// characters of a national or display receiver; a USAGE BIT receiver's bits are all valid) and a READ or RETURN into
+    /// an elementary record area that no other description shares. A boolean item can still hold a character other than 0
+    /// or 1 only through another description of the same storage, which no store into the item reaches: a group receiver
+    /// (GR4 moves the group's bytes), a REDEFINES view, a record area shared with another record of its file or with a
+    /// SAME RECORD AREA peer (a READ or RETURN fills the area's bytes), an APPLY COMMIT restore (ROLLBACK returns the
+    /// saved image), or storage shared through a BY REFERENCE argument, EXTERNAL, BASED or ADDRESS OF. That
+    /// content is undefined (§2023:14.6.13.2 GR1), and the boolean operators read such a position as zero.</para></summary>
     internal EmitExpr CharacterStore(DataItem target, EmitExpr chars, Func<EmitExpr> width)
     {
         var b = B;

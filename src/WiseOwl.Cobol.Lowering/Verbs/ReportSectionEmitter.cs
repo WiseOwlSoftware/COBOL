@@ -66,7 +66,7 @@ internal sealed partial class ReportSectionEmitter(
         FieldDecl Profile(string name, PicInfo pic) => b.Stamp(new FieldDecl(name, RuntimeRefs.Types.NumProfile, Nullability.Oblivious, IsStatic: true, IsReadOnly: true,
             Visibility.Private, [], NumProfileTree.Of(pic, ctx.SignEncoding)));
         foreach (var r in reports)
-            members.Add(b.Stamp(new FieldDecl(RuntimeApi.ReportEngineField(r.CsIndex), RuntimeRefs.Types.CobolReport, Nullability.Oblivious, false, false, Visibility.Private, [],
+            members.Add(b.Stamp(new FieldDecl(MemberNames.ReportEngineField(r.CsIndex), RuntimeRefs.Types.CobolReport, Nullability.Oblivious, false, false, Visibility.Private, [],
                 b.Constant(RuntimeRefs.Types.CobolReport, null))) with
             {
                 BlankLinesBefore = members.Count == 0 ? 1 : 0,

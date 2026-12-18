@@ -162,7 +162,10 @@ internal sealed class CecilModuleBuilder
         foreach (IlPropertyDef property in seam.Properties)
         {
             var getter = (MethodDefinition)Method(property.Getter);
-            cecil.Properties.Add(new PropertyDefinition(property.Name, Mono.Cecil.PropertyAttributes.None, getter.ReturnType) { HasThis = property.HasThis, GetMethod = getter });
+            cecil.Properties.Add(new PropertyDefinition(property.Name, Mono.Cecil.PropertyAttributes.None, getter.ReturnType)
+            {
+                HasThis = property.HasThis, GetMethod = getter, SetMethod = property.Setter is { } setter ? (MethodDefinition)Method(setter) : null,
+            });
         }
     }
 

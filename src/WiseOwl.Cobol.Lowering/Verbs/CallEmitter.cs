@@ -412,7 +412,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// has no raise site to match, so naming it in a catch filter emits a disjunct that can never be true, and
     /// a <c>&gt;&gt;TURN EC-ALL CHECKING ON</c> unit would emit a two-hundred-way one on every CALL.</summary>
     private List<string> EnabledCallNames() =>
-        ecState.Info?.Enabled.Select(p => p.Ec).Where(RuntimeApi.CallEcIsCarried).ToList() ?? [];
+        ecState.Info?.Enabled.Select(p => p.Ec).Where(CobolCallException.CanCarry).ToList() ?? [];
 
     /// <summary>The enabled EC-PROGRAM-* / EC-EXTERNAL-* names of the current statement — the two families a
     /// CALL raises through <see cref="CobolCallException"/> (ISO §2023:14.9.4.4 GR3b–f: locate/recursion/argument
@@ -422,7 +422,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// compile-time split and the emitted runtime filter cannot drift apart. Also the source of GR3d's
     /// ACTIVATING-half argument-checking flag.</summary>
     private List<string> EnabledProgramNames() =>
-        EnabledCallNames().Where(RuntimeApi.CallEcIsProgramOrExternal).ToList();
+        EnabledCallNames().Where(CobolCallException.IsProgramOrExternal).ToList();
 
     /// <summary>The complement: enabled carriable names NOT in GR3h item 1's two families (today only
     /// EC-FUNCTION-NOT-FOUND — §2023:8.4.3.2.4 GR6b, a user-defined-function locate miss). These take ISO §2023:14.9.4.4
@@ -430,7 +430,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// conditions, any applicable exception processing statements are executed" — with NO ON EXCEPTION escape,
     /// which is why they need an arm of their own rather than a share of the family arm.</summary>
     private List<string> EnabledOtherCallNames() =>
-        EnabledCallNames().Where(n => !RuntimeApi.CallEcIsProgramOrExternal(n)).ToList();
+        EnabledCallNames().Where(n => !CobolCallException.IsProgramOrExternal(n)).ToList();
 
     /// <summary>A GROUP argument with no image to cross as (a pointer / object-class leaf, a variable-length shape outside
     /// the current-extent gate — <see cref="Place.BoundaryImageCapable"/>, asked of the OPERAND): the carrier
@@ -471,7 +471,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     internal EmitExpr? RegisterFormal(EmitBuilder b, Place p, bool describe, ActivationDescription? description)
     {
         using var family = b.Family(EmitFamily.ParametersAndLinkage);
-        int length = describe ? ArgumentLength(p) : RuntimeApi.UnstatedBoundaryLength;
+        int length = describe ? ArgumentLength(p) : CobolArg.Unstated;
         var formal = p.DescribedItem;
         var landingPic = formal is null ? null : NumericLandingPic(formal);
         EmitExpr? landing =
@@ -499,7 +499,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     internal static EmitExpr UnstatedFormal(EmitBuilder b)
     {
         using var family = b.Family(EmitFamily.ParametersAndLinkage);
-        return BoundaryItemNew(b, null, RuntimeApi.UnstatedBoundaryLength, null, null);
+        return BoundaryItemNew(b, null, CobolArg.Unstated, null, null);
     }
 
     /// <summary>The <c>BoundaryItem</c> of <paramref name="item"/>'s storage: its profile (<see cref="BoundaryProfileNode"/>), <paramref name="length"/>, <paramref name="description"/> and
@@ -507,7 +507,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     private EmitExpr? RegisteredBoundary(EmitBuilder b, DataItem? item, int length, ActivationDescription? description, EmitExpr? landing)
     {
         var profile = BoundaryProfileNode(item, ctx.SignEncoding);
-        return profile is null && length == RuntimeApi.UnstatedBoundaryLength && description is null && landing is null ? null
+        return profile is null && length == CobolArg.Unstated && description is null && landing is null ? null
             : BoundaryItemNew(b, profile, length, description is null ? null : ActivationDescriptionTree.Of(description), landing);
     }
 
@@ -534,7 +534,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     internal static EmitExpr Described(EmitBuilder b, EmitExpr built, int length, EmitExpr? description)
     {
         var facts = ImmutableArray.CreateBuilder<PropertyInit>(2);
-        if (length != RuntimeApi.UnstatedBoundaryLength) facts.Add(b.PropertyInit(RuntimeRefs.CobolArg.Length, b.Constant(new PrimitiveType(Primitive.Int32), length)));
+        if (length != CobolArg.Unstated) facts.Add(b.PropertyInit(RuntimeRefs.CobolArg.Length, b.Constant(new PrimitiveType(Primitive.Int32), length)));
         if (description is not null) facts.Add(b.PropertyInit(RuntimeRefs.CobolArg.Description, description));
         return facts.Count == 0 ? built : b.CloneWith(built, facts.ToImmutable());
     }
@@ -551,12 +551,12 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// crosses as <paramref name="crossing"/> — also the .NET host entry's detached storage, which is no place
     /// (<c>HostEntryEmitter</c>; DESIGN-external-repository §4.3).</summary>
     internal static int ArgumentLength(DataItem? item, CallCrossing crossing) =>
-        BoundaryLength(item, crossing) is var text && text != RuntimeApi.UnstatedBoundaryLength ? text
+        BoundaryLength(item, crossing) is var text && text != CobolArg.Unstated ? text
         : crossing is CallCrossing.Native
           && item is { IsGroup: false, IsAnyLength: false, Pic: { } pic } && pic.Usage is not Usage.Index
           && item.ImageWidth is > 0 and var width
             ? width
-            : RuntimeApi.UnstatedBoundaryLength;
+            : CobolArg.Unstated;
 
     /// <summary>⛔ THE FIXED CHARACTER LENGTH a place's text-carried storage has across the activation boundary
     /// (<see cref="CobolArg.Length"/>), <see cref="CobolArg.Unstated"/> when it has none. ONE
@@ -578,7 +578,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         && item is { IsDynamicLength: false, IsAnyLength: false }
         && BoundaryImageWidth(item) is > 0 and var width
             ? width
-            : RuntimeApi.UnstatedBoundaryLength;
+            : CobolArg.Unstated;
 
     /// <summary>⛔ THE FORMAL WHOSE RECORD §2023:14.2.3 GR9's MOVE LEG FILLS, or null. GR9's second regime — "a
     /// program for which there is a program-specifier in the REPOSITORY paragraph of the activating runtime element", "a

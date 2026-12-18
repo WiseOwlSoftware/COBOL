@@ -13,6 +13,7 @@ using WiseOwl.Cobol.Runtime.IO;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// RELATIVE + INDEXED file-I/O emission (ISO/IEC 1989:2023 §2023:14.9.10/.30/.35/.41/.51; DESIGN §8.3; P7
@@ -613,7 +614,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // A record-key-name (sta.NamedKey) has the class of data-name-2 (§2023:12.4.5.12.3 SR5 / §2023:12.4.5.6.3 SR6) and
             // its length is the concatenation's (GR17 b) — kb/Work PB1099.
             int natBytes = NationalWindow.PositionsOf(sta.NamedKey?.CategorySource ?? sta.Operand!.Item) is not null
-                ? RuntimeApi.BytesPerNational : 1;
+                ? NationalImage.BytesPerNational : 1;
             // ⛔ §2023:14.9.41.4 GR14 IS ASKED OF arithmetic-expression-1 ITSELF, SO THE VALUE TRAVELS UNNARROWED:
             // "If arithmetic-expression-1 does not evaluate to a positive nonzero integer that is
             // less than or equal to the length of the associated key, the I-O status value … is set to '23'". The

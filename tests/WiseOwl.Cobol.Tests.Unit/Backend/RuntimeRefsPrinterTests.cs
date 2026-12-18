@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp.Printing;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
@@ -35,7 +34,6 @@ public sealed class RuntimeRefsPrinterTests
         var b = Builder(out var family);
         using var scope = family;
         var call = b.Call(RuntimeRefs.CobolString.Store, null, Name(b, "value", Str), Name(b, "width", Int), b.Constant(Bool, false), b.Constant(CharT, ' '));
-        Assert.Equal(RuntimeApi.StrStore("value", "width"), Print(call));
         Assert.Equal("CobolString.Store(value, width)", Print(call));
     }
 
@@ -111,7 +109,7 @@ public sealed class RuntimeRefsPrinterTests
         var b = Builder(out var family);
         using var scope = family;
         var made = b.New(RuntimeRefs.CobolDecWithPrecision.New, Name(b, "v", RuntimeRefs.Types.CobolDec), b.Constant(Int, 2));
-        Assert.Equal(RuntimeApi.DecWithKnownPrecision("v", 2), Print(made));
+        Assert.Equal("new CobolDecWithPrecision(v, 2)", Print(made));
     }
 
     /// <summary>A size error is raised through its named factory (the constructor is private): the call
@@ -123,7 +121,6 @@ public sealed class RuntimeRefsPrinterTests
         using var scope = family;
         var raised = b.Call(RuntimeRefs.CobolSizeError.Truncation, null, b.Constant(Str, "detail"));
         Assert.Equal("CobolSizeError.Truncation(\"detail\")", Print(raised));
-        Assert.Contains($"throw {Print(raised)}", RuntimeApi.SizeRaisingImage("t", "i", "detail"));
     }
 
     [Fact]
@@ -132,7 +129,7 @@ public sealed class RuntimeRefsPrinterTests
         var b = Builder(out var family);
         using var scope = family;
         var empty = b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty));
-        Assert.Equal(RuntimeApi.VarGroupEmpty, Print(empty));
+        Assert.Equal("CobolVarGroup.Empty", Print(empty));
     }
 
     /// <summary>The registrar's <c>ProgramRegistry.Register</c> names its options (kb/Work PB6902 review round 1; <c>CallStyle.NamedArguments</c>): the tree states every argument by
@@ -176,7 +173,7 @@ public sealed class RuntimeRefsPrinterTests
         var b = Builder(out var family);
         using var scope = family;
         var call = b.Call(new MethodInstance(RuntimeRefs.CobolObject.NarrowUniversal, [Long]), null, Name(b, "box", Obj), b.Constant(Str, "what"), b.Constant(Str, "rule"));
-        Assert.Equal(RuntimeApi.ObjNarrowUniversal("long", "box", "what", "rule"), Print(call));
+        Assert.Equal("CobolObject.NarrowUniversal<long>(box, \"what\", \"rule\")", Print(call));
     }
 
     [Fact]

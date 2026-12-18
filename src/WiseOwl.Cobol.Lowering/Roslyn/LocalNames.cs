@@ -11,6 +11,11 @@ internal sealed record CSharpLocal(string Name) : MethodLocal
 {
     /// <summary>The integer position the backend's own local <paramref name="name"/> holds (a loop counter).</summary>
     public static PositionLocal Position(string name) => new(new CSharpLocal(name));
+
+    /// <summary>The one-based occurrence <c>(local + 1)</c> of a zero-based loop local — the code generator's own enumerations (a table SORT's element loop) address the table
+    /// through it.</summary>
+    public static Position OneBased(string zeroBasedLocal) =>
+        new PositionGroup(new PositionBinary(Position(zeroBasedLocal), PositionOperator.Add, new PositionConstant(1)));
 }
 
 /// <summary>
@@ -29,9 +34,8 @@ internal static class LocalNames
     public static string Of(MethodLocal local) => local switch
     {
         CSharpLocal c => c.Name,
-        // An identification at a store is spelled as the assignment it performs, wherever the walk names the local.
-        IdentifyingLocal i => $"({Of(i.Into)} = {PositionRenderer.Render(i.Fragment)})",
-        IdentifyingCell c => $"({Of(c.Into)} = {PlaceFacts.RootStorage(c.Root)})",
+        // An identification at a store is the assignment PlaceTree builds where the walk meets it (PlaceTree.Root, PositionLocal), never a name.
+        IdentifyingLocal or IdentifyingCell => throw new System.InvalidOperationException($"{local.GetType().Name} is an assignment the place tree builds, not a local's name"),
         StatementLocal s => Stem(s.Role) + s.Ordinal.ToString() + Suffix(s.Role),
         MethodDataLocal d => d.Root.ClrName,
         MethodRedefinesBackingLocal b => b.Class.BackingClrName,

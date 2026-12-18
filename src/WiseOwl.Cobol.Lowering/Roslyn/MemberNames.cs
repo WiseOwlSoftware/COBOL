@@ -1,0 +1,18 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+namespace WiseOwl.Cobol.Lowering.Roslyn;
+
+/// <summary>
+/// ⛔ THE ONE SPELLING OF THE PROGRAM CLASS'S OWN FIELDS THAT OTHER UNITS' TREES REACH: the field that declares a member and every tree that reads it name it here, so the
+/// declaration and the reads cannot drift apart (<see cref="LocalNames"/> is the same rule for a method's locals).
+/// </summary>
+internal static class MemberNames
+{
+    /// <summary>The name of a contained program class's field that holds its directly containing program's instance, where GLOBAL storage, a GLOBAL report's engine and a
+    /// USE GLOBAL declarative live (§2023:13.18.27.4 GR2): <c>ProgramClassEmitter</c> declares it and every walk out of a contained program reads it.</summary>
+    public const string OuterField = "__outer";
+
+    /// <summary>The name of the engine field of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>), a member of its declaring program's class: a GLOBAL
+    /// report (§2023:13.18.27.4 GR2) is one engine, owned by the program that declares it and reached from a contained program through <see cref="OuterField"/>.</summary>
+    public static string ReportEngineField(int reportIndex) => $"__RPT_{reportIndex}";
+}

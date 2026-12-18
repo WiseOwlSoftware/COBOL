@@ -329,8 +329,8 @@ internal static class NumericMove
 
     /// <summary>⛔ THE FLOATING-POINT EDIT OF A MOVE (§2023:14.6.8.4: the receiver takes the sender's value as a floating-point numeric-edited item, its significand's
     /// dropped digits truncated, GR2): <c>CobolEdit.FormatFloatStore</c> of the sender's exact form (<see cref="FloatEditedEntry"/>) with the receiver's mask, TRUNCATION,
-    /// BLANK WHEN ZERO (§2023:13.18.8.4 GR1), DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and its PICTURE EDITING rules (<see cref="EditRules"/>), the arguments the text
-    /// writes as <c>ArithmeticEmitter.BwzFlag</c> and <c>EmitContext.EditCfg</c>. A floating-point edited picture holds no currency symbol (§2023:13.18.40.6 Table 10: no
+    /// BLANK WHEN ZERO (§2023:13.18.8.4 GR1), DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and its PICTURE EDITING rules (<see cref="EditRules"/>), as typed
+    /// arguments. A floating-point edited picture holds no currency symbol (§2023:13.18.40.6 Table 10: no
     /// currency column precedes E), so the form has no currency string.</summary>
     private static EmitExpr FloatEdited(EmitBuilder b, FloatEditedEntry entry, DataItem target)
     {
@@ -363,9 +363,9 @@ internal static class NumericMove
 
     /// <summary>⛔ THE FIXED-POINT MASK EDIT OF A MOVE (§2023:14.9.25.4 GR6, "along with any editing specified for, or de-editing implied by, the receiving data item"):
     /// <c>CobolEdit.Format</c> of the sender's unscaled value at its own scale, whose "further alignment, zero fill or truncation, and transfer of digits take place as described
-    /// in … 13.18.40" (§2023:14.6.8.2 GR5), with the receiver's editing configuration as the typed facts the text writes as <c>ArithmeticEmitter.BwzFlag</c> and
-    /// <c>EmitContext.EditCfg</c>: BLANK WHEN ZERO (§2023:13.18.8.4 GR1), DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and the item's currency string (§2023:12.3.7.4 GR13).
-    /// The currency symbol takes the parameter's default, as the text leaves it to C#; the item's PICTURE EDITING rules are <see cref="EditRules"/>.
+    /// in … 13.18.40" (§2023:14.6.8.2 GR5), with the receiver's editing configuration as typed arguments:
+    /// BLANK WHEN ZERO (§2023:13.18.8.4 GR1), DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and the item's currency string (§2023:12.3.7.4 GR13).
+    /// The currency symbol takes the parameter's default; the item's PICTURE EDITING rules are <see cref="EditRules"/>.
     /// A LOCALE picture (§2023:13.18.40.5 GR9 on) edits through <c>CobolLocaleEdit.Format(unscaled, scale, picture, locale, size, blankWhenZero)</c>: its locale is the
     /// one current when it edits (GR11), named by its tag or null for the current locale (<c>RuntimeApi.LocaleTagArg</c>), and it takes no currency string and no
     /// DECIMAL-POINT IS COMMA (GR9; §2023:12.3.7.4 GR14), as <c>EmitContext.EditCfg</c> gives it none.</summary>

@@ -1,7 +1,7 @@
 """docchecks/design.py — the design docs and user documents against the compiler and against each other.
 
 Each check was a Unit drift test that read a Markdown file: BooleanStoreDeterminationDriftTests (one determination, word
-for word, in RuntimeApi.cs, DATA_MODEL_DESIGN.md and CONFORMANCE.md), OperandClassScreenDriftTests (the binder design
+for word, in ElementaryMoveConverter.cs, DATA_MODEL_DESIGN.md and CONFORMANCE.md), OperandClassScreenDriftTests (the binder design
 names every OperandPositions row), SortRuntimeDocShapeDriftTests (a design doc writes only CobolSort calls the runtime
 ships) and OneHostSurfaceDriftTests' document arm (no user document names an untyped activation route). The compiler's side
 of the last three is `tests/doc-facts/compiler-facts.json` and `tests/doc-facts/untyped-host-routes.json`. The emit tree's
@@ -20,7 +20,7 @@ from .common import Check, need
 import conformance_source  # noqa: E402
 
 ROUTES_PATH = "tests/doc-facts/untyped-host-routes.json"
-RUNTIME_API = "src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs"
+BOOLEAN_STORE = "src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs"
 DATA_MODEL = "docs/DATA_MODEL_DESIGN.md"
 BINDER_DESIGN = "docs/rearchitecture/DESIGN-binder-bound-tree.md"
 #: Which stores convert a boolean item's characters (determination D-B5) and which content no
@@ -115,7 +115,7 @@ def _rules(root: Path) -> list[str]:
 
 
 def _boolean(root: Path) -> list[str]:
-    return boolean_store_findings({"RuntimeApi.cs (StrStoreBoolean)": common.text(root, RUNTIME_API),
+    return boolean_store_findings({"ElementaryMoveConverter.cs (CharacterStore)": common.text(root, BOOLEAN_STORE),
                                    "DATA_MODEL_DESIGN.md (D19)": common.text(root, DATA_MODEL),
                                    "CONFORMANCE.md (D-B5)": conformance_source.load(root).text})
 
