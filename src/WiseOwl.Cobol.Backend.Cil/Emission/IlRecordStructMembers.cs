@@ -216,26 +216,28 @@ internal sealed class IlRecordStructMembers(IlReferences refs, TypeDecl type, Il
     /// <summary>The public instance fields and readable properties, in the order the declaration holds them, each with how its value is loaded onto the stack from <c>this</c>.</summary>
     private IEnumerable<(string Name, IlType Type, Action<IlBodyBuilder> Load)> Printed()
     {
+        // each field and property by its name, once: a COBOL record is a record struct of hundreds of members, and a search of them per member is quadratic (kb/Work PB7254)
+        Dictionary<string, IlFieldDef> fields = def.Fields.ToDictionary(static d => d.Name, StringComparer.Ordinal);
+        Dictionary<string, IlPropertyDef> properties = def.Properties.ToDictionary(static p => p.Name, StringComparer.Ordinal);
         foreach (EmitMember member in type.Members)
             switch (member)
             {
                 case FieldDecl { IsStatic: false, Visibility: Visibility.Public } f:
-                    IlFieldDef field = def.Fields.Single(d => d.Name == f.Name);
+                    IlFieldDef field = fields[f.Name];
                     yield return (f.Name, field.FieldType, b => { b.EmitArgument(IlOp.Ldarg, 0); b.Emit(IlOp.Ldfld, field); });
                     break;
                 case AutoPropertyDecl { IsStatic: false, Visibility: Visibility.Public } a:
-                    yield return Property(a.Name);
+                    yield return Property(properties[a.Name]);
                     break;
                 case PropertyDecl { IsStatic: false, Visibility: Visibility.Public, ExplicitInterface: null } p:
-                    yield return Property(p.Name);
+                    yield return Property(properties[p.Name]);
                     break;
             }
     }
 
-    private (string, IlType, Action<IlBodyBuilder>) Property(string name)
+    private static (string, IlType, Action<IlBodyBuilder>) Property(IlPropertyDef property)
     {
-        IlPropertyDef property = def.Properties.Single(p => p.Name == name);
-        return (name, property.PropertyType, b => { b.EmitArgument(IlOp.Ldarg, 0); b.Emit(IlOp.Call, property.Getter); });
+        return (property.Name, property.PropertyType, b => { b.EmitArgument(IlOp.Ldarg, 0); b.Emit(IlOp.Call, property.Getter); });
     }
 
     private void PrintMembersBody(IlBodyBuilder b)

@@ -69,6 +69,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private int? _frameArgument;                 // in a local function's body: the argument that holds the frame by reference; else the frame is a local of this body
     private IlLocal? _frameLocal;
     private bool _inFunction;                    // the body is a local function's: a ParamPlace is its own parameter, an EnclosingParamPlace the method's in the frame
+    private int _displayLocals;                  // the display-class instances this body has named (DisplayLocalName)
 
     private IlBodyEmitter(IlReferences refs, bool isStatic, ImmutableArray<ParameterDecl> parameters, EmitType returns, IlLambdaHost lambdas,
         Func<string, IlDocument> document, Block body, IlEnvironment? environment)
@@ -136,7 +137,9 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private IlBody Finish(Block body, EmitType returns, IlMethodSignature signature)
     {
         IlBodyEmitter printer = this;
-        bool completes = printer.Statement(body);
+        // the body's own block is the method's root local scope, which the builder holds open from the start (Roslyn's root scope is the method's block)
+        printer.Preamble(body);
+        bool completes = printer.Statements(body);
         if (completes)
         {
             if (!EmitTypeText.Is(returns, Primitive.Void))
@@ -164,13 +167,17 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// <summary>Print <paramref name="statement"/>; true when control can reach its end.</summary>
     private bool Statement(EmitStmt statement)
     {
-        if (statement is not StatementScope)
-        {
-            // A label is no code: the point a nested statement left pending waits for the code after it (the C# back end writes a label hidden).
-            if (_scopes.Count == 0) HiddenIfPending();
-            else if (_resume && statement is not Label) Resume();
-        }
+        Preamble(statement);
         return statement.Accept(this);
+    }
+
+    /// <summary>The sequence point the code of <paramref name="statement"/> starts under, before it prints.</summary>
+    private void Preamble(EmitStmt statement)
+    {
+        if (statement is StatementScope) return;
+        // A label is no code: the point a nested statement left pending waits for the code after it (the C# back end writes a label hidden).
+        if (_scopes.Count == 0) HiddenIfPending();
+        else if (_resume && statement is not Label) Resume();
     }
 
     private void HiddenIfPending()
@@ -233,7 +240,20 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         }
     }
 
+    /// <summary>⛔ A BLOCK IS A LOCAL SCOPE (kb/Work PB7250): the C# printer writes it in braces, and Roslyn's PDB lists the locals a block declares in a scope over the block's
+    /// code, nested in the scope of the block that encloses it; so is this one's (<see cref="IlBodyBuilder.OpenLocalScope"/>). A <see cref="StatementScope"/>'s and a
+    /// <see cref="DisplayClassDecl"/>'s statements are no C# block (the printer writes them at the enclosing block's level), so they print through <see cref="Statements"/>
+    /// in the enclosing scope, as does a method's body, whose block is the root scope.</summary>
     public bool Visit(Block n)
+    {
+        _il.OpenLocalScope();
+        bool reachable = Statements(n);
+        _il.CloseLocalScope();
+        return reachable;
+    }
+
+    /// <summary>The statements of <paramref name="n"/> in the innermost open local scope; true when control can reach their end.</summary>
+    private bool Statements(Block n)
     {
         bool reachable = true;
         foreach (EmitStmt statement in n.Statements)
@@ -255,6 +275,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             _il.Emit(IlOp.Stfld, held.Field);
             return true;
         }
+        // declared here, with or without a value, so the debugger lists it in the scope of the block that declares it and not of the first block that uses it
         IlLocal local = LocalOf(n.Local);
         if (n.Init is { } init)
         {
@@ -299,6 +320,10 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         var header = HeaderAt();
         ResumeHeader(header);
+        // a variable the condition declares (out var) is the while statement's own, visible over its condition and its body (AddressOf.Declares; ECMA-334 §7.7.1): a scope
+        // that encloses the body's block, the variable declared in it before the body, whose code precedes the test's
+        _il.OpenLocalScope();
+        foreach (Local declared in OutDeclarations(n.Condition)) LocalOf(declared);
         IlLabel test = _il.DefineLabel(), body = _il.DefineLabel();
         _il.Branch(IlOp.Br, test);
         _il.MarkLabel(body);
@@ -308,13 +333,38 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         ResumeHeader(header);
         Emit(n.Condition);
         _il.Branch(IlOp.Brtrue, body);
+        _il.CloseLocalScope();
         return !IsTrue(n.Condition);
+    }
+
+    /// <summary>The locals <paramref name="condition"/> declares (<see cref="AddressOf.Declares"/>), in the order written, a lambda's own excepted; none held by a frame.</summary>
+    private List<Local> OutDeclarations(EmitExpr condition)
+    {
+        var declared = new List<Local>();
+        EmitRewrite.Rewrite(condition, node =>
+        {
+            switch (node)
+            {
+                case Lambda:
+                    return node;   // its body is a method of its own
+                case AddressOf { Declares: true, Place: LocalPlace { Local: var local } } when Held(local) is null:
+                    declared.Add(local);
+                    return null;
+                default:
+                    return null;
+            }
+        });
+        return declared;
     }
 
     public bool Visit(For n)
     {
         var header = HeaderAt();
         ResumeHeader(header);
+        // the loop's variables are visible over the whole for statement, a scope that encloses its body's block, as Roslyn writes the for statement's own scope; a loop
+        // whose variables a lambda captures holds them in an environment, whose instance is that scope's local (DisplayLocalName), as Roslyn's display class local is
+        _il.OpenLocalScope();
+        bool loops;
         if (n.Environment is { } id)
         {
             // the loop's variables are one variable for the whole loop (ECMA-334 §13.9.4), fields of an environment made at the for's entry, as C# makes it
@@ -326,12 +376,16 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                     Emit(value);
                     _il.Emit(IlOp.Stfld, environment.Fields[init.Local.Id]);
                 }
-            bool loops = ForLoop(n, header);
+            loops = ForLoop(n, header);
             CloseEnvironment(id);
-            return loops;
         }
-        foreach (var init in n.Init) Statement(init);
-        return ForLoop(n, header);
+        else
+        {
+            foreach (var init in n.Init) Statement(init);
+            loops = ForLoop(n, header);
+        }
+        _il.CloseLocalScope();
+        return loops;
     }
 
     /// <summary>A <c>for</c> loop after its variables are initialized: <paramref name="header"/> is its header (<see cref="HeaderAt"/>).</summary>
@@ -557,6 +611,9 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         {
             IlLabel first = _il.MarkNewLabel();
             firsts.Add(first);
+            // the catch variable is visible over its clause, its filter included: a scope that encloses the body's block, as Roslyn writes a catch's own scope
+            _il.OpenLocalScope();
+            if (c.Variable is { } declared && Held(declared) is null) LocalOf(declared);
             if (c.Filter is { } filter)
             {
                 Filter(c, filter);
@@ -575,6 +632,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 completes = true;
                 _il.Branch(IlOp.Leave, end);
             }
+            _il.CloseLocalScope();
         }
         _il.MarkLabel(end);
         for (int i = 0; i < catches.Length; i++)
@@ -641,7 +699,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         bool completes;
         try
         {
-            completes = Visit(n.Body);
+            completes = Statements(n.Body);
         }
         finally
         {
@@ -685,7 +743,8 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             _il.EmitArgument(IlOp.Ldarg, parameter.Index + (_isStatic ? 0 : 1));
             _il.Emit(IlOp.Stfld, environment.Fields[parameter.Variable.Id]);
         }
-        bool completes = Statement(n.Scope);
+        Preamble(n.Scope);
+        bool completes = Statements(n.Scope);
         CloseEnvironment(n.Id);
         return completes;
     }
@@ -708,6 +767,11 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return environment;
     }
 
+    /// <summary>⛔ THE NAME OF A LOCAL THAT HOLDS A DISPLAY CLASS'S INSTANCE (kb/Work PB7250): <c>CS$&lt;&gt;8__locals</c> and this body's count of them, as the C# compiler names
+    /// the local of an environment or a local functions' frame and lists it in the PDB. A C# expression evaluator recognizes the prefix and shows the instance's fields, the
+    /// captured variables, as the locals they are, so a variable a lambda captures is watched by its name in the IL image as in the C# one.</summary>
+    private string DisplayLocalName() => "CS$<>8__locals" + _displayLocals++;
+
     /// <summary>The innermost environment in scope, which an environment made here is made in; null outside every one.</summary>
     private IlEnvironment? InnermostEnvironment => _environmentScope.Count == 0 ? null : _environmentScope[^1];
 
@@ -715,7 +779,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// and fill in the environment it was made in and <c>this</c> when its lambdas capture it; it is in scope until <see cref="CloseEnvironment"/>.</summary>
     private IlLocal Enter(IlEnvironment environment)
     {
-        IlLocal instance = _il.DeclareLocal(environment.Type);
+        IlLocal instance = _il.DeclareLocal(environment.Type, DisplayLocalName());
         _il.Emit(IlOp.Newobj, environment.Constructor);
         _il.Emit(IlOp.Stloc, instance);
         if (environment.Outer is { } outer)
@@ -1172,7 +1236,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         }
         if (!ReferenceEquals(layout, _layout)) throw new IlModelException("a frame the local functions take by reference, reached from outside the body that declares them");
         if (_frameArgument is int argument) { _il.EmitArgument(IlOp.Ldarg, argument); return; }
-        _frameLocal ??= _il.DeclareLocal(_layout.Type!);
+        _frameLocal ??= _il.DeclareLocal(_layout.Type!, DisplayLocalName());
         _il.Emit(IlOp.Ldloca, _frameLocal);
     }
 

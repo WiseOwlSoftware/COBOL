@@ -166,6 +166,8 @@ public sealed class EmitTreeDumpTests
 
     private sealed class NameSink : IEmitShapeSink
     {
+        public bool DescribesScalars => true;
+
         public readonly List<string> Names = [];
         private int _depth;
         public void Begin(string kind) => _depth++;

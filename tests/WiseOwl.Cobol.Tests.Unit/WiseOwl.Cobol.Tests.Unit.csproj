@@ -14,6 +14,9 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="Microsoft.ILVerification" />
+    <!-- The debugger engine ManagedDebugger drives (kb/Work PB7250): ICorDebug through dbgshim, wrapped by ClrDebug. -->
+    <PackageReference Include="Microsoft.Diagnostics.DbgShim" />
+    <PackageReference Include="ClrDebug" />
     <PackageReference Include="xunit.runner.visualstudio">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

@@ -267,7 +267,10 @@ or looks a member up by name:
   import throws `IlModelException`: a reference to the open definition would pass the module validator and fail only when
   the program ran. `Named(TypeEntry)` is the one way to the open definition. The few places where the
   compiler's own data names a runtime member (the repository attributes the binder builds, the members of a `NumProfile` its
-  picture states) go through `CatalogIndex`, which answers an entry or fails loudly.
+  picture states) go through `CatalogIndex`, which answers an entry or fails loudly. A member's signature text is decoded
+  once per module (`ReferenceImporter.Shape`), and the IL emitter resolves each type, call target, constructor and field
+  node of the tree once (`IlReferences`, by the node's reference), since the runtime's are shared `RuntimeRefs` nodes a
+  program names thousands of times (kb/Work PB7254).
 - **D3:** every member reference to the runtime or the base library in a compiled program is a catalogue entry, and
   every catalogue entry is a definition in the reference assemblies and the runtime.
 
@@ -434,7 +437,9 @@ a writer's doing; only heap order and identifiers may differ, and one module giv
   `ldloc`/`stloc`/`ldarg`/`ldc.i4` macros by operand; the branches and `leave` by a grow-only sizing pass that reaches
   the least fixed point), computes every byte offset and the max stack by walking control flow from the entry and every
   handler (ECMA-335 III.1.7.4), orders the exception clauses inner before outer (I.12.4.2.5) and the local scopes as the
-  portable PDB requires (start ascending, length descending). No writer and not the IL emitter chooses a form, so Cecil's
+  portable PDB requires (start ascending, length descending). The walk keeps the typed stack only where more than one
+  path can enter (a branch, `leave` or `switch` target, a handler's or filter's first instruction), and a builder builds
+  one body (kb/Work PB7254). No writer and not the IL emitter chooses a form, so Cecil's
   silent over-long `br.s` and SRM's silent unsorted scopes cannot be reached.
 - **It fails loudly there.** An unmarked label, a stack underflow, two paths that meet at different depths, a `ret` at
   the wrong depth, control that falls off the end, and a region whose labels are out of order each throw
@@ -445,9 +450,22 @@ a writer's doing; only heap order and identifiers may differ, and one module giv
   once, by its canonical signature, and `ReferenceImporter` turns it into the module's interned references. A renamed or
   re-shaped runtime member stops the compiler's build, never a compiled program at run time.
 - **The PDB data is in the module**: documents, one sequence point per COBOL statement (hidden points as the portable
-  PDB records them), the local scopes and local names. Each writer writes a portable PDB with one root import scope
-  when any body has a local scope (every scope points at it), and the debug directory entry that names the PDB by file
-  name.
+  PDB records them), the local scopes and local names, and the import scope. The IL image debugs as the Roslyn image of
+  the same program does, and `CilDebugInfoTests` compares the two PDBs on every admitted witness (kb/Work PB7250):
+  - The IL emitter gives the assembly Roslyn's `DebuggableAttribute` for the CLI's optimized build
+    (`IgnoreSymbolStoreSequencePoints`).
+  - The import scope is the chain Roslyn writes for the module's file-scoped namespace: a root, the compilation unit,
+    then one scope per segment of the namespace. The innermost scope holds the module's usings, namespaces first and
+    then aliases.
+  - The body emitter opens a local scope wherever the C# printer writes a brace: a block, the scope of a `while` or a
+    `for` statement around its body, and a catch clause around its variable. A local is declared in the scope that
+    declares it. The display-class instance is named as Roslyn names it (`CS$<>8__locals<n>`).
+  - `IlBodyBuilder.Build` writes only the scopes that declare a local, as Roslyn does. A scope that declares none is
+    dropped, and its children go to the nearest kept ancestor.
+  - Each writer writes the import scopes root first, points every local scope at the innermost, and writes the debug
+    directory entry that names the PDB by file name.
+  - `CilDebuggerTests` stops each back end's image at a statement under the CLR's debugging engine (ICorDebug through
+    dbgshim) and reads COBOL items there by name.
 
 ### 3.6 Construct families, coverage as data, and refusal
 
