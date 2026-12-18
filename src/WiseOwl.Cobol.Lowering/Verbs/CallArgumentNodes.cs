@@ -192,7 +192,7 @@ internal sealed partial class CallEmitter
             // formal's own slot adapter supplies (§2023:14.8.2.3.3 hands it to a pointer or object-reference formal by a SET).
             case BoundPredefinedNull:
                 return NewArg(a.Mode, b.Load(b.FieldAt(null, RuntimeRefs.PredefinedNullArgument.Instance)));
-            // ⛔ A FIGURATIVE CONSTANT / ALL LITERAL FILLS THE FORMAL'S ALLOCATED RECORD through the ONE fill the INVOKE lane shares (FigurativeArgumentImage).
+            // ⛔ A FIGURATIVE CONSTANT / ALL LITERAL FILLS THE FORMAL'S ALLOCATED RECORD through the ONE fill the INVOKE lane shares (FigurativeArgument).
             case BoundAllLiteral or BoundFigurative:
                 return NewArg(CobolPassMode.Content, Cell(Text, FigurativeArgument(a.Value, a.Formal)));
             default:
@@ -290,7 +290,7 @@ internal sealed partial class CallEmitter
     /// <summary>A group move's sending image of <paramref name="sender"/> (<see cref="StorageImage.GroupMoveSender"/>, the Move family's text).</summary>
     private EmitExpr GroupMoveSender(BoundOperand sender) => InterProgramDoors.Text(B, StorageImage.GroupMoveSender(sender, num, "CALL argument"), Text);
 
-    /// <summary><see cref="FigurativeArgumentImage"/> as a node: the fill at the record's width (§2023:8.3.3.6.4 GR2), in the formal's own category for HIGH-/LOW-VALUE.</summary>
+    /// <summary>The ONE value of a figurative-constant / ALL-literal argument: the fill at the record's width (§2023:8.3.3.6.4 GR2), in the formal's own category for HIGH-/LOW-VALUE.</summary>
     internal EmitExpr FigurativeArgument(BoundOperand fill, DataItem? formal)
     {
         var b = B;
@@ -309,11 +309,11 @@ internal sealed partial class CallEmitter
     // ── The forward of a formal ────────────────────────────────────────────────────────────────
 
     /// <summary>⛔ THE ONE PRESENCE FACT AS A NODE (§2023:8.8.4.8.4 GR1): true when the formal's argument was omitted. The program arm tests its null carrier; the method arm
-    /// reads its presence parameter (the OO method's signature is still text, so its presence parameter is the door's).</summary>
-    private EmitExpr Omitted(OmittedProbe probe) => probe switch
+    /// reads its presence parameter, the one the method being built declared (<see cref="PlaceTree.MethodPresence"/>).</summary>
+    internal EmitExpr Omitted(OmittedProbe probe) => probe switch
     {
         OmittedProbe.Carrier c => B.Call(RuntimeRefs.ManagedPointer.get_IsNull, InterProgramDoors.FormalCarrier(B, c.CarrierField)),
-        OmittedProbe.MethodFlag m => InterProgramDoors.Text(B, m.FlagParam, Bool),
+        OmittedProbe.MethodFlag m => Tree.Places.MethodPresence(m),
     };
 
     /// <summary>Guard a freshly built argument carrier with the FORWARDED formal's presence (§2023:8.8.4.8.4 GR1c — omission is transitive; §2023:14.9.4.4 GR12 — a reference
@@ -321,10 +321,12 @@ internal sealed partial class CallEmitter
     /// formal forward. A conditional, not a runtime helper taking a factory: the omitted case allocates nothing and the present case allocates what it did before.</summary>
     /// <summary>The carrier local of <paramref name="p"/> when it is a whole carrier-resident BY REFERENCE formal of the method being emitted (<c>OoFormal.Carrier</c>), else null:
     /// the formal's storage is its argument's (§2023:14.2.3 GR8), so a forward passes the carrier on rather than an accessor over it.</summary>
-    private Local? ResidentMethodFormal(Place p) =>
+    private Local? ResidentMethodFormal(Place p) => WholeResidentMethodFormal(p) is { } formal && Tree.Places.TryLocal(formal.Carrier, out var local) ? local : null;
+
+    /// <summary>The whole carrier-resident BY REFERENCE formal of the method being emitted that <paramref name="p"/> is, or null.</summary>
+    private OoFormal? WholeResidentMethodFormal(Place p) =>
         p is RefModPlace ? null
-        : ctx.Element.MethodFormals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item)) is { CarrierResident: true, ByValue: false } formal
-            && Tree.Places.TryLocal(formal.Carrier, out var local) ? local
+        : ctx.Element.MethodFormals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item)) is { CarrierResident: true, ByValue: false } formal ? formal
         : null;
 
     private EmitExpr Forwarded(OmittedProbe? formal, EmitExpr built) =>
@@ -332,11 +334,12 @@ internal sealed partial class CallEmitter
 
     // ── The storage area ───────────────────────────────────────────────────────────────────────
 
-    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies
-    /// (<c>ElementEmissionScope.WholeFormalArea</c>, the formal's text until the activation's formals convert), any other operand its own cell area (<see cref="AreaNode"/>);
-    /// null when it has none.</summary>
+    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies — a carrier-resident
+    /// formal of the method being emitted its area parameter (<see cref="PlaceTree.MethodParameter"/>), any other its <c>ElementEmissionScope.WholeFormalArea</c> text until the
+    /// program activation's formals convert — and any other operand its own cell area (<see cref="AreaNode"/>); null when it has none.</summary>
     internal EmitExpr? ArgumentAreaNode(Place p) =>
-        ctx.Element.WholeFormalArea(p) is { } whole
+        WholeResidentMethodFormal(p) is { } formal ? Tree.Places.MethodParameter(formal.AreaParam)
+        : ctx.Element.WholeFormalArea(p) is { } whole
             ? whole == "null" ? null : InterProgramDoors.Text(B, whole, RuntimeRefs.Types.CellPointer)
             : AreaNode(p);
 
@@ -534,9 +537,11 @@ internal sealed partial class CallEmitter
 
     // ── The boundary image ─────────────────────────────────────────────────────────────────────
 
-    /// <summary>⛔ THE STRING IMAGE A PLACE CONTRIBUTES ACROSS THE ACTIVATION BOUNDARY (<see cref="CallStringRead(Place)"/>'s rule, arm for arm): a reference-modified operand's slice
-    /// (§2023:8.4.3.3.4 GR6), a bit or national group's ELEMENTARY value (§2023:14.8.2.1 NOTE), a group's FULL image (GR8 is a sending-operand rule, not a boundary one), an
-    /// image-carried numeric leaf's storage bytes, and otherwise the item's operand text.</summary>
+    /// <summary>⛔ THE STRING IMAGE A PLACE CONTRIBUTES ACROSS THE ACTIVATION BOUNDARY: a reference-modified operand's slice (an elementary alphanumeric item over the slice,
+    /// §2023:8.4.3.3.4 GR6, never the group arm), a bit or national group's ELEMENTARY value (§2023:14.8.2.1 NOTE: "A bit group or national group is treated as an elementary
+    /// item"), a group's FULL storage image — not its operand value, and not an occurs-depending group's current extent: a BY REFERENCE formal "occupies the same storage area as
+    /// the argument" (§2023:14.2.3 GR8) — an image-carried numeric leaf's storage bytes (GR9 moves the argument "without conversion"), and otherwise the item's operand text.
+    /// <see cref="BoundaryStore"/> is its mirror, arm for arm.</summary>
     internal EmitExpr BoundaryImage(Place p)
     {
         var tree = Tree;
@@ -562,14 +567,15 @@ internal sealed partial class CallEmitter
             : InterProgramDoors.Text(tree.Builder, PlaceRenderer.SendingGroupValue(p, "CALL BY CONTENT argument"), Text);
     }
 
-    /// <summary>⛔ A BOUNDARY COPY of a character image into its storage (<see cref="BoundaryCopyWrite(Place, string)"/>'s rule): <see cref="BoundaryStore"/>, except that a GROUP of a
-    /// cell-backed class takes the image as the copy it is, which records no receiving reference.</summary>
+    /// <summary>⛔ A BOUNDARY COPY of a character image into its storage — the write half of a BY REFERENCE argument's view and a formal's copy-in: <see cref="BoundaryStore"/>,
+    /// except that a GROUP of a cell-backed class takes the image as the copy it is, which records no receiving reference (a group's write half is a whole-image copy at the
+    /// return, whichever occurrences the activated element stored into).</summary>
     internal EmitStmt BoundaryCopy(Place p, EmitExpr value) =>
         p.Item.IsGroup && FullAllocation(p) is RedefViewPlace v
             ? InterProgramDoors.TextStatement(ctx.Writer, B, PlaceRenderer.WriteGroupCopy(v, EmitHole.Text(value)))
             : BoundaryStore(p, value);
 
-    /// <summary>⛔ THE BOUNDARY WRITE HALF (<see cref="CallStringWrite(Place, string)"/>'s rule, the mirror of <see cref="BoundaryImage"/> arm for arm): a reference-modified operand splices
+    /// <summary>⛔ THE BOUNDARY WRITE HALF (the mirror of <see cref="BoundaryImage"/> arm for arm): a reference-modified operand splices
     /// its slice back, a bit or national group distributes its elementary value, a group its FULL image, and an image-carried numeric leaf stores the text as it stands, fitted
     /// to its character positions (content in, content out: §2023:14.2.3 GR8, §2023:14.6.5).</summary>
     internal EmitStmt BoundaryStore(Place p, EmitExpr value)

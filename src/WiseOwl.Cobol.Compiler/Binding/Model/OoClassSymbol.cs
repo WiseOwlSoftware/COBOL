@@ -200,6 +200,19 @@ public sealed class OoClassSymbol
         return EmittedBase is { } b ? MethodRoster.Of(b, factory).Find(key) : null;
     }
 
+    /// <summary>The method a C# call on <c>this</c> made in the definition at <paramref name="position"/> of this class's emitted derivation (0: the class's own type; k: its k-th
+    /// copy) names for the name <paramref name="key"/> in one half: the definition's own when it renders one (a copy renders what <see cref="CopyRenders"/> says), else what a
+    /// base call made there reaches (<see cref="BaseCallReach"/>), or null. C# dispatch then runs the object's override (§2023:8.4.3.8.4 GR1: SELF is the object).</summary>
+    public OoMethodSymbol? SelfCallReach(int position, ExternalizedMethodName key, bool factory)
+    {
+        if (position == 0)
+        {
+            if (OwnMethod(key, factory) is { } own) return own;
+        }
+        else if (CopiedSuperclasses()[position - 1].OwnMethod(key, factory) is { } copied && CopyRenders(position, copied)) return copied;
+        return BaseCallReach(position, key, factory);
+    }
+
     /// <summary>Whether a SUPER call that selected <paramref name="selected"/> (§2023:8.4.3.8.4 GR3/GR4), made in the definition at
     /// <paramref name="position"/> of this class's emitted derivation, is a C# base call: the derivation reaches the selected
     /// method below the caller. Where it does not, the call reaches the selected method's SUPER TARGET (<see cref="SuperTargets"/>)

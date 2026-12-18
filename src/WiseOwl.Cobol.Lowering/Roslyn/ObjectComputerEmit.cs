@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Globalization;
 using System.Collections.Immutable;
@@ -99,28 +98,30 @@ internal static class ObjectComputerEmit
     public static IEnumerable<(RangeCollationId Id, string? Field)> RangeCollationFieldsOf(DataBindResult data)
         => data.RangeCollations.Select(c => (c.Id, RangeCollationField(c.Id)));
 
-    /// <summary>The activation-time resolution expression of a classification (§2023:12.3.6.4 GR5 a–j; GR8; §2023:14.6.6 GR2).</summary>
-    public static string ClassificationResolve(ClassificationSpec cls)
-        => $"{RuntimeApi.Access.CharacterClassificationResolve}({Kind(cls.Alphanumeric)}, {Tag(cls.Alphanumeric)}, {Kind(cls.National)}, {Tag(cls.National)})";
+    /// <summary>The activation-time resolution of a classification (§2023:12.3.6.4 GR5 a–j; GR8; §2023:14.6.6 GR2): <c>CharacterClassification.Resolve</c> of its two locale phrases.</summary>
+    public static EmitExpr ClassificationResolve(EmitBuilder b, ClassificationSpec cls)
+    {
+        EmitExpr Kind(LocalePhrase? p) => b.Constant(RuntimeRefs.Types.LocalePhraseKind, (int)(p?.Kind ?? LocalePhraseKind.None));
+        EmitExpr Tag(LocalePhrase? p) => b.Constant(new PrimitiveType(Primitive.String), p?.Tag);
+        return b.Call(RuntimeRefs.CharacterClassification.Resolve, null, Kind(cls.Alphanumeric), Tag(cls.Alphanumeric), Kind(cls.National), Tag(cls.National));
+    }
 
     /// <summary>The program prologue statement — assigns the program class <paramref name="self"/>'s <c>__CLASSIFY</c> field the resolution of
-    /// <paramref name="cls"/> (<see cref="ClassificationResolve"/>'s call, as nodes).</summary>
+    /// <paramref name="cls"/> (<see cref="ClassificationResolve"/>).</summary>
     public static EmitStmt ClassificationPrologue(EmitBuilder b, ModuleType self, ClassificationSpec cls)
     {
         var field = b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, ClassificationField, RuntimeRefs.Types.CharacterClassification, false));
-        EmitExpr Kind(LocalePhrase? p) => b.Constant(RuntimeRefs.Types.LocalePhraseKind, (int)(p?.Kind ?? LocalePhraseKind.None));
-        EmitExpr Tag(LocalePhrase? p) => b.Constant(new PrimitiveType(Primitive.String), p?.Tag);
-        var resolve = b.Call(RuntimeRefs.CharacterClassification.Resolve, null, Kind(cls.Alphanumeric), Tag(cls.Alphanumeric), Kind(cls.National), Tag(cls.National));
-        return b.Commented(b.Do(b.Store(field, resolve)), "CHARACTER CLASSIFICATION (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2)");
+        return b.Commented(b.Do(b.Store(field, ClassificationResolve(b, cls))), "CHARACTER CLASSIFICATION (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2)");
     }
 
     /// <summary>The type's classification field (<see cref="Members"/> declares it; a method declares a local of the same name, <see cref="ClassificationLocal"/>).</summary>
     private const string ClassificationField = "__CLASSIFY";
 
-    /// <summary>The method-body local — a method is re-entered on the same object, so its classification is an
-    /// activation LOCAL the method's dispatch local function captures (the renderers name <c>__CLASSIFY</c> either way).</summary>
-    public static string ClassificationLocal(ClassificationSpec cls)
-        => $"var __CLASSIFY = {ClassificationResolve(cls)};   // CHARACTER CLASSIFICATION of the class (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2 — per method activation)";
+    /// <summary>The method-body local — a method is re-entered on the same object, so its classification is an activation LOCAL the method's dispatch local function captures (the
+    /// renderers name <c>__CLASSIFY</c> either way).</summary>
+    public static EmitStmt ClassificationLocal(EmitBuilder b, ClassificationSpec cls) =>
+        b.Commented(b.LocalDecl(b.NewLocal(ClassificationField, RuntimeRefs.Types.CharacterClassification), ClassificationResolve(b, cls)),
+            "CHARACTER CLASSIFICATION of the class (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2 — per method activation)");
 
     /// <summary>⛔ THE ONE SELECTOR of which character classification governs an operand — the
     /// argument text <c>, __CLASSIFY.For(national)</c> that BOTH consumers ISO §2023:12.3.6.4 GR7 names append: a) "the
@@ -141,7 +142,4 @@ internal static class ObjectComputerEmit
     /// §2023:15.57.4 RV3) rather than appending it positionally.</summary>
     public static string ClassificationExpr(WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperand op)
         => $"__CLASSIFY.For({(IntrinsicResultType.OperandCategory(op) is PicCategory.National ? "true" : "false")})";
-
-    private static string Kind(LocalePhrase? p) => p is null ? $"{RuntimeApi.Access.LocalePhraseKindNone}" : $"LocalePhraseKind.{p.Kind}";
-    private static string Tag(LocalePhrase? p) => p?.Tag is { } t ? EmitText.CsLiteral(t) : "null";
 }

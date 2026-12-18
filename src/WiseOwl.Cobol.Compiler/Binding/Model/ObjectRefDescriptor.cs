@@ -157,7 +157,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
 
     /// <summary>True for an ACTIVE-CLASS description: the class it names is the ACTIVATION's (GR22 e)), so it crosses
     /// the method ABI as the universal object type and is viewed as its containing class inside the body (see
-    /// <c>OoEmitter.OoFormalCrossingType</c>) — one wire type for the method, every override of it and every
+    /// <c>OoSignatureNodes.FormalCrossingType</c>) — one wire type for the method, every override of it and every
     /// interface prototype it implements.</summary>
     public bool IsActiveClass => Kind is ObjectRefKind.ActiveClass;
 
@@ -192,7 +192,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
 
     /// <summary>The emitted C# type of a universal object reference (D-U1) — the runtime root every emitted class derives
     /// from. The ONE spelling <see cref="ClrTypeName"/> and the method ABI's return-type projection
-    /// (<c>OoEmitter.OoReturnClrType</c>) both read.</summary>
+    /// (<c>OoSignatureNodes.ReturnProjection</c>) both read.</summary>
     public const string UniversalClrName = "CobolObject";
 
     /// <summary>The class a reference of this description is typed by, as the carrier holds it (<see cref="Carrier.ObjectReference"/>): its emitted type name, and which runtime type of the

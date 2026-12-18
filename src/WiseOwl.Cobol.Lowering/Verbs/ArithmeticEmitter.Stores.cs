@@ -171,15 +171,12 @@ internal sealed partial class ArithmeticEmitter
         Store(B.Call(entry, null, [.. leading, Mode(mode), Flag(floatPic.IsSingle)]));
     }
 
-    /// <summary>The <c>FloatResultant</c> entry (unchecked, checked and its leading value arguments) for a value's carrier — ONE choice for both forms.</summary>
-    private (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatResultantEntry(NumX value) => value switch
+    /// <summary>The <c>FloatResultant</c> entry (unchecked, checked and its leading value arguments) for a value's carrier: the ONE choice (<see cref="NumNodes.FloatResultantEntry"/>).</summary>
+    private (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatResultantEntry(NumX value)
     {
-        { Real: true } => (RuntimeRefs.FloatResultant.FromReal, RuntimeRefs.FloatResultant.TryFromReal, [value.Node]),
-        { Dec: true } => (RuntimeRefs.FloatResultant.FromDec, RuntimeRefs.FloatResultant.TryFromDec, [value.Node]),
-        { U: true } => (RuntimeRefs.FloatResultant.FromUnsignedScaled, RuntimeRefs.FloatResultant.TryFromUnsignedScaled, [value.Node, Int(value.Scale)]),
-        _ => (RuntimeRefs.FloatResultant.FromScaled, RuntimeRefs.FloatResultant.TryFromScaled,
-            [NumValue.Widened(B, value.Node) ?? throw new InvalidOperationException("a floating-point resultant of a value no Int128 holds"), Int(value.Scale)]),
-    };
+        var (store, attempt, _, leading) = new NumNodes(B).FloatResultantEntry(value);
+        return (store, attempt, leading);
+    }
 
     // ── a numeric-edited receiver ─────────────────────────────────────────────────────────────────────────────────────────────
 

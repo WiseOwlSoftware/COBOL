@@ -55,6 +55,10 @@ src/WiseOwl.Cobol.Lowering/MethodUseFunctions.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/CollationEmit.cs
 src/WiseOwl.Cobol.Lowering/Emit/RangeCollationFields.cs
+src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs
+src/WiseOwl.Cobol.Lowering/Verbs/OoSignatureNodes.cs
+src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs
 src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs
 src/WiseOwl.Cobol.Lowering/ActivationDescriptionTree.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs
@@ -237,6 +241,7 @@ src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/CallArgumentNodes.cs
+src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ExceptionPerformEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/CommunicationEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/MessagingEmitter.cs

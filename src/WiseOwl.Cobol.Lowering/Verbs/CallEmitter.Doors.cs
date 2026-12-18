@@ -79,11 +79,6 @@ internal sealed partial class CallEmitter
         return RuntimeApi.ArgArea(PlaceRenderer.RenderPath(cell, AccessDir.Sending), offset, extent: extent);
     }
 
-    /// <summary>The area expression of a BY REFERENCE argument for any activation lane: a whole formal of the current
-    /// source element passes on the area it occupies (<c>ElementEmissionScope.WholeFormalArea</c>), any other operand its own
-    /// cell area (<see cref="AreaOf"/>); "null" when it has none.</summary>
-    internal string ArgumentArea(Place p) => ctx.Element.WholeFormalArea(p) ?? AreaOf(p, ctx.Atoms) ?? "null";
-
     /// <summary>⛔ THE RECORD OF A KNOWN FORMAL FILLED FROM A BOOLEAN VALUE — the C# string
     /// expression a BY CONTENT boolean-expression-1 or boolean literal-2 (<paramref name="value"/>) crosses as into
     /// <paramref name="formal"/>, for the CALL and function lanes (<see cref="ArgCarrierText"/>) and the INVOKE lane alike.
@@ -112,38 +107,6 @@ internal sealed partial class CallEmitter
                 $"CallEmitter.BooleanArgumentRecord: a BY CONTENT boolean argument reached formal '{formal.CobolName}', which no MOVE fills (bind refuses it)");
     }
 
-    /// <summary>⛔ THE ONE VALUE OF A FIGURATIVE-CONSTANT / ALL-LITERAL ARGUMENT — the C#
-    /// string expression every activation that knows its formal crosses: the Format-2 CALL and the user-defined
-    /// function (<see cref="ArgText"/>) and the INVOKE (<c>OoEmitter</c>'s content-fill arm).
-    /// <para>The rule is §2023:14.2.3 GR9's second branch: for "a program and the NESTED phrase", a prototyped program, "a
-    /// method" or "a function", the allocated record is "a data item with the same description and the same number
-    /// of bytes as the formal parameter, where the maximum length is used if the formal parameter is described as a
-    /// variable-occurrence data item", and the argument is moved into it by "a MOVE statement" unless the formal is
-    /// numeric (then "a COMPUTE statement"). A figurative constant moved to "a fixed-length data item" is "repeated
-    /// character by character" to that item's character positions and truncated from the right (§2023:8.3.3.6.4 GR2) —
-    /// so the value that crosses is the fill at the RECORD's width (<see cref="FigurativeFillWidth"/>), in the
-    /// formal's own category for HIGH-/LOW-VALUE (a national formal reads the national sequence, §2023:8.3.3.6.4 GR1).
-    /// Where no fixed width exists — no formal known (GR9's FIRST branch, whose record is "of the same length as the
-    /// argument"), a numeric formal (the COMPUTE reads the value), an ANY LENGTH formal (whose record takes "the
-    /// same … length as the argument") or a dynamic-length one (not a fixed-length item) — the figurative's length
-    /// is the one §2023:8.3.3.6.4 GR3 b)/c) gives it: one character, or one occurrence of literal-1.</para>
-    /// <para>The width is stated for a GROUP formal as well as an ELEMENTARY one: otherwise a GROUP formal would receive one
-    /// occurrence that the callee space-pads (<c>CALL … AS NESTED USING BY CONTENT ALL "*"</c> into
-    /// <c>01 G. 05 A PIC X(2). 05 B PIC X(2).</c> would display <c>*   </c>), and the INVOKE lane needs the same arm.</para></summary>
-    internal static string FigurativeArgumentImage(BoundOperand fill, DataItem? formal, DataBindResult data)
-    {
-        int? width = FigurativeFillWidth(formal);
-        return fill switch
-        {
-            // §2023:8.3.3.6.4 GR2's repetition is the ONE runtime rule EmitText.RepeatToWidth folds.
-            BoundAllLiteral all => CsLiteral(width is { } w ? RepeatToWidth(all.Literal, w) : all.Literal),
-            BoundFigurative fig =>
-                $"new string({FigurativeLiterals.Literal(formal is null ? MoveClassifier.FillFor(fig, PicCategory.Alphanumeric) : MoveClassifier.FillFor(fig, formal))}, {width ?? 1})",
-            _ => throw new ArgumentException(
-                $"{fill.GetType().Name} is not a figurative constant or ALL literal", nameof(fill)),
-        };
-    }
-
     /// <summary>⛔ THE ONE RENDERING OF THE PRESENCE FACT (§2023:8.8.4.8.4 GR1): a C# boolean that is
     /// true when the formal's argument was omitted. The program arm tests its null carrier; the method arm reads
     /// its presence parameter. The §2023:8.8.4.8 condition, the CALL forward and the INVOKE forward all render it
@@ -153,135 +116,6 @@ internal sealed partial class CallEmitter
         OmittedProbe.Carrier c => $"{c.CarrierField}.IsNull",
         OmittedProbe.MethodFlag m => m.FlagParam,
     };
-
-    /// <summary>The object reference <paramref name="value"/> of <paramref name="source"/> as a value of the crossing type
-    /// <paramref name="crossing"/>: an item typed by a C# interface (an interface-name, or a class referenced through its class
-    /// interface, <see cref="ObjectRefDescriptor.IsClrInterface"/>) converts to the universal type only explicitly (CS0266), though
-    /// every object it references is one (§2023:3.175: a universal object reference "is not restricted to a specific class or interface").</summary>
-    internal static string ObjectReferenceAs(DataItem source, string crossing, string value) =>
-        crossing == ObjectRefDescriptor.UniversalClrName + "?" && source.Pic?.ObjectRef is { IsClrInterface: true } ? $"({crossing}){value}" : value;
-
-    /// <summary>The string image a place contributes ACROSS THE CALL BOUNDARY. An occurs-depending group reads
-    /// its FULL maximum-allocation image here, never the ODO window: BY REFERENCE "operates as if the [formal]
-    /// occupies the same storage area as the argument" (ISO §2023:14.2.3 GR8 — the STORAGE is the maximum allocation)
-    /// and a BY CONTENT copy is of the whole record (GR9); the current-extent window of §2023:13.18.38.4 GR8 is a
-    /// SENDING-OPERAND rule for MOVE/compare/INSPECT, not a storage-aliasing rule (IC207A: CALL … USING TABLE-01
-    /// with DN3=3 must still carry all 15 character positions in, and carry the callee's full table back out).
-    /// Every call site of this helper (the BY REFERENCE carrier, BY CONTENT snapshot, callee copy-out, and
-    /// RETURNING delivery) is such a boundary.
-    /// <para>⛔ A GROUP CROSSES AS ITS STORAGE IMAGE, NOT AS ITS OPERAND VALUE (`01 G GROUP-USAGE BIT. 05 B1 PIC 1(4). 05 B2 PIC 1(4).` holding 11001010 and
-    /// passed BY REFERENCE would otherwise arrive in the callee as 00110001 and come home as 00110000). §2023:14.2.3 GR8 makes the
-    /// formal occupy "the same storage area as the argument", so the carrier is the group's character IMAGE —
-    /// the exact inverse of the write half's <c>FromImage</c>. Routing through <c>OperandText.FieldImage</c>
-    /// instead would deliver a BIT group's OPERAND value (§2023:13.18.29.4 GR1b's m boolean positions, <c>AsBits</c>)
-    /// into a <c>FromImage</c> that reads ceil(m/8) PACKED characters — two alphabets, one carrier, silent
-    /// argument corruption on legal source that §2023:14.9.4.3 SR6 explicitly admits ("If the BY REFERENCE phrase is
-    /// specified or implied for an identifier-2 that is a bit data item, identifier-2 shall be described such
-    /// that it is aligned on a byte boundary …", which a level-01 bit group satisfies by construction).
-    /// <c>PlaceRenderer.GroupImage</c> is THE ONE reader and already owns all four arms — the Tier-B window, the
-    /// <c>OdoGroupPlace</c> unwrap to the FULL allocation, the capability guard and the struct image — so this
-    /// is now the exact mirror of <see cref="CallStringWrite"/>'s group arm, arm for arm.</para></summary>
-    internal static string CallStringRead(Place p) =>
-        // ⛔ A REFERENCE-MODIFIED OPERAND IS AN ELEMENTARY ALPHANUMERIC ITEM OVER THE SLICE (§2023:8.4.3.3.4 GR6),
-        // whatever the inner item is — it must NOT take the group arm below. Its own substrate wrap
-        // (GroupImagePlace / BitImagePlace / NumericImagePlace) is already inside the RefModPlace, so
-        // `PlaceRenderer.Read` gives the slice and `PlaceRenderer.Write` splices it back: an exact pair. This
-        // arm is stated FIRST and explicitly on BOTH halves because the alternative is invisible — widening the
-        // read half's group test to `p.Item.IsGroup` (RefModPlace.Item forwards to the INNER item, so a
-        // ref-modded group answers true) rendered `CobolStr.RefMod(G.AsImage(),1,3).AsImage()`, a backend
-        // CS1061 on `string`, and the write half had been emitting the `.FromImage(` half of exactly that pair
-        // since before this change (measured at cefa0e12: `CALL "S" USING G(1:3)` = one CS1061; with the group
-        // test widened, two).
-        p is RefModPlace ? OperandText.FieldImage(p)
-        // ⛔ A BIT / NATIONAL GROUP CROSSES AS THE ELEMENTARY ITEM IT IS TREATED AS. §2023:14.8.2.1 /
-        // §2023:14.8.3.1 NOTE: "A bit group or national group is treated as an elementary item", and §2023:14.8.2.3.2
-        // "Additionally" b)/c) and §2023:14.8.3.3 "Additionally" 2)/3) pair it with an elementary bit / national item of
-        // the same position count — so both ends of every such crossing must speak the ELEMENTARY alphabet, the
-        // m boolean or m national positions of its §2023:13.18.29.4 GR1b/GR2b as-if picture. Its storage image speaks
-        // another (ceil(m/8) packed characters; two bytes per national position), and while the comparator
-        // refused every group ⇄ elementary pairing that difference was invisible; admitting the pairing on the
-        // image made `CALL … RETURNING GN` deliver "ABCDE" as NUL-interleaved bytes. The FULL allocation, like
-        // every boundary read here (§2023:14.2.3 GR8), so an occurs-depending wrapper is unwrapped.
-        : IsAsIfGroupCrossing(p) ? PlaceRenderer.SendingGroupValue(FullAllocation(p))
-        : p.Item.IsGroup
-            ? PlaceRenderer.GroupImage(p)   // the FULL image (GR8 is a sending-operand rule, not a boundary one) — window or struct
-        // ⛔ AN IMAGE-CARRIED NUMERIC LEAF CROSSES AS ITS STORAGE BYTES, for the same reason the
-        // group arm above does: §2023:14.2.3 GR8 — "the activated runtime element operates as if the formal parameter
-        // occupies the same storage area as the argument" — and GR9's first branch moves the argument "without
-        // conversion". The window already HOLDS those bytes (zoned digits, radix-2, BCD, IEEE), so the read is the
-        // window itself. It is not `OperandText.FieldImage` — the OPERAND (DISPLAY) text — because the other
-        // half of the same channel, `CobolArgAdapt.Text`'s native-cell arm, delivers the STORAGE image: one carrier,
-        // two alphabets would make `PIC S9(5) COMP-3` −42 reach a redefined COMP-3 formal as
-        // bytes 00 00 0C and come home as garbage. The predicate is exactly the one the write half keys on.
-        : IsImageCarriedNumeric(p)
-            ? PlaceRenderer.Read(p)
-            : OperandText.FieldImage(p);
-
-    /// <summary>⛔ THE BY CONTENT READ of a character-image argument — <see cref="CallStringRead"/>, except that an
-    /// OCCURS DEPENDING group sends only its current extent. ISO §2023:14.8.2.2 states the two lengths apart: "For an
-    /// argument or formal parameter that is described as an occurs-depending group item passed by reference, the
-    /// maximum length is used. For an occurs-depending group item passed by content, the length of the argument
-    /// is determined by the rules of the OCCURS clause for a sending data item" — §2023:13.18.38.4 GR8's current-count
-    /// part, which <see cref="PlaceRenderer.SendingGroupImage"/> owns. Both the CALL and the INVOKE BY CONTENT
-    /// arms read through here (`CALL … USING BY CONTENT OG` with the ODO count
-    /// at 2 of 5 delivers two occurrences, not all five).</summary>
-    internal static string CallContentRead(Place p) =>
-        // SendingGroupValue is the ONE sending dispatch: an alphanumeric group's current-extent image, a bit /
-        // national group's current-extent boolean / national positions (the elementary alphabet).
-        p is OdoGroupPlace ? PlaceRenderer.SendingGroupValue(p, "CALL BY CONTENT argument") : CallStringRead(p);
-
-    /// <summary>⛔ A BOUNDARY COPY of a character image into its storage — the write half of a BY REFERENCE argument's view
-    /// (<see cref="RefCarrier"/>, the typed INVOKE's argument store, the universal box's copy-out) and a formal's copy-in:
-    /// <see cref="CallStringWrite"/>, except that a GROUP of a cell-backed class takes the image as the copy it is, which
-    /// records no receiving reference (<see cref="PlaceRenderer.WriteGroupCopy"/>). The test is on the
-    /// group's FULL allocation, the storage <see cref="CallStringWrite"/> itself stores into, so every group arm of it is
-    /// covered: a plain group, an occurs-depending group (its <c>OdoGroupPlace</c> wrapper), and a bit
-    /// or national group crossing as its elementary value (the as-if arm, whose store is the same view's coded write). A
-    /// group's write half is a whole-image copy at the activated element's return, whichever occurrences it stored into, so
-    /// recording it would make every occurrence a receiving reference; an ELEMENTARY or reference-modified argument's view
-    /// is written per store, so its write half IS the activated element's receiving reference and keeps recording.</summary>
-    internal static string BoundaryCopyWrite(Place p, string value) =>
-        p.Item.IsGroup && FullAllocation(p) is RedefViewPlace v
-            ? PlaceRenderer.WriteGroupCopy(v, value)
-            : CallStringWrite(p, value);
-
-    internal static string CallStringWrite(Place p, string value) =>
-        // The boundary WRITE half of the §2023:14.2.3 GR8/GR9 full-allocation rule above: a group (including an
-        // occurs-depending group — OdoGroupPlace.Write delegates to the full-width struct) distributes the whole
-        // image through FromImage, never the GR8a current-extent splice.
-        // ⛔ NO `&& p.Item.IsImageCapable` HERE — THE ONE WRITER OWNS THE GUARD (a second copy of it here
-        // would be a two-arm dispatch). A capability test in this arm would let an
-        // imageless group FALL THROUGH to the raw `PlaceRenderer.Write(p, value)` at the bottom, which
-        // for a group MemberPlace renders `_G = <string>;` — a backend CS0029 (measured: a sub-program whose
-        // `PROCEDURE DIVISION USING G` names a group with a USAGE POINTER leaf, compiled ALONE, so the
-        // caller-side ArgText screen above gives it no cover). Its READ twin `CallStringRead` stages
-        // the Tier-C loud through `OperandText.FieldImage`, so the two are kept in lockstep. Routing EVERY non-RedefViewPlace group to
-        // `WriteFullGroupImage` makes the lockstep a STRUCTURAL fact — `WriteGroupImage`'s own arm order stages
-        // the same loud — instead of something a drift test has to assert. Every live caller inherits it with
-        // no edit: ProgramEmitter's callee formal copy-in (ProgramEmitter.cs), the CALL BY REFERENCE cell
-        // (CallEmitter.cs) and the two INVOKE argument write-backs (OoEmitter.cs — the BY REFERENCE copy-out and
-        // the RETURNING delivery); the report section's `CONTROL IS <group>` restore takes the node twin, CallArgumentNodes.BoundaryStore.
-        // The RECEIVING twin of CallStringRead's first arm: a ref-modded operand splices its slice back
-        // (§2023:8.4.3.3.4 GR6 — an elementary alphanumeric item over the slice), and takes NEITHER the group image
-        // store NOR the numeric decode/re-encode below, whose predicates both read through to the INNER item.
-        p is RefModPlace ? PlaceRenderer.Write(p, value)
-        // The receiving twin of CallStringRead's bit / national group arm: the ONE as-if writer
-        // (PlaceRenderer.Write's as-if arm — FromBits / FromNat) distributes the elementary value to the subordinates.
-        : IsAsIfGroupCrossing(p) ? PlaceRenderer.Write(FullAllocation(p), value)
-        : p.Item.IsGroup && p is not RedefViewPlace
-            ? PlaceRenderer.WriteFullGroupImage(p, value, "CALL boundary copy")   // the FULL image — an ODO wrapper is unwrapped
-        // ⛔ AN IMAGE-CARRIED NUMERIC LEAF: the boundary text IS its storage image, of EVERY byte form (the mirror
-        // of CallStringRead's arm). §2023:14.6.5 delivers "the content of the data item" and
-        // §2023:14.2.3 GR8: a BY REFERENCE formal "occupies the same storage area as the argument" — content in,
-        // content out — so the text is stored as it stands, fitted to the item's character positions: no decode,
-        // and so no value conversion to lose content that is not a valid representation (a RETURNING item
-        // holding spaces would come home as 000). One arm serves every form: a zoned arm that stores the
-        // text beside a BINARY/PACKED one that decodes it as DISPLAY digits and re-encodes it would be right
-        // only while the channel carries operand text, and wrong for every native argument, whose adapter
-        // delivers the storage image. A float leaf takes this arm rather than the raw write below.
-        : IsImageCarriedNumeric(p)
-            ? PlaceRenderer.Write(p, RuntimeApi.StrStore(value, $"{p.Item.ImageWidth}"))
-            : PlaceRenderer.Write(p, value);
 
     /// <summary>Emit GOBACK (ISO §2023:14.9.18): move the RETURNING source into the header RETURNING item (GR2 — the
     /// activation result), stage a RAISING exception condition for the activator (the EC model — picked up at

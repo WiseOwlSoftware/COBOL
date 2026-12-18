@@ -331,7 +331,7 @@ internal static class PlaceRenderer
         return $"[{string.Join(", ", terms)}], ";
     }
 
-    /// <summary>⛔ A BOUNDARY COPY OF A GROUP'S WHOLE IMAGE (<c>CallEmitter.BoundaryCopyWrite</c>: the write half of a BY
+    /// <summary>⛔ A BOUNDARY COPY OF A GROUP'S WHOLE IMAGE (<c>CallArgumentNodes.BoundaryCopy</c>: the write half of a BY
     /// REFERENCE argument's view or universal box, and a formal's copy-in; <paramref name="v"/> is the group's full
     /// allocation, an occurs-depending wrapper unwrapped): the activated element's image of the whole group, stored WITHOUT
     /// recording a receiving reference (<see cref="Received"/>). The image covers every position of the group whichever ones
@@ -689,7 +689,7 @@ internal static class PlaceRenderer
         DebugRegisterPlace => Read(group),
         // ⛔ UNWRAP BEFORE THE GUARD (a wrapper-first guard would throw for a legal source): an OdoGroupPlace may wrap a Tier-B
         // RedefViewPlace whose valid image IS the string window — a wrapper-first guard turned that
-        // working read into a loud throw (CallStringRead hands the WRAPPER in, unlike the other callers).
+        // working read into a loud throw (the boundary image read hands the WRAPPER in, unlike the other callers).
         // The MemberPlace inner still meets the guard below with the exact predicate, so the CS1061 fix
         // holds: guard fires ⟺ the struct has no AsImage.
         OdoGroupPlace o => GroupImage(o.Inner, context, transfer),

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// be specified and the BY REFERENCE phrase, if not specified explicitly, is assumed implicitly", and §2023:14.8.2.2 / §2023:14.8.3.2
 /// pair the formal with the argument by description, so the same argument that crosses a typed receiver crosses a universal
 /// one with the same copy-in and the same copy-out. The universal lane boxes every argument by its own descriptor
-/// (<c>OoEmitter.OoUnivCallerRead</c>) and copies the box back (<c>OoUnivCallerWrite</c>); the two are one pair of
+/// (<c>OoEmitter.UniversalRead</c>) and copies the box back (<c>OoEmitter.UniversalWrite</c>); the two are one pair of
 /// arms per carried shape, and a shape given one half without the other is not a crossing. A fixed GROUP had the write
 /// half (a string) and not the read half (it boxed the record STRUCT), so every group argument was a Roslyn CS0029 on
 /// legal source.</para>

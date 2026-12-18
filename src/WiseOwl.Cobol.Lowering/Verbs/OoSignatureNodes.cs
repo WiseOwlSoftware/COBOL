@@ -19,21 +19,28 @@ internal static class OoSignatureNodes
     private static readonly PrimitiveType Str = new(Primitive.String);
     public static readonly EmitType Void = new PrimitiveType(Primitive.Void);
 
-    /// <summary>The crossing type of an OO boundary item: the variable-length group's carrier, the strong group's leaf vector, a character image or the item's own element type
-    /// (§2023:8.5.1.12; the three forms of <c>OoEmitter.OoCrossingType</c>).</summary>
+    /// <summary>⛔ THE ONE CROSSING TYPE of an OO boundary item — the dispatch every signature, property accessor, box lane and marshaling arm reads, so the forms cannot drift: the
+    /// variable-length group's §2023:8.5.1.12 carrier, the strong group's leaf vector, a character image or the item's own element type.</summary>
     public static EmitType CrossingType(DataItem item) =>
         OoEmitter.OoVarGroupCarried(item) ? RuntimeRefs.Types.CobolVarGroup
         : ActivationCrossing.LeafCarried(item) ? new ArrayType(new NullableType(new PrimitiveType(Primitive.Object)))
         : ActivationCrossing.StringCarried(item) ? Str
         : item.ElementTreeType();
 
-    /// <summary>The crossing type of a method formal: an ACTIVE-CLASS formal crosses as the universal object type (§2023:13.18.60.4 GR22e), every other as <see cref="CrossingType"/>.</summary>
+    /// <summary>⛔ THE CROSSING TYPE OF A METHOD FORMAL. An ACTIVE-CLASS formal names "the same class as the object that was used to invoke the method" (§2023:13.18.60.4 GR22e) —
+    /// a property of the ACTIVATION, not of the description (§2023:9.3.8.2.3 GR2d compares only the phrase and the FACTORY presence) — so it crosses the method ABI as the
+    /// universal object type, whatever class the method is written in: one wire type for the method, for every override of it and for the interface prototype that has no class
+    /// at all. The body views the formal as its containing class through the checked cast of its copy-in (<c>OoEmitter.EmitMethod</c>). Every other formal crosses as
+    /// <see cref="CrossingType"/>.</summary>
     public static EmitType FormalCrossingType(DataItem formal) =>
         OoEmitter.OoIsActiveClassFormal(formal) ? new NullableType(RuntimeRefs.Types.CobolObject) : CrossingType(formal);
 
-    /// <summary>The projected return type of <paramref name="m"/> and whether that type is a C# interface (the node twin of <c>OoEmitter.OoReturnProjection</c>): the standard class
-    /// BASE's methods return the universal object type (§2023:16.2); a method with no RETURNING item returns <c>void</c>; an interface-typed item overriding a method that returns a
-    /// class keeps the overridden method's spelling.</summary>
+    /// <summary>⛔ THE C# RETURN TYPE OF A METHOD and whether that type is a C# interface: <see cref="CrossingType"/> of its RETURNING item, except for the rule-5 pairs C# cannot
+    /// override covariantly. §2023:9.3.8.2.3 GR5 admits in interface-1 a returning item that conforms to interface-2's, and an OVERRIDE is such an interface-1 (§2023:11.7.3 SR9): a
+    /// method whose RETURNING item crosses as a C# INTERFACE overriding a method whose C# return type is a CLASS has no C# spelling of its own (CS0508), so that override keeps the
+    /// overridden method's return type and converts at the <c>return</c>; the question is asked of the overridden method's PROJECTED type, so a chain of such overrides stays on
+    /// one type. A method of the standard class BASE is the runtime's virtual member, typed the universal class (§2023:16.2), whatever its ACTIVE-CLASS returning item says. A
+    /// method with no RETURNING item returns <c>void</c>.</summary>
     public static (EmitType Type, bool IsInterface) ReturnProjection(OoMethodSymbol m)
     {
         if (m.Standard is not StandardMethod.None) return (new NullableType(RuntimeRefs.Types.CobolObject), false);

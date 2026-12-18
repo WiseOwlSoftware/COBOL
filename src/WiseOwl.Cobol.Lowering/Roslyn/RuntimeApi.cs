@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
-using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
@@ -2200,14 +2199,9 @@ internal static class RuntimeApi
     public static string ReportSumStoreImage(int reportIndex, int depth, string counterAddress, string image, string profile) =>
         $"{ReportEngine(reportIndex, depth)}.{nameof(CobolReport.SetSumImage)}({counterAddress}, {image}, {profile});";
 
-    /// <summary>Decode a DISPLAY image back into a native numeric leaf, preserving unset positions from the
-    /// current value — <c>CobolNum.StoreDisplay</c>.</summary>
-    public static string NumStoreDisplay(string image, string profile, string current) =>
-        $"{nameof(CobolNum)}.{nameof(CobolNum.StoreDisplay)}({image}, {profile}, {current})";
-
     /// <summary>Decode a spliced RECORD IMAGE back into a numeric leaf — <c>CobolNum.StoreImage</c>, the write
     /// half of <see cref="NumFormatImage"/> (the <paramref name="current"/> dummy selects the storage form's
-    /// conversion, exactly as <see cref="NumStoreDisplay"/> does).</summary>
+    /// conversion, exactly as <c>CobolNum.StoreDisplay</c>'s does).</summary>
     public static string NumStoreImage(string image, string profile, string current) =>
         $"{nameof(CobolNum)}.{nameof(CobolNum.StoreImage)}({image}, {profile}, {current})";
 
@@ -2997,8 +2991,6 @@ internal static class RuntimeApi
         public const string AcceptSourceDeviceFloat = $"{nameof(AcceptSource)}.{nameof(AcceptSource.DeviceFloat)}";
         public const string AcceptSourceTime = $"{nameof(AcceptSource)}.{nameof(AcceptSource.Time)}";
 
-        public const string CharacterClassificationResolve = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.Resolve)}";
-
         public const string DispatchResultHandledNonfatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.HandledNonfatal)}";
         public const string DispatchResultIsTransfer = $"{nameof(DispatchResult)}.{nameof(DispatchResult.IsTransfer)}";
         public const string DispatchResultNoHandler = $"{nameof(DispatchResult)}.{nameof(DispatchResult.NoHandler)}";
@@ -3072,8 +3064,6 @@ internal static class RuntimeApi
         public const string FunctionPointerSameTarget = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.SameTarget)}";
 
         public const string LocaleCategorySetAll = $"{nameof(LocaleCategorySet)}.{nameof(LocaleCategorySet.All)}";
-
-        public const string LocalePhraseKindNone = $"{nameof(LocalePhraseKind)}.{nameof(LocalePhraseKind.None)}";
 
         public const string ManagedPointerAt = $"{nameof(ManagedPointer)}.{nameof(ManagedPointer.At)}";
         public const string ManagedPointerNull = $"{nameof(ManagedPointer)}.{nameof(ManagedPointer.Null)}";

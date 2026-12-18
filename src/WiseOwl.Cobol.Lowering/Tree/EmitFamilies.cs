@@ -71,7 +71,9 @@ public static class EmitFamilies
             ]).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ContainedAndAttributedPrograms, "contained, COMMON, INITIAL and RECURSIVE programs").At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.FunctionsAndPrototypes, "function definitions and prototypes").At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ObjectOrientedUnits, "class, interface and method definitions"),
+        Unit(EmitFamily.ObjectOrientedUnits, "class, interface and method definitions", S("Verbs/OoEmitter.cs"), S("Verbs/OoClassMembers.cs"), S("Verbs/OoSignatureNodes.cs"),
+            S("Verbs/OoUniversalDispatch.cs"))
+            .At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ParametersAndLinkage, "parameters, RETURNING, LINKAGE and LOCAL-STORAGE data", S("ActivatedFormalEmitter.cs"), S("ActivationDescriptionTree.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ZonedIntegerData, "numeric DISPLAY integer data items", S("DataDivision/ValueInitializer.cs"), S("DataDivision/NumProfileTree.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.AlphanumericData, "alphanumeric data items", S("DataDivision/FieldInitializer.cs"), S("Roslyn/FigurativeLiterals.cs")).At(EmitFamilyStatus.Converted),
@@ -183,7 +185,7 @@ public static class EmitFamilies
         Row(EmitFamily.ObjectOrientedStatements, "the object-oriented statements",
             [typeof(BoundInvoke), typeof(BoundInvokeUniversal), typeof(BoundInvokeNull), typeof(BoundSetObjectRef), typeof(BoundObjectView), typeof(BoundSelfReference),
              typeof(BoundMethodReturn), typeof(BoundRaiseObject)],
-            S("Verbs/OoEmitter.cs")),
+            S("Verbs/OoStatements.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.ExceptionStatements, "the exception-condition statements",
             [typeof(BoundEcChecked), typeof(BoundRaise), typeof(BoundResume), typeof(BoundSetLastException), typeof(BoundExceptionPerform), typeof(BoundDebugTriggered),
              typeof(BoundActivationSite)], S("Verbs/ExceptionPerformEmitter.cs")).At(EmitFamilyStatus.Converted),
@@ -245,6 +247,8 @@ public static class EmitFamilies
         S("Verbs/DebugDoors.cs"), S("EcDoors.cs"),
         // the pointer, CALL, CANCEL and activation families' doors (wave D2)
         S("Verbs/InterProgramDoors.cs"), S("Verbs/CallEmitter.Doors.cs"), S("Verbs/PtrEmitter.Doors.cs"), S("EmitterState.Doors.cs"),
+        // the object-oriented families' doors (wave D6)
+        S("Verbs/OoEmitter.Doors.cs"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as

@@ -200,7 +200,7 @@ internal sealed partial class ReportSectionEmitter
             : v =>
             {
                 var current = places.Read(place);
-                return [places.Write(place, b.Call(StoreDisplay(current.Type), null, v, places.Profile(place.Item), current))];
+                return [places.Write(place, NumValue.CarrierOfDisplay(b, v, places.Profile(place.Item), current))];
             };
         // ⛔ THE BREAK TEST IS THE PROGRAM'S COMPARISON. §2023:12.3.6.4 GR11c: the program
         // collating sequences "are used to determine the truth value of any alphanumeric comparisons and
@@ -232,17 +232,6 @@ internal sealed partial class ReportSectionEmitter
         return b.Lambda(null, [b.Stamp(new ParameterDecl("__a", Str, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__b", Str, Nullability.Oblivious, null))],
             b.Block(b.Return(test((b.Load(b.ParamAt(0, "__a", Str)), b.Load(b.ParamAt(1, "__b", Str)))))), ImagesEqual, isStatic: true);
     }
-
-    /// <summary><c>CobolNum.StoreDisplay</c> of the carrier <paramref name="carrier"/>: the DISPLAY image decoded back into a native numeric leaf, the overload of its
-    /// own carrier.</summary>
-    private static MethodRef StoreDisplay(EmitType carrier) => carrier switch
-    {
-        PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_Int64,
-        PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_Int128,
-        PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_UInt64,
-        PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_UInt128,
-        _ => throw new InvalidOperationException($"a CONTROL item carried as {EmitTypeText.Format(carrier)} has no CobolNum.StoreDisplay overload"),
-    };
 
     /// <summary>The SUM counters of <paramref name="r"/> (§2023:13.18.54): each counter's registration with the group that prints it and its generate-driven terms.
     /// ⛔ ONE CARRIER, NEVER A NARROWING CAST. The counter, every addend and

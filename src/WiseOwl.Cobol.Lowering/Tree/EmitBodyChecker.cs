@@ -240,6 +240,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         foreach (var scope in _localScopes) capturable.UnionWith(scope);
         var body = new EmitBodyChecker(_types, _findings, _where + $" (local function {n.Function.Name})", _selfType, _method, isLambda: false, n.Parameters, n.Function.Return,
             _environments, open: _open, ooTypes: _ooTypes, functionScopes: _functionScopes, inFunction: info, capturable: capturable, enclosingParameters: _parameters);
+        // a captured variable of an environment in scope is read by the function as the lambda reads it: definitely assigned where the function is declared (its calls follow)
+        foreach (var captures in _environments.Values)
+            foreach (var field in captures.Where(f => _flow.Dead || _flow.Assigned.Contains(f.Id))) body._flow.Assigned.Add(field.Id);
         body.CheckBody(n.Body);
         return default;
     }
@@ -842,14 +845,16 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     /// <summary>⛔ B17 (kb/Work PB7251 wave D): a base call (<see cref="Call.IsBaseCall"/>, C# <c>base.M(…)</c>) runs an instance method of a proper base class of the enclosing type on
-    /// <c>this</c>, never an abstract one (CS0205), and stands in the method's own body: in a lambda or a local function C# makes a hidden accessor method of the type for it, which no
-    /// printer of the tree makes.</summary>
+    /// <c>this</c>, never an abstract one (CS0205), and stands in the method's own body or one of its local functions, which both printers make a method of the same type: in a
+    /// lambda C# makes a hidden accessor method of the type for it, which no printer of the tree makes. A fragment of a text door stands in a type of the text's, which only the
+    /// C# printer prints.</summary>
     private void BaseCall(Call n, MethodRef method)
     {
         if (n.Receiver is not { } receiver) return;   // the instance rule above reported it
         Value(receiver);
         if (receiver is not Load { Place: ThisPlace }) Report(n, $"B17: the base call of '{method.Name}' has a receiver other than this");
-        if (_isLambda || _inFunction is not null) Report(n, $"B17: the base call of '{method.Name}' stands in a lambda or a local function");
+        if (_isLambda) Report(n, $"B17: the base call of '{method.Name}' stands in a lambda");
+        if (_selfType is null && _open) return;   // a fragment's type is the text's around it, which no printer of the tree prints
         if (_selfType is null || !_types.TryGetValue(_selfType, out var self)) { Report(n, $"B17: the base call of '{method.Name}' stands in no declared type"); return; }
         if (EmitDeclarationChecker.IsProperBase(_types, self, method.DeclaringType) == false)
             Report(n, $"B17: the base call names '{method.Name}' of {T(method.DeclaringType)}, which is no base class of {_selfType}");

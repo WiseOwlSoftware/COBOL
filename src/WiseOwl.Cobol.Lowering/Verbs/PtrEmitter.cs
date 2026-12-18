@@ -103,7 +103,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// content as it is), as a literal naming the same program is. The content is the item's characters, never its typed read: SR1 admits an alphanumeric or national GROUP item
     /// (§2023:8.5.2.1), whose value is its characters (<see cref="PlaceTree.SendingGroupValue"/>, §2023:13.18.29.4 GR2b and GR3); a reference-modified item's slice is its read
     /// (§2023:8.4.3.3.4 GR6), an elementary item held in its own string field its read, and an item stored as its image the image (<see cref="OperandCharacters.FieldImage"/>).</summary>
-    private EmitExpr UnitName(string? literal, Place? place)
+    internal EmitExpr UnitName(string? literal, Place? place)
     {
         var b = B;
         if (literal is not null) return b.Constant(Text, literal);

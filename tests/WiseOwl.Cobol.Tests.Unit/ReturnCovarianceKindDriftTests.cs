@@ -17,7 +17,7 @@ public sealed class ReturnCovarianceKindDriftTests
     [Fact]
     public void OnlyAnInterfaceKind_NeedsTheExplicitConversionToTheUniversalType()
     {
-        // The emitter's conversion test (OoEmitter.OoReturnClrType) is ObjectRefDescriptor.IsClrInterface; a kind that
+        // The emitter's conversion test (OoSignatureNodes.ReturnProjection) is ObjectRefDescriptor.IsClrInterface; a kind that
         // C# cannot convert to the universal class implicitly must answer true, and the class-shaped kinds false.
         foreach (var kind in Enum.GetValues<ObjectRefKind>())
         {

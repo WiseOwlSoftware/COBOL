@@ -721,7 +721,7 @@ public enum DialectBehavior
     /// the method-name specified in the invocation is defined in the class of the object, that method is bound" (§2002:9.3.5),
     /// and only a name found nowhere sets EC-OO-METHOD (§2002:14.8.22.3 GR7b); the bound method's formal parameters then owe
     /// §2002:14.7 conformance (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL; §2002:14.8.22.2 SR5c: refused at compile time for a
-    /// typed receiver). The consumers are <c>OoEmitter.EmitCobolInvokeCase</c> (the universal dispatch) and
+    /// typed receiver). The consumers are <c>OoEmitter.CobolInvokeCase</c> (the universal dispatch) and
     /// <c>OoBinder.ByReferenceArgumentReason</c> (the typed lane).</summary>
     MethodResolutionBySignatureMatch = 78,
     /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING

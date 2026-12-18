@@ -32,7 +32,7 @@ public static class ArgumentConformance
     /// (<see cref="RestrictedPointerTypeViolation"/>). GR7 c)'s own ANY LENGTH ban is not a relation of a pair:
     /// it bans the bound METHOD's description whatever its arguments (an OMITTED one included, which §2023:9.3.6 3 b) exempts
     /// from further checking), and only for a universal receiver, so the universal switch raises it unconditionally for
-    /// such a method (<c>OoEmitter.EmitCobolInvokeCase</c>) and the typed lane, which it does not govern, never meets it.</summary>
+    /// such a method (<c>OoEmitter.CobolInvokeCase</c>) and the typed lane, which it does not govern, never meets it.</summary>
     [GeneratedCodeCallable]
     public static string? ParameterViolation(ActivationDescription argument, ActivationDescription formal,
         ConformanceClauses? clauses = null)
