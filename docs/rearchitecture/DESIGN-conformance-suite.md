@@ -1026,7 +1026,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
 
 For each edition, each row in band is counted once, under the first witness kind that holds: documented non-support,
 suite test, determination (a DOC row `docs/CONFORMANCE.md` carries: §7 for a 2023 Annex A.1 item, §10 for a 2002 Annex
-B.1 item), derivation, WiseOwl-only, none. The old count
+B.1 item, §11 for a 2002 Annex B.3 item), derivation, WiseOwl-only, none. The old count
 read "none 0" at 85, so the report adds these axes.
 
 **An edition whose own text is held** (1985 and 2002 today: `inputs.older`) is counted on that edition's catalog, never on
