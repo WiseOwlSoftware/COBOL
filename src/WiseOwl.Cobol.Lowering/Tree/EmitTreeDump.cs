@@ -91,6 +91,8 @@ public static class EmitTreeDump
     /// <summary>The dump's block form: a node's state, one line each.</summary>
     private sealed class BlockSink(string? documentRoot) : IEmitShapeSink
     {
+        public bool DescribesScalars => true;
+
         private readonly StringBuilder _text = new();
         private string? _prefix;                         // "name: " or "- ": what the next node's first line begins with
 
@@ -147,6 +149,8 @@ public static class EmitTreeDump
 
     private sealed class InlineSink(string? documentRoot) : IEmitShapeSink
     {
+        public bool DescribesScalars => true;
+
         private readonly StringBuilder _text = new();
         private readonly Stack<bool> _first = new();      // whether the next member at this nesting is the first
 

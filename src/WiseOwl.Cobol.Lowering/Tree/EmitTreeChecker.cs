@@ -159,6 +159,8 @@ public static class EmitTreeChecker
     /// <summary>The structural pass over everything the module holds: origins, and every type a node names. It reads each kind's state from <see cref="EmitShape"/>.</summary>
     private sealed class ShapeWalker(Dictionary<string, TypeDecl> types, HashSet<string> ooTypes, List<EmitTreeFinding> findings) : IEmitShapeSink
     {
+        public bool DescribesScalars => true;
+
         private readonly record struct Frame(string Kind, EmitFamily Family, StatementSpan? Span, string Where);
 
         private readonly Stack<Frame> _stack = new();

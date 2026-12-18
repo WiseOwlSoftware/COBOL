@@ -28,6 +28,10 @@ internal sealed class ReferenceImporter
     private readonly Dictionary<string, IlAssemblyRef> _assemblies = [];
     private readonly Dictionary<string, IlType> _types = [];
 
+    /// <summary>Each member's shape, read once from its signature text: a program names the same few members thousands of times, and the shape is a function of the
+    /// text and this module (every reference it holds is the module's interned one), so a second reading would only make the same references again (kb/Work PB7254).</summary>
+    private readonly Dictionary<string, SignatureReader.MemberShape> _members = new(StringComparer.Ordinal);
+
     /// <summary>An importer into <paramref name="module"/>; it names the module's core library. <paramref name="repositoryAssemblies"/> are the external repository's
     /// assemblies the module names a type of, by simple name (<see cref="ReferencedAssemblyCatalog.AssemblyName"/>) to file.</summary>
     public ReferenceImporter(IlModule module, IReadOnlyDictionary<string, string>? repositoryAssemblies = null)
@@ -90,7 +94,16 @@ internal sealed class ReferenceImporter
         return made;
     }
 
-    private SignatureReader.MemberShape Shape(MemberEntry member) => SignatureReader.Member(this, _module, member.Signature);
+    private SignatureReader.MemberShape Shape(MemberEntry member) => Shape(member.Signature);
+
+    /// <summary>The shape of the member whose canonical signature text is <paramref name="signature"/> (a catalogue entry's, or a member another assembly's
+    /// metadata states), read once per module.</summary>
+    internal SignatureReader.MemberShape Shape(string signature)
+    {
+        if (!_members.TryGetValue(signature, out SignatureReader.MemberShape? shape))
+            _members.Add(signature, shape = SignatureReader.Member(this, _module, signature));
+        return shape;
+    }
 
     private IlType Definition(TypeEntry type)
     {
