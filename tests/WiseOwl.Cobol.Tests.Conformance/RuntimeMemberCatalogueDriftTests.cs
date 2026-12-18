@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ENTRY (kb/Work PB6850; plan PB-cecil-parity-plan-r2 §6). The census (<see cref="MemberReferenceCensus"/>) is what keeps the
 /// generated <c>RuntimeMembers</c> catalogue from being a list somebody keeps: a new emitter that calls a runtime member the
 /// runtime does not mark <c>[GeneratedCodeCallable]</c>, or a base-library member the manifest
-/// (<c>src/WiseOwl.Cobol.Backend.Cil/Catalog/base-library.members.txt</c>) does not name, fails here with the line to add.
+/// (<c>src/WiseOwl.Cobol.Lowering/Tree/base-library.members.txt</c>) does not name, fails here with the line to add.
 /// <para>This test compiles every <see cref="Stride"/>th case of the population in id order (a stride of 1 is the whole population;
 /// the environment variable <c>WISEOWL_D3_STRIDE</c> sets it). The whole population runs every night through
 /// <c>WiseOwl.Cobol.ArchOracle memberrefs --out FILE</c> (<see cref="MemberReferenceCensus.Run"/>, the nightly's <c>member-census</c>
@@ -36,7 +36,7 @@ public sealed class RuntimeMemberCatalogueDriftTests
         Assert.True(compiled > 0, $"none of the {sample.Length} sampled cases wrote an assembly");
         Assert.True(missing.Count == 0,
             $"{missing.Count} member references of {compiled} compiled assemblies are not in the catalogue. A runtime member: mark it "
-            + "[GeneratedCodeCallable] in the runtime. A base-library member: add the line to src/WiseOwl.Cobol.Backend.Cil/Catalog/base-library.members.txt.\n"
+            + "[GeneratedCodeCallable] in the runtime. A base-library member: add the line to src/WiseOwl.Cobol.Lowering/Tree/base-library.members.txt.\n"
             + string.Join("\n", missing.Select(m => $"{m.Key}    (first in {m.Value})")));
     }
 

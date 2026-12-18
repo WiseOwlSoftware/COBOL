@@ -7,14 +7,14 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
 /// ⛔ THE STORAGE AN OBJECT-ORIENTED METHOD ACTIVATION HOLDS OF ITS OWN (kb/Work PB7251 wave D6; ISO §2023:8.6.4): the places of a method's body that name what the method
-/// declares rather than the class — a formal's presence parameter (<see cref="DeclareParameter"/>) and the occurrence cell of an index-name its LOCAL-STORAGE or LINKAGE table
+/// declares rather than the class — a formal's presence parameter (<see cref="DeclareParameters"/>) and the occurrence cell of an index-name its LOCAL-STORAGE or LINKAGE table
 /// declares (§2023:3.5, an index IS its occurrence number), which is a local of the activation, re-initialized each time, and never a member of the class: the method declares
 /// it as the local of its <see cref="IndexCellLocal"/> (<see cref="Declare"/>), as it declares its roots' locals.
 /// </summary>
 internal sealed partial class PlaceTree
 {
     /// <summary>The boolean that is TRUE when the method formal's argument was omitted (§2023:8.8.4.8.4 GR1): the presence parameter the method being built declared
-    /// (<see cref="DeclareParameter"/>), read through the enclosing method inside its dispatcher.</summary>
+    /// (<see cref="DeclareParameters"/>), read as the local its body names the parameter by.</summary>
     public EmitExpr MethodPresence(OmittedProbe.MethodFlag flag) => Presence(flag);
 
     /// <summary>The local of the method being built that holds the index cell <paramref name="cell"/> (its <see cref="IndexCellLocal"/>), or null when the cell is the class's

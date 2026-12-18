@@ -1,8 +1,11 @@
-# THE BASE-LIBRARY MEMBERS A CONVERTED FAMILY NAMES IN THE EMIT TREE (kb/Work PB6872; DESIGN-emit-tree.md section 4, "The runtime catalogue").
-# One canonical signature a line, the grammar of src/WiseOwl.Cobol.Backend.Cil/Catalog/base-library.members.txt (WiseOwl.Cobol.Backend.Cil.Catalog.SignatureReader's).
-# WiseOwl.Cobol.Compiler.SourceGen (RuntimeMembersGenerator) resolves each line against the Lowering compilation's references and writes it into RuntimeRefs
-# beside the runtime's [GeneratedCodeCallable] members, so a line naming a member no reference defines is a build error. RuntimeRefsDriftTests holds each
-# reference against the base library by reflection. Every line here is also a line of the CIL catalogue's list, which the IL printers resolve.
+# THE BASE-LIBRARY MEMBERS A LOWERED MODULE NAMES (kb/Work PB6850, PB6872; DESIGN-emit-tree.md section 4, "The runtime catalogue"): the one manifest.
+# One canonical signature a line, the grammar of WiseOwl.Cobol.Compiler.SourceGen's CatalogSignature (and of WiseOwl.Cobol.Backend.Cil.Catalog.SignatureReader,
+# its reader); `type ` names a type. A line is the member's canonical text exactly, a value type's declaring type marked `~` as every other value type is
+# (ECMA-335 II.23.2.12): the generator refuses any other spelling and names the canonical one.
+# WiseOwl.Cobol.Compiler.SourceGen (RuntimeMembersGenerator) resolves each line against the compilation's references, so a line naming a member no reference
+# defines is a build error. Two projects read this file as an additional file: the Lowering, where the generator writes each line into RuntimeRefs beside the
+# runtime's [GeneratedCodeCallable] members, and Backend.Cil, where it writes the same lines into RuntimeMembers, the catalogue the IL printers import from.
+# The runtime's own members are not listed here. RuntimeMemberCatalogueDriftTests holds this list to what generated assemblies reference.
 #
 # The numeric MOVE (Verbs/NumericMove.cs): a long value enters CobolNum.Store's Int128 parameter through Int128's implicit operator, and the Int128 the store
 # returns narrows to a long carrier through its explicit operator (the conversions the text left to C#, written explicit where B2 requires it). An unsigned
@@ -14,7 +17,7 @@ static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int12
 static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)u8
 static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)r8
 static ~[System.Runtime]System.Int128::Parse(string)~[System.Runtime]System.Int128
-static [System.Runtime]System.UInt128::op_Explicit(~[System.Runtime]System.UInt128)r8
+static ~[System.Runtime]System.UInt128::op_Explicit(~[System.Runtime]System.UInt128)r8
 #
 # DISPLAY (Verbs/DisplayNodes.cs, kb/Work PB6892): the standard display device is Console.Write or WriteLine of the operands' concatenated characters, and a
 # mnemonic bound to SYSERR writes the standard-error stream, Console.Error's TextWriter (§2023:14.9.11.3 SR2; with no UPON phrase the standard display device, §2023:14.9.11.4 GR8).
@@ -30,7 +33,7 @@ instance [System.Runtime]System.IO.TextWriter::WriteLine(string)void
 # the USE re-entrancy diagnostic names the declarative's number (DispatchEmitter.RunUseBody), as the text's `"…" + __id + "…"` did.
 instance [System.Runtime]System.String::get_Chars(i4)char
 instance [System.Runtime]System.String::get_Length()i4
-instance [System.Runtime]System.Int32::ToString()string
+instance ~[System.Runtime]System.Int32::ToString()string
 #
 # The USE selection tiers (UseTierEmitter, kb/Work PB6908): an object's file key is a field, so its case is a guard comparing the file name to it, and the
 # open-mode tier's outward walk excepts the files a non-GLOBAL USE names; string's == and != are the operator methods C# binds.
@@ -58,16 +61,16 @@ instance [System.Runtime]System.Text.StringBuilder::ToString()string
 static [System.Runtime]System.Array::Fill`1(!!0[],!!0)void
 static [System.Runtime]System.Array::Empty`1()!!0[]
 instance [System.Runtime]System.Func`1::Invoke()!0
-instance [System.Runtime]System.Span`1::get_Item(i4)!0&
+instance ~[System.Runtime]System.Span`1::get_Item(i4)!0&
 # The independent segment table (DispatchEmitter.DispatchBody, kb/Work PB6907): AlterSwitchEmitter's ReadOnlySpan<byte> property, read by its indexer on the
 # address of the temporary that holds its value (ValuePlace).
-instance [System.Runtime]System.ReadOnlySpan`1::get_Item(i4)!0& modreq([System.Runtime]System.Runtime.InteropServices.InAttribute)
-instance [System.Runtime]System.Span`1::get_Length()i4
-static [System.Runtime]System.Int128::op_Implicit(i4)~[System.Runtime]System.Int128
-static [System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)~[System.Runtime]System.UInt128
+instance ~[System.Runtime]System.ReadOnlySpan`1::get_Item(i4)!0& modreq([System.Runtime]System.Runtime.InteropServices.InAttribute)
+instance ~[System.Runtime]System.Span`1::get_Length()i4
+static ~[System.Runtime]System.Int128::op_Implicit(i4)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)~[System.Runtime]System.UInt128
 static [System.Runtime]System.Runtime.CompilerServices.Unsafe::AreSame`1(!!0&,!!0&)bool
-instance [System.Runtime]System.Nullable`1::GetValueOrDefault()!0
-instance [System.Runtime]System.Nullable`1::get_HasValue()bool
+instance ~[System.Runtime]System.Nullable`1::GetValueOrDefault()!0
+instance ~[System.Runtime]System.Nullable`1::get_HasValue()bool
 # The §2023:14.6.9.2 element moves after a GR9 group move (MoveEmitter.EmitElementMoves, kb/Work PB6894): the loop runs to the smaller of the two tables' current
 # occurrence counts.
 static [System.Runtime]System.Math::Min(i8,i8)i8
@@ -78,13 +81,13 @@ static [System.Runtime]System.Math::Max(i8,i8)i8
 #
 # The numeric expressions (Emit/NumNodes.cs): the scaled Int128 lane's sum, difference, product and negation are Int128's operator methods, and a literal past
 # Int128 is UInt128.Parse of its digits (the unsigned-wide lane's literal).
-static [System.Runtime]System.Int128::op_Addition(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
-static [System.Runtime]System.Int128::op_Subtraction(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
-static [System.Runtime]System.Int128::op_Multiply(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
-static [System.Runtime]System.Int128::op_UnaryNegation(~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
-static [System.Runtime]System.UInt128::Parse(string)~[System.Runtime]System.UInt128
+static ~[System.Runtime]System.Int128::op_Addition(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.Int128::op_Subtraction(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.Int128::op_Multiply(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.Int128::op_UnaryNegation(~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.UInt128::Parse(string)~[System.Runtime]System.UInt128
 # A precision argument the runtime takes as int? (CobolExact.From, FromWide, FromDec) is the nullable's constructor of the value (Emit/NumNodes.cs).
-instance [System.Runtime]System.Nullable`1::.ctor(!0)void
+instance ~[System.Runtime]System.Nullable`1::.ctor(!0)void
 #
 # The record structs' image members (DataDivision/GroupImageCodec.cs, BitImageCodec.cs; kb/Work PB7251): a table's occurrences are one string concatenated, and each is
 # converted element by element (a nested struct's image, a numeric leaf's bytes, a pointer's token) by a static lambda.
@@ -96,14 +99,14 @@ instance [System.Runtime]System.Array::Clone()object
 #
 # The conditions (Emit/ConditionNodes.cs; the Conditions and ConditionNames families): a scaled comparison beside an Int128 is Int128's operator method over both sides widened,
 # the SDIDI's sign test is Int128.Sign of its significand, a standard float's sign bit is Double.IsNegative, and object references are equal when ReferenceEquals says so (§2023:8.8.4.2.15).
-static [System.Runtime]System.Int128::op_Equality(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
-static [System.Runtime]System.Int128::op_Inequality(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
-static [System.Runtime]System.Int128::op_LessThan(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
-static [System.Runtime]System.Int128::op_LessThanOrEqual(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
-static [System.Runtime]System.Int128::op_GreaterThan(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
-static [System.Runtime]System.Int128::op_GreaterThanOrEqual(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
-static [System.Runtime]System.Int128::Sign(~[System.Runtime]System.Int128)i4
-static [System.Runtime]System.Double::IsNegative(r8)bool
+static ~[System.Runtime]System.Int128::op_Equality(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static ~[System.Runtime]System.Int128::op_Inequality(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static ~[System.Runtime]System.Int128::op_LessThan(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static ~[System.Runtime]System.Int128::op_LessThanOrEqual(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static ~[System.Runtime]System.Int128::op_GreaterThan(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static ~[System.Runtime]System.Int128::op_GreaterThanOrEqual(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)bool
+static ~[System.Runtime]System.Int128::Sign(~[System.Runtime]System.Int128)i4
+static ~[System.Runtime]System.Double::IsNegative(r8)bool
 static [System.Runtime]System.Object::ReferenceEquals(object,object)bool
 #
 # STRING and UNSTRING (Verbs/StringEmitter.cs): a dynamic-length STRING receiver's working image is its content padded to the maximum size (D-DL2).
@@ -119,7 +122,7 @@ static ~[System.Runtime]System.Span`1::op_Implicit(~[System.Runtime]System.Span`
 #
 # The arithmetic statements (Verbs/ArithmeticEmitter*.cs, kb/Work PB6872): the unsigned subsidiary quotient of DIVIDE ... REMAINDER is Int128.Abs, and the size error
 # catch of a statement that checks a store's Int128 range names OverflowException (the C# the text wrote as global::System.OverflowException).
-static [System.Runtime]System.Int128::Abs(~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.Int128::Abs(~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
 instance [System.Runtime]System.OverflowException::.ctor()void
 #
 # The CALL and CANCEL statements (Verbs/CallEmitter.cs): the fatal default of an EC-PROGRAM catch arm reports the CobolCallException's message (ISO §2023:14.6.13.1.3).
@@ -150,17 +153,17 @@ instance ~[System.Runtime]System.ValueTuple`7::.ctor(!0,!1,!2,!3,!4,!5,!6)void
 static [System.Memory]System.MemoryExtensions::AsSpan`1(!!0[])~[System.Runtime]System.Span`1<!!0>
 static [System.Memory]System.MemoryExtensions::AsSpan`1(!!0[],i4)~[System.Runtime]System.Span`1<!!0>
 static [System.Memory]System.MemoryExtensions::AsSpan`1(!!0[],i4,i4)~[System.Runtime]System.Span`1<!!0>
-instance [System.Runtime]System.Span`1::ToArray()!0[]
+instance ~[System.Runtime]System.Span`1::ToArray()!0[]
 static [System.Linq]System.Linq.Enumerable::Range(i4,i4)[System.Runtime]System.Collections.Generic.IEnumerable`1<i4>
 static [System.Linq]System.Linq.Enumerable::Select`2([System.Runtime]System.Collections.Generic.IEnumerable`1<!!0>,[System.Runtime]System.Func`2<!!0,!!1>)[System.Runtime]System.Collections.Generic.IEnumerable`1<!!1>
 static [System.Linq]System.Linq.Enumerable::ToArray`1([System.Runtime]System.Collections.Generic.IEnumerable`1<!!0>)!!0[]
-instance [System.Runtime]System.Int64::CompareTo(i8)i4
-instance [System.Runtime]System.Int128::CompareTo(~[System.Runtime]System.Int128)i4
-instance [System.Runtime]System.UInt64::CompareTo(u8)i4
-instance [System.Runtime]System.UInt128::CompareTo(~[System.Runtime]System.UInt128)i4
-instance [System.Runtime]System.Double::CompareTo(r8)i4
-instance [System.Runtime]System.Single::CompareTo(r4)i4
-instance [System.Runtime]System.Decimal::CompareTo(~[System.Runtime]System.Decimal)i4
+instance ~[System.Runtime]System.Int64::CompareTo(i8)i4
+instance ~[System.Runtime]System.Int128::CompareTo(~[System.Runtime]System.Int128)i4
+instance ~[System.Runtime]System.UInt64::CompareTo(u8)i4
+instance ~[System.Runtime]System.UInt128::CompareTo(~[System.Runtime]System.UInt128)i4
+instance ~[System.Runtime]System.Double::CompareTo(r8)i4
+instance ~[System.Runtime]System.Single::CompareTo(r4)i4
+instance ~[System.Runtime]System.Decimal::CompareTo(~[System.Runtime]System.Decimal)i4
 #
 # The leaf vector of a strongly-typed group in a storage cell (Roslyn/PlaceTreeLeaves.cs, PlaceTree.GroupLeaves): a table member is the array of its occurrences,
 # Enumerable.ToArray of Enumerable.Select over Enumerable.Range(1, count) (above), and a bit group's padded table filler the concatenation of its gaps' boolean positions.
@@ -169,6 +172,65 @@ static [System.Runtime]System.String::Concat([System.Runtime]System.Collections.
 # The REPORT SECTION (Verbs/ReportSectionEmitter.cs): a compose method returns its line buffer's characters (CobolReport's ReportLineImage overrides Object.ToString),
 # and a COBOL-85 index data item CONTROL (§1985:XIII.3.7.4 GR3b) is saved as its occurrence number in the invariant culture and restored by parsing it back.
 instance [System.Runtime]System.Object::ToString()string
-instance [System.Runtime]System.Int64::ToString([System.Runtime]System.IFormatProvider)string
-static [System.Runtime]System.Int64::Parse(string,[System.Runtime]System.IFormatProvider)i8
+instance ~[System.Runtime]System.Int64::ToString([System.Runtime]System.IFormatProvider)string
+static ~[System.Runtime]System.Int64::Parse(string,[System.Runtime]System.IFormatProvider)i8
 static [System.Runtime]System.Globalization.CultureInfo::get_InvariantCulture()[System.Runtime]System.Globalization.CultureInfo
+#
+# The types and members the IL printers name for the shapes the C# compiler builds from the same tree (a lambda's delegate, a span over constant data, a
+# module's and a member's attributes), and those the oracle population's assemblies reference (the D3 census, kb/Work PB6850).
+type [System.Runtime]System.Object
+type [System.Runtime]System.ValueType
+type ~[System.Runtime]System.Int128
+type [System.Runtime]System.Action
+type [System.Runtime]System.Func`2
+type ~[System.Runtime]System.Nullable`1
+type [System.Runtime]System.Array
+instance [System.Runtime]System.Object::.ctor()void
+static [System.Runtime]System.String::Concat(string,string)string
+static [System.Runtime]System.String::Concat(string,string,string)string
+static [System.Runtime]System.String::Concat(string,string,string,string)string
+instance [System.Runtime]System.Action::.ctor(object,i)void
+instance [System.Runtime]System.Func`2::.ctor(object,i)void
+instance [System.Runtime]System.Runtime.CompilerServices.RuntimeCompatibilityAttribute::.ctor()void
+instance [System.Collections]System.Collections.Generic.EqualityComparer`1::Equals(!0,!0)bool
+instance [System.Collections]System.Collections.Generic.EqualityComparer`1::GetHashCode(!0)i4
+instance [System.Runtime]System.Action`1::.ctor(object,i)void
+instance [System.Runtime]System.Action`2::.ctor(object,i)void
+instance [System.Runtime]System.Comparison`1::.ctor(object,i)void
+instance [System.Runtime]System.Converter`2::.ctor(object,i)void
+instance [System.Runtime]System.Diagnostics.DebuggableAttribute::.ctor(~[System.Runtime]System.Diagnostics.DebuggableAttribute+DebuggingModes)void
+instance [System.Runtime]System.Func`1::.ctor(object,i)void
+instance [System.Runtime]System.Func`3::.ctor(object,i)void
+instance [System.Runtime]System.Func`4::.ctor(object,i)void
+instance [System.Runtime]System.ParamArrayAttribute::.ctor()void
+instance ~[System.Runtime]System.ReadOnlySpan`1::.ctor(!0&)void
+instance ~[System.Runtime]System.ReadOnlySpan`1::.ctor(!0[])void
+instance ~[System.Runtime]System.ReadOnlySpan`1::CopyTo(~[System.Runtime]System.Span`1<!0>)void
+instance ~[System.Runtime]System.ReadOnlySpan`1::get_Length()i4
+instance [System.Runtime]System.Runtime.CompilerServices.CompilationRelaxationsAttribute::.ctor(i4)void
+instance [System.Runtime]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor()void
+instance [System.Runtime]System.Runtime.CompilerServices.InlineArrayAttribute::.ctor(i4)void
+instance [System.Runtime]System.Runtime.CompilerServices.IsReadOnlyAttribute::.ctor()void
+instance [System.Runtime]System.Runtime.CompilerServices.NullableAttribute::.ctor(u1)void
+instance [System.Runtime]System.Runtime.CompilerServices.NullableAttribute::.ctor(u1[])void
+instance [System.Runtime]System.Runtime.CompilerServices.NullableContextAttribute::.ctor(u1)void
+instance [System.Runtime]System.Runtime.CompilerServices.PreserveBaseOverridesAttribute::.ctor()void
+instance [System.Runtime]System.Runtime.CompilerServices.RefSafetyRulesAttribute::.ctor(i4)void
+instance ~[System.Runtime]System.Span`1::.ctor(!0[])void
+instance ~[System.Runtime]System.Span`1::Slice(i4,i4)~[System.Runtime]System.Span`1<!0>
+instance [System.Runtime]System.String::TrimEnd(char)string
+instance [System.Runtime]System.Text.StringBuilder::.ctor()void
+instance [System.Runtime]System.Text.StringBuilder::Append(char)[System.Runtime]System.Text.StringBuilder
+instance [System.Runtime]System.Text.StringBuilder::Append(object)[System.Runtime]System.Text.StringBuilder
+static [System.Collections]System.Collections.Generic.EqualityComparer`1::get_Default()[System.Collections]System.Collections.Generic.EqualityComparer`1<!0>
+static [System.Runtime]System.Math::Min(i4,i4)i4
+static [System.Runtime]System.Runtime.CompilerServices.RuntimeHelpers::CreateSpan`1(~[System.Runtime]System.RuntimeFieldHandle)~[System.Runtime]System.ReadOnlySpan`1<!!0>
+static [System.Runtime]System.Runtime.CompilerServices.RuntimeHelpers::InitializeArray([System.Runtime]System.Array,~[System.Runtime]System.RuntimeFieldHandle)void
+static [System.Runtime]System.Runtime.CompilerServices.Unsafe::Add`1(!!0&,i4)!!0&
+static [System.Runtime]System.Runtime.CompilerServices.Unsafe::AsRef`1(!!0&)!!0&
+static [System.Runtime]System.Runtime.CompilerServices.Unsafe::As`2(!!0&)!!1&
+static [System.Runtime]System.Runtime.InteropServices.MemoryMarshal::CreateReadOnlySpan`1(!!0&,i4)~[System.Runtime]System.ReadOnlySpan`1<!!0>
+static ~[System.Runtime]System.Span`1::op_Implicit(~[System.Runtime]System.Span`1<!0>)~[System.Runtime]System.ReadOnlySpan`1<!0>
+static ~[System.Runtime]System.UInt128::op_Explicit(i4)~[System.Runtime]System.UInt128
+static ~[System.Runtime]System.UInt128::op_Explicit(i8)~[System.Runtime]System.UInt128
+instance ~[System.Runtime]System.ReadOnlySpan`1::.ctor(void*,i4)void
