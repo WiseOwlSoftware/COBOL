@@ -466,30 +466,33 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// <see cref="NumericLandingPic"/>. A non-numeric ELEMENTARY formal (<see cref="IsMovedFormal"/>) states its RECORD
     /// BUILDER instead (<c>MoveLanding</c>) — GR9's "otherwise, a MOVE statement", the receiving half
     /// rendered by the MOVE emitter (<see cref="MovedRecordBuilder.MovedRecord"/>) over the sending half the activating element states.
-    /// <para>Every fact is a node (kb/Work PB6902) except the record builder: <see cref="MovedRecordBuilder.MovedRecord"/> returns C# text over a run-time
-    /// <c>MoveSending</c>, which a node cannot take (kb/Work PB6882 decision 7), so a moved formal's description is text (<see cref="RegisteredFormal.MovedText"/>)
-    /// until that producer is a node (kb/Work PB6882 decision 8). A formal that states nothing has neither, and its registration is the unstated
-    /// <see cref="UnstatedFormal"/>, so the array stays positional.</para></summary>
-    internal RegisteredFormal RegisterFormal(EmitBuilder b, Place p, bool describe, ActivationDescription? description)
+    /// <para>A formal that states nothing has no registration (null), and the registrar states the unstated <see cref="UnstatedFormal"/> in its place, so the
+    /// array stays positional.</para></summary>
+    internal EmitExpr? RegisterFormal(EmitBuilder b, Place p, bool describe, ActivationDescription? description)
     {
         using var family = b.Family(EmitFamily.ParametersAndLinkage);
         int length = describe ? ArgumentLength(p) : RuntimeApi.UnstatedBoundaryLength;
         var formal = p.DescribedItem;
         var landingPic = formal is null ? null : NumericLandingPic(formal);
-        if (formal is not null && landingPic is null && IsMovedFormal(formal))
-        {
-            const string sending = "__s";
-            string? profile = BoundaryProfile(formal, ctx.SignEncoding);
-            return new RegisteredFormal(null, $"new BoundaryItem({profile ?? "null"}"
-                + $"{(length == RuntimeApi.UnstatedBoundaryLength ? "" : $", {length}")}"
-                + $"{(description is null ? "" : $", Description: {EmitHole.Text(ActivationDescriptionTree.Of(description))}")}"
-                + $", Landing: {RuntimeApi.MoveLandingNew(sending, records.MovedRecord(formal, sending))})");
-        }
-        // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
-        EmitExpr? landing = landingPic is { } pic
-            ? b.Convert(b.Load(b.FieldAt(null, RuntimeRefs.CarrierLanding_1.Instance.On(CarrierTypes.Of(pic.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
+        EmitExpr? landing =
+            // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
+            landingPic is { } pic
+                ? b.Convert(b.Load(b.FieldAt(null, RuntimeRefs.CarrierLanding_1.Instance.On(CarrierTypes.Of(pic.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
+            : formal is not null && IsMovedFormal(formal) ? b.Convert(MoveLandingNode(b, formal), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
             : null;
-        return new RegisteredFormal(RegisteredBoundary(b, formal, length, description, landing), null);
+        return RegisteredBoundary(b, formal, length, description, landing);
+    }
+
+    /// <summary>A moved formal's record builder, <c>new MoveLanding(static __s => record)</c>: the receiving half of GR9's MOVE (<see cref="MovedRecordBuilder.MovedRecord"/>)
+    /// over the run-time <c>MoveSending</c> parameter <c>__s</c>.</summary>
+    private EmitExpr MoveLandingNode(EmitBuilder b, DataItem formal)
+    {
+        var sendingType = RuntimeRefs.Types.MoveSending;
+        var parameter = b.Stamp(new ParameterDecl("__s", sendingType, Nullability.Oblivious, null));
+        var record = records.MovedRecord(formal, () => b.AddressOf(b.ParamAt(0, "__s", sendingType), EmitRefKind.In));
+        var builder = b.Lambda(null, [parameter], b.Block(b.Return(record)), new GenericInstance(RuntimeRefs.Types.Func_2, [sendingType, new PrimitiveType(Primitive.String)]),
+            isStatic: true);
+        return b.New(RuntimeRefs.MoveLanding.New, builder);
     }
 
     /// <summary>The unstated registered formal, <c>new BoundaryItem(null)</c>: neither compared nor landed, present only so the registered array stays positional.</summary>
@@ -497,14 +500,6 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     {
         using var family = b.Family(EmitFamily.ParametersAndLinkage);
         return BoundaryItemNew(b, null, RuntimeApi.UnstatedBoundaryLength, null, null);
-    }
-
-    /// <summary>One formal's registered description (<see cref="RegisterFormal"/>): <see cref="Node"/> when every fact is a node, <see cref="MovedText"/> when its landing is the
-    /// MOVE's record builder (text of <see cref="MovedRecordBuilder.MovedRecord"/>), neither when it states nothing.</summary>
-    internal sealed record RegisteredFormal(EmitExpr? Node, string? MovedText)
-    {
-        /// <summary>Whether the formal states anything.</summary>
-        public bool States => Node is not null || MovedText is not null;
     }
 
     /// <summary>The <c>BoundaryItem</c> of <paramref name="item"/>'s storage: its profile (<see cref="BoundaryProfileNode"/>), <paramref name="length"/>, <paramref name="description"/> and
@@ -530,7 +525,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// the ROUNDED phrase" — "if the formal parameter is numeric" — and the <c>PicInfo</c> whose profile, scale and CLR
     /// carrier the landing takes: a CLASS-numeric formal (<c>PicInfo.IsClassNumeric</c>, so a USAGE INDEX item — "of class
     /// index", GR9's SET leg — is not one). Asked by the activating element's compile-time landing
-    /// (<see cref="LandedForFormal"/>) and by the activated unit's registration (<see cref="RegisteredFormal"/>), so the two
+    /// (<see cref="LandedForFormal"/>) and by the activated unit's registration (<see cref="RegisterFormal"/>), so the two
     /// lanes of one crossing cannot disagree about which formals they land.</summary>
     private static PicInfo? NumericLandingPic(DataItem formal) => formal.Pic is { IsClassNumeric: true } pic ? pic : null;
 
@@ -608,7 +603,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         !a.Omitted && a.Mode is CobolPassMode.Content && a.Formal is { } f && f.IsPlainGroup ? f : null;
 
     /// <summary>⛔ THE ONE TEST OF WHICH FORMALS §2023:14.2.3 GR9's MOVE LEG FILLS (see <see cref="MovedFormal"/>) — asked by the
-    /// activating element's compile-time MOVE and by the activated unit's registration (<see cref="RegisteredFormal"/>), so
+    /// activating element's compile-time MOVE and by the activated unit's registration (<see cref="RegisterFormal"/>), so
     /// the two lanes of one crossing cannot disagree about which formals they move into (the
     /// <see cref="NumericLandingPic"/> of the MOVE).</summary>
     internal static bool IsMovedFormal(DataItem f) =>

@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// ⛔ A CLASS HIERARCHY THE TREE DECLARES (kb/Work PB7251 wave D; the OO class halves of ISO §2023:9.3, whose methods dispatch on the object's runtime class, §2023:9.3.6): a class
 /// derives from a runtime class and runs its constructor (<see cref="ConstructorDecl.Base"/>), declares a new virtual slot (<see cref="MethodSlot.Virtual"/>) a subclass overrides
 /// (<see cref="MethodSlot.SealedOverride"/>) and reaches by a base call (<see cref="Call.IsBaseCall"/>), overrides a runtime class's protected property with a protected getter
-/// returning a <see cref="TypeOf"/>, and overrides a runtime factory's <c>__Create</c> with a covariant return. The checker admits it (rules D23, B17, B18), the C# printer prints
+/// returning a <see cref="TypeOf"/> (its getter named by a Property row), and overrides a runtime factory's <c>__Create</c> with a covariant return. The checker admits it (rules D23, B17, B18), the C# printer prints
 /// what Roslyn compiles, and the IL printer prints the metadata the runtime dispatches through: a call through the base's slot reaches the most derived override.
 /// </summary>
 public sealed class ClassHierarchyTests
@@ -98,6 +98,12 @@ public sealed class ClassHierarchyTests
             // the protected override of the runtime's protected internal property: a family getter in the runtime's slot, which a call through the runtime's getter reaches
             MethodInfo getter = acct.GetMethod("get___FactoryClassType", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)!;
             Assert.True(getter.IsFamily && getter.IsVirtual);
+            // the getter is a property's, as C# writes it: the Property row names it (ECMA-335 II.22.34, II.22.28), so reflection sees __FactoryClassType of type Type
+            PropertyInfo property = acct.GetProperty("__FactoryClassType", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)!;
+            Assert.NotNull(property);
+            Assert.Equal(typeof(Type), property.PropertyType);
+            Assert.Equal(getter, property.GetMethod);
+            Assert.Null(property.SetMethod);
             MethodInfo runtimeGetter = typeof(WiseOwl.Cobol.Runtime.CobolObject).GetMethod("get___FactoryClassType", BindingFlags.Instance | BindingFlags.NonPublic)!;
             Assert.Same(factory, runtimeGetter.Invoke(saver, null));
             // the runtime's New calls __Create through __FACTORY_BASE's slot; the covariant override (newslot, .override, PreserveBaseOverrides) is what it reaches

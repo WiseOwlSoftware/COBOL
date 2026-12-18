@@ -58,9 +58,10 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
     /// <summary>The types whose methods record text: the writer today, its writing half after the split (W1-1).</summary>
     private static readonly ImmutableHashSet<string> Recorders = ImmutableHashSet.Create(StringComparer.Ordinal, "CodeWriter", "CSharpRecorder");
 
-    /// <summary>The recorder's members that write no text: a converted node (<c>Node</c>, <c>Member</c>) or the recording read back (<c>ToString</c>; a property such as
-    /// <c>TextRecords</c> is no method, so no raw text).</summary>
-    private static readonly ImmutableHashSet<string> NodeWriters = ImmutableHashSet.Create(StringComparer.Ordinal, "Node", "Member", "ToString");
+    /// <summary>The recorder's members that write no text: a converted node (<c>Node</c>, <c>Member</c>), the recording read back (<c>ToString</c>; a property such as
+    /// <c>TextRecords</c> is no method, so no raw text), or the collectors of nodes that refuse text (<c>CollectMembers</c>, <c>CollectStatements</c>, which throw on a run
+    /// that holds any).</summary>
+    private static readonly ImmutableHashSet<string> NodeWriters = ImmutableHashSet.Create(StringComparer.Ordinal, "Node", "Member", "ToString", "CollectMembers", "CollectStatements");
 
     /// <summary>The builder's members that make a hatch node from text.</summary>
     private static readonly ImmutableHashSet<string> HatchDoors = ImmutableHashSet.Create(StringComparer.Ordinal, "Text", "Unconverted", "UnconvertedExpr");

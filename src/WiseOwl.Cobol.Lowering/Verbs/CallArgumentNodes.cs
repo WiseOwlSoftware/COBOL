@@ -24,6 +24,7 @@ internal sealed partial class CallEmitter
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Real = new(Primitive.Double);
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
@@ -316,37 +317,81 @@ internal sealed partial class CallEmitter
         OmittedProbe.MethodFlag m => Tree.Places.MethodPresence(m),
     };
 
+    /// <summary>The carrier local of <paramref name="p"/> when it is a whole carrier-resident BY REFERENCE formal of the method being emitted (<c>OoFormal.Carrier</c>), else null:
+    /// the formal's storage is its argument's (§2023:14.2.3 GR8), so a forward passes the carrier on rather than an accessor over it.</summary>
+    private Local? ResidentMethodFormal(Place p) =>
+        ctx.Element.WholeFormalArea(p) is FormalArea.AreaParameter { Formal: var formal } && Tree.Places.TryLocal(formal.Carrier, out var local) ? local : null;
+
     /// <summary>Guard a freshly built argument carrier with the FORWARDED formal's presence (§2023:8.8.4.8.4 GR1c — omission is transitive; §2023:14.9.4.4 GR12 — a reference
     /// "as an argument" is exempt, so the built carrier's read must not happen at all when the formal is omitted); <paramref name="built"/> itself when the argument is not a
     /// formal forward. A conditional, not a runtime helper taking a factory: the omitted case allocates nothing and the present case allocates what it did before.</summary>
-    /// <summary>The carrier local of <paramref name="p"/> when it is a whole carrier-resident BY REFERENCE formal of the method being emitted (<c>OoFormal.Carrier</c>), else null:
-    /// the formal's storage is its argument's (§2023:14.2.3 GR8), so a forward passes the carrier on rather than an accessor over it.</summary>
-    private Local? ResidentMethodFormal(Place p) => WholeResidentMethodFormal(p) is { } formal && Tree.Places.TryLocal(formal.Carrier, out var local) ? local : null;
-
-    /// <summary>The whole carrier-resident BY REFERENCE formal of the method being emitted that <paramref name="p"/> is, or null.</summary>
-    private OoFormal? WholeResidentMethodFormal(Place p) =>
-        p is RefModPlace ? null
-        : ctx.Element.MethodFormals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item)) is { CarrierResident: true, ByValue: false } formal ? formal
-        : null;
-
     private EmitExpr Forwarded(OmittedProbe? formal, EmitExpr built) =>
         formal is null ? built : B.Conditional(Omitted(formal), B.Load(B.FieldAt(null, RuntimeRefs.ManagedPointer.Null)), AsPointer(built));
 
     // ── The storage area ───────────────────────────────────────────────────────────────────────
 
-    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies — a carrier-resident
-    /// formal of the method being emitted its area parameter (<see cref="PlaceTree.MethodParameter"/>), any other its <c>ElementEmissionScope.WholeFormalArea</c> text until the
-    /// program activation's formals convert — and any other operand its own cell area (<see cref="AreaNode"/>); null when it has none.</summary>
-    internal EmitExpr? ArgumentAreaNode(Place p) =>
-        WholeResidentMethodFormal(p) is { } formal ? Tree.Places.MethodParameter(formal.AreaParam)
-        : ctx.Element.WholeFormalArea(p) is { } whole
-            ? whole == "null" ? null : InterProgramDoors.Text(B, whole, RuntimeRefs.Types.CellPointer)
-            : AreaNode(p);
+    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies
+    /// (<see cref="ElementEmissionScope.WholeFormalArea"/>, §2023:14.2.3 GR8) — a carrier-resident program formal its kept argument area, a carrier-resident BY REFERENCE method
+    /// formal its area parameter (<see cref="PlaceTree.MethodParameter"/>), an area formal its own data-address pointer when that is a <c>CellPointer</c> (<c>as</c>: a pointer
+    /// to no cell is no area) — and any other operand its own cell area (<see cref="AreaNode"/>); null when it has none.</summary>
+    internal EmitExpr? ArgumentAreaNode(Place p) => ctx.Element.WholeFormalArea(p) switch
+    {
+        null => AreaNode(p),
+        FormalArea.None => null,
+        FormalArea.AreaParameter area => Tree.Places.MethodParameter(area.Formal.AreaParam),
+        FormalArea.KeptArea kept => B.Load(Tree.Places.ArgumentAreaPlace(kept.Field)),
+        FormalArea.AreaPointer pointer => B.Convert(B.Load(Tree.Places.PointerFieldPlace(pointer.Field)), RuntimeRefs.Types.CellPointer, ConversionKind.TryReference),
+        var other => throw new InvalidOperationException($"a whole formal's area of kind {other.GetType().Name}"),
+    };
 
-    /// <summary>⛔ THE STORAGE AREA OF A BY REFERENCE ARGUMENT as a node — <see cref="AreaOf"/>'s rule (§2023:14.2.3 GR8: "the activated runtime element operates as if the
-    /// formal parameter occupies the same storage area as the argument"): the cell and the offset the argument begins at, the same pair <c>ADDRESS OF</c> renders. The rule's
-    /// positions are the place access family's text (<see cref="PositionRenderer"/>), so the area enters as that text where it has one.</summary>
-    internal EmitExpr? AreaNode(Place p) => AreaOf(p, ctx.Atoms) is { } area ? InterProgramDoors.Text(B, area, RuntimeRefs.Types.CellPointer) : null;
+    /// <summary>⛔ THE STORAGE AREA OF A BY REFERENCE ARGUMENT — the <c>CellPointer</c> of the cell area it occupies, or null when its storage is not a cell. ISO §2023:14.2.3
+    /// GR8: "If the argument is passed by reference, the activated runtime element operates as if the formal parameter occupies the same storage area as the argument."
+    /// An argument whose class lives in a <c>StorageCell</c> (a group a CALL claims, <c>PtrBindBasedAndAddressablesPass</c>; an EXTERNAL, BASED or ADDRESS-OF-taken record;
+    /// an area formal passed on) states the cell and the offset it begins at, the pair <c>ADDRESS OF</c> takes (<see cref="PtrEmitter.AddressOf"/>), and an area formal is
+    /// laid over exactly those positions. A reference-modified operand is "a subset of the data item referenced by identifier-1" (§2023:8.4.3.3.4 GR5) beginning at its
+    /// leftmost position: the inner view's offset displaced by the one-based start less one. A CALL states it as the <c>CobolArg</c>'s <c>Area</c> and an INVOKE passes it as
+    /// the method formal's area parameter; a whole formal of the current source element answers through <see cref="ArgumentAreaNode"/>.
+    /// <para>⛔ A SLICE WHOSE LENGTH IS A RUN-TIME VALUE STATES ITS EVALUATED EXTENT (docs/CONFORMANCE.md D-RM1 a)). §2023:14.8.2.2 SR1 was proved on its MAXIMUM extent, so
+    /// the evaluated slice can be shorter than a group formal, and a formal laid over identifier-1 would then read and write the positions past the slice. The area still
+    /// states the slice (GR8: a second argument over the same positions sees the formal's stores), and its <c>Extent</c> (<see cref="PlaceTree.SlicePositions"/>) lets the
+    /// boundary (<c>CobolArgAdapt.Area</c>) give a SHORTER slice a fresh copy: the slice padded to the formal's width, written back through the slice's own receiving store.</para>
+    /// <para>⛔ A BIT ITEM HAS AN AREA TOO: its window is stated in BIT positions of the cell (<c>BitWindow.Offset</c>), and §2023:14.9.4.3 SR6 ("identifier-2 shall be
+    /// described such that it is aligned on a byte boundary") makes a BY REFERENCE bit item's first bit a whole number of characters into the cell, so its area begins at that
+    /// bit offset over the bits a character holds, the unit the activated element's bit-group area formal windows its bits in. Only an identity-coded view's start is a
+    /// character offset a reference-modified slice can be displaced by.</para>
+    /// <para>⛔ A VARIABLE-LENGTH GROUP'S AREA ALSO BEGINS AT A COMPONENT: its dynamic-length items and dynamic-capacity tables are slots of the cell numbered from the group's
+    /// first component ordinal (<c>VarGroupWindow.DynBase</c>), so the area states that ordinal and the group's §2023:8.5.1.12 atoms, and a formal of the same storage numbers
+    /// its own components from there. A group whose atoms cannot be stated (one the binder already refused) states no area: no description could be shown to share its storage,
+    /// so the formal holds a copy. A variable-length group cannot be reference-modified (§2023:8.4.3.3.3 SR1), so no area states both a component base and an extent.</para></summary>
+    internal EmitExpr? AreaNode(Place p)
+    {
+        var b = B;
+        var places = Tree.Places;
+        EmitExpr? start = null, extent = null;
+        if (p is RefModPlace rm)
+        {
+            if (rm.Inner is not RedefViewPlace) return null;
+            if (rm.StaticLength(rm.StaticInnerPositions) is null) extent = places.SlicePositions(rm);
+            start = places.LongPositionOf(rm.Start);
+            p = rm.Inner;
+        }
+        if (FullAllocation(p) is not RedefViewPlace { Cell: { } cell } view || start is not null && view.Coding is not null) return null;
+        var at = view.Bit is { } bit
+            ? b.Binary(BinaryOp.Divide, places.LongPositionOf(bit.Offset), b.Constant(Long, (long)BitLayout.BitsPerCharacter))
+            : places.LongPositionOf(view.Offset);
+        var offset = start is null ? at : b.Binary(BinaryOp.Subtract, b.Binary(BinaryOp.Add, at, start), b.Constant(Long, 1L));
+        var area = b.New(RuntimeRefs.CellPointer.New_StorageCell_Int64, places.PathValue(cell, AccessDir.Sending), offset);
+        if (view.Coding is VarGroupWindow g)
+        {
+            if (view.DescribedItem is not { } group || VariableLengthCompatibility.GroupAtoms(group) is not { } atoms) return null;
+            var dynBase = places.PositionOf(g.DynBase);
+            return b.ObjectInit(area,
+                b.PropertyInit(RuntimeRefs.CellPointer.DynBase, EmitTypeText.Is(dynBase.Type, Primitive.Int32) ? dynBase : b.Convert(dynBase, Int, ConversionKind.NumericNarrowUnchecked)),
+                b.PropertyInit(RuntimeRefs.CellPointer.Shape, ctx.Atoms.RefNode(b, atoms)));
+        }
+        return extent is null ? area
+            : b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.Extent, b.New(RuntimeRefs.Nullable_1.New.On(Int), extent)));
+    }
 
     /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (§2023:14.2.3 GR9 — "as if this record does not occupy the same storage area as the
     /// argument"): a DETACHED COPY of its area, the characters and every reference (<c>CobolArgAdapt.ContentRecord</c>), stated as the argument's <c>Area</c>, which the formal

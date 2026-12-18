@@ -1924,7 +1924,7 @@ the programmer actually wrote (`the implicit MOVE of RELEASE … FROM to SRT-REC
   (`BoundAccept.Conceptual`), asks `MoveTable16.Validity` with it (framed COBOL0818 under §2023:14.9.1.3 SR3, so the
   phrase `ImplicitMovePhrase.AcceptTemporal` carries `ValidityAskedByStatement`), and binds the transfer with
   `BindMoveOf` onto `BoundAccept.Store`; the emitter fills the temp from the clock and renders the store with
-  `MoveEmitter`. The emitter's former per-category arms were a second copy of `ElementaryMoveConverter.ConvertSource` whose
+  `MoveEmitter`. The emitter's former per-category arms were a second copy of `ElementaryMoveConverter.Convert` whose
   float arm went missing; the emitter no longer calls the MOVE-store primitives there. ACCEPT format 1 (§2023:14.9.1.4 GR1–GR4) is explicitly NOT a MOVE and keeps its own
   device conversion, documented in `CONFORMANCE.md` §7 DOC-A.1-1 / DOC-A.1-5.
 - **The validity question has ONE entry.** `MoveTable16.Validity` (a bound operand against a

@@ -346,6 +346,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     string IEmitExprVisitor<string>.Visit(Conversion n) => n.Implicit
         ? throw new InvalidOperationException($"an implicit conversion to {CSharpTypeText.Of(n.To)} stands where C# would not apply it (B2): the lowering writes it explicit")
+        : n.Kind == ConversionKind.TryReference ? $"({Print(n.Operand)} as {CSharpTypeText.Of(n.To)})"
         : $"({CSharpTypeText.Of(n.To)})({Print(n.Operand)})";
 
     string IEmitExprVisitor<string>.Visit(Unary n) => n.Op switch

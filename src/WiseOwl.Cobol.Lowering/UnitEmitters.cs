@@ -83,7 +83,7 @@ internal sealed class UnitEmitters
         Brackets = new ReceiverBracketEmitter(Ctx, Statements);
         Converter = new ElementaryMoveConverter(Ctx, Num);
         Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);
-        Records = new MovedRecordBuilder(Ctx, Converter);
+        Records = new MovedRecordBuilder(Converter);
         Arith = new ArithmeticEmitter(Ctx, Num, Ec, Brackets, Debug, Statements);
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState, Debug);
         SetSwitches = new SetSwitchesEmitter(Ctx);

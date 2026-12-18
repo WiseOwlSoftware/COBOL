@@ -26,59 +26,6 @@ internal sealed partial class CallEmitter
     internal static string? BoundaryProfile(DataItem? item, SignEncoding signEncoding) =>
         BoundaryProfileNode(item, signEncoding) is { } profile ? EmitHole.Text(profile) : null;
 
-    /// <summary>⛔ THE STORAGE AREA OF A BY REFERENCE ARGUMENT — the C# expression of the cell area it
-    /// occupies, or null when its storage is not a cell. ISO §2023:14.2.3 GR8: "If the argument is passed by reference,
-    /// the activated runtime element operates as if the formal parameter occupies the same storage area as the argument."
-    /// An argument whose class lives in a <c>StorageCell</c> — a group a CALL claims (<c>PtrBindBasedAndAddressablesPass</c>),
-    /// an EXTERNAL, BASED or ADDRESS-OF-taken record, an area formal passed on — states the cell and the offset it begins
-    /// at, the same pair <c>ADDRESS OF</c> renders (<c>PtrEmitter.AddressOfText</c>), and an area formal is laid over
-    /// exactly those positions. A reference-modified operand is "a subset of the data item referenced by identifier-1" (§2023:8.4.3.3.4 GR5) beginning at its leftmost-position — the inner
-    /// view's offset displaced by the checked zero-based start, as ADDRESS OF displaces it. A CALL states it as the
-    /// <c>CobolArg</c>'s <c>Area</c> (<see cref="AreaArgument"/>) and an INVOKE passes it as the method formal's area
-    /// parameter; a whole formal of the current source element answers through <see cref="ArgumentArea"/>.</summary>
-    internal static string? AreaOf(Place p, GroupAtomTable table)
-    {
-        string? start = null, extent = null;
-        if (p is RefModPlace rm)
-        {
-            if (rm.Inner is not RedefViewPlace) return null;
-            // ⛔ A SLICE WHOSE LENGTH IS A RUN-TIME VALUE STATES ITS EVALUATED EXTENT (docs/CONFORMANCE.md D-RM1 a)). §2023:14.8.2.2 SR1 was proved on its MAXIMUM extent, so the evaluated slice
-            // can be shorter than a group formal, and a formal laid over identifier-1 would then read and write the
-            // positions past the slice. The area still states the slice (GR8 — every slice at least as long as the formal
-            // is shared storage, so a second argument over the same positions sees the formal's stores), and its extent
-            // lets the boundary (CobolArgAdapt.Area) give a SHORTER slice a fresh copy instead: the slice padded to the
-            // formal's width, written back through the slice's own receiving store, truncated to it. A slice that states
-            // no area at all broke GR8 for every run-time-length argument on the CALL and the INVOKE lanes alike.
-            if (rm.StaticLength(rm.StaticInnerPositions) is null) extent = PlaceRenderer.SliceLength(rm);
-            start = PositionRenderer.Render(rm.Start);
-            p = rm.Inner;
-        }
-        // A bit item's positions are bits and a national one's two bytes each, so only an identity-coded view's start is
-        // a character offset a reference-modified slice can be displaced by.
-        if (FullAllocation(p) is not RedefViewPlace { Cell: { } cell } view
-            || start is not null && view.Coding is not null) return null;
-        // ⛔ A BIT ITEM HAS AN AREA TOO: its window is stated in BIT positions of the cell
-        // (BitWindow.Offset, absolute in the cell), and §2023:14.9.4.3 SR6 — "identifier-2 shall be described such that
-        // it is aligned on a byte boundary" — makes a BY REFERENCE bit item's first bit a whole number of characters
-        // into the cell, so its area begins at that bit offset over the bits a character holds. The activated element's
-        // bit-group area formal windows its bits at BitsPerCharacter × the area's offset (PlaceRenderer), the same unit.
-        string at = view.Bit is { } bit
-            ? $"({PositionRenderer.Render(bit.Offset)}) / {BitLayout.BitsPerCharacter}"
-            : PositionRenderer.Render(view.Offset);
-        string offset = start is null ? at : $"({at}) + ({start}) - 1";
-        // ⛔ A VARIABLE-LENGTH GROUP'S AREA ALSO BEGINS AT A COMPONENT: its dynamic-length items and
-        // dynamic-capacity tables are slots of the cell numbered from the group's first component ordinal
-        // (VarGroupWindow.DynBase), so the area states that ordinal and the group's §2023:8.5.1.12 atoms, and a formal of the
-        // same storage numbers its own components from there (CobolArgAdapt.Area). A group whose atoms cannot be stated
-        // (one the binder already refused; a USAGE BIT run is one fixed atom) states no area: no
-        // description could be shown to share its storage, so the formal holds a copy.
-        if (view.Coding is VarGroupWindow g)
-            return view.DescribedItem is { } group && VariableLengthCompatibility.GroupAtoms(group) is { } atoms
-                ? RuntimeApi.ArgArea(PlaceRenderer.RenderPath(cell, AccessDir.Sending), offset, PositionRenderer.Render(g.DynBase), table.Ref(atoms))
-                : null;
-        return RuntimeApi.ArgArea(PlaceRenderer.RenderPath(cell, AccessDir.Sending), offset, extent: extent);
-    }
-
     /// <summary>⛔ THE RECORD OF A KNOWN FORMAL FILLED FROM A BOOLEAN VALUE — the C# string
     /// expression a BY CONTENT boolean-expression-1 or boolean literal-2 (<paramref name="value"/>) crosses as into
     /// <paramref name="formal"/>, for the CALL and function lanes (<see cref="ArgCarrierText"/>) and the INVOKE lane alike.

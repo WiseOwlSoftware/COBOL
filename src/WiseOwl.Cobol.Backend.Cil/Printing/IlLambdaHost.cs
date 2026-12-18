@@ -25,9 +25,15 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
     private int _displayClasses;   // the nested types that hold captured state, a closure environment's class or a local-function frame, numbered in one sequence
 
     /// <summary>The methods and frame of one body's local functions: each function's method by its id, the frame's type and its field per captured local by the local's id
-    /// and its field per captured parameter of the enclosing method by the parameter's index (null and empty when the functions capture nothing).</summary>
+    /// and its field per captured parameter of the enclosing method by the parameter's index (null and empty when the functions capture nothing). A closure environment the
+    /// functions read (<see cref="LocalFunctionFrames.Frame.Environments"/>) gets its field of the frame when the body opens it, since its class is made there
+    /// (<see cref="DefineEnvironment"/>): <see cref="HeldEnvironments"/>, the field and the environment by id, which the functions' bodies, printed after the body, read.</summary>
     public sealed record FrameLayout(LocalFunctionFrames.Frame Frame, IReadOnlyDictionary<int, IlMethodDef> Methods, IlTypeDef? Type, IReadOnlyDictionary<int, IlFieldDef> Fields,
-        IReadOnlyDictionary<int, IlFieldDef> ParameterFields);
+        IReadOnlyDictionary<int, IlFieldDef> ParameterFields)
+    {
+        /// <summary>The frame's field of each closure environment the functions read, and the environment, by id, once the body has opened it.</summary>
+        public Dictionary<int, (IlFieldDef Field, IlEnvironment Environment)> HeldEnvironments { get; } = [];
+    }
 
     /// <summary>Define the methods of <paramref name="frame"/>'s local functions, and its frame type when they capture a local, for a body that is static when
     /// <paramref name="isStatic"/>; the bodies are printed afterwards (<see cref="IlBodyPrinter"/>), so a function's body can call one declared after it.</summary>
