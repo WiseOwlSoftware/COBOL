@@ -30,7 +30,6 @@ internal static class SeedNodes
     private static readonly MethodRef Int128FromInt = Operator(Int128Type, "op_Implicit", new PrimitiveType(Primitive.Int32));
     private static readonly MethodRef UInt128FromInt = Operator(UInt128Type, "op_Explicit", new PrimitiveType(Primitive.Int32));
     private static readonly MethodRef UInt128FromLong = Operator(UInt128Type, "op_Explicit", LongType);
-    private static readonly MethodRef UInt128FromInt128 = Operator(UInt128Type, "op_Explicit", Int128Type);
 
     private static MethodRef Operator(EmitType declaring, string name, EmitType parameter) =>
         new(declaring, name, [parameter], declaring, true, 0, MethodRole.Operator, [], false);
@@ -66,10 +65,11 @@ internal static class SeedNodes
         : pic.Digits > 18 ? ToInt128(b, literal)
         : literal;
 
-    /// <summary><c>(UInt128)(literal)</c>.</summary>
+    /// <summary><c>(UInt128)(literal)</c>: a <c>long</c> through <c>UInt128</c>'s explicit operator; an <c>Int128</c> through <c>Int128</c>'s (<see cref="FromInt128"/>), the type that
+    /// declares the conversion between the two (<c>UInt128</c> declares none from <c>Int128</c>).</summary>
     private static EmitExpr ToUInt128(EmitBuilder b, EmitExpr literal) =>
         EmitTypeText.Is(literal.Type, Primitive.UInt128) ? literal
-        : EmitTypeText.Is(literal.Type, Primitive.Int128) ? b.Convert(literal, UInt128Type, ConversionKind.UserDefined, false, UInt128FromInt128)
+        : EmitTypeText.Is(literal.Type, Primitive.Int128) ? FromInt128(b, literal, UInt128Type)
         : b.Convert(literal, UInt128Type, ConversionKind.UserDefined, false, UInt128FromLong);
 
     /// <summary><c>(T)value</c>: an <c>Int128</c> narrowed to the carrier <paramref name="to"/> through <c>Int128</c>'s explicit operator (the value of a parse is unscaled digits that fit the carrier).</summary>

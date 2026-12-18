@@ -952,16 +952,23 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     /// <summary>The arguments, positionally against the signature. A <c>params</c> argument given as its elements (<see cref="ArrayInit"/>) is the array; one of a
     /// <c>ReadOnlySpan&lt;T&gt;</c> parameter is converted to the span by its implicit operator (C# 13's params collections lower the same way when no inline array is used).</summary>
-    private void Arguments(MethodRef method, ImmutableArray<EmitExpr> args)
+    private void Arguments(MethodRef method, ImmutableArray<EmitExpr> args) => Arguments(method.Name, method.ParameterTypes, method.Defaults, method.IsParams, args);
+
+    /// <summary>The arguments of a construction by <paramref name="ctor"/> (<see cref="New"/>, an <see cref="ObjectInit"/>'s, a constructor's base call), by the one rule a method's
+    /// take: an argument left out (<see cref="OmittedArgument"/>) is its parameter's declared default (rule B20), wherever the construction stands.</summary>
+    private void ConstructorArguments(CtorRef ctor, ImmutableArray<EmitExpr> args) =>
+        Arguments("the constructor of " + EmitTypeText.Format(ctor.DeclaringType), ctor.ParameterTypes, ctor.Defaults, ctor.IsParams, args);
+
+    private void Arguments(string callee, ImmutableArray<EmitType> parameterTypes, ImmutableArray<ParameterDefault> defaults, bool isParams, ImmutableArray<EmitExpr> args)
     {
-        if (args.Length != method.ParameterTypes.Length)
-            throw new IlModelException($"{method.Name} takes {method.ParameterTypes.Length} argument(s) and the call passes {args.Length}");
+        if (args.Length != parameterTypes.Length)
+            throw new IlModelException($"{callee} takes {parameterTypes.Length} argument(s) and the call passes {args.Length}");
         for (int i = 0; i < args.Length; i++)
         {
-            if (args[i] is OmittedArgument omitted) { EmitDefault(omitted, method.Defaults, i, method.Name); continue; }
+            if (args[i] is OmittedArgument omitted) { EmitDefault(omitted, defaults, i, callee); continue; }
             Emit(args[i]);
-            if (method.IsParams && i == args.Length - 1 && args[i] is ArrayInit elements
-                && method.ParameterTypes[i] is GenericInstance { Definition: RuntimeType { Type.Name: "ReadOnlySpan`1" } span })
+            if (isParams && i == args.Length - 1 && args[i] is ArrayInit elements
+                && parameterTypes[i] is GenericInstance { Definition: RuntimeType { Type.Name: "ReadOnlySpan`1" } span })
                 _il.Emit(IlOp.Call, _refs.Method(new MethodRef(span, "op_Implicit", [new ArrayType(new GenericParameter(0, GenericOwner.Type))],
                     new GenericInstance(span, [new GenericParameter(0, GenericOwner.Type)]), true, 0).On(elements.Element)));
         }
@@ -984,7 +991,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     internal void BaseConstructor(BaseConstructorCall call)
     {
         _il.EmitArgument(IlOp.Ldarg, 0);
-        Arguments(new MethodRef(call.Ctor.DeclaringType, ConstructorDecl.MetadataName, call.Ctor.ParameterTypes, new PrimitiveType(Primitive.Void), false, 0), call.Args);
+        ConstructorArguments(call.Ctor, call.Args);
         _il.Emit(IlOp.Call, _refs.Constructor(call.Ctor));
     }
 
@@ -1001,11 +1008,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             _il.Emit(IlOp.Ldloc, temp);
             return default;
         }
-        for (int i = 0; i < n.Args.Length; i++)
-        {
-            if (n.Args[i] is OmittedArgument omitted) EmitDefault(omitted, n.Ctor.Defaults, i, "the constructor of " + n.Ctor.DeclaringType);
-            else Emit(n.Args[i]);
-        }
+        ConstructorArguments(n.Ctor, n.Args);
         _il.Emit(IlOp.Newobj, _refs.Constructor(n.Ctor));
         return default;
     }
@@ -1137,7 +1140,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         if (n.New.Args.IsEmpty && _refs.DeclarationOf(n.New.Ctor.DeclaringType) is not { Constructors.IsEmpty: false }) _il.Emit(IlOp.Initobj, type);
         else
         {
-            foreach (EmitExpr arg in n.New.Args) Emit(arg);
+            ConstructorArguments(n.New.Ctor, n.New.Args);
             _il.Emit(IlOp.Call, _refs.Constructor(n.New.Ctor));
         }
         foreach (MemberInit init in n.Inits)
@@ -1313,16 +1316,19 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     }
 
     /// <summary>The operator of <paramref name="n"/>, its two operands on the stack.</summary>
-    private void EmitBinaryOperator(Binary n)
+    private void EmitBinaryOperator(Binary n) => EmitBinaryOperator(n.Op, n.Left.Type, n.Checked);
+
+    /// <summary>The operator <paramref name="op"/> over two operands of <paramref name="operand"/>'s type, on the stack.</summary>
+    private void EmitBinaryOperator(BinaryOp op, EmitType operand, bool @checked)
     {
-        Primitive? kind = n.Left.Type is PrimitiveType p ? EmitOperators.Promoted(p.Kind) : null;
+        Primitive? kind = operand is PrimitiveType p ? EmitOperators.Promoted(p.Kind) : null;
         bool unsigned = kind is Primitive.UInt32 or Primitive.UInt64;
         bool floating = kind is Primitive.Single or Primitive.Double;
-        switch (n.Op)
+        switch (op)
         {
-            case BinaryOp.Add: _il.Emit(n.Checked && !floating ? (unsigned ? IlOp.Add_Ovf_Un : IlOp.Add_Ovf) : IlOp.Add); break;
-            case BinaryOp.Subtract: _il.Emit(n.Checked && !floating ? (unsigned ? IlOp.Sub_Ovf_Un : IlOp.Sub_Ovf) : IlOp.Sub); break;
-            case BinaryOp.Multiply: _il.Emit(n.Checked && !floating ? (unsigned ? IlOp.Mul_Ovf_Un : IlOp.Mul_Ovf) : IlOp.Mul); break;
+            case BinaryOp.Add: _il.Emit(@checked && !floating ? (unsigned ? IlOp.Add_Ovf_Un : IlOp.Add_Ovf) : IlOp.Add); break;
+            case BinaryOp.Subtract: _il.Emit(@checked && !floating ? (unsigned ? IlOp.Sub_Ovf_Un : IlOp.Sub_Ovf) : IlOp.Sub); break;
+            case BinaryOp.Multiply: _il.Emit(@checked && !floating ? (unsigned ? IlOp.Mul_Ovf_Un : IlOp.Mul_Ovf) : IlOp.Mul); break;
             case BinaryOp.Divide: _il.Emit(unsigned ? IlOp.Div_Un : IlOp.Div); break;
             case BinaryOp.Remainder: _il.Emit(unsigned ? IlOp.Rem_Un : IlOp.Rem); break;
             case BinaryOp.And: _il.Emit(IlOp.And); break;
@@ -1336,7 +1342,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             case BinaryOp.Greater: _il.Emit(unsigned ? IlOp.Cgt_Un : IlOp.Cgt); break;
             case BinaryOp.LessOrEqual: _il.Emit(unsigned || floating ? IlOp.Cgt_Un : IlOp.Cgt); Negate(); break;
             case BinaryOp.GreaterOrEqual: _il.Emit(unsigned || floating ? IlOp.Clt_Un : IlOp.Clt); Negate(); break;
-            default: throw new IlModelException($"the IL emitter emits no {n.Op}");
+            default: throw new IlModelException($"the IL emitter emits no {op}");
         }
         return;
 
@@ -1392,7 +1398,6 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return default;
     }
 
-    /// <summary><c>local++</c> as a value, as C# compiles it: the local, <c>dup</c> (the old value is the result), one added at the local's width, the sum stored back.</summary>
     /// <summary><c>receiver[index] op= value</c> as Roslyn writes it: the receiver and the index each held in a temporary, then the setter's call on them of the getter's
     /// call combined with the value.</summary>
     public Unit Visit(IndexerCompound n)
@@ -1421,21 +1426,54 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return default;
     }
 
-    /// <summary><c>local++</c>: the old value kept on the stack (<paramref name="keep"/>) or, as a statement, not loaded twice, as Roslyn writes a discarded increment.</summary>
+    /// <summary><c>variable++</c> (ECMA-334 12.8.16), its old value kept on the stack (<paramref name="keep"/>) or, as a statement, not kept, as Roslyn writes a discarded increment.
+    /// The variable is read once and written once: a local of this body by <c>ldloc</c> and <c>stloc</c>; a variable that is a field (a captured variable of a closure environment,
+    /// <see cref="CapturedPlace"/>, or a local a local function's frame holds) through its instance, pushed once and <c>dup</c>ed for the <c>ldfld</c> and the <c>stfld</c>. The
+    /// addition is unchecked, C#'s default context, which the C# back end compiles under.</summary>
     private void Increment(PostIncrement n, bool keep)
     {
-        if (n.Place is not LocalPlace place) throw Unprinted(n);
-        IlLocal local = LocalOf(place.Local);
-        _il.Emit(IlOp.Ldloc, local);
-        if (keep) _il.Emit(IlOp.Dup);
-        if (EmitTypeText.Is(n.Type, Primitive.Int64))
+        if (n.Place is LocalPlace place && Held(place.Local) is null)
+        {
+            IlLocal local = LocalOf(place.Local);
+            _il.Emit(IlOp.Ldloc, local);
+            if (keep) _il.Emit(IlOp.Dup);
+            AddOne();
+            _il.Emit(IlOp.Stloc, local);
+            return;
+        }
+        IlFieldDef field;
+        switch (n.Place)
+        {
+            case LocalPlace held:
+                FrameAddress();
+                field = Held(held.Local)!;
+                break;
+            case CapturedPlace captured:
+                PushEnvironment(captured.EnvironmentId);
+                field = CapturedField(captured);
+                break;
+            default:
+                throw new IlModelException($"an increment of a {n.Place.GetType().Name}, which is no local or captured variable");
+        }
+        _il.Emit(IlOp.Dup);
+        _il.Emit(IlOp.Ldfld, field);
+        IlLocal? old = null;
+        if (keep)
+        {
+            old = _il.DeclareLocal(_refs.Type(n.Type));
+            _il.Emit(IlOp.Dup);
+            _il.Emit(IlOp.Stloc, old);
+        }
+        AddOne();
+        _il.Emit(IlOp.Stfld, field);
+        if (old is not null) _il.Emit(IlOp.Ldloc, old);
+
+        void AddOne()
         {
             _il.Emit(IlOp.Ldc_I4, 1);
-            _il.Emit(IlOp.Conv_I8);
+            if (EmitTypeText.Is(n.Type, Primitive.Int64)) _il.Emit(IlOp.Conv_I8);
+            _il.Emit(IlOp.Add);
         }
-        else _il.Emit(IlOp.Ldc_I4, 1);
-        _il.Emit(IlOp.Add);
-        _il.Emit(IlOp.Stloc, local);
     }
 
     public Unit Visit(Coalesce n)
@@ -1506,38 +1544,212 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return default;
     }
 
-    /// <summary>A var pattern's test (B16): the subject stored into its designation, then <c>true</c>. Every other pattern test is printed by the family package that first
-    /// admits one to an IL writer.</summary>
+    /// <summary>⛔ A PATTERN TEST, <c>x is pattern d</c>, as C# compiles it (ECMA-334 12.12.12, 11): the subject is evaluated once, into a temporary, and tested by
+    /// <see cref="Test"/>; on a match the designation receives it (a <c>Nullable&lt;T&gt;</c>'s, tested by <c>{ }</c>, receives the <c>T</c> it holds, through
+    /// <c>GetValueOrDefault</c>) and the test is <c>true</c>, else <c>false</c>. A designation is definitely assigned only where the test is true (CS0165), so assigning it only
+    /// on the match is the same program as Roslyn's assigning it before the test. A var pattern matches always: the subject is stored into its designation (rule B16).</summary>
     public Unit Visit(IsPattern n)
     {
-        if (n.Pattern is PropertyPattern { Subpatterns.IsEmpty: true } && EmitBodyChecker.NullableValue(n.Operand.Type) is { } held)
+        if (n.Pattern is VarPattern)
         {
-            // `x is { } v` of a Nullable<T>: the value is copied to a temporary, tested by HasValue, and on success its T is stored into the designation
-            var nullable = n.Operand.Type;
-            IlLabel absent = _il.DefineLabel(), end = _il.DefineLabel();
-            IlLocal temp = _il.DeclareLocal(_refs.Type(nullable));
-            Emit(n.Operand);
-            _il.Emit(IlOp.Stloc, temp);
-            _il.Emit(IlOp.Ldloca, temp);
-            _il.Emit(IlOp.Call, _refs.Method(RuntimeRefs.Nullable_1.get_HasValue.On(held)));
-            _il.Branch(IlOp.Brfalse, absent);
-            if (n.Designation is { } designation)
-            {
-                _il.Emit(IlOp.Ldloca, temp);
-                _il.Emit(IlOp.Call, _refs.Method(RuntimeRefs.Nullable_1.GetValueOrDefault.On(held)));
-                StoreTop(designation);
-            }
+            Capture(n);
             _il.Emit(IlOp.Ldc_I4, 1);
-            _il.Branch(IlOp.Br, end);
-            _il.MarkLabel(absent);
-            _il.Emit(IlOp.Ldc_I4, 0);
-            _il.MarkLabel(end);
             return default;
         }
-        if (n.Pattern is not VarPattern) throw Unprinted(n);
-        Capture(n);
+        EmitType type = n.Operand.Type;
+        IlLocal subject = Hold(n.Operand);
+        IlLabel fail = _il.DefineLabel(), end = _il.DefineLabel();
+        Test(n.Pattern, subject, type, fail);
+        if (n.Designation is { } designation)
+        {
+            if (EmitBodyChecker.NullableValue(type) is { } held)
+            {
+                _il.Emit(IlOp.Ldloca, subject);
+                _il.Emit(IlOp.Call, _refs.Method(RuntimeRefs.Nullable_1.GetValueOrDefault.On(held)));
+            }
+            else _il.Emit(IlOp.Ldloc, subject);
+            StoreTop(designation);
+        }
         _il.Emit(IlOp.Ldc_I4, 1);
+        _il.Branch(IlOp.Br, end);
+        _il.MarkLabel(fail);
+        _il.Emit(IlOp.Ldc_I4, 0);
+        _il.MarkLabel(end);
         return default;
+    }
+
+    /// <summary>⛔ A SWITCH EXPRESSION as C# compiles it (ECMA-334 12.11): the subject is evaluated once, into a temporary; each arm's pattern is tested in the order written
+    /// (<see cref="Test"/>), and the first that matches gives the value; when none does, the discard arm's <see cref="SwitchExpr.Default"/> does. The node's discard arm makes the
+    /// switch total, so no subject reaches the <c>SwitchExpressionException</c> Roslyn throws from a switch that is not exhaustive. Roslyn may test the arms' constants in
+    /// another order (its decision DAG), which no program observes: a pattern over an integer subject (the checker's rule for the node) reads only the subject.</summary>
+    public Unit Visit(SwitchExpr n)
+    {
+        EmitType type = n.Subject.Type;
+        IlLocal subject = Hold(n.Subject);
+        IlLabel end = _il.DefineLabel();
+        foreach (SwitchArm arm in n.Arms)
+        {
+            IlLabel next = _il.DefineLabel();
+            Test(arm.Pattern, subject, type, next);
+            Emit(arm.Value);
+            if (arm.Value is not ThrowExpr) _il.Branch(IlOp.Br, end);
+            _il.MarkLabel(next);
+        }
+        Emit(n.Default);
+        _il.MarkLabel(end);
+        return default;
+    }
+
+    /// <summary>The value of <paramref name="value"/>, evaluated once into a temporary of its type, which a pattern test reads.</summary>
+    private IlLocal Hold(EmitExpr value)
+    {
+        IlLocal temporary = _il.DeclareLocal(_refs.Type(value.Type));
+        Emit(value);
+        _il.Emit(IlOp.Stloc, temporary);
+        return temporary;
+    }
+
+    /// <summary>⛔ THE ONE PATTERN TEST (ECMA-334 11, the C# 9 patterns the tree holds, <see cref="EmitPattern"/>): falls through when the value <paramref name="subject"/> holds, of
+    /// <paramref name="type"/>, matches <paramref name="pattern"/>, and jumps to <paramref name="fail"/> when it does not. Nothing it tests has an effect but a property pattern's
+    /// getter, called once per subpattern in the order written, after the subject's null test, as C# calls it.</summary>
+    private void Test(EmitPattern pattern, IlLocal subject, EmitType type, IlLabel fail) => pattern.Accept(new PatternTest(this, subject, type, fail));
+
+    /// <summary>The arms of <see cref="Test"/>, one per pattern kind.</summary>
+    private sealed class PatternTest(IlBodyEmitter e, IlLocal subject, EmitType type, IlLabel fail) : IEmitPatternVisitor<Unit>
+    {
+        private IlBodyBuilder Il => e._il;
+
+        /// <summary>A constant: <c>null</c> of a reference is the null test, of a <c>Nullable&lt;T&gt;</c> its <c>HasValue</c>; a string is equal by <c>string.op_Equality</c>, as C#
+        /// compares one; a primitive by <c>ceq</c>, except a float NaN, which C# tests as the value unequal to itself (a constant pattern of NaN matches NaN, ECMA-334 11).</summary>
+        public Unit Visit(ConstantPattern n)
+        {
+            object? value = n.Value.Value;
+            if (value is null)
+            {
+                if (EmitBodyChecker.NullableValue(type) is { } held) HasValue(held, IlOp.Brtrue);
+                else if (!e.IsValueType(type))
+                {
+                    Il.Emit(IlOp.Ldloc, subject);
+                    Il.Branch(IlOp.Brtrue, fail);
+                }
+                else throw new IlModelException($"a null constant pattern over the value type {EmitTypeText.Format(type)}");
+                return default;
+            }
+            if (value is double.NaN or float.NaN)
+            {
+                Il.Emit(IlOp.Ldloc, subject);
+                Il.Emit(IlOp.Ldloc, subject);
+                Il.Emit(IlOp.Ceq);
+                Il.Branch(IlOp.Brtrue, fail);
+                return default;
+            }
+            if (EmitTypeText.Is(type, Primitive.String))
+            {
+                Il.Emit(IlOp.Ldloc, subject);
+                e.Emit(n.Value);
+                Il.Emit(IlOp.Call, e._refs.Method(new MethodRef(new PrimitiveType(Primitive.String), "op_Equality",
+                    [new PrimitiveType(Primitive.String), new PrimitiveType(Primitive.String)], new PrimitiveType(Primitive.Boolean), true, 0)));
+                Il.Branch(IlOp.Brfalse, fail);
+                return default;
+            }
+            Compare(BinaryOp.Equal, n.Value, "a constant pattern");
+            return default;
+        }
+
+        /// <summary>A relational bound: the primitive comparison <c>subject op bound</c>, false when either is NaN (ECMA-335 III.1.5's table, as <see cref="Binary"/> compares).</summary>
+        public Unit Visit(RelationalPattern n)
+        {
+            Compare(n.Op, n.Bound, "a relational pattern");
+            return default;
+        }
+
+        /// <summary>The subject compared with <paramref name="operand"/> by <paramref name="op"/>; a mismatch jumps to the failure.</summary>
+        private void Compare(BinaryOp op, Constant operand, string what)
+        {
+            if (type is not PrimitiveType { Kind: var kind } || (EmitOperators.Promoted(kind) is null && kind != Primitive.Boolean))
+                throw new IlModelException($"{what} over a subject of type {EmitTypeText.Format(type)}, which no CLI comparison instruction compares");
+            Il.Emit(IlOp.Ldloc, subject);
+            e.Emit(operand);
+            e.EmitBinaryOperator(op, type, @checked: false);
+            Il.Branch(IlOp.Brfalse, fail);
+        }
+
+        /// <summary>Both: the left, then the right, each failing to the same place.</summary>
+        public Unit Visit(AndPattern n)
+        {
+            n.Left.Accept(this);
+            n.Right.Accept(this);
+            return default;
+        }
+
+        /// <summary>Either, tried left to right: the left's failure tries the right; the left's match skips it.</summary>
+        public Unit Visit(OrPattern n)
+        {
+            IlLabel matched = Il.DefineLabel(), right = Il.DefineLabel();
+            n.Left.Accept(new PatternTest(e, subject, type, right));
+            Il.Branch(IlOp.Br, matched);
+            Il.MarkLabel(right);
+            n.Right.Accept(this);
+            Il.MarkLabel(matched);
+            return default;
+        }
+
+        /// <summary>A type: <c>isinst</c>, null (no match) for a null subject or one of another type (rule B13).</summary>
+        public Unit Visit(TypePattern n)
+        {
+            Il.Emit(IlOp.Ldloc, subject);
+            Il.Emit(IlOp.Isinst, e._refs.Type(n.Tested));
+            Il.Branch(IlOp.Brfalse, fail);
+            return default;
+        }
+
+        /// <summary><c>{ P: pattern, … }</c>: the subject is not null (a reference by its value, a <c>Nullable&lt;T&gt;</c> by <c>HasValue</c>; any other value is never null),
+        /// then each property, read through its getter once, matches its pattern. An array's <c>Length</c> is <c>ldlen</c>, as C# reads it.</summary>
+        public Unit Visit(PropertyPattern n)
+        {
+            if (EmitBodyChecker.NullableValue(type) is { } held)
+            {
+                if (!n.Subpatterns.IsEmpty) throw new IlModelException($"a property pattern with subpatterns over the Nullable {EmitTypeText.Format(type)}");
+                HasValue(held, IlOp.Brfalse);
+                return default;
+            }
+            bool value = e.IsValueType(type);
+            if (!value)
+            {
+                Il.Emit(IlOp.Ldloc, subject);
+                Il.Branch(IlOp.Brfalse, fail);
+            }
+            foreach (PropertySubpattern sub in n.Subpatterns)
+            {
+                MethodRef getter = sub.Property.Getter ?? throw new IlModelException($"the property {sub.Property.Name} of a property pattern has no getter");
+                if (type is ArrayType && sub.Property.Name == "Length")
+                {
+                    Il.Emit(IlOp.Ldloc, subject);
+                    Il.Emit(IlOp.Ldlen);
+                    Il.Emit(IlOp.Conv_I4);
+                }
+                else
+                {
+                    Il.Emit(value ? IlOp.Ldloca : IlOp.Ldloc, subject);
+                    Il.Emit(value ? IlOp.Call : IlOp.Callvirt, e._refs.Method(getter));
+                }
+                IlLocal property = Il.DeclareLocal(e._refs.Type(sub.Property.Type));
+                Il.Emit(IlOp.Stloc, property);
+                sub.Pattern.Accept(new PatternTest(e, property, sub.Property.Type, fail));
+            }
+            return default;
+        }
+
+        /// <summary>A var pattern stands only as the whole pattern of a designated test (rule B16), which <see cref="Visit(IsPattern)"/> stores.</summary>
+        public Unit Visit(VarPattern n) => throw new IlModelException("a var pattern stands other than as the whole pattern of a designated pattern test (rule B16)");
+
+        /// <summary>The <c>Nullable&lt;T&gt;</c> subject's <c>HasValue</c>, by its address, then <paramref name="jump"/> to the failure.</summary>
+        private void HasValue(EmitType held, IlOp jump)
+        {
+            Il.Emit(IlOp.Ldloca, subject);
+            Il.Emit(IlOp.Call, e._refs.Method(RuntimeRefs.Nullable_1.get_HasValue.On(held)));
+            Il.Branch(jump, fail);
+        }
     }
 
     /// <summary>The store of a var pattern's subject into its designation.</summary>
@@ -1548,8 +1760,6 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     }
 
     public Unit Visit(NullConditionalGet n) => throw Unprinted(n);
-
-    public Unit Visit(SwitchExpr n) => throw Unprinted(n);
 
     /// <summary>A lambda: a method the printer adds to the type that holds the body (<see cref="IlLambdaHost"/>), made a delegate by <c>ldftn</c> and the delegate's constructor
     /// (ECMA-335 II.14.6). A static lambda's delegate is made once and cached in a static field, as C# caches it.</summary>
