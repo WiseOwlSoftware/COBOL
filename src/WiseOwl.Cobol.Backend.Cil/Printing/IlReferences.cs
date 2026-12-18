@@ -91,25 +91,31 @@ internal sealed partial class IlReferences
         _ => throw new IlModelException($"the IL printer names no {type.GetType().Name}"),
     };
 
-    private IlType PrimitiveOf(Primitive kind) => kind switch
-    {
-        Primitive.Void => IlPrimitiveType.Of(IlPrimitive.Void),
-        Primitive.Boolean => IlPrimitiveType.Of(IlPrimitive.Boolean),
-        Primitive.Char => IlPrimitiveType.Of(IlPrimitive.Char),
-        Primitive.SByte => IlPrimitiveType.Of(IlPrimitive.SByte),
-        Primitive.Byte => IlPrimitiveType.Of(IlPrimitive.Byte),
-        Primitive.Int16 => IlPrimitiveType.Of(IlPrimitive.Int16),
-        Primitive.UInt16 => IlPrimitiveType.Of(IlPrimitive.UInt16),
-        Primitive.Int32 => IlPrimitiveType.Of(IlPrimitive.Int32),
-        Primitive.UInt32 => IlPrimitiveType.Of(IlPrimitive.UInt32),
-        Primitive.Int64 => IlPrimitiveType.Of(IlPrimitive.Int64),
-        Primitive.UInt64 => IlPrimitiveType.Of(IlPrimitive.UInt64),
-        Primitive.Single => IlPrimitiveType.Of(IlPrimitive.Single),
-        Primitive.Double => IlPrimitiveType.Of(IlPrimitive.Double),
-        Primitive.String => IlPrimitiveType.Of(IlPrimitive.String),
-        Primitive.Object => IlPrimitiveType.Of(IlPrimitive.Object),
+    private IlType PrimitiveOf(Primitive kind) => CliPrimitiveOf(kind) is { } cli ? IlPrimitiveType.Of(cli)
         // Int128, UInt128 and decimal are value types of the core library, no CLI built-in (ECMA-335 II.23.1.16).
-        _ => Runtime(new TypeRef("System.Runtime", "System", kind.ToString(), 0)),
+        : Runtime(new TypeRef("System.Runtime", "System", kind.ToString(), 0));
+
+    /// <summary>⛔ THE CLI BUILT-IN TYPE OF A TREE PRIMITIVE (ECMA-335 II.23.1.16): one map for every reference to the type and every attribute value of it; null for
+    /// <c>Int128</c>, <c>UInt128</c> and <c>decimal</c>, which are value types of the core library.</summary>
+    public static IlPrimitive? CliPrimitiveOf(Primitive kind) => kind switch
+    {
+        Primitive.Void => IlPrimitive.Void,
+        Primitive.Boolean => IlPrimitive.Boolean,
+        Primitive.Char => IlPrimitive.Char,
+        Primitive.SByte => IlPrimitive.SByte,
+        Primitive.Byte => IlPrimitive.Byte,
+        Primitive.Int16 => IlPrimitive.Int16,
+        Primitive.UInt16 => IlPrimitive.UInt16,
+        Primitive.Int32 => IlPrimitive.Int32,
+        Primitive.UInt32 => IlPrimitive.UInt32,
+        Primitive.Int64 => IlPrimitive.Int64,
+        Primitive.UInt64 => IlPrimitive.UInt64,
+        Primitive.Single => IlPrimitive.Single,
+        Primitive.Double => IlPrimitive.Double,
+        Primitive.String => IlPrimitive.String,
+        Primitive.Object => IlPrimitive.Object,
+        Primitive.Int128 or Primitive.UInt128 or Primitive.Decimal => null,
+        _ => throw new IlModelException($"the IL printer names no primitive {kind}"),
     };
 
     private IlType Runtime(TypeRef type)
