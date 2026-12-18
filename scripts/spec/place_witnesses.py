@@ -234,13 +234,14 @@ def draft_key(draft: dict[str, Any]) -> str:
     return json.dumps(draft, sort_keys=True, ensure_ascii=False)
 
 
-def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None, also: list[dict[str, Any]] = ()) -> str:
+def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None, also: list[dict[str, Any]] = (),
+           tid: str | None = None) -> str:
     """The test's text: its metadata block (README, "A test"), the comment naming the rule (and each further rule `also`
     the same draft witnesses) and why each leg can fail, then the draft's program."""
     accepted = w.draft["expected"]["outcome"] == "output"
     files = sorted(w.draft.get("files", {}))
     rules = ", ".join([w.rule_id, *(r["rule-id"] for r in also)])
-    header = [f"id: {test_id(w.rule_id)}", f"rules: [{rules}]", *([f"accept: [{spelling}]"] if accepted else []),
+    header = [f"id: {tid or test_id(w.rule_id)}", f"rules: [{rules}]", *([f"accept: [{spelling}]"] if accepted else []),
               *([f"files: [{', '.join(files)}]"] if files else []), "source-format: fixed", "portable: unverified"]
     if accepted:
         why = (f"An output test: the program must translate and run at {spelling} and DISPLAY exactly the lines its .out "
@@ -409,7 +410,7 @@ def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict
             if verdict != run_drafts.MATCH:
                 out.failing.update(dict.fromkeys(members, verdict))
             where = suite / folder
-            case = {where / f"{tid}.cob": render(w, row, ed.spelling, code, [rows[x.rule_id] for x in also])}
+            case = {where / f"{tid}.cob": render(w, row, ed.spelling, code, [rows[x.rule_id] for x in also], tid)}
             if refused:
                 case[suite / "wiseowl" / "diagnostics" / f"{tid}.json"] = json.dumps(
                     {"refuse-at": [ed.spelling], "expect": code}) + "\n"
@@ -774,6 +775,7 @@ def self_test() -> int:
            and (diagnostics / f"{test_id(changed)}.json").is_file()
            and not list(folder.glob(f"{test_id(changed)}.*out"))
            and (folder / f"{test_id(kept)}{LEGAL}.out").read_text(encoding="utf-8") == "K\n"
+           and f"id: {test_id(kept)}{LEGAL}\n" in (folder / f"{test_id(kept)}{LEGAL}.cob").read_text(encoding="utf-8")
            and (diagnostics / f"{test_id(kept)}.json").is_file(),
            "--replace writes the new case and removes every file of the old shape (the .out files); the legal form of a "
            "rule whose refusal is placed lands beside the refusal, which stays")
