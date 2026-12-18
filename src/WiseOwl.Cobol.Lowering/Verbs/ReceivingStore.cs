@@ -327,68 +327,37 @@ internal static class ReceivingStore
         _ => image,
     };
 
-    /// <summary><see cref="CharacterPositions(Place)"/> as nodes, an <c>int</c>: a reference-modified receiver's slice, the length of its read, a group's character
-    /// positions, a dynamic-length item's maximum, an ANY LENGTH item's carrier length and an elementary item's text positions. Null for an occurs-depending group whose data-name-1
-    /// lies outside it (its current extent, <c>PlaceRenderer.CurrentPositionsExpr</c>), which has no tree yet; throws <see cref="PlaceTree.UnbuiltPlaceException"/> for a place without one.</summary>
-    internal static EmitExpr? CharacterPositions(EmitBuilder b, PlaceTree places, Place target) => target switch
+    /// <summary>⛔ THE SIZE OF A RECEIVING OPERAND IN CHARACTER POSITIONS AT EXECUTION, an <c>int</c>: the one answer to "how big is the receiver" for every statement whose rules are
+    /// written over the receiver's size rather than over a MOVE, ACCEPT format 1 (§2023:14.9.1.4 GR3, GR4: "the same size as the receiving data item") and UNSTRING's examined size
+    /// (<see cref="ExaminationSize"/>). It is a value at execution, because an ANY LENGTH receiver's size is its carrier's (§2023:13.18.2.4 GR1b), never the one symbol its PICTURE
+    /// spells (§2023:13.18.2.3 SR1).
+    /// <list type="bullet">
+    /// <item>a reference-modified receiver: §2023:8.4.3.3.4 GR6's unique data item, the length of the evaluated slice;</item>
+    /// <item>an occurs-depending group whose data-name-1 lies outside it: its CURRENT extent in the positions of its own channel (character, national or bit positions,
+    ///   §2023:13.18.38.4 GR8a; <see cref="PlaceTree.CurrentPositions"/>); data-name-1 inside takes the maximum (GR8b), the next arm;</item>
+    /// <item>any other group: its character positions (a bit or national group's as-if positions);</item>
+    /// <item>a dynamic-length item: <see cref="DynamicReceivingSize"/> (DETERMINATION D-DL2);</item>
+    /// <item>an ANY LENGTH item: the length of its carrier (<see cref="AnyLengthWidth(EmitBuilder, PlaceTree, Place)"/>);</item>
+    /// <item>otherwise the elementary item's text positions, <see cref="DataItem.DisplayTextWidthOf"/> (a numeric item's digits plus a SEPARATE sign's position).</item>
+    /// </list></summary>
+    internal static EmitExpr CharacterPositions(EmitBuilder b, PlaceTree places, Place target) => target switch
     {
         RefModPlace => b.Call(RuntimeRefs.String.get_Length, places.Read(target)),
-        OdoGroupPlace odo when PlaceFacts.UsesCurrentExtent(odo, AccessDir.Receiving) => null,
+        OdoGroupPlace odo when PlaceFacts.UsesCurrentExtent(odo, AccessDir.Receiving) => places.CurrentPositions(odo),
         _ when target.Item.IsGroup => b.Constant(NodeInt, target.Item.AsIfPic?.Length ?? target.Item.ImageWidth),
         _ when target.Item.IsDynamicLength => b.Constant(NodeInt, DynamicReceivingSize(target.Item)),
         _ when target.Item.IsAnyLength => AnyLengthWidth(b, places, target),
         _ => b.Constant(NodeInt, target.Item.Pic is { } pic ? DataItem.DisplayTextWidthOf(pic) : 0),
     };
 
-    /// <summary>The SIZE of a receiving operand in CHARACTER POSITIONS at execution — a C# int expression, because an
-    /// ANY LENGTH receiver's size is its carrier's (ISO §2023:13.18.2.4 GR1b), "n is the length of the corresponding
-    /// argument or returning item of the activating runtime element") and so is not known to the binder. It is the
-    /// ONE answer to "how big is the receiver" for every statement whose rules are written over the receiver's size
-    /// rather than over a MOVE — ACCEPT format 1 (§2023:14.9.1.4 GR3/GR4: "the same size as the receiving data item"),
-    /// and UNSTRING's examined size (<see cref="ExaminationSize"/>, which is this less a separate sign's position).
-    /// ⛔ ACCEPT sizes its device window from the size at execution, never the DECLARED width, so an ANY LENGTH receiver — whose PICTURE
-    /// is one symbol (§2023:13.18.2.3 SR1) — does not take just ONE character of the record whatever argument it is bound to.
-    /// UNSTRING's examined size is sized the same way.
-    /// <list type="bullet">
-    /// <item>a reference-modified receiver — §2023:8.4.3.3.4 GR6's unique data item, the evaluated slice's length;</item>
-    /// <item>an occurs-depending group whose data-name-1 lies outside it — its CURRENT extent in characters
-    ///   (<see cref="PlaceRenderer.CurrentPositionsExpr"/>: characters, national or bit positions by channel,
-    ///   §2023:13.18.38.4 GR8a);</item>
-    /// <item>any other group — its character positions (a bit / national group's as-if positions, D20);</item>
-    /// <item>a dynamic-length item — <see cref="DynamicReceivingSize"/> (DETERMINATION D-DL2);</item>
-    /// <item>an ANY LENGTH item — <see cref="AnyLengthWidth"/>;</item>
-    /// <item>otherwise the elementary item's text positions, <see cref="DataItem.DisplayTextWidthOf"/> (a numeric
-    ///   item's digits plus a SEPARATE sign's position).</item>
-    /// </list></summary>
-    public static string CharacterPositions(Place target) => target switch
+    /// <summary>§2023:14.9.48.4 GR11b, UNSTRING without a governing delimiter: "the number of characters examined is equal to the size of the current receiving area. However, if the
+    /// sign of the receiving item is defined as occupying a separate character position, the number of characters examined is one less than the size of the current receiving area."
+    /// An <c>int</c> at execution: a numeric item (never reference-modified, dynamic-length or ANY LENGTH here, §2023:13.18.2.3 SR1 and §2023:8.5.1.10.1 admit neither for a numeric
+    /// item) examines its DIGIT positions, a SEPARATE sign being GR11 b)'s "one less" and an over-punched one occupying no position; every other receiver its
+    /// <see cref="CharacterPositions(EmitBuilder, PlaceTree, Place)"/>.</summary>
+    internal static EmitExpr ExaminationSize(EmitBuilder b, PlaceTree places, Place target) => target switch
     {
-        RefModPlace => $"{PlaceRenderer.Read(target)}.Length",
-        // §2023:13.18.38.4 GR8a (§1985:VI.5.8.4 GR3a): an occurs-depending group whose data-name-1 lies OUTSIDE it is used only
-        // to its CURRENT extent, so "the size of the current receiving area" (UNSTRING GR11b) is that extent, the one
-        // PlaceRenderer.CurrentPositionsExpr measures, in the positions of the group's own channel (character, national
-        // or bit, as the store is read and written); data-name-1 inside takes the maximum (GR8b).
-        OdoGroupPlace odo when PlaceFacts.UsesCurrentExtent(odo, AccessDir.Receiving) => PlaceRenderer.CurrentPositionsExpr(odo),
-        _ when target.Item.IsGroup => $"{target.Item.AsIfPic?.Length ?? target.Item.ImageWidth}",
-        _ when target.Item.IsDynamicLength => $"{DynamicReceivingSize(target.Item)}",
-        _ when target.Item.IsAnyLength => AnyLengthWidth(target),
-        _ => $"{(target.Item.Pic is { } pic ? DataItem.DisplayTextWidthOf(pic) : 0)}",
-    };
-
-    /// <summary>ISO §2023:14.9.48.4 GR11b — UNSTRING without a governing delimiter: "the number of characters examined
-    /// is equal to the size of the current receiving area. However, if the sign of the receiving item is defined
-    /// as occupying a separate character position, the number of characters examined is one less than the size of
-    /// the current receiving area. Size is defined as number of character positions." A C# int expression, because
-    /// the size is the receiver's AT EXECUTION (not a binder integer, which would be one character for an ANY
-    /// LENGTH receiver and could not follow a reference-modified one):
-    /// <list type="bullet">
-    /// <item>a numeric item (never reference-modified, dynamic-length or ANY LENGTH here — §2023:13.18.2.3 SR1 and
-    ///   §2023:8.5.1.10.1 admit neither for a numeric item) — its DIGIT positions: a SEPARATE sign is GR11 b)'s "one
-    ///   less", an over-punched one occupies no position (SR4 bars the symbol P);</item>
-    /// <item>otherwise the receiver's <see cref="CharacterPositions"/> — the ONE size reader.</item>
-    /// </list></summary>
-    public static string ExaminationSize(Place target) => target switch
-    {
-        not RefModPlace when target.Item is { IsGroup: false, Pic: { Category: PicCategory.Numeric } pic } => $"{pic.Digits}",
-        _ => CharacterPositions(target),
+        not RefModPlace when target.Item is { IsGroup: false, Pic: { Category: PicCategory.Numeric } pic } => b.Constant(NodeInt, pic.Digits),
+        _ => CharacterPositions(b, places, target),
     };
 }
