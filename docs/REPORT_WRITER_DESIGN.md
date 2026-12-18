@@ -87,7 +87,7 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   `MoveClassifier.IsGroupSender` and takes `ElementaryMoveConverter.GroupSenderImage`, the sending image fitted to the printable
   item's area, so group `4X7` over `PIC 999` prints `4X7`, not `047`. A **VALUE** operand is an INITIALIZATION and renders
   through the ONE §2023:13.18.63 VALUE recipe the working-storage lane uses
-  (`ValueInitializer.InitializerFrom`, reached via `DataEmitter.ValueImageOf`), because §2023:13.18.63.4 GR21
+  (`ValueInitializer.InitializerFrom`, reached via `DataEmitter.ValueOf`), because §2023:13.18.63.4 GR21
   imports GR7 — "aligned … except that initialization is not affected by a JUSTIFIED clause and no editing
   takes place" — and GR8 (BLANK WHEN ZERO has no effect for an alphanumeric or national literal), and
   §2023:13.18.63.3 SR34 imports SR11 ("Editing characters in a picture character-string for an alphanumeric-edited

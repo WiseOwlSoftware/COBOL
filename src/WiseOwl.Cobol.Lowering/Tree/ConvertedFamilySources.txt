@@ -194,6 +194,7 @@ src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitRelativeKeyStore
 src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.OdoRecordExceedsMaximum
 src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/FileOperands.cs
 src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs
 src/WiseOwl.Cobol.Lowering/Verbs/RecordAreaStore.cs
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.OpenClose
@@ -214,13 +215,10 @@ src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.Fore
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.EmitUncoveredFatalTermination
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.EmitNotPhrase
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.InvalidPhrase
-src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.RuntimeSharing
-src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.RenderRetry
-src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.RetryTimes
-src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.RetrySeconds
-src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.RuntimeRecordLock
+src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.Retry
+src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.NoRetryAmount
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.VaryingDepending
-src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.VaryingLengthArg
+src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.VaryingLength
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.FloorLength
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.EmitRecordAreaStore
 src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.AreaCharacterViewFor
@@ -235,6 +233,7 @@ src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.EmitDeleteFile
 src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.EmitStart
 src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.StartLength
 src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.Rrn
+src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.LengthArg
 src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs

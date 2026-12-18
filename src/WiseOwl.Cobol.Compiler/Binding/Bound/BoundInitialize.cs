@@ -96,7 +96,7 @@ public sealed record InitializeStore(BoundMove Move) : InitializeAction
 /// national literal; §2023:13.18.63.3 SR11 for the editing characters of an alphanumeric-edited or national-edited
 /// item). Moving <c>"AB CD"</c> to <c>PIC XXBXX</c> edits it a second time to <c>AB  C</c>. For such a receiver
 /// the rule's result IS the initial value, so the store renders that value through the ONE §2023:13.18.63 VALUE recipe
-/// (<c>DataEmitter.ValueImageOf</c>) — the recipe the item's own declaration, a report field's format-4 VALUE and
+/// (<c>DataEmitter.ValueOf</c>) — the recipe the item's own declaration, a report field's format-4 VALUE and
 /// <c>SET condition-name TO TRUE</c> (§2023:14.9.39.4 GR6) already share — rather than through a MOVE that re-derives
 /// it and cannot always reach it (no literal moved to <c>PIC X/XX</c> yields <c>QQQQ</c>).
 /// <para><see cref="Raw"/> is the VALUE literal of the occurrence being initialized (<c>DataItem.ValueAt</c>).</para></summary>

@@ -123,7 +123,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         ("EC-OO-CONFORMANCE", "OoConformanceChecking"),         // §2023:8.4.3.5.4 GR2–GR6 — an object-view's run-time conformance check
         // ⛔ EC-PROGRAM-NOT-FOUND OF A program-address-identifier OPERAND: the raise site is
         // ProgramRegistry.EntryOfOperand, an unconditional fatal throw whose only switch is the carrying statement's
-        // compile-time TURN state (PtrEmitter.ProgramAddressText renders `checkNotFound: true` exactly when this name
+        // compile-time TURN state (PtrEmitter.ProgramAddress renders `checkNotFound: true` exactly when this name
         // is enabled at the statement), so there is no ambient flag — the row gives the statement its try/catch and
         // the condition its way to a declarative. SET … TO ENTRY and a CALL argument raise it through their own
         // shapes (EmitSetEntry's in-statement selection; CobolCallException), which this catch never sees.

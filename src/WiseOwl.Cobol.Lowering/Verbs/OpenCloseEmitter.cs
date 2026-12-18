@@ -50,16 +50,16 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
             var (assign, dynamic) = io.Registration.ExecutingAssignment(b, file);
             if (shared)
             {
-                var (_, retryAmount) = io.RenderRetry(retry);
+                var (retryKind, retryAmount) = io.Retry(b, retry);
                 // ⛔ THE TAPE PHRASE TRAVELS ON BOTH ARMS. SHARING/RETRY and the per-file-name tape phrase are
                 // independent phrases of one general format (§2023:14.9.27.2), so an OPEN may carry both; a phrase
                 // honoured on only the plain arm would report '07' for `OPEN INPUT F WITH NO REWIND` and '00'
                 // for the same statement once a SHARING phrase was added — the two-arm dispatch this whole
                 // item is an instance of, and the same hole swallowed REVERSED.
                 var open = RuntimeRefs.CobolFile.OpenShared;
-                w.Node(b.Do(b.Call(open, null, key, FileDoors.EnumArg(b, open, 1, RuntimeApi.OpenModeOf(mode)), b.Constant(Flag, sharing is not null),
-                    FileDoors.EnumArg(b, open, 3, sharing is { } sm ? FileDoors.SharingOf(sm) : FileSharing.AllOther), FileDoors.EnumArg(b, open, 4, FileDoors.RetryKindOf(retry)),
-                    FileDoors.Amount(b, retryAmount), FileDoors.EnumArg(b, open, 6, FileDoors.TapeOf(tape)), assign, b.Constant(Flag, dynamic),
+                w.Node(b.Do(b.Call(open, null, key, FileOperands.EnumArg(b, open, 1, FileOperands.OpenMode(mode)), b.Constant(Flag, sharing is not null),
+                    FileOperands.EnumArg(b, open, 3, sharing is { } sm ? FileOperands.Sharing(sm) : FileSharing.AllOther), FileOperands.EnumArg(b, open, 4, retryKind),
+                    retryAmount, FileOperands.EnumArg(b, open, 6, FileOperands.Tape(tape)), assign, b.Constant(Flag, dynamic),
                     io.Registration.LinageArg(b, file))));
             }
             else
@@ -68,7 +68,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
                 if (tape is not BoundOpenTapePhrase.None)
                 {
                     var open = RuntimeRefs.CobolFile.OpenTape;
-                    w.Node(b.Do(b.Call(open, null, key, FileDoors.EnumArg(b, open, 1, RuntimeApi.OpenModeOf(mode)), FileDoors.EnumArg(b, open, 2, FileDoors.TapeOf(tape)),
+                    w.Node(b.Do(b.Call(open, null, key, FileOperands.EnumArg(b, open, 1, FileOperands.OpenMode(mode)), FileOperands.EnumArg(b, open, 2, FileOperands.Tape(tape)),
                         assign, b.Constant(Flag, dynamic), page)));
                 }
                 else
@@ -100,7 +100,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         var (b, self) = Nodes();
         using var family = b.Family(EmitFamily.FileInputOutput);
         var begin = b.Call(RuntimeRefs.CobolFile.BeginOpen, null, UseTierEmitter.FileKey(b, file, self),
-            b.Constant(RuntimeRefs.Types.FileOpenMode, (int)RuntimeApi.OpenModeOf(mode)));
+            b.Constant(RuntimeRefs.Types.FileOpenMode, (int)FileOperands.OpenMode(mode)));
         return ModeScope(b, self, file, begin, [body]);
     }
 

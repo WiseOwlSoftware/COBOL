@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -81,9 +82,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         Local? useCompleted = null, bool successArm = false)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        var key = FileDoors.Key(ctx, b, file);
+        var key = FileOperands.Key(ctx, b, file);
         return Hook();
 
         // Item 8's question where no EC-I-O name is enabled for the file at this statement (checking not enabled), or
@@ -325,7 +326,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     public EmitExpr? EmitForeignFileIoCheck(EmitExpr key, FileModel? named = null)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (ec.IoMaskFor(named) is not (not 0 and var mask))
         {
@@ -359,9 +360,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// SORT/MERGE implicit transfers' disposition; <paramref name="verb"/> names the statement in the message.</summary>
     internal void EmitUncoveredFatalTermination(FileModel file, string verb, EmitExpr? noProcedure)
     {
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        var key = FileDoors.Key(ctx, b, file);
+        var key = FileOperands.Key(ctx, b, file);
         var fatal = IoStatusClass.Fatal(b, b.Call(RuntimeRefs.CobolFile.Status, null, key));
         var cond = noProcedure is null ? fatal : b.Logical(LogicalOp.AndAlso, fatal, noProcedure);
         ctx.Writer.Node(b.If(cond, b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.TerminateOnUncoveredFatalStatus, null, key, b.Constant(Str, verb))))));
@@ -374,9 +375,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     internal void EmitNotPhrase(UseHookResult hook, IReadOnlyList<BoundStatement> body)
     {
         var w = ctx.Writer;
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        foreach (var statement in ConditionalPhrase.Not(w, b, statements, body, new NotPhraseNodes(null, ComplementsPhrase: false, FileDoors.Gate(b, hook)))) w.Node(statement);
+        foreach (var statement in ConditionalPhrase.Not(w, b, statements, body, new NotPhraseNodes(null, ComplementsPhrase: false, hook.NotPhraseGate))) w.Node(statement);
     }
 
 
@@ -396,67 +397,35 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <see cref="EmitUncoveredFatalTermination"/> takes.</summary>
     internal readonly record struct UncoveredFatal(EmitExpr? NoProcedure);
 
-    /// <summary>⛔ THE ONE rendering of a bound SHARING mode as the runtime <c>FileSharing</c> enum member
-    /// (Phase 4d). <c>internal</c> rather than private because the SORT/MERGE implicit opens name a sharing mode
-    /// too — §2023:14.9.40.4 GR12a/GR15 a) and §2023:14.9.24.4 GR7a/GR12 a) render "as if an OPEN statement with the
-    /// … SHARING WITH READ ONLY / NO OTHER phrase" — and a second copy of this switch is a second place a new
-    /// <see cref="SharingMode"/> member could be forgotten. The file-control registration
-    /// (<see cref="EmitSharingRegistration"/>) calls it too, once it has rendered <see cref="SharingMode.None"/> itself
-    /// as the undetermined implementor default. <see cref="SharingMode.None"/> names no mode to open a file in, so it
-    /// reaches this switch only through a caller's bug, and that bug fails loudly here instead of opening the file
-    /// ALL OTHER.</summary>
-    internal static string RuntimeSharing(SharingMode m) => m switch
-    {
-        SharingMode.AllOther => $"{RuntimeApi.Access.FileSharingAllOther}",
-        SharingMode.NoOther => $"{RuntimeApi.Access.FileSharingNoOther}",
-        SharingMode.ReadOnly => $"{RuntimeApi.Access.FileSharingReadOnly}",
-        _ => throw new InvalidOperationException($"SharingMode.{m} names no sharing mode to open a file in (kb/Work PB6343)"),
-    };
-
-    /// <summary>Render a bound RETRY phrase (ISO §2023:14.7.9) to the runtime <c>(FileRetryKind, int amount)</c> pair.
-    /// FOREVER carries no expression. The two that do are governed by DIFFERENT rounding rules and must keep
-    /// separate renderings — this is one clause with two arms, not one helper serving both:
+    /// <summary>A bound RETRY phrase (ISO §2023:14.7.9) as the runtime's <c>(FileRetryKind, long amount)</c> pair; no phrase is <see cref="FileRetryKind.None"/>.
+    /// FOREVER carries no expression. The two that do are governed by DIFFERENT rounding rules and keep separate arms — this is one clause with two arms, not one helper
+    /// serving both:
     /// <list type="bullet">
     /// <item>TIMES — §2023:14.7.9.3 GR1: "if arithmetic-expression-1 does not evaluate to an integer, the value …
     /// is rounded up to the next whole number", so <c>RETRY 1.5 TIMES</c> is TWO re-attempts. That round-up is
-    /// the shared rule <see cref="NumericRenderer.AlignRoundedUp"/> owns (ALLOCATE §2023:14.9.3.4 GR1 is its only
+    /// the shared rule <see cref="NumericRenderer.AlignRoundedUpNode"/> owns (ALLOCATE §2023:14.9.3.4 GR1 is its only
     /// sibling).</item>
     /// <item>SECONDS — §2023:14.7.9.3 GR2 instead stores the timeout period through an implicit COMPUTE WITHOUT the
     /// ROUNDED phrase into a 9(n)V9(m) temporary, i.e. TRUNCATION at the implementor's m. WiseOwl COBOL's
     /// determination is n = 1, m = 0 with a maximum meaningful value of 0 (A.1 item 166, docs/CONFORMANCE.md
     /// §7), so the amount is clamped to a zero-length period at the runtime and is inert — but it is still
-    /// PASSED, because it is the GR4a screen input, and it is still rendered by the truncating
-    /// <see cref="NumericRenderer.Align"/>, because merging the two arms would re-merge the two rules.</item>
-    /// </list></summary>
-    public (string Kind, string Amount) RenderRetry(RetrySpec? retry) => retry switch
+    /// PASSED, because it is the GR4a screen input, and it is still landed by the truncating
+    /// <see cref="NumericRenderer.AlignNode"/>, because merging the two arms would re-merge the two rules.</item>
+    /// </list>
+    /// Both amounts narrow to the <c>long</c> through the saturating <c>CobolNum.Position</c> (<see cref="NumNodes.HostInt64"/>): an <c>(int)</c> cast would make 4294967297 ONE
+    /// re-attempt and turn [2^31, 2^32) negative, which GR4 a) then screened as "negative".</summary>
+    public (FileRetryKind Kind, EmitExpr Amount) Retry(EmitBuilder b, RetrySpec? retry) => retry switch
     {
-        null => ($"{RuntimeApi.Access.FileRetryKindNone}", "0"),
-        { Kind: RetryKind.Forever } => ($"{RuntimeApi.Access.FileRetryKindForever}", "0"),
-        { Kind: RetryKind.Seconds } => ($"{RuntimeApi.Access.FileRetryKindSeconds}", RetrySeconds(retry.Amount)),
-        _ => ($"{RuntimeApi.Access.FileRetryKindTimes}", RetryTimes(retry.Amount)),
+        null => (FileRetryKind.None, NoRetryAmount(b)),
+        { Kind: RetryKind.Forever } => (FileRetryKind.Forever, NoRetryAmount(b)),
+        { Kind: RetryKind.Seconds } => (FileRetryKind.Seconds, retry.Amount is { } seconds
+            ? NumericRenderer.HostInt64Node(num.Render(seconds, ReceiverContext.None)) : NoRetryAmount(b)),
+        _ => (FileRetryKind.Times, retry.Amount is { } times
+            ? new NumNodes(b).HostInt64(NumericRenderer.AlignRoundedUpNode(num.Render(times, ReceiverContext.None))) : NoRetryAmount(b)),
     };
 
-    /// <summary>§2023:14.7.9.3 GR1 — the n-TIMES count, ROUNDED UP to the next whole number, as a <c>long</c> through the
-    /// saturating <c>RuntimeApi.HostInt64</c> (an <c>(int)</c> cast would make 4294967297 ONE re-attempt, turn
-    /// [2^31, 2^32) negative — which GR4 a) then screened as "negative" — and be CS0221 on a literal).</summary>
-    private string RetryTimes(BoundExpr? amount) =>
-        amount is null ? "0"
-        : RuntimeApi.HostInt64(NumericRenderer.AlignRoundedUp(num.Render(amount, ReceiverContext.None)));
-
-    /// <summary>§2023:14.7.9.3 GR2 — the timeout period, truncated to the implementor's m (= 0).</summary>
-    private string RetrySeconds(BoundExpr? amount) =>
-        amount is null ? "0"
-        : RuntimeApi.HostInt64(NumericRenderer.Align(num.Render(amount, ReceiverContext.None), 0));
-
-    /// <summary>Map a bound lock-RETENTION phrase (§2023:14.9.30.2 bracket 2) to the runtime <c>FileRecordLock</c>
-    /// enum member (Phase 4d). IGNORING LOCK is NOT here — it is bracket 1 and travels as its own bool argument,
-    /// because §2023:5.2.6.1 lets a READ select from both brackets at once.</summary>
-    public static string RuntimeRecordLock(BoundRecordLock l) => l switch
-    {
-        BoundRecordLock.WithLock => $"{RuntimeApi.Access.FileRecordLockWithLock}",
-        BoundRecordLock.WithNoLock => $"{RuntimeApi.Access.FileRecordLockWithNoLock}",
-        _ => $"{RuntimeApi.Access.FileRecordLockNone}",
-    };
+    /// <summary>The amount of a RETRY phrase that states none (no phrase, FOREVER): zero.</summary>
+    private static EmitExpr NoRetryAmount(EmitBuilder b) => b.Constant(new PrimitiveType(Primitive.Int64), 0L);
 
     /// <summary><see cref="EmitInvalid"/> as nodes: the INVALID KEY / NOT INVALID KEY pair over the status local <paramref name="st"/> (§2023:9.1.14), through <see cref="ConditionalPhrase.Pair"/>.</summary>
     internal System.Collections.Immutable.ImmutableArray<EmitStmt> InvalidPhrase(EmitBuilder b, Local st, KeyedInvalidKey? ik, UseHookResult hook)
@@ -464,7 +433,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         if (ik is null) return [];
         EmitExpr Status() => b.Load(b.LocalAt(st));
         return ConditionalPhrase.Pair(ctx.Writer, b, statements, IoStatusClass.InvalidKey(b, Status()), ik.Invalid, ik.NotInvalid,
-            new NotPhraseNodes(IoStatusClass.Successful(b, Status()), ComplementsPhrase: false, FileDoors.Gate(b, hook)));
+            new NotPhraseNodes(IoStatusClass.Successful(b, Status()), ComplementsPhrase: false, hook.NotPhraseGate));
     }
 
     /// <summary>The resolved <c>RECORD VARYING … DEPENDING ON</c> item of <paramref name="file"/> (ISO §2023:13.18.43
@@ -479,8 +448,8 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// §2023:13.18.43.4 GR13a — the DEPENDING item's content names the record length), or null when the statement
     /// writes the record's own size (GR13b/c — on a varying file the runtime takes the image's length; on a
     /// fixed file it pads to the record width).</summary>
-    public string? VaryingLengthArg(FileModel file) =>
-        VaryingDepending(file) is { } dep ? RuntimeApi.HostInt32(PlaceRenderer.CountRead(dep)) : null;
+    public EmitExpr? VaryingLength(EmitBuilder b, FileModel file) =>
+        VaryingDepending(file) is { } dep ? new NumNodes(b).HostInt32(ctx.RequiredTree("a RECORD VARYING length").Places.CountRead(dep)) : null;
 
     /// <summary>The record-length argument of a WRITE, REWRITE or RELEASE of <paramref name="record"/> whose file sends it no shorter than
     /// <see cref="FileModel.ReleaseFloor"/> (--std 85, a format 3 clause of an indexed or sort-merge file): the larger of the
@@ -507,7 +476,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// can reach one half of the area and not the other.</summary>
     public void EmitRecordAreaStore(FileModel file, Place? area, EmitExpr areaImage, EmitExpr currentRecord, EmitExpr currentExtents)
     {
-        var b = FileDoors.Builder(ctx);
+        var b = ctx.RequiredTree("an input-output statement").Builder;
         // D-FRA (vi): a file of FIXED-length records holds a variable-length record in its fixed form, so the record
         // this READ just retrieved is decomposed at the members' maximum widths and each drops its space padding.
         bool fixedForm = file.FixedFormRecords;

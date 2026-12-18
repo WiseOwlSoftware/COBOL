@@ -1916,17 +1916,7 @@ internal static class RuntimeApi
     /// <summary>⛔ THE ONE rendering of a bound open mode as the runtime <c>FileOpenMode</c> member — the
     /// sharing entry, the tape-phrase entry and any future one share it, so a new mode cannot reach one caller
     /// and miss another.</summary>
-    public static string FileOpenModeExpr(Binding.Bound.BoundOpenMode mode) => $"{nameof(FileOpenMode)}.{OpenModeOf(mode)}";
-
-    /// <summary>The runtime's <c>FileOpenMode</c> of an OPEN mode: the ONE mapping, which the text (<see cref="FileOpenModeExpr"/>) and the emit tree's
-    /// constant (<c>OpenCloseEmitter.EmitOpenScope</c>) both read.</summary>
-    public static FileOpenMode OpenModeOf(Binding.Bound.BoundOpenMode mode) => mode switch
-    {
-        Binding.Bound.BoundOpenMode.Output => FileOpenMode.Output,
-        Binding.Bound.BoundOpenMode.Extend => FileOpenMode.Extend,
-        Binding.Bound.BoundOpenMode.IO => FileOpenMode.IO,
-        _ => FileOpenMode.Input,
-    };
+    public static string FileOpenModeExpr(Binding.Bound.BoundOpenMode mode) => $"{nameof(FileOpenMode)}.{Verbs.FileOperands.OpenMode(mode)}";
 
     /// <summary>The connector's two-character I-O status — <c>CobolFile.Status</c>.</summary>
     public static string FileStatus(string name) =>

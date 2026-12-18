@@ -170,9 +170,9 @@ public static class EmitFamilies
              typeof(BoundKeyedWrite), typeof(BoundKeyedRewrite), typeof(BoundKeyedDelete), typeof(BoundKeyedStart), typeof(BoundKeyedDeleteFile)],
             // the sequential WRITE and REWRITE; the rest of the input-output emitters are the files' text until their members convert (the FilesAndDeclaratives unit)
             [.. M("Verbs/WriteEmitter.cs", "WriteEmitter", "EmitWrite", "EmitRewrite", "AdvanceArg", "RewriteLengthArg", "LinesExpr"),
-             .. M("Verbs/ReadEmitter.cs", "ReadEmitter", "EmitRead", "EmitRecordLanding", "StoreLandedRecord", "JudgeLandedRecord", "EmitSuccessfulLanding", "EmitReadLengthStore", "StoresRelativeKey", "EmitRelativeKeyStore", "OdoRecordExceedsMaximum"), S("Verbs/OpenCloseEmitter.cs"), S("Verbs/ReleasedRecordEmitter.cs"), S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs"),
-             .. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "OpenClose", "Write", "Read", "Released", "Registration", "EmitUseHook", "EmitPlainIoCheck", "IoCheckCall", "EmitIoCheckEc", "EmitItem8Question", "CheckingEnabled", "EmitItem8Rollback", "Item8Applies", "EmitForeignFileIoCheck", "ForeignFileCheckedApart", "EmitUncoveredFatalTermination", "EmitNotPhrase", "InvalidPhrase", "RuntimeSharing", "RenderRetry", "RetryTimes", "RetrySeconds", "RuntimeRecordLock", "VaryingDepending", "VaryingLengthArg", "FloorLength", "EmitRecordAreaStore", "AreaCharacterViewFor", "UseHookResult", "UncoveredFatal", "PlainIoCheck"),
-             .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "EmitRead", "EmitWrite", "EmitRewrite", "EmitDelete", "EmitDeleteFile", "EmitStart", "StartLength", "Rrn")]).At(EmitFamilyStatus.Converted),
+             .. M("Verbs/ReadEmitter.cs", "ReadEmitter", "EmitRead", "EmitRecordLanding", "StoreLandedRecord", "JudgeLandedRecord", "EmitSuccessfulLanding", "EmitReadLengthStore", "StoresRelativeKey", "EmitRelativeKeyStore", "OdoRecordExceedsMaximum"), S("Verbs/OpenCloseEmitter.cs"), S("Verbs/ReleasedRecordEmitter.cs"), S("Verbs/FileOperands.cs"), S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs"),
+             .. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "OpenClose", "Write", "Read", "Released", "Registration", "EmitUseHook", "EmitPlainIoCheck", "IoCheckCall", "EmitIoCheckEc", "EmitItem8Question", "CheckingEnabled", "EmitItem8Rollback", "Item8Applies", "EmitForeignFileIoCheck", "ForeignFileCheckedApart", "EmitUncoveredFatalTermination", "EmitNotPhrase", "InvalidPhrase", "Retry", "NoRetryAmount", "VaryingDepending", "VaryingLength", "FloorLength", "EmitRecordAreaStore", "AreaCharacterViewFor", "UseHookResult", "UncoveredFatal", "PlainIoCheck"),
+             .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "EmitRead", "EmitWrite", "EmitRewrite", "EmitDelete", "EmitDeleteFile", "EmitStart", "StartLength", "Rrn", "LengthArg")]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.SortAndMerge, "the SORT, MERGE, RELEASE and RETURN statements",
             [typeof(BoundSort), typeof(BoundTableSort), typeof(BoundMerge), typeof(BoundRelease), typeof(BoundReturn)], S("Verbs/SortEmitter.cs"), S("Verbs/SortEmitter.Table.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.ReportWriter, "the report writer statements",
@@ -237,11 +237,11 @@ public static class EmitFamilies
         .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
             "EmitGroupMove", "VariableLengthGroupMove"),
         S("Verbs/InitializeDoors.cs"),
-        S("Verbs/MessagingDoors.cs"), S("Verbs/FileDoors.cs"),
+        S("Verbs/MessagingDoors.cs"),
         S("Verbs/ArithmeticEmitter.Text.cs"),
         S("Verbs/DebugDoors.cs"), S("EcDoors.cs"),
         // the pointer, CALL, CANCEL and activation families' doors (wave D2)
-        S("Verbs/InterProgramDoors.cs"), S("Verbs/CallEmitter.Doors.cs"), S("Verbs/PtrEmitter.Doors.cs"), S("EmitterState.Doors.cs"),
+        S("Verbs/InterProgramDoors.cs"), S("Verbs/CallEmitter.Doors.cs"), S("EmitterState.Doors.cs"),
         // the object-oriented families' doors (wave D6)
         S("Verbs/OoEmitter.Doors.cs"),
     ];
