@@ -1113,6 +1113,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // its leaf 3*4^(d-1) times). The intake is a function of the argument node, its position and the context it is rendered
         // in (ReceiverFor), and rendering has no effect but its text (a table(ALL) binding draws a fresh lambda-parameter name, and
         // a repeated text keeps its own), so the first render is the answer for every later reader.
+        if (ic.Args[i] is BoundFieldOperand { Place: TableAllPlace })
+            throw new InvalidOperationException($"FUNCTION {ic.Sig.Name}: argument {i + 1} is a table(ALL) argument, whose elements are read inside the enumeration that binds "
+                + "their index vector (AllArgsExpr) and whose facts are its element's (ArgShape)");
         var key = new IntakeKey(ic, i, ReceiverFor(ic, i));
         if (!_intakes.TryGetValue(key, out NumX taken)) _intakes.Add(key, taken = Take());
         return taken;
@@ -1165,7 +1168,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// expression defined for the rules of the function" is rounded to 31 digits (§2002:8.8.1.3.1.3 situation 2),
     /// unless the function is one whose argument keeps all 32 (<see cref="IntrinsicCarrierRules.RoundsStandardArgument"/>). So
     /// FUNCTION INTEGER-OF-DATE (20000100 + 1 / K * K), K = 3 - the 32-digit 20000100.999999999999999999999999 - receives the date 20000101. Every
-    /// other mode and argument is unchanged (<see cref="NumericRenderer.SidiRounded"/>). An element of a table(ALL) argument is a data
+    /// other mode and argument is unchanged (<see cref="NumericRenderer.SidiRoundedNode"/>). An element of a table(ALL) argument is a data
     /// item, never a standard intermediate data item, so this written-argument intake is the whole of the rule.</summary>
     private NumX StandardArgument(BoundIntrinsicCall ic, NumX x) =>
         num.StandardIntermediate && x.Dec && IntrinsicCarrierRules.RoundsStandardArgument(ic.Sig.Name, ctx.Data.DialectLevel)
@@ -1201,8 +1204,26 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             : IntegerIntake(x, wide: true, site);
     }
 
-    /// <summary>Every argument as its position takes it (<see cref="RawArg"/>), in order — what a lane predicate asks.</summary>
+    /// <summary>Every argument as its position takes it (<see cref="RawArg"/>), in order, for a call with no table(ALL) argument.</summary>
     private IEnumerable<NumX> Operands(BoundIntrinsicCall ic) => Enumerable.Range(0, ic.Args.Count).Select(i => RawArg(ic, i));
+
+    /// <summary>⛔ THE FACTS OF AN ARGUMENT AS ITS POSITION TAKES IT, what a lane predicate asks: a written argument's are its intake's (<see cref="RawWideArg"/>, or with
+    /// <paramref name="lowered"/> <see cref="RawArg"/>'s); a table(ALL) argument's are its element's read, from the element item's description
+    /// (<see cref="NumericRenderer.ReadShape"/>), since the element is read only inside the enumeration that binds its index vector (<see cref="AllArgsExpr"/>). An element is
+    /// a data item, never wide or exact, so the lowering leaves its facts as they are; at a §2023:15.3 type-6 integer position its intake would change them, a shape the
+    /// enumeration does not build, which is refused by name.</summary>
+    private NumShape ArgShape(BoundIntrinsicCall ic, int i, bool lowered)
+    {
+        if (ic.Args[i] is not BoundFieldOperand { Place: TableAllPlace all }) return (lowered ? RawArg(ic, i) : RawWideArg(ic, i)).Shape;
+        var element = num.ReadShape(all);
+        if (IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Name, i) && (element.Real || element.Dec || element.Scale != 0))
+            throw new InvalidOperationException($"FUNCTION {ic.Sig.Name}: the table(ALL) argument {i + 1} at an integer position has elements of scale {element.Scale}, "
+                + "which the enumeration takes without the type-6 intake");
+        return element;
+    }
+
+    /// <summary>Every argument's facts as its position takes it (<see cref="ArgShape"/>, lowered), in order — what a lane predicate asks.</summary>
+    private IEnumerable<NumShape> OperandShapes(BoundIntrinsicCall ic) => Enumerable.Range(0, ic.Args.Count).Select(i => ArgShape(ic, i, lowered: true));
 
     /// <summary>An argument lifted to a <c>CobolDec</c> expression from its RAW carrier: a Dec operand passes
     /// through, a float converts per §2023:8.8.1.5.1, a fixed-point operand lifts through <see cref="NumericRenderer.DecOperand"/>
@@ -1317,7 +1338,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <summary>Does any argument arrive as a Dec (SDIDI) or float carrier, before any landing?</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question; the rendered text is discarded, so no value semantics apply.</remarks>
     private bool AnyDecOrRealRaw(BoundIntrinsicCall ic) =>
-        Operands(ic).Any(x => x.Dec || x.Real);
+        OperandShapes(ic).Any(x => x.Dec || x.Real);
 
     /// <summary>Can aligning this call's arguments to their common scale leave the <see cref="Int128"/> carrier? The rule is
     /// <see cref="IntrinsicCarrierRules.AlignmentMayLeaveCarrier"/> (the ONE reader, which the bind-time lane prediction asks of
@@ -1331,15 +1352,16 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question — of the RAW operand: its carrier flags and its digit bound.</remarks>
     private List<IntrinsicCarrierRules.AlignedOperand?> AlignedOperands(BoundIntrinsicCall ic) =>
         Enumerable.Range(0, ic.Args.Count)
-            .Select(i => RawWideArg(ic, i))
+            .Select(i => ArgShape(ic, i, lowered: false))
             .Select((w, i) => w.Exact
                 // ⛔ A WHOLE-VALUE ARGUMENT (a nested SUM / RANGE / MEDIAN / MIDRANGE over a list that left the carrier, an expression in which a
                 // wide value met an SDIDI operand) IS NOT AN SDIDI OPERAND: RawArg lowers it to its 34-digit image, which
                 // read here as the SDIDI's and sent SUM (SUM (A B) Z) to SumExact, whose 34 digits rounded the 35-digit value the whole
                 // lane keeps. It is an operand of unknown bound and run-time scale, which the rule reads as shifting.
                 ? new IntrinsicCarrierRules.AlignedOperand(0, 0, false, RunTimeScaled: true)
-                : NumericRenderer.LowerWide(w) is { Dec: false, Real: false } x
-                    ? new IntrinsicCarrierRules.AlignedOperand(x.Digits, x.Scale, ic.Args[i] is BoundFieldOperand { Place: TableAllPlace })
+                // the lowering puts a wide value on the SDIDI (NumericRenderer.LowerWide), which aligns no operand
+                : w is { Wide: false, Dec: false, Real: false }
+                    ? new IntrinsicCarrierRules.AlignedOperand(w.Digits, w.Scale, ic.Args[i] is BoundFieldOperand { Place: TableAllPlace })
                     : (IntrinsicCarrierRules.AlignedOperand?)null)
             .ToList();
 
@@ -1360,18 +1382,18 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question — of the RAW operands' scales.</remarks>
     private bool SelectionPastReceiverHeadroom(BoundIntrinsicCall ic) =>
         ic.Sig.Name is "MAX" or "MIN" && !ic.ComparesStrings && num.Receiver.RoundsAtItsScale && !AnyRealArgument(ic)
-        && Operands(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max() is var s && num.Receiver.WorkingScale(s) < s;
+        && OperandShapes(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max() is var s && num.Receiver.WorkingScale(s) < s;
 
     /// <summary>Does any argument arrive on the SDIDI carrier (a native integer power)?</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question; the rendered text is discarded.</remarks>
-    private bool AnyDecRaw(BoundIntrinsicCall ic) => Operands(ic).Any(x => x.Dec);
+    private bool AnyDecRaw(BoundIntrinsicCall ic) => OperandShapes(ic).Any(x => x.Dec);
 
     /// <summary>Does lifting this call's argument into the SDIDI round it (§2023:8.8.1.5.2 GR1) under the statement's
     /// arithmetic mode? Asked only of an <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> member under a standard mode.</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question; the rendered text is discarded, so no value semantics apply.</remarks>
     private bool ArgumentRoundsAtLift(BoundIntrinsicCall ic) =>
         num.StandardDecimal && IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(ic.Sig.Name)
-        && Operands(ic).Any(num.LiftRounds);
+        && OperandShapes(ic).Any(num.LiftRounds);
 
     /// <summary>
     /// Under a standard arithmetic mode, evaluate a §2023:15.4.1 r1 function's equivalent arithmetic expression ON
@@ -1562,13 +1584,13 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // Only a computed operand (an arithmetic expression, a nested call) can be wide; a call over data items and literals is
         // answered here without rendering its arguments a further time.
         if (num.StandardDecimal || !ic.Args.Any(a => a is BoundComputedOperand)) return null;
-        var xs = Enumerable.Range(0, ic.Args.Count).Select(i => RawWideArg(ic, i)).ToList();
-        if (xs.Count == 1 && xs[0].Exact) return RenderExactUnary(ic.Sig.Name, xs[0]);
+        var xs = Enumerable.Range(0, ic.Args.Count).Select(i => ArgShape(ic, i, lowered: false)).ToList();
+        if (xs.Count == 1 && xs[0].Exact) return RenderExactUnary(ic.Sig.Name, RawWideArg(ic, 0));
         if (!xs.Any(x => x.Wide) || xs.Any(x => x.Dec || x.Real || x.Exact)) return null;
 
         int s = xs.Max(x => x.Scale);
         int one = xs[0].Scale;
-        EmitExpr Aligned(int i) => NumericRenderer.WideAlignedNode(xs[i], s);
+        EmitExpr Aligned(int i) => NumericRenderer.WideAlignedNode(RawWideArg(ic, i), s);
         // A written argument is the one RawWideArg kept; an element of a table(ALL) argument is a data item, never wide.
         EmitExpr Element(BoundOperand a)
         {
@@ -1585,7 +1607,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // reads the call as exact without asking the bound, so it needs no argument fact the bound reads, and a nested call (whose digit
         // bound only this renderer knows) cannot make the two disagree.
         int work = IntrinsicCarrierRules.WideWork(ic.Sig.Name, WideArguments(ic, xs));
-        if (work > CobolWide.MaxDigits) return RenderPastWide(ic, body.Shape, xs);
+        if (work > CobolWide.MaxDigits) return RenderPastWide(ic, body.Shape);
         return body.Shape switch
         {
             IntrinsicCarrierBodies.WideShape.OwnScale => Wide(body.Body, [Aligned(0)], one, work),
@@ -1618,19 +1640,22 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// MOD and REM through their native exact-value bodies (<c>ModWhole</c>, <c>RemWhole</c>: the remainder of the exact type-6 integers returned
     /// unrounded for the receiver to round once, since a 34-digit image cuts a remainder as wide as the divisor; an integer intake
     /// at a negative scale states its zeros the same way).</summary>
-    private NumX RenderPastWide(BoundIntrinsicCall ic, IntrinsicCarrierBodies.WideShape shape, List<NumX> xs) => (shape switch
+    private NumX RenderPastWide(BoundIntrinsicCall ic, IntrinsicCarrierBodies.WideShape shape) => (shape switch
     {
         IntrinsicCarrierBodies.WideShape.Sum or IntrinsicCarrierBodies.WideShape.Difference or IntrinsicCarrierBodies.WideShape.Halved
             => RenderWholeAligned(ic),
         IntrinsicCarrierBodies.WideShape.Selection or IntrinsicCarrierBodies.WideShape.Ordinal or IntrinsicCarrierBodies.WideShape.Mean
             or IntrinsicCarrierBodies.WideShape.Pair => IntrinsicCarrierBodies.Of(ic.Sig.Name)?.SdidiFor(standard: false) is { } native
                 ? Sdidi(ic, native) : null,
-        _ => RenderExactUnary(ic.Sig.Name, new NumX(NumericRenderer.ExactOperandNode(xs[0]), 0, Exact: true, Precision: xs[0].FractionPrecision)),
+        _ => RenderExactUnary(ic.Sig.Name, RunTimeScaled(RawWideArg(ic, 0))),
     }) ?? throw new UnreachableException($"FUNCTION {ic.Sig.Name}: no exact body for the wide shape {shape} past {CobolWide.MaxDigits} digits");
+
+    /// <summary>An exact argument on the run-time-scaled exact form (<c>CobolExact</c>), at its own precision.</summary>
+    private static NumX RunTimeScaled(NumX x) => new(NumericRenderer.ExactOperandNode(x), 0, Exact: true, Precision: x.FractionPrecision);
 
     /// <summary>The arguments of a wide-form call as <see cref="IntrinsicCarrierRules.WideWork"/> reads them: each rendered argument's scale and
     /// digit bound, a <c>table(ALL)</c> one marked (it stands for an unknown number of elements).</summary>
-    private static List<IntrinsicCarrierRules.WideArgument> WideArguments(BoundIntrinsicCall ic, List<NumX> xs) =>
+    private static List<IntrinsicCarrierRules.WideArgument> WideArguments(BoundIntrinsicCall ic, List<NumShape> xs) =>
         [.. xs.Select((x, i) => new IntrinsicCarrierRules.WideArgument(x.Scale, NumericLanes.DigitBound(NumericRenderer.Facts(x)),
             ic.Args[i] is BoundFieldOperand { Place: TableAllPlace }))];
 
@@ -1645,26 +1670,30 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// the same question of the same value.</para>
     /// <para>INTAKE(PREDICATE) — renders only to ASK a question — of the LANDED operand, deliberately (see the remark above).</para></remarks>
     private bool AnyRealArgument(BoundIntrinsicCall ic) =>
-        Operands(ic).Any(x => Landed(x).Real);
+        OperandShapes(ic).Any(StaysReal);
+
+    /// <summary>Whether an argument of shape <paramref name="x"/> is binary64 after <see cref="Landed"/>: a binary64 value the landing does not convert into the SDIDI
+    /// (<see cref="NumericRenderer.ConvertsIntoSdidi"/>).</summary>
+    private bool StaysReal(NumShape x) => x.Real && !num.ConvertsIntoSdidi(x);
 
     /// <summary>Does EVERY argument render as floating? (An all-float selection list stays in the float lane —
     /// each argument's content is its double; a mixed list rides the SDIDI, RV-15.59.4-1 D2.)</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question — of the LANDED operand, as its sibling does.</remarks>
     private bool AllRealArguments(BoundIntrinsicCall ic) =>
-        Operands(ic).All(x => Landed(x).Real);
+        OperandShapes(ic).All(StaysReal);
 
     /// <summary>Is any binary64 argument a float ITEM's content (<c>Real</c> and not <see cref="NumX.Approximate"/>), the fact
     /// <see cref="IntrinsicCarrierRules.Binary64ResultIsApproximation"/> keys the kind of a function's binary64 value on
     ///? The bind-time prediction reads the same fact off the bound tree (<c>FunctionValueLane.Of</c>).</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question — of the LANDED operand, as its siblings do.</remarks>
     private bool AnyFloatItemArgument(BoundIntrinsicCall ic) =>
-        Operands(ic).Any(x => Landed(x) is { Real: true, Approximate: false });
+        OperandShapes(ic).Any(x => StaysReal(x) && !x.Approximate);
 
     /// <summary>Is any binary64 argument an engine's APPROXIMATION (<see cref="NumX.Approximate"/>), the other kind
     /// <see cref="IntrinsicCarrierRules.SelectionNeedsExactLane"/> tells from a float item's content?</summary>
     /// <remarks>INTAKE(PREDICATE) - renders only to ASK a question - of the LANDED operand, as its siblings do.</remarks>
     private bool AnyApproximateArgument(BoundIntrinsicCall ic) =>
-        Operands(ic).Any(x => Landed(x) is { Real: true, Approximate: true });
+        OperandShapes(ic).Any(x => StaysReal(x) && x.Approximate);
 
     /// <summary>A numeric argument as a C# double (the float family's §2023:15.4.1 carrier). ⛔ Converts the RAW
     /// operand: routing through the <see cref="Landed"/> unscaled truncation first turned a
@@ -1735,10 +1764,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <remarks>INTAKE(ALIGNED) — every argument rescaled UP to the argument list's common maximum scale on the <c>Int128</c> carrier — no digit is lost, but the list's headroom is.</remarks>
     private (EmitExpr[] ArgList, int Scale) AlignedArgs(BoundIntrinsicCall ic)
     {
-        var xs = Operands(ic).ToList();
-        int s = xs.Count == 0 ? 0 : xs.Max(x => x.Scale);
+        int s = OperandShapes(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max();
         EmitExpr[] list = ArgArray(ic, 0, NumNodes.Wide128, a => NumericRenderer.AlignNode(num.AsNum(a, NumericArgument), s)) is { } array ? [array]
-            : [.. xs.Select(x => K.W(NumericRenderer.AlignNode(x, s)))];
+            : [.. Operands(ic).Select(x => K.W(NumericRenderer.AlignNode(x, s)))];
         return (list, s);
     }
 
@@ -1749,11 +1777,10 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <remarks>INTAKE(EXACT) — each argument at its OWN scale with that scale carried beside it — the selection family's intake, where no common alignment may be imposed.</remarks>
     private (EmitExpr Vals, EmitExpr Scales, int Scale) RawArgPairs(BoundIntrinsicCall ic)
     {
-        var xs = Operands(ic).ToList();
-        int s = xs.Count == 0 ? 0 : xs.Max(x => x.Scale);
+        int s = OperandShapes(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max();
         EmitExpr vals = ArgArray(ic, 0, NumNodes.Wide128, a => { var x = num.AsNum(a, NumericArgument); return NumericRenderer.AlignNode(x, x.Scale); })
-                        ?? B.SpanInit(NumNodes.Wide128, [.. xs.Select(x => K.W(NumericRenderer.AlignNode(x, x.Scale)))]);
-        EmitExpr scales = ArgArray(ic, 0, NumNodes.Int, a => Int(num.AsNum(a, NumericArgument).Scale)) ?? IntSpan(xs.Select(x => x.Scale));
+                        ?? B.SpanInit(NumNodes.Wide128, [.. Operands(ic).Select(x => K.W(NumericRenderer.AlignNode(x, x.Scale)))]);
+        EmitExpr scales = ArgArray(ic, 0, NumNodes.Int, a => Int(num.AsNum(a, NumericArgument).Scale)) ?? IntSpan(Operands(ic).Select(x => x.Scale));
         return (vals, scales, s);
     }
 

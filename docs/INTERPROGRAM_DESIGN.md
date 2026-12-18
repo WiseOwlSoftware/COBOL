@@ -421,7 +421,7 @@ product past the `Int128` carrier is rounded once at the formal's scale, and an 
 floating-point formal evaluates in binary64 as any COMPUTE into one does (D16). Where `BoundCallArg.Formal` is null
 (GR9's first branch) there is no resultant description and the receiver-less render stands - **but an SDIDI value (a
 STANDARD-DECIMAL expression, or a numeric function that returned an SDIDI) is not cut at a scale the activating element
-chose:** it crosses at its OWN exponent through `CobolArgAdapt.SdidiValue` (`NumericRenderer.SdidiOf` names
+chose:** it crosses at its OWN exponent through `CobolArgAdapt.SdidiValue` (`NumericRenderer.SdidiOfNode` names
 the value; the `Int128` cell holds the value at `-Exp` fraction digits, capped at the carrier's 38, and its `Sending`
 states the value's own characters and digits), so only the formal cuts it: a Format-1 `CALL "W" USING BY CONTENT FUNCTION
 MIN(F 3)` sends the group formal the same digits as `CALL … AS NESTED` and `MOVE` (it sent `0000100` of 0.0001, and `2000000`
@@ -523,7 +523,7 @@ boolean value).
 **The INVOKE lane is the same rule and was the same defect's other arm.** `OoEmitter`'s BY CONTENT arms already
 landed caller-side (§2023:14.8.2.3.3 rule 2 a): *"If the formal parameter is numeric, the conformance rules are the
 same as for a COMPUTE statement"*), but always through the UNCHECKED `CobolNum.Store`, so they were silent under
-checking too; they now take `NumericRenderer.StoreExpr(…, raiseOnSizeError:)` → `CobolNum.StoreOrRaise`, which
+checking too; they now take `NumericRenderer.StoreNode(…, raiseOnSizeError:)` → `CobolNum.StoreOrRaise`, which
 is the same primitive `LandForFormal`'s checked lane uses. The numeric-LITERAL arm went through a bare
 `RuntimeApi.NumStore` and joined the other two at the same time — it had been missing the unsigned-wide lane as
 well. Witnessed per edition by `{2002,2014,2023}/pb640_call_argument_landing_checked` and
@@ -535,7 +535,7 @@ the binder's "fixed-point⇄float CONTENT conversion is not carried across INVOK
 (`conformance:cases/9.3.6-Method-invocation/pb1114_invoke_content_float_formal`, CALL lane
 `conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb1114_call_content_float_formal`, `CallAbiFloatLandingTests`). **The third sender class**: a FLOATING-POINT sender BY CONTENT into a FIXED-POINT image-carried method formal takes the SAME §2023:14.2.3 GR9 COMPUTE as a
 fixed-point sender — `OoEmitter.OoStringReadOf`'s landing asks `IsClassNumericFixedPoint` of the formal and `IsClassNumeric` of the
-sender (a COMPUTE's sending operand may be floating-point), through `NumericRenderer.StoreExpr`, which tells the lanes apart; it fell
+sender (a COMPUTE's sending operand may be floating-point), through `NumericRenderer.StoreNode`, which tells the lanes apart; it fell
 to a MOVE store rendering the formal's profile bare (a Roslyn CS0103), and a MOVE where §2023:14.7.5 r4 owes the EC-SIZE raise
 (`conformance:cases/_unassigned/pb1114_invoke_content_float_to_fixed_formal`).
 

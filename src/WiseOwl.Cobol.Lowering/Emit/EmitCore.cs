@@ -310,6 +310,19 @@ internal readonly record struct NumX(EmitExpr Node, int Scale, bool Dec = false,
     public NumXCarrier Carrier => Wide || Exact ? throw new InvalidOperationException(
             "an exact intermediate (NumX.Wide, NumX.Exact) is settled inside NumericRenderer and is not a carrier a consumer dispatches on (kb/Work PB1900, PB4575)")
         : U ? NumXCarrier.UnsignedWide : Dec ? NumXCarrier.Sdidi : Real ? NumXCarrier.Binary64 : NumXCarrier.Scaled;
+
+    /// <summary>The value's facts without its node (<see cref="NumShape"/>).</summary>
+    public NumShape Shape => new(Scale, Dec, Real, U, Approximate, Digits, Wide, Precision, Exact);
+}
+
+/// <summary>⛔ THE FACTS OF A NUMERIC VALUE WITHOUT ITS NODE: the carrier flags, scale, digit bound and precision a <see cref="NumX"/> states, for a question asked of a value
+/// that is built elsewhere (a table(ALL) argument's element, read only inside the enumeration that binds its index vector) and for the one dispatch that states a read's
+/// facts beside the node it builds (<c>NumericRenderer.ReadOf</c>).</summary>
+internal readonly record struct NumShape(int Scale, bool Dec = false, bool Real = false, bool U = false, bool Approximate = false, int Digits = 0, bool Wide = false,
+    int? Precision = null, bool Exact = false)
+{
+    /// <summary>The value <paramref name="node"/> with these facts.</summary>
+    public NumX Of(EmitExpr node) => new(node, Scale, Dec, Real, U, Approximate, Digits, Wide, Precision, null, Exact);
 }
 
 /// <summary>The carriers a <see cref="NumX"/> expression can be typed as (see <see cref="NumX.Carrier"/>): the exact

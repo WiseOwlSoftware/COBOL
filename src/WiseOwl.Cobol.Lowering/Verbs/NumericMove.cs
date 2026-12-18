@@ -449,7 +449,7 @@ internal static class NumericMove
         throw new InvalidOperationException($"{method.Name} takes no currency symbol");
     }
 
-    /// <summary>An unsigned 16-byte sender's <c>UInt128</c> landed at an edited receiver's scale, <c>NumericRenderer.EditedLanding</c>'s unsigned-wide arm of a MOVE as nodes:
+    /// <summary>An unsigned 16-byte sender's <c>UInt128</c> landed at an edited receiver's scale, <c>NumericRenderer.EditedLandingNode</c>'s unsigned-wide arm of a MOVE as nodes:
     /// <c>CobolNum.RescaleStoreCapU(value, scale, receiverScale, Truncation)</c> at every scale, its own included, because the edit takes an <c>Int128</c>; truncation is the
     /// MOVE's alignment (§2023:14.6.8.2 GR4).</summary>
     private static NumValue UnsignedWideLanded(EmitBuilder b, NumValue value, int receiverScale) =>
@@ -560,7 +560,7 @@ internal static class NumericMove
     /// <summary>⛔ A FLOATING-POINT SENDER LANDED AT A FIXED-POINT RECEIVER'S SCALE (§2023:14.6.8.2 GR4: the value "is transferred to the receiving digits with zero fill or
     /// truncation on either end as required"): <c>CobolFloat.ToScaledUnchecked</c> (or <c>ToScaledApproximationUnchecked</c> for an approximation) at the
     /// receiver's <see cref="PicInfo.ReceiverScale"/> with truncation, the low-order digits past the carrier kept as a MOVE keeps them, so the store or the edit that
-    /// follows aligns nothing. <c>NumericRenderer.StoreArgs</c>' and <c>EditedLanding</c>'s floating-point arms of an unchecked MOVE, as nodes; null for any sender
+    /// follows aligns nothing. <c>NumericRenderer.StoreNode</c>' and <c>EditedLandingNode</c>'s floating-point arms of an unchecked MOVE, as nodes; null for any sender
     /// <see cref="FloatSent"/> refuses.</summary>
     private static NumValue? Landed(EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
     {
@@ -637,12 +637,12 @@ internal static class NumericMove
                 b.Constant(RuntimeRefs.Types.CobolRounding, (int)NumericRenderer.IntermediateRoundingOf(ctx.CurrentOptions)))
             : null;
 
-    /// <summary>A standard decimal value stored into a native fixed-point receiver, <c>NumericRenderer.StoreExpr</c>'s SDIDI arm of a MOVE as nodes: <c>CobolNum.Store(value,
+    /// <summary>A standard decimal value stored into a native fixed-point receiver, <c>NumericRenderer.StoreNode</c>'s SDIDI arm of a MOVE as nodes: <c>CobolNum.Store(value,
     /// profile, Truncation)</c>, the value aligned at the receiver's scale with truncation (§2023:14.6.8.2 GR4), narrowed as <see cref="Stored"/> narrows.</summary>
     private static EmitExpr DecimalStored(EmitBuilder b, EmitExpr value, EmitExpr profile, PrimitiveType carrier) =>
         NumValue.Narrowed(b, b.Call(StoreDecimal, null, value, profile, b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation)), carrier);
 
-    /// <summary>A standard decimal value landed at a mask-edited receiver's scale, <c>NumericRenderer.EditedLanding</c>'s unchecked SDIDI arm of a MOVE as nodes:
+    /// <summary>A standard decimal value landed at a mask-edited receiver's scale, <c>NumericRenderer.EditedLandingNode</c>'s unchecked SDIDI arm of a MOVE as nodes:
     /// <c>value.ToUnscaled(receiverScale, Truncation)</c> (§2023:14.6.8.2 GR4), which the edit takes at that scale; null for any sender <see cref="DecimalSent"/>
     /// refuses.</summary>
     private static NumValue? DecimalLanded(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
@@ -664,7 +664,7 @@ internal static class NumericMove
             single ? ConversionKind.NumericNarrowUnchecked : ConversionKind.Identity);
     }
 
-    /// <summary>⛔ THE STORE OF A SCALED VALUE INTO A NATIVE FIXED-POINT RECEIVER (<c>NumericRenderer.StoreExpr</c> narrowed by <c>ArithmeticEmitter.Narrow</c>, as nodes),
+    /// <summary>⛔ THE STORE OF A SCALED VALUE INTO A NATIVE FIXED-POINT RECEIVER (<c>NumericRenderer.StoreNode</c> narrowed by <c>NumValue.Narrowed</c>, as nodes),
     /// which the MOVE and a SET statement's numeric receiver (<see cref="SetNodes"/>) share: <c>CobolNum.Store</c> aligns the sender's unscaled value at the receiver's
     /// scale, truncating on either end (§2023:14.6.8.2 GR4), and keeps the receiver's digits; an unsigned 16-byte sender's <c>UInt128</c> enters <c>CobolNum.StoreU</c>, the
     /// unsigned-wide lane's store. A <c>long</c> or <c>ulong</c> carrier takes the result through <c>Int128</c>'s explicit narrowing, exact since the stored value fits the
