@@ -507,6 +507,23 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Through(other), "the receiver of 'Touch' is this:Prog.O");
     }
 
+    /// <summary>An object's method takes the object reference (ECMA-335 III.4.2): a receiver that is the address of a class instance is a finding, the address of a struct is
+    /// its by-address receiver, and the class instance itself is the receiver C# passes.</summary>
+    [Fact]
+    public void AnObjectsMethod_TakesTheObjectReference_NotItsAddress()
+    {
+        var (klass, record) = (new ModuleType("Prog.B"), new ModuleType("Prog.S"));
+        EmitModule Through(EmitType type, bool byAddress) => Wrap(b =>
+        {
+            var x = b.NewLocal("x", type);
+            var method = new MethodRef(type, "Touch", [], VoidT, false, 0);
+            return b.Block(b.LocalDecl(x, b.Default(type)), b.Do(b.Call(method, byAddress ? b.AddressOf(b.LocalAt(x), EmitRefKind.In) : b.Load(b.LocalAt(x)))));
+        }, extraTypes: b => [TypeOf(b, "B", methods: [MethodOf(b, "Touch")]), TypeOf(b, "S", TypeDeclKind.RecordStruct, methods: [MethodOf(b, "Touch")])]);
+        Assert.Empty(Findings(Through(klass, byAddress: false)).Where(f => f.Message.Contains("the receiver of", StringComparison.Ordinal)));
+        Assert.Empty(Findings(Through(record, byAddress: true)).Where(f => f.Message.Contains("the receiver of", StringComparison.Ordinal)));
+        AssertFinding(Through(klass, byAddress: true), "the receiver of 'Touch' is the address of a this:Prog.B, a reference");
+    }
+
     /// <summary>A local ends with the block that declares it; a catch variable with its clause.</summary>
     [Fact]
     public void ALocal_IsUsedOnlyInsideTheBlockThatDeclaresIt()

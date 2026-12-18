@@ -1,0 +1,3 @@
+Cobol.ispat._PRG_ISPAT::__Dispatch instance default int32(int32, int32, boolean) @ ispat.cob (19,12)-(23,18) Member
+  roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::get_ExceptionObject default class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolObject()
+  cil:    [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::get_ExceptionObject default class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolObject() ; [System.Runtime]System.Object::ReferenceEquals default boolean(object, object)
