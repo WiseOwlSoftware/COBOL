@@ -79,14 +79,14 @@ public sealed class GroupMoveTests
     }
 
     /// <summary>The eighteen group MOVEs of the class (an occurs-depending sender, national, usage-bit and boolean operands and a numeric receiver among them), the two anchors
-    /// of the MOVE CORRESPONDING and its alphanumeric pair are statement nodes of the MOVE family, none holding a hole or text; the CORRESPONDING pair of a numeric sender
-    /// (an alphanumeric receiver of a numeric item is PB6886's text) stays a line of text.</summary>
+    /// of the MOVE CORRESPONDING and both its pairs, the alphanumeric one and the numeric sender into an alphanumeric receiver (§2023:14.9.25.4 GR6), are statement nodes of
+    /// the MOVE family, none holding a hole or text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
-        Assert.Equal(21, nodes.Count);
+        Assert.Equal(22, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
