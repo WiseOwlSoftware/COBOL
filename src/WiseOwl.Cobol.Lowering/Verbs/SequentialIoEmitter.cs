@@ -523,7 +523,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <see cref="ReceivingStore.StorageArea"/>.
     /// <para>⛔ <paramref name="storesIntoOwnItem"/> is whether the image is a STORE of characters into the record's own
     /// item (D-B5 converts a boolean item's characters, <see cref="ReceivingStore.StorageArea"/>) or the BYTES of storage
-    /// other descriptions share (<see cref="ReceivingStore.VerbatimStorageArea"/>): true only for a READ / RETURN into an
+    /// other descriptions share (<see cref="ReceivingStore.StorageArea"/>'s verbatim form): true only for a READ / RETURN into an
     /// area with one description (<see cref="FileModel.AreaHasOneDescription"/>). A shared area (a multi-record FD, a SAME
     /// RECORD AREA peer's view, the "also available" store of a released record) and an APPLY COMMIT restore (§2023:14.9.36.4
     /// GR3, back to the state at the last COMMIT) hold bytes another description reads, so converting them would rewrite

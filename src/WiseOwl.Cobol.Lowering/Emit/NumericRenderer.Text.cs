@@ -38,7 +38,7 @@ internal sealed partial class NumericRenderer
     /// boundary that meets a native side and an image-carried side of the same numeric description asks it: the
     /// INVOKE copy-out and RETURNING into native storage, the universal (object) crossing's box over
     /// an image-carried side, the numeric-image place's write arm and an overlapping MOVE's in-place
-    /// store into a native receiver (MoveEmitter.EmitInPlaceStore). It is the inverse of
+    /// store into a native receiver (MoveEmitter.InPlaceStore). It is the inverse of
     /// <see cref="ImageOfCarrier"/>; the fixed-point half is <c>CobolNum.StoreImage</c>, the write half of
     /// <c>FormatImage</c>.</summary>
     internal static string CarrierOfImage(string image, DataItem item)

@@ -2,14 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering;
 
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// <summary>
 /// ⛔ THE MODULE'S REGISTRATION SURFACE AND ITS RUN-UNIT ENTRY (DESIGN-architecture-review §8.3, its ProgramEmitter row; deep-dive
 /// D2; DESIGN-external-repository §4.5, §11.2): <c>__CobolModule</c>, which registers every program unit of the module into
@@ -23,35 +21,13 @@ internal static class ModuleRegistrarEmitter
     /// main-program GOBACK already returned normally through its activation entry. Which unit is the main program is the implementor's to say (§2023:15.65.4 RV5:
     /// "The implementor shall document how a main program is identified"): here the group's first program; a library (<paramref name="mainUnit"/> null) names none,
     /// so it has no <c>Main</c>.
-    /// <para>A unit with a non-numeric elementary formal is registered as text (<c>AsText</c>): that formal's landing is the MOVE's record builder, which
-    /// <c>MovedRecordBuilder.MovedRecord</c> returns as C# text (<c>CallEmitter.RegisterFormal</c>; kb/Work PB6882 decision 8), and a node cannot take a producer's
-    /// text (kb/Work PB6882 decision 7). Its other formals and its RETURNING item are nodes, taken into the text through <c>EmitHole.Text</c>. The run stands in
-    /// <c>Register()</c> where the unit's call stands.</para></summary>
-    internal static ImmutableArray<TypeDecl> EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, CodeWriter w, bool anyFiles, ModuleNamespace ns,
-        CallEmitter? call)
+    /// </summary>
+    internal static ImmutableArray<TypeDecl> EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, bool anyFiles, ModuleNamespace ns, CallEmitter? call)
     {
         var b = new EmitBuilder();
         using var shell = b.Family(EmitFamily.ProgramShell);
-        TypeDecl registrar = EmitModuleRegistrar(b, units, ns, call, AsText);
+        TypeDecl registrar = EmitModuleRegistrar(b, units, ns, call);
         return mainUnit is null ? [registrar] : [registrar, EmitMain(b, mainUnit, anyFiles)];
-
-        UnconvertedStatements AsText(BoundUnit u, Registration r)
-        {
-            var run = w.OpenStatements();
-            string className = ProgramClassEmitter.QualifiedClassName(u);
-            string factory = u.Parent is { } container
-                ? $"static __o => new {className}(({ProgramClassEmitter.QualifiedClassName(container)})__o!)"
-                : $"static __o => new {className}()";
-            string reset = u.Data.EmitsStaticReset ? $", staticReset: {className}.__ResetStatics" : "";
-            var items = r.Formals.Select(f => f.MovedText ?? EmitHole.Text(f.Node ?? CallEmitter.UnstatedFormal(b)));
-            string formals = $", formals: new BoundaryItem[] {{ {string.Join(", ", items)} }}";
-            string argMeta = $", formalCount: {r.FormalCount}, requiredCount: {r.RequiredCount}, argMismatchChecking: {CallEmitter.CallBool(r.Describe)}"
-                + (r.Returning is null ? "" : $", returning: {EmitHole.Text(r.Returning)}") + formals;
-            w.Line($"{RuntimeApi.Access.ProgramRegistryRegister}({CsLiteral(u.RegistryKey)}, {CsLiteral(u.Name)}, {(u.Parent is { } p ? CsLiteral(p.RegistryKey) : "null")}, "
-                + $"{CallEmitter.CallBool(u.Initial)}, {CallEmitter.CallBool(u.Common)}, {CallEmitter.CallBool(u.Recursive)}, {factory}{reset}{argMeta}"
-                + (u.IsFunction ? ", isFunction: true" : "") + (r.ExternalizedName is null ? "" : $", externalizedName: {CsLiteral(r.ExternalizedName)}") + ");");
-            return run.Close();
-        }
     }
 
     /// <summary>The registrar and the empty <c>Main</c> of a module that declares no program unit (a class-only or interface-only compilation unit, §2023:10.6), as declarations of the module.</summary>
@@ -59,14 +35,9 @@ internal static class ModuleRegistrarEmitter
     {
         var b = new EmitBuilder();
         using var shell = b.Family(EmitFamily.ProgramShell);
-        return [EmitModuleRegistrar(b, [], ns, call: null, asText: (_, _) => throw new InvalidOperationException("a module with no program unit registers none")),
+        return [EmitModuleRegistrar(b, [], ns, call: null),
             EmitMain(b, mainUnit: null, anyFiles: false)];
     }
-
-    /// <summary>What a unit registered as text states beyond its identity (<see cref="RegisterUnit"/>): the count facts, the checking bit, the RETURNING item's and the
-    /// formals' registered descriptions (<c>CallEmitter</c>; a moved formal's is text), and the externalized name when it differs.</summary>
-    private sealed record Registration(int FormalCount, int RequiredCount, bool Describe, EmitExpr? Returning, IReadOnlyList<CallEmitter.RegisteredFormal> Formals,
-        string? ExternalizedName);
 
     private static readonly EmitType Void = new PrimitiveType(Primitive.Void);
     private static readonly EmitType Bool = new PrimitiveType(Primitive.Boolean);
@@ -85,10 +56,8 @@ internal static class ModuleRegistrarEmitter
     /// outermost names. Every route reaches a module through it — the own run unit's <c>Main</c>, a CALLing run unit's
     /// sibling-assembly probe (the implementor-defined §2023:14.9.4.4 GR3b locate step; §2023:14.6.1: a run unit contains one or
     /// more runtime modules), and a host composing a run unit — so no path registers a module twice. The private
-    /// <c>Register()</c> registers every program unit, containers before containees (kb/Work PB6902: a declared static class; a unit with a formal whose
-    /// landing is the MOVE's record builder is a run of statements, see <see cref="EmitEntryWrapper"/>).</summary>
-    private static TypeDecl EmitModuleRegistrar(EmitBuilder b, IReadOnlyList<BoundUnit> units, ModuleNamespace ns, CallEmitter? call,
-        Func<BoundUnit, Registration, UnconvertedStatements> asText)
+    /// <c>Register()</c> registers every program unit, containers before containees (kb/Work PB6902: a declared static class).</summary>
+    private static TypeDecl EmitModuleRegistrar(EmitBuilder b, IReadOnlyList<BoundUnit> units, ModuleNamespace ns, CallEmitter? call)
     {
         var register = new MethodRef(Registrar, "Register", [], Void, true, 0);
         var ensure = b.Stamp(new MethodDecl("EnsureRegistered", [], Void, Nullability.Oblivious, true, Visibility.Public, b.Block(b.Do(b.Call(RuntimeRefs.ProgramRegistry.RegisterModule, null,
@@ -97,14 +66,14 @@ internal static class ModuleRegistrarEmitter
         foreach (var u in units)
         {
             if (u.IsPrototype) continue;   // a prototype has no body to register as a runtime module; the information §2023:10.6.3 GR1 requires of its compilation is its host entry (BoundCompilation.EntryUnits)
-            body.Add(RegisterUnit(b, u, call, asText));
+            body.Add(RegisterUnit(b, u, call));
         }
         var registerDecl = b.Stamp(new MethodDecl("Register", [], Void, Nullability.Oblivious, true, Visibility.Private, b.Block(body.ToImmutable()), []));
         return b.Stamp(new TypeDecl(ModuleNamespace.RegistrarClass, TypeDeclKind.StaticClass, Visibility.Public, [], [ensure, registerDecl], []));
     }
 
     /// <summary>One unit's <c>ProgramRegistry.Register(…)</c>.</summary>
-    private static EmitStmt RegisterUnit(EmitBuilder b, BoundUnit u, CallEmitter? call, Func<BoundUnit, Registration, UnconvertedStatements> asText)
+    private static EmitStmt RegisterUnit(EmitBuilder b, BoundUnit u, CallEmitter? call)
     {
         // §2023:14.8.2.1 / §2023:14.9.4.4 GR3d: EVERY unit registers its count facts and
         // its ACTIVATED-half checking bit; the required count excludes the trailing OPTIONAL run
@@ -126,7 +95,7 @@ internal static class ModuleRegistrarEmitter
         // description (its PicInfo carries its currency sign and decimal point), so the current unit's emitters render it for every unit.
         var formalItems = u.Data.Linkage.Formals.Select((f, i) => u.Places.Of(f.Item) is { } fp
             ? Call(call).RegisterFormal(b, fp, describe, describe ? u.FormalDescriptions[i] : null)
-            : new CallEmitter.RegisteredFormal(null, null)).ToList();
+            : null).ToList();
         // PROGRAM-ID/FUNCTION-ID … AS literal (§2023:11.10.4 GR1 / §2023:11.5.4 GR1): the unit registers under BOTH
         // names — Name for what MODULE-NAME reports (§2023:15.65.4 RV4), the externalized one for what
         // CALL/CANCEL/ENTRY resolve (§2023:14.9.4.4 GR3b → §2023:8.3.2.2); null when they coincide.
@@ -135,8 +104,6 @@ internal static class ModuleRegistrarEmitter
         // FUNCTION reference must not see a program).
         string? extName = string.Equals(u.ExternalizedName, u.Name, StringComparison.Ordinal) ? null : u.ExternalizedName;
         string className = ProgramClassEmitter.QualifiedClassName(u);
-        if (formalItems.Any(f => f.MovedText is not null))
-            return asText(u, new Registration(fc, rq, describe, retItem, formalItems, extName));
         var program = (RuntimeType)RuntimeRefs.Types.ICobolProgram;
         var self = new ModuleType(className);
         // the factory: static __o => new C() for an outermost program (its parameter annotated possibly null, as the runtime's Func<ICobolProgram?, ICobolProgram> states it), static __o => new C((Outer)__o!) for a contained one (its constructor takes its container's instance)
@@ -159,8 +126,8 @@ internal static class ModuleRegistrarEmitter
             b.Constant(Bool, u.Initial), b.Constant(Bool, u.Common), b.Constant(Bool, u.Recursive), factory, reset,
             b.Constant(Int, fc), b.Constant(Int, rq), b.Constant(Bool, describe), b.Constant(Bool, u.IsFunction), b.Constant(Str, extName),
             retItem is null ? b.Constant(NullableItem, null) : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.BoundaryItem), retItem),
-            formalItems.Any(f => f.States)
-                ? b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [.. formalItems.Select(f => f.Node ?? CallEmitter.UnstatedFormal(b))])
+            formalItems.Any(f => f is not null)
+                ? b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [.. formalItems.Select(f => f ?? CallEmitter.UnstatedFormal(b))])
                 : b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null)));
     }
 

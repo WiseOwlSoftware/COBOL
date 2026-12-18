@@ -1650,11 +1650,7 @@ internal static class CilWitnesses
         END OBJECT.
         END CLASS SAVINGS.
         """), "§2023:14.9.23.4 GR6, GR7, GR8, §2023:8.4.3.8.4 GR1",
-        "A 00010\nN 00011\nU 00023\nSAVINGS\nSAVINGS\n")
-    {
-        // the IL printer waits on the area a BY REFERENCE argument occupies, still text (CallEmitter.AreaOf over the place access family's positions)
-        Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.ObjectOrientedStatements],
-    };
+        "A 00010\nN 00011\nU 00023\nSAVINGS\nSAVINGS\n");
 
     /// <summary>A report (REPORT SECTION and the report writer statements) whose engine, groups, presence probe, compose methods and SUM registration the IL printers
     /// build. INITIATE sets LINE-COUNTER to zero and PAGE-COUNTER to 1 (§2023:14.9.21.4 GR1). The report has no PAGE clause, so each group's first relative line is

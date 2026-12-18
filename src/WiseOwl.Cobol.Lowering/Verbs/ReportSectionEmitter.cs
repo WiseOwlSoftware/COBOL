@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="EmitFamily.ReportScreenCommunicationSections"/>: per report an engine instance field (<c>__RPT_n</c>, a <c>CobolReport</c>), constructed in
 /// <c>__Activate</c> (or an OO class half's constructor) after the file registration (<see cref="EmitReportConstruction"/>, this type's construction half); per report
 /// group with a conditioned entry one presence probe the engine runs once per presentation; per report LINE one compose method the engine invokes at presentation
-/// time. Every printable item renders through the ONE MOVE conversion (<c>ElementaryMoveConverter.ConvertSource</c>), which IS §2023:13.18.53.4 GR1's "SOURCE specifies
+/// time. Every printable item renders through the ONE MOVE conversion (<c>ElementaryMoveConverter.Convert</c>), which IS §2023:13.18.53.4 GR1's "SOURCE specifies
 /// the sending operand of an implicit MOVE statement to the printable item" (PIC-governed alignment and editing), and every VALUE operand through the ONE VALUE recipe
 /// (§2023:13.18.63). The statements that drive the engine (GENERATE, INITIATE, TERMINATE, SUPPRESS) and their USE BEFORE REPORTING selectors are
 /// <see cref="ReportWriterEmitter"/>'s.
@@ -587,7 +587,7 @@ internal sealed partial class ReportSectionEmitter(
     /// <para>⛔ TWO CLAUSES, TWO RULES, AND THEY ARE NOT THE SAME RULE. A SOURCE operand is "the
     /// sending operand of an implicit MOVE statement in which the data item referenced by identifier-1 is moved
     /// to the printable item" (§2023:13.18.53.4 GR1), so it goes through the orchestrator's ONE MOVE conversion
-    /// (<c>ConvertSource</c> — PIC-governed alignment and editing, JUSTIFIED honoured). A VALUE operand is an
+    /// (<c>ElementaryMoveConverter.Convert</c> — PIC-governed alignment and editing, JUSTIFIED honoured). A VALUE operand is an
     /// INITIALIZATION: §2023:13.18.63.4 GR21 imports GR7 ("aligned … except that initialization is not affected by a
     /// JUSTIFIED clause and no editing takes place") and GR8, and §2023:13.18.63.3 SR34 imports SR11 (an
     /// alphanumeric-edited or national-edited picture's editing characters "do not cause editing of the initial
@@ -687,7 +687,7 @@ internal sealed partial class ReportSectionEmitter(
 
     /// <summary>The image of <see cref="FieldImage"/>, the ROUNDING MODE of its transfer (§2023:14.7.4) and whether
     /// the transfer is an implicit COMPUTE — the one transfer that has a RAISING form (<paramref name="raiseOnSizeError"/>,
-    /// <c>ElementaryMoveConverter.ConvertSource</c>'s; a MOVE and a VALUE ignore it).</summary>
+    /// <c>ElementaryMoveConverter.Convert</c>'s; a MOVE and a VALUE ignore it).</summary>
     private (EmitExpr Image, CobolRounding Rounding, bool Compute) TransferImage(ReportModel r, ReportFieldModel f, int rep, bool raiseOnSizeError)
     {
         var b = B;
@@ -750,7 +750,7 @@ internal sealed partial class ReportSectionEmitter(
 
     // ⛔ A format-4 VALUE operand's raw text is never recognized into a BoundOperand (a quoted literal, an ALL
     // literal, a figurative, else a numeric literal) to push it through
-    // `converter.ConvertSource`, i.e. through §2023:13.18.53.4 GR1's implicit MOVE: §2023:13.18.63.4 GR21/GR7/GR8 and
+    // `converter.Convert`, i.e. through §2023:13.18.53.4 GR1's implicit MOVE: §2023:13.18.63.4 GR21/GR7/GR8 and
     // §2023:13.18.63.3 SR34/SR11 say a VALUE is an INITIALIZATION and exclude exactly the transforms a MOVE applies,
     // so a raw-text→BoundOperand recognition chain would be a SECOND, DIVERGENT copy of the decode
     // `ValueInitializer` already owns (its figurative/ALL/edited arms, the CCVS alphanumeric-on-numeric

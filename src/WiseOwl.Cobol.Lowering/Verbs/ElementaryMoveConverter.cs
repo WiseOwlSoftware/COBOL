@@ -39,9 +39,6 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     private EmitExpr SendingCharacters(BoundOperand source, PicCategory context) =>
         Characters.AsString(source, deSign: true, category: context);
 
-    /// <summary><see cref="SendingCharacters(BoundOperand, Place)"/> as one hole, for <see cref="MoveEmitter"/>'s text.</summary>
-    internal string SendingCharactersText(BoundOperand source, Place receiver) => PlaceRenderer.Hole((TreeEmission _) => SendingCharacters(source, receiver));
-
     /// <summary>The one node builder of an operand's characters.</summary>
     private OperandCharacters Characters => new(num);
 
@@ -49,6 +46,10 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     private TreeEmission Tree => ctx.RequiredTree("ElementaryMoveConverter");
 
     private EmitBuilder B => Tree.Builder;
+
+    /// <summary>The builder every node of the conversion is built with, the current unit's (<see cref="TreeEmission.Builder"/>): a caller that builds outside the unit's statements
+    /// (the module registrar's <c>MovedRecordBuilder.MovedRecord</c>) opens its family scope on it.</summary>
+    internal EmitBuilder Builder => B;
 
     /// <summary>⛔ THE NUMERIC VALUE A FILL SENDS to a numeric or numeric-edited receiver — a digit-only <c>ALL "literal"</c> at every
     /// edition, and at every edition a HIGH-VALUE, LOW-VALUE or QUOTE whose character is a digit (a PROGRAM COLLATING
@@ -163,12 +164,6 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         }
     }
 
-    /// <summary><see cref="CharacterStore(DataItem, EmitExpr, Func{EmitExpr})"/> of characters and a width the caller's text spells, as one hole, for
-    /// <see cref="MovedRecordBuilder"/>'s text.</summary>
-    internal string CharacterStore(DataItem target, string chars, string width) =>
-        PlaceRenderer.Hole((TreeEmission tree) => CharacterStore(target, UnconvertedCallerStoreHole.Value(tree, chars, StringType),
-            () => UnconvertedCallerStoreHole.Value(tree, width.Length == 0 ? "0" : width, IntType)));
-
     /// <summary>⛔ THE IMAGE A GROUP SENDER GIVES A PRINTABLE ITEM. A report SOURCE identifier-1 "specifies the
     /// sending data item of the implicit MOVE statement" (§1985:XIII.3.18.3 SR2; §2023:13.18.53.4 GR1), and "any move that is
     /// not an elementary move is treated exactly as if it were an alphanumeric to alphanumeric elementary move, except that
@@ -178,14 +173,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// to the item's storage area (§2023:14.6.8), then decoded from that area by <see cref="ReceivingStore.StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/> —
     /// stopping short of the store because a printable item has no storage: the characters ARE the printed field. Callers ask
     /// <see cref="MoveClassifier.IsGroupSender"/> first; <see cref="Convert"/> is the elementary-sender conversion.</summary>
-    public EmitExpr GroupSenderImage(BoundOperand source, DataItem target)
-    {
-        var b = B;
-        var image = StorageImage.GroupMoveSender(Tree, Characters, source, "group MOVE into");
-        var area = target.IsDynamicLength ? ReceivingStore.DynamicCharacters(b, target, image)
-            : AlphanumericMove.Fit(b, image, ReceivingStore.StorageBytes(b, target), target.Justified);
-        return ReceivingStore.StorageCharacters(b, target, area, booleanPositions: true);
-    }
+    public EmitExpr GroupSenderImage(BoundOperand source, DataItem target) =>
+        ReceivingStore.GroupMoveCharacters(B, target, StorageImage.GroupMoveSender(Tree, Characters, source, "group MOVE into"));
 
     /// <summary>The value a MOVE source converts to when stored into <paramref name="target"/>, in the item's storage form (the image of an item stored as its image).
     /// <paramref name="runtimeWidth"/> — the receiver's RUNTIME character count, an <c>int</c> built fresh at each ask, for an ANY LENGTH
@@ -308,12 +297,6 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         }
     }
 
-    /// <summary><see cref="Convert"/> as one hole, for the text that composes C# (<see cref="MoveEmitter"/>, <see cref="MovedRecordBuilder"/>, INVOKE); an ANY LENGTH
-    /// receiver's run-time width is the caller's text.</summary>
-    public string ConvertSource(BoundOperand source, DataItem target, string? runtimeWidth = null) =>
-        PlaceRenderer.Hole((TreeEmission tree) => Convert(source, target,
-            runtimeWidth is null ? null : () => UnconvertedCallerStoreHole.Value(tree, runtimeWidth, IntType)));
-
     /// <summary>A figurative constant's fill character repeated to <paramref name="width"/> positions (§2023:8.3.3.6.4 GR2).</summary>
     private EmitExpr Fill(char fill, EmitExpr width) => B.New(StringOfFill, B.Constant(CharType, fill), width);
 
@@ -328,7 +311,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// mode — the report's rounded implicit COMPUTE, §2023:13.18.53.4 GR2 — lands through the edited landing with that mode too, where ROUNDED MODE IS PROHIBITED raises
     /// rule 7 (otherwise <c>SOURCE IS WS-F ROUNDED</c> would print 1.55 as 1 into Z9). Under <paramref name="raiseOnSizeError"/> the Try format raises
     /// (<see cref="RaisingImage"/>).</summary>
-    private EmitExpr Edited(DataItem target, NumX e, CobolRounding rounding, bool raiseOnSizeError)
+    internal EmitExpr Edited(DataItem target, NumX e, CobolRounding rounding, bool raiseOnSizeError)
     {
         var b = B;
         var pic = target.OperandPic!;

@@ -139,7 +139,7 @@ public static class MoveClassifier
     /// zero-length BIT GROUP sender substitutes GR3's ZERO, so <c>MOVE BG TO PIC X(3)</c> stored three spaces
     /// where ZERO stores <c>"000"</c>; and into a boolean receiver a group move deposits alphanumeric spaces
     /// where SPACE is D-B2's boolean zero. Asking the rule makes the next receiver kind automatic: the zero arm is
-    /// the statement's own dispatch over the substituted figurative (<c>MoveEmitter.EmitStore</c>), so whatever
+    /// the statement's own dispatch over the substituted figurative (<c>MoveEmitter.Store</c>), so whatever
     /// SPACE / ZERO means for that receiver is what it stores.</para>
     /// <para>⚠ <b>DETERMINATION — a GR9 move keeps GR9.</b> When both operands are group items and one is a
     /// VARIABLE-LENGTH group, §2023:14.9.25.3 SR9 admits the statement only because both are compatible GROUPS, and
@@ -216,7 +216,7 @@ public static class MoveClassifier
 
     /// <summary>⛔ THE ONE §2023:14.9.25.4 GR9 ANTECEDENT OVER A MOVE'S OPERANDS — the sending group's place when "both the
     /// sending operand and the receiving data item are group items and one or both is a variable-length group",
-    /// else null. Asked by <c>MoveEmitter.VariableLengthGroupMove</c> (the character-position transfer) and by
+    /// else null. Asked by <c>GroupMove.VariableLength</c> (the character-position transfer) and by
     /// <c>MoveBinder</c> (the §2023:14.6.9.2 element moves that follow it), so the two halves of one
     /// move cannot disagree about whether GR9 governs it. Only a data item or a current record can be a group
     /// sender; the identity question is <see cref="Place.DenotedItem"/>'s — null for a

@@ -71,7 +71,7 @@ public sealed class RuntimeRefsPrinterTests
         using var scope = family;
         var sending = b.LocalAt(b.NewLocal("s", RuntimeRefs.Types.MoveSending));
         var call = b.Call(RuntimeRefs.MoveSending.AtScale, b.AddressOf(sending), b.Constant(Int, 3));
-        Assert.Equal(RuntimeApi.MoveSendingAtScale("s", 3), Print(call));
+        Assert.Equal("s.AtScale(3)", Print(call));
     }
 
     [Fact]
@@ -81,7 +81,6 @@ public sealed class RuntimeRefsPrinterTests
         using var scope = family;
         var sending = b.LocalAt(b.NewLocal("s", RuntimeRefs.Types.MoveSending));
         var read = b.Call(RuntimeRefs.MoveSending.Numeric.Getter!, b.AddressOf(sending));
-        Assert.Equal(RuntimeApi.MoveSendingNumeric("s"), Print(read));
         Assert.Equal("s.Numeric", Print(read));
     }
 
