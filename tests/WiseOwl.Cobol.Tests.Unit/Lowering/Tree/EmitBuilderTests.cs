@@ -75,4 +75,46 @@ public sealed class EmitBuilderTests
         Assert.Equal(EmitFamily.None, handBuilt.Origin);
         Assert.Equal(EmitFamily.Arithmetic, b.Stamp(handBuilt).Origin);
     }
+
+    // ── a concatenation's constant operands (kb/Work PB6864) ──────────────────────────────────────────────────────────────────────────────────
+
+    [Fact]
+    public void AConcatenationOfConstantsAlone_IsOneConstantOfTheirCharactersInOrder()
+    {
+        var b = new EmitBuilder();
+        using var display = b.Family(EmitFamily.Display);
+        EmitExpr folded = b.Concat(b.Constant(Str, "HELLO"), b.Constant(Str, " "), b.Constant(Str, "WORLD"));
+        Constant constant = Assert.IsType<Constant>(folded);
+        Assert.Equal("HELLO WORLD", constant.Value);
+        Assert.Equal(Str, constant.ConstantType);
+        Assert.Equal(EmitFamily.Display, constant.Origin);
+    }
+
+    [Fact]
+    public void EachRunOfAdjacentConstants_FoldsAndEveryOtherOperandKeepsItsPlace()
+    {
+        var b = new EmitBuilder();
+        using var display = b.Family(EmitFamily.Display);
+        EmitExpr s = b.Load(b.LocalAt(b.NewLocal("s", Str))), t = b.Load(b.LocalAt(b.NewLocal("t", Str)));
+        var concat = Assert.IsType<StringConcat>(b.Concat(b.Constant(Str, "a"), b.Constant(Str, "b"), s, b.Constant(Str, "c"), t, b.Constant(Str, "d"), b.Constant(Str, "e")));
+        Assert.Equal(5, concat.Parts.Length);
+        Assert.Equal("ab", Assert.IsType<Constant>(concat.Parts[0]).Value);
+        Assert.Same(s, concat.Parts[1]);
+        Assert.Equal("c", Assert.IsType<Constant>(concat.Parts[2]).Value);
+        Assert.Same(t, concat.Parts[3]);
+        Assert.Equal("de", Assert.IsType<Constant>(concat.Parts[4]).Value);
+    }
+
+    [Fact]
+    public void ANullConstantAndALoneOperand_AreNotFolded()
+    {
+        var b = new EmitBuilder();
+        using var display = b.Family(EmitFamily.Display);
+        var withNull = Assert.IsType<StringConcat>(b.Concat(b.Constant(Str, "a"), b.Constant(Str, null), b.Constant(Str, "b")));
+        Assert.Equal(3, withNull.Parts.Length);
+        var lone = Assert.IsType<StringConcat>(b.Concat(b.Constant(Str, "a")));
+        Assert.Single(lone.Parts);
+        EmitExpr s = b.Load(b.LocalAt(b.NewLocal("s", Str)));
+        Assert.Collection(Assert.IsType<StringConcat>(b.Concat(s, s)).Parts, p => Assert.Same(s, p), p => Assert.Same(s, p));
+    }
 }

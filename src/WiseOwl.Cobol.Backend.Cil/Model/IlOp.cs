@@ -146,13 +146,25 @@ public readonly record struct IlOpInfo(IlOperandKind Operand, sbyte Pops, sbyte 
 
     /// <summary>The facts of <paramref name="op"/>. An instruction this table does not hold is not part of the seam, and
     /// asking for one throws: a writer or a lowering arm never guesses a stack effect.</summary>
-    public static IlOpInfo Of(IlOp op) =>
-        s_table.TryGetValue(op, out IlOpInfo info) ? info : throw new IlModelException($"the IL model has no instruction {(ushort)op:X4}");
+    public static IlOpInfo Of(IlOp op)
+    {
+        // indexed by the opcode's last byte in the table of its first (one-byte opcodes, then the 0xFE-prefixed ones): every pass over a body asks this for every
+        // instruction, and a hashed lookup there was a measured share of the IL emitter's time (kb/Work PB7254)
+        ushort value = (ushort)op;
+        IlOpInfo?[]? page = value < 0x100 ? s_oneByte : (value & 0xFF00) == 0xFE00 ? s_twoByte : null;
+        return page?[value & 0xFF] ?? throw new IlModelException($"the IL model has no instruction {value:X4}");
+    }
 
     /// <summary>Whether <paramref name="op"/> is a short form the body builder chooses (never the lowering).</summary>
     public static bool IsShortForm(IlOp op) => Of(op).Long != op;
 
-    private static readonly Dictionary<IlOp, IlOpInfo> s_table = Build();
+    private static readonly IlOpInfo?[] s_oneByte = new IlOpInfo?[0x100], s_twoByte = new IlOpInfo?[0x100];
+
+    static IlOpInfo()
+    {
+        foreach ((IlOp op, IlOpInfo info) in Build())
+            ((ushort)op < 0x100 ? s_oneByte : (ushort)op >> 8 == 0xFE ? s_twoByte : throw new InvalidOperationException($"the opcode {(ushort)op:X4} has no one-byte or 0xFE page"))[(ushort)op & 0xFF] = info;
+    }
 
     private static Dictionary<IlOp, IlOpInfo> Build()
     {

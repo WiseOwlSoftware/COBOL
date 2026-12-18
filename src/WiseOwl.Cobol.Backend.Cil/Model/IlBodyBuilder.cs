@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Buffers;
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 
 namespace WiseOwl.Cobol.Backend.Cil.Model;
 
@@ -25,7 +27,10 @@ namespace WiseOwl.Cobol.Backend.Cil.Model;
 /// </summary>
 public sealed class IlBodyBuilder
 {
-    private readonly List<IlInstruction> _code = [];
+    // The instructions emitted so far, in a buffer from the shared pool that Build returns: a module's bodies would otherwise grow and drop a buffer each (kb/Work PB7254).
+    private IlInstruction[] _code = ArrayPool<IlInstruction>.Shared.Rent(64);
+    private int _count;
+    private bool _built;
     private readonly List<int> _labelPositions = [];
     private readonly List<IlLocal> _locals = [];
     private readonly List<(IlRegionKind Kind, IlLabel TryStart, IlLabel TryEnd, IlLabel HandlerStart, IlLabel HandlerEnd, IlLabel? FilterStart, IlType? CatchType)> _regions = [];
@@ -49,7 +54,7 @@ public sealed class IlBodyBuilder
     }
 
     /// <summary>The number of instructions emitted so far: the index the next one takes.</summary>
-    public int Count => _code.Count;
+    public int Count => _count;
 
     /// <summary>Declare a local in the innermost open scope. A named local is listed in that scope for the debugger.</summary>
     public IlLocal DeclareLocal(IlType type, string? name = null, bool pinned = false)
@@ -63,7 +68,7 @@ public sealed class IlBodyBuilder
     /// <summary>Open a local scope at the next instruction, inside the innermost open one.</summary>
     public void OpenLocalScope()
     {
-        _scopes.Add(new OpenScope(_openScopes.Peek(), _code.Count));
+        _scopes.Add(new OpenScope(_openScopes.Peek(), _count));
         _openScopes.Push(_scopes.Count - 1);
     }
 
@@ -71,7 +76,7 @@ public sealed class IlBodyBuilder
     public void CloseLocalScope()
     {
         if (_openScopes.Count == 1) throw new IlModelException("the method's root scope closes with the body");
-        _scopes[_openScopes.Pop()].End = _code.Count;
+        _scopes[_openScopes.Pop()].End = _count;
     }
 
     /// <summary>A new label, not yet placed.</summary>
@@ -86,7 +91,7 @@ public sealed class IlBodyBuilder
     {
         Own(label);
         if (_labelPositions[label.Id] >= 0) throw new IlModelException($"label {label.Id} is placed twice");
-        _labelPositions[label.Id] = _code.Count;
+        _labelPositions[label.Id] = _count;
     }
 
     /// <summary>A new label placed at the next instruction.</summary>
@@ -103,12 +108,12 @@ public sealed class IlBodyBuilder
     {
         if (startLine < 1 || startLine >= IlSequencePoint.HiddenLine || startColumn < 1 || endLine < startLine || (endLine == startLine && endColumn <= startColumn))
             throw new IlModelException($"a sequence point ({startLine},{startColumn})-({endLine},{endColumn}) is not a source span");
-        AddPoint(new IlSequencePoint(_code.Count, document, startLine, startColumn, endLine, endColumn));
+        AddPoint(new IlSequencePoint(_count, document, startLine, startColumn, endLine, endColumn));
     }
 
     /// <summary>The next instruction begins code with no source text: a hidden sequence point, in <paramref name="document"/>.</summary>
     public void MarkHiddenSequencePoint(IlDocument document) =>
-        AddPoint(new IlSequencePoint(_code.Count, document, IlSequencePoint.HiddenLine, 0, IlSequencePoint.HiddenLine, 0));
+        AddPoint(new IlSequencePoint(_count, document, IlSequencePoint.HiddenLine, 0, IlSequencePoint.HiddenLine, 0));
 
     private void AddPoint(IlSequencePoint point)
     {
@@ -218,14 +223,23 @@ public sealed class IlBodyBuilder
             throw new IlModelException($"{op} is a short form: the lowering emits {info.Long} and the body builder chooses the form");
         if (info.Operand != given)
             throw new IlModelException($"{op} takes a {info.Operand} operand, not a {given}");
-        _code.Add(new IlInstruction(op, value, reference));
+        if (_count == _code.Length)
+        {
+            ObjectDisposedException.ThrowIf(_built, this);
+            IlInstruction[] larger = ArrayPool<IlInstruction>.Shared.Rent(_count * 2);
+            _code.AsSpan(0, _count).CopyTo(larger);
+            ArrayPool<IlInstruction>.Shared.Return(_code, clearArray: true);
+            _code = larger;
+        }
+        _code[_count++] = new IlInstruction(op, value, reference);
     }
 
-    /// <summary>Finish the body of a method with <paramref name="signature"/>.</summary>
+    /// <summary>Finish the body of a method with <paramref name="signature"/>. A builder builds one body: it takes no instruction after it.</summary>
     public IlBody Build(IlMethodSignature signature)
     {
         if (_openScopes.Count != 1) throw new IlModelException($"{_openScopes.Count - 1} local scope(s) left open");
-        int n = _code.Count;
+        ObjectDisposedException.ThrowIf(_built, this);
+        int n = _count;
         if (n == 0) throw new IlModelException("a method body with no instruction");
         _scopes[0].End = n;
 
@@ -268,6 +282,11 @@ public sealed class IlBodyBuilder
             }
             code[i] = ins;
         }
+        // the body is built from code from here on: the buffer goes back to the pool, and the builder builds one body (a later Add or Build throws)
+        ArrayPool<IlInstruction>.Shared.Return(_code, clearArray: true);
+        _code = [];
+        _count = 0;
+        _built = true;
 
         // 2. Branch sizing: every branch starts short and only grows, so the loop ends at the least fixed point.
         var offsets = new int[n + 1];
@@ -355,7 +374,8 @@ public sealed class IlBodyBuilder
             scopes.Add(new IlLocalScope(scope.Start, scope.End, parent < 0 ? -1 : newIndex[parent], [.. scope.Locals]));
         }
 
-        return new IlBody([.. code], [.. offsets], maxStack, [.. _locals], orderedRegions.MoveToImmutable(), [.. _points], scopes.MoveToImmutable());
+        // code and offsets are this call's own arrays, handed over without a copy
+        return new IlBody(ImmutableCollectionsMarshal.AsImmutableArray(code), ImmutableCollectionsMarshal.AsImmutableArray(offsets), maxStack, [.. _locals], orderedRegions.MoveToImmutable(), [.. _points], scopes.MoveToImmutable());
 
         // A scope is written when it or a scope inside it names a local: the PDB holds no empty scope, and the root is
         // kept whenever any scope is, so every written scope has a written encloser.
@@ -418,7 +438,26 @@ public sealed class IlBodyBuilder
     private static int MaxStackOf(IlInstruction[] code, List<IlExceptionRegion> regions, IlMethodSignature signature, IReadOnlyList<IlLocal> locals)
     {
         int n = code.Length, max = 0;
-        var stateAt = new StackSlot[]?[n];
+        // Only a branch, leave or switch target and the first instruction of a handler or filter can be entered by more than one path; every other instruction is
+        // entered once, by falling through from the one before it or by the scan of code no path reaches (which enters the first unwalked instruction, whose
+        // predecessor, walked already, does not fall into it). Only a join therefore keeps the typed stack it was first entered with, to compare a later entry
+        // against: stateDepth[i] slots of states from stateStart[i], one buffer for the body (kb/Work PB7254).
+        var joins = new bool[n];
+        foreach (IlInstruction ins in code)
+            switch (IlOpInfo.Of(ins.Op).Flow)
+            {
+                case IlFlow.Branch or IlFlow.ConditionalBranch or IlFlow.Leave: joins[(int)ins.Value] = true; break;
+                case IlFlow.Switch: foreach (int target in (ImmutableArray<int>)ins.Reference!) joins[target] = true; break;
+            }
+        foreach (IlExceptionRegion region in regions)
+        {
+            joins[region.HandlerStart] = true;
+            if (region.Kind == IlRegionKind.Filter) joins[region.FilterStart] = true;
+        }
+        var walked = new bool[n];
+        var stateStart = new int[n];
+        var stateDepth = new int[n];
+        var states = new List<StackSlot>();
         var work = new Stack<(int Instruction, StackSlot[] Stack)>();
         ImmutableArray<StackSlot> arguments = IlStackTypes.Arguments(signature, null);
         StackSlot returns = signature.ReturnsValue ? IlStackTypes.Of(signature.ReturnType) : StackSlot.Unknown;
@@ -438,7 +477,7 @@ public sealed class IlBodyBuilder
             if (work.Count == 0)
             {
                 // ECMA-335 III.1.7.5: code no walked path reaches is entered with an empty stack.
-                while (scan < n && stateAt[scan] is not null) scan++;
+                while (scan < n && walked[scan]) scan++;
                 if (scan == n) break;
                 work.Push((scan, []));
             }
@@ -448,16 +487,24 @@ public sealed class IlBodyBuilder
             while (true)
             {
                 if (i >= n) throw new IlModelException("control falls off the end of the method body");
-                if (stateAt[i] is { } seen)
+                if (walked[i])
                 {
-                    if (seen.Length != stack.Count)
-                        throw new IlModelException($"instruction {i} ({code[i].Op}) is reached with stack depths {seen.Length} and {stack.Count}");
-                    for (int k = 0; k < seen.Length; k++)
-                        if (!IlStackTypes.Merges(seen[k], stack[k]))
-                            throw new IlStackTypeException($"instruction {i} ({code[i].Op}) is reached with {seen[k]} and {stack[k]} in stack slot {k} (ECMA-335 III.1.7.5)");
+                    if (!joins[i]) throw new IlModelException($"instruction {i} ({code[i].Op}) is entered twice and is no branch target or handler start");
+                    int seen = stateStart[i];
+                    if (stateDepth[i] != stack.Count)
+                        throw new IlModelException($"instruction {i} ({code[i].Op}) is reached with stack depths {stateDepth[i]} and {stack.Count}");
+                    for (int k = 0; k < stack.Count; k++)
+                        if (!IlStackTypes.Merges(states[seen + k], stack[k]))
+                            throw new IlStackTypeException($"instruction {i} ({code[i].Op}) is reached with {states[seen + k]} and {stack[k]} in stack slot {k} (ECMA-335 III.1.7.5)");
                     break;
                 }
-                stateAt[i] = [.. stack];
+                walked[i] = true;
+                if (joins[i])
+                {
+                    stateStart[i] = states.Count;
+                    stateDepth[i] = stack.Count;
+                    states.AddRange(stack);
+                }
                 IlInstruction ins = code[i];
                 IlOpInfo info = IlOpInfo.Of(ins.Op);
                 int before = stack.Count;
@@ -507,10 +554,17 @@ public sealed class IlBodyBuilder
         }
         void Push(StackSlot slot) => stack.Add(slot);
         IlStackTypeException Bad(string what) => new($"instruction {i} ({ins.Op}): {what}");
+        // A store pops its value and checks it against the location's type. The location is spelled only when the check fails: a store that
+        // names a parameter, local or field would otherwise format its message for every such instruction of every body (kb/Work PB7254).
+        bool Fits(StackSlot target, out StackSlot value)
+        {
+            value = Pop();
+            return IlStackTypes.Assignable(value, target);
+        }
+        IlStackTypeException Unassignable(StackSlot value, string where, StackSlot target) => Bad($"stores {value} to {where} of {target} (ECMA-335 III.1.8.1.2.3)");
         void Store(StackSlot target, string where)
         {
-            StackSlot value = Pop();
-            if (!IlStackTypes.Assignable(value, target)) throw Bad($"stores {value} to {where} of {target} (ECMA-335 III.1.8.1.2.3)");
+            if (!Fits(target, out StackSlot value)) throw Unassignable(value, where, target);
         }
         void Expect(Func<StackSlot, bool> rule, string what)
         {
@@ -521,6 +575,11 @@ public sealed class IlBodyBuilder
         StackSlot Argument(long index) => (int)index < arguments.Length ? arguments[(int)index] : throw new IlModelException($"instruction {i} ({ins.Op}) names argument {index}");
         IlType Operand() => ins.Reference as IlType ?? throw new IlModelException($"instruction {i} ({ins.Op}) carries no type");
         IlType FieldType() => ((IlField)ins.Reference!).FieldType;
+        void StoreField()
+        {
+            StackSlot field = IlStackTypes.Of(FieldType());
+            if (!Fits(field, out StackSlot value)) throw Unassignable(value, $"the field {ins.Reference}", field);
+        }
         void Binary(bool pointers, bool integersOnly)
         {
             StackSlot b = Pop(), a = Pop();
@@ -538,8 +597,8 @@ public sealed class IlBodyBuilder
             Expect(IlStackTypes.Numeric, "a number");
             Push(to);
         }
-        bool Address(StackSlot s) => s.Kind is StackKind.Unknown or StackKind.ManagedPointer or StackKind.NativeInt;
-        bool Reference(StackSlot s) => s.Kind is StackKind.Unknown or StackKind.ObjectRef;
+        static bool Address(StackSlot s) => s.Kind is StackKind.Unknown or StackKind.ManagedPointer or StackKind.NativeInt;
+        static bool Reference(StackSlot s) => s.Kind is StackKind.Unknown or StackKind.ObjectRef;
         void LoadIndirect(StackSlot result)
         {
             Expect(Address, "an address");
@@ -566,7 +625,11 @@ public sealed class IlBodyBuilder
         {
             var callee = (IlMethod)ins.Reference!;
             IlMethodSignature called = callee.Signature;
-            for (int k = called.Parameters.Length - 1; k >= 0; k--) Store(IlStackTypes.Of(called.Parameters[k]), $"parameter {k} of {callee}");
+            for (int k = called.Parameters.Length - 1; k >= 0; k--)
+            {
+                StackSlot parameter = IlStackTypes.Of(called.Parameters[k]);
+                if (!Fits(parameter, out StackSlot value)) throw Unassignable(value, $"parameter {k} of {callee}", parameter);
+            }
             if (called.HasThis && !construct) Pop();   // the receiver: an object reference, or a managed pointer to a value type
             if (construct)
                 Push(callee switch
@@ -588,9 +651,15 @@ public sealed class IlBodyBuilder
                 if (ins.Op == IlOp.Ldflda) Pop();
                 Push(StackSlot.ManagedPointer);
                 break;
-            case IlOp.Starg_S or IlOp.Starg: Store(Argument(ins.Value), $"argument {ins.Value}"); break;
+            case IlOp.Starg_S or IlOp.Starg:
+                StackSlot argument = Argument(ins.Value);
+                if (!Fits(argument, out StackSlot argumentValue)) throw Unassignable(argumentValue, $"argument {ins.Value}", argument);
+                break;
             case IlOp.Ldloc_0 or IlOp.Ldloc_1 or IlOp.Ldloc_2 or IlOp.Ldloc_3 or IlOp.Ldloc_S or IlOp.Ldloc: Push(Local(ins.Value)); break;
-            case IlOp.Stloc_0 or IlOp.Stloc_1 or IlOp.Stloc_2 or IlOp.Stloc_3 or IlOp.Stloc_S or IlOp.Stloc: Store(Local(ins.Value), $"local {ins.Value}"); break;
+            case IlOp.Stloc_0 or IlOp.Stloc_1 or IlOp.Stloc_2 or IlOp.Stloc_3 or IlOp.Stloc_S or IlOp.Stloc:
+                StackSlot local = Local(ins.Value);
+                if (!Fits(local, out StackSlot localValue)) throw Unassignable(localValue, $"local {ins.Value}", local);
+                break;
             case IlOp.Ldnull or IlOp.Ldstr: Push(StackSlot.ObjectRef); break;
             case >= IlOp.Ldc_I4_M1 and <= IlOp.Ldc_I4: Push(StackSlot.Int32); break;
             case IlOp.Ldc_I8: Push(StackSlot.Int64); break;
@@ -689,11 +758,11 @@ public sealed class IlBodyBuilder
                 Push(IlStackTypes.Of(FieldType()));
                 break;
             case IlOp.Stfld:
-                Store(IlStackTypes.Of(FieldType()), $"the field {ins.Reference}");
+                StoreField();
                 Pop();
                 break;
             case IlOp.Ldsfld: Push(IlStackTypes.Of(FieldType())); break;
-            case IlOp.Stsfld: Store(IlStackTypes.Of(FieldType()), $"the field {ins.Reference}"); break;
+            case IlOp.Stsfld: StoreField(); break;
             case IlOp.Newarr:
                 Expect(IlStackTypes.Integer, "a length");
                 Push(StackSlot.ObjectRef);

@@ -144,10 +144,10 @@ internal static class IlStackTypes
     /// <summary>The stack slots of a method's parameters as the walk reads them: <c>this</c> first in an instance method, a managed pointer for a value type's.</summary>
     public static ImmutableArray<StackSlot> Arguments(IlMethodSignature signature, IlType? declaringType)
     {
-        var slots = ImmutableArray.CreateBuilder<StackSlot>(signature.Parameters.Length + 1);
+        var slots = ImmutableArray.CreateBuilder<StackSlot>(signature.Parameters.Length + (signature.HasThis ? 1 : 0));
         if (signature.HasThis)
             slots.Add(declaringType is { IsValueType: true } ? StackSlot.ManagedPointer : declaringType is null ? StackSlot.Unknown : StackSlot.ObjectRef);
         foreach (IlType parameter in signature.Parameters) slots.Add(Of(parameter));
-        return slots.ToImmutable();
+        return slots.MoveToImmutable();
     }
 }
