@@ -269,7 +269,7 @@ Gaps surfaced by the re-run survey/critique units and the dual-backend track, fo
 Six survey/critique units + the dual-backend track were re-run after schema failures in the main workflow. Their
 verdict: **the 16-phase plan is sound and its diagnoses match the code almost line-for-line** — the refinements below
 are corrections/extensions, not missing pillars. Each refinement applies to the phase it is tagged with (detail +
-file:line in the cited `SURVEY-*.md` / `CRITIQUE-*.md` ROADMAP GAP CHECK sections).
+file:line in the cited `SURVEY-*.md` ROADMAP GAP CHECK sections).
 
 - **R1 — Backend-neutrality is broader than `Place`** *(→ PHASE-05/06/07, PHASE-16).* The C#-leak reaches into
   `BoundTree.cs` itself (bound *statement* nodes carry C# path/identifier strings: `BoundSearch.IndexField/DependCount/
@@ -277,7 +277,7 @@ file:line in the cited `SURVEY-*.md` / `CRITIQUE-*.md` ROADMAP GAP CHECK section
   and into the whole **program skeleton** (PC dispatcher, `ICobolProgram` ABI, USE/`__IoCheck`,
   GLOBAL bridges, entry wrapper, file registration) — none covered by the original P07. Fold in the exact PHASE-05/06/07
   additions + the program-skeleton neutralization checklist in `DESIGN-backend-abstraction.md`; the runtime is named
-  through one generated catalogue for every back end (`RuntimeRefs` in the lowering, `RuntimeMembers` in `Backend.Cil`). *(SURVEY-codegen-emitter.md, DESIGN-backend-abstraction.md)*
+  through one generated catalogue for every back end (`RuntimeRefs` in the lowering, `RuntimeMembers` in `Backend.Cil`). *(DESIGN-backend-abstraction.md)*
 - **R2 — Frontend diagnostics stay stringly-typed** *(→ PHASE-02, PHASE-04).* PHASE-02's diagnostic registry is scoped
   to the compiler side; the frontend preprocessor emits the `07xx/08xx/09xx` band as bare string literals with no
   descriptor (`TurnDirectiveProcessor`/`ReferenceFormatProcessor`/`CopyProcessor`), so the "one diagnostic model" exit
@@ -288,8 +288,7 @@ file:line in the cited `SURVEY-*.md` / `CRITIQUE-*.md` ROADMAP GAP CHECK section
   "Pow10+clock," leaving `CobolIntrinsics._random`, `CobolSort.Files`, `ExternalSwitches.States`, and
   `CobolTable.Scratch<T>.Slot` (a `ref`-returning process-global generic static) as un-homed run-unit state — so the
   "ONE owner of run-unit state" exit criterion is NOT actually met and concurrent/repeat in-process run units collide
-  on RANDOM/SORT/switches. Home ALL of them on `RunUnit`. *(SURVEY-runtime-io-control.md,
-  SURVEY-runtime-value.md)*
+  on RANDOM/SORT/switches. Home ALL of them on `RunUnit`. *(SURVEY-runtime-io-control.md)*
 - **R4 — Data-model: the OO cross-unit `StorageForm` harmonization is the real risk** *(→ PHASE-05).* The `StorageForm`
   bet is validated (COMP-3 is the same `long` as DISPLAY; the ~5 concurrent numeric representations the
   pre-rearchitecture engine reconciled only by mutating a public `StoreAsImage` flag are now one computed `StorageForm`). But the OO override-
@@ -305,13 +304,12 @@ file:line in the cited `SURVEY-*.md` / `CRITIQUE-*.md` ROADMAP GAP CHECK section
   P9 removes it; (b) the settable `DataBinder.OoClasses` handshake is a write channel not in the
   Step-5 sealing list; (c) `WholeGroupReferenced` needs a named `UsageCollectionPass` owner, not the resolver's
   incidental mid-resolve writes; (d) `ProcedureBindPass`/`StorageFormPass` must be *required* in the manifest (no "or
-  leave a TODO" escape) so the whole-group→storage-form ordering watermark actually holds. *(CRITIQUE-encapsulation.md)*
+  leave a TODO" escape) so the whole-group→storage-form ordering watermark actually holds.
 - **R6 — Doc-drift + G8 flip under-scopes direct compile-time runtime calls** *(→ PHASE-08, PHASE-15).* `CobolNum`'s
   class doc wrongly describes a native-`long` engine with an "Int128 escape hatch" that does not exist (computation is
   Int128-uniform; `long` is storage-only) — correct it and name the `CobolNum.Store` funnel as the unifying invariant.
   The G8 namespace flip is scoped to emitted `using`s, but the compiler makes **direct** compile-time calls into the
   runtime (`CobolEdit.Format`/`MaskScale` for constant-VALUE folding) that the flip must also cover.
-  *(SURVEY-runtime-value.md)*
 
 ### Improvement registry (I1–I4)
 
@@ -386,7 +384,7 @@ already-derivable coverage; none change the pipeline.
   DESIGN-*.md` (10) · the subsystem `*_DESIGN.md` corpus.
 - **Records (unchanged):** `PHASE-11-scout-notes.md` (durable spec-to-code traceability) · `docs/CONFORMANCE.md` (the §2023:4.2.16 record) ·
   `docs/VERSION_CHANGE_REFERENCE.md` + `docs/DIAGNOSTICS.md` (generated).
-- **Frozen analyses:** SURVEY-*/CRITIQUE-*/EVAL-* are pre-rearchitecture analyses (cited by §7 and the
+- **Frozen analyses:** SURVEY-*/EVAL-* are pre-rearchitecture analyses (cited by §7 and the
   review ledger); delete at the P15 doc sweep.
 
 
@@ -1027,7 +1025,7 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
   (`NullBackend` + `DisplayBackend`) + the contract test show neutrality with NO Cecil dependency.
 - **CIL is additive.** An unimplemented node lowers to a loud `NotSupported`, and the equivalence manifest only enables a
   program once every node it uses is implemented, so a half-built CIL backend leaves the manifest smaller.
-- **Risks & mitigations** (from `DESIGN-backend-abstraction.md §7`):
+- **Risks & mitigations:**
   - **R — CIL control-flow parity (HIGH, Milestone 4).** The private dispatcher branch lowering must match the
     Roslyn `while(true)switch` byte-for-byte in behavior. Mitigation: the equivalence harness on branch-heavy
     programs, one construct at a time.
@@ -1036,7 +1034,7 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
     canonical signature text, throwing `IlModelException` on a declaring type of the wrong arity.
   - **R — PDB / debug-info scope (LOW for correctness).** Portable-PDB sequence points are a quality goal, not a
     correctness one; the equivalence harness compares runtime behavior, not debug info. Defer full source-line PDBs
-    to a follow-on if needed (`DESIGN-backend-abstraction.md §7` Open Q2).
+    to a follow-on if needed.
   - **R — neutral tree regressions from later phases.** Any phase after P7 that adds a bound node with a C# string
     field breaks the CIL backend's reading of the tree (§5 check 2), so the equivalence harness catches it.
 
