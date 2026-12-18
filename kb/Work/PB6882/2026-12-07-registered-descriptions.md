@@ -4,8 +4,7 @@ registered descriptions a unit's `ProgramRegistry.Register` states as nodes: `Ca
 registrar's call takes them (`compare_oracle.py --conversion --families ProgramShell,ParametersAndLinkage`, IL and diagnostics identical; the round-1 report gives
 the verdict line). The text forms `RuntimeApi.UnstatedBoundaryItem` and `RuntimeApi.CarrierLanding` were deleted with their last caller.
 
-**What stays, and who owns it.** A non-numeric elementary formal's landing, `new MoveLanding(static __s => <record>)`, whose record is
-`MovedRecordBuilder.MovedRecord` text over a run-time `MoveSending` (kb/Work PB2587). A node cannot take it (decision 7), so a unit with such a formal registers as
-a run of text inside the node `Register()` (`ModuleRegistrarEmitter.EmitEntryWrapper`'s `AsText`), its other formals and its RETURNING item spliced in as holes.
-This decision owns that remainder: it converts when `MovedRecordBuilder.MovedRecord` has a node form (kb/Work PB6894 lists the producer among the CALL and INVOKE
-family's text), and the `AsText` run and `RegisterFormal`'s text arm are deleted then.
+**The moved formal's landing is a node too.** A non-numeric elementary formal's landing (kb/Work PB2587) is `new MoveLanding(static (MoveSending __s) => <record>)`:
+`CallEmitter.MoveLandingNode` builds the static lambda, and its body is `MovedRecordBuilder.MovedRecord`'s nodes over the parameter's read-only address (the struct
+receiver of `MoveSending`'s members), built with the conversion's own builder (`ElementaryMoveConverter.Builder`) inside a Move family scope. So every unit registers
+as the node `Register()` states; the registrar has no text run, and `RegisterFormal` returns the `BoundaryItem` node or null.

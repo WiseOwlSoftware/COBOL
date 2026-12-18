@@ -206,7 +206,7 @@ internal sealed class ProgramEmitter
                 comp.Edition).Emit(comp.EntryUnits,
                 units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
             Unit("module trailer", [], null,
-                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null));
+                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null));
         }
         Unit("group atoms", [], null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry, where the atoms always stood
         return new EmitModule(emitted, b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute])

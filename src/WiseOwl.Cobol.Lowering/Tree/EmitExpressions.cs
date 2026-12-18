@@ -219,6 +219,9 @@ public enum ConversionKind
     Unbox,
     /// <summary>A reference to another reference type of its hierarchy.</summary>
     Reference,
+    /// <summary>A reference to another reference type of its hierarchy, or null when the object is no instance of it (C# <c>x as T</c>; the CLI's <c>isinst</c>,
+    /// ECMA-335 III.4.6). Never implicit: it is the conversion that cannot fail.</summary>
+    TryReference,
 }
 
 /// <summary>An explicit conversion; the lowering inserts every one, from one fixed table. <paramref name="Implicit"/> is semantic: it is the conversion C# applies with

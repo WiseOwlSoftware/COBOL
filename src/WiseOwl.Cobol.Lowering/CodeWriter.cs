@@ -69,6 +69,35 @@ public sealed class CodeWriter
     /// method whose body calls an unconverted producer), at the indentation the body prints it at. The caller's file and member are its site.</summary>
     public StatementRun OpenStatements([CallerFilePath] string file = "", [CallerMemberName] string member = "") => Open(new StatementRun(this, SiteName.Of(file, member)));
 
+    /// <summary>⛔ THE MEMBERS PRODUCERS WRITE, AS NODES ONLY: each member node written (<see cref="Member"/>) while <paramref name="write"/> runs, in order, for a type whose
+    /// families are all converted (an OO class half, an interface). A producer that writes a member as C# text there throws with the site and the text
+    /// (<see cref="MemberRun.CloseAsNodes"/>): no printer prints it. It records no text of its own, so a converted family calls it.</summary>
+    public ImmutableArray<EmitMember> CollectMembers(Action write, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    {
+        var run = OpenMembers(file, member);
+        write();
+        return run.CloseAsNodes();
+    }
+
+    /// <summary>⛔ THE STATEMENTS PRODUCERS WRITE, AS NODES OF <paramref name="b"/> ONLY, for a body whose families are all converted (an OO method's activation): each
+    /// statement written while <paramref name="write"/> runs, inside the statement mappings that enclose it (<see cref="StatementRun.CloseAsNodes"/>), and each statement a
+    /// producer hands back as a node (<paramref name="write"/>'s argument) placed where it stands among them. A producer that writes a statement as C# text throws
+    /// (<see cref="StatementRun.CloseAsNodesOnly"/>). It records no text of its own, so a converted family calls it.</summary>
+    public ImmutableArray<EmitStmt> CollectStatements(EmitBuilder b, Action<Action<EmitStmt>> write, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    {
+        var statements = ImmutableArray.CreateBuilder<EmitStmt>();
+        var run = OpenStatements(file, member);
+        void Place(EmitStmt statement)
+        {
+            statements.AddRange(run.CloseAsNodesOnly(b));
+            statements.Add(statement);
+            run = OpenStatements(file, member);
+        }
+        write(Place);
+        statements.AddRange(run.CloseAsNodesOnly(b));
+        return statements.ToImmutable();
+    }
+
     private T Open<T>(T run) where T : RecordedRun
     {
         if (_capture is not null) throw new InvalidOperationException("a run of text cannot be recorded inside a captured text");
@@ -128,7 +157,21 @@ public sealed class CodeWriter
             }
             return members.ToImmutable();
         }
+
+        /// <summary>⛔ End the run as NODES ONLY: the member nodes written since it opened (<see cref="CodeWriter.Member"/>), in order. A run that holds text is a producer that
+        /// still writes a member as C# text into a type whose families are converted, which no printer prints, so it throws with the site and the text.</summary>
+        public ImmutableArray<EmitMember> CloseAsNodes()
+        {
+            var members = Close();
+            if (members.OfType<UnconvertedMembers>().FirstOrDefault() is { } text)
+                throw new InvalidOperationException($"{Site}: a producer wrote a member of a converted type as C# text, which no printer prints: {Excerpt(text.Recording)}");
+            return members;
+        }
     }
+
+    /// <summary>The first lines of a recording, for the message of a run that should have held only nodes.</summary>
+    private static string Excerpt(ImmutableArray<RecordedOperation> recording) =>
+        string.Join(" ", recording.Select(static op => op.Text).Where(static t => !string.IsNullOrWhiteSpace(t)).Take(3));
 
     /// <summary>An open run of statements written as text inside a node body (<see cref="OpenStatements"/>).</summary>
     public sealed class StatementRun : RecordedRun
@@ -149,6 +192,16 @@ public sealed class CodeWriter
             int at = 0;
             ImmutableArray<EmitStmt>? nodes = Scoped(b, run.Recording, ref at);
             return nodes is { } lifted && at == run.Recording.Length ? lifted : [run];
+        }
+
+        /// <summary>⛔ <see cref="CloseAsNodes"/> for a body whose families are all converted: a run that holds text is a producer that still writes a statement as C# text,
+        /// which no printer prints, so it throws with the site and the text instead of handing back the hatch.</summary>
+        public ImmutableArray<EmitStmt> CloseAsNodesOnly(EmitBuilder b)
+        {
+            var statements = CloseAsNodes(b);
+            if (statements is [UnconvertedStatements text])
+                throw new InvalidOperationException($"{text.Site}: a producer wrote a statement of a converted body as C# text, which no printer prints: {Excerpt(text.Recording)}");
+            return statements;
         }
 
         /// <summary>The statements from <paramref name="at"/> up to the end of the recording or the <see cref="RecordedKind.EndStatement"/> that closes the scope they stand

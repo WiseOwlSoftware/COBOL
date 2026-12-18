@@ -448,42 +448,9 @@ internal static class RuntimeApi
     public static string EditFormat(string value, string scale, string maskLiteral, string cfgArgs) =>
         $"{nameof(CobolEdit)}.{nameof(CobolEdit.Format)}({value}, {scale}, {maskLiteral}{cfgArgs})";
 
-    /// <summary>THE edited MOVE-semantics store keyed on the receiver's picture (data-model design D21 —
-    /// the form dispatch lives HERE, never at a call site): a floating-point numeric-edited receiver takes
-    /// <c>CobolEdit.FormatFloatStore</c> (TRUNCATION) over the sender's exact form (an unscaled Int128 + scale, a CobolDec, or a
-    /// binary64 — §2023:14.9.25.4 GR6 item 4: overflow → EC-DATA-OVERFLOW + the pinned saturated image, underflow → zero);
-    /// a fixed-point one the classic <c>CobolEdit.Format</c> over the value ALIGNED at the mask's scale
-    /// (<paramref name="alignedFixed"/> — the caller's rescale, which a floating-point form never needs).</summary>
-    public static string EditFormatFor(PicInfo pic, Emit.NumX value, string alignedFixed, string alignedScale, string cfgArgs)
-    {
-        // A format-2 (LOCALE) receiver edits through CobolLocaleEdit (§2023:13.18.40.5 GR9–r15) — the arm
-        // sits FIRST because a locale item has NO EditMask and the deref below is reachable-null for it. Its
-        // cfgArgs carry at most the blankWhenZero: flag — EmitContext.EditCfg produces "" for a locale item
-        // (no currencyString:, no commaMode: — §2023:13.18.40.5 GR9 / §2023:12.3.7.4 GR14) and EditsArg "" (no EDITING).
-        if (pic.LocaleEdit is { } le)
-            return $"{nameof(CobolLocaleEdit)}.{nameof(CobolLocaleEdit.Format)}({alignedFixed}, {alignedScale}, "
-                + $"{Emit.EmitText.CsLiteral(le.Picture)}, {LocaleTagArg(le.Locale)}, {le.Size}{cfgArgs})";
-        if (!pic.IsFloatEdited) return EditFormat(alignedFixed, alignedScale, Emit.EmitText.CsLiteral(pic.EditMask!), cfgArgs);
-        // MOVE semantics: the floating-point form truncates (§2023:14.6.8.4 GR2). The arithmetic no-phrase store
-        // names the receiver's own mode through EditFormatFloat instead.
-        return EditFormatFloat(pic, value, CobolRounding.Truncation, cfgArgs);
-    }
-
-    /// <summary>The floating-point numeric-edited form's UNCHECKED store — <c>CobolEdit.FormatFloatStore</c> over the
-    /// sender's exact form, the significand's dropped digits rounded by <paramref name="mode"/>. The CALLER names
-    /// the landing: a MOVE is TRUNCATION (§2023:14.6.8.4 GR2, <see cref="EditFormatFor"/>), and the
-    /// no-phrase arithmetic store and the report's rounded implicit COMPUTE (<c>ElementaryMoveConverter.ConvertSource</c>) are the
-    /// receiver's §2023:14.7.4.3 mode, where an inexact PROHIBITED raises <see cref="CobolSizeError.ProhibitedInexact"/>
-    /// (rule 7) for the caller's keep to catch.</summary>
-    public static string EditFormatFloat(PicInfo pic, Emit.NumX value, CobolRounding mode, string cfgArgs)
-    {
-        var (store, _, args) = FloatEditEntry(value);
-        return $"{nameof(CobolEdit)}.{store}({args}, {Emit.EmitText.CsLiteral(pic.EditMask!)}, {RoundingText(mode)}{cfgArgs})";
-    }
 
     /// <summary>The floating-point numeric-edited form's entry (unchecked and checked method names and the leading
-    /// value arguments) for a value's carrier — ONE choice for <see cref="EditFormatFloat"/> and
-    /// <see cref="EditTryFormatFloat"/>, total over <see cref="Emit.NumXCarrier"/> (the <see cref="FloatResultantEntry"/>
+    /// value arguments) for a value's carrier — ONE choice for <see cref="EditTryFormatFloat"/>, total over <see cref="Emit.NumXCarrier"/> (the <see cref="FloatResultantEntry"/>
     /// shape). The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the <c>Int128</c> overload, as a MOVE or an
     /// arithmetic store of a 16-byte unsigned COMP-5 item into a floating-point edited receiver would otherwise do).</summary>
     private static (string Store, string Try, string Args) FloatEditEntry(Emit.NumX value) => value.Carrier switch
@@ -598,7 +565,7 @@ internal static class RuntimeApi
     /// three existing ones did — pass the mask and drop <see cref="PicInfo.EditingRules"/>, so
     /// <c>PIC XXTXX EDITING "T" IS ":"</c> rendered the mask LETTER (§2023:13.18.40.4 GR7 names
     /// character-1 as an alphanumeric-edited constituent, and GR10 names it identically for national-edited).
-    /// This is the character-category twin of <see cref="EditFormatFor"/>, which owns the numeric-edited form
+    /// This is the character-category twin of <c>NumericMove.Edited</c>, which owns the numeric-edited form
     /// dispatch for the same reason. ⛔ ONE entry point for BOTH edited character categories, deliberately: an
     /// <c>…Alphanumeric</c> name is how the national arm came to have no renderer at all.</para></summary>
     public static string EditFormatSimpleInsertion(string value, PicInfo pic) =>
@@ -1168,7 +1135,7 @@ internal static class RuntimeApi
     public static string EditTryFormat(string value, string scale, string maskLiteral, string imgVar, string cfgArgs) =>
         $"{nameof(CobolEdit)}.{nameof(CobolEdit.TryFormat)}({value}, {scale}, {maskLiteral}, out var {imgVar}{cfgArgs})";
 
-    /// <summary>The capacity-checked twin of <see cref="EditFormatFor"/> for a FIXED-POINT edited receiver, keyed on the
+    /// <summary>The capacity-checked twin of <c>NumericMove.Edited</c> for a FIXED-POINT edited receiver, keyed on the
     /// receiver's picture the same way: a format-2 (LOCALE) item's <see cref="EditTryFormatLocale"/>, else the mask's
     /// <see cref="EditTryFormat"/>. A floating-point edited receiver takes <see cref="EditTryFormatFloat"/> over the
     /// value's exact form instead (it is never aligned), so it has no arm here.</summary>
@@ -2406,30 +2373,6 @@ internal static class RuntimeApi
     /// <summary><c>CobolArg.Unstated</c> — a boundary item with no fixed character length: the ONE
     /// spelling the emitters compare a <c>CallEmitter.BoundaryLength</c> against.</summary>
     public const int UnstatedBoundaryLength = CobolArg.Unstated;
-
-    /// <summary>The registered RECORD BUILDER of a non-numeric elementary formal (<see cref="WiseOwl.Cobol.Runtime.MoveLanding"/>): a static lambda over the sending operand <paramref name="parameter"/> whose body
-    /// <paramref name="record"/> is the receiving half of §2023:14.2.3 GR9's MOVE (<c>MovedRecordBuilder.MovedRecord</c>).</summary>
-    public static string MoveLandingNew(string parameter, string record) =>
-        $"new {nameof(MoveLanding)}(static {parameter} => {record})";
-
-    /// <summary>A <see cref="MoveSending"/> member of the sending operand <paramref name="sending"/> — the one
-    /// spelling of the record builder's reads.</summary>
-    public static string MoveSendingCharacters(string sending) => $"{sending}.{nameof(MoveSending.Characters)}";
-
-    /// <inheritdoc cref="MoveSendingCharacters"/>
-    public static string MoveSendingGroup(string sending) => $"{sending}.{nameof(MoveSending.Group)}";
-
-    /// <inheritdoc cref="MoveSendingCharacters"/>
-    public static string MoveSendingFill(string sending) => $"{sending}.{nameof(MoveSending.Fill)}";
-
-    /// <inheritdoc cref="MoveSendingCharacters"/>
-    public static string MoveSendingNumeric(string sending) => $"{sending}.{nameof(MoveSending.Numeric)}";
-
-    /// <summary>The sending value aligned at <paramref name="scale"/> — <see cref="MoveSending.AtScale"/>.</summary>
-    public static string MoveSendingAtScale(string sending, int scale) => $"{sending}.{nameof(MoveSending.AtScale)}({scale})";
-
-    /// <summary>The sending value's exact decimal, for a floating-point edited receiver — <see cref="MoveSending.ExactValue"/>.</summary>
-    public static string MoveSendingExactValue(string sending) => $"{sending}.{nameof(MoveSending.ExactValue)}";
 
     /// <summary>A sending operand the activating element states for its argument (<see cref="MoveSending"/>):
     /// <paramref name="characters"/> always, the flags and the value only when set, so the common case reads as itself.
