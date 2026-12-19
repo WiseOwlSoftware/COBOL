@@ -180,7 +180,6 @@ public static partial class ConstructRegistry
         new("open-reversed-removed-2002", "the OPEN REVERSED phrase", 85, 2002, 85, "COBOL0902", "obsolete '85 tape phrase deleted by ISO 2002 (§1985:VII.4.3.3 SR1, REMOVED; NO REWIND survives, §2023:14.9.27); VCR Table 7; obsolete element (§1985:p.XVII-85 (obsolete list item 15))"),
         new("options-arithmetic-native-2002", "OPTIONS paragraph / ARITHMETIC IS NATIVE", 2002, null, null, "COBOL0900", "§2002:11.8.1; §2002:11.8.4.2 GR1; §2002:F.2 item 4; §2002:F.1 item 6; §2014:11.9.4.2 GR1; §2023:11.9.2; §2023:11.9.5.2 GR1"),
         new("options-default-rounded-2014", "OPTIONS DEFAULT ROUNDED", 2014, null, null, "COBOL0900", "§2002:11.8.1; §2014:11.9.1; §2014:11.9.5; §2014:E.3 item 27a; §2023:11.9.2; §2023:11.9.6.1"),
-        new("options-entry-convention-2014", "OPTIONS ENTRY-CONVENTION IS COBOL", 2014, null, null, "COBOL0900", "ISO §2023:11.9.7.2; §2023:11.9.7.4 GR2"),
         new("options-float-binary-2014", "OPTIONS FLOAT-BINARY", 2014, null, null, "COBOL0900", "ISO §2023:11.9.8"),
         new("options-float-decimal-2014", "OPTIONS FLOAT-DECIMAL", 2014, null, null, "COBOL0900", "ISO §2023:11.9.9"),
         new("options-initialize-2023", "OPTIONS INITIALIZE", 2023, null, null, "COBOL0900", "ISO §2023:11.9.10 — COBOL-2023 introduction (Annex E §2023:E.3.3 item 33)"),

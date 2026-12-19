@@ -178,7 +178,6 @@ public static class Constructs
     public const string OpenReversedRemoved2002 = "open-reversed-removed-2002";
     public const string OptionsArithmeticNative2002 = "options-arithmetic-native-2002";
     public const string OptionsDefaultRounded2014 = "options-default-rounded-2014";
-    public const string OptionsEntryConvention2014 = "options-entry-convention-2014";
     public const string OptionsFloatBinary2014 = "options-float-binary-2014";
     public const string OptionsFloatDecimal2014 = "options-float-decimal-2014";
     public const string OptionsInitialize2023 = "options-initialize-2023";

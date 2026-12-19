@@ -2860,8 +2860,10 @@ internal sealed class VersionConformancePass
 
         // ── The 2014-only OPTIONS clauses (ISO §2023:11.9.6–§2023:11.9.11; P10 Step 12): with the paragraph gate at
         // 2002, each 2014 clause fires its own introduction row on RECOGNITION. ENTRY-CONVENTION is NOT one of
-        // them: the clause is in ISO/IEC 1989:2002 (11.8.5, ENTRY-CONVENTION IS entry-convention-name-1) and only
-        // its COBOL alternative is 2014 (the FCD format and GR2). ────────────────────────────
+        // them: the clause is in ISO/IEC 1989:2002 (§2002:11.8.5, ENTRY-CONVENTION IS entry-convention-name-1), and
+        // at 2002 COBOL is the entry-convention-name this implementation defines (§2002:11.8.5.3 GR2: its meaning is
+        // implementor-defined; docs/CONFORMANCE.md 2002-DOC-B.1-44 shares DOC-A.1-64), the convention 2014 made the
+        // format's COBOL alternative — so no edition edge falls inside the clause (kb/Work PB7267). ──────────────
 
         /// <summary>DEFAULT ROUNDED (ISO §2023:11.9.6) — a 2014 clause of the 2002 OPTIONS paragraph.</summary>
         public override object? VisitDefaultRoundedClause(CobolParserCore.DefaultRoundedClauseContext ctx)
@@ -2870,18 +2872,6 @@ internal sealed class VersionConformancePass
         /// <summary>INTERMEDIATE ROUNDING (ISO §2023:11.9.11) — a 2014 clause of the 2002 OPTIONS paragraph.</summary>
         public override object? VisitIntermediateRoundingClause(CobolParserCore.IntermediateRoundingClauseContext ctx)
         { Check(Constructs.OptionsIntermediateRounding2014, "the INTERMEDIATE ROUNDING clause"); return base.VisitChildren(ctx); }
-
-        /// <summary>ENTRY-CONVENTION (ISO §2023:11.9.7.2) — the clause with an entry-convention-name is a 2002 clause
-        /// (the paragraph's own gate asks that edge); the COBOL alternative of the format is the 2014 addition
-        /// (§2023:11.9.7.4 GR2: "When COBOL is specified, the naming convention and mapping of method-names and
-        /// program-names are as specified in 8.3.2.2"), so the row is asked of that alternative alone
-        /// (the whole clause would draw a false COBOL0900 beside the COBOL2385 a named convention earns).</summary>
-        public override object? VisitEntryConventionClause(CobolParserCore.EntryConventionClauseContext ctx)
-        {
-            if (ctx.entryConventionName().formatWord() is not null)
-                Check(Constructs.OptionsEntryConvention2014, "ENTRY-CONVENTION IS COBOL");
-            return base.VisitChildren(ctx);
-        }
 
         /// <summary>FLOAT-BINARY (ISO §2023:11.9.8) — a 2014 clause of the 2002 OPTIONS paragraph.</summary>
         public override object? VisitFloatBinaryClause(CobolParserCore.FloatBinaryClauseContext ctx)
