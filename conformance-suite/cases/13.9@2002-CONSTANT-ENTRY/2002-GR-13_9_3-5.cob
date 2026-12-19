@@ -20,10 +20,14 @@
        01 C CONSTANT AS BYTE-LENGTH OF REC.
        01 D PIC 99.
        01 E PIC 99.
+       01  D-E PIC Z9.
+       01  E-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 1 TO N
            MOVE C TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            COMPUTE E = C + 1
-           DISPLAY E
+           MOVE E TO E-E
+           DISPLAY E-E
            STOP RUN.

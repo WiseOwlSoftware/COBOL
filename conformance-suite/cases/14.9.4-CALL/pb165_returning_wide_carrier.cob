@@ -28,12 +28,16 @@
        01 W PIC 9(30) VALUE 0.
        01 P USAGE POINTER.
        01 T PIC X(4) VALUE "TGT".
+       01  R-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
+       01  W-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "PB165RC" RETURNING R
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            CALL "PB165RW" RETURNING W
-           DISPLAY "W=" W
+           MOVE W TO W-E
+           DISPLAY "W=" W-E
            SET P TO ADDRESS OF T
            CALL "PB165RP" RETURNING P
            IF P = NULL

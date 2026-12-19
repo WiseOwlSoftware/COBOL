@@ -28,10 +28,12 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 0007.
        01 WS-R PIC 9(6).
+       01  WS-R-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE WS-R = FUNCTION SQUARER(WS-N).
-           DISPLAY "P=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "P=" WS-R-E.
            STOP RUN.
        END PROGRAM UPROTO.
        IDENTIFICATION DIVISION.

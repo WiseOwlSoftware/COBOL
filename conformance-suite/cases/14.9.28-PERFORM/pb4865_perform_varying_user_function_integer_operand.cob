@@ -31,15 +31,20 @@
           05 E PIC X OCCURS 9 INDEXED BY IX.
        01 I PIC 99.
        01 J PIC 99.
+       01  J-E PIC Z9.
+       01  I-E PIC Z9.
        PROCEDURE DIVISION.
            PERFORM VARYING IX FROM 1 BY FUNCTION TWO UNTIL IX > 5
                SET J TO IX
-               DISPLAY "BY " J
+               MOVE J TO J-E
+               DISPLAY "BY " J-E
            END-PERFORM
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2
                AFTER IX FROM FUNCTION TWO BY 1 UNTIL IX > 3
                SET J TO IX
-               DISPLAY "AFTER " I " " J
+               MOVE I TO I-E
+               MOVE J TO J-E
+               DISPLAY "AFTER " I-E " " J-E
            END-PERFORM
            STOP RUN.
        END PROGRAM PB4865ACCEPT.

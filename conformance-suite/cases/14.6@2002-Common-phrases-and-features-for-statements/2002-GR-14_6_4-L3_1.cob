@@ -17,10 +17,12 @@
        01 B PIC 9 VALUE 0.
        01 E PIC S9 VALUE -1.
        01 R PIC 9(4) VALUE 7.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = B ** E
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
            END-COMPUTE
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

@@ -22,6 +22,8 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S1.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-A-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-A PIC 9(4).
        01 L-B PIC 9(4).
@@ -30,7 +32,9 @@
        P.
            IF L-B IS OMITTED DISPLAY "B-OMITTED" END-IF
            IF L-C IS OMITTED DISPLAY "C-OMITTED" END-IF
-           IF L-A IS NOT OMITTED DISPLAY "A=" L-A END-IF
+           IF L-A IS NOT OMITTED
+           MOVE L-A TO L-A-E
+           DISPLAY "A=" L-A-E END-IF
            GOBACK.
        END PROGRAM S1.
        END PROGRAM OM1.

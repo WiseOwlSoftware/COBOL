@@ -56,6 +56,7 @@
        01 PREC PIC X(8).
        WORKING-STORAGE SECTION.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -71,7 +72,8 @@
        M1.
            OPEN OUTPUT PRTF
            PERFORM VARYING N FROM 1 BY 1 UNTIL N > 4
-               DISPLAY "W" N
+               MOVE N TO N-E
+               DISPLAY "W" N-E
                WRITE PREC FROM "LINE"
            END-PERFORM
            DISPLAY "W5"

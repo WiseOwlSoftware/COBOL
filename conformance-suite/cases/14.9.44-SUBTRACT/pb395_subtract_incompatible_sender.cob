@@ -35,6 +35,7 @@
        01 R REDEFINES G.
           05 W-N PIC 9(2).
        01 T PIC 9(4) VALUE 100.
+       01  T-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -51,5 +52,6 @@
            MOVE 7 TO W-N.
            MOVE 100 TO T.
            SUBTRACT W-N FROM T.
-           DISPLAY "T=" T.
+           MOVE T TO T-E
+           DISPLAY "T=" T-E.
            STOP RUN.

@@ -40,6 +40,7 @@
       *> produce here is a positive four-digit year. W-A is signed - it carries the negative REJECT probe.
        01 W-R PIC 9(4) VALUE 0.
        01 W-A PIC S9(4) VALUE 0.
+       01  W-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -53,15 +54,18 @@
       *> 1 - the LOWER endpoint, which r1 admits ("nonnegative").
            DISPLAY "1-AT-ZERO".
            COMPUTE W-R = FUNCTION YEAR-TO-YYYY(0, 50, 2000).
-           DISPLAY "  V=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "  V=" W-R-E.
       *> 2 - the UPPER endpoint, which r1 admits ("less than 100").
            DISPLAY "2-AT-99".
            COMPUTE W-R = FUNCTION YEAR-TO-YYYY(99, 50, 2000).
-           DISPLAY "  V=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "  V=" W-R-E.
       *> 3 - the interior, on r2a's side of the MOD comparison.
            DISPLAY "3-INTERIOR".
            COMPUTE W-R = FUNCTION YEAR-TO-YYYY(50, 50, 2000).
-           DISPLAY "  V=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "  V=" W-R-E.
       *> 4 - one above the upper bound, from a literal.
            DISPLAY "4-AT-100".
            COMPUTE W-R = FUNCTION YEAR-TO-YYYY(100, 50, 2000).

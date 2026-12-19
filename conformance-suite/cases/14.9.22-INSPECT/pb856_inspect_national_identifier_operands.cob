@@ -26,12 +26,16 @@
        01 NZ PIC N(1) VALUE N"Z".
        01 CT PIC 9(3) VALUE 0.
        01 CB PIC 9(3) VALUE 0.
+       01  CT-E PIC ZZ9.
+       01  CB-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INSPECT NS TALLYING CT FOR ALL NA
            INSPECT NS TALLYING CB FOR CHARACTERS BEFORE INITIAL NB
            INSPECT NR REPLACING ALL NA BY NB
            INSPECT NC CONVERTING NA TO NZ
-           DISPLAY "CT=" CT " CB=" CB
+           MOVE CT TO CT-E
+           MOVE CB TO CB-E
+           DISPLAY "CT=" CT-E " CB=" CB-E
            DISPLAY "NR=[" NR "] NC=[" NC "]"
            STOP RUN.

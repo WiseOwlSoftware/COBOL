@@ -29,10 +29,22 @@
            05 G-T OCCURS 2 VALUE "ABCD" FROM (1) TO (2).
                10 G-P PIC X(2).
                10 G-Q PIC X(2).
+       01  M-C-E1 PIC X.
+       01  M-C-E2 PIC X.
+       01  M-C-E3 PIC X.
+       01  M-C-E4 PIC X.
+       01  M-C-E5 PIC X.
+       01  M-C-E6 PIC X.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "1[" S-X(1) "|" S-X(2) "|" S-X(3) "]"
-           DISPLAY "2[" M-C(1 1) M-C(1 2) M-C(1 3) "|"
-                        M-C(2 1) M-C(2 2) M-C(2 3) "]"
+           MOVE M-C (1 1) TO M-C-E1
+           MOVE M-C (1 2) TO M-C-E2
+           MOVE M-C (1 3) TO M-C-E3
+           MOVE M-C (2 1) TO M-C-E4
+           MOVE M-C (2 2) TO M-C-E5
+           MOVE M-C (2 3) TO M-C-E6
+           DISPLAY "2[" M-C-E1 M-C-E2 M-C-E3 "|"
+                        M-C-E4 M-C-E5 M-C-E6 "]"
            DISPLAY "3[" G-P(1) "/" G-Q(1) "|" G-P(2) "/" G-Q(2) "]"
            STOP RUN.

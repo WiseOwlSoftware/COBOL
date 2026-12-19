@@ -22,17 +22,24 @@
        01 I2    PIC S9(4) VALUE -7.
        01 X9    PIC X(9) VALUE "ABC".
        01 N     PIC 9(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE N = FUNCTION LENGTH(FUNCTION ABS(I2))
-           DISPLAY "L-ABS " N
+           MOVE N TO N-E
+           DISPLAY "L-ABS " N-E
            COMPUTE N = FUNCTION BYTE-LENGTH(FUNCTION ABS(I2))
-           DISPLAY "B-ABS " N
+           MOVE N TO N-E
+           DISPLAY "B-ABS " N-E
            COMPUTE N = FUNCTION LENGTH(FUNCTION ABS((I2)))
-           DISPLAY "L-ABS-P " N
+           MOVE N TO N-E
+           DISPLAY "L-ABS-P " N-E
            COMPUTE N = FUNCTION LENGTH(FUNCTION BOOLEAN-OF-INTEGER(5 4))
-           DISPLAY "L-BOOL " N
+           MOVE N TO N-E
+           DISPLAY "L-BOOL " N-E
            COMPUTE N = FUNCTION BYTE-LENGTH(FUNCTION BOOLEAN-OF-INTEGER(5 4))
-           DISPLAY "B-BOOL " N
+           MOVE N TO N-E
+           DISPLAY "B-BOOL " N-E
            COMPUTE N = FUNCTION LENGTH(FUNCTION UPPER-CASE(X9))
-           DISPLAY "L-UPPER " N
+           MOVE N TO N-E
+           DISPLAY "L-UPPER " N-E
            STOP RUN.

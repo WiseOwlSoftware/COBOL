@@ -31,43 +31,62 @@
        01 A5 PIC X(4)  VALUE "12CR".
        01 A6 PIC X(4)  VALUE "-12C".
        01 R PIC S9(9).
+       01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION TEST-NUMVAL("4.5 D")
-           DISPLAY "L1=" R
+           MOVE R TO R-E
+           DISPLAY "L1=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(A1)
-           DISPLAY "D1=" R
+           MOVE R TO R-E
+           DISPLAY "D1=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL("4.5 D   ")
-           DISPLAY "L2=" R
+           MOVE R TO R-E
+           DISPLAY "L2=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(A2)
-           DISPLAY "D2=" R
+           MOVE R TO R-E
+           DISPLAY "D2=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL("1 D B")
-           DISPLAY "L3=" R
+           MOVE R TO R-E
+           DISPLAY "L3=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(A3)
-           DISPLAY "D3=" R
+           MOVE R TO R-E
+           DISPLAY "D3=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL("12CX")
-           DISPLAY "L4=" R
+           MOVE R TO R-E
+           DISPLAY "L4=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(A4)
-           DISPLAY "D4=" R
+           MOVE R TO R-E
+           DISPLAY "D4=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL("12CR")
-           DISPLAY "L5=" R
+           MOVE R TO R-E
+           DISPLAY "L5=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(A5)
-           DISPLAY "D5=" R
+           MOVE R TO R-E
+           DISPLAY "D5=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL("-12C")
-           DISPLAY "L6=" R
+           MOVE R TO R-E
+           DISPLAY "L6=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(A6)
-           DISPLAY "D6=" R
+           MOVE R TO R-E
+           DISPLAY "D6=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-C("4.5 D")
-           DISPLAY "CL1=" R
+           MOVE R TO R-E
+           DISPLAY "CL1=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-C(A2)
-           DISPLAY "CD2=" R
+           MOVE R TO R-E
+           DISPLAY "CD2=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-C(A3)
-           DISPLAY "CD3=" R
+           MOVE R TO R-E
+           DISPLAY "CD3=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-C(A4)
-           DISPLAY "CD4=" R
+           MOVE R TO R-E
+           DISPLAY "CD4=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-C(A5)
-           DISPLAY "CD5=" R
+           MOVE R TO R-E
+           DISPLAY "CD5=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-C(A6)
-           DISPLAY "CD6=" R
+           MOVE R TO R-E
+           DISPLAY "CD6=" R-E
            STOP RUN.
        END PROGRAM PB4511CRDB.

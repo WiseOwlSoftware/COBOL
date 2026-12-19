@@ -17,7 +17,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R    PIC 9(9).
+       01  R-E PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION FACTORIAL (FUNCTION ABS (2 ** -20 * 1048576))
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

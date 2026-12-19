@@ -18,9 +18,13 @@
        01 B2 PIC 1(8) VALUE B"00001010".
        01 N1 PIC 9(3).
        01 N2 PIC 9(3).
+       01  N1-E PIC ZZ9.
+       01  N2-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE N1 = FUNCTION INTEGER-OF-BOOLEAN(B1)
            COMPUTE N2 = FUNCTION INTEGER-OF-BOOLEAN(B2)
-           DISPLAY N1
-           DISPLAY N2
+           MOVE N1 TO N1-E
+           DISPLAY N1-E
+           MOVE N2 TO N2-E
+           DISPLAY N2-E
            STOP RUN.

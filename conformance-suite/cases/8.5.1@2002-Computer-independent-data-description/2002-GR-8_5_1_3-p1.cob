@@ -16,9 +16,11 @@
        WORKING-STORAGE SECTION.
        01 WS-NAT PIC N(3) VALUE N"ABC".
        01 WS-CNT PIC 99 VALUE 0.
+       01  WS-CNT-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT WS-NAT TALLYING WS-CNT FOR CHARACTERS
-           DISPLAY WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E
            IF WS-NAT(2:1) = N"B"
                DISPLAY "OK"
            ELSE

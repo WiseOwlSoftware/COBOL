@@ -18,13 +18,18 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC S9(9).
+       01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION FACTORIAL(33) / FUNCTION FACTORIAL(31)
-           IF R = 1056 DISPLAY "EXACT OK" ELSE DISPLAY "EXACT BAD " R
+           IF R = 1056 DISPLAY "EXACT OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "EXACT BAD " R-E
            END-IF
            COMPUTE R = FUNCTION FACTORIAL(34)
                ON SIZE ERROR DISPLAY "SIZE OK"
-               NOT ON SIZE ERROR DISPLAY "SIZE BAD " R
+               NOT ON SIZE ERROR
+               MOVE R TO R-E
+               DISPLAY "SIZE BAD " R-E
            END-COMPUTE
            STOP RUN.

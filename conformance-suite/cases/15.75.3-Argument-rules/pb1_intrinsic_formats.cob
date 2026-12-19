@@ -28,13 +28,17 @@
        01 A    USAGE FLOAT-LONG.
        01 B    USAGE FLOAT-LONG.
        01 C    USAGE FLOAT-LONG.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE N = FUNCTION ORD-MAX(3 9 1)
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE N = FUNCTION ORD-MIN(3 9 1)
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE N = FUNCTION ORD-MAX(7 7 2)
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE R = FUNCTION PRESENT-VALUE(1.0 100)
            MOVE R TO RE
            DISPLAY RE

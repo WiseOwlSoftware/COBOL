@@ -21,17 +21,24 @@
        WORKING-STORAGE SECTION.
        01 L   PIC 9.
        01 I2  PIC 99.
+       01  L-E PIC X.
+       01  I2-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION LENGTH(FUNCTION MAX("AB " "AB")) TO L
-           DISPLAY "L1=" L
+           MOVE L TO L-E
+           DISPLAY "L1=" L-E
            MOVE FUNCTION LENGTH(FUNCTION MAX("AB" "AB ")) TO L
-           DISPLAY "L2=" L
+           MOVE L TO L-E
+           DISPLAY "L2=" L-E
            MOVE FUNCTION LENGTH(FUNCTION MAX("A" "B " "B")) TO L
-           DISPLAY "L3=" L
+           MOVE L TO L-E
+           DISPLAY "L3=" L-E
            DISPLAY "C1=[" FUNCTION MAX("AB " "AB") "]"
            MOVE FUNCTION MAX(11 3 7) TO I2
-           DISPLAY "MX=" I2
+           MOVE I2 TO I2-E
+           DISPLAY "MX=" I2-E
            MOVE FUNCTION MIN(11 3 7) TO I2
-           DISPLAY "MN=" I2
+           MOVE I2 TO I2-E
+           DISPLAY "MN=" I2-E
            STOP RUN.

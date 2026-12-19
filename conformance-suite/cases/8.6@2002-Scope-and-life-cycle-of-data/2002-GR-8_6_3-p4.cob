@@ -21,12 +21,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 0.
+       01  LS-N-E PIC X.
+       01  WS-N-E PIC X.
        LOCAL-STORAGE SECTION.
        01 LS-N PIC 9 VALUE 0.
        PROCEDURE DIVISION.
            ADD 1 TO WS-N
            ADD 1 TO LS-N
-           DISPLAY "LS=" LS-N " WS=" WS-N
+           MOVE LS-N TO LS-N-E
+           MOVE WS-N TO WS-N-E
+           DISPLAY "LS=" LS-N-E " WS=" WS-N-E
            GOBACK.
        END PROGRAM SUBP.
        END PROGRAM MAINP.

@@ -15,9 +15,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9(4) VALUE 0.
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "SUBP" RETURNING WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

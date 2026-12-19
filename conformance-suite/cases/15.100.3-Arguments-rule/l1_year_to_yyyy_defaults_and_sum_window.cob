@@ -64,6 +64,9 @@
        01 R    PIC S9(9).
        01 R2   PIC S9(9).
        01 TAG  PIC X(3).
+       01  R-E PIC +999999999.
+       01  R2-E PIC +999999999.
+       01  EXPV-E PIC +999999999.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -90,21 +93,31 @@
            PERFORM SLIDE-P
            COMPUTE R = FUNCTION YEAR-TO-YYYY(30 50 1650)
            IF R = 1630
-               DISPLAY "SUM1700 OK" ELSE DISPLAY "SUM1700 BAD " R END-IF
+               DISPLAY "SUM1700 OK" ELSE
+               MOVE R TO R-E
+               DISPLAY "SUM1700 BAD " R-E END-IF
            DISPLAY "SUM1699-LOW"
            COMPUTE R = FUNCTION YEAR-TO-YYYY(30 49 1650)
            IF R = 1630
-               DISPLAY "  UNTOUCHED" ELSE DISPLAY "  STORED " R END-IF
+               DISPLAY "  UNTOUCHED" ELSE
+               MOVE R TO R-E
+               DISPLAY "  STORED " R-E END-IF
            COMPUTE R = FUNCTION YEAR-TO-YYYY(30 0 9999)
            IF R = 9930
-               DISPLAY "SUM9999 OK" ELSE DISPLAY "SUM9999 BAD " R END-IF
+               DISPLAY "SUM9999 OK" ELSE
+               MOVE R TO R-E
+               DISPLAY "SUM9999 BAD " R-E END-IF
            DISPLAY "SUM10000-HIGH"
            COMPUTE R = FUNCTION YEAR-TO-YYYY(30 1 9999)
            IF R = 9930
-               DISPLAY "  UNTOUCHED" ELSE DISPLAY "  STORED " R END-IF
+               DISPLAY "  UNTOUCHED" ELSE
+               MOVE R TO R-E
+               DISPLAY "  STORED " R-E END-IF
            COMPUTE R = FUNCTION YEAR-TO-YYYY(98 -15 2008)
            IF R = 1898
-               DISPLAY "NOTE1 OK" ELSE DISPLAY "NOTE1 BAD " R END-IF
+               DISPLAY "NOTE1 OK" ELSE
+               MOVE R TO R-E
+               DISPLAY "NOTE1 BAD " R-E END-IF
            STOP RUN.
        SLIDE-P.
            IF FUNCTION MOD(MX 100) >= A1
@@ -117,6 +130,9 @@
            IF R = EXPV AND R2 = EXPV
                DISPLAY TAG " OK"
            ELSE
-               DISPLAY TAG " BAD " R " " R2 " " EXPV
+               MOVE R TO R-E
+               MOVE R2 TO R2-E
+               MOVE EXPV TO EXPV-E
+               DISPLAY TAG " BAD " R-E " " R2-E " " EXPV-E
            END-IF.
        END PROGRAM L1Y2YWIN.

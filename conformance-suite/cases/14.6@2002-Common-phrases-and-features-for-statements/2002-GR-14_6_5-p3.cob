@@ -21,6 +21,7 @@
        01 CTL.
           05 N PIC 9.
           05 V PIC X.
+       01  N-E1 PIC X.
        PROCEDURE DIVISION.
            MOVE 2 TO N OF S-ENT (1)
            MOVE "A" TO V OF S-ENT (1)
@@ -29,6 +30,7 @@
            MOVE 1 TO N OF CTL
            MOVE SPACE TO V OF CTL
            MOVE CORRESPONDING S-ENT (N OF CTL) TO CTL
-           DISPLAY N OF CTL
+           MOVE N OF CTL TO N-E1
+           DISPLAY N-E1
            DISPLAY V OF CTL
            STOP RUN.

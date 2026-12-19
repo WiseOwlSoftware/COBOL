@@ -17,10 +17,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 5.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE X = 10 ** -99999999
                ON SIZE ERROR DISPLAY "UNDERFLOW SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
            END-COMPUTE
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.

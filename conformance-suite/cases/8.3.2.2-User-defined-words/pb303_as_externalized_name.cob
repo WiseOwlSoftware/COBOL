@@ -51,11 +51,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            CALL "PB303CBX".
            MOVE FUNCTION PB303FN TO WS-N.
-           DISPLAY "FN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "FN=" WS-N-E.
            STOP RUN.
        END PROGRAM PB303MN.
 

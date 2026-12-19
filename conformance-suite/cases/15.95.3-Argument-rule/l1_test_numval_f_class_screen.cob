@@ -50,19 +50,30 @@
           05 G1 PIC X(3) VALUE "1.5".
           05 G2 PIC X(3) VALUE "E+3".
        01 R   PIC S9(9).
+       01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 12.34 TO WE
            MOVE "1.5E+3" TO WN
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1.5E+3")
-           IF R = 0 DISPLAY "LIT OK" ELSE DISPLAY "LIT BAD " R END-IF
+           IF R = 0 DISPLAY "LIT OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "LIT BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(WX)
-           IF R = 0 DISPLAY "PICX OK" ELSE DISPLAY "PICX BAD " R END-IF
+           IF R = 0 DISPLAY "PICX OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "PICX BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(WE)
-           IF R = 0 DISPLAY "EDIT OK" ELSE DISPLAY "EDIT BAD " R END-IF
+           IF R = 0 DISPLAY "EDIT OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "EDIT BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(WN)
-           IF R = 0 DISPLAY "NAT OK" ELSE DISPLAY "NAT BAD " R END-IF
+           IF R = 0 DISPLAY "NAT OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NAT BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(GRP)
-           IF R = 0 DISPLAY "GRP OK" ELSE DISPLAY "GRP BAD " R END-IF
+           IF R = 0 DISPLAY "GRP OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "GRP BAD " R-E END-IF
            STOP RUN.
        END PROGRAM L1TNVFCLS.

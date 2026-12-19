@@ -16,15 +16,19 @@
        01 WS-L FLOAT-LONG.
        01 WS-X USAGE FLOAT-EXTENDED.
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 10.5 TO WS-S.
            COMPUTE WS-R = WS-S * 2.
-           DISPLAY "S=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "S=" WS-R-E.
            MOVE 100.25 TO WS-L.
            COMPUTE WS-R = WS-L * 4.
-           DISPLAY "L=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "L=" WS-R-E.
            MOVE 250.5 TO WS-X.
            COMPUTE WS-R = WS-X * 2.
-           DISPLAY "X=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "X=" WS-R-E.
            STOP RUN.

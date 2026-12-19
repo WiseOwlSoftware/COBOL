@@ -81,6 +81,7 @@
        01 X PIC X(4).
        01 R PIC 9(4).
        01 PP USAGE PROGRAM-POINTER.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H-PROG SECTION.
@@ -95,23 +96,27 @@
            CALL "A117OK" USING X RETURNING R
                NOT ON EXCEPTION DISPLAY "NOT-ON-EXCEPTION"
            END-CALL
-           DISPLAY "CONTROL X=" X " R=" R
+           MOVE R TO R-E
+           DISPLAY "CONTROL X=" X " R=" R-E
            MOVE "ABCD" TO X MOVE 1234 TO R
            CALL "A117NOPE" USING X RETURNING R
                NOT ON EXCEPTION DISPLAY "NOT-ON-EXCEPTION"
            END-CALL
-           DISPLAY "NOT-FOUND X=" X " R=" R
+           MOVE R TO R-E
+           DISPLAY "NOT-FOUND X=" X " R=" R-E
            MOVE "ABCD" TO X MOVE 1234 TO R
            SET PP TO NULL
            CALL PP USING X RETURNING R
                NOT ON EXCEPTION DISPLAY "NOT-ON-EXCEPTION"
            END-CALL
-           DISPLAY "PTR-NULL X=" X " R=" R
+           MOVE R TO R-E
+           DISPLAY "PTR-NULL X=" X " R=" R-E
            MOVE "ABCD" TO X MOVE 1234 TO R
            CALL "A117AM" USING X RETURNING R
                NOT ON EXCEPTION DISPLAY "NOT-ON-EXCEPTION"
            END-CALL
-           DISPLAY "ARG-MISMATCH X=" X " R=" R
+           MOVE R TO R-E
+           DISPLAY "ARG-MISMATCH X=" X " R=" R-E
            MOVE "ABCD" TO X
            CALL "A117DP" USING X
            DISPLAY "RESOURCES-RETURNED X=" X
@@ -157,6 +162,7 @@
        WORKING-STORAGE SECTION.
        01 X PIC X(4) VALUE "ABCD".
        01 R PIC 9(4) VALUE 1234.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H-RB SECTION.
@@ -170,7 +176,8 @@
            CALL "A117M" USING X RETURNING R
                NOT ON EXCEPTION DISPLAY "NOT-ON-EXCEPTION"
            END-CALL
-           DISPLAY "RECURSIVE-CALL X=" X " R=" R
+           MOVE R TO R-E
+           DISPLAY "RECURSIVE-CALL X=" X " R=" R-E
            GOBACK.
        END PROGRAM A117RB.
 

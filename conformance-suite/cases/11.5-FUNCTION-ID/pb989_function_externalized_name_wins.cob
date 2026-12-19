@@ -50,11 +50,14 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 1.
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE WS-R = FUNCTION PB989F(WS-N).
-           DISPLAY "F=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "F=" WS-R-E.
            COMPUTE WS-R = FUNCTION PB989H(WS-N).
-           DISPLAY "H=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "H=" WS-R-E.
            STOP RUN.
        END PROGRAM PB989M2.

@@ -51,15 +51,19 @@
        01 W-G.
           05 W-A PIC 9(2) VALUE 7.
           05 W-B PIC X(2) VALUE "XY".
+       01  W-A-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            CALL P1GQ USING W-G
-           DISPLAY "W-A=" W-A " W-B=" W-B
+           MOVE W-A TO W-A-E
+           DISPLAY "W-A=" W-A-E " W-B=" W-B
            STOP RUN.
        END PROGRAM PB1G.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P1GQDEF AS "P1GQ".
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  D-A-E PIC Z9.
        LINKAGE SECTION.
        01 D-G.
           03 D-S.
@@ -67,7 +71,8 @@
           03 D-B PIC X(2).
        PROCEDURE DIVISION USING D-G.
        P-MAIN.
-           DISPLAY "A=" D-A " B=" D-B
+           MOVE D-A TO D-A-E
+           DISPLAY "A=" D-A-E " B=" D-B
            ADD 5 TO D-A
            MOVE "ZZ" TO D-B
            GOBACK.

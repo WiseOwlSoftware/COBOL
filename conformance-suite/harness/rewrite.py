@@ -22,14 +22,18 @@ item goes through a one-character alphanumeric item, the move of an integer item
 §1985:VI.6.19.4 GR3e, with the digit as the output), a decimal item (the point shown as `.`), an item with a SIGN SEPARATE
 clause (`+9999`, `99.9+`: the sign and digits as the item holds them, §1985:VI.5.12.4 GR6c); the items of a communication description entry (§1985:XIV.2.2.4), a 66-level entry renaming one item, the
 special registers DEBUG-SUB-n and LINAGE-COUNTER (the digits of the LINAGE integer); and GLOBAL items in a contained
-program. Each PROGRAM-ID paragraph to the next is a unit with its own edited items. An operand may be qualified
+program. Each PROGRAM-ID or FUNCTION-ID paragraph to the next is a unit with its own edited items (a class, interface
+or method is skipped: its data is scoped by factory, object and method). An operand may be qualified
 (`A OF G`, each reference its own edited item, the qualifiers kept in the MOVE) and SUBSCRIPTED (`CNT (1)`, any subscripts
 on the one line), a DISPLAY may span lines (it ends at a period, or where the next line begins a statement), a line the
 rewrite makes pass column 72 is broken between words, and a unit with no WORKING-STORAGE SECTION is given one. An item
 with a BLANK WHEN ZERO clause is numeric edited already (§1985:VI.5.4.4 GR2) and is DISPLAYed as written; moving it to
 another numeric-edited item is a move §1985:VI.6.19.4 GR3d forbids. Only a DISPLAY the rewrite changes is moved to a line
 of its own; the test's other text keeps its layout, and pseudo-text (`== ... ==`) is never read as statements.
-It NEVER GUESSES: a free-form test (it reads and writes fixed form only), a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
+A free-form test (its `source-format: free`) is read and written in its own form (`Form`): its program text is the whole
+line up to a floating comment, it has no sequence, indicator or area A, a line ends at the free form's margin, and the
+rewritten program is run with `--source-format free`.
+It NEVER GUESSES: a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
 lines, a subscript that spans lines, a name declared in two forms, a name too long for its edited
 item, an edited name the program already uses and a line that cannot be broken are SKIPped with the reason (a DISPLAY with
 UPON is left as it is); a signed item whose sign is not separate and any other item it does not recognise is left for the
@@ -64,9 +68,11 @@ ITEM = re.compile(
 VERBS = frozenset("""MOVE DISPLAY ADD SUBTRACT MULTIPLY DIVIDE COMPUTE IF ELSE END-IF PERFORM END-PERFORM INSPECT STOP GO EXIT CALL
 OPEN CLOSE READ WRITE REWRITE STRING UNSTRING SET EVALUATE WHEN END-EVALUATE INITIALIZE ACCEPT CONTINUE NEXT SEARCH END-SEARCH
 NOT AT ON INVALID END-READ END-WRITE END-CALL END-ADD END-STRING END-UNSTRING SORT RELEASE RETURN DELETE START MERGE ALTER
-CANCEL GOBACK END-COMPUTE END-MULTIPLY END-DIVIDE END-SUBTRACT""".split())
+CANCEL GOBACK END-COMPUTE END-MULTIPLY END-DIVIDE END-SUBTRACT INVOKE RAISE RESUME FREE ALLOCATE VALIDATE GENERATE INITIATE
+TERMINATE SUPPRESS USE ENTER SEND RECEIVE PURGE ENABLE DISABLE UNLOCK COMMIT ROLLBACK""".split())
 LITERAL = re.compile(r"(\"(?:[^\"]|\"\")*\"|'(?:[^']|'')*')")
 WORD = re.compile(r"[A-Z][A-Z0-9-]*", re.I)
+FREE_HEADER = re.compile(r"^(?:      )?\*> source-format: free\b", re.M)
 
 
 class Skip(Exception):
@@ -78,36 +84,116 @@ class ProbeFailed(Exception):
     reason, never a statement about the program's output, which was not observed (kb/Work PB6845)."""
 
 
-def _body(line: str) -> str:
-    return line[7:72] if len(line) > 7 else ""
+class Form:
+    """The reference format a test is written in, and where its program text lies on a line. Fixed form: the sequence
+    area is columns 1 to 6, the indicator area column 7, the program text columns 8 to 72 (area A 8 to 11), and a `*` or
+    `/` in the indicator makes a comment line (§2002:6.4.1). Free form (§2002:6.4.2): no sequence, indicator or area A;
+    a line's program text is all of it up to a floating comment indicator `*>` outside a literal, a line holding only
+    such a comment or a compiler directive (`>>`) is no program text, and a line holds at most 255 character positions."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self.fixed = name == "fixed"
+        self.margin = 72 if self.fixed else 255
+        self.lead = " " * 7 if self.fixed else ""   # what a new line puts before the program text it is given
+
+    def body(self, line: str) -> str:
+        if self.fixed:
+            return line[7:72] if len(line) > 7 else ""
+        return line[:self._comment_at(line)]
+
+    def code(self, line: str) -> bool:
+        if self.fixed:
+            return len(line) > 7 and line[6] not in "*/"
+        text = line.strip()
+        return bool(text) and not text.startswith("*>") and not text.startswith(">>")
+
+    def indicator(self, line: str) -> str:
+        """The indicator area's character (`-` continuation, `D` debugging); free form has none."""
+        return (line[6] if len(line) > 6 else " ") if self.fixed else " "
+
+    def area_a(self, line: str) -> bool:
+        """Whether the program text begins in area A (a header). Free form has no area A, and needs none here: a
+        DISPLAY that does not end its sentence is followed by a statement word, since a separator period ends the
+        sentence before any header."""
+        return self.fixed and len(line) > 7 and line[7] != " "
+
+    def rebuild(self, line: str, body: str) -> str:
+        """`line` with its program text replaced by `body`: the sequence and indicator areas kept (fixed form), or the
+        floating comment after the text (free form)."""
+        return line[:7] + body if self.fixed else body + line[self._comment_at(line):]
+
+    def split_line(self, line: str, body: str) -> str:
+        """The first part of `line` once its program text is cut to `body`: the sequence and indicator areas and the
+        columns past 72 kept (fixed form); in free form the program text alone (the floating comment ends the line, so
+        it goes with the last part, `comment`)."""
+        return line[:7] + body + line[72:] if self.fixed else body
+
+    def comment(self, line: str) -> str:
+        """What follows a free-form line's program text (its floating comment); nothing in fixed form, whose columns
+        past 72 stay on the line's first part (`split_line`)."""
+        if self.fixed:
+            return ""
+        at = self._comment_at(line)
+        return line[len(line[:at].rstrip()):] if at < len(line) else ""
+
+    def header(self, line: str, pattern: str) -> bool:
+        """Whether `line` is program text that begins with `pattern` (a division, section or paragraph header)."""
+        return self.code(line) and re.match(r"\s*(?:" + pattern + ")", self.body(line), re.I) is not None
+
+    def fit(self, line: str) -> list[str]:
+        if self.fixed:
+            return fit(line)
+        if len(line) > self.margin:
+            raise Skip(f"a line longer than the free form's {self.margin} character positions")
+        return [line]
+
+    @staticmethod
+    def _comment_at(line: str) -> int:
+        """Where a free-form line's floating comment begins (its length when it has none)."""
+        quote = None
+        for i, ch in enumerate(line):
+            if quote:
+                if ch == quote:
+                    quote = None
+            elif ch in "\"'":
+                quote = ch
+            elif line.startswith("*>", i):
+                return i
+        return len(line)
 
 
-def _code(line: str) -> bool:
-    return len(line) > 7 and line[6] not in "*/"
+FIXED = Form("fixed")
+FREE = Form("free")
 
 
-def _data(lines: list[str]) -> list[cobol_text.Token]:
+def form_of(text: str) -> Form:
+    """The form a test's header declares (`source-format: free`), fixed form otherwise."""
+    return FREE if FREE_HEADER.search(text) else FIXED
+
+
+def _data(lines: list[str], form: Form = FIXED) -> list[cobol_text.Token]:
     """The data division tokens of the source units in `lines`, as the lint reads them."""
-    return [t for u in _units(lines) for t in u.data]
+    return [t for u in _units(lines, form) for t in u.data]
 
 
-def _units(lines: list[str]) -> list[cobol.SourceUnit]:
-    return cobol.source_units(cobol_text.tokenize(cobol_text.read_lines("\n".join(lines), "fixed")))
+def _units(lines: list[str], form: Form = FIXED) -> list[cobol.SourceUnit]:
+    return cobol.source_units(cobol_text.tokenize(cobol_text.read_lines("\n".join(lines), form.name)))
 
 
-def _procedure(lines: list[str]) -> list[cobol_text.Token]:
+def _procedure(lines: list[str], form: Form = FIXED) -> list[cobol_text.Token]:
     """The procedure division tokens of the source units in `lines`: the statements that may write an item's bytes
     through another description (`cobol_source.data_items`)."""
-    return [t for u in _units(lines) for t in u.procedure]
+    return [t for u in _units(lines, form) for t in u.procedure]
 
 
-def global_names(lines: list[str]) -> set[str]:
+def global_names(lines: list[str], form: Form = FIXED) -> set[str]:
     """The global data-names one source unit's `lines` declare, in any form (`cobol_source.global_names`)."""
-    return cobol.global_names(_data(lines))
+    return cobol.global_names(_data(lines, form))
 
 
-def _in_comma_mode(lines: list[str]) -> bool:
-    return bool(re.search(r"DECIMAL-POINT\s+IS\s+COMMA", "\n".join(_body(x) for x in lines if _code(x)), re.I))
+def _in_comma_mode(lines: list[str], form: Form = FIXED) -> bool:
+    return bool(re.search(r"DECIMAL-POINT\s+IS\s+COMMA", "\n".join(form.body(x) for x in lines if form.code(x)), re.I))
 
 
 def _comma(item: cobol.EditableItem | None) -> cobol.EditableItem | None:
@@ -116,20 +202,20 @@ def _comma(item: cobol.EditableItem | None) -> cobol.EditableItem | None:
     return item if item is None else cobol.EditableItem(item.picture.replace(".", ","), item.is_global)
 
 
-def numeric_items(lines: list[str]) -> dict[str, cobol.EditableItem | None]:
+def numeric_items(lines: list[str], form: Form = FIXED) -> dict[str, cobol.EditableItem | None]:
     """name -> its edited form, of every numeric item of one source unit's `lines` that a numeric-edited item can
     show as the item shows its value, as the lint's own data description reader (`cobol_source.editable_items`) finds it:
     any layout, the items of a communication description entry, a 66-level entry renaming one item. None marks a name
     declared twice in two forms."""
-    items = cobol.editable_items(_data(lines), _procedure(lines))
-    return {k: _comma(v) for k, v in items.items()} if _in_comma_mode(lines) else items
+    items = cobol.editable_items(_data(lines, form), _procedure(lines, form))
+    return {k: _comma(v) for k, v in items.items()} if _in_comma_mode(lines, form) else items
 
 
-def data_items(lines: list[str]) -> dict[str, list[cobol.DataItem]]:
+def data_items(lines: list[str], form: Form = FIXED) -> dict[str, list[cobol.DataItem]]:
     """Every entry of each data-name of one source unit's `lines` with its edited form (`cobol_source.data_items`), so a
     qualified reference (`A OF G`) settles which of several entries of that name it means."""
-    found = cobol.data_items(_data(lines), _procedure(lines))
-    if not _in_comma_mode(lines):
+    found = cobol.data_items(_data(lines, form), _procedure(lines, form))
+    if not _in_comma_mode(lines, form):
         return found
     return {k: [cobol.DataItem(i.holders, _comma(i.edited)) for i in v] for k, v in found.items()}
 
@@ -150,14 +236,14 @@ class Numerics:
     data-name-1 in the LINAGE clause" (§1985:VII.1.3.7) of the file it is qualified by, or of the one file with a
     LINAGE clause when it is not qualified."""
 
-    def __init__(self, lines: list[str], outer: dict[str, cobol.EditableItem | None]) -> None:
-        declared = set(cobol.data_classes(_data(lines)))
+    def __init__(self, lines: list[str], outer: dict[str, cobol.EditableItem | None], form: Form = FIXED) -> None:
+        declared = set(cobol.data_classes(_data(lines, form)))
         # a name the unit declares itself, in any form, hides a containing program's global one: "If the name is
         # declared in program B, the object in program B is the referenced object" (§1985:X.1.3.8.2)
         self.items = {**SPECIAL_REGISTERS, **{n: v for n, v in outer.items() if n not in declared},
-                      **numeric_items(lines)}
-        self.entries = data_items(lines)
-        body = "\n".join(_body(x) for x in lines if _code(x))
+                      **numeric_items(lines, form)}
+        self.entries = data_items(lines, form)
+        body = "\n".join(form.body(x) for x in lines if form.code(x))
         self.linage: dict[str, cobol.EditableItem | None] = {}
         for file_name, size in LINAGE.findall(body):
             digits = len(size) if size.isdigit() else self._integer_digits(size.upper())
@@ -196,18 +282,20 @@ class Numerics:
         return found
 
 
-def _statement_end(lines: list[str], i: int) -> int:
+def _statement_end(lines: list[str], i: int, form: Form = FIXED) -> int:
     """The index of the last line of the DISPLAY that begins at line i."""
     j = i
-    while not _body(lines[j]).rstrip().endswith("."):
-        nxt = next((k for k in range(j + 1, len(lines)) if _code(lines[k])), None)
+    while not form.body(lines[j]).rstrip().endswith("."):
+        nxt = next((k for k in range(j + 1, len(lines)) if form.code(lines[k])), None)
         if nxt is None:
             break
-        first = re.match(r"\s*([A-Z0-9-]+)", _body(lines[nxt]), re.I)
-        if lines[nxt][6] in "-D":
+        first = re.match(r"\s*([A-Z0-9-]+)", form.body(lines[nxt]), re.I)
+        if form.indicator(lines[nxt]) in "-dD":
             raise Skip(f"continuation or debugging line {nxt + 1} inside the DISPLAY at {i + 1}")
-        if lines[nxt][7] != " " or (first and first.group(1).upper() in VERBS):
-            break   # a paragraph or section header (area A) or a statement begins
+        if not form.fixed and re.match(r"\s*-", form.body(lines[nxt])):
+            raise Skip(f"a continued literal at line {nxt + 1} inside the DISPLAY at {i + 1}")
+        if form.area_a(lines[nxt]) or (first and (first.group(1).upper() in VERBS or first.group(1).upper().startswith("END-"))):
+            break   # a paragraph or section header (area A), a statement or a scope terminator begins
         j = nxt
     return j
 
@@ -287,13 +375,13 @@ def fit(line: str) -> list[str]:
     return out + [line]
 
 
-def _outside_literals(line: str) -> list[tuple[int, str]]:
+def _outside_literals(line: str, form: Form = FIXED) -> list[tuple[int, str]]:
     """The pieces of a code line's program text (columns 8 to 72) outside its literals, each with its offset in that
     text. A continuation line's first quote continues the literal of the line before (§1985:IV.7.2.2 p2), so its text up
     to the quote that closes that literal is literal too (all of it when none does)."""
-    body = _body(line)
+    body = form.body(line)
     start = 0
-    if line[6:7] == "-":
+    if form.indicator(line) == "-":
         q = re.search("[\"']", body)
         if q:
             close = body.find(q.group(0), q.end())
@@ -306,15 +394,15 @@ def _outside_literals(line: str) -> list[tuple[int, str]]:
     return pieces
 
 
-def pseudo_text_marks(lines: list[str]) -> list[bool]:
+def pseudo_text_marks(lines: list[str], form: Form = FIXED) -> list[bool]:
     """For each line, whether it begins inside pseudo-text: the text between a pair of `==` of a REPLACE statement or a
     COPY ... REPLACING phrase (§1985:XII.2.2, XII.3.2), which holds any text words and is never a statement, so no
     DISPLAY in it is rewritten or moved."""
     marks, inside = [], False
     for line in lines:
         marks.append(inside)
-        if _code(line):
-            for _, piece in _outside_literals(line):
+        if form.code(line):
+            for _, piece in _outside_literals(line, form):
                 inside ^= piece.count("==") % 2 == 1
     return marks
 
@@ -328,7 +416,7 @@ def _rewrites(text: str, nums: Numerics) -> bool:
         return True   # the rewrite meets the same operand and skips the whole test, the split with it
 
 
-def split_displays(lines: list[str], nums: Numerics) -> tuple[list[str], list[int], list[bool]]:
+def split_displays(lines: list[str], nums: Numerics, form: Form = FIXED) -> tuple[list[str], list[int], list[bool]]:
     """The lines of the PROCEDURE DIVISION with every DISPLAY the rewrite routes (one with a numeric operand, `_rewrites`)
     that follows another statement on its line (`COMPUTE K = 1. DISPLAY K.`) moved to a line of its own at the same
     indent, so the MOVE the rewrite needs can precede it and follow the statements before it; for each line the index of
@@ -339,16 +427,16 @@ def split_displays(lines: list[str], nums: Numerics) -> tuple[list[str], list[in
     out: list[str] = []
     origin: list[int] = []
     inert: list[bool] = []
-    marks = pseudo_text_marks(lines)
+    marks = pseudo_text_marks(lines, form)
     in_procedure = False
     for number, line in enumerate(lines):
-        if re.match(r"^.{6} +PROCEDURE\s+DIVISION", line, re.I):
+        if form.header(line, r"PROCEDURE\s+DIVISION"):
             in_procedure = True
-        body = _body(line)
+        body = form.body(line)
         cut: list[int] = []
-        if in_procedure and _code(line) and line[6] not in "-D":
+        if in_procedure and form.code(line) and form.indicator(line) not in "-dD":
             inside = marks[number]
-            for at, piece in _outside_literals(line):
+            for at, piece in _outside_literals(line, form):
                 for m in re.finditer(r"==|(?<![A-Z0-9-])DISPLAY(?![A-Z0-9-])", piece, re.I):
                     if m.group(0) == "==":
                         inside = not inside
@@ -359,7 +447,8 @@ def split_displays(lines: list[str], nums: Numerics) -> tuple[list[str], list[in
                 # cannot follow (a continuation line inside it) is moved, and the rewrite then SKIPs it by that reason
                 try:
                     rest = "" if body.rstrip().endswith(".") else " ".join(
-                        _body(lines[k]) for k in range(number + 1, _statement_end(lines, number) + 1) if _code(lines[k]))
+                        form.body(lines[k]) for k in range(number + 1, _statement_end(lines, number, form) + 1)
+                        if form.code(lines[k]))
                 except Skip:
                     rest = None
                 ends = cut[1:] + [len(body)]
@@ -371,18 +460,21 @@ def split_displays(lines: list[str], nums: Numerics) -> tuple[list[str], list[in
             inert.append(marks[number])
             continue
         indent = len(body) - len(body.lstrip())
-        out.append(line[:7] + body[:cut[0]].rstrip() + line[72:])
+        out.append(form.split_line(line, body[:cut[0]].rstrip()))
         origin.append(number)
         inert.append(marks[number])
         for a, b in zip(cut, cut[1:] + [len(body)]):
-            out.append(" " * 7 + " " * indent + body[a:b].rstrip())
+            out.append(form.lead + " " * indent + body[a:b].rstrip() + (form.comment(line) if b == len(body) else ""))
             origin.append(number)
             inert.append(False)
     return out, origin, inert
 
 
-UNIT = re.compile(r"^.{6} +PROGRAM-ID\b", re.I)
-SECTION_AFTER_WS = r"^.{6} +((LOCAL-STORAGE|LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTION|PROCEDURE\s+DIVISION)"
+UNIT = r"(?:PROGRAM|FUNCTION)-ID\b"
+#: The paragraphs of an object-oriented unit: its data is scoped by factory, object and method (§2002:11.3, 11.7), which the
+#: rewrite does not follow, so where an edited item would go is no guess it makes.
+OO_UNIT = r"(?:CLASS|INTERFACE|METHOD)-ID\b"
+SECTION_AFTER_WS = r"(LOCAL-STORAGE|LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTION|PROCEDURE\s+DIVISION"
 
 
 def rewrite(text: str, suppress: str = "Z") -> str:
@@ -392,15 +484,19 @@ def rewrite(text: str, suppress: str = "Z") -> str:
     second run that proves each field (`field_suppressed`)."""
     nl = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(nl)
-    starts = [k for k, x in enumerate(lines) if _code(x) and UNIT.match(x)]
+    form = form_of(text)
+    starts = [k for k, x in enumerate(lines) if form.header(x, UNIT)]
     if not starts:
         raise Skip("no PROGRAM-ID paragraph")
+    oo = next((k for k, x in enumerate(lines) if form.header(x, OO_UNIT)), None)
+    if oo is not None:
+        raise Skip(f"an object-oriented unit at line {oo + 1}, whose data scopes the rewrite does not follow")
     out = lines[:starts[0]]
     reached = False
     spans = list(zip(starts, starts[1:] + [len(lines)]))
-    ends = [_program_end(lines, a) for a in starts]
-    own = [numeric_items(lines[a:b]) for a, b in spans]
-    globals_ = [global_names(lines[a:b]) for a, b in spans]
+    ends = [_program_end(lines, a, form) for a in starts]
+    own = [numeric_items(lines[a:b], form) for a, b in spans]
+    globals_ = [global_names(lines[a:b], form) for a, b in spans]
     for k, (a, b) in enumerate(spans):
         # The global names a unit sees are those of the programs that contain it, the units still open at its
         # PROGRAM-ID (their END PROGRAM after it), the nearest container's deciding; a sibling's are not: "A global
@@ -415,7 +511,7 @@ def rewrite(text: str, suppress: str = "Z") -> str:
                         outer[n] = own[j][n]   # a number, or None when also declared in another form
                     else:
                         outer.pop(n, None)     # not a number: it hides a farther container's number of that name
-        unit = _rewrite_unit(lines[a:b], a, text, suppress, outer)
+        unit = _rewrite_unit(lines[a:b], a, text, suppress, outer, form)
         reached = reached or unit is not None
         out += unit if unit is not None else lines[a:b]
     if not reached:
@@ -423,25 +519,25 @@ def rewrite(text: str, suppress: str = "Z") -> str:
     return nl.join(out)
 
 
-def _program_end(lines: list[str], start: int) -> int:
-    """The index of the END PROGRAM header naming the program whose PROGRAM-ID paragraph is at `start`, or len(lines)
-    when there is none (the last program of the text)."""
-    head = " ".join(_body(x) for x in lines[start:start + 3] if _code(x))
-    m = re.search(r"PROGRAM-ID\s*\.?\s*(" + NAME + ")", head, re.I)
+def _program_end(lines: list[str], start: int, form: Form = FIXED) -> int:
+    """The index of the END PROGRAM (END FUNCTION) header naming the program (function) whose PROGRAM-ID (FUNCTION-ID)
+    paragraph is at `start`, or len(lines) when there is none (the last unit of the text)."""
+    head = " ".join(form.body(x) for x in lines[start:start + 3] if form.code(x))
+    m = re.search(r"(PROGRAM|FUNCTION)-ID\s*\.?\s*(" + NAME + ")", head, re.I)
     if m:
-        end = re.compile(r"^\s*END\s+PROGRAM\s+" + re.escape(m.group(1)) + r"\s*\.", re.I)
+        end = re.compile(r"^\s*END\s+" + m.group(1) + r"\s+" + re.escape(m.group(2)) + r"\s*\.", re.I)
         for k in range(start + 1, len(lines)):
-            if _code(lines[k]) and end.match(_body(lines[k])):
+            if form.code(lines[k]) and end.match(form.body(lines[k])):
                 return k
     return len(lines)
 
 
 def _rewrite_unit(unit: list[str], first: int, text: str, suppress: str,
-                  outer: dict[str, cobol.EditableItem | None]) -> list[str] | None:
+                  outer: dict[str, cobol.EditableItem | None], form: Form = FIXED) -> list[str] | None:
     """The lines of one source unit, its first the line at index `first` of the text, with each numeric DISPLAY operand
     routed through an edited item; None when the unit DISPLAYs no numeric item."""
-    nums = Numerics(unit, outer)
-    lines, origin, inert = split_displays(unit, nums)
+    nums = Numerics(unit, outer, form)
+    lines, origin, inert = split_displays(unit, nums, form)
     names: dict[str, str] = {}      # a reference's normalized text -> its edited item
     used: dict[str, str] = {}       # edited item -> its PICTURE
     counts: dict[str, int] = {}
@@ -465,20 +561,21 @@ def _rewrite_unit(unit: list[str], first: int, text: str, suppress: str,
     i = 0
     while i < len(lines):
         line = lines[i]
-        if _code(line) and line[6] not in "-D" and not inert[i] and re.match(r"\s*DISPLAY\b", _body(line), re.I):
-            j = _statement_end(lines, i)
+        if (form.code(line) and form.indicator(line) not in "-dD" and not inert[i]
+                and re.match(r"\s*DISPLAY\b", form.body(line), re.I)):
+            j = _statement_end(lines, i, form)
             block = lines[i:j + 1]
-            if any("UPON" in _body(x).upper() for x in block if _code(x)):
+            if any("UPON" in form.body(x).upper() for x in block if form.code(x)):
                 out.extend(block)
                 i = j + 1
                 continue
             moves: list[tuple[str, str]] = []
             new_block = []
             for n, x in enumerate(block):
-                if not _code(x):
+                if not form.code(x):
                     new_block.append(x)
                     continue
-                b = _body(x)
+                b = form.body(x)
                 if n == 0:
                     head = re.match(r"(\s*DISPLAY)(.*)", b, re.I | re.S)
                     nb, mv = _operands(head.group(2), nums, first + origin[i] + 1, edited)
@@ -486,13 +583,13 @@ def _rewrite_unit(unit: list[str], first: int, text: str, suppress: str,
                 else:
                     nb, mv = _operands(b, nums, first + origin[i + n] + 1, edited)
                 moves += mv
-                new_block.extend(fit(x[:7] + nb) if mv else [x])
-            ind = re.match(r"\s*", _body(line)).group(0)
+                new_block.extend(form.fit(form.rebuild(x, nb)) if mv else [x])
+            ind = re.match(r"\s*", form.body(line)).group(0)
             done = set()
             for ref, name in moves:
                 if name not in done:
                     done.add(name)
-                    out.extend(fit(" " * 7 + ind + f"MOVE {ref} TO {name}"))
+                    out.extend(form.fit(form.lead + ind + f"MOVE {ref} TO {name}"))
             out.extend(new_block)
             i = j + 1
             continue
@@ -500,19 +597,23 @@ def _rewrite_unit(unit: list[str], first: int, text: str, suppress: str,
         i += 1
     if not used:
         return None
-    items = [f"       01  {nm} PIC {picture.replace('Z', suppress)}." for nm, picture in used.items()]
-    ws = next((k for k, x in enumerate(out) if _code(x) and re.match(r"^.{6} +WORKING-STORAGE\s+SECTION", x, re.I)),
-              None)
+    def entries(at: int) -> list[str]:
+        # fixed form writes the entries in area A; free form indents them as the header they precede is indented
+        lead = form.lead if form.fixed else re.match(r"\s*", out[at]).group(0)
+        return [f"{lead}01  {nm} PIC {picture.replace('Z', suppress)}." for nm, picture in used.items()]
+    ws = next((k for k, x in enumerate(out) if form.header(x, r"WORKING-STORAGE\s+SECTION")), None)
     if ws is not None:
-        idx = next(k for k, x in enumerate(out) if k > ws and _code(x) and re.match(SECTION_AFTER_WS, x, re.I))
-        out[idx:idx] = items
+        idx = next(k for k, x in enumerate(out) if k > ws and form.header(x, SECTION_AFTER_WS))
+        out[idx:idx] = entries(idx)
         return out
     # no WORKING-STORAGE SECTION: it follows the FILE SECTION and precedes the sections that come after it
-    idx = next((k for k, x in enumerate(out) if _code(x) and re.match(SECTION_AFTER_WS, x, re.I)), None)
+    idx = next((k for k, x in enumerate(out) if form.header(x, SECTION_AFTER_WS)), None)
     if idx is None:
         raise Skip("no PROCEDURE DIVISION")
-    has_data = any(_code(x) and re.match(r"^.{6} +DATA\s+DIVISION", x, re.I) for x in out[:idx])
-    out[idx:idx] = ([] if has_data else ["       DATA DIVISION."]) + ["       WORKING-STORAGE SECTION."] + items
+    items = entries(idx)
+    has_data = any(form.header(x, r"DATA\s+DIVISION") for x in out[:idx])
+    lead = items[0][:len(items[0]) - len(items[0].lstrip())]
+    out[idx:idx] = ([] if has_data else [lead + "DATA DIVISION."]) + [lead + "WORKING-STORAGE SECTION."] + items
     return out
 
 
@@ -582,9 +683,6 @@ def verdict(path: Path, work: Path, run) -> tuple[str, str | None, dict[Path, st
     `run(program path, std, files beside it, standard input file or None)` returns the program's standard output, or
     raises ProbeFailed with the reason when it could not be run."""
     text = path.read_bytes().decode("utf-8")
-    if re.search(r"^(?:      )?\*> source-format: free\b", text, re.M):
-        # the rewrite reads and writes fixed form (columns 8 to 72, `fit`), and the probe runner compiles fixed form
-        return f"SKIP {path.name}: free-form source, which the rewrite does not read", None, None
     try:
         new = rewrite(text)
         expected = expected_outputs(path, text)
@@ -626,9 +724,12 @@ def probe_runner(work: Path, probe: Path = REPO / "scripts/orchestrator/run_prob
     compiler's first diagnostic, from the run's `stderr.txt`, and after some (a timeout, exit 124, or a run-time abend)
     the last line it printed, so a truncated run is never compared as the program's output."""
     def run(program: Path, std: str, beside: list[Path], stdin: Path | None) -> str:
+        # the program's own header names its form; the compiler reads fixed form unless told (`--source-format`)
+        free = form_of(program.read_bytes().decode("utf-8", "replace")) is FREE
         done = subprocess.run([sys.executable, str(probe), "--root", str(work / "runs"), "--std", std, "--tree", str(REPO)]
                               + [a for b in beside for a in ("--with", str(b))]
-                              + (["--stdin", str(stdin)] if stdin else []) + [str(program)],
+                              + (["--stdin", str(stdin)] if stdin else []) + [str(program)]
+                              + (["--", "--source-format", "free"] if free else []),
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         named = re.search(r"^RUN DIRECTORY: (.+?)\s*$", done.stdout, re.M)
         if named is None:

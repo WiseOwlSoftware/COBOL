@@ -36,6 +36,11 @@
        01 TBL.
           05 ITM PIC 9(2) OCCURS 1 TO 5 TIMES DEPENDING ON N.
        01 I PIC 9.
+       01  ITM-E1 PIC Z9.
+       01  ITM-E2 PIC Z9.
+       01  ITM-E3 PIC Z9.
+       01  ITM-E4 PIC Z9.
+       01  ITM-E5 PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -63,4 +68,9 @@
            STOP RUN.
        SHOW.
            MOVE 5 TO N
-           DISPLAY ITM(1) " " ITM(2) " " ITM(3) " " ITM(4) " " ITM(5).
+           MOVE ITM (1) TO ITM-E1
+           MOVE ITM (2) TO ITM-E2
+           MOVE ITM (3) TO ITM-E3
+           MOVE ITM (4) TO ITM-E4
+           MOVE ITM (5) TO ITM-E5
+           DISPLAY ITM-E1 " " ITM-E2 " " ITM-E3 " " ITM-E4 " " ITM-E5.

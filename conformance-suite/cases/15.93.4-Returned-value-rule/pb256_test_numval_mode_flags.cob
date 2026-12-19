@@ -59,25 +59,43 @@
        WORKING-STORAGE SECTION.
        01 R PIC S9(9).
        01 V PIC S9(9)V99.
+       01  R-E PIC +999999999.
+       01  V-E PIC +999999999.99.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION TEST-NUMVAL("1.5")
-           IF R = 0 DISPLAY "P1 OK" ELSE DISPLAY "P1 BAD " R END-IF
+           IF R = 0 DISPLAY "P1 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "P1 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL("1,5")
-           IF R = 2 DISPLAY "P2 OK" ELSE DISPLAY "P2 BAD " R END-IF
+           IF R = 2 DISPLAY "P2 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "P2 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1.5E+1")
-           IF R = 0 DISPLAY "P3 OK" ELSE DISPLAY "P3 BAD " R END-IF
+           IF R = 0 DISPLAY "P3 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "P3 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1,5E+1")
-           IF R = 2 DISPLAY "P4 OK" ELSE DISPLAY "P4 BAD " R END-IF
+           IF R = 2 DISPLAY "P4 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "P4 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(
                "12345678901234567890123456789012")
-           IF R = 32 DISPLAY "P5 OK" ELSE DISPLAY "P5 BAD " R END-IF
+           IF R = 32 DISPLAY "P5 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "P5 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-C("$1,234.56")
-           IF R = 0 DISPLAY "P6 OK" ELSE DISPLAY "P6 BAD " R END-IF
+           IF R = 0 DISPLAY "P6 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "P6 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-C("$1.234,56")
-           IF R = 7 DISPLAY "P7 OK" ELSE DISPLAY "P7 BAD " R END-IF
+           IF R = 7 DISPLAY "P7 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "P7 BAD " R-E END-IF
            COMPUTE V = FUNCTION NUMVAL-C("$1,234.56")
-           IF V = 1234.56 DISPLAY "P8 OK" ELSE DISPLAY "P8 BAD " V END-IF
+           IF V = 1234.56 DISPLAY "P8 OK" ELSE
+           MOVE V TO V-E
+           DISPLAY "P8 BAD " V-E END-IF
            CALL "PB256DPC"
            CALL "PB256STD"
            STOP RUN.
@@ -92,22 +110,38 @@
        WORKING-STORAGE SECTION.
        01 R PIC S9(9).
        01 V PIC S9(9)V99.
+       01  R-E PIC +999999999.
+       01  V-E PIC +999999999,99.
        PROCEDURE DIVISION.
        DPC.
            COMPUTE R = FUNCTION TEST-NUMVAL("1,5")
-           IF R = 0 DISPLAY "D1 OK" ELSE DISPLAY "D1 BAD " R END-IF
+           IF R = 0 DISPLAY "D1 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "D1 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL("1.5")
-           IF R = 2 DISPLAY "D2 OK" ELSE DISPLAY "D2 BAD " R END-IF
+           IF R = 2 DISPLAY "D2 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "D2 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1,5E+1")
-           IF R = 0 DISPLAY "D3 OK" ELSE DISPLAY "D3 BAD " R END-IF
+           IF R = 0 DISPLAY "D3 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "D3 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F("1.5E+1")
-           IF R = 2 DISPLAY "D4 OK" ELSE DISPLAY "D4 BAD " R END-IF
+           IF R = 2 DISPLAY "D4 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "D4 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-C("$1.234,56")
-           IF R = 0 DISPLAY "D5 OK" ELSE DISPLAY "D5 BAD " R END-IF
+           IF R = 0 DISPLAY "D5 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "D5 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-C("$1,234.56")
-           IF R = 7 DISPLAY "D6 OK" ELSE DISPLAY "D6 BAD " R END-IF
+           IF R = 7 DISPLAY "D6 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "D6 BAD " R-E END-IF
            COMPUTE V = FUNCTION NUMVAL-C("$1.234,56")
-           IF V = 1234,56 DISPLAY "D7 OK" ELSE DISPLAY "D7 BAD " V END-IF
+           IF V = 1234,56 DISPLAY "D7 OK" ELSE
+           MOVE V TO V-E
+           DISPLAY "D7 BAD " V-E END-IF
            GOBACK.
        END PROGRAM PB256DPC.
        IDENTIFICATION DIVISION.
@@ -117,16 +151,23 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC S9(9).
+       01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        STD.
            COMPUTE R = FUNCTION TEST-NUMVAL(
                "12345678901234567890123456789012")
-           IF R = 32 DISPLAY "S1 OK" ELSE DISPLAY "S1 BAD " R END-IF
+           IF R = 32 DISPLAY "S1 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "S1 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL(
                "12345678901234567890123456789012345")
-           IF R = 32 DISPLAY "S2 OK" ELSE DISPLAY "S2 BAD " R END-IF
+           IF R = 32 DISPLAY "S2 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "S2 BAD " R-E END-IF
            COMPUTE R = FUNCTION TEST-NUMVAL-F(
                "12345678901234567890123456789012E+1")
-           IF R = 32 DISPLAY "S3 OK" ELSE DISPLAY "S3 BAD " R END-IF
+           IF R = 32 DISPLAY "S3 OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "S3 BAD " R-E END-IF
            GOBACK.
        END PROGRAM PB256STD.

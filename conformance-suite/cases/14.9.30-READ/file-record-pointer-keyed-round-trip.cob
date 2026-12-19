@@ -43,6 +43,7 @@
        01 X PIC X(4) VALUE "AAAA".
        01 Y PIC X(4) VALUE "BBBB".
        01 BX PIC X(4) BASED.
+       01  TA-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT IX
@@ -87,6 +88,7 @@
            READ RL
            DISPLAY "READ " FS
            SET ADDRESS OF BX TO TP OF RREC
-           DISPLAY TA OF RREC " " BX
+           MOVE TA OF RREC TO TA-E1
+           DISPLAY TA-E1 " " BX
            CLOSE RL
            STOP RUN.

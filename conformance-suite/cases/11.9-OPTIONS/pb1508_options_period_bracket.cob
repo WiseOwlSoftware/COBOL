@@ -38,9 +38,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9V9.
+       01  W-E PIC Z9.9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE W = 1 / 4.
-           DISPLAY "R: W=" W.
+           MOVE W TO W-E
+           DISPLAY "R: W=" W-E.
            GOBACK.
        END PROGRAM PB1508R.

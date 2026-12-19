@@ -50,6 +50,10 @@
           05 G9 OCCURS 3.
              10 A9 PIC X(2) VALUE "XY".
              10 B9 PIC 9 VALUE 7.
+       01  N2-E PIC X.
+       01  B3-E1 PIC X.
+       01  B9-E1 PIC X.
+       01  B9-E2 PIC X.
        PROCEDURE DIVISION.
            MOVE 5 TO N1
            MOVE "ZZ" TO T1(1)
@@ -65,15 +69,19 @@
            MOVE "ZZ" TO T2(5)
            MOVE 9 TO N2
            INITIALIZE S2 ALL TO VALUE
-           DISPLAY "L3 IN-N2=" N2
+           MOVE N2 TO N2-E
+           DISPLAY "L3 IN-N2=" N2-E
            MOVE 5 TO N2
            DISPLAY "L3 IN-MAX  1=[" T2(1) "] 5=[" T2(5) "]"
            MOVE "ZZ" TO A3(1)
            MOVE 9 TO B3(1)
            INITIALIZE S3 ALL TO VALUE
-           DISPLAY "L4 SUB     1=[" A3(1) B3(1) "]"
+           MOVE B3 (1) TO B3-E1
+           DISPLAY "L4 SUB     1=[" A3(1) B3-E1 "]"
            MOVE "ZZ" TO A9(3)
            MOVE 9 TO B9(3)
            INITIALIZE R9 ALL TO VALUE
-           DISPLAY "L5 G9-ARM2 1=[" A9(1) B9(1) "] 3=[" A9(3) B9(3) "]"
+           MOVE B9 (1) TO B9-E1
+           MOVE B9 (3) TO B9-E2
+           DISPLAY "L5 G9-ARM2 1=[" A9(1) B9-E1 "] 3=[" A9(3) B9-E2 "]"
            STOP RUN.

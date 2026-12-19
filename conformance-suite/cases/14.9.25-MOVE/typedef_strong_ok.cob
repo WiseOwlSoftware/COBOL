@@ -19,12 +19,16 @@
           05 PY PIC 9(3).
        01 P1 TYPE POINT-T.
        01 P2 TYPE POINT-T.
+       01  PX-E1 PIC ZZ9.
+       01  PY-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 10 TO PX OF P1.
            MOVE 20 TO PY OF P1.
            MOVE P1 TO P2.
-           DISPLAY "P2=[" PX OF P2 "][" PY OF P2 "]".
+           MOVE PX OF P2 TO PX-E1
+           MOVE PY OF P2 TO PY-E1
+           DISPLAY "P2=[" PX-E1 "][" PY-E1 "]".
            IF P1 = P2
                DISPLAY "EQUAL"
            ELSE

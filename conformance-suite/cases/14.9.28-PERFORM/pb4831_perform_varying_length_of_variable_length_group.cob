@@ -20,16 +20,21 @@
           05 T  PIC X OCCURS 1 TO 9 DEPENDING ON K INDEXED BY IX.
        01 I     PIC 99.
        01 J     PIC 99.
+       01  I-E PIC Z9.
+       01  J-E PIC Z9.
        PROCEDURE DIVISION.
            PERFORM VARYING I FROM FUNCTION LENGTH (VG) BY 1 UNTIL I > 5
-               DISPLAY "I " I
+               MOVE I TO I-E
+               DISPLAY "I " I-E
            END-PERFORM
            PERFORM VARYING J FROM 1 BY FUNCTION LENGTH (VG) UNTIL J > 9
-               DISPLAY "J " J
+               MOVE J TO J-E
+               DISPLAY "J " J-E
            END-PERFORM
            MOVE 4 TO K
            PERFORM VARYING IX FROM FUNCTION LENGTH (VG) BY 1 UNTIL IX > 4
                SET I TO IX
-               DISPLAY "IX " I
+               MOVE I TO I-E
+               DISPLAY "IX " I-E
            END-PERFORM
            STOP RUN.

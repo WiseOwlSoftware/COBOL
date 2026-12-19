@@ -66,18 +66,22 @@
        01 N PIC 9 VALUE 0.
        01 T.
           05 TE PIC 9 OCCURS 3 INDEXED BY TI.
+       01  N-E PIC X.
+       01  X-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HZ SECTION. USE AFTER EXCEPTION CONDITION EC-USER-PBZ.
        HZ-P.
-           DISPLAY "DECL-Z " N.
+           MOVE N TO N-E
+           DISPLAY "DECL-Z " N-E.
            IF N = 7
                RESUME AT R-SEVEN
            END-IF.
            RESUME AT NEXT STATEMENT.
        HC SECTION. USE AFTER EXCEPTION CONDITION EC-USER-PBC.
        HC-P.
-           DISPLAY "DECL-C " N.
+           MOVE N TO N-E
+           DISPLAY "DECL-C " N-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -88,10 +92,12 @@
            DISPLAY "AFTER-1".
            MOVE 2 TO N.
            COMPUTE X = FUNCTION PB892FZ + 1.
-           DISPLAY "X2=" X.
+           MOVE X TO X-E
+           DISPLAY "X2=" X-E.
            MOVE 3 TO N.
            COMPUTE X = FUNCTION PB892FC + 1.
-           DISPLAY "X3=" X.
+           MOVE X TO X-E
+           DISPLAY "X3=" X-E.
            MOVE 4 TO N.
            IF FUNCTION PB892FZ = 7
                DISPLAY "THEN-4"

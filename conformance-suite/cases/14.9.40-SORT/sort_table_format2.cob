@@ -15,6 +15,10 @@
        01 TBL.
           05 ITM PIC 9(2) OCCURS 5 TIMES.
        01 I PIC 9.
+       01  I-E PIC X.
+       01  ITM-E1 PIC Z9.
+       01  ITM-E2 PIC Z9.
+       01  ITM-E3 PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 30 TO ITM(1).
@@ -24,8 +28,12 @@
            MOVE 40 TO ITM(5).
            SORT ITM ASCENDING.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
-               DISPLAY "ASC" I "=" ITM(I)
+               MOVE I TO I-E
+               MOVE ITM (I) TO ITM-E1
+               DISPLAY "ASC" I-E "=" ITM-E1
            END-PERFORM.
            SORT ITM DESCENDING.
-           DISPLAY "TOP=" ITM(1) " BOT=" ITM(5).
+           MOVE ITM (1) TO ITM-E2
+           MOVE ITM (5) TO ITM-E3
+           DISPLAY "TOP=" ITM-E2 " BOT=" ITM-E3.
            STOP RUN.

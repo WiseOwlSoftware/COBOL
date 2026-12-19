@@ -45,9 +45,13 @@
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1G4GRB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-B2-E PIC Z9.
        PROCEDURE DIVISION.
        SUB-P.
-           DISPLAY "IN:" WS-B " " WS-B2.
+           MOVE WS-B2 TO WS-B2-E
+           DISPLAY "IN:" WS-B " " WS-B2-E.
            MOVE 99 TO WS-B1.
            GOBACK.
        END PROGRAM L1G4GRB.

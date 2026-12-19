@@ -78,6 +78,7 @@
        01  AX.
            05  AXV         PIC 1(16) USAGE BIT.
        01  N               PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE B"0000000000000000" TO RV.
            MOVE B"1" TO F.
@@ -85,31 +86,37 @@
            MOVE B"1" TO B2 OF S.
            MOVE B"1" TO T.
            MOVE FUNCTION BYTE-LENGTH (R) TO N.
-           DISPLAY "BLR=" N.
+           MOVE N TO N-E
+           DISPLAY "BLR=" N-E.
            DISPLAY "RV=" RV.
            MOVE B"00000000" TO EV.
            MOVE B"1" TO EF.
            MOVE B"1" TO ES.
            MOVE FUNCTION BYTE-LENGTH (E) TO N.
-           DISPLAY "BLE=" N.
+           MOVE N TO N-E
+           DISPLAY "BLE=" N-E.
            DISPLAY "EV=" EV.
            MOVE FUNCTION BYTE-LENGTH (K) TO N.
-           DISPLAY "BLK=" N.
+           MOVE N TO N-E
+           DISPLAY "BLK=" N-E.
            MOVE B"0000000000000000" TO R2V.
            MOVE B"1" TO F2.
            MOVE B"1" TO B1 OF S2.
            MOVE B"1" TO B2 OF S2.
            MOVE FUNCTION BYTE-LENGTH (R2) TO N.
-           DISPLAY "BLR2=" N.
+           MOVE N TO N-E
+           DISPLAY "BLR2=" N-E.
            DISPLAY "R2V=" R2V.
            MOVE B"1" TO F3.
            MOVE B"1" TO P1 OF S3.
            MOVE B"1" TO P2 OF S3.
            MOVE FUNCTION BYTE-LENGTH (R3) TO N.
-           DISPLAY "BLR3=" N.
+           MOVE N TO N-E
+           DISPLAY "BLR3=" N-E.
            DISPLAY "S3=" S3.
            MOVE FUNCTION BYTE-LENGTH (Z) TO N.
-           DISPLAY "BLZ=" N.
+           MOVE N TO N-E
+           DISPLAY "BLZ=" N-E.
            MOVE B"1" TO AF.
            MOVE B"1" TO AG.
            MOVE AL TO AX.

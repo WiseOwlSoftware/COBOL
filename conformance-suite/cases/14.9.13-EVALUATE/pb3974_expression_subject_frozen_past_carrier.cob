@@ -44,16 +44,22 @@
        WORKING-STORAGE SECTION.
        01 WS-B PIC 9(15) EXTERNAL.
        01 WS-R PIC 9(8).
+       01  WS-R-E PIC ZZZZZZZ9.
+       01  WS-B-E PIC ZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 2 TO WS-B.
            COMPUTE WS-R =
                FUNCTION SUM(WS-B * WS-B, FUNCTION RVBMP(WS-B)).
-           DISPLAY "CUBE2=" WS-R " B=" WS-B.
+           MOVE WS-R TO WS-R-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "CUBE2=" WS-R-E " B=" WS-B-E.
            MOVE 2 TO WS-B.
            COMPUTE WS-R =
                FUNCTION SUM(WS-B * WS-B * WS-B, FUNCTION RVBMP(WS-B)).
-           DISPLAY "CUBE3=" WS-R " B=" WS-B.
+           MOVE WS-R TO WS-R-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "CUBE3=" WS-R-E " B=" WS-B-E.
            MOVE 2 TO WS-B.
            EVALUATE WS-B * WS-B * WS-B
               WHEN FUNCTION RVBMP(WS-B) DISPLAY "EVAL=BMP"

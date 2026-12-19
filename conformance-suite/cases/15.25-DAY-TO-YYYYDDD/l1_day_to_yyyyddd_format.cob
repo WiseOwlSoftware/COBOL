@@ -52,21 +52,30 @@
        01 J1   PIC 9(7).
        01 J50  PIC 9(7).
        01 NNN  PIC 9(3).
+       01  J3-E PIC ZZZZZZ9.
+       01  NNN-E PIC ZZ9.
+       01  J2-E PIC ZZZZZZ9.
+       01  J1-E PIC ZZZZZZ9.
+       01  J50-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> THREE arguments — the whole answer is clock-free.
            COMPUTE J3 = FUNCTION DAY-TO-YYYYDDD(85365 10 1900)
-           DISPLAY "A3=" J3
+           MOVE J3 TO J3-E
+           DISPLAY "A3=" J3-E
            COMPUTE J3 = FUNCTION DAY-TO-YYYYDDD(85365, 10, 1900)
-           DISPLAY "A3-COMMA=" J3
+           MOVE J3 TO J3-E
+           DISPLAY "A3-COMMA=" J3-E
       *> TWO arguments — argument-3 omitted.
            COMPUTE J2 = FUNCTION DAY-TO-YYYYDDD(85365 10)
            COMPUTE NNN = FUNCTION MOD(J2, 1000)
-           DISPLAY "A2-NNN=" NNN
+           MOVE NNN TO NNN-E
+           DISPLAY "A2-NNN=" NNN-E
            IF J2 > 1600000
                DISPLAY "A2-IN-WINDOW=OK"
            ELSE
-               DISPLAY "A2-IN-WINDOW=BAD " J2
+               MOVE J2 TO J2-E
+               DISPLAY "A2-IN-WINDOW=BAD " J2-E
            END-IF
       *> ONE argument — argument-2 and argument-3 both omitted.
            COMPUTE J1 = FUNCTION DAY-TO-YYYYDDD(85365)
@@ -74,9 +83,12 @@
            IF J1 = J50
                DISPLAY "A1-EQ-A2-50=OK"
            ELSE
-               DISPLAY "A1-EQ-A2-50=BAD " J1 " " J50
+               MOVE J1 TO J1-E
+               MOVE J50 TO J50-E
+               DISPLAY "A1-EQ-A2-50=BAD " J1-E " " J50-E
            END-IF
            COMPUTE NNN = FUNCTION MOD(J1, 1000)
-           DISPLAY "A1-NNN=" NNN
+           MOVE NNN TO NNN-E
+           DISPLAY "A1-NNN=" NNN-E
            STOP RUN.
        END PROGRAM L1DTY01.

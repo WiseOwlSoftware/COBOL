@@ -24,6 +24,7 @@
        01  A-IN PIC 9(4) VALUE 0.
        01  B-IN PIC 9(4) VALUE 0.
        01  W-OUT PIC 9(4) VALUE 0.
+       01  W-OUT-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.
@@ -38,7 +39,8 @@
            USE BEFORE REPORTING FOOT.
        SHOW-TOT-P.
            MOVE TOT TO W-OUT
-           DISPLAY W-OUT.
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-P.

@@ -24,6 +24,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR-SECT SECTION.
@@ -36,6 +37,7 @@
        MAIN.
            ADD 1 TO N
            CANCEL "A154"
-           DISPLAY "A=" N
+           MOVE N TO N-E
+           DISPLAY "A=" N-E
            GOBACK.
        END PROGRAM A154.

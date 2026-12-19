@@ -19,10 +19,12 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9(4) VALUE 5.
        01 B PIC 9(4) VALUE 0.
+       01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "S1" AS NESTED USING BY VALUE A B
-           DISPLAY "B=" B
+           MOVE B TO B-E
+           DISPLAY "B=" B-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S1.

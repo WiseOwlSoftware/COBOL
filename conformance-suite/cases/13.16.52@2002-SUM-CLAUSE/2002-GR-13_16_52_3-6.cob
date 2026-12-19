@@ -24,6 +24,8 @@
        01  WS-AMT PIC 9.
        01  WS-O2 PIC 999.
        01  WS-O3 PIC 999.
+       01  WS-O2-E PIC ZZ9.
+       01  WS-O3-E PIC ZZ9.
        REPORT SECTION.
        RD  RPT CONTROLS ARE FINAL WS-GRP.
        01  DET TYPE DETAIL LINE PLUS 1.
@@ -40,8 +42,10 @@
        FIN-PARA.
            MOVE T2 TO WS-O2.
            MOVE T3 TO WS-O3.
-           DISPLAY WS-O2.
-           DISPLAY WS-O3.
+           MOVE WS-O2 TO WS-O2-E
+           DISPLAY WS-O2-E.
+           MOVE WS-O3 TO WS-O3-E
+           DISPLAY WS-O3-E.
        END DECLARATIVES.
        MAIN-LINE SECTION.
        MAIN-PARA.

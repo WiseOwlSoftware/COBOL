@@ -23,38 +23,52 @@
        01 Y4  PIC 9(4).
        01 D8  PIC 9(8).
        01 J7  PIC 9(7).
+       01  Y4-E PIC ZZZ9.
+       01  D8-E PIC ZZZZZZZ9.
+       01  J7-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> §2023:15.100.4 NOTE 1: in 1995, (4, 23) -> max 2018, MOD 18 >= 4 -> r2a -> 2004.
            COMPUTE Y4 = FUNCTION YEAR-TO-YYYY(4, 23, 1995)
-           DISPLAY "T1=" Y4
+           MOVE Y4 TO Y4-E
+           DISPLAY "T1=" Y4-E
       *> §2023:15.100.4 NOTE 1: (98, -15, 2008) -> max 1993, MOD 93 < 98 -> r2b -> 1898.
            COMPUTE Y4 = FUNCTION YEAR-TO-YYYY(98, -15, 2008)
-           DISPLAY "T2=" Y4
+           MOVE Y4 TO Y4-E
+           DISPLAY "T2=" Y4-E
       *> The window boundary at max 2049: MOD 49 >= 49 -> 2049 (the window's ENDING year)...
            COMPUTE Y4 = FUNCTION YEAR-TO-YYYY(49, 50, 1999)
-           DISPLAY "T3=" Y4
+           MOVE Y4 TO Y4-E
+           DISPLAY "T3=" Y4-E
       *> ...but 49 < 50 -> r2b wraps to the window START: 1950.
            COMPUTE Y4 = FUNCTION YEAR-TO-YYYY(50, 50, 1999)
-           DISPLAY "T4=" Y4
+           MOVE Y4 TO Y4-E
+           DISPLAY "T4=" Y4-E
       *> §2023:15.100.3 AR1: argument-1 = 0 is LEGAL (nonnegative) -> max 2076, MOD 76 >= 0 -> 2000.
            COMPUTE Y4 = FUNCTION YEAR-TO-YYYY(0, 50, 2026)
-           DISPLAY "T5=" Y4
+           MOVE Y4 TO Y4-E
+           DISPLAY "T5=" Y4-E
       *> §2023:15.23.4 NOTE 1: (851003, 10, 2002) -> YY 85, max 2012, MOD 12 < 85 -> 1985 -> 19851003.
            COMPUTE D8 = FUNCTION DATE-TO-YYYYMMDD(851003, 10, 2002)
-           DISPLAY "T6=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "T6=" D8-E
       *> §2023:15.23.4 NOTE 1: (981002, -10, 1994) -> YY 98, max 1984, MOD 84 < 98 -> 1898 -> 18981002.
            COMPUTE D8 = FUNCTION DATE-TO-YYYYMMDD(981002, -10, 1994)
-           DISPLAY "T7=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "T7=" D8-E
       *> The boundary pair through the composite (§2023:15.23.4 RV1 delegation): 2049 vs 1950.
            COMPUTE D8 = FUNCTION DATE-TO-YYYYMMDD(490101, 50, 1999)
-           DISPLAY "T8=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "T8=" D8-E
            COMPUTE D8 = FUNCTION DATE-TO-YYYYMMDD(500101, 50, 1999)
-           DISPLAY "T9=" D8
+           MOVE D8 TO D8-E
+           DISPLAY "T9=" D8-E
       *> §2023:15.25.4 NOTE 1: (10004, 20, 2002) -> YY 10, max 2022, MOD 22 >= 10 -> 2010 -> 2010004.
            COMPUTE J7 = FUNCTION DAY-TO-YYYYDDD(10004, 20, 2002)
-           DISPLAY "T10=" J7
+           MOVE J7 TO J7-E
+           DISPLAY "T10=" J7-E
       *> §2023:15.25.4 NOTE 1: (95005, -10, 2013) -> YY 95, max 2003, MOD 3 < 95 -> 1995 -> 1995005.
            COMPUTE J7 = FUNCTION DAY-TO-YYYYDDD(95005, -10, 2013)
-           DISPLAY "T11=" J7
+           MOVE J7 TO J7-E
+           DISPLAY "T11=" J7-E
            STOP RUN.

@@ -32,20 +32,37 @@
        01 ZER PIC S9(4)V9 VALUE 0.
        01 N   PIC S9(4) SIGN IS LEADING SEPARATE.
        01 R   PIC 9V9(4).
+       01  N-E PIC +9999.
        PROCEDURE DIVISION.
       *> LENGTH - 15.50.3: the number of character positions in argument-1. A PIC X(5) is 5.
-           COMPUTE N = LENGTH(A)           DISPLAY "LEN-K=" N
-           COMPUTE N = FUNCTION LENGTH(A)  DISPLAY "LEN-F=" N
+           COMPUTE N = LENGTH(A)
+           MOVE N TO N-E
+           DISPLAY "LEN-K=" N-E
+           COMPUTE N = FUNCTION LENGTH(A)
+           MOVE N TO N-E
+           DISPLAY "LEN-F=" N-E
 
       *> SIGN - 15.81.4 r1: (1) when argument-1 > 0, (0) when zero, (-1) when < 0.
-           COMPUTE N = SIGN(NEG)           DISPLAY "SGN-NEG=" N
-           COMPUTE N = SIGN(ZER)           DISPLAY "SGN-ZER=" N
-           COMPUTE N = SIGN(POS)           DISPLAY "SGN-POS=" N
-           COMPUTE N = FUNCTION SIGN(NEG)  DISPLAY "SGN-F=" N
+           COMPUTE N = SIGN(NEG)
+           MOVE N TO N-E
+           DISPLAY "SGN-NEG=" N-E
+           COMPUTE N = SIGN(ZER)
+           MOVE N TO N-E
+           DISPLAY "SGN-ZER=" N-E
+           COMPUTE N = SIGN(POS)
+           MOVE N TO N-E
+           DISPLAY "SGN-POS=" N-E
+           COMPUTE N = FUNCTION SIGN(NEG)
+           MOVE N TO N-E
+           DISPLAY "SGN-F=" N-E
 
       *> SUM - 15.88.4: the sum of the arguments. 1 + 2 + 3 = 6.
-           COMPUTE N = SUM(1 2 3)          DISPLAY "SUM-K=" N
-           COMPUTE N = FUNCTION SUM(1 2 3) DISPLAY "SUM-F=" N
+           COMPUTE N = SUM(1 2 3)
+           MOVE N TO N-E
+           DISPLAY "SUM-K=" N-E
+           COMPUTE N = FUNCTION SUM(1 2 3)
+           MOVE N TO N-E
+           DISPLAY "SUM-F=" N-E
 
       *> RANDOM - 15.75.4: a value in the range 0 <= value < 1, so the assertion is STRUCTURAL (the PB7
       *> convention for a value that is not reproducible), and it is the ZERO-ARGUMENT reference form.
@@ -59,5 +76,6 @@
       *> The same words in their RESERVED-KEYWORD roles must be untouched by the name-slot admission:
       *> SIGN IS LEADING SEPARATE is declared on N above and prints with its separate sign below.
            MOVE -7 TO N
-           DISPLAY "SIGNCLAUSE=" N
+           MOVE N TO N-E
+           DISPLAY "SIGNCLAUSE=" N-E
            STOP RUN.

@@ -46,17 +46,23 @@
        01 R PIC 9(9).
        01 N PIC 9.
        01 C PIC XX.
+       01  R-E PIC ZZZZZZZZ9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE R = W51P969Z()
-           DISPLAY "Z1=" R
+           MOVE R TO R-E
+           DISPLAY "Z1=" R-E
            COMPUTE R = FUNCTION W51P969Z ()
-           DISPLAY "Z2=" R
+           MOVE R TO R-E
+           DISPLAY "Z2=" R-E
            COMPUTE R = W51P969Z
-           DISPLAY "Z3=" R
+           MOVE R TO R-E
+           DISPLAY "Z3=" R-E
            MOVE CURRENT-DATE()(1:2) TO C
            DISPLAY "C=" C
            COMPUTE N = MAX(RANDOM() 5 3)
-           DISPLAY "M=" N
+           MOVE N TO N-E
+           DISPLAY "M=" N-E
            STOP RUN.
        END PROGRAM W51P969.

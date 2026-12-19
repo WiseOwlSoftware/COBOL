@@ -45,6 +45,7 @@
        01 WA PIC S9(4) VALUE 5.
        01 WB PIC S9(4) VALUE 0.
        01 R  PIC 9(4) VALUE 7.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -56,8 +57,10 @@
        MAIN SECTION.
            DISPLAY "START"
            COMPUTE R = FUNCTION PB1422FACT(WA / WB)
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            MOVE 3 TO WB
            COMPUTE R = FUNCTION PB1422FACT(WA / WB)
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            STOP RUN.

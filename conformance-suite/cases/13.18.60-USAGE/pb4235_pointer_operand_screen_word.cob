@@ -95,9 +95,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BELL.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-X-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-X PIC 9(4).
        PROCEDURE DIVISION USING L-X.
-           DISPLAY "CALLED " L-X
+           MOVE L-X TO L-X-E
+           DISPLAY "CALLED " L-X-E
            GOBACK.
        END PROGRAM BELL.

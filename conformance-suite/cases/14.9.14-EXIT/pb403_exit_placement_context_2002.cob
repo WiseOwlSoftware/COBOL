@@ -42,26 +42,32 @@
        WORKING-STORAGE SECTION.
        01  W-I    PIC 9(2) VALUE 0.
        01  W-J    PIC 9(2) VALUE 0.
+       01  W-I-E PIC Z9.
+       01  W-J-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 5
                IF W-I = 3
                    EXIT PERFORM
                END-IF
-               DISPLAY "A=" W-I
+               MOVE W-I TO W-I-E
+               DISPLAY "A=" W-I-E
            END-PERFORM.
            PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 4
                IF W-I = 2
                    EXIT PERFORM CYCLE
                END-IF
-               DISPLAY "B=" W-I
+               MOVE W-I TO W-I-E
+               DISPLAY "B=" W-I-E
            END-PERFORM.
            PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 3
                    AFTER W-J FROM 1 BY 1 UNTIL W-J > 3
                IF W-I = 2 AND W-J = 2
                    EXIT PERFORM
                END-IF
-               DISPLAY "C=" W-I W-J
+               MOVE W-I TO W-I-E
+               MOVE W-J TO W-J-E
+               DISPLAY "C=" W-I-E W-J-E
            END-PERFORM.
            CALL "PB403XS02".
            DISPLAY "SUB-BACK".

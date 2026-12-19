@@ -40,9 +40,13 @@
           05 WA PIC X(2).
           05 WN PIC 9(2).
        01 SUM-N PIC 9(2).
+       01  WN-E1 PIC Z9.
+       01  SUM-N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "AB12CD" TO R-TEXT
-           DISPLAY "WA=" WA OF R-TYPED " WN=" WN OF R-TYPED
+           MOVE WN OF R-TYPED TO WN-E1
+           DISPLAY "WA=" WA OF R-TYPED " WN=" WN-E1
            COMPUTE SUM-N = NB + 1
-           DISPLAY "NB+1=" SUM-N " NC=" NC
+           MOVE SUM-N TO SUM-N-E
+           DISPLAY "NB+1=" SUM-N-E " NC=" NC
            STOP RUN.

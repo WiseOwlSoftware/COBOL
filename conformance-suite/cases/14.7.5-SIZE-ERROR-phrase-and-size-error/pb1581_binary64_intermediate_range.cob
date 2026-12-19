@@ -39,6 +39,7 @@
        01 F   USAGE FLOAT-LONG VALUE 7.
        01 A   PIC 9(3) VALUE 7.
        01 TAG PIC X(9).
+       01  A-E PIC ZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        SZ SECTION.
@@ -94,7 +95,9 @@
                ON SIZE ERROR PERFORM SE NOT ON SIZE ERROR PERFORM NS
            END-COMPUTE
            COMPUTE A = FL / FZ
-               ON SIZE ERROR DISPLAY "A=FL/FZ   SIZE ERROR A=" A " "
+               ON SIZE ERROR
+               MOVE A TO A-E
+               DISPLAY "A=FL/FZ   SIZE ERROR A=" A-E " "
                    FUNCTION EXCEPTION-STATUS
            END-COMPUTE
            MOVE "C*10" TO TAG

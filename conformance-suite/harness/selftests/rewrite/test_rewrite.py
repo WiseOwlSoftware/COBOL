@@ -158,10 +158,54 @@ def case_09_a_proven_rewrite_is_written_and_a_differing_one_is_not(expect):
     case.write_text("*> build: [{self}]\n" + src, encoding="utf-8", newline="")
     line4, _, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "x")
     expect("a test that declares a build is skipped", line4.startswith("SKIP") and "build" in line4, line4)
-    case.write_text("*> source-format: free\n" + src, encoding="utf-8", newline="")
+    free = ("*> source-format: free\nIDENTIFICATION DIVISION.\nPROGRAM-ID. P1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n"
+            "01 CNT PIC 9(3) VALUE 7.\nPROCEDURE DIVISION.\nDISPLAY CNT.\nSTOP RUN.\n")
+    case.write_text(free, encoding="utf-8", newline="")
+    case.with_suffix(".out").write_text("007\n", encoding="utf-8", newline="")
     line5, new5, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "  7\n")
-    expect("a free-form test is skipped, never run as fixed form", line5.startswith("SKIP") and "free-form" in line5
-           and new5 is None, line5)
+    expect("a free-form test is rewritten in its own form and proved by a run", line5.startswith("OK") and new5 is not None
+           and "\nMOVE CNT TO CNT-E\nDISPLAY CNT-E.\n" in new5 and "\n01  CNT-E PIC ZZ9.\nPROCEDURE DIVISION." in new5, new5)
+
+
+def case_08z_a_display_ends_where_the_next_statement_or_scope_terminator_begins(expect):
+    got = T.rewrite(_prog(["01  N PIC 99."], ["DISPLAY N", 'INVOKE OBJ "BUMP" USING N', "DISPLAY N", "END-DISPLAY",
+                                              "STOP RUN."]))
+    expect("an INVOKE or an END- word on the next line is no DISPLAY operand: its N stays as written",
+           'INVOKE OBJ "BUMP" USING N\n' in got and "END-DISPLAY" in got and got.count("MOVE N TO N-E") == 2, got)
+    func = T.rewrite("       IDENTIFICATION DIVISION.\n       FUNCTION-ID. F1.\n       DATA DIVISION.\n"
+                     "       WORKING-STORAGE SECTION.\n       01  N PIC 99.\n       LINKAGE SECTION.\n       01  R PIC X.\n"
+                     "       PROCEDURE DIVISION RETURNING R.\n           DISPLAY N.\n       END FUNCTION F1.\n")
+    expect("a FUNCTION-ID paragraph is a unit with its own edited item", "01  N-E PIC Z9.\n       LINKAGE SECTION." in func
+           and "MOVE N TO N-E" in func, func)
+    expect("a class is skipped with its reason, never given an edited item in a scope its method cannot see",
+           "object-oriented unit" in (_skipped(_prog(["01  N PIC 99."], ["DISPLAY N."]) + "       IDENTIFICATION DIVISION.\n"
+                                                "       CLASS-ID. C1.\n") or ""))
+
+
+def case_09a_a_free_form_program_is_read_and_written_in_free_form(expect):
+    head = "*> source-format: free\nIDENTIFICATION DIVISION.\nPROGRAM-ID. P1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n"
+    long_literal = '"' + "L" * 80 + '"'
+    got = T.rewrite(head + "01 A PIC 99 VALUE 5.\n01 B PIC 999 VALUE 12.\nPROCEDURE DIVISION.\n"
+                    f"  MOVE 1 TO A. DISPLAY {long_literal} A *> shows A\n"
+                    '    " B=" B.\n  STOP RUN.\n')
+    expect("the DISPLAY after a statement moves to its own line, a line past column 72 is not broken, the floating comment "
+           "stays after the program text, and the next line's operand is edited too", all(x in got for x in (
+               "  MOVE 1 TO A.\n", "  MOVE A TO A-E\n", "  MOVE B TO B-E\n", f"  DISPLAY {long_literal} A-E *> shows A\n",
+               '    " B=" B-E.\n', "01  A-E PIC Z9.\n01  B-E PIC ZZ9.\nPROCEDURE DIVISION.")), got)
+    comment_only = T.rewrite(head + "01 A PIC 99.\nPROCEDURE DIVISION.\n*> DISPLAY A\nDISPLAY A.\n")
+    expect("a comment line is no statement: only the program text's DISPLAY is rewritten",
+           "*> DISPLAY A\nMOVE A TO A-E\nDISPLAY A-E.\n" in comment_only, comment_only)
+    try:
+        T.rewrite(head + "01 A PIC 99.\nPROCEDURE DIVISION.\nDISPLAY " + '"' + "X" * 250 + '"' + " A.\n")
+        too_long = None
+    except T.Skip as e:
+        too_long = str(e)
+    expect("a line the rewrite would carry past the free form's 255 positions is skipped, never broken by guess",
+           too_long is not None and "255" in too_long, too_long)
+    fixed_free = T.rewrite("      *> source-format: free\n" + head[len("*> source-format: free\n"):]
+                           + "01 A PIC 99.\nPROCEDURE DIVISION.\nDISPLAY A.\n")
+    expect("a header written in the fixed form's columns still names free form", "\nMOVE A TO A-E\nDISPLAY A-E.\n" in fixed_free,
+           fixed_free)
 
 
 def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
@@ -188,6 +232,15 @@ def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
     good.write_text("OUT, ERR, CODE = 'HELLO\\n', '', 0\n" + maker, encoding="utf-8", newline="\n")
     work = root / "work2"
     expect.equal("a run's own output", T.probe_runner(work, good)(program, "85", [], None), "HELLO\n")
+    echo = root / "echo_probe.py"
+    echo.write_text("OUT, ERR, CODE = ' '.join(__import__('sys').argv[1:]), '', 0\n" + maker, encoding="utf-8", newline="\n")
+    free_program = root / "f.cob"
+    free_program.write_text("*> source-format: free\nx", encoding="utf-8", newline="")
+    expect("a free-form program is compiled as free form", T.probe_runner(work, echo)(free_program, "2002", [], None)
+           .endswith("f.cob -- --source-format free"), T.probe_runner(work, echo)(free_program, "2002", [], None))
+    expect("a fixed-form program is compiled as the compiler's default, fixed form",
+           T.probe_runner(work, echo)(program, "85", [], None).endswith("t.cob"),
+           T.probe_runner(work, echo)(program, "85", [], None))
     try:
         T.probe_runner(work, refusing)(program, "85", [], None)
     except T.ProbeFailed as e:

@@ -23,20 +23,30 @@
           05 C   PIC X(3).
           05 D   PIC 9(3).
        01 GRPR REDEFINES GRP PIC X(14).
+       01  B-E PIC ZZ9.
+       01  D-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM MESSUP.
            INITIALIZE GRP ALL TO VALUE.
-           DISPLAY "TV=[" A "][" B "][" C "][" D "]".
+           MOVE B TO B-E
+           MOVE D TO D-E
+           DISPLAY "TV=[" A "][" B-E "][" C "][" D-E "]".
            PERFORM MESSUP.
            INITIALIZE GRP.
-           DISPLAY "DF=[" A "][" B "][" C "][" D "]".
+           MOVE B TO B-E
+           MOVE D TO D-E
+           DISPLAY "DF=[" A "][" B-E "][" C "][" D-E "]".
            PERFORM MESSUP.
            INITIALIZE GRP ALL TO VALUE THEN TO DEFAULT.
-           DISPLAY "VD=[" A "][" B "][" C "][" D "]".
+           MOVE B TO B-E
+           MOVE D TO D-E
+           DISPLAY "VD=[" A "][" B-E "][" C "][" D-E "]".
            PERFORM MESSUP.
            INITIALIZE GRP REPLACING NUMERIC DATA BY 7.
-           DISPLAY "RP=[" A "][" B "][" C "][" D "]".
+           MOVE B TO B-E
+           MOVE D TO D-E
+           DISPLAY "RP=[" A "][" B-E "][" C "][" D-E "]".
            MOVE "XXXXXXXXXXXXXX" TO GRPR.
            INITIALIZE GRP.
            DISPLAY "NOFILL=[" GRPR "]".

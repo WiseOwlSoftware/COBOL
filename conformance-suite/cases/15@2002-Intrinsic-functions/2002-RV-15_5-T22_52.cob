@@ -22,9 +22,13 @@
        WORKING-STORAGE SECTION.
        01 N1 PIC 9.
        01 N2 PIC 9.
+       01  N1-E PIC X.
+       01  N2-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE N1 = FUNCTION ORD("Z")
            COMPUTE N2 = FUNCTION ORD("A")
-           DISPLAY N1
-           DISPLAY N2
+           MOVE N1 TO N1-E
+           DISPLAY N1-E
+           MOVE N2 TO N2-E
+           DISPLAY N2-E
            STOP RUN.

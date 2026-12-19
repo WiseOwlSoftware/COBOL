@@ -15,6 +15,8 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9.
        01 B PIC 9.
+       01  A-E PIC X.
+       01  B-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
@@ -22,7 +24,9 @@
                IF A = 2 AND B = 2
                    EXIT PERFORM
                END-IF
-               DISPLAY A B
+               MOVE A TO A-E
+               MOVE B TO B-E
+               DISPLAY A-E B-E
            END-PERFORM
            DISPLAY "DONE"
            STOP RUN.

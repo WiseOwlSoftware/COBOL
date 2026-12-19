@@ -39,6 +39,7 @@
        FD  RPTF REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  K PIC 9 VALUE 0.
+       01  K-E PIC X.
        REPORT SECTION.
        RD  R1 CONTROL IS FINAL.
        01  DL TYPE DETAIL LINE PLUS 1.
@@ -49,7 +50,8 @@
            USE AFTER EXCEPTION CONDITION EC-REPORT-INACTIVE.
        D1P.
            ADD 1 TO K
-           DISPLAY "DECL-" K " [" FUNCTION EXCEPTION-STATUS "]"
+           MOVE K TO K-E
+           DISPLAY "DECL-" K-E " [" FUNCTION EXCEPTION-STATUS "]"
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
@@ -62,10 +64,12 @@
            DISPLAY "G2"
            INITIATE R1
            GENERATE DL
-           DISPLAY "G3 K=" K
+           MOVE K TO K-E
+           DISPLAY "G3 K=" K-E
            TERMINATE R1
            GENERATE DL
            DISPLAY "G4"
            CLOSE RPTF
-           DISPLAY "K=" K
+           MOVE K TO K-E
+           DISPLAY "K=" K-E
            STOP RUN.

@@ -28,11 +28,13 @@
        01  WS-T.
            05  LABEL         PIC X(2) OCCURS 2.
        01  TAPE              PIC 9 VALUE 2.
+       01  TAPE-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "L1" TO LABEL (1)
            MOVE "L2" TO LABEL (TAPE)
            DISPLAY "A=" ALTER " " AUTHOR " " SECURITY
            DISPLAY "Q=" ALTER OF WS-G
-           DISPLAY "L=" LABEL (1) LABEL (2) " T=" TAPE
+           MOVE TAPE TO TAPE-E
+           DISPLAY "L=" LABEL (1) LABEL (2) " T=" TAPE-E
            STOP RUN.

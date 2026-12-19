@@ -47,23 +47,31 @@
        01 P  PIC 99.
        01 T  PIC 9.
        01 LN PIC 9.
+       01  LN-E PIC X.
+       01  P-E PIC Z9.
+       01  T-E PIC X.
        LINKAGE SECTION.
        01 L PIC X ANY LENGTH.
        PROCEDURE DIVISION USING L.
            MOVE FUNCTION LENGTH(L) TO LN
-           DISPLAY "  LEN=" LN
+           MOVE LN TO LN-E
+           DISPLAY "  LEN=" LN-E
            MOVE "****" TO A1 A2
            MOVE 1 TO P
            MOVE 0 TO T
            UNSTRING L DELIMITED BY ";" INTO A1 A2 WITH POINTER P TALLYING IN T
            END-UNSTRING
-           DISPLAY "  SENDER [" A1 "][" A2 "] P=" P " T=" T
+           MOVE P TO P-E
+           MOVE T TO T-E
+           DISPLAY "  SENDER [" A1 "][" A2 "] P=" P-E " T=" T-E
            MOVE "****" TO A1 A2
            MOVE 1 TO P
            MOVE 0 TO T
            UNSTRING S DELIMITED BY L OR ";" INTO A1 A2 WITH POINTER P TALLYING IN T
            END-UNSTRING
-           DISPLAY "  DELIM  [" A1 "][" A2 "] P=" P " T=" T
+           MOVE P TO P-E
+           MOVE T TO T-E
+           DISPLAY "  DELIM  [" A1 "][" A2 "] P=" P-E " T=" T-E
            GOBACK.
        END PROGRAM PB5621I.
        END PROGRAM PB5621U.

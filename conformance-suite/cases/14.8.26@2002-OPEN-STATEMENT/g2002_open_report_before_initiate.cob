@@ -49,6 +49,7 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 4.
        01 WS-PC PIC 99.
+       01  WS-PC-E PIC Z9.
        REPORT SECTION.
        RD R-FM PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
@@ -75,7 +76,8 @@
            MOVE 7 TO PAGE-COUNTER
            INITIATE R-FM
            MOVE PAGE-COUNTER TO WS-PC
-           DISPLAY "PC1=" WS-PC
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "PC1=" WS-PC-E
            GENERATE DET-FM
            TERMINATE R-FM.
        ARM-2.
@@ -83,7 +85,8 @@
            MOVE 7 TO PAGE-COUNTER
            INITIATE R-FM
            MOVE PAGE-COUNTER TO WS-PC
-           DISPLAY "PC2=" WS-PC
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "PC2=" WS-PC-E
            GENERATE DET-FM
            TERMINATE R-FM
            CLOSE RPT.
@@ -93,7 +96,8 @@
            MOVE 7 TO PAGE-COUNTER
            INITIATE R-FM
            MOVE PAGE-COUNTER TO WS-PC
-           DISPLAY "PC3=" WS-PC
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "PC3=" WS-PC-E
            GENERATE DET-FM
            TERMINATE R-FM
            CLOSE RPT

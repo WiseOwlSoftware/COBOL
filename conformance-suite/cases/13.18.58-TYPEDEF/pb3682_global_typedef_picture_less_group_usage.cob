@@ -18,12 +18,14 @@
           05 B.
        01 W TYPE TG.
        01 N PIC 9(2).
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 3 TO A OF W
            MOVE 4 TO B OF W
            CALL "P3682LI"
            ADD A OF W TO B OF W GIVING N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.
            IDENTIFICATION DIVISION.
            PROGRAM-ID. P3682LI.
@@ -31,11 +33,13 @@
            WORKING-STORAGE SECTION.
            01 X TYPE TG.
            01 M PIC 9(2).
+           01  M-E PIC Z9.
            PROCEDURE DIVISION.
                MOVE 5 TO A OF X
                MOVE 6 TO B OF X
                ADD A OF X TO B OF X GIVING M
-               DISPLAY M
+               MOVE M TO M-E
+               DISPLAY M-E
                GOBACK.
            END PROGRAM P3682LI.
            END PROGRAM P3682L.

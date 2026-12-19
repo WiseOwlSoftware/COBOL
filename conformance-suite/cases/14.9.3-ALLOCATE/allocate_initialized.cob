@@ -28,14 +28,18 @@
           05 G-ED   PIC Z9.
        01 W   PIC X(10) BASED.
        01 Z   PIC X(6) BASED.
+       01  G-CNT-E PIC ZZ9.
+       01  G-AMT-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> GR7 + GR4a: VALUE-carrying members take their VALUE (ALL TO VALUE); the rest default
       *> (THEN TO DEFAULT) — numerics to ZERO, the edited member to the EDITED zero, X to SPACES.
            ALLOCATE G INITIALIZED RETURNING P.
            DISPLAY "ID=[" G-ID "]".
-           DISPLAY "CNT=" G-CNT.
-           DISPLAY "AMT=" G-AMT.
+           MOVE G-CNT TO G-CNT-E
+           DISPLAY "CNT=" G-CNT-E.
+           MOVE G-AMT TO G-AMT-E
+           DISPLAY "AMT=" G-AMT-E.
            DISPLAY "TXT=[" G-TXT "]".
            DISPLAY "ED=[" G-ED "]".
       *> GR4a witness: P addresses the SAME initialized storage — window its first 10 characters

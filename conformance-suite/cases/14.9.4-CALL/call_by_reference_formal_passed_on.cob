@@ -31,14 +31,18 @@
        01 XA PIC X(4) VALUE "ABCD".
        01 XN PIC 9(4) VALUE 1234.
        01 XC PIC 9(4) COMP VALUE 1234.
+       01  XN-E PIC ZZZ9.
+       01  XC-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P.
            CALL "CBRP-DPX" USING XA
            DISPLAY "BACK X=" XA
            CALL "CBRP-DPN" USING XN
-           DISPLAY "BACK X=" XN
+           MOVE XN TO XN-E
+           DISPLAY "BACK X=" XN-E
            CALL "CBRP-DPC" USING XC
-           DISPLAY "BACK X=" XC
+           MOVE XC TO XC-E
+           DISPLAY "BACK X=" XC-E
            STOP RUN.
        END PROGRAM CBRP-DRV.
 
@@ -82,6 +86,7 @@
        WORKING-STORAGE SECTION.
        01 DEPTH PIC 9(9) VALUE 0.
        01 FAIL-DEPTH PIC 9(9) VALUE 0.
+       01  L-A-E PIC ZZZ9.
        LOCAL-STORAGE SECTION.
        01 MY-DEPTH PIC 9(9).
        LINKAGE SECTION.
@@ -101,7 +106,8 @@
            MOVE DEPTH TO MY-DEPTH
            CALL "CBRP-DPN" USING L-A
            IF MY-DEPTH = FAIL-DEPTH
-               DISPLAY "AT-FAIL L-A=" L-A
+               MOVE L-A TO L-A-E
+               DISPLAY "AT-FAIL L-A=" L-A-E
                MOVE 4321 TO L-A
            END-IF
            SUBTRACT 1 FROM DEPTH
@@ -115,6 +121,7 @@
        WORKING-STORAGE SECTION.
        01 DEPTH PIC 9(9) VALUE 0.
        01 FAIL-DEPTH PIC 9(9) VALUE 0.
+       01  L-A-E PIC ZZZ9.
        LOCAL-STORAGE SECTION.
        01 MY-DEPTH PIC 9(9).
        LINKAGE SECTION.
@@ -134,7 +141,8 @@
            MOVE DEPTH TO MY-DEPTH
            CALL "CBRP-DPC" USING L-A
            IF MY-DEPTH = FAIL-DEPTH
-               DISPLAY "AT-FAIL L-A=" L-A
+               MOVE L-A TO L-A-E
+               DISPLAY "AT-FAIL L-A=" L-A-E
                MOVE 4321 TO L-A
            END-IF
            SUBTRACT 1 FROM DEPTH

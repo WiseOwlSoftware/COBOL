@@ -42,12 +42,16 @@
        01 N3  PIC 9(3).
        01 R9  PIC 9(9).
        01 NE  PIC ZZZ9.
+       01  N3-E PIC ZZ9.
+       01  R9-E PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "12" TO N3
-           DISPLAY "1-LIT-TO-3=" N3
+           MOVE N3 TO N3-E
+           DISPLAY "1-LIT-TO-3=" N3-E
            MOVE A40 TO R9
-           DISPLAY "2-A40-TO-9=" R9
+           MOVE R9 TO R9-E
+           DISPLAY "2-A40-TO-9=" R9-E
            MOVE A40 TO NE
            DISPLAY "3-A40-TO-EDITED=" NE
            IF FUNCTION EXCEPTION-STATUS = SPACE

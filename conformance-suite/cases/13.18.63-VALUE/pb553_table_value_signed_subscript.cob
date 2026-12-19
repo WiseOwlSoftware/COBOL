@@ -37,10 +37,22 @@
        01  M-GRP.
            05  M-ROW OCCURS 2.
                10  M-C PIC 9 OCCURS 3 VALUES ARE 1 2 FROM (+1 +1) TO (+2 +3).
+       01  M-C-E1 PIC X.
+       01  M-C-E2 PIC X.
+       01  M-C-E3 PIC X.
+       01  M-C-E4 PIC X.
+       01  M-C-E5 PIC X.
+       01  M-C-E6 PIC X.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "1[" S-T(1) S-T(3) "]"
            DISPLAY "2[" U-T(1) U-T(2) "]"
-           DISPLAY "3[" M-C(1 1) M-C(1 2) M-C(1 3)
-                        M-C(2 1) M-C(2 2) M-C(2 3) "]"
+           MOVE M-C (1 1) TO M-C-E1
+           MOVE M-C (1 2) TO M-C-E2
+           MOVE M-C (1 3) TO M-C-E3
+           MOVE M-C (2 1) TO M-C-E4
+           MOVE M-C (2 2) TO M-C-E5
+           MOVE M-C (2 3) TO M-C-E6
+           DISPLAY "3[" M-C-E1 M-C-E2 M-C-E3
+                        M-C-E4 M-C-E5 M-C-E6 "]"
            STOP RUN.

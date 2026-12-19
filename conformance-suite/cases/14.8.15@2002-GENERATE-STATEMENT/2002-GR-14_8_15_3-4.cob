@@ -21,6 +21,7 @@
        FD  RPT-FILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL
            PAGE LIMIT IS 20 LINES HEADING IS 1
@@ -51,7 +52,8 @@
        D-DL SECTION.
            USE BEFORE REPORTING DL.
        D-DL-P.
-           DISPLAY "DE" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "DE" WS-N-E.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.

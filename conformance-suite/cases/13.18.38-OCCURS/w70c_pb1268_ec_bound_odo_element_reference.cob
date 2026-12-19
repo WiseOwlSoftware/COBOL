@@ -36,6 +36,7 @@
              10 TE PIC 9.
        01 IMG PIC X(40).
        01 CNT PIC 99 VALUE 0.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -55,5 +56,6 @@
            MOVE "Z" TO T(1)
            MOVE 3 TO N
            DISPLAY "4 " TX(2)
-           DISPLAY "5 CNT=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "5 CNT=" CNT-E
            STOP RUN.

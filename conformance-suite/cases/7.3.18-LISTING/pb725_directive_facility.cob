@@ -31,6 +31,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-N PIC 9 VALUE 0.
+       01  W-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
        >>IF PB725-N DEFINED
@@ -38,7 +39,8 @@
        >>ELSE
            MOVE 9 TO W-N
        >>END-IF
-           DISPLAY "N=" W-N
+           MOVE W-N TO W-N-E
+           DISPLAY "N=" W-N-E
        >>EVALUATE PB725-N
        >>WHEN 3
            DISPLAY "THREE"

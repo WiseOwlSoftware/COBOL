@@ -65,13 +65,20 @@
        01 G6.
           05 A USAGE FLOAT-LONG VALUE -1.0E308.
           05 B PIC 9(3) VALUE 20.
+       01  B-E1 PIC ZZ9.
+       01  B-E2 PIC ZZ9.
+       01  C-E1 PIC ZZ9.
+       01  B-E3 PIC ZZ9.
+       01  C-E2 PIC ZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        SZ SECTION.
            USE AFTER EXCEPTION CONDITION EC-SIZE.
        SZ-P.
+           MOVE B OF G2 TO B-E1
+           MOVE B OF G4 TO B-E2
            DISPLAY "  DECLARATIVE " FUNCTION EXCEPTION-STATUS
-                   " B2=" B OF G2 " B4=" B OF G4.
+                   " B2=" B-E1 " B4=" B-E2.
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
@@ -87,15 +94,20 @@
            PERFORM SHOW-G2
            DISPLAY "NO PHRASE G3 TO G4"
            ADD CORRESPONDING G3 TO G4
-           DISPLAY "B=" B OF G4 " C=" C OF G4
+           MOVE B OF G4 TO B-E2
+           MOVE C OF G4 TO C-E1
+           DISPLAY "B=" B-E2 " C=" C-E1
            IF A OF G4 = 1.0E308 DISPLAY "A UNCHANGED" END-IF
            SUBTRACT CORRESPONDING G5 FROM G6
                ON SIZE ERROR DISPLAY "SE"
                NOT ON SIZE ERROR DISPLAY "NS"
            END-SUBTRACT
-           DISPLAY "B=" B OF G6
+           MOVE B OF G6 TO B-E3
+           DISPLAY "B=" B-E3
            IF A OF G6 = -1.0E308 DISPLAY "A UNCHANGED" END-IF
            STOP RUN.
        SHOW-G2.
-           DISPLAY "B=" B OF G2 " C=" C OF G2
+           MOVE B OF G2 TO B-E1
+           MOVE C OF G2 TO C-E2
+           DISPLAY "B=" B-E1 " C=" C-E2
            IF A OF G2 = 1.0E308 DISPLAY "A UNCHANGED" END-IF.

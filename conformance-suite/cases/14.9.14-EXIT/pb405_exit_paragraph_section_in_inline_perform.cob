@@ -37,11 +37,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 I PIC 9 VALUE 0.
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        S1 SECTION.
        S1-A.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
-               DISPLAY "A-IT " I
+               MOVE I TO I-E
+               DISPLAY "A-IT " I-E
                IF I = 2
                    EXIT PARAGRAPH
                END-IF
@@ -50,7 +52,8 @@
        S1-B.
            DISPLAY "B"
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
-               DISPLAY "B-IT " I
+               MOVE I TO I-E
+               DISPLAY "B-IT " I-E
                IF I = 2
                    EXIT SECTION
                END-IF
@@ -68,7 +71,8 @@
        S3 SECTION.
        S3-A.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
-               DISPLAY "S3-IT " I
+               MOVE I TO I-E
+               DISPLAY "S3-IT " I-E
                IF I = 2
                    EXIT SECTION
                END-IF
@@ -79,7 +83,8 @@
        S4 SECTION.
        P4.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
-               DISPLAY "P4-IT " I
+               MOVE I TO I-E
+               DISPLAY "P4-IT " I-E
                IF I = 2
                    EXIT PARAGRAPH
                END-IF

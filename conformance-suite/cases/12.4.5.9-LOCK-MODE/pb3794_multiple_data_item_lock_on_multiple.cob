@@ -40,6 +40,7 @@
        WORKING-STORAGE SECTION.
        01 WS-FS PIC X(2).
        01 MULTIPLE PIC 9 VALUE 4.
+       01  MULTIPLE-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F.
@@ -57,5 +58,6 @@
            DISPLAY "RFS=" WS-FS.
            CLOSE F.
            ADD 1 TO MULTIPLE.
-           DISPLAY "MULTIPLE=" MULTIPLE.
+           MOVE MULTIPLE TO MULTIPLE-E
+           DISPLAY "MULTIPLE=" MULTIPLE-E.
            STOP RUN.

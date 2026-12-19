@@ -29,12 +29,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 99.
+       01  N-E PIC Z9.
        LINKAGE SECTION.
        01 L PIC X(01) ANY LENGTH.
        PROCEDURE DIVISION USING L.
        S1.
            MOVE FUNCTION LENGTH(L) TO N.
-           DISPLAY "LEN=" N " VAL=" L.
+           MOVE N TO N-E
+           DISPLAY "LEN=" N-E " VAL=" L.
            EXIT PROGRAM.
        END PROGRAM PB1210S1.
        IDENTIFICATION DIVISION.
@@ -42,12 +44,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 99.
+       01  N-E PIC Z9.
        LINKAGE SECTION.
        01 L PIC X(001) ANY LENGTH.
        PROCEDURE DIVISION USING L.
        S2.
            MOVE FUNCTION LENGTH(L) TO N.
-           DISPLAY "LEN=" N " VAL=" L.
+           MOVE N TO N-E
+           DISPLAY "LEN=" N-E " VAL=" L.
            EXIT PROGRAM.
        END PROGRAM PB1210S2.
        END PROGRAM PB1210MAIN.

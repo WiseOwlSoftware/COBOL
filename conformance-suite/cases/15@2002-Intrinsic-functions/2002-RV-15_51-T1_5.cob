@@ -15,8 +15,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-L PIC 9.
+       01  WS-L-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH (FUNCTION UPPER-CASE (N"abc"))
                TO WS-L
-           DISPLAY WS-L
+           MOVE WS-L TO WS-L-E
+           DISPLAY WS-L-E
            STOP RUN.

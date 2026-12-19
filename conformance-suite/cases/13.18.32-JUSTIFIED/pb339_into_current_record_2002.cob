@@ -100,6 +100,8 @@
        01 WS-P3 PIC X(3).
        01 WS-ED PIC XXBXXBXX.
        01 WS-J12 PIC X(12) JUSTIFIED RIGHT.
+       01  WS-LEN-E PIC ZZZ9.
+       01  WS-SLEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN SECTION.
        MAIN-P.
@@ -125,7 +127,8 @@
            OPEN INPUT F.
            READ F INTO WS-J10 AT END DISPLAY "A-ATEND" END-READ.
            CLOSE F.
-           DISPLAY "LEN=" WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "LEN=" WS-LEN-E.
            DISPLAY "A=[" WS-J10 "]".
        LEG-B.
            MOVE ALL "." TO WS-J3.
@@ -174,5 +177,6 @@
            RETURN SRTF INTO WS-J12
                AT END DISPLAY "G-ATEND"
            END-RETURN.
-           DISPLAY "SLEN=" WS-SLEN.
+           MOVE WS-SLEN TO WS-SLEN-E
+           DISPLAY "SLEN=" WS-SLEN-E.
            DISPLAY "G=[" WS-J12 "]".

@@ -79,12 +79,15 @@
        01 N PIC 9(4) VALUE 10.
        01 P USAGE POINTER.
        01 Q USAGE PROGRAM-POINTER.
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "PB258F1" USING BY REFERENCE ADDRESS OF R N
-           DISPLAY "R=" R " N=" N
+           MOVE N TO N-E
+           DISPLAY "R=" R " N=" N-E
            CALL "PB258F1" USING ADDRESS OF R N
-           DISPLAY "R=" R " N=" N
+           MOVE N TO N-E
+           DISPLAY "R=" R " N=" N-E
            SET P TO ADDRESS OF R
            CALL PB258PR USING BY REFERENCE ADDRESS OF R
                               BY REFERENCE P

@@ -47,28 +47,35 @@
        WORKING-STORAGE SECTION.
        01 WS-N   PIC 9(4) VALUE 0.
        01 WS-OUT PIC 9(4) VALUE 0.
+       01  WS-N-E PIC ZZZ9.
+       01  WS-OUT-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> §2023:14.9.4.4 GR3b third bullet - no identifier-1 and no literal-1, so the prototype
       *> determines the externalized program-name. §2023:14.6.2.3.2: first activation, initial state.
            CALL PB237ADD USING WS-N
-           DISPLAY "CALL-1 =" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "CALL-1 =" WS-N-E
       *> literal-1 + AS phrase: GR3 b) FIRST bullet names the program, GR7 makes the prototype
       *> determine its characteristics. §2023:14.6.2: a non-INITIAL program keeps its last-used state.
            CALL "PB237ADD" AS PB237ADD USING WS-N
-           DISPLAY "CALL-2 =" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "CALL-2 =" WS-N-E
       *> literal-3 is the externalized name, so SCALE-IT activates PB237MUL. Its formal is
       *> BY VALUE, so GR9 b) passes the keyword-less argument BY VALUE and §2023:14.2.3 GR10 leaves
       *> WS-N untouched; §2023:14.9.4.3 SR25 -> §2023:14.8.3 checks the RETURNING pair at bind.
            CALL SCALE-IT USING WS-N RETURNING WS-OUT
-           DISPLAY "SCALED =" WS-OUT
-           DISPLAY "UNCHG  =" WS-N
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY "SCALED =" WS-OUT-E
+           MOVE WS-N TO WS-N-E
+           DISPLAY "UNCHG  =" WS-N-E
       *> §2023:14.9.5.2's operand list with TWO targets, the second reaching a program through its
       *> prototype (GR1 c)). §2023:14.9.5.4 GR3: a subsequently called canceled program is in its
       *> initial state.
            CANCEL PB237ADD SCALE-IT
            CALL PB237ADD USING WS-N
-           DISPLAY "CALL-3 =" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "CALL-3 =" WS-N-E
            CALL "PB237IN" AS NESTED
            STOP RUN.
 

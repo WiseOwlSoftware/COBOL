@@ -20,13 +20,17 @@
        01 WS-A PIC 9(4) VALUE 0012.
        01 WS-B PIC 9(4) VALUE 0034.
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE WS-R = MAX(WS-A, WS-B).
-           DISPLAY "MAX=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MAX=" WS-R-E.
            COMPUTE WS-R = MIN(WS-A, WS-B).
-           DISPLAY "MIN=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MIN=" WS-R-E.
            MOVE MOD(WS-B, 10) TO WS-R.
-           DISPLAY "MOD=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MOD=" WS-R-E.
            STOP RUN.
        END PROGRAM UKOMIT.

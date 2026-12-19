@@ -161,10 +161,13 @@
           05 WS-RA PIC X(4).
           05 WS-RB REDEFINES WS-RA PIC 9(4).
        01 WS-ANY PIC X(8).
+       01  WS-FIX-E PIC ZZZ9.99.
+       01  WS-RB-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE WS-FIX = FUNCTION UEVFLT(3).
-           DISPLAY "FLT=" WS-FIX.
+           MOVE WS-FIX TO WS-FIX-E
+           DISPLAY "FLT=" WS-FIX-E.
            MOVE FUNCTION UEVBOOL(3) TO WS-B.
            DISPLAY "BOOL=" WS-B.
            COMPUTE WS-B = B-NOT FUNCTION UEVBOOL(3).
@@ -182,7 +185,8 @@
            IF FUNCTION UEVPSET(1) = NULL DISPLAY "PSET=NULL"
                ELSE DISPLAY "PSET=SET".
            MOVE FUNCTION UEVRED(1) TO WS-RED.
-           DISPLAY "RED=" WS-RA " " WS-RB.
+           MOVE WS-RB TO WS-RB-E
+           DISPLAY "RED=" WS-RA " " WS-RB-E.
            MOVE FUNCTION UEVODO(1) TO WS-ANY.
            DISPLAY "ODO=[" WS-ANY "]".
            DISPLAY "STR=" FUNCTION UEVSTR(1).

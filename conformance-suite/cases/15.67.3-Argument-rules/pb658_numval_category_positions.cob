@@ -23,16 +23,21 @@
           05 G2 PIC X(3) VALUE SPACES.
        01 WX  PIC X(6) VALUE "  12  ".
        01 R   PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 25 TO ED
            COMPUTE R = FUNCTION NUMVAL(ED(1:3))
-           DISPLAY "REFMOD " R
+           MOVE R TO R-E
+           DISPLAY "REFMOD " R-E
            COMPUTE R = FUNCTION TEST-NUMVAL(ED)
-           DISPLAY "TEST " R
+           MOVE R TO R-E
+           DISPLAY "TEST " R-E
            COMPUTE R = FUNCTION NUMVAL(GRP)
-           DISPLAY "GRP " R
+           MOVE R TO R-E
+           DISPLAY "GRP " R-E
            COMPUTE R = FUNCTION NUMVAL(WX)
-           DISPLAY "PICX " R
+           MOVE R TO R-E
+           DISPLAY "PICX " R-E
            STOP RUN.
        END PROGRAM PB658POS.

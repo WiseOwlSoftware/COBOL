@@ -26,18 +26,27 @@
        01 X23 PIC V9(23) VALUE .99999999999999999999999.
        01 XHALF PIC V99 VALUE .50.
        01 R PIC 9V9(9).
+       01  R-E PIC Z9.999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION ASIN(X31)
            IF R > 1.5707963 AND R < 1.5707964
-               DISPLAY "S31 OK" ELSE DISPLAY "S31 BAD " R END-IF
+               DISPLAY "S31 OK" ELSE
+               MOVE R TO R-E
+               DISPLAY "S31 BAD " R-E END-IF
            COMPUTE R = FUNCTION ASIN(X25)
            IF R > 1.5707963 AND R < 1.5707964
-               DISPLAY "S25 OK" ELSE DISPLAY "S25 BAD " R END-IF
+               DISPLAY "S25 OK" ELSE
+               MOVE R TO R-E
+               DISPLAY "S25 BAD " R-E END-IF
            COMPUTE R = FUNCTION ASIN(X23)
            IF R > 1.5707963 AND R < 1.5707964
-               DISPLAY "S23 OK" ELSE DISPLAY "S23 BAD " R END-IF
+               DISPLAY "S23 OK" ELSE
+               MOVE R TO R-E
+               DISPLAY "S23 BAD " R-E END-IF
            COMPUTE R = FUNCTION ASIN(XHALF)
            IF R > 0.5235987 AND R < 0.5235988
-               DISPLAY "HALF OK" ELSE DISPLAY "HALF BAD " R END-IF
+               DISPLAY "HALF OK" ELSE
+               MOVE R TO R-E
+               DISPLAY "HALF BAD " R-E END-IF
            STOP RUN.

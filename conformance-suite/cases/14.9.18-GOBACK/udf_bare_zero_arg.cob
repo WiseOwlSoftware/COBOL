@@ -30,7 +30,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9(4).
+       01  X-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE R35FN TO X.
-           DISPLAY X.
+           MOVE X TO X-E
+           DISPLAY X-E.
            STOP RUN.

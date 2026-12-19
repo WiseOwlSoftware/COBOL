@@ -56,12 +56,16 @@
        01 W-N PIC 9(4) VALUE 12.
        01 W-R PIC 9(8) VALUE 0.
        01 W-M PIC 9(5) VALUE 12.
+       01  W-R-E PIC ZZZZZZZ9.
+       01  W-M-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            CALL PGPQ USING W-N W-R
-           DISPLAY "R=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "R=" W-R-E
            CALL PGPR USING W-M
-           DISPLAY "N=" W-M
+           MOVE W-M TO W-M-E
+           DISPLAY "N=" W-M-E
            STOP RUN.
        END PROGRAM PGPA.
        IDENTIFICATION DIVISION.

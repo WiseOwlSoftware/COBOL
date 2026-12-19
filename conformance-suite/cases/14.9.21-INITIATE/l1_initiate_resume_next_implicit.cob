@@ -81,6 +81,9 @@
        01 W-A PIC 9.
        01 W-B PIC 9.
        01 W-C PIC 9.
+       01  W-A-E PIC X.
+       01  W-B-E PIC X.
+       01  W-C-E PIC X.
        REPORT SECTION.
        RD R-A.
        01 DA TYPE DE LINE PLUS 1.
@@ -100,7 +103,10 @@
            MOVE PAGE-COUNTER OF R-A TO W-A.
            MOVE PAGE-COUNTER OF R-B TO W-B.
            MOVE PAGE-COUNTER OF R-C TO W-C.
-           DISPLAY "IN-HANDLER A=" W-A " B=" W-B " C=" W-C.
+           MOVE W-A TO W-A-E
+           MOVE W-B TO W-B-E
+           MOVE W-C TO W-C-E
+           DISPLAY "IN-HANDLER A=" W-A-E " B=" W-B-E " C=" W-C-E.
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
@@ -114,7 +120,10 @@
            MOVE PAGE-COUNTER OF R-A TO W-A.
            MOVE PAGE-COUNTER OF R-B TO W-B.
            MOVE PAGE-COUNTER OF R-C TO W-C.
-           DISPLAY "AFTER A=" W-A " B=" W-B " C=" W-C.
+           MOVE W-A TO W-A-E
+           MOVE W-B TO W-B-E
+           MOVE W-C TO W-C-E
+           DISPLAY "AFTER A=" W-A-E " B=" W-B-E " C=" W-C-E.
            TERMINATE R-A R-B R-C.
            CLOSE RPTA RPTB RPTC.
            STOP RUN.

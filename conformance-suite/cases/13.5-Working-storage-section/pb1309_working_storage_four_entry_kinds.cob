@@ -25,7 +25,9 @@
        77 B PIC X(3) VALUE "WXY".
        01 KB CONSTANT AS BYTE-LENGTH OF B.
        01 KS CONSTANT AS "HI".
+       01  A-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY A " " K " " T-X OF R " " B " " KS.
+           MOVE A TO A-E
+           DISPLAY A-E " " K " " T-X OF R " " B " " KS.
            STOP RUN.

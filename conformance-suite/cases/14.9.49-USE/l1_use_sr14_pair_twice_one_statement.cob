@@ -60,6 +60,7 @@
        WORKING-STORAGE SECTION.
        01 ST1  PIC XX VALUE "??".
        01 HITS PIC 9  VALUE 0.
+       01  HITS-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        AT-END-SECT SECTION.
@@ -67,7 +68,8 @@
        AT-END-PARA.
            ADD 1 TO HITS
            DISPLAY "S: " FUNCTION EXCEPTION-STATUS
-           DISPLAY "DECL " HITS " ST1=" ST1
+           MOVE HITS TO HITS-E
+           DISPLAY "DECL " HITS-E " ST1=" ST1
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN-SECT SECTION.
@@ -82,5 +84,6 @@
            READ F1
            DISPLAY "AFTER ST1=" ST1
            CLOSE F1
-           DISPLAY "HITS=" HITS
+           MOVE HITS TO HITS-E
+           DISPLAY "HITS=" HITS-E
            STOP RUN.

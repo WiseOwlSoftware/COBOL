@@ -15,9 +15,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 RES PIC 9(3) VALUE 0.
+       01  RES-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "SUBP" RETURNING RES
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

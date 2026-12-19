@@ -47,6 +47,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1ACTR RECURSIVE.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LK-D-E PIC X.
+       01  LS-TAG-E PIC Z9.
        LOCAL-STORAGE SECTION.
        01 LS-TAG GLOBAL PIC 9(2) VALUE 0.
        01 LS-NEXT PIC 9.
@@ -55,20 +58,28 @@
        PROCEDURE DIVISION USING LK-D.
        P.
            COMPUTE LS-TAG = LK-D * 11
-           DISPLAY "R-ENTER D=" LK-D " TAG=" LS-TAG
+           MOVE LK-D TO LK-D-E
+           MOVE LS-TAG TO LS-TAG-E
+           DISPLAY "R-ENTER D=" LK-D-E " TAG=" LS-TAG-E
            CALL "L1ACTC"
            IF LK-D < 2
                COMPUTE LS-NEXT = LK-D + 1
                CALL "L1ACTR" USING LS-NEXT
            END-IF
-           DISPLAY "R-RESUME D=" LK-D " TAG=" LS-TAG
+           MOVE LK-D TO LK-D-E
+           MOVE LS-TAG TO LS-TAG-E
+           DISPLAY "R-RESUME D=" LK-D-E " TAG=" LS-TAG-E
            CALL "L1ACTC"
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1ACTC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LS-TAG-E PIC Z9.
        PROCEDURE DIVISION.
        Q.
-           DISPLAY "C-SEES=" LS-TAG
+           MOVE LS-TAG TO LS-TAG-E
+           DISPLAY "C-SEES=" LS-TAG-E
            GOBACK.
        END PROGRAM L1ACTC.
        END PROGRAM L1ACTR.

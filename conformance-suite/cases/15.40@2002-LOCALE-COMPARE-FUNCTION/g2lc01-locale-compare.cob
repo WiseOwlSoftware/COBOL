@@ -64,6 +64,7 @@
        01  LV              PIC X VALUE X"01".
        01  C               PIC X VALUE "?".
        01  L               PIC 9.
+       01  L-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -108,7 +109,8 @@
            MOVE FUNCTION LOCALE-COMPARE("aa" "z" USA) TO C
            DISPLAY "SET-US-aa-z=" C
            MOVE FUNCTION LENGTH(FUNCTION LOCALE-COMPARE(X6 X3)) TO L
-           DISPLAY "LEN=" L
+           MOVE L TO L-E
+           DISPLAY "LEN=" L-E
            DISPLAY "BEFORE-MISSING"
            MOVE FUNCTION LOCALE-COMPARE(X3 X3 XX) TO C
            DISPLAY "AFTER-MISSING"

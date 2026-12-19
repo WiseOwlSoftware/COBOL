@@ -30,11 +30,14 @@
        01 A3 PIC XXX VALUE "PQR".
        01 A8 PIC X(8) VALUE "PQRSTUVW".
        01 R PIC 99.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION ALFLENP9AL(A3).
-           DISPLAY "F3=" R.
+           MOVE R TO R-E
+           DISPLAY "F3=" R-E.
            COMPUTE R = FUNCTION ALFLENP9AL(A8).
-           DISPLAY "F8=" R.
+           MOVE R TO R-E
+           DISPLAY "F8=" R-E.
            STOP RUN.
        END PROGRAM ALFNMAINP9AL.

@@ -58,6 +58,7 @@
        01 T.
           05 E PIC X(3) OCCURS 3.
        01 N PIC 9(3) VALUE 5.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "AAABBBCCC" TO T
@@ -72,7 +73,8 @@
            CALL "PB239PP" USING ADDRESS OF PROGRAM "PB239TG"
            CALL "PB239PP" USING BY CONTENT ADDRESS OF PROGRAM "PB239NO"
            CALL "PB239AD" USING BY CONTENT N
-           DISPLAY "N=" N
+           MOVE N TO N-E
+           DISPLAY "N=" N-E
            STOP RUN.
        END PROGRAM PB239MN.
        IDENTIFICATION DIVISION.

@@ -30,13 +30,15 @@
        01 E TYPEDEF PIC X(3).
        01 WE TYPEDEF TYPE E.
        01 V TYPE WE.
+       01  YC-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "A" TO SA OF X1
            MOVE "B" TO SB OF X1
            MOVE X1 TO Y OF Z
            MOVE 7 TO YC OF Z
-           DISPLAY SA OF Y OF Z SB OF Y OF Z YC OF Z
+           MOVE YC OF Z TO YC-E1
+           DISPLAY SA OF Y OF Z SB OF Y OF Z YC-E1
            MOVE "XYZ" TO V
            DISPLAY V
            STOP RUN.

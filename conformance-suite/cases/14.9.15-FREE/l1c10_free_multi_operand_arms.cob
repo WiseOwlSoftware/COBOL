@@ -81,13 +81,15 @@
        01 T1 PIC X(8).
        01 T2 PIC X(8).
        01 T3 PIC X(8).
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HNA SECTION.
            USE AFTER EXCEPTION CONDITION EC-STORAGE-NOT-ALLOC.
        HNA-P.
            ADD 1 TO K.
-           DISPLAY "EC" K "=" FUNCTION EXCEPTION-STATUS.
+           MOVE K TO K-E
+           DISPLAY "EC" K-E "=" FUNCTION EXCEPTION-STATUS.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -124,5 +126,6 @@
            IF Q = QS MOVE "SAME" TO T1.
            IF P = NULL MOVE "NULL" TO T2.
            DISPLAY "S3 Q=" T1 " P=" T2.
-           DISPLAY "END K=" K.
+           MOVE K TO K-E
+           DISPLAY "END K=" K-E.
            STOP RUN.

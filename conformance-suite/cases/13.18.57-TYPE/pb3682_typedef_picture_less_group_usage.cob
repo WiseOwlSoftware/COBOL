@@ -21,9 +21,11 @@
           05 B.
        01 W TYPE TG.
        01 N PIC 9(2).
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 3 TO A OF W
            MOVE 4 TO B OF W
            ADD A OF W TO B OF W GIVING N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

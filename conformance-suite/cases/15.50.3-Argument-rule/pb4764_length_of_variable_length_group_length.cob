@@ -20,15 +20,21 @@
        01 VG.
           05 T  PIC X OCCURS 1 TO 9 DEPENDING ON K.
        01 N     PIC 9(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE N = FUNCTION LENGTH(VG)
-           DISPLAY "L-VG " N
+           MOVE N TO N-E
+           DISPLAY "L-VG " N-E
            COMPUTE N = FUNCTION LENGTH(FUNCTION LENGTH(VG))
-           DISPLAY "L-L-VG " N
+           MOVE N TO N-E
+           DISPLAY "L-L-VG " N-E
            COMPUTE N = FUNCTION LENGTH(FUNCTION BYTE-LENGTH(VG))
-           DISPLAY "L-B-VG " N
+           MOVE N TO N-E
+           DISPLAY "L-B-VG " N-E
            COMPUTE N = FUNCTION BYTE-LENGTH(FUNCTION LENGTH(VG))
-           DISPLAY "B-L-VG " N
+           MOVE N TO N-E
+           DISPLAY "B-L-VG " N-E
            COMPUTE N = FUNCTION BYTE-LENGTH(FUNCTION BYTE-LENGTH(VG))
-           DISPLAY "B-B-VG " N
+           MOVE N TO N-E
+           DISPLAY "B-B-VG " N-E
            STOP RUN.

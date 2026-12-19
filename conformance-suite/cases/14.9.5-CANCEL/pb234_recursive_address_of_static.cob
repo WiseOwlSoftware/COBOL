@@ -40,6 +40,7 @@
        01 R PIC 9 VALUE 0.
        01 P USAGE POINTER.
        01 B PIC X(4) BASED.
+       01  D-E PIC X.
        LOCAL-STORAGE SECTION.
        01 Q USAGE POINTER.
        PROCEDURE DIVISION.
@@ -57,7 +58,8 @@
                GOBACK
            END-IF
            ADD 1 TO D
-           DISPLAY "ENTRY=" W " D=" D
+           MOVE D TO D-E
+           DISPLAY "ENTRY=" W " D=" D-E
            SET P TO ADDRESS OF W
            SET ADDRESS OF B TO P
            MOVE "WXYZ" TO B

@@ -61,6 +61,7 @@
        WORKING-STORAGE SECTION.
        01 ST1   PIC XX VALUE "??".
        01 WHICH PIC 9  VALUE 0.
+       01  WHICH-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        FIRST-SECT SECTION.
@@ -88,5 +89,6 @@
            READ F1
            DISPLAY "AFTER ST1=" ST1
            CLOSE F1
-           DISPLAY "WHICH=" WHICH
+           MOVE WHICH TO WHICH-E
+           DISPLAY "WHICH=" WHICH-E
            STOP RUN.

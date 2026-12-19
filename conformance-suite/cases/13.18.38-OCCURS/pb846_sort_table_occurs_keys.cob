@@ -34,16 +34,44 @@
           05 TBE OCCURS 6 DESCENDING KEY IS KA ASCENDING KEY IS KB.
              10 KB PIC 9.
              10 KA PIC X.
+       01  TK-E1 PIC X.
+       01  TK-E2 PIC X.
+       01  TK-E3 PIC X.
+       01  TK-E4 PIC X.
+       01  TK-E5 PIC X.
+       01  KB-E1 PIC X.
+       01  KB-E2 PIC X.
+       01  KB-E3 PIC X.
+       01  KB-E4 PIC X.
+       01  KB-E5 PIC X.
+       01  KB-E6 PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "31524" TO TA
            SORT TAE
-           DISPLAY "S=" TK(1) TK(2) TK(3) TK(4) TK(5)
+           MOVE TK (1) TO TK-E1
+           MOVE TK (2) TO TK-E2
+           MOVE TK (3) TO TK-E3
+           MOVE TK (4) TO TK-E4
+           MOVE TK (5) TO TK-E5
+           DISPLAY "S=" TK-E1 TK-E2 TK-E3 TK-E4 TK-E5
            MOVE "1A2B3A1B2A3B" TO TB
            SORT TBE
-           DISPLAY "M=" KA(1) KB(1) KA(2) KB(2) KA(3) KB(3)
-                   KA(4) KB(4) KA(5) KB(5) KA(6) KB(6)
+           MOVE KB (1) TO KB-E1
+           MOVE KB (2) TO KB-E2
+           MOVE KB (3) TO KB-E3
+           MOVE KB (4) TO KB-E4
+           MOVE KB (5) TO KB-E5
+           MOVE KB (6) TO KB-E6
+           DISPLAY "M=" KA(1) KB-E1 KA(2) KB-E2 KA(3) KB-E3
+                   KA(4) KB-E4 KA(5) KB-E5 KA(6) KB-E6
            SORT TBE ON ASCENDING KEY KA DESCENDING KEY KB
-           DISPLAY "X=" KA(1) KB(1) KA(2) KB(2) KA(3) KB(3)
-                   KA(4) KB(4) KA(5) KB(5) KA(6) KB(6)
+           MOVE KB (1) TO KB-E1
+           MOVE KB (2) TO KB-E2
+           MOVE KB (3) TO KB-E3
+           MOVE KB (4) TO KB-E4
+           MOVE KB (5) TO KB-E5
+           MOVE KB (6) TO KB-E6
+           DISPLAY "X=" KA(1) KB-E1 KA(2) KB-E2 KA(3) KB-E3
+                   KA(4) KB-E4 KA(5) KB-E5 KA(6) KB-E6
            STOP RUN.
