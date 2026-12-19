@@ -19,11 +19,13 @@
        WORKING-STORAGE SECTION.
        01 A USAGE OBJECT REFERENCE AGG.
        01 ARG PIC 9(4) VALUE 1234.
+       01  ARG-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE AGG "NEW" RETURNING A.
            INVOKE A "DOIT" USING ARG.
-           DISPLAY "ARG=" ARG.
+           MOVE ARG TO ARG-E
+           DISPLAY "ARG=" ARG-E.
            STOP RUN.
        END PROGRAM OOLNK.
 
@@ -38,12 +40,15 @@
        PROCEDURE DIVISION.
        METHOD-ID. DOIT.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  NUM-E PIC ZZZ9.
        LINKAGE SECTION.
        01 NUM PIC 9(4).
        01 NCHARS REDEFINES NUM PIC X(4).
        PROCEDURE DIVISION USING NUM.
        MAIN.
-           DISPLAY "NUM=" NUM.
+           MOVE NUM TO NUM-E
+           DISPLAY "NUM=" NUM-E.
            DISPLAY "NC=" NCHARS.
            MOVE "0042" TO NCHARS.
            GOBACK.

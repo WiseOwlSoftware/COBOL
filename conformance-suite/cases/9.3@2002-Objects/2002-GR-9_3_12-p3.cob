@@ -32,8 +32,12 @@
            ADD 1 TO N.
        END METHOD BUMP.
        METHOD-ID. SHOW.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
        END METHOD SHOW.
        END FACTORY.
        END CLASS CNT.

@@ -30,12 +30,14 @@
        01 S USAGE OBJECT REFERENCE G2FACI.
        01 N PIC 9(4) VALUE 42.
        01 V PIC 99 VALUE 0.
+       01  V-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            SET S TO G2FACC.
            INVOKE S "SPEAK" USING N.
            INVOKE S "GETV" RETURNING V.
-           DISPLAY "GOT " V.
+           MOVE V TO V-E
+           DISPLAY "GOT " V-E.
            INVOKE S "HELLO".
            STOP RUN.
        END PROGRAM G2FAC01.
@@ -93,10 +95,13 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. SPEAK.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  P-E PIC ZZZ9.
        LINKAGE SECTION.
        01 P PIC 9(4).
        PROCEDURE DIVISION USING P.
-           DISPLAY "FAC SPEAK " P.
+           MOVE P TO P-E
+           DISPLAY "FAC SPEAK " P-E.
        END METHOD SPEAK.
        IDENTIFICATION DIVISION.
        METHOD-ID. GETV.

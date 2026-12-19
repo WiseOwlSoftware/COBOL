@@ -50,6 +50,8 @@
        PROCEDURE DIVISION.
        METHOD-ID. TAKE.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LK-U-E PIC ZZZ9.
        LINKAGE SECTION.
        01 LK-U PIC 9(4) COMP.
        PROCEDURE DIVISION USING LK-U.
@@ -57,7 +59,8 @@
            IF LK-U = 7
                DISPLAY "SEVEN"
            ELSE
-               DISPLAY "BAD=" LK-U
+               MOVE LK-U TO LK-U-E
+               DISPLAY "BAD=" LK-U-E
            END-IF.
        END METHOD TAKE.
        END OBJECT.

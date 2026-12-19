@@ -37,6 +37,7 @@
        01 W  PIC X(8).
        01 W4 PIC X(4).
        01 N  PIC 9(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB1430SPC "NEW" RETURNING A1.
@@ -48,9 +49,11 @@
                "GETNAME" TO W.
            DISPLAY "2=" W.
            MOVE A1 :: "SUM2" (3 4) TO N.
-           DISPLAY "3=" N.
+           MOVE N TO N-E
+           DISPLAY "3=" N-E.
            MOVE A1 :: "SUM2" (5, 6) TO N.
-           DISPLAY "4=" N.
+           MOVE N TO N-E
+           DISPLAY "4=" N-E.
            MOVE "AB"
                & "C" &
                "D" TO W4.

@@ -66,11 +66,15 @@
            05 FB2 PIC 9(3).
        PROCEDURE DIVISION.
        METHOD-ID. FM.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  FB2-E PIC ZZ9.
        PROCEDURE DIVISION.
            ALLOCATE FB INITIALIZED.
            MOVE "HI" TO FB1.
            ADD 7 TO FB2.
-           DISPLAY "F:" FB1 FB2.
+           MOVE FB2 TO FB2-E
+           DISPLAY "F:" FB1 FB2-E.
        END METHOD FM.
        END FACTORY.
        IDENTIFICATION DIVISION.
@@ -89,6 +93,7 @@
        01  LB PIC X(3) BASED.
        01  LV PIC X(3) VALUE "L0 ".
        01  P  USAGE POINTER.
+       01  D-E PIC X.
        LINKAGE SECTION.
        01  D  PIC 9.
        PROCEDURE DIVISION USING D.
@@ -100,19 +105,25 @@
                INVOKE SELF "REC" USING D
                SUBTRACT 1 FROM D
            END-IF.
-           DISPLAY "R" D ":" LB.
+           MOVE D TO D-E
+           DISPLAY "R" D-E ":" LB.
            ALLOCATE LB.
            MOVE OW TO LB.
-           DISPLAY "R" D ":" LB.
+           MOVE D TO D-E
+           DISPLAY "R" D-E ":" LB.
        END METHOD REC.
        METHOD-ID. WSM.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  WB-E PIC X.
        PROCEDURE DIVISION.
            IF WP = NULL
                ALLOCATE WB INITIALIZED RETURNING WP
            END-IF.
            SET ADDRESS OF WB TO WP.
            ADD 1 TO WB.
-           DISPLAY "W:" WB.
+           MOVE WB TO WB-E
+           DISPLAY "W:" WB-E.
        END METHOD WSM.
        METHOD-ID. M1.
        PROCEDURE DIVISION.

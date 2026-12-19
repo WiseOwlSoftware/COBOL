@@ -40,13 +40,18 @@
        01 X PIC 9 VALUE 0.
        01 TBL.
           05 E PIC 99 OCCURS 5 TIMES INDEXED BY IX.
+       01  K-E PIC Z9.
+       01  X-E PIC X.
+       01  N-E PIC Z9.
+       01  I-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            INVOKE PB987C "NEW" RETURNING S.
            PERFORM UNTIL P OF S > 3 OR K > 8
                ADD 1 TO K
            END-PERFORM.
-           DISPLAY "UNTIL K=" K " CNT=" Q OF S.
+           MOVE K TO K-E
+           DISPLAY "UNTIL K=" K-E " CNT=" Q OF S.
            IF K > 50 AND P OF S > 0
                DISPLAY "AND-TRUE"
            END-IF.
@@ -70,13 +75,16 @@
                AT END DISPLAY "SEARCH-END"
                WHEN E(IX) = P OF S
                    SET X TO IX
-                   DISPLAY "SEARCH IX=" X
+                   MOVE X TO X-E
+                   DISPLAY "SEARCH IX=" X-E
            END-SEARCH.
            DISPLAY "SEARCH CNT=" Q OF S.
            PERFORM VARYING I FROM 1 BY P OF S UNTIL I > 40
                ADD 1 TO N
            END-PERFORM.
-           DISPLAY "VARYING N=" N " I=" I " CNT=" Q OF S.
+           MOVE N TO N-E
+           MOVE I TO I-E
+           DISPLAY "VARYING N=" N-E " I=" I-E " CNT=" Q OF S.
            STOP RUN.
        END PROGRAM PB987M.
        IDENTIFICATION DIVISION.

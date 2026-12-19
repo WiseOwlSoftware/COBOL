@@ -44,13 +44,16 @@
        01 A USAGE OBJECT REFERENCE CTR.
        01 B USAGE OBJECT REFERENCE CTR.
        01 V PIC 9.
+       01  V-E PIC X.
        PROCEDURE DIVISION.
            INVOKE CTR "New" RETURNING A
            INVOKE CTR "New" RETURNING B
            INVOKE A "BUMP" RETURNING V
            INVOKE A "BUMP" RETURNING V
-           DISPLAY V
+           MOVE V TO V-E
+           DISPLAY V-E
            INVOKE B "BUMP" RETURNING V
-           DISPLAY V
+           MOVE V TO V-E
+           DISPLAY V-E
            STOP RUN.
        END PROGRAM MAINP.

@@ -19,9 +19,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9 VALUE 0.
+       01  W-E PIC X.
        PROCEDURE DIVISION.
            INVOKE TCLS "GETVAL" RETURNING W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            DISPLAY "DONE"
            STOP RUN.
        END PROGRAM MAINP.

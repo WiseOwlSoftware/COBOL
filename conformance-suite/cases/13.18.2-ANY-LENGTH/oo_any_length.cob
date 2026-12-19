@@ -40,12 +40,14 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 N PIC 99.
+       01  N-E PIC Z9.
        LINKAGE SECTION.
        01 L PIC X ANY LENGTH.
        PROCEDURE DIVISION USING L.
        MAIN.
            MOVE FUNCTION LENGTH(L) TO N.
-           DISPLAY "LEN=" N " VAL=" L.
+           MOVE N TO N-E
+           DISPLAY "LEN=" N-E " VAL=" L.
        END METHOD SHOW.
        END OBJECT.
        END CLASS ALCLSP9AL.

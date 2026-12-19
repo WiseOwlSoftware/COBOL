@@ -22,8 +22,9 @@ item goes through a one-character alphanumeric item, the move of an integer item
 §1985:VI.6.19.4 GR3e, with the digit as the output), a decimal item (the point shown as `.`), an item with a SIGN SEPARATE
 clause (`+9999`, `99.9+`: the sign and digits as the item holds them, §1985:VI.5.12.4 GR6c); the items of a communication description entry (§1985:XIV.2.2.4), a 66-level entry renaming one item, the
 special registers DEBUG-SUB-n and LINAGE-COUNTER (the digits of the LINAGE integer); and GLOBAL items in a contained
-program. Each PROGRAM-ID or FUNCTION-ID paragraph to the next is a unit with its own edited items (a class, interface
-or method is skipped: its data is scoped by factory, object and method). An operand may be qualified
+program. Each PROGRAM-ID, FUNCTION-ID or METHOD-ID paragraph to the next unit paragraph is a unit with its own edited
+items; a method sees the numeric items of the factory or object that holds it, and its edited items go into its own data
+division. An operand may be qualified
 (`A OF G`, each reference its own edited item, the qualifiers kept in the MOVE) and SUBSCRIPTED (`CNT (1)`, any subscripts
 on the one line), a DISPLAY may span lines (it ends at a period, or where the next line begins a statement), a line the
 rewrite makes pass column 72 is broken between words, and a unit with no WORKING-STORAGE SECTION is given one. An item
@@ -470,34 +471,46 @@ def split_displays(lines: list[str], nums: Numerics, form: Form = FIXED) -> tupl
     return out, origin, inert
 
 
-UNIT = r"(?:PROGRAM|FUNCTION)-ID\b"
-#: The paragraphs of an object-oriented unit: its data is scoped by factory, object and method (§2002:11.3, 11.7), which the
-#: rewrite does not follow, so where an edited item would go is no guess it makes.
-OO_UNIT = r"(?:CLASS|INTERFACE|METHOD)-ID\b"
+#: The paragraphs that open a unit (as cobol_source.source_units reads them): a program or function, a class or interface,
+#: a class's factory or object, and a method. The word that opens it names its kind.
+UNIT = r"(?:PROGRAM|FUNCTION|CLASS|INTERFACE|METHOD)-ID\b|(?:FACTORY|OBJECT)\s*\.\s*$"
+UNIT_KIND = re.compile(r"\s*(PROGRAM|FUNCTION|CLASS|INTERFACE|METHOD|FACTORY|OBJECT)\b", re.I)
 SECTION_AFTER_WS = r"(LOCAL-STORAGE|LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTION|PROCEDURE\s+DIVISION"
+SECTION_AFTER_LS = r"(LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTION|PROCEDURE\s+DIVISION"
 
 
 def rewrite(text: str, suppress: str = "Z") -> str:
     """The rewritten program; raises Skip with the reason when the rewrite does not reach it. Each source unit (a
-    PROGRAM-ID paragraph to the next, a contained program a unit of its own) is rewritten by its own data descriptions
-    and gets its own edited items. `suppress` is the character the edited pictures suppress with: `Z`, or `*` for the
-    second run that proves each field (`field_suppressed`)."""
+    PROGRAM-ID, FUNCTION-ID or METHOD-ID paragraph to the next unit paragraph, a contained program a unit of its own) is
+    rewritten by its own data descriptions and gets its own edited items. A method sees the data of the factory or
+    object that holds it (§2002:11.3, 11.7): its edited items go into its own data division. A class, an interface, and
+    a factory's or object's own paragraph hold no statement to rewrite. `suppress` is the character the edited pictures
+    suppress with: `Z`, or `*` for the second run that proves each field (`field_suppressed`)."""
     nl = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(nl)
     form = form_of(text)
     starts = [k for k, x in enumerate(lines) if form.header(x, UNIT)]
     if not starts:
         raise Skip("no PROGRAM-ID paragraph")
-    oo = next((k for k, x in enumerate(lines) if form.header(x, OO_UNIT)), None)
-    if oo is not None:
-        raise Skip(f"an object-oriented unit at line {oo + 1}, whose data scopes the rewrite does not follow")
     out = lines[:starts[0]]
     reached = False
     spans = list(zip(starts, starts[1:] + [len(lines)]))
-    ends = [_program_end(lines, a, form) for a in starts]
+    kinds = [UNIT_KIND.match(form.body(lines[a])).group(1).upper() for a in starts]
+    programs = [kind in ("PROGRAM", "FUNCTION") for kind in kinds]
+    ends = [_program_end(lines, a, form) if programs[k] else a for k, a in enumerate(starts)]
     own = [numeric_items(lines[a:b], form) for a, b in spans]
     globals_ = [global_names(lines[a:b], form) for a, b in spans]
+    holder: dict[str, cobol.EditableItem | None] = {}   # the numeric items of the factory or object a method sits in
     for k, (a, b) in enumerate(spans):
+        if kinds[k] in ("CLASS", "INTERFACE", "FACTORY", "OBJECT"):
+            holder = own[k] if kinds[k] in ("FACTORY", "OBJECT") else {}
+            out += lines[a:b]
+            continue
+        if kinds[k] == "METHOD":
+            unit = _rewrite_unit(lines[a:b], a, text, suppress, dict(holder), form, "LOCAL-STORAGE")
+            reached = reached or unit is not None
+            out += unit if unit is not None else lines[a:b]
+            continue
         # The global names a unit sees are those of the programs that contain it, the units still open at its
         # PROGRAM-ID (their END PROGRAM after it), the nearest container's deciding; a sibling's are not: "A global
         # name may be referenced in the program in which it is declared or in any programs which are directly or
@@ -505,7 +518,7 @@ def rewrite(text: str, suppress: str = "Z") -> str:
         # reference to it is never guessed; one that is no number at all is left as written.
         outer: dict[str, cobol.EditableItem | None] = {}
         for j in range(k):
-            if ends[j] > a:
+            if programs[j] and ends[j] > a:
                 for n in globals_[j]:
                     if n in own[j]:
                         outer[n] = own[j][n]   # a number, or None when also declared in another form
@@ -533,9 +546,12 @@ def _program_end(lines: list[str], start: int, form: Form = FIXED) -> int:
 
 
 def _rewrite_unit(unit: list[str], first: int, text: str, suppress: str,
-                  outer: dict[str, cobol.EditableItem | None], form: Form = FIXED) -> list[str] | None:
+                  outer: dict[str, cobol.EditableItem | None], form: Form = FIXED,
+                  section: str = "WORKING-STORAGE") -> list[str] | None:
     """The lines of one source unit, its first the line at index `first` of the text, with each numeric DISPLAY operand
-    routed through an edited item; None when the unit DISPLAYs no numeric item."""
+    routed through an edited item; None when the unit DISPLAYs no numeric item. The edited items go into the unit's
+    `section`: WORKING-STORAGE, or LOCAL-STORAGE for a method, which "the working-storage section may be specified only
+    in a factory definition or an instance definition, but not in" (§2002:13.4.2 SR1)."""
     nums = Numerics(unit, outer, form)
     lines, origin, inert = split_displays(unit, nums, form)
     names: dict[str, str] = {}      # a reference's normalized text -> its edited item
@@ -601,19 +617,20 @@ def _rewrite_unit(unit: list[str], first: int, text: str, suppress: str,
         # fixed form writes the entries in area A; free form indents them as the header they precede is indented
         lead = form.lead if form.fixed else re.match(r"\s*", out[at]).group(0)
         return [f"{lead}01  {nm} PIC {picture.replace('Z', suppress)}." for nm, picture in used.items()]
-    ws = next((k for k, x in enumerate(out) if form.header(x, r"WORKING-STORAGE\s+SECTION")), None)
+    after = SECTION_AFTER_WS if section == "WORKING-STORAGE" else SECTION_AFTER_LS
+    ws = next((k for k, x in enumerate(out) if form.header(x, section + r"\s+SECTION")), None)
     if ws is not None:
-        idx = next(k for k, x in enumerate(out) if k > ws and form.header(x, SECTION_AFTER_WS))
+        idx = next(k for k, x in enumerate(out) if k > ws and form.header(x, after))
         out[idx:idx] = entries(idx)
         return out
-    # no WORKING-STORAGE SECTION: it follows the FILE SECTION and precedes the sections that come after it
-    idx = next((k for k, x in enumerate(out) if form.header(x, SECTION_AFTER_WS)), None)
+    # no such section: it follows the sections before it and precedes the sections that come after it
+    idx = next((k for k, x in enumerate(out) if form.header(x, after)), None)
     if idx is None:
         raise Skip("no PROCEDURE DIVISION")
     items = entries(idx)
     has_data = any(form.header(x, r"DATA\s+DIVISION") for x in out[:idx])
     lead = items[0][:len(items[0]) - len(items[0].lstrip())]
-    out[idx:idx] = ([] if has_data else [lead + "DATA DIVISION."]) + [lead + "WORKING-STORAGE SECTION."] + items
+    out[idx:idx] = ([] if has_data else [lead + "DATA DIVISION."]) + [lead + section + " SECTION."] + items
     return out
 
 

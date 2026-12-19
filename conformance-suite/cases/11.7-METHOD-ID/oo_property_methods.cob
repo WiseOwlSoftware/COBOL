@@ -50,9 +50,13 @@
            MOVE LK-V TO W-BAL.
        END METHOD.
        METHOD-ID. PING.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  W-BAL-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "ACCESSORS-OK " W-BAL.
+           MOVE W-BAL TO W-BAL-E
+           DISPLAY "ACCESSORS-OK " W-BAL-E.
        END METHOD PING.
        END OBJECT.
        END CLASS CACC3.

@@ -60,9 +60,13 @@
        01 CNT PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        METHOD-ID. BUMP.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT.
-           DISPLAY "COUNT " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "COUNT " CNT-E.
        END METHOD BUMP.
        END FACTORY.
        OBJECT.

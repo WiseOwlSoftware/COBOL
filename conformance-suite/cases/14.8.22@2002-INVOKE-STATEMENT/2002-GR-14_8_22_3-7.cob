@@ -16,10 +16,13 @@
        PROCEDURE DIVISION.
        METHOD-ID. BUMP.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  N-E PIC X.
        LINKAGE SECTION.
        01 N PIC 9.
        PROCEDURE DIVISION USING N.
-           DISPLAY "IN " N.
+           MOVE N TO N-E
+           DISPLAY "IN " N-E.
            ADD 1 TO N.
            GOBACK.
        END METHOD BUMP.

@@ -56,6 +56,8 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. BUMP.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LN-E PIC +999.
        LINKAGE SECTION.
        01 LG.
           05 LA PIC X(3).
@@ -63,21 +65,26 @@
        01 LN PIC S9(3).
        PROCEDURE DIVISION USING LG LN.
            MOVE "XYZ" TO LA
-           DISPLAY "IN LN=" LN
+           MOVE LN TO LN-E
+           DISPLAY "IN LN=" LN-E
            COMPUTE LN = LN + 1
-           DISPLAY "IN LN=" LN
+           MOVE LN TO LN-E
+           DISPLAY "IN LN=" LN-E
            GOBACK.
        END METHOD BUMP.
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOWV.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LV-E PIC +999.
        LINKAGE SECTION.
        01 LG.
           05 LA PIC X(3).
           05 LB PIC 9(3).
        01 LV PIC S9(3) BINARY.
        PROCEDURE DIVISION USING BY REFERENCE LG BY VALUE LV.
-           DISPLAY "V=" LV
+           MOVE LV TO LV-E
+           DISPLAY "V=" LV-E
            GOBACK.
        END METHOD SHOWV.
        END FACTORY.
@@ -95,14 +102,18 @@
           05 GB PIC 9(3) VALUE 123.
        01 N PIC S9(3) VALUE -42.
        01 V PIC S9(3) BINARY VALUE 5.
+       01  N-E PIC +999.
        PROCEDURE DIVISION.
        P0.
            INVOKE PB5465C "BUMP" USING BY CONTENT G N
-           DISPLAY "1 G=" G " N=" N
+           MOVE N TO N-E
+           DISPLAY "1 G=" G " N=" N-E
            INVOKE PB5465C "BUMP" USING BY CONTENT G BY CONTENT N
-           DISPLAY "2 G=" G " N=" N
+           MOVE N TO N-E
+           DISPLAY "2 G=" G " N=" N-E
            INVOKE PB5465C "BUMP" USING G BY CONTENT N
-           DISPLAY "3 G=" G " N=" N
+           MOVE N TO N-E
+           DISPLAY "3 G=" G " N=" N-E
            MOVE "ABC" TO GA
            INVOKE PB5465C "BUMP" USING BY REFERENCE G 7
            DISPLAY "4 G=" G

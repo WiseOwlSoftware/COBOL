@@ -50,11 +50,15 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 LOC-CTR PIC 9(2) VALUE 0.
+       01  OBJ-CTR-E PIC Z9.
+       01  LOC-CTR-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO OBJ-CTR.
            ADD 1 TO LOC-CTR.
-           DISPLAY "OBJ=" OBJ-CTR " LOC=" LOC-CTR.
+           MOVE OBJ-CTR TO OBJ-CTR-E
+           MOVE LOC-CTR TO LOC-CTR-E
+           DISPLAY "OBJ=" OBJ-CTR-E " LOC=" LOC-CTR-E.
        END METHOD TICK.
        END OBJECT.
        END CLASS PB1308PC.

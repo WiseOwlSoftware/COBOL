@@ -37,23 +37,33 @@
        01 B PIC 9(3)V9 VALUE 3.3.
        01 C PIC 9(3)V9 VALUE 0.
        01 OB USAGE OBJECT REFERENCE PB1142AC.
+       01  C-E PIC ZZ9.9.
+       01  B-E PIC ZZ9.9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB1142AC "NEW" RETURNING OB.
            MULTIPLY A BY OB :: "GETX" GIVING C.
-           DISPLAY "1=" C.
+           MOVE C TO C-E
+           DISPLAY "1=" C-E.
            ADD A TO OB :: "GETX" GIVING C.
-           DISPLAY "2=" C.
+           MOVE C TO C-E
+           DISPLAY "2=" C-E.
            SUBTRACT A FROM OB :: "GETX" GIVING C.
-           DISPLAY "3=" C.
+           MOVE C TO C-E
+           DISPLAY "3=" C-E.
            DIVIDE A INTO OB :: "GETX" GIVING C.
-           DISPLAY "4=" C.
+           MOVE C TO C-E
+           DISPLAY "4=" C-E.
            MULTIPLY OB :: "GETX" BY B.
-           DISPLAY "5=" B.
+           MOVE B TO B-E
+           DISPLAY "5=" B-E.
            ADD FUNCTION INTEGER(4.5) TO B.
-           DISPLAY "6=" B.
+           MOVE B TO B-E
+           DISPLAY "6=" B-E.
            DIVIDE FUNCTION INTEGER(2.9) INTO B C.
-           DISPLAY "7=" B " " C.
+           MOVE B TO B-E
+           MOVE C TO C-E
+           DISPLAY "7=" B-E " " C-E.
            EVALUATE OB :: "GETNAME"
                WHEN "12" DISPLAY "8=YES"
                WHEN OTHER DISPLAY "8=NO"
@@ -64,7 +74,8 @@
                DISPLAY "9=NO"
            END-IF.
            COMPUTE C = OB :: "GETX" * 2.
-           DISPLAY "10=" C.
+           MOVE C TO C-E
+           DISPLAY "10=" C-E.
            STOP RUN.
        END PROGRAM PB1142AO.
 

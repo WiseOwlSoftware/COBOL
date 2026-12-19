@@ -120,6 +120,8 @@
        PROCEDURE DIVISION.
        METHOD-ID. SHOW.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LK-N-E PIC ZZ9.99.
        LINKAGE SECTION.
        01 TT TYPEDEF STRONG.
           05 TT-F PIC X(4).
@@ -128,7 +130,8 @@
        01 LK-R PIC X(6).
        PROCEDURE DIVISION USING LK-T LK-N RETURNING LK-R.
        MAIN.
-           DISPLAY "AGOT=" TT-F OF LK-T " " LK-N.
+           MOVE LK-N TO LK-N-E
+           DISPLAY "AGOT=" TT-F OF LK-T " " LK-N-E.
            MOVE "BASEA" TO LK-R.
        END METHOD SHOW.
        END OBJECT.
@@ -145,6 +148,8 @@
        PROCEDURE DIVISION.
        METHOD-ID. SHOW OVERRIDE.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LK-N-E PIC ZZ9.99.
        LINKAGE SECTION.
        01 TT TYPEDEF STRONG.
           05 TT-F PIC X(4).
@@ -153,7 +158,8 @@
        01 LK-R PIC X(6).
        PROCEDURE DIVISION USING LK-T LK-N RETURNING LK-R.
        MAIN.
-           DISPLAY "BGOT=" TT-F OF LK-T " " LK-N.
+           MOVE LK-N TO LK-N-E
+           DISPLAY "BGOT=" TT-F OF LK-T " " LK-N-E.
            MOVE "OVERRD" TO LK-R.
        END METHOD SHOW.
        END OBJECT.

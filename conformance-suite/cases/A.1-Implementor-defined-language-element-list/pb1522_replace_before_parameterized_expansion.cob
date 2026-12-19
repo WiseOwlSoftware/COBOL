@@ -56,8 +56,12 @@
            MOVE NUM TO V.
        END METHOD SETV.
        METHOD-ID. SHOW.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  V-E PIC ZZ9.
        PROCEDURE DIVISION.
-           DISPLAY "BOX " V.
+           MOVE V TO V-E
+           DISPLAY "BOX " V-E.
        END METHOD SHOW.
        END OBJECT.
        END CLASS PB1522BOX.

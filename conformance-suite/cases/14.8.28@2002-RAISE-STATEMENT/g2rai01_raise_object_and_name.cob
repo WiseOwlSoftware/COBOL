@@ -79,6 +79,8 @@
        01 OB  USAGE OBJECT REFERENCE G2RXB.
        01 D   PIC 9 VALUE 0.
        01 H   PIC 9 VALUE 0.
+       01  D-E PIC X.
+       01  H-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        DA SECTION.
@@ -127,7 +129,9 @@
            END-IF
            RAISE OB
            DISPLAY "R3"
-           DISPLAY "D=" D " H=" H
+           MOVE D TO D-E
+           MOVE H TO H-E
+           DISPLAY "D=" D-E " H=" H-E
            STOP RUN.
        END PROGRAM G2RAI01.
 

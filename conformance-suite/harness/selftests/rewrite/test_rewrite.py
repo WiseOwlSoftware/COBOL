@@ -177,9 +177,19 @@ def case_08z_a_display_ends_where_the_next_statement_or_scope_terminator_begins(
                      "       PROCEDURE DIVISION RETURNING R.\n           DISPLAY N.\n       END FUNCTION F1.\n")
     expect("a FUNCTION-ID paragraph is a unit with its own edited item", "01  N-E PIC Z9.\n       LINKAGE SECTION." in func
            and "MOVE N TO N-E" in func, func)
-    expect("a class is skipped with its reason, never given an edited item in a scope its method cannot see",
-           "object-oriented unit" in (_skipped(_prog(["01  N PIC 99."], ["DISPLAY N."]) + "       IDENTIFICATION DIVISION.\n"
-                                                "       CLASS-ID. C1.\n") or ""))
+    cls = T.rewrite("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P1.\n       PROCEDURE DIVISION.\n"
+                    "           STOP RUN.\n       END PROGRAM P1.\n       IDENTIFICATION DIVISION.\n       CLASS-ID. C1.\n"
+                    "       IDENTIFICATION DIVISION.\n       OBJECT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
+                    "       01  FC PIC 99.\n       PROCEDURE DIVISION.\n       METHOD-ID. SHOW.\n       PROCEDURE DIVISION.\n"
+                    "           DISPLAY FC.\n       END METHOD SHOW.\n       METHOD-ID. MINE.\n       DATA DIVISION.\n"
+                    "       LOCAL-STORAGE SECTION.\n       01  FC PIC X(2).\n       PROCEDURE DIVISION.\n           DISPLAY FC.\n"
+                    "       END METHOD MINE.\n       END OBJECT.\n       END CLASS C1.\n")
+    expect("a method sees its object's numeric item and gets its edited item in a local-storage section of its own",
+           "       METHOD-ID. SHOW.\n       DATA DIVISION.\n       LOCAL-STORAGE SECTION.\n       01  FC-E PIC Z9.\n"
+           "       PROCEDURE DIVISION.\n           MOVE FC TO FC-E\n           DISPLAY FC-E." in cls, cls)
+    expect("a method's own item of the name hides the object's number: its DISPLAY stays as written",
+           "       01  FC PIC X(2).\n       PROCEDURE DIVISION.\n           DISPLAY FC.\n" in cls, cls)
+    expect("the object's own data division gets no edited item", cls.count("FC-E PIC") == 1, cls)
 
 
 def case_09a_a_free_form_program_is_read_and_written_in_free_form(expect):

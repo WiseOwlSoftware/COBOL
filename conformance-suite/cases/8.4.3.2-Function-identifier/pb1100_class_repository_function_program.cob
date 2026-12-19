@@ -54,15 +54,19 @@
        01 W-N PIC 9(4) VALUE 21.
        01 W-M PIC 9(4) VALUE 5.
        01 W-O USAGE OBJECT REFERENCE PB1100C.
+       01  W-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            INVOKE PB1100C "FTWICE" USING W-N RETURNING W-R
-           DISPLAY "F=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "F=" W-R-E
            INVOKE PB1100C "NEW" RETURNING W-O
            INVOKE W-O "OTWICE" USING W-M RETURNING W-R
-           DISPLAY "O=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "O=" W-R-E
            INVOKE PB1100C "FCALL" USING W-N RETURNING W-R
-           DISPLAY "C=" W-R
+           MOVE W-R TO W-R-E
+           DISPLAY "C=" W-R-E
            STOP RUN.
        END PROGRAM PB1100P.
        IDENTIFICATION DIVISION.

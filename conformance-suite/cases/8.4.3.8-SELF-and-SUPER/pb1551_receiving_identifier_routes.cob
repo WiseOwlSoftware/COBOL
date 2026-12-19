@@ -45,6 +45,7 @@
        01 N  PIC 9(4) VALUE 0.
        01 M  PIC 9(4) VALUE 0.
        01 B  PIC X(4) BASED.
+       01  M-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            INVOKE PB1551PC "NEW" RETURNING OB
@@ -59,7 +60,8 @@
            FREE P
            ADD 1 TO N GIVING M
            MULTIPLY 2 BY M
-           DISPLAY M
+           MOVE M TO M-E
+           DISPLAY M-E
            SET PP TO ADDRESS OF PROGRAM "PB1551PS"
            CALL PP
            SET U TO NULL

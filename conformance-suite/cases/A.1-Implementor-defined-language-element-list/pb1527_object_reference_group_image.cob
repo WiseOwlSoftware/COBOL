@@ -34,11 +34,13 @@
        01 G TYPE TG.
        01 XX PIC X(20) VALUE ALL "-".
        01 N PIC 9(5).
+       01  N-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "ABC" TO A.
            MOVE FUNCTION BYTE-LENGTH(G) TO N.
-           DISPLAY "LEN=" N.
+           MOVE N TO N-E
+           DISPLAY "LEN=" N-E.
            DISPLAY "[" G "]".
            MOVE G TO XX.
            DISPLAY "[" XX "]".

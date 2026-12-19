@@ -17,18 +17,21 @@
        WORKING-STORAGE SECTION.
        01 S USAGE OBJECT REFERENCE CSVC2.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR-SEC SECTION.
            USE AFTER EXCEPTION OBJECT CERR2.
        ERR-P.
-           DISPLAY "HANDLED R=" R.
+           MOVE R TO R-E
+           DISPLAY "HANDLED R=" R-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
            INVOKE CSVC2 "NEW" RETURNING S.
            INVOKE S "WORK" RETURNING R.
-           DISPLAY "AFTER-INVOKE R=" R.
+           MOVE R TO R-E
+           DISPLAY "AFTER-INVOKE R=" R-E.
            STOP RUN.
        END PROGRAM OOEC2.
 

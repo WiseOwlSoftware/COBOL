@@ -86,9 +86,13 @@
            DISPLAY "A.WHO".
        END METHOD WHO.
        METHOD-ID. BUMP.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT
-           DISPLAY "CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "CNT=" CNT-E.
        END METHOD BUMP.
        END OBJECT.
        END CLASS L1C28CA.

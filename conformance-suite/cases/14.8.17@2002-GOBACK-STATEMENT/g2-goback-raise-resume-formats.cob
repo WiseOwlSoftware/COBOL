@@ -60,6 +60,7 @@
        WORKING-STORAGE SECTION.
        01 K  PIC 9.
        01 OX USAGE OBJECT REFERENCE G2GRRX.
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        E-SEC SECTION.
@@ -89,7 +90,8 @@
            INVOKE G2GRRX "NEW" RETURNING OX
            PERFORM VARYING K FROM 1 BY 1 UNTIL K > 5
                CALL "G2GRRS" USING K
-               DISPLAY "BACK " K
+               MOVE K TO K-E
+               DISPLAY "BACK " K-E
            END-PERFORM
            RAISE EXCEPTION EC-SIZE-OVERFLOW
            DISPLAY "AFTER RAISE EC"

@@ -20,19 +20,23 @@
        01 A2 USAGE OBJECT REFERENCE ACC.
        01 AMT PIC 9(4) VALUE 0.
        01 R   PIC 9(4) VALUE 0.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE ACC "NEW" RETURNING A1.
            INVOKE ACC "NEW" RETURNING A2.
            MOVE 10 TO AMT.
            INVOKE A1 "ADDTO" USING AMT RETURNING R.
-           DISPLAY "A1=" R.
+           MOVE R TO R-E
+           DISPLAY "A1=" R-E.
            MOVE 100 TO AMT.
            INVOKE A2 "ADDTO" USING AMT RETURNING R.
-           DISPLAY "A2=" R.
+           MOVE R TO R-E
+           DISPLAY "A2=" R-E.
            MOVE 5 TO AMT.
            INVOKE A1 "ADDTO" USING AMT RETURNING R.
-           DISPLAY "A1=" R.
+           MOVE R TO R-E
+           DISPLAY "A1=" R-E.
            STOP RUN.
        END PROGRAM OOARGS.
 

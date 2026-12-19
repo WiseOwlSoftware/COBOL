@@ -72,13 +72,16 @@
        WORKING-STORAGE SECTION.
        01 C USAGE OBJECT REFERENCE G2EXI03C.
        01 W PIC 9(2) VALUE 0.
+       01  W-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE G2EXI03C "NEW" RETURNING C
            INVOKE C "GETV" RETURNING W
-           DISPLAY "M=" W
+           MOVE W TO W-E
+           DISPLAY "M=" W-E
            INVOKE C "GETW" RETURNING W
-           DISPLAY "W=" W
+           MOVE W TO W-E
+           DISPLAY "W=" W-E
            INVOKE C "NORET"
            DISPLAY "NR-BACK"
            STOP RUN.

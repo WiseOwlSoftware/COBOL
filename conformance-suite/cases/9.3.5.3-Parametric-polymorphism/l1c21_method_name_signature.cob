@@ -57,19 +57,25 @@
        PROCEDURE DIVISION.
        METHOD-ID. M1.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LS-X-E PIC X.
        LINKAGE SECTION.
        01 LS-X PIC 9.
        PROCEDURE DIVISION USING LS-X.
        MAIN-PARA.
-           DISPLAY "M1 GOT " LS-X.
+           MOVE LS-X TO LS-X-E
+           DISPLAY "M1 GOT " LS-X-E.
        END METHOD M1.
        METHOD-ID. M2.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LS-X-E PIC X.
        LINKAGE SECTION.
        01 LS-X PIC 9.
        PROCEDURE DIVISION USING LS-X.
        MAIN-PARA.
-           DISPLAY "M2 GOT " LS-X.
+           MOVE LS-X TO LS-X-E
+           DISPLAY "M2 GOT " LS-X-E.
        END METHOD M2.
        END FACTORY.
        IDENTIFICATION DIVISION.

@@ -88,6 +88,7 @@
        WORKING-STORAGE SECTION.
        01 W-LC PIC 99.
        01 O USAGE OBJECT REFERENCE L1M8RK.
+       01  W-LC-E PIC Z9.
        REPORT SECTION.
        RD R-P PAGE LIMIT IS 10 LINES HEADING 1 FIRST DETAIL 2
            LAST DETAIL 8 FOOTING 9.
@@ -101,14 +102,18 @@
            MOVE LINE-COUNTER TO W-LC.
            TERMINATE R-P.
            CLOSE RPT-P.
-           DISPLAY "PROGRAM LC=" W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "PROGRAM LC=" W-LC-E.
            MOVE FUNCTION L1M8FN TO W-LC.
-           DISPLAY "FUNCTION LC=" W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "FUNCTION LC=" W-LC-E.
            INVOKE L1M8RK "RUNF" RETURNING W-LC.
-           DISPLAY "FACTORY LC=" W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "FACTORY LC=" W-LC-E.
            INVOKE L1M8RK "NEW" RETURNING O.
            INVOKE O "RUNO" RETURNING W-LC.
-           DISPLAY "OBJECT LC=" W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "OBJECT LC=" W-LC-E.
            STOP RUN.
        END PROGRAM L1M8RP.
 

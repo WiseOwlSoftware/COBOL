@@ -70,10 +70,13 @@
        END METHOD SAY.
        METHOD-ID. PUT.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  V-E PIC ZZZ9.
        LINKAGE SECTION.
        01 V PIC 9(4).
        PROCEDURE DIVISION USING V.
-           DISPLAY V.
+           MOVE V TO V-E
+           DISPLAY V-E.
        END METHOD PUT.
        METHOD-ID. TAKE.
        DATA DIVISION.
@@ -108,10 +111,13 @@
        END METHOD SAY.
        METHOD-ID. PUT OVERRIDE.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  V-E PIC ZZZ9.
        LINKAGE SECTION.
        01 V PIC 9(4).
        PROCEDURE DIVISION USING V.
-           DISPLAY V.
+           MOVE V TO V-E
+           DISPLAY V-E.
        END METHOD PUT.
        METHOD-ID. TAKE OVERRIDE.
        DATA DIVISION.
