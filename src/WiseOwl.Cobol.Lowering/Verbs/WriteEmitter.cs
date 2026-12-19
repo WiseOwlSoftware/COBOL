@@ -144,11 +144,29 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// <para>⛔ BEFORE 2002 A FIXED-LENGTH FILE'S RECORD IS integer-1 POSITIONS WHATEVER ITS DESCRIPTION (<see cref="DialectBehavior.FixedFileRewriteCountsFileRecordSize"/>, determination D-FIXED-REWRITE-SIZE): §1985:II.2.1.4.1
     /// lets the file process only its one record size, so §1985:VII.4.5.4 GR10's equality holds for a shorter description and the
     /// length is the runtime's −1, the file's fixed record width, which pads the image as WRITE does; from 2002 a record is its
-    /// description's size (§2002:13.16.41.3 GR3) and the length is that size.</para></summary>
-    private EmitExpr RewriteLengthArg(EmitBuilder b, BoundRewrite rw) =>
-        io.VaryingLength(b, rw.File) ?? b.Constant(Int, rw.File.RecordSizeVaries || !DialectBehaviors.IsActive(DialectBehavior.FixedFileRewriteCountsFileRecordSize, ctx.Data.DialectLevel) ? -1
+    /// description's size (§2002:13.16.41.3 GR3) and the length is that size.</para>
+    /// <para>⛔ THE FILE PHRASE'S IMPLICIT RECORD IS COUNTED BY ITS OWN BYTES, never as a record of the file
+    /// (<paramref name="implicitRecord"/>, <see cref="IsImplicitRecord"/>). §2023:14.9.35.4 GR9 makes <c>REWRITE FILE file-name-1 FROM
+    /// x</c> the REWRITE of implicit-record-1, which has the description of identifier-1, the class, category, usage and length of
+    /// a function's returned value (GR9 a)) or literal-1's (GR9 c)); GR16 and GR17 b)/c) then compare "the number of bytes in the
+    /// data item referenced by identifier-1" or "the runtime representation of literal-1" (§2002:14.8.33.3 GR8 and GR16 the same).
+    /// That count is the image the statement sends, at the item's CURRENT length where it has one: a function's returned value
+    /// (§2023:15.4), a reference-modified item (§2023:8.4.3.3.4 GR6), a dynamic-length item (§2023:8.5.1.10.4) and an OCCURS
+    /// DEPENDING group (§2023:13.18.38.4 GR8) are held at run time, so the length is the sent image's own, read from the local
+    /// the image is held in. The record-name arm's sizes above are a FILE RECORD's: the fixed form's maximum of a variable-length
+    /// record is no size of a value held apart from the file, and sized so, a function's carrier counted its 32 767-position
+    /// limit and every such REWRITE of a fixed-length file was refused '44' (kb/Work PB7272).</para></summary>
+    private EmitExpr RewriteLengthArg(EmitBuilder b, BoundRewrite rw, Local? implicitRecord) =>
+        io.VaryingLength(b, rw.File)
+        ?? (implicitRecord is not null ? b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(implicitRecord)))
+        : b.Constant(Int, rw.File.RecordSizeVaries || !DialectBehaviors.IsActive(DialectBehavior.FixedFileRewriteCountsFileRecordSize, ctx.Data.DialectLevel) ? -1
             : RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
-            : RecordLayout.PhysicalWidth(rw.Record.Item));
+            : RecordLayout.PhysicalWidth(rw.Record.Item)));
+
+    /// <summary>Is the record of this REWRITE the FILE phrase's implicit-record-1 (§2023:14.9.35.4 GR9) — identifier-1 or literal-1
+    /// under its own description — rather than a record description entry of the file? An identifier-1 that IS one of the file's
+    /// records (<c>REWRITE FILE F FROM R</c>) is that record, sized as record-name-1 is.</summary>
+    private static bool IsImplicitRecord(BoundRewrite rw) => rw.FilePhrase && !rw.File.HoldsRecord(rw.Record.Item);
 
     public ImmutableArray<EmitStmt> EmitRewrite(BoundRewrite rw)
     {
@@ -164,10 +182,24 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // and the GR12 lock discipline. Unconditional, and the runtime body governs every
         // connector, opted in or not. The status lands on the connector either way.
         var (retryKind, retryAmount) = io.Retry(b, rw.Retry);
-        EmitExpr Length() => RewriteLengthArg(b, rw);
         // §2023:14.9.35.4 GR6 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
         body.AddRange(io.Released.BeginReleasedRecord(rw.File, rw.Record, ref image, out var released));
+        // GR9 / GR16: the FILE phrase's implicit record is counted by the image sent, so the image is held once (the released
+        // record's local when there is one) and its length read from it (RewriteLengthArg).
+        Local? implicitRecord = null;
+        if (IsImplicitRecord(rw))
+        {
+            if (released is null)
+            {
+                var held = b.NewLocal(ctx.Names.Next(NameStems.RewriteImplicitRecord), new PrimitiveType(Primitive.String));
+                body.Add(b.LocalDecl(held, image));
+                image = b.Load(b.LocalAt(held));
+                implicitRecord = held;
+            }
+            else implicitRecord = released;
+        }
+        EmitExpr Length() => RewriteLengthArg(b, rw, implicitRecord);
         // §2023:14.9.35.4 GR17c's space fill keys on record-name-1's category, carried by the statement.
         // A file with no record description entry translates the record by the entry of this REWRITE's FROM operand (§2002:13.16.22.3 GR2 c2).
         body.AddRange(io.Registration.NameOperandEntry(b, rw.File, rw.FormatEntry, writes: true));
