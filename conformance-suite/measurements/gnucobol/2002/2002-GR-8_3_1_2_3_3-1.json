@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.3.1.2.3@2002-BOOLEAN-LITERALS", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.3.1.2.3@2002-BOOLEAN-LITERALS", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.1.2.3.3 GR1"}

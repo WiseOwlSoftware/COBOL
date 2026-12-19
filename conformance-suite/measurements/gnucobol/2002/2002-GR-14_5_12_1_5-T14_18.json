@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected EXCEPTION CONDITION, expecting ERROR or EXCEPTION", "cause": "unclassified"}
+{"verdict": "PASS"}

@@ -1,1 +1,1 @@
-{"verdict": "PASS"}
+{"verdict": "FAIL", "bucket": "output: 8.3.1.2.2@2002-Numeric-literals", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.1.2.2.2 SR2"}

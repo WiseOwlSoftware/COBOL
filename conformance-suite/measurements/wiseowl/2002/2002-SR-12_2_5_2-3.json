@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-#.cob(#,#): error COBOL#: unexpected 'N'. 'N' is not a clause of the OBJECT-COMPUTER paragraph — the ISO §#:#.#.#.# general format lists the clauses that may be specified, and it is a closed list.", "cause": "unclassified"}

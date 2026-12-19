@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' cannot have reference modification", "cause": "unclassified"}
+{"verdict": "PASS"}

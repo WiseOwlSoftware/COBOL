@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-#.cob(#,#): error COBOL#: CODE-SET: if any record description entries are associated with the file and no SELECT WHEN clauses are specified, either alphabet-name-# or alphabet-name-# may be specified, but not both (ISO §#:#.#.#.# SR#)", "cause": "unclassified"}

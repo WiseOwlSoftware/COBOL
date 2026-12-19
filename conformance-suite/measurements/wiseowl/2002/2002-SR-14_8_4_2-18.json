@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-#.cob(#,#): error COBOL#: CALL USING BY VALUE WS-N belongs to the program-prototype CALL (ISO §#:#.#.#.# Format #), which the AS phrase selects — Format #’s USING admits BY REFERENCE and BY CONTENT only", "cause": "unclassified"}

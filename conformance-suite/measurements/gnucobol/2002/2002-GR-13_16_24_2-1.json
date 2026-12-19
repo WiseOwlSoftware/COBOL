@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: cannot specify both FULL and JUSTIFIED", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: cannot specify both FULL and JUSTIFIED", "cause": "non-portable-test"}

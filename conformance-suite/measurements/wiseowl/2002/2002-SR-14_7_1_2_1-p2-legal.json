@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#_#-p#-legal.cob(#,#): error COBOL#: CALL USING BY REFERENCE 'N' is a data item of class pointer (ISO §#:#.#.#.# SR# — Format # shall pass neither by reference; the program-prototype CALL admits them under §#:#.#.#)", "cause": "unclassified"}

@@ -1,1 +1,1 @@
-{"verdict": "PASS"}
+{"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' cannot have reference modification", "cause": "gnucobol-nonconformance", "citation": "§2002:15.69 p2"}

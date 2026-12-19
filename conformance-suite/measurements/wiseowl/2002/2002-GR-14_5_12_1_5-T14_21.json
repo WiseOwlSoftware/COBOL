@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#_#-T#_#.cob(#,#): error COBOL#: TERMINATE: this statement is in USE BEFORE REPORTING declarative section 'N' — \"The GENERATE, INITIATE, or TERMINATE statements shall not appear in a paragraph within a USE BEFORE REPORTING procedure\" (ISO §#:#.#.#.# SR#)", "cause": "unclassified"}

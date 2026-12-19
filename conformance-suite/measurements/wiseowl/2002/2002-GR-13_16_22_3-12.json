@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#-#.cob(#,#): error COBOL#: file 'N' has a FORMAT clause and its records are not variable-length: the RECORD clause shall say they vary, as RECORD IS VARYING or RECORD CONTAINS … TO … (ISO §#:#.#.#.# SR#)", "cause": "unclassified"}

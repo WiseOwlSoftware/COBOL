@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#-#.cob(#,#): error COBOL#: cannot parse construct near 'N'. 'N' is not a clause of the data description entry for 'N' — the ISO §#:#.#.# Format # general format lists the clauses that may be specified, and it is a closed list.", "cause": "unclassified"}

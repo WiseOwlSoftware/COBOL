@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "refused-legal: backend compilation failed (generated C# at #-SR-#_#_#-#.g.cs):", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "refused-legal: backend compilation failed (generated C# at #-SR-#_#_#-#.g.cs):", "cause": "wiseowl-defect", "note": "PB7266"}

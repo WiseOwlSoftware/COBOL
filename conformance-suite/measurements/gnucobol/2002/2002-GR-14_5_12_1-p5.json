@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.5.12@2002-Condition-handling", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.5.12@2002-Condition-handling", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.12.1 p5"}

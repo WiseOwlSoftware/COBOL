@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.16.35@2002-NEXT-GROUP-clause", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 13.16.35@2002-NEXT-GROUP-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.35.2 SR4"}

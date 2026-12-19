@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#-#.cob(#,#): error COBOL#: invalid format # (LOCALE) PICTURE $$$$$#.# — data item 'N': the currency symbol may follow only a leading 'N' (ISO §#:#.#.#.# Table #)", "cause": "unclassified"}

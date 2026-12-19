@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#-T#_#.cob(#,#): error COBOL#: 'N' is not defined — no declaration in this source element gives the name 'N', so the statement's reference identifies no resource (ISO §#:#.#.#: \"a statement shall contain a reference that uniquely identifies that resource\"). Check the spelling, or declare the item.", "cause": "unclassified"}

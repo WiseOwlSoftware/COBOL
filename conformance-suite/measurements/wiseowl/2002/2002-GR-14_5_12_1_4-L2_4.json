@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#_#_#-L#_#.cob(#,#): error COBOL#: GOBACK RAISING 'N': identifier-# shall not be a UNIVERSAL object reference (ISO §#:#.#.#.# SR#d, by §#:#.#.#.# GR#)", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output-differs: 14.5.12.1@2002-Exception-conditions", "cause": "wiseowl-defect", "note": "PB7262"}

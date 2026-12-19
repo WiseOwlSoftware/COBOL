@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14@2002-Procedure-division", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14@2002-Procedure-division", "cause": "gnucobol-nonconformance", "citation": "§2002:14.7 p2"}

@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-p#.cob(#,#): error COBOL#: constant entry 'N': 'N' — all operands of the compile-time arithmetic expression shall be fixed-point numeric literals or numeric constant-names substituting them (ISO §#:#.#.# SR#, SR# / §#:#.#.#.# SR#b)", "cause": "unclassified"}

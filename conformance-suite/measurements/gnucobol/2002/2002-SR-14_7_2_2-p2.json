@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.7.2@2002-Returning-items", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.7.2@2002-Returning-items", "cause": "gnucobol-nonconformance", "citation": "§2002:14.7.2.2 p2"}

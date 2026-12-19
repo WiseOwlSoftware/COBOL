@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output-differs: 8.5@2002-Data-description-and-representation", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "refused-legal: #-GR-#_#_#-p#.cob(#,#): error COBOL#: PROGRAM-ID 'N' IS PROTOTYPE: a prototype's data division may contain only a LINKAGE SECTION (ISO §#:#.#.# SR# e))", "cause": "test-defect"}

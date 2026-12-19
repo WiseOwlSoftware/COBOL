@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: POINTER TO type-name is not implemented [-Wpending]", "cause": "unclassified"}
+{"verdict": "PASS"}

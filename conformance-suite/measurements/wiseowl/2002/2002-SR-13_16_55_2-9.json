@@ -1,1 +1,0 @@
-{"verdict": "FAIL", "bucket": "refused-legal: #-SR-#_#_#_#-#.cob(#,#): error COBOL#: RD 'N': the absolute line LINE # of report heading report group 'N' lies below the lower limit # the report group may occupy (ISO §#:#.#.#.# SR#c); limits per §#:#.#.#.# GR#/GR# from the PAGE clause, §#:#.#.#.#)", "cause": "unclassified"}
