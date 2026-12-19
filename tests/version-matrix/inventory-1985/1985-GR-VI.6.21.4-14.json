@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-GR-VI.6.21.4-14",
- "rule-digest": "e7e13a27ae45",
+ "rule-digest": "6d4facba4987",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitPerformedRange",
  "test-ref": "conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-14",
