@@ -11,18 +11,17 @@ Defined in Sequential I-O module ([§1985:VII.2.8](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RECORD DELIMITER clause chooses how a sequential file of variable length records marks the length of each record on
+the medium: by the magnetic tape standard (STANDARD-1), or by a method the implementor names. The program never sees the
+delimiter; it changes only the file's physical form, for instance to make a file that is plain text.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-13). The whole clause is boxed in the printed standard (shown between double
+bars): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). In the file control entry the
+implementor-name is written implementor-name-2 ([§1985:VII.2.3.2](../../../../standard/1985/section-vii/#vii-2-3-2)).
 
 <pre style="line-height:1">
 ╔                    ╭ <u>STANDARD-1</u>         ╮ ╗
@@ -34,25 +33,30 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VII.2.8.2](../../../../standard/1985/section-vii/#vii-2-8-2)).
 
-**General format**
+**Where the clause is allowed**
 
-- `1985-FMT-VII.2.8.2` [§1985:VII.2.8.2](../../../../standard/1985/section-vii/#vii-2-8-2): the general format (see Syntax)
+The clause may be specified only for a file of variable length records ([§1985:VII.2.8.3 SR1](../../../../standard/1985/section-vii/#vii-2-8-3-sr1)). STANDARD-1 requires
+the file to be a magnetic tape file ([§1985:VII.2.8.3 SR2](../../../../standard/1985/section-vii/#vii-2-8-3-sr2)).
 
-**Syntax rules**
+**The methods**
 
-- `1985-SR-VII.2.8.3-1` [§1985:VII.2.8.3 SR1](../../../../standard/1985/section-vii/#vii-2-8-3-sr1): The RECORD DELIMITER clause may be specified only for variable length records.
-- `1985-SR-VII.2.8.3-2` [§1985:VII.2.8.3 SR2](../../../../standard/1985/section-vii/#vii-2-8-3-sr2): If the STANDARD-1 phrase is specified, the external medium must be a magnetic tape file.
+The clause states how the length of each variable length record is determined on the external medium. Whatever the
+method, it shows neither in the record area nor in the record size the program uses ([§1985:VII.2.8.4 GR1](../../../../standard/1985/section-vii/#vii-2-8-4-gr1)).
 
-**General rules**
+- STANDARD-1 is the method of American National Standard X3.27-1978 and International Standard 1001 1979, Magnetic
+  Tape Labels and File Structure for Information Interchange ([§1985:VII.2.8.4 GR2](../../../../standard/1985/section-vii/#vii-2-8-4-gr2)).
+- Implementor-name-1 is the method the implementor associates with that name ([§1985:VII.2.8.4 GR3](../../../../standard/1985/section-vii/#vii-2-8-4-gr3)).
+- Without the clause, the implementor specifies the method ([§1985:VII.2.8.4 GR4](../../../../standard/1985/section-vii/#vii-2-8-4-gr4)).
 
-- `1985-GR-VII.2.8.4-1` [§1985:VII.2.8.4 GR1](../../../../standard/1985/section-vii/#vii-2-8-4-gr1): The RECORD DELIMITER clause is used to indicate the method of determining the length of a variable length record on the external medium. Any method used will not be reflected in the record area or the record size used within the program.
-- `1985-GR-VII.2.8.4-2` [§1985:VII.2.8.4 GR2](../../../../standard/1985/section-vii/#vii-2-8-4-gr2): If the STANDARD-1 phrase is specified, the method used for determining the length of a variable length record is that specified in American National Standard X3.27-1978, Magnetic Tape Labels and File Structure for Information Interchange, and International Standard 1001 1979, Magnetic Tape Labels and File Structure for Information Interchange.
-- `1985-GR-VII.2.8.4-3` [§1985:VII.2.8.4 GR3](../../../../standard/1985/section-vii/#vii-2-8-4-gr3): If the implementor-name-1 phrase is specified, the method used for determining the length of a variable length record is that associated with implementor-name-1 by the implementor.
-- `1985-GR-VII.2.8.4-4` [§1985:VII.2.8.4 GR4](../../../../standard/1985/section-vii/#vii-2-8-4-gr4): If the RECORD DELIMITER clause is not specified, the method used for determining the length of a variable length record is specified by the implementor.
-- `1985-GR-VII.2.8.4-5` [§1985:VII.2.8.4 GR5](../../../../standard/1985/section-vii/#vii-2-8-4-gr5): At the time of a successful execution of an OPEN statement, the record delimiter is the one specified in the RECORD DELIMITER clause in the file control entry associated with the file-name specified in the OPEN statement.
-- `1985-GR-VII.2.8.4-6` [§1985:VII.2.8.4 GR6](../../../../standard/1985/section-vii/#vii-2-8-4-gr6): If the associated file connector is an external file connector, all RECORD DELIMITER clauses in the run unit which are associated with that file connector must have the same specifications.
+When an OPEN statement succeeds, the file's record delimiter is the one in the file control entry of the file-name the
+OPEN names ([§1985:VII.2.8.4 GR5](../../../../standard/1985/section-vii/#vii-2-8-4-gr5)).
+
+**External files**
+
+When the file connector is external, every RECORD DELIMITER clause in the run unit for that connector must have the
+same specification ([§1985:VII.2.8.4 GR6](../../../../standard/1985/section-vii/#vii-2-8-4-gr6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -75,7 +79,24 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**DOC-A.1-150**: WiseOwl COBOL provides two implementor-names. BINARY-SEQUENTIAL names the method every sequential file
+without the clause already has: each record follows a 4-byte length word. LINE-SEQUENTIAL ends each record with a line
+delimiter, so the file is plain text. At `--std 85` such a file is still a sequential file whose delimiter only marks the
+record length: a record is written at its size, trailing spaces included, and a READ of a line shorter than the minimum or longer than the maximum record size completes with I-O status 04
+([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5); [§1985:VII.4.4.4 GR13](../../../../standard/1985/section-vii/#vii-4-4-4-gr13) for the short record),
+and a long line is truncated.
 
+**26** (STANDARD-1 not claimed): WiseOwl COBOL provides no magnetic tape device, so it does not support STANDARD-1 and
+the rules [§1985:VII.2.8.3 SR2](../../../../standard/1985/section-vii/#vii-2-8-3-sr2) and [§1985:VII.2.8.4 GR2](../../../../standard/1985/section-vii/#vii-2-8-4-gr2). The phrase draws a warning
+([COBOL1778](../../../../reference/diagnostics/cobol1778/)) and the file keeps the method it has without the clause.
+
+**D-REVERSED-LINE-DELIMITED-85**: OPEN INPUT REVERSED of a LINE-SEQUENTIAL file is accepted, and the REVERSED phrase is
+ignored, as [§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10) allows for a medium it does
+not apply to: the READ statements return the records in the order written.
+
+**DOC-A.1-149**: for an external file connector, two entries that write the clause agree only when they write the same
+phrase. An entry with no clause agrees with any entry. Entries in one compilation group that disagree are refused
+([COBOL6847](../../../../reference/diagnostics/cobol6847/)).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -92,8 +113,54 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The file holds variable length records between 1 and 20 characters, delimited as lines of text. The delimiter does not
+appear in the record area or the record size ([§1985:VII.2.8.4 GR1](../../../../standard/1985/section-vii/#vii-2-8-4-gr1)): each READ sets TEXT-LEN, the item the RECORD
+clause's DEPENDING ON phrase names, to the length that was written
+([§1985:VII.3.8.4 GR11](../../../../standard/1985/section-vii/#vii-3-8-4-gr11)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RDDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT TEXT-FILE ASSIGN TO "RDDEMO"
+               RECORD DELIMITER IS LINE-SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  TEXT-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+               DEPENDING ON TEXT-LEN.
+       01  TEXT-REC        PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  TEXT-LEN        PIC 99.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT TEXT-FILE.
+           MOVE "AB" TO TEXT-REC.
+           MOVE 2 TO TEXT-LEN.
+           WRITE TEXT-REC.
+           MOVE "CDEFG" TO TEXT-REC.
+           MOVE 5 TO TEXT-LEN.
+           WRITE TEXT-REC.
+           CLOSE TEXT-FILE.
+           OPEN INPUT TEXT-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ TEXT-FILE
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END
+                       DISPLAY TEXT-LEN " " TEXT-REC (1:TEXT-LEN)
+               END-READ
+           END-PERFORM.
+           CLOSE TEXT-FILE.
+           STOP RUN.
+```
+
+```text
+02 AB
+05 CDEFG
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

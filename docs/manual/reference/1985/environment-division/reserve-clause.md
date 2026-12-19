@@ -11,38 +11,36 @@ Defined in Sequential I-O module ([§1985:VII.2.9](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RESERVE clause tells the system how many input-output areas (buffers) to allocate for a file. More areas can let
+the system read ahead or write behind while the program works on a record. The clause never changes what the program
+reads or writes, only how the transfer is buffered.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-14). The whole clause is boxed in the printed standard (shown between double
+bars): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). The relative and indexed file
+control entries use the same clause ([§1985:VIII.2.3.4 GR5](../../../../standard/1985/section-viii/#viii-2-3-4-gr5),
+[§1985:IX.2.3.4 GR6](../../../../standard/1985/section-ix/#ix-2-3-4-gr6)).
 
 <pre style="line-height:1">
-╔                    ┌ AREA  ┐ ╗
-║<u>RESERVE</u> integer-1   │       │ ║
-╚                    └ AREAS ┘ ╝
+╔                   ┌ AREA  ┐ ╗
+║ <u>RESERVE</u> integer-1 │       │ ║
+╚                   └ AREAS ┘ ╝
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VII.2.9.2](../../../../standard/1985/section-vii/#vii-2-9-2)). AREA and AREAS are optional words with the same meaning.
 
-**General format**
+With the clause, the number of input-output areas allocated for the file is integer-1. Without it, the implementor
+decides the number ([§1985:VII.2.9.3 GR1](../../../../standard/1985/section-vii/#vii-2-9-3-gr1)).
 
-- `1985-FMT-VII.2.9.2` [§1985:VII.2.9.2](../../../../standard/1985/section-vii/#vii-2-9-2): the general format (see Syntax)
-
-**General rules**
-
-- `1985-GR-VII.2.9.3-1` [§1985:VII.2.9.3 GR1](../../../../standard/1985/section-vii/#vii-2-9-3-gr1): The RESERVE clause allows the user to specify the number of input-output areas allocated. If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of integer-1. If the RESERVE clause is not specified, the number of input-output areas allocated is specified by the implementor.
+For an external file connector, every file control entry in the run unit for that connector must give the same
+integer-1 ([§1985:VII.2.3.4 GR1](../../../../standard/1985/section-vii/#vii-2-3-4-gr1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -54,7 +52,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+**DOC-A.1-164**: one input-output area is a buffer of 4,096 bytes. Without the clause, a file connector has one area.
+With the clause it has exactly integer-1 areas, for every organization: a sequential file's buffer is integer-1 times
+4,096 bytes, allocated by the OPEN, and a relative or indexed file reserves integer-1 pages of its store's page cache.
+An OPEN that cannot obtain the memory ends with I-O status 30. Integer-1 may be at most 524,287; a larger value is
+refused when the program is compiled. A program cannot observe the number of areas.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -67,8 +69,46 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The file reserves two input-output areas. The clause changes only the buffering ([§1985:VII.2.9.3 GR1](../../../../standard/1985/section-vii/#vii-2-9-3-gr1)), so the
+records read back as written.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RSVDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "RSVDEMO"
+               RESERVE 2 AREAS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-REC         PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT LOG-FILE.
+           MOVE "ONE" TO LOG-REC.
+           WRITE LOG-REC.
+           MOVE "TWO" TO LOG-REC.
+           WRITE LOG-REC.
+           CLOSE LOG-FILE.
+           OPEN INPUT LOG-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ LOG-FILE
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY LOG-REC
+               END-READ
+           END-PERFORM.
+           CLOSE LOG-FILE.
+           STOP RUN.
+```
+
+```text
+ONE
+TWO
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
