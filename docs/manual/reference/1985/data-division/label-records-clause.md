@@ -84,7 +84,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-The labels are the implementor's ([§1985:VII.3.6.3 GR2](../../../../standard/1985/section-vii/#vii-3-6-3-gr2)) and WiseOwl COBOL writes none, so the file holds just the
+The labels are the implementor's ([§1985:VII.3.6.3 GR2](../../../../standard/1985/section-vii/#vii-3-6-3-gr2)) and WiseOwl COBOL writes none, so the file holds only the
 program's record. The compiler warns that the clause is obsolete (COBOL0903) and compiles the program.
 
 ```cobol edition=85 format=fixed

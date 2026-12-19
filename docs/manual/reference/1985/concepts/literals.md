@@ -1,6 +1,6 @@
 ---
 title: "Literals"
-description: "Literals in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "A literal is a value written directly in the program text, such as 100, -0.5 or \"TOTAL\"."
 sidebar:
   order: 13
 ---

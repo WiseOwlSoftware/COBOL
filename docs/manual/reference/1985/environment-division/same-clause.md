@@ -1,6 +1,6 @@
 ---
 title: "SAME clause"
-description: "The SAME clause specifies the memory area which is to be shared by different files."
+description: "The SAME clause of the I-O-CONTROL paragraph lets several files share storage."
 sidebar:
   order: 18
 ---

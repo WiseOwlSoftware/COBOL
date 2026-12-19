@@ -1,6 +1,6 @@
 ---
 title: "Level-number"
-description: "The level-number indicates the position of a data item within the hierarchical structure of a logical record."
+description: "The level-number is the first element of every data description entry."
 sidebar:
   order: 21
 ---

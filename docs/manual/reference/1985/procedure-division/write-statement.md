@@ -1,6 +1,6 @@
 ---
 title: "WRITE statement"
-description: "The WRITE statement releases a logical record for an output file."
+description: "The WRITE statement adds a record to a file."
 sidebar:
   order: 52
 ---
@@ -278,9 +278,12 @@ ZERO stands for the value zero that [§1985:VII.4.7.3 SR5](../../../../standard/
 **D-PRINT-CLOSE-ENDS-THE-LINE**: when a record sequential print file is closed after a WRITE with the AFTER ADVANCING
 phrase, the CLOSE ends the line that WRITE left open. A file opened EXTEND afterward starts on a new line.
 
-**NOT-EOP-FOOTING-1985**: a WRITE that carries only the NOT END-OF-PAGE phrase and prints into the footing area meets
-the end-of-page condition, so it does not transfer to imperative-statement-2 ([§1985:VII.4.7.4 GR9](../../../../standard/1985/section-vii/#vii-4-7-4-gr9)); the condition
-is a state of the page, whichever phrase the WRITE carries.
+**NOT-EOP-FOOTING-1985**: this departs from the words of [§1985:VII.4.7.4 GR18](../../../../standard/1985/section-vii/#vii-4-7-4-gr18), which define the end-of-page
+condition for "a given WRITE statement with the END-OF-PAGE phrase". Read literally, a WRITE that carries only the NOT
+END-OF-PAGE phrase never meets the condition in the footing area, and so transfers to imperative-statement-2 there
+([§1985:VII.4.7.4 GR9](../../../../standard/1985/section-vii/#vii-4-7-4-gr9)). WiseOwl COBOL treats the condition as a state of the page that the LINAGE clause defines
+([§1985:VII.3.7.4 GR1](../../../../standard/1985/section-vii/#vii-3-7-4-gr1)), whichever phrase the WRITE carries: such a WRITE that prints into the footing area does not
+transfer, the same as on a page overflow.
 
 **D-MEDIUM-85**: every file is on a non-reel/unit medium, so the reel swap of [§1985:VII.4.7.4 GR15](../../../../standard/1985/section-vii/#vii-4-7-4-gr15) never happens;
 that rule is documented as not supported.

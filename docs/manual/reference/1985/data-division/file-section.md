@@ -1,6 +1,6 @@
 ---
 title: "FILE SECTION"
-description: "FILE SECTION in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The File Section is the part of the Data Division that describes the files a program uses."
 sidebar:
   order: 16
 ---
@@ -12,8 +12,8 @@ Defined in Sequential I-O module ([§1985:VII.3.1](../../../../standard/1985/sec
 
 <!-- hand:purpose -->
 The File Section is the part of the Data Division that describes the files a program uses. Each file gets a file
-description entry (FD) or, for a sort or merge file, a sort-merge file description entry (SD), and each entry is
-followed by the record descriptions of its records. The record descriptions name the record area through which the
+description entry (FD) or, for a sort or merge file, a sort-merge file description entry (SD), and each entry
+other than a report file's is followed by the record descriptions of its records. The record descriptions name the record area through which the
 program sends records to the file and receives them from it.
 
 The general format of the File Section is a sequence of such entries:
@@ -57,7 +57,8 @@ storage are the business of the SORT and MERGE statements ([§1985:XI.3.1.1 p1](
 
 **Record descriptions**
 
-Each entry is followed by one or more record description entries, written immediately after it. The initial value of
+Each entry is followed by one or more record description entries, written immediately after it (a report file's entry
+has none: no record description entry may follow it, [§1985:XIII.3.2.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr4)). The initial value of
 a data item in the File Section is undefined ([§1985:VII.3.1.3 p1](../../../../standard/1985/section-vii/#vii-3-1-3)): a program gives a record area its content by
 moving data into it or by reading a record.
 <!-- /hand:rules -->

@@ -1,6 +1,6 @@
 ---
 title: "IF statement"
-description: "The IF statement causes a condition (see page VI-54, Conditional Expressions) to be evaluated."
+description: "The IF statement causes a condition to be evaluated."
 sidebar:
   order: 24
 ---
@@ -52,7 +52,8 @@ with END-IF must not use NEXT SENTENCE in either branch
 
 **Where an IF statement ends.** The scope of an IF statement ends at the first of these: an END-IF at the same level of
 nesting, a separator period, or, when the IF is nested, an ELSE that belongs to an IF at a higher level of nesting
-([§1985:VI.6.16.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr1)). The last of these is high level.
+([§1985:VI.6.16.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr1)). The last of these is high level. It is a case of the general rule that the next phrase
+of a containing statement ends any unterminated statement it contains ([§1985:IV.6.4.3 p3](../../../../standard/1985/section-iv/#iv-6-4-3)).
 
 **How control moves.** When the IF statement executes
 ([§1985:VI.6.16.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-16-4-gr2)):

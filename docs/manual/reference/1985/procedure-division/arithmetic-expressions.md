@@ -1,6 +1,6 @@
 ---
 title: "Arithmetic expressions"
-description: "Arithmetic expressions in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "An arithmetic expression combines numeric operands with the arithmetic operators to compute a value."
 sidebar:
   order: 5
 ---
@@ -37,6 +37,10 @@ This entry has no general format of its own.
 
 Any arithmetic expression may be preceded by a unary operator. Every identifier and literal in an expression must be a
 numeric elementary item or a numeric literal on which arithmetic can be done ([§1985:VI.6.2.1 p2](../../../../standard/1985/section-vi-6/#vi-6-2-1-p2)).
+
+A [function-identifier](../../concepts/function-identifier/) that references an integer or numeric function is an operand
+of an arithmetic expression too, and may be used nowhere else ([§1985:IV.4.3.8.3.3 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr4)). The
+[intrinsic function concepts](../../intrinsic-functions/intrinsic-function-concepts/) page describes the types of function.
 
 **The operators.** There are five binary operators and two unary operators. Each is written with a space before it
 and a space after it ([§1985:VI.6.2.2 p1](../../../../standard/1985/section-vi-6/#vi-6-2-2-p1)).
@@ -106,9 +110,9 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- hand:specifics -->
 Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
 
-- **D-85-OPERATOR-SPACING**: a left parenthesis may stand in for the space before a unary operator, so `(- M)` and
-  `(-M)` are both accepted. Everywhere else an operator needs a space on each side, so `-(M)` is refused at
-  `--std 85`.
+- **D-85-OPERATOR-SPACING**: a left parenthesis may stand in for the space before a unary operator, so `(- M)` is
+  accepted. The space after the operator is still required, so `(-M)` is refused at `--std 85`
+  ([COBOL2993](../../../../reference/diagnostics/cobol2993/)). Everywhere else an operator needs a space on each side, so `-(M)` is refused too.
 - **DOC-A.1-70**: when a size error condition exists and the statement has no ON SIZE ERROR phrase, the standard leaves
   the receiver undefined. WiseOwl COBOL continues with the next statement and stores the low-order digits of the
   result, aligned on the receiver's decimal point.

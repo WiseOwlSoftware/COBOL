@@ -1,6 +1,6 @@
 ---
 title: "Figurative constants"
-description: "Figurative constants in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "A figurative constant is a reserved word that stands for a constant value the compiler generates: ZERO, SPACE, HIGH-VALUE, LOW-VALUE, QUOTE, a symbolic-character, or ALL followed by a literal."
 sidebar:
   order: 2
 ---

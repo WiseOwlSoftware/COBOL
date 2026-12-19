@@ -10,6 +10,6 @@ COPY, REPLACE and the USE statements.
 
 - [COPY statement](copy-statement/): The COPY statement incorporates text into a COBOL source program.
 - [REPLACE statement](replace-statement/): The REPLACE statement is used to replace source program text.
-- [USE BEFORE REPORTING statement](use-before-reporting-statement/): Within the Inter-Program Communication module, the USE BEFORE REPORTING statement determines whether the associated declarative procedures are invoked during the execution of any program contained wit
+- [USE BEFORE REPORTING statement](use-before-reporting-statement/): The USE BEFORE REPORTING statement begins a declarative section whose procedures the RWCS runs just before it produces a named report group.
 - [USE FOR DEBUGGING statement](use-for-debugging-statement/): The USE FOR DEBUGGING statement identifies the user items that are to be monitored by the associated debugging section.
-- [USE statement](use-statement/): The USE statement specifies procedures for input-output error handling that are in addition to the standard procedures provided by the input-output control system.
+- [USE statement](use-statement/): The USE statement names the conditions under which a declarative procedure runs.

@@ -1,6 +1,6 @@
 ---
 title: "ENABLE statement"
-description: "The ENABLE statement notifies the message control system (MCS) to allow data transfer between specified output queues and destinations for output or between specified sources and input queues for inpu"
+description: "The ENABLE statement notifies the message control system (MCS) to allow data transfer between specified output queues and destinations for output or between specified sources and input queues for input or between the program and one specified source or destination for input-output."
 sidebar:
   order: 17
 ---

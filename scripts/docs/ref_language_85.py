@@ -369,22 +369,83 @@ def assign(claims: dict[tuple[int, str], str], token: int, locator: str) -> str 
     return None
 
 
-def _description(page: Page, root: Path) -> str:
-    if page.kind == "register":
-        return f"The {page.title} special register of COBOL-85: what it holds and the rules that name it."
-    if page.kind == "element" and page.sources:
-        src = page.sources[0]
+#: A cross-reference the standard puts in its prose: `(see page IV-17, ...)`, `(See page XIII-66, The GENERATE Statement.)`.
+_SEE_PAGE = re.compile(r"\s*\((?:see|See) page [^()]*\)")
+#: A link written `[text](target)` in a hand region; a parenthesized citation link, `([§1985:VI.6.19.4 GR3](...))`.
+_MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_CITED = re.compile(r"\s*\((?:\[§[^\]]*\]\([^)]*\)(?:,\s*)?)+[^()]*\)")
+#: The end of a sentence: a period, then white space and a capital, a parenthesis or a quotation mark.
+_SENTENCE_END = re.compile(r"(?<=[A-Za-z0-9)\"'])\.(?=\s+[A-Z(\"']|\s*$)")
+
+
+def first_sentence(text: str) -> str:
+    """The first whole sentence of `text`, its period kept; '' when `text` holds no complete sentence. A sentence is
+    never cut in the middle: a description that stopped short would say less than its words promise."""
+    m = _SENTENCE_END.search(text)
+    return text[:m.end()].strip() if m else ""
+
+
+def _function_text(lines: list[str], start: int, end: int) -> str:
+    """The prose of a Function or Description clause: its paragraphs without headings, without the errata notes the
+    transcription quotes in blockquotes (`> ⚠ CORRECTED ...`), without markup and without the standard's `(see page
+    ...)` cross-references."""
+    body = [l.strip() for l in lines[start + 1:end] if l.strip() and not l.lstrip().startswith(("#", ">"))]
+    text = re.sub(r"\s+", " ", _MARKUP.sub("", " ".join(body))).strip()
+    return re.sub(r"\s+", " ", _SEE_PAGE.sub("", text)).strip()
+
+
+def _names_element(sentence: str, title: str) -> bool:
+    """Whether `sentence` names the element `title` (its first word, a plural or -ing form allowed): a sentence that
+    does not ("Ideally, all program segments ..." of the SEGMENT-LIMIT clause) is not the element's purpose."""
+    stem = re.sub(r"(?:ing|s)$", "", title.split()[0].lower())
+    return stem in sentence.lower()
+
+
+def _spec_purpose(page: Page, root: Path) -> str:
+    """The first sentence of the standard's Function (or Description) clause for the element, when it is one sentence
+    that describes the whole element: the same in every module that describes it (the file description entry's
+    Sequential I-O sentence names "a sequential file", the Inter-Program Communication module's speaks of that module
+    alone), not a numbered list, and naming the element. '' otherwise."""
+    sentences: list[str] = []
+    for src in page.sources:
         lines = citation.regions(src.token, root)[0]
         for loc, (title, s, e) in _regions(src.token, root).items():
             if loc.startswith(src.locator + ".") and loc.count(".") == src.locator.count(".") + 1 \
                     and clean(title).lower() in ("function", "description"):
-                text = " ".join(l.strip() for l in lines[s + 1:e] if l.strip() and not l.startswith("#"))
-                text = re.sub(r"\s+", " ", _MARKUP.sub("", text)).strip()
-                m = re.search(r"(?<=\.)\s", text)
-                first = text[:m.start()] if m else text
-                if first:
-                    return first[:200]
-    return f"{page.title} in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+                sentences.append(first_sentence(_function_text(lines, s, e)))
+    if not sentences or len(set(sentences)) != 1:
+        return ""
+    first = sentences[0]
+    if not first or re.match(r"\(\d+\)", first) or not _names_element(first, page.title):
+        return ""
+    return first
+
+
+def _hand_purpose(page: Page, root: Path) -> str:
+    """The first sentence of the page's hand-written Purpose, as plain text (links reduced to their words, citations,
+    code marks and emphasis dropped); '' when the page or its Purpose is not yet written."""
+    path = root / page.path
+    if not path.is_file():
+        return ""
+    text = ref_pages.hand_text(path.read_text(encoding="utf-8"), "purpose")
+    text = " ".join(l.strip() for l in text.splitlines() if l.strip() and "TODO(writer)" not in l
+                    and not l.lstrip().startswith(("<", "*This section")))
+    text = _MD_LINK.sub(r"\1", _CITED.sub("", text)).replace("`", "").replace("**", "")
+    return first_sentence(re.sub(r"\s+", " ", text).strip())
+
+
+def _description(page: Page, root: Path) -> str:
+    """The page's one-sentence description (its frontmatter and its group index line): the standard's own statement of
+    the element's function when that statement describes the whole element (`_spec_purpose`), else the first sentence
+    of the writer's Purpose, else a fixed sentence naming the page."""
+    if page.kind == "register":
+        return f"The {page.title} special register of COBOL-85: what it holds and the rules that name it."
+    if page.kind == "element":
+        found = _spec_purpose(page, root)
+        if found:
+            return found
+    return _hand_purpose(page, root) or (f"{page.title} in ANSI X3.23-1985: the rules, what WiseOwl COBOL does, and how "
+                                         "the later editions change them.")
 
 
 # ── the data the generated sections read ─────────────────────────────────────────────────────────────────────────────
@@ -811,7 +872,38 @@ def self_test() -> list[str]:
     arm("a header's continued rules list is read",
         suite_header_rules("      *>--- conformance-case\n      *> rules: [1985-GR-VI.6.19.4-3,\n      *>     1985-SR-VI.6.19.3-1]\n      *>---\n"),
         ["1985-GR-VI.6.19.4-3", "1985-SR-VI.6.19.3-1"])
+    # the description: each arm a defect the first version of _description had
+    arm("a sentence ends at its period, never mid-word",
+        first_sentence("The USE BEFORE REPORTING statement runs a procedure contained within a section. More."),
+        "The USE BEFORE REPORTING statement runs a procedure contained within a section.")
+    arm("a sentence may end after a capitalized word", first_sentence("A connective such as OF. A program writes it."),
+        "A connective such as OF.")
+    arm("an abbreviation does not end a sentence", first_sentence("Values, e.g., zeros. Next."), "Values, e.g., zeros.")
+    arm("text with no whole sentence has none", first_sentence("The paragraph provides a means for specifying the"), "")
+    arm("an errata blockquote is not the function",
+        _function_text(["#### 1 Function", "", "> ⚠ **CORRECTED — see the Errata (C201).** The standard prints x.", "",
+                        "A function-identifier references a function."], 0, 5),
+        "A function-identifier references a function.")
+    arm("a see-page cross-reference is dropped",
+        _function_text(["#### 1 Function", "The IF statement causes a condition (see page VI-54, Conditional Expressions) "
+                        "to be evaluated."], 0, 2), "The IF statement causes a condition to be evaluated.")
+    arm("a sentence that does not name its element is no purpose",
+        _names_element("Ideally, all program segments should be permanent.", "SEGMENT-LIMIT clause"), False)
+    arm("a plural names its -ing element", _names_element("Subscripts are used when ...", "Subscripting"), True)
     m = model()
+    descriptions = {k: p.description for k, p in m.pages.items()}
+    arm("no description is an errata note", [k for k, d in descriptions.items() if d.startswith((">", "&gt;"))], [])
+    arm("no description is cut short", [k for k, d in descriptions.items() if not d.endswith(".")], [])
+    arm("no description keeps a see-page reference", [k for k, d in descriptions.items() if "see page" in d.lower()], [])
+    arm("a description of several modules is not one module's",
+        [k for k in ("data-division/file-description-entry", "environment-division/file-control-entry")
+         if "a sequential file" in descriptions.get(k, "")], [])
+    arm("a description is not the Inter-Program Communication module's alone",
+        [k for k, d in descriptions.items() if d.startswith("Within the Inter-Program Communication module")], [])
+    arm("SEGMENT-LIMIT's description is its purpose",
+        descriptions.get("environment-division/segment-limit-clause", "").startswith("The SEGMENT-LIMIT clause"), True)
+    arm("a written page has no boilerplate description",
+        [k for k, d in descriptions.items() if "in ANSI X3.23-1985:" in d and (REPO / m.pages[k].path).is_file()], [])
     arm("every catalog rule has exactly one page", sum(len(p.rules) for p in m.pages.values()), len(m.catalog))
     arm("OPEN is one page across its modules", len([p for p in m.pages.values() if p.title == "OPEN statement"]), 1)
     opened = m.pages.get("procedure-division/open-statement")

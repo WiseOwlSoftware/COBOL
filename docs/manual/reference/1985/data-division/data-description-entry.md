@@ -1,6 +1,6 @@
 ---
 title: "Data description entry"
-description: "A data description entry specifies the characteristics of a particular item of data."
+description: "A data description entry describes one data item: its level in a record, its name, and the clauses that give its size, form, position and initial value."
 sidebar:
   order: 9
 ---

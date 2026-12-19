@@ -1,6 +1,6 @@
 ---
 title: "Environment Division structure"
-description: "Environment Division structure in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The Environment Division describes the parts of a program that depend on the computer: the computer that compiles it, the computer that runs it, the names the program gives to implementor features, and the files the program uses."
 sidebar:
   order: 3
 ---

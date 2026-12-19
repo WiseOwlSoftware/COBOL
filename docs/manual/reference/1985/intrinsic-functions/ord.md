@@ -49,9 +49,10 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The native collating sequence is the implementor's. In WiseOwl COBOL a character's ordinal position in the native
-collating sequence is its character code plus one: without a PROGRAM COLLATING SEQUENCE clause, FUNCTION ORD ("A")
-returns 66 and FUNCTION ORD (" ") returns 33.
+The native collating sequence is the implementor's, and it belongs to the one object computer WiseOwl COBOL has (entry
+**DOC-A.1-126**). In it a character's ordinal position is its character code plus one: without a PROGRAM COLLATING
+SEQUENCE clause, FUNCTION ORD ("A") returns 66 and FUNCTION ORD (" ") returns 33. Entry **DOC-A.1-183** gives the
+ordinal numbering of the alphabets a code-name names.
 <!-- /hand:specifics -->
 
 ## Editions

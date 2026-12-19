@@ -189,7 +189,8 @@ reference's tests. Suppose the library holds a text named CUSTREC:
 ```
 
 The program copies it twice. The first COPY statement copies it unchanged ([§1985:XII.2.4 GR3](../../../../standard/1985/section-xii/#xii-2-4-gr3)). The second replaces
-the word CUSTOMER-RECORD by SUPPLIER-RECORD and the text word `9(6)` by `9(8)`, so the program has a second record,
+the word CUSTOMER-RECORD by SUPPLIER-RECORD and the four text words `9 ( 6 )` by `9 ( 8 )`, since a parenthesis is
+always a text word of its own ([§1985:III.2 GRL4.1](../../../../standard/1985/section-iii/#iii-2-grl4-1)), so the program has a second record,
 SUPPLIER-RECORD, with an eight-digit number. CUSTOMER-NAME and CUSTOMER-NUMBER are not changed, because matching
 compares whole text words ([§1985:XII.2.4 GR5](../../../../standard/1985/section-xii/#xii-2-4-gr5)).
 

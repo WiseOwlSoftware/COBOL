@@ -33,9 +33,12 @@ clause and the INITIATE statement, and the list after this section links each of
 - **Who may use it.** In the Report Section it may appear only in a SOURCE clause; in the Procedure Division it may
   appear wherever an integer data item may ([§1985:XIII.3.5.5 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr2)), and Procedure Division
   statements may change it ([§1985:XIII.3.5.5 SR6](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr6)). It may not be used as a subscript in the
-  Report Section ([§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1-2-4-p1)). With more than one report, a reference is qualified by the
-  report-name ([§1985:XIII.3.5.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr3); the format is
-  [§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)).
+  Report Section ([§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1-2-4-p1)).
+- **Qualification.** With more than one report, a reference in the Procedure Division must be qualified by the
+  report-name. In the Report Section an unqualified PAGE-COUNTER is that of the report whose description holds the
+  reference, and the PAGE-COUNTER of another report must be qualified by that report's name
+  ([§1985:XIII.3.5.5 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr3); the format is [§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)). The report-name is the highest
+  qualifier PAGE-COUNTER may have ([§1985:XIII.3.5.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr3)).
 - **How it changes.** INITIATE sets it to one ([§1985:XIII.3.5.5 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr4),
   [§1985:XIII.4.4.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr1)), and each page advance adds one
   ([§1985:XIII.3.5.5 GR5](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr5)).

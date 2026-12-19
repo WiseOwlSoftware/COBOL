@@ -1,6 +1,6 @@
 ---
 title: "Explicit and implicit specifications"
-description: "Explicit and implicit specifications in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "COBOL distinguishes what a program writes from what the language supplies when the program writes nothing."
 sidebar:
   order: 7
 ---

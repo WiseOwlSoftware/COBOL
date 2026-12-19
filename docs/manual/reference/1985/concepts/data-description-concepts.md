@@ -1,6 +1,6 @@
 ---
 title: "Data description concepts"
-description: "Data description concepts in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "These are the concepts the Data Division's clauses build on: how a file's records relate to the physical medium, how level-numbers organize a record into groups and elementary items, the classes and categories of data, the standard data format in which sizes are counted, operational and editing signs, the standard alignment rules that place a value in a receiving item, and the alignment of items on natural machine boundaries."
 sidebar:
   order: 4
 ---

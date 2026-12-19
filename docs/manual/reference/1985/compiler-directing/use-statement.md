@@ -1,6 +1,6 @@
 ---
 title: "USE statement"
-description: "The USE statement specifies procedures for input-output error handling that are in addition to the standard procedures provided by the input-output control system."
+description: "The USE statement names the conditions under which a declarative procedure runs."
 sidebar:
   order: 5
 ---

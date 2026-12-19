@@ -10,11 +10,11 @@ The Environment Division: its sections, paragraphs, entries and clauses.
 
 - [ACCESS MODE clause](access-mode-clause/): The ACCESS MODE clause specifies the order in which records are to be accessed in the file.
 - [ALTERNATE RECORD KEY clause](alternate-record-key-clause/): The ALTERNATE RECORD KEY clause specifies an alternate record key access path to the records in an indexed file.
-- [Environment Division structure](environment-division-structure/): Environment Division structure in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [File control entry](file-control-entry/): The file control entry declares the relevant physical attributes of a sequential file.
+- [Environment Division structure](environment-division-structure/): The Environment Division describes the parts of a program that depend on the computer: the computer that compiles it, the computer that runs it, the names the program gives to implementor features, and the files the program uses.
+- [File control entry](file-control-entry/): A file control entry declares one file of the program: its file-name, the physical file it is assigned to, and its physical attributes (organization, access mode, keys, status item and buffering).
 - [FILE STATUS clause](file-status-clause/): The FILE STATUS clause specifies a data item which contains the status of an input-output operation.
 - [FILE-CONTROL paragraph](file-control-paragraph/): The FILE-CONTROL paragraph allows specification of file-related information.
-- [I-O-CONTROL paragraph](i-o-control-paragraph/): The I-O-CONTROL paragraph specifies the points at which rerun is to be established, the memory area which is to be shared by different files, and the location of files on a multiple file reel.
+- [I-O-CONTROL paragraph](i-o-control-paragraph/): The I-O-CONTROL paragraph of the Input-Output Section states special input-output techniques for the program's files: the points at which rerun information is recorded (the RERUN clause), the storage areas several files share (the SAME clause), and the place of each file on a reel of tape that several files share (the MULTIPLE FILE TAPE clause).
 - [MULTIPLE FILE TAPE clause](multiple-file-tape-clause/): The MULTIPLE FILE TAPE clause specifies the location of files on a multiple file reel.
 - [OBJECT-COMPUTER paragraph](object-computer-paragraph/): The OBJECT-COMPUTER paragraph provides a means of describing the computer on which the program is to be executed.
 - [ORGANIZATION IS INDEXED clause](organization-is-indexed-clause/): The ORGANIZATION IS INDEXED clause specifies the indexed organization as the logical structure of a file.
@@ -23,10 +23,10 @@ The Environment Division: its sections, paragraphs, entries and clauses.
 - [PADDING CHARACTER clause](padding-character-clause/): The PADDING CHARACTER clause specifies the character which is to be used for block padding on sequential files.
 - [RECORD DELIMITER clause](record-delimiter-clause/): The RECORD DELIMITER clause indicates the method of determining the length of a variable length record on the external medium.
 - [RECORD KEY clause](record-key-clause/): The RECORD KEY clause specifies the prime record key access path to the records in an indexed file.
-- [RERUN clause](rerun-clause/): RERUN clause in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [RERUN clause](rerun-clause/): The RERUN clause of the I-O-CONTROL paragraph names the points at which the program records rerun information, so that an interrupted run could be restarted from the last such point instead of from the beginning.
 - [RESERVE clause](reserve-clause/): The RESERVE clause allows the user to specify the number of input-output areas allocated.
-- [SAME clause](same-clause/): The SAME clause specifies the memory area which is to be shared by different files.
-- [SEGMENT-LIMIT clause](segment-limit-clause/): Ideally, all program segments having segment-numbers ranging from 0 through 49 should be specified as permanent segments.
+- [SAME clause](same-clause/): The SAME clause of the I-O-CONTROL paragraph lets several files share storage.
+- [SEGMENT-LIMIT clause](segment-limit-clause/): The SEGMENT-LIMIT clause of the OBJECT-COMPUTER paragraph lowers the number of permanent segments of a segmented program.
 - [SOURCE-COMPUTER paragraph](source-computer-paragraph/): The SOURCE-COMPUTER paragraph provides a means of describing the computer upon which the program is to be compiled.
-- [SPECIAL-NAMES paragraph](special-names-paragraph/): The SPECIAL-NAMES paragraph provides a means for specifying the currency sign; choosing the decimal point; specifying symbolic-characters; relating implementor-names to user-specified mnemonic-names;
+- [SPECIAL-NAMES paragraph](special-names-paragraph/): The SPECIAL-NAMES paragraph provides a means for specifying the currency sign; choosing the decimal point; specifying symbolic-characters; relating implementor-names to user-specified mnemonic-names; relating alphabet-names to character sets or collating sequences; and relating class-names to sets of characters.
 - [WITH DEBUGGING MODE clause](with-debugging-mode-clause/): The WITH DEBUGGING MODE clause indicates that all debugging sections are to be compiled.

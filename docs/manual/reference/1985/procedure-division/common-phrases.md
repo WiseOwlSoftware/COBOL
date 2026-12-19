@@ -1,6 +1,6 @@
 ---
 title: "Common phrases and rules for statements"
-description: "Common phrases and rules for statements in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "Several statements share the same phrases and the same rules."
 sidebar:
   order: 9
 ---

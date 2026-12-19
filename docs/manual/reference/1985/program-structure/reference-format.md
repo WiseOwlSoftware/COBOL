@@ -1,6 +1,6 @@
 ---
 title: "Reference format"
-description: "Reference format in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The reference format is the layout of a COBOL-85 source line: which character positions hold the sequence number, the indicator, area A and area B, and what each kind of line means."
 sidebar:
   order: 4
 ---

@@ -12,51 +12,51 @@ The Procedure Division: expressions, common phrases and every statement.
 - [ACCEPT statement](accept-statement/): The ACCEPT statement causes low volume data to be made available to the specified data item.
 - [ADD statement](add-statement/): The ADD statement causes two or more numeric operands to be summed and the result to be stored.
 - [ALTER statement](alter-statement/): The ALTER statement modifies a predetermined sequence of operations.
-- [Arithmetic expressions](arithmetic-expressions/): Arithmetic expressions in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [Arithmetic expressions](arithmetic-expressions/): An arithmetic expression combines numeric operands with the arithmetic operators to compute a value.
 - [CALL statement](call-statement/): The CALL statement causes control to be transferred from one object program to another, within the run unit.
 - [CANCEL statement](cancel-statement/): The CANCEL statement ensures that the next time the referenced program is called it will be in its initial state.
-- [CLOSE statement](close-statement/): The CLOSE statement terminates the processing of reels/units and files with optional rewind and/or lock or removal where applicable.
-- [Common phrases and rules for statements](common-phrases/): Common phrases and rules for statements in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [CLOSE statement](close-statement/): The CLOSE statement ends the processing of a file.
+- [Common phrases and rules for statements](common-phrases/): Several statements share the same phrases and the same rules.
 - [COMPUTE statement](compute-statement/): The COMPUTE statement assigns to one or more data items the value of an arithmetic expression.
-- [Conditional expressions](conditional-expressions/): Conditional expressions in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [Conditional expressions](conditional-expressions/): A conditional expression is a test with a truth value, true or false.
 - [CONTINUE statement](continue-statement/): The CONTINUE statement is a no operation statement.
 - [DELETE statement](delete-statement/): The DELETE statement logically removes a record from a mass storage file.
-- [DISABLE statement](disable-statement/): The DISABLE statement notifies the message control system (MCS) to inhibit data transfer between specified output queues and destinations for output or between specified sources and input queues for i
+- [DISABLE statement](disable-statement/): The DISABLE statement notifies the message control system (MCS) to inhibit data transfer between specified output queues and destinations for output or between specified sources and input queues for input or between the program and one specified source or destination for input-output.
 - [DISPLAY statement](display-statement/): The DISPLAY statement causes low volume data to be transferred to an appropriate hardware device.
 - [DIVIDE statement](divide-statement/): The DIVIDE statement divides one numeric data item into others and sets the values of data items equal to the quotient and remainder.
-- [ENABLE statement](enable-statement/): The ENABLE statement notifies the message control system (MCS) to allow data transfer between specified output queues and destinations for output or between specified sources and input queues for inpu
+- [ENABLE statement](enable-statement/): The ENABLE statement notifies the message control system (MCS) to allow data transfer between specified output queues and destinations for output or between specified sources and input queues for input or between the program and one specified source or destination for input-output.
 - [ENTER statement](enter-statement/): The ENTER statement provides a means of allowing the use of more than one language in the same program.
 - [EVALUATE statement](evaluate-statement/): The EVALUATE statement describes a multi-branch, multi-join structure.
 - [EXIT PROGRAM statement](exit-program-statement/): The EXIT PROGRAM statement marks the logical end of a called program.
 - [EXIT statement](exit-statement/): The EXIT statement provides a common end point for a series of procedures.
 - [GENERATE statement](generate-statement/): The GENERATE statement directs the report writer control system to produce a report in accordance with the report description specified in the Report Section of the Data Division.
 - [GO TO statement](go-to-statement/): The GO TO statement causes control to be transferred from one part of the Procedure Division to another.
-- [IF statement](if-statement/): The IF statement causes a condition (see page VI-54, Conditional Expressions) to be evaluated.
+- [IF statement](if-statement/): The IF statement causes a condition to be evaluated.
 - [INITIALIZE statement](initialize-statement/): The INITIALIZE statement provides the ability to set selected types of data fields to predetermined values, e.g., numeric data to zeros or alphanumeric data to spaces.
 - [INITIATE statement](initiate-statement/): The INITIATE statement causes the report writer control system to begin the processing of a report.
 - [INSPECT statement](inspect-statement/): The INSPECT statement provides the ability to tally or replace occurrences of single characters or groups of characters in a data item.
-- [MERGE statement](merge-statement/): The MERGE statement combines two or more identically sequenced files on a set of specified keys, and during the process makes records available, in merged order, to an output procedure or to an output
+- [MERGE statement](merge-statement/): The MERGE statement combines two or more identically sequenced files on a set of specified keys, and during the process makes records available, in merged order, to an output procedure or to an output file.
 - [MOVE statement](move-statement/): The MOVE statement transfers data, in accordance with the rules of editing, to one or more data areas.
 - [MULTIPLY statement](multiply-statement/): The MULTIPLY statement causes numeric data items to be multiplied and sets the values of data items equal to the results.
-- [OPEN statement](open-statement/): The OPEN statement initiates the processing of files.
+- [OPEN statement](open-statement/): The OPEN statement starts the processing of a file.
 - [PERFORM statement](perform-statement/): The PERFORM statement is used to transfer control explicitly to one or more procedures and to return control implicitly whenever execution of the specified procedure is complete.
-- [PROCEDURE DIVISION header](procedure-division-header/): PROCEDURE DIVISION header in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [PROCEDURE DIVISION header](procedure-division-header/): The Procedure Division header begins the Procedure Division.
 - [PURGE statement](purge-statement/): The PURGE statement eliminates from the message control system (MCS) a partial message which has been released by one or more SEND statements.
-- [READ statement](read-statement/): The READ statement makes available the next logical record from a file.
+- [READ statement](read-statement/): The READ statement makes a record of a file available to the program.
 - [RECEIVE statement](receive-statement/): The RECEIVE statement makes available a message or a message segment and information about that data.
 - [RELEASE statement](release-statement/): The RELEASE statement transfers records to the initial phase of a sort operation.
 - [RETURN statement](return-statement/): The RETURN statement obtains either sorted records from the final phase of a sort operation or merged records during a merge operation.
 - [REWRITE statement](rewrite-statement/): The REWRITE statement logically replaces a record existing in a mass storage file.
 - [SEARCH statement](search-statement/): The SEARCH statement is used to search a table for a table element that satisfies the specified condition and to adjust the value of the associated index to indicate that table element.
 - [SEND statement](send-statement/): The SEND statement causes a message, a message segment, or a portion of a message or segment to be released to one or more output queues maintained by the message control system (MCS).
-- [SET statement](set-statement/): (1) The SET statement establishes reference points for table handling operations by setting indices associated with table elements.
-- [SORT statement](sort-statement/): The SORT statement creates a sort file by executing an input procedure or by transferring records from another file, sorts the records in the sort file on a set of specified keys; and, in the final ph
-- [START statement](start-statement/): The START statement provides a basis for logical positioning within a relative file, for subsequent sequential retrieval of records.
-- [Statements and sentences](statements-and-sentences/): Statements and sentences in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [SET statement](set-statement/): The SET statement has three jobs.
+- [SORT statement](sort-statement/): The SORT statement creates a sort file by executing an input procedure or by transferring records from another file, sorts the records in the sort file on a set of specified keys; and, in the final phase of the sort operation, makes available each record from the sort file, in sorted order, to an output procedure or to an output file.
+- [START statement](start-statement/): The START statement positions a relative or an indexed file for the sequential READ statements that follow.
+- [Statements and sentences](statements-and-sentences/): This entry describes how the Procedure Division is built: procedures made of sections and paragraphs, paragraphs made of sentences, and sentences made of statements.
 - [STOP statement](stop-statement/): The STOP statement causes a permanent or temporary suspension of the execution of the run unit.
 - [STRING statement](string-statement/): The STRING statement provides juxtaposition of the partial or complete contents of one or more data items into a single data item.
 - [SUBTRACT statement](subtract-statement/): The SUBTRACT statement is used to subtract one, or the sum of two or more, numeric data items from one or more items, and set the values of one or more items equal to the results.
 - [SUPPRESS statement](suppress-statement/): The SUPPRESS statement causes the report writer control system to inhibit the presentation of a report group.
 - [TERMINATE statement](terminate-statement/): The TERMINATE statement causes the report writer control system to complete the processing of the specified reports.
 - [UNSTRING statement](unstring-statement/): The UNSTRING statement causes contiguous data in a sending field to be separated and placed into multiple receiving fields.
-- [WRITE statement](write-statement/): The WRITE statement releases a logical record for an output file.
+- [WRITE statement](write-statement/): The WRITE statement adds a record to a file.

@@ -173,7 +173,8 @@ Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides 
 - **Resources checked** (DOC-A.1-14): when the program is found, the one resource checked is the stack the activation
   needs. A CALL that cannot get it is unsuccessful.
 - **An unsuccessful CALL with no ON OVERFLOW or ON EXCEPTION phrase** (DOC-A.1-16): at `--std 85` the run unit ends
-  abnormally and the message names the condition (EC-PROGRAM-NOT-FOUND for a program that is not found). Write
+  abnormally, and the message names the program and the reason. For a program that is not found it reads
+  `abnormal run-unit termination: CALL 'NOSUCH': program not found in the run unit`, followed by the rule it cites. Write
   ON EXCEPTION or ON OVERFLOW when a program may be missing.
 <!-- /hand:specifics -->
 

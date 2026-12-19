@@ -12,8 +12,8 @@ Defined in Intrinsic Function module ([§1989:A.2.38](../../../../standard/1985/
 
 <!-- hand:purpose -->
 The REVERSE function returns its argument with the order of its characters reversed. It is an alphanumeric function,
-so a program can use it wherever an identifier of category alphanumeric may be referenced, other than as a receiving
-operand. Use it to process a value from its right end, for example to find the last nonspace character of a field by
+so a program can use it wherever an identifier is permitted, other than as a receiving operand or where the rules need
+characteristics its value does not have ([§1985:IV.4.3.8.3.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3)). Use it to process a value from its right end, for example to find the last nonspace character of a field by
 looking for the first nonspace character of its reverse.
 <!-- /hand:purpose -->
 

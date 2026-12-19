@@ -1,6 +1,6 @@
 ---
 title: "Nonnumeric literals"
-description: "Nonnumeric literals in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "A nonnumeric literal is a string of characters enclosed in quotation marks, such as \"END OF REPORT\"."
 sidebar:
   order: 15
 ---
