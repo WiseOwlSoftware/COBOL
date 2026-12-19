@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.38.2-1, 2002-SR-13.16.38.2-5, 2002-SR-13.16.38.2-12, 2002-SR-13.16.38.2-13, 2002-SR-13.16.38.2-14, 2002-SR-13.16.38.2-15]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2002-pic-cd-p-scaling-legal-forms: its entries
       *> and statements, its record in WORKING-STORAGE in place of a

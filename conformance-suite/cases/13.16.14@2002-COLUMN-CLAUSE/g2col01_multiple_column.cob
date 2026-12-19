@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.14.3-12]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.14.3 GR12 - "A multiple COLUMN clause is functionally
       *> equivalent to a COLUMN clause with a single operand, together with

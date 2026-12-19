@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.33.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2rw03_from_sender_validity: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected CLASS", "cause": "wiseowl-expectation-defect"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected CLASS", "cause": "non-portable-test"}

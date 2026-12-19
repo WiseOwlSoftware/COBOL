@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-13.1.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.1.1 - the data division general format: FILE,
       *> WORKING-STORAGE, LOCAL-STORAGE, LINKAGE, COMMUNICATION, REPORT

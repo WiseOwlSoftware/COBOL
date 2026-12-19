@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.42.2-1, 2002-SR-13.16.42.2-2, 2002-SR-13.16.42.2-5, 2002-SR-13.16.42.2-6, 2002-SR-13.16.42.2-7, 2002-SR-13.16.42.2-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2-redefines-cd-entry-rules: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

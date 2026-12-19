@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.38.4-2, GR-14.9.39.4-2, GR-14.9.39.4-4, DOC-A.1-128]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB459 - the 2002 leg of SET ... UP BY past the table: in 2002 the SET amount guard is
       *> the subscript check, not the index range.

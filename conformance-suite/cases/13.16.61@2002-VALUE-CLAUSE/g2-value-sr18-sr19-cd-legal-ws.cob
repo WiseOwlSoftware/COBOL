@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.61.2-18, 2002-SR-13.16.61.2-19]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2-value-sr18-sr19-cd-legal: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

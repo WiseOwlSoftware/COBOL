@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.25.4-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> TURN inside a statement, in an ADD whose own ON SIZE ERROR
       *> phrase is specified. §2002:7.2.19.3 GR4: "If specified within

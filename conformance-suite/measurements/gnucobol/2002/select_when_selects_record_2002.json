@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FORMAT, expecting EXTERNAL or GLOBAL", "cause": "wiseowl-expectation-defect"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FORMAT, expecting EXTERNAL or GLOBAL", "cause": "non-portable-test"}

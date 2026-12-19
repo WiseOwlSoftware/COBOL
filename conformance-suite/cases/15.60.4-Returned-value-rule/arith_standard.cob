@@ -3,7 +3,6 @@
 *> rules: [RV-15.60.4-1, GR-8.8.1.2-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ARITHMETIC IS STANDARD (§2002:8.8.1.3): every operation is evaluated in a standard intermediate data
       *> item, a decimal floating-point temporary "with a precision of 32 decimal digits" whose magnitude lies

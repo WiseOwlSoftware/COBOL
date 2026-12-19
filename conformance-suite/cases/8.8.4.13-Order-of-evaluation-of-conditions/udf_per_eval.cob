@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.13-1, GR-8.8.4.13-2, GR-14.9.13.4-4, GR-14.9.13.4-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> §2002:8.4.2.2.3 GR1 - "A function-identifier references a temporary data item whose value is
       *> determined when the function is referenced at runtime": two references in one statement are two

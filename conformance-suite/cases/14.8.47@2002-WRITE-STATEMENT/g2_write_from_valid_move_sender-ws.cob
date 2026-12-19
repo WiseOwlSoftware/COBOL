@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.47.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2_write_from_valid_move_sender: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

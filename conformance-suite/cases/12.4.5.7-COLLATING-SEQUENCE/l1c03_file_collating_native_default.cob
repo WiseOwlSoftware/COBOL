@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.7.4 GR4 - with no alphabet-name-1 in the file
       *> control entry, alphanumeric keys collate in the NATIVE sequence
