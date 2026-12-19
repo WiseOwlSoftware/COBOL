@@ -1144,7 +1144,9 @@ kb/Work PB5256), its change records do not yet.
   Report Writer and Intrinsic Function has two levels (§1985:I.1.2; Amendment 1 adds the third one-level module), and the
   standard boxes every specification unique to level 2. A row's `box` is `none`, `part` or `whole` (the prose box is the
   transcription's one markup, `rule_catalog_1985.BOX_SPAN`; a general format's is FIGURE-STYLE.md rule 9's double line),
-  and its `level` is 2 only when the whole rule is boxed in a two-level module. A `part` row is a level-1 rule with a
+  and its `level` is 2 only when the whole rule is boxed in a two-level module. A numbered rule's text and a unit's
+  printed lines are read by the one `box_of`: whole when no printed word stands outside a box span (a table's bars and
+  separator row, an HTML tag and punctuation are none), so a paragraph boxing one phrase is `part`. A `part` row is a level-1 rule with a
   level-2 span, verified at both levels. A box in a one-level module is a finding. The high subset (§1985:I.1.5.1) is
   every row of the required modules at its module's highest level.
 - **The amendment.** The amended 1985 is a different language level for edition gating, so a row carries its `document`
