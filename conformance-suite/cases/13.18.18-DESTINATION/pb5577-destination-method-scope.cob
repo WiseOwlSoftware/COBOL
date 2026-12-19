@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.18.3-1, GR-13.18.18.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A DESTINATION clause's identifier-1 is a reference its entry's
       *> source element makes (kb/Work PB5577 review R1-1). In a method's

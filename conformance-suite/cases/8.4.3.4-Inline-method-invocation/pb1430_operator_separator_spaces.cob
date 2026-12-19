@@ -3,7 +3,6 @@
 *> rules: [FMT-8.4.3.4.2, 2002-FMT-8.4.2.4.1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1430 - the conforming side of two rules this compiler
       *> now enforces, so the enforcement can never reject legal source:

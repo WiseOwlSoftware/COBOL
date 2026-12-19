@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.2.11.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from pb5606-address-of-section-list: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

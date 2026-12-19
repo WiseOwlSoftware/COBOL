@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.23.4-8]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:11.7/§2023:14.9.23 — INVOKE … USING … RETURNING: an OO instance method that takes a parameter,
       *> mutates per-instance OBJECT data, and returns a value. Two independent objects prove per-instance state:

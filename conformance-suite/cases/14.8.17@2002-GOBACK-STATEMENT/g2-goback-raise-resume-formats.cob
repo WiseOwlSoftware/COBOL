@@ -4,7 +4,6 @@
       *>    2002-FMT-14.8.31.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.17.1 GOBACK [RAISING {EXCEPTION exception-name-1 |
       *>   identifier-1 | LAST EXCEPTION}] (rendered p.476: GOBACK,

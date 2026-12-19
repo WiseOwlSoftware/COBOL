@@ -3,7 +3,6 @@
 *> rules: [GR-14.8.2.3.3-L2.2, SR-14.9.25.3-5]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3755 - a figurative constant BY CONTENT takes 14.8.2.3.3 rule 2 d)'s MOVE, the WHOLE 14.9.25.3
       *> question, so it is under the edition rows the written MOVE is under. HIGH-VALUE, LOW-VALUE and a non-digit

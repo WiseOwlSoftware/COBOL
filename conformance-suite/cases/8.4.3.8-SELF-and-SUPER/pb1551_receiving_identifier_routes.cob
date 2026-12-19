@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.8.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1551 - every receiving position parses the identifier
       *> formats that are never a receiving operand (SELF, SUPER, NULL, an

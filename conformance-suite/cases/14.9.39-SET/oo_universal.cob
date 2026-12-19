@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.39.4-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOUV3.

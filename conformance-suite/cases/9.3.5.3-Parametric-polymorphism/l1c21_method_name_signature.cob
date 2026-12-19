@@ -3,7 +3,6 @@
       *> rules: [GR-9.3.5.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.3.5.3 GR1 — the method NAME is part of the signature
       *> "The method resolution signature consists of: 1) The method

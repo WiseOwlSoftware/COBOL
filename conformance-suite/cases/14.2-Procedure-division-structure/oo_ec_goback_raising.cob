@@ -4,7 +4,6 @@
 *>    GR-14.9.18.4-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOEC2.

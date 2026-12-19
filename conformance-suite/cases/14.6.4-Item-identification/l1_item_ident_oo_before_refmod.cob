@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.4-3, GR-14.6.4-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.6.4 3) 5) — inline method invocation and object property evaluation precede reference modification (7)
       *> RULE (§2023:14.6.4, cite.py OK 3) and 5)): "The item identification

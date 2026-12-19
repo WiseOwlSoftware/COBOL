@@ -3,7 +3,6 @@
 *> rules: [SR-13.5.3-1, 2002-SR-13.4.2-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1308, decision R62 - what a method DOES have, now that its WORKING-STORAGE is illegal at every edition.
       *> ISO §2023:13.5.3 SR1: the working-storage section "may be specified only in a factory definition or an instance

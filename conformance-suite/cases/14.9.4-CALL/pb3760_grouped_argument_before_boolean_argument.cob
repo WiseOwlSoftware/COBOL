@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9, GR-14.9.23.4-4, GR-14.9.23.4-6]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3760 review R1-1. A parenthesized argument is an arithmetic expression whatever a LATER argument holds:
 *>   cite.py --check 14.9.4.4 "An argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather than an arithmetic or boolean expression"

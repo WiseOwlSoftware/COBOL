@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.23.4-6, SR-14.9.23.3-14, FMT-14.9.23.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB5465 (re-verdicted: not a defect) - an INVOKE BY phrase governs
       *>   the ONE argument it is written on; it is NOT transitive across

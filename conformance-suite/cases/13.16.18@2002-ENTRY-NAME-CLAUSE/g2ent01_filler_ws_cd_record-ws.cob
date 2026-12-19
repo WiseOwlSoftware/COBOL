@@ -4,7 +4,6 @@
       *>    2002-GR-13.16.18.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2ent01_filler_ws_cd_record: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

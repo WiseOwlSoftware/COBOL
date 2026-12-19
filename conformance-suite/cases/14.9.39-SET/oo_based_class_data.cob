@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.39.3-18, 2002-SR-14.8.35.2-18]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB956 -- BASED data and ADDRESS OF targets in every data division a class definition has.
       *> ISO 13.16.3 SR16: the BASED clause "may be specified only in data description entries in the linkage

@@ -4,7 +4,6 @@
       *>    GR-9.3.8.2.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.3.8.2.3 GR7 over its two other askers — an OVERRIDE
       *>   (§2023:11.7.3 SR9) and a FACTORY IMPLEMENTS (§2023:11.4.3 SR2) — with

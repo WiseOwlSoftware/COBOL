@@ -3,7 +3,6 @@
       *> rules: [SR-11.7.3-3, SR-11.7.3-9, SR-11.8.3-2, SR-8.4.3.9.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6235, PB6236, PB6237 - the control of the refusals
       *> that follow from the parameterized definition's rules (11.7.3

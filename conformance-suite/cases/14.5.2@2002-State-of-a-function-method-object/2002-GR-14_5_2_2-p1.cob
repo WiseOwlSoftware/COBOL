@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.5.2.2-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.2.2 p1 (State of a function, method, object, or
       *> program). An output test: the program must translate and run at

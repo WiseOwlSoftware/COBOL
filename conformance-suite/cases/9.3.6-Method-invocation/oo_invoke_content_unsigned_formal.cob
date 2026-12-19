@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.6-L2.3, GR-14.8.2.3.3-L2.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.8.2.3.3 rule 2a: "If the formal parameter is numeric, the conformance rules are the same as
       *> for a COMPUTE statement with the argument as the sending operand and the corresponding formal

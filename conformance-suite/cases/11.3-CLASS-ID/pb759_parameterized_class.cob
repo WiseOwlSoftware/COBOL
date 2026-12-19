@@ -7,7 +7,6 @@
 *>    2002-GR-12.2.7.3-3, 2002-GR-12.2.7.3-4, 2002-GR-12.2.7.3-5, 2002-GR-12.2.7.3-8]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB759 -- PARAMETERIZED classes and interfaces, and their EXPANSION.  ISO 11.3.2 and 11.6.2
       *> print `[ USING { parameter-name-1 } ... ]` on the CLASS-ID and INTERFACE-ID paragraphs, and 12.3.8.2

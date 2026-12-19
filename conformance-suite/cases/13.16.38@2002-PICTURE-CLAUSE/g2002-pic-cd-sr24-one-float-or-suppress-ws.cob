@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.38.2-24]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2002-pic-cd-sr24-one-float-or-suppress: its
       *> entries and statements, its record in WORKING-STORAGE in place

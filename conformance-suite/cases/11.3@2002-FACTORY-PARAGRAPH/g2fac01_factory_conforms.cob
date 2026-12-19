@@ -3,7 +3,6 @@
       *> rules: [2002-SR-11.3.2-2, 2002-GR-11.3.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.3.2 SR2 - a factory that IMPLEMENTS an interface whose
       *> factory interface conforms to it (9.3.7.1.2) is accepted, and

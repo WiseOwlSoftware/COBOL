@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.4.4-1, FMT-14.9.29.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1425 (with PB1197) - an object-reference position takes every identifier format that
       *> can yield an object reference.

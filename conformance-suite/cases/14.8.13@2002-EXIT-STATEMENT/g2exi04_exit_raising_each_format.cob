@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.13.2-3, 2002-FMT-14.8.13.1, 2002-GR-14.8.13.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.3 GR3 - "If the RAISING phrase is specified, an
       *> exception condition is raised in the activating runtime element

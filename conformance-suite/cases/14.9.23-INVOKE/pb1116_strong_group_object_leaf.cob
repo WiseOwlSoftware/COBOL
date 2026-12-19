@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.23.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1116 -- a strongly-typed group whose subordinate is an
       *> object reference crosses an INVOKE. ISO 14.8.2.2: "If either the

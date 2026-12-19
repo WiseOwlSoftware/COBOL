@@ -4,7 +4,6 @@
       *>    2002-GR-14.8.28.3-3, 2002-SR-14.8.28.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.28.2 SR2 - "Identifier-1 shall be an object
       *>   reference": OA, OA2, OB are object references of classes

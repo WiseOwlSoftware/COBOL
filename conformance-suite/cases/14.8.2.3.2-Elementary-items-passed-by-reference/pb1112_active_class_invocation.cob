@@ -4,7 +4,6 @@
 *>    GR-14.8.3.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1112 -- an ACTIVE-CLASS formal parameter or returning
       *> item conforms against HOW THE METHOD IS INVOKED.

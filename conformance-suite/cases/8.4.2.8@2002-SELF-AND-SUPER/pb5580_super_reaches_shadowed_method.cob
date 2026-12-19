@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.4.2.8.3-3, 2002-GR-8.4.2.8.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5580 - a SUPER whose method a class of several
       *> superclasses shadows. Each expected line is derived from the

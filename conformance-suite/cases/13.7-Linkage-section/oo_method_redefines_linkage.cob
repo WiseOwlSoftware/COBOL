@@ -3,7 +3,6 @@
 *> rules: [GR-13.7.4-4, 2002-GR-13.6.3-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:11.7 / §2023:13.18.44 / §2023:14.2.3 GR8 — a Tier-B REDEFINES canonical (NUM 9(4), redefined by NCHARS X(4))
       *> used as a method BY REFERENCE USING formal (M2-OO-1h review A/D). Its storage IS the string backing, so

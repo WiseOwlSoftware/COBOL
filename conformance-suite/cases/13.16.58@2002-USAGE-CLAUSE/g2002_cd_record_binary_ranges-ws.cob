@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.58.3-11]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2002_cd_record_binary_ranges: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

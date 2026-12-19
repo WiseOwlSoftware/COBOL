@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.13.3-7, 2002-FMT-14.8.13.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.3 GR7 - "The execution of an EXIT METHOD statement
       *> causes the executing method to terminate, and control to return

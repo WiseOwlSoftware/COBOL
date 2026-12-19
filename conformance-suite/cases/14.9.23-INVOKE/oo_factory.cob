@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.23.3-3, 2002-SR-14.8.22.2-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOFAC1.
