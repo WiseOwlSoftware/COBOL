@@ -594,7 +594,7 @@ identifier-3's subscripts in between. WHERE the steps go is the statement's: a b
 property receiver (`ProcedureBindState.ClaimInterleavedReceiver`), the wrap gives it a `ReceiverBracket` (the OPEN steps: the
 identification and the GET; the CLOSE steps: the SET) under a `BoundReceiverBrackets` node, and `ReceiverBracketEmitter` places
 it at one of two timings. IDENTIFIED AS IT IS STORED (`Receive` opens the bracket just before the receiver's store and closes
-it just after): the arithmetic statements (§2023:14.7.7 GR4b, through `ArithmeticEmitter.GuardedStore`, skipping the SET for a
+it just after): the arithmetic statements (§2023:14.7.7 GR4b, through `SizeErrorScope.GuardedStore`, skipping the SET for a
 receiver whose store raised a size error), every MOVE built by `MoveBinder.BindMoveOf` — the written MOVE and the implicit
 moves of READ / RETURN … INTO, ACCEPT FROM, UNSTRING INTO / DELIMITER IN and INITIALIZE (§2023:14.9.25.4 GR1) — SET Format 1
 (§2023:14.9.39.4 GR2), a PERFORM VARYING induction variable at each setting and augmenting store (§2023:14.9.28.4 GR12; the UNTIL

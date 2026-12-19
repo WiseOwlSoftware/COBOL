@@ -587,6 +587,57 @@ def case_29_a_unit_never_maps_to_a_row_no_unit_can_observe_and_the_audit_refuses
            any("is unobservable by any unit" in q for q in T.site_problems(catalog, "A", site)))
 
 
+#: OBIC1A's shape: the test's name moved to PARAGRAPH-NAME, its feature to FEATURE-TESTED, its result handed to the
+#: printing subprogram OBIC3A
+_CALLER = ('DATA DIVISION.', 'WORKING-STORAGE SECTION.', '01 PRINT-LINE-VALUES.', '02 PASS-OR-FAIL PICTURE X(5).',
+           '02 FEATURE-TESTED PICTURE X(20).', '02 PARAGRAPH-NAME PICTURE X(12).', 'PROCEDURE DIVISION.', 'CALL-FAIL.',
+           'MOVE "CALL-MAIN-IC" TO PARAGRAPH-NAME.', 'MOVE "CONTROL RETURNED" TO FEATURE-TESTED.',
+           'MOVE "FAIL " TO PASS-OR-FAIL.', 'CALL "PRINTER" USING PRINT-LINE-VALUES.')
+#: OBIC3A's shape: the name a caller moved, received in the LINKAGE SECTION and printed through PAR-NAME
+_PRINTER = ('DATA DIVISION.', 'WORKING-STORAGE SECTION.', '01 TEST-RESULTS.', '02 PAR-NAME PIC X(19).',
+            'LINKAGE SECTION.', '01 PRINT-LINE-VALUES.', '02 PASS-OR-FAIL PICTURE X(5).', '02 PARAGRAPH-NAME PICTURE X(12).',
+            'PROCEDURE DIVISION USING PRINT-LINE-VALUES.', 'PROCESS-LINE.', 'IF PASS-OR-FAIL EQUAL TO "PASS " PERFORM PASS',
+            'ELSE PERFORM FAIL.', 'MOVE PARAGRAPH-NAME TO PAR-NAME.', 'PERFORM PRINT-DETAIL.')
+#: NC110M's shape: no data division; each test a paragraph whose DISPLAY prints its feature in the report's FEATURE column
+_DISPLAYED = ('PROCEDURE DIVISION.', 'HEADER-PRINT.', 'DISPLAY " FEATURE     RESULTS AND".', 'GO-TEST.',
+              'DISPLAY " GO TO       THIS TEST PASSES UNLESS FAIL APPEARS BELOW.".', 'GO TO PERFORM-TEST.', 'GO-FAIL.',
+              'DISPLAY "             FAIL".', 'PERFORM-TEST.', 'DISPLAY " PERFORM     THIS TEST FAILS UNLESS PASS".',
+              'PERFORM PASS.', 'ENDER-PRINT.', 'STOP RUN.', 'PASS.', 'DISPLAY "             PASS".')
+
+
+def case_30_each_test_name_convention_of_the_corpus_is_enumerated(expect):
+    caller = _parse(_program(*_CALLER))
+    expect.equal("a literal moved to PARAGRAPH-NAME is a unit, its feature the one moved to FEATURE-TESTED",
+                 caller.units, {"CALL-MAIN-IC": ([9], "CONTROL RETURNED", None)})
+    expect("a program that hands a FAIL literal to a printing program reports a result", caller.reports)
+    printer = _parse(_program(*_PRINTER))
+    expect.equal("a PAR-NAME move from a LINKAGE SECTION item relays the caller's unit: no unit, no unenumerated site",
+                 (printer.units, printer.unenumerated, printer.relayed), ({}, [], [(13, "MOVE PARAGRAPH-NAME TO PAR-NAME")]))
+    table = _parse(_program('DATA DIVISION.', 'WORKING-STORAGE SECTION.', '01 PARAGRAPH-NAME.', '02 PARAGRAPH-NAME-11 PIC X.',
+                            'PROCEDURE DIVISION.', 'MOVE "X" TO PARAGRAPH-NAME-11.', 'MOVE PARAGRAPH-NAME TO PAR-NAME.',
+                            'PERFORM PASS.'))
+    expect.equal("NC210A's shape: a longer word is another item, and a move from a working-storage name is unenumerated",
+                 (table.units, table.unenumerated, table.relayed), ({}, [(7, "MOVE PARAGRAPH-NAME TO PAR-NAME")], []))
+    shown = _parse(_program(*_DISPLAYED))
+    expect.equal("a program declaring no test-name field names each test by its -TEST paragraph, the feature its report shows",
+                 shown.units, {"GO-TEST": ([4], "GO TO", None), "PERFORM-TEST": ([9], "PERFORM", None)})
+    boilerplate = _parse(_program('DATA DIVISION.', 'PROCEDURE DIVISION.', 'CALL-TEST-1.', 'DISPLAY "X".',
+                                  'PASS. MOVE "PASS " TO P-OR-F.'))
+    expect.equal("the PASS paragraph's own move reports no test, so a called program's -TEST paragraphs are no units",
+                 (boilerplate.reports, boilerplate.units), (False, {}))
+
+
+def case_31_the_audit_refuses_a_program_that_reports_a_result_and_names_no_test_it_reads(expect):
+    programs = {"A": _program(*_CALLER), "PRINTER": _program(*_PRINTER), "N": _program(*_DISPLAYED)}
+    catalog, directory = _world(programs)
+    expect.equal("every convention read: no problem", T.audit(catalog, programs, directory), [])
+    unknown = {"U": _program('DATA DIVISION.', 'WORKING-STORAGE SECTION.', '01 TEST-NAME PIC X(12).', 'PROCEDURE DIVISION.',
+                             'MOVE "U-TEST-1" TO TEST-NAME.', 'PERFORM PASS.')}
+    catalog, directory = _world(unknown)
+    expect.equal("a test named through a field the enumeration does not know is refused", T.audit(catalog, unknown, directory),
+                 ["U: reports a test's result but names no test the enumeration reads (a test-name field it does not know)"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

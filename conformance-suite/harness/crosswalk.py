@@ -7,8 +7,9 @@ section 6.3, kb/Work PB6049).
                                                               # every adjudicated entry kept verbatim
     python conformance-suite/harness/crosswalk.py --check     # the audit: every file agrees with its program and the catalog
 
-THE UNIT is NIST's own test (section 6.3): one paragraph-name test (a distinct `MOVE "<name>" TO PAR-NAME` literal of a
-program, blanks trimmed) and one expected flag (a `Message expected for above statement:` comment) of the flagging
+THE UNIT is NIST's own test (section 6.3): one paragraph-name test (a distinct literal the program moves to its test-name
+field, `PAR-NAME` or OBIC1A's and OBIC2A's `PARAGRAPH-NAME`, blanks trimmed; in NC110M, which declares no such field, a
+`<name>-TEST` paragraph) and one expected flag (a `Message expected for above statement:` comment) of the flagging
 programs. A paragraph move the tool cannot read as a literal (a table-driven name) is listed `unenumerated` and owed,
 never dropped; an adjudicated site (`basis: "adjudicated: <reason>"`, and the `rows` its table-driven units carry) is a unit of
 those rows, kept verbatim by `--build` and refused by `--check` when its line, text or reason no longer holds. The 17 FIPS programs (the ones whose flags expect NON-CONFORMING STANDARD, decision 11) hold only flags,
@@ -108,9 +109,27 @@ class CrosswalkError(Exception):
 # ── the program text ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 _SENTENCE_FLAG = re.compile(r"message expected for (?:above|following) statement:\s*(?P<kind>OBSOLETE|NON-CONFORMING)", re.I)
-_PAR_LITERAL = re.compile(r'MOVE\s+"(?P<name>[^"]+)"\s+TO\s+(?:FEATURE\s*,\s*)?PAR-NAME\b', re.I)
-_PAR_OTHER = re.compile(r"MOVE\s+(?P<src>[^\s\"]+(?:\s*\([^)]*\))?)\s+TO\s+PAR-NAME\b", re.I)
-_FEATURE = re.compile(r'MOVE\s+"(?P<text>[^"]*)"\s+TO\s+FEATURE\b', re.I)
+#: the test-name field a CCVS85 program moves each test's name to: `PAR-NAME`, or `PARAGRAPH-NAME` in OBIC1A and OBIC2A,
+#: which hand it to OBIC3A for printing (kb/Work PB7189). A whole word: `PARAGRAPH-NAME-11` (NC210A) is another item
+_NAME_FIELD = r"(?:PAR-NAME|PARAGRAPH-NAME)(?![\w-])"
+#: the feature field beside it: `FEATURE`, or `FEATURE-TESTED` in OBIC1A and OBIC2A
+_FEATURE_FIELD = r"(?:FEATURE|FEATURE-TESTED)(?![\w-])"
+_PAR_LITERAL = re.compile(rf'MOVE\s+"(?P<name>[^"]+)"\s+TO\s+(?:{_FEATURE_FIELD}\s*,\s*)?{_NAME_FIELD}', re.I)
+_PAR_OTHER = re.compile(rf"MOVE\s+(?P<src>[^\s\"]+(?:\s*\([^)]*\))?)\s+TO\s+{_NAME_FIELD}", re.I)
+_FEATURE = re.compile(rf'MOVE\s+"(?P<text>[^"]*)"\s+TO\s+{_FEATURE_FIELD}', re.I)
+#: a data description entry of a test-name field: a program declaring none names its tests by no field (NC110M)
+_NAME_FIELD_ENTRY = re.compile(rf"^\s*\d\d\s+{_NAME_FIELD}", re.I | re.M)
+#: a test's result reported: a PERFORM of CCVS's PASS or FAIL paragraph, or a PASS or FAIL literal moved to the result a
+#: called program prints (OBIC1A's `MOVE "FAIL " TO PASS-OR-FAIL`). The PASS and FAIL paragraphs' own `MOVE "PASS " TO
+#: P-OR-F`, in every CCVS program, report no test of their own
+_REPORTS = re.compile(r'PERFORM\s+(?:PASS|FAIL)(?![\w-])|MOVE\s+"(?:PASS|FAIL)\s*"\s+TO\s+(?!P-OR-F(?![\w-]))', re.I)
+#: the LINKAGE SECTION's data description entries: a test-name move from one relays the name a caller moved (OBIC3A)
+_LINKAGE = re.compile(r"\bLINKAGE\s+SECTION\s*\.(?P<entries>.*?)(?=\bPROCEDURE\s+DIVISION\b|\Z)", re.I | re.S)
+_ENTRY_NAME = re.compile(r"^\s*\d\d\s+(?P<name>[A-Z0-9][A-Z0-9-]*)", re.I | re.M)
+#: a test paragraph of a program declaring no test-name field (NC110M's GO-TEST and PERFORM-TEST), and the report line it
+#: displays: its FEATURE column (CCVS's ` FEATURE     RESULTS AND` heading, the literal's first 12 characters) is the feature
+_TEST_PARAGRAPH = re.compile(r"^(?P<name>[A-Z0-9][A-Z0-9-]*-TEST)\.[ ]*$", re.I | re.M)
+_DISPLAY_LITERAL = re.compile(r'DISPLAY\s+"(?P<text>[^"]*)"', re.I)
 _REFERENCE = re.compile(r'MOVE\s+"(?P<text>[^"]*)"\s+TO\s+ANSI-REFERENCE\b', re.I)
 #: CCVS's own reset of the name (`IF REC-CT EQUAL TO ZERO MOVE SPACE TO PAR-NAME`): no unit
 _RESETS = frozenset({"SPACE", "SPACES"})
@@ -148,6 +167,11 @@ class Program:
     flags: list[tuple[int, str, str]] = field(default_factory=list)
     #: (line, text) of a PAR-NAME move that names no literal
     unenumerated: list[tuple[int, str]] = field(default_factory=list)
+    #: (line, text) of a test-name move from a LINKAGE SECTION item: the name a caller moved, a unit of the caller
+    relayed: list[tuple[int, str]] = field(default_factory=list)
+    #: the program reports a test's result (`_REPORTS`); one that does and holds no unit, flag, site or relay names its
+    #: tests in a way the enumeration does not read (`unread_problems`)
+    reports: bool = False
     #: the units every one of whose PAR-NAME moves is a reserved number's NOT USED line (`_NOT_USED`)
     reserved: set[str] = field(default_factory=set)
 
@@ -208,6 +232,7 @@ def parse_program(name: str, text: str, corpus: frozenset[str]) -> Program:
         events += [(m.start(), kind, m) for m in pattern.finditer(body)]
     events.sort(key=lambda e: e[0])
     placeholders = {m.start("move") for m in _NOT_USED.finditer(body)}
+    linkage = {e.group("name").upper() for s in _LINKAGE.finditer(body) for e in _ENTRY_NAME.finditer(s.group("entries"))}
     written: set[str] = set()      # a unit one of whose PAR-NAME moves is not a NOT USED line
     prog = Program(name)
     feature, reference = "", None
@@ -248,8 +273,18 @@ def parse_program(name: str, text: str, corpus: frozenset[str]) -> Program:
                 awaits = {k: not v for k, v in moved.items()}
             moved = dict.fromkeys(moved, False)
         elif kind == "other" and m.group("src").upper() not in _RESETS:
-            prog.unenumerated.append((line_at(offset), re.sub(r"\s+", " ", m.group(0))))
+            site = (line_at(offset), re.sub(r"\s+", " ", m.group(0)))
+            relay = re.split(r"[\s(]", m.group("src"), maxsplit=1)[0].upper() in linkage
+            (prog.relayed if relay else prog.unenumerated).append(site)
     prog.reserved = set(prog.units) - written
+    prog.reports = bool(_REPORTS.search(body))
+    if prog.reports and not _NAME_FIELD_ENTRY.search(body):
+        # no test-name field: each test is a paragraph whose report line DISPLAYs its feature (NC110M)
+        for m in _TEST_PARAGRAPH.finditer(body):
+            shown = _DISPLAY_LITERAL.search(body, m.end())
+            following = _PARAGRAPH.search(body, m.end())
+            own = shown and (following is None or shown.start() < following.start())
+            prog.units.setdefault(m.group("name").upper(), ([line_at(m.start())], shown.group("text")[:12].strip() if own else "", None))
     statement: list[str] = []
     for ln in lines:
         if not ln.comment:
@@ -548,7 +583,12 @@ def map_flag(catalog: Catalog, line: int, kind: str, statement: str, fips: bool)
 
 
 def build_program(catalog: Catalog, name: str, text: str, corpus: frozenset[str]) -> dict[str, Any]:
-    prog = parse_program(name, text, corpus)
+    return program_entry(catalog, parse_program(name, text, corpus))
+
+
+def program_entry(catalog: Catalog, prog: Program) -> dict[str, Any]:
+    """The crosswalk file of one parsed program."""
+    name = prog.name
     fips = any(kind == "NON-CONFORMING" for _, kind, _ in prog.flags)
     out: dict[str, Any] = {"program": name, "edition": EDITION}
     units = [map_unit(catalog, n, *rest, reserved=n in prog.reserved) for n, rest in prog.units.items()]
@@ -688,9 +728,21 @@ def read_programs(directory: Path = PROGRAMS) -> dict[str, str]:
     return {p.stem: p.read_text(encoding="latin-1") for p in sorted(directory.glob("*.cob"))}
 
 
-def build_all(catalog: Catalog, programs: dict[str, str]) -> dict[str, dict[str, Any]]:
+def parse_all(programs: dict[str, str]) -> dict[str, Program]:
     corpus = frozenset(n.upper() for n in programs)
-    return {n: build_program(catalog, n, t, corpus) for n, t in programs.items()}
+    return {n: parse_program(n, t, corpus) for n, t in programs.items()}
+
+
+def build_all(catalog: Catalog, programs: dict[str, str]) -> dict[str, dict[str, Any]]:
+    return {n: program_entry(catalog, p) for n, p in parse_all(programs).items()}
+
+
+def unread_problems(parsed: dict[str, Program]) -> list[str]:
+    """Each program that reports a test's result but holds no unit, flag, unenumerated site or relayed name: its tests are
+    named in a way the enumeration does not read, so the NIST term would count none of them (kb/Work PB7189)."""
+    return [f"{n}: reports a test's result but names no test the enumeration reads (a test-name field it does not know)"
+            for n, p in sorted(parsed.items())
+            if p.reports and not (p.units or p.flags or p.unenumerated or p.relayed)]
 
 
 def read_file(path: Path) -> dict[str, Any] | None:
@@ -711,8 +763,9 @@ def build(catalog: Catalog, programs: dict[str, str], directory: Path) -> tuple[
 
 def audit(catalog: Catalog, programs: dict[str, str], directory: Path) -> list[str]:
     """Every problem of the files in `directory` against the programs and the catalog (empty when it is sound)."""
-    problems: list[str] = []
-    fresh = build_all(catalog, programs)
+    parsed = parse_all(programs)
+    problems: list[str] = unread_problems(parsed)
+    fresh = {n: program_entry(catalog, p) for n, p in parsed.items()}
     on_disk = {p.stem for p in directory.glob("*.json")} if directory.is_dir() else set()
     problems += [f"{n}: no crosswalk file" for n in sorted(set(programs) - on_disk)]
     problems += [f"{n}: a crosswalk file of no program" for n in sorted(on_disk - set(programs))]

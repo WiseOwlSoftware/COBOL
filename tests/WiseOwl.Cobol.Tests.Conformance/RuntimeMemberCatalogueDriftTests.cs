@@ -47,7 +47,7 @@ public sealed class RuntimeMemberCatalogueDriftTests
     {
         ArchOracle.OracleCase c = ArchOracle.Population().First(p => p.Id.StartsWith("suite/", StringComparison.Ordinal));
         var keys = new List<string>();
-        ArchOracle.AssemblySink.Value = dll => keys.AddRange(MemberReferenceCensus.KeysOf(dll));
+        ArchOracle.AssemblySink.Value = dlls => keys.AddRange(MemberReferenceCensus.KeysOf(dlls));
         try { c.Observe(); }
         finally { ArchOracle.AssemblySink.Value = null; }
         var catalogued = MemberReferenceCensus.Catalogued();
@@ -67,6 +67,27 @@ public sealed class RuntimeMemberCatalogueDriftTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <summary>A program whose REPOSITORY expands a parameterized interface (§2002:9.3.13; <c>INTERFACE I-INT EXPANDS I-GEN USING
+    /// BASE</c>) is written as two assemblies, the program's and the expansion's (DESIGN-external-repository §10.5): the census reads
+    /// both, and the program's call of SHOW through the expansion's interface is a reference to the user's own code, which the
+    /// catalogue of the runtime and the base library does not hold and is not asked for.</summary>
+    [Fact]
+    public void TheCensus_ReadsAnExpansionAssemblyAndLeavesOutReferencesIntoIt()
+    {
+        ArchOracle.OracleCase c = ArchOracle.Population().Single(p => p.Id == "suite/2002/2002-GR-9_3_13-p1");
+        var told = new List<IReadOnlyList<string>>();
+        var keys = new List<string>();
+        ArchOracle.AssemblySink.Value = dlls => { told.Add([.. dlls.Select(Path.GetFileName)!]); keys.AddRange(MemberReferenceCensus.KeysOf(dlls)); };
+        try { c.Observe(); }
+        finally { ArchOracle.AssemblySink.Value = null; }
+
+        Assert.Contains(told, dlls => dlls.Contains("I-INT.dll") && dlls.Count == 2);
+        Assert.DoesNotContain(keys, k => k.Contains("[I-INT]", StringComparison.Ordinal));
+        string dir = ScratchDirectory.Create("d3census");
+        try { Assert.Equal(0, MemberReferenceCensus.Run([c], 1, MemberReferenceCensus.Catalogued(), Path.Combine(dir, "missing.tsv"), TextWriter.Null)); }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     /// <summary>The catalogue's keys and the census's agree on a member both write: a key the catalogue holds is read back from
     /// a compiled assembly's own MemberRef in the same normalized text (the generator's text and the metadata reader's are one grammar).</summary>
     [Fact]
@@ -74,7 +95,7 @@ public sealed class RuntimeMemberCatalogueDriftTests
     {
         ArchOracle.OracleCase c = ArchOracle.Population().First(p => p.Id.StartsWith("suite/", StringComparison.Ordinal));
         var keys = new List<string>();
-        ArchOracle.AssemblySink.Value = dll => keys.AddRange(MemberReferenceCensus.KeysOf(dll));
+        ArchOracle.AssemblySink.Value = dlls => keys.AddRange(MemberReferenceCensus.KeysOf(dlls));
         try { c.Observe(); }
         finally { ArchOracle.AssemblySink.Value = null; }
         var catalogued = MemberReferenceCensus.Catalogued();

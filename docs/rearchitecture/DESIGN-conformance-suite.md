@@ -1428,10 +1428,18 @@ compiled programs, each but the last ended by the end program header naming it (
 chain, ST101A.cob holding ST101A, ST102A and ST103A; a caller, IC101A.cob holding the IC102A it calls) every later program
 is also a corpus file of its own, so `crosswalk.own_program` reads a file's first program with only the later programs the
 corpus holds no file of (IC222A's IC222A-1, in 7 files), and a program one contains is part of it (IC228A's IC228A-1).
-Reading a chain file whole listed each follower's units twice and joined a name both programs use into one unit. The unit is a distinct `MOVE "<name>" TO PAR-NAME` literal of a program, blanks
-trimmed (6,679 units in 386 programs, fewer than §2's 6,929, which counted spacing variants of one name apart), and each
-expected flag of the 31 flagging programs (40 OBSOLETE, 177 NON-CONFORMING STANDARD): 6,896 units. A PAR-NAME move that
-names no literal (a table-driven name: 6 sites in DB105A, NC107A, NC210A, OBIC3A) is listed `unenumerated` and counted
+Reading a chain file whole listed each follower's units twice and joined a name both programs use into one unit. The unit is a distinct literal a program
+moves to its test-name field, blanks trimmed, and each expected flag of the 31 flagging programs (40 OBSOLETE, 177
+NON-CONFORMING STANDARD). CCVS85 names a test three ways, and the enumeration reads each (kb/Work PB7189): a move to
+`PAR-NAME` (every other program with tests); a move to `PARAGRAPH-NAME`, its feature moved to `FEATURE-TESTED` (OBIC1A and
+OBIC2A, which hand both to the printing subprogram OBIC3A, whose `MOVE PARAGRAPH-NAME TO PAR-NAME` from its LINKAGE
+SECTION relays the caller's unit and is no site); and, in a program that declares no test-name field, a paragraph named
+`<name>-TEST` whose DISPLAY shows the feature in the report's FEATURE column (NC110M, which has no data division). That is
+6,683 units in 389 programs (fewer than §2's 6,929, which counted spacing variants of one name apart) and 217 flags. The
+audit refuses a program that reports a test's result (a PERFORM of CCVS's PASS or FAIL, or a PASS or FAIL literal handed to
+a printing program) yet holds no unit, flag, site or relayed name: a fourth convention would read as zero units, met by
+nothing (`crosswalk.unread_problems`). A test-name move that
+names no literal (a table-driven name: 5 sites in DB105A, NC107A, NC210A) is listed `unenumerated` and counted
 owed until a decision gives it the rows its table-driven units carry: the site then holds `basis: "adjudicated: <reason>"` and
 `rows`, the build keeps it verbatim, the audit checks its line, text and rows, and the NIST term counts it as a unit of those rows
 (NC107A line 1808 carries §1985:VI.5.15.6 GR6, NC210A lines 664 and 726 carry §1985:VI.6.16.4 GR1 and GR3). The `ANSI-REFERENCE` in effect at a unit is the last one its program moved before the unit, read as page and section

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// phrase".
 ///
 /// <para>The "with" arm and the LEXICAL "under" arm are decided where the PERFORM binds
-/// (<c>ControlFlowBinder.CheckUntilExitPlacement</c>, asking <see cref="EnclosingContext.UnderVaryingOrTestPerform"/>).
+/// (<c>PerformBinder.CheckUntilExitPlacement</c>, asking <see cref="EnclosingContext.UnderVaryingOrTestPerform"/>).
 /// What no bind position can see is a PERFORM UNTIL EXIT written in a paragraph that a VARYING or TEST PERFORM
 /// elsewhere performs: §2023:14.9.28.4 GR1 puts that paragraph in the PERFORM's range, and whether any such PERFORM
 /// exists is known only once every procedure of the source element is bound. So the binder RECORDS here — each
