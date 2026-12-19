@@ -530,29 +530,37 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 specifierWords.Add((re, cn.GetText(), UserWordKind.ObjectClassName));
                 string? classExternalized = BindSpecifierExternalizedName(re, "CLASS", cn.GetText(), "literal-1");
                 bool classLiteralRefused = classExternalized is null;   // SR2 reported it; nothing remains to search for
+                if (classLiteralRefused) Edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.Class, cn.GetText());
                 if (re.externalizedNamePhrase() is null) classExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
                 // §2023:12.3.8.3 SR6: without EXPANDS, "there shall be information in the external repository for the class" — REPO-1
                 // at the specifier when the group defines no such class and the repository publishes none.
                 if (!classLiteralRefused && re.expandsPhrase() is null && RepositoryAnswers?.UnansweredClassSpecifier(re, cn.GetText(), classExternalized) is { } searched)
                     using (Edition.At(re))
+                    {
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY CLASS {cn.GetText()}{(classExternalized is null ? "" : $" AS \"{classExternalized}\"")} names no class: no class "
                             + $"definition of this compilation group is externalized \"{classExternalized ?? cn.GetText()}\", and no information exists for it "
                             + $"in the external repository ({searched}) — ISO §2023:12.3.8.3 SR6");
+                        Edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.Class, cn.GetText());
+                    }
             }
             else if (re.INTERFACE() is not null && re.interfaceName() is { } inm)
             {
                 specifierWords.Add((re, inm.GetText(), UserWordKind.InterfaceName));
                 string? interfaceExternalized = BindSpecifierExternalizedName(re, "INTERFACE", inm.GetText(), "literal-2");
                 bool interfaceLiteralRefused = interfaceExternalized is null;   // SR2 reported it
+                if (interfaceLiteralRefused) Edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.Interface, inm.GetText());
                 if (re.externalizedNamePhrase() is null) interfaceExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
                 // §2023:12.3.8.3 SR9: the interface twin of SR6 — REPO-1 at the specifier when nothing answers.
                 if (!interfaceLiteralRefused && re.expandsPhrase() is null && RepositoryAnswers?.UnansweredInterfaceSpecifier(re, inm.GetText(), interfaceExternalized) is { } searched)
                     using (Edition.At(re))
+                    {
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY INTERFACE {inm.GetText()}{(interfaceExternalized is null ? "" : $" AS \"{interfaceExternalized}\"")} names no interface: no "
                             + $"interface definition of this compilation group is named or externalized \"{interfaceExternalized ?? inm.GetText()}\", and no information "
                             + $"exists for it in the external repository ({searched}) — ISO §2023:12.3.8.3 SR9");
+                        Edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.Interface, inm.GetText());
+                    }
             }
             // §2023:12.3.8.2 user-defined-function-specifier `FUNCTION function-prototype-name-1 [AS literal-5]`.
             else if (re.FUNCTION() is not null && re.INTRINSIC() is null && re.functionName() is [var fn])
@@ -565,7 +573,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 else
                 {
                     Symbols.Prototypes.DeclareFunctionSpecifier(fn, specifier: null);
-                    Edition.NoteSpecifierRefusalReported(RefusedSpecifierKind.Function, fn.GetText());   // reported by BindSpecifierExternalizedName
+                    Edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.Function, fn.GetText());   // reported by BindSpecifierExternalizedName
                 }
             }
             // FUNCTION … INTRINSIC (§2023:12.3.8): `ALL` (GR14) or a LIST of intrinsic-function-names (§2023:12.3.8.2's
@@ -3699,6 +3707,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (BareValueOperandWord(op) is { } dref && dref.dataReferenceSuffix().Length == 0
             && dref.cobolWord()?.GetText() is { } word)
         {
+            // A constant entry refused where it is written declares no constant: the operand is that refusal's cascade.
+            if (Edition.NoteCauseReportedEarlier(RefusedDeclarationKind.Constant, word)) return;
             // A POSITIVE hint only: ByName carries the data items bound SO FAR, so its silence is not evidence
             // that the name is undeclared (a later sibling is not registered yet) — the verdict above never
             // depends on it (feedback_verdict_evidence_invariant).

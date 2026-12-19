@@ -1946,3 +1946,4 @@ WiseOwl.Cobol.Runtime.VarImageMode.VarImageMode(bool agree, bool byReference) ->
 static WiseOwl.Cobol.Runtime.CobolVarGroup.Join(WiseOwl.Cobol.Runtime.VarComponent[]![]! runs) -> WiseOwl.Cobol.Runtime.VarComponent[]!
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.BaseConvertDigitViolation(string! value, long fromBase) -> string?
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.ConvertHexSourceViolation(string! source) -> string?
+const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.ModelIntroducedIn = 2002 -> int

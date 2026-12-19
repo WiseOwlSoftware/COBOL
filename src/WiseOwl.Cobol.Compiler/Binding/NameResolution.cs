@@ -154,6 +154,10 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         else
         {
             int matches = counts.Reached + reportEntries;
+            // A qualifier whose SAME AS or TYPE clause was refused copied no subordinate for the reference to find: the reference
+            // is the refusal's cascade (RefusedDeclarationKind.DataComposition, kb/Work PB7362).
+            if (matches <= 1 && spelledQualifiers.Any(q => data.Edition.NoteCauseReportedEarlier(RefusedDeclarationKind.DataComposition, q)))
+                return;
             msg = matches > 1
                 ? $"'{text}' does not uniquely identify a data item — {matches} declarations of '{spelled}'"
                   + $"{ReportEntriesWording(reportEntries)} match "
