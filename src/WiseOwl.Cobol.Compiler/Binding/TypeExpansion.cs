@@ -70,10 +70,14 @@ internal sealed class TypeExpansion(DataBinder data)
 
     /// <summary>The composed subject a failed TYPE / SAME AS expansion leaves behind binds as a recovery item
     /// under the already-failed compile, so the §2023:13.16.3 SR8 PICTURE-required guard does not report the
-    /// already-reported entry a second time as a picture-less leaf.</summary>
-    private static void AbandonComposition(DataItem subject)
+    /// already-reported entry a second time as a picture-less leaf. Its name is a refused declaration
+    /// (<see cref="RefusedDeclarationKind.DataComposition"/>): it declares none of the subordinates the clause would have copied, so a
+    /// reference that qualifies one of them by it is the refusal's cascade (kb/Work PB7362). Called only after the refusal is
+    /// reported.</summary>
+    private void AbandonComposition(DataItem subject)
     {
         if (subject.Children.Count == 0) subject.Pic ??= PicInfo.Recovery();
+        if (subject.CobolName is { } name) data.Edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.DataComposition, name);
     }
 
     /// <summary>Clone the referenced TYPEDEF template into <paramref name="item"/> (ISO §2023:13.18.57.4 GR1/GR2): an
@@ -477,7 +481,8 @@ internal sealed class TypeExpansion(DataBinder data)
         expanding.Add(item);
         try
         {
-            if (!ExpandSameAsEntry(item, expanding)) AbandonComposition(item);
+            int errorsBefore = data.Edition.ErrorsRecorded;
+            if (!ExpandSameAsEntry(item, expanding) && data.Edition.ErrorsRecorded > errorsBefore) AbandonComposition(item);
         }
         finally
         {

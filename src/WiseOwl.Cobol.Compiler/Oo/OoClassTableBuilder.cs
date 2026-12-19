@@ -229,9 +229,12 @@ internal static class OoClassTableBuilder
                 }
                 // §2023:11.6.3 SR2: "Interface-name-2 shall be the name of an interface specified in the REPOSITORY
                 // paragraph of this source element" — the class-INHERITS rule's twin, same funnel.
+                // A name refused there that the group defines is inherited all the same: the refusal is reported, and the interface the
+                // programmer wrote is the recovery (ObjectClassNames.DefinedInterface).
                 if (OoNameResolution.Resolve(table.Names, edition, sources.Of(isym), inhCtx, OoNameWant.Interface,
                         $"interface '{isym.DisplayName}': INHERITS FROM", DiagnosticCatalog.InterfaceNameNotInScope.Code,
-                        "ISO §2023:11.6.3 SR2").Interface is { } b
+                        "ISO §2023:11.6.3 SR2") is var inherited
+                    && (inherited.Interface ?? (inherited.IsFormal ? null : table.Names.DefinedInterface(inh))) is { } b
                     && !isym.Inherits.Contains(b))
                     isym.Inherits.Add(b);   // an alias of a base already inherited adds nothing (one C# base)
             }
@@ -594,9 +597,13 @@ internal static class OoClassTableBuilder
                     // The site is the CLASS definition (§2023:11.8.3 SR1 says "of the containing class
                     // definition"), which is also where the OBJECT/FACTORY paragraph's own scope comes from:
                     // §2023:12.3.3 SR3 forbids a REPOSITORY inside either paragraph.
+                    // A name refused there that the group defines is implemented all the same: the refusal is reported, and the
+                    // interface the programmer wrote is the recovery (ObjectClassNames.DefinedInterface), so an object of the class is
+                    // not refused again as conforming to no such interface wherever it is used (kb/Work PB7362).
                     if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), iref,
                             OoNameWant.Interface, $"class '{sym.DisplayName}' ({where}): IMPLEMENTS",
-                            DiagnosticCatalog.InterfaceNameNotInScope.Code, citation).Interface is { } isym)
+                            DiagnosticCatalog.InterfaceNameNotInScope.Code, citation) is var implemented
+                        && (implemented.Interface ?? (implemented.IsFormal ? null : table.Names.DefinedInterface(iref.GetText()))) is { } isym)
                     {
                         // A REPEATED interface-name is legal and changes nothing: §2023:11.8.2/§2023:11.4.2
                         // print `IMPLEMENTS { interface-name-1 } …`, §2023:11.8.3/§2023:11.4.3 have exactly two syntax rules

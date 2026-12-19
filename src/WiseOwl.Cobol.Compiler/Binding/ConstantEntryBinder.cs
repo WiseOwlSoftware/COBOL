@@ -200,6 +200,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         _constantsInProgress.Add(d);
         ConstantDef? def;
         bool waits = false;
+        int errorsBefore = owner.Edition.ErrorsRecorded;
         try
         {
             def = EvaluateConstantEntry(d.Body, name, d.Level.Start, where, demanded, out waits);
@@ -214,7 +215,14 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             return;
         }
         d.State = ConstantBindState.Finished;
-        if (def is null) return;
+        if (def is null)
+        {
+            // A refused entry declares no constant a literal position can read; each such use of the name is the refusal's cascade
+            // (RefusedDeclarationKind.Constant, kb/Work PB7362).
+            if (owner.Edition.ErrorsRecorded > errorsBefore)
+                owner.Edition.NoteDeclarationRefusalReported(RefusedDeclarationKind.Constant, name);
+            return;
+        }
         d.Def = def;   // what the entry stands for, which the finished symbol table reads off the entry's symbol (SymbolTableFinish)
 
         // §2023:13.10.3 SR9: "If constant-name-1 duplicates another constant-name, the specification of

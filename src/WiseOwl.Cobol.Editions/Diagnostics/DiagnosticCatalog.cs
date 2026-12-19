@@ -283,8 +283,11 @@ public static class DiagnosticCatalog
         No1985Rule: No1985Exception);
     public static readonly DiagnosticDescriptor EcNameIntroducedLater = new(
         "COBOL0878", "ec-name-introduced-later", DiagnosticSeverity.Error,
-        "An exception-name belongs to a family introduced by a later edition than the targeted one (the "
-        + "2023-only families — VERSION_CHANGE_REFERENCE rows 40/61).", "ISO §2023:14.6.13.1",
+        "An exception-name that a later edition introduced is written at an edition that does not list it: a name the "
+        + "COBOL 2014 list adds to COBOL 2002's (EC-FUNCTION and its names, EC-BOUND-OVERFLOW, EC-DATA-OVERFLOW and others) "
+        + "at --std 2002, or a name the COBOL 2023 list adds (EC-CONTINUE, EC-EXTERNAL, EC-MCS and their names, "
+        + "EC-I-O-WARNING and others) at --std 2002 or 2014. At --std 85, where no exception-name exists, the construct "
+        + "that writes the name is refused by its own edition gate instead.", "ISO §2023:14.6.13.1",
         No1985Rule: No1985Exception);
     public static readonly DiagnosticDescriptor EcNameWiderThanStatus = new(
         "COBOL1636", "ec-name-wider-than-exception-status", DiagnosticSeverity.Warning,
@@ -2623,12 +2626,10 @@ public static class DiagnosticCatalog
         + "The national/alphanumeric class mismatch is the separate COBOL0898 check.",
         "ISO §2023:13.18.63.3 SR4 (VCR row 34)",
         Rule1985: "§1985:VI.5.15.3 SR3");
-    public static readonly DiagnosticDescriptor DebugSubFacilityStaged = new(
-        "COBOL1571", "debug-sub-facility-staged", DiagnosticSeverity.Error,
-        "The X3.23-1985 USE FOR DEBUGGING ON procedure-name / ALL PROCEDURES, data-name (incl. ALL REFERENCES OF), "
-        + "file-name and cd-name trigger legs + the DEBUG-ITEM special register are modeled at --std 85; "
-        + "an operand that no rule classifies as one of them is rejected loud rather than compiled with a missing trigger.",
-        "VCR Table 7 row 7.17 (X3.23-1985 debug module)");
+    // ⛔ COBOL1571 ("debug-sub-facility-staged") is RETIRED — NEVER REALLOCATE IT. It refused a USE FOR DEBUGGING operand that
+    //    ordinary reference resolution resolved and no arm of the resolver classified; the one source that reached it, the DEBUG-ITEM
+    //    special register, is a legal operand (DebugDeclarativeResolver.NamesDebugRegister), and an operand no arm classifies is now
+    //    the internal-error net COBOL2362 (kb/Work PB7367).
     public static readonly DiagnosticDescriptor MergeInSortMergeProc = new(
         "COBOL1572", "merge-in-sort-merge-proc", DiagnosticSeverity.Error,
         "At COBOL-2023 a MERGE statement is prohibited in the output procedure of another MERGE, or the input or "
@@ -10032,9 +10033,11 @@ public static class DiagnosticCatalog
     /// <summary>COBOL1507 — function id returning required.</summary>
     public static readonly DiagnosticDescriptor FunctionIdReturningRequired = new(
         "COBOL1507", "function-id-returning-required", DiagnosticSeverity.Error,
-        "A function definition or prototype specifies no RETURNING phrase in its procedure division header. A function "
-        + "delivers its result through the RETURNING item (§2023:14.2).",
-        "ISO §2023:14.2",
+        "A function definition or prototype specifies no RETURNING phrase in its procedure division header (§2023:14.2.2 "
+        + "SR3: \"The RETURNING phrase shall be specified in a function definition and in a function prototype definition.\"). "
+        + "A function delivers its result through the RETURNING item. The code is reported once, at the FUNCTION-ID; an "
+        + "activation of such a function reports nothing more, unless the function is not defined in the compilation group.",
+        "ISO §2023:14.2.2 SR3",
         No1985Rule: "A function definition (FUNCTION-ID) and a function prototype are not in ANSI X3.23-1985: it has no "
             + "user-defined functions, so there is no 1985 rule to cite; the facility begins in COBOL-2002 (kb/Work PB4950).");
 

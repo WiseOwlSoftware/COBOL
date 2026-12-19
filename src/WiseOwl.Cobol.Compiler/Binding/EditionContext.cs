@@ -338,26 +338,26 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         return any;
     }
 
-    /// <summary>The REPOSITORY specifiers whose refusal was reported where they are written, by kind and
-    /// folded word: the ledger <see cref="NoteCauseReportedEarlier"/> checks before it answers for a reference.</summary>
-    private readonly HashSet<(RefusedSpecifierKind Kind, string Word)> _refusedSpecifiersReported = [];
+    /// <summary>The declarations of names whose refusal was reported where they are written, by kind and folded word
+    /// (<see cref="RefusedDeclarationKind"/>): the ledger <see cref="NoteCauseReportedEarlier"/> checks before it answers for a reference.</summary>
+    private readonly HashSet<(RefusedDeclarationKind Kind, string Word)> _refusedDeclarationsReported = [];
 
-    /// <summary>Record that the REPOSITORY specifier of <paramref name="kind"/> naming <paramref name="word"/> was refused
-    /// and the refusal REPORTED (by the <see cref="Error(string, string)"/> call the caller just made, at the specifier).
-    /// Called once at the site that writes the specifier's refusal, never by a reference.</summary>
-    internal void NoteSpecifierRefusalReported(RefusedSpecifierKind kind, string word) =>
-        _refusedSpecifiersReported.Add((kind, CobolNames.Fold(word)));
+    /// <summary>Record that the declaration of <paramref name="kind"/> naming <paramref name="word"/> was refused and the refusal
+    /// REPORTED (by the <see cref="Error(string, string)"/> call the caller just made, at the declaration). Called once at the site
+    /// that writes the declaration's refusal, never by a reference.</summary>
+    internal void NoteDeclarationRefusalReported(RefusedDeclarationKind kind, string word) =>
+        _refusedDeclarationsReported.Add((kind, CobolNames.Fold(word)));
 
     /// <summary>Answer for a refusal whose ONLY cause was reported EARLIER, where the construct it depends on was written (a
-    /// reference to a REPOSITORY word whose specifier was refused): a second report here would be a
+    /// reference to a word whose declaration was refused, <see cref="RefusedDeclarationKind"/>): a second report here would be a
     /// cascade of the first, but the statement funnel still wants "this statement drew an error" before it accepts a refusal
-    /// node. Returns whether the ledger (<see cref="NoteSpecifierRefusalReported"/>) holds a reported refusal for
+    /// node. Returns whether the ledger (<see cref="NoteDeclarationRefusalReported"/>) holds a reported refusal for
     /// <paramref name="kind"/> <paramref name="word"/>; only then does it count as an error recorded, so a caller that
     /// wrongly claims "reported earlier" gets <c>false</c> and reports the refusal itself, and the backstop of
     /// <see cref="NoteRefusal"/> keeps its meaning: <see cref="ErrorsRecorded"/> is never raised without a report behind it.</summary>
-    internal bool NoteCauseReportedEarlier(RefusedSpecifierKind kind, string word)
+    internal bool NoteCauseReportedEarlier(RefusedDeclarationKind kind, string word)
     {
-        if (!_refusedSpecifiersReported.Contains((kind, CobolNames.Fold(word)))) return false;
+        if (!_refusedDeclarationsReported.Contains((kind, CobolNames.Fold(word)))) return false;
         ErrorsRecorded++;
         return true;
     }

@@ -99,7 +99,11 @@ internal sealed class RepositoryResolver(GroupRepositoryProvider group, Reposito
     public void ReportUnanswered(object specifier, bool function, string word, string externalizedName, EditionContext edition)
     {
         var family = function ? RepositoryFamily.Function : RepositoryFamily.Program;
-        if (!_reported.Add(specifier) || External.Refused(family, word, externalizedName)) return;
+        if (!_reported.Add(specifier)) return;
+        // The specifier declares no prototype a reference can resolve to, and its refusal is reported here or by the external
+        // repository's finding: each reference through the word is its cascade (RefusedDeclarationKind).
+        edition.NoteDeclarationRefusalReported(function ? RefusedDeclarationKind.Function : RefusedDeclarationKind.Program, word);
+        if (External.Refused(family, word, externalizedName)) return;
         string kind = function ? "function" : "program";
         string written = ExternalizedNames.Same(word, externalizedName) ? word : $"{word} AS \"{externalizedName}\"";
         string alternatives = function
