@@ -1,6 +1,6 @@
 ---
 title: "File control entry"
-description: "The file control entry declares the relevant physical attributes of a sequential file."
+description: "A file control entry declares one file of the program: its file-name, the physical file it is assigned to, and its physical attributes (organization, access mode, keys, status item and buffering)."
 sidebar:
   order: 4
 ---

@@ -65,7 +65,8 @@ PAGE clause in the report description ([§1985:XIII.3.20.3 SR3](../../../../stan
 report's CONTROL clause; each control may have at most one control heading and one control footing, and neither is
 required ([§1985:XIII.3.20.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr4)). A report includes at least one body group ([§1985:XIII.3.20.3 SR7](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr7)). When the Procedure
 Division has a GENERATE report-name statement for the report, the report has at most one detail group, and it
-needs none if the program has no GENERATE data-name statement for the report ([§1985:XIII.3.20.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr6)).
+needs none if the program has no GENERATE data-name statement for the report ([§1985:XIII.3.20.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr6)). WiseOwl COBOL
+refuses a GENERATE report-name statement for a report with several detail groups ([COBOL6823](../../../../reference/diagnostics/cobol6823/)).
 
 **What a footing or page group may reference.** In control footing, page heading, page footing and report footing
 groups, SOURCE clauses and the USE procedures for the group must not reference a group item that contains a control
@@ -140,7 +141,7 @@ processed ([§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xii
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
-- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, one rule neither edition words for a report of several details, and the clause-combination table
+- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **D-RW-PAGE-ADVANCE-CONTROLS** (determination): Report Writer — which control values a page group sees during a control footing's page advance ([§2023:13.18.16.4 GR4](../../../../standard/2023/clause-13-18-16/#13-18-16-4-gr4) a) from 2002; [§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13) at --std 85)
 - **DRV-1985-GR-XIII.3.14.4-2** (signed derivation): unpopulatable-antecedent
 
@@ -156,9 +157,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-At `--std 85` a GENERATE report-name statement of a report with exactly one detail group runs that detail's subtotalling
-and its USE BEFORE REPORTING procedure, and prints nothing; a report with several detail groups runs neither for any
-detail (**D-RW-85**, point (d)).
+
 <!-- /hand:specifics -->
 
 ## Editions

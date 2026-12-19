@@ -1,6 +1,6 @@
 ---
 title: "SEGMENT-LIMIT clause"
-description: "Ideally, all program segments having segment-numbers ranging from 0 through 49 should be specified as permanent segments."
+description: "The SEGMENT-LIMIT clause of the OBJECT-COMPUTER paragraph lowers the number of permanent segments of a segmented program."
 sidebar:
   order: 19
 ---

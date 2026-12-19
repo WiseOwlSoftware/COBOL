@@ -77,8 +77,10 @@ item ([§1985:XV.3.2.4 GR9](../../../../standard/1985/section-xv/#xv-3-2-4-gr9))
   WRITE or REWRITE (after its FROM move), before the transfer of a GO TO DEPENDING ON, and after each initialization,
   modification or evaluation by a PERFORM VARYING, AFTER or UNTIL phrase
   ([§1985:XV.3.2.4 GR5](../../../../standard/1985/section-xv/#xv-3-2-4-gr5));
-- for **identifier-1** without ALL REFERENCES OF: only when a statement that names it changes it, at the same times, and
-  before a WRITE or REWRITE that names it ([§1985:XV.3.2.4 GR6](../../../../standard/1985/section-xv/#xv-3-2-4-gr6));
+- for **identifier-1** without ALL REFERENCES OF: immediately before a WRITE or REWRITE that names it (after its FROM
+  move); after each initialization, modification or evaluation by a PERFORM VARYING, AFTER or UNTIL phrase that names
+  it, even an evaluation that leaves the item unchanged; and immediately after any other statement that names it and
+  changes its content ([§1985:XV.3.2.4 GR6](../../../../standard/1985/section-xv/#xv-3-2-4-gr6));
 - for **cd-name-1**: after each ENABLE, DISABLE, SEND or ACCEPT MESSAGE COUNT that references it, and after a RECEIVE
   that does not take its NO DATA branch ([§1985:XV.3.2.4 GR8](../../../../standard/1985/section-xv/#xv-3-2-4-gr8)).
 

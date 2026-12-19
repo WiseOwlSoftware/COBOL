@@ -1,6 +1,6 @@
 ---
 title: "REPORT SECTION"
-description: "REPORT SECTION in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The Report Section is the last section of the Data Division."
 sidebar:
   order: 36
 ---

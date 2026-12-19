@@ -1,6 +1,6 @@
 ---
 title: "Character set"
-description: "Character set in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The character is the smallest unit of COBOL source text."
 sidebar:
   order: 2
 ---

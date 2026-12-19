@@ -1,6 +1,6 @@
 ---
 title: "CLOSE statement"
-description: "The CLOSE statement terminates the processing of reels/units and files with optional rewind and/or lock or removal where applicable."
+description: "The CLOSE statement ends the processing of a file."
 sidebar:
   order: 8
 ---

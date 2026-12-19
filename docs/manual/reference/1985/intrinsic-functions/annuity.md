@@ -1,6 +1,6 @@
 ---
 title: "ANNUITY function"
-description: "The ANNUITY function (annuity immediate) returns a numeric value that approximates the ratio of an annuity paid at the end of each period for the number of periods specified by argument-2 to an initia"
+description: "The ANNUITY function (annuity immediate) returns a numeric value that approximates the ratio of an annuity paid at the end of each period for the number of periods specified by argument-2 to an initial investment of one."
 sidebar:
   order: 2
 ---

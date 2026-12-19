@@ -1,6 +1,6 @@
 ---
 title: "Report description entry"
-description: "Within the Inter-Program Communication module, the report description entry in the Report Section determines whether a report-name is a local name or a global name."
+description: "The report description entry (RD entry) begins the description of one report in the Report Section."
 sidebar:
   order: 33
 ---

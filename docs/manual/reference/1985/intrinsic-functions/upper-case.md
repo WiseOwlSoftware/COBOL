@@ -12,8 +12,8 @@ Defined in Intrinsic Function module ([§1989:A.2.44](../../../../standard/1985/
 
 <!-- hand:purpose -->
 The UPPER-CASE function returns its argument with each lowercase letter replaced by the corresponding uppercase letter.
-It is an alphanumeric function, so a program can use it wherever an identifier of category alphanumeric may be
-referenced, other than as a receiving operand. Use it to compare or store text without regard to case, for example to
+It is an alphanumeric function, so a program can use it wherever an identifier is permitted, other than as a
+receiving operand or where the rules need characteristics its value does not have ([§1985:IV.4.3.8.3.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3)). Use it to compare or store text without regard to case, for example to
 match a keyword a user typed in either case. The [LOWER-CASE function](../lower-case/) converts the other way.
 <!-- /hand:purpose -->
 

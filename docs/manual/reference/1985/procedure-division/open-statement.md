@@ -1,6 +1,6 @@
 ---
 title: "OPEN statement"
-description: "The OPEN statement initiates the processing of files."
+description: "The OPEN statement starts the processing of a file."
 sidebar:
   order: 31
 ---

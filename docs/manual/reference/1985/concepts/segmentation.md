@@ -1,6 +1,6 @@
 ---
 title: "Segmentation"
-description: "Segmentation in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "Segmentation lets a program tell the compiler how its Procedure Division may be overlaid in memory."
 sidebar:
   order: 19
 ---
@@ -14,8 +14,11 @@ Defined in Segmentation module ([§1985:XVI.1.3](../../../../standard/1985/secti
 Segmentation lets a program tell the compiler how its Procedure Division may be overlaid in memory. The program puts
 every procedure in a section and gives each section header a segment-number from 0 to 99. Sections numbered 0 to 49
 form the fixed portion, which behaves as if it were always in memory; sections numbered 50 to 99 are independent
-segments, which may overlay one another. The one effect a program can observe is that an independent segment starts in
-its initial state each time control enters it from another segment, so an ALTER inside it is undone.
+segments, which may overlay one another. The one effect a program can observe is that an independent segment is put back in
+its initial state, which undoes an ALTER inside it, when control falls through into it from a segment with another
+number, passes from a SORT or MERGE statement in another segment to an input or output procedure in it, or is
+transferred to it explicitly. Other implicit transfers, such as the later iterations of a PERFORM, and the
+return from an EXIT PROGRAM statement find it in its last-used state.
 
 Segmentation was written for machines with small memories. COBOL-85 makes the Segmentation module an obsolete element,
 to be deleted from the next standard ([§1985:XVI.1.1 p2](../../../../standard/1985/section-xvi/#xvi-1-1-p2)).

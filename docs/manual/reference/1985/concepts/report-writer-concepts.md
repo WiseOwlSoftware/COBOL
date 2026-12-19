@@ -1,6 +1,6 @@
 ---
 title: "Report Writer concepts"
-description: "Report Writer concepts in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The Report Writer module lets a program describe a printed report in the Data Division and produce it with a few Procedure Division statements."
 sidebar:
   order: 18
 ---

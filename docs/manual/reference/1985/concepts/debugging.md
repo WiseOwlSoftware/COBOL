@@ -1,6 +1,6 @@
 ---
 title: "Debugging"
-description: "Debugging in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "COBOL-85 gives a programmer two ways to add debugging code to a program and to switch it off without removing it."
 sidebar:
   order: 5
 ---

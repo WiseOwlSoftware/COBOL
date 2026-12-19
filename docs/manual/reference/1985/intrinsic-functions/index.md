@@ -9,12 +9,12 @@ sidebar:
 The intrinsic functions of Amendment 1 (ANSI X3.23a-1989).
 
 - [ACOS function](acos/): The ACOS function returns a numeric value in radians that approximates the arccosine of argument-1.
-- [ANNUITY function](annuity/): The ANNUITY function (annuity immediate) returns a numeric value that approximates the ratio of an annuity paid at the end of each period for the number of periods specified by argument-2 to an initia
+- [ANNUITY function](annuity/): The ANNUITY function (annuity immediate) returns a numeric value that approximates the ratio of an annuity paid at the end of each period for the number of periods specified by argument-2 to an initial investment of one.
 - [ASIN function](asin/): The ASIN function returns a numeric value in radians that approximates the arcsine of argument-1.
 - [ATAN function](atan/): The ATAN function returns a numeric value in radians that approximates the arctangent of argument-1.
 - [CHAR function](char/): The CHAR function returns a one-character alphanumeric value that is a character in the program collating sequence having the ordinal position equal to the value of argument-1.
 - [COS function](cos/): The COS function returns a numeric value that approximates the cosine of an angle or arc, expressed in radians, that is specified by argument-1.
-- [CURRENT-DATE function](current-date/): The CURRENT-DATE function returns a 21-character alphanumeric value that represents the calendar date, time of day, and local time differential factor provided by the system on which the function is e
+- [CURRENT-DATE function](current-date/): The CURRENT-DATE function returns a 21-character alphanumeric value that represents the calendar date, time of day, and local time differential factor provided by the system on which the function is evaluated.
 - [DATE-OF-INTEGER function](date-of-integer/): The DATE-OF-INTEGER function converts a date in the Gregorian calendar from integer date form to standard date form (YYYYMMDD).
 - [DAY-OF-INTEGER function](day-of-integer/): The DAY-OF-INTEGER function converts a date in the Gregorian calendar from integer date form to Julian date form (YYYYDDD).
 - [FACTORIAL function](factorial/): The FACTORIAL function returns an integer that is the factorial of argument-1.
@@ -22,7 +22,7 @@ The intrinsic functions of Amendment 1 (ANSI X3.23a-1989).
 - [INTEGER-OF-DATE function](integer-of-date/): The INTEGER-OF-DATE function converts a date in the Gregorian calendar from standard date form (YYYYMMDD) to integer date form.
 - [INTEGER-OF-DAY function](integer-of-day/): The INTEGER-OF-DAY function converts a date in the Gregorian calendar from Julian date form (YYYYDDD) to integer date form.
 - [INTEGER-PART function](integer-part/): The INTEGER-PART function returns an integer that is the integer portion of argument-1.
-- [Intrinsic function concepts](intrinsic-function-concepts/): Intrinsic function concepts in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [Intrinsic function concepts](intrinsic-function-concepts/): An intrinsic function is a value that the run time computes when a statement refers to it: the square root of a number, the length of an item, today's date, the largest element of a table.
 - [LENGTH function](length/): The LENGTH function returns an integer equal to the length of the argument in character positions.
 - [LOG function](log/): The LOG function returns a numeric value that approximates the logarithm to the base e (natural log) of argument-1.
 - [LOG10 function](log10/): The LOG10 function returns a numeric value that approximates the logarithm to the base 10 of argument-1.

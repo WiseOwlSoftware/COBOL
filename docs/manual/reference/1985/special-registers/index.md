@@ -12,4 +12,4 @@ The special registers of COBOL-85.
 - [LINAGE-COUNTER](linage-counter/): The LINAGE-COUNTER special register of COBOL-85: what it holds and the rules that name it.
 - [LINE-COUNTER](line-counter/): The LINE-COUNTER special register of COBOL-85: what it holds and the rules that name it.
 - [PAGE-COUNTER](page-counter/): The PAGE-COUNTER special register of COBOL-85: what it holds and the rules that name it.
-- [Special registers (overview)](special-registers/): Special registers (overview) in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [Special registers (overview)](special-registers/): A special register is a storage area that the compiler creates for a program, not one the program describes in its Data Division.

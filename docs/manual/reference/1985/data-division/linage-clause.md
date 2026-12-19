@@ -127,8 +127,10 @@ top margin lines are written just before the first record. A WRITE without the A
 ADVANCING 1 LINE in every state of the device, so the first such WRITE after the OPEN presents its record on line 2 of
 the page body.
 
-**NOT-EOP-FOOTING-1985.** The end-of-page condition is a state of the page: it occurs when a WRITE prints or spaces in
-the footing area, whichever of the END-OF-PAGE and NOT END-OF-PAGE phrases the WRITE carries. A WRITE with only the NOT
+**NOT-EOP-FOOTING-1985.** This departs from the words of [§1985:VII.4.7.4 GR18](../../../../standard/1985/section-vii/#vii-4-7-4-gr18), which define the end-of-page
+condition for a WRITE "with the END-OF-PAGE phrase". WiseOwl COBOL treats the condition as a state of the page: it occurs
+when a WRITE prints or spaces in the footing area, whichever of the END-OF-PAGE and NOT END-OF-PAGE phrases the WRITE
+carries. A WRITE with only the NOT
 END-OF-PAGE phrase therefore transfers to its imperative statement only when it stays out of the footing area and does
 not overflow the page.
 

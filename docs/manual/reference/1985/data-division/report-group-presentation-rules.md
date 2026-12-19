@@ -1,6 +1,6 @@
 ---
 title: "Report group presentation rules"
-description: "Report group presentation rules in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The presentation rules decide where on the page the report writer control system (RWCS) prints each report group, when a body group no longer fits and forces a page advance, and what LINE-COUNTER holds after each group."
 sidebar:
   order: 35
 ---
@@ -231,7 +231,7 @@ Table 5 gives the rules for a report footing ([§1985:XIII.3.10.10 p1](../../../
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
-- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, one rule neither edition words for a report of several details, and the clause-combination table
+- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
 - **LINE-NEXT-PAGE** (documented non-support): S — three points the LINE clause's NEXT PAGE phrase leaves open
 - **DRV-1985-GR-XIII.3.10.2-p1** (signed derivation): informative

@@ -15,6 +15,13 @@ The WITH DEBUGGING MODE clause of the SOURCE-COMPUTER paragraph switches the Deb
 clause, the program's debugging sections (declarative sections that begin with USE FOR DEBUGGING) and its debugging
 lines are compiled. Without it, both are compiled as comments, so a program can keep its debugging code in the source
 and leave it out of production runs by removing one clause.
+
+The clause is the compile time switch of the debug facility
+([§1985:XV.1.3.3 p1](../../../../standard/1985/section-xv/#xv-1-3-3)). A program compiled with it also answers to the object time switch, which turns
+the debugging sections on or off at run time without a recompilation
+([§1985:XV.1.3.4 p1](../../../../standard/1985/section-xv/#xv-1-3-4-p1)); in WiseOwl COBOL that switch is the environment variable
+`WISEOWL_COBOL_DEBUG` (**D-DEBUG-SWITCH-85**). The object time switch has no effect on a program compiled without the
+clause ([§1985:XV.1.3.4 p2](../../../../standard/1985/section-xv/#xv-1-3-4-p2)). The [debugging](../../concepts/debugging/) page describes the whole facility.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -49,6 +56,11 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-DEBUG-SWITCH-85**: the object time switch is host configuration that no COBOL statement can set. Unless a host that
+embeds the runtime sets it, the environment variable `WISEOWL_COBOL_DEBUG` sets it: `OFF` turns the debugging sections
+off, and `ON`, an empty value or no variable turns them on (case does not matter). Any other value stops the run with a
+message that names the variable.
+
 **D-DEBUG-COMMENT**: without the clause, WiseOwl COBOL removes each declarative section whose first sentence is USE FOR
 DEBUGGING before it parses the program, so the section's text need not be valid COBOL and its paragraph names declare
 nothing. A DECLARATIVES portion that holds only such sections goes with them. With the clause, a debugging section is a

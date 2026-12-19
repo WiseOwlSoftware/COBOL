@@ -1,6 +1,6 @@
 ---
 title: "WORKING-STORAGE SECTION"
-description: "WORKING-STORAGE SECTION in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The Working-Storage Section describes the data a program keeps for itself: counters, switches, work areas, tables and constants that are not part of any file."
 sidebar:
   order: 46
 ---

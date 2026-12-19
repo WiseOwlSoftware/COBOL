@@ -1,6 +1,6 @@
 ---
 title: "PROGRAM-ID paragraph"
-description: "The PROGRAM-ID paragraph specifies the name by which a program is identified."
+description: "The PROGRAM-ID paragraph names a program."
 sidebar:
   order: 3
 ---
@@ -61,8 +61,8 @@ be called from programs other than the one that contains it ([§1985:X.3.1.4 GR2
 are those the scope rules of the CALL statement allow ([§1985:II.6.4.1.2 SR3](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr3)).
 
 **INITIAL.** INITIAL makes the program initial. Each time an initial program is called, it and every program it
-contains are placed in their initial state ([§1985:X.3.1.4 GR3](../../../../standard/1985/section-x/#x-3-1-4-gr3)): its Working-Storage items take their VALUE
-clauses again, its files are not open, and its PERFORM and ALTER mechanisms are reset
+contains are placed in their initial state ([§1985:X.3.1.4 GR3](../../../../standard/1985/section-x/#x-3-1-4-gr3)): its internal Working-Storage items take their
+VALUE clauses again (an external item keeps its value), its files are not open, and its PERFORM and ALTER mechanisms are reset
 ([§1985:X.2.4.1](../../../../standard/1985/section-x/#x-2-4-1), [§1985:X.2.4.2 GR3](../../../../standard/1985/section-x/#x-2-4-2-gr3)).
 <!-- /hand:rules -->
 

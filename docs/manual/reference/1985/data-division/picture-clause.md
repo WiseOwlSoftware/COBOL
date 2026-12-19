@@ -136,8 +136,9 @@ suppression exclude each other, and zero suppression uses one replacement charac
 ([§1985:VI.5.9.6 p1](../../../../standard/1985/section-vi-5/#vi-5-9-6-p1)). The symbols `+`, `-`, `Z`, `*`, `cs` and
 `P` appear in it twice, once for use left of the decimal point and once for use right of it
 ([§1985:VI.5.9.6 p3](../../../../standard/1985/section-vi-5/#vi-5-9-6-p3)). Every character-string contains at least
-one `A`, `X`, `Z`, `9` or `*`, or at least two of `+`, `-` or the currency symbol
-([§1985:VI.5.9.6 p2](../../../../standard/1985/section-vi-5/#vi-5-9-6-p2)).
+one `A`, `X`, `Z`, `9` or `*`, or at least two occurrences of one of the symbols `+`, `-` or the currency symbol
+([§1985:VI.5.9.6 p2](../../../../standard/1985/section-vi-5/#vi-5-9-6-p2)). So `PIC ++` and `PIC $$` describe an item, and `PIC +$`, with one of each, is
+refused ([COBOL1934](../../../../reference/diagnostics/cobol1934/)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

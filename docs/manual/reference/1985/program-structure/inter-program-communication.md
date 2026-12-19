@@ -1,6 +1,6 @@
 ---
 title: "Inter-program communication"
-description: "Inter-program communication in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "Inter-program communication is how the programs of a run unit work together: how one program calls another, which programs it may call, and how programs share data and files."
 sidebar:
   order: 2
 ---

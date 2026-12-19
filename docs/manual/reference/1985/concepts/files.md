@@ -1,6 +1,6 @@
 ---
 title: "Files: organization, access and I-O status"
-description: "Files: organization, access and I-O status in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "This page describes the files of a COBOL-85 program as the input-output modules define them: the three organizations (sequential, relative and indexed), the sort and merge files, the conceptual entities the statement rules are written in terms of (the file position indicator, the current volume pointer and LINAGE-COUNTER), and the I-O status, the two-character value every input-output statement sets to say how it ended."
 sidebar:
   order: 9
 ---

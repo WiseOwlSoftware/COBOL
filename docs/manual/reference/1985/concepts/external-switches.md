@@ -1,6 +1,6 @@
 ---
 title: "External switches"
-description: "External switches in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "An external switch is an on/off setting that lives outside the program, defined and named by the implementor."
 sidebar:
   order: 8
 ---

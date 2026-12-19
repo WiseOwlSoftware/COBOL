@@ -1,6 +1,6 @@
 ---
 title: "Notation, syntax rules and general rules"
-description: "Notation, syntax rules and general rules in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The standard describes each statement, clause and entry with a general format and a set of rules."
 sidebar:
   order: 16
 ---

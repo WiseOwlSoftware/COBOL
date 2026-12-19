@@ -1,6 +1,6 @@
 ---
 title: "LINKAGE SECTION"
-description: "LINKAGE SECTION in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The Linkage Section describes data that a called program receives from the program that calls it."
 sidebar:
   order: 24
 ---
