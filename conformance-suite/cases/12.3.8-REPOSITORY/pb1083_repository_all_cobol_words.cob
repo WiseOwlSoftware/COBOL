@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.8.4-14]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        >>COBOL-WORDS UNDEFINE "SQRT"
        >>COBOL-WORDS EQUATE "PI" WITH "MYPI"

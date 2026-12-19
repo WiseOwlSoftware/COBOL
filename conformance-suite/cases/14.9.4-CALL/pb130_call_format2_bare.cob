@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-2, GR-14.9.4.4-9, GR-14.9.23.4-6, FMT-14.9.4.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB130 / PB1135 — CALL Format 2's keyword-less and BY-less argument forms, pinned from the legal
       *> side. ISO 14.9.4.2 prints BY un-underlined before VALUE (5.2.3: optional word) — `USING VALUE N`

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-15]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB86. §2023:14.9.28.2 Format 2: `PERFORM proc {identifier-1 |
       *> integer-1} TIMES`; §2023:8.4.3.2.4 GR1 makes a function-identifier an

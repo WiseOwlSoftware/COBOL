@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3227, review R1-1. ISO 8.4.6.8: "Program-prototype-names referenced within a source element shall be
       *> either the program-name of a containing program definition or a program-prototype-name declared in the

@@ -4,7 +4,6 @@
 *>    GR-14.9.22.4-17]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.22.4 GR8 NOTE 2 + Annex D.25 EXAMPLE 5 — INSPECT BACKWARD: the keyword gives the
       *> direction of the SCAN, never of the MATCHING (kb/Work PB1152).

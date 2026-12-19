@@ -4,7 +4,6 @@
 *>    DOC-A.1-112]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        >>LEAP-SECOND ON
       *> kb/Work PB65 (AR-15.79.3-4). ISO §2023:7.3.17.4 GR4: with LEAP-SECOND ON

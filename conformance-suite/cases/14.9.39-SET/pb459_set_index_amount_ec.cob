@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB459 - the CHECKING-ON twin of pb459_set_index_amount_guards: the two conditions the SET
       *> amount rules name are now RAISED and reach a USE AFTER EXCEPTION CONDITION declarative.

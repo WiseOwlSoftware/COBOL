@@ -4,7 +4,6 @@
 *>    FMT-13.18.27.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB163 - ISO 13.18.27.3 SR1b: GLOBAL may be specified on a level-1 entry in the file,
       *> working-storage, LOCAL-STORAGE, or linkage section. The registration pass scanned WS only, so a

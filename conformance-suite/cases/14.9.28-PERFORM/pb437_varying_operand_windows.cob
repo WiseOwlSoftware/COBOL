@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-12]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB437 — the §2023:14.9.28.4 GR12 evaluation WINDOW of a varying-phrase operand, proved by
       *> CARDINALITY: "Item identification for identifier-3, identifier-4, identifier-6, identifier-7,

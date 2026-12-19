@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.22.3-1, SR-14.9.22.3-2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3665 (review round 1) - THE POSITIVE CONTROL for pb3665-inspect-identifier1-* and
 *> pb3665-inspect-omitted-keyword-*. ISO 15.2 1): "Alphanumeric functions have an implicit usage display", so an

@@ -1931,7 +1931,10 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    the algebraic value for a scaled item, §1985:VI.5.9.4 GR8; a float usage has no PICTURE and stays); a name qualified by
    the groups that hold it (`NI OF G2`) is judged and routed by the entry those groups name, a reference-modified item is
    alphanumeric and stays as written (§2023:8.4.3.3.4 GR2), and a nearest container's non-numeric GLOBAL hides an outer
-   numeric one (§1985:X.1.3.8.2). Adjacent operands with no separator are proved by a second run that fills the edited
+   numeric one (§1985:X.1.3.8.2). The result of a function whose returned value is a nonnegative integer (a length, an
+   ordinal position, a date or day integer, a TEST- function's position) goes through a nine-position zero-suppression
+   item, its arguments kept as written; a value wider than nine digits changes the output, and the run then proves
+   nothing. Adjacent operands with no separator are proved by a second run that fills the edited
    field with `*` (`field_suppressed`), so each field's own digits are compared; a per-edition `.<edition>.out` is proved
    at its first edition; a test that declares stdin is run with `run_probe.py --stdin`. A test whose point is the
    item's own representation (a blank against zero, the sign position, a debug line, a float, a value read from bytes

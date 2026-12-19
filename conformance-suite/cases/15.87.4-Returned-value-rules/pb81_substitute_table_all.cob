@@ -4,7 +4,6 @@
 *>    RV-15.87.4-5, FMT-15.87.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB81 - FUNCTION SUBSTITUTE with a table(ALL) argument. ISO 15.3: "When the definition of a function
       *> permits an argument to be repeated a variable number of times, a table may be referenced by ... ALL ...

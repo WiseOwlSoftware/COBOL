@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.11, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.49.4 GR10: "If a GENERATE, INITIATE, or TERMINATE statement is executed within the range of
       *> a declarative procedure whose USE statement contains the BEFORE REPORTING phrase, the EC-FLOW-REPORT

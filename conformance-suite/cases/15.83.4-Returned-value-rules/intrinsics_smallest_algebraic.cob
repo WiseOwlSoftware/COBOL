@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.83 SMALLEST-ALGEBRAIC — the smallest positive value that may increment argument-1 (P11 Step 7
       *> golden; the function itself was already a compile-time PICTURE fold via BindAlgebraicFold). Values from

@@ -3,7 +3,6 @@
 *> rules: [AR-15.37.3-3, RV-15.37.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4507 - ISO §2023:15.37.3 AR3: "argument-3 shall be an integer data item or integer literal." (cite.py --check
       *> 15.37.3 OK). §2023:8.4.3.2.4 GR1: "A function-identifier references a temporary data item whose value is determined

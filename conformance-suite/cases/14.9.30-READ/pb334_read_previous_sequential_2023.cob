@@ -61,6 +61,7 @@
        01  WS-V          PIC XX.
        01  WS-E          PIC XX.
        01  WS-LEN        PIC 9(4) COMP.
+01  WS-LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT SQF
@@ -126,11 +127,14 @@
            READ VRF NEXT RECORD
            READ VRF NEXT RECORD
            READ VRF NEXT RECORD
-           DISPLAY "V3=" VR-REC (1:WS-LEN) "|" WS-LEN "|" WS-V
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "V3=" VR-REC (1:WS-LEN) "|" WS-LEN-E "|" WS-V
            READ VRF PREVIOUS RECORD
-           DISPLAY "V4=" VR-REC (1:WS-LEN) "|" WS-LEN "|" WS-V
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "V4=" VR-REC (1:WS-LEN) "|" WS-LEN-E "|" WS-V
            READ VRF PREVIOUS RECORD
-           DISPLAY "V5=" VR-REC (1:WS-LEN) "|" WS-LEN "|" WS-V
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "V5=" VR-REC (1:WS-LEN) "|" WS-LEN-E "|" WS-V
            READ VRF PREVIOUS RECORD
                AT END DISPLAY "V6=ATEND|" WS-V
            END-READ

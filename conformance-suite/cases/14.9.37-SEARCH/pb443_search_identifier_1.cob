@@ -4,7 +4,6 @@
       *>    SR-14.9.37.3-9, SR-14.9.37.3-11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4609: accept is 2023, not 2014 (PB4577 had it at 2014). `SEARCH INNER (OX)` writes an enclosing table's subscript on SEARCH
       *> identifier-1, which the 2002 text, the 2009 committee draft and the 2014 FCD 1.0 (14.9.34.2 ALL FORMATS rule 1) refuse ("Identifier-1 shall

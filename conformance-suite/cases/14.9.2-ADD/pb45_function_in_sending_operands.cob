@@ -36,32 +36,42 @@
        01 W-V  PIC X(9) VALUE "ABABAB   ".
        01 W-P  PIC X(2) VALUE "ab".
        01 W-N  PIC 9(4) VALUE 0.
+01  W-R-E PIC ZZZ9.
+01  W-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> ADD - both formats (14.9.2.2 Format 1 and 2).
            MOVE 1 TO W-R.
            ADD FUNCTION LENGTH(W-P) TO W-R.
-           DISPLAY "ADD-TO=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "ADD-TO=" W-R-E.
            ADD FUNCTION LENGTH(W-P) TO W-Q GIVING W-R.
-           DISPLAY "ADD-GIVING=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "ADD-GIVING=" W-R-E.
       *> SUBTRACT (14.9.44.2): 9 - 2 = 7.
            SUBTRACT FUNCTION LENGTH(W-P) FROM W-Q GIVING W-R.
-           DISPLAY "SUB-GIVING=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "SUB-GIVING=" W-R-E.
       *> MULTIPLY (14.9.26.2): 2 * 9 = 18.
            MULTIPLY FUNCTION LENGTH(W-P) BY W-Q GIVING W-R.
-           DISPLAY "MUL-GIVING=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "MUL-GIVING=" W-R-E.
       *> DIVIDE, both operand positions (14.9.10.2): 9 / 2 = 4 (truncated).
            DIVIDE FUNCTION LENGTH(W-P) INTO W-Q GIVING W-R.
-           DISPLAY "DIV-INTO=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "DIV-INTO=" W-R-E.
            DIVIDE W-Q BY FUNCTION LENGTH(W-P) GIVING W-R.
-           DISPLAY "DIV-BY=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "DIV-BY=" W-R-E.
       *> COMPUTE - the one that ALWAYS worked, kept as the control that proves the
       *> change did not disturb the arithmeticExpression path.
            COMPUTE W-R = FUNCTION LENGTH(W-P).
-           DISPLAY "COMPUTE=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "COMPUTE=" W-R-E.
       *> INSPECT TALLYING (14.9.22.2): UPPER-CASE("ab") = "AB", 3 occurrences.
            INSPECT W-U TALLYING W-N FOR ALL FUNCTION UPPER-CASE(W-P).
-           DISPLAY "INSPECT-TALLY=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "INSPECT-TALLY=" W-N-E.
       *> INSPECT REPLACING - the same operand rule on both sides of BY.
            INSPECT W-V REPLACING ALL FUNCTION UPPER-CASE(W-P) BY "xy".
            DISPLAY "INSPECT-REPL=[" W-V "]".

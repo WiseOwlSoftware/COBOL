@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.40.5-6, GR-14.9.25.4-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4755 - de-editing a FOR-form floating string whose landing is BLANK and wider than one position,
 *> when suppressed Z positions follow the string.

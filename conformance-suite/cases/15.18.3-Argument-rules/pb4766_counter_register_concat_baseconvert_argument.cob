@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4766 - ISO §2023:15.18.3 AR1: "Argument-1 and argument-2 shall be data items or literals of class alphabetic, alphanumeric,
       *> boolean, numeric or national." and §2023:15.12.3 AR1: argument-1 "shall be a usage display or national data item or literal, and,

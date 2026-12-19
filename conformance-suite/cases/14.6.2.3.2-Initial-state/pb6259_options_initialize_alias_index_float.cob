@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-17]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB6259 review R1-1/R1-2 - a Tier-A (alias) REDEFINES class keeps its NATIVE field for the canonical item, so
 *> OPTIONS INITIALIZE seeds a USAGE INDEX or a USAGE FLOAT-BINARY-64 there with the native value, not the image string

@@ -31,22 +31,31 @@
        01 F2 USAGE FLOAT-LONG.
        01 W4 PIC 9(4).
        01 U1 PIC 9(5)V99 VALUE 1,5E+3.
+01  N2-E PIC +99999,999.
+01  W4-E PIC ZZZ9.
+01  U1-E PIC ZZZZ9,99.
        PROCEDURE DIVISION.
            DISPLAY "E2 VALUE [" E2 "]".
            MOVE N1 TO E1
            DISPLAY "N1->E1   [" E1 "]".
            MOVE E1 TO N2
-           DISPLAY "E1->N2   [" N2 "]".
+           MOVE N2 TO N2-E
+           DISPLAY "E1->N2   [" N2-E "]".
            MOVE 1234,5 TO E3
            DISPLAY "->E3     [" E3 "]".
            MOVE F1 TO W4
-           DISPLAY "F1=" W4 " U1=" U1.
+           MOVE W4 TO W4-E
+           MOVE U1 TO U1-E
+           DISPLAY "F1=" W4-E " U1=" U1-E.
            MOVE 2,5E+2 TO F2
            MOVE F2 TO W4
-           DISPLAY "F2=" W4.
+           MOVE W4 TO W4-E
+           DISPLAY "F2=" W4-E.
            MOVE -1,5E-1 TO N2
-           DISPLAY "N2=" N2.
+           MOVE N2 TO N2-E
+           DISPLAY "N2=" N2-E.
            COMPUTE N2 = 1,25E+2 + 0,75E+2
-           DISPLAY "N2=" N2.
+           MOVE N2 TO N2-E
+           DISPLAY "N2=" N2-E.
            IF FUNCTION ABS(-2,5E+1) = 25 DISPLAY "FUNCTION ARG OK" END-IF
            STOP RUN.

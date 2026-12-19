@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.40.5-6, GR-13.18.40.4-14, GR-14.9.25.4-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4703 - a floating string lands its sign (or currency string) on a simple insertion symbol
 *> EMBEDDED in it, and de-editing reads the landed text back.

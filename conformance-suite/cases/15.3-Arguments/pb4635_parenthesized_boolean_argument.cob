@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-3, AR-15.45.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4635 review R2-1. ISO §2023:8.4.3.2.3 SR8: "Argument-1 shall be an identifier, a literal, a boolean expression, or an
       *> arithmetic expression" (cite.py --check OK), and §2023:8.8.2 lists "a boolean expression enclosed in parentheses" among the

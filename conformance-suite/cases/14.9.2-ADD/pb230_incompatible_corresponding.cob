@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB230 - ISO 14.7.6 last paragraph: "For any statement with the CORRESPONDING phrase, if any of the
       *> implied statements would set the EC-DATA-INCOMPATIBLE exception condition to exist, the

@@ -4,7 +4,6 @@
 *>    SR-12.3.7.3-27, GR-12.3.7.4-13, GR-13.18.40.4-14, AR-15.68.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB60 (AR-15.68.3-3) - the CURRENCY SIGN SET and the multi-character currency string. 12.3.7.3 r23:
       *> "If the PICTURE SYMBOL phrase is specified, literal-7 is the currency string and literal-8 is the

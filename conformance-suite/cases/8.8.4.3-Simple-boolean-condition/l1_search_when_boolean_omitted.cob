@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.3.4-2, SR-14.9.37.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.3 SR6 — the two §2023:8.8.4 sub-forms that need a
       *> carrier the one-table breadth golden cannot supply: the simple

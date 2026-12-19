@@ -53,15 +53,20 @@
       *> 34 significand digits - over the cap on the significand alone.
        01 F34 PIC X(44) VALUE "1234567890123456789012345678901234E+2".
        01 R   PIC S9(25)V9(6).
+01  R-E PIC +9999999999999999999999999.999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION NUMVAL-C(C31)
-           DISPLAY "NVC-31=" R
+           MOVE R TO R-E
+           DISPLAY "NVC-31=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-C(C34)
-           DISPLAY "NVC-34=" R
+           MOVE R TO R-E
+           DISPLAY "NVC-34=" R-E
            MOVE FUNCTION NUMVAL-F(F31) TO R
-           DISPLAY "NVF-SIG31=" R
+           MOVE R TO R-E
+           DISPLAY "NVF-SIG31=" R-E
            COMPUTE R = FUNCTION TEST-NUMVAL-F(F34)
-           DISPLAY "NVF-SIG34=" R
+           MOVE R TO R-E
+           DISPLAY "NVF-SIG34=" R-E
            STOP RUN.
        END PROGRAM L1NVCAPDISC.

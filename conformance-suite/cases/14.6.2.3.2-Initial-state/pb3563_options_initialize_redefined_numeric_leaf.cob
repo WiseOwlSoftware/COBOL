@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.2.3.2-1, GR-11.9.10.4-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3563 (review round 2) - ISO 14.6.2.3.2 GR1 (cite.py OK: "the storage allocated for the implied or associated sections is set to the specified-fill-character")
       *> reaches a numeric item that is the canonical member of a REDEFINES class exactly as it reaches any other numeric item (owner decision kb/Work R53).

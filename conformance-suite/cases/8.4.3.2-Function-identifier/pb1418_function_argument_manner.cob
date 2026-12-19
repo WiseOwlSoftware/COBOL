@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.2.3-8, SR-8.4.3.2.3-13, GR-8.4.3.2.4-5]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1418 - a user-defined function's arguments cross in
       *> the ISO 8.4.3.2.4 GR5 manner and meet the 14.8.2 conformance

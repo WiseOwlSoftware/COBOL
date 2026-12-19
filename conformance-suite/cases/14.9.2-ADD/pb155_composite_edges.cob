@@ -34,12 +34,18 @@
        01 EW PIC Z9.9(29).
        01 Q PIC 9V9.
        01 R PIC 9(31) VALUE 0.
+       01  F-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.9.
+       01  Q-E PIC 9.9.
+       01  R-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1.5E+3 TO F
-           DISPLAY "F=" F
+           MOVE F TO F-E
+           DISPLAY "F=" F-E
            ADD A TO B GIVING EW
            DISPLAY "E=" EW
            DIVIDE 7 BY 2 GIVING Q REMAINDER R
-           DISPLAY "Q=" Q " R=" R
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY "Q=" Q-E " R=" R-E
            STOP RUN.

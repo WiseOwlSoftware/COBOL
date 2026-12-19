@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work R20 (ledger F28) - FIND-STRING's general format fixes phrase ORDER and MULTIPLICITY:
       *> argument-1 argument-2 [LAST] [[START AFTER] argument-3] [ANYCASE] (ISO 15.37.2, the underlined

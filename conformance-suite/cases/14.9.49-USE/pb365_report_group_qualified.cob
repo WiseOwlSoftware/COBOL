@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.16.3 SR1: "Data-name-1 shall name a detail report group. It may be qualified by a
       *> report-name."  ISO §2023:14.9.49.3 SR9: "Identifier-1 shall reference a report group."  Identifier-1 and

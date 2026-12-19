@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6266 - FUNCTION COMBINED-DATETIME over an unsigned
       *> 16-byte COMP-5 argument.

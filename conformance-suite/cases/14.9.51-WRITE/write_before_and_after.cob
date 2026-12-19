@@ -44,24 +44,29 @@
        01 E-REC PIC X(6).
        WORKING-STORAGE SECTION.
        01 LC PIC 9(3).
+01  LC-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *>   ── ONE advance for the pair, and the two word orders (§2023:5.2.6.4 "in any order") ──
            OPEN OUTPUT PRTF.
            MOVE LINAGE-COUNTER OF PRTF TO LC.
-           DISPLAY "OPEN LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "OPEN LC=" LC-E.
            MOVE "AAA" TO P-REC.
            WRITE P-REC BEFORE AFTER ADVANCING 3 LINES.
            MOVE LINAGE-COUNTER OF PRTF TO LC.
-           DISPLAY "PAIR LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "PAIR LC=" LC-E.
            MOVE "BBB" TO P-REC.
            WRITE P-REC AFTER BEFORE ADVANCING 2 LINES.
            MOVE LINAGE-COUNTER OF PRTF TO LC.
-           DISPLAY "REVERSED LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "REVERSED LC=" LC-E.
            MOVE "CCC" TO P-REC.
            WRITE P-REC BEFORE ADVANCING 3 LINES.
            MOVE LINAGE-COUNTER OF PRTF TO LC.
-           DISPLAY "BEFORE-ONLY LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "BEFORE-ONLY LC=" LC-E.
            CLOSE PRTF.
       *>   ── GR26 a) / GR27 b): the pair's one advance can raise end-of-page ──
            OPEN OUTPUT EOPF.
@@ -71,6 +76,7 @@
                NOT AT END-OF-PAGE DISPLAY "NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF EOPF TO LC.
-           DISPLAY "EOP LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "EOP LC=" LC-E.
            CLOSE EOPF.
            STOP RUN.

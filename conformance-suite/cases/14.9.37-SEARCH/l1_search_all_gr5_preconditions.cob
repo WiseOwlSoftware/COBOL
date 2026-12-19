@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.37.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR5 SEARCH statement, FORMAT 2 (all) — "At the
       *> start of the execution of a SEARCH statement with the ALL

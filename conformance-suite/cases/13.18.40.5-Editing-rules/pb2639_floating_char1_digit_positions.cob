@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.40.5-6, GR-14.7.5-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2639 - a FLOATING extended editing sign control symbol
       *>   (a PICTURE EDITING character-1 repeated, 13.18.40.5 rule 6) is

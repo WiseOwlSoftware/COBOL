@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-8, GR-14.9.22.4-9]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.22.4 GR9c.1. — INSPECT BACKWARD with AFTER; GR8 back
       *> GR9c1 "from the character position immediately to the left of

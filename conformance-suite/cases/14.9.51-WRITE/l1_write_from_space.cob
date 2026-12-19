@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.51.4-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.51.4 GR6 — WRITE record-name-1 FROM SPACE: one alphanumeric space, moved to an alphanumeric and a national record
       *> THE RULE: "The figurative constant SPACE when specified in the

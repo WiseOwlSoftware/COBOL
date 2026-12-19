@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-8]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5776 - §1985:VI.5.8.4 GR3b: when a group holding an OCCURS DEPENDING ON table whose object (data-name-1)
       *> is inside the group is a receiving item, "the maximum length of the group will be used" (§2023:13.18.38.4 GR8b

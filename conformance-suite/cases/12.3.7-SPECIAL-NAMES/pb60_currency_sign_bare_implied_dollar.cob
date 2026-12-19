@@ -21,14 +21,17 @@
        01 FH   PIC ##,##9.99.
        01 FDL   PIC $$,$$9.99.
        01 R    PIC S9(9)V99.
+01  R-E PIC +999999999.99.
        PROCEDURE DIVISION.
            MOVE 1234.5 TO FH.
            DISPLAY "FH=[" FH "]".
            MOVE 1234.5 TO FDL.
            DISPLAY "FDL=[" FDL "]".
            COMPUTE R = FUNCTION NUMVAL-C("#1,234.56", "#").
-           DISPLAY "NVC-HASH=" R.
+           MOVE R TO R-E
+           DISPLAY "NVC-HASH=" R-E.
            COMPUTE R = FUNCTION NUMVAL-C("$1,234.56", "$").
-           DISPLAY "NVC-DOLLAR=" R.
+           MOVE R TO R-E
+           DISPLAY "NVC-DOLLAR=" R-E.
            STOP RUN.
        END PROGRAM PB60CURBARE.

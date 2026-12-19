@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-39]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB343 — READ ... PREVIOUS on a file with RELATIVE organization, the 2023 leg.
       *> Until PB343 the connector applied the INDEXED block's after-OPEN carve-out here: a READ

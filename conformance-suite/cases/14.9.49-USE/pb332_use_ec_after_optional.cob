@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> !! AFTER IS AN OPTIONAL WORD OF USE FORMAT 3 TOO (kb/Work PB332).
       *> ISO 14.9.49.2 Format 3 prints `USE AFTER { EXCEPTION CONDITION | EC } ...` with USE,

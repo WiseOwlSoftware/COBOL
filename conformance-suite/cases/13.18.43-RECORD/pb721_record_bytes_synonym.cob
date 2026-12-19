@@ -4,7 +4,6 @@
 *>    FMT-13.18.43.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.43.3 SR2: "The words BYTES and CHARACTERS are synonymous and may be
       *> used interchangeably." All three general formats of 13.18.43.2 print the same

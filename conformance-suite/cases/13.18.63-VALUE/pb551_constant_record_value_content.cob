@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-25]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 13.18.63.3 SR25 (kb/Work PB551) forbids a format 3, 4 or 5 VALUE clause in or under a
       *> CONSTANT RECORD entry - and ONLY those formats. The FORMAT-1 VALUEs of the record's own entries are its

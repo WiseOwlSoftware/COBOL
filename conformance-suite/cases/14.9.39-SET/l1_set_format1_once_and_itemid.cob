@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.39.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.39.4 GR2 (SET statement, format 1, the rule head) —
       *> "The value of the sending operand is determined once at the

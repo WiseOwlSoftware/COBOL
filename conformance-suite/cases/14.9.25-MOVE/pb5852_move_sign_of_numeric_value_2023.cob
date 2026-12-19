@@ -79,32 +79,50 @@
        01  INI.
            05  INI-L   PIC S99 SIGN LEADING SEPARATE.
        01  C           PIC S99 SIGN LEADING SEPARATE.
+       01  L-E PIC +99.
+       01  T-E PIC 99+.
+       01  L4-E PIC +99.
+       01  L3-E PIC +99.
+       01  U-E PIC Z9.
+       01  L5-E PIC +99.
+       01  INI-L-E PIC +99.
+       01  C-E PIC +99.
        PROCEDURE DIVISION.
        P0.
            MOVE -100 TO L.
-           DISPLAY "LIT->L  [" L "]".
+           MOVE L TO L-E
+           DISPLAY "LIT->L  [" L-E "]".
            MOVE S3 TO L.
-           DISPLAY "S3->L   [" L "]".
+           MOVE L TO L-E
+           DISPLAY "S3->L   [" L-E "]".
            MOVE S3 TO T.
-           DISPLAY "S3->T   [" T "]".
+           MOVE T TO T-E
+           DISPLAY "S3->T   [" T-E "]".
            MOVE S3 TO P.
            IF X = XZ DISPLAY "S3->P   [+0]"
                ELSE DISPLAY "S3->P   [-0]".
            MOVE S1 TO L.
-           DISPLAY "S1->L   [" L "]".
+           MOVE L TO L-E
+           DISPLAY "S1->L   [" L-E "]".
            MOVE S3 TO L.
            MOVE L TO L4.
-           DISPLAY "L->L4   [" L4 "]".
+           MOVE L4 TO L4-E
+           DISPLAY "L->L4   [" L4-E "]".
            MOVE -0.4 TO L3.
-           DISPLAY "LOW->L3 [" L3 "]".
+           MOVE L3 TO L3-E
+           DISPLAY "LOW->L3 [" L3-E "]".
            MOVE S3 TO U.
-           DISPLAY "S3->U   [" U "]".
+           MOVE U TO U-E
+           DISPLAY "S3->U   [" U-E "]".
            MOVE 100 TO L5.
-           DISPLAY "POS->L5 [" L5 "]".
+           MOVE L5 TO L5-E
+           DISPLAY "POS->L5 [" L5-E "]".
            MOVE -0 TO L5.
-           DISPLAY "LIT-0   [" L5 "]".
+           MOVE L5 TO L5-E
+           DISPLAY "LIT-0   [" L5-E "]".
            INITIALIZE INI REPLACING NUMERIC DATA BY -100.
-           DISPLAY "INIT    [" INI-L "]".
+           MOVE INI-L TO INI-L-E
+           DISPLAY "INIT    [" INI-L-E "]".
            MOVE S3 TO G-L G-T.
            OPEN OUTPUT SFILE.
            WRITE SREC FROM G.
@@ -114,7 +132,8 @@
            CLOSE SFILE.
            DISPLAY "FILE    [" G2 "]".
            MOVE G2-L TO L5.
-           DISPLAY "FILE->L5[" L5 "]".
+           MOVE L5 TO L5-E
+           DISPLAY "FILE->L5[" L5-E "]".
            IF L = 0 DISPLAY "L = 0" ELSE DISPLAY "L NOT = 0".
            IF L IS ZERO DISPLAY "L ZERO" ELSE DISPLAY "L NOT ZERO".
            IF L IS NEGATIVE DISPLAY "L NEGATIVE"
@@ -122,7 +141,9 @@
            IF L IS POSITIVE DISPLAY "L POSITIVE"
                ELSE DISPLAY "L NOT POSITIVE".
            COMPUTE C = L.
-           DISPLAY "COMPUTE [" C "]".
+           MOVE C TO C-E
+           DISPLAY "COMPUTE [" C-E "]".
            ADD 1 TO L.
-           DISPLAY "ADD 1   [" L "]".
+           MOVE L TO L-E
+           DISPLAY "ADD 1   [" L-E "]".
            STOP RUN.

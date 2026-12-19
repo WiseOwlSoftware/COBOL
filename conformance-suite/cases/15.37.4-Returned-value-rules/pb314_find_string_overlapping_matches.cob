@@ -3,7 +3,6 @@
 *> rules: [RV-15.37.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB314 -- FIND-STRING counts OVERLAPPING matches.
       *>   python scripts/spec/cite.py --check 15.37.4 "the character

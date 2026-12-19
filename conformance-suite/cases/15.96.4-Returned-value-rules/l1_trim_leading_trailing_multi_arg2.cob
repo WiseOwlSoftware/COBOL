@@ -3,7 +3,6 @@
 *> rules: [RV-15.96.4-1, RV-15.96.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.96.4 RV1 (LEADING) and r2 (TRAILING) READ THROUGH r5's NESTING — the two returned-value
       *> rules this row is about, each measured with ONE argument-2 and then with SEVERAL.

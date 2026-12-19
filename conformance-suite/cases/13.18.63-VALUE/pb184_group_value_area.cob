@@ -128,6 +128,13 @@
        01  CDX-E3 PIC X.
        01  CDX-E4 PIC X.
        01  CDX-E5 PIC X.
+       01  FN-ORD-E1 PIC ZZZZZZZZ9.
+       01  FN-ORD-E2 PIC ZZZZZZZZ9.
+       01  FN-ORD-E3 PIC ZZZZZZZZ9.
+       01  FN-ORD-E4 PIC ZZZZZZZZ9.
+       01  FN-ORD-E5 PIC ZZZZZZZZ9.
+       01  FN-ORD-E6 PIC ZZZZZZZZ9.
+       01  FN-ORD-E7 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE SDX (1) TO SDX-E1
@@ -145,12 +152,19 @@
            MOVE CDX (4) TO CDX-E4
            MOVE CDX (5) TO CDX-E5
            DISPLAY "C1=" CDX-E1 CDX-E2 CDX-E3 CDX-E4 CDX-E5
-           DISPLAY "C2=" FUNCTION ORD(RA(1:1)) " " FUNCTION ORD(RA(2:1))
-               " " FUNCTION ORD(RA(3:1)) " " FUNCTION ORD(RA(4:1))
-               " " FUNCTION ORD(RA(5:1))
+           MOVE FUNCTION ORD (RA(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (RA(2:1)) TO FN-ORD-E2
+           MOVE FUNCTION ORD (RA(3:1)) TO FN-ORD-E3
+           MOVE FUNCTION ORD (RA(4:1)) TO FN-ORD-E4
+           MOVE FUNCTION ORD (RA(5:1)) TO FN-ORD-E5
+           DISPLAY "C2=" FN-ORD-E1 " " FN-ORD-E2
+               " " FN-ORD-E3 " " FN-ORD-E4
+               " " FN-ORD-E5
            DISPLAY "C3=[" CZ1 "][" CZ2 "][" RZ "]"
            DISPLAY "C4=[" CT1 "][" CT2 "][" RT "]"
-           DISPLAY "C5=" FUNCTION ORD(RT(1:1)) " " FUNCTION ORD(RT(4:1))
+           MOVE FUNCTION ORD (RT(1:1)) TO FN-ORD-E6
+           MOVE FUNCTION ORD (RT(4:1)) TO FN-ORD-E7
+           DISPLAY "C5=" FN-ORD-E6 " " FN-ORD-E7
            DISPLAY "C6=[" CS1 "][" CS2 "][" RS "]"
            DISPLAY "S5=[" S51 "][" S52 "]"
            DISPLAY "C7=[" CL1 "][" CL2 "][" RL "]"

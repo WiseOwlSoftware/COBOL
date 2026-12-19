@@ -34,18 +34,24 @@
        01 F34 PIC X(44) VALUE "1234567890123456789012345678901234E+2".
        01 R   PIC S9(25)V9(6).
        01 V   PIC S9(9).
+01  R-E PIC +9999999999999999999999999.999999.
+01  V-E PIC +999999999.
        PROCEDURE DIVISION.
       *> The 31-digit control: every producer returns the value.
            COMPUTE R = FUNCTION NUMVAL(S31)
-           DISPLAY "NUMVAL-31=" R
+           MOVE R TO R-E
+           DISPLAY "NUMVAL-31=" R-E
       *> Over the native cap -> the 15.3 default 0, NOT a saturated value.
       *> NUMVAL-F counts the SIGNIFICAND only, so the E+2 exponent does not push it over on its own.
       *> ⚠ THE VALIDATORS MUST STILL AGREE AT THE SAME BOUNDARY - they were always right, and a fix that moved
       *> them would trade one asymmetry for another.
            COMPUTE V = FUNCTION TEST-NUMVAL(S31)
-           DISPLAY "TEST-31=" V
+           MOVE V TO V-E
+           DISPLAY "TEST-31=" V-E
            COMPUTE V = FUNCTION TEST-NUMVAL(S34)
-           DISPLAY "TEST-34=" V
+           MOVE V TO V-E
+           DISPLAY "TEST-34=" V-E
            COMPUTE V = FUNCTION TEST-NUMVAL-C(C34)
-           DISPLAY "TEST-C-34=" V
+           MOVE V TO V-E
+           DISPLAY "TEST-C-34=" V-E
            STOP RUN.

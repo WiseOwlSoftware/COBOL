@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.15.2]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.15 CONSTANT RECORD clause (2014) — a STRUCTURED
       *> constant: the record's content is its normal initial content

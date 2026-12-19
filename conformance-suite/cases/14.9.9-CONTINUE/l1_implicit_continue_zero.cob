@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.9.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.9.4 2 — "Implicit CONTINUE statements shall be processed as if AFTER ZERO SECONDS were
       *> specified."  WHAT THAT MEANS, derived from §2023:14.9.9.4 1 with arithmetic-expression-1 = 0:

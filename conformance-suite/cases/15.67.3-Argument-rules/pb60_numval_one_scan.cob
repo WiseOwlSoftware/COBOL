@@ -6,7 +6,6 @@
 *>    FMT-15.68.2, FMT-15.95.2, DOC-A.1-92]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB60 - the NUMVAL family's ONE-SCAN discipline: each family's TEST- validator and value function
       *> are projections of one positional format scan, so they can never disagree about what conforms.

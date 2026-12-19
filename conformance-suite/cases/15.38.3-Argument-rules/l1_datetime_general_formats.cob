@@ -4,7 +4,6 @@
 *>    FMT-15.38.2, FMT-15.39.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.17.2 / §2023:15.38.2 / §2023:15.39.2 general format — the printed FUNCTION <name> ( argument … ) forms of
       *> COMBINED-DATETIME, FORMATTED-CURRENT-DATE and FORMATTED-DATE, plus the argument and returned-value rules

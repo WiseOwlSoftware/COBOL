@@ -52,21 +52,41 @@
           05 CA PIC 1(2).
           05 CB PIC 1(2) ALIGNED.
        01 BW REDEFINES BG2 PIC X(2).
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
+01  FN-ORD-E2 PIC ZZZZZZZZ9.
+01  FN-ORD-E3 PIC ZZZZZZZZ9.
+01  FN-ORD-E4 PIC ZZZZZZZZ9.
+01  FN-ORD-E5 PIC ZZZZZZZZ9.
+01  FN-ORD-E6 PIC ZZZZZZZZ9.
+01  FN-ORD-E7 PIC ZZZZZZZZ9.
+01  FN-ORD-E8 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE X"4F6E43" TO G
-           DISPLAY "L1 T=" T(1) "/" T(2) " X=[" X "] ORD=" FUNCTION ORD(G(1:1)) ","
-               FUNCTION ORD(G(2:1)) "," FUNCTION ORD(G(3:1))
+           MOVE FUNCTION ORD (G(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (G(2:1)) TO FN-ORD-E2
+           MOVE FUNCTION ORD (G(3:1)) TO FN-ORD-E3
+           DISPLAY "L1 T=" T(1) "/" T(2) " X=[" X "] ORD=" FN-ORD-E1 ","
+               FN-ORD-E2 "," FN-ORD-E3
            MOVE G TO G2
-           DISPLAY "L2 G2=" FUNCTION ORD(G2(1:1)) "," FUNCTION ORD(G2(2:1)) "," FUNCTION ORD(G2(3:1))
+           MOVE FUNCTION ORD (G2(1:1)) TO FN-ORD-E4
+           MOVE FUNCTION ORD (G2(2:1)) TO FN-ORD-E5
+           MOVE FUNCTION ORD (G2(3:1)) TO FN-ORD-E6
+           DISPLAY "L2 G2=" FN-ORD-E4 "," FN-ORD-E5 "," FN-ORD-E6
            MOVE B"101" TO T(1)
-           DISPLAY "L3 ORD=" FUNCTION ORD(G(1:1)) "," FUNCTION ORD(G(2:1))
+           MOVE FUNCTION ORD (G(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (G(2:1)) TO FN-ORD-E2
+           DISPLAY "L3 ORD=" FN-ORD-E1 "," FN-ORD-E2
            MOVE B"000" TO T(2)
-           DISPLAY "L3 ORD=" FUNCTION ORD(G(1:1)) "," FUNCTION ORD(G(2:1))
+           MOVE FUNCTION ORD (G(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (G(2:1)) TO FN-ORD-E2
+           DISPLAY "L3 ORD=" FN-ORD-E1 "," FN-ORD-E2
            MOVE B"1011010110" TO BG
            DISPLAY "L4 BG=[" BG "] BA=[" BA "] BB=[" BB "]"
            DISPLAY "L5 BV=[" BV "] VA=[" VA "] VB=[" VB "]"
            MOVE B"1011010110" TO BG2
-           DISPLAY "L6 BG2=[" BG2 "] CA=[" CA "] CB=[" CB "] BW=" FUNCTION ORD(BW(1:1)) ","
-               FUNCTION ORD(BW(2:1))
+           MOVE FUNCTION ORD (BW(1:1)) TO FN-ORD-E7
+           MOVE FUNCTION ORD (BW(2:1)) TO FN-ORD-E8
+           DISPLAY "L6 BG2=[" BG2 "] CA=[" CA "] CB=[" CB "] BW=" FN-ORD-E7 ","
+               FN-ORD-E8
            STOP RUN.

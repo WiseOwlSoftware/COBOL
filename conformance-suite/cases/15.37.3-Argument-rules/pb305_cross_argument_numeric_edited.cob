@@ -91,6 +91,10 @@
        01 S2   PIC X(12).
        01 N1   PIC S9(9) SIGN LEADING SEPARATE.
        01 N2   PIC S9(9) SIGN LEADING SEPARATE.
+       01  P1-E PIC ZZZ9.
+       01  P2-E PIC ZZZ9.
+       01  N1-E PIC +999999999.
+       01  N2-E PIC +999999999.
        PROCEDURE DIVISION.
            MOVE 5 TO ED.
            MOVE ED TO EDX.
@@ -106,16 +110,22 @@
            MOVE FUNCTION FIND-STRING(H ED) TO P1.
            MOVE FUNCTION FIND-STRING(H EDX) TO P2.
            IF P1 = P2
-             DISPLAY "FS-ARG2=OK " P1
+             MOVE P1 TO P1-E
+             DISPLAY "FS-ARG2=OK " P1-E
            ELSE
-             DISPLAY "FS-ARG2=BAD " P1 " " P2
+             MOVE P1 TO P1-E
+             MOVE P2 TO P2-E
+             DISPLAY "FS-ARG2=BAD " P1-E " " P2-E
            END-IF.
            MOVE FUNCTION FIND-STRING(ED "5") TO P1.
            MOVE FUNCTION FIND-STRING(EDX "5") TO P2.
            IF P1 = P2
-             DISPLAY "FS-ARG1=OK " P1
+             MOVE P1 TO P1-E
+             DISPLAY "FS-ARG1=OK " P1-E
            ELSE
-             DISPLAY "FS-ARG1=BAD " P1 " " P2
+             MOVE P1 TO P1-E
+             MOVE P2 TO P2-E
+             DISPLAY "FS-ARG1=BAD " P1-E " " P2-E
            END-IF.
 
       *> 15.96.3 r2 - argument-2 is "a single character", so the edited
@@ -171,16 +181,22 @@
            MOVE FUNCTION ORD-MAX(ED "999") TO P1.
            MOVE FUNCTION ORD-MAX(EDX "999") TO P2.
            IF P1 = P2
-             DISPLAY "ORDMAX=OK " P1
+             MOVE P1 TO P1-E
+             DISPLAY "ORDMAX=OK " P1-E
            ELSE
-             DISPLAY "ORDMAX=BAD " P1 " " P2
+             MOVE P1 TO P1-E
+             MOVE P2 TO P2-E
+             DISPLAY "ORDMAX=BAD " P1-E " " P2-E
            END-IF.
            MOVE FUNCTION ORD-MIN(ED "999") TO P1.
            MOVE FUNCTION ORD-MIN(EDX "999") TO P2.
            IF P1 = P2
-             DISPLAY "ORDMIN=OK " P1
+             MOVE P1 TO P1-E
+             DISPLAY "ORDMIN=OK " P1-E
            ELSE
-             DISPLAY "ORDMIN=BAD " P1 " " P2
+             MOVE P1 TO P1-E
+             MOVE P2 TO P2-E
+             DISPLAY "ORDMIN=BAD " P1-E " " P2-E
            END-IF.
 
       *> 15.48.3 r3 / 15.92.3 r2 / 15.79.3 r3 - the date/time family's
@@ -190,26 +206,35 @@
            COMPUTE N2 =
              FUNCTION INTEGER-OF-FORMATTED-DATE("YYYYMMDD" EDTX).
            IF N1 = N2
-             DISPLAY "IFD=OK " N1
+             MOVE N1 TO N1-E
+             DISPLAY "IFD=OK " N1-E
            ELSE
-             DISPLAY "IFD=BAD " N1 " " N2
+             MOVE N1 TO N1-E
+             MOVE N2 TO N2-E
+             DISPLAY "IFD=BAD " N1-E " " N2-E
            END-IF.
            COMPUTE N1 =
              FUNCTION TEST-FORMATTED-DATETIME("YYYYMMDD" EDT).
            COMPUTE N2 =
              FUNCTION TEST-FORMATTED-DATETIME("YYYYMMDD" EDTX).
            IF N1 = N2
-             DISPLAY "TFD=OK " N1
+             MOVE N1 TO N1-E
+             DISPLAY "TFD=OK " N1-E
            ELSE
-             DISPLAY "TFD=BAD " N1 " " N2
+             MOVE N1 TO N1-E
+             MOVE N2 TO N2-E
+             DISPLAY "TFD=BAD " N1-E " " N2-E
            END-IF.
            COMPUTE N1 =
              FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss" EDS).
            COMPUTE N2 =
              FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss" EDSX).
            IF N1 = N2
-             DISPLAY "SFT=OK " N1
+             MOVE N1 TO N1-E
+             DISPLAY "SFT=OK " N1-E
            ELSE
-             DISPLAY "SFT=BAD " N1 " " N2
+             MOVE N1 TO N1-E
+             MOVE N2 TO N2-E
+             DISPLAY "SFT=BAD " N1-E " " N2-E
            END-IF.
            STOP RUN.

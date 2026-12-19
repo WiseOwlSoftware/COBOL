@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB124 (AR-15.3-3 b) — the boolean-expression ARGUMENT predicate's space-separated boundary.
       *> ISO 8.4.3.2.3 SR8 admits a boolean expression as a function argument; the scan that recognizes one

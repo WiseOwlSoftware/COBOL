@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.20.3-2, SR-14.9.27.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ONE OPERAND IN IMPERATIVE-STATEMENT-1 IS CONFORMING (kb/Work PB330, PB417).
       *> ISO 14.9.27.3 SR3 bans an OPEN that "specifies file-name-1 more

@@ -43,40 +43,52 @@
        01 B18   PIC 9(18) VALUE 999999999999999999.
        01 BC5   PIC 9(18) BINARY VALUE 4294967297.
        01 P     PIC 9(4).
+01  P-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> In range: ignore 0 of {1,4,7} leaves the first at 1; ignore 2 leaves the third at 7.
            MOVE FUNCTION FIND-STRING(H ND 0) TO P.
-           DISPLAY "SKIP0=" P.
+           MOVE P TO P-E
+           DISPLAY "SKIP0=" P-E.
            MOVE FUNCTION FIND-STRING(H ND 2) TO P.
-           DISPLAY "SKIP2=" P.
+           MOVE P TO P-E
+           DISPLAY "SKIP2=" P-E.
       *> Exactly exhausted: ignoring 3 of 3 leaves no match, so rule 3 applies.
            MOVE FUNCTION FIND-STRING(H ND 3) TO P.
-           DISPLAY "SKIP3=" P.
+           MOVE P TO P-E
+           DISPLAY "SKIP3=" P-E.
       *> The same two boundaries under LAST: ignoring the trailing 2 of {1,4,7} leaves 1; ignoring 3
       *> leaves nothing.
            MOVE FUNCTION FIND-STRING(H ND LAST 2) TO P.
-           DISPLAY "LAST2=" P.
+           MOVE P TO P-E
+           DISPLAY "LAST2=" P-E.
            MOVE FUNCTION FIND-STRING(H ND LAST 3) TO P.
-           DISPLAY "LAST3=" P.
+           MOVE P TO P-E
+           DISPLAY "LAST3=" P-E.
       *> Beyond 32 bits, as an integer DATA ITEM (r3's first species): 2**32 and the largest 18-digit
       *> value both exceed 3, so every occurrence is ignored and rule 3 gives zero.
            MOVE FUNCTION FIND-STRING(H ND B32) TO P.
-           DISPLAY "BIG32=" P.
+           MOVE P TO P-E
+           DISPLAY "BIG32=" P-E.
            MOVE FUNCTION FIND-STRING(H ND B18) TO P.
-           DISPLAY "BIG18=" P.
+           MOVE P TO P-E
+           DISPLAY "BIG18=" P-E.
       *> The same value carried in a BINARY integer item — r3 constrains the item's class, not its
       *> usage, so the answer may not depend on the carrier.
            MOVE FUNCTION FIND-STRING(H ND BC5) TO P.
-           DISPLAY "BIGC5=" P.
+           MOVE P TO P-E
+           DISPLAY "BIGC5=" P-E.
       *> Beyond 32 bits as an integer LITERAL (r3's second species).
            MOVE FUNCTION FIND-STRING(H ND 4294967296) TO P.
-           DISPLAY "BIGLIT=" P.
+           MOVE P TO P-E
+           DISPLAY "BIGLIT=" P-E.
       *> And with the other phrases written, which change WHICH occurrence r1 would choose but not
       *> that r2 has already removed all of them.
            MOVE FUNCTION FIND-STRING(H ND LAST B32) TO P.
-           DISPLAY "LASTBIG=" P.
+           MOVE P TO P-E
+           DISPLAY "LASTBIG=" P-E.
            MOVE FUNCTION FIND-STRING(H ND B32 ANYCASE) TO P.
-           DISPLAY "BIGANY=" P.
+           MOVE P TO P-E
+           DISPLAY "BIGANY=" P-E.
            STOP RUN.
        END PROGRAM L1FSSKIP.

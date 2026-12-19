@@ -3,7 +3,6 @@
 *> rules: [RV-15.37.4-1, RV-15.37.4-2, RV-15.37.4-3, RV-15.37.4-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.37 FIND-STRING — the 1-based position of argument-2 within argument-1. Default: the FIRST
       *> occurrence; LAST (rule 1) the last; [START AFTER] argument-3 (rule 2) ignores that many matches first;

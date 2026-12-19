@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.40.5-6, GR-14.9.25.4-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4621 - de-editing reads the landed sign only at a PICTURE EDITING character-1 that is PART of
 *> the floating '+' or '-' string, never at one outside it.

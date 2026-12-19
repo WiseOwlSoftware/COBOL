@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.3-16, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2076 - 9.3.6 match rules 6 and 7 for the RETURNING
       *> item of an INVOKE through a UNIVERSAL object reference. Rule 7

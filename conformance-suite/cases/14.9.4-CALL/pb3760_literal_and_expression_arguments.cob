@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-15]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3760: every lane tells a written literal from a parenthesized one by what was WRITTEN, and an
 *> arithmetic expression is accepted wherever a numeric formal takes one. Opposite a numeric formal BY CONTENT or

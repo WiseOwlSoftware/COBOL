@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.5-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5867 - §2023:8.3.5 SR2: "The COBOL characters comma
       *> and semicolon, immediately followed by a space, are separators

@@ -3,7 +3,6 @@
 *> rules: [RV-15.93.4-1, RV-15.95.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB256 — §2023:15.93.4 RV1c / §2023:15.95.4 RV1c, the THIRD leg of the returned value, with its NOTE's
       *> three error kinds; and the NATIONAL alternative of §2023:15.93.3 AR1 / §2023:15.95.3 AR1, which no fixture had

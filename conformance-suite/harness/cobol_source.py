@@ -967,7 +967,9 @@ def edited_picture(picture: str, sign: str | None, position: str | None, operati
         return decimal
     if integer == 1 and not fraction:
         return "X"
-    return "Z" * (integer - 1 if integer > 1 else 1) + "9" + decimal
+    # as many digit positions as the item has: one more would pass the 31 a numeric-edited item may hold (§2023:13.18.40.3
+    # SR14) for a 9V9(30) item, and shows the same digits
+    return "Z" * (integer - 1) + "9" + decimal
 
 
 @dataclass(frozen=True)

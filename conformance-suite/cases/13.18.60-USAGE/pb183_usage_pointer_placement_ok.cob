@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.60.3-14]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB183 - the POSITIVE witnesses for both arms ISO 13.18.60.3 SR14 admits, plus the
       *> level-77 determination the screen rests on. These matter MORE than the negative fixtures:

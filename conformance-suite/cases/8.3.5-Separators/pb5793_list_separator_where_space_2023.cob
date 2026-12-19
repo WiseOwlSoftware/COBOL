@@ -34,16 +34,26 @@
        01 J PIC 9 VALUE 2.
        01 A PIC 9 VALUE 4.
        01 R PIC 99.
+       01  EL-E1 PIC X.
+       01  EL-E2 PIC X.
+       01  R-E PIC Z9.
+       01  EL-E3 PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE 7 TO EL (2).
-           DISPLAY "L1=" EL (I *, 2).
-           DISPLAY "L2=" EL (J **, 1 -, 1; ).
+           MOVE EL (I *, 2) TO EL-E1
+           DISPLAY "L1=" EL-E1.
+           MOVE EL (J **, 1 -, 1; ) TO EL-E2
+           DISPLAY "L2=" EL-E2.
            COMPUTE R = MAX (, A J).
-           DISPLAY "L3=" R.
+           MOVE R TO R-E
+           DISPLAY "L3=" R-E.
            COMPUTE R = MIN (A; , J ; ).
-           DISPLAY "L4=" R.
+           MOVE R TO R-E
+           DISPLAY "L4=" R-E.
            COMPUTE R = MIN (A, K, IN H).
-           DISPLAY "L5=" R.
-           DISPLAY "L6=" EL (K, OF H -, 1).
+           MOVE R TO R-E
+           DISPLAY "L5=" R-E.
+           MOVE EL (K, OF H -, 1) TO EL-E3
+           DISPLAY "L6=" EL-E3.
            STOP RUN.

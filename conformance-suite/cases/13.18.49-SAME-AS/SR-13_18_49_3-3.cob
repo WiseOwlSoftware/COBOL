@@ -20,6 +20,7 @@
        01 COPYG SAME AS ORIG.
        01  B-E1 PIC Z9.
        01  B-E2 PIC Z9.
+       01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE "XYZ" TO A OF COPYG
            MOVE 7 TO B OF COPYG
@@ -29,5 +30,6 @@
            DISPLAY A OF ORIG
            MOVE B OF ORIG TO B-E2
            DISPLAY B-E2
-           DISPLAY FUNCTION LENGTH(COPYG)
+           MOVE FUNCTION LENGTH (COPYG) TO FN-LENGTH-E1
+           DISPLAY FN-LENGTH-E1
            STOP RUN.

@@ -5,7 +5,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB156 + PB195 - owner decision D-B (2026-08-30): a FLOATING-POINT LITERAL is its EXACT
       *> 8.3.3.3.3 rule-5 value ("the algebraic product of the value of its significand and the quantity

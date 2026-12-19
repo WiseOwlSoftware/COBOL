@@ -3,7 +3,6 @@
 *> rules: [AR-15.69.3-1, RV-15.95.4-1, DOC-A.1-90]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3952 - ISO 15.69.3 rule 1: the exponent of a NUMVAL-F argument is `E [space-string] {+|-}
       *> [space-string] n`, the sign in BRACES (a required choice, verified on printed page 898), unlike the

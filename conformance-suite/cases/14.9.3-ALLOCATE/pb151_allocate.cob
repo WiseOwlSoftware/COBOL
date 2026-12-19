@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
        >>TURN EC-STORAGE-NOT-AVAIL CHECKING ON
        IDENTIFICATION DIVISION.

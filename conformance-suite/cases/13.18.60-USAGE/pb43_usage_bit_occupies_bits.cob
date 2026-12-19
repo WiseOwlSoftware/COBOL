@@ -61,15 +61,30 @@
           05 P2 PIC 1(5).
        01 W-IMG PIC X(4).
        01 W-N PIC 9(4).
+01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+01  FN-BYTE-LENGTH-E1 PIC ZZZZZZZZ9.
+01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
+01  FN-LENGTH-E3 PIC ZZZZZZZZ9.
+01  FN-LENGTH-E4 PIC ZZZZZZZZ9.
+01  FN-BYTE-LENGTH-E2 PIC ZZZZZZZZ9.
+01  FN-LENGTH-E5 PIC ZZZZZZZZ9.
+01  W-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "MIX=" FUNCTION LENGTH(W-MIX).
-           DISPLAY "MIX-BYTES=" FUNCTION BYTE-LENGTH(W-MIX).
-           DISPLAY "ADJ=" FUNCTION LENGTH(W-ADJ).
-           DISPLAY "SPLIT=" FUNCTION LENGTH(W-SPLIT).
-           DISPLAY "ELEM-LEN=" FUNCTION LENGTH(W-ELEM).
-           DISPLAY "ELEM-BYTES=" FUNCTION BYTE-LENGTH(W-ELEM).
-           DISPLAY "PLAIN=" FUNCTION LENGTH(W-PLAIN).
+           MOVE FUNCTION LENGTH (W-MIX) TO FN-LENGTH-E1
+           DISPLAY "MIX=" FN-LENGTH-E1.
+           MOVE FUNCTION BYTE-LENGTH (W-MIX) TO FN-BYTE-LENGTH-E1
+           DISPLAY "MIX-BYTES=" FN-BYTE-LENGTH-E1.
+           MOVE FUNCTION LENGTH (W-ADJ) TO FN-LENGTH-E2
+           DISPLAY "ADJ=" FN-LENGTH-E2.
+           MOVE FUNCTION LENGTH (W-SPLIT) TO FN-LENGTH-E3
+           DISPLAY "SPLIT=" FN-LENGTH-E3.
+           MOVE FUNCTION LENGTH (W-ELEM) TO FN-LENGTH-E4
+           DISPLAY "ELEM-LEN=" FN-LENGTH-E4.
+           MOVE FUNCTION BYTE-LENGTH (W-ELEM) TO FN-BYTE-LENGTH-E2
+           DISPLAY "ELEM-BYTES=" FN-BYTE-LENGTH-E2.
+           MOVE FUNCTION LENGTH (W-PLAIN) TO FN-LENGTH-E5
+           DISPLAY "PLAIN=" FN-LENGTH-E5.
       *> THE IMAGE MUST AGREE WITH THE LENGTH, which is the half that makes this a
       *> representation change rather than an arithmetic one. A group move transfers
       *> the group's 4 character positions: "ABC" plus ONE packed byte. 8.5.1.6.3
@@ -78,7 +93,8 @@
       *> ORD is 1-based (15.70), hence the -1.
            MOVE W-MIX TO W-IMG.
            COMPUTE W-N = FUNCTION ORD(W-IMG(4:1)) - 1.
-           DISPLAY "PACKED=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "PACKED=" W-N-E.
       *> And it ROUND-TRIPS: the packed image back into the group restores both
       *> fields, so the codec is reversible rather than merely narrower.
            MOVE SPACES TO M1

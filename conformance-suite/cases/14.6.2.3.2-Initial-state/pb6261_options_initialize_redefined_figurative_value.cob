@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB6261 (sibling sweep) - the VALUE clause is applied AFTER the OPTIONS INITIALIZE fill, so a VALUE ZERO item
 *> holds zero whether or not a REDEFINES aliases its group. ISO 1989:2023 14.6.2.3.2 (cite.py OK): action 1 sets the

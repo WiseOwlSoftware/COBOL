@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3566 - at the edition that introduced it, a numeric literal ZERO seeds a numeric-edited item.
 *> ISO 1989:2023 13.18.63.3 SR6 - "literals in formats 1, 2, and 4 of the VALUE clause may be numeric when they shall

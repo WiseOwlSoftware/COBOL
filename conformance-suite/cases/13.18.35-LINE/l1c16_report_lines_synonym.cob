@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.35.3 SR2 — LINES is a synonym of LINE in the
       *>   report-writer

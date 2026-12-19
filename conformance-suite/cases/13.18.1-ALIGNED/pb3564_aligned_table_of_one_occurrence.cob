@@ -42,14 +42,21 @@
              10 SA PIC 1.
              10 TA PIC 1(5) ALIGNED.
           05 Z PIC 1(2).
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
+01  FN-ORD-E2 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE X"4F42" TO A1
-           DISPLAY "L1 T1=" T1(1) " X1=[" X1 "] ORD=" FUNCTION ORD(A1(1:1)) "," FUNCTION ORD(A1(2:1))
+           MOVE FUNCTION ORD (A1(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (A1(2:1)) TO FN-ORD-E2
+           DISPLAY "L1 T1=" T1(1) " X1=[" X1 "] ORD=" FN-ORD-E1 "," FN-ORD-E2
            MOVE B"101" TO T1(1)
-           DISPLAY "L2 ORD=" FUNCTION ORD(A1(1:1))
+           MOVE FUNCTION ORD (A1(1:1)) TO FN-ORD-E1
+           DISPLAY "L2 ORD=" FN-ORD-E1
            MOVE ALL B"1" TO BG
            DISPLAY "L3 SA=" SA(1) " TA=" TA(1) " Z=" Z " BG=[" BG "]"
            INITIALIZE A1 WITH FILLER
-           DISPLAY "L4 ORD=" FUNCTION ORD(A1(1:1)) "," FUNCTION ORD(A1(2:1))
+           MOVE FUNCTION ORD (A1(1:1)) TO FN-ORD-E1
+           MOVE FUNCTION ORD (A1(2:1)) TO FN-ORD-E2
+           DISPLAY "L4 ORD=" FN-ORD-E1 "," FN-ORD-E2
            STOP RUN.

@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1500 - ISO §2023:9.3.6 METHOD RESOLUTION through a universal
       *> object reference. The match rules are conditions of resolution:

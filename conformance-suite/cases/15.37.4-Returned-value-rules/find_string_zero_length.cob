@@ -3,7 +3,6 @@
 *> rules: [RV-15.37.4-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.37.4 RV5 — "If argument-1 or argument-2 is of zero length, the function shall
       *> return zero." — plus the degenerate reach of rule 3 ("If no match is found, the function

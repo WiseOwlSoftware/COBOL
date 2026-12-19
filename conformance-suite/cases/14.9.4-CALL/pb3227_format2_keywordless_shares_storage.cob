@@ -4,7 +4,6 @@
 *> accept: [2002, 2023]
 *> requires: [A.3-15]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3227. ISO 14.9.4.4 GR5 ("Both the BY CONTENT and BY REFERENCE phrases are transitive across the
       *> parameters that follow them") is printed under FORMAT 1. In Format 2, GR9 decides an argument written without

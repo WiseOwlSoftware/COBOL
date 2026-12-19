@@ -3,7 +3,6 @@
 *> rules: [FMT-15.37.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.37.2 general format — the COMPLETE lattice of the format's three optional elements.
       *> The format is: FUNCTION FIND-STRING argument-1 argument-2 [LAST] [[START AFTER] argument-3]

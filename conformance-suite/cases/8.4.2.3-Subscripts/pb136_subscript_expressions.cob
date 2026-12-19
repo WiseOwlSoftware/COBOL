@@ -30,13 +30,19 @@
        01 E1.
           02 E PIC 9(2) OCCURS 9.
        01 I PIC 9 VALUE 2.
+01  DOG-E1 PIC Z9.
+01  DOG-E2 PIC Z9.
+01  E-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 77 TO DOG(3, 2)
-           DISPLAY "N2=" DOG (XCOUNTER (- YCOUNTER + 3))
+           MOVE DOG (XCOUNTER (- YCOUNTER + 3)) TO DOG-E1
+           DISPLAY "N2=" DOG-E1
            MOVE 2 TO BAKER(2)
            MOVE 66 TO DOG(2, 3)
-           DISPLAY "TS=" DOG (BAKER (I) 3)
+           MOVE DOG (BAKER (I) 3) TO DOG-E2
+           DISPLAY "TS=" DOG-E2
            MOVE 88 TO E(3)
-           DISPLAY "Q-EXACT=" E ((W-A + W-B - 1) / 2)
+           MOVE E ((W-A + W-B - 1) / 2) TO E-E1
+           DISPLAY "Q-EXACT=" E-E1
            STOP RUN.

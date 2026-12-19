@@ -4,7 +4,6 @@
       *> accept: [2002, 2023]
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        >>TURN EC-PROGRAM-CANCEL-ACTIVE CHECKING ON
        IDENTIFICATION DIVISION.

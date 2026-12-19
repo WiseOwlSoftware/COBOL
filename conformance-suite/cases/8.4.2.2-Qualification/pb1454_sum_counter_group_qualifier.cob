@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1454 - a report-section SUM counter is qualified by the report group entries above it and by its
       *> report-name. ISO/IEC 1989:2023 section 8.4.2.2.3 SR4: "Each data-name-2 shall be the name associated with

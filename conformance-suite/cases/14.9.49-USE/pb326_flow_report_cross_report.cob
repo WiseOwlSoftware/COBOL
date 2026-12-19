@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.11, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.49.4 GR10 — THE SCOPE OF "the range of a declarative procedure".  GR10 attaches no element
       *> qualifier to the range, where its nearest neighbour §2023:14.9.18.4 GR6 attaches one explicitly for

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-15]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB152 - ISO 11.9.10.4 GR5's FOUR FIGURATIVE fill arms, one runtime element each because a
       *> source unit may carry only one OPTIONS paragraph. (GR5 c, literal-1, is pb152_options_initialize_

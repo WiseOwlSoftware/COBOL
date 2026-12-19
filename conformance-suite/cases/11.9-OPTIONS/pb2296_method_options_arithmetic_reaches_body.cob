@@ -32,13 +32,15 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 R PIC 9V9(30).
+01  R-E PIC 9.999999999999999999999999999999.
        PROCEDURE DIVISION.
        P.
            COMPUTE R = FUNCTION SQRT(2)
            IF R = 1.414213562373095048801688724209
                DISPLAY "M1 SQRT2 OK"
            ELSE
-               DISPLAY "M1 SQRT2 BAD " R
+               MOVE R TO R-E
+               DISPLAY "M1 SQRT2 BAD " R-E
            END-IF
            GOBACK.
        END METHOD M1.

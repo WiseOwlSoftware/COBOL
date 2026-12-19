@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.4.2.3.4 GR1b / 8.4.3.3.4 rule 5)c - THE INTEGRALITY RULE, which is
       *> the reason the two positions carry an exception condition rather than a

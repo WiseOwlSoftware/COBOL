@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.22.3-3, SR-14.9.22.3-6, SR-14.9.22.3-9]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1127 - ISO 13.10.3 SR2: "constant-name-1 may be used anywhere that a format specifies a literal"
       *>   (cite.py --check 13.10.3 -> OK 2) and 13.10.4 GR1: the constant-name stands as if its literal were

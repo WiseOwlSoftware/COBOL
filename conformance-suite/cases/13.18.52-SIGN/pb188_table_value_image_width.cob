@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.52.4-6, GR-13.18.63.4-12, GR-13.18.63.4-13]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB188TVW.

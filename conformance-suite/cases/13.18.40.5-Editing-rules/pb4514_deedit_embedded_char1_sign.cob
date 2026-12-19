@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.40.5-6, GR-14.9.25.4-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4514 (review round 1, R1-1) - de-editing recovers the sign a floating '+' or '-' string
 *> landed on a PICTURE EDITING character-1 embedded in the string.

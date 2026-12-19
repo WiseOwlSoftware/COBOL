@@ -3,7 +3,6 @@
 *> rules: [FMT-15.68.2, FMT-15.94.2, AR-15.68.3-4, AR-15.94.3-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ANYCASE, THE KEYWORD OF FUNCTION NUMVAL-C / TEST-NUMVAL-C, IS A 2002 INTRODUCTION (kb/Work PB4359).
       *> 15.68.2 prints  FUNCTION NUMVAL-C ( argument-1 { LOCALE [ locale-name-1 ] / argument-2 } [ ANYCASE ] )  and

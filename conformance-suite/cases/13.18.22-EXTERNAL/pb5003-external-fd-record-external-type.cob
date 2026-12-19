@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.22.3-5, GR-13.18.22.4-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5003 - ISO 13.18.22.4 GR4 b): the record of an EXTERNAL file is external data, one area per run unit keyed by the FILE's
       *> externalized name; 13.18.22.3 SR5 requires a strongly typed record's type declaration to be external too, so R is external twice

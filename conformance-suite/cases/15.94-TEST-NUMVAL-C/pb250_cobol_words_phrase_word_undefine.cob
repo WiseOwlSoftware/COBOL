@@ -3,7 +3,6 @@
 *> rules: [FMT-15.94.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB250 - the other direction. 7.3.10.4 GR3: an UNDEFINE'd word "shall no longer be
       *> reserved or restricted in any way, and may be used as a user-defined intrinsic name, data-name or

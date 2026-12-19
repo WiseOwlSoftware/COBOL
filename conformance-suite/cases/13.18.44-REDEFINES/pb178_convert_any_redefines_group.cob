@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.44.4-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB178. FUNCTION CONVERT's ANY source format over a Tier-B REDEFINES group VIEW.
       *>

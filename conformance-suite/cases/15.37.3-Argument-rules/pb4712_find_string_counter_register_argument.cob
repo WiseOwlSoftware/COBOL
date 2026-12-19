@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4712 review R1-1 - the legal side of pb4712-find-string-parenthesized-counter-register. ISO §2023:15.37.3 AR3: "argument-3
       *> shall be an integer data item or integer literal." LINAGE-COUNTER written bare "references a temporary unsigned integer data

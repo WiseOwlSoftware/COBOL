@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-14, A.4.11, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB4031 - ROUNDED MODE IS PROHIBITED in a report SOURCE clause
       *> under the EC-SIZE-TRUNCATION checking of the statement that

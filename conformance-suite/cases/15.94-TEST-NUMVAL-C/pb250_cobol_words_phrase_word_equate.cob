@@ -3,7 +3,6 @@
 *> rules: [FMT-15.94.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB250 - >>COBOL-WORDS reaches a keyword the lexer does NOT tokenize.
       *> ANYCASE is an ISO 8.9 RESERVED word, yet CobolExpressions.g4 leaves it a plain IDENTIFIER so the

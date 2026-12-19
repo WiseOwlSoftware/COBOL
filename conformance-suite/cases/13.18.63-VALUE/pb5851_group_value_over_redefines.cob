@@ -64,6 +64,10 @@
           05 B01 PIC 1(2).
           05 B02 REDEFINES B01 PIC 1(1).
           05 B03 PIC 1(4).
+       01  N2-E PIC Z9.
+       01  D2-E PIC Z9.
+       01  TN-E1 PIC Z9.
+       01  LN-E PIC ZZZ9.
        LOCAL-STORAGE SECTION.
        01 GL VALUE "1234EF".
           05 LN PIC 9(4).
@@ -72,14 +76,18 @@
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "G1=[" G1 "][" B1 "][" C1 "]"
-           DISPLAY "G2=[" G2 "][" N2 "][" C2 "][" D2 "]"
+           MOVE N2 TO N2-E
+           MOVE D2 TO D2-E
+           DISPLAY "G2=[" G2 "][" N2-E "][" C2 "][" D2-E "]"
            DISPLAY "G3=[" H31 "][" H32 "][" R3 "][" C3 "]"
-           DISPLAY "GT=[" GT "][" TN (2) "][" TC (2) "]"
+           MOVE TN (2) TO TN-E1
+           DISPLAY "GT=[" GT "][" TN-E1 "][" TC (2) "]"
            IF NA = N"12" AND NN = 12 AND NC = N"MN"
                DISPLAY "NG=OK" ELSE DISPLAY "NG=BAD" END-IF
            IF NH1 = N"K" AND NH2 = N"L"
                DISPLAY "NH=OK" ELSE DISPLAY "NH=BAD" END-IF
            IF B01 = B"10" AND B02 = B"1" AND B03 = B"1101"
                DISPLAY "BG=OK" ELSE DISPLAY "BG=BAD" END-IF
-           DISPLAY "GL=[" LN "][" LX "][" LC "]"
+           MOVE LN TO LN-E
+           DISPLAY "GL=[" LN-E "][" LX "][" LC "]"
            STOP RUN.

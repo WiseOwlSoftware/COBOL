@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.10.4-2, GR-7.3.10.4-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1372 - ISO 1989:2023 7.3.10.4 GR4 with 8.4.3.2.3 SR2: a SUBSTITUTE literal-5 for an intrinsic function whose name
       *> is a reserved word names that function in the REPOSITORY paragraph and, with FUNCTION omitted, in a reference.

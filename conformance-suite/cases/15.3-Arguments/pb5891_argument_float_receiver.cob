@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-22]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 review R3-1 - a function's argument is
       *> evaluated as an expression of its own, never on the binary64

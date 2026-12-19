@@ -4,7 +4,6 @@
 *>    GR-14.9.25.4-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:14.9.25.4 GR1's zero-length-ITEM clause, asked of the two sending shapes whose
       *> LENGTH is not a stable field read (kb/Work PB425). GR1 is CONDITIONAL — "If identifier-1 IS a

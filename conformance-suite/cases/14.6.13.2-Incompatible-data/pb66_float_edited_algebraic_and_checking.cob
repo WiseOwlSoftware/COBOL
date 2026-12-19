@@ -5,7 +5,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB66 - HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC of a floating-point numeric-edited argument (15.43.4 r1 /
       *> 15.58.4 r1: the value farthest from zero the data description permits - an all-nines significand at the

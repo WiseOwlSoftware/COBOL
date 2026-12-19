@@ -33,6 +33,7 @@
        01 D-OMIT PIC 9(7).
        01 D-50   PIC 9(7).
        01 BAD    PIC 9 VALUE 0.
+01  D-50-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
       *> AR-15.19.3-2, SOURCE position: ALPHANUMERIC = ANUM.
            MOVE FUNCTION CONVERT (SRC ALPHANUMERIC ANUM HEX) TO L1
@@ -65,7 +66,9 @@
       *> the same clock in the same run), and the DDD half is exactly what was supplied, so the day component is
       *> printed as the non-vacuity witness - the PB7 convention for a value that is not reproducible.
            COMPUTE D-50 = FUNCTION MOD (D-OMIT, 1000)
-           IF BAD = 0 DISPLAY "DAY50-EQV=OK DDD=" D-50
+           IF BAD = 0
+           MOVE D-50 TO D-50-E
+           DISPLAY "DAY50-EQV=OK DDD=" D-50-E
               ELSE DISPLAY "DAY50-EQV=BAD" END-IF
            STOP RUN.
 

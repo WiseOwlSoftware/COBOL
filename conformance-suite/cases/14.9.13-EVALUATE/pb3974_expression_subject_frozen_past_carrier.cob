@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.13.4-3, GR-8.4.3.2.4-2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3974 (review R1-1) - AN EXPRESSION FROZEN FOR ITS EVALUATION ORDER IS HELD EVEN WHEN
       *> ITS DIGIT BOUND PASSES THE 38-DIGIT SCALED CARRIER.  The bound of WS-B * WS-B * WS-B over

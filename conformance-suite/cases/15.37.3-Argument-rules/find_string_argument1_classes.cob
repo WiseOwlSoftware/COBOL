@@ -3,7 +3,6 @@
 *> rules: [AR-15.37.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.37.3 AR1 — "Argument-1 shall be a data item or literal of class alphabetic,
       *> alphanumeric, or national." The rule names THREE CLASSES and TWO SPECIES (data item, literal),

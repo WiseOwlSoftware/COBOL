@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1890, the STANDARD-ARITHMETIC arm. ISO 5.5 3) b): under
       *> standard-decimal arithmetic an integer operand "shall be equal to a

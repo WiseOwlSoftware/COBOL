@@ -3,7 +3,6 @@
 *> rules: [GR-8.3.3.3.3-5]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB263 + PB264 — A NUMERIC LITERAL ARGUMENT CROSSES A CALL WITH ITS EXACT VALUE, in either
       *> notation and in either value-passing mode.

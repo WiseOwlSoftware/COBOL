@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3, A.3-10]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB74 (sweep) - INTERMEDIATE ROUNDING IS PROHIBITED under STANDARD-DECIMAL: 11.9.11.2 r3d - "If the
       *> PROHIBITED phrase is specified and an intermediate value cannot be represented exactly in SDIDI

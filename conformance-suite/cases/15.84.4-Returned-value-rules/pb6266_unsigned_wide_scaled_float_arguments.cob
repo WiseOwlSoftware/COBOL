@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6266 sweep - a numeric function argument held in a
       *> SCALED unsigned 16-byte COMP-5 item (PIC 9(18)V99: 20 digits,

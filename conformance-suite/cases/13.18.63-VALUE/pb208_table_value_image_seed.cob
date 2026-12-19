@@ -69,9 +69,13 @@
           05 C2 PIC X OCCURS 4 VALUES ARE "A" FROM (1) TO (4) "Z" FROM (2) TO (3).
           05 C3 PIC X(2) VALUE ">>".
        01 VC REDEFINES GC PIC X(8).
+01  D2-E1 PIC ZZZ9.
+01  D2-E2 PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "D=[" D2(1) "][" D2(2) "]"
+           MOVE D2 (1) TO D2-E1
+           MOVE D2 (2) TO D2-E2
+           DISPLAY "D=[" D2-E1 "][" D2-E2 "]"
            DISPLAY "DE=[" VD(1:2) "][" VD(11:2) "]"
            DISPLAY "DV=[" VD "]"
            DISPLAY "A=[" VA "]"

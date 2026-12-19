@@ -4,7 +4,6 @@
 *>    DOC-A.1-112]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
        >>LEAP-SECOND OFF
       *> kb/Work PB65 — the OFF twin of pb65_leap_second_on (§2023:7.3.17.4 GR1: OFF

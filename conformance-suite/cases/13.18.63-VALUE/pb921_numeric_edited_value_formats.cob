@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB921 - the OVER-REJECTION GUARD for the one ISO 13.18.63.3 SR6 edition screen, at the edition
       *> that introduced the rule. SR6 - "If the item is of category numeric-edited, then, subject to Syntax rules

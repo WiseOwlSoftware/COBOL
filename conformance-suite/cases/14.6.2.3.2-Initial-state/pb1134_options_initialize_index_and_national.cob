@@ -20,8 +20,10 @@
        01 IG.
           05 IXA USAGE INDEX.
           05 IXB PIC X.
+01  FN-ORD-E1 PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "IXB=[" IXB "]".
-           DISPLAY "IX=" FUNCTION ORD(IG(1:1)).
+           MOVE FUNCTION ORD (IG(1:1)) TO FN-ORD-E1
+           DISPLAY "IX=" FN-ORD-E1.
            STOP RUN.

@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.3.3-2, SR-8.4.3.3.3-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB8 - REFERENCE-MODIFYING A FUNCTION RESULT (ISO 8.4.3.3.3 SR2).
       *> 8.4.3.1.2 Format 3 composes an identifier from `identifier-1 reference-modifier-1`, and SR2 admits a

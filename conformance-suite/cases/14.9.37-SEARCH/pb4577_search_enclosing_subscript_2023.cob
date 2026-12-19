@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4609 (PB4577) - SEARCH identifier-1 written WITH the subscript of the table that encloses it, a COBOL-2023
       *> permission (construct search-identifier-1-enclosing-subscript-2023). ISO/IEC 1989:2023 14.9.37.3 SR2 (cite.py

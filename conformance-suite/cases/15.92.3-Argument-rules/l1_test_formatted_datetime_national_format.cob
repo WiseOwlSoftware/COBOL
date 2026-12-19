@@ -3,7 +3,6 @@
       *> rules: [AR-15.92.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.92.3 AR1 — TEST-FORMATTED-DATETIME, national argument-1
       *> with the alphanumeric arm beside it as the control.

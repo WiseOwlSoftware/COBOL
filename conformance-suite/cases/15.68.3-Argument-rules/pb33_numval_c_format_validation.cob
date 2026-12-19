@@ -3,7 +3,6 @@
 *> rules: [AR-15.68.3-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 15.68.3 r4a: "Argument-1 shall have one of the following two
       *> formats" — the sign-before-currency form and the trailing sign/CR/DB
