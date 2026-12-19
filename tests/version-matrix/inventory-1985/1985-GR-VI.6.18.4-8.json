@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-8",
- "rule-digest": "cb7d0aa7d312",
+ "rule-digest": "e5b837e10c39",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Region; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#RunCycle; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Replace; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhrases",
  "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/1985-GR-VI_6_18_4-8",
