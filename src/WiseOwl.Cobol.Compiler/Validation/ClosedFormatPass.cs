@@ -218,6 +218,9 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     {
         // The one refusal of the node, shared with the missing-period report (ClosedFormats.RefusalOf): a
         // row-less list, the computer-name slot (COBOL7654) and the row's own sentence.
+        // An entry under a paragraph header the list does not print is that paragraph's, refused with its header
+        // (ClosedFormats.IsEntryOfForeignParagraph): `SOURCE-COMPUTERS. WISEOWL.` is one fault, not two.
+        if (ClosedFormats.IsEntryOfForeignParagraph(ctx)) return false;
         var (diagnostic, message) = ClosedFormats.RefusalOf(ctx, _edition.Edition);
         _edition.Error(diagnostic, message);
         return false;   // nothing below an error production is diagnosed — one diagnostic per word run

@@ -209,7 +209,9 @@ only by its generic factories: `Refused<T>` (the source is wrong; the site repor
 (the same failure moved to another value channel, or a deferred reference already on the unbuilt ledger). The ONE funnel every statement passes, `StatementBinder.BindStatement`, reads the ledger:
 a statement that bound a refusal and drew no error fails the compile with the internal COBOL2362 (a refused
 condition keeps COBOL2319), and a statement that drew no error announces its `BoundUnsupported` or its first
-unbuilt operand as the COBOL1756 warning. ⛔ **THE RESOLVER'S ANSWER IS CLOSED.**
+unbuilt operand as the COBOL1756 warning, and a statement whose operand is unbuilt then BECOMES the `BoundUnsupported`
+deferral of that operand, so no verb emitter meets an unbuilt operand's error node (kb/Work PB7370: a reached INSPECT
+over one crashed lowering). ⛔ **THE RESOLVER'S ANSWER IS CLOSED.**
 `ReferenceResolver.Resolve` / `ResolveForItem` (and `ExpressionBinder.ResolveSending`) return a `RefResolution` —
 exactly one of `Place`, `Reported` (the resolver reported the rule: an undefined name, a subscript screen, something in
 a subscript position that is not a subscript — COBOL2363, a reference to a refused declaration — COBOL2364) or
