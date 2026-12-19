@@ -11,19 +11,15 @@ Defined in Nucleus module ([§1985:VI.6.22](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SEARCH statement looks through a table for an element that satisfies a condition, and leaves the table's index
+set to that element. Format 1 searches serially, one element after another, starting at the index's current setting.
+Format 2, SEARCH ALL, searches a table whose elements are in key order, and the implementor chooses how it moves through
+the table. AT END says what to do when no element satisfies the condition.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 ║<u>Format 1</u>:║
 
 <pre style="line-height:1">
@@ -51,7 +47,7 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║     <u>WHEN</u> ┤                          ╰arithmetic-expression-1╯├         ║
 ║          ╰condition-name-1                                   ╯         ║
 ║                                                                        ║
-║       ┌    ╭data-name-2 ╭1S <u>EQUAL</u> TO╮ ╭identifier-4            ╮ ╮ ┐   ║
+║       ┌    ╭data-name-2 ╭IS <u>EQUAL</u> TO╮ ╭identifier-4            ╮ ╮ ┐   ║
 ║       │    │            ┤           ├ │                        │ │ │   ║
 ║       │    │            ╰IS =       ╯ ┤literal-2               ├ │ │   ║
 ║       │<u>AND</u> ┤                          ╰arithmetic-expression-2 ╯ ├ │ … ║
@@ -63,37 +59,107 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║                                                                        ║
 ╚    [<u>END-SEARCH</u>]                                                        ╝
 </pre>
+
+The whole statement is boxed: it is part of the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+COBOL implements the high level, so both formats are available. On the AND line of format 2 the printed page shows the
+first IS as "1S", a misprint; the word is IS, as on the WHEN line above it.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VI.6.22.2](../../../../standard/1985/section-vi-6/#vi-6-22-2)).
 
-**General format**
+### The table and the index
 
-- `1985-FMT-VI.6.22.2` [§1985:VI.6.22.2](../../../../standard/1985/section-vi-6/#vi-6-22-2): the general format (see Syntax)
+In both formats identifier-1 names the table. It must not be subscripted or reference modified, and its description
+must contain an OCCURS clause with an INDEXED BY phrase. For SEARCH ALL the OCCURS clause must also have a KEY IS phrase
+([§1985:VI.6.22.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-22-3-sr1)).
 
-**Syntax rules**
+Identifier-2 in the VARYING phrase must be an index data item (USAGE IS INDEX) or a numeric elementary item with no
+positions to the right of the assumed decimal point. It must not be subscripted by the first (or only) index-name of
+identifier-1's INDEXED BY phrase ([§1985:VI.6.22.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-22-3-sr2)).
 
-- `1985-SR-VI.6.22.3-1` [§1985:VI.6.22.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-22-3-sr1): In both formats 1 and 2, identifier-1 must not be subscripted or reference modified, but its description must contain an OCCURS clause including an INDEXED BY phrase. The description of identifier-1 in format 2 must also contain the KEY IS phrase in its OCCURS clause.
-- `1985-SR-VI.6.22.3-2` [§1985:VI.6.22.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-22-3-sr2): Identifier-2 must reference a data item described as USAGE IS INDEX or as a numeric elementary data item without any positions to the right of the assumed decimal point. Identifier-2 may not be subscripted by the first (or only) index-name specified in the INDEXED BY phrase in the OCCURS clause associated with identifier-1.
-- `1985-SR-VI.6.22.3-3` [§1985:VI.6.22.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-22-3-sr3): In format 1, condition-1 may be any conditional expression. (See page VI-54, Conditional Expressions.)
-- `1985-SR-VI.6.22.3-4` [§1985:VI.6.22.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-22-3-sr4): In format 2, all referenced condition-names must be defined as having only a single value. The data-name associated with a condition-name must appear in the KEY IS phrase in the OCCURS clause referenced by identifier-1. Each data-name-1, data-name-2 may be qualified. Each data-name-1, data-name-2 must be subscripted by the first index-name associated with identifier-1 along with other subscripts as required, and must be referenced in the KEY IS phrase in the OCCURS clause referenced by identifier-1. Identifier-3, identifier-4, or identifiers specified in arithmetic-expression-1, arithmetic-expression-2 must not be referenced in the KEY IS phrase in the OCCURS clause referenced by identifier-1 or be subscripted by the first index-name associated with identifier-1. In format 2, when a data-name in the KEY IS phrase in the OCCURS clause referenced by identifier-1 is referenced, or when a condition-name associated with a data-name in the KEY IS phrase in the OCCURS clause referenced by identifier-1 is referenced, all preceding data-names in the KEY IS phrase in the OCCURS clause referenced by identifier-1 or their associated condition-names must also be referenced.
-- `1985-SR-VI.6.22.3-5` [§1985:VI.6.22.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-22-3-sr5): If the END-SEARCH phrase is specified, the NEXT SENTENCE phrase must not be specified.
+Which index the search uses:
 
-**General rules**
+- SEARCH ALL uses the first (or only) index-name of identifier-1's INDEXED BY phrase. Its other index-names do not
+  change ([§1985:VI.6.22.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr6)).
+- A format 1 SEARCH without VARYING uses the same first (or only) index-name, and the others do not change
+  ([§1985:VI.6.22.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr7)).
+- A format 1 SEARCH with VARYING index-name-1 uses index-name-1 when it is one of identifier-1's own index-names.
+  Otherwise, and for VARYING identifier-2, it uses the first index-name of identifier-1, and varies the named item
+  alongside it ([§1985:VI.6.22.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr8)). An index-name-1 that
+  belongs to another table is incremented by the same amount, at the same time, as the search index. An identifier-2
+  that is an index data item is incremented the same way; any other identifier-2 is incremented by one each time the
+  search index is incremented.
 
-- `1985-GR-VI.6.22.4-1` [§1985:VI.6.22.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr1): The scope of a SEARCH statement may be terminated by any of the following: a. An END-SEARCH phrase at the same level of nesting. b. A separator period. c. An ELSE or END-IF phrase associated with a previous IF statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-VI.6.22.4-2` [§1985:VI.6.22.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr2): If format 1 of the SEARCH statement is used, a serial type of search operation takes place, starting with the current index setting. a. If, at the start of execution of the SEARCH statement, the index-name associated with identifier-1 contains a value that corresponds to an occurrence number that is greater than the highest permissible occurrence number for identifier-1, the search is terminated immediately. The number of occurrences of identifier-1, the last of which is the highest permissible, is discussed in the OCCURS clause. (See VI-26, The OCCURS Clause.) Then, if the AT END phrase is specified, imperative-statement-1 is executed; if the AT END phrase is not specified, control passes to the end of the SEARCH statement. b. If, at the start of execution of the SEARCH statement, the index-name associated with identifier-1 contains a value that corresponds to an occurrence number that is not greater than the highest permissible occurrence number for identifier-1 (the number of occurrences of identifier-1, the last of which is the highest permissible, is discussed in the OCCURS clause), the SEARCH statement operates by evaluating the conditions in the order that they are written, making use of the index settings, wherever specified, to determine the occurrence of those items to be tested. If none of the conditions is satisfied, the index-name for identifier-1 is incremented to obtain reference to the next occurrence. The process is then repeated using the new index-name settings unless the new value of the index-name settings for identifier-1 corresponds to a table element outside the permissible range of occurrence values, in which case the search terminates as indicated in 2a above. If one of the conditions is satisfied upon its evaluation, the search terminates immediately, and control passes to the imperative statement associated with that condition, if present, or, if the NEXT SENTENCE phrase is associated with that condition, to the next executable sentence; the index-name remains set at the occurrence which caused the condition to be satisfied. When control is passed to the next executable sentence, the effect is a transfer of control to an implicit CONTINUE statement immediately preceding the next separator period.
-- `1985-GR-VI.6.22.4-3` [§1985:VI.6.22.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr3): In a format 2 SEARCH statement, the results of the SEARCH ALL operation are predictable only when: a. The data in the table is ordered in the same manner as described in the KEY IS phrase of the OCCURS clause referenced by identifier-1, and b. The contents of the key(s) referenced in the WHEN phrase are sufficient to identify a unique table element.
-- `1985-GR-VI.6.22.4-4` [§1985:VI.6.22.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr4): If format 2 of the SEARCH statement is used, a nonserial type of search operation may take place; the initial setting of the index-name for identifier-1 is ignored and its setting is varied during the search operation in a manner specified by the implementor, with the restriction that at no time is it set to a value that exceeds the value which corresponds to the last element of the table, or that is less than the value that corresponds to the first element of the table. The length of the table is discussed in the OCCURS clause. (See page VI-26, The OCCURS Clause.) If any of the conditions specified in the WHEN phrase cannot be satisfied for any setting of the index within the permitted range, control is passed to imperative-statement-1 of the AT END phrase, when specified, or to the end of the SEARCH statement when this phrase is not specified; in either case the final setting of the index is not predictable. If all the conditions can be satisfied, the index indicates an occurrence that allows the conditions to be satisfied, and control passes to imperative-statement-2, if specified, or to the next executable sentence if the NEXT SENTENCE phrase is specified. When control is passed to the next executable sentence, the effect is a transfer of control to an implicit CONTINUE statement immediately preceding the next separator period.
-- `1985-GR-VI.6.22.4-5` [§1985:VI.6.22.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr5): After execution of imperative-statement-1 or imperative-statement-2, that does not terminate with a GO TO statement, control passes to the end of the SEARCH statement.
-- `1985-GR-VI.6.22.4-6` [§1985:VI.6.22.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr6): In format 2, the index-name that is used for the search operation is the first (or only) index-name specified in the INDEXED BY phrase in the OCCURS clause associated with identifier-1. Any other index-names for identifier-1 remain unchanged.
-- `1985-GR-VI.6.22.4-7` [§1985:VI.6.22.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr7): In format 1, if the VARYING phrase is not used, the index-name that is used for the search operation is the first (or only) index-name specified in the INDEXED BY phrase in the OCCURS clause associated with identifier-1. Any other index-names for identifier-1 remain unchanged.
-- `1985-GR-VI.6.22.4-8` [§1985:VI.6.22.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr8): In format 1, if the VARYING index-name-1 phrase is specified, and if index-name-1 appears in the INDEXED BY phrase in the OCCURS clause referenced by identifier-1, that index-name is used for this search. If this is not the case, or if the VARYING identifier-2 phrase is specified, the first (or only) index-name given in the INDEXED BY phrase in the OCCURS clause referenced by identifier-1 is used for the search. In addition, the following operations will occur: a. If the VARYING index-name-1 phrase is used, and if index-name-1 appears in the INDEXED BY phrase in the OCCURS clause referenced by another table entry, the occurrence number represented by index-name-1 is incremented by the same amount as, and at the same time as, the occurrence number represented by the index-name associated with identifier-1 is incremented. b. If the VARYING identifier-2 phrase is specified, and identifier-2 is an index data item, then the data item referenced by identifier-2 is incremented by the same amount as, and at the same time as, the index associated with identifier-1 is incremented. If identifier-2 is not an index data item, the data item referenced by identifier-2 is incremented by the value one at the same time as the index referenced by the index-name associated with identifier-1 is incremented.
-- `1985-GR-VI.6.22.4-9` [§1985:VI.6.22.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr9): The END-SEARCH phrase delimits the scope of the SEARCH statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-VI.6.22.4-10` [§1985:VI.6.22.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr10): A representation of the action of a format 1 SEARCH statement containing two WHEN phrases is shown in figure 1 on the next page. This figure is not intended to dictate implementation. ```mermaid flowchart TD E([Entrance]) --&gt; A[/"Index setting:&lt;br&gt;highest permissible&lt;br&gt;occurrence&lt;br&gt;number"\] A -- "&amp;gt; &amp;nbsp; AT END\*" --&gt; I1["imperative-&lt;br&gt;statement-1"] A -- "≤" --&gt; C1(["condition-1"]) C1 -- True --&gt; I2["imperative-&lt;br&gt;statement- 2"] C1 -- False --&gt; C2(["condition-2 \*"]) C2 -- True --&gt; I3["imperative-&lt;br&gt;statement-3 \*"] C2 -- False --&gt; N1["Increment&lt;br&gt;index-name for&lt;br&gt;identifier-1&lt;br&gt;(index-name-1&lt;br&gt;if applicable)"] N1 --&gt; N2["Increment&lt;br&gt;index-name-1 (for&lt;br&gt;a different table)&lt;br&gt;or identifier-2 \*"] N2 --&gt; A I1 --&gt; X["\*\* (end of the SEARCH statement)"] I2 --&gt; X I3 --&gt; X ``` Figure 1: Format 1 SEARCH statement having two WHEN phrases \\* These operations are options included only when specified in the SEARCH statement. \\*\\* Each of these control transfers is to the end of the SEARCH statement unless the imperative-statement ends with a GO TO statement.
+### The conditions
+
+In format 1, condition-1 may be any conditional expression
+([§1985:VI.6.22.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-22-3-sr3); see
+[conditional expressions](../conditional-expressions/)).
+
+In format 2 the WHEN phrase is limited to equality tests on the table's keys
+([§1985:VI.6.22.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-22-3-sr4)):
+
+- Each data-name-1 and data-name-2 must be a key named in the KEY IS phrase of identifier-1's OCCURS clause. It may be
+  qualified, and it must be subscripted by identifier-1's first index-name, with any other subscripts it needs.
+- Each condition-name must have only a single value, and its conditional variable must be a key named in the KEY IS
+  phrase.
+- Identifier-3, identifier-4 and the identifiers in arithmetic-expression-1 and arithmetic-expression-2 must not be keys
+  of the KEY IS phrase and must not be subscripted by identifier-1's first index-name.
+- When the WHEN phrase tests a key, it must also test every key that precedes it in the KEY IS phrase, by data-name or
+  by condition-name.
+
+### NEXT SENTENCE and END-SEARCH
+
+A SEARCH statement that ends with END-SEARCH must not use NEXT SENTENCE
+([§1985:VI.6.22.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-22-3-sr5)). END-SEARCH delimits the scope of the
+SEARCH statement ([§1985:VI.6.22.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr9)). The scope also ends at
+a separator period, or at an ELSE or END-IF of an enclosing IF statement
+([§1985:VI.6.22.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr1)); the scope rules are those of
+[statements and sentences](../statements-and-sentences/).
+
+### How a serial search runs
+
+A format 1 SEARCH searches serially, starting with the current setting of the search index
+([§1985:VI.6.22.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr2)). Set the index, usually with a SET
+statement, before the search.
+
+1. If the index's occurrence number is greater than the highest permissible occurrence number of identifier-1 (the
+   OCCURS clause decides that number), the search ends at once. Imperative-statement-1 of AT END executes if AT END is
+   written; otherwise control passes to the end of the SEARCH statement.
+2. Otherwise the conditions are evaluated in the order they are written, using the index settings to select the
+   elements they test.
+3. If a condition is satisfied, the search ends at once. Control passes to that condition's imperative statement, or,
+   for NEXT SENTENCE, to the next executable sentence (in effect an implicit CONTINUE statement immediately before the
+   next separator period). The index stays set to the occurrence that satisfied the condition.
+4. If no condition is satisfied, the search index is incremented to the next occurrence (with any VARYING item), and
+   the process repeats from step 1.
+
+The standard shows this flow for a SEARCH with two WHEN phrases in a figure, which illustrates the rules and does not
+dictate an implementation ([§1985:VI.6.22.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr10)).
+
+### How SEARCH ALL runs
+
+SEARCH ALL may search nonserially
+([§1985:VI.6.22.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr4)). It ignores the initial setting of the
+search index and varies it in a way the implementor specifies, but never beyond the first or last element of the table.
+
+- If no setting of the index within that range satisfies every condition of the WHEN phrase, control passes to
+  imperative-statement-1 of AT END, or to the end of the SEARCH statement when AT END is not written. The final setting
+  of the index is not predictable.
+- If all the conditions can be satisfied, the index indicates an occurrence that satisfies them, and control passes to
+  imperative-statement-2, or for NEXT SENTENCE to the next executable sentence.
+
+The result of SEARCH ALL is predictable only when the table's data is in the order its KEY IS phrase describes, and the
+keys the WHEN phrase tests identify a unique element
+([§1985:VI.6.22.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr3)).
+
+### After the search
+
+When imperative-statement-1 or imperative-statement-2 finishes without ending in a GO TO statement, control passes to
+the end of the SEARCH statement ([§1985:VI.6.22.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -108,7 +174,19 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**DOC-A.1-170.** The 1985 standard lets the implementor choose how SEARCH ALL varies the search index
+([§1985:VI.6.22.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr4)). WiseOwl COBOL scans forward in
+occurrence order: it sets the index to occurrence 1, evaluates the WHEN phrase, and advances the index by one until the
+phrase is satisfied or the last element has been tested. The index never leaves the range of the table. After an
+unsuccessful search it holds the last element tested, which the standard leaves unpredictable, so a program must not
+rely on it.
 
+**DOC-A.1-128.** An index holds its occurrence number as a signed 64-bit integer. It may hold an occurrence number
+outside its table without error. A serial SEARCH that starts beyond the highest occurrence ends at once, as the standard
+requires.
+
+**D-DEBUG-WHOLE-TABLE.** Under a USE FOR DEBUGGING declarative, SEARCH's identifier-1 names the whole table; the entry
+says which occurrences DEBUG-CONTENTS then shows.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -129,8 +207,56 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first SEARCH starts at occurrence 1 and tests each element in turn. "BLU" is the third element, so the search
+stops there and leaves CX set to 3 ([§1985:VI.6.22.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr2)). The
+second SEARCH starts at occurrence 4, after "RED", and reaches the end of the table, so AT END runs. The SEARCH ALL
+finds the element whose key is 30 in a table in ascending key order
+([§1985:VI.6.22.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr3),
+[§1985:VI.6.22.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr4)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRCHDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COLOR-VALUES  PIC X(15) VALUE "REDGRNBLUYELBLK".
+       01  COLOR-TABLE REDEFINES COLOR-VALUES.
+           05  COLOR-ENTRY  PIC X(3) OCCURS 5 TIMES INDEXED BY CX.
+       01  KEYED-VALUES  PIC X(20) VALUE "10AA20BB30CC40DD50EE".
+       01  KEYED-TABLE REDEFINES KEYED-VALUES.
+           05  KEYED-ENTRY  OCCURS 5 TIMES
+                   ASCENDING KEY IS K-CODE INDEXED BY KX.
+               10  K-CODE  PIC 99.
+               10  K-NAME  PIC XX.
+       01  POS  PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           SET CX TO 1.
+           SEARCH COLOR-ENTRY
+               AT END DISPLAY "BLU NOT FOUND"
+               WHEN COLOR-ENTRY (CX) = "BLU"
+                   SET POS TO CX
+                   DISPLAY "BLU AT " POS
+           END-SEARCH.
+           SET CX TO 4.
+           SEARCH COLOR-ENTRY
+               AT END DISPLAY "RED NOT FOUND FROM 4"
+               WHEN COLOR-ENTRY (CX) = "RED"
+                   DISPLAY "RED FOUND"
+           END-SEARCH.
+           SEARCH ALL KEYED-ENTRY
+               AT END DISPLAY "30 NOT FOUND"
+               WHEN K-CODE (KX) = 30
+                   DISPLAY "30 IS " K-NAME (KX)
+           END-SEARCH.
+           STOP RUN.
+```
+
+```text
+BLU AT 3
+RED NOT FOUND FROM 4
+30 IS CC
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

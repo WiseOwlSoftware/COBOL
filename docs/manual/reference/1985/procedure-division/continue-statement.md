@@ -11,19 +11,14 @@ Defined in Nucleus module ([§1985:VI.6.9](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The CONTINUE statement does nothing. It marks a place where the syntax requires a statement but the program has
+nothing to do, such as one branch of an IF or EVALUATE statement. Writing CONTINUE there states the intent; it is
+clearer than an empty sentence or a dummy MOVE.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>CONTINUE</u>
 </pre>
@@ -32,23 +27,18 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format, shown under Syntax, is the single word CONTINUE
+([§1985:VI.6.9.2](../../../../standard/1985/section-vi-6/#vi-6-9-2)).
 
-**General rules**
+**What it means.** CONTINUE is a no operation statement: it indicates that no executable statement is present
+([§1985:VI.6.9.1 p1](../../../../standard/1985/section-vi-6/#vi-6-9-1-p1)). Executing it has no effect on the
+execution of the program ([§1985:VI.6.9.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-9-4-gr1)); control passes
+to the next executable statement.
 
-- `1985-GR-VI.6.9.1-p1` [§1985:VI.6.9.1 p1](../../../../standard/1985/section-vi-6/#vi-6-9-1-p1): The CONTINUE statement is a no operation statement. It indicates that no executable statement is present.
-
-**General format**
-
-- `1985-FMT-VI.6.9.2` [§1985:VI.6.9.2](../../../../standard/1985/section-vi-6/#vi-6-9-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.6.9.3-1` [§1985:VI.6.9.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-9-3-sr1): The CONTINUE statement may be used anywhere a conditional statement or an imperative-statement may be used.
-
-**General rules**
-
-- `1985-GR-VI.6.9.4-1` [§1985:VI.6.9.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-9-4-gr1): The CONTINUE statement has no effect on the execution of the program.
+**Where you can write it.** CONTINUE may appear anywhere a conditional statement or an imperative statement may appear
+([§1985:VI.6.9.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-9-3-sr1)). It is an imperative statement, so it can
+stand as the statements of an IF or ELSE branch, of an EVALUATE WHEN phrase, or of a conditional phrase such as
+ON SIZE ERROR or AT END.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -62,7 +52,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The entries listed above concern the CONTINUE AFTER phrase of later editions. COBOL-85 has no AFTER phrase, and with
+`--std 85` CONTINUE is the no operation statement this page describes.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -79,8 +70,32 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The IF statement below needs a statement for the case N = 2, and there is nothing to do. CONTINUE fills that branch
+and has no effect ([§1985:VI.6.9.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-9-4-gr1)), so only the other two
+values are displayed.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONTDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N  PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM VARYING N FROM 1 BY 1 UNTIL N > 3
+               IF N = 2
+                   CONTINUE
+               ELSE
+                   DISPLAY "N IS " N
+               END-IF
+           END-PERFORM.
+           STOP RUN.
+```
+
+```text
+N IS 1
+N IS 3
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

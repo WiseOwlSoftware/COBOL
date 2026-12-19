@@ -11,19 +11,15 @@ Defined in Nucleus module ([§1985:VI.6.13](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The EVALUATE statement chooses one of several paths. It compares a set of selection subjects, written after EVALUATE,
+with the selection objects of each WHEN phrase in turn, and executes the statements of the first WHEN phrase that
+matches. WHEN OTHER gives the path to take when none matches. One EVALUATE statement can replace a chain of nested IF
+statements, and the ALSO phrase lets it test several subjects at once, like a decision table.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╔            ╭identifier-1╮ ┌      ╭identifier-2╮ ┐                                             ╗
 ║            │literal-1   │ │      │literal-2   │ │                                             ║
@@ -59,31 +55,83 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║                                                                                               ║
 ╚  [<u>END-EVALUATE</u>]                                                                               ╝
 </pre>
+
+The whole statement is boxed: it is part of the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+COBOL implements the high level, so the EVALUATE statement is available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VI.6.13.2](../../../../standard/1985/section-vi-6/#vi-6-13-2)).
 
-**General format**
+### Subjects and objects
 
-- `1985-FMT-VI.6.13.2` [§1985:VI.6.13.2](../../../../standard/1985/section-vi-6/#vi-6-13-2): the general format (see Syntax)
+The operands, or the words TRUE and FALSE, written before the first WHEN phrase are the selection subjects; together
+they are the set of selection subjects
+([§1985:VI.6.13.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr1)). The operands, or the words TRUE, FALSE
+and ANY, written in one WHEN phrase are its selection objects; together they are that phrase's set of selection objects
+([§1985:VI.6.13.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr2)).
 
-**Syntax rules**
+Each WHEN phrase must have as many selection objects as there are selection subjects
+([§1985:VI.6.13.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr5)). Each object is paired with the subject
+in the same position, and the pair must fit
+([§1985:VI.6.13.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr6)):
 
-- `1985-SR-VI.6.13.3-1` [§1985:VI.6.13.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr1): The operands or the words TRUE and FALSE which appear before the first WHEN phrase of the EVALUATE statement are referred to individually as selection subjects and collectively, for all those specified, as the set of selection subjects.
-- `1985-SR-VI.6.13.3-2` [§1985:VI.6.13.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr2): The operands or the words TRUE, FALSE, and ANY which appear in a WHEN phrase of an EVALUATE statement are referred to individually as selection objects and collectively, for all those specified in a single WHEN phrase, as the set of selection objects.
-- `1985-SR-VI.6.13.3-3` [§1985:VI.6.13.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr3): The words THROUGH and THRU are equivalent.
-- `1985-SR-VI.6.13.3-4` [§1985:VI.6.13.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr4): Two operands connected by a THROUGH phrase must be of the same class. The two operands thus connected constitute a single selection object.
-- `1985-SR-VI.6.13.3-5` [§1985:VI.6.13.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr5): The number of selection objects within each set of selection objects must be equal to the number of selection subjects.
-- `1985-SR-VI.6.13.3-6` [§1985:VI.6.13.3 SR6](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr6): Each selection object within a set of selection objects must correspond to the selection subject having the same ordinal position within the set of selection subjects according to the following rules: a. Identifiers, literals, or arithmetic expressions appearing within a selection object must be valid operands for comparison to the corresponding operand in the set of selection subjects. (See page VI-54, Relation Condition.) b. Condition-1, condition-2, or the words TRUE or FALSE appearing as a selection object must correspond to a conditional expression or the words TRUE or FALSE in the set of selection subjects. c. The word ANY may correspond to a selection subject of any type.
+- an identifier, literal or arithmetic expression as an object must be a valid operand for comparison with its subject,
+  by the rules of the relation condition ([conditional expressions](../conditional-expressions/));
+- a condition, or TRUE or FALSE, as an object must pair with a conditional expression, or TRUE or FALSE, as the
+  subject;
+- ANY pairs with a subject of any kind.
 
-**General rules**
+THROUGH and THRU are equivalent ([§1985:VI.6.13.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr3)). The
+two operands that THROUGH connects must be of the same class, and together they form one selection object
+([§1985:VI.6.13.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr4)).
 
-- `1985-GR-VI.6.13.4-1` [§1985:VI.6.13.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-13-4-gr1): The execution of the EVALUATE statement operates as if each selection subject and selection object were evaluated and assigned a numeric or nonnumeric value, a range of numeric or nonnumeric values, or a truth value. These values are determined as follows: a. Any selection subject specified by identifier-1, identifier-2, and any selection object specified by identifier-3, identifier-5, without either the NOT or the THROUGH phrases, are assigned the value and class of the data item referenced by the identifier. b. Any selection subject specified by literal-1, literal-2, and any selection object specified by literal-3, literal-5, without either the NOT or the THROUGH phrases, are assigned the value and class of the specified literal. If literal-3, literal-5, is the figurative constant ZERO, it is assigned the class of the corresponding selection subject. c. Any selection subject in which expression-1, expression-2, is specified as an arithmetic expression and any selection object, without either the NOT or the THROUGH phrases, in which arithmetic-expression-1, arithmetic-expression-3, is specified are assigned a numeric value according to the rules for evaluating an arithmetic expression. (See page VI-51, Arithmetic Expressions.) d. Any selection subject in which expression-1, expression-2, is specified as a conditional expression and any selection object in which condition-1, condition-2, is specified are assigned a truth value according to the rules for evaluating conditional expressions. (See page VI-54, Conditional Expressions.) e. Any selection subject or any selection object specified by the words TRUE or FALSE is assigned a truth value. The truth value 'true' is assigned to those items specified with the word TRUE, and the truth value 'false' is assigned to those items specified with the word FALSE. f. Any selection object specified by the word ANY is not further evaluated. g. If the THROUGH phrase is specified for a selection object, without the NOT phrase, the range of values includes all permissible values of the selection subject that are greater than or equal to the first operand and less than or equal to the second operand according to the rules for comparison. (See page VI-54, Relation Condition.) h. If the NOT phrase is specified for a selection object, the values assigned to that item are all permissible values of the selection subject not equal to the value, or not included in the range of values, that would have been assigned to the item had the NOT phrase not been specified.
-- `1985-GR-VI.6.13.4-2` [§1985:VI.6.13.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-13-4-gr2): The execution of the EVALUATE statement then proceeds as if the values assigned to the selection subjects and selection objects were compared to determine if any WHEN phrase satisfies the set of selection subjects. This comparison proceeds as follows: a. Each selection object within the set of selection objects for the first WHEN phrase is compared to the selection subject having the same ordinal position within the set of selection subjects. One of the following conditions must be satisfied if the comparison is to be satisfied: 1\) If the items being compared are assigned numeric or nonnumeric values, or a range of numeric or nonnumeric values, the comparison is satisfied if the value, or one of the range of values, assigned to the selection object is equal to the value assigned to the selection subject according to the rules for comparison. (See page VI-54, Relation Condition.) 2\) If the items being compared are assigned truth values, the comparison is satisfied if the items are assigned the identical truth value. 3\) If the selection object being compared is specified by the word ANY, the comparison is always satisfied regardless of the value of the selection subject. b. If the above comparison is satisfied for every selection object within the set of selection objects being compared, the WHEN phrase containing that set of selection objects is selected as the one satisfying the set of selection subjects. c. If the above comparison is not satisfied for one or more selection object within the set of selection objects being compared, that set of selection objects does not satisfy the set of selection subjects. d. This procedure is repeated for subsequent sets of selection objects, in the order of their appearance in the source program, until either a WHEN phrase satisfying the set of selection subjects is selected or until all sets of selection objects are exhausted.
-- `1985-GR-VI.6.13.4-3` [§1985:VI.6.13.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-13-4-gr3): After the comparison operation is completed, execution of the EVALUATE statement proceeds as follows: a. If a WHEN phrase is selected, execution continues with the first imperative-statement-1 following the selected WHEN phrase. b. If no WHEN phrase is selected and a WHEN OTHER phrase is specified, execution continues with imperative-statement-2. c. The scope of execution of the EVALUATE statement is terminated when execution reaches the end of imperative-statement-1 of the selected WHEN phrase or the end of imperative-statement-2, or when no WHEN phrase is selected and no WHEN OTHER phrase is specified. (See page IV-40, Scope of Statements.)
+### The values compared
+
+EVALUATE works as if each subject and each object were first given a value, a range of values or a truth value
+([§1985:VI.6.13.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-13-4-gr1)):
+
+- An identifier or a literal, without NOT or THROUGH, has its own value and class. The figurative constant ZERO as an
+  object takes the class of its subject.
+- An arithmetic expression has the numeric value that the rules for
+  [arithmetic expressions](../arithmetic-expressions/) give it.
+- A conditional expression as a subject, and a condition as an object, have the truth value that the rules for
+  [conditional expressions](../conditional-expressions/) give them.
+- TRUE has the truth value true, and FALSE the truth value false.
+- ANY is not evaluated.
+- An object with THROUGH and without NOT stands for every permissible value of its subject that is greater than or
+  equal to the first operand and less than or equal to the second, by the rules for comparison.
+- An object with NOT stands for every permissible value of its subject except the value, or the range of values, it
+  would stand for without NOT.
+
+### Choosing a WHEN phrase
+
+EVALUATE then compares the objects of each WHEN phrase with the subjects
+([§1985:VI.6.13.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-13-4-gr2)). It starts with the first WHEN phrase and
+compares each object with the subject in the same position. A comparison is satisfied when:
+
+- for values, the object's value, or one value of its range, is equal to the subject's value by the rules for
+  comparison;
+- for truth values, both have the same truth value;
+- the object is ANY, whatever the subject's value.
+
+The first WHEN phrase whose objects all satisfy their comparisons is selected. If one or more comparisons fail, EVALUATE
+goes on to the next WHEN phrase, in the order the phrases appear in the source program, until one is selected or none is
+left.
+
+### What runs next
+
+After the comparisons ([§1985:VI.6.13.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-13-4-gr3)):
+
+- If a WHEN phrase is selected, execution continues with the imperative-statement-1 that follows it. Several WHEN
+  phrases written one after another share the statement that follows the last of them.
+- If no WHEN phrase is selected and WHEN OTHER is written, execution continues with imperative-statement-2.
+- The EVALUATE statement ends when execution reaches the end of the statements of the selected phrase, or when no WHEN
+  phrase is selected and there is no WHEN OTHER. Only one set of statements runs; control does not fall through to the
+  next WHEN phrase. The rules for scope are those of [statements and sentences](../statements-and-sentences/)
+  ([§1985:IV.6.4.3](../../../../standard/1985/section-iv/#iv-6-4-3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -99,7 +147,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+**D-85-SPACE-CLASS.** Where a class is needed outside a MOVE statement, WiseOwl COBOL treats the figurative constant
+SPACE as alphanumeric, the class of a nonnumeric literal. So `WHEN SPACE THRU "Z"` is one valid range, and SPACE THROUGH
+an alphabetic item is refused, because the two operands of THROUGH must be of the same class
+([§1985:VI.6.13.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr4)).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -119,8 +170,50 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The EVALUATE statement below tests two subjects. Each WHEN phrase pairs a range for SCORE with a value or ANY for LATE
+([§1985:VI.6.13.3 SR5](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr5)), and the first phrase that matches is
+selected ([§1985:VI.6.13.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-13-4-gr2)). A late score of 95 does not
+match the first phrase; it matches the second, which shares the "B" statement with the third
+([§1985:VI.6.13.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-13-4-gr3)). 200 is outside 0 through 100, so the
+NOT phrase matches it ([§1985:VI.6.13.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-13-4-gr1)). 30 matches no
+WHEN phrase and takes WHEN OTHER.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVALDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SCORE  PIC 999.
+       01  LATE   PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MOVE 95 TO SCORE. MOVE "N" TO LATE. PERFORM GRADE.
+           MOVE 95 TO SCORE. MOVE "Y" TO LATE. PERFORM GRADE.
+           MOVE 75 TO SCORE. MOVE "Y" TO LATE. PERFORM GRADE.
+           MOVE 30 TO SCORE. MOVE "N" TO LATE. PERFORM GRADE.
+           MOVE 200 TO SCORE. MOVE "N" TO LATE. PERFORM GRADE.
+           STOP RUN.
+       GRADE.
+           EVALUATE SCORE ALSO LATE
+               WHEN 90 THRU 100 ALSO "N"
+                   DISPLAY SCORE " A"
+               WHEN 90 THRU 100 ALSO "Y"
+               WHEN 70 THRU 89 ALSO ANY
+                   DISPLAY SCORE " B"
+               WHEN NOT 0 THRU 100 ALSO ANY
+                   DISPLAY SCORE " INVALID"
+               WHEN OTHER
+                   DISPLAY SCORE " C"
+           END-EVALUATE.
+```
+
+```text
+095 A
+095 B
+075 B
+030 C
+200 INVALID
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

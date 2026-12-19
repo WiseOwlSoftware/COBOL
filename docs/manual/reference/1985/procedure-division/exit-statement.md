@@ -11,19 +11,14 @@ Defined in Nucleus module ([§1985:VI.6.14](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The EXIT statement gives a name to a point in the program. Its usual use is the last paragraph of a range that a
+PERFORM ... THROUGH statement executes: the paragraph holds only EXIT, and a GO TO from anywhere in the range can reach
+it to end the range early.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>EXIT</u>
 </pre>
@@ -32,19 +27,21 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format, shown under Syntax, is the single word EXIT
+([§1985:VI.6.14.2](../../../../standard/1985/section-vi-6/#vi-6-14-2)).
 
-**General format**
+**Where you can write it.** EXIT must appear in a sentence by itself, and that sentence must be the only sentence in
+its paragraph ([§1985:VI.6.14.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-14-3-sr1)).
 
-- `1985-FMT-VI.6.14.2` [§1985:VI.6.14.2](../../../../standard/1985/section-vi-6/#vi-6-14-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.6.14.3-1` [§1985:VI.6.14.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-14-3-sr1): The EXIT statement must appear only in a sentence by itself and comprise the only sentence in the paragraph.
-
-**General rules**
-
-- `1985-GR-VI.6.14.4-1` [§1985:VI.6.14.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-14-4-gr1): An EXIT statement serves only to enable the user to assign a procedure-name to a given point in a program. Such an EXIT statement has no other effect on the compilation or execution of the program.
+**What it does.** EXIT only lets you assign a procedure-name to a given point in the program. It has no other effect on
+the compilation or execution of the program
+([§1985:VI.6.14.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-14-4-gr1)). When control reaches an EXIT paragraph
+that ends the range of an active PERFORM statement, control returns from the PERFORM because the end of the range has
+been reached ([§1985:VI.6.21.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr7)), not because of the EXIT
+statement. When no PERFORM is active for that paragraph, control passes on to the next paragraph. The PERFORM
+statement's rules describe this use: when a range has two or more logical paths to its return point, "procedure-name-2
+may be the name of a paragraph consisting of the EXIT statement, to which all of these paths must lead"
+([§1985:VI.6.21.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr8)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -56,7 +53,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The entry listed above concerns the later editions' rules for where statements may be placed. With `--std 85` the
+COBOL-85 rule applies: EXIT must be the only sentence of its paragraph.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -73,8 +71,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+CHECK-N ends early with a GO TO to its EXIT paragraph when N is zero. The EXIT paragraph is the end of the performed
+range, so control returns to the statement after each PERFORM
+([§1985:VI.6.21.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr7)). The first PERFORM displays N; the
+second skips the DISPLAY.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXITDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N  PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MOVE 5 TO N.
+           PERFORM CHECK-N THRU CHECK-N-EXIT.
+           MOVE 0 TO N.
+           PERFORM CHECK-N THRU CHECK-N-EXIT.
+           DISPLAY "DONE".
+           STOP RUN.
+       CHECK-N.
+           IF N = 0
+               GO TO CHECK-N-EXIT.
+           DISPLAY "N IS " N.
+       CHECK-N-EXIT.
+           EXIT.
+```
+
+```text
+N IS 5
+DONE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
