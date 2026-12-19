@@ -24,13 +24,70 @@ A TURN, PUSH or POP directive is written inside an exception-checking PERFORM st
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A `>>TURN`, `>>PUSH` or `>>POP` directive is written inside an exception-checking PERFORM statement, the PERFORM with
+WHEN exception-name phrases. [§2023:7.3.25.3 SR5](../../../standard/2023/clause-7/#7-3-25-3-sr5): "A TURN directive
+shall not be specified within an exception processing PERFORM statement."
+[§2023:7.3.22.3 SR4](../../../standard/2023/clause-7/#7-3-22-3-sr4) and
+[§2023:7.3.20.3 SR4](../../../standard/2023/clause-7/#7-3-20-3-sr4) say the same of PUSH and POP. The statement manages
+checking itself: it turns on checking for each exception its WHEN phrases name, and restores the checking state at
+its end ([§2023:14.9.28.4 GR14](../../../standard/2023/clause-14-9-28/#14-9-28-4-gr14)), so a directive inside it does
+not last the way it would elsewhere.
+
+The code is a warning. The program compiles and runs, and the directive takes effect within the statement.
+
+To fix it, remove the directive. The WHEN phrase already turns on checking for the exception it names. To turn checking
+on for the rest of the program, write the TURN directive before the PERFORM statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program turns on EC-SIZE checking inside the exception-checking PERFORM. It compiles, with the warning:
+
+```cobol edition=2023 format=fixed expect=COBOL2187
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TURNIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DIVISOR         PIC 9 VALUE 0.
+       01  RESULT          PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+       >>TURN EC-SIZE CHECKING ON
+               COMPUTE RESULT = 100 / DIVISOR
+           WHEN EC-SIZE
+               DISPLAY "SIZE ERROR"
+               RESUME NEXT STATEMENT
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program leaves the directive out. The WHEN EC-SIZE phrase turns on checking for the division by zero, the
+handler displays its message, and RESUME NEXT STATEMENT continues after the PERFORM, since the COMPUTE was the last
+statement in it ([§2023:14.9.28.4 GR20](../../../standard/2023/clause-14-9-28/#14-9-28-4-gr20)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TURNOUT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DIVISOR         PIC 9 VALUE 0.
+       01  RESULT          PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               COMPUTE RESULT = 100 / DIVISOR
+           WHEN EC-SIZE
+               DISPLAY "SIZE ERROR"
+               RESUME NEXT STATEMENT
+           END-PERFORM
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+SIZE ERROR
+DONE
+```
 <!-- /hand:example -->

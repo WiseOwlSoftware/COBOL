@@ -24,13 +24,42 @@ A compiler directive is written after program text on its line. ISO [§2023:7.3.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A compiler directive (`>>` and a directive word) is written on a line after program text, for example at the end of a
+statement. [§2023:7.3.3 SR2](../../../standard/2023/clause-7/#7-3-3-sr2): "A compiler directive shall be preceded only
+by zero, one, or more space characters." The directive facility begins in COBOL-2002.
+
+To fix it, write the directive on a line of its own, before or after the statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a DEFINE directive after a DISPLAY statement on the same line:
+
+```cobol edition=2023 format=fixed expect=COBOL2691
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRAFTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE" >>DEFINE TRACE-LEVEL AS 1
+           STOP RUN.
+```
+
+The corrected program writes the directive on its own line and tests the variable it defines:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRAFTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>DEFINE TRACE-LEVEL AS 1
+       >>IF TRACE-LEVEL = 1
+           DISPLAY "TRACE ON"
+       >>END-IF
+           STOP RUN.
+```
+
+```text
+TRACE ON
+```
 <!-- /hand:example -->

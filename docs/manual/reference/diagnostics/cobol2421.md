@@ -24,13 +24,84 @@ FINAL is written more than once in a CONTROL clause, or after a data-name-1. ISO
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+FINAL is written in a CONTROL clause after a data-name, or more than once. The general format prints FINAL once, as the
+first operand ([§1985:XIII.3.7.2](../../../standard/1985/section-xiii/#xiii-3-7-2)), and
+[§1985:XIII.3.7.4 GR1](../../../standard/1985/section-xiii/#xiii-3-7-4-gr1) gives it the top of the hierarchy: "FINAL, if specified, is
+the highest control, data-name-1 is the major control". A FINAL in any other place would be a level below the top.
+COBOL-2023 prints the same format (§2023:13.18.16.2).
+
+To fix it, write FINAL once, first: `CONTROLS ARE FINAL REGION`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes FINAL after the data-name:
+
+```cobol edition=85 format=fixed expect=COBOL2421
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADFINAL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5).
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROLS ARE REGION FINAL.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE NUMBER IS PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           MOVE "EAST" TO REGION
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           STOP RUN.
+```
+
+The corrected program writes FINAL first:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODFINAL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X(5).
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROLS ARE FINAL REGION.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE NUMBER IS PLUS 1.
+               10  COLUMN 1 PIC X(5) SOURCE REGION.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           MOVE "EAST" TO REGION
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

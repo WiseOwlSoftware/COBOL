@@ -24,13 +24,43 @@ A hexadecimal or boolean literal contains a character its format does not admit:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A hexadecimal or boolean literal contains a character its format does not admit. Between the delimiters of `X"..."` and `NX"..."` only hexadecimal digits, 0 to 9 and A to F, may appear ([§2023:8.3.3.2.3 SR5](../../../standard/2023/clause-8-3/#8-3-3-2-3-sr5), [§2023:8.3.3.5.3 SR4](../../../standard/2023/clause-8-3/#8-3-3-5-3-sr4)). A boolean literal `B"..."` holds only 0 and 1, and `BX"..."` only hexadecimal digits ([§2023:8.3.3.4.3 SR2](../../../standard/2023/clause-8-3/#8-3-3-4-3-sr2), SR3). A letter O typed for the digit 0, or a letter after F, draws the code.
+
+To fix it, write the value with the characters its format admits.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `G` in a hexadecimal literal:
+
+```cobol edition=2023 format=fixed expect=COBOL2630
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HEXLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MARKER          PIC X VALUE X"4G".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY MARKER
+           STOP RUN.
+```
+
+The corrected program writes `X"41"`, the code of the letter A:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HEXLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MARKER          PIC X VALUE X"41".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY MARKER
+           STOP RUN.
+```
+
+```text
+A
+```
 <!-- /hand:example -->

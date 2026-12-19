@@ -24,13 +24,15 @@ The replacing action of a COPY or REPLACE statement produces a COPY statement, a
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The text that a COPY statement's REPLACING phrase or a REPLACE statement produces contains something the replacement may not produce. [§1985:XII.3.4 GR5](../../../standard/1985/section-xii/#xii-3-4-gr5): "The text produced as a result of the processing of a REPLACE statement must contain neither a COPY statement nor a REPLACE statement." For COPY, [§1985:XII.2.4 GR12](../../../standard/1985/section-xii/#xii-2-4-gr12) forbids a produced COPY statement. COBOL-2023 adds a SOURCE FORMAT directive, a comment and a blank line ([§2023:7.2.3.4 GR13](../../../standard/2023/clause-7/#7-2-3-4-gr13), [§2023:7.2.4.4 GR9](../../../standard/2023/clause-7/#7-2-4-4-gr9)). COPY statements are processed before REPLACE statements ([§1985:XII.3.4 GR4](../../../standard/1985/section-xii/#xii-3-4-gr4)), so a statement that a replacement produces comes too late to be processed.
+
+To fix it, write the COPY or REPLACE statement in the source text itself, where text manipulation processes it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: the compiler reports COBOL0001 as well when a REPLACE statement produces a REPLACE statement (kb/Work PB7380) -->
+
+A REPLACE statement whose pseudo-text-2 holds `REPLACE OFF` draws the code where the matched text appears.
 <!-- /hand:example -->

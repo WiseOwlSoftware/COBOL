@@ -24,13 +24,53 @@ A TYPE entry specifies a clause that may not share the entry: only BASED, CLASS,
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry with a TYPE clause also writes a clause that may not appear beside it, such as PICTURE, USAGE,
+REDEFINES or JUSTIFIED. The type declaration already describes the item, and
+[§2023:13.16.3 SR14](../../../standard/2023/clause-13-16/#13-16-3-sr14) lists the only clauses that may share the
+entry: BASED, CLASS, CONSTANT RECORD, DEFAULT, DESTINATION, entry-name, EXTERNAL, GLOBAL, INVALID, level-number, OCCURS,
+PRESENT WHEN, PROPERTY, TYPEDEF, VALIDATE-STATUS, VALUE and VARYING.
+
+To fix it, remove the clause and let the type describe the item. If the item needs a different description, declare
+another type for it, or describe it without the TYPE clause.
+
+Type declarations begin in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares `TOTAL` with `TYPE AMOUNT-T` and also writes its own PICTURE:
+
+```cobol edition=2023 format=fixed expect=COBOL2150
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T2150.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-T        IS TYPEDEF PIC 9(5).
+       01  TOTAL           TYPE AMOUNT-T PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 42 TO TOTAL
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+The corrected program takes the description from the type, `PIC 9(5)`, and keeps the VALUE clause, which SR14 allows:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T2150g.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-T        IS TYPEDEF PIC 9(5).
+       01  TOTAL           TYPE AMOUNT-T VALUE 42.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+```text
+00042
+```
 <!-- /hand:example -->

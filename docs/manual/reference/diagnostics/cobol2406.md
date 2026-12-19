@@ -24,13 +24,51 @@ A VALUE clause is written in an entry where the standard forbids it. ISO [§2023
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A VALUE clause is written in an entry that has a REDEFINES clause, or in an entry subordinate to one. The redefining
+entry describes storage that the redefined entry already owns, so the initial value belongs to the redefined entry.
+[§1985:VI.5.10.3 SR9](../../../standard/1985/section-vi-5/#vi-5-10-3-sr9): "The entries giving the new description of the character
+positions must not contain any VALUE clauses, except in condition-name entries."
+[§2023:13.18.63.3 SR12](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr12) says the same, and COBOL-2023 also refuses a format
+3, 4 or 5 VALUE clause in or under an entry with the CONSTANT RECORD clause (SR25).
+
+To fix it, put the VALUE clause on the redefined entry, in that entry's category. Level 88 condition-name entries under
+a redefining entry keep their VALUE clauses.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives the redefining entry its own initial value:
+
+```cobol edition=85 format=fixed expect=COBOL2406
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADVALRD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-NUM        PIC 9(6).
+       01  DATE-TEXT REDEFINES DATE-NUM PIC X(6) VALUE "241219".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY DATE-TEXT
+           STOP RUN.
+```
+
+The corrected program initializes the redefined entry. Both entries describe the same six characters:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODVALRD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-NUM        PIC 9(6) VALUE 241219.
+       01  DATE-TEXT REDEFINES DATE-NUM PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY DATE-TEXT
+           STOP RUN.
+```
+
+```text
+241219
+```
 <!-- /hand:example -->

@@ -24,13 +24,60 @@ A relation condition is abbreviated after a boolean relation condition. ISO [§2
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A condition abbreviates a relation after a boolean relation condition. When a relation compares boolean items or
+boolean literals, as `FLAG-A = FLAG-B` does for two `USAGE BIT` items, it is a boolean relation condition
+([§2023:8.8.4.2.1](../../../standard/2023/clause-8-8/#8-8-4-2-1): "A relation condition involving operands of class boolean is a boolean relation condition"),
+and a relation after it that leaves out its subject, or its subject and operator, has nothing to inherit.
+[§2023:8.8.4.12.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-12-3-sr1): "Relation-condition-1 shall not be a boolean relation condition." So
+`FLAG-A = FLAG-B OR NOT = FLAG-C` is not an abbreviation of `FLAG-A = FLAG-B OR FLAG-A NOT = FLAG-C`.
+
+A boolean item of length 1 written alone after the logical operator is not an abbreviation either: it is a boolean
+condition of its own ([§2023:8.8.4.3](../../../standard/2023/clause-8-8/#8-8-4-3)), true when the item holds 1. `FLAG-A = FLAG-B OR FLAG-C` therefore
+tests whether `FLAG-C` is 1.
+
+To fix it, write each relation in full, with its subject and its operator.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program abbreviates the second relation after a boolean relation:
+
+```cobol edition=2023 format=fixed expect=COBOL2723
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOOLABBR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAG-A          PIC 1 USAGE BIT VALUE B"1".
+       01  FLAG-B          PIC 1 USAGE BIT VALUE B"1".
+       01  FLAG-C          PIC 1 USAGE BIT VALUE B"0".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF FLAG-A = FLAG-B OR NOT = FLAG-C
+               DISPLAY "MATCH"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program writes the second relation in full. `FLAG-A` equals `FLAG-B`, so the condition is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOOLABBR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAG-A          PIC 1 USAGE BIT VALUE B"1".
+       01  FLAG-B          PIC 1 USAGE BIT VALUE B"1".
+       01  FLAG-C          PIC 1 USAGE BIT VALUE B"0".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF FLAG-A = FLAG-B OR FLAG-A NOT = FLAG-C
+               DISPLAY "MATCH"
+           END-IF
+           STOP RUN.
+```
+
+```text
+MATCH
+```
 <!-- /hand:example -->

@@ -24,13 +24,55 @@ A program's INITIAL or RECURSIVE clause conflicts with a program that contains i
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A contained program is declared INITIAL inside a recursive program, or RECURSIVE inside an initial program.
+[§2023:11.10.3 SR5](../../../standard/2023/clause-11/#11-10-3-sr5): "The INITIAL clause shall not be specified if any program that directly or indirectly
+contains this program is a recursive program." [§2023:11.10.3 SR6](../../../standard/2023/clause-11/#11-10-3-sr6): "The RECURSIVE clause shall not be specified
+if any program that directly or indirectly contains this program is an initial program." A program that a recursive
+program contains is itself recursive ([§2023:11.10.4 GR4](../../../standard/2023/clause-11/#11-10-4-gr4)), so it cannot also be initial.
+
+To fix it, remove the INITIAL clause from the contained program, or the RECURSIVE clause from the container, whichever
+the design does not need. To give a contained program fresh data on each call, describe that data in its local-storage
+section.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares `INNER` initial inside the recursive program `OUTER`:
+
+```cobol edition=2023 format=fixed expect=COBOL2755
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER IS RECURSIVE.
+       PROCEDURE DIVISION.
+           CALL "INNER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNER IS INITIAL.
+       PROCEDURE DIVISION.
+           DISPLAY "INNER"
+           GOBACK.
+       END PROGRAM INNER.
+       END PROGRAM OUTER.
+```
+
+The corrected program drops the INITIAL clause:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER IS RECURSIVE.
+       PROCEDURE DIVISION.
+           CALL "INNER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNER.
+       PROCEDURE DIVISION.
+           DISPLAY "INNER"
+           GOBACK.
+       END PROGRAM INNER.
+       END PROGRAM OUTER.
+```
+
+```text
+INNER
+```
 <!-- /hand:example -->

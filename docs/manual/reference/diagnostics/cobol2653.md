@@ -24,13 +24,45 @@ A free-form line has more than 255 character positions. ISO [§2023:6.1 SR3a](..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A line of a source file in the free-form reference format is longer than 255 character positions.
+[§2023:6.1 SR3a](../../../standard/2023/clause-6/#6-1-sr3): "The number of character positions on a line may vary from
+line to line, ranging from a minimum of 0 to a maximum of 255." A tab character counts as the positions it advances
+over. The fixed-form reference format has its own limits; free form, and so this rule, begins in COBOL-2002.
+
+To fix it, break the line. Start a new line between two words or literals; a statement may run over as many lines as it
+needs. To split a long literal, end its first part with the quotation symbol and a hyphen (`"-`), the floating literal
+continuation indicator, and start the next line with the quotation symbol. Or write the literal as two literals: the
+DISPLAY statement shows its operands one after another.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This free-form program writes the second operand of its DISPLAY statement far to the right, so the line has 284
+character positions:
+
+```cobol edition=2023 format=free expect=COBOL2653
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LONGLINE.
+PROCEDURE DIVISION.
+MAIN-PARAGRAPH.
+    DISPLAY "THE FIRST PART OF A LONG MESSAGE, "                                                                                                                                                                                                                       "AND THE SECOND PART"
+    STOP RUN.
+```
+
+The corrected program writes the second operand on a line of its own:
+
+```cobol edition=2023 format=free
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LONGLINE.
+PROCEDURE DIVISION.
+MAIN-PARAGRAPH.
+    DISPLAY "THE FIRST PART OF A LONG MESSAGE, "
+            "AND THE SECOND PART"
+    STOP RUN.
+```
+
+```text
+THE FIRST PART OF A LONG MESSAGE, AND THE SECOND PART
+```
 <!-- /hand:example -->

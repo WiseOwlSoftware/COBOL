@@ -24,13 +24,60 @@ A CORRESPONDING phrase follows a MOVE statement's sending operand.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A MOVE statement writes CORRESPONDING (or CORR) after the sending operand, as in `MOVE OLD-REC CORRESPONDING TO
+NEW-REC`. Both general formats put the whole sending specification directly after the verb: Format 1 is
+`MOVE { identifier-1 | literal-1 } TO identifier-2 ...` and Format 2 is `MOVE { CORRESPONDING | CORR } identifier-1 TO
+identifier-2` ([§2023:14.9.25.2](../../../standard/2023/clause-14-9-25/#14-9-25-2),
+[§1985:VI.6.19.2](../../../standard/1985/section-vi-6/#vi-6-19-2)).
+
+To fix it, write the phrase before the sending group: `MOVE CORRESPONDING OLD-REC TO NEW-REC`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes CORRESPONDING after the sending group:
+
+```cobol edition=85 format=fixed expect=COBOL2173
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. M2173.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  OLD-REC.
+           05  CUST-NAME   PIC X(5) VALUE "ADAMS".
+           05  CUST-CITY   PIC X(6) VALUE "BOSTON".
+       01  NEW-REC.
+           05  CUST-CITY   PIC X(6).
+           05  CUST-NAME   PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE OLD-REC CORRESPONDING TO NEW-REC
+           DISPLAY NEW-REC
+           STOP RUN.
+```
+
+The corrected program writes it after the verb. MOVE CORRESPONDING moves each item by name, so the city and the name
+land in the receiving record's own order:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. M2173G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  OLD-REC.
+           05  CUST-NAME   PIC X(5) VALUE "ADAMS".
+           05  CUST-CITY   PIC X(6) VALUE "BOSTON".
+       01  NEW-REC.
+           05  CUST-CITY   PIC X(6).
+           05  CUST-NAME   PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE CORRESPONDING OLD-REC TO NEW-REC
+           DISPLAY NEW-REC
+           STOP RUN.
+```
+
+```text
+BOSTONADAMS
+```
 <!-- /hand:example -->

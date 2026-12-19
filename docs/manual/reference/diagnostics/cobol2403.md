@@ -24,13 +24,54 @@ A JUSTIFIED or BLANK WHEN ZERO clause was specified on an entry that has subordi
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A JUSTIFIED or BLANK WHEN ZERO clause is written on a group item, an entry with subordinate entries. Both clauses
+describe how one elementary item holds its value, so they apply to elementary items only.
+[§1985:VI.5.3.4 GR1](../../../standard/1985/section-vi-5/#vi-5-3-4-gr1) limits them to the elementary level, and COBOL-2023 says it in
+one sentence ([§2023:13.16.3 SR11](../../../standard/2023/clause-13-16/#13-16-3-sr11)): "The PICTURE, JUSTIFIED, and BLANK WHEN ZERO
+clauses may be specified only for an elementary data item."
+
+To fix it, move the clause to the elementary item that needs it, or delete it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes JUSTIFIED RIGHT on a group:
+
+```cobol edition=85 format=fixed expect=COBOL2403
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GRPJUST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-GROUP      JUSTIFIED RIGHT.
+           05  FIRST-NAME  PIC X(5).
+           05  LAST-NAME   PIC X(8).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "SMITH" TO LAST-NAME
+           DISPLAY "[" LAST-NAME "]"
+           STOP RUN.
+```
+
+The corrected program writes the clause on the elementary item. A move into a right-justified item aligns the value at
+the right and fills the left with spaces:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ELEMJUST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-GROUP.
+           05  FIRST-NAME  PIC X(5).
+           05  LAST-NAME   PIC X(8) JUSTIFIED RIGHT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "SMITH" TO LAST-NAME
+           DISPLAY "[" LAST-NAME "]"
+           STOP RUN.
+```
+
+```text
+[   SMITH]
+```
 <!-- /hand:example -->

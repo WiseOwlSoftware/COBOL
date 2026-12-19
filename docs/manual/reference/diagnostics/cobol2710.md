@@ -24,13 +24,79 @@ A COLUMN clause operand exceeds the page width. ISO [§2023:13.18.14.3 SR6](../.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A COLUMN clause in a report group gives a column number larger than the page width.
+[§2023:13.18.14.3 SR6](../../../standard/2023/clause-13-18-14/#13-18-14-3-sr6): "Neither integer-1 nor integer-2 shall
+exceed the page width." The page width is the COLUMNS integer of the PAGE clause, or 999 when the clause does not give
+one ([§2023:13.18.39.4 GR5](../../../standard/2023/clause-13-18-39/#13-18-39-4-gr5)). An item that starts past the page
+width also ends past it, so the same entry draws [COBOL2745](../cobol2745/) as well. COBOL-85's report has no page
+width.
+
+To fix it, lower the column number so that the item fits on the line, or widen the page with `PAGE ... integer-2
+COLUMNS`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program places an item at column 45 of a page 40 columns wide. The item breaks both rules:
+
+```cobol edition=2023 format=fixed expect=COBOL2710,COBOL2745
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COLWIDE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "RPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE 60 LINES 40 COLUMNS.
+       01  TYPE DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 45   PIC X(5) VALUE "SALES".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program places the five-character item at column 36, so it ends in column 40:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COLOK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "RPT2710.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  LINES-USED      PIC 99.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE 60 LINES 40 COLUMNS.
+       01  SALES-LINE TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN 36   PIC X(5) VALUE "SALES".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           GENERATE SALES-LINE
+           MOVE LINE-COUNTER OF SALES-REPORT TO LINES-USED
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           DISPLAY "LINES USED: " LINES-USED
+           STOP RUN.
+```
+
+```text
+LINES USED: 02
+```
 <!-- /hand:example -->

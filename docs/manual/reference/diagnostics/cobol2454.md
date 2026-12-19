@@ -24,13 +24,95 @@ ISO [§2023:14.9.23.3](../../../standard/2023/clause-14-9-23/#14-9-23-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement passes a zero-length literal, `""`, as an argument. [§2023:14.9.23.3 SR17](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr17): "Literal-2 shall not be a zero-length literal." The rule covers every literal argument of INVOKE, and through [§2023:8.4.3.4.3 SR3](../../../standard/2023/clause-8-4/#8-4-3-4-3-sr3) every literal argument of an inline method invocation. A zero-length literal has no character positions, so there is nothing to pass.
+
+To fix it, pass a literal of at least one character, or pass a data item that holds the value. To pass an empty value, pass a data item of spaces.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes `""` to a method:
+
+```cobol edition=2023 format=fixed expect=COBOL2454
+       IDENTIFICATION DIVISION.
+       CLASS-ID. LOGGER-CLASS INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. WRITE-LINE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LINE-TEXT       PIC X(10).
+       PROCEDURE DIVISION USING LINE-TEXT.
+           DISPLAY LINE-TEXT
+           GOBACK.
+       END METHOD WRITE-LINE.
+       END OBJECT.
+       END CLASS LOGGER-CLASS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVZERO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS LOGGER-CLASS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LOGGER          USAGE OBJECT REFERENCE LOGGER-CLASS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE LOGGER-CLASS "NEW" RETURNING LOGGER
+           INVOKE LOGGER "WRITE-LINE" USING BY CONTENT ""
+           STOP RUN.
+       END PROGRAM INVZERO.
+```
+
+The corrected program passes a literal with characters. The method's parameter is ten characters, so the literal is padded with spaces:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. LOGGER-CLASS INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. WRITE-LINE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LINE-TEXT       PIC X(10).
+       PROCEDURE DIVISION USING LINE-TEXT.
+           DISPLAY LINE-TEXT
+           GOBACK.
+       END METHOD WRITE-LINE.
+       END OBJECT.
+       END CLASS LOGGER-CLASS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVZERO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS LOGGER-CLASS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LOGGER          USAGE OBJECT REFERENCE LOGGER-CLASS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE LOGGER-CLASS "NEW" RETURNING LOGGER
+           INVOKE LOGGER "WRITE-LINE" USING BY CONTENT "HELLO"
+           STOP RUN.
+       END PROGRAM INVZERO.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

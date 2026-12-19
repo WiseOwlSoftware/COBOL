@@ -24,13 +24,114 @@ A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO [
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A reference to the LINE-COUNTER or PAGE-COUNTER special register does not identify one report. Each report
+description entry has its own counters, so the reference needs a report:
+
+- the program describes two or more reports, and a procedure division statement names the counter without
+  `OF report-name`;
+- the qualifier after `OF` is not the name of a report description entry;
+- the program describes no report at all, so there is no counter to reference.
+
+[§1985:IV.4.3.8.1 SRL2.9](../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-9): "LINE-COUNTER must be qualified each time it is referenced in the Procedure Division if
+more than one report description entry is specified in the source program." [§1985:IV.4.3.8.1 SRL2.10](../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-10) says the
+same of PAGE-COUNTER, and [§1985:XIII.3.5.3 SR3](../../../standard/1985/section-xiii/#xiii-3-5-3-sr3) makes the report-name the highest permissible qualifier of the
+counters. COBOL 2023 states the rules in [§2023:8.4.2.2.3 SR9](../../../standard/2023/clause-8-4/#8-4-2-2-3-sr9) and [§2023:8.4.2.2.3 SR10](../../../standard/2023/clause-8-4/#8-4-2-2-3-sr10).
+
+To fix it, qualify the counter by the name of its report (`LINE-COUNTER OF SALES-REPORT`), or describe the report
+whose counter the program reads. In the report section an unqualified counter means the counter of the report being
+described.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes two reports and displays LINE-COUNTER without saying whose:
+
+```cobol edition=85 format=fixed expect=COBOL2729
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOREPS.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "TWOREPS.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORTS ARE SALES-REPORT RETURNS-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       01  LINE-NUMBER-OUT PIC Z9.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       RD  RETURNS-REPORT.
+       01  RETURNS-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           MOVE LINE-COUNTER TO LINE-NUMBER-OUT
+           DISPLAY "SALES LINE " LINE-NUMBER-OUT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+This one references LINE-COUNTER, but describes no report:
+
+```cobol edition=85 format=fixed expect=COBOL2729
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOREPORT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY LINE-COUNTER
+           STOP RUN.
+```
+
+The corrected program qualifies the counter by its report. The report has no PAGE clause, so its first detail line,
+`LINE PLUS 1`, is line 1:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOREPS.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "TWOREPS.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORTS ARE SALES-REPORT RETURNS-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       01  LINE-NUMBER-OUT PIC Z9.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       RD  RETURNS-REPORT.
+       01  RETURNS-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           MOVE LINE-COUNTER OF SALES-REPORT TO LINE-NUMBER-OUT
+           DISPLAY "SALES LINE " LINE-NUMBER-OUT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+SALES LINE  1
+```
 <!-- /hand:example -->

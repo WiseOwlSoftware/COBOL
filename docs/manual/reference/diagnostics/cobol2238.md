@@ -24,13 +24,79 @@ ISO [§2023:8.4.3.2.3](../../../standard/2023/clause-8-4/#8-4-3-2-3) syntax rule
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A user-defined function is activated with OMITTED for an argument whose formal parameter in the function's procedure
+division header has no OPTIONAL phrase.
+[§2023:8.4.3.2.3 SR9](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr9): "If the word OMITTED is specified, the
+OPTIONAL phrase shall be specified for the corresponding formal parameter."
+
+To fix it, pass an argument, or write OPTIONAL before the formal parameter in the function's USING phrase and test it
+with the omitted-argument condition (`IF AMOUNT IS OMITTED`). The same rule for CALL is [COBOL1685](../cobol1685/), and
+for INVOKE [COBOL2237](../cobol2237/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes OMITTED to a function whose parameter is not optional:
+
+```cobol edition=2023 format=fixed expect=COBOL2238
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+           COMPUTE RESULT = AMOUNT * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OMITFN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLE-IT (OMITTED)
+           STOP RUN.
+       END PROGRAM OMITFN.
+```
+
+The corrected function declares the parameter OPTIONAL and returns zero when it is omitted. The second activation
+doubles 21:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING OPTIONAL AMOUNT RETURNING RESULT.
+           IF AMOUNT IS OMITTED
+               MOVE 0 TO RESULT
+           ELSE
+               COMPUTE RESULT = AMOUNT * 2
+           END-IF
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OMITFN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLE-IT (OMITTED)
+           DISPLAY FUNCTION DOUBLE-IT (21)
+           STOP RUN.
+       END PROGRAM OMITFN.
+```
+
+```text
+0000
+0042
+```
 <!-- /hand:example -->

@@ -24,13 +24,109 @@ A USAGE clause associated with a report group item specifies neither DISPLAY nor
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USAGE clause in a report group description names a usage other than DISPLAY (or, from COBOL-2002, NATIONAL), such as
+BINARY or PACKED-DECIMAL. A report group item is printed, so it holds characters.
+[§1985:XIII.3.21.3 SR3](../../../standard/1985/section-xiii/#xiii-3-21-3-sr3): "The USAGE clause for a report group
+item can specify only USAGE IS DISPLAY."
+[§2023:13.18.60.3 SR7](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr7): "Only the DISPLAY or NATIONAL phrase
+may be specified in any USAGE clause associated with a report group item." The same code reports a group entry and a
+subordinate entry in a report group that both write USAGE and name different usages (SR2).
+
+To fix it, write USAGE DISPLAY (or NATIONAL), or leave the USAGE clause out: a report group item with no USAGE clause
+is DISPLAY. To show a binary value in a report, make it the SOURCE of a DISPLAY item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes a printable item of a report group as USAGE BINARY:
+
+```cobol edition=85 format=fixed expect=COBOL2198
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2198.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 3.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC 9(3) USAGE BINARY SOURCE QTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program describes it as USAGE DISPLAY. The program reads the report file back and displays the line in
+brackets; `PIC 9(3)` prints 3 with its leading zeros:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2198G.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED CARRIAGE-RETURN ARE 11 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+           SELECT PRINTED ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       FD  PRINTED.
+       01  PRINTED-CHAR    PIC X.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 3.
+       01  AT-END          PIC X VALUE "N".
+       01  LINE-SIZE       PIC 99 VALUE 0.
+       01  LINE-TEXT       PIC X(40).
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC 9(3) USAGE DISPLAY SOURCE QTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           PERFORM SHOW-REPORT
+           STOP RUN.
+       SHOW-REPORT.
+           OPEN INPUT PRINTED
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM
+           CLOSE PRINTED.
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   DISPLAY "[" LINE-TEXT(1:LINE-SIZE) "]"
+                   MOVE 0 TO LINE-SIZE
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT(LINE-SIZE:1)
+           END-EVALUATE.
+```
+
+```text
+[003]
+```
 <!-- /hand:example -->

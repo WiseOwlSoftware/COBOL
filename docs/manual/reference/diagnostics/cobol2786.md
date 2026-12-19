@@ -24,13 +24,55 @@ If identifier-1 of ADDRESS OF is a bit data item, its subscripting and reference
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+ADDRESS OF names a bit data item, and either its subscript is not a constant or the item does not start on a byte
+boundary. A pointer holds the address of a byte, so the compiler has to know, from the source, that the bit item starts
+a byte. [§2023:8.4.3.11.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-11-3-sr4): if identifier-1 is a bit data item, its "subscripting and reference modification in
+identifier-1 consist of only fixed-point numeric literals or arithmetic expressions in which all operands are
+fixed-point numeric literals and the exponentiation operator is not specified", and "it is aligned on a byte boundary."
+
+To fix it, subscript the bit item with a literal that selects a bit at the start of a byte, or take the address of the
+group that contains the bits.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program takes the address of a bit item selected by a variable subscript:
+
+```cobol edition=2023 format=fixed expect=COBOL2786
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDRBIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS.
+           05  FLAG-BIT        PIC 1 USAGE BIT OCCURS 8 TIMES.
+       01  N                   PIC 9 VALUE 1.
+       01  FLAG-POINTER        USAGE POINTER.
+       PROCEDURE DIVISION.
+           SET FLAG-POINTER TO ADDRESS OF FLAG-BIT (N)
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program writes a literal subscript, 9, that selects the first bit of the second byte:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDRBIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS.
+           05  FLAG-BIT        PIC 1 USAGE BIT OCCURS 16 TIMES.
+       01  FLAG-POINTER        USAGE POINTER.
+       PROCEDURE DIVISION.
+           SET FLAG-POINTER TO ADDRESS OF FLAG-BIT (9)
+           IF FLAG-POINTER NOT = NULL
+               DISPLAY "ADDRESS OF THE SECOND BYTE TAKEN"
+           END-IF
+           STOP RUN.
+```
+
+```text
+ADDRESS OF THE SECOND BYTE TAKEN
+```
 <!-- /hand:example -->

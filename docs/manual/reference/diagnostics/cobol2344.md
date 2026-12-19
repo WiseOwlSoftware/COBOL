@@ -24,13 +24,71 @@ A directive that may be specified only between clauses and between statements (P
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A compiler directive that belongs between clauses or between statements is written somewhere else: before the first
+compilation unit, after the last one, or in the middle of a clause or a statement. The directives are PUSH ALL, POP ALL,
+FLAG-02 and FLAG-14, and a PUSH or POP that names FLAG-02 or FLAG-14.
+[§2023:7.3.22.3 SR3](../../../standard/2023/clause-7/#7-3-22-3-sr3): "If ALL is specified, the PUSH directive shall be specified only in
+a compilation unit between clauses in divisions other than the procedure division and between statements in the
+procedure division." The POP, FLAG-02 and FLAG-14 directives carry the same rule
+([§2023:7.3.20.3 SR3](../../../standard/2023/clause-7/#7-3-20-3-sr3), [§2023:7.3.14.3 SR1](../../../standard/2023/clause-7/#7-3-14-3-sr1),
+§2023:7.3.15.3 SR1). WiseOwl COBOL compiles the program and applies the directive where it is written; the warning tells
+you that the source is outside the standard.
+
+To fix it, move the directive to a line between two clauses, or between two statements, inside the compilation unit.
+
+The directives written with `>>` are COBOL-2002 and later; PUSH and POP are COBOL-2023.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `>>PUSH ALL` in the middle of a MOVE statement. It compiles, with the warning:
+
+```cobol edition=2023 format=fixed expect=COBOL2344
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRPLACE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5
+       >>PUSH ALL
+               TO AMOUNT
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+This one writes it before the compilation unit:
+
+```cobol edition=2023 format=fixed expect=COBOL2344
+       >>PUSH ALL
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRFIRST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+The corrected program writes PUSH ALL and POP ALL between statements:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRGOOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO AMOUNT
+       >>PUSH ALL
+           DISPLAY AMOUNT
+       >>POP ALL
+           STOP RUN.
+```
+
+```text
+005
+```
 <!-- /hand:example -->

@@ -24,13 +24,84 @@ An OPEN statement's REVERSED phrase on a file whose organization is not RECORD s
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OPEN statement writes the REVERSED phrase for a file whose organization is not sequential. REVERSED is a COBOL-85
+phrase of the Sequential I-O module: it positions a tape file at its end so that the program reads it backward.
+[§1985:VII.4.3.3 SR1](../../../standard/1985/section-vii/#vii-4-3-3-sr1): "The REVERSED phrase can only be used with
+sequential files." The OPEN statements of the relative and indexed I-O modules have no REVERSED phrase.
+
+REVERSED is also an obsolete element of COBOL-85 and was deleted in COBOL-2002, so the compiler reports it with the
+obsolete-element warning [COBOL0903](../cobol0903/) as well. COBOL-2002 and later have no REVERSED phrase at all.
+
+To fix it, remove the REVERSED phrase and read the file forward. A relative file in sequential access mode returns its
+records in ascending order of their relative record numbers.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program opens a relative file with REVERSED, and is compiled at `--std 85`. It draws the obsolete-element
+warning too:
+
+```cobol edition=85 format=fixed expect=COBOL2210,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPENREV.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LEDGER-FILE ASSIGN TO "LEDGER.DAT"
+               ORGANIZATION IS RELATIVE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LEDGER-FILE.
+       01  LEDGER-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT LEDGER-FILE REVERSED
+           CLOSE LEDGER-FILE
+           STOP RUN.
+```
+
+The corrected program opens the file without REVERSED, writes two records and reads them back in order:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELREAD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LEDGER-FILE ASSIGN TO "LEDGER.DAT"
+               ORGANIZATION IS RELATIVE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LEDGER-FILE.
+       01  LEDGER-RECORD   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LEDGER-FILE
+           MOVE "FIRST" TO LEDGER-RECORD
+           WRITE LEDGER-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           MOVE "SECOND" TO LEDGER-RECORD
+           WRITE LEDGER-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE LEDGER-FILE
+           OPEN INPUT LEDGER-FILE
+           READ LEDGER-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY LEDGER-RECORD
+           READ LEDGER-FILE
+               AT END DISPLAY "NO MORE RECORDS"
+           END-READ
+           DISPLAY LEDGER-RECORD
+           CLOSE LEDGER-FILE
+           STOP RUN.
+```
+
+```text
+FIRST
+SECOND
+```
 <!-- /hand:example -->

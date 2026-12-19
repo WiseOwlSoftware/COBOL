@@ -24,13 +24,72 @@ A statement references a REPORT FILE — a file whose file description entry spe
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement names a report file where the procedure division may not reference it. A report file is a file whose file description entry has a REPORT clause. [§1985:XIII.3.3.3 SR3](../../../standard/1985/section-xiii/#xiii-3-3-3-sr3): "The subject of a file description entry that specifies a REPORT clause may be referenced in the Procedure Division only by the USE statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase." The report writer writes the file's lines; INITIATE, GENERATE and TERMINATE name the report, not the file. A READ, WRITE, REWRITE, or a SORT or MERGE USING or GIVING the file draws the code.
+
+COBOL-2023 states the rule as [§2023:13.4.5.3 SR9](../../../standard/2023/clause-13-4/#13-4-5-3-sr9), which adds the WHEN phrase of a PERFORM statement to the list.
+
+To fix it, produce the report with INITIATE, GENERATE and TERMINATE. For other input-output, describe an ordinary sequential file. An OPEN INPUT or OPEN I-O of a report file draws [COBOL2371](../cobol2371/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program reads a report file:
+
+```cobol edition=85 format=fixed expect=COBOL2577
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTWRITE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTWRITE.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "EAST".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           READ REPORT-FILE
+               AT END DISPLAY "END"
+           END-READ
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program writes the report with the report writer statements:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTGEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTGEN.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "EAST".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

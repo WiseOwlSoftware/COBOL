@@ -24,13 +24,78 @@ A SAME clause of the I-O-CONTROL paragraph violates one of its syntax rules. Eve
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SAME clause of the I-O-CONTROL paragraph breaks one of its rules. The most common cause is a file-name that the
+FILE-CONTROL paragraph of the program does not declare, often a misspelling. [§1985:VII.2.13.3 SR1](../../../standard/1985/section-vii/#vii-2-13-3-sr1):
+"File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program." The other rules
+forbid an external file in a SAME clause (SR2), a file named in two SAME AREA or two SAME RECORD AREA clauses (SR3),
+and a SAME AREA clause that does not contain every file of a SAME RECORD AREA clause it shares a file with. COBOL 2023
+states the rules in [§2023:12.4.6.4.3 SR2](../../../standard/2023/clause-12/#12-4-6-4-3-sr2) through SR10, adds the rules of report files and sort or merge files,
+and forbids the GLOBAL clause on files that share a record area.
+
+To fix it, name in the SAME clause only files that the FILE-CONTROL paragraph declares, each in one clause of a kind,
+and none of them external.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `OUT-FILE` in a SAME RECORD AREA clause, but declares no such file:
+
+```cobol edition=85 format=fixed expect=COBOL2738
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SAMEAREA.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "SAMEAREA.DAT".
+       I-O-CONTROL.
+           SAME RECORD AREA FOR IN-FILE OUT-FILE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE
+           CLOSE IN-FILE
+           STOP RUN.
+```
+
+The corrected program declares both files. They share one record area, and here also one physical file: the program
+writes a record through `OUT-FILE` and reads it back through `IN-FILE`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SAMEAREA.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "SAMEAREA.DAT".
+           SELECT OUT-FILE ASSIGN TO "SAMEAREA.DAT".
+       I-O-CONTROL.
+           SAME RECORD AREA FOR IN-FILE OUT-FILE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           MOVE "ADAMS" TO OUT-RECORD
+           WRITE OUT-RECORD
+           CLOSE OUT-FILE
+           OPEN INPUT IN-FILE
+           READ IN-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY IN-RECORD
+           CLOSE IN-FILE
+           STOP RUN.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->

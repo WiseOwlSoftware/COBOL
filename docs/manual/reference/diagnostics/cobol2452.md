@@ -24,13 +24,117 @@ An INVOKE argument passed BY REFERENCE shall be an address-identifier or referen
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement passes BY REFERENCE, or receives in its RETURNING phrase, something that is not a data item of the
+file, working-storage, local-storage or linkage section. A special register, such as PAGE-COUNTER or EXCEPTION-OBJECT,
+is the usual cause.
+[§2023:14.9.23.3 SR9](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr9): "Identifier-3 shall be an address-identifier or shall
+reference a data item defined in the file, working-storage, local-storage, or linkage section."
+[§2023:14.9.23.3 SR11](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr11) says the same of the RETURNING item. An argument
+passed by reference lets the method change the caller's item, which a register maintained by the report writer or the
+run time cannot allow.
+
+To fix it, move the register's value to a data item of working-storage and pass that item, or pass the register BY
+CONTENT when the method does not change it.
+
+Object orientation is COBOL-2002 and later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes PAGE-COUNTER by reference:
+
+```cobol edition=2023 format=fixed expect=COBOL2452
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-VALUE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(3).
+       PROCEDURE DIVISION USING BY REFERENCE N.
+           DISPLAY "VALUE " N
+           GOBACK.
+       END METHOD SHOW-VALUE.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USECTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  CTR             USAGE OBJECT REFERENCE COUNTER.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE NUMBER IS PLUS 1.
+               10  COLUMN 1 PIC X(5) VALUE "SALES".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE COUNTER "NEW" RETURNING CTR
+           INVOKE CTR "SHOW-VALUE" USING BY REFERENCE PAGE-COUNTER
+           STOP RUN.
+       END PROGRAM USECTR.
+```
+
+The corrected program passes a working-storage item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-VALUE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(3).
+       PROCEDURE DIVISION USING BY REFERENCE N.
+           DISPLAY "VALUE " N
+           GOBACK.
+       END METHOD SHOW-VALUE.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USECTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CTR             USAGE OBJECT REFERENCE COUNTER.
+       01  PAGE-NUMBER     PIC 9(3) VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE COUNTER "NEW" RETURNING CTR
+           INVOKE CTR "SHOW-VALUE" USING BY REFERENCE PAGE-NUMBER
+           STOP RUN.
+       END PROGRAM USECTR.
+```
+
+```text
+VALUE 007
+```
 <!-- /hand:example -->

@@ -24,13 +24,47 @@ A compiler directive is continued onto a following line. ISO [§2023:7.3.3 SR1](
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A compiler directive (`>>` and a directive word) is continued onto the next line, for example with a hyphen in column
+7. [§2023:7.3.3 SR1](../../../standard/2023/clause-7/#7-3-3-sr1): "A compiler directive shall be specified on one line,
+except for the EVALUATE and the IF directives for which specific rules are specified". The IF and EVALUATE directives
+are written as several lines, but each of their lines (`>>IF`, `>>ELSE`, `>>WHEN` and the others) is itself written
+whole on its line. The directive facility begins in COBOL-2002.
+
+To fix it, write the whole directive on one line. In fixed form the line ends at column 72, so start the directive at
+column 8 to leave the most room, and use a shorter compilation-variable-name if it still does not fit.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program continues a DEFINE directive with a hyphen in column 7:
+
+```cobol edition=2014 format=fixed expect=COBOL2696
+       >>DEFINE TRACE-LEVEL AS 1
+      -    OVERRIDE
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRCONT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program writes the directive on one line, and the IF directive tests the variable:
+
+```cobol edition=2014 format=fixed
+       >>DEFINE TRACE-LEVEL AS 1 OVERRIDE
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRCONT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>IF TRACE-LEVEL = 1
+           DISPLAY "TRACE ON"
+       >>END-IF
+           STOP RUN.
+```
+
+```text
+TRACE ON
+```
 <!-- /hand:example -->

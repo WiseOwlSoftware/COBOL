@@ -24,13 +24,55 @@ A class condition's identifier-1 references a data item of class index, message-
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A class condition (`IS NUMERIC`, `IS ALPHABETIC` and the other class tests) tests an item that is not stored as
+characters: an index data item, or, from COBOL-2002, an item of class message-tag, object or pointer, a strongly-typed
+group or a variable-length group. At COBOL-85 the item must be DISPLAY:
+[§1985:VI.6.3.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-2) says "Identifier-1 must reference a data item whose
+usage is explicitly or implicitly DISPLAY." [§2023:8.8.4.4.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr1):
+"Identifier-1 shall not reference a data item of class index, message-tag, object, or pointer, nor a strongly-typed
+group, nor a variable-length group."
+
+To fix it, test the class of the item that holds the characters, such as the DISPLAY item a value is read into. An index
+data item always holds an index value, so it needs no class test.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests whether an index data item is numeric:
+
+```cobol edition=85 format=fixed expect=COBOL2200
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C2200.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ROW-INDEX       USAGE INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ROW-INDEX IS NUMERIC
+               DISPLAY "NUMERIC"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program tests a DISPLAY item, whose digits are all numeric:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C2200G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ROW-INDEX       USAGE INDEX.
+       01  ROW-NUMBER      PIC 9(3) VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ROW-NUMBER IS NUMERIC
+               DISPLAY "NUMERIC"
+           END-IF
+           STOP RUN.
+```
+
+```text
+NUMERIC
+```
 <!-- /hand:example -->

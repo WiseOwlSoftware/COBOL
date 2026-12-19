@@ -24,13 +24,96 @@ A report group description entry uses a sum counter, LINE-COUNTER or PAGE-COUNTE
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry of the report section subscripts a table with a sum counter, LINE-COUNTER or PAGE-COUNTER.
+[§1985:XIII.1.2.4](../../../standard/1985/section-xiii/#xiii-1-2-4): "In the Report Section, neither a sum counter nor the special registers LINE-COUNTER and
+PAGE-COUNTER can be used as a subscript." COBOL 2023 keeps the rule in [§2023:8.4.2.3.3 SR8](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr8). The report writer
+changes these counters itself while it presents the report, so a subscript made of one would select an element that
+depends on where the report stands.
+
+To fix it, subscript with a data item described outside the report section, and set it in the procedure division
+before the GENERATE statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program subscripts a table by PAGE-COUNTER:
+
+```cobol edition=85 format=fixed expect=COBOL2751
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTSUB.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTSUB.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       01  MONTH-TOTALS.
+           05  MONTH-TOTAL PIC 9(3) OCCURS 12 TIMES VALUE 125.
+       01  MONTH-NUMBER    PIC 99 VALUE 1.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE MONTH-TOTAL (PAGE-COUNTER).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program subscripts with a working-storage item:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTSUB.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTSUB.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       01  MONTH-TOTALS.
+           05  MONTH-TOTAL PIC 9(3) OCCURS 12 TIMES VALUE 125.
+       01  MONTH-NUMBER    PIC 99 VALUE 1.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE MONTH-TOTAL (MONTH-NUMBER).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

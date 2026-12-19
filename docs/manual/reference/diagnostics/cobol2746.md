@@ -24,13 +24,61 @@ The procedure division references a LINKAGE SECTION item that is not referenceab
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The procedure division references a linkage section item that the program receives no storage for. A linkage item
+describes data that belongs to the calling program, and the program gets its address only through the USING phrase of
+its procedure division header. [§1985:X.5.1 GR4](../../../standard/1985/section-x/#x-5-1-gr4): linkage items "may be referenced within the Procedure Division
+of that program if, and only if, they satisfy one of the following conditions": they are operands of the USING phrase,
+are subordinate to one, or redefine or rename one. COBOL 2023's [§2023:13.7.3 SR4](../../../standard/2023/clause-13-7/#13-7-3-sr4) adds the RETURNING item and
+items described with the BASED clause ([§2023:13.18.5](../../../standard/2023/clause-13-18-5/#13-18-5)).
+
+To fix it, name the item in the USING phrase of the procedure division header, and pass it from the calling program's
+CALL statement. From COBOL-2002 a pointer-based item can be described BASED instead.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program displays a linkage item that its procedure division header does not name:
+
+```cobol edition=85 format=fixed expect=COBOL2746
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINKREF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(8).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CUSTOMER-NAME
+           EXIT PROGRAM.
+```
+
+The corrected program names the item in the header. The containing program passes its own item by the CALL
+statement, and the called program displays it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINKMAIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER        PIC X(8) VALUE "ADAMS".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "LINKREF" USING CUSTOMER
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINKREF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(8).
+       PROCEDURE DIVISION USING CUSTOMER-NAME.
+       MAIN-PARAGRAPH.
+           DISPLAY CUSTOMER-NAME
+           EXIT PROGRAM.
+       END PROGRAM LINKREF.
+       END PROGRAM LINKMAIN.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->

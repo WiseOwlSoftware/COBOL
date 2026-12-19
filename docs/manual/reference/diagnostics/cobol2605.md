@@ -24,13 +24,66 @@ The file description entry of a LINE SEQUENTIAL file specifies a BLOCK CONTAINS 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The file description entry of a line sequential file has a BLOCK CONTAINS clause or a RECORD CONTAINS clause. [§2023:13.4.5.3 SR4](../../../standard/2023/clause-13-4/#13-4-5-3-sr4): "If the LINE SEQUENTIAL phrase of the ORGANIZATION clause of the sequential format of the 12.4.5, File control entry is specified neither the BLOCK CONTAINS clause nor the RECORD CONTAINS clause shall be specified." Each record of a line sequential file is one line, so its length comes from where the line ends ([§2023:9.1.7.2](../../../standard/2023/clause-9/#9-1-7-2)).
+
+To fix it, remove the clause. The record description entries set the record area's size. The RECORD IS VARYING clause is not a RECORD CONTAINS clause, and remains available.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a line sequential file a RECORD CONTAINS clause:
+
+```cobol edition=2023 format=fixed expect=COBOL2605
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LSBLOCK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "LSBLOCK.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD CONTAINS 20 CHARACTERS.
+       01  NOTE-LINE       PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The corrected program removes the clause, writes a line and reads it back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LSFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "LSFILE.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-LINE       PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "ADAMS" TO NOTE-LINE
+           WRITE NOTE-LINE
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO LINES"
+           END-READ
+           DISPLAY NOTE-LINE
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->

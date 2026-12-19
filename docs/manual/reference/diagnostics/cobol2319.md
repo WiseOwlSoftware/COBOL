@@ -23,13 +23,20 @@ WiseOwl COBOL internal error: the binder refused a condition form without report
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+This is an internal error of WiseOwl COBOL, not a mistake in your program's use of a rule. The compiler could not bind
+a condition and did not report which rule the condition breaks. Rather than let the unbound condition reach the
+generated program, where it would stop the run unit when evaluated, the compiler fails the compilation.
+
+To work on, look at the condition the message points to and check it against the rules for conditional expressions
+([§2023:8.8.4](../../../standard/2023/clause-8-8/#8-8-4)): a malformed condition is the likely cause. Please report the
+source that drew this code, so that the compiler can report the rule itself.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it reports an internal compiler failure; no source is meant to draw it -->
+
+No program is known to draw this code. A correct compiler never reports it: every condition it refuses carries the code
+of the rule it breaks.
 <!-- /hand:example -->

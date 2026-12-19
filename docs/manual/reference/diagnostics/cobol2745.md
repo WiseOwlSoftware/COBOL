@@ -24,13 +24,94 @@ A report line's COLUMN clauses violate an arrangement rule. ISO [§2023:13.18.14
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The printable items of one report line are out of column order, overlap, or run past the page width. COBOL-85
+requires the items of a line in left-to-right order with no overlap. [§1985:XIII.3.11.3 SR2](../../../standard/1985/section-xiii/#xiii-3-11-3-sr2): "Within a given
+print line, the printable items must be defined in ascending column number order such that each printable item
+defined occupies a unique sequence of contiguous character positions." COBOL 2023 relaxes the order only for items
+that are never printed together: [§2023:13.18.14.3 SR7](../../../standard/2023/clause-13-18-14/#13-18-14-3-sr7) lets absolute items stand out of order, and SR8 a) lets
+them overlap, when each is subject to a different PRESENT WHEN clause. SR8 b) and c) keep every line within the page
+width, and SR10 governs a COLUMN clause with several integers.
+
+To fix it, write the items of the line in ascending column order, and give each enough columns that it ends before
+the next one starts.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes the item at column 10 before the item at column 1:
+
+```cobol edition=85 format=fixed expect=COBOL2745
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTCOL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTCOL.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 10 PIC ZZ9 SOURCE AMOUNT.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program describes the items in ascending column order:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTCOL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTCOL.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+               10  COLUMN 10 PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

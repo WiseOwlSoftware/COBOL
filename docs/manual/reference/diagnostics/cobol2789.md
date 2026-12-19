@@ -24,13 +24,56 @@ An OCCURS clause in a data description entry is in none of ISO [§2023:13.18.38.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OCCURS clause of a data description entry is in none of the formats the standard prints for it. The usual cause is
+a range, `OCCURS 1 TO 5 TIMES`, written without the DEPENDING ON phrase that says which item holds the current number
+of elements. At COBOL-85 the two formats of [§1985:VI.5.8.2](../../../standard/1985/section-vi-5/#vi-5-8-2) are `OCCURS integer-2 TIMES` and
+`OCCURS integer-1 TO integer-2 TIMES DEPENDING ON data-name-1`. COBOL 2023's [§2023:13.18.38.2](../../../standard/2023/clause-13-18-38/#13-18-38-2) adds Format 4,
+`OCCURS DYNAMIC` with its optional phrases written once each in the printed order. An optional TO, an optional
+DEPENDING and the STEP phrase belong to Format 3, which only the report section uses.
+
+To fix it, add `DEPENDING ON` and the data item that holds the number of elements, or write a fixed number of
+elements: `OCCURS 5 TIMES`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a range of occurrences with no DEPENDING ON phrase:
+
+```cobol edition=85 format=fixed expect=COBOL2789
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCFMT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT          PIC 9 VALUE 2.
+       01  ITEM-TABLE.
+           05  ITEM-ENTRY      PIC X(3) OCCURS 1 TO 5 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program names the item that holds the number of elements:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCFMT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT          PIC 9 VALUE 2.
+       01  ITEM-TABLE.
+           05  ITEM-ENTRY      PIC X(3)
+                   OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ABC" TO ITEM-ENTRY (1)
+           MOVE "DEF" TO ITEM-ENTRY (2)
+           DISPLAY ITEM-TABLE
+           STOP RUN.
+```
+
+```text
+ABCDEF
+```
 <!-- /hand:example -->

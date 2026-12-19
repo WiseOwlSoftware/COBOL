@@ -24,13 +24,49 @@ A COBOL word holds a character where ISO 8.3.2.1 does not permit it: a hyphen or
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A COBOL word, such as a data-name or a paragraph-name, contains a character where the standard does not allow it: a
+hyphen as its first or last character, or a character outside the COBOL character repertoire.
+[§1985:IV.4.2.2.1](../../../standard/1985/section-iv/#iv-4-2-2-1) limits COBOL words to letters, digits and the hyphen, and says that "the hyphen may not appear
+as the first or last character in such words". COBOL 2023's [§2023:8.3.2.1](../../../standard/2023/clause-8-3/#8-3-2-1) adds the underscore, under the same
+rule, and the extended letters of Annex B, where a combining character cannot start a word. A character that no
+edition admits, such as a no-break space or the euro sign, is refused at every edition. A character that COBOL 2014
+admitted and COBOL 2023 removed is reported as [COBOL0902](../cobol0902/).
+
+To fix it, remove the leading or trailing hyphen, or replace the character with a letter, a digit or an inner hyphen.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares a data-name that ends with a hyphen:
+
+```cobol edition=85 format=fixed expect=COBOL2773
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WORDCHAR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL-          PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TOTAL-
+           STOP RUN.
+```
+
+The corrected program drops the hyphen:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WORDCHAR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL           PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+```text
+3
+```
 <!-- /hand:example -->

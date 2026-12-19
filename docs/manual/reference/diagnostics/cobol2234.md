@@ -24,13 +24,77 @@ A function-identifier that names a function-pointer shall write its argument-lis
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A function-identifier names a function-pointer without the parentheses of an argument list. A function-pointer can
+point at any function of its prototype, and the parentheses mark the reference as an activation of that function.
+[§2023:8.4.3.2.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr5): "If function-pointer-name-1 is specified, the
+parentheses shall be specified."
+
+To fix it, write the argument list after the function-pointer name: `FUNCTION ANSWER-POINTER ()` when the function takes
+no arguments.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program activates the function through a function-pointer, but writes no parentheses:
+
+```cobol edition=2023 format=fixed expect=COBOL2234
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. GET-ANSWER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  ANSWER          PIC 99.
+       PROCEDURE DIVISION RETURNING ANSWER.
+           MOVE 42 TO ANSWER
+           GOBACK.
+       END FUNCTION GET-ANSWER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FPTRCALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION GET-ANSWER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANSWER-POINTER  USAGE FUNCTION-POINTER TO GET-ANSWER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET ANSWER-POINTER TO ADDRESS OF FUNCTION GET-ANSWER
+           DISPLAY FUNCTION ANSWER-POINTER
+           STOP RUN.
+       END PROGRAM FPTRCALL.
+```
+
+The corrected program writes an empty argument list. The function returns 42:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. GET-ANSWER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  ANSWER          PIC 99.
+       PROCEDURE DIVISION RETURNING ANSWER.
+           MOVE 42 TO ANSWER
+           GOBACK.
+       END FUNCTION GET-ANSWER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FPTRCALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION GET-ANSWER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANSWER-POINTER  USAGE FUNCTION-POINTER TO GET-ANSWER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET ANSWER-POINTER TO ADDRESS OF FUNCTION GET-ANSWER
+           DISPLAY FUNCTION ANSWER-POINTER ()
+           STOP RUN.
+       END PROGRAM FPTRCALL.
+```
+
+```text
+42
+```
 <!-- /hand:example -->

@@ -24,13 +24,65 @@ An OCCURS entry is subordinate to seven other OCCURS entries, so a reference to 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry with an OCCURS clause is subordinate to seven other entries with OCCURS clauses, so the table
+has eight dimensions and a reference to one of its elements needs eight subscripts. COBOL allows seven.
+[§1985:VI.1.3.4](../../../standard/1985/section-vi-1/#vi-1-3-4): "One through seven subscripts are permitted in level
+2." [§2023:13.18.38.3 SR10](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr10) lets one OCCURS entry be
+subordinate to another "as long as the number of subscripts required does not exceed seven".
+
+To fix it, remove a dimension: fold two dimensions into one (a table of 2 by 2 occurrences becomes one of 4, and the
+program computes the subscript), or split the table into two tables.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program nests eight OCCURS entries:
+
+```cobol edition=85 format=fixed expect=COBOL2646
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEEPTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  T.
+           02  L1 OCCURS 2.
+            03  L2 OCCURS 2.
+             04  L3 OCCURS 2.
+              05  L4 OCCURS 2.
+               06  L5 OCCURS 2.
+                07  L6 OCCURS 2.
+                 08  L7 OCCURS 2.
+                  09  L8 OCCURS 2 PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program has seven dimensions. It sets the first and the last element and displays them:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEVENTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  T.
+           02  L1 OCCURS 2.
+            03  L2 OCCURS 2.
+             04  L3 OCCURS 2.
+              05  L4 OCCURS 2.
+               06  L5 OCCURS 2.
+                07  L6 OCCURS 2.
+                 08  L7 OCCURS 2 PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "A" TO L7 (1, 1, 1, 1, 1, 1, 1)
+           MOVE "B" TO L7 (2, 2, 2, 2, 2, 2, 2)
+           DISPLAY L7 (1, 1, 1, 1, 1, 1, 1) L7 (2, 2, 2, 2, 2, 2, 2)
+           STOP RUN.
+```
+
+```text
+AB
+```
 <!-- /hand:example -->

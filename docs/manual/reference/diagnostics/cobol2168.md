@@ -24,13 +24,64 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A VALUE clause is written for a data item whose usage gives it no literal value: an index data item (USAGE INDEX) and,
+from COBOL-2002, an object reference, a pointer, a program-pointer, a function-pointer or a message-tag item.
+[§1985:VI.5.14.3 SR6](../../../standard/1985/section-vi-5/#vi-5-14-3-sr6): "The BLANK WHEN ZERO, JUSTIFIED, PICTURE,
+SYNCHRONIZED, and VALUE clauses must not be specified for data items whose usage is INDEX."
+[§2023:13.16.3 SR10](../../../standard/2023/clause-13-16/#13-16-3-sr10): "The VALUE clause shall not be specified for
+data items of class index, message-tag, object, or pointer." NULL is not a literal, so `VALUE NULL` is refused too.
+From COBOL-2002, items of class message-tag, object and pointer start as null without a VALUE clause
+([§2023:13.18.63.4 GR4](../../../standard/2023/clause-13-18-63/#13-18-63-4-gr4)).
+
+To fix it, remove the VALUE clause and give the item its value with a SET statement in the procedure division.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives an index data item an initial value:
+
+```cobol edition=85 format=fixed expect=COBOL2168
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V2168.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TABLE-AREA.
+           05  ENTRY-NAME  PIC X(5) OCCURS 3 TIMES
+                           INDEXED BY ENTRY-IX.
+       01  ROW-INDEX       USAGE INDEX VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ADAMS" TO ENTRY-NAME (2)
+           SET ENTRY-IX TO ROW-INDEX
+           DISPLAY ENTRY-NAME (ENTRY-IX)
+           STOP RUN.
+```
+
+The corrected program sets `ROW-INDEX` from the index-name `ENTRY-IX` at run time. Setting the index-name back from
+`ROW-INDEX` makes it refer to the second element again:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V2168G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TABLE-AREA.
+           05  ENTRY-NAME  PIC X(5) OCCURS 3 TIMES
+                           INDEXED BY ENTRY-IX.
+       01  ROW-INDEX       USAGE INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ADAMS" TO ENTRY-NAME (2)
+           SET ENTRY-IX TO 2
+           SET ROW-INDEX TO ENTRY-IX
+           SET ENTRY-IX TO 1
+           SET ENTRY-IX TO ROW-INDEX
+           DISPLAY ENTRY-NAME (ENTRY-IX)
+           STOP RUN.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->

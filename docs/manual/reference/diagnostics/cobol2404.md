@@ -24,13 +24,76 @@ An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit i
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An EXTERNAL, GLOBAL or OCCURS clause is written on an entry whose level the clause does not allow:
+
+- an OCCURS clause on a level 01 or level 77 entry. A table is always part of a record.
+  [§1985:VI.5.8.3 SR1](../../../standard/1985/section-vi-5/#vi-5-8-3-sr1): "The OCCURS clause must not be specified in a data
+  description entry that: a. Has a level-number of 01, 66, 77, or 88";
+- a GLOBAL clause below level 01, or outside the sections that admit it.
+  [§1985:X.4.6.3 SR1](../../../standard/1985/section-x/#x-4-6-3-sr1): "The GLOBAL clause may be specified only in data description
+  entries whose level-number is 01 in the File Section or the Working-Storage Section, file description entries, or report
+  description entries.";
+- an EXTERNAL clause below level 01, outside working-storage, or in the same entry as REDEFINES (or, from COBOL-2002,
+  BASED).
+
+COBOL-2023 states the same placements in §2023:13.16.3 SR5 to SR7 and in the rules of each clause.
+
+To fix it, put a table under a level 01 group and give the OCCURS clause to a subordinate entry. Write GLOBAL and
+EXTERNAL on the level 01 record that holds the item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes OCCURS on a level 01 entry:
+
+```cobol edition=85 format=fixed expect=COBOL2404
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCC01.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TABLE-ROW       PIC X(3) OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "TABLE"
+           STOP RUN.
+```
+
+This one writes GLOBAL on a level 05 entry:
+
+```cobol edition=85 format=fixed expect=COBOL2404
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GLOB05.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER.
+           05  CUST-NAME   PIC X(10) GLOBAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CUSTOMER"
+           STOP RUN.
+```
+
+The corrected program puts the table under a group and the GLOBAL clause on the record:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODPLACE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TABLE-AREA      VALUE "ABCDEFGHI".
+           05  TABLE-ROW   PIC X(3) OCCURS 3 TIMES.
+       01  CUSTOMER        GLOBAL.
+           05  CUST-NAME   PIC X(10) VALUE "ADAMS".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TABLE-ROW (2)
+           DISPLAY CUST-NAME
+           STOP RUN.
+```
+
+```text
+DEF
+ADAMS
+```
 <!-- /hand:example -->
