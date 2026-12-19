@@ -1,6 +1,6 @@
 ---
 title: "COBOL1690"
-description: "A COMMIT or ROLLBACK statement in a context its syntax rules ban: \"This statement shall not be specified in a recursive source element\""
+description: "A COMMIT or ROLLBACK statement in a context its syntax rules ban: \"This statement shall not be specified in a recursive source element\" (ISO §2023:14.9.7.3 SR1…"
 sidebar:
   order: 286
 ---

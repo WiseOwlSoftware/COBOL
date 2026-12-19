@@ -143,16 +143,16 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [COBOL0857](../../../../reference/diagnostics/cobol0857/) (error): The data item of an OCCURS DEPENDING ON phrase occupies a byte position within its own table's record range.
 - [COBOL1637](../../../../reference/diagnostics/cobol1637/) (error): An index-name is written where the statement needs an identifier.
 - [COBOL1920](../../../../reference/diagnostics/cobol1920/) (error): A report-group reference names a group described in more than one report and is not qualified by a report-name.
-- [COBOL1961](../../../../reference/diagnostics/cobol1961/) (error): ISO §2023:8.4.2.3.3 syntax rule 4: "Index-name-1 shall correspond to a data description entry in the hierarchy of the ta
-- [COBOL1965](../../../../reference/diagnostics/cobol1965/) (error): The four
-- [COBOL2021](../../../../reference/diagnostics/cobol2021/) (error): A repeating entry in a report group description violates a syntax rule of the report-writer OCCURS clause
+- [COBOL1961](../../../../reference/diagnostics/cobol1961/) (error): ISO §2023:8.4.2.3.3 syntax rule 4: "Index-name-1 shall correspond to a data description entry in the hierarchy of the…
+- [COBOL1965](../../../../reference/diagnostics/cobol1965/) (error): The four ISO §2023:14.9.37.3 syntax rules about the KEY side of a Format-2 WHEN phrase.
+- [COBOL2021](../../../../reference/diagnostics/cobol2021/) (error): A repeating entry in a report group description violates a syntax rule of the report-writer OCCURS clause…
 - [COBOL2121](../../../../reference/diagnostics/cobol2121/) (error): An explicitly referenced procedure-name does not identify exactly one procedure.
 - [COBOL2353](../../../../reference/diagnostics/cobol2353/) (error): A data-name of an OCCURS clause's ASCENDING / DESCENDING KEY phrase does not identify the entry containing the OCCURS…
 - [COBOL2404](../../../../reference/diagnostics/cobol2404/) (error): An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, outside the sections…
 - [COBOL2787](../../../../reference/diagnostics/cobol2787/) (error): A data-name of an OCCURS clause's ASCENDING / DESCENDING KEY phrase names an item the KEY phrase may not name.
 - [COBOL2788](../../../../reference/diagnostics/cobol2788/) (error): The object of an OCCURS DEPENDING ON phrase does not share its table record's GLOBAL or EXTERNAL attribute.
-- [COBOL2789](../../../../reference/diagnostics/cobol2789/) (error): An OCCURS clause in a data description entry is in none of
-- [COBOL6863](../../../../reference/diagnostics/cobol6863/) (error): §1985:VI.5.8.3 SR14: "Index-name-1 must be a unique word within the program." Two INDEXED BY phrases (or one phrase twic
+- [COBOL2789](../../../../reference/diagnostics/cobol2789/) (error): An OCCURS clause in a data description entry is in none of ISO §2023:13.18.38.2's formats for one: Format 1 `OCCURS…
+- [COBOL6863](../../../../reference/diagnostics/cobol6863/) (error): §1985:VI.5.8.3 SR14: "Index-name-1 must be a unique word within the program." Two INDEXED BY phrases (or one phrase…
 <!-- /generated:diagnostics -->
 
 ## Proven by

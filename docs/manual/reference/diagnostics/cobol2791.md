@@ -1,6 +1,6 @@
 ---
 title: "COBOL2791"
-description: "The INHERITS clause of a CLASS-ID or INTERFACE-ID paragraph breaks a syntax rule"
+description: "The INHERITS clause of a CLASS-ID or INTERFACE-ID paragraph breaks a syntax rule: §2023:11.3.3 SR3 — object-class-name-2 shall not be the name of the class…"
 sidebar:
   order: 620
 ---

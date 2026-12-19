@@ -1,6 +1,6 @@
 ---
 title: "COBOL2473"
-description: "An operand of a concatenation expression is a literal"
+description: "An operand of a concatenation expression is a literal (ISO §2023:8.8.3.1 — literal-1 & literal-2) or a figurative constant (§2023:8.8.3.2 SR1)."
 sidebar:
   order: 520
 ---

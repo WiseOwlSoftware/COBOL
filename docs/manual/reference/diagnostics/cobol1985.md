@@ -1,6 +1,6 @@
 ---
 title: "COBOL1985"
-description: "ISO §2023:13.18.40.3 syntax rule 24, second sentence: \"For extended editing sign control symbols, either one or two extended editing sign control symbols may be"
+description: "ISO §2023:13.18.40.3 syntax rule 24, second sentence: \"For extended editing sign control symbols, either one or two extended editing sign control symbols may…"
 sidebar:
   order: 373
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.18.40.3 SR24](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr24)
 - **At `--std 85`:** The EDITING phrase of the PICTURE clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
-ISO [§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) syntax rule 24, second sentence: "For extended editing sign control symbols, either one or two extended editing sign control symbols may be used in character-string-1." A third extended symbol exceeds that maximum — each non-floating occurrence of a FOR-phrase character-1 is one, and a floating string of one such character-1 is one (Annex D.24's `PIC LLLL9.99F` uses two). An extended symbol is the FOR form alone (SR12: "If literal-1 is specified, character-1 is a fixed editing sign control symbol. If the FOR phrase is specified, character-1 is an extended editing sign control symbol"), so any number of IS-form (simple insertion) phrases is untouched by this rule. The bound is what makes SR25's second sentence well-formed — it pairs the FIRST phrase with the leftmost symbol and the SECOND with the rightmost, and says nothing about a third (kb/Work PB530, PB855).
+ISO [§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) syntax rule 24, second sentence: "For extended editing sign control symbols, either one or two extended editing sign control symbols may be used in character-string-1." A third extended symbol exceeds that maximum — each non-floating occurrence of a FOR-phrase character-1 is one, and a floating string of one such character-1 is one (Annex D.24's `PIC LLLL9.99F` uses two). An extended symbol is the FOR form alone (SR12: "If literal-1 is specified, character-1 is a fixed editing sign control symbol. If the FOR phrase is specified, character-1 is an extended editing sign control symbol"), so any number of IS-form (simple insertion) phrases is untouched by this rule. The bound is what makes SR25's second sentence well-formed — it pairs the FIRST phrase with the leftmost symbol and the SECOND with the rightmost, and says nothing about a third (PB855).
 <!-- /generated:summary -->
 
 ## Cause and fix

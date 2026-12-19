@@ -1,6 +1,6 @@
 ---
 title: "COBOL2533"
-description: "A relation compares an index-name or an index data item with an operand"
+description: "A relation compares an index-name or an index data item with an operand ISO §2023:8.8.4.2.13 does not pair it with."
 sidebar:
   order: 530
 ---

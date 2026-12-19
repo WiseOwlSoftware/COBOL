@@ -1,6 +1,6 @@
 ---
 title: "COBOL6948"
-description: "A debugging section (a section that contains a USE FOR DEBUGGING statement"
+description: "A debugging section (a section that contains a USE FOR DEBUGGING statement, §1985:III.2) follows a declarative section that is not a debugging section."
 sidebar:
   order: 773
 ---

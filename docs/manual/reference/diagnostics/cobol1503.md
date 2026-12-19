@@ -1,6 +1,6 @@
 ---
 title: "COBOL1503"
-description: "An intrinsic function is used at an edition that removed it"
+description: "An intrinsic function is used at an edition that removed it (ISO §15; Annex E)."
 sidebar:
   order: 125
 ---

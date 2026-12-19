@@ -1,6 +1,6 @@
 ---
 title: "COBOL2793"
-description: "An end marker breaks a syntax rule: SR1 — an end marker shall be present in every source unit that contains, is contained in, or precedes another source unit;…"
+description: "An end marker breaks a syntax rule: SR1 — an end marker shall be present in every source unit that contains, is contained in, or precedes another source unit…"
 sidebar:
   order: 621
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL6265"
-description: "An operand of SEND or RECEIVE is not of the class its syntax rule requires: SEND's literal-1 an alphanumeric or national literal"
+description: "An operand of SEND or RECEIVE is not of the class its syntax rule requires: SEND's literal-1 an alphanumeric or national literal (ISO §2023:14.9.38.3 SR1)…"
 sidebar:
   order: 738
 ---

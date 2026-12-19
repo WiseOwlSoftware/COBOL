@@ -1,6 +1,6 @@
 ---
 title: "COBOL2729"
-description: "A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of"
+description: "A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO §2023:8.4.2.2.3 SR9/SR10 — the qualifier shall name a report description entry…"
 sidebar:
   order: 590
 ---

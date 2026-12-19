@@ -121,7 +121,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 <!-- generated:diagnostics -->
 - [COBOL0876](../../../../reference/diagnostics/cobol0876/) (error): the RAISE statement
 - [COBOL0877](../../../../reference/diagnostics/cobol0877/) (error): USE AFTER EXCEPTION CONDITION
-- [COBOL0897](../../../../reference/diagnostics/cobol0897/) (error): A declarative section's USE statement breaks a rule of
+- [COBOL0897](../../../../reference/diagnostics/cobol0897/) (error): A declarative section's USE statement breaks a rule of §2023:14.9.49.3: SR1 "A USE statement, when present, shall…
 - [COBOL2375](../../../../reference/diagnostics/cobol2375/) (warning): A statement in a declarative procedure names a procedure in the nondeclarative portion of the procedure division.
 - [COBOL2376](../../../../reference/diagnostics/cobol2376/) (error): A GO TO, ALTER, or SORT/MERGE INPUT or OUTPUT PROCEDURE phrase names a procedure of a declarative section from outside…
 - [COBOL2377](../../../../reference/diagnostics/cobol2377/) (error): A USE statement appears somewhere other than immediately after a section header in the declaratives portion.

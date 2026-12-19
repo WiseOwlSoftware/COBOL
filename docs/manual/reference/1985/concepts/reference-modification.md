@@ -70,14 +70,14 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-85-ARGUMENT-BREACH** (determination): an intrinsic function argument whose value breaks the function's argument rules at COBOL-85
-- **D-INTEGER-ARGUMENT-SCREEN** (determination): an intrinsic function's integer argument: what the compiler refuses, accepts, and checks at run time (kb/Work PB5889)
+- **D-INTEGER-ARGUMENT-SCREEN** (determination): an intrinsic function's integer argument: what the compiler refuses, accepts, and checks at run time
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)
 - **D-NUMVAL-F-EXPONENT-SIGN** (determination): NUMVAL-F — the exponent's sign is REQUIRED, and a text without it is refused, not read ([§2023:15.69.3 AR1](../../../../standard/2023/clause-15/#15-69-3-ar1) · [§2023:15.3 AR14](../../../../standard/2023/clause-15/#15-3-ar14) · A.1 item 90)
 - **D-PROP1** (determination): an object property that a statement stores only IN PART: the GET supplies the kept positions, and a class WITH NO GET still compiles
 - **D-RD-CODE-REFMOD** (determination): RD CODE reference modification ([§2023:13.18.12.3 SR2](../../../../standard/2023/clause-13-18-12/#13-18-12-3-sr2), [§2023:13.18.12.4 GR2](../../../../standard/2023/clause-13-18-12/#13-18-12-4-gr2))
 - **D-RM1** (determination): a reference-modified argument passed BY REFERENCE to a method, a prototyped program, a program the NESTED phrase activates or a function
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
-- **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (kb/Work PB4973, kb/Work PB1908; row GR-14.9.43.4-10)
+- **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 - **REFMOD-UNCHECKED** (documented non-support): an unchecked out-of-range reference modification ends the run unit
 - **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
 - **A.4.8** (Annex A.4, optional module): Partial
@@ -113,19 +113,19 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0819](../../../../reference/diagnostics/cobol0819/) (error): A MOVE statement moves between operand shapes that
+- [COBOL0819](../../../../reference/diagnostics/cobol0819/) (error): A MOVE statement moves between operand shapes that §2023:14.9.25.3 SR10 and its Table 16 do not permit: "For all other…
 - [COBOL0847](../../../../reference/diagnostics/cobol0847/) (error): An INSPECT operand violates one of the statement's operand syntax rules: a TALLYING counter shall be an elementary…
 - [COBOL1629](../../../../reference/diagnostics/cobol1629/) (error): Reference modification is applied to the result of a function that is not of a class the standard permits to be…
 - [COBOL1630](../../../../reference/diagnostics/cobol1630/) (error): A reference modification is applied to something that is already reference-modified.
-- [COBOL1647](../../../../reference/diagnostics/cobol1647/) (error): Reference modification is applied to an item
+- [COBOL1647](../../../../reference/diagnostics/cobol1647/) (error): Reference modification is applied to an item ISO §2023:8.4.3.3.3 SR1 does not admit as identifier-1: a boolean…
 - [COBOL1675](../../../../reference/diagnostics/cobol1675/) (error): An arithmetic statement's resultant identifier is not of a category its syntax rule admits.
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL2024](../../../../reference/diagnostics/cobol2024/) (error): A clause operand (a file description or file control clause, or an OCCURS clause's DEPENDING, KEY or CAPACITY phrase in…
-- [COBOL2045](../../../../reference/diagnostics/cobol2045/) (error): §2023:13.18.54.3 SR5: "If the addend is identifier-1, it shall specify a numeric data item not defined in the report sec
+- [COBOL2045](../../../../reference/diagnostics/cobol2045/) (error): §2023:13.18.54.3 SR5: "If the addend is identifier-1, it shall specify a numeric data item not defined in the report…
 - [COBOL2096](../../../../reference/diagnostics/cobol2096/) (error): A subscript is written on a data item that is not a table element.
-- [COBOL2309](../../../../reference/diagnostics/cobol2309/) (error): A data reference is followed by parentheses with nothing inside them — WS-X() or WS-X( ).
+- [COBOL2309](../../../../reference/diagnostics/cobol2309/) (error): A data reference is followed by parentheses with nothing inside them — WS-X or WS-X.
 - [COBOL2363](../../../../reference/diagnostics/cobol2363/) (error): Something that is not a subscript is written in a subscript or reference-modifier position.
-- [COBOL2670](../../../../reference/diagnostics/cobol2670/) (error): A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item,…
+- [COBOL2670](../../../../reference/diagnostics/cobol2670/) (error): A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item…
 - [COBOL2776](../../../../reference/diagnostics/cobol2776/) (error): A subscript or a reference modifier is written before a qualifier of the same identifier.
 - [COBOL2876](../../../../reference/diagnostics/cobol2876/) (error): A reference modifier is written with nothing before the colon — X (:2) or X (:).
 - [COBOL2972](../../../../reference/diagnostics/cobol2972/) (error): A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register.

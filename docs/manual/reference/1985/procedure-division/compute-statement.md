@@ -66,8 +66,8 @@ This general format is the transcription's. A writer has not yet checked it agai
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
-- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (kb/Work PB1908, row GR-14.9.43.4-10)
-- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (kb/Work PB1907, row GR-14.9.48.4-18)
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
+- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (row GR-14.9.48.4-18)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

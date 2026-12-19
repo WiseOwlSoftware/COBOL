@@ -108,8 +108,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-PROPAGATED-NOT-ON-EXCEPTION** (determination): A condition PROPAGATED from a called program versus the CALL's NOT ON EXCEPTION phrase ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3) — "If an exception condition is propagated from the called program, execution continues as…
 - **D-TERMINATION-STATUS** (determination): STOP RUN / GOBACK termination status ([§2023:14.9.42.4 GR5](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr5) / [§2023:14.9.18.4 GR10](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr10) — Annex A required items 192/193)
 - **D-UN3** (determination): which side of UNSTRING's all-national rule a NUMERIC receiver stands on
-- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (kb/Work PB1907, row GR-14.9.48.4-18)
-- **D-UNS2** (Annex A.2, undefined): UNSTRING: an identifier DELIMITER is read live and DELIMITER IN receives its live content (kb/Work PB1907, row GR-14.9.48.4-18)
+- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (row GR-14.9.48.4-18)
+- **D-UNS2** (Annex A.2, undefined): UNSTRING: an identifier DELIMITER is read live and DELIMITER IN receives its live content (row GR-14.9.48.4-18)
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
 - **DOC-A.1-74** (Annex A.1, implementor-defined): Figurative constant values — representation of ZERO, SPACE and QUOTE
 <!-- /generated:specifics -->

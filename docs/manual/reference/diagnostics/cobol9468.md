@@ -1,6 +1,6 @@
 ---
 title: "COBOL9468"
-description: "A class imported from the external repository is copied into a subclass of several superclasses from the definition its module carries"
+description: "A class imported from the external repository is copied into a subclass of several superclasses from the definition its module carries (§2002:9.3.9), which…"
 sidebar:
   order: 822
 ---

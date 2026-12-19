@@ -1,6 +1,6 @@
 ---
 title: "COBOL1944"
-description: "ISO §2023:13.18.63.3 syntax rule 18: \"A data description entry that contains the VALUE clause shall contain an OCCURS clause or be subordinate to a data descrip"
+description: "ISO §2023:13.18.63.3 syntax rule 18: \"A data description entry that contains the VALUE clause shall contain an OCCURS clause or be subordinate to a data…"
 sidebar:
   order: 354
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `table-value-without-occurs`
 - **Rule:** ISO [§2023:13.18.63.3 SR18](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr18)
-- **At `--std 85`:** The Format 2 (table) VALUE clause, VALUE … FROM … TO, is not in ANSI X3.23-1985: its VALUE clause has a format 1 (literal-1) and a format 2 for condition-names ([§1985:VI.5.15.2](../../../standard/1985/section-vi-5/#vi-5-15-2)), so there is no 1985 rule to cite (the facility begins in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** The Format 2 (table) VALUE clause, VALUE … FROM … TO, is not in ANSI X3.23-1985: its VALUE clause has a format 1 (literal-1) and a format 2 for condition-names ([§1985:VI.5.15.2](../../../standard/1985/section-vi-5/#vi-5-15-2)), so there is no 1985 rule to cite (the facility begins in COBOL-2002).
 
 ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) syntax rule 18: "A data description entry that contains the VALUE clause shall contain an OCCURS clause or be subordinate to a data description entry that contains an OCCURS clause."
 <!-- /generated:summary -->

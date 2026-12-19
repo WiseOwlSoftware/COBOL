@@ -1,6 +1,6 @@
 ---
 title: "COBOL1559"
-description: "A report group description entry violates a PRESENT WHEN / VARYING syntax rule: a PRESENT WHEN condition shall not reference a sum counter, LINE-COUNTER,…"
+description: "A report group description entry violates a PRESENT WHEN / VARYING syntax rule: a PRESENT WHEN condition shall not reference a sum counter, LINE-COUNTER…"
 sidebar:
   order: 170
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1719"
-description: "ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: \"The letter 'P' indicates a permissible pair of symbols. The character '—' indicat"
+description: "ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: \"The letter 'P' indicates a permissible pair of symbols."
 sidebar:
   order: 305
 ---

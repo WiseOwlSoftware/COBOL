@@ -1,6 +1,6 @@
 ---
 title: "COBOL1511"
-description: "A boolean expression, boolean COMPUTE or boolean relation breaks a rule of"
+description: "A boolean expression, boolean COMPUTE or boolean relation breaks a rule of §2023:8.8.2, §2023:14.9.8 Format 2 or §2023:8.8.4.3.3."
 sidebar:
   order: 131
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `boolean-expression-rule`
 - **Rule:** ISO [§2023:8.8.2](../../../standard/2023/clause-8-8/#8-8-2); [§2023:8.8.4.2.2](../../../standard/2023/clause-8-8/#8-8-4-2-2); [§2023:8.8.4.3.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-3-3-sr1); [§2023:14.9.8.3 SR2](../../../standard/2023/clause-14-9-8/#14-9-8-3-sr2), SR3
-- **At `--std 85`:** Boolean data items, boolean literals, boolean expressions and the boolean COMPUTE are not in ANSI X3.23-1985, whose COMPUTE and conditions are arithmetic and relational only, so there is no 1985 rule to cite (the facility begins in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** Boolean data items, boolean literals, boolean expressions and the boolean COMPUTE are not in ANSI X3.23-1985, whose COMPUTE and conditions are arithmetic and relational only, so there is no 1985 rule to cite (the facility begins in COBOL-2002).
 
 A boolean expression, boolean COMPUTE or boolean relation breaks a rule of [§2023:8.8.2](../../../standard/2023/clause-8-8/#8-8-2), [§2023:14.9.8 Format 2](../../../standard/2023/clause-14-9-8/#14-9-8) or [§2023:8.8.4.3.3](../../../standard/2023/clause-8-8/#8-8-4-3-3). [§2023:8.8.2](../../../standard/2023/clause-8-8/#8-8-2) rule 4: "The two operands in a binary boolean operation shall not both be the figurative constant ALL literal."; [§2023:14.9.8.3 SR2](../../../standard/2023/clause-14-9-8/#14-9-8-3-sr2): "Identifier-2 shall reference an elementary boolean data item."; [§2023:8.8.4.3.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-3-3-sr1): "Boolean-expression-1 shall reference only boolean items of length 1."
 <!-- /generated:summary -->

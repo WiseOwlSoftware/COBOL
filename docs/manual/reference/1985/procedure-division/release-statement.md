@@ -66,8 +66,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-SWK** (determination): the sort-merge file's storage: a memory limit and temporary run files ([§2023:13.4.6.1](../../../../standard/2023/clause-13-4/#13-4-6-1); [§2023:14.9.40.4 GR3](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr3), GR4, GR9; [§2023:14.9.24.4 GR4](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr4), GR6)
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
-- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (kb/Work PB1908, row GR-14.9.43.4-10)
-- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (kb/Work PB1907, row GR-14.9.48.4-18)
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
+- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (row GR-14.9.48.4-18)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -101,7 +101,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [COBOL0871](../../../../reference/diagnostics/cobol0871/) (error): FROM literal-1
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL1914](../../../../reference/diagnostics/cobol1914/) (error): A function-identifier written as identifier-1 of a FROM phrase references a function whose result class that phrase's…
-- [COBOL6827](../../../../reference/diagnostics/cobol6827/) (error): §1985:IX.4.5.3 SR1: "The storage area associated with identifier-1 and the record area associated with file-name-1 must
+- [COBOL6827](../../../../reference/diagnostics/cobol6827/) (error): §1985:IX.4.5.3 SR1: "The storage area associated with identifier-1 and the record area associated with file-name-1 must…
 - [COBOL7081](../../../../reference/diagnostics/cobol7081/) (error): A RELEASE or RETURN statement stands outside the range of a SORT or MERGE procedure that names its file.
 <!-- /generated:diagnostics -->
 

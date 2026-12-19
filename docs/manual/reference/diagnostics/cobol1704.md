@@ -1,6 +1,6 @@
 ---
 title: "COBOL1704"
-description: "ISO §2023:14.9.42.3 syntax rule 2: \"Identifier-1 shall reference an integer data item or a data item with usage display or usage national.\"; syntax rule 3: \"If "
+description: "ISO §2023:14.9.42.3 syntax rule 2: \"Identifier-1 shall reference an integer data item or a data item with usage display or usage national.\"; syntax rule 3: \"If…"
 sidebar:
   order: 300
 ---

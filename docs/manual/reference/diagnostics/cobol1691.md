@@ -1,6 +1,6 @@
 ---
 title: "COBOL1691"
-description: "An ACCEPT receiver references a variable-length group: a group with a DYNAMIC LENGTH elementary item or a dynamic-capacity table subordinate to it at any depth"
+description: "An ACCEPT receiver references a variable-length group: a group with a DYNAMIC LENGTH elementary item or a dynamic-capacity table subordinate to it at any depth…"
 sidebar:
   order: 287
 ---

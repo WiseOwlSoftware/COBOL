@@ -128,8 +128,8 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 <!-- generated:diagnostics -->
 - [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): This CALL argument belongs to a different CALL format.
-- [COBOL1746](../../../../reference/diagnostics/cobol1746/) (error): ISO §2023:13.18.33.1: "Level numbers 1 through 49 indicate the position of a data item or screen item within the hierarc
-- [COBOL1747](../../../../reference/diagnostics/cobol1747/) (error): ISO §2023:13.18.33.4 GR2 assigns the special level-numbers to particular general formats and permits them nowhere else:
+- [COBOL1746](../../../../reference/diagnostics/cobol1746/) (error): ISO §2023:13.18.33.1: "Level numbers 1 through 49 indicate the position of a data item or screen item within the…
+- [COBOL1747](../../../../reference/diagnostics/cobol1747/) (error): ISO §2023:13.18.33.4 GR2 assigns the special level-numbers to particular general formats and permits them nowhere else…
 - [COBOL2771](../../../../reference/diagnostics/cobol2771/) (error): A level-number is out of position in the record or report group hierarchy.
 - [COBOL2772](../../../../reference/diagnostics/cobol2772/) (error): A report group entry appears before any 01-level entry.
 <!-- /generated:diagnostics -->

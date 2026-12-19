@@ -118,8 +118,8 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [COBOL0833](../../../../reference/diagnostics/cobol0833/) (error): INITIALIZE THEN REPLACING
 - [COBOL0834](../../../../reference/diagnostics/cobol0834/) (error): An INITIALIZE statement's REPLACING phrase repeats a category.
 - [COBOL0835](../../../../reference/diagnostics/cobol0835/) (error): An INITIALIZE statement names an item whose data description entry contains a RENAMES clause.
-- [COBOL2030](../../../../reference/diagnostics/cobol2030/) (error): §2023:14.9.20.3 SR1: "Identifier-1 shall be strongly typed or of class alphabetic, alphanumeric, boolean, message-tag, n
-- [COBOL2031](../../../../reference/diagnostics/cobol2031/) (error): §2023:14.9.20.3 SR4, second paragraph: "For each of the other categories specified in the REPLACING phrase, a MOVE state
+- [COBOL2030](../../../../reference/diagnostics/cobol2030/) (error): §2023:14.9.20.3 SR1: "Identifier-1 shall be strongly typed or of class alphabetic, alphanumeric, boolean, message-tag…
+- [COBOL2031](../../../../reference/diagnostics/cobol2031/) (error): §2023:14.9.20.3 SR4, second paragraph: "For each of the other categories specified in the REPLACING phrase, a MOVE…
 <!-- /generated:diagnostics -->
 
 ## Proven by

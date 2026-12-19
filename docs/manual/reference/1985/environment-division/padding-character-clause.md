@@ -61,7 +61,7 @@ This general format is the transcription's. A writer has not yet checked it agai
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
-- **D-85-EXTERNAL-FD-AGREEMENT** (determination): the agreement of file description entries for one external file connector across separately compiled programs at COBOL-85 (kb/Work PB5912)
+- **D-85-EXTERNAL-FD-AGREEMENT** (determination): the agreement of file description entries for one external file connector across separately compiled programs at COBOL-85
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

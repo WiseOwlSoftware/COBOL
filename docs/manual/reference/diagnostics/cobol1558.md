@@ -1,6 +1,6 @@
 ---
 title: "COBOL1558"
-description: "An EXTERNAL type declaration is misused: a data description containing an EXTERNAL type shall be at level-number 1"
+description: "An EXTERNAL type declaration is misused: a data description containing an EXTERNAL type shall be at level-number 1 (§2023:13.18.22.4 GR2), and an external…"
 sidebar:
   order: 169
 ---

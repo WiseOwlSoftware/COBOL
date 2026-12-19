@@ -1,6 +1,6 @@
 ---
 title: "COBOL1803"
-description: "An OPEN statement's WITH NO REWIND phrase in an I-O or EXTEND group: \"The NO REWIND phrase may be specified only when the INPUT or OUTPUT phrase is specified.\""
+description: "An OPEN statement's WITH NO REWIND phrase in an I-O or EXTEND group: \"The NO REWIND phrase may be specified only when the INPUT or OUTPUT phrase is specified.\"…"
 sidebar:
   order: 326
 ---

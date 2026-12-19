@@ -83,8 +83,8 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0863](../../../../reference/diagnostics/cobol0863/) (error): A file control entry's key clause — RECORD KEY
-- [COBOL1900](../../../../reference/diagnostics/cobol1900/) (error): A file control entry written for a file that is described by a SORT-MERGE file description entry (an SD) goes beyond
+- [COBOL0863](../../../../reference/diagnostics/cobol0863/) (error): A file control entry's key clause — RECORD KEY (ISO §2023:12.4.5.12.3), ALTERNATE RECORD KEY (§2023:12.4.5.6.3) or…
+- [COBOL1900](../../../../reference/diagnostics/cobol1900/) (error): A file control entry written for a file that is described by a SORT-MERGE file description entry (an SD) goes beyond…
 <!-- /generated:diagnostics -->
 
 ## Proven by

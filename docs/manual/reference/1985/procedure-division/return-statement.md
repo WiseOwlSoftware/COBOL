@@ -104,8 +104,8 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 <!-- generated:diagnostics -->
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL1850](../../../../reference/diagnostics/cobol1850/) (error): A statement omits a phrase its general format prints WITHOUT brackets, and is therefore incomplete.
-- [COBOL1994](../../../../reference/diagnostics/cobol1994/) (error): ISO §2023:14.9.30.3 syntax rule 1 (READ) and §2023:14.9.34.3 syntax rule 2 (RETURN) each admit the INTO phrase on exactl
-- [COBOL6827](../../../../reference/diagnostics/cobol6827/) (error): §1985:IX.4.5.3 SR1: "The storage area associated with identifier-1 and the record area associated with file-name-1 must
+- [COBOL1994](../../../../reference/diagnostics/cobol1994/) (error): ISO §2023:14.9.30.3 syntax rule 1 (READ) and §2023:14.9.34.3 syntax rule 2 (RETURN) each admit the INTO phrase on…
+- [COBOL6827](../../../../reference/diagnostics/cobol6827/) (error): §1985:IX.4.5.3 SR1: "The storage area associated with identifier-1 and the record area associated with file-name-1 must…
 - [COBOL7081](../../../../reference/diagnostics/cobol7081/) (error): A RELEASE or RETURN statement stands outside the range of a SORT or MERGE procedure that names its file.
 <!-- /generated:diagnostics -->
 

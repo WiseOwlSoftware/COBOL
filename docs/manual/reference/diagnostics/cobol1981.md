@@ -1,6 +1,6 @@
 ---
 title: "COBOL1981"
-description: "The VALUE phrase of an INITIALIZE statement is printed `{ ALL | category-name } TO VALUE` — a BRACE, and"
+description: "The VALUE phrase of an INITIALIZE statement is printed `{ ALL | category-name } TO VALUE` — a BRACE, and §2023:5.2.6.3 says \"the syntax element contained…"
 sidebar:
   order: 369
 ---

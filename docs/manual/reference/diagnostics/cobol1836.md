@@ -1,6 +1,6 @@
 ---
 title: "COBOL1836"
-description: "ISO §2023:13.4.5.3 syntax rule 3 a): \"When no record description entries are specified: a RECORD clause shall be specified in the file description entry\" — rest"
+description: "ISO §2023:13.4.5.3 syntax rule 3 a): \"When no record description entries are specified: a RECORD clause shall be specified in the file description entry\"…"
 sidebar:
   order: 330
 ---

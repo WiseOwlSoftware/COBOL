@@ -224,7 +224,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 <!-- generated:diagnostics -->
 - [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): This CALL argument belongs to a different CALL format.
-- [COBOL1941](../../../../reference/diagnostics/cobol1941/) (error): A word in a data description entry is not a clause of
+- [COBOL1941](../../../../reference/diagnostics/cobol1941/) (error): A word in a data description entry is not a clause of ISO §2023:13.16.2 Format 1, whose general format is a CLOSED…
 - [COBOL1970](../../../../reference/diagnostics/cobol1970/) (error): A word in this entry is not a clause of the ISO general format named in the message, whose printed syntax diagram is a…
 - [COBOL1971](../../../../reference/diagnostics/cobol1971/) (error): A paragraph header here is not one of the paragraphs the enclosing ISO general format lists, and that list is CLOSED.
 - [COBOL2738](../../../../reference/diagnostics/cobol2738/) (error): A SAME clause of the I-O-CONTROL paragraph violates one of its syntax rules.

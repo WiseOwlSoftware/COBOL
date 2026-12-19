@@ -1,6 +1,6 @@
 ---
 title: "COBOL1506"
-description: "The number of arguments of a user-defined function activation differs from the number of its formal parameters, other than trailing OPTIONAL formals omitted"
+description: "The number of arguments of a user-defined function activation differs from the number of its formal parameters, other than trailing OPTIONAL formals omitted…"
 sidebar:
   order: 128
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:14.8.2.1](../../../standard/2023/clause-14-8/#14-8-2-1)
 - **At `--std 85`:** Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them.
 
-The number of arguments of a user-defined function activation differs from the number of its formal parameters, other than trailing OPTIONAL formals omitted ([§2023:14.8.2.1](../../../standard/2023/clause-14-8/#14-8-2-1)). A refused argument is reported by its own rule only (kb/Work PB3227).
+The number of arguments of a user-defined function activation differs from the number of its formal parameters, other than trailing OPTIONAL formals omitted ([§2023:14.8.2.1](../../../standard/2023/clause-14-8/#14-8-2-1)). A refused argument is reported by its own rule only.
 <!-- /generated:summary -->
 
 ## Cause and fix

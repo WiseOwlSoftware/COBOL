@@ -1,6 +1,6 @@
 ---
 title: "COBOL1717"
-description: "ISO §2023:13.18.60.2 general format: the encoding-phrase is written only with the standard DECIMAL floating-point usages, FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 "
+description: "ISO §2023:13.18.60.2 general format: the encoding-phrase is written only with the standard DECIMAL floating-point usages, FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34…"
 sidebar:
   order: 303
 ---

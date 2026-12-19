@@ -1,6 +1,6 @@
 ---
 title: "COBOL1585"
-description: "A Format 1 VALUE clause lists more than one literal; a list of literals needs the Format 2 table form's FROM (subscript) phrase"
+description: "A Format 1 VALUE clause lists more than one literal; a list of literals needs the Format 2 table form's FROM (subscript) phrase (§2023:13.18.63.2)."
 sidebar:
   order: 190
 ---

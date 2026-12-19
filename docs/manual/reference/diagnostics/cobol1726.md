@@ -1,6 +1,6 @@
 ---
 title: "COBOL1726"
-description: "ISO §2023:13.18.60.3 syntax rule 4: \"The INDEX, MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER phrases shall not be specified in "
+description: "ISO §2023:13.18.60.3 syntax rule 4: \"The INDEX, MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER phrases shall not be specified in…"
 sidebar:
   order: 309
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL2147"
-description: "ISO §2023:13.18.40.3 syntax rule 6: \"An unsigned nonzero integer that is enclosed in parentheses indicates the number of consecutive occurrences of the symbol t"
+description: "ISO §2023:13.18.40.3 syntax rule 6: \"An unsigned nonzero integer that is enclosed in parentheses indicates the number of consecutive occurrences of the symbol…"
 sidebar:
   order: 424
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.18.40.3 SR6](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr6)
 - **At `--std 85`:** [§1985:VI.5.9.4 GR7](../../../standard/1985/section-vi-5/#vi-5-9-4-gr7)
 
-ISO [§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) syntax rule 6: "An unsigned nonzero integer that is enclosed in parentheses indicates the number of consecutive occurrences of the symbol that immediately precedes the left parenthesis." UNSIGNED and NONZERO are both load-bearing: `PIC X(-3)` and `PIC X(+3)` carry a sign, `PIC X(0)` is zero, `PIC X()` and `PIC X(AB)` are no integer at all, and `PIC X(` never closes — none of them is the integer this rule admits. The negative spelling used to leave the binder as an unhandled System.ArgumentOutOfRangeException with no COBOL diagnostic and no source location, by both the literal route and the constant-name route (`01 N CONSTANT AS -3.` + `PIC 9(N)`), and the signed positive spelling was accepted silently (kb/Work PB531).
+ISO [§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) syntax rule 6: "An unsigned nonzero integer that is enclosed in parentheses indicates the number of consecutive occurrences of the symbol that immediately precedes the left parenthesis." UNSIGNED and NONZERO are both load-bearing: `PIC X(-3)` and `PIC X(+3)` carry a sign, `PIC X(0)` is zero, `PIC X` and `PIC X(AB)` are no integer at all, and `PIC X(` never closes — none of them is the integer this rule admits. The negative spelling used to leave the binder as an unhandled System.ArgumentOutOfRangeException with no COBOL diagnostic and no source location, by both the literal route and the constant-name route (`01 N CONSTANT AS -3.` + `PIC 9(N)`), and the signed positive spelling was accepted silently.
 <!-- /generated:summary -->
 
 ## Cause and fix

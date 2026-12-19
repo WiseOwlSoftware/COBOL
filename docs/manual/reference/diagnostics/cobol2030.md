@@ -1,6 +1,6 @@
 ---
 title: "COBOL2030"
-description: "§2023:14.9.20.3 SR1: \"Identifier-1 shall be strongly typed or of class alphabetic, alphanumeric, boolean, message-tag, national, numeric, object, or pointer.\" §"
+description: "§2023:14.9.20.3 SR1: \"Identifier-1 shall be strongly typed or of class alphabetic, alphanumeric, boolean, message-tag, national, numeric, object, or pointer.\"…"
 sidebar:
   order: 388
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1647"
-description: "Reference modification is applied to an item"
+description: "Reference modification is applied to an item ISO §2023:8.4.3.3.3 SR1 does not admit as identifier-1: a boolean, national, alphanumeric or alphabetic item, an…"
 sidebar:
   order: 246
 ---

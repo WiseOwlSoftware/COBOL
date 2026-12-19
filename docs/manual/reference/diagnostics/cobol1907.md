@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:12.3.7.3 SR15](../../../standard/2023/clause-12/#12-3-7-3-sr15)
 - **At `--std 85`:** [§1985:VI.4.5.4 GR4c](../../../standard/1985/section-vi-4/#vi-4-5-4-gr4)
 
-An ALPHABET clause names a code-name-1 (alphanumeric) or code-name-2 (national) this implementation does not support. ISO [§2023:12.3.7.3 SR15](../../../standard/2023/clause-12/#12-3-7-3-sr15) leaves the supported names to the implementor — 'if any' — and this one supports ASCII and EBCDIC as code-name-1 and NO code-name-2 (owner decision, kb/Work PB793; the set is the table WiseOwl.Cobol.Compiler.Binding.ImplementorCodeNames, which is also what the message's own list is generated from, and CONFORMANCE.md §7 items 183/184/185 publish it with what each name means). The OTHER words that may stand alone in an alphabet definition are the general format's own keywords (NATIVE, STANDARD-1, STANDARD-2 for the alphanumeric branch; NATIVE, UCS-4, UTF-8, UTF-16 for the national one; LOCALE for either) and the figurative constants of a one-operand literal phrase ([§2023:12.3.7.4 GR10](../../../standard/2023/clause-12/#12-3-7-4-gr10)). A word that is none of those used to be silently reinterpreted as the CHARACTERS OF ITS OWN SPELLING — ALPHABET A IS ASCII built an alphabet whose first four positions were A, S, C, I — which every downstream reference then read (kb/Work PB770 leg e).
+An ALPHABET clause names a code-name-1 (alphanumeric) or code-name-2 (national) this implementation does not support.
 <!-- /generated:summary -->
 
 ## Cause and fix

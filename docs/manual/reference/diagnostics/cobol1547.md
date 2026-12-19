@@ -1,6 +1,6 @@
 ---
 title: "COBOL1547"
-description: "A constant entry violates a"
+description: "A constant entry violates a §2023:13.10.3 syntax rule (figurative operand SR6; duplicate constant-name SR9; ANY-LENGTH / dynamic-length LENGTH operand…"
 sidebar:
   order: 161
 ---

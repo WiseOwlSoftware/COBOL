@@ -1,6 +1,6 @@
 ---
 title: "COBOL1795"
-description: "ISO §2023:11.10.3 syntax rule 2 (PROGRAM-ID, FORMAT 1): \"Literal-1 shall not be specified in a program that is contained within another program.\" §2023:8.3.2.2 "
+description: "ISO §2023:11.10.3 syntax rule 2 (PROGRAM-ID, FORMAT 1): \"Literal-1 shall not be specified in a program that is contained within another program.\" §2023:8.3.2.2…"
 sidebar:
   order: 322
 ---

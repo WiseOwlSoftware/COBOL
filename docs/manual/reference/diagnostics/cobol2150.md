@@ -1,6 +1,6 @@
 ---
 title: "COBOL2150"
-description: "A TYPE entry specifies a clause that may not share the entry: only BASED, CLASS, CONSTANT RECORD, DEFAULT, DESTINATION, entry-name, EXTERNAL, GLOBAL, INVALID,…"
+description: "A TYPE entry specifies a clause that may not share the entry: only BASED, CLASS, CONSTANT RECORD, DEFAULT, DESTINATION, entry-name, EXTERNAL, GLOBAL, INVALID…"
 sidebar:
   order: 427
 ---

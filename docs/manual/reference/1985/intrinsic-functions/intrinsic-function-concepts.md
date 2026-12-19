@@ -74,13 +74,13 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 
 - **D-85-ARGUMENT-BREACH** (determination): an intrinsic function argument whose value breaks the function's argument rules at COBOL-85
 - **D-85-NUMVAL-C-CURRENCY-SPACES** (determination): the leading and trailing spaces of NUMVAL-C's argument-2 at COBOL-85
-- **D-INTEGER-ARGUMENT-SCREEN** (determination): an intrinsic function's integer argument: what the compiler refuses, accepts, and checks at run time (kb/Work PB5889)
+- **D-INTEGER-ARGUMENT-SCREEN** (determination): an intrinsic function's integer argument: what the compiler refuses, accepts, and checks at run time
 - **D-UTC-OFFSET** (determination): CURRENT-DATE / WHEN-COMPILED UTC-offset positions 17–21 — the TRUE offset is reported, out of the rule's stated range when the host is ([§2023:15.21.3 RV1](../../../../standard/2023/clause-15/#15-21-3-rv1) / [§2023:15.99.3 RV1](../../../../standard/2023/clause-15/#15-99-3-rv1); documented per…
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), Annex A.2 item 21 d))
-- **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (kb/Work PB4973, kb/Work PB1908; row GR-14.9.43.4-10)
+- **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 - **VALIDATE** (documented non-support): facility
 - **DOC-A.1-214** (Annex A.1, implementor-defined): USAGE OBJECT REFERENCE clause — amount of storage allocated
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
@@ -113,7 +113,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0819](../../../../reference/diagnostics/cobol0819/) (error): A MOVE statement moves between operand shapes that
+- [COBOL0819](../../../../reference/diagnostics/cobol0819/) (error): A MOVE statement moves between operand shapes that §2023:14.9.25.3 SR10 and its Table 16 do not permit: "For all other…
 - [COBOL1501](../../../../reference/diagnostics/cobol1501/) (error): FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989.
 - [COBOL1627](../../../../reference/diagnostics/cobol1627/) (error): An intrinsic-function argument is not of the class its argument rule requires.
 - [COBOL1645](../../../../reference/diagnostics/cobol1645/) (error): A table(ALL) argument is written to an intrinsic function whose general format does not repeat an argument.

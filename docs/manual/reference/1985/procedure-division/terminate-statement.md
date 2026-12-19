@@ -57,7 +57,7 @@ This general format is the transcription's. A writer has not yet checked it agai
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
-- **D-85-TERMINATE-BREAK** (determination): the control break at TERMINATE at COBOL-85 (kb/Work PB5824)
+- **D-85-TERMINATE-BREAK** (determination): the control break at TERMINATE at COBOL-85
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 

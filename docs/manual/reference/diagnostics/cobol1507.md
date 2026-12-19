@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `function-id-returning-required`
 - **Rule:** ISO [§2023:14.2](../../../standard/2023/clause-14-2/#14-2)
-- **At `--std 85`:** A function definition (FUNCTION-ID) and a function prototype are not in ANSI X3.23-1985: it has no user-defined functions, so there is no 1985 rule to cite; the facility begins in COBOL-2002 (kb/Work PB4950).
+- **At `--std 85`:** A function definition (FUNCTION-ID) and a function prototype are not in ANSI X3.23-1985: it has no user-defined functions, so there is no 1985 rule to cite; the facility begins in COBOL-2002.
 
 A function definition or prototype specifies no RETURNING phrase in its procedure division header. A function delivers its result through the RETURNING item ([§2023:14.2](../../../standard/2023/clause-14-2/#14-2)).
 <!-- /generated:summary -->

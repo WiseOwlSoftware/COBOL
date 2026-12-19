@@ -1,6 +1,6 @@
 ---
 title: "COBOL2713"
-description: "A CODE clause breaks a syntax rule of"
+description: "A CODE clause breaks a syntax rule of ISO §2023:13.18.12.3: literal-1 shall be an alphanumeric literal (SR1); identifier-1 shall reference an alphanumeric data…"
 sidebar:
   order: 585
 ---

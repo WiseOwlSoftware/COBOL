@@ -1,6 +1,6 @@
 ---
 title: "COBOL6979"
-description: "§1985:VI.5.14.3 SR5: \"An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure D"
+description: "§1985:VI.5.14.3 SR5: \"An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure…"
 sidebar:
   order: 774
 ---

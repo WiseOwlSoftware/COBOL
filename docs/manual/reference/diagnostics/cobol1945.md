@@ -1,6 +1,6 @@
 ---
 title: "COBOL1945"
-description: "ISO §2023:13.18.63.3 syntax rule 20: \"In one FROM phrase, there shall be one subscript-1 specified for each OCCURS clause for the subject of the entry or supero"
+description: "ISO §2023:13.18.63.3 syntax rule 20: \"In one FROM phrase, there shall be one subscript-1 specified for each OCCURS clause for the subject of the entry or…"
 sidebar:
   order: 355
 ---
@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `table-value-subscript-count`
 - **Rule:** ISO [§2023:13.18.63.3 SR20](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr20)/SR21
-- **At `--std 85`:** The VALUE clause that seeds table elements by subscript (Format 2 VALUE ... FROM, with its TO phrase) is not in ANSI X3.23-1985, whose VALUE clause has one literal for an entry and the condition-name values of Format 2 ([§1985:VI.5.15.2](../../../standard/1985/section-vi-5/#vi-5-15-2)), so no 1985 rule counts its subscripts (the clause begins in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** The VALUE clause that seeds table elements by subscript (Format 2 VALUE ... FROM, with its TO phrase) is not in ANSI X3.23-1985, whose VALUE clause has one literal for an entry and the condition-name values of Format 2 ([§1985:VI.5.15.2](../../../standard/1985/section-vi-5/#vi-5-15-2)), so no 1985 rule counts its subscripts (the clause begins in COBOL-2002).
 
 ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) syntax rule 20: "In one FROM phrase, there shall be one subscript-1 specified for each OCCURS clause for the subject of the entry or superordinate to that entry, specified in the same order as a subscripted reference to the subject of the entry would be specified."; syntax rule 21, sentence 1, states the same requirement for subscript-2 in a TO phrase.
 <!-- /generated:summary -->

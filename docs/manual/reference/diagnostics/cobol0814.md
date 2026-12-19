@@ -1,6 +1,6 @@
 ---
 title: "COBOL0814"
-description: "A literal shall be at most 8,191 character positions of its class (160 below COBOL-2014, kb/Work PB1615), excluding the separators that delimit it: alphanumeric"
+description: "A literal shall be at most 8,191 character positions of its class (160 below COBOL-2014), excluding the separators that delimit it: alphanumeric…"
 sidebar:
   order: 39
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:8.3.3.2.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-2-3-sr1) / [§2023:8.3.3.4.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-4-3-sr1) / [§2023:8.3.3.5.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-5-3-sr1)
 - **At `--std 85`:** [§1985:IV.4.2.2.2.1](../../../standard/1985/section-iv/#iv-4-2-2-2-1)
 
-A literal shall be at most 8,191 character positions of its class (160 below COBOL-2014, kb/Work PB1615), excluding the separators that delimit it: alphanumeric ([§2023:8.3.3.2.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-2-3-sr1), the X"…" format included), boolean ([§2023:8.3.3.4.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-4-3-sr1), a BX"…" digit counting as four boolean positions) or national ([§2023:8.3.3.5.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-5-3-sr1)).
+A literal shall be at most 8,191 character positions of its class (160 below COBOL-2014), excluding the separators that delimit it: alphanumeric ([§2023:8.3.3.2.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-2-3-sr1), the X"…" format included), boolean ([§2023:8.3.3.4.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-4-3-sr1), a BX"…" digit counting as four boolean positions) or national ([§2023:8.3.3.5.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-5-3-sr1)).
 <!-- /generated:summary -->
 
 ## Cause and fix

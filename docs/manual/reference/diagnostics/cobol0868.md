@@ -1,6 +1,6 @@
 ---
 title: "COBOL0868"
-description: "An object-reference relation condition is not of a shape"
+description: "An object-reference relation condition is not of a shape ISO §2023:8.8.4.2.2 Format 3 admits — an ordering operator (that format prints only [NOT] EQUAL / '='…"
 sidebar:
   order: 91
 ---

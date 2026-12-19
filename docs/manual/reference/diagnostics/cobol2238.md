@@ -1,6 +1,6 @@
 ---
 title: "COBOL2238"
-description: "ISO §2023:8.4.3.2.3 syntax rule 9: \"If the word OMITTED is specified, the OPTIONAL phrase shall be specified for the corresponding formal parameter.\" The user-d"
+description: "ISO §2023:8.4.3.2.3 syntax rule 9: \"If the word OMITTED is specified, the OPTIONAL phrase shall be specified for the corresponding formal parameter.\" The…"
 sidebar:
   order: 457
 ---

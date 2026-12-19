@@ -1,6 +1,6 @@
 ---
 title: "COBOL1696"
-description: "ISO §2023:14.9.5.3 syntax rule 1: \"Identifier-1 shall be defined as an alphanumeric or national data item.\" CANCEL's admitted list is NARROWER than CALL's (§202"
+description: "ISO §2023:14.9.5.3 syntax rule 1: \"Identifier-1 shall be defined as an alphanumeric or national data item.\" CANCEL's admitted list is NARROWER than CALL's…"
 sidebar:
   order: 292
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:14.9.5.3 SR1](../../../standard/2023/clause-14-9-5/#14-9-5-3-sr1)
 - **At `--std 85`:** [§1985:X.5.3.3 SR2](../../../standard/1985/section-x/#x-5-3-3-sr2)
 
-ISO [§2023:14.9.5.3](../../../standard/2023/clause-14-9-5/#14-9-5-3) syntax rule 1: "Identifier-1 shall be defined as an alphanumeric or national data item." CANCEL's admitted list is NARROWER than CALL's ([§2023:14.9.4.3 SR1](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr1) also admits a program-pointer item — COBOL1681's rule); any other identifier target is not a program-name carrier (kb/Work PB154: CANCEL of a numeric item compiled clean and no-opped silently; kb/Work PB3355: a strongly-typed group, whose category is its type-name, is not an alphanumeric data item either).
+ISO [§2023:14.9.5.3](../../../standard/2023/clause-14-9-5/#14-9-5-3) syntax rule 1: "Identifier-1 shall be defined as an alphanumeric or national data item." CANCEL's admitted list is NARROWER than CALL's ([§2023:14.9.4.3 SR1](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr1) also admits a program-pointer item — COBOL1681's rule); any other identifier target is not a program-name carrier (: CANCEL of a numeric item compiled clean and no-opped silently: a strongly-typed group, whose category is its type-name, is not an alphanumeric data item either).
 <!-- /generated:summary -->
 
 ## Cause and fix

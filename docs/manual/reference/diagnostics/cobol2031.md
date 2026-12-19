@@ -1,6 +1,6 @@
 ---
 title: "COBOL2031"
-description: "§2023:14.9.20.3 SR4, second paragraph: \"For each of the other categories specified in the REPLACING phrase, a MOVE statement with identifier-2 or literal-1 as t"
+description: "§2023:14.9.20.3 SR4, second paragraph: \"For each of the other categories specified in the REPLACING phrase, a MOVE statement with identifier-2 or literal-1 as…"
 sidebar:
   order: 389
 ---

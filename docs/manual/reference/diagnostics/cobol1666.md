@@ -1,6 +1,6 @@
 ---
 title: "COBOL1666"
-description: "The first operand of SET LOCALE"
+description: "The first operand of SET LOCALE (ISO §2023:14.9.39.2 format 11) is malformed: a category is specified more than once (the category brace carries choice…"
 sidebar:
   order: 262
 ---

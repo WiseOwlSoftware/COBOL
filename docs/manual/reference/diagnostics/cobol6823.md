@@ -1,6 +1,6 @@
 ---
 title: "COBOL6823"
-description: "§1985:XIII.3.20.3 SR6: \"When a GENERATE report-name statement is specified in the Procedure Division, the corresponding report description entry must include no"
+description: "§1985:XIII.3.20.3 SR6: \"When a GENERATE report-name statement is specified in the Procedure Division, the corresponding report description entry must include…"
 sidebar:
   order: 756
 ---

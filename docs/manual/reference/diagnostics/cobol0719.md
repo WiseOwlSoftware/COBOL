@@ -1,6 +1,6 @@
 ---
 title: "COBOL0719"
-description: "A >>TURN file-name may follow only an exception-name beginning 'EC-I-O'"
+description: "A >>TURN file-name may follow only an exception-name beginning 'EC-I-O' (ISO §2023:7.3.25.3 SR4)."
 sidebar:
   order: 25
 ---

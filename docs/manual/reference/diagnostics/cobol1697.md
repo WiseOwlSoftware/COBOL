@@ -1,6 +1,6 @@
 ---
 title: "COBOL1697"
-description: "ISO §2023:13.18.44.3 syntax rule 12: \"The REDEFINES clause shall not be specified for a data item of class object, message-tag, or pointer or a strongly-typed g"
+description: "ISO §2023:13.18.44.3 syntax rule 12: \"The REDEFINES clause shall not be specified for a data item of class object, message-tag, or pointer or a strongly-typed…"
 sidebar:
   order: 293
 ---

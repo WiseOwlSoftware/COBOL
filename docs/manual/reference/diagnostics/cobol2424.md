@@ -1,6 +1,6 @@
 ---
 title: "COBOL2424"
-description: "The FLOAT-DECIMAL clause of the OPTIONS paragraph"
+description: "The FLOAT-DECIMAL clause of the OPTIONS paragraph (ISO §2023:11.9.9) is a processor-dependent element (§2023:4.2.6; Annex A.3 item 13) that is not supported…"
 sidebar:
   order: 508
 ---

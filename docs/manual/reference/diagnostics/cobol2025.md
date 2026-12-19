@@ -1,6 +1,6 @@
 ---
 title: "COBOL2025"
-description: "A LINAGE clause operand breaks one of the clause's syntax rules"
+description: "A LINAGE clause operand breaks one of the clause's syntax rules (ISO §2023:13.18.34.3): SR1 — \"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not…"
 sidebar:
   order: 385
 ---

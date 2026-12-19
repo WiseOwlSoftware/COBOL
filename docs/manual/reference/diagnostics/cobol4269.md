@@ -1,6 +1,6 @@
 ---
 title: "COBOL4269"
-description: "ISO §2023:14.9.23.3 syntax rule 10: \"Identifier-3 shall not reference a data item defined in the file or working-storage section of a factory or instance object"
+description: "ISO §2023:14.9.23.3 syntax rule 10: \"Identifier-3 shall not reference a data item defined in the file or working-storage section of a factory or instance…"
 sidebar:
   order: 672
 ---

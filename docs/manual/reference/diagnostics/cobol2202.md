@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `class-condition-operand-usage`
 - **Rule:** ISO [§2023:8.8.4.4.3 SR3](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr3)
-- **At `--std 85`:** The alphabet-name-1 and BOOLEAN phrases of the class condition are not in ANSI X3.23-1985, whose class condition names NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name-1 only ([§1985:VI.6.3.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-2)); the 1985 usage rule for the operand of those tests is a code of its own (COBOL-85's DISPLAY rule), so the 2002 phrases that reach this code at COBOL-85 are edition gates and cite the edition where they begin, kb/Work PB4950.
+- **At `--std 85`:** The alphabet-name-1 and BOOLEAN phrases of the class condition are not in ANSI X3.23-1985, whose class condition names NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name-1 only ([§1985:VI.6.3.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-2)); the 1985 usage rule for the operand of those tests is a code of its own (COBOL-85's DISPLAY rule), so the 2002 phrases that reach this code at COBOL-85 are edition gates and cite the edition where they begin.
 
 A class condition naming alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN or class-name-1 references an operand whose usage is neither display nor national. ISO [§2023:8.8.4.4.3 SR3](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr3): "If the alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, or class-name-1 phrase is specified, identifier-1 shall reference a data-item whose usage is display or national."
 <!-- /generated:summary -->

@@ -1,6 +1,6 @@
 ---
 title: "COBOL2021"
-description: "A repeating entry in a report group description violates a syntax rule of the report-writer OCCURS clause"
+description: "A repeating entry in a report group description violates a syntax rule of the report-writer OCCURS clause (§2023:13.18.38.2 format 3 — OCCURS [integer-1 TO]…"
 sidebar:
   order: 383
 ---

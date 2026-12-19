@@ -1,6 +1,6 @@
 ---
 title: "COBOL2912"
-description: "A file control entry writes a clause that only"
+description: "A file control entry writes a clause that only ISO §2023:12.4.5.1's Format 3 (sequential) carries — the RECORD DELIMITER clause — for a file that is neither…"
 sidebar:
   order: 634
 ---

@@ -88,8 +88,8 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL1976](../../../../reference/diagnostics/cobol1976/) (error): ISO §2023:13.16.3 syntax rule 24: "A condition-name may be associated with any data description entry that contains a le
-- [COBOL1977](../../../../reference/diagnostics/cobol1977/) (error): ISO §2023:13.16.3 syntax rule 24: "The condition-name entries for a particular conditional variable shall immediately fo
+- [COBOL1976](../../../../reference/diagnostics/cobol1976/) (error): ISO §2023:13.16.3 syntax rule 24: "A condition-name may be associated with any data description entry that contains a…
+- [COBOL1977](../../../../reference/diagnostics/cobol1977/) (error): ISO §2023:13.16.3 syntax rule 24: "The condition-name entries for a particular conditional variable shall immediately…
 <!-- /generated:diagnostics -->
 
 ## Proven by

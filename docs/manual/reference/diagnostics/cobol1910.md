@@ -1,6 +1,6 @@
 ---
 title: "COBOL1910"
-description: "ISO §2023:14.9.51.3 syntax rule 17: \"The BEFORE and AFTER phrases shall not both be specified if the PAGE phrase is specified.\" The combined form is otherwise l"
+description: "ISO §2023:14.9.51.3 syntax rule 17: \"The BEFORE and AFTER phrases shall not both be specified if the PAGE phrase is specified.\" The combined form is otherwise…"
 sidebar:
   order: 338
 ---

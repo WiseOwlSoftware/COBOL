@@ -1,6 +1,6 @@
 ---
 title: "COBOL1686"
-description: "ISO §2023:8.8.4.8 syntax rule 1: \"Data-name-1 shall be a formal parameter defined in the source element in which this condition is specified.\" The omitted-argum"
+description: "ISO §2023:8.8.4.8 syntax rule 1: \"Data-name-1 shall be a formal parameter defined in the source element in which this condition is specified.\" The…"
 sidebar:
   order: 282
 ---

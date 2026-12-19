@@ -1,6 +1,6 @@
 ---
 title: "COBOL2120"
-description: "A PERFORM VARYING operand violates one of the"
+description: "A PERFORM VARYING operand violates one of the ISO §2023:14.9.28.3 operand syntax rules."
 sidebar:
   order: 409
 ---

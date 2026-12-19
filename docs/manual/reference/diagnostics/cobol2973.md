@@ -1,6 +1,6 @@
 ---
 title: "COBOL2973"
-description: "An input-output statement (CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE — the statements whose execution sets the I-O status"
+description: "An input-output statement (CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE — the statements whose execution sets the I-O status, ISO §2023:9.1.13.1)…"
 sidebar:
   order: 649
 ---

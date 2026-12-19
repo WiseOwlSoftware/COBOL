@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `report-value-operand-count`
 - **Rule:** ISO [§2023:13.18.63.3 SR35](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr35) / [§2023:13.15.4 GR3](../../../standard/2023/clause-13-15/#13-15-4-gr3)
-- **At `--std 85`:** ANSI X3.23-1985 gives a report-section VALUE clause one literal ("VALUE IS literal-1", [§1985:XIII.3.22.2](../../../standard/1985/section-xiii/#xiii-3-22-2)) and has no repeating report entry (no multiple COLUMN clause, no OCCURS in a report group), so there is no operand count to match to repetitions (kb/Work PB4950).
+- **At `--std 85`:** ANSI X3.23-1985 gives a report-section VALUE clause one literal ("VALUE IS literal-1", [§1985:XIII.3.22.2](../../../standard/1985/section-xiii/#xiii-3-22-2)) and has no repeating report entry (no multiple COLUMN clause, no OCCURS in a report group), so there is no operand count to match to repetitions.
 
 A report-section VALUE clause (format 4) with more than one operand requires the entry to be a repeating entry or to be subordinate to a repeating entry, and its operand count shall equal the entry's number of repetitions or that number multiplied by the repetitions of successive higher repeating entries.
 <!-- /generated:summary -->

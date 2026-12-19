@@ -160,6 +160,16 @@ def md_escape(text: str) -> str:
                   .replace("|", "\\|")).strip()
 
 
+def drop_note_references(text: str) -> str:
+    """`text` without its references to the register's notes (`kb/Work PB4973`, `kb/Work R30`): derived prose (a
+    descriptor's title, a change record's reason, a determination's heading) cites them for the maintainers, and the
+    published reference has no register to send its reader to. A reference's separator goes with it, and a parenthesis
+    left empty goes too."""
+    text = re.sub(r"(?:[,;]\s*)?kb/Work [A-Z]*[0-9]+(?:'s [a-z]+)?", "", text)
+    text = re.sub(r"\(\s*[,;]\s*", "(", text)
+    return re.sub(r"\s*\(\s*\)", "", text)
+
+
 def write_if_changed(path: Path, text: str) -> bool:
     """Write `text` (LF) to `path` when it differs; whether it wrote."""
     if path.is_file() and path.read_text(encoding="utf-8") == text:
@@ -205,6 +215,9 @@ def self_test() -> list[str]:
     arm("frontmatter quotes its strings", frontmatter('A "b"', "d", 3).splitlines()[1], 'title: "A \\"b\\""')
     arm("escape keeps HTML out", md_escape("a <b> | c\n d"), "a &lt;b&gt; \\| c d")
     arm("body_of drops the frontmatter", body_of("---\ntitle: x\n---\nbody\n"), "body\n")
+    arm("a note reference and its separator go", drop_note_references("(a, kb/Work PB1; b)"), "(a; b)")
+    arm("a leading note reference leaves no separator", drop_note_references("(kb/Work PB1, kb/Work PB2; row G)"), "(row G)")
+    arm("an emptied parenthesis goes", drop_note_references("text (kb/Work R30)."), "text.")
     return failures
 
 

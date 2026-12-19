@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `embedded-precompiler-block`
 - **Rule:** ISO [§2023:4.2.14](../../../standard/2023/clause-4/#4-2-14)
-- **At `--std 85`:** ANSI X3.23-1985 defines no EXEC construct and says nothing about embedded precompiler blocks; it lets an implementation add nonstandard language elements ([§1985:I.1.5.2.5.2](../../../standard/1985/section-i/#i-1-5-2-5-2)), which is no rule that a block be refused, so there is no 1985 rule to cite (kb/Work PB4950).
+- **At `--std 85`:** ANSI X3.23-1985 defines no EXEC construct and says nothing about embedded precompiler blocks; it lets an implementation add nonstandard language elements ([§1985:I.1.5.2.5.2](../../../standard/1985/section-i/#i-1-5-2-5-2)), which is no rule that a block be refused, so there is no 1985 rule to cite.
 
 The source holds an embedded-language block, EXEC language-name through END-EXEC (EXEC SQL, EXEC CICS, EXEC DLI). ISO/IEC 1989 defines no EXEC construct: the block's text is another language, which a vendor's precompiler translates to COBOL before compilation, and ISO [§2023:4.2.14](../../../standard/2023/clause-4/#4-2-14) permits an implementation "to require components outside the COBOL implementation, such as precompilers". This implementation has no precompiler, so the block is reported once, at its EXEC, and the parse resumes after its END-EXEC. Run the source through the precompiler first and compile the COBOL it writes.
 <!-- /generated:summary -->

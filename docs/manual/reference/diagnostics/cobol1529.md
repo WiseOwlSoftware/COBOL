@@ -1,6 +1,6 @@
 ---
 title: "COBOL1529"
-description: "A TYPEDEF entry or a TYPE reference is malformed"
+description: "A TYPEDEF entry or a TYPE reference is malformed (ISO §2023:13.18.58 TYPEDEF, §2023:13.18.57.3 TYPE, §2023:8.5.3.1 / §2023:8.5.3.3 type declarations and strong…"
 sidebar:
   order: 145
 ---

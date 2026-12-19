@@ -1,6 +1,6 @@
 ---
 title: "COBOL0843"
-description: "An object-property reference breaks a rule of"
+description: "An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 \"Property-name-1 shall be an object property specified in the REPOSITORY paragraph\"; SR3, as…"
 sidebar:
   order: 67
 ---

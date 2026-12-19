@@ -17,7 +17,7 @@ sidebar:
 - **Reported by:** the descriptor `segment-number-out-of-range`
 - **Rule:** X3.23-1985 Segmentation module syntax rules ([§1985:XVI.2.3.3 SR1](../../../standard/1985/section-xvi/#xvi-2-3-3-sr1); [§1985:XVI.3.2.3 SR1](../../../standard/1985/section-xvi/#xvi-3-2-3-sr1), SR3; [§1985:III.2](../../../standard/1985/section-iii/#iii-2))
 
-An X3.23-1985 segment-number is outside the range its syntax rule allows. [§1985:XVI.2.3.3 SR1](../../../standard/1985/section-xvi/#xvi-2-3-3-sr1) (SEGMENT-LIMIT): "Segment-number must be an integer ranging in value from 1 through 49." [§1985:XVI.3.2.3 SR1](../../../standard/1985/section-xvi/#xvi-3-2-3-sr1): "The segment-number must be an integer ranging in value from 0 through 99." SR3: "Sections in the declaratives must contain segment-numbers less than 50." [§1985:III.2](../../../standard/1985/section-iii/#iii-2): "A segment-number may be expressed either as a one or two digit number", so a three-digit spelling such as 010 is refused whatever its value (kb/Work PB5379).
+An X3.23-1985 segment-number is outside the range its syntax rule allows. [§1985:XVI.2.3.3 SR1](../../../standard/1985/section-xvi/#xvi-2-3-3-sr1) (SEGMENT-LIMIT): "Segment-number must be an integer ranging in value from 1 through 49." [§1985:XVI.3.2.3 SR1](../../../standard/1985/section-xvi/#xvi-3-2-3-sr1): "The segment-number must be an integer ranging in value from 0 through 99." SR3: "Sections in the declaratives must contain segment-numbers less than 50." [§1985:III.2](../../../standard/1985/section-iii/#iii-2): "A segment-number may be expressed either as a one or two digit number", so a three-digit spelling such as 010 is refused whatever its value.
 <!-- /generated:summary -->
 
 ## Cause and fix

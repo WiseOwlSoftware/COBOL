@@ -1,6 +1,6 @@
 ---
 title: "COBOL1935"
-description: "A Format-1 PICTURE character-string is not an ALLOWABLE COMBINATION of picture symbols"
+description: "A Format-1 PICTURE character-string is not an ALLOWABLE COMBINATION of picture symbols: ISO §2023:13.18.40.3 SR2 requires one, and §2023:13.18.40.6's Table 10…"
 sidebar:
   order: 348
 ---

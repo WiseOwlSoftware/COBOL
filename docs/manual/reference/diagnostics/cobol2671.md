@@ -1,6 +1,6 @@
 ---
 title: "COBOL2671"
-description: "A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item"
+description: "A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item (ISO §2023:8.4.3.3.4 5) b)/c))."
 sidebar:
   order: 565
 ---

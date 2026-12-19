@@ -1,6 +1,6 @@
 ---
 title: "COBOL6827"
-description: "§1985:IX.4.5.3 SR1: \"The storage area associated with identifier-1 and the record area associated with file-name-1 must not be the same storage area.\" (READ INT"
+description: "§1985:IX.4.5.3 SR1: \"The storage area associated with identifier-1 and the record area associated with file-name-1 must not be the same storage area.\" (READ…"
 sidebar:
   order: 760
 ---

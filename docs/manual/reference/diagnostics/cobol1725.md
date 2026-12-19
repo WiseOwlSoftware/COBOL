@@ -1,6 +1,6 @@
 ---
 title: "COBOL1725"
-description: "ISO §2023:13.18.60.3 syntax rule 15: \"The USAGE OBJECT REFERENCE clause shall not be specified in the file section.\" (The SAME AS twin — §2023:13.18.49.3 SR6, a"
+description: "ISO §2023:13.18.60.3 syntax rule 15: \"The USAGE OBJECT REFERENCE clause shall not be specified in the file section.\" (The SAME AS twin — §2023:13.18.49.3 SR6…"
 sidebar:
   order: 308
 ---

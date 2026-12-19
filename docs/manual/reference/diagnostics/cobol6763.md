@@ -1,6 +1,6 @@
 ---
 title: "COBOL6763"
-description: "§1985:XIII.3.19.3 SR3: \"A SUM clause can appear only in the description of a control footing report group.\" The entry is in a report group of another TYPE. (COB"
+description: "§1985:XIII.3.19.3 SR3: \"A SUM clause can appear only in the description of a control footing report group.\" The entry is in a report group of another TYPE."
 sidebar:
   order: 748
 ---

@@ -83,7 +83,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL7165](../../../../reference/diagnostics/cobol7165/) (error): §1985:VI.3.2.1.2 SR1: "The continuation of the comment-entry by the use of the hyphen in the indicator area is not permi
+- [COBOL7165](../../../../reference/diagnostics/cobol7165/) (error): §1985:VI.3.2.1.2 SR1: "The continuation of the comment-entry by the use of the hyphen in the indicator area is not…
 <!-- /generated:diagnostics -->
 
 ## Proven by

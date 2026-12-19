@@ -1,6 +1,6 @@
 ---
 title: "COBOL5999"
-description: "The type-name of a TYPE clause is defined by no TYPEDEF entry"
+description: "The type-name of a TYPE clause is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.58)."
 sidebar:
   order: 729
 ---

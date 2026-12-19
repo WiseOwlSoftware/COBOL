@@ -1,6 +1,6 @@
 ---
 title: "COBOL1700"
-description: "ISO §2023:13.18.60.3 syntax rule 10: \"An index data item may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an intrinsic func"
+description: "ISO §2023:13.18.60.3 syntax rule 10: \"An index data item may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an intrinsic…"
 sidebar:
   order: 296
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1964"
-description: "ISO §2023:14.9.37.3 syntax rule 7: \"The OCCURS clause associated with identifier-1 shall contain the KEY phrase.\" SEARCH ALL names a table whose OCCURS clause d"
+description: "ISO §2023:14.9.37.3 syntax rule 7: \"The OCCURS clause associated with identifier-1 shall contain the KEY phrase.\" SEARCH ALL names a table whose OCCURS clause…"
 sidebar:
   order: 362
 ---

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1915"
-description: "ISO §2023:14.9.32.3 syntax rule 4: \"Literal-1 shall not be a zero-length literal.\" A RELEASE statement writes literal-1 as the sending operand of the FROM phras"
+description: "ISO §2023:14.9.32.3 syntax rule 4: \"Literal-1 shall not be a zero-length literal.\" A RELEASE statement writes literal-1 as the sending operand of the FROM…"
 sidebar:
   order: 341
 ---

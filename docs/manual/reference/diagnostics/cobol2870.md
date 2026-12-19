@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `object-view-subject`
 - **Rule:** ISO [§2023:8.4.3.5.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-5-3-sr1)
-- **At `--std 85`:** The object-view (an identifier written with AS and an object-class-name) is not in ANSI X3.23-1985, which has no object-oriented facility and no class of object, so there is no 1985 rule to cite (the facility begins in COBOL-2002, kb/Work PB4950).
+- **At `--std 85`:** The object-view (an identifier written with AS and an object-class-name) is not in ANSI X3.23-1985, which has no object-oriented facility and no class of object, so there is no 1985 rule to cite (the facility begins in COBOL-2002).
 
 An object-view (identifier-1 AS …) re-describes an object reference, so identifier-1 shall be of class object — an object-reference data item, a function-identifier or inline invocation whose result is one, EXCEPTION-OBJECT or SELF — and shall be neither the predefined NULL nor SUPER.
 <!-- /generated:summary -->

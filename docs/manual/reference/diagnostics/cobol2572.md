@@ -1,6 +1,6 @@
 ---
 title: "COBOL2572"
-description: "A REPLACING operand of a COPY or REPLACE statement breaks an operand syntax rule: pseudo-text-1 holds no text-word other than a separator comma or semicolon;…"
+description: "A REPLACING operand of a COPY or REPLACE statement breaks an operand syntax rule: pseudo-text-1 holds no text-word other than a separator comma or semicolon…"
 sidebar:
   order: 536
 ---

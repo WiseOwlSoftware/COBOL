@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `floating-indicator-split`
 - **Rule:** ISO [§2023:6.2.3.2 SR3](../../../standard/2023/clause-6/#6-2-3-2-sr3)
-- **At `--std 85`:** The floating comment indicator (*&gt;) and floating directive indicator (&gt;&gt;) are not in ANSI X3.23-1985, whose reference format knows only the column-7 comment indicator, so there is no 1985 rule to cite; the facility begins in COBOL-2002 (kb/Work PB4950).
+- **At `--std 85`:** The floating comment indicator (*&gt;) and floating directive indicator (&gt;&gt;) are not in ANSI X3.23-1985, whose reference format knows only the column-7 comment indicator, so there is no 1985 rule to cite; the facility begins in COBOL-2002.
 
 A continuation line completes a floating indicator (*&gt; or &gt;&gt;) begun at the end of the line it continues. ISO [§2023:6.2.3.2 SR3](../../../standard/2023/clause-6/#6-2-3-2-sr3): "All the characters forming a multiple-character floating indicator shall be specified on the same line." Write the whole indicator on one line.
 <!-- /generated:summary -->

@@ -137,12 +137,12 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 <!-- generated:diagnostics -->
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
-- [COBOL1964](../../../../reference/diagnostics/cobol1964/) (error): ISO §2023:14.9.37.3 syntax rule 7: "The OCCURS clause associated with identifier-1 shall contain the KEY phrase." SEARCH
-- [COBOL1965](../../../../reference/diagnostics/cobol1965/) (error): The four
-- [COBOL1966](../../../../reference/diagnostics/cobol1966/) (error): The
-- [COBOL2075](../../../../reference/diagnostics/cobol2075/) (error): The three
+- [COBOL1964](../../../../reference/diagnostics/cobol1964/) (error): ISO §2023:14.9.37.3 syntax rule 7: "The OCCURS clause associated with identifier-1 shall contain the KEY phrase."…
+- [COBOL1965](../../../../reference/diagnostics/cobol1965/) (error): The four ISO §2023:14.9.37.3 syntax rules about the KEY side of a Format-2 WHEN phrase.
+- [COBOL1966](../../../../reference/diagnostics/cobol1966/) (error): The ISO §2023:14.9.37.3 syntax rules about the SENDING side of a Format-2 WHEN phrase.
+- [COBOL2075](../../../../reference/diagnostics/cobol2075/) (error): The three ISO §2023:14.9.37.3 ALL-FORMATS syntax rules about SEARCH's identifier-1.
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…
-- [COBOL2325](../../../../reference/diagnostics/cobol2325/) (error): The VARYING operand of a serial SEARCH violates
+- [COBOL2325](../../../../reference/diagnostics/cobol2325/) (error): The VARYING operand of a serial SEARCH violates ISO §2023:14.9.37.3 SR5: "Identifier-2 shall reference a data item…
 - [COBOL2409](../../../../reference/diagnostics/cobol2409/) (error): A SEARCH or SEARCH ALL statement specifies both the END-SEARCH phrase and a WHEN phrase whose body is NEXT SENTENCE.
 <!-- /generated:diagnostics -->
 

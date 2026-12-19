@@ -1,6 +1,6 @@
 ---
 title: "COBOL7078"
-description: "§1985:VI.5.9.4 GR7: \"An unsigned nonzero integer which is enclosed in parentheses following the symbols 'A', ',', 'X', '9', 'P', 'Z', '*', 'B', '/', '0', '+', '"
+description: "§1985:VI.5.9.4 GR7: \"An unsigned nonzero integer which is enclosed in parentheses following the symbols 'A', ',', 'X', '9', 'P', 'Z', '*', 'B', '/', '0', '+'…"
 sidebar:
   order: 779
 ---

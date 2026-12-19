@@ -1,6 +1,6 @@
 ---
 title: "COBOL1727"
-description: "ISO §2023:11.9.10.3 syntax rule 1: \"Literal-1 shall specify a one-byte hexadecimal-alphanumeric literal.\" (A hexadecimal-alphanumeric literal is §2023:8.3.3.2.2"
+description: "ISO §2023:11.9.10.3 syntax rule 1: \"Literal-1 shall specify a one-byte hexadecimal-alphanumeric literal.\" (A hexadecimal-alphanumeric literal is…"
 sidebar:
   order: 310
 ---

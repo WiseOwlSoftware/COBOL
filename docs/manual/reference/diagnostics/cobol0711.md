@@ -1,6 +1,6 @@
 ---
 title: "COBOL0711"
-description: "A written exception-name is neither in the"
+description: "A written exception-name is neither in the §2023:14.6.13.1 catalog nor a valid EC-USER- name (suffix of basic letters/digits/hyphen/underscore, not ending in…"
 sidebar:
   order: 17
 ---

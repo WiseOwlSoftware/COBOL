@@ -1,6 +1,6 @@
 ---
 title: "COBOL1681"
-description: "ISO §2023:14.9.4.3 syntax rule 1: \"Identifier-1 shall be defined as an alphanumeric, national, or program-pointer data item.\" The rule names the CATEGORY (§2023"
+description: "ISO §2023:14.9.4.3 syntax rule 1: \"Identifier-1 shall be defined as an alphanumeric, national, or program-pointer data item.\" The rule names the CATEGORY…"
 sidebar:
   order: 277
 ---

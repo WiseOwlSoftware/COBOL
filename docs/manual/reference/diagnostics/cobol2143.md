@@ -1,6 +1,6 @@
 ---
 title: "COBOL2143"
-description: "§2023:13.18.54.3 SR3: \"The ROUNDED phrase may be specified in the SUM clause only if the COLUMN clause is specified for the subject of the entry.\" The phrase go"
+description: "§2023:13.18.54.3 SR3: \"The ROUNDED phrase may be specified in the SUM clause only if the COLUMN clause is specified for the subject of the entry.\" The phrase…"
 sidebar:
   order: 420
 ---

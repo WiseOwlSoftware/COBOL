@@ -1,6 +1,6 @@
 ---
 title: "COBOL1642"
-description: "An argument of FUNCTION BASECONVERT breaks"
+description: "An argument of FUNCTION BASECONVERT breaks §2023:15.12.3 rule 1: argument-1 \"shall be a usage display or national data item or literal, and, if the base…"
 sidebar:
   order: 241
 ---

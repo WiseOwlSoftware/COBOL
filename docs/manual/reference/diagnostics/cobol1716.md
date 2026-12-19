@@ -1,6 +1,6 @@
 ---
 title: "COBOL1716"
-description: "ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point usages — FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BIN"
+description: "ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point usages — FLOAT-BINARY-32, FLOAT-BINARY-64…"
 sidebar:
   order: 302
 ---

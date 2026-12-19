@@ -1,6 +1,6 @@
 ---
 title: "COBOL2138"
-description: "An inline method invocation's receiver or method-name literal is excluded by"
+description: "An inline method invocation's receiver or method-name literal is excluded by §2023:8.4.3.4.3."
 sidebar:
   order: 415
 ---

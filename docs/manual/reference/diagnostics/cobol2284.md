@@ -1,6 +1,6 @@
 ---
 title: "COBOL2284"
-description: "A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry"
+description: "A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry (§2023:13.15.3 SR6); integer-1 and integer-2 shall not exceed…"
 sidebar:
   order: 472
 ---

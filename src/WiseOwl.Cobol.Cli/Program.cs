@@ -119,6 +119,7 @@ internal static class Program
         [CheckBatchName, ..] => BuildCheckBatchParser().Parse(args),
         [PointsBatchName, ..] => BuildPointsBatchParser().Parse(args),
         [CompileWorker.Name, ..] => CompileWorker.BuildParser().Parse(args),
+        [DiagnosticHelp.ExplainName, ..] => DiagnosticHelp.BuildParser().Parse(args),
         _ => BuildParser().Command.Parse(args),
     };
 
@@ -425,9 +426,10 @@ internal static class Program
                 result.AddError($"--listing-page-width: {problem}.");
         });
 
-        // The batch check is a separate tree (Parse), so this description is where the compile's help names it.
+        // The batch check and --explain are separate trees (Parse), so this description is where the compile's help names them.
         var root = new RootCommand("cobol — translate a COBOL source unit to typed-native .NET (by default C# compiled by Roslyn; --backend selects another). "
-            + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
+            + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`). "
+            + $"`cobol {DiagnosticHelp.ExplainName} <code>` prints a diagnostic's reference page.")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
             signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
@@ -762,14 +764,14 @@ internal static class Program
         foreach (var transfer in result.CompileOutput)
             (transfer.Stream == WiseOwl.Cobol.Frontend.Diagnostics.CompileOutputStream.Error ? error : output)
                 .WriteLine(transfer.Text);
-        foreach (string w in result.Warnings)
+        foreach (string w in DiagnosticHelp.Annotate(result.Warnings, result.Diagnostics))
             error.WriteLine($"  {w}");
         if (result.Success) return 0;
         if (result.Status == CompilerDriver.Outcome.BackendError)
             error.WriteLine(BackendFailureHeadline(result.GeneratedCsPath));
         else if (result.Status == CompilerDriver.Outcome.BackendRefused)
             error.WriteLine(BackendRefusalHeadline);
-        foreach (string e in result.Errors)
+        foreach (string e in DiagnosticHelp.Annotate(result.Errors, result.Diagnostics))
             error.WriteLine($"  {e}");
         return ExitCode(result.Status);
     }

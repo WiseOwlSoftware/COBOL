@@ -1,6 +1,6 @@
 ---
 title: "COBOL1718"
-description: "ISO §2023:5.2.6.4, Choice indicators: \"When enclosed by brackets, zero or more of the alternatives contained within the choice indicators shall be specified, bu"
+description: "ISO §2023:5.2.6.4, Choice indicators: \"When enclosed by brackets, zero or more of the alternatives contained within the choice indicators shall be specified…"
 sidebar:
   order: 304
 ---

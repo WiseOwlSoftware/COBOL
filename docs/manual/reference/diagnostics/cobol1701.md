@@ -1,6 +1,6 @@
 ---
 title: "COBOL1701"
-description: "ISO §2023:13.18.44.3 syntax rule 5, sentence 1: \"The data description entry for data-name-2 shall not contain an OCCURS clause.\" (Sentence 2 permits data-name-2"
+description: "ISO §2023:13.18.44.3 syntax rule 5, sentence 1: \"The data description entry for data-name-2 shall not contain an OCCURS clause.\" (Sentence 2 permits…"
 sidebar:
   order: 297
 ---

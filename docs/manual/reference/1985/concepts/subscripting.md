@@ -69,7 +69,7 @@ This general format is the transcription's. A writer has not yet checked it agai
 <!-- generated:specifics -->
 The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
 
-- **D-85-INDEX-IN-ANOTHER-DIMENSION** (determination): an index-name of the table's hierarchy used in another dimension's subscript position at COBOL-85 (kb/Work PB5817)
+- **D-85-INDEX-IN-ANOTHER-DIMENSION** (determination): an index-name of the table's hierarchy used in another dimension's subscript position at COBOL-85
 - **D-DEBUG-WHOLE-TABLE** (determination): a statement that names a whole table
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -113,18 +113,18 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0863](../../../../reference/diagnostics/cobol0863/) (error): A file control entry's key clause — RECORD KEY
-- [COBOL1543](../../../../reference/diagnostics/cobol1543/) (error): A function reference breaks a rule of
-- [COBOL1961](../../../../reference/diagnostics/cobol1961/) (error): ISO §2023:8.4.2.3.3 syntax rule 4: "Index-name-1 shall correspond to a data description entry in the hierarchy of the ta
-- [COBOL2025](../../../../reference/diagnostics/cobol2025/) (error): A LINAGE clause operand breaks one of the clause's syntax rules
+- [COBOL0863](../../../../reference/diagnostics/cobol0863/) (error): A file control entry's key clause — RECORD KEY (ISO §2023:12.4.5.12.3), ALTERNATE RECORD KEY (§2023:12.4.5.6.3) or…
+- [COBOL1543](../../../../reference/diagnostics/cobol1543/) (error): A function reference breaks a rule of §2023:8.4.3.2.3: SR2 the word FUNCTION may be omitted only for an intrinsic or…
+- [COBOL1961](../../../../reference/diagnostics/cobol1961/) (error): ISO §2023:8.4.2.3.3 syntax rule 4: "Index-name-1 shall correspond to a data description entry in the hierarchy of the…
+- [COBOL2025](../../../../reference/diagnostics/cobol2025/) (error): A LINAGE clause operand breaks one of the clause's syntax rules (ISO §2023:13.18.34.3): SR1 — "Data-name-1…
 - [COBOL2096](../../../../reference/diagnostics/cobol2096/) (error): A subscript is written on a data item that is not a table element.
 - [COBOL2097](../../../../reference/diagnostics/cobol2097/) (error): A table element reference writes the wrong number of subscripts.
 - [COBOL2126](../../../../reference/diagnostics/cobol2126/) (error): A CAPACITY register is referenced whose dynamic-capacity table is itself subordinate to another table.
-- [COBOL2168](../../../../reference/diagnostics/cobol2168/) (error): §2023:13.16.3 SR10: "The VALUE clause shall not be specified for data items of class index, message-tag, object, or poin
+- [COBOL2168](../../../../reference/diagnostics/cobol2168/) (error): §2023:13.16.3 SR10: "The VALUE clause shall not be specified for data items of class index, message-tag, object, or…
 - [COBOL2270](../../../../reference/diagnostics/cobol2270/) (error): A table element is referenced without subscripts.
-- [COBOL2309](../../../../reference/diagnostics/cobol2309/) (error): A data reference is followed by parentheses with nothing inside them — WS-X() or WS-X( ).
+- [COBOL2309](../../../../reference/diagnostics/cobol2309/) (error): A data reference is followed by parentheses with nothing inside them — WS-X or WS-X.
 - [COBOL2363](../../../../reference/diagnostics/cobol2363/) (error): Something that is not a subscript is written in a subscript or reference-modifier position.
-- [COBOL2455](../../../../reference/diagnostics/cobol2455/) (error): The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules
+- [COBOL2455](../../../../reference/diagnostics/cobol2455/) (error): The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO §2023:12.4.5.8.3): SR1 — it shall not…
 - [COBOL2646](../../../../reference/diagnostics/cobol2646/) (error): An OCCURS entry is subordinate to seven other OCCURS entries, so a reference to it requires eight subscripts.
 - [COBOL2776](../../../../reference/diagnostics/cobol2776/) (error): A subscript or a reference modifier is written before a qualifier of the same identifier.
 - [COBOL2972](../../../../reference/diagnostics/cobol2972/) (error): A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register.

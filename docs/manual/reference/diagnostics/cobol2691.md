@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `directive-after-program-text`
 - **Rule:** ISO [§2023:7.3.3 SR2](../../../standard/2023/clause-7/#7-3-3-sr2)
-- **At `--std 85`:** ANSI X3.23-1985 has no compiler directive written with the &gt;&gt; indicator: its compiler directing verbs are COPY, ENTER, REPLACE and USE ([§1985:IV.6.4.2.2.1](../../../standard/1985/section-iv/#iv-6-4-2-2-1)), and it states no rule about where a &gt;&gt; line may stand, so there is no 1985 rule to cite; the directive facility begins in COBOL-2002 (kb/Work PB5993).
+- **At `--std 85`:** ANSI X3.23-1985 has no compiler directive written with the &gt;&gt; indicator: its compiler directing verbs are COPY, ENTER, REPLACE and USE ([§1985:IV.6.4.2.2.1](../../../standard/1985/section-iv/#iv-6-4-2-2-1)), and it states no rule about where a &gt;&gt; line may stand, so there is no 1985 rule to cite; the directive facility begins in COBOL-2002.
 
 A compiler directive is written after program text on its line. ISO [§2023:7.3.3 SR2](../../../standard/2023/clause-7/#7-3-3-sr2): "A compiler directive shall be preceded only by zero, one, or more space characters." Write the directive on a line of its own.
 <!-- /generated:summary -->

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1513"
-description: "A function or program prototype and its definition share an externalized name but not a signature: the USING formals (count, BY REFERENCE or BY VALUE,…"
+description: "A function or program prototype and its definition share an externalized name but not a signature: the USING formals (count, BY REFERENCE or BY VALUE…"
 sidebar:
   order: 133
 ---

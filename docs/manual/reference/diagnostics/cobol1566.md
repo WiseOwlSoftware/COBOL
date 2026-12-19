@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `packed-decimal-no-sign-with-signed-picture`
 - **Rule:** ISO [§2023:13.18.40.3 SR31](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr31)
-- **At `--std 85`:** The NO SIGN phrase of the USAGE clause, and so the rule that a PICTURE with S shall not be specified with it, are not in ANSI X3.23-1985, whose USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL with no sign phrase ([§1985:VI.5.14.2](../../../standard/1985/section-vi-5/#vi-5-14-2)): there is no 1985 rule to cite (the phrase begins in COBOL-2023, kb/Work PB4950).
+- **At `--std 85`:** The NO SIGN phrase of the USAGE clause, and so the rule that a PICTURE with S shall not be specified with it, are not in ANSI X3.23-1985, whose USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL with no sign phrase ([§1985:VI.5.14.2](../../../standard/1985/section-vi-5/#vi-5-14-2)): there is no 1985 rule to cite (the phrase begins in COBOL-2023).
 
 A PICTURE containing S is specified with PACKED-DECIMAL WITH NO SIGN. [§2023:13.18.40.3 SR31](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr31): "The symbol 'S' shall not be specified in character-string-1 when the NO SIGN phrase of the USAGE Clause is specified for the subject of the entry."
 <!-- /generated:summary -->

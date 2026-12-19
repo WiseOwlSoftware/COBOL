@@ -104,7 +104,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 - [COBOL1655](../../../../reference/diagnostics/cobol1655/) (error): A RENAMES clause's data-name-2 or data-name-3 does not name an elementary item or group of elementary items in the same…
 - [COBOL1920](../../../../reference/diagnostics/cobol1920/) (error): A report-group reference names a group described in more than one report and is not qualified by a report-name.
 - [COBOL2121](../../../../reference/diagnostics/cobol2121/) (error): An explicitly referenced procedure-name does not identify exactly one procedure.
-- [COBOL2561](../../../../reference/diagnostics/cobol2561/) (error): ISO §2023:13.18.45.3 syntax rule 8: "None of the items within the range, including data-name-2 and data-name-3, if speci
+- [COBOL2561](../../../../reference/diagnostics/cobol2561/) (error): ISO §2023:13.18.45.3 syntax rule 8: "None of the items within the range, including data-name-2 and data-name-3, if…
 - [COBOL2740](../../../../reference/diagnostics/cobol2740/) (error): A RENAMES entry violates one of its entry-level syntax rules.
 <!-- /generated:diagnostics -->
 

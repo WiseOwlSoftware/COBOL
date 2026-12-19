@@ -38,7 +38,7 @@ from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
 #: The modules of scripts/docchecks/, in the order the audit reports them.
-MODULES = ("register", "design", "facts", "vcr", "manual", "inventory", "tree")
+MODULES = ("register", "design", "facts", "vcr", "manual", "inventory", "tree", "reference")
 VERDICT = "=== DOC AUDITS: "
 
 
@@ -60,7 +60,7 @@ def check(root: Path) -> int:
                     print(f"       {p}")
                 if len(problems) > 40:
                     print(f"       … and {len(problems) - 40} more")
-    if ran < 29:
+    if ran < 34:
         print(f"{VERDICT}RED — only {ran} checks ran: a module lost its checks, and a missing observation is not a negative one ===")
         return 1
     if findings:
@@ -87,7 +87,10 @@ def main() -> int:
     group.add_argument("--write-register", action="store_true")
     group.add_argument("--write-vcr", action="store_true")
     group.add_argument("--write-manual", action="store_true")
+    group.add_argument("--write-examples", action="store_true")
+    group.add_argument("--reference-coverage", action="store_true")
     group.add_argument("--self-test", action="store_true")
+    parser.add_argument("--strict", action="store_true", help="with --reference-coverage: fail while a TODO marker remains")
     parser.add_argument("--root", type=Path, default=REPO)
     args = parser.parse_args()
     if args.self_test:
@@ -101,6 +104,11 @@ def main() -> int:
     if args.write_manual:
         load("manual").write_programs(args.root)
         return 0
+    if args.write_examples:
+        load("reference").write_examples(args.root)
+        return 0
+    if args.reference_coverage:
+        return load("reference").report_coverage(args.root, args.strict)
     return check(args.root)
 
 

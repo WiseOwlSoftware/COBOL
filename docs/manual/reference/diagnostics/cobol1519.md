@@ -1,6 +1,6 @@
 ---
 title: "COBOL1519"
-description: "The data division of a method, factory or instance definition carries a section that kind of definition may not: within a class definition the file,…"
+description: "The data division of a method, factory or instance definition carries a section that kind of definition may not: within a class definition the file…"
 sidebar:
   order: 138
 ---

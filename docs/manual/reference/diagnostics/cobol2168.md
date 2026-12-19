@@ -1,6 +1,6 @@
 ---
 title: "COBOL2168"
-description: "§2023:13.16.3 SR10: \"The VALUE clause shall not be specified for data items of class index, message-tag, object, or pointer.\" §2023:8.5.2.1 Table 2 files USAGE "
+description: "§2023:13.16.3 SR10: \"The VALUE clause shall not be specified for data items of class index, message-tag, object, or pointer.\" §2023:8.5.2.1 Table 2 files USAGE…"
 sidebar:
   order: 434
 ---

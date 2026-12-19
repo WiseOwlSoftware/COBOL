@@ -1,6 +1,6 @@
 ---
 title: "COBOL1797"
-description: "ISO §2023:13.18.5.3 syntax rule 1: \"The subject of the entry shall not be of class object.\" (Only class OBJECT — a BASED data-pointer or program-pointer entry i"
+description: "ISO §2023:13.18.5.3 syntax rule 1: \"The subject of the entry shall not be of class object.\" (Only class OBJECT — a BASED data-pointer or program-pointer entry…"
 sidebar:
   order: 324
 ---

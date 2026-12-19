@@ -105,7 +105,7 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL1696](../../../../reference/diagnostics/cobol1696/) (error): ISO §2023:14.9.5.3 syntax rule 1: "Identifier-1 shall be defined as an alphanumeric or national data item." CANCEL's adm
+- [COBOL1696](../../../../reference/diagnostics/cobol1696/) (error): ISO §2023:14.9.5.3 syntax rule 1: "Identifier-1 shall be defined as an alphanumeric or national data item." CANCEL's…
 - [COBOL7736](../../../../reference/diagnostics/cobol7736/) (error): The literal that names the program of a CALL or CANCEL statement is not a literal that can name one.
 <!-- /generated:diagnostics -->
 

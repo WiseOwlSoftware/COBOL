@@ -1,6 +1,6 @@
 ---
 title: "COBOL1995"
-description: "ISO §2023:14.9.30.3 syntax rule 2: \"If identifier-1 is a strongly-typed group item, there shall be at most one record area subordinate to the FD for file-name-1"
+description: "ISO §2023:14.9.30.3 syntax rule 2: \"If identifier-1 is a strongly-typed group item, there shall be at most one record area subordinate to the FD for…"
 sidebar:
   order: 375
 ---

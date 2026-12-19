@@ -1,6 +1,6 @@
 ---
 title: "COBOL1938"
-description: "ISO §2023:14.9.39.3 syntax rule 31: \"If FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is specified, identifier-14 shall reference a numeric data item.\" A NUMERIC-EDITED"
+description: "ISO §2023:14.9.39.3 syntax rule 31: \"If FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is specified, identifier-14 shall reference a numeric data item.\" A…"
 sidebar:
   order: 349
 ---

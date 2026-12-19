@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `value-national-literal-rule`
 - **Rule:** ISO [§2023:13.18.63.3 SR5](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr5)
-- **At `--std 85`:** The national category and the national literal (N"...") are not in ANSI X3.23-1985, whose literals are numeric or nonnumeric and whose categories are alphabetic, alphanumeric, numeric and the two edited ones ([§1985:VI.5.9.4 GR1](../../../standard/1985/section-vi-5/#vi-5-9-4-gr1)), so no 1985 rule says what a national literal may seed (kb/Work PB4950).
+- **At `--std 85`:** The national category and the national literal (N"...") are not in ANSI X3.23-1985, whose literals are numeric or nonnumeric and whose categories are alphabetic, alphanumeric, numeric and the two edited ones ([§1985:VI.5.9.4 GR1](../../../standard/1985/section-vi-5/#vi-5-9-4-gr1)), so no 1985 rule says what a national literal may seed.
 
 The VALUE of a national or national-edited item is not a national literal, the literal exceeds the item's size, or a national literal seeds an item of another category. [§2023:13.18.63.3 SR5](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr5): "If the item is of category national or national-edited, literals in the VALUE clause shall be national literals. National literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause."
 <!-- /generated:summary -->
