@@ -11,18 +11,16 @@ Defined in Sequential I-O module ([§1985:VII.3.6](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The LABEL RECORDS clause states whether a file carries label records, the header and trailer records that identify a
+tape or disk file. STANDARD says that labels exist and follow the implementor's label specifications; OMITTED says
+that the file has no explicit labels. The clause is an obsolete element of COBOL-85: the standard marks it to be
+deleted from the next revision ([§1985:VII.3.6.1 p1](../../../../standard/1985/section-vii/#vii-3-6-1-p1)).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-26).
 
 <pre style="line-height:1">
       ╭ <u>RECORD</u> IS   ╮ ╭ <u>STANDARD</u> ╮
@@ -34,22 +32,20 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The clause specifies whether labels are present, and it is an obsolete element ([§1985:VII.3.6.1 p1](../../../../standard/1985/section-vii/#vii-3-6-1-p1)). The general
+format is shown under Syntax ([§1985:VII.3.6.2](../../../../standard/1985/section-vii/#vii-3-6-2)).
 
-**General rules**
+**STANDARD and OMITTED**
 
-- `1985-GR-VII.3.6.1-p1` [§1985:VII.3.6.1 p1](../../../../standard/1985/section-vii/#vii-3-6-1-p1): The LABEL RECORDS clause specifies whether labels are present. The LABEL RECORDS clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+OMITTED means that no explicit labels exist for the file or for the device the file is assigned to
+([§1985:VII.3.6.3 GR1](../../../../standard/1985/section-vii/#vii-3-6-3-gr1)). STANDARD means that labels exist and conform to the implementor's label specifications
+([§1985:VII.3.6.3 GR2](../../../../standard/1985/section-vii/#vii-3-6-3-gr2)). A file description entry without the clause has labels that conform to the implementor's
+label specifications too ([§1985:VII.3.6.3 GR3](../../../../standard/1985/section-vii/#vii-3-6-3-gr3)).
 
-**General format**
+**External files**
 
-- `1985-FMT-VII.3.6.2` [§1985:VII.3.6.2](../../../../standard/1985/section-vii/#vii-3-6-2): the general format (see Syntax)
-
-**General rules**
-
-- `1985-GR-VII.3.6.3-1` [§1985:VII.3.6.3 GR1](../../../../standard/1985/section-vii/#vii-3-6-3-gr1): OMITTED specifies that no explicit labels exist for the file or the device to which the file is assigned.
-- `1985-GR-VII.3.6.3-2` [§1985:VII.3.6.3 GR2](../../../../standard/1985/section-vii/#vii-3-6-3-gr2): STANDARD specifies that labels exist for the file or the device to which the file is assigned and the labels conform to the implementor's label specifications.
-- `1985-GR-VII.3.6.3-3` [§1985:VII.3.6.3 GR3](../../../../standard/1985/section-vii/#vii-3-6-3-gr3): If the LABEL RECORDS clause is not specified for a file, label records for that file must conform to the implementor's label specifications.
-- `1985-GR-VII.3.6.3-4` [§1985:VII.3.6.3 GR4](../../../../standard/1985/section-vii/#vii-3-6-3-gr4): If the file connector associated with this file description entry is an external file connector (see page X-23, The External Clause), all LABEL RECORDS clauses in the run unit which are associated with this file connector must have the same specification.
+When the file connector is external, every LABEL RECORDS clause in the run unit for that connector must have the same
+specification ([§1985:VII.3.6.3 GR4](../../../../standard/1985/section-vii/#vii-3-6-3-gr4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -59,7 +55,15 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL's label convention is that no label is read or written. The label specifications that STANDARD and an
+omitted clause name are the implementor's, so with this convention STANDARD, OMITTED and no clause all give the same
+file, and the clause has no effect at run time (the conformance statement, section 3.7).
 
+The compiler accepts the clause at `--std 85` and reports it with the obsolete-element warning
+[COBOL0903](../../../../reference/diagnostics/cobol0903/). It checks the rule of [§1985:VII.3.6.3 GR4](../../../../standard/1985/section-vii/#vii-3-6-3-gr4) across
+the entries of one compilation group that describe one external file connector
+([COBOL6847](../../../../reference/diagnostics/cobol6847/)). The grammar is the printed format: LABEL takes only
+STANDARD or OMITTED.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -80,8 +84,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The labels are the implementor's ([§1985:VII.3.6.3 GR2](../../../../standard/1985/section-vii/#vii-3-6-3-gr2)) and WiseOwl COBOL writes none, so the file holds just the
+program's record. The compiler warns that the clause is obsolete (COBOL0903) and compiles the program.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LBLDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTES ASSIGN TO "NOTES".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTES
+           LABEL RECORDS ARE STANDARD.
+       01  NOTE-REC    PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT NOTES.
+           MOVE "LABELED" TO NOTE-REC.
+           WRITE NOTE-REC.
+           CLOSE NOTES.
+           OPEN INPUT NOTES.
+           READ NOTES AT END DISPLAY "END OF FILE".
+           DISPLAY NOTE-REC.
+           CLOSE NOTES.
+           STOP RUN.
+```
+
+```text
+LABELED
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,42 +11,53 @@ Defined in Sequential I-O module ([§1985:VII.3.3](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The BLOCK CONTAINS clause states the size of a physical record, the unit a device reads or writes at one time. A
+program writes it in a file description entry when a physical record holds more than one logical record, or holds
+logical records of more than one size. The clause describes the medium; it does not change the records the program
+reads and writes.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-23).
 
 <pre style="line-height:1">
                                               ╭ <u>RECORDS</u>    ╮
 <u>BLOCK</u> CONTAINS ║ [ integer-1 <u>TO</u> ] ║ integer-2 ┤            ├
                                               ╰ CHARACTERS ╯
 </pre>
+
+The parts between double bars are specifications of the high level of the module; the standard prints them in boxes
+([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VII.3.3.2](../../../../standard/1985/section-vii/#vii-3-3-2)).
 
-**General format**
+**When the clause is needed**
 
-- `1985-FMT-VII.3.3.2` [§1985:VII.3.3.2](../../../../standard/1985/section-vii/#vii-3-3-2): the general format (see Syntax)
+The clause is required unless a physical record holds exactly one complete logical record, the device has only one
+physical record size, or the operating environment states the number of records in a block
+([§1985:VII.3.3.3 GR1](../../../../standard/1985/section-vii/#vii-3-3-3-gr1)).
 
-**General rules**
+**Stating the size**
 
-- `1985-GR-VII.3.3.3-1` [§1985:VII.3.3.3 GR1](../../../../standard/1985/section-vii/#vii-3-3-3-gr1): This clause is required except when one or more of the following conditions exist: a. A physical record contains one and only one complete logical record. b. The hardware device assigned to the file has one and only one physical record size. c. The number of records contained in a block is specified in the operating environment.
-- `1985-GR-VII.3.3.3-2` [§1985:VII.3.3.3 GR2](../../../../standard/1985/section-vii/#vii-3-3-3-gr2): The size of a physical record may be stated in terms of records unless one or more of the following situations exists, in which case the RECORDS phrase must not be used: a. In mass storage files, where logical records may extend across physical records. b. The physical record contains padding (area not contained in a logical record). c. Logical records are grouped in such a manner that an inaccurate physical record size would be implied.
-- `1985-GR-VII.3.3.3-3` [§1985:VII.3.3.3 GR3](../../../../standard/1985/section-vii/#vii-3-3-3-gr3): If the CHARACTERS phrase is specified, the physical record size is specified in terms of the number of character positions required to store the physical record, regardless of the types of characters used to represent the items within the physical record.
-- `1985-GR-VII.3.3.3-4` [§1985:VII.3.3.3 GR4](../../../../standard/1985/section-vii/#vii-3-3-3-gr4): If integer-1 is not specified, integer-2 represents the exact size of the physical record. If integer-1 and integer-2 are both specified, they refer to the minimum and maximum size of the physical record, respectively.
-- `1985-GR-VII.3.3.3-5` [§1985:VII.3.3.3 GR5](../../../../standard/1985/section-vii/#vii-3-3-3-gr5): If the associated file connector is an external file connector, all BLOCK CONTAINS clauses in the run unit which are associated with that file connector must have the same value for integer-1 and integer-2.
+With the RECORDS phrase, the size is a number of logical records. The RECORDS phrase must not be used for a mass
+storage file whose logical records may span physical records, for a physical record that contains padding, or when
+the records are grouped so that a count of records would imply the wrong size ([§1985:VII.3.3.3 GR2](../../../../standard/1985/section-vii/#vii-3-3-3-gr2)). With the
+CHARACTERS phrase, the size is the number of character positions the physical record needs, whatever characters
+represent its items ([§1985:VII.3.3.3 GR3](../../../../standard/1985/section-vii/#vii-3-3-3-gr3)).
+
+Integer-2 alone is the exact size of the physical record. With integer-1 as well, integer-1 is the minimum size and
+integer-2 the maximum ([§1985:VII.3.3.3 GR4](../../../../standard/1985/section-vii/#vii-3-3-3-gr4)).
+
+**External files**
+
+When the file connector is external, every BLOCK CONTAINS clause in the run unit for that connector must give the same
+values for integer-1 and integer-2 ([§1985:VII.3.3.3 GR5](../../../../standard/1985/section-vii/#vii-3-3-3-gr5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -58,7 +69,13 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL has no blocking model: a file holds its logical records and no physical records, so the compiler checks
+the clause and the run time ignores it. The clause does not change what OPEN, READ or WRITE does.
 
+The compiler checks the external-connector rule of [§1985:VII.3.3.3 GR5](../../../../standard/1985/section-vii/#vii-3-3-3-gr5) across the entries of one compilation
+group: an entry whose integer-1 or integer-2 differs from the first entry that describes the connector draws
+[COBOL6847](../../../../reference/diagnostics/cobol6847/). Only the integers are compared, not the RECORDS or
+CHARACTERS unit (the conformance statement, section 3.6).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -77,8 +94,42 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The clause describes the medium, so a program that writes and reads records sees the same records with or without it
+([§1985:VII.3.3.3 GR3](../../../../standard/1985/section-vii/#vii-3-3-3-gr3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BLKDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTES ASSIGN TO "NOTES".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTES
+           BLOCK CONTAINS 120 CHARACTERS.
+       01  NOTE-REC    PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT NOTES.
+           MOVE "FIRST NOTE" TO NOTE-REC.
+           WRITE NOTE-REC.
+           MOVE "SECOND NOTE" TO NOTE-REC.
+           WRITE NOTE-REC.
+           CLOSE NOTES.
+           OPEN INPUT NOTES.
+           READ NOTES AT END DISPLAY "END OF FILE".
+           DISPLAY NOTE-REC.
+           READ NOTES AT END DISPLAY "END OF FILE".
+           DISPLAY NOTE-REC.
+           CLOSE NOTES.
+           STOP RUN.
+```
+
+```text
+FIRST NOTE
+SECOND NOTE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
