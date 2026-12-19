@@ -1915,6 +1915,20 @@ members, and the `CodeGen.EcEmitter` row's wave, in either order.
 *In flight:* the emit-tree conversion of the dispatcher (kb/Work PB6906, PB6907). It closes doors and moves no responsibility
 named here; if it lands the debug members' statement-level half (`DebugTriggerEmitter`) and this half in one family, the
 target is that family's type and the note says so.
+*As built (step 1, kb/Work PB7072):* `ProgramClassRefs` is a primary-constructor type over `DispatchState`, `UnitEmitters.ClassRefs`;
+its shorthand and primitive types (`Int`, `Bool`, `Void`, `Str`) are static, imported by `using static` where nodes are built. The
+signature is stated once, in the static `DispatchMethod(ModuleType, bool segmentEntry)`: the instance form passes
+`DispatchState.SegmentEntry`, and `DispatchState.DispatchCallNodes`, the statement emitters' bounded call, which cannot hold the
+type built over it, calls the static form.
+*As built (step 2, kb/Work PB7058):* `DebugRunnerEmitter(EmitContext, ProgramClassRefs)` is `UnitEmitters.DebugRunner`, handed to
+`DispatchEmitter`; `Runner` returns all three runners (`__RunDebug`, `__DebugReady`, `__RunDebugRef`), and its members are built in
+the ProgramShell scope `EmitDispatcher` opens, so their origins are unchanged. Its own field names are two, `DebugItemField` (which
+`PlaceTree.DebugRead` reads, no longer a literal of its own) and `DebugStartedField` (which the dispatcher's `__Activate` writes):
+`__dbgRaisedInSection`, which `DispatchEmitter` had spelled a second time, is a name the statement emitters write and stays
+`DispatchState.DebugRaisedInSectionField`. The three runners' signatures are stated once, as references (`RunDebug`, `RunDebugRef`,
+`DebugReady`): `Runner` declares each method by its reference (every parameter's type, default and `params` mark taken from it),
+and the callers, the dispatcher's subjects and `DebugTriggerEmitter`'s data-name, file-name and cd-name triggers, call by the same
+references.
 
 **(19) `WiseOwl.Cobol.Lowering.Tree.EmitBodyChecker`** (one file; the per-body half of `EmitTreeChecker`).
 *Responsibilities, from the members.* The four visitors of one body (statements, expressions, places, member initializers),
