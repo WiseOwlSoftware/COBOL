@@ -98,7 +98,14 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         {
             if (item.RedefinesTarget is null) continue;
             using var _ = binder.Edition.At(item);
-            if (item.RedefinesKind is RedefinitionKind.Clause) ScreenRedefinesClause(binder, item, item.RedefinesTarget);
+            if (item.RedefinesKind is RedefinitionKind.Clause)
+            {
+                // An entry a clause screen refuses is on the refusal ledger, so a reference to the view it heads is that
+                // one report's consequence (ReferenceResolver.ItemFailure; kb/Work PB7440).
+                int screened = binder.Edition.ErrorsRecorded;
+                ScreenRedefinesClause(binder, item, item.RedefinesTarget);
+                if (binder.Edition.ErrorsRecorded != screened) binder.Edition.NoteEntryRefusalReported(item);
+            }
             DataItem anchor = item;
             // Chase data-name-2 to the non-redefining anchor. A CHAIN (X REDEFINES Y, Y REDEFINES Z) is
             // SR7-ILLEGAL (the skeptic round corrected this comment's SR11 miscitation — SR11 is the
@@ -180,6 +187,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     + "itself a dynamic-capacity table: its capacity \"may vary during execution\" (ISO "
                     + "§2023:8.5.1.9.1), so it has no fixed area for the storage association §2023:13.18.44.4 GR1 requires; "
                     + "it shall not be the subject of a REDEFINES");
+                binder.Edition.NoteEntryRefusalReported(dynSubject);
                 tier = RedefinesTier.Rejected;
                 reject ??= "REDEFINES subject is a dynamic-capacity table (§2023:13.18.44.4 GR1 / §2023:8.5.1.9.1, D9)";
             }
@@ -245,10 +253,12 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                           + "(ISO/IEC 1989:2002 A.1.2.2)"
                         : "multiple level 1 entries of one FD or SD are implicit redefinitions of the same area "
                           + "(ISO §2023:13.18.33.4 GR3)";
-                    using var __ = binder.Edition.At(cls.Members.FirstOrDefault(m => m.RedefinesImplicitly) ?? cls.Canonical);
+                    var sharedAt = cls.Members.FirstOrDefault(m => m.RedefinesImplicitly) ?? cls.Canonical;
+                    using var __ = binder.Edition.At(sharedAt);
                     binder.Edition.Error(DiagnosticCatalog.ImplicitRecordAreaShape,
                         $"the record area of '{cls.Canonical.DisplayNameOrMember}' is shared — {rule} — "
                         + $"and {reject}: a shared record area of that shape is recognized but not yet implemented");
+                    binder.Edition.NoteEntryRefusalReported(sharedAt);
                 }
             }
             // The width is a member table's FULL STORAGE extent (every occurrence) — §2023:13.18.44.4 GR1: when the

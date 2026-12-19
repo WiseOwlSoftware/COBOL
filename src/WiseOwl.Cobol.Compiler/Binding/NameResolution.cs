@@ -61,20 +61,16 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // ⛔ A NAME DECLARED AS SOMETHING OTHER THAN A DATA ITEM IS NOT UNDEFINED: the one query of
         // what it IS. "Not defined" would send the user hunting a declaration that is right there.
         var nonData = data.Symbols.Declared.OtherThanData(name, qualifiers, data.ActiveScope);
-        // A SCREEN SECTION name. The section itself is REFUSED (COBOL1560), so the
-        // reference is to a REFUSED declaration (COBOL2364); this arm reports it, so the
-        // statement never binds a run-time NotImplemented announced as a WiseOwl COBOL gap.
-        if (nonData is { Kind: DeclarationKind.ScreenEntry })
+        // ⛔ A NAME WHOSE DECLARATION WAS REFUSED IS THAT ONE REFUSAL'S CONSEQUENCE (kb/Work PB7440): a SCREEN SECTION name
+        // (the section is declined, COBOL1560) or a constant-name whose entry yielded no value (a cycle, a bad operand). The
+        // declaration's own error is the one diagnostic; the reference answers for its statement through the refusal ledger
+        // and reports nothing more. A refusal the ledger does not hold is left to the statement funnel's COBOL2362 net.
+        if (nonData is { Kind: DeclarationKind.ScreenEntry } || nonData is { Kind: DeclarationKind.ConstantName, DeclarationRefused: true })
         {
-            ReportRefusedDeclaration(dref, name, "a SCREEN SECTION entry — COBOL1560");
-            return;
-        }
-        // A constant-name whose entry was refused (a cycle, a bad operand; reported there): `DISPLAY K` is that fault's
-        // consequence, named as such (COBOL2364) rather than as a constant-name in a data-item position. A statement
-        // still answers for its refusal with an error of its own (the COBOL2362 ledger), so it is never silent.
-        if (nonData is { Kind: DeclarationKind.ConstantName, DeclarationRefused: true })
-        {
-            ReportRefusedDeclaration(dref, name, "a constant entry that yielded no value", "a constant-name");
+            if (refs.ReportOnce(dref))
+                data.Edition.NoteCauseReportedAtEntry(nonData.Value.Kind is DeclarationKind.ScreenEntry
+                    ? data.Symbols.DataNames.DeclinedScreenSection is { } section ? [section] : []
+                    : data.Symbols.Constants.DeclaredEntriesOf(name));
             return;
         }
         if (!refs.ReportOnce(dref)) return;
@@ -308,24 +304,6 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                     + "): the record is not an operand of the USING or RETURNING phrase of the procedure division header, "
                     + "not a redefinition or renaming of one, and not BASED. Name it in the header, or describe it BASED ("
                     + data.Edition.Edition.Cite("", "§2023:13.18.5", y2002: "§2002:13.16.5", y2014: "§2014:13.18.5") + ").")));
-
-    /// <summary>COBOL2364 — a reference to a name whose declaration the compiler REFUSED (a Tier-D REDEFINES
-    /// view; a SCREEN SECTION name, the section being declined as COBOL1560; a constant-name whose entry yielded no
-    /// value). The compile has already failed at the declaration; this names the consequence at the
-    /// statement, instead of "not defined" (the name IS declared) or "not implemented" (it is not a gap in WiseOwl
-    /// COBOL). <paramref name="declared"/> is what the declaration declares the name as.</summary>
-    internal void ReportRefusedDeclaration(Core.DataReferenceContext dref, string name, string? why,
-                                          string declared = "a data item")
-    {
-        if (!refs.ReportOnce(dref)) return;   // R30 purity; one report per written reference
-        string text = WrittenSource.Of(dref);
-        data.Edition.Error(DiagnosticCatalog.ReferenceToRefusedDeclaration,
-            (text == name ? $"'{text}' names {declared}" : $"'{text}' names '{name}'") + ", whose declaration was refused"
-            + (why is null ? "" : $" ({why})") + "; see the error at the declaration. The reference cannot be bound"
-            + data.Edition.Edition.Cite(
-                " (§1985:IV.4.3.8: \"a statement in a COBOL program must contain a reference which uniquely identifies that resource\")",
-                "") + ".");
-    }
 
     /// <summary>⛔ THE ONE VERDICT OVER A WRITTEN DATA-NAME'S CANDIDATE SET (ISO §2023:8.4.2.2): the <see cref="DataItem"/>
     /// <paramref name="written"/> identifies, or null. The set is the symbol table's (<see cref="SymbolTable.IdentifyDataName"/>,

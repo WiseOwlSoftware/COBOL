@@ -256,8 +256,8 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         // no single USING parameter to describe the property with: the reference is that one error's consequence, refused
         // without a second report (kb/Work PB7391 — it read the missing description and crashed). A probe sees no item.
         foreach (var accessor in new[] { get, set })
-            if (accessor is not null && (refs.Probing ? data.Edition.IsDeclarationRefusalReported(accessor)
-                                                      : data.Edition.NoteCauseReportedEarlier(accessor)))
+            if (accessor is not null && (refs.Probing ? data.Edition.IsEntryRefusalReported(accessor)
+                                                      : data.Edition.NoteCauseReportedAtEntry(accessor)))
                 return refs.Probing ? default : (null, Refusal());
         var model = get?.Binding!.Returning ?? set!.Binding!.Formals[0].Item;
         // R30 PURITY: a PROBE gets the property's MODEL item — the accessor's own description, carrying

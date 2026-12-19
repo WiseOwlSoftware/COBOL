@@ -1114,14 +1114,23 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // A constant-name substitutes a LITERAL (ISO §2023:13.10.3 SR2 / §2023:13.10.4 GR1) and a symbolic-character IS one, a
         // figurative constant (§2023:12.3.7.4 GR11a) — a literal can never be a receiving operand; without this the name
         // would fall to Refs.Resolve and fail as merely "unresolved" (a symbolic-character would).
+        // A constant-name whose entry yielded no value (reported at the entry) is a constant-name all the same, so the receiving
+        // position is a second mistake of its own, reported here rather than lost in the refused declaration's quiet
+        // reference (NameResolution; kb/Work PB7440).
+        if (dref.dataReferenceSuffix().Length == 0 && dref.cobolWord()?.GetText() is { } refusedWord
+            && ctx.Data.Symbols.Constants.IsRefusedConstantName(refusedWord))
+            return new(DiagnosticCatalog.ConstantAsReceiver.Code, ConstantReceiverMessage(WrittenSource.Of(dref)));
         if (LiteralAliasOf(dref) is { } alias)
             return new(DiagnosticCatalog.ConstantAsReceiver.Code, alias.Constant is not null
-                ? $"constant-name '{alias.Word}' shall not be specified as a receiving operand — it substitutes a literal "
-                    + "(ISO §2023:13.10.4 GR1)"
+                ? ConstantReceiverMessage(alias.Word)
                 : $"symbolic-character '{alias.Word}' shall not be specified as a receiving operand — it is a figurative "
                     + $"constant ({ctx.Edition.Edition.CiteRule("§1985:IV.4.2.2.2.3", "§2023:12.3.7.4 GR11a", y2002: "§2002:12.2.6.3 GR11a", y2014: "§2014:12.3.6.3 GR11a")}), and a literal is never a receiving operand");
         return null;
     }
+
+    /// <summary>The COBOL1548 wording for constant-name <paramref name="word"/> written as a receiving operand.</summary>
+    private static string ConstantReceiverMessage(string word) =>
+        $"constant-name '{word}' shall not be specified as a receiving operand — it substitutes a literal (ISO §2023:13.10.4 GR1)";
 
     /// <summary>The prohibitions decided by the RESOLVED place — the OCCURS DYNAMIC CAPACITY register and a
     /// CONSTANT RECORD's content.</summary>

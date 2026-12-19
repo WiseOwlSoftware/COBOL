@@ -362,28 +362,35 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         return true;
     }
 
-    /// <summary>The DECLARATIONS (by identity) whose refusal was reported where they are written: the ledger the
-    /// <see cref="NoteCauseReportedEarlier(object)"/> overload checks before it answers for a reference.</summary>
-    private readonly HashSet<object> _refusedDeclarationsReported = new(ReferenceEqualityComparer.Instance);
+    /// <summary>The ENTRIES (by identity) whose refusal was reported where they are written: the ledger
+    /// <see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> checks before it answers for a reference. An entry is the object
+    /// that stands for one declaration: a <see cref="Model.DataItem"/> (a REDEFINES or RENAMES entry, a leaf whose own entry
+    /// was refused), a <see cref="DeclaredConstant"/>, a declined SCREEN SECTION, a property method symbol.</summary>
+    private readonly HashSet<object> _entryRefusalsReported = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Record that <paramref name="declaration"/> (a symbol: a property method whose header §2023:11.7.3 SR6/SR7
-    /// refuses) was refused and the refusal REPORTED by the <see cref="Error(string, string)"/> call the caller just made,
-    /// at the declaration. Called once at the site that writes the refusal, never by a reference.</summary>
-    internal void NoteDeclarationRefusalReported(object declaration) => _refusedDeclarationsReported.Add(declaration);
+    /// <summary>Record that <paramref name="entry"/> was refused and the refusal REPORTED by the <see cref="Error(string, string)"/>
+    /// call the caller made while deciding it, at the entry. Called at the site that decides the refusal, never by a
+    /// reference.</summary>
+    internal void NoteEntryRefusalReported(object entry) => _entryRefusalsReported.Add(entry);
 
-    /// <summary>The <see cref="NoteCauseReportedEarlier(RefusedSpecifierKind, string)"/> answer for a refused DECLARATION
-    /// known by identity (<see cref="NoteDeclarationRefusalReported"/>): true, and counted as an error recorded, only
-    /// when the ledger holds it, so a reference through it is a silent consequence of the one report.</summary>
-    internal bool NoteCauseReportedEarlier(object declaration)
+    /// <summary>The <see cref="NoteCauseReportedEarlier(RefusedSpecifierKind, string)"/> answer for a reference to a refused
+    /// declaration known by identity: true, and counted as an error recorded, only when the ledger
+    /// (<see cref="NoteEntryRefusalReported"/>) holds one of <paramref name="entries"/> (the declaration and the entries its
+    /// refusal can come from), so the reference is a silent consequence of the one report. False when none is on the ledger:
+    /// the caller then reports nothing, and the statement funnel's COBOL2362 net names the refusal no rule reported.</summary>
+    internal bool NoteCauseReportedAtEntry(IEnumerable<object> entries)
     {
-        if (!IsDeclarationRefusalReported(declaration)) return false;
+        if (!entries.Any(IsEntryRefusalReported)) return false;
         ErrorsRecorded++;
         return true;
     }
 
-    /// <summary>Whether <paramref name="declaration"/>'s refusal was reported (<see cref="NoteDeclarationRefusalReported"/>),
-    /// asked WITHOUT answering for anything: the question a probe asks (R30 purity — a probe records nothing).</summary>
-    internal bool IsDeclarationRefusalReported(object declaration) => _refusedDeclarationsReported.Contains(declaration);
+    /// <summary><see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> for one entry.</summary>
+    internal bool NoteCauseReportedAtEntry(object entry) => NoteCauseReportedAtEntry([entry]);
+
+    /// <summary>Whether <paramref name="entry"/>'s refusal was reported (<see cref="NoteEntryRefusalReported"/>), asked WITHOUT
+    /// answering for anything: the question a probe asks (R30 purity — a probe records nothing).</summary>
+    internal bool IsEntryRefusalReported(object entry) => _entryRefusalsReported.Contains(entry);
 
     private readonly List<string> _unbuilt = [];
 
