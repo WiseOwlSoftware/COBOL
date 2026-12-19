@@ -141,7 +141,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     /// division's comment-entry paragraphs are counted and ranked at 85 only).</summary>
     private void ScreenClauseRepetition(ParserRuleContext container)
     {
-        Dictionary<(GeneralFormat Format, Type Element), (ClauseList List, ClauseFigure Figure, int Count, ParserRuleContext First, ParserRuleContext Second)>? seen = null;
+        Dictionary<(GeneralFormat Format, Type Element), (ClauseList List, ClauseFigure Figure, List<ParserRuleContext> Written)>? seen = null;
         (int Rank, ParserRuleContext Clause)? latest = null;   // the element the figure prints LAST among those written so far
         for (int i = 0; i < container.ChildCount; i++)
         {
@@ -153,9 +153,8 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
             {
                 seen ??= [];
                 var key = (row.Format, element);
-                seen[key] = seen.TryGetValue(key, out var prior)
-                    ? (row, figure, prior.Count + 1, prior.First, prior.Count == 1 ? clause : prior.Second)
-                    : (row, figure, 1, clause, clause);
+                if (seen.TryGetValue(key, out var prior)) prior.Written.Add(clause);
+                else seen[key] = (row, figure, [clause]);
             }
             // A repeatable element is ranked too: the 1985 SPECIAL-NAMES figure orders its repeatable clauses.
             if (figure.RankOf(element) is not { } rank) continue;
@@ -165,13 +164,19 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
             else latest = (rank, clause);
         }
         if (seen is null) return;
-        foreach (var (list, figure, count, first, second) in seen.Values)
+        foreach (var (list, figure, occurrences) in seen.Values)
         {
+            int count = occurrences.Count;
             if (count < 2) continue;
-            using var at = _edition.At(second);
+            using var at = _edition.At(occurrences[1]);
             // A paragraph list (the identification division, the CONFIGURATION SECTION) names its elements
-            // "paragraph"s, as the closed-format refusal does: both read the one format's noun.
-            string subject = $"{list.Format.Subject}{OwnerSuffix(container)}", written = $"the {list.Format.Noun} '{WrittenOpening(first)}'";
+            // "paragraph"s, as the closed-format refusal does: both read the one format's noun. One element may be
+            // spelled more than one way (USAGE MESSAGE-TAG and USAGE INDEX are both the usage clause, kb/Work PB7388): then
+            // every spelling is named, so the message never says a clause written once was written twice.
+            var openings = occurrences.Select(WrittenOpening).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            string subject = $"{list.Format.Subject}{OwnerSuffix(container)}", written = openings.Count == 1
+                ? $"the {list.Format.Noun} '{openings[0]}'"
+                : $"the same {list.Format.Noun} ({string.Join(", ", openings.Select(o => $"'{o}'"))})";
             string format = list.Format.CitationIn(_edition.Edition);
             // A figure whose clauses sit in CHOICE INDICATORS is §2023:5.2.6.4's, read by the ONE choice-indicator reader
             // (COBOL2104); any other repeated bracket is §2023:5.2.6.2 / §2023:5.2.7's (COBOL2423).

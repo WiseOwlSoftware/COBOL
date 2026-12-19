@@ -61,14 +61,26 @@ public static class GoToFormats
     /// so §2023:5.2.6.3 requires one).</para></summary>
     public static string? DiagnoseWrittenShape(int procedureNames, bool hasDepending, EditionInfo edition) => (procedureNames, hasDepending) switch
     {
-        ( >= 2, false) => $"A GO TO statement with more than one procedure-name is {edition.Cite("§1985:VI.6.15.2", "§2023:14.9.17.2")} Format 2, whose "
-            + "DEPENDING phrase is required: Format 1 prints one unbracketed procedure-name and no DEPENDING "
-            + $"phrase ({edition.Cite("§1985:IV.2.1.4", "§2023:5.2.6.2")} — only a bracketed portion may be omitted), and Format 2 prints "
+        ( >= 2, false) => $"A GO TO statement with more than one procedure-name is {Section(edition)} Format 2, whose "
+            + "DEPENDING phrase is required: Format 1 prints "
+            // COBOL-85's Format 1 is `GO TO [ procedure-name-1 ]` (§1985:VI.6.15.2), the bracket the obsolete ALTER form omits
+            // (kb/Work PB7388); from COBOL-2002 it is `GO TO procedure-name-1`.
+            + edition.Cite("'[ procedure-name-1 ]', at most one procedure-name,", "one unbracketed procedure-name")
+            + " and no DEPENDING "
+            + $"phrase ({Brackets(edition)} — a bracket admits its element once, and only a bracketed portion may be omitted), and Format 2 prints "
             + "'{ procedure-name-1 } … DEPENDING ON identifier-1' with DEPENDING underlined"
-            + $" ({edition.Cite("§1985:IV.2.1.2", "§2023:5.2.2")}).",
-        (0, true) => $"A GO TO statement with a DEPENDING phrase is {edition.Cite("§1985:VI.6.15.2", "§2023:14.9.17.2")} Format 2, which prints "
+            + $" ({edition.Cite("§1985:IV.2.1.2", "§2023:5.2.2", y2002: "§2002:5.1.1", y2014: "§2014:5.2.1")}).",
+        (0, true) => $"A GO TO statement with a DEPENDING phrase is {Section(edition)} Format 2, which prints "
             + "'{ procedure-name-1 } …' ahead of it: one alternative of a brace group shall be explicitly "
-            + $"specified ({edition.Cite("§1985:IV.2.1.4", "§2023:5.2.6.3")}), so at least one procedure-name is required.",
+            + $"specified ({edition.Cite("§1985:IV.2.1.4", "§2023:5.2.6.3", y2002: "§2002:5.1.5.2", y2014: "§2014:5.2.5.2")}), so at least one procedure-name is required.",
         _ => null,
     };
+
+    /// <summary>The GO TO statement's general format in <paramref name="edition"/>'s own text.</summary>
+    private static string Section(EditionInfo edition) =>
+        edition.Cite("§1985:VI.6.15.2", "§2023:14.9.17.2", y2002: "§2002:14.8.16.1", y2014: "§2014:14.9.16.1");
+
+    /// <summary>The brackets of a general format (§2023:5.2.6.2) in <paramref name="edition"/>'s own text.</summary>
+    private static string Brackets(EditionInfo edition) =>
+        edition.Cite("§1985:IV.2.1.4", "§2023:5.2.6.2", y2002: "§2002:5.1.5.1", y2014: "§2014:5.2.5.1");
 }
