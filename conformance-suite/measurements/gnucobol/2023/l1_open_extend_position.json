@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.13.5-Invalid-key-condition-with-unsuccessful-completion", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 9.1.13.5-Invalid-key-condition-with-unsuccessful-completion", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.51.4 GR38"}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: only alphanumeric FUNCTION types are allowed here", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: only alphanumeric FUNCTION types are allowed here", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.4.3 SR1"}

@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: reads a line file's raw bytes via a 1-byte record sequential FD; record format, line delimiter are implementor's (§2023:9.1.7.2 p3).
       *> kb/Work PB964 -- a WRITE with no ADVANCING phrase, after a
       *> WRITE ... AFTER ADVANCING, on a LINE SEQUENTIAL file.
       *>   python scripts/spec/cite.py --check 14.9.51.4 "If the

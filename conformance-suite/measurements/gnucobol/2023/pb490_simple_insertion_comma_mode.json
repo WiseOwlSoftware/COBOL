@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.3.7-SPECIAL-NAMES", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 12.3.7-SPECIAL-NAMES", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.40.5 GR7"}

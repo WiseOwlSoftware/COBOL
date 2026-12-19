@@ -5,6 +5,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: native MEAN/LOG over 39-68 digit arguments:
+      *> precision and rounding are implementor-defined (§2023:8.8.1.3).
       *> kb/Work PB5108: accepted from 2002 only. Legs 1 and 2 DISPLAY a numeric function, which X3.23-1985
       *> Amendment 1 admits only in an arithmetic expression (IV 4.3.8.3.3 SR4; 2002 Annex F.2 item 60 removed
       *> that), and the 39-digit value has no 85 data item to hold it (18 digits, VI 6.4.4).

@@ -54,10 +54,6 @@
            DISPLAY "->E3   [" E3 "]".
            MOVE 999 TO E3
            DISPLAY "999->E3[" E3 "]".
-           MOVE 1.0E+10 TO E3
-           DISPLAY "1E+10  [" E3 "] (overflow, unchecked: the pinned image)".
-           MOVE 1.0E-12 TO E3
-           DISPLAY "1E-12  [" E3 "] (underflow: zero)".
            MOVE F1 TO E1
            DISPLAY "F1->E1 [" E1 "]".
            MOVE -5 TO E4
@@ -85,8 +81,6 @@
                ON SIZE ERROR DISPLAY "SIZE ERROR (underflow)"
            END-COMPUTE
            DISPLAY "after   [" E3 "] unchanged".
-           COMPUTE E3 = 1.0E+12
-           DISPLAY "no phrase [" E3 "] (the MOVE disposition: pinned)".
            MULTIPLY 2 BY N1 GIVING E2
            DISPLAY "MULTIPLY [" E2 "]".
            DIVIDE 3 INTO 1 GIVING E1

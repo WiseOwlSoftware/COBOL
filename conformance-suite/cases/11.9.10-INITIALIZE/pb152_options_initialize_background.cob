@@ -49,15 +49,14 @@
        WORKING-STORAGE SECTION.
        01 A   PIC X(4).
        01 NE  PIC ZZZ9.
-       01 NAT PIC N(3).
        01 BL  PIC 1(4).
        01 NUM PIC 9(4).
        01 NBG.
           05 NB PIC 9(4) COMP.
        01 NPG.
-          05 NP PIC S9(3) COMP-3.
+          05 NP PIC S9(3) PACKED-DECIMAL.
        01 NFG.
-          05 NF COMP-1.
+          05 NF USAGE FLOAT-BINARY-32.
        01 NG.
           05 NGA PIC 9(2).
           05 NGB PIC 9(4) COMP.
@@ -67,7 +66,6 @@
        MAIN.
            DISPLAY "A=[" A "]".
            DISPLAY "NE=[" NE "]".
-           DISPLAY "NAT=[" NAT "]".
            DISPLAY "BL=[" BL "]".
            DISPLAY "NUM=[" NUM "]".
            DISPLAY "NB=" FUNCTION ORD(NBG(1:1)) " "

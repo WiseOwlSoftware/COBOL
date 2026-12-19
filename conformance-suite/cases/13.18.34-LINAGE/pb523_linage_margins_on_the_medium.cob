@@ -7,6 +7,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads print files back as line sequential; margins on the medium and line delimiters are implementor-defined (§2023:12.4.5.10.3 GR2).
       *> ⛔ THE LINAGE TOP AND BOTTOM MARGINS ARE LINES OF THE LOGICAL
       *> PAGE, ON THE MEDIUM — the byte-asserting fixture kb/Work PB523
       *> owes. Every other LINAGE fixture in this corpus observes only

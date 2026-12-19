@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: N1/M1 assume COMP is 2/4 pure-binary bytes and F1/F2 assume FLOAT-LONG is binary64; both representations are implementor-defined (§2023:13.18.60.4 GR6).
 *> kb/Work PB6370 - OPTIONS INITIALIZE with a NON-ZERO fill reaches the canonical item and its REDEFINES alias alike
 *> (ISO 1989:2023 14.6.2.3.2 GRL2.1: the storage of the section is set to the specified-fill-character; 11.9.10.4 GR5: the
 *> character following 'TO' creates it). The fill X"01" puts the byte 0x01 in every storage byte, so each item holds the

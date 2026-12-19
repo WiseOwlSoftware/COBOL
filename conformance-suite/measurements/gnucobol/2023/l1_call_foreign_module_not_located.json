@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: A.1-Implementor-defined-language-element-list", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: A.1-Implementor-defined-language-element-list", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.4.4 GR3i"}

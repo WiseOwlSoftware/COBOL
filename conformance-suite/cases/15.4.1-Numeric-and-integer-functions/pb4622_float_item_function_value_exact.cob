@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: values rest on the FLOAT-LONG representation and its conversion to fixed point, both implementor-defined (§2023:13.18.60.4 GR21).
       *> kb/Work PB4622 - a value-preserving function of a FLOAT ITEM returns the item's EXACT binary value.
       *>
       *> ISO 15.59.4 r1: "The returned value is the content of the argument-1 having the greatest value." (MIN: 15.63.4 r1,

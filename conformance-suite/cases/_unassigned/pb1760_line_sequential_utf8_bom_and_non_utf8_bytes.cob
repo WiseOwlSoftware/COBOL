@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: pins a UTF-8 line sequential file (BOM dropped,
+      *> lone E9 not a member, byte-length REWRITE); the character set
+      *> is the implementor's (§2023:12.4.5.10.3 GR2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1760LS.
       *> kb/Work PB1760 (owner decision R51) - A LINE SEQUENTIAL FILE

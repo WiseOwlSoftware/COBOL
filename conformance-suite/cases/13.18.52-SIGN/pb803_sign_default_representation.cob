@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: reads the storage image of a signed item with no SIGN clause; the operational sign's position and representation are the implementor's (§2023:13.18.52.4 GR4).
       *> ISO §2023:13.18.52.4 GR4 — the operational sign of a signed numeric item whose PICTURE
       *> contains 'S' and to which NO SIGN clause applies (Annex A.1 item 177, §2023:8.5.1.5;
       *> kb/Work PB803, owner decision 2026-09-09).

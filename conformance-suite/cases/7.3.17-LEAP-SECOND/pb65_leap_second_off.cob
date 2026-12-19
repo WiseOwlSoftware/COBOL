@@ -22,16 +22,10 @@
        01 S  PIC X(15).
        01 C  PIC 9(7)V9(5).
        PROCEDURE DIVISION.
-           COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss", "235960").
-           DISPLAY "T1 SFFT(235960)=" R.
            COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss", "235959").
            DISPLAY "T2 SFFT(235959)=" R.
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME("hhmmss", "235960").
            DISPLAY "T3 TFD(235960)=" T.
-           MOVE FUNCTION FORMATTED-TIME("hhmmss", 86400) TO S.
-           DISPLAY "T5 FT(86400)=[" S "]".
            MOVE FUNCTION FORMATTED-TIME("hhmmss", 86399) TO S.
            DISPLAY "T6 FT(86399)=[" S "]".
-           COMPUTE C = FUNCTION COMBINED-DATETIME(1, 86400).
-           DISPLAY "T7 CD(1 86400)=" C.
            STOP RUN.

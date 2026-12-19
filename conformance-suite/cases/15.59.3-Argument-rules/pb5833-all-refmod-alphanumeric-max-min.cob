@@ -21,6 +21,12 @@
       *> is then numeric against an alphanumeric literal (COBOL1627).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5833MAXMIN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS ASC.
+       SPECIAL-NAMES.
+           ALPHABET ASC IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  TV.

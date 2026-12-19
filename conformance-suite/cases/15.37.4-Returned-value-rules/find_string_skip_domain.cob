@@ -2,6 +2,7 @@
 *> id: find_string_skip_domain
 *> rules: [RV-15.37.4-2]
 *> accept: {from: 2023}
+*> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -40,7 +41,7 @@
        01 ND    PIC X(3) VALUE "ABC".
        01 B32   PIC 9(18) VALUE 4294967296.
        01 B18   PIC 9(18) VALUE 999999999999999999.
-       01 BC5   PIC 9(18) COMP-5 VALUE 4294967297.
+       01 BC5   PIC 9(18) BINARY VALUE 4294967297.
        01 P     PIC 9(4).
        PROCEDURE DIVISION.
        MAIN.

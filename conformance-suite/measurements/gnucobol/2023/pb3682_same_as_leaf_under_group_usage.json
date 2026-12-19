@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: item may not be subordinate to any item with USAGE clause", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: item may not be subordinate to any item with USAGE clause", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.4 GR1"}

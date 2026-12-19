@@ -17,8 +17,10 @@
       *> image (ABcccdddeee), a MOVE into it wrote past data-name-1's extent,
       *> and FUNCTION LENGTH(BODO) was a run-time stage. §2023:15.50.4 RV4a: LENGTH of
       *> "a based entry not associated with actual data" is the receiving-item
-      *> (maximum) length — 2 + 5 × 3 = 17; r4b: an associated one is
-      *> data-name-1's current extent — 2 + 2 × 3 = 8. The WORKING-STORAGE twin
+      *> length, and with NN OUTSIDE the group GR8a gives a receiving operand
+      *> the same extent as a sending one: NN's current value, 2 + 2 x 3 = 8
+      *> (2 + 3 x 3 = 11 once NN is 3); r4b: an associated one is data-name-1's
+      *> current extent too - 2 + 2 x 3 = 8. The WORKING-STORAGE twin
       *> WODO is the control on every row.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB80BASEDODO.

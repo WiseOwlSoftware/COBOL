@@ -8,11 +8,9 @@
 *>---
       *> kb/Work R26 - 8.5.2.12 items 3/4/5 make LINAGE-COUNTER, PAGE-COUNTER and LINE-COUNTER
       *> category-numeric DATA ITEMS, so 15.43.3/15.58.3/15.83.3 r1 ADMITS them (they used to draw
-      *> COBOL1516 "not a data item"). The folds are compile-time constants: LINAGE-COUNTER's
-      *> size "is equal to the page size specified in the LINAGE clause" (8.4.3.14.4 GR1) so
-      *> HIGHEST = 66 here; the report counters carry no spec size (8.4.3.15.4 GR1) and take the
-      *> documented implementor shape, an unsigned 32-bit binary integer, HIGHEST = 4294967295
-      *> (CONFORMANCE.md section 3, the counter registers' declared description; kb/Work PB1746).
+      *> COBOL1516 "not a data item"). HIGHEST-ALGEBRAIC is not probed: the report counters
+      *> carry no spec size (8.4.3.15.4 GR1), and LINAGE-COUNTER's "size is equal to the page
+      *> size" (8.4.3.14.4 GR1) fixes no picture, so their maxima are the implementor's.
       *> All three are UNSIGNED:
       *> LOWEST = 0, SMALLEST = 1.
        IDENTIFICATION DIVISION.
@@ -35,13 +33,9 @@
        01 D-1 TYPE DETAIL.
           02 LINE 1 COLUMN 1 PIC X VALUE "X".
        PROCEDURE DIVISION.
-           COMPUTE R = FUNCTION HIGHEST-ALGEBRAIC(LINAGE-COUNTER OF PRT)
-           DISPLAY R
            COMPUTE R = FUNCTION LOWEST-ALGEBRAIC(LINAGE-COUNTER OF PRT)
            DISPLAY R
            COMPUTE R = FUNCTION SMALLEST-ALGEBRAIC(LINAGE-COUNTER OF PRT)
-           DISPLAY R
-           COMPUTE R = FUNCTION HIGHEST-ALGEBRAIC(PAGE-COUNTER OF R-1)
            DISPLAY R
            COMPUTE R = FUNCTION LOWEST-ALGEBRAIC(LINE-COUNTER OF R-1)
            DISPLAY R

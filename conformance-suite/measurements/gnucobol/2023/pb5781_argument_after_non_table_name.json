@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' cannot be subscripted", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: 'N' cannot be subscripted", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.1.2 GR5"}

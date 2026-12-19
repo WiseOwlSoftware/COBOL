@@ -8,6 +8,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: whether a file written with ADVANCING or LINAGE
+      *> supports read operations (37 at OPEN INPUT/I-O) is the
+      *> implementor's file model (§2023:9.1.13.6 GR6).
       *> kb/Work PB5815 - the 2023 twin of
       *> VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_not_read_back_85:
       *> a record sequential PRINT file is not read back, at every

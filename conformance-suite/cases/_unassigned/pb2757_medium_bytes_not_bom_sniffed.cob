@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: the line sequential legs pin UTF-8 decoding and
+      *> BOM handling of a line sequential file; its character set is
+      *> the implementor's (§2023:12.4.5.10.3 GR2).
       *> kb/Work PB2757 -- a sequential file's medium is read as BYTES,
       *> never sniffed for a Unicode byte-order mark.
       *>   python scripts/spec/cite.py --check 14.9.30.4 "is made

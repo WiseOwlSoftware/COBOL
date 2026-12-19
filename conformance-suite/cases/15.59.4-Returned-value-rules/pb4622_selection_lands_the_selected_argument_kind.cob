@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: lands a FLOAT-LONG value in FLOAT-SHORT: both representations are implementor-defined (§2023:13.18.60.4 GR21).
       *> kb/Work PB4622, PB4730 (review round 1, R1-2 and R1-3): MAX, MIN and an odd-count MEDIAN return the CONTENT of the selected
       *> argument, and the selected argument lands as the KIND of value it is.
       *>

@@ -34,6 +34,5 @@
        01 L PIC X(4).
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "W=[" W "]".
            DISPLAY "L=[" L "]".
            STOP RUN.

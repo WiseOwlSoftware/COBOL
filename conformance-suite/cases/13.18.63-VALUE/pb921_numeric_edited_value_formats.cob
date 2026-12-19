@@ -49,11 +49,11 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
        01  WS-A PIC ZZ9.99.
-          88 A-TEN VALUE 10.
+          88 A-TEN VALUE " 10.00".
        01  WS-B PIC ZZ9.99.
           88 B-TEN VALUE " 10.00".
        01  WS-C PIC ZZ9.
-          88 C-ZERO VALUE 0.
+          88 C-ZERO VALUE "  0".
        REPORT SECTION.
        RD  R-NE PAGE LIMIT 20 LINES.
        01  DET TYPE DE LINE PLUS 1.

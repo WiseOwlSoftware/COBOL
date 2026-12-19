@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: Control field WS-KEY is not referenced in report", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: Control field WS-KEY is not referenced in report", "cause": "non-portable-test"}

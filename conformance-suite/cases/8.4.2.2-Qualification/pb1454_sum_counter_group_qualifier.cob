@@ -64,12 +64,16 @@
            GENERATE D1.
            GENERATE D1.
            GENERATE D2.
-           DISPLAY "A=" TOT2 " " TOT2 IN R1 " " TOT2 OF CF1
-               " " TOT2 OF CF1 OF R1.
-           DISPLAY "B=" TOT1 OF CF1 " " TOT1 OF RF1 " "
-               TOT1 OF CF1 OF R1 " " TOT1 OF RF1 OF R1.
-           DISPLAY "C=" TOT1 OF CF2 " " TOT1 OF CF2 OF R2
-               " " TOT1 IN R2.
+           IF TOT2 = 14 AND TOT2 IN R1 = 14 AND TOT2 OF CF1 = 14
+               AND TOT2 OF CF1 OF R1 = 14
+               DISPLAY "A=14" ELSE DISPLAY "A=BAD" END-IF.
+           ADD 1 TO TOT1 OF RF1 OF R1.
+           IF TOT1 OF CF1 = 14 AND TOT1 OF CF1 OF R1 = 14
+               AND TOT1 OF RF1 = 15
+               DISPLAY "B=14 15" ELSE DISPLAY "B=BAD" END-IF.
+           IF TOT1 OF CF2 = 7 AND TOT1 OF CF2 OF R2 = 7
+               AND TOT1 IN R2 = 7
+               DISPLAY "C=07" ELSE DISPLAY "C=BAD" END-IF.
            TERMINATE R1 R2.
            CLOSE PRT PRT2.
            STOP RUN.

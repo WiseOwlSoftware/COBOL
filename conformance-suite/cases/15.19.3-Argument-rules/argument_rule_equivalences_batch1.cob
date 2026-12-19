@@ -49,11 +49,11 @@
       *> AR-15.19.3-2, the NATIONAL/NAT half of the same rule, in the SOURCE position. The source item is
       *> NATIONAL: 15.19.3 r6 reads a NAT-source argument-1 as a string of national characters, so a PIC X
       *> item there is non-conforming (the PB59 family-5a screen rejects it) - the original PIC X SRC was a
-      *> transcription-era card error of this golden, corrected 2026-08-09; the printed value is unchanged
-      *> because UTF-16BE "AB" hexes to 00410042 from either declaration.
+      *> transcription-era card error of this golden, corrected 2026-08-09. The hex of a national value is the
+      *> implementor's representation (13.18.60.4 GR8), so this line prints OK on a non-blank equal pair only.
            MOVE FUNCTION CONVERT (NSRC NATIONAL ANUM HEX) TO L1
            MOVE FUNCTION CONVERT (NSRC NAT      ANUM HEX) TO L2
-           IF L1 = L2 DISPLAY "SRC-NAT-EQV=OK " L1
+           IF L1 = L2 AND L1 NOT = SPACES DISPLAY "SRC-NAT-EQV=OK"
               ELSE DISPLAY "SRC-NAT-EQV=BAD " L1 " " L2 END-IF
 
       *> AR-15.25.3-3 - the omitted argument-2 must behave EXACTLY as an explicit 50. 15.25.3 r1 bounds

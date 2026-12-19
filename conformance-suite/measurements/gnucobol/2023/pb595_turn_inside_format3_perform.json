@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: PERFORM statement not terminated by END-PERFORM", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: PERFORM statement not terminated by END-PERFORM", "cause": "non-portable-test"}

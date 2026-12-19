@@ -61,7 +61,10 @@
       *>   R1 [ABCDEFGH] 00               first record read back
       *>   R2 [        ] [   ] [     ] 00 second record: 8 spaces, so
       *>                                  R1A (3) and R1B (5) are spaces
-      *>   N1 [    ] 00                   national record: 4 spaces
+      *>   N1 SPACES 00                   national record: 4 national
+      *>                                  spaces (compared, not displayed:
+      *>                                  14.9.11.4 GR1 leaves the device
+      *>                                  form of national data open)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1W06SP.
        ENVIRONMENT DIVISION.
@@ -107,6 +110,7 @@
            CLOSE F
            OPEN INPUT NF
            READ NF AT END DISPLAY "EOF3" END-READ
-           DISPLAY "N1 [" NR "] " FSN
+           IF NR = N"    " DISPLAY "N1 SPACES " FSN
+           ELSE DISPLAY "N1 NOT SPACES " FSN END-IF
            CLOSE NF
            STOP RUN.

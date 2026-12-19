@@ -89,8 +89,8 @@
        01 P2   PIC 9(4).
        01 S1   PIC X(12).
        01 S2   PIC X(12).
-       01 N1   PIC S9(9).
-       01 N2   PIC S9(9).
+       01 N1   PIC S9(9) SIGN LEADING SEPARATE.
+       01 N2   PIC S9(9) SIGN LEADING SEPARATE.
        PROCEDURE DIVISION.
            MOVE 5 TO ED.
            MOVE ED TO EDX.

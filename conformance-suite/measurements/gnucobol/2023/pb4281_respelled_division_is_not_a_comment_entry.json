@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: REMARKS does not conform to COBOL #", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: REMARKS does not conform to COBOL #", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.10.4 GR2"}

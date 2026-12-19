@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: pins a UTF-8 line sequential file with the euro a
+      *> member; its character set and encoding are the implementor's
+      *> (§2023:12.4.5.10.3 GR2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB690LSQ.
       *> ISO/IEC 1989:2023 §2023:12.4.5.10.3 GR2 ("The range of allowable

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: Control field WS-B is not referenced in report", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: Control field WS-B is not referenced in report", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.54.3 SR8"}

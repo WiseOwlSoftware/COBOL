@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: GLOBAL not allowed here", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: GLOBAL not allowed here", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.27.3 SR1"}

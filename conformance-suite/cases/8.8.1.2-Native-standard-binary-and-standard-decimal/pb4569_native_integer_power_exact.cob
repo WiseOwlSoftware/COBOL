@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: expects a 40-digit exact power; the precision of
+      *> native intermediate results is the implementor's
+      *> (§2023:8.8.1.3).
       *> kb/Work PB4569 (docs/CONFORMANCE.md DOC-A.1-123): under NATIVE
       *> arithmetic an integer base raised to an integer exponent is
       *> EXACT while the power's value fits the wide form's 77 digits,

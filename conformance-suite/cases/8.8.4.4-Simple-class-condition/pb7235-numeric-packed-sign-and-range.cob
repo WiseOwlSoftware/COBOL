@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: which PACKED-DECIMAL sign half-bytes are valid in
+      *> signed and unsigned items is the implementor's representation
+      *> (§2023:13.18.60.4 GR11).
       *> ISO §2023:8.8.4.4.4 GR3 n) 1. c.: NUMERIC over a numeric item
       *> that is not display, national or floating-point "is true if the
       *> content ... consists entirely of a valid representation for the

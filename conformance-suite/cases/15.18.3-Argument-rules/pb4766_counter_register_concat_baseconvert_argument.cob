@@ -26,12 +26,12 @@
        FD F LINAGE IS 20 LINES.
        01 FR    PIC X(10).
        WORKING-STORAGE SECTION.
-       01 R1    PIC X(10).
+       01 R1    PIC X(40).
        01 R2    PIC X(10).
        PROCEDURE DIVISION.
            OPEN OUTPUT F
            MOVE FUNCTION CONCAT(LINAGE-COUNTER "A") TO R1
-           DISPLAY "CONCAT [" R1 "]"
+           DISPLAY "CONCAT [" FUNCTION TRIM(R1 " " "0") "]"
            MOVE FUNCTION BASECONVERT(LINAGE-COUNTER 10 2) TO R2
            DISPLAY "BASECONV [" R2 "]"
            CLOSE F

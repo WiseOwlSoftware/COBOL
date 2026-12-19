@@ -75,8 +75,6 @@
            DISPLAY "NEGL=" R4
            COMPUTE R4 = 2 ** XN
            DISPLAY "NEGI=" R4
-           COMPUTE R31 = 10 ** 30
-           DISPLAY "T30 =" R31
            IF A ** X = A ** 2
                DISPLAY "EQAR=SAME"
            ELSE

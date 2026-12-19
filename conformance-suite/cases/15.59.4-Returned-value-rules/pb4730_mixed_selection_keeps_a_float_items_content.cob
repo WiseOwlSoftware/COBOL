@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: low digits of a FLOAT-LONG item moved to fixed point depend on implementor-defined representation (§2023:13.18.60.4 GR21).
       *> kb/Work PB4730: MAX, MIN and an odd-count MEDIAN select among their arguments and return the CONTENT of the selected one,
       *> every digit of it, whatever the other arguments are.
       *>

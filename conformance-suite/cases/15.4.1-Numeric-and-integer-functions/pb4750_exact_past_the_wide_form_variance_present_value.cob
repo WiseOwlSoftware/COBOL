@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: native results past 77 digits and their temporaries are implementor-defined approximations (§2023:15.4.1).
 *> kb/Work PB4750 (docs/CONFORMANCE.md DOC-A.1-123): under NATIVE arithmetic VARIANCE, STANDARD-DEVIATION and PRESENT-VALUE
 *> evaluate the function's equivalent arithmetic expression from the EXACT argument values, and so does the temporary DISPLAY
 *> shows. Past the 77 digits of the 256-bit form each of them used to take the arguments as their 34-digit images (VARIANCE

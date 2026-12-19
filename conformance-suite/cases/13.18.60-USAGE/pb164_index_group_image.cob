@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: reads the storage image of an index data item
+      *> (8-byte big-endian occurrence number); its representation is
+      *> the implementor's (§2023:13.18.60.4 GR10).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB164IX.
       *> kb/Work PB164 + R40 (OWNER DECISION 2026-08-30) - AN INDEX

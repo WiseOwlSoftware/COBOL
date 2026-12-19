@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: EXCEPTION-LOCATION's source-line identifier, and whether a location is saved without LOCATION, are implementor-defined (§2023:15.30.3 RV2b.3).
 >>TURN EC-RANGE-SEARCH-NO-MATCH CHECKING ON WITH LOCATION
 >>TURN EC-SIZE-TRUNCATION CHECKING ON
       *> kb/Work R14 - the (statement, location) pair travels on the AMBIENT statement context, so raise

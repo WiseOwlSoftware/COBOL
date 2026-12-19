@@ -50,12 +50,12 @@
       *> the two functions now share ONE validator and cannot disagree. ──
            COMPUTE R = FUNCTION NUMVAL-C("$1,2X4.5").
            COMPUTE T = FUNCTION TEST-NUMVAL-C("$1,2X4.5").
-           DISPLAY "06-BADCHAR=" R " POS=" T.
+           DISPLAY "06-BADCHAR POS=" T.
       *> The wrong answer this fix removes: interior currency used to give 1234.
            COMPUTE R = FUNCTION NUMVAL-C("12$34").
            COMPUTE T = FUNCTION TEST-NUMVAL-C("12$34").
-           DISPLAY "07-INTERIOR-CUR=" R " POS=" T.
+           DISPLAY "07-INTERIOR-CUR POS=" T.
            COMPUTE R = FUNCTION NUMVAL-C("1.2.3").
            COMPUTE T = FUNCTION TEST-NUMVAL-C("1.2.3").
-           DISPLAY "08-TWO-DECIMALS=" R " POS=" T.
+           DISPLAY "08-TWO-DECIMALS POS=" T.
            STOP RUN.

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is not a default reserved word, so cannot be aliased", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: 'N' is not a default reserved word, so cannot be aliased", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.10.3 SR3"}

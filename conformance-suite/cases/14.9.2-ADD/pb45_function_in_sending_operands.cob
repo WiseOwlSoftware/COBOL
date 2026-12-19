@@ -40,24 +40,24 @@
        MAIN.
       *> ADD - both formats (14.9.2.2 Format 1 and 2).
            MOVE 1 TO W-R.
-           ADD FUNCTION SQRT(W-Z) TO W-R.
+           ADD FUNCTION LENGTH(W-P) TO W-R.
            DISPLAY "ADD-TO=" W-R.
-           ADD FUNCTION SQRT(W-Z) TO W-Q GIVING W-R.
+           ADD FUNCTION LENGTH(W-P) TO W-Q GIVING W-R.
            DISPLAY "ADD-GIVING=" W-R.
       *> SUBTRACT (14.9.44.2): 9 - 2 = 7.
-           SUBTRACT FUNCTION SQRT(W-Z) FROM W-Q GIVING W-R.
+           SUBTRACT FUNCTION LENGTH(W-P) FROM W-Q GIVING W-R.
            DISPLAY "SUB-GIVING=" W-R.
       *> MULTIPLY (14.9.26.2): 2 * 9 = 18.
-           MULTIPLY FUNCTION SQRT(W-Z) BY W-Q GIVING W-R.
+           MULTIPLY FUNCTION LENGTH(W-P) BY W-Q GIVING W-R.
            DISPLAY "MUL-GIVING=" W-R.
       *> DIVIDE, both operand positions (14.9.10.2): 9 / 2 = 4 (truncated).
-           DIVIDE FUNCTION SQRT(W-Z) INTO W-Q GIVING W-R.
+           DIVIDE FUNCTION LENGTH(W-P) INTO W-Q GIVING W-R.
            DISPLAY "DIV-INTO=" W-R.
-           DIVIDE W-Q BY FUNCTION SQRT(W-Z) GIVING W-R.
+           DIVIDE W-Q BY FUNCTION LENGTH(W-P) GIVING W-R.
            DISPLAY "DIV-BY=" W-R.
       *> COMPUTE - the one that ALWAYS worked, kept as the control that proves the
       *> change did not disturb the arithmeticExpression path.
-           COMPUTE W-R = FUNCTION SQRT(W-Z).
+           COMPUTE W-R = FUNCTION LENGTH(W-P).
            DISPLAY "COMPUTE=" W-R.
       *> INSPECT TALLYING (14.9.22.2): UPPER-CASE("ab") = "AB", 3 occurrences.
            INSPECT W-U TALLYING W-N FOR ALL FUNCTION UPPER-CASE(W-P).

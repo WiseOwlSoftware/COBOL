@@ -2,6 +2,7 @@
 *> id: pb1641_function_result_beside_decimal_operands
 *> rules: []
 *> accept: {from: 2023}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -38,7 +39,7 @@
        01 R  PIC 99V9.
        01 E  PIC 99.9.
        01 TENTH PIC 9V9 VALUE 0.1.
-       01 FL COMP-2 VALUE 0.1.
+       01 FL FLOAT-LONG VALUE 0.1.
        PROCEDURE DIVISION.
        MAIN.
       *> ADD ... GIVING: 13.2 + 4 = 17.2

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: optional period used", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: optional period used", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.15.4 GR1"}

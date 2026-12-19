@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: a leading currency symbol cannot follow #", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: a leading currency symbol cannot follow #", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.40.3 SR26"}

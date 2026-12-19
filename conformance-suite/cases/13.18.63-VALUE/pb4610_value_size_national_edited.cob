@@ -30,6 +30,14 @@
        01 N2 PIC ZZ9.99 USAGE NATIONAL VALUE N"  4.25".
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "N1=[" N1 "]"
-           DISPLAY "N2=[" N2 "]"
+           IF N1 = N"  7"
+               DISPLAY "N1=SAME"
+           ELSE
+               DISPLAY "N1=DIFF"
+           END-IF
+           IF N2 = N"  4.25"
+               DISPLAY "N2=SAME"
+           ELSE
+               DISPLAY "N2=DIFF"
+           END-IF
            STOP RUN.

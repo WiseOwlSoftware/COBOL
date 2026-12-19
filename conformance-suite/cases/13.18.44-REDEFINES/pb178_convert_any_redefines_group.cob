@@ -34,7 +34,7 @@
        01 C PIC X(6).
        01 D REDEFINES C.
           05 D1 PIC X(4).
-          05 D2 PIC S9(4) COMP.
+          05 D2 PIC 9(2).
        01 NN PIC 9 VALUE 2.
        01 BODO BASED.
           05 BF1 PIC X(2).
@@ -50,13 +50,11 @@
       *> StorageImage.Of's Pic switch, not the group arm. "ABCD" = 41 42 43 44.
            MOVE FUNCTION CONVERT(B1 ANY ANUM HEX) TO R.
            DISPLAY "L2=" R.
-      *> LEG 3 - FLIP THE AXIS THE FIRST TWO LEGS HOLD FIXED: a Tier-B group view containing a PIC S9(4) COMP
-      *> leaf (the PB164-widened shape). Proves the fix routes by PLACE SHAPE, not by leaf category. The window
-      *> is D1's four characters "WXYZ" (57 58 59 5A) then D2's radix-2 bytes for 258 (§2023:13.18.60.4 GR4/GR11
-      *> leave the representation implementor-defined; WiseOwl COBOL's determination is big-endian two's complement
-      *> of the storage width - docs/CONFORMANCE.md items 205-215) = 01 02.
+      *> LEG 3 - FLIP THE AXIS THE FIRST TWO LEGS HOLD FIXED: a Tier-B group view containing a numeric
+      *> leaf. Proves the fix routes by PLACE SHAPE, not by leaf category. The window is D1's four
+      *> characters "WXYZ" (57 58 59 5A) then D2's unsigned display digits "12" (31 32).
            MOVE "WXYZ" TO D1.
-           MOVE 258 TO D2.
+           MOVE 12 TO D2.
            MOVE FUNCTION CONVERT(D ANY ANUM HEX) TO R.
            DISPLAY "L3=" R.
       *> LEG 4 - the OdoGroupPlace-over-RedefViewPlace shape (a BASED record is also string-canonical). §2023:13.18.38.4

@@ -6,6 +6,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: native VARIANCE etc. over float items are
+      *> implementor-defined approximations (§2023:15.4.1).
       *> kb/Work PB4979: MAX and MIN return "the content of the argument" they select (ISO 15.59.4 1)), so a nested
       *> selection that selected a float item returns that binary64, and a function of it whose value is
       *> "an implementor-defined approximation of the value of that expression" (15.4.1; docs/CONFORMANCE.md

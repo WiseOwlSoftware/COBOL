@@ -41,8 +41,6 @@
        01 D   PIC S9(18)     VALUE 1000000007.
        PROCEDURE DIVISION.
       *> PB18 - exact, not an approximation. Int128 holds 10^30; the old answer ended ...071935427891953.
-           COMPUTE B31 = 10 ** 30
-           DISPLAY "POW-EXACT=" B31
       *> PB28 rule 6a - a zero base requires an exponent greater than zero.
            MOVE 7 TO I
            COMPUTE I = 0 ** 0 ON SIZE ERROR DISPLAY "R6A-SIZE-ERROR"

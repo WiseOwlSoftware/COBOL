@@ -26,9 +26,9 @@
            DISPLAY "FH=[" FH "]".
            MOVE 1234.5 TO FDL.
            DISPLAY "FDL=[" FDL "]".
-           COMPUTE R = FUNCTION NUMVAL-C("#1,234.56").
+           COMPUTE R = FUNCTION NUMVAL-C("#1,234.56", "#").
            DISPLAY "NVC-HASH=" R.
-           COMPUTE R = FUNCTION NUMVAL-C("$1,234.56").
+           COMPUTE R = FUNCTION NUMVAL-C("$1,234.56", "$").
            DISPLAY "NVC-DOLLAR=" R.
            STOP RUN.
        END PROGRAM PB60CURBARE.

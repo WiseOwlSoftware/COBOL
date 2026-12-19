@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: CONVERT ANY reads a NULL pointer's raw image: null address value and pointer length are implementor-defined (§2023:8.4.3.10.4 GR1).
       *> kb/Work PB1901 sibling sweep -- CONVERT's ANY source-format over a strongly-typed group with a USAGE POINTER leaf.
       *> 15.19.3 r7 (cite.py --check 15.19.3 OK): an ANY source takes the operand's raw STORAGE; 15.3 item 2 treats a
       *> strongly-typed group as an alphanumeric argument (cite.py --check 15.3 "Strongly-typed group items are treated

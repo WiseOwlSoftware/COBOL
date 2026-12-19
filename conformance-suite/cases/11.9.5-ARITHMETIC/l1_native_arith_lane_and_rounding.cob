@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: native arithmetic technique (float lane for a mixed expression) is implementor-specified (§2023:8.8.1.3).
       *> ISO §2023:8.8.1.3 Native arithmetic — the two halves of Annex A.1 item 123's determination that the
       *> intermediate's SIZE cannot reach (docs/CONFORMANCE.md#DOC-A.1-123). Its sibling
       *> conformance:cases/11.9.5-ARITHMETIC/l1_native_arithmetic_intermediate measures the scaled-Int128 carrier at the §2023:14.7.7

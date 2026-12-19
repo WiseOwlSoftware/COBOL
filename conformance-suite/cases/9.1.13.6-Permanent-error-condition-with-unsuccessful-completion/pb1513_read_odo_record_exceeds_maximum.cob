@@ -12,7 +12,7 @@
       *> in the record in the associated record description entry and the associated DEPENDING ON item contains a
       *> value that makes the number of bytes in the record exceed the value specified or implied by the file
       *> description entry."
-      *> The FD below has no RECORD clause, so §2023:13.18.43.4 GR5 implies the largest record description: OD-R is 2 bytes
+      *> The FD below (and its writer's) says VARYING FROM 3 TO 12 (§2023:13.18.43.4 GR7), the largest description: OD-R is 2 bytes
       *> of count plus an X table of up to 10 = 12 bytes, and a record's size at count N is 2 + N (GR13 c)). So the
       *> READ is unsuccessful exactly when the count that lands in OD-N exceeds 10: 03 and 10 fit, 11 and 99 do not.
       *> An unsuccessful READ runs no NOT AT END (§2023:9.1.13.1: for a fatal condition "Any NOT AT END or NOT INVALID KEY phrase specified for that statement is ignored"), and
@@ -47,17 +47,17 @@
                ORGANIZATION IS SEQUENTIAL FILE STATUS IS FSC.
        DATA DIVISION.
        FILE SECTION.
-       FD  OD.
+       FD  OD RECORD IS VARYING IN SIZE FROM 3 TO 12 CHARACTERS.
        01  OD-R.
            05 OD-N PIC 99.
            05 OD-T PIC X OCCURS 1 TO 10 TIMES DEPENDING ON OD-N.
-       FD  ODW.
+       FD  ODW RECORD IS VARYING IN SIZE FROM 3 TO 12 CHARACTERS.
        01  ODW-R PIC X(12).
-       FD  ODR.
+       FD  ODR RECORD IS VARYING IN SIZE FROM 3 TO 12 CHARACTERS.
        01  ODR-R.
            05 ODR-N PIC 99.
            05 ODR-T PIC X OCCURS 1 TO 10 TIMES DEPENDING ON ODR-N.
-       FD  ODRW.
+       FD  ODRW RECORD IS VARYING IN SIZE FROM 3 TO 12 CHARACTERS.
        01  ODRW-R PIC X(12).
        SD  SRT.
        01  SRT-R PIC X(12).

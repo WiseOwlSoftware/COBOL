@@ -2,6 +2,7 @@
       *> id: pb6266_combined_datetime_unsigned_wide_comp5
       *> rules: [AR-15.17.3-1, AR-15.17.3-2, RV-15.17.4-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-15]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -26,9 +27,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 D    PIC 9(7)  VALUE 143951.
-       01 UD   PIC 9(20) COMP-5 VALUE 143951.
-       01 S    PIC 9(20) COMP-5 VALUE 18867.
-       01 SS   PIC 9(18)V99 COMP-5 VALUE 188.67.
+       01 UD   PIC 9(20) BINARY VALUE 143951.
+       01 S    PIC 9(20) BINARY VALUE 18867.
+       01 SS   PIC 9(18)V99 BINARY VALUE 188.67.
        01 DS   PIC 9(5)  VALUE 18867.
        01 R    PIC 9(7).9(7).
        PROCEDURE DIVISION.

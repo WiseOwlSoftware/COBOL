@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: optional period used", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: optional period used", "cause": "non-portable-test"}

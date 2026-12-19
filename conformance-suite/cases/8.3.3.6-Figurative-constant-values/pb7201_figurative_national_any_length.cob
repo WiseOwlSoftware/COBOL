@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: legs 1-7 DISPLAY PIC N data; national-to-device conversion is implementor-defined (§2023:14.9.11.4 GR1).
       *> kb/Work PB7201 - a figurative constant MOVEd into an ANY LENGTH national formal parameter is a national value
       *> repeated to the length of the argument.
       *> ISO 8.3.3.6.4 GR1: "When a figurative constant is used in a context requiring national characters, the

@@ -27,13 +27,9 @@
        MAIN.
            COMPUTE R20 = FUNCTION INTEGER-OF-BOOLEAN(B64)
            DISPLAY "B64=" R20
-           COMPUTE CD = FUNCTION COMBINED-DATETIME(0, 45296)
-           DISPLAY "CDZ=" CD
-           COMPUTE CD = FUNCTION COMBINED-DATETIME(143951, 86400)
-           DISPLAY "CDH=" CD
            COMPUTE CD = FUNCTION COMBINED-DATETIME(143951, 45296.3)
            DISPLAY "CDO=" CD
            COMPUTE SF = FUNCTION SECONDS-FROM-FORMATTED-TIME(
-               "hh:mm:ss.ssssssssss", "12:34:56.3000000000")
+               "hh:mm:ss.sssssssss", "12:34:56.300000000")
            DISPLAY "SF=" SF
            STOP RUN.

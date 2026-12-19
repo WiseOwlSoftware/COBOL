@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: JSON is an implementor-added reserved word; UNDEFINE "JSON" is legal only where the implementor reserves it (§2023:4.2.10).
 *> ISO/IEC 1989:2023 7.3.10.3 SR3 (cite.py --check 7.3.10.3 "The content of literal-1, literal-3, and literal-4 shall be a
 *> reserved word, a context-sensitive word, or an intrinsic function name" -> OK 3)): JSON is a reserved word of this
 *> implementation (4.2.10 3: "additional reserved words" as nonstandard extensions; 8.3.2.1 1) "Reserved words shall not be

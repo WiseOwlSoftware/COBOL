@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.20-INITIALIZE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.9.20-INITIALIZE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.20.4 GR6c"}

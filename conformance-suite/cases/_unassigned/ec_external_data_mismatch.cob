@@ -2,7 +2,7 @@
 *> id: ec_external_data_mismatch
 *> rules: []
 *> accept: {from: 2023}
-*> requires: [A.4.11]
+*> requires: [A.3-46, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

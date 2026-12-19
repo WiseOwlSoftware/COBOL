@@ -7,6 +7,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: expects I-O status '90' for an EC-I-O-LINAGE
+      *> violation; the 9x value chosen for it is the implementor's
+      *> (§2023:9.1.13.11 GR1).
       *> ISO §2023:13.18.34.4 GR6b — the LINAGE value rules AND what happens
       *> when they are violated. This fixture pins the SECOND HALF of that
       *> rule, which had no reachable behaviour at all before kb/Work

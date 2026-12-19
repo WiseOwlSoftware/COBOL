@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: line not terminated by a newline [-Wmissing-newline]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: line not terminated by a newline [-Wmissing-newline]", "cause": "non-portable-test"}

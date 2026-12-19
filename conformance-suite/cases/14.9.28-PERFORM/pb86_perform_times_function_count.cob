@@ -2,6 +2,7 @@
 *> id: pb86_perform_times_function_count
 *> rules: [SR-14.9.28.3-2, GR-14.9.28.4-7, GR-15.2-5]
 *> accept: {from: 2023}
+*> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -31,7 +32,7 @@
        01 CNT     PIC 99 VALUE 0.
        01 N3      PIC 9 VALUE 3.
        01 NP      PIC 9P VALUE 20.
-       01 NB      PIC 9(4) COMP-5 VALUE 4.
+       01 NB      PIC 9(4) BINARY VALUE 4.
        01 SEL     PIC 9P VALUE 10.
        PROCEDURE DIVISION.
            PERFORM COUNT-IT INTEGER(3.7) TIMES.

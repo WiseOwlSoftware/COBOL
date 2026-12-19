@@ -29,6 +29,7 @@
        01 N2 PIC S9(5)V9(3).
        01 F1 USAGE FLOAT-LONG VALUE 1,5E+3.
        01 F2 USAGE FLOAT-LONG.
+       01 W4 PIC 9(4).
        01 U1 PIC 9(5)V99 VALUE 1,5E+3.
        PROCEDURE DIVISION.
            DISPLAY "E2 VALUE [" E2 "]".
@@ -38,9 +39,11 @@
            DISPLAY "E1->N2   [" N2 "]".
            MOVE 1234,5 TO E3
            DISPLAY "->E3     [" E3 "]".
-           DISPLAY "F1=" F1 " U1=" U1.
+           MOVE F1 TO W4
+           DISPLAY "F1=" W4 " U1=" U1.
            MOVE 2,5E+2 TO F2
-           DISPLAY "F2=" F2.
+           MOVE F2 TO W4
+           DISPLAY "F2=" W4.
            MOVE -1,5E-1 TO N2
            DISPLAY "N2=" N2.
            COMPUTE N2 = 1,25E+2 + 0,75E+2

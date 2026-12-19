@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: MEDIAN's result is compared for equality with a COMPUTEd mean; under native arithmetic both are implementor-defined approximations (§2023:15.4.1 p5).
       *> kb/Work PB4791 (after PB4753): an even MEDIAN is the arithmetic mean of the two middle values (15.61.4 r2: "the returned value is
       *> the arithmetic mean of the two middle values", cite.py: OK 15.61.4 2)), a NEW value and not a selection. Beside a binary64 item the
       *> equivalent arithmetic expression is evaluated in binary64 (15.4.1: "an implementor-defined approximation of the value of that

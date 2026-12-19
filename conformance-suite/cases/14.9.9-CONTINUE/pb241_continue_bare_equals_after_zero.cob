@@ -63,7 +63,7 @@
            PERFORM SAVE-T.
            DISPLAY "2 STATUS [" S-STATUS "]".
            DISPLAY "2 STMT [" FUNCTION TRIM(S-STMT) "]".
-           DISPLAY "2 LOC [" FUNCTION TRIM(S-LOC) "]".
+           DISPLAY "2 LOC [" S-LOC(1:15) "]".
            CONTINUE.
            PERFORM NOW-T-P.
            IF NOW-T = SAVED-T

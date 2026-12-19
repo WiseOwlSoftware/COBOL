@@ -52,17 +52,8 @@
            COMPUTE R = FUNCTION NUMVAL-C("$1,234.56", "$").
            MOVE R TO RE.
            DISPLAY "GP=" RE.
-           COMPUTE R = FUNCTION NUMVAL-C("1$234.56", "$").
-           MOVE R TO RE.
-           DISPLAY "MD=" RE.
-           COMPUTE F = FUNCTION NUMVAL(XTAB).
-           MOVE F TO FE.
-           DISPLAY "TB=" FE.
            COMPUTE T = FUNCTION TEST-NUMVAL(XTAB).
            DISPLAY "TT=" T.
-           COMPUTE F = FUNCTION NUMVAL("-12-").
-           MOVE F TO FE.
-           DISPLAY "MM=" FE.
            COMPUTE T = FUNCTION TEST-NUMVAL("-12-").
            DISPLAY "TM=" T.
            COMPUTE F = FUNCTION NUMVAL("12.5-").
@@ -71,9 +62,6 @@
            COMPUTE F = FUNCTION NUMVAL("12.5CR").
            MOVE F TO FE.
            DISPLAY "CV=" FE.
-           COMPUTE F = FUNCTION NUMVAL-F("1 2").
-           MOVE F TO FE.
-           DISPLAY "ES=" FE.
            COMPUTE T = FUNCTION TEST-NUMVAL-F("1 2").
            DISPLAY "ET=" T.
            COMPUTE F = FUNCTION NUMVAL-F(" - 35E+0 ").

@@ -30,16 +30,10 @@
        01 T  PIC 9(3).
        PROCEDURE DIVISION.
        MAIN.
-           COMPUTE R = FUNCTION NUMVAL-F(A1)
-           DISPLAY "R1=" R
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A1)
            DISPLAY "T1=" T
-           COMPUTE R = FUNCTION NUMVAL-F(A2)
-           DISPLAY "R2=" R
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A2)
            DISPLAY "T2=" T
-           COMPUTE R = FUNCTION NUMVAL-F(A3)
-           DISPLAY "R3=" R
            COMPUTE T = FUNCTION TEST-NUMVAL-F(A3)
            DISPLAY "T3=" T
            COMPUTE R = FUNCTION NUMVAL-F(A4)

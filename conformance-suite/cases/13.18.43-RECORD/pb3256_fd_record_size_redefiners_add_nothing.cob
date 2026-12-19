@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: reads a file written with 6-byte records through
+      *> a 4-byte FD; OPEN's attribute check and the physical record
+      *> split are implementor's (§2023:14.9.27.4 GR10).
       *> kb/Work PB3256. FD F has no RECORD clause, so its record
       *> size is that of its largest record description entry
       *> (§2023:13.18.43.4 GR5a). Every record is 4 bytes: in RC,

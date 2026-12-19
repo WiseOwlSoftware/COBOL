@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: a 500000000-byte record maximum is past the
+      *> limits a conforming implementation may place on record size
+      *> (§2023:4.2.15).
       *> kb/Work PB5695 review R2-2. A record of a USAGE BIT item and an
       *> OCCURS DEPENDING table, in a file whose RECORD VARYING maximum is
       *> 500000000 characters. The 2023 READ asks whether the DEPENDING ON

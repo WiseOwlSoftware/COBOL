@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected (, expecting EXTERNAL or GLOBAL", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected (, expecting EXTERNAL or GLOBAL", "cause": "gnucobol-nonconformance", "citation": "§2023:5.2.4"}

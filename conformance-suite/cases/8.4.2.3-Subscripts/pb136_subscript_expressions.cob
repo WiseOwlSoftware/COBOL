@@ -10,12 +10,10 @@
       *> (XCOUNTER), so `DOG (XCOUNTER (- YCOUNTER + 3))` is subscripts [3, 2] -> 77 (it was rejected
       *> with a wrong-subscript-count error); after a TABLE name the '(' is the name's own subscript, so
       *> `DOG (BAKER (I) 3)` stays [BAKER(I), 3] -> 66 (declaration-informed splitting - the ambiguity
-      *> 8.4.2.3.2 leaves to the declarations). (2) A quotient-bearing subscript routes to the D18 exact
-      *> evaluator unconditionally: (3+4)/2 = 3.5 - with EC-BOUND-SUBSCRIPT checking ON this raises the
-      *> GR1b fatal (probed: "subscript value 3.500000000 is not an integer"); checking OFF (here) takes
-      *> the DOCUMENTED lenient truncation to occurrence 3 -> 88. The old splice was C# integer division
-      *> over long reads - the same 3 by accident of truncation, with no exact evaluation and no raise
-      *> ever possible.
+      *> 8.4.2.3.2 leaves to the declarations). (2) A quotient-bearing subscript is evaluated exactly
+      *> (8.4.2.3.4 GR1b): (3+4-1)/2 = 3 -> 88. A non-integer quotient such as (3+4)/2 sets the fatal
+      *> EC-BOUND-SUBSCRIPT, and with checking off what follows is implementor-defined (14.6.13.1.3 GR8),
+      *> so this leg uses an integral quotient.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUB3.
        DATA DIVISION.
@@ -40,5 +38,5 @@
            MOVE 66 TO DOG(2, 3)
            DISPLAY "TS=" DOG (BAKER (I) 3)
            MOVE 88 TO E(3)
-           DISPLAY "Q-LENIENT=" E ((W-A + W-B) / 2)
+           DISPLAY "Q-EXACT=" E ((W-A + W-B - 1) / 2)
            STOP RUN.

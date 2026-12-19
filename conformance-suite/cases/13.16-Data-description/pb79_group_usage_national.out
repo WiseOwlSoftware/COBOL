@@ -1,4 +1,5 @@
-LEN=5 BYTES=10
+LEN=5
+BYTES=5N
 NR=[abcde  ]
 NS=[abc]
 N1=[xy] N2=[z  ]

@@ -46,14 +46,15 @@
        01 W-ZERO  PIC 9      VALUE 0.
        01 W-TWO   PIC 9      VALUE 2.
        01 R-NUM   PIC 9(3).
+       01 R-ALP   PIC X(3).
        01 R-FRAC  PIC 9V9(15).
        PROCEDURE DIVISION.
        MAIN.
       *> ── (1) §2023:8.5.4 GR9 — the ref-mod arm, inside the directive's region ──
        >>REF-MOD-ZERO-LENGTH ON
-           MOVE 123 TO R-NUM.
-           MOVE W-S(1:W-ZERO) TO R-NUM.
-           DISPLAY "RM-ZL=[" R-NUM "]".
+           MOVE "123" TO R-ALP.
+           MOVE W-S(1:W-ZERO) TO R-ALP.
+           DISPLAY "RM-ZL=[" R-ALP "]".
            MOVE 123 TO R-NUM.
            MOVE W-S(1:W-TWO) TO R-NUM.
            DISPLAY "RM-NZ=[" R-NUM "]".
@@ -61,6 +62,7 @@
       *> ── (2) §2023:8.5.4 GR6 — a NUMERIC function result is never a zero-length item ──
            MOVE FUNCTION NUMVAL("0.123456789012345") TO R-FRAC.
            DISPLAY "FN-NUM=[" R-FRAC "]".
-           MOVE FUNCTION TRIM(W-BLANK) TO R-NUM.
-           DISPLAY "FN-ZL=[" R-NUM "]".
+           MOVE "123" TO R-ALP.
+           MOVE FUNCTION TRIM(W-BLANK) TO R-ALP.
+           DISPLAY "FN-ZL=[" R-ALP "]".
            STOP RUN.

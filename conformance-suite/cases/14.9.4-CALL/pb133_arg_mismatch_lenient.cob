@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: an unchecked argument mismatch: whether the call runs and what the missing formal reads are the implementor's choice (§2023:14.6.13.1.3 GR8).
       *> kb/Work PB133 wave C2b - the GR3d gate's LENIENT half: with checking NOT enabled (14.6.13.1.1),
       *> the same one-argument call to a two-formal program PROCEEDS - the missing trailing argument
       *> behaves as OMITTED (the documented posture; the design doc's "a missing parameter behaves as

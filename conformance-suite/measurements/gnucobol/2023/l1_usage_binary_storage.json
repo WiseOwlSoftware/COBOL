@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' binary field cannot be larger than # digits", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: 'N' binary field cannot be larger than # digits", "cause": "non-portable-test"}

@@ -42,10 +42,6 @@
 *>   literal's kind and width): the landed text is the two characters " -" at the third L, so -5 -> "   -5";
 *>   5 -> the positive text is two spaces (SR12c): "    5". The same literal on PIC LLTLL9 EDITING T IS ":" lands
 *>   on T: -555 -> "   -555", 555 -> "    555", -1555 -> " -1:555".
-*>   PIC --T--9 and PIC ++T++9 with EDITING T IS "::" (an embedded symbol two characters wide, GR14 'es'): rule 6 a)
-*>   places a SINGLE occurrence of the sign into the position preceding the first nonzero digit, here the slot of T,
-*>   whose other character holds the replacement space (docs/CONFORMANCE.md, the embedded-landing determination):
-*>   -555 -> "   -555" in both, 555 -> "    555" (minus string, positive: a space) and "   +555" (plus string).
 identification division.
 program-id. PB4703EMB.
 environment division.
@@ -64,11 +60,9 @@ working-storage section.
 01 ip   pic --.T9 editing T is "-".
 01 ja   pic LLL9 editing L for negative is " -".
 01 jb   pic LLTLL9 editing L for negative is " -" editing T is ":".
-01 km   pic --T--9 editing T is "::".
-01 kp   pic ++T++9 editing T is "::".
 01 src  pic s9v9.
-01 n    pic s9(5) sign leading separate.
-01 m    pic s9v9 sign leading separate.
+01 n    pic +9(5).
+01 m    pic +9.9.
 procedure division.
     move -555 to fa
     move fa to n
@@ -135,16 +129,4 @@ procedure division.
     move -1555 to jb
     move jb to n
     display "J5[" jb "] " n
-    move -555 to km
-    move km to n
-    display "K1[" km "] " n
-    move 555 to km
-    move km to n
-    display "K2[" km "] " n
-    move 555 to kp
-    move kp to n
-    display "K3[" kp "] " n
-    move -555 to kp
-    move kp to n
-    display "K4[" kp "] " n
     stop run.

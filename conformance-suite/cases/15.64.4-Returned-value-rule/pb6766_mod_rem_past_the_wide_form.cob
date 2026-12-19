@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: MOD/REM over 79-digit native operands: precision is implementor-defined (§2023:8.8.1.3).
       *> kb/Work PB6766 - MOD and REM of arguments whose work passes the wide form's 77 digits are formed exactly, never cut to the
       *> SDIDI's 34 digits. §2023:15.64.4 RV1 returns argument-1 - (argument-2 * FUNCTION INTEGER (argument-1 / argument-2)) and
       *> §2023:15.77.4 RV1 argument-1 - (argument-2 * FUNCTION INTEGER-PART (argument-1 / argument-2)). Here argument-1 is V = AP * AP * E

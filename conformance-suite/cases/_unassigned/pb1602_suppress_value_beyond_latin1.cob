@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: characters above U+00FF in an alphanumeric literal and key depend on the implementor's alphanumeric coded character set (§2023:8.1.2).
       *> kb/Work PB1602 - a SUPPRESS WHEN literal holding characters above U+00FF
       *> (ISO 12.4.5.6.3 SR7: an alphanumeric or national literal; the repertoire
       *> is UTF-16) is recorded exactly in the indexed file's fixed attributes, so

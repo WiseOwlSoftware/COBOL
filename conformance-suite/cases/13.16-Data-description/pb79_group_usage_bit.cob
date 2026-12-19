@@ -171,5 +171,6 @@
       *> usage DISPLAY "an alphanumeric coded character set", one character per boolean position, so its carrier
       *> IS its storage. This leg must keep returning the characters.
            MOVE FUNCTION CONVERT(CVD(1:3) ANY ANUM HEX) TO CVR.
-           DISPLAY "CV5=" CVR.
+           IF CVR = FUNCTION CONVERT("110" ANY ANUM HEX)
+              DISPLAY "CV5=OK" ELSE DISPLAY "CV5=WRONG [" CVR "]" END-IF.
            STOP RUN.

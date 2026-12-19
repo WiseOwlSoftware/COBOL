@@ -2,6 +2,7 @@
 *> id: pb1236_external_value_literal_case_is_significant
 *> rules: [GR-13.18.22.4-6]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
 *> portable: unverified
 *>---

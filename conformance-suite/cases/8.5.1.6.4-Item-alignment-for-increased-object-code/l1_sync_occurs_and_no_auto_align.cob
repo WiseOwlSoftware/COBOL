@@ -7,6 +7,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: SYNCHRONIZED alignment and binary item sizes are implementor-defined (§2023:13.18.55.4 GR9).
       *> ISO §2023:13.18.55.4 GR8 + GR10 — the SYNCHRONIZED clause inside a table
       *> applies to EVERY occurrence (and its implicit FILLER is generated per
       *> occurrence), and the OPTIONAL automatic alignment GR10 offers is not

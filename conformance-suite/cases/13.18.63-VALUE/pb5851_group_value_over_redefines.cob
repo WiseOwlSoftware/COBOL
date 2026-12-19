@@ -60,7 +60,6 @@
        01 NH GROUP-USAGE NATIONAL VALUE N"KL".
           05 NH1 PIC N.
           05 NH2 PIC N.
-       01 NR REDEFINES NH PIC X(4).
        01 BG GROUP-USAGE BIT VALUE B"101101".
           05 B01 PIC 1(2).
           05 B02 REDEFINES B01 PIC 1(1).
@@ -76,10 +75,11 @@
            DISPLAY "G2=[" G2 "][" N2 "][" C2 "][" D2 "]"
            DISPLAY "G3=[" H31 "][" H32 "][" R3 "][" C3 "]"
            DISPLAY "GT=[" GT "][" TN (2) "][" TC (2) "]"
-           DISPLAY "NG=[" NA "][" NN "][" NC "]"
-           DISPLAY "NH=[" NH1 "][" NH2 "]"
-           DISPLAY "NR=" FUNCTION ORD(NR(1:1)) " " FUNCTION ORD(NR(2:1))
-               " " FUNCTION ORD(NR(3:1)) " " FUNCTION ORD(NR(4:1))
-           DISPLAY "BG=[" B01 "][" B02 "][" B03 "]"
+           IF NA = N"12" AND NN = 12 AND NC = N"MN"
+               DISPLAY "NG=OK" ELSE DISPLAY "NG=BAD" END-IF
+           IF NH1 = N"K" AND NH2 = N"L"
+               DISPLAY "NH=OK" ELSE DISPLAY "NH=BAD" END-IF
+           IF B01 = B"10" AND B02 = B"1" AND B03 = B"1101"
+               DISPLAY "BG=OK" ELSE DISPLAY "BG=BAD" END-IF
            DISPLAY "GL=[" LN "][" LX "][" LC "]"
            STOP RUN.

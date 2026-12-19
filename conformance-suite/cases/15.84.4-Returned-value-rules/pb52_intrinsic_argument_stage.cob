@@ -56,11 +56,12 @@
            DISPLAY "8=" N.
       *> 9-11 - THE ASYMMETRY. A boolean literal is admitted by 15.50.3 r1 and
       *> not by 15.14.3 r1; the national pair shows the byte-vs-character axis
-      *> (D-N1: two bytes per national position).
+      *> (13.18.60.4 GR8: national characters are of a uniform size whose byte count is the implementor's,
+      *> so leg 11 reads the byte length of N"AB" in units of the byte length of N"A").
            COMPUTE N = FUNCTION LENGTH(B"101").
            DISPLAY "9=" N.
            COMPUTE N = FUNCTION LENGTH(N"AB").
            DISPLAY "10=" N.
-           COMPUTE N = FUNCTION BYTE-LENGTH(N"AB").
+           COMPUTE N = FUNCTION BYTE-LENGTH(N"AB") / FUNCTION BYTE-LENGTH(N"A").
            DISPLAY "11=" N.
            STOP RUN.

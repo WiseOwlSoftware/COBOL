@@ -6,6 +6,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: its pointer is PIC 99 COMP-5, a nonstandard
+      *> extension whose capacity the test rests on (§2023:4.2.10).
       *> ISO 14.9.43.3 SR7: the pointer shall be "of sufficient size to
       *> contain a value equal to 1 plus the size of the data item
       *> referenced". R is 200 characters, so the pointer must hold 201.

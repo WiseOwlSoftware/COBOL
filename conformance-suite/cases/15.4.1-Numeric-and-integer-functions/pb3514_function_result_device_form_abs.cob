@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work PB3514 (DOC-A.1-92), the functions the 2002 and 2014 editions added to the device-form matrix of
       *> pb3514_function_result_device_form. ABS (§2023:15.7.1: "returns the absolute value of the argument") returns the argument's
       *> CONTENT magnitude in a copy of the argument's item, so the temporary has the argument's description and its sign

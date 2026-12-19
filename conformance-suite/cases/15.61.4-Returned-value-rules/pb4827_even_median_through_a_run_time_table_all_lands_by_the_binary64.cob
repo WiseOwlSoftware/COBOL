@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: MEDIAN's result is compared for equality with a COMPUTEd mean; under native arithmetic both are implementor-defined approximations (§2023:15.4.1 p5).
       *> kb/Work PB4827 (after PB4791): the number of occurrences of argument-1 is the number of elements a table(ALL) argument stands for
       *> (15.3 14): "When ALL is specified as a subscript, the effect is as if each table element associated with that subscript position
       *> were specified", cite.py: OK 15.3 14)). Over an OCCURS DEPENDING table that count is a RUN-TIME fact, so whether the value is a

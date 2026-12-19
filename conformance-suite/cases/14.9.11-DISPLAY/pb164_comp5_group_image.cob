@@ -2,7 +2,7 @@
       *> id: pb164_comp5_group_image
       *> rules: [GR-14.9.11.4-6]
       *> accept: {from: 2023}
-      *> requires: [A.3-16]
+      *> requires: [A.3-15, A.3-16]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -29,17 +29,17 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G.
-          05 C5 PIC 9(4) COMP-5 VALUE 513.
+          05 C5 PIC 9(4) BINARY VALUE 513.
           05 BS USAGE BINARY-SHORT VALUE 258.
        01 G2.
-          05 C5-2 PIC 9(4) COMP-5.
+          05 C5-2 PIC 9(4) BINARY.
           05 BS-2 USAGE BINARY-SHORT.
        01 XB PIC X(4).
        01 GW.
-          05 W10 PIC 9(10) COMP-5 VALUE 9876543210.
+          05 W10 PIC 9(10) BINARY VALUE 9876543210.
           05 WF PIC X(2) VALUE "ok".
        01 GW2.
-          05 W10-2 PIC 9(10) COMP-5.
+          05 W10-2 PIC 9(10) BINARY.
           05 WF-2 PIC X(2).
        01 XW PIC X(10).
        PROCEDURE DIVISION.
@@ -59,7 +59,7 @@
        DATA DIVISION.
        LINKAGE SECTION.
        01 LG.
-          05 LC5 PIC 9(4) COMP-5.
+          05 LC5 PIC 9(4) BINARY.
           05 LBS USAGE BINARY-SHORT.
        PROCEDURE DIVISION USING LG.
        MAIN.

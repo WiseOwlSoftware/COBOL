@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: INVALID KEY clause invalid with this file type", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: INVALID KEY clause invalid with this file type", "cause": "gnucobol-nonconformance", "citation": "§2023:14.5.3.3"}

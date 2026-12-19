@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work PB2918 - the NATIVE statement whose expression carries a
       *>   floating-point LITERAL evaluates on the standard-decimal
       *>   intermediate (CONFORMANCE.md DOC-A.1-82: the lane is the

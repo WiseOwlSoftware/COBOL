@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: reads print files' raw bytes via a 1-byte record sequential FD; line ends, record format, leg E are implementor's (§2023:9.1.7.2 p3).
       *> kb/Work PB1027 -- a WRITE with no ADVANCING phrase acts as
       *> AFTER ADVANCING 1 LINE in EVERY state of the device, on a
       *> LINE SEQUENTIAL file too (the second arm of the write

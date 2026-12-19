@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: rests on a print file refusing OPEN INPUT (37)
+      *> and on the implementor terminating the run unit after the fatal
+      *> status (§2023:9.1.13.1).
       *> kb/Work PB5815 - the exception path of the print file's OPEN
       *> 37 with neither a USE declarative nor a FILE STATUS item. A
       *> record sequential file written AFTER ADVANCING carries its

@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: an out-of-range INTEGER-OF-DAY/-DATE argument with checking off returns the implementor's result (§2023:15.3 AR14).
       *> PB22 - the ONE narrowing from the wide intrinsic-argument carrier to the long the integer bodies take.
       *> The emitter wrote a bare (long)(...) over an Int128-typed expression, and RoslynBackend sets no
       *> checkOverflow, so the cast WRAPPED MODULO 2**64 - silently, and BEFORE the function's own range guard

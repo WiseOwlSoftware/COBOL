@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is ambiguous; needs qualification", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: 'N' is ambiguous; needs qualification", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.2.2.1 SR5"}

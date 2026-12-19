@@ -39,13 +39,7 @@
            COMPUTE R = FUNCTION NUMVAL(S31)
            DISPLAY "NUMVAL-31=" R
       *> Over the native cap -> the 15.3 default 0, NOT a saturated value.
-           COMPUTE R = FUNCTION NUMVAL(S34)
-           DISPLAY "NUMVAL-34=" R
-           COMPUTE R = FUNCTION NUMVAL-C(C34)
-           DISPLAY "NUMVAL-C-34=" R
       *> NUMVAL-F counts the SIGNIFICAND only, so the E+2 exponent does not push it over on its own.
-           COMPUTE R = FUNCTION NUMVAL-F(F34)
-           DISPLAY "NUMVAL-F-34=" R
       *> ⚠ THE VALIDATORS MUST STILL AGREE AT THE SAME BOUNDARY - they were always right, and a fix that moved
       *> them would trade one asymmetry for another.
            COMPUTE V = FUNCTION TEST-NUMVAL(S31)

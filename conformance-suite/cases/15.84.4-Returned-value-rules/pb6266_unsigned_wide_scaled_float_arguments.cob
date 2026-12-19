@@ -2,6 +2,7 @@
       *> id: pb6266_unsigned_wide_scaled_float_arguments
       *> rules: [RV-15.84.4-4, RV-15.9.4-1, RV-15.11.4-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-15]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -24,9 +25,9 @@
        PROGRAM-ID. PB6266FLT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 SQ   PIC 9(18)V99 COMP-5 VALUE 2.25.
-       01 ZR   PIC 9(18)V99 COMP-5 VALUE 0.
-       01 N4   PIC 9(20) COMP-5 VALUE 4.
+       01 SQ   PIC 9(18)V99 BINARY VALUE 2.25.
+       01 ZR   PIC 9(18)V99 BINARY VALUE 0.
+       01 N4   PIC 9(20) BINARY VALUE 4.
        01 R    PIC 9.99.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION SQRT (SQ)

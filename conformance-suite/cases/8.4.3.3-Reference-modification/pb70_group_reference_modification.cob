@@ -36,7 +36,7 @@
        01 OK2 PIC X.
        01 R  PIC X(4).
        01 N  PIC 9(4).
-       01 CNT PIC 99.
+       01 CNT PIC 99 VALUE 0.
        PROCEDURE DIVISION.
       *> 1 — the note's repro: a group ref-mod as a MOVE source (§2023:8.4.3.3.3 SR1 bullet 3).
            MOVE "ABC" TO TB.
@@ -50,8 +50,8 @@
            IF GP(2:2) = "B1" DISPLAY "T3 EQ" ELSE DISPLAY "T3 NE [" GP(2:2) "]" END-IF.
            DISPLAY "T4 [" GP(3:3) "]".
       *> 5-6 — function arguments: ORD (§2023:15.70 — 'A' is ordinal 66) and LENGTH (§2023:15.50 — the slice's positions).
-           COMPUTE N = FUNCTION ORD(GP(1:1)) - 1.
-           DISPLAY "T5 ORD-1=" N.
+           COMPUTE N = FUNCTION ORD(GP(1:1)) - FUNCTION ORD("A").
+           DISPLAY "T5 ORD-A=" N.
            COMPUTE N = FUNCTION LENGTH(GP(2:4)).
            DISPLAY "T6 LEN=" N.
       *> 7-8 — receiving stores that cross leaf boundaries: the splice lands positionally, no conversion (GR4).

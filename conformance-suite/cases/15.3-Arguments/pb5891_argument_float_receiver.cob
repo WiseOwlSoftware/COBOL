@@ -2,6 +2,7 @@
       *> id: pb5891_argument_float_receiver
       *> rules: [AR-15.3-6]
       *> accept: {from: 2014}
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -25,7 +26,7 @@
        01  X  PIC 9(31) VALUE 9999999999999999999999999999999.
        01  Y  PIC 9(31) VALUE 2050000000000000000000000000000.
        01  R  PIC 9(4).
-       01  F  COMP-2.
+       01  F  FLOAT-LONG.
        01  E  PIC 9(4).
        PROCEDURE DIVISION.
        MAIN-PARA.

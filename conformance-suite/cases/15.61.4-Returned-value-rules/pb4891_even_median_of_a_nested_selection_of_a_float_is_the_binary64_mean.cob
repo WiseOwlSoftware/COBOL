@@ -6,6 +6,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: even MEDIAN of float items: native mean and its
+      *> displayed form are implementor-defined (§2023:15.4.1).
       *> kb/Work PB4891: MAX, MIN and an odd MEDIAN return "the content of the argument" they select (ISO 15.59.4 1), 15.63.4 1),
       *> 15.61.4 1)), so a nested selection that selected a float item returns that binary64, and an even MEDIAN over it is the mean
       *> of the two middle values (15.61.4 2)) with a binary64 middle: the binary64 mean (docs/CONFORMANCE.md DOC-A.1-92b, as

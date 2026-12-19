@@ -9,6 +9,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: walks Table 20 blank cells: continuing after
+      *> unhandled fatal 47/48/49 statuses is implementor-determined
+      *> (§2023:14.6.13.1.3 GR8).
       *> ISO §2023:14.9.27.4 GR8 — "In Table 20, Permissible I-O statements
       *> by access mode and open mode, 'X' at an intersection indicates
       *> that the specified statement, used in the access mode given

@@ -8,6 +8,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: report lines are read back through a second FD; the report file's record structure is implementor-defined (§2023:13.4.5.4 GR4).
       *> ⛔ A REPORT-SECTION VALUE CLAUSE IS AN OPERAND LIST, AND A VALUE IS AN INITIALIZATION — NOT A MOVE
       *> (kb/Work PB506).  Two rules, one lane, and both of them used to be wrong.
       *>

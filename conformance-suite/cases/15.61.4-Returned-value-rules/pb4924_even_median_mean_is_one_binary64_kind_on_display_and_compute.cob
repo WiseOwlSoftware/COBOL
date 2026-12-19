@@ -6,6 +6,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: even MEDIAN of float items: native mean and its
+      *> displayed form are implementor-defined (§2023:15.4.1).
       *> kb/Work PB4924: the mean of an even MEDIAN with a binary64 middle is a binary64 (ISO 15.61.4 2), 15.4.1; docs/CONFORMANCE.md
       *> DOC-A.1-92b), a float item's content, and a MAX or MIN comparing it "according to the rules for simple conditions"
       *> (15.59.4 1), 15.63.4 1)) compares its exact value on DISPLAY as on COMPUTE. DISPLAY once ordered it by its shortest

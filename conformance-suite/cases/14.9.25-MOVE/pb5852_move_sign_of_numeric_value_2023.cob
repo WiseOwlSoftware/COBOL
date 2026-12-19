@@ -19,9 +19,9 @@
       *>  LIT->L, S3->L: -100 into S99 SIGN LEADING SEPARATE keeps the
       *>   digits 00 and, at 85, the sender's minus: -00 (2023: +00).
       *>  S3->T: the trailing separate sign: 00- (2023: 00+).
-      *>  S3->P: a plain S99 over-punches its last digit (the default
-      *>   IBM convention, DOC-A.1-177): negative zero is 0} (2023: 0{),
-      *>   shown through the REDEFINES X as characters.
+      *>  S3->P: a plain S99's sign representation is the implementor's
+      *>   (13.18.52.4 GR4), so X is compared with XZ, the bytes of a
+      *>   positive zero: [-0] at 85 (2023: [+0]).
       *>  S1->L: -1 is not truncated: -01 at both editions.
       *>  L->L4: L holds -00; moved on, the SENDING OPERAND is negative,
       *>   so L4 is -00 at 85 (the value is zero: +00 at 2023).
@@ -62,6 +62,8 @@
        01  T           PIC S99 SIGN TRAILING SEPARATE.
        01  P           PIC S99.
        01  X REDEFINES P PIC XX.
+       01  PZ          PIC S99 VALUE ZERO.
+       01  XZ REDEFINES PZ PIC XX.
        01  S3          PIC S999 VALUE -100.
        01  S1          PIC S99 VALUE -1.
        01  L3          PIC S99 SIGN LEADING SEPARATE.
@@ -86,7 +88,8 @@
            MOVE S3 TO T.
            DISPLAY "S3->T   [" T "]".
            MOVE S3 TO P.
-           DISPLAY "S3->P   [" X "]".
+           IF X = XZ DISPLAY "S3->P   [+0]"
+               ELSE DISPLAY "S3->P   [-0]".
            MOVE S1 TO L.
            DISPLAY "S1->L   [" L "]".
            MOVE S3 TO L.

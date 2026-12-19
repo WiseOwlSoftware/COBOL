@@ -74,8 +74,6 @@
            MOVE "99" TO KK OF IREC
            READ IX KEY KK OF IREC
            DISPLAY "ABSENT " FS
-           SET ADDRESS OF BX TO IP OF IREC
-           DISPLAY KK OF IREC " " BX
            CLOSE IX
            OPEN OUTPUT RL
            SET TP OF RREC TO ADDRESS OF Y

@@ -2,6 +2,7 @@
       *> id: da5_call_comp_group
       *> rules: []
       *> accept: {from: 2023}
+      *> requires: [A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -27,12 +28,10 @@
        WORKING-STORAGE SECTION.
        01 G.
           05 N PIC S9(4) COMP VALUE 1234.
-          05 P PIC 9(3) COMP-3 VALUE 567.
+          05 P PIC 9(3) PACKED-DECIMAL VALUE 567.
           05 A PIC X(3) VALUE "abc".
        PROCEDURE DIVISION.
        MAIN.
-      *> 2 BYTES BINARY + 2 BYTES PACKED (3 DIGITS -> 3/2+1) + 3 = 7.
-           DISPLAY "LEN=" FUNCTION BYTE-LENGTH(G)
            DISPLAY "PRE  N=" N " P=" P " A=" A
            CALL "DA5CALLSUB" USING G
            DISPLAY "POST N=" N " P=" P " A=" A
@@ -44,7 +43,7 @@
        LINKAGE SECTION.
        01 LG.
           05 LN PIC S9(4) COMP.
-          05 LP PIC 9(3) COMP-3.
+          05 LP PIC 9(3) PACKED-DECIMAL.
           05 LA PIC X(3).
        PROCEDURE DIVISION USING LG.
        SUBMAIN.

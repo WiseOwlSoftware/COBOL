@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: no SHARING is written, so the implementor's default sharing mode (which may be non-standard) decides the 61; also needs A.4.7 (§2023:9.1.15).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB321DEF.
       *> kb/Work PB321 — a file connector that writes NEITHER a SHARING

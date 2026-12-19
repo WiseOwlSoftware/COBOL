@@ -126,11 +126,11 @@
            READ VRF NEXT RECORD
            READ VRF NEXT RECORD
            READ VRF NEXT RECORD
-           DISPLAY "V3=" VR-REC "|" WS-LEN "|" WS-V
+           DISPLAY "V3=" VR-REC (1:WS-LEN) "|" WS-LEN "|" WS-V
            READ VRF PREVIOUS RECORD
-           DISPLAY "V4=" VR-REC "|" WS-LEN "|" WS-V
+           DISPLAY "V4=" VR-REC (1:WS-LEN) "|" WS-LEN "|" WS-V
            READ VRF PREVIOUS RECORD
-           DISPLAY "V5=" VR-REC "|" WS-LEN "|" WS-V
+           DISPLAY "V5=" VR-REC (1:WS-LEN) "|" WS-LEN "|" WS-V
            READ VRF PREVIOUS RECORD
                AT END DISPLAY "V6=ATEND|" WS-V
            END-READ

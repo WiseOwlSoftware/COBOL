@@ -2,6 +2,7 @@
 *> id: pb97_value_literal_form_and_88_edited
 *> rules: [GR-8.3.3.3.3-5, SR-13.18.63.3-3, SR-13.18.63.3-6]
 *> accept: {from: 2023}
+*> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -23,7 +24,7 @@
        01 NU3 PIC 9(5)V99 VALUE 0.0E+0.
        01 NU4 PIC 9V9(8) VALUE 1.234E-5.
        01 NU5 PIC 9(3) VALUE 12.5E+1.
-       01 NU6 COMP-5 PIC S9(4) VALUE 1.5E+3.
+       01 NU6 BINARY PIC S9(4) VALUE 1.5E+3.
        01 NE PIC ZZ9.99.
           88 NE-IS-TEN VALUE 10.
           88 NE-IS-ZERO VALUE ZERO.

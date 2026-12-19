@@ -5,6 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: bit images of alphanumeric characters seen through REDEFINES depend on the implementor's character encoding (§2023:8.1.3.2 GR1).
       *> kb/Work PB203 - a USAGE BIT member of a REDEFINES class holds BIT positions of the shared area, not
       *> the characters of the byte that contains them. ISO 13.18.44.4 GR1 states the association in BITS:
       *> "Storage association for the subject of the entry starts at the first bit of the data item referenced

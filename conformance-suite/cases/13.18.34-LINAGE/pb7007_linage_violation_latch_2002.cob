@@ -15,9 +15,11 @@
       *> statements referencing the file cause the EC-I-O-LINAGE
       *> exception condition to continue to exist until the file is
       *> closed" (§2002:13.16.32.3 GR6 the same, cite.py: OK).
-      *> Derivation: O1 00; W1 00, counter 2; W2 (W-N 0) 90, counter
-      *> 0; W3 90; W4 (W-N 5 again, ADVANCING PAGE) 90, counter 0,
-      *> since the exception continues to exist; W5 90; C1 00.
+      *> No I-O status value is specified for EC-I-O-LINAGE (9.1.13), so
+      *> the USE procedure reports any unsuccessful status as ER.
+      *> Derivation: O1 00; W1 00, counter 2; W2 (W-N 0) ER, counter
+      *> 0; W3 ER; W4 (W-N 5 again, ADVANCING PAGE) ER, counter 0,
+      *> since the exception continues to exist; W5 ER; C1 00.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7007B.
        ENVIRONMENT DIVISION.
@@ -40,7 +42,12 @@
        D1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F1.
        D1P.
-           DISPLAY "USE " ST.
+           IF ST = "00"
+               DISPLAY "USE 00"
+           ELSE
+               DISPLAY "USE ER"
+               MOVE "ER" TO ST
+           END-IF.
        END DECLARATIVES.
        MAIN SECTION.
        P0.
