@@ -617,8 +617,8 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
 
     private static BoundUnsupported TableSortKeyUnsupported(string keyName) =>
         new($"SORT table key '{keyName}': the key has no stored field on the element struct and no window the place "
-            + "builder can position — a key under an inner OCCURS on the table's own KEY phrase (§2023:13.18.38.3 SR6; the "
-            + "declaration's refusal is kb/Work PB1263), or a view of a class this statement cannot address "
+            + "builder can position — a key under an inner OCCURS on the table's own KEY phrase (§2023:13.18.38.3 SR6, "
+            + "which refuses the declaration), or a view of a class this statement cannot address "
             + "(an inner OCCURS between a written key and data-name-2 is refused before this, §2023:14.9.40.3 SR14e)");
 
     /// <summary>§2023:14.9.40.3 SR14e: the key, or an entry between it and data-name-2, carries an OCCURS clause.

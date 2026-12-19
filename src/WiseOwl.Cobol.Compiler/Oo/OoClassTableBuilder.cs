@@ -348,7 +348,7 @@ internal static class OoClassTableBuilder
                     sources.Add(method, m);
                     if (!(isFactory ? sym.TryAddFactoryMethod(method) : sym.TryAddMethod(method)))
                         edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
-                            $"class '{sym.DisplayName}': a second {(isFactory ? "factory " : "")}method named '{method.DisplayName}' (OO deep-dive D9)");
+                            $"class '{sym.DisplayName}': a second {(isFactory ? "factory " : "")}method named '{method.DisplayName}'");
                 }
         }
 

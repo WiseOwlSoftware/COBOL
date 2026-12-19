@@ -77,10 +77,11 @@ public static class DiagnosticDescriptors
     // feature that now works; removed (DEVLOG 232).
     public static readonly DiagnosticDescriptor COBOL0312 = new("COBOL0312",
         "Unexpected token in FILE-CONTROL paragraph. Check SELECT/ASSIGN TO syntax.");
-    // W1.5 (VERSION_TEST_MATRIX_DESIGN P2.8): a non-ISO vendor statement (JSON/XML) behind a parse error —
-    // NOT the 0900 edition band (no ISO edition has the construct; owner decision 2, DEVLOG 581).
-    public static readonly DiagnosticDescriptor COBOL0313 = new("COBOL0313",
-        "{0}");
+    // COBOL0313: a word reserved for a nonstandard extension written as a user-defined word, or a vendor JSON/XML
+    // statement behind a parse error — NOT the 0900 edition band (no ISO edition has the construct). Same single-sourcing
+    // as 2072/2073 below: the CODE comes from the catalogue descriptor, the message is composed at the hint site.
+    public static readonly DiagnosticDescriptor COBOL0313 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ExtensionReservedWordWritten.Code, "{0}");
 
     // ══════════════════════════════════════
     // COBOL2072/2073: the required imperative-statement operand and the misplaced WHEN OTHER.
