@@ -6,7 +6,6 @@
       *>    2002-GR-8.4.2.10.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1427 - the predefined NULL is an IDENTIFIER, never a
       *> figurative constant, and it binds only where 8.4.3.10.3 SR1

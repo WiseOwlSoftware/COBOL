@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [A.3-41]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:12.4.5.7.2 Format 2 (key-level) COLLATING SEQUENCE: the general format is
       *> `COLLATING SEQUENCE OF { data-name-1 | record-key-name-1 } … IS alphabet-name-3`,

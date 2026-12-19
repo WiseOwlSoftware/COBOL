@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [g2ifd1a.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.13.3 GR1 - "Text-1 and text-2 are not part of the IF
       *>   compiler directive line. Any text words in text-1 or text-2

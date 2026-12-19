@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-13.16.58.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.58.1 general format - [USAGE IS] BINARY,
       *> BINARY-CHAR / -SHORT / -LONG / -DOUBLE [SIGNED | UNSIGNED], BIT,

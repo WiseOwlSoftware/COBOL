@@ -5,7 +5,6 @@
 *> accept: [2002]
 *> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB340ADX.

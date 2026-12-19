@@ -7,7 +7,6 @@
 *> accept: [2002]
 *> requires: [A.3-40]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1099 Q1 - the SOURCE phrase of the RECORD KEY and ALTERNATE RECORD KEY clauses at its
       *> provisional introducing edition COBOL-2002 (VCR row 7.36; constructs.json record-key-source-2002;

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.1.3.3-9, 2002-SR-7.1.3.2-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.3.3 GR9 "The text produced as a result of processing
       *> a REPLACE statement shall not contain a COPY statement, a

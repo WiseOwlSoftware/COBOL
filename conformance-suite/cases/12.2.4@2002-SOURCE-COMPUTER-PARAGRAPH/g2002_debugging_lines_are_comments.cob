@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.2.4.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.4.3 GR5 - "If the DEBUGGING MODE clause is not
       *> specified in a source unit and the source unit is not contained

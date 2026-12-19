@@ -3,7 +3,6 @@
       *> rules: [GR-14.7.5-L3.4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB639 - a store whose alignment to the receiver's scale passes
       *> the width of the compiler's carrier must still see the size

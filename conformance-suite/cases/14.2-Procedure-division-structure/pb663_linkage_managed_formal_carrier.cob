@@ -3,7 +3,6 @@
 *> rules: [GR-14.2.3-9, GR-14.2.3-10]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> §2002:14.1.3 GR8 / GR10 + §2002:14.7.1.2.1 — a LINKAGE formal of class
       *> POINTER or class OBJECT-REFERENCE is carried by ITS OWN class's

@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1587 - the RELATIVE and INDEXED twin of
       *> pb1587_write_released_to_input_reader: a record a WRITE released

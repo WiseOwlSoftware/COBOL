@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.24.2-10, 2002-SR-14.8.24.2-11]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2mov19_cd_move_corresponding: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

@@ -4,7 +4,6 @@
       *>    2002-SR-14.8.22.2-19, 2002-SR-14.8.22.2-21]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> INVOKE arguments and RETURNING items that are record items
       *> under a 2002 CD entry: §2002:14.8.22.2 SR9 and SR11 admit

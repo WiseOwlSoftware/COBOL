@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-33]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.26.2 SR4 - "The NO REWIND phrase may be specified
       *> only for sequential files." and §2002:14.8.26.2 SR5 - "The NO

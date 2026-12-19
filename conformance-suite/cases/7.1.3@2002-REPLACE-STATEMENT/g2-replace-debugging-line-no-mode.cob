@@ -4,7 +4,6 @@
       *>     2002-SR-7.1.3.2-5, 2002-SR-7.1.3.2-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> No WITH DEBUGGING MODE. §2002:6.2.3: the program-text area of
       *> a line whose indicator area holds a debugging indicator holds

@@ -4,7 +4,6 @@
       *>     2002-SR-7.1.3.2-11]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> WITH DEBUGGING MODE: §2002:12.2.4.3 GR4 "all debugging lines
       *> are compiled as if the debugging indicator was replaced by

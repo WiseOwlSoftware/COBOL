@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.5.3-2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.8.4.5.3 GR2 -- "The rules for comparing a conditional variable with a condition-name value are
       *> the same as those specified for relation conditions" -- and 8.8.4.2.1 -- "A national group item or a

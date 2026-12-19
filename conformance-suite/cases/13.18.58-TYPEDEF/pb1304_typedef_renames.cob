@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.58.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1304 - §2002:13.16.56.3 GR1: "Subordinate data description entries, condition-name entries, and
       *>   RENAMES clauses are part of the type declaration of that type. The data-names of the items described in

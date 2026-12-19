@@ -4,7 +4,6 @@
       *>    2002-FMT-13.16.8.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2-bwz-cd-record: its entries and statements, its
       *> record in WORKING-STORAGE in place of a COMMUNICATION SECTION.

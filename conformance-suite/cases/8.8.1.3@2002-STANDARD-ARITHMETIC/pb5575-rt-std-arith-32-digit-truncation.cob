@@ -86,8 +86,9 @@ MAIN-PARA.
     MOVE PS TO EP2
     DISPLAY "POW=" EP " MUL=" EP2
     IF PB ** 3 = (PB * PB) * PB DISPLAY "POWCMP=EQUAL" ELSE DISPLAY "POWCMP=NOT-EQUAL" END-IF
-*> the range: 10^1000 is outside it, the exception condition is the first that occurs (§2002:14.8.45.3 GR11)
-    COMPUTE X = 10 ** N / Z
+*> the range: ((B ** 4) ** 4) ** 4 is 10^1920 (each ** 4 taken as (op*op)*(op*op), §2002:8.8.1.3.6 GR2), outside
+*> it, and the exception condition is the first that occurs (§2002:14.8.45.3 GR11)
+    COMPUTE X = ((B ** 4) ** 4) ** 4 / Z
     DISPLAY "X=" X
 *> SEARCH: the WHEN condition is evaluated by the rules of conditional expressions
     MOVE 1 TO ENT (1) MOVE 2 TO ENT (2) MOVE 3 TO ENT (3)

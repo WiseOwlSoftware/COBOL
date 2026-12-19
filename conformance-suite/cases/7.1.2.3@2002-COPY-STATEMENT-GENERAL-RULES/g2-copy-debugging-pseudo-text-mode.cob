@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> files: [G2CRD1.cpy, G2CRD2.cpy, G2CRD3.cpy, G2CRD4.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Compiled WITH DEBUGGING MODE; its twin is the same program
       *> compiled the other way, and only the PAIR shows which lines the

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB242 - ISO §2023:14.9.10.4 GR7, the DELETE RECORD
       *> record-lock release rules, observed end to end through a

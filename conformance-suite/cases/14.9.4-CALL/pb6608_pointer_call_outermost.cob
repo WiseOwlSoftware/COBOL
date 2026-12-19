@@ -4,7 +4,6 @@
       *>    SR-8.4.6.3-1, SR-8.4.6.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.58.3 GR16: "For a COBOL program, the address is for
       *> an outermost program." §2002:8.4.2.12.3 GR2: "For a COBOL

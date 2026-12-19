@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.18.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.18.2 GR2 - "The default reference format of a
       *>   compilation group is fixed form." No SOURCE FORMAT directive

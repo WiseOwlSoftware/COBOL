@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.61.3-18]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.61.3 GR18 - a format 4 VALUE is the content of the
       *> printable item

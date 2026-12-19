@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.6.2 SR3 - "Only one file-level format COLLATING
       *> SEQUENCE clause may be specified in one file control entry."

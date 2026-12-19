@@ -3,7 +3,6 @@
 *> rules: [SR-10.6.2-5, AR-15.84.3-2, RV-15.84.4-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB246 - FUNCTION SQRT: its returned value and its argument domain at 2002.
       *>

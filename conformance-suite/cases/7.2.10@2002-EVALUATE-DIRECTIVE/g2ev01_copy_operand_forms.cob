@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [g2ev01cb.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.10.3 GR1 - "Any text words in text-1 or text-2 that
       *>   do not form a compiler directive line are subject to the

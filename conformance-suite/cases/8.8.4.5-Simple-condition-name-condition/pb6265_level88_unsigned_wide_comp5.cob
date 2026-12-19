@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.5.3-1, GR-8.8.4.5.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A condition-name test over an unsigned wide USAGE BINARY
       *> conditional variable whose VALUE has 19 or more digits is the

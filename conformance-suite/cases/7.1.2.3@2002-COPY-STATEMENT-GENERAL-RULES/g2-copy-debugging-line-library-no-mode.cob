@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [G2CBDBG.cpy, G2CBDNEST.cpy, G2CBIN.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.3 GR7 - "If the REPLACING phrase is not specified,
       *> the library text is included in the resultant text unchanged":

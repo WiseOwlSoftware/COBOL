@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [A.3-25]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.69.2 AR1/AR2 - "Argument-1 [Argument-2] shall be of
       *>   class alphabetic, alphanumeric, or national."
