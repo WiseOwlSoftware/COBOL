@@ -549,7 +549,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
             throw new InvalidOperationException(
                 $"nonstandard extension '{row.Id}' is not an accepted, syntactically distinguishable construct, so "
                 + "no binder site may flag it (ISO §2023:4.2.10: the warning mechanism flags only those)");
-        if (!FlagExtensions) return;
+        // A construct the targeted edition's text defines is no extension there (NonstandardExtension.StandardFrom).
+        if (!FlagExtensions || !row.IsExtensionAt(DialectLevel)) return;
         Warning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
             + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989")} does not define it "
             + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10")}). Standard form: {row.Standard} "
@@ -652,16 +653,18 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// (<c>PIC S</c>, <c>PIC V</c>, a lone <c>$</c>), but not <c>PIC LL EDITING L IS ":"</c>: two simple insertion
     /// character-1 satisfy SR12 a's "at least two occurrences of … character-1" and describe NO digit position, so a skip guard
     /// of <c>DigitPositions &gt; 0</c> would exempt it. Here is where SR14 itself refuses it.</summary>
-    public void CheckDigitCapacity(int digits, string what)
+    /// <returns><see langword="true"/> when the count was refused (the error has been reported), so the caller can bind
+    /// the entry as the recovery profile it now is (kb/Work PB7360).</returns>
+    public bool CheckDigitCapacity(int digits, string what)
     {
         if (digits < 1)
         {
             Error(DiagnosticCatalog.DigitCapacityUnder1, $"{what} has {digits} digit positions; the number of digit "
                 + "positions of a numeric or fixed-point numeric-edited item shall range from 1 through "
                 + Edition.Cite("18 (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)", "31 (ISO §2023:13.18.40.3 SR14)"));
-            return;
+            return true;
         }
-        if (Edition.DigitCapacityExcess(digits) is not { } excess) return;
+        if (Edition.DigitCapacityExcess(digits) is not { } excess) return false;
         if (excess == DiagnosticCatalog.DigitCapacityOver31)
             Error(excess, $"{what} has {digits} digit positions; " + Edition.Cite(
                 "ANSI X3.23-1985 limits a numeric item to 18 digit positions (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)",
@@ -670,5 +673,6 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
             Error(excess, $"{what} has {digits} digit positions; COBOL-85 limits fixed-point items and "
                 + $"literals to 18 digits — 19–31 digits require --std 2002 or later (targeting COBOL-{DialectLevel})"
                 + Edition.Cite("; the number of digit positions a PICTURE character-string describes must range from 1 to 18 inclusive (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)", ""));
+        return true;
     }
 }

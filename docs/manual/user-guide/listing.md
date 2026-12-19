@@ -276,9 +276,9 @@ only, with `-` for its line; so does a diagnostic on a line the listing does not
 edition being compiled, as on standard error.
 
 When any diagnostic is an edition flag, the summary ends with a table of the flagged constructs by edition: a construct the
-edition being compiled calls obsolete or archaic (`COBOL0903`), one it removed (`COBOL0902`, an error, or a warning under
+edition being compiled calls archaic or obsolete (`COBOL0903`; the kind says which), one it removed (`COBOL0902`, an error, or a warning under
 `--permissive`), and, with `--flag-extensions`, a nonstandard extension in use (`COBOL2894`). Each row gives the edition whose
-rule flags the construct (the edition that made it obsolete or removed it; for an extension, the edition being compiled), the
+rule flags the construct (the edition that made it archaic or obsolete or removed it; for an extension, the edition being compiled), the
 kind, how many diagnostics flag it, the construct with its identifier, and the listing line of each of those diagnostics. A
 program compiled with `--std 2023 --permissive --flag-extensions` that writes a debugging line, a continued word, CLOSE WITH LOCK,
 two EXIT PROGRAM statements and USAGE COMP-3:
@@ -287,8 +287,8 @@ two EXIT PROGRAM statements and USAGE COMP-3:
 FLAGGED CONSTRUCTS BY EDITION
 EDITION  KIND      COUNT  CONSTRUCT; LINES
    2014  removed       1  the fixed-form debugging line (indicator D) (debugging-line-removed-2014); 17
+   2023  archaic       2  the EXIT PROGRAM statement (exit-program-archaic-2023); 19 20
    2023  obsolete      1  the fixed continuation indicator (hyphen in column 7) (col7-continuation-obsolete-2023); 16
-   2023  obsolete      2  the EXIT PROGRAM statement (exit-program-archaic-2023); 19 20
    2023  removed       1  the CLOSE WITH LOCK phrase (close-with-lock-removed-2023); 18
    2023  removed       1  continuation of a COBOL word in fixed-form reference format (fixed-form-word-continuation-removed-2023);
                           16

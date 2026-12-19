@@ -82,6 +82,8 @@ internal sealed class GroupParse(FrontendOptions options)
         // Where the final lexer met each inline comment, for the source listing only.
         List<(int Line, int Column)>? commentStarts = null;
         bool debuggingSectionsAreComments = ConstructRegistry.IsAvailable(edition, Constructs.UseForDebuggingRemoved2002);
+        // The paragraph a debugging line must follow at this edition; null where the edition has no debugging lines.
+        var placement = DebuggingLinePlacements.At(edition);
         // The stream every later step reads: the debugging-line step settles each lex's lines (a source region line's carrier
         // blanked and the text lexed again), then ZERO beside an operator and the §2023:8.9 reservation gate's retype of the
         // words the program declares where the edition frees them (the >>COBOL-WORDS retype the lexer applied
@@ -90,7 +92,7 @@ internal sealed class GroupParse(FrontendOptions options)
             errors: () => lexErrors = new LexerErrorListener(),
             debuggingLines: (lexed, lexedText) =>
             {
-                reading = DebuggingLineRewriter.Rewrite(lexed, debuggingSectionsAreComments);
+                reading = DebuggingLineRewriter.Rewrite(lexed, placement, debuggingSectionsAreComments);
                 if (reading.FirstSourceRegionLine is not { } sourceRegionLine)
                 {
                     sourceDebuggingLines.AddRange(reading.SourceLines);
@@ -200,11 +202,14 @@ internal sealed class GroupParse(FrontendOptions options)
         // and placed among the parse's reports by position like the other causes (DiagnosticBag.AddBeforeEffects).
         diagnostics.AddBeforeEffects(MarginRCutScreen.Warnings(tokens.GetTokens(), tree, areas, diagnostics.Diagnostics, edition), parseStart);
 
-        // §1985:VI.7.3, the two rules of the debugging-line presentation. A COBOL-85 rule: the later editions
+        // Where a debugging line may stand: each edition that has debugging lines names its own paragraph (§1985:VI.7.3,
+        // §2002:6.2.7 / §2002:6.3.4; DebuggingLinePlacement), and an edition that removed them gates the line itself.
+        if (placement is { } rule)
+            DebuggingLineSyntax.ReportMisplaced(rule, reading.MisplacedLines, diagnostics, sourcePath, areas.LineMap);
+        // §1985:VI.7.3, the syntax rule of the debugging-line presentation. A COBOL-85 rule: the later editions
         // carry the facility as obsolete or not at all (docs/CONFORMANCE.md D-DEBUG).
         if (options.DialectLevel < 2002)
         {
-            DebuggingLineSyntax.ReportMisplaced(reading.MisplacedLines, diagnostics, sourcePath, areas.LineMap);
             if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any)
                 DebuggingLineSyntax.ReportBreakingTheProgram(tree, tokens.GetTokens(), sourceDebuggingLines, retypes, edition, cobolWordsMap,
                     sourcePath, areas, diagnostics);

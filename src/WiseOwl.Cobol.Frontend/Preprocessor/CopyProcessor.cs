@@ -59,6 +59,27 @@ public sealed class CopyProcessor(
             + "COBOL-2023 (Annex E.2 item 1 bullet 4) — use ==pseudo-text==; first use at line " + line, loc, default);
     }
 
+    // One report per compilation for the archaic identifier operand (text-1 / text-2, §2002:7.1.2.2 SR9).
+    private bool _identifierOperandFlagged;
+
+    /// <summary>The archaic identifier operand of COPY REPLACING: "Text-1 and text-2 are archaic features and their use should
+    /// be avoided" (§2002:7.1.2.2 SR9; §2002:G.1 item 5 and §2014:F.1 item 5, "Identifier-n (text-n) in a COPY statement"),
+    /// told for an operand that is an identifier and not a single word (<see cref="ReplacingOperandReader.ParseReplacingOperands"/>).
+    /// The verdict is registry row <c>copy-replacing-identifier-archaic-2002</c>'s: the archaic-element warning COBOL0903 at
+    /// 2002 and 2014. From COBOL-2023 the operand is one of the removed non-pseudo-text operands, which
+    /// <see cref="OnNonPseudoTextOperand"/> reports, so a removal verdict here is that report's and is not made twice.</summary>
+    private void OnIdentifierOperand(MappedText mapped, int pos)
+    {
+        if (_identifierOperandFlagged || _diagnostics is null
+            || ConstructRegistry.VerdictAt(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyReplacingIdentifierArchaic2002)
+                is not { Availability: ConstructAvailability.Archaic } verdict) return;
+        _identifierOperandFlagged = true;
+        var loc = mapped.LocateAt(pos);
+        _diagnostics.Report(verdict, "an identifier as a COPY REPLACING operand (text-1 or text-2: qualified, subscripted, "
+            + "reference-modified or a function-identifier) is archaic (§2002:7.1.2.2 SR9; §2002:G.1 item 5; §2014:F.1 item 5) — "
+            + "write it as ==pseudo-text==; first use at line " + (loc.Line + 1), loc, default);
+    }
+
     /// <summary>Maximum COPY nesting depth to prevent infinite recursion.</summary>
     private const int MaxCopyDepth = 20;
 
@@ -344,7 +365,8 @@ public sealed class CopyProcessor(
                 new OperandScreen(CopyOperandRules, _diagnostics, mapped, EditionInfo.Of(dialectLevel, permissive)),
                 nonPseudoText: p => OnNonPseudoTextOperand(mapped, p),
                 nestedCopy: p => ReportPlacement(mapped.LocateAt(p), "a COPY statement is written inside the "
-                    + "REPLACING phrase of another COPY statement — " + NestedCopyRule));
+                    + "REPLACING phrase of another COPY statement — " + NestedCopyRule),
+                identifierOperand: p => OnIdentifierOperand(mapped, p));
         }
         if (!c.HasError && c.TryPeek(out w) && w.IsWord("COPY"))
         {

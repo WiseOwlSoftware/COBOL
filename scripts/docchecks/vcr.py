@@ -56,7 +56,8 @@ def render_index(vcr_lines: list[str], constructs: dict[str, dict]) -> str:
     for cid in sorted(by_id):
         c = constructs[cid]  # the forward-coverage check guarantees existence; a KeyError here is a real drift
         window = (f"removed {c['removedIn']}" if c.get("removedIn") is not None
-                  else f"obsolete {c['obsoleteIn']}" if c.get("obsoleteIn") is not None else "—")
+                  else f"obsolete {c['obsoleteIn']}" if c.get("obsoleteIn") is not None
+                  else f"archaic {c['archaicIn']}" if c.get("archaicIn") is not None else "—")
         status = "done" if (c.get("status") or "active") == "active" else "pending"
         rows = ", ".join(sorted(by_id[cid], key=lambda r: (row_sort_key(r), r)))
         out.append(f"| {cid} | {c['introducedIn']} | {window} | {c['diagnosticCode']} | {status} | {rows} |")
