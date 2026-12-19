@@ -581,11 +581,31 @@ public sealed class IntrinsicFunctionDifferentialTests
             "    MOVE FUNCTION BASECONVERT(\"FF\", B2, B3) TO R.\n    DISPLAY \"R=\" R.", "IFBASEQ"), "R=", 2023);
 
     [Fact]
-    public void Convert_HexSource_TrailingPadTrimmed_2023()
-        // The trailing fixed-width image pad is not content; the digits convert (the previously
-        // unpinned padded-but-valid case: every prior golden's HEX item was exactly filled).
-        => AssertSpec(Program("01 H PIC X(4) VALUE \"41  \".\n           01 R PIC X(8).",
-            "    MOVE FUNCTION CONVERT(H HEX ANUM) TO R.\n    DISPLAY \"R=\" R.", "IFCONVP"), "R=A", 2023);
+    public void Convert_HexSource_TrailingSpaceFillIsContent_FatalWhenChecked_2023()
+    {
+        // §2023:15.19.3 AR4 — argument-1 "shall be a valid string of hexadecimal digits": a PIC X(4) item holding "41" holds two
+        // spaces after the digits, and a space is no hexadecimal digit (§2023:8.3.3.1). EC-ARGUMENT-FUNCTION, fatal under checking.
+        var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(Program(
+            "01 H PIC X(4) VALUE \"41\".\n           01 R PIC X(8).",
+            ">>TURN EC-ARGUMENT-FUNCTION CHECKING ON\n    MOVE FUNCTION CONVERT(H HEX ANUM) TO R.\n    DISPLAY R."));
+        Assert.False(ok, "the space fill of a HEX source violates §2023:15.19.3 r4 and must be fatal under checking");
+        Assert.Contains("EC-ARGUMENT-FUNCTION", detail);
+    }
+
+    [Fact]
+    public void Convert_HexSource_TrimmedDigits_Convert_2023()
+        // FUNCTION TRIM passes the digits alone (§2023:15.96.4), which then represent one complete byte, 41 = "A".
+        => AssertSpec(Program("01 H PIC X(4) VALUE \"41\".\n           01 R PIC X(8).",
+            "    MOVE FUNCTION CONVERT(FUNCTION TRIM(H) HEX ANUM) TO R.\n    DISPLAY \"R=\" R.", "IFCONVP"), "R=A", 2023);
+
+    [Theory]
+    // §2023:15.19.3 AR4 over a literal HEX source: its characters are known, so the violation is flagged at compile time
+    // (§2023:4.2.2, COBOL1514) by the rule the run time applies.
+    [InlineData("\"41  \"")]     // trailing spaces are characters of the literal
+    [InlineData("\"4a\"")]       // lowercase is not a basic letter (§2023:8.3.3.1, §2023:8.1.3.1 Table 1)
+    [InlineData("\"414\"")]      // three digits do not represent complete bytes
+    public void Convert_HexLiteralSource_NotValidHexDigits_Refused_2023(string literal)
+        => AssertRejected(Program("01 R PIC X(8).", $"    MOVE FUNCTION CONVERT({literal} HEX ANUM) TO R.\n    DISPLAY R.", "IFCONVL"), "COBOL1514", 2023);
 
     [Fact]
     public void Convert_HexSource_LeadingSpaceIsContent_FatalWhenChecked_2023()
