@@ -23,13 +23,108 @@ A PERFORM in a USE BEFORE REPORTING procedure has a GENERATE, INITIATE or TERMIN
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PERFORM statement in a USE BEFORE REPORTING procedure performs a paragraph or section that holds a GENERATE, INITIATE
+or TERMINATE statement. The report writer runs a USE BEFORE REPORTING procedure while it produces a report group, so the
+procedure must not start the production of another.
+[§1985:XIII.4.9.3 SR3](../../../standard/1985/section-xiii/#xiii-4-9-3-sr3): "A PERFORM statement in a USE BEFORE
+REPORTING procedure must not have GENERATE, INITIATE, or TERMINATE statements in its range." The same rule forbids the
+three statements in the procedure's own paragraphs ([COBOL2378](../cobol2378/)), and performing a paragraph of another
+declarative section does not get round it.
+
+To fix it, keep the USE BEFORE REPORTING procedure to work on data: set the items that SOURCE clauses read, keep counts,
+or suppress the group with SUPPRESS PRINTING. Write the GENERATE, INITIATE and TERMINATE statements in the nondeclarative
+procedures.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's USE BEFORE REPORTING procedure performs a paragraph of another declarative section, and that paragraph
+generates a detail line:
+
+```cobol edition=85 format=fixed expect=COBOL7234
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BRPERF.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "BRPERF.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-HEAD TYPE REPORT HEADING LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) VALUE "SALES".
+       01  SALES-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X VALUE "X".
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       HEAD-USE SECTION.
+           USE BEFORE REPORTING SALES-HEAD.
+       HEAD-PARAGRAPH.
+           PERFORM EXTRA-LINE.
+       ERROR-USE SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON OUTPUT.
+       EXTRA-LINE.
+           GENERATE SALES-LINE.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program's declarative only sets the month that the heading's SOURCE clause reads, and the main paragraph
+generates the detail lines. The report heading is produced at the first GENERATE, so the declarative runs before the
+main paragraph's DISPLAY:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BRPERF.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "BRPERF.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  MONTH-NAME      PIC X(5) VALUE SPACES.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-HEAD TYPE REPORT HEADING LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) SOURCE MONTH-NAME.
+       01  SALES-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X VALUE "X".
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       HEAD-USE SECTION.
+           USE BEFORE REPORTING SALES-HEAD.
+       HEAD-PARAGRAPH.
+           MOVE "MARCH" TO MONTH-NAME
+           DISPLAY "HEADING FOR " MONTH-NAME.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+HEADING FOR MARCH
+REPORT WRITTEN
+```
 <!-- /hand:example -->

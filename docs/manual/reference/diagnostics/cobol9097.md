@@ -24,13 +24,100 @@ A DEFAULT or DESTINATION clause breaks a syntax rule of its own: [§2002:13.16.1
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry writes a DEFAULT or DESTINATION clause that its subject cannot take. Two mistakes draw it:
+
+- a DEFAULT clause on an item of class index, object or pointer, such as an item of USAGE INDEX.
+  [§2002:13.16.16.2 SR1](../../../standard/2002/clause-13-16-16/#13-16-16-2-sr1): "The subject of the entry shall not be
+  of class index, object, or pointer." COBOL-2023 adds class message-tag to the list
+  ([§2023:13.18.17.3 SR1](../../../standard/2023/clause-13-18-17/#13-18-17-3-sr1)).
+- a DESTINATION clause in an entry whose subject is a global name, naming a data item that is not global.
+  [§2002:13.16.17.2 SR3](../../../standard/2002/clause-13-16-17/#13-16-17-2-sr3): "If the subject of the entry is a
+  global name, every data-name appearing in identifier-1 shall be a global name."
+
+To fix the first, take the DEFAULT clause off the index, object or pointer item; give it to the numeric or alphanumeric
+item that receives the input. To fix the second, declare each DESTINATION item GLOBAL as well, or make the record not
+global.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a DEFAULT clause to an index item:
+
+```cobol edition=2002 format=fixed expect=COBOL9097
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEFIDX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INPUT-REC.
+           05  ROW-POS         USAGE INDEX DEFAULT IS 1.
+       PROCEDURE DIVISION.
+           VALIDATE INPUT-REC
+           DISPLAY "VALIDATED"
+           STOP RUN.
+```
+
+This one declares the record GLOBAL and distributes a field of it to an item that is not:
+
+```cobol edition=2002 format=fixed expect=COBOL9097
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DESTGLB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INPUT-REC GLOBAL.
+           05  IN-QTY          PIC 9(3) DESTINATION IS SAVED-QTY.
+       01  SAVED-QTY           PIC 9(3).
+       PROCEDURE DIVISION.
+           MOVE 42 TO IN-QTY
+           VALIDATE INPUT-REC
+           DISPLAY SAVED-QTY
+           STOP RUN.
+```
+
+The first corrected program gives the DEFAULT clause to a numeric display item. The item contains all spaces, so the
+VALIDATE statement uses the default value, 1
+([§2002:13.16.16.3 GR1](../../../standard/2002/clause-13-16-16/#13-16-16-3-gr1)), and the DESTINATION clause moves that
+value to `SAVED-ROW` ([§2002:13.16.17.3 GR3](../../../standard/2002/clause-13-16-17/#13-16-17-3-gr3)):
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEFNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INPUT-REC.
+           05  ROW-NUM         PIC 9(3) DEFAULT IS 1
+                                   DESTINATION IS SAVED-ROW.
+       01  SAVED-ROW           PIC 9(3).
+       PROCEDURE DIVISION.
+           MOVE SPACES TO INPUT-REC
+           VALIDATE INPUT-REC
+           DISPLAY SAVED-ROW
+           STOP RUN.
+```
+
+```text
+001
+```
+
+The second corrected program declares `SAVED-QTY` GLOBAL. `IN-QTY` holds a valid value, 42, and the DESTINATION clause
+moves it to `SAVED-QTY` ([§2002:13.16.17.3 GR2](../../../standard/2002/clause-13-16-17/#13-16-17-3-gr2)):
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DESTGLB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INPUT-REC GLOBAL.
+           05  IN-QTY          PIC 9(3) DESTINATION IS SAVED-QTY.
+       01  SAVED-QTY           PIC 9(3) GLOBAL.
+       PROCEDURE DIVISION.
+           MOVE 42 TO IN-QTY
+           VALIDATE INPUT-REC
+           DISPLAY SAVED-QTY
+           STOP RUN.
+```
+
+```text
+042
+```
 <!-- /hand:example -->

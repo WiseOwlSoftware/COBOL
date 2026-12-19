@@ -24,13 +24,71 @@ A WHEN phrase of an exception-checking PERFORM names a file the program does not
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A WHEN phrase of an exception-checking PERFORM statement (Format 3) names a file that the program does not define:
+usually a misspelled file-name, or a data-name written where a file-name belongs. The general format
+([§2023:14.9.28.2](../../../standard/2023/clause-14-9-28/#14-9-28-2)) takes a file-name in two places: in
+`WHEN EXCEPTION file-name-1`, and after FILE in `WHEN exception-name-2 FILE file-name-2`. Each one names a file that a
+file control entry of the program declares.
+
+To fix it, spell the file-name as its SELECT clause declares it, or declare the file.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `ORDERS-FILE` in the WHEN phrase, and its file is `ORDER-FILE`:
+
+```cobol edition=2023 format=fixed expect=COBOL5998
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFWHEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+           PERFORM
+               OPEN OUTPUT ORDER-FILE
+               MOVE "ORDER 1" TO ORDER-RECORD
+               WRITE ORDER-RECORD
+               CLOSE ORDER-FILE
+               DISPLAY "WRITTEN"
+           WHEN EXCEPTION ORDERS-FILE
+               DISPLAY "I-O FAILED"
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program names the declared file. The statements succeed, so no WHEN phrase runs:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFWHEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+           PERFORM
+               OPEN OUTPUT ORDER-FILE
+               MOVE "ORDER 1" TO ORDER-RECORD
+               WRITE ORDER-RECORD
+               CLOSE ORDER-FILE
+               DISPLAY "WRITTEN"
+           WHEN EXCEPTION ORDER-FILE
+               DISPLAY "I-O FAILED"
+           END-PERFORM
+           STOP RUN.
+```
+
+```text
+WRITTEN
+```
 <!-- /hand:example -->

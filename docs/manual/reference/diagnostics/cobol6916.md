@@ -23,13 +23,56 @@ At COBOL-85, a class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-U
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A class condition tests an item described as numeric for ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class-name.
+A numeric item holds digits and an operational sign, so a test for letters or for the characters of a class has no
+meaning for it. [§1985:VI.6.3.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-2): "The ALPHABETIC test cannot be
+used with an item whose data description describes the item as numeric", and the same holds for ALPHABETIC-LOWER and
+ALPHABETIC-UPPER; "The class-name-1 test must not be used with an item whose data description describes the item as
+numeric." A numeric edited item is of the alphanumeric class, so COBOL-85 lets you test it.
+
+To fix it, test the numeric item with NUMERIC, which checks that it holds digits (and, if it is signed, a valid
+sign). To check the characters of a value that may hold letters, describe the item as alphanumeric, or redefine it as
+alphanumeric and test the redefinition. From `--std 2002` the same rule is reported as [COBOL6000](../cobol6000/),
+and it covers numeric edited items too
+([§2023:8.8.4.4.3 SR4](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr4)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests a numeric item for ALPHABETIC:
+
+```cobol edition=85 format=fixed expect=COBOL6916
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ZIP-CODE        PIC 9(5) VALUE 12345.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ZIP-CODE IS ALPHABETIC
+               DISPLAY "LETTERS"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program tests the item with NUMERIC. `ZIP-CODE` holds five digits, so the condition is true:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ZIP-CODE        PIC 9(5) VALUE 12345.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ZIP-CODE IS NUMERIC
+               DISPLAY "DIGITS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+DIGITS
+```
 <!-- /hand:example -->

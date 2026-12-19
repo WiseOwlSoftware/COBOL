@@ -24,13 +24,26 @@ A repository entry was written for another repository schema, compiled against a
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REPOSITORY paragraph names a program or function, and the assembly the compiler finds for it in the external
+repository was produced by a WiseOwl COBOL compiler that does not match this one in one of three ways the entry records
+beside the signature:
+
+- its repository record follows another version of the record's schema, so this compiler cannot read the signature;
+- it was compiled against another major version of the WiseOwl COBOL runtime;
+- it passes arguments in another call ABI, the form in which each item of a CALL crosses from caller to callee.
+
+In the last two cases a program this compiler produces could not activate it correctly. The versions are part of "any
+other information that the implementor requires" ([§2023:8.13](../../../standard/2023/clause-8-13/#8-13)).
+
+To fix it, compile the unit again with this compiler, into the repository directory, and then compile its callers. See
+[Separately compiled units and the repository](../../../separately-compiled-units/).
+
+No single source file draws the code: it needs a second file, an assembly that another version of the compiler
+produced.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs an assembly in the repository that another version of the compiler produced -->
 <!-- /hand:example -->

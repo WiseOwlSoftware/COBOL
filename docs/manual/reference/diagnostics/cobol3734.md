@@ -24,13 +24,76 @@ COBOL-85 fixed-form reference format places a division, section or paragraph hea
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+In fixed-form source compiled at `--std 85`, an item that must begin in area A (character positions 8 through 11)
+begins in area B, or follows other text on its line. COBOL-85's reference format places these items in area A:
+
+- a division header, a section header, and a paragraph header or paragraph-name
+  ([§1985:IV.7.3.1](../../../standard/1985/section-iv/#iv-7-3-1), [§1985:IV.7.3.2](../../../standard/1985/section-iv/#iv-7-3-2),
+  [§1985:IV.7.3.3](../../../standard/1985/section-iv/#iv-7-3-3));
+- a level indicator (FD, SD, CD, RD) and the level-numbers 01 and 77
+  ([§1985:IV.7.4](../../../standard/1985/section-iv/#iv-7-4): "data description entries that begin with level-number 01
+  or 77 must begin in area A");
+- DECLARATIVES and END DECLARATIVES, each on a line by itself
+  ([§1985:IV.7.5](../../../standard/1985/section-iv/#iv-7-5));
+- the end program header.
+
+A paragraph-name written after a sentence on the same line, such as `DISPLAY "HELLO". FINISH.`, does not begin in area
+A either. From COBOL-2002 the program-text area has no area A and area B
+([§2023:6.3.1](../../../standard/2023/clause-6/#6-3-1)), so the same source compiles at `--std 2002` and later.
+
+To fix it, begin the item in column 8, on a line of its own. Or compile at `--std 2002` or later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program indents a level-01 entry into area B, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL3734
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AREAA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           01  GREETING    PIC X(5) VALUE "HELLO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+The corrected program begins the level-number in column 8:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AREAA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING        PIC X(5) VALUE "HELLO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+```text
+HELLO
+```
+
+The original program compiles unchanged at `--std 2002`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AREAA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           01  GREETING    PIC X(5) VALUE "HELLO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

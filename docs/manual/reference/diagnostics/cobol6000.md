@@ -24,13 +24,57 @@ A class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A class condition tests ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class-name over a data item whose category
+is numeric, numeric-edited or boolean. Such an item holds digits, editing characters or bits, so a test for letters
+has no meaning on it. [§2023:8.8.4.4.3 SR4](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr4): "ALPHABETIC,
+ALPHABETIC-LOWER, ALPHABETIC-UPPER, or class-name-1 shall not be specified if the category of the data item referenced
+by identifier-1 is boolean, numeric, or numeric-edited."
+
+To fix it, test an alphabetic, alphanumeric or national item: describe the field with `PIC X` or `PIC A` if it can hold
+letters, or test an alphanumeric item that redefines it. To check that a numeric item holds valid digits, use the
+NUMERIC class condition.
+
+At `--std 85` the rule is reported as [COBOL6916](../cobol6916/). COBOL-85 forbids the test only on a numeric item,
+because a numeric-edited item is of the alphanumeric class there
+([§1985:IV.4.3.3](../../../standard/1985/section-iv/#iv-4-3-3)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests a numeric item for letters:
+
+```cobol edition=2023 format=fixed expect=COBOL6000
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY-CODE       PIC 9(6) VALUE 123456.
+       PROCEDURE DIVISION.
+           IF CITY-CODE IS ALPHABETIC
+               DISPLAY "LETTERS"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program describes the field as alphanumeric. Its content is letters only, so the test is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY-CODE       PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           IF CITY-CODE IS ALPHABETIC
+               DISPLAY "LETTERS"
+           ELSE
+               DISPLAY "NOT LETTERS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+LETTERS
+```
 <!-- /hand:example -->

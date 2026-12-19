@@ -24,13 +24,118 @@ ISO [§2023:14.9.23.3](../../../standard/2023/clause-14-9-23/#14-9-23-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement passes BY REFERENCE a data item that the working-storage or file section of a factory or instance
+object declares: object data, which every method of the object shares.
+[§2023:14.9.23.3 SR10](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr10) says: "Identifier-3 shall not reference a
+data item defined in the file or working-storage section of a factory or instance object." Identifier-3 is the BY
+REFERENCE argument. The code is drawn when you write BY REFERENCE explicitly, and also when the receiver is a universal
+object reference (`USAGE OBJECT REFERENCE` with no class), because then every argument is BY REFERENCE
+([§2023:14.9.23.3 SR6](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr6)). Written without a BY phrase to a typed receiver, the argument is passed BY CONTENT
+([§2023:14.9.23.4 GR6a.2](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr6)) and draws nothing.
+
+To fix it, pass the item BY CONTENT, or with no BY phrase through a typed object reference: the method receives a copy,
+and the object's data keeps its value. If the method must change the value, move it to a local-storage item, pass that
+item BY REFERENCE and move it back, or let a method of the object change the object data itself.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The method `RUNIT` passes the object's own working-storage item `OBJ-COUNT` BY REFERENCE:
+
+```cobol edition=2023 format=fixed expect=COBOL4269
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OBJREF1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS TALLY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  T               USAGE OBJECT REFERENCE TALLY.
+       PROCEDURE DIVISION.
+           INVOKE TALLY "NEW" RETURNING T
+           INVOKE T "RUNIT"
+           STOP RUN.
+       END PROGRAM OBJREF1.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. TALLY INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  OBJ-COUNT       PIC 9(2) VALUE 5.
+       PROCEDURE DIVISION.
+       METHOD-ID. RUNIT.
+       PROCEDURE DIVISION.
+           INVOKE SELF "BUMP" USING BY REFERENCE OBJ-COUNT
+           DISPLAY "OBJ-COUNT=" OBJ-COUNT.
+       END METHOD RUNIT.
+       METHOD-ID. BUMP.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-N            PIC 9(2).
+       PROCEDURE DIVISION USING LK-N.
+           ADD 1 TO LK-N
+           DISPLAY "LK-N=" LK-N.
+       END METHOD BUMP.
+       END OBJECT.
+       END CLASS TALLY.
+```
+
+The corrected program passes `OBJ-COUNT` BY CONTENT. `BUMP` adds 1 to its copy, and the object's item keeps its value
+of 5:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OBJREF1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS TALLY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  T               USAGE OBJECT REFERENCE TALLY.
+       PROCEDURE DIVISION.
+           INVOKE TALLY "NEW" RETURNING T
+           INVOKE T "RUNIT"
+           STOP RUN.
+       END PROGRAM OBJREF1.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. TALLY INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  OBJ-COUNT       PIC 9(2) VALUE 5.
+       PROCEDURE DIVISION.
+       METHOD-ID. RUNIT.
+       PROCEDURE DIVISION.
+           INVOKE SELF "BUMP" USING BY CONTENT OBJ-COUNT
+           DISPLAY "OBJ-COUNT=" OBJ-COUNT.
+       END METHOD RUNIT.
+       METHOD-ID. BUMP.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-N            PIC 9(2).
+       PROCEDURE DIVISION USING LK-N.
+           ADD 1 TO LK-N
+           DISPLAY "LK-N=" LK-N.
+       END METHOD BUMP.
+       END OBJECT.
+       END CLASS TALLY.
+```
+
+```text
+LK-N=06
+OBJ-COUNT=05
+```
 <!-- /hand:example -->

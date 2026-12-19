@@ -24,13 +24,72 @@ An address-identifier (ADDRESS OF identifier, ADDRESS OF FUNCTION, ADDRESS OF PR
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An address-identifier, `ADDRESS OF identifier`, `ADDRESS OF FUNCTION` or `ADDRESS OF PROGRAM`, is written where a
+statement stores a value. The usual cause is a SET statement with its operands reversed, such as
+`SET ADDRESS OF PROGRAM "GREETER" TO GREETER-POINTER`. An address-identifier yields an address; it is not a data item
+that can hold one. [§2023:8.4.3.11.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-11-3-sr5),
+[§2023:8.4.3.12.3 SR3](../../../standard/2023/clause-8-4/#8-4-3-12-3-sr3) and
+[§2023:8.4.3.13.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-13-3-sr4) each say: "This identifier format shall not be
+specified as a receiving operand." Pointers and address-identifiers are new in COBOL-2002, so the rule has no COBOL-85
+form.
+
+The one receiver of this shape that the standard allows is the SET statement's own `SET ADDRESS OF data-name TO
+pointer`, which gives a BASED item, or an item of the linkage section, a new address.
+
+To fix it, store the address in a pointer item of the matching kind: `SET GREETER-POINTER TO ADDRESS OF PROGRAM
+"GREETER"`, with `GREETER-POINTER` described USAGE PROGRAM-POINTER.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the operands of the SET statement the wrong way round, with the program address as the receiver:
+
+```cobol edition=2002 format=fixed expect=COBOL3979
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDRRECV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETER-POINTER USAGE PROGRAM-POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET ADDRESS OF PROGRAM "GREETER" TO GREETER-POINTER
+           CALL GREETER-POINTER
+           STOP RUN.
+       END PROGRAM ADDRRECV.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO FROM GREETER"
+           GOBACK.
+       END PROGRAM GREETER.
+```
+
+The corrected program stores the address in the program-pointer, and calls the program through it:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDRRECV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETER-POINTER USAGE PROGRAM-POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET GREETER-POINTER TO ADDRESS OF PROGRAM "GREETER"
+           CALL GREETER-POINTER
+           STOP RUN.
+       END PROGRAM ADDRRECV.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO FROM GREETER"
+           GOBACK.
+       END PROGRAM GREETER.
+```
+
+```text
+HELLO FROM GREETER
+```
 <!-- /hand:example -->

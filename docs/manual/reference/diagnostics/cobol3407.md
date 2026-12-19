@@ -24,13 +24,69 @@ A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAM
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A separator period ends one entry of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, and the paragraph goes on
+with another entry. Each of these general formats prints one period, after the paragraph's last entry
+([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) for SPECIAL-NAMES,
+[§1985:VII.2.10.2](../../../standard/1985/section-vii/#vii-2-10-2) for I-O-CONTROL;
+[§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2), [§2023:12.3.8.2](../../../standard/2023/clause-12/#12-3-8-2)
+and [§2023:12.4.6.2](../../../standard/2023/clause-12/#12-4-6-2)). The period is a separator that
+[§1985:IV.4.2.1 SR3](../../../standard/1985/section-iv/#iv-4-2-1-sr3) limits: "It must be used only to indicate the end
+of a sentence, or as shown in formats." [§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1) binds "The words,
+phrases, clauses, punctuation, and operands in each general format" to the sequence the format prints. The one place a
+format prints a second period is the I-O-CONTROL paragraph of COBOL-2023, where the APPLY COMMIT clause is followed by
+a period of its own.
+
+To fix it, delete the period after each entry but the last, and keep the period that ends the paragraph.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program ends the SYMBOLIC CHARACTERS clause of its SPECIAL-NAMES paragraph with a period, and then writes a CLASS
+clause:
+
+```cobol edition=85 format=fixed expect=COBOL3407
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPNAMES.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS STAR IS 43.
+           CLASS HEX-DIGIT IS "0" THRU "9" "A" THRU "F".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC X(2) VALUE "1F".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-IN IS HEX-DIGIT
+               DISPLAY STAR CODE-IN STAR
+           END-IF
+           STOP RUN.
+```
+
+The corrected program writes one period, after the last clause. `STAR` is the character in ordinal position 43 of the
+native character set, the asterisk, and `1F` is in the class `HEX-DIGIT`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPNAMES.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS STAR IS 43
+           CLASS HEX-DIGIT IS "0" THRU "9" "A" THRU "F".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC X(2) VALUE "1F".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-IN IS HEX-DIGIT
+               DISPLAY STAR CODE-IN STAR
+           END-IF
+           STOP RUN.
+```
+
+```text
+*1F*
+```
 <!-- /hand:example -->

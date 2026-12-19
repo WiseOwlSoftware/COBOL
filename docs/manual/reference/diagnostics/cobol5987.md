@@ -24,13 +24,59 @@ An operand of a SPECIAL-NAMES clause that takes literal-4 or literal-9 is not an
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The LOCALE clause or the ORDER TABLE clause of the SPECIAL-NAMES paragraph gives, where it takes a literal, a literal
+that is not alphanumeric or national: usually a number. Literal-4 is the operand of `LOCALE locale-name-1 IS literal-4`
+and literal-9 the operand of `ORDER TABLE ordering-name-1 IS literal-9`.
+[§2023:12.3.7.3 SR10](../../../standard/2023/clause-12/#12-3-7-3-sr10): "Literal-4 and literal-9 shall be alphanumeric
+or national literals." The literal names a locale or a cultural ordering table, and a name is text: `LOCALE US-LOCALE IS
+1033` and `ORDER TABLE WORD-ORDER IS 14651` break the rule.
+
+To fix it, write the name as an alphanumeric literal: `LOCALE US-LOCALE IS "en-US"`, `ORDER TABLE WORD-ORDER IS
+"ISO14651_2020_TABLE1"`. The implementor specifies which names are allowed
+([§2023:12.3.7.4 GR5](../../../standard/2023/clause-12/#12-3-7-4-gr5),
+[§2023:12.3.7.4 GR17](../../../standard/2023/clause-12/#12-3-7-4-gr17)).
+
+Neither clause is in COBOL-85, so the rule cannot be broken at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names its cultural ordering table by a number:
+
+```cobol edition=2023 format=fixed expect=COBOL5987
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ORDER TABLE WORD-ORDER IS 14651.
+       PROCEDURE DIVISION.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program names the default table of ISO/IEC 14651:2020 by an alphanumeric literal and compares two words
+with it. The table orders letters alphabetically before it considers case, so `apple` is less than `Banana` and
+STANDARD-COMPARE returns `<` ([§2023:15.85.4 RV6](../../../standard/2023/clause-15/#15-85-4-rv6)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ORDER TABLE WORD-ORDER IS "ISO14651_2020_TABLE1".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WORD-1          PIC X(6) VALUE "apple".
+       01  WORD-2          PIC X(6) VALUE "Banana".
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION STANDARD-COMPARE (WORD-1 WORD-2 WORD-ORDER)
+           STOP RUN.
+```
+
+```text
+<
+```
 <!-- /hand:example -->

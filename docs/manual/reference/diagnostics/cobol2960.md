@@ -24,13 +24,125 @@ ISO [§2023:13.18.57.3 SR8](../../../standard/2023/clause-13-18-57/#13-18-57-3-s
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A record in the file section is described with a TYPE clause whose type declaration contains an object reference: the
+type, or an item subordinate to it, is described with USAGE OBJECT REFERENCE. A file record is written to and read
+from external storage, and an object reference only has meaning inside the running program.
+[§2023:13.18.57.3 SR8](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr8) says: "When the TYPE clause is specified
+in the file section, the description of type-name-1, including its subordinate data items, shall not contain a data
+item described with a USAGE OBJECT REFERENCE clause."
+
+To fix it, describe the file record with only the data the file holds, and keep the item of the type, object reference
+and all, in working-storage or local-storage. Move the fields the file needs into the record before you write it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes its file record with a type that holds an object reference:
+
+```cobol edition=2023 format=fixed expect=COBOL2960
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DESCRIBE.
+       PROCEDURE DIVISION.
+           DISPLAY "AN ACCOUNT"
+           GOBACK.
+       END METHOD DESCRIBE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPEFILE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ACCOUNT-FILE ASSIGN TO "ACCOUNTS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ACCOUNT-FILE.
+       01  ACCOUNT-RECORD  TYPE ACCOUNT-ENTRY.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-ENTRY   IS TYPEDEF STRONG.
+           05  ACCOUNT-ID  PIC X(6).
+           05  ACCOUNT-OBJ USAGE OBJECT REFERENCE ACCOUNT.
+       01  CURRENT-ENTRY   TYPE ACCOUNT-ENTRY.
+       PROCEDURE DIVISION.
+           MOVE "A00001" TO ACCOUNT-ID OF CURRENT-ENTRY
+           INVOKE ACCOUNT "NEW" RETURNING ACCOUNT-OBJ OF CURRENT-ENTRY
+           OPEN OUTPUT ACCOUNT-FILE
+           MOVE CURRENT-ENTRY TO ACCOUNT-RECORD
+           WRITE ACCOUNT-RECORD
+           CLOSE ACCOUNT-FILE
+           DISPLAY ACCOUNT-ID OF CURRENT-ENTRY
+           INVOKE ACCOUNT-OBJ OF CURRENT-ENTRY "DESCRIBE"
+           STOP RUN.
+       END PROGRAM TYPEFILE.
+```
+
+The corrected program describes the record with the account identifier alone and moves that field into it. The object
+reference stays in `CURRENT-ENTRY` in working-storage:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DESCRIBE.
+       PROCEDURE DIVISION.
+           DISPLAY "AN ACCOUNT"
+           GOBACK.
+       END METHOD DESCRIBE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPEFILE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ACCOUNT-FILE ASSIGN TO "ACCOUNTS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ACCOUNT-FILE.
+       01  ACCOUNT-RECORD  PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-ENTRY   IS TYPEDEF STRONG.
+           05  ACCOUNT-ID  PIC X(6).
+           05  ACCOUNT-OBJ USAGE OBJECT REFERENCE ACCOUNT.
+       01  CURRENT-ENTRY   TYPE ACCOUNT-ENTRY.
+       PROCEDURE DIVISION.
+           MOVE "A00001" TO ACCOUNT-ID OF CURRENT-ENTRY
+           INVOKE ACCOUNT "NEW" RETURNING ACCOUNT-OBJ OF CURRENT-ENTRY
+           OPEN OUTPUT ACCOUNT-FILE
+           MOVE ACCOUNT-ID OF CURRENT-ENTRY TO ACCOUNT-RECORD
+           WRITE ACCOUNT-RECORD
+           CLOSE ACCOUNT-FILE
+           DISPLAY ACCOUNT-ID OF CURRENT-ENTRY
+           INVOKE ACCOUNT-OBJ OF CURRENT-ENTRY "DESCRIBE"
+           STOP RUN.
+       END PROGRAM TYPEFILE.
+```
+
+```text
+A00001
+AN ACCOUNT
+```
 <!-- /hand:example -->

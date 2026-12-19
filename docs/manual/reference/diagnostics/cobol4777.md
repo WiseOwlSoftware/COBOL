@@ -24,13 +24,69 @@ A VALIDATE operand is reference-modified, or is not a data item described in the
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The operand of a VALIDATE statement is reference-modified, or is not a data item of the file, linkage, local-storage or
+working-storage section (an item of the report section, for example).
+[§2023:14.9.50.3 SR1](../../../standard/2023/clause-14-9-50/#14-9-50-3-sr1) says: "Identifier-1 shall reference a data
+item described in the file, linkage, local-storage, or working-storage section. Identifier-1 shall not be
+reference-modified." VALIDATE checks data items against their data description entries, and a reference-modified
+operand has no data description entry of its own.
+
+To fix it, name the data item itself: the elementary item you want checked, or the group that contains it. VALIDATE
+checks the operand and every item subordinate to it
+([§2023:14.9.50.4 GR2](../../../standard/2023/clause-14-9-50/#14-9-50-4-gr2)), so validating the group covers the
+characters you meant to select. If the data lives in another section, move it to a working-storage item with the
+description you want checked, and validate that item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program validates the first three characters of a record through reference modification:
+
+```cobol edition=2023 format=fixed expect=COBOL4777
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALID1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  ORDER-QTY       PIC 9(3) VALUE 12.
+           05  ORDER-CODE      PIC X(2) VALUE "AB".
+       PROCEDURE DIVISION.
+           VALIDATE ORDER-REC(1:3)
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program validates the record itself, which includes `ORDER-QTY`, and reports the result for `ORDER-QTY`
+through a VALIDATE-STATUS clause.
+`ORDER-QTY` first holds `012`, which its PICTURE admits, so the NO ERROR phrase moves "V" to the flag. After the
+group MOVE it holds `1X `, which fails format validation, so the ERROR phrase moves "E"
+([§2023:13.18.62.4 GR2](../../../standard/2023/clause-13-18-62/#13-18-62-4-gr2)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALID1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  ORDER-QTY       PIC 9(3) VALUE 12.
+           05  ORDER-CODE      PIC X(2) VALUE "AB".
+       01  QTY-FLAG        PIC X
+                           VALIDATE-STATUS IS "V" WHEN NO ERROR
+                           FOR ORDER-QTY
+                           VALIDATE-STATUS IS "E" WHEN ERROR
+                           FOR ORDER-QTY.
+       PROCEDURE DIVISION.
+           VALIDATE ORDER-REC
+           DISPLAY "FLAG=" QTY-FLAG
+           MOVE "1X" TO ORDER-REC
+           VALIDATE ORDER-REC
+           DISPLAY "FLAG=" QTY-FLAG
+           STOP RUN.
+```
+
+```text
+FLAG=V
+FLAG=E
+```
 <!-- /hand:example -->

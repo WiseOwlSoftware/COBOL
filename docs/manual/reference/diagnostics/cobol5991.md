@@ -24,13 +24,82 @@ A strongly-typed item is redefined, explicitly or implicitly (a record-area SAME
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data item described with a TYPE clause that names a strong type (a TYPEDEF with the STRONG phrase) shares its storage
+with another description. [§2023:13.18.57.3 SR4](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr4): "If
+type-name-1 is described with the STRONG phrase, the subject of the entry shall not be implicitly or explicitly
+redefined in whole or in part." Three things redefine an item:
+
+- a REDEFINES clause that names it, or a part of it (explicit);
+- a second level 1 entry under the same FD or SD:
+  [§2023:13.18.33.4 GR3](../../../standard/2023/clause-13-18-33/#13-18-33-4-gr3) says "Multiple level 1 entries
+  subordinate to a FD or SD entry represent implicit redefinitions of the same area.";
+- a SAME RECORD AREA clause that makes the file's record area the record area of another file.
+
+To fix it, give the strongly-typed record its own storage: one level 1 entry under its FD, and no REDEFINES or SAME
+RECORD AREA that reaches it. If the program needs another view of the data, MOVE the record to an item of that layout.
+Or declare the type without the STRONG phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes two records under one FD, and the first is strongly typed:
+
+```cobol edition=2023 format=fixed expect=COBOL5991
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRONGF.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRICE-FILE ASSIGN TO "PRICES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRICE-FILE.
+       01  PRICE-RECORD    TYPE MONEY-T.
+       01  PRICE-TEXT      PIC X(7).
+       WORKING-STORAGE SECTION.
+       01  MONEY-T         TYPEDEF STRONG.
+           05  DOLLARS     PIC 9(5).
+           05  CENTS       PIC 99.
+       PROCEDURE DIVISION.
+           OPEN OUTPUT PRICE-FILE
+           CLOSE PRICE-FILE
+           STOP RUN.
+```
+
+The corrected program keeps the strongly-typed record alone under its FD. It writes one record and reads it back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRONGF.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRICE-FILE ASSIGN TO "PRICES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRICE-FILE.
+       01  PRICE-RECORD    TYPE MONEY-T.
+       WORKING-STORAGE SECTION.
+       01  MONEY-T         TYPEDEF STRONG.
+           05  DOLLARS     PIC 9(5).
+           05  CENTS       PIC 99.
+       PROCEDURE DIVISION.
+           OPEN OUTPUT PRICE-FILE
+           MOVE 12 TO DOLLARS OF PRICE-RECORD
+           MOVE 50 TO CENTS OF PRICE-RECORD
+           WRITE PRICE-RECORD
+           CLOSE PRICE-FILE
+           OPEN INPUT PRICE-FILE
+           READ PRICE-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY DOLLARS OF PRICE-RECORD "." CENTS OF PRICE-RECORD
+           CLOSE PRICE-FILE
+           STOP RUN.
+```
+
+```text
+00012.50
+```
 <!-- /hand:example -->

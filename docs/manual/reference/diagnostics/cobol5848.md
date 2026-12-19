@@ -24,13 +24,65 @@ The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand ALL [REFERENCES OF]
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USE FOR DEBUGGING statement writes `ALL REFERENCES OF` (or `ALL`) before the name of a paragraph or section. The
+general format of the statement ([§1985:XV.3.2.2](../../../standard/1985/section-xv/#xv-3-2-2)) gives two separate
+operands. `[ALL REFERENCES OF] identifier-1` monitors a data item, and identifier-1 must name one. A procedure is
+monitored by the plain operand `procedure-name-1`, or together with every other procedure by `ALL PROCEDURES`. A
+paragraph-name or section-name is a procedure-name, so it is not an identifier-1, and the phrase has nothing to monitor.
+
+The rule is checked only when the program compiles its debugging sections. Without the WITH DEBUGGING MODE clause, a
+debugging section is compiled as comment lines
+([§1985:XV.2.1.3 GR2](../../../standard/1985/section-xv/#xv-2-1-3-gr2)).
+
+To fix it, write the procedure-name without the phrase: `USE FOR DEBUGGING ON WORK-PARA`. The debug module is obsolete
+in COBOL-85, so any USE FOR DEBUGGING draws the warning [COBOL0903](../cobol0903/), and COBOL-2002 removed it. For a
+trace that compiles cleanly at every edition, put the DISPLAY in the procedure itself.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks the debugging section to monitor all references of the paragraph `WORK-PARA`. The WITH DEBUGGING MODE
+clause and the USE FOR DEBUGGING statement also draw the obsolete-element warning COBOL0903:
+
+```cobol edition=85 format=fixed expect=COBOL5848,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. PC WITH DEBUGGING MODE.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       TRACE-SECTION SECTION.
+           USE FOR DEBUGGING ON ALL REFERENCES OF WORK-PARA.
+       TRACE-PARA.
+           DISPLAY "TRACE " DEBUG-NAME.
+       END DECLARATIVES.
+       MAIN-LINE SECTION.
+       MAIN-PARAGRAPH.
+           PERFORM WORK-PARA
+           STOP RUN.
+       WORK-PARA.
+           DISPLAY "WORK".
+```
+
+The corrected program traces the paragraph with a DISPLAY statement of its own, so it needs no debugging section and
+compiles with no diagnostic:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGALL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM WORK-PARA
+           STOP RUN.
+       WORK-PARA.
+           DISPLAY "TRACE WORK-PARA"
+           DISPLAY "WORK".
+```
+
+```text
+TRACE WORK-PARA
+WORK
+```
 <!-- /hand:example -->

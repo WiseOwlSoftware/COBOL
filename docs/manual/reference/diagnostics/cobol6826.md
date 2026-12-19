@@ -23,13 +23,89 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An I-O statement that can meet an at end or invalid key condition is written without the phrase that handles it, and
+no USE AFTER STANDARD EXCEPTION procedure applies to the file. COBOL-85 requires the program to say what happens in
+that case, either in the statement or in a declarative procedure. For a sequential READ,
+[§1985:VII.4.4.3 SR2](../../../standard/1985/section-vii/#vii-4-4-3-sr2): "The AT END phrase must be specified if no
+applicable USE AFTER STANDARD EXCEPTION procedure is specified for file-name-1." The relative and indexed I-O modules
+state the same requirement for READ
+([§1985:IX.4.5.3 SR7](../../../standard/1985/section-ix/#ix-4-5-3-sr7): "The INVALID KEY phrase or the AT END phrase
+must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is specified for file-name-1.") and for the
+INVALID KEY phrase of WRITE, REWRITE, DELETE and START. The access mode qualifies two of them: DELETE needs the phrase
+only for a file that is not in sequential access mode
+([§1985:VIII.4.3.3 SR2](../../../standard/1985/section-viii/#viii-4-3-3-sr2),
+[§1985:IX.4.3.3 SR2](../../../standard/1985/section-ix/#ix-4-3-3-sr2)), and REWRITE of a relative file only in random
+or dynamic access mode ([§1985:VIII.4.6.3 SR4](../../../standard/1985/section-viii/#viii-4-6-3-sr4)).
+
+To fix it, write the AT END or INVALID KEY phrase on the statement. Or write a USE AFTER STANDARD EXCEPTION procedure in
+the declaratives that names the file, or the open mode the file is opened in (INPUT, OUTPUT, I-O or EXTEND). COBOL-2002
+and later do not require the phrase, so the program compiles unchanged at `--std 2002`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program reads a sequential file with no AT END phrase and no USE procedure:
+
+```cobol edition=85 format=fixed expect=COBOL6826
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOATEND.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "NOATEND.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+           DISPLAY LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program writes the AT END phrase on each READ. The file holds one record, so the second READ finds no
+next record and takes the AT END path:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOATEND.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "NOATEND.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORD"
+               NOT AT END DISPLAY LOG-RECORD
+           END-READ
+           READ LOG-FILE
+               AT END DISPLAY "NO MORE RECORDS"
+               NOT AT END DISPLAY LOG-RECORD
+           END-READ
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+ENTRY 1
+NO MORE RECORDS
+```
 <!-- /hand:example -->

@@ -24,13 +24,62 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry describes an item larger than WiseOwl COBOL can hold as one data item. The limit is
+134,217,728 for each of three measures of one item, elementary or group:
+
+- the character positions of its image;
+- the bytes of its storage, counting the items that redefine within it;
+- the number of elementary items it contains.
+
+The usual cause is a group whose OCCURS clauses multiply to more than the limit, or a table of large elements. A single
+PICTURE that is too large draws [COBOL2148](../cobol2148/) instead.
+
+The standard sets no maximum size and lets an implementation have limits.
+[§1985:I.1.7](../../../standard/1985/section-i/#i-1-7): "It is recognized that these limits will vary from one
+implementation of Standard COBOL to another and may prevent the successful translation of some programs that meet the
+requirements of Standard COBOL". [§2023:4.5](../../../standard/2023/clause-4/#4-5) says the same: "Translation may be
+unsuccessful due to factors other than lack of conformance of a compilation group".
+
+To fix it, make the item smaller: split the data across several records, lower the OCCURS counts, or keep the data in a
+file and hold only the part in use.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes a group of two elements of 100,000,000 characters each, 200,000,000 character positions in all:
+
+```cobol edition=85 format=fixed expect=COBOL7641
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BIGITEM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BIG-BUFFER.
+           05  BUFFER-HALF     PIC X(100000000) OCCURS 2 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "LOADED" TO BUFFER-HALF (2)
+           DISPLAY BUFFER-HALF (2) (1:6)
+           STOP RUN.
+```
+
+The corrected program keeps the elements within the limit:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BIGITEM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BIG-BUFFER.
+           05  BUFFER-HALF     PIC X(1000) OCCURS 2 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "LOADED" TO BUFFER-HALF (2)
+           DISPLAY BUFFER-HALF (2) (1:6)
+           STOP RUN.
+```
+
+```text
+LOADED
+```
 <!-- /hand:example -->

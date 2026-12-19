@@ -24,13 +24,69 @@ A VALIDATE operand holds an element or a clause this implementation does not yet
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The operand of a VALIDATE statement holds an element or a clause that WiseOwl COBOL does not yet validate. The standard
+defines these programs; the refusal is this implementation's. The VALIDATE facility is built in stages, and validating
+only the part of the operand that is built would report as valid a record that the standard calls invalid, so the whole
+statement is refused. The message names the part of the operand. The cases are:
+
+- a variable-length group (one that holds a dynamic-length item or a dynamic-capacity table) whose description carries a
+  DESTINATION clause, as in the example;
+- a GLOBAL record of a containing program, validated in a contained program, when one of its clauses evaluates a
+  function or a method at each use, or writes a condition that the contained program does not yet evaluate (some
+  PRESENT WHEN, INVALID and level-88 VALID or INVALID entries);
+- an element whose storage, number of occurrences or default value is in a form the VALIDATE statement cannot reach.
+
+The message cites [§2023:14.9.50.4 GR7](../../../standard/2023/clause-14-9-50/#14-9-50-4-gr7), which sets how a VALIDATE
+statement processes the tables in its operand.
+
+To fix it, describe the items that the VALIDATE statement checks with fixed sizes, as `PIC X(20)` in place of
+`PIC X DYNAMIC LENGTH LIMIT 20`, or validate the record in the program that declares it. The VALIDATE statement is
+COBOL-2002 and later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program validates a group that holds a dynamic-length item and carries a DESTINATION clause:
+
+```cobol edition=2023 format=fixed expect=COBOL7363
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALDYN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-RECORD DESTINATION NAME-COPY.
+           05  NAME-TEXT       PIC X DYNAMIC LENGTH LIMIT 20.
+       01  NAME-COPY.
+           05  COPY-TEXT       PIC X DYNAMIC LENGTH LIMIT 20.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ADAMS" TO NAME-TEXT
+           VALIDATE NAME-RECORD
+           DISPLAY COPY-TEXT
+           STOP RUN.
+```
+
+The corrected program gives the item a fixed size. The group is valid, so the VALIDATE statement moves it to its
+destination:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALDYN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NAME-RECORD DESTINATION NAME-COPY.
+           05  NAME-TEXT       PIC X(20).
+       01  NAME-COPY.
+           05  COPY-TEXT       PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ADAMS" TO NAME-TEXT
+           VALIDATE NAME-RECORD
+           DISPLAY COPY-TEXT
+           STOP RUN.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->

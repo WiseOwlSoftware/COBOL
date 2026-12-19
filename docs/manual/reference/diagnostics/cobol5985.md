@@ -24,13 +24,78 @@ An alphabet-name referenced where a coded character set is required is not decla
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A clause that needs a coded character set, such as the CODE-SET clause of a file description entry, names an
+alphabet-name that no ALPHABET clause of the SPECIAL-NAMES paragraph declares. The name is usually misspelled, or the
+ALPHABET clause is missing. An alphabet-name means something only through its ALPHABET clause:
+[§1985:VI.4.5.4 GR4](../../../standard/1985/section-vi-4/#vi-4-5-4-gr4) says that "The ALPHABET clause provides a
+means for relating a name to a specified character code set and/or collating sequence", and that the clause specifies
+a character code set "When alphabet-name-1 is referenced in the SYMBOLIC CHARACTERS clause or in a CODE-SET clause in a
+file description entry". [§2023:12.3.7.4 GR7](../../../standard/2023/clause-12/#12-3-7-4-gr7) says the same, and its
+Table 6 shows which ALPHABET operands reference a coded character set.
+
+To fix it, declare the alphabet-name in the SPECIAL-NAMES paragraph, `ALPHABET ASCII-SET IS STANDARD-1`, or correct the
+name to the one you declared. An undeclared alphabet-name in the PROGRAM COLLATING SEQUENCE clause is reported as
+[COBOL5989](../cobol5989/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `ASCII-SET` in its CODE-SET clause, and no ALPHABET clause declares it:
+
+```cobol edition=85 format=fixed expect=COBOL5985
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHUND.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "OUTSET.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE
+           CODE-SET IS ASCII-SET.
+       01  OUT-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+The corrected program declares `ASCII-SET` as the STANDARD-1 code set, writes a record through it and reads the record
+back. The READ translates the record into the native character set, so the record reads back as written:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHDEF.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-SET IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "OUTSET.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE
+           CODE-SET IS ASCII-SET.
+       01  OUT-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           MOVE "HELLO" TO OUT-RECORD
+           WRITE OUT-RECORD
+           CLOSE OUT-FILE
+           OPEN INPUT OUT-FILE
+           READ OUT-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY OUT-RECORD
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

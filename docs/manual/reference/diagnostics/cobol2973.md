@@ -24,13 +24,87 @@ An input-output statement (CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An input-output statement (CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE) names a data item of a sort-merge
+file's record, the record described under an SD entry, somewhere other than after the word FROM or the word INTO. The
+record area of a sort or merge file belongs to the SORT, MERGE, RELEASE and RETURN statements; an input-output
+statement may only copy into it or out of it.
+[§2023:13.4.6.3 SR4](../../../standard/2023/clause-13-4/#13-4-6-3-sr4): "A record description entry associated with
+file-name-1 shall not be specified in an input-output statement other than following the word FROM or the word INTO."
+The rule starts in COBOL-2002 ([§2002:13.3.5.2 SR4](../../../standard/2002/clause-13-3/#13-3-5-2-sr4)). COBOL-85 forbids
+only input-output statements for the sort or merge file itself
+([§1985:XI.3.2.3 SR3](../../../standard/1985/section-xi/#xi-3-2-3-sr3)), so the same program compiles at `--std 85`.
+A WRITE or REWRITE that names the sort file's record as its record-name is reported as
+[COBOL1692](../cobol1692/).
+
+To fix it, move the value to a working-storage item first and name that item in the statement, or, where the statement
+has one, name the sort record in its FROM or INTO phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program takes the WRITE statement's ADVANCING count from a field of the sort file's record:
+
+```cobol edition=2002 format=fixed expect=COBOL2973
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SDREC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-WORK ASSIGN TO "SORTWK".
+           SELECT OUT-FILE ASSIGN TO "SDREC.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-WORK.
+       01  SORT-REC.
+           05  SORT-NAME   PIC X(10).
+           05  SORT-SKIP   PIC 9.
+       FD  OUT-FILE.
+       01  OUT-REC         PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           MOVE "ALPHA" TO SORT-NAME
+           MOVE 2 TO SORT-SKIP
+           WRITE OUT-REC FROM SORT-NAME AFTER ADVANCING SORT-SKIP
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+The corrected program moves the count to a working-storage item and advances by that item. `SORT-NAME` may stay in
+the FROM phrase:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SDREC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-WORK ASSIGN TO "SORTWK".
+           SELECT OUT-FILE ASSIGN TO "SDREC.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-WORK.
+       01  SORT-REC.
+           05  SORT-NAME   PIC X(10).
+           05  SORT-SKIP   PIC 9.
+       FD  OUT-FILE.
+       01  OUT-REC         PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  SKIP-COUNT      PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           MOVE "ALPHA" TO SORT-NAME
+           MOVE 2 TO SORT-SKIP
+           MOVE SORT-SKIP TO SKIP-COUNT
+           WRITE OUT-REC FROM SORT-NAME AFTER ADVANCING SKIP-COUNT
+           CLOSE OUT-FILE
+           DISPLAY "WRITTEN AFTER " SKIP-COUNT " LINES"
+           STOP RUN.
+```
+
+```text
+WRITTEN AFTER 2 LINES
+```
 <!-- /hand:example -->

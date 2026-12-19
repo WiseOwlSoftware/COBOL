@@ -24,13 +24,58 @@ A token on a fixed-form line ends at position 72, margin R, and text follows it 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A token on a fixed-form line runs to position 72, the last position of the program-text area, and more text follows in
+position 73 with no space between. Everything from position 73 on is outside the program text, so the compiler reads
+the token as far as position 72 and ignores the rest. The program may still parse with the shortened token and mean
+something else: `123` read as `12`, `0.7` read as `0.`.
+[§2023:6.3.1](../../../standard/2023/clause-6/#6-3-1) says: "Margin R is immediately to the right of the rightmost
+character position of the program-text area." The standard leaves that position to the implementor (Annex A.1 item
+158), and WiseOwl COBOL puts it at position 72. COBOL-85 places margin R the same way
+([§1985:IV.7.2](../../../standard/1985/section-iv/#iv-7-2)). The usual cause is a line edited longer than it was, or
+an identification field in positions 73 to 80 that starts right after a token.
+
+To fix it, shorten the line so that it ends by position 72: break the statement over two lines at a space, or continue
+a long literal on the next line with a hyphen in the indicator area. Keep identification text in positions 73 to 80
+apart from a token that ends at position 72 by leaving position 72 blank.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program means to move 123, and the `3` falls in position 73. The program compiles with the warning, and moves
+12:
+
+```cobol edition=85 format=fixed expect=COBOL6688
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MARGINR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE                                                       123
+               TO AMOUNT
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+The corrected program writes the literal within the program-text area, and moves 123:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MARGINR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 123
+               TO AMOUNT
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+```text
+123
+```
 <!-- /hand:example -->

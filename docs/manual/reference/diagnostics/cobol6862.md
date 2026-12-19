@@ -23,13 +23,66 @@ A data-name that an entry's GLOBAL clause makes a global name is also the name o
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data item described with the GLOBAL clause has the same data-name as another data item of the same program. A
+global name is visible in every program the program contains, so it must name one item only, even where qualification
+could tell the two apart. [§1985:IV.4.3.8.1](../../../standard/1985/section-iv/#iv-4-3-8-1): "The same data-name must
+not be used as the name of an item possessing the global attribute and as the name of any other data item described in
+the program which describes that global data item." For two items that both have the GLOBAL clause,
+[§1985:X.4.6.3 SR2](../../../standard/1985/section-x/#x-4-6-3-sr2) says the same. COBOL-2023 keeps the rule
+([§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1)). The rule is about the descriptions, so the program
+draws the code even when no statement references the name.
+
+To fix it, rename one of the items. If the second item is a copy of the global one, give it a name of its own, such as
+a prefix or suffix that says what it holds.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes `RUN-TOTAL` as a global item and again as an item of a group:
+
+```cobol edition=85 format=fixed expect=COBOL6862
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GLOBDUP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RUN-TOTAL       PIC 9(3) VALUE 42 GLOBAL.
+       01  SAVED-VALUES.
+           05  RUN-TOTAL   PIC 9(3) VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+The corrected program renames the item of the group. The contained program `SHOWTOT` sees the global `RUN-TOTAL`
+without describing it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GLOBDUP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RUN-TOTAL       PIC 9(3) VALUE 42 GLOBAL.
+       01  SAVED-VALUES.
+           05  SAVED-TOTAL PIC 9(3) VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWTOT"
+           DISPLAY "SAVED: " SAVED-TOTAL
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWTOT.
+       PROCEDURE DIVISION.
+       SHOW-PARAGRAPH.
+           DISPLAY "TOTAL: " RUN-TOTAL
+           EXIT PROGRAM.
+       END PROGRAM SHOWTOT.
+       END PROGRAM GLOBDUP.
+```
+
+```text
+TOTAL: 042
+SAVED: 007
+```
 <!-- /hand:example -->

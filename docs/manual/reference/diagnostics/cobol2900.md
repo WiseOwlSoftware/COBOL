@@ -24,13 +24,109 @@ SUPER selects WHERE a method search starts; it is not an object of its own. It m
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A method writes SUPER as an ordinary operand: in a relation condition, as an argument, or anywhere else that is not the
+object of a method invocation or of a property reference. SUPER does not name an object of its own. It names the
+object the method runs on, and tells the method search to start in the superclass.
+[§2023:8.4.3.8.3 SR3](../../../standard/2023/clause-8-4/#8-4-3-8-3-sr3) says: "SUPER may be specified only as the
+object in an object-property identifier or as the object used to invoke a method with the INVOKE statement or an
+inline invocation of a method." The SET statement has its own rule for `SET ... TO SUPER`, reported as
+[COBOL0867](../cobol0867/).
+
+To fix it, write SELF where you mean the object the method runs on. Keep SUPER for `INVOKE SUPER "method-name"`, an
+inline invocation `SUPER :: "method-name"`, and `property-name OF SUPER`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This method compares its parameter with SUPER:
+
+```cobol edition=2023 format=fixed expect=COBOL2900
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. IS-ME.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  OTHER-OBJECT    USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION USING BY VALUE OTHER-OBJECT.
+           IF OTHER-OBJECT = SUPER
+               DISPLAY "SAME OBJECT"
+           ELSE
+               DISPLAY "ANOTHER OBJECT"
+           END-IF
+           GOBACK.
+       END METHOD IS-ME.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUPERDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT "IS-ME" USING AN-ACCOUNT
+           STOP RUN.
+       END PROGRAM SUPERDEMO.
+```
+
+The corrected method compares its parameter with SELF. The program passes the object its own reference, so the two are
+the same object:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. IS-ME.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  OTHER-OBJECT    USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION USING BY VALUE OTHER-OBJECT.
+           IF OTHER-OBJECT = SELF
+               DISPLAY "SAME OBJECT"
+           ELSE
+               DISPLAY "ANOTHER OBJECT"
+           END-IF
+           GOBACK.
+       END METHOD IS-ME.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUPERDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT "IS-ME" USING AN-ACCOUNT
+           STOP RUN.
+       END PROGRAM SUPERDEMO.
+```
+
+```text
+SAME OBJECT
+```
 <!-- /hand:example -->

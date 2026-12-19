@@ -24,13 +24,75 @@ A RAISE EXCEPTION statement names a nonfatal exception condition whose checking 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RAISE statement names a nonfatal exception condition, such as a user-defined `EC-USER-` exception, and checking for
+that exception is not enabled at the statement. The RAISE then raises nothing.
+[§2023:14.6.13.1.1](../../../standard/2023/clause-14-6/#14-6-13-1-1): when the rules indicate that an exception
+condition exists, "it is raised only if checking for that exception condition is enabled", and
+[§2023:14.6.13.1.4](../../../standard/2023/clause-14-6/#14-6-13-1-4): "If checking is not enabled, execution continues
+as if the exception did not occur". No USE declarative runs, and FUNCTION EXCEPTION-STATUS keeps its value. Checking
+starts disabled. The program compiles; the warning tells you that the statement has no effect.
+
+Checking is enabled at a statement by a `>>TURN` directive that comes before it in the source text (a directive at a
+PERFORM statement does not reach the paragraphs it performs,
+[§2023:7.3.25.4 GR6](../../../standard/2023/clause-7/#7-3-25-4-gr6)), or by the WHEN phrase of an exception-checking
+PERFORM statement whose imperative statements contain the RAISE
+([§2023:14.9.28.4 GR14](../../../standard/2023/clause-14-9-28/#14-9-28-4-gr14)).
+
+To fix it, write `>>TURN exception-name CHECKING ON` before the RAISE statement, or before the source element, when the
+RAISE is meant to raise. If it is not, delete the RAISE statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program has a USE declarative for `EC-USER-BAD-INPUT` and raises that exception, but never enables checking for
+it. It compiles, with the warning, and the declarative does not run:
+
+```cobol edition=2002 format=fixed expect=COBOL3803
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RAISEOFF.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       BAD-INPUT SECTION.
+           USE AFTER EXCEPTION CONDITION EC-USER-BAD-INPUT.
+       BAD-INPUT-PARAGRAPH.
+           DISPLAY "HANDLED " FUNCTION EXCEPTION-STATUS
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CHECKING INPUT"
+           RAISE EXCEPTION EC-USER-BAD-INPUT
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program enables checking with a `>>TURN` directive ahead of the program. The RAISE raises the exception,
+the declarative displays its name, and RESUME AT NEXT STATEMENT continues after the RAISE:
+
+```cobol edition=2002 format=fixed
+       >>TURN EC-USER-BAD-INPUT CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RAISEON.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       BAD-INPUT SECTION.
+           USE AFTER EXCEPTION CONDITION EC-USER-BAD-INPUT.
+       BAD-INPUT-PARAGRAPH.
+           DISPLAY "HANDLED " FUNCTION EXCEPTION-STATUS
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CHECKING INPUT"
+           RAISE EXCEPTION EC-USER-BAD-INPUT
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+CHECKING INPUT
+HANDLED EC-USER-BAD-INPUT
+DONE
+```
 <!-- /hand:example -->

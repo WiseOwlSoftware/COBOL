@@ -23,13 +23,72 @@ The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand [ALL REFERENCES OF]
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USE FOR DEBUGGING statement names a table element with a subscript, an index or a reference modifier, for example
+`USE FOR DEBUGGING ON PRICE(2)`. The statement names the data item, not one occurrence or one part of it.
+[§1985:XV.3.2.3 SR10](../../../standard/1985/section-xv/#xv-3-2-3-sr10) says that an identifier-1 whose description
+contains or is subordinate to an OCCURS clause "must be specified without the subscripting normally required", and
+[§1985:XV.3.2.3 SR12](../../../standard/1985/section-xv/#xv-3-2-3-sr12) says: "Identifier-1 must not be reference
+modified." The debugging section then runs for a reference to any occurrence, and the special registers DEBUG-SUB-1
+to DEBUG-SUB-3 hold the subscripts of the reference that triggered it.
+
+The rules are checked only when the SOURCE-COMPUTER paragraph says WITH DEBUGGING MODE; without it, debugging sections
+compile as comment lines.
+
+To fix it, write the data-name alone, `USE FOR DEBUGGING ON PRICE`, and test DEBUG-SUB-1 in the debugging section if it
+should act on one occurrence only. The debugging facility is an obsolete element of COBOL-85 and COBOL-2002 deletes
+it, so every USE FOR DEBUGGING statement and the WITH DEBUGGING MODE clause draw the warning
+[COBOL0903](../cobol0903/). To leave the warning behind as well, display the value where the program changes it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program watches the second occurrence of a table element. It also draws COBOL0903 for the obsolete debugging
+facility:
+
+```cobol edition=85 format=fixed expect=COBOL6334,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGSUB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WISEOWL WITH DEBUGGING MODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE.
+           05  PRICE           PIC 999 OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       WATCH-PRICE SECTION.
+           USE FOR DEBUGGING ON PRICE(2).
+       WATCH-PARAGRAPH.
+           DISPLAY "PRICE CHANGED " DEBUG-SUB-1.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO PRICE(2)
+           STOP RUN.
+```
+
+The corrected program leaves the debugging facility behind and displays the occurrence and its value where the program
+stores it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE.
+           05  PRICE           PIC 999 OCCURS 3 TIMES.
+       01  PRICE-NUMBER        PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO PRICE(PRICE-NUMBER)
+           DISPLAY "PRICE " PRICE-NUMBER " CHANGED TO "
+               PRICE(PRICE-NUMBER)
+           STOP RUN.
+```
+
+```text
+PRICE 2 CHANGED TO 125
+```
 <!-- /hand:example -->

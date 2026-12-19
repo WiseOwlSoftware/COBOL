@@ -24,13 +24,105 @@ A REPOSITORY FUNCTION specifier names two different functions. ISO [§2023:12.3.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A FUNCTION specifier in the REPOSITORY paragraph names a word that two different user-defined functions answer to. One
+function has that word as its externalized name, through the AS phrase of its FUNCTION-ID paragraph; another has the
+word as its user-function-name and a different externalized name. In the example, `FUNCTION RATE` fits both
+`FUNCTION-ID. NEWRATE AS "RATE"` and `FUNCTION-ID. RATE AS "OLDRATE"`.
+
+[§2023:12.3.8.4 GR11](../../../standard/2023/clause-12/#12-3-8-4-gr11) takes the details for activating the function
+from a function definition "specified previously in the same compilation group" whose externalized name is the
+specifier's, and its NOTE 2 says that the externalized name is literal-5 when the specifier has an AS phrase,
+"otherwise, the externalized name is function-prototype-name-1". [§2023:8.4.6.7](../../../standard/2023/clause-8-4/#8-4-6-7)
+also lets the REPOSITORY paragraph reference a function by its user-function-name. The standard does not rank the two
+readings. WiseOwl COBOL activates the function whose externalized name matches, which is also GnuCOBOL's answer, and
+warns that the other function is not reached. The program compiles.
+
+To fix it, make each word name one function. Give the functions user-function-names that differ from every other
+function's externalized name (in the example, write `FUNCTION-ID. OLDRATE.`), or reach the other function through a
+specifier with an AS phrase whose word nothing else answers to, such as `FUNCTION OLD AS "OLDRATE"`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This compilation group defines a function whose user-function-name is `RATE` and another whose externalized name is
+`"RATE"`. The program's `FUNCTION RATE` activates the second, and the compilation warns:
+
+```cobol edition=2002 format=fixed expect=COBOL2969
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. RATE AS "OLDRATE".
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT          PIC 9(2).
+       PROCEDURE DIVISION RETURNING RESULT.
+       MAIN-PARAGRAPH.
+           MOVE 10 TO RESULT
+           GOBACK.
+       END FUNCTION RATE.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. NEWRATE AS "RATE".
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT          PIC 9(2).
+       PROCEDURE DIVISION RETURNING RESULT.
+       MAIN-PARAGRAPH.
+           MOVE 12 TO RESULT
+           GOBACK.
+       END FUNCTION NEWRATE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWRATE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION RATE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION RATE
+           STOP RUN.
+       END PROGRAM SHOWRATE.
+```
+
+The corrected group names the first function `OLDRATE`, so each word names one function. `FUNCTION RATE` activates the
+function externalized `"RATE"`, which returns 12, and `FUNCTION OLDRATE` the other, which returns 10:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. OLDRATE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT          PIC 9(2).
+       PROCEDURE DIVISION RETURNING RESULT.
+       MAIN-PARAGRAPH.
+           MOVE 10 TO RESULT
+           GOBACK.
+       END FUNCTION OLDRATE.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. NEWRATE AS "RATE".
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  RESULT          PIC 9(2).
+       PROCEDURE DIVISION RETURNING RESULT.
+       MAIN-PARAGRAPH.
+           MOVE 12 TO RESULT
+           GOBACK.
+       END FUNCTION NEWRATE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWRATE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION RATE
+           FUNCTION OLDRATE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION RATE
+           DISPLAY FUNCTION OLDRATE
+           STOP RUN.
+       END PROGRAM SHOWRATE.
+```
+
+```text
+12
+10
+```
 <!-- /hand:example -->

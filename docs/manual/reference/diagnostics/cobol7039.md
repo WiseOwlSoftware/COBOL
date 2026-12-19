@@ -23,13 +23,56 @@ A COPY REPLACING or REPLACE replacement places on a debugging line a literal too
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REPLACE statement, or the REPLACING phrase of a COPY statement, puts a literal onto a debugging line (a `D` in the
+indicator area), and the literal is too long to fit on one line. A literal that does not fit is continued onto
+continuation lines, but a debugging line cannot be continued that way.
+[§1985:XII.3.4 GR11](../../../standard/1985/section-xii/#xii-3-4-gr11) (REPLACE): "If replacement requires the continued
+literal to be continued on a debugging line, the program is in error."
+[§1985:XII.2.4 GR9](../../../standard/1985/section-xii/#xii-2-4-gr9) gives COPY REPLACING the same rule. A text word that
+replaces a word on a debugging line lands on a debugging line, so a long literal in pseudo-text-2 or literal-2 draws the
+error when the word it replaces is on one.
+
+To fix it, shorten the literal so that it fits on the debugging line, or write the statement that uses it on ordinary
+lines. Debugging lines are obsolete in COBOL-85 and draw the warning [COBOL0903](../cobol0903/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program replaces `TRACE-TEXT` with a 79-character literal, and `TRACE-TEXT` is on a debugging line. It draws the
+obsolete-element warning as well:
+
+```cobol edition=85 format=fixed expect=COBOL7039,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGLIT.
+       PROCEDURE DIVISION.
+       REPLACE ==TRACE-TEXT== BY
+           =="TRACE: NOW ENTERING THE MAIN PARAGRAPH OF THE PROGRAM AT T
+      -    "HE START OF THE RUN"==.
+       MAIN-PARAGRAPH.
+      D    DISPLAY TRACE-TEXT
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program writes the DISPLAY statement on an ordinary line, where the literal is continued onto a
+continuation line:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGLIT.
+       PROCEDURE DIVISION.
+       REPLACE ==TRACE-TEXT== BY
+           =="TRACE: NOW ENTERING THE MAIN PARAGRAPH OF THE PROGRAM AT T
+      -    "HE START OF THE RUN"==.
+       MAIN-PARAGRAPH.
+           DISPLAY TRACE-TEXT
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+TRACE: NOW ENTERING THE MAIN PARAGRAPH OF THE PROGRAM AT THE START OF THE RUN
+DONE
+```
 <!-- /hand:example -->

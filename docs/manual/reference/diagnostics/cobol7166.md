@@ -23,13 +23,45 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The header of an AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY paragraph has no period after its word,
+so the comment-entry follows the word directly. A paragraph header is "A reserved word, followed by the separator
+period" ([§1985:III](../../../standard/1985/section-iii/#iii)), and
+[§1985:IV.2.1.6](../../../standard/1985/section-iv/#iv-2-1-6) says: "The separator period, when used in the formats, has
+the status of a required word." `AUTHOR JANE PROGRAMMER.` therefore has no paragraph header.
+
+To fix it, write the period directly after the word: `AUTHOR. JANE PROGRAMMER.` The five comment paragraphs are obsolete
+in COBOL-85 and draw the warning [COBOL0903](../cobol0903/), and COBOL-2002 deletes them, so a comment line (an asterisk
+in the indicator area) is the form that serves every edition.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the AUTHOR paragraph without its period:
+
+```cobol edition=85 format=fixed expect=COBOL7166
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AUTHPER.
+       AUTHOR JANE PROGRAMMER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+The corrected program puts the author's name in a comment line:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AUTHPER.
+      * AUTHOR: JANE PROGRAMMER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

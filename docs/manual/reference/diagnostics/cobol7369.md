@@ -24,13 +24,57 @@ At COBOL-2002 a table SORT whose data-name-2 is subject to more than one level o
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A table SORT statement names a table that lies inside another table, and writes subscripts for the enclosing levels
+without the word ALL. At COBOL-2002 such a data-name-2 takes a subscript for every level, the rightmost being ALL, which
+stands for the level the statement sorts.
+[§2002:14.8.36.2 SR13](../../../standard/2002/clause-14-8-36/#14-8-36-2-sr13): "If data-name-2 is subject to more than one
+level of OCCURS clauses, subscripts shall be specified for all levels with the exception that the rightmost subscript
+shall be the word ALL."
+
+To fix it, add ALL as the rightmost subscript: `SORT CELL (2, ALL)` sorts the cells of row 2. COBOL-2014 and later
+also accept the subscripts of the enclosing levels alone, with ALL left out, so `SORT CELL (2)` compiles at `--std 2014`
+and later. A subscript
+count that fits neither form is [COBOL2097](../cobol2097/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sorts the cells of row 2 of a two-level table, and is compiled at `--std 2002`:
+
+```cobol edition=2002 format=fixed expect=COBOL7369
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TBLSORT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRID.
+           05  GRID-ROW OCCURS 2 TIMES.
+               10  CELL    PIC 9 OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT CELL (2) ASCENDING
+           STOP RUN.
+```
+
+The corrected program writes ALL as the rightmost subscript. Row 2 is sorted ascending, and row 1 stays as it was:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TBLSORT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRID.
+           05  GRID-ROW OCCURS 2 TIMES.
+               10  CELL    PIC 9 OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "312312" TO GRID
+           SORT CELL (2, ALL) ASCENDING
+           DISPLAY GRID-ROW (1) " " GRID-ROW (2)
+           STOP RUN.
+```
+
+```text
+312 123
+```
 <!-- /hand:example -->

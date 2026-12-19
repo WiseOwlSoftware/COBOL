@@ -24,13 +24,79 @@ A statement of the communication facility names something other than a cd-name, 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement of the communication facility names a CD whose format the statement does not accept, or names something
+that is not a cd-name at all. Each statement works through one kind of CD:
+
+- RECEIVE takes an input CD or an input-output CD.
+  [§1985:XIV.3.5.3 SR1](../../../standard/1985/section-xiv/#xiv-3-5-3-sr1): "Cd-name-1 must reference an input CD or
+  input-output CD."
+- SEND and PURGE take an output CD or an input-output CD
+  ([§1985:XIV.3.6.3 SR1](../../../standard/1985/section-xiv/#xiv-3-6-3-sr1),
+  [§1985:XIV.3.4.3 SR1](../../../standard/1985/section-xiv/#xiv-3-4-3-sr1)).
+- ACCEPT MESSAGE COUNT takes an input CD
+  ([§1985:XIV.3.1.3 SR1](../../../standard/1985/section-xiv/#xiv-3-1-3-sr1)).
+- ENABLE and DISABLE take an input CD with the INPUT phrase, an input-output CD with I-O TERMINAL, and an output CD
+  with OUTPUT ([§1985:XIV.3.2.3 SR1](../../../standard/1985/section-xiv/#xiv-3-2-3-sr1) to
+  [SR3](../../../standard/1985/section-xiv/#xiv-3-2-3-sr3),
+  [§1985:XIV.3.3.3 SR1](../../../standard/1985/section-xiv/#xiv-3-3-3-sr1) to
+  [SR3](../../../standard/1985/section-xiv/#xiv-3-3-3-sr3)).
+
+The FOR phrase of the CD entry sets its kind: `FOR INPUT`, `FOR OUTPUT` or `FOR I-O`. COBOL-2002 keeps the same rules
+in its Annex A (A.2.1.2 to A.2.6.2).
+
+To fix it, name a CD of the kind the statement takes: declare a second CD entry for the other direction, or change the
+CD's FOR phrase. For ENABLE and DISABLE, write the phrase that matches the CD.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program receives a message through an output CD:
+
+```cobol edition=85 format=fixed expect=COBOL6170
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECVOUT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TEXT          PIC X(80).
+       COMMUNICATION SECTION.
+       CD  ORDER-OUT FOR OUTPUT.
+       01  ORDER-OUT-AREA      PIC X(23).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           RECEIVE ORDER-OUT MESSAGE INTO ORDER-TEXT
+               NO DATA DISPLAY "NO MESSAGE"
+           END-RECEIVE
+           STOP RUN.
+```
+
+The corrected program receives through an input CD. The message control system of this run knows no queue named
+`ORDERS`, so the RECEIVE stores status key value 20 (one or more queues or subqueues unknown) in positions 80 and 81 of
+the CD area, and control passes on as if data had been made available
+([§1985:XIV.3.5.4 GR5](../../../standard/1985/section-xiv/#xiv-3-5-4-gr5) c):
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECVIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TEXT          PIC X(80).
+       COMMUNICATION SECTION.
+       CD  ORDER-IN FOR INPUT.
+       01  ORDER-IN-AREA.
+           05  IN-QUEUE        PIC X(12).
+           05  FILLER          PIC X(75).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ORDERS" TO IN-QUEUE
+           RECEIVE ORDER-IN MESSAGE INTO ORDER-TEXT
+               NO DATA DISPLAY "NO MESSAGE"
+           END-RECEIVE
+           DISPLAY "STATUS " ORDER-IN-AREA(80:2)
+           STOP RUN.
+```
+
+```text
+STATUS 20
+```
 <!-- /hand:example -->

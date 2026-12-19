@@ -26,13 +26,53 @@ At `--std 85` the message reads: An integer operand of a general format is writt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A clause or statement writes a sign, `+` or `-`, on a literal where its general format shows an integer operand, such as
+`OCCURS +7 TIMES` or `RECORD CONTAINS +80 CHARACTERS`. An integer of a general format is unsigned unless the rules of
+that format say otherwise. [§1985:III.2 p142](../../../standard/1985/section-iii/#iii-2-p142): integer is a numeric
+literal, "and it must be neither signed nor zero unless explicitly allowed by the rules for that format."
+[§2023:5.5 SR1](../../../standard/2023/clause-5/#5-5-sr1) says that an integer-n operand "refers to a fixed-point
+integer literal that shall be unsigned and nonzero unless otherwise specified in the associated rules." No rule of the
+format permits the sign here. A plus sign changes nothing in the value, but the source is still outside the standard.
+
+To fix it, write the integer without the sign: `OCCURS 7 TIMES`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the number of occurrences of a table with a plus sign:
+
+```cobol edition=85 format=fixed expect=COBOL7737
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SIGNINT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DAY-TABLE.
+           05  DAY-NAME        PIC X(3) OCCURS +7 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "SUN" TO DAY-NAME (1)
+           DISPLAY DAY-NAME (1)
+           STOP RUN.
+```
+
+The corrected program writes the integer unsigned:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SIGNINT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DAY-TABLE.
+           05  DAY-NAME        PIC X(3) OCCURS 7 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "SUN" TO DAY-NAME (1)
+           DISPLAY DAY-NAME (1)
+           STOP RUN.
+```
+
+```text
+SUN
+```
 <!-- /hand:example -->

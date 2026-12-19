@@ -23,13 +23,94 @@ At COBOL-85, a NUMERIC class condition is written over an item described as alph
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A NUMERIC class condition tests an item described as alphabetic, or a group item that contains a signed elementary
+item. [§1985:VI.6.3.1.2](../../../standard/1985/section-vi-6/#vi-6-3-1-2): "The NUMERIC test cannot be used with an item
+whose data description describes the item as alphabetic or as a group item composed of elementary items whose data
+description indicates the presence of operational sign(s)." An alphabetic item holds only letters and spaces, so it is
+never numeric. A group item is tested as unsigned digits, so a group whose items carry signs would fail the test
+whenever a sign is present.
+
+To fix it, test an alphabetic item with ALPHABETIC. For a group that holds signed items, test each signed elementary
+item with NUMERIC, which accepts a valid sign. COBOL-2002 lets NUMERIC test any item of usage display
+([§2023:8.8.4.4.3 SR8](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr8)), so the program compiles at `--std 2002` and
+later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests an alphabetic item for NUMERIC:
+
+```cobol edition=85 format=fixed expect=COBOL6917
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMALPH.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LAST-NAME       PIC A(5) VALUE "ADAMS".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF LAST-NAME IS NUMERIC
+               DISPLAY "DIGITS"
+           END-IF
+           STOP RUN.
+```
+
+This one tests a group of signed items for NUMERIC:
+
+```cobol edition=85 format=fixed expect=COBOL6917
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMGRP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCES.
+           05  OPENING     PIC S9(3) VALUE 100.
+           05  CLOSING     PIC S9(3) VALUE -25.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF BALANCES IS NUMERIC
+               DISPLAY "DIGITS"
+           END-IF
+           STOP RUN.
+```
+
+The corrected programs test the alphabetic item with ALPHABETIC, and each signed item of the group with NUMERIC. `ADAMS`
+is letters only, and both balances are digits with a valid sign, so both conditions are true:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMALPH.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LAST-NAME       PIC A(5) VALUE "ADAMS".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF LAST-NAME IS ALPHABETIC
+               DISPLAY "LETTERS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+LETTERS
+```
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMGRP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCES.
+           05  OPENING     PIC S9(3) VALUE 100.
+           05  CLOSING     PIC S9(3) VALUE -25.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF OPENING IS NUMERIC AND CLOSING IS NUMERIC
+               DISPLAY "DIGITS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+DIGITS
+```
 <!-- /hand:example -->

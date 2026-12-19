@@ -24,13 +24,68 @@ The source holds an embedded-language block, EXEC language-name through END-EXEC
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The source contains an embedded-language block: `EXEC` and a language name (`SQL`, `CICS`, `DLI`), some text in that
+language, and `END-EXEC`. The standard defines no EXEC construct. The block is input for a vendor's precompiler, which
+replaces it with COBOL statements, usually CALL statements to the vendor's run-time interface, before the COBOL compiler
+sees the program. [§2023:4.2.14](../../../standard/2023/clause-4/#4-2-14) permits that arrangement: "This permits an
+implementation to require components outside the COBOL implementation, such as precompilers, file systems, and sort
+products." COBOL-85 defines no EXEC construct either.
+
+WiseOwl COBOL has no precompiler, so it reports each block once, at its `EXEC`, and goes on checking the program after
+the `END-EXEC`.
+
+To fix it, run the source through the precompiler of the database or transaction system first, and compile the COBOL it
+writes. Or replace the block with COBOL statements that do its work, such as a CALL to a program that reaches the data.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program counts rows of a table with an embedded SQL statement:
+
+```cobol edition=85 format=fixed expect=COBOL5818
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXECSQL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUST-COUNT      PIC 9(5) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EXEC SQL
+               SELECT COUNT(*) INTO :CUST-COUNT FROM CUSTOMER
+           END-EXEC
+           DISPLAY CUST-COUNT
+           STOP RUN.
+```
+
+The corrected program has no EXEC block. It reaches the data through a CALL, the form a precompiler's output takes; here
+a contained program stands in for the database interface and returns a count of 42:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXECSQL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUST-COUNT      PIC 9(5) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "COUNT-CUSTOMERS" USING CUST-COUNT
+           DISPLAY CUST-COUNT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNT-CUSTOMERS.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-COUNT        PIC 9(5).
+       PROCEDURE DIVISION USING LK-COUNT.
+       MAIN-PARAGRAPH.
+           MOVE 42 TO LK-COUNT
+           EXIT PROGRAM.
+       END PROGRAM COUNT-CUSTOMERS.
+       END PROGRAM EXECSQL.
+```
+
+```text
+00042
+```
 <!-- /hand:example -->

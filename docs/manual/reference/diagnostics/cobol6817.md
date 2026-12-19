@@ -23,13 +23,65 @@ The literal of an X3.23-1985 STOP literal statement breaks one of its syntax rul
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A STOP literal statement writes a literal that its syntax rules refuse. STOP literal-1 suspends the run unit and shows
+the literal to the operator ([§1985:VI.6.24.4 GR4](../../../standard/1985/section-vi-6/#vi-6-24-4-gr4)). Two syntax rules
+restrict the literal:
+
+- [§1985:VI.6.24.3 SR1](../../../standard/1985/section-vi-6/#vi-6-24-3-sr1): "Literal-1 must not be a figurative
+  constant that begins with the word ALL."
+- [§1985:VI.6.24.3 SR3](../../../standard/1985/section-vi-6/#vi-6-24-3-sr3): "If literal-1 is numeric, then it must
+  be an unsigned integer." A literal with a sign, such as `-5`, or with a decimal point, such as `2.5`, is not an
+  unsigned integer.
+
+To fix it, write a nonnumeric literal, such as `"MOUNT REEL 2"`, or an unsigned integer, such as `5`. The STOP literal
+statement is an obsolete element of COBOL-85 and COBOL-2002 deletes it, so every STOP literal draws the warning
+[COBOL0903](../cobol0903/), with a valid literal too. To leave the warning behind as well, write the message with a
+DISPLAY statement, and follow it with an ACCEPT statement if the program must wait for the operator.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a signed numeric literal in a STOP statement:
+
+```cobol edition=85 format=fixed expect=COBOL6817,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPLIT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "MOUNT THE NEXT REEL"
+           STOP -5
+           DISPLAY "CONTINUING"
+           STOP RUN.
+```
+
+This one writes a figurative constant that begins with ALL:
+
+```cobol edition=85 format=fixed expect=COBOL6817,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPLIT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "MOUNT THE NEXT REEL"
+           STOP ALL "X"
+           DISPLAY "CONTINUING"
+           STOP RUN.
+```
+
+The corrected program shows the message with a DISPLAY statement and carries on:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPLIT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "MOUNT THE NEXT REEL"
+           DISPLAY "CONTINUING"
+           STOP RUN.
+```
+
+```text
+MOUNT THE NEXT REEL
+CONTINUING
+```
 <!-- /hand:example -->

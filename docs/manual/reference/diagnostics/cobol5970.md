@@ -24,13 +24,21 @@ A --repository directory does not exist or cannot be listed, or a --reference fi
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The command line names a place in the external repository that does not exist: a `--repository` directory that does
+not exist or cannot be listed, or a `--reference` file that does not exist. The command line says which assemblies
+make up the external repository of [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) for this compilation, so a
+place it names and the compiler cannot read is an error in the command, not an empty repository. The message names the
+option and the path. The code is reported whether or not any REPOSITORY paragraph needs the place.
+
+To fix it, correct the path, create the directory, or compile the referenced unit first. Remove the option if the
+compilation does not need it. A relative path is taken from the directory you run `cobol` in. See [Separately compiled units and the repository](../../../separately-compiled-units/).
+
+No source file draws the code: it is drawn by the command line alone, for example `cobol prog.cob --repository
+nosuchdir`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it is drawn by a --repository or --reference option that names a missing path -->
 <!-- /hand:example -->

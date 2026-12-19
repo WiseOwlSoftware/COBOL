@@ -24,13 +24,51 @@ ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) gene
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USAGE clause writes SIGNED or UNSIGNED after a usage other than BINARY-CHAR, BINARY-SHORT, BINARY-LONG or
+BINARY-DOUBLE, as in `PIC 9(4) USAGE BINARY UNSIGNED`. The general format of the USAGE clause
+([§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2)) prints the SIGNED and UNSIGNED phrases on those
+four lines alone, and [§2023:13.18.60.4 GR12](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr12) reads them only
+there, as the ranges of "integer numeric data items" of those usages. Every other numeric usage takes its sign from the
+PICTURE clause, through the symbol S, and the SIGN clause.
+
+To fix it, drop the phrase and say the sign in the PICTURE: `PIC 9(4) BINARY` holds no sign, `PIC S9(4) BINARY` holds
+one. Or, if you want a fixed-width binary integer, write one of the four usages with its phrase and no PICTURE, such as
+`USAGE BINARY-SHORT UNSIGNED`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes UNSIGNED after USAGE BINARY:
+
+```cobol edition=2023 format=fixed expect=COBOL4733
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USGSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 9(4) USAGE BINARY UNSIGNED.
+       PROCEDURE DIVISION.
+           MOVE 300 TO COUNTER
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+The corrected program drops the phrase. The PICTURE `9(4)`, with no S, already makes the item unsigned, and DISPLAY
+shows its four digits:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USGSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 9(4) USAGE BINARY.
+       PROCEDURE DIVISION.
+           MOVE 300 TO COUNTER
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+```text
+0300
+```
 <!-- /hand:example -->

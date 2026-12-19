@@ -24,13 +24,80 @@ A READ, REWRITE or WRITE statement specifies a lock phrase for a file whose lock
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A READ, REWRITE or WRITE statement writes a lock phrase (on READ, IGNORING LOCK, WITH LOCK or WITH NO LOCK; on
+REWRITE and WRITE, WITH LOCK or WITH NO LOCK) for a file whose file control entry says `LOCK MODE IS AUTOMATIC`. Under automatic
+locking the run time acquires and releases record locks at the times the standard defines, so the statement has no
+lock choice to make. [§2023:14.9.30.3 SR4](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr4): "If automatic locking
+has been specified for file-name-1, none of the phrases IGNORING LOCK, WITH LOCK, or WITH NO LOCK shall be specified."
+[§2023:14.9.35.3 SR4](../../../standard/2023/clause-14-9-35/#14-9-35-3-sr4) and
+[§2023:14.9.51.3 SR22](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr22) say the same of REWRITE and WRITE.
+
+To fix it, remove the lock phrase and let automatic locking work. If the program needs to choose which records it
+locks, declare the file with `LOCK MODE IS MANUAL` and keep the phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares automatic locking and reads with the WITH LOCK phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL5993
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AUTOLOCK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT STOCK-FILE ASSIGN TO "STOCK.DAT"
+               ORGANIZATION IS SEQUENTIAL
+               LOCK MODE IS AUTOMATIC.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  STOCK-FILE.
+       01  STOCK-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT STOCK-FILE
+           MOVE "BOLTS" TO STOCK-RECORD
+           WRITE STOCK-RECORD
+           CLOSE STOCK-FILE
+           OPEN INPUT STOCK-FILE
+           READ STOCK-FILE WITH LOCK
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY STOCK-RECORD
+           CLOSE STOCK-FILE
+           STOP RUN.
+```
+
+The corrected program drops the phrase. It writes one record and reads it back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AUTOLOCK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT STOCK-FILE ASSIGN TO "STOCK.DAT"
+               ORGANIZATION IS SEQUENTIAL
+               LOCK MODE IS AUTOMATIC.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  STOCK-FILE.
+       01  STOCK-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT STOCK-FILE
+           MOVE "BOLTS" TO STOCK-RECORD
+           WRITE STOCK-RECORD
+           CLOSE STOCK-FILE
+           OPEN INPUT STOCK-FILE
+           READ STOCK-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY STOCK-RECORD
+           CLOSE STOCK-FILE
+           STOP RUN.
+```
+
+```text
+BOLTS
+```
 <!-- /hand:example -->

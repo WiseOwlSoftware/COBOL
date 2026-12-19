@@ -23,13 +23,117 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SOURCE clause (or a USE procedure for the group) in a control footing, page heading, page footing or report footing
+report group references part of a control data item, or an item that contains one. When a control footing is
+processed, the report writer supplies each control data item with its prior value, the value from before the break,
+and the rule keeps these report groups to the control data items themselves. [§1985:XIII.3.20.3 SR5](../../../standard/1985/section-xiii/#xiii-3-20-3-sr5) forbids, in those report groups,
+a reference to:
+
+- a group item that contains a control data item;
+- an item subordinate to a control data item;
+- a redefinition or renaming of any part of a control data item.
+
+It adds: "In page heading and page footing report groups, SOURCE clauses and USE statements must not reference control
+data-names."
+
+To fix it, name the control data item itself in the SOURCE clause of a control footing or report footing: the report
+writer supplies its prior value there. In a page heading or page footing, move the value to a separate data item
+that is not a control data item and name that item. COBOL-2002 drops the restriction, so the program compiles at
+`--std 2002` and later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's control footing for `REGION` names `SALE-KEY`, the group that contains `REGION`:
+
+```cobol edition=85 format=fixed expect=COBOL6825
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRCCTL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SRCCTL.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  SALE-KEY.
+           05  REGION      PIC X.
+           05  BRANCH      PIC X.
+       01  SALE-AMOUNT     PIC 9(3).
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS REGION.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZ9 SOURCE SALE-AMOUNT.
+       01  TYPE CONTROL FOOTING REGION LINE PLUS 1.
+           05  COLUMN 1 PIC XX SOURCE SALE-KEY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE "NA" TO SALE-KEY
+           MOVE 25 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program names `REGION` itself. A USE BEFORE REPORTING procedure for the footing displays `REGION` too:
+during control break processing of the footing, a reference to a control data item gets its prior value
+([§1985:XIII.3.20.4 GR13](../../../standard/1985/section-xiii/#xiii-3-20-4-gr13) a), so the break from `N` to `S`
+shows `N`. At TERMINATE the footing gets the last value, `S` (GR13 b):
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRCCTL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SRCCTL.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  SALE-KEY.
+           05  REGION      PIC X.
+           05  BRANCH      PIC X.
+       01  SALE-AMOUNT     PIC 9(3).
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS REGION.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZ9 SOURCE SALE-AMOUNT.
+       01  REGION-FOOT TYPE CONTROL FOOTING REGION LINE PLUS 1.
+           05  COLUMN 1 PIC X SOURCE REGION.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FOOT-SECTION SECTION.
+           USE BEFORE REPORTING REGION-FOOT.
+       FOOT-PARAGRAPH.
+           DISPLAY "FOOTING FOR REGION " REGION.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE "NA" TO SALE-KEY
+           MOVE 25 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           MOVE "SA" TO SALE-KEY
+           MOVE 10 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+FOOTING FOR REGION N
+FOOTING FOR REGION S
+```
 <!-- /hand:example -->

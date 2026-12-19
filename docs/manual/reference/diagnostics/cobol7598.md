@@ -23,13 +23,144 @@ The RECORD DELIMITER clause names a word that is not one of this implementation'
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The RECORD DELIMITER clause of a file control entry names a method that WiseOwl COBOL does not define, or a method the
+file cannot use. The standard leaves the names to the implementor:
+[§1985:VII.2.8.4 GR3](../../../standard/1985/section-vii/#vii-2-8-4-gr3) says that the method is "that associated with
+implementor-name-1 by the implementor", and
+[§2023:12.4.5.11.3 SR2](../../../standard/2023/clause-12/#12-4-5-11-3-sr2) says: "The implementor shall specify the
+names available for use as feature-name-1." WiseOwl COBOL defines two names:
+
+- `BINARY-SEQUENTIAL`: each record on the medium carries a 4-byte length prefix, the method of a record sequential file;
+- `LINE-SEQUENTIAL`: each record ends at a line delimiter, the method of a line sequential file.
+
+Two mistakes draw the code:
+
+- a name that is neither of these, often a name another compiler defines, such as `CR-LF`;
+- `BINARY-SEQUENTIAL` on a file whose ORGANIZATION clause writes `LINE SEQUENTIAL`, whose records end at the line
+  delimiter whatever the clause says.
+
+To fix it, write the one of the two names that matches the file's organization. Or leave the clause out: without it
+the implementor chooses the method
+([§2023:12.4.5.11.4 GR5](../../../standard/2023/clause-12/#12-4-5-11-4-gr5)), and WiseOwl COBOL uses the method of the
+file's organization.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a delimiter that WiseOwl COBOL does not define:
+
+```cobol edition=85 format=fixed expect=COBOL7598
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECDELIM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT"
+               RECORD DELIMITER IS CR-LF.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD VARYING IN SIZE FROM 1 TO 20 CHARACTERS.
+       01  NOTE-RECORD     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+This one gives a line sequential file the record sequential method:
+
+```cobol edition=2023 format=fixed expect=COBOL7598
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINEDELIM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL
+               RECORD DELIMITER IS BINARY-SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD     PIC X(20).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The corrected program names `BINARY-SEQUENTIAL`. It writes a record and reads it back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECDELIM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT"
+               RECORD DELIMITER IS BINARY-SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           RECORD VARYING IN SIZE FROM 1 TO 20 CHARACTERS.
+       01  NOTE-RECORD     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           MOVE SPACES TO NOTE-RECORD
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+FIRST NOTE
+```
+
+The line sequential file takes `LINE-SEQUENTIAL`, or no RECORD DELIMITER clause at all:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINEDELIM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL
+               RECORD DELIMITER IS LINE-SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD     PIC X(20).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           MOVE SPACES TO NOTE-RECORD
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+FIRST NOTE
+```
 <!-- /hand:example -->
