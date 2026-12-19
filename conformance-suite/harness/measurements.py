@@ -89,8 +89,9 @@ HEADER_FIELDS = frozenset({"version", COMPLETE})
 FAILURE_FIELDS = ("bucket", "cause", "citation")
 #: edition spelling -> the citation of that edition's own text a `gnucobol-nonconformance` carries (each edition stands on
 #: its own text): at 85 the 1985 standard or its 1989 amendment (the intrinsic function module, whose rows are rows of the 85
-#: catalog), at 2002 `§2002:`; checked with `python scripts/spec/cite.py --edition <year> --check` before it is recorded.
-CITATIONS = {"85": re.compile(r"^§(?:1985|1989):\S"), "2002": re.compile(r"^§2002:\S")}
+#: catalog), at 2002 `§2002:`, at 2023 `§2023:`; checked with `python scripts/spec/cite.py --check` (and `--edition <year>` for an
+#: older text) before it is recorded.
+CITATIONS = {"85": re.compile(r"^§(?:1985|1989):\S"), "2002": re.compile(r"^§2002:\S"), "2023": re.compile(r"^§2023:\S")}
 
 
 def path_of(root: Path, compiler: str) -> Path:
@@ -115,9 +116,10 @@ def judged_at(case: Any, edition: str) -> bool:
 
 
 #: The editions whose population is every test judged there (`judged_at`), a catalog row or not: a test the 85 suite wrote and
-#: placed at the edition (`accept: [85, 2002]`) names the 85 rows only, and a second compiler's verdict at the edition is as owed
-#: for it as for a test that names an edition row. An edition not named keeps the tests that name a row of its catalog.
-WHOLE_POPULATION = frozenset({"2002"})
+#: placed at the edition (`accept: [85, 2002]`, `accept: {from: 85}`) names the 85 rows only, and a second compiler's verdict at
+#: the edition is as owed for it as for a test that names an edition row. An edition not named keeps the tests that name a row
+#: of its catalog.
+WHOLE_POPULATION = frozenset({"2002", "2023"})
 
 
 def population(cases: Iterable[Any], edition: str, rows: set[str]) -> list[str]:
@@ -131,11 +133,13 @@ def population(cases: Iterable[Any], edition: str, rows: set[str]) -> list[str]:
 
 
 def populations(cases: Iterable[Any], schema: Any) -> dict[str, set[str]]:
-    """edition spelling -> its population, for every held edition older than the newest (whose catalog is its own); an
-    edition's rows are its catalog's rules (`Edition.rules`), the rows its inventory holds."""
+    """edition spelling -> its population, for every held edition, the newest included (a second compiler with no dialect of
+    the newest edition runs it at the dialect its adapter maps the edition to, and a facility it lacks is a measured failure,
+    adjudicated against that edition's text); an edition's rows are its catalog's rules (`Edition.rules`), the rows its
+    inventory holds."""
     cases = list(cases)
     return {ed.spelling: set(population(cases, ed.spelling, {r["id"] for r in ed.rules()}))
-            for ed in schema.all_editions if ed.held and not ed.newest}
+            for ed in schema.all_editions if ed.held}
 
 
 # ── the bucket ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -327,8 +331,8 @@ def failure_editions(schema: Any) -> frozenset[str]:
     """The editions a failures-only compiler records its own failures at: every held edition, the newest included. WiseOwl
     is judged at each edition it supports against each test's own expectation (`failure_population`, the module
     docstring), so a test of the newest edition it fails lands with its failure recorded as an older edition's does
-    (DESIGN-conformance-suite.md section 8, the owner's order of work step 1); the second compiler's measured populations
-    (`populations`) stop short of the newest edition, whose catalog is no older text's."""
+    (DESIGN-conformance-suite.md section 8, the owner's order of work step 1), the editions of the second compiler's measured
+    populations (`populations`)."""
     return frozenset(ed.spelling for ed in schema.all_editions if ed.held)
 
 
@@ -639,7 +643,7 @@ def main(argv: list[str]) -> int:
         print(f"{VERDICT}ERROR — {args.edition} is no held edition ({', '.join(sorted(own))}) ===")
         return 2
     if args.compiler not in FAILURES_ONLY and args.edition not in held:
-        print(f"{VERDICT}ERROR — {args.edition} is no held edition older than the newest ({', '.join(held)}) ===")
+        print(f"{VERDICT}ERROR — {args.edition} is no held edition ({', '.join(held)}) ===")
         return 2
     if args.compiler in FAILURES_ONLY:
         ids = failure_population(reader.cases, args.edition)

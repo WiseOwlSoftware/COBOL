@@ -4,6 +4,7 @@ each failure kind, the record and its checks, the baseline it feeds and the coun
 import json
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import selftest_cases
 from scratch_repo import scratch_dir
@@ -462,6 +463,28 @@ def case_17_wiseowl_records_its_failures_at_the_newest_edition_too(expect):
     expect("while a second compiler's record at an edition with no measured population still is",
            [m for _, m in T.check_tree({"stub": ({"editions": {"2023": {"verdicts": {}}}}, [])}, {"85": set()}, own)]
            == ["edition '2023' has no population"])
+
+
+def case_18_the_second_compiler_is_measured_at_every_held_edition_the_newest_included(expect):
+    class Ed:
+        def __init__(self, spelling, held, rows):
+            self.spelling, self.held, self._rows = spelling, held, rows
+
+        def rules(self):
+            return [{"id": r} for r in self._rows]
+
+    class Schema:
+        all_editions = [Ed("85", True, ["1985-GR-1"]), Ed("2002", True, []), Ed("2014", False, []), Ed("2023", True, ["GR-1"])]
+
+    def case(id, accept, rules):
+        return SimpleNamespace(test_id=id, tree="cases", accept=tuple(accept), rules=tuple(rules), flag=None)
+    cases = [case("new23", ["2023"], ["GR-1"]), case("from85", ["85", "2002", "2014", "2023"], ["1985-GR-1"]),
+             case("only85", ["85"], ["1985-GR-1"])]
+    pops = T.populations(cases, Schema())
+    expect.equal("every held edition has a population, the newest (2023) included; an unheld one (2014) none",
+                 sorted(pops), ["2002", "2023", "85"])
+    expect.equal("at 2023 every test judged there, as at 2002 (WHOLE_POPULATION): an 85 test placed through 2023 is owed a "
+                 "verdict there", sorted(pops["2023"]), ["from85", "new23"])
 
 
 if __name__ == "__main__":

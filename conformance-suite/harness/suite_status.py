@@ -163,7 +163,7 @@ def measure(edition: str) -> tuple[dict[str, int | str], dict[str, str]]:
     facts, cases, inputs = obligations.facts_of_repository(edition)
     held = measurements.populations(cases, inputs.schema)
     if edition not in held:
-        raise StatusError(f"{edition} is no held edition older than the newest ({', '.join(held)})")
+        raise StatusError(f"{edition} is no held edition ({', '.join(held)})")
     return status(edition, rows=lambda: obligations.counts(facts), population=lambda: held[edition],
                   transcription=transcription_run(edition))
 
