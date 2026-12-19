@@ -23,7 +23,11 @@ internal static class VersionMatrixCatalogue
     internal sealed record Construct(string Id, string Description, int IntroducedIn, int? RemovedIn, string Vcr,
         string Source, string Status, string? ExpectDiagnostic, int? ObsoleteIn, string? ExpectDiagnosticBelow,
         IReadOnlyDictionary<string, string>? Copybooks = null, string? Declined = null,
-        InitialReferenceFormat SourceFormat = TestSourceFormat.Inline);
+        InitialReferenceFormat SourceFormat = TestSourceFormat.Inline, int? ArchaicIn = null)
+    {
+        /// <summary>The first edition that flags the construct COBOL0903: the earlier of its archaic and obsolete edges.</summary>
+        internal int? FlaggedFrom => ArchaicIn is { } a ? Math.Min(a, ObsoleteIn ?? a) : ObsoleteIn;
+    }
 
     internal static IReadOnlyList<Construct> All { get; } = LoadCatalogue();
 
@@ -92,7 +96,7 @@ internal static class VersionMatrixCatalogue
     /// <summary>Every (obsolete-flagged construct × edition inside its availability window) cell.</summary>
     internal static IEnumerable<object[]> ObsoleteMatrix()
     {
-        foreach (var c in Active.Where(c => c.ObsoleteIn is not null))
+        foreach (var c in Active.Where(c => c.FlaggedFrom is not null))
         {
             foreach (int v in EditionHarness.Editions.Where(v => v >= c.IntroducedIn
                                                                  && v < (c.RemovedIn ?? int.MaxValue)))
@@ -135,7 +139,9 @@ internal static class VersionMatrixCatalogue
                 e.TryGetProperty("declined", out var dc) ? dc.GetString() : null,
                 // The reference format the row's program is written in (kb/Work PB6033): free form unless the row
                 // says "fixed" — a row that exercises a fixed-form rule. Never the detector.
-                e.TryGetProperty("sourceFormat", out var sf) ? StatedFormat(e.GetProperty("id").GetString()!, sf.GetString()) : TestSourceFormat.Inline));
+                e.TryGetProperty("sourceFormat", out var sf) ? StatedFormat(e.GetProperty("id").GetString()!, sf.GetString()) : TestSourceFormat.Inline,
+                // The first edition whose archaic list names the construct (kb/Work PB7362).
+                e.TryGetProperty("archaicIn", out var ar) && ar.ValueKind != JsonValueKind.Null ? ar.GetInt32() : null));
         }
 
         return list;
@@ -287,9 +293,10 @@ public abstract class VersionMatrixTestsBase<TSlot>
     public static IEnumerable<object[]> ObsoleteMatrix() =>
         TestPartitioning.SliceRows<TSlot>(AllObsoleteMatrix(), Partitions);
 
-    /// <summary>The archaic/obsolete flag contract (P2.6, ISO §2023:4.2.12/§2023:4.2.13): an <c>obsoleteIn</c> row
+    /// <summary>The archaic/obsolete flag contract (P2.6, ISO §2023:4.2.12/§2023:4.2.13): an <c>obsoleteIn</c> or <c>archaicIn</c> row
     /// COMPILES throughout its availability window (the element remains conforming) and carries the FIXED
-    /// 0903 band WARNING exactly at editions ≥ obsoleteIn — never below (a 1985 obsolete element's obsoleteIn is 85, §1985:C.1). A DUAL row
+    /// 0903 band WARNING exactly at editions ≥ the earlier of the two, worded "archaic" until <c>obsoleteIn</c> and "obsolete" from it
+    /// (kb/Work PB7362) — never below (a 1985 obsolete element's obsoleteIn is 85, §1985:C.1). A DUAL row
     /// (obsolete then later REMOVED — QUOTE→numeric: obsolete 2014 per Annex E.2 item 21, removed 2023) is
     /// bounded below its <c>removedIn</c>; the removal edge is the ValidAt/RemovedMatrix theories' job and
     /// carries the row's <c>expectDiagnostic</c> (0902), while the obsolete verdict's code is ALWAYS 0903
@@ -301,9 +308,14 @@ public abstract class VersionMatrixTestsBase<TSlot>
         var c = VersionMatrixCatalogue.ById[constructId];
         var (ok, errors, warnings) = EditionHarness.CompileFull(c.Source, edition, copybooks: c.Copybooks, format: c.SourceFormat);
         Assert.True(ok, $"[{constructId}] must COMPILE at COBOL-{edition} (archaic ≠ removed): {string.Join("\n", errors)}");
-        if (edition >= c.ObsoleteIn)
+        if (edition >= c.FlaggedFrom)
         {
             EditionHarness.AssertHasDiagnostic(warnings, "COBOL0903");
+            // The wording is the edition's own list's (§2002:3.1.10, §2023:4.2.12 archaic; §2023:4.2.13 obsolete).
+            bool obsolete = edition >= c.ObsoleteIn;
+            string standing = obsolete ? "obsolete" : "archaic";
+            Assert.True(warnings.Any(w => w.Contains("COBOL0903") && w.Contains(standing) && (obsolete || !w.Contains("obsolete as of"))),
+                $"[{constructId}] at COBOL-{edition} the COBOL0903 warning should say '{standing}': {string.Join("\n", warnings)}");
         }
         else
         {

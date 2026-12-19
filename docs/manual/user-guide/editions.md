@@ -49,10 +49,11 @@ Each edition lists its archaic and obsolete elements: ISO/IEC 1989:2023 in Annex
 COBOL 2014 in its Annex F, COBOL 2002 in its Annex G, and COBOL-85 its obsolete elements in Appendix C (the next section).
 They should not be used in new programs, and an obsolete element will normally be removed from the next edition. The
 compiler supports them in the editions that have them, and flags each use with warning COBOL0903, which does not change
-the program. For example, `NEXT SENTENCE` is archaic from COBOL 2002 (Annex G.1 item 3) on:
+the program; the message calls the element archaic or obsolete, as the list of the edition being compiled does. For example,
+`NEXT SENTENCE` is archaic from COBOL 2002 (Annex G.1 item 3) on:
 
 ```text
-  hello.cob(8,16): warning COBOL0903: the NEXT SENTENCE phrase is obsolete as of COBOL-2002 — ...
+  hello.cob(8,16): warning COBOL0903: the NEXT SENTENCE phrase is archaic as of COBOL-2002 — ...
 ```
 
 The same use compiles silently with `--std 85`, whose list does not name it. The archaic elements of COBOL 2002 and 2014
@@ -60,7 +61,8 @@ are the continuation of a COBOL word across fixed-form lines, the `MOVE` of an a
 `LOW-VALUE`, `QUOTE`, an `ALL` literal) to a numeric item, `NEXT SENTENCE`, the `ON OVERFLOW` phrase of `CALL`, and an
 identifier as a `COPY REPLACING` operand; their obsolete elements are, for 2002, the communication facility, debugging lines
 with the `DEBUGGING MODE` clause, and the `PADDING CHARACTER` clause, and for 2014, the `FLAG-85` and
-`FLAG-NATIVE-ARITHMETIC` directives, `ARITHMETIC IS STANDARD`, and the `MOVE` of `QUOTE` to a numeric item. A construct
+`FLAG-NATIVE-ARITHMETIC` directives, `ARITHMETIC IS STANDARD`, and the `MOVE` of `QUOTE` to a numeric item (archaic at
+`--std 2002`, obsolete at `--std 2014`). A construct
 that the chosen edition has removed is the previous section's error.
 
 ## The obsolete elements of COBOL-85
