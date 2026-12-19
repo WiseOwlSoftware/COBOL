@@ -9,14 +9,15 @@
       *> translate and run at 2002 and DISPLAY exactly the lines its
       *> .out holds, the outcome the rule requires. Placed from written
       *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test IMPLEMENTOR: 9.2.3
-      *> GRL2.3 a) CRT status = 8000: the ACCEPT screen statement was
-      *> unsuccessful because no input screen item was located at a
-      *> valid screen position; what the text leaves to the implementor,
-      *> which this test does not show: B.3 item 1: 'The CURSOR and CRT
-      *> STATUS clauses..., the screen section, the screen format of the
-      *> ACCEPT statement, and the screen format of the DISPLAY
-      *> statement are dependent on the functionality of the processor.'
+      *> PB7257), its verdict on the earlier test IMPLEMENTOR: GRL2.3:
+      *> CRT status 8000/8001 is set only when 'The ACCEPT screen
+      *> statement was unsuccessful'; the test runs no ACCEPT screen and
+      *> DISPLAYs unedited numeric WS-ED; what the text leaves to the
+      *> implementor, which this test does not show: B.3 item 1: 'The
+      *> CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph,
+      *> the screen section, the screen format of the ACCEPT statement
+      *> ... are dependent on the functionality of the processor.'
+      *> Whether ACCEPT of a screen sets 8000 is left to the processor
       *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
       *> 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py (kb/Work
       *> PB4995).
@@ -29,7 +30,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-CRT PIC 9(4) VALUE 0.
-       01 WS-ED PIC 9(4).
+       01 WS-ED PIC X(4).
        SCREEN SECTION.
        01 SCR.
           05 LINE 1 COLUMN 1 VALUE "HELLO".

@@ -10,16 +10,17 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR5: formatting first, then code-set conversion on
-      *> output; code-set conversion first, then formatting on input.
-      *> Only the bytes on the storage medium show this order; what the
-      *> text leaves to the implementor, which this test does not show:
-      *> B.3 item 11: 'The CODE-SET clause is dependent upon a device
-      *> capable of supporting the specified code.' The medium bytes,
-      *> where GR5's order lives, are processor-dependent; a round trip
-      *> gives back the same data in either order (WiseOwl COBOL's
-      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-11); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> IMPLEMENTOR: GR5: formatting first, then code-set conversion
+      *> during output; code-set conversion first, then formatting
+      *> during input. A write-then-read round trip undoes both steps in
+      *> either order; what the text leaves to the implementor, which
+      *> this test does not show: B.3 item 11: 'The CODE-SET clause is
+      *> dependent upon a device capable of supporting the specified
+      *> code.' The bytes on the medium, where the order would show, are
+      *> not portably observable; only the round trip is (WiseOwl
+      *> COBOL's determination: docs/CONFORMANCE.md row
+      *> 2002-DOC-B.3-11); by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CSFMT.
        ENVIRONMENT DIVISION.
@@ -33,6 +34,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD  CS-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 8 CHARACTERS
            FORMAT CHARACTER DATA
            CODE-SET IS ASC.
        01  CS-REC.

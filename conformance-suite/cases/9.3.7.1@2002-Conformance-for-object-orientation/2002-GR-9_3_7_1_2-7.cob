@@ -11,10 +11,10 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: GR7: strongly-typed group parameters in interface-1
-      *> and interface-2 must be of the same type. The test DISPLAYs
-      *> unedited numeric N, against the portability rules; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> test WRONG: Corresponding parameters of SHOW in IGREET and in
+      *> GREETER's instance interface are both of strongly-typed group
+      *> type T-REC, so both are of the same type and the INVOKE passes
+      *> WS-REC; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. IGREET.
        PROCEDURE DIVISION.
@@ -41,7 +41,7 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOW.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+       LOCAL-STORAGE SECTION.
        01 E-N PIC Z9.
        LINKAGE SECTION.
        COPY TREC.

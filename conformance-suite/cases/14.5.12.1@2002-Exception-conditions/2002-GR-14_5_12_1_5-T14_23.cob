@@ -10,11 +10,12 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WEAK: Table 14 row 23: EC-FLOW-USE Fatal 'A USE statement
-      *> caused another to be executed'. Here no exception occurs;
-      *> SZ-ERR is only PERFORMed, so no USE triggers another; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      >>TURN EC-ALL CHECKING ON
+      *> test WRONG: Condition (1) requires program text in columns 8 to
+      *> 72; '>>TURN' starts in column 7, the indicator area, so the
+      *> directive is not valid fixed-form text and the test is not
+      *> right as written; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
+       >>TURN EC-ALL CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLOWUSE.
        DATA DIVISION.

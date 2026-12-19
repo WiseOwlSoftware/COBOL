@@ -10,18 +10,16 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: DISPLAY WS-CNT shows an unedited numeric item,
-      *> which the portability rules forbid. The program also never runs
-      *> EXIT PROGRAM inside the global declarative, the only thing this
-      *> rule governs; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
-       >>TURN EC-FLOW-GLOBAL-EXIT CHECKING ON
+      *> test WRONG: 14.8.13.2 SR2: EXIT PROGRAM shall not be specified
+      *> in a declarative procedure whose USE statement has the GLOBAL
+      *> phrase; the test's D1-P breaks this, so it need not compile; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERP.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F1 ASSIGN TO "NOFILE.DAT"
+           SELECT F1 ASSIGN TO "GEXIT.DAT"
                ORGANIZATION IS SEQUENTIAL
                FILE STATUS IS WS-FS.
        DATA DIVISION.
@@ -33,15 +31,21 @@
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
-           USE GLOBAL AFTER STANDARD ERROR PROCEDURE ON F1.
+           USE GLOBAL AFTER STANDARD EXCEPTION PROCEDURE ON F1.
        D1-P.
-           DISPLAY "DECL " WS-FS
-           EXIT PROGRAM.
+           DISPLAY "DECL " WS-FS.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
+           OPEN OUTPUT F1
+           MOVE "ABC" TO F1-REC
+           WRITE F1-REC
+           CLOSE F1
+           OPEN INPUT F1
+           READ F1
            CALL "INNERP"
            DISPLAY "BACK"
+           CLOSE F1
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNERP.

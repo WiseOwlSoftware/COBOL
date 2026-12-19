@@ -10,11 +10,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> SOURCE clause causes no action, except where the entry is
-      *> referred to by means of a SUM clause. The test DISPLAYs
-      *> FT-TOTAL, an unedited numeric PIC 9(5) item, which breaks the
-      *> portability rules; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> WS-ED PIC Z(4)9 VALUE 0: a numeric literal VALUE on a
+      *> numeric-edited item is 2023 language, not 2002. Without it,
+      *> GR3's SUM exception makes FT-TOTAL 10+20+30 = 60; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRCSUM.
        ENVIRONMENT DIVISION.
@@ -30,7 +29,7 @@
        WORKING-STORAGE SECTION.
        01  WS-AMT    PIC 9(3) VALUE 0.
        01  WS-AMT2   PIC 9(3) VALUE 0.
-       01  WS-ED     PIC Z(4)9 VALUE 0.
+       01  WS-ED     PIC Z(4)9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.

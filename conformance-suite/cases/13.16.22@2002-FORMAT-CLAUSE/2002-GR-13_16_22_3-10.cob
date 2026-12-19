@@ -10,18 +10,16 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR10: The implementor shall specify the
-      *> representation produced as a result of processing the FORMAT
-      *> clause. The test has no FORMAT clause, so its output does not
-      *> show this rule; what the text leaves to the implementor, which
-      *> this test does not show: GR10: 'The implementor shall specify
-      *> the representation produced as a result of processing the
-      *> FORMAT clause ... may be the same as internal representation.'
-      *> This leaves the file's external bytes open. GR11 round-trip is
-      *> 'except for exclusions specified by the implementor' (WiseOwl
-      *> COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.1-64); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> IMPLEMENTOR: FORMAT clause GR10: the representation is the
+      *> implementor's; only acceptance of FORMAT CHARACTER DATA and the
+      *> WORKING-STORAGE value are portable to show; what the text
+      *> leaves to the implementor, which this test does not show: "The
+      *> implementor shall specify the representation produced as a
+      *> result of processing the FORMAT clause, including any control
+      *> information... may be the same as internal representation." The
+      *> file's bytes and any control info are open (WiseOwl COBOL's
+      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.1-64); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FMTCLS.
        ENVIRONMENT DIVISION.
@@ -32,6 +30,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD  OUT-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 10 CHARACTERS
            FORMAT CHARACTER DATA.
        01  OUT-REC              PIC X(10).
        WORKING-STORAGE SECTION.

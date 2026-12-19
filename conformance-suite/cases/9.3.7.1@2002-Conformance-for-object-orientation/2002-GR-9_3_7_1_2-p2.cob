@@ -10,11 +10,10 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WEAK: p2 governs only interface conformance: a
-      *> non-strongly-typed alphanumeric group counts as an elementary
-      *> alphanumeric item of the same length when one interface is
-      *> checked against another; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> test WRONG: The 2002 factory paragraph is 'FACTORY. [IMPLEMENTS
+      *> interface-name-1 ... .]'. FACTORY takes its own period;
+      *> 'FACTORY IMPLEMENTS ISHOW.' is not valid 2002 syntax; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. ISHOW.
        PROCEDURE DIVISION.
@@ -33,7 +32,7 @@
        REPOSITORY.
            INTERFACE ISHOW.
        IDENTIFICATION DIVISION.
-       FACTORY IMPLEMENTS ISHOW.
+       FACTORY. IMPLEMENTS ISHOW.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOW.

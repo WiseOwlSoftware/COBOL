@@ -9,10 +9,10 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK: GR1:
-      *> literal-1, if specified, is the name of the interface that is
-      *> externalized. SET S TO NULL / IF S = NULL prints the same line
-      *> whatever external name the interface gets; by
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: 2002
+      *> CLASS-ID format is class-name-1 [AS literal-1] [IS FINAL]
+      *> [INHERITS FROM {class-name-2}...] [USING ...]; implemented
+      *> interfaces go in the OBJECT paragraph; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        INTERFACE-ID. SHAPE AS "ExtShape".
@@ -23,14 +23,14 @@
        END METHOD DRAW.
        END INTERFACE SHAPE.
        IDENTIFICATION DIVISION.
-       CLASS-ID. CIRC INHERITS BASE IMPLEMENTS MYSHAPE.
+       CLASS-ID. CIRC INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS BASE
            INTERFACE MYSHAPE AS "ExtShape".
        IDENTIFICATION DIVISION.
-       OBJECT.
+       OBJECT IMPLEMENTS MYSHAPE.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. DRAW.
@@ -50,7 +50,7 @@
        WORKING-STORAGE SECTION.
        01 S USAGE OBJECT REFERENCE MYSHAPE.
        PROCEDURE DIVISION.
-           INVOKE CIRC "NEW" RETURNING S
+           INVOKE CIRC "New" RETURNING S
            INVOKE S "DRAW"
            DISPLAY "DONE"
            STOP RUN.

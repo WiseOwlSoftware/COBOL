@@ -15,28 +15,21 @@
       *> foreground color is implementor-defined; what the text leaves
       *> to the implementor, which this test does not show: GR4 'the
       *> foreground color is implementor-defined' leaves open the color
-      *> shown for an item with no clause or an out-of-range value.
-      *> Rendition of FOREGROUND-COLOR needs a capable terminal. Nothing
-      *> of it reaches DISPLAY output (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-2); by
+      *> used when the clause is absent or out of range. Any color is
+      *> visible only on a terminal, and B.3 makes screen handling and
+      *> color rendition processor-dependent (WiseOwl COBOL's
+      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-2); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FGCOL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 FG-VAL PIC 9 VALUE 2.
-       01 FG-OUT PIC Z.
        SCREEN SECTION.
        01 SCR.
           05 LINE 1 COLUMN 1 VALUE "HELLO".
           05 LINE 2 COLUMN 1 VALUE "WORLD"
              FOREGROUND-COLOR FG-VAL.
        PROCEDURE DIVISION.
-           MOVE FG-VAL TO FG-OUT
-           DISPLAY "FG " FG-OUT
-           IF FG-VAL >= 0 AND FG-VAL <= 7
-              DISPLAY "IN RANGE"
-           ELSE
-              DISPLAY "OUT OF RANGE"
-           END-IF
+           DISPLAY "ACCEPTED"
            STOP RUN.

@@ -10,13 +10,17 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WEAK: GRL2.3 governs an exception object raised by
-      *> EXIT/GOBACK RAISING. The test raises only EC-SIZE via ADD; its
-      *> propagation is decided by 14.5.12.1.2 GR3, not by this rule; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> test WRONG: MAINPROG names class MYEXC in USE AFTER EXCEPTION
+      *> OBJECT without declaring it in a REPOSITORY paragraph; a
+      *> class-name must be declared there. Otherwise the expected line
+      *> is right; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        >>TURN EC-ALL CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS MYEXC.
        PROCEDURE DIVISION.
        DECLARATIVES.
        OBJ-HANDLER SECTION.

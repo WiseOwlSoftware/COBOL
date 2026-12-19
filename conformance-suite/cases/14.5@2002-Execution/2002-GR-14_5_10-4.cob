@@ -10,9 +10,9 @@
       *> .out holds, the outcome the rule requires. Placed from written
       *> and run by the review pass of the suite-2002 stage 1 (kb/Work
       *> PB7257), its verdict on the earlier test WEAK: 14.5.10 GR4:
-      *> 'All instance objects are destroyed.' This happens at run unit
-      *> termination, after STOP RUN, so no later DISPLAY can show
-      *> whether objects were destroyed; by
+      *> 'All instance objects are destroyed.' This happens after STOP
+      *> RUN, when no statement can DISPLAY anything. The 2002 BASE
+      *> class has no finalizer, so destruction is never observable; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. GREETER INHERITS FROM BASE.
@@ -42,7 +42,6 @@
        01 OBJ USAGE OBJECT REFERENCE GREETER.
        PROCEDURE DIVISION.
            INVOKE GREETER "NEW" RETURNING OBJ
-           INVOKE OBJ "GREET"
            INVOKE OBJ "GREET"
            DISPLAY "BEFORE STOP RUN"
            STOP RUN.

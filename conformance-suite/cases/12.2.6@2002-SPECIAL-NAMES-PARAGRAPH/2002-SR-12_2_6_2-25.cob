@@ -10,23 +10,20 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR25: data-name-1 ... an alphanumeric group item
-      *> consisting of two elementary unsigned integers of 3 digits
-      *> described implicitly or explicitly as usage display; what the
-      *> text leaves to the implementor, which this test does not show:
-      *> B.3 item 1: 'The CURSOR and CRT STATUS clauses in the
-      *> SPECIAL-NAMES paragraph ... are dependent on the functionality
-      *> of the processor.' Whether the clause is supported at all is
-      *> left open. The original also DISPLAYs unedited numerics and a
-      *> numeric group (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> IMPLEMENTOR: SR25: Data-name-1 shall be described ... as ... an
+      *> alphanumeric group item consisting of two elementary unsigned
+      *> integers of 3 digits ... usage display; what the text leaves to
+      *> the implementor, which this test does not show: B.3: 'The
+      *> CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph
+      *> ... are dependent on the functionality of the processor.' A
+      *> processor without screen functionality need not accept CURSOR
+      *> IS at all (WiseOwl COBOL's determination: docs/CONFORMANCE.md
+      *> row 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SR25.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CURSOR IS CURSOR-POS.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CURSOR-POS.

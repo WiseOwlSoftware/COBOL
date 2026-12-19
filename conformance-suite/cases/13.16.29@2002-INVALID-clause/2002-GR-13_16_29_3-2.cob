@@ -9,17 +9,18 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR3:
-      *> if condition-1 is true, the item's internal indicator is set to
-      *> invalid on relation. The test reads ERROR ON CONTENT, which an
-      *> INVALID clause never sets; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK: GR2:
+      *> INVALID takes effect only if the indicator is still valid. AMT
+      *> > 50 on "AB" is incompatible data, so a compiler ignoring GR2
+      *> may still print F; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INVCL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01 FLAG PIC X VALUE "Y".
        01 REC.
-          05 AMT PIC 99 INVALID WHEN AMT > 50.
+          05 AMT PIC 99 INVALID WHEN FLAG = "Y".
           05 AMT-X REDEFINES AMT PIC XX.
        01 STAT.
           05 ST-REL PIC X VALIDATE-STATUS IS "R"

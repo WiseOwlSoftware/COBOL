@@ -10,23 +10,18 @@
       *> .out holds, the outcome the rule requires. Placed from written
       *> and run by the review pass of the suite-2002 stage 1 (kb/Work
       *> PB7257), its verdict on the earlier test IMPLEMENTOR: A
-      *> function key has a function key number ... returned to the run
-      *> unit when it is pressed. Only an operator keystroke during an
-      *> ACCEPT screen statement sets the CRT status; what the text
-      *> leaves to the implementor, which this test does not show: B.3:
-      *> 'The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES
-      *> paragraph, the screen section, the screen format of the ACCEPT
-      *> statement ... are dependent on the functionality of the
-      *> processor.' Whether the clause exists, and any key number, are
-      *> left open (WiseOwl COBOL's determination: docs/CONFORMANCE.md
-      *> row 2002-DOC-B.3-1); by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> function key has a function key number associated with it that
+      *> is returned to the run unit when it is pressed; 1xxx: number of
+      *> the function key pressed is xxx; what the text leaves to the
+      *> implementor, which this test does not show: B.3 item 1: the CRT
+      *> STATUS clause and the screen ACCEPT are 'dependent on the
+      *> functionality of the processor'. Which keys exist, their
+      *> numbers, and an operator keystroke are left open; the test
+      *> never presses a key (WiseOwl COBOL's determination:
+      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FKEYNUM.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           CRT STATUS IS WS-CRT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-CRT          PIC X(4) VALUE "0000".

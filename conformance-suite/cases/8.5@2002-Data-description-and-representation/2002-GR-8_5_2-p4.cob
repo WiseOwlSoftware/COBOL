@@ -10,16 +10,16 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WEAK: Table 3: Numeric-edited (if usage is display) is of
-      *> class alphanumeric; Alphanumeric-edited is of class
-      *> alphanumeric; the class of an elementary item follows its
-      *> category; by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> test WRONG: VALUE on an edited item stores the literal
+      *> unedited, so WS-AE holds "ABCD ", not "AB CD"; compared with
+      *> "AB CD " it is unequal, so line 3 must be AE NOT ALNUM COMPARE;
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CATCLS.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-NE   PIC ZZ9.99.
-       01 WS-AE   PIC XXBXX   VALUE "ABCD".
+       01 WS-AE   PIC XXBXX.
        01 WS-X8   PIC X(8)    VALUE "  5.00".
        01 WS-X6   PIC X(6).
        PROCEDURE DIVISION.
@@ -35,6 +35,7 @@
            ELSE
               DISPLAY "NE NE X8"
            END-IF
+           MOVE "ABCD" TO WS-AE
            IF WS-AE = "AB CD "
               DISPLAY "AE ALNUM COMPARE"
            ELSE

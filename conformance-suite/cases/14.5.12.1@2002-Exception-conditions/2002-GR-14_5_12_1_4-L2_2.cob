@@ -10,11 +10,10 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WEAK: GRL2.2 governs exception objects raised by
-      *> EXIT/GOBACK RAISING in an activated element; a RAISE in the
-      *> same program is decided by p2: 'continues with the statement
-      *> following RAISE'; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> test WRONG: Per GRL2.2, the USE OBJECT MYEXC declarative in the
+      *> activating MAINP runs, then the CALL completes normally. But
+      *> the first program, so the one started, is SUBP; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. MYEXC INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -22,21 +21,6 @@
        REPOSITORY.
            CLASS BASE.
        END CLASS MYEXC.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBP.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS MYEXC.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 EXC-OBJ USAGE OBJECT REFERENCE MYEXC.
-       PROCEDURE DIVISION RAISING MYEXC.
-       SUB-PARA.
-           INVOKE MYEXC "NEW" RETURNING EXC-OBJ
-           DISPLAY "RAISING"
-           GOBACK RAISING EXC-OBJ.
-       END PROGRAM SUBP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        ENVIRONMENT DIVISION.
@@ -57,3 +41,18 @@
            DISPLAY "AFTER"
            STOP RUN.
        END PROGRAM MAINP.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS MYEXC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 EXC-OBJ USAGE OBJECT REFERENCE MYEXC.
+       PROCEDURE DIVISION RAISING MYEXC.
+       SUB-PARA.
+           INVOKE MYEXC "NEW" RETURNING EXC-OBJ
+           DISPLAY "RAISING"
+           GOBACK RAISING EXC-OBJ.
+       END PROGRAM SUBP.

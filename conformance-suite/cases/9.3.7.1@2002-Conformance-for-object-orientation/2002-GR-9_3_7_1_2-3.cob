@@ -10,11 +10,12 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: Paragraph is OBJECT. [IMPLEMENTS interface-name
-      *> ...]; the test omits the period after OBJECT. It also DISPLAYs
-      *> unedited numeric N, which the portability rules forbid; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      * INTERFACE I2: TARGET INTERFACE (INTERFACE-2)
+      *> test WRONG: SET SR10 a): with O2 typed by interface I2, the
+      *> sending item O1 must be typed by I2 or by an interface
+      *> inheriting from I2. Merely conforming I1 does not qualify, so
+      *> SET O2 TO O1 is invalid; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+      * I2: TARGET INTERFACE; C CONFORMS TO IT BY SAME PIC AND USAGE
        IDENTIFICATION DIVISION.
        INTERFACE-ID. I2.
        PROCEDURE DIVISION.
@@ -27,39 +28,24 @@
        PROCEDURE DIVISION USING P N.
        END METHOD SHOW.
        END INTERFACE I2.
-      * INTERFACE I1: SAME PICTURE AND USAGE FOR EACH PARAMETER
-       IDENTIFICATION DIVISION.
-       INTERFACE-ID. I1.
-       PROCEDURE DIVISION.
-       IDENTIFICATION DIVISION.
-       METHOD-ID. SHOW.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 P PIC X(5).
-       01 N PIC 9(3) USAGE DISPLAY.
-       PROCEDURE DIVISION USING P N.
-       END METHOD SHOW.
-       END INTERFACE I1.
        IDENTIFICATION DIVISION.
        CLASS-ID. C INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS BASE
-           INTERFACE I1.
+           CLASS BASE.
        IDENTIFICATION DIVISION.
        OBJECT.
-           IMPLEMENTS I1.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOW.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 P PIC X(5).
-       01 N PIC 9(3) USAGE DISPLAY.
-       PROCEDURE DIVISION USING P N.
-           DISPLAY P
-           IF N = 42
+       01 X PIC X(5).
+       01 Y PIC 9(3) USAGE DISPLAY.
+       PROCEDURE DIVISION USING X Y.
+           DISPLAY X
+           IF Y = 42
                DISPLAY "N=042"
            ELSE
                DISPLAY "N BAD"
@@ -67,23 +53,23 @@
        END METHOD SHOW.
        END OBJECT.
        END CLASS C.
+       >>TURN EC-OO-CONFORMANCE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS C
-           INTERFACE I1
            INTERFACE I2.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 O1 USAGE OBJECT REFERENCE I1.
+       01 OU USAGE OBJECT REFERENCE.
        01 O2 USAGE OBJECT REFERENCE I2.
        01 A PIC X(5) VALUE "HELLO".
        01 N PIC 9(3) VALUE 42.
        PROCEDURE DIVISION.
-           INVOKE C "New" RETURNING O1
-           SET O2 TO O1
+           INVOKE C "New" RETURNING OU
+           SET O2 TO OU
            INVOKE O2 "SHOW" USING A N
            STOP RUN.
        END PROGRAM MAINP.

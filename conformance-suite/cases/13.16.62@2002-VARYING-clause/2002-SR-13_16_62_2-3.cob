@@ -9,11 +9,11 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR3:
-      *> data-name-1 may be referenced in arithmetic-expression-2 of the
-      *> same VARYING clause; GR3 b) gives 1, 1+1=2, 2+2=4. TRIM is not
-      *> a 2002 intrinsic function; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR1:
+      *> in a report group description entry the VARYING entry needs "a
+      *> multiple LINE or multiple COLUMN clause"; the test gives OCCURS
+      *> 3 TIMES there and no multiple COLUMN clause; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARYTST.
        ENVIRONMENT DIVISION.
@@ -33,8 +33,9 @@
        RD  RPT.
        01  DET-LINE TYPE DETAIL LINE PLUS 1.
            05  COLUMN 1 PIC X VALUE "*".
-           05  OCCURS 3 TIMES VARYING R-I FROM 1 BY R-I.
-               10  COLUMN PLUS 2 PIC 9 SOURCE R-I.
+           05  COLUMNS 3 5 7 PIC 9
+               VARYING R-I FROM 1 BY R-I
+               SOURCE R-I.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT-FILE

@@ -10,16 +10,16 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Format 4 is '88 [condition-name-2] value-clause'
-      *> (content-validation-entry format); the condition-name 'has the
-      *> same meaning as in Format 3 and may be used in the same way';
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Format 4 value-clause is the content-validation-entry format:
+      *> no connective after VALUE/VALUES; before VALID, IS may follow
+      *> VALUE, ARE may follow VALUES; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. VALFMT4.
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
 000500 01  WS-CODE PIC X VALUE SPACE.
-000600     88  CODE-OK VALUES ARE "A" "B" "C" IS VALID.
+000600     88  CODE-OK VALUES "A" "B" "C" ARE VALID.
 000700 PROCEDURE DIVISION.
 000800 MAIN-PARA.
 000900     MOVE "B" TO WS-CODE

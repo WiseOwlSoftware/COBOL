@@ -10,28 +10,36 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WEAK: Period/comma picture symbols match iff DECIMAL-POINT
-      *> IS COMMA is in effect for both or neither; matching only
-      *> matters where same type is required, as for strongly-typed
-      *> groups; by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> test WRONG: GR2: period and comma picture symbols match iff
+      *> DECIMAL-POINT IS COMMA is in effect for both or neither
+      *> declaration. The test passes a STRONG group in a format 1 CALL;
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TMAIN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 AMT-T TYPEDEF STRONG.
-          05 AMT PIC ZZ,ZZ9.99.
+       01 AMT-T TYPEDEF.
+          05 AMT PIC ZZ.ZZ9,99.
        01 A TYPE AMT-T.
        PROCEDURE DIVISION.
-           MOVE 1234.5 TO AMT OF A
+           MOVE 1234,5 TO AMT OF A
            CALL "TSUB" USING A
            STOP RUN.
        END PROGRAM TMAIN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TSUB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 AMT-T TYPEDEF STRONG.
-          05 AMT PIC ZZ,ZZ9.99.
+       01 AMT-T TYPEDEF.
+          05 AMT PIC ZZ.ZZ9,99.
        LINKAGE SECTION.
        01 P TYPE AMT-T.
        PROCEDURE DIVISION USING P.

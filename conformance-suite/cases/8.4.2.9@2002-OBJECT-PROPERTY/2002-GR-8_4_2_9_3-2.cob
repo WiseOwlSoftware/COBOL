@@ -10,10 +10,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Suite rule: never DISPLAY an unedited numeric item. SHOWVAL
-      *> DISPLAYs W-VAL PIC 9(3) and W-CNT PIC 9; their device form is
-      *> the implementor's (14.9.11.4 GR1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> E-CNT is PIC Z9: MOVE 1 to it zero-suppresses the leading
+      *> digit, giving ' 1', so the lines are 'VAL= 23 CNT= 1' and 'VAL=
+      *> 45 CNT= 2', not 'CNT=1'; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        CLASS-ID. Counter INHERITS BASE.
        ENVIRONMENT DIVISION.
@@ -34,7 +34,7 @@
        DATA DIVISION.
        LINKAGE SECTION.
        01 P-IN PIC 9(2).
-       PROCEDURE DIVISION USING P-IN.
+       PROCEDURE DIVISION USING BY VALUE P-IN.
            MOVE P-IN TO W-VAL
            ADD 1 TO W-CNT.
        END METHOD.

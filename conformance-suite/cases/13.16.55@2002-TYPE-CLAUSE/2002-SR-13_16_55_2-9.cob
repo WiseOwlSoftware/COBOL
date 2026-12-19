@@ -9,10 +9,11 @@
       *> must translate and run at 2002 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from
       *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test WRONG: The
-      *> suite forbids DISPLAY of an unedited numeric item, but the test
-      *> DISPLAYs TOTAL-AMT (PIC 9(4)). Also, with no FIRST DETAIL, RH
-      *> LINE 1 may lie below its lower limit (GR8b); by
+      *> (kb/Work PB7257), its verdict on the earlier test WRONG: VALUE
+      *> 0 on numeric-edited WS-ED: the 2002 VALUE clause wants a
+      *> nonnumeric literal for a numeric-edited item, and both
+      *> compilers reject it. RH/DE/RF abbreviate REPORT
+      *> HEADING/DETAIL/REPORT FOOTING; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYPEABBR.
@@ -26,7 +27,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-AMT PIC 9(4) VALUE 0.
-       01  WS-ED  PIC Z(3)9 VALUE 0.
+       01  WS-ED  PIC Z(3)9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES

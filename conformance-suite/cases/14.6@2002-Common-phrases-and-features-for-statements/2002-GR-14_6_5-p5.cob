@@ -10,10 +10,15 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: Implied ADDs give A=4, C=6 and B=12 overflows;
-      *> EC-SIZE is set after all implied statements finish. But the
-      *> test DISPLAYs unedited numeric items A OF DST and C OF DST; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> test IMPLEMENTOR: 14.6.5 p5: with no SIZE ERROR phrase, the
+      *> level-3 EC-SIZE for the last implied statement that raised a
+      *> size error is set to exist after all of the implied statements
+      *> are completed; what the text leaves to the implementor, which
+      *> this test does not show: GRL2.1/2.2 keep a resultant
+      *> 'unchanged' only when the SIZE ERROR phrase is specified. With
+      *> no phrase, 14.6.4 leaves the overflowed resultant's value open,
+      *> so B's 7 is not required; by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
        >>TURN EC-SIZE CHECKING ON
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. CORRSZ.
@@ -35,8 +40,6 @@
 001700 SZ-1.
 001800     MOVE A OF DST TO ED.
 001810     DISPLAY "A=" ED.
-001820     MOVE B OF DST TO ED.
-001830     DISPLAY "B=" ED.
 001900     MOVE C OF DST TO ED.
 001910     DISPLAY "C=" ED.
 002000     STOP RUN.

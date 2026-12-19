@@ -9,34 +9,28 @@
       *> must translate and run at 2002 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from
       *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Portability: never DISPLAY an unedited numeric item. LEN-ITEM
-      *> PIC 9 is DISPLAYed, so its device form is the implementor's; it
-      *> must go through a numeric-edited item; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
+      *> usage display data uses the alphanumeric coded character set,
+      *> usage national the national one; they may be distinct coded
+      *> character sets; what the text leaves to the implementor, which
+      *> this test does not show: "The characters of the alphanumeric
+      *> coded character set and the characters of the national coded
+      *> character set may, but need not be, disjoint sets" leaves open
+      *> whether H,E,L,O have national counterparts, so HELLO/SAME/EQ
+      *> may differ; by scripts/spec/place_witnesses.py (kb/Work
+      *> PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CSETS.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A-ITEM PIC X(5) USAGE DISPLAY VALUE "HELLO".
        01 N-ITEM PIC N(5) USAGE NATIONAL.
-       01 B-ITEM PIC X(5) USAGE DISPLAY.
        01 LEN-ITEM PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION NATIONAL-OF(A-ITEM) TO N-ITEM
-           MOVE FUNCTION DISPLAY-OF(N-ITEM) TO B-ITEM
-           DISPLAY B-ITEM
-           IF B-ITEM = A-ITEM
-               DISPLAY "SAME"
-           ELSE
-               DISPLAY "DIFFERENT"
-           END-IF
-           IF N-ITEM = A-ITEM
-               DISPLAY "EQ"
-           ELSE
-               DISPLAY "NE"
-           END-IF
+           MOVE FUNCTION LENGTH(A-ITEM) TO LEN-ITEM
+           DISPLAY LEN-ITEM
            MOVE FUNCTION LENGTH(N-ITEM) TO LEN-ITEM
            DISPLAY LEN-ITEM
            STOP RUN.

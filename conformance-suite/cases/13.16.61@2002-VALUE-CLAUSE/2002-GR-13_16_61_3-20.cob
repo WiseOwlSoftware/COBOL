@@ -10,8 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Format 5 is 'VALUE literal-5 [IS|ARE] INVALID|VALID' in an 88
-      *> entry (SR25); 'PIC X INVALID IS "Z"' is no 2002 syntax; by
+      *> VALIDATE SR (cited by WiseOwl): no entry of identifier-1 or
+      *> subordinate to it shall hold a VALIDATE-STATUS clause
+      *> referencing identifier-1 or an item subordinate to it; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALFMT5.
@@ -20,20 +21,24 @@
        01 WS-REC.
           05 WS-CODE PIC X.
              88 VALUE "Z" IS INVALID.
-          05 WS-STAT PIC X VALIDATE-STATUS IS "E"
+       01 WS-STAT PIC X VALIDATE-STATUS IS "E"
                 WHEN ERROR ON CONTENT FOR WS-CODE.
-          05 WS-OK   PIC X VALIDATE-STATUS IS "Y"
-                WHEN NO ERROR ON CONTENT FOR WS-CODE.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "Z" TO WS-CODE
            MOVE "-" TO WS-STAT
-           MOVE "-" TO WS-OK
            VALIDATE WS-REC
-           DISPLAY "Z:" WS-STAT WS-OK
+           IF WS-STAT = "E"
+               DISPLAY "Z:ERR"
+           ELSE
+               DISPLAY "Z:OK"
+           END-IF
            MOVE "A" TO WS-CODE
            MOVE "-" TO WS-STAT
-           MOVE "-" TO WS-OK
            VALIDATE WS-REC
-           DISPLAY "A:" WS-STAT WS-OK
+           IF WS-STAT = "E"
+               DISPLAY "A:ERR"
+           ELSE
+               DISPLAY "A:OK"
+           END-IF
            STOP RUN.

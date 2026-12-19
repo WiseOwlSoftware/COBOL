@@ -8,7 +8,11 @@
       *> §2002:14.7.1.2.2 p2 (Elementary items). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK:
+      *> 14.7.1.2.2 governs BY CONTENT/VALUE arguments; the test passes
+      *> its pointers BY REFERENCE (default), which 14.7.1.2.1 p2
+      *> governs, so this rule's SET conformance is never reached; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -20,7 +24,12 @@
        PROCEDURE DIVISION.
            SET WS-PTR TO ADDRESS OF WS-DATA
            SET WS-NUL TO NULL
-           CALL "SUBP" USING WS-PTR WS-NUL
+           CALL "SUBP" USING BY CONTENT WS-PTR WS-NUL
+           IF WS-PTR = ADDRESS OF WS-DATA
+               DISPLAY "UNCHANGED"
+           ELSE
+               DISPLAY "CHANGED"
+           END-IF
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
@@ -37,6 +46,7 @@
            ELSE
                DISPLAY "NOT NULL"
            END-IF
+           SET LP TO NULL
            EXIT PROGRAM.
        END PROGRAM SUBP.
        END PROGRAM MAINP.

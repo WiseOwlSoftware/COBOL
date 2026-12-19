@@ -10,9 +10,9 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: Sum counters may be inspected or altered in the
-      *> procedure division; unprintable items with no COLUMN clause may
-      *> be specified from which printable items may be derived; by
+      *> test WRONG: In 2002 the VALUE literal of a numeric-edited item
+      *> must be alphanumeric; WS-ED PIC ZZZZ9 VALUE 0 uses a numeric
+      *> literal (allowed only from 2023), so the program is invalid; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWUNPR.
@@ -26,7 +26,7 @@
            REPORT IS RPT1.
        WORKING-STORAGE SECTION.
        01  WS-AMT PIC 9(5) VALUE 0.
-       01  WS-ED  PIC ZZZZ9 VALUE 0.
+       01  WS-ED  PIC ZZZZ9.
        REPORT SECTION.
        RD  RPT1
            CONTROL IS FINAL.

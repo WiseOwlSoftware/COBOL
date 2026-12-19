@@ -10,21 +10,22 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> 14.9.11.4 GR1 leaves the device form of a numeric item to the
-      *> implementor; WS-OUT PIC 9(3) is DISPLAYed unedited at lines 12,
-      *> 14, 16 and 18; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> 14.5.9: same-entry sender/receiver with no specific rule is
+      *> undefined (B.2 item 36b). MOVE IN-NUM TO IN-NUM has none, so
+      *> IN-NUM before VALIDATE is not fixed; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DESTTEST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-OUT          PIC X(3) VALUE "000".
+       01  WS-TMP          PIC X(3) VALUE "AAA".
        01  WS-IN.
            05  IN-NUM      PIC 9(3) DESTINATION IS WS-OUT.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "123" TO WS-IN
-           MOVE IN-NUM TO IN-NUM
+           MOVE IN-NUM TO WS-TMP
            DISPLAY WS-OUT
            VALIDATE WS-IN
            DISPLAY WS-OUT

@@ -8,7 +8,11 @@
       *> §2002:14.7.1.2.1 p2 (Elementary items). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
+      *> from written and run by the review pass of the suite-2002 stage
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> Pointer passed to pointer is the permitted form. But in 2002,
+      *> SET ADDRESS OF needs a based data item; LS-DATA is a plain
+      *> linkage item and no formal parameter; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -24,13 +28,14 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-VIEW PIC X(5) BASED.
        LINKAGE SECTION.
        01 LS-PTR USAGE POINTER.
-       01 LS-DATA PIC X(5).
        PROCEDURE DIVISION USING LS-PTR.
-           SET ADDRESS OF LS-DATA TO LS-PTR
-           DISPLAY LS-DATA
-           MOVE "WORLD" TO LS-DATA
+           SET ADDRESS OF WS-VIEW TO LS-PTR
+           DISPLAY WS-VIEW
+           MOVE "WORLD" TO WS-VIEW
            EXIT PROGRAM.
        END PROGRAM SUBP.
        END PROGRAM MAINP.

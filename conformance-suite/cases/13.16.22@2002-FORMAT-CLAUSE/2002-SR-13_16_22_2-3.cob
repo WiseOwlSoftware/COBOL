@@ -10,10 +10,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
       *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR3
-      *> forbids index items only in records 'associated with a file
-      *> description entry in which a FORMAT clause is specified'; FD F1
-      *> has none, and DISPLAY N shows unedited numeric; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> forbids only index, object and pointer items under a FORMAT
+      *> file. Per 13.3.4.2 SR5 as WiseOwl cites it (not quoted here), a
+      *> FORMAT file needs RECORD IS VARYING; this FD has no RECORD
+      *> clause; by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FMTIDX.
        ENVIRONMENT DIVISION.
@@ -23,7 +23,9 @@
                ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD F1 FORMAT CHARACTER DATA.
+       FD F1
+           RECORD IS VARYING IN SIZE FROM 1 TO 5 CHARACTERS
+           FORMAT CHARACTER DATA.
        01 F1-REC.
           05 F1-TXT PIC X(4).
           05 F1-NUM PIC 9.

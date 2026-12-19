@@ -10,12 +10,16 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by the review pass of the
       *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: Equivalent: same type-name and each elementary item
-      *> at the same relative byte position and length, same PICTURE and
-      *> USAGE; but the test DISPLAYs unedited numeric PT-X; by
+      *> test WRONG: 14.8.4.2 SR11: a format-1 CALL shall not pass a
+      *> strongly-typed group item by reference; only the
+      *> program-prototype CALL (14.7.1) admits one. MY-PT is STRONG; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM SUBPROG.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  PT-TYPE TYPEDEF STRONG.
@@ -26,7 +30,7 @@
        PROCEDURE DIVISION.
            MOVE 123 TO PT-X OF MY-PT
            MOVE "ABCD" TO PT-Y OF MY-PT
-           CALL "SUBPROG" USING MY-PT
+           CALL SUBPROG USING MY-PT
            MOVE PT-X OF MY-PT TO ED-X
            DISPLAY ED-X
            DISPLAY PT-Y OF MY-PT

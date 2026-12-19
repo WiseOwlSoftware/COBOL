@@ -9,10 +9,10 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: GR1:
-      *> CLASS takes effect in content validation of VALIDATE and is
-      *> ignored elsewhere. The flag must use the 2002 form
-      *> VALIDATE-STATUS IS literal WHEN ERROR ON CONTENT FOR item; by
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
+      *> VALIDATE: the entry of identifier-1 or an item subordinate to
+      *> it shall not contain a VALIDATE-STATUS clause referencing
+      *> identifier-1 or an item subordinate to it; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSVAL.
@@ -20,6 +20,7 @@
        WORKING-STORAGE SECTION.
        01 W-REC.
           05 W-ITEM PIC X(3) CLASS IS NUMERIC.
+       01 W-STAT.
           05 W-FLAG PIC X VALIDATE-STATUS IS "E"
                 WHEN ERROR ON CONTENT FOR W-ITEM.
        PROCEDURE DIVISION.

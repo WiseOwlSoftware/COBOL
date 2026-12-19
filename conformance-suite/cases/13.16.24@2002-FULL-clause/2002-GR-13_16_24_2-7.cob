@@ -11,13 +11,13 @@
       *> written and run by the review pass of the suite-2002 stage 1
       *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
       *> GR7: The FULL clause is ignored for a field that is not an
-      *> input field. Its effect shows only in ACCEPT screen; the test
-      *> DISPLAYs unedited numeric WS-B; what the text leaves to the
-      *> implementor, which this test does not show: B.3 item 1: 'the
-      *> screen section, the screen format of the ACCEPT statement, and
-      *> the screen format of the DISPLAY statement are dependent on the
-      *> functionality of the processor.' What a screen does with FULL
-      *> is left open (WiseOwl COBOL's determination:
+      *> input field. It works only through an ACCEPT screen statement;
+      *> the test also DISPLAYs unedited numeric WS-E; what the text
+      *> leaves to the implementor, which this test does not show: B.3
+      *> item 1: 'the screen section, the screen format of the ACCEPT
+      *> statement ... are dependent on the functionality of the
+      *> processor.' Whether FULL is ignored is seen only in a terminal
+      *> ACCEPT, which is not portable (WiseOwl COBOL's determination:
       *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
@@ -26,7 +26,7 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(5) VALUE "HELLO".
        01 WS-B PIC 9(3) VALUE 42.
-       01 WS-E PIC 9(3).
+       01 WS-E PIC ZZ9.
        SCREEN SECTION.
        01 SCR.
           05 LINE 1 COLUMN 1 PIC X(5) FROM WS-A FULL.

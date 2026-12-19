@@ -9,11 +9,11 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Prototype SUBPROTO AS "SUBPROG": CALL SUBPROTO maps via called
-      *> program's entry convention. But the test DISPLAYs unedited
-      *> numeric WS-NUM; by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: The
+      *> prototype's externalized name is "SUBPROG" (AS phrase). A
+      *> REPOSITORY entry PROGRAM SUBPROTO with no AS phrase maps the
+      *> word SUBPROTO and so names no prototype; by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROTO AS "SUBPROG" IS PROTOTYPE.
        DATA DIVISION.
@@ -36,7 +36,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           PROGRAM SUBPROTO.
+           PROGRAM SUBPROTO AS "SUBPROG".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-NUM PIC 9(3) VALUE 41.

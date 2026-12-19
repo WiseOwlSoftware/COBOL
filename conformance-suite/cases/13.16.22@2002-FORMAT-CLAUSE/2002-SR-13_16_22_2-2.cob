@@ -9,15 +9,10 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR2 forbids REDEFINES/RENAMES only in the FD's
-      *> records and FROM items. WS-OUT has none; WS-ALT's REDEFINES is
-      *> outside both, so the program is valid; what the text leaves to
-      *> the implementor, which this test does not show: GR10: 'The
-      *> implementor shall specify the representation produced'. GR11:
-      *> data is restored 'except for exclusions specified by the
-      *> implementor'. Read-back values are not portable; DISPLAY
-      *> FMT-NUM shows an unedited numeric; by
+      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG: SR2
+      *> bars REDEFINES only in the FORMAT file's record entries or the
+      *> FROM identifier; WS-OUT (FROM) has none, so valid. FD lacks
+      *> RECORD VARYING, which 13.3.4.2 SR5 may require; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FMTRULE.
@@ -29,6 +24,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD  FMT-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 6 CHARACTERS
            FORMAT CHARACTER DATA.
        01  FMT-REC.
            05  FMT-KEY   PIC X(3).
