@@ -11,18 +11,18 @@ Defined in Sort-Merge module ([§1985:XI.4.4](../../../../standard/1985/section-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SORT statement puts the records of a sort file in order by one or more keys. The records come either from files
+the statement reads itself (the USING phrase) or from an input procedure that releases them one at a time with the
+RELEASE statement. The sorted records go either to files the statement writes itself (the GIVING phrase) or to an
+output procedure that obtains them one at a time with the RETURN statement. A program uses SORT to order a file for a
+report or for a sequential update, and an input or output procedure when it must select, change or summarize records
+on the way in or out.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (pages XI-16 and XI-17).
 
 <pre style="line-height:1">
                  ╭    ╭ <u>ASCENDING</u>  ╮                     ╮
@@ -50,41 +50,106 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:XI.4.4.2](../../../../standard/1985/section-xi/#xi-4-4-2)). THRU and THROUGH are equivalent
+([§1985:XI.4.4.3 SR5](../../../../standard/1985/section-xi/#xi-4-4-3-sr5)).
 
-**General format**
+**Where SORT may appear, and its files**
 
-- `1985-FMT-XI.4.4.2` [§1985:XI.4.4.2](../../../../standard/1985/section-xi/#xi-4-4-2): the general format (see Syntax)
+A SORT statement may appear anywhere in the Procedure Division except in the declaratives ([§1985:XI.4.4.3 SR1](../../../../standard/1985/section-xi/#xi-4-4-3-sr1)).
+File-name-1, the sort file, is described by a sort-merge file description entry (an SD entry)
+([§1985:XI.4.4.3 SR2](../../../../standard/1985/section-xi/#xi-4-4-3-sr2)). The USING files (file-name-2) and the GIVING files (file-name-3) are described by ordinary
+file description entries (FD entries), not SD entries ([§1985:XI.4.4.3 SR6](../../../../standard/1985/section-xi/#xi-4-4-3-sr6)). They may reside on the same multiple
+file reel ([§1985:XI.4.4.3 SR7](../../../../standard/1985/section-xi/#xi-4-4-3-sr7)).
 
-**Syntax rules**
+No two files of one SORT statement may be named in the same SAME SORT AREA or SAME SORT-MERGE AREA clause, and the
+GIVING files may not be named in the same SAME clause ([§1985:XI.4.4.3 SR9](../../../../standard/1985/section-xi/#xi-4-4-3-sr9)).
 
-- `1985-SR-XI.4.4.3-1` [§1985:XI.4.4.3 SR1](../../../../standard/1985/section-xi/#xi-4-4-3-sr1): A SORT statement may appear anywhere in the Procedure Division except in the declarative portion.
-- `1985-SR-XI.4.4.3-2` [§1985:XI.4.4.3 SR2](../../../../standard/1985/section-xi/#xi-4-4-3-sr2): File-name-1 must be described in a sort-merge file description entry in the Data Division.
-- `1985-SR-XI.4.4.3-3` [§1985:XI.4.4.3 SR3](../../../../standard/1985/section-xi/#xi-4-4-3-sr3): If the USING phrase is specified and the file referenced by file-name-1 contains variable length records, the size of the records contained in the file referenced by file-name-2 must not be less than the smallest record nor larger than the largest record described for file-name-1. If the file referenced by file-name-1 contains fixed length records, the size of the records contained in the file referenced by file-name-2 must not be larger than the largest record described for the file referenced by file-name-1.
-- `1985-SR-XI.4.4.3-4` [§1985:XI.4.4.3 SR4](../../../../standard/1985/section-xi/#xi-4-4-3-sr4): Data-name-1 is a key data-name. Key data-names are subject to the following rules: a. The data items identified by key data-names must be described in records associated with file-name-1. b. Key data-names may be qualified. c. The data items identified by key data-names must not be group items that contain variable occurrence data items. d. If file-name-1 has more than one record description, then the data items identified by key data-names need be described in only one of the record descriptions. The same character positions which are referenced by a key data-name in one record description entry are taken as the key in all records of the file. e. None of the data items identified by key data-names can be described by an entry which either contains an OCCURS clause or is subordinate to an entry which contains an OCCURS clause. f. If the file referenced by file-name-1 contains variable length records, all the data items identified by key data-names must be contained within the first x character positions of the record, where x equals the minimum record size specified for the file referenced by file-name-1.
-- `1985-SR-XI.4.4.3-5` [§1985:XI.4.4.3 SR5](../../../../standard/1985/section-xi/#xi-4-4-3-sr5): The words THRU and THROUGH are equivalent.
-- `1985-SR-XI.4.4.3-6` [§1985:XI.4.4.3 SR6](../../../../standard/1985/section-xi/#xi-4-4-3-sr6): File-name-2 and file-name-3 must be described in a file description entry, not in a sort-merge file description entry, in the Data Division.
-- `1985-SR-XI.4.4.3-7` [§1985:XI.4.4.3 SR7](../../../../standard/1985/section-xi/#xi-4-4-3-sr7): The files referenced by file-name-2 and file-name-3 may reside on the same multiple file reel.
-- `1985-SR-XI.4.4.3-8` [§1985:XI.4.4.3 SR8](../../../../standard/1985/section-xi/#xi-4-4-3-sr8): If file-name-3 references an indexed file, the first specification of data-name-1 must be associated with an ASCENDING phrase and the data item referenced by that data-name-1 must occupy the same character positions in its record as the data item associated with the prime record key for that file.
-- `1985-SR-XI.4.4.3-9` [§1985:XI.4.4.3 SR9](../../../../standard/1985/section-xi/#xi-4-4-3-sr9): No pair of file-names in the same SORT statement may be specified in the same SAME SORT AREA or SAME SORT-MERGE AREA clause. File-names associated with the GIVING phrase may not be specified in the same SAME clause. (See page VII-19, The SAME Clause, and page XI-4, The SAME RECORD/SORT/SORT-MERGE AREA Clause.)
-- `1985-SR-XI.4.4.3-10` [§1985:XI.4.4.3 SR10](../../../../standard/1985/section-xi/#xi-4-4-3-sr10): If the GIVING phrase is specified and the file referenced by file-name-3 contains variable length records, the size of the records contained in the file referenced by file-name-1 must not be less than the smallest record nor larger than the largest record described for file-name-3. If the file referenced by file-name-3 contains fixed length records, the size of the records contained in the file referenced by file-name-1 must not be larger than the largest record described for the file referenced by file-name-3.
+**Record sizes**
 
-**General rules**
+With the USING phrase, a record of a USING file must fit the sort file: no larger than the largest record of the sort
+file, and, when the sort file has variable-length records, no smaller than its smallest record
+([§1985:XI.4.4.3 SR3](../../../../standard/1985/section-xi/#xi-4-4-3-sr3)). With the GIVING phrase, the same holds between the sort file's records and the GIVING file's
+records ([§1985:XI.4.4.3 SR10](../../../../standard/1985/section-xi/#xi-4-4-3-sr10)).
 
-- `1985-GR-XI.4.4.4-1` [§1985:XI.4.4.4 GR1](../../../../standard/1985/section-xi/#xi-4-4-4-gr1): If the file referenced by file-name-1 contains only fixed length records, any record in the file referenced by file-name-2 containing fewer character positions than that fixed length is space filled on the right beginning with the first character position after the last character in the record when that record is released to the file referenced by file-name-1.
-- `1985-GR-XI.4.4.4-2` [§1985:XI.4.4.4 GR2](../../../../standard/1985/section-xi/#xi-4-4-4-gr2): The data-names following the word KEY are listed from left to right in the SORT statement in order of decreasing significance without regard to how they are divided into KEY phrases. The leftmost data-name is the major key, the next data-name is the next most significant key, etc. a. When the ASCENDING phrase is specified, the sorted sequence will be from the lowest value of the contents of the data items identified by the key data-names to the highest value, according to the rules for comparison of operands in a relation condition. b. When the DESCENDING phrase is specified, the sorted sequence will be from the highest value of the contents of the data items identified by the key data-names to the lowest value, according to the rules for comparison of operands in a relation condition.
-- `1985-GR-XI.4.4.4-3` [§1985:XI.4.4.4 GR3](../../../../standard/1985/section-xi/#xi-4-4-4-gr3): If the DUPLICATES phrase is specified and the contents of all the key data items associated with one data record are equal to the contents of the corresponding key data items associated with one or more other data records, then the order of return of these records is: a. The order of the associated input files as specified in the SORT statement. Within a given input file the order is that in which the records are accessed from that file. b. The order in which these records are released by an input procedure, when an input procedure is specified.
-- `1985-GR-XI.4.4.4-4` [§1985:XI.4.4.4 GR4](../../../../standard/1985/section-xi/#xi-4-4-4-gr4): If the DUPLICATES phrase is not specified and the contents of all the key data items associated with one data record are equal to the contents of the corresponding key data items associated with one or more other data records, then the order of return of these records is undefined.
-- `1985-GR-XI.4.4.4-5` [§1985:XI.4.4.4 GR5](../../../../standard/1985/section-xi/#xi-4-4-4-gr5): The collating sequence that applies to the comparison of the nonnumeric key data items specified is determined at the beginning of the execution of the SORT statement in the following order of precedence: a. First, the collating sequence established by the COLLATING SEQUENCE phrase, if specified, in the SORT statement. b. Second, the collating sequence established as the program collating sequence.
-- `1985-GR-XI.4.4.4-6` [§1985:XI.4.4.4 GR6](../../../../standard/1985/section-xi/#xi-4-4-4-gr6): The execution of the SORT statement consists of three distinct phases as follows: a. Records are made available to the file referenced by file-name-1. This is achieved either by the execution of RELEASE statements in the input procedure or by the implicit execution of READ statements for file-name-2. When this phase commences, the file referenced by file-name-2 must not be in the open mode. When this phase terminates, the file referenced by file-name-2 is not in the open mode. b. The file referenced by file-name-1 is sequenced. No processing of the files referenced by file-name-2 and file-name-3 takes place during this phase. c. The records of the file referenced by file-name-1 are made available in sorted order. The sorted records are either written to the file referenced by file-name-3 or, by the execution of a RETURN statement, are made available for processing by the output procedure. When this phase commences, the file referenced by file-name-3 must not be in the open mode. When this phase terminates, the file referenced by file-name-3 is not in the open mode.
-- `1985-GR-XI.4.4.4-7` [§1985:XI.4.4.4 GR7](../../../../standard/1985/section-xi/#xi-4-4-4-gr7): The input procedure may consist of any procedure needed to select, modify, or copy the records that are made available one at a time by the RELEASE statement to the file referenced by file-name-1. The range includes all statements that are executed as the result of a transfer of control by CALL, EXIT, GO TO, and PERFORM statements in the range of the input procedure, as well as all statements in declarative procedures that are executed as a result of the execution of statements in the range of the input procedure. The range of the input procedure must not cause the execution of any MERGE, RETURN, or SORT statement. (See page IV-25, Explicit and Implicit Specifications.)
-- `1985-GR-XI.4.4.4-8` [§1985:XI.4.4.4 GR8](../../../../standard/1985/section-xi/#xi-4-4-4-gr8): If an input procedure is specified, control is passed to the input procedure before the file referenced by file-name-1 is sequenced by the SORT statement. The compiler inserts a return mechanism at the end of the last statement in the input procedure and when control passes the last statement in the input procedure, the records that have been released to the file referenced by file-name-1 are sorted.
-- `1985-GR-XI.4.4.4-9` [§1985:XI.4.4.4 GR9](../../../../standard/1985/section-xi/#xi-4-4-4-gr9): If the USING phrase is specified, all the records in the file(s) referenced by file-name-2 are transferred to the file referenced by file-name-1. For each of the files referenced by file-name-2 the execution of the SORT statement causes the following actions to be taken: a. The processing of the file is initiated. The initiation is performed as if an OPEN statement with the INPUT phrase had been executed. b. The logical records are obtained and released to the sort operation. Each record is obtained as if a READ statement with the NEXT and the AT END phrases had been executed. If the file referenced by file-name-1 is described with variable length records, the size of any record released to file-name-1 is the size of that record when it was read from file-name-2, regardless of the content of the data item referenced by the DEPENDING ON phrase of either a RECORD IS VARYING clause or an OCCURS clause specified in the sort-merge file description entry for file-name-1. c. The processing of the file is terminated. The termination is performed as if a CLOSE statement without optional phrases had been executed. This termination is performed before the file referenced by file-name-1 is sequenced by the SORT statement. For a relative file, the content of the relative key data item associated with file-name-2 is undefined after the execution of the SORT statement if file-name-2 is not referenced in the GIVING phrase. These implicit functions are performed such that any associated USE AFTER EXCEPTION/ERROR procedures are executed; however, the execution of such a USE procedure must not cause the execution of any statement manipulating the file referenced by, or accessing the record area associated with, file-name-2. The value of the data item referenced by the DEPENDING ON phrase of a RECORD IS VARYING clause specified in the file description entry for file-name-2 is undefined upon completion of the SORT statement.
-- `1985-GR-XI.4.4.4-10` [§1985:XI.4.4.4 GR10](../../../../standard/1985/section-xi/#xi-4-4-4-gr10): The output procedure may consist of any procedure needed to select, modify, or copy the records that are made available one at a time by the RETURN statement in sorted order from the file referenced by file-name-1. The range includes all statements that are executed as the result of a transfer of control by CALL, EXIT, GO TO, and PERFORM statements in the range of the output procedure, as well as all statements in declarative procedures that are executed as a result of the execution of statements in the range of the output procedure. The range of the output procedure must not cause the execution of any MERGE, RELEASE, or SORT statement. (See page IV-25, Explicit and Implicit Specifications.)
-- `1985-GR-XI.4.4.4-11` [§1985:XI.4.4.4 GR11](../../../../standard/1985/section-xi/#xi-4-4-4-gr11): If an output procedure is specified, control passes to it after the file referenced by file-name-1 has been sequenced by the SORT statement. The compiler inserts a return mechanism at the end of the last statement in the output procedure and when control passes the last statement in the output procedure, the return mechanism provides for termination of the sort and then passes control to the next executable statement after the SORT statement. Before entering the output procedure, the sort procedure reaches a point at which it can select the next record in sorted order when requested. The RETURN statements in the output procedure are the requests for the next record.
-- `1985-GR-XI.4.4.4-12` [§1985:XI.4.4.4 GR12](../../../../standard/1985/section-xi/#xi-4-4-4-gr12): If the GIVING phrase is specified, all the sorted records are written on the file referenced by file-name-3 as the implied output procedure for the SORT statement. For each of the files referenced by file-name-3, the execution of the SORT statement causes the following actions to be taken: a. The processing of the file is initiated. The initiation is performed as if an OPEN statement with the OUTPUT phrase had been executed. This initiation is performed after the execution of any input procedure. b. The sorted logical records are returned and written onto the file. The records are written as if a WRITE statement without any optional phrases had been executed. If the file referenced by file-name-3 is described with variable length records, the size of any record written to file-name-3 is the size of that record when it was read from file-name-1, regardless of the content of the data item referenced by the DEPENDING ON phrase of either a RECORD IS VARYING clause or an OCCURS clause specified in the file description entry for file-name-3. For a relative file, the relative key data item for the first record returned contains the value '1'; for the second record returned, the value '2', etc. After execution of the SORT statement, the content of the relative key data item indicates the last record returned to the file. c. The processing of the file is terminated. The termination is performed as if a CLOSE statement without optional phrases had been executed. These implicit functions are performed such that any associated USE AFTER EXCEPTION/ERROR procedures are executed; however, the execution of such a USE procedure must not cause the execution of any statement manipulating the file referenced by, or accessing the record area associated with, file-name-3. On the first attempt to write beyond the externally defined boundaries of the file, any USE AFTER EXCEPTION procedure associated with the file connector referenced by file-name-3 is executed; if control is returned from that USE procedure or if no such USE procedure is specified, the processing of the file is terminated as in paragraph 12c above. The value of the data item referenced by the DEPENDING ON phrase of a RECORD IS VARYING clause specified in the sort-merge file description entry for file-name-1 is undefined upon completion of the SORT statement for which the GIVING phrase is specified.
-- `1985-GR-XI.4.4.4-13` [§1985:XI.4.4.4 GR13](../../../../standard/1985/section-xi/#xi-4-4-4-gr13): If the file referenced by file-name-3 contains only fixed length records, any record in the file referenced by file-name-1 containing fewer character positions than that fixed length is space filled on the right beginning with the first character position after the last character in the record when that record is returned to the file referenced by file-name-3.
-- `1985-GR-XI.4.4.4-14` [§1985:XI.4.4.4 GR14](../../../../standard/1985/section-xi/#xi-4-4-4-gr14): Segmentation as defined in Section XVI can be applied to programs containing the SORT statement. However, the following restrictions apply: a. If a SORT statement appears in a section that is not in an independent segment, then any input procedures or output procedures referenced by that SORT statement must appear: 1\) Totally within non-independent segments, or 2\) Wholly contained in a single independent segment. b. If a SORT statement appears in an independent segment, then any input procedures or output procedures referenced by that SORT statement must be contained: 1\) Totally within non-independent segments, or 2\) Wholly within the same independent segment as that SORT statement. &lt;!-- This page is blank apart from the omitted licence stamp; there is no other text to transcribe. --&gt;
+When the sort file has only fixed-length records, a shorter record from a USING file is filled with spaces on the
+right as it is released to the sort file ([§1985:XI.4.4.4 GR1](../../../../standard/1985/section-xi/#xi-4-4-4-gr1)). When a GIVING file has only fixed-length records, a
+shorter sorted record is filled with spaces on the right as it is written to that file ([§1985:XI.4.4.4 GR13](../../../../standard/1985/section-xi/#xi-4-4-4-gr13)).
+
+**The keys**
+
+Each data-name-1 is a key data-name ([§1985:XI.4.4.3 SR4](../../../../standard/1985/section-xi/#xi-4-4-3-sr4)). A key is a data item of a record of the sort file, and
+it may be qualified. It must not be a group item that contains a variable occurrence data item, and it must not be
+described with an OCCURS clause or be subordinate to an entry that has one. When the sort file has more than one
+record description, a key need be described in only one of them: the same character positions are the key in every
+record. When the sort file has variable-length records, every key lies within the first x character positions, where
+x is the minimum record size. When a GIVING file is an indexed file, the first key must be ASCENDING and must occupy
+the same character positions as that file's prime record key ([§1985:XI.4.4.3 SR8](../../../../standard/1985/section-xi/#xi-4-4-3-sr8)).
+
+The keys are listed in order of decreasing significance, from left to right, whatever KEY phrases they are written in.
+The leftmost is the major key. ASCENDING sorts from the lowest key value to the highest, DESCENDING from the highest
+to the lowest, by the rules for comparing operands in a relation condition ([§1985:XI.4.4.4 GR2](../../../../standard/1985/section-xi/#xi-4-4-4-gr2)).
+
+Nonnumeric keys are compared in the collating sequence of the COLLATING SEQUENCE phrase, if the statement has one, and
+otherwise in the program collating sequence. The sequence is fixed when the SORT statement begins
+([§1985:XI.4.4.4 GR5](../../../../standard/1985/section-xi/#xi-4-4-4-gr5)).
+
+**Records with equal keys**
+
+With the DUPLICATES phrase, records whose keys are all equal come back in the order they went in: in the order the
+USING files are named and, within one file, in the order its records are read; or in the order the input procedure
+released them ([§1985:XI.4.4.4 GR3](../../../../standard/1985/section-xi/#xi-4-4-4-gr3)). Without the DUPLICATES phrase, the order of such records is undefined
+([§1985:XI.4.4.4 GR4](../../../../standard/1985/section-xi/#xi-4-4-4-gr4)).
+
+**The three phases**
+
+A SORT statement runs in three phases ([§1985:XI.4.4.4 GR6](../../../../standard/1985/section-xi/#xi-4-4-4-gr6)):
+
+1. Records are made available to the sort file, by the RELEASE statements of the input procedure or by implicit
+   READ statements on the USING files. No USING file may be open when this phase begins, and none is open when it
+   ends.
+2. The sort file is sequenced. No USING or GIVING file is processed during this phase.
+3. The sorted records are made available, either written to the GIVING files or returned to the output procedure by
+   RETURN statements. No GIVING file may be open when this phase begins, and none is open when it ends.
+
+**The input procedure and the USING phrase**
+
+An input procedure is whatever the program needs to select, change or copy records and release them to the sort file.
+Its range includes every statement executed by a CALL, EXIT, GO TO or PERFORM of the range, and every declarative
+procedure that a statement of the range causes to run. The range must not execute a MERGE, RETURN or SORT statement
+([§1985:XI.4.4.4 GR7](../../../../standard/1985/section-xi/#xi-4-4-4-gr7)). SORT passes control to the input procedure before the sort file is sequenced. When control
+passes the last statement of the input procedure, a return mechanism the compiler inserts there ends it and the
+released records are sorted ([§1985:XI.4.4.4 GR8](../../../../standard/1985/section-xi/#xi-4-4-4-gr8)).
+
+With the USING phrase, SORT transfers every record of each USING file to the sort file. For each file it opens the
+file as if by OPEN INPUT, reads every record as if by READ NEXT with AT END, and closes the file as if by a CLOSE
+without phrases, before the sort file is sequenced. A variable-length record keeps the size it was read with. Any USE
+procedure for the file runs as it would for those statements, but it must not touch the USING file or its record area.
+After the statement, the relative key of a relative USING file that is not also a GIVING file is undefined, and so is
+the DEPENDING ON item of the USING file's RECORD IS VARYING clause ([§1985:XI.4.4.4 GR9](../../../../standard/1985/section-xi/#xi-4-4-4-gr9)).
+
+**The output procedure and the GIVING phrase**
+
+An output procedure is whatever the program needs to select, change or copy the sorted records it obtains with RETURN
+statements. Its range is defined as for the input procedure, and it must not execute a MERGE, RELEASE or SORT
+statement ([§1985:XI.4.4.4 GR10](../../../../standard/1985/section-xi/#xi-4-4-4-gr10)). SORT passes control to the output procedure after the sort file is sequenced, and
+each RETURN statement asks for the next record in sorted order. When control passes the last statement of the output
+procedure, the inserted return mechanism ends the sort and control passes to the statement after the SORT statement
+([§1985:XI.4.4.4 GR11](../../../../standard/1985/section-xi/#xi-4-4-4-gr11)).
+
+With the GIVING phrase, SORT writes every sorted record to each GIVING file. After any input procedure has run, it
+opens each file as if by OPEN OUTPUT, writes each record as if by a WRITE without optional phrases, and closes the file
+as if by a CLOSE without phrases. A variable-length record keeps its size in the sort file. For a relative GIVING file,
+the relative key holds 1 for the first record, 2 for the second, and so on, and after the statement it identifies the
+last record written. Any USE procedure for the file runs as it would for those statements, but it must not touch the
+GIVING file or its record area. On the first attempt to write beyond the file's externally defined boundaries, the
+file's USE procedure runs, if there is one, and then the file is closed as above. After the statement, the DEPENDING ON
+item of the sort file's RECORD IS VARYING clause is undefined ([§1985:XI.4.4.4 GR12](../../../../standard/1985/section-xi/#xi-4-4-4-gr12)).
+
+**Segmentation**
+
+A SORT statement may be used in a segmented program, but its input and output procedures must lie either wholly in
+non-independent segments or wholly in one independent segment. When the SORT statement is itself in an independent
+segment, the independent segment must be the one that holds the SORT statement ([§1985:XI.4.4.4 GR14](../../../../standard/1985/section-xi/#xi-4-4-4-gr14)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -115,7 +180,35 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-SORT-RELEASE-RETURN-RANGE-85**: the compiler checks the range rules of [§1985:XI.4.4.4 GR7](../../../../standard/1985/section-xi/#xi-4-4-4-gr7) and
+[§1985:XI.4.4.4 GR10](../../../../standard/1985/section-xi/#xi-4-4-4-gr10) for RELEASE and RETURN when it compiles the program, following every path through PERFORM,
+GO TO, fall-through and CALL. A RELEASE or RETURN that no path from a procedure of its file reaches is refused
+([COBOL7081](../../../../reference/diagnostics/cobol7081/)).
 
+**D-DEBUG-COMMENT**: a SORT statement in a debugging section is in the declaratives when the program has the WITH
+DEBUGGING MODE clause, so [§1985:XI.4.4.3 SR1](../../../../standard/1985/section-xi/#xi-4-4-3-sr1) refuses it. Without the clause the whole debugging section is
+compiled as comment lines.
+
+**D-SKE**: a key that is a group containing an occurs-depending item, or that has or lies under an OCCURS clause, is
+refused, as [§1985:XI.4.4.3 SR4](../../../../standard/1985/section-xi/#xi-4-4-3-sr4) requires.
+
+**D-SORT-GIVING-SAME-85**: two GIVING files of one SORT statement named in one SAME RECORD AREA clause are refused, as
+[§1985:XI.4.4.3 SR9](../../../../standard/1985/section-xi/#xi-4-4-3-sr9) requires.
+
+**D-SORT-IMPLICIT-TRANSFERS**: when an implicit OPEN, READ, WRITE or CLOSE of a USING or GIVING file is unsuccessful,
+the file's USE procedure runs first. A critical status (a 3x or 4x value, such as '35' for a USING file that does not
+exist) then ends the SORT statement and control passes to the next statement, when the file has a FILE STATUS clause
+or a USE procedure; with neither, the run unit ends as it would for the explicit statement. An invalid key condition on
+a GIVING file leaves that one write unsuccessful, and the sort goes on.
+
+**DRV-1985-GR-XI.4.4.4-4**: [§1985:XI.4.4.4 GR4](../../../../standard/1985/section-xi/#xi-4-4-4-gr4) leaves the order of records with equal keys undefined when the
+DUPLICATES phrase is absent, so a program must not depend on it. (WiseOwl COBOL's sort is stable, so in practice they
+come back in the order they went in.)
+
+**D-SWK**: WiseOwl COBOL sorts in memory up to a limit, 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY` environment
+variable sets another, and writes sorted runs to temporary files beyond it, in the directory
+`WISEOWL_COBOL_SORT_TMPDIR` names or the host's temporary directory. The temporary files never outlive the SORT
+statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -145,8 +238,72 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes five sales records to the file SALES, then sorts them by region, ascending, and within a region by
+amount, descending: the leftmost key is the major key ([§1985:XI.4.4.4 GR2](../../../../standard/1985/section-xi/#xi-4-4-4-gr2)). SORT reads SALES itself and writes the
+sorted records to SORTED ([§1985:XI.4.4.4 GR9](../../../../standard/1985/section-xi/#xi-4-4-4-gr9), [§1985:XI.4.4.4 GR12](../../../../standard/1985/section-xi/#xi-4-4-4-gr12)). The records A1 and E1 have equal keys, so
+the DUPLICATES phrase returns them in the order they were read ([§1985:XI.4.4.4 GR3](../../../../standard/1985/section-xi/#xi-4-4-4-gr3)). SORTED is closed when the SORT
+statement ends ([§1985:XI.4.4.4 GR6](../../../../standard/1985/section-xi/#xi-4-4-4-gr6)), so the program opens it to read the result.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SORTDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SALES ASSIGN TO "SALES".
+           SELECT SORTED ASSIGN TO "SORTED".
+           SELECT SORT-FILE ASSIGN TO "SORTWORK".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  SALES.
+       01  SALES-REC       PIC X(9).
+       FD  SORTED.
+       01  SORTED-REC      PIC X(9).
+       SD  SORT-FILE.
+       01  SORT-REC.
+           05  S-REGION    PIC X(4).
+           05  S-AMOUNT    PIC 9(3).
+           05  S-TAG       PIC X(2).
+       WORKING-STORAGE SECTION.
+       01  EOF-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT SALES.
+           MOVE "EAST050A1" TO SALES-REC.
+           WRITE SALES-REC.
+           MOVE "WEST100B1" TO SALES-REC.
+           WRITE SALES-REC.
+           MOVE "EAST020C1" TO SALES-REC.
+           WRITE SALES-REC.
+           MOVE "WEST100D1" TO SALES-REC.
+           WRITE SALES-REC.
+           MOVE "EAST050E1" TO SALES-REC.
+           WRITE SALES-REC.
+           CLOSE SALES.
+           SORT SORT-FILE
+               ON ASCENDING KEY S-REGION
+               ON DESCENDING KEY S-AMOUNT
+               WITH DUPLICATES IN ORDER
+               USING SALES
+               GIVING SORTED.
+           OPEN INPUT SORTED.
+           PERFORM UNTIL EOF-FLAG = "Y"
+               READ SORTED
+                   AT END MOVE "Y" TO EOF-FLAG
+                   NOT AT END DISPLAY SORTED-REC
+               END-READ
+           END-PERFORM.
+           CLOSE SORTED.
+           STOP RUN.
+```
+
+```text
+EAST050A1
+EAST050E1
+EAST020C1
+WEST100B1
+WEST100D1
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

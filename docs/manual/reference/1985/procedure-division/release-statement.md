@@ -11,18 +11,16 @@ Defined in Sort-Merge module ([§1985:XI.4.2](../../../../standard/1985/section-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RELEASE statement passes one record to a sort operation. A program uses it in the input procedure of a SORT
+statement, when the program builds or selects the records to be sorted itself instead of naming a file in the USING
+phrase. Each RELEASE adds one record to the sort file; the SORT statement sequences them all once the input procedure
+ends.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page XI-13).
 
 <pre style="line-height:1">
 <u>RELEASE</u> record-name-1 [ <u>FROM</u> identifier-1 ]
@@ -32,24 +30,32 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:XI.4.2.2](../../../../standard/1985/section-xi/#xi-4-2-2)).
 
-**General format**
+**Where a RELEASE statement may appear**
 
-- `1985-FMT-XI.4.2.2` [§1985:XI.4.2.2](../../../../standard/1985/section-xi/#xi-4-2-2): the general format (see Syntax)
+Record-name-1 is the name of a logical record of a sort-merge file description entry (an SD entry), and it may be
+qualified ([§1985:XI.4.2.3 SR1](../../../../standard/1985/section-xi/#xi-4-2-3-sr1)). A RELEASE statement may be used only within the range of an input procedure of a
+SORT statement for the file whose SD entry contains record-name-1 ([§1985:XI.4.2.3 SR2](../../../../standard/1985/section-xi/#xi-4-2-3-sr2)). The range is everything
+the input procedure executes, including the procedures it performs or transfers to ([§1985:XI.4.4.4 GR7](../../../../standard/1985/section-xi/#xi-4-4-4-gr7)).
 
-**Syntax rules**
+Record-name-1 and identifier-1 must not refer to the same storage area. If identifier-1 is a function-identifier, it
+must reference an alphanumeric function ([§1985:XI.4.2.3 SR3](../../../../standard/1985/section-xi/#xi-4-2-3-sr3)).
 
-- `1985-SR-XI.4.2.3-1` [§1985:XI.4.2.3 SR1](../../../../standard/1985/section-xi/#xi-4-2-3-sr1): Record-name-1 must be the name of a logical record in a sort-merge file description entry and it may be qualified.
-- `1985-SR-XI.4.2.3-2` [§1985:XI.4.2.3 SR2](../../../../standard/1985/section-xi/#xi-4-2-3-sr2): A RELEASE statement may be used only within the range of an input procedure associated with a SORT statement for the file-name whose sort-merge file description entry contains record-name-1.
-- `1985-SR-XI.4.2.3-3` [§1985:XI.4.2.3 SR3](../../../../standard/1985/section-xi/#xi-4-2-3-sr3): If identifier-1 is a function-identifier, it must reference an alphanumeric function. Record-name-1 and identifier-1 must not reference the same storage area.
+**What a RELEASE statement does**
 
-**General rules**
+A RELEASE statement releases the record named by record-name-1 to the initial phase of the sort operation
+([§1985:XI.4.2.4 GR1](../../../../standard/1985/section-xi/#xi-4-2-4-gr1)).
 
-- `1985-GR-XI.4.2.4-1` [§1985:XI.4.2.4 GR1](../../../../standard/1985/section-xi/#xi-4-2-4-gr1): The execution of a RELEASE statement causes the record named by record-name-1 to be released to the initial phase of a sort operation.
-- `1985-GR-XI.4.2.4-2` [§1985:XI.4.2.4 GR2](../../../../standard/1985/section-xi/#xi-4-2-4-gr2): The logical record released by the execution of the RELEASE statement is no longer available in the record area unless the sort-merge file-name associated with record-name-1 is specified in a SAME RECORD AREA clause. The logical record is also available to the program as a record of other files referenced in the same SAME RECORD AREA clause as the associated output file, as well as the file associated with record-name-1.
-- `1985-GR-XI.4.2.4-3` [§1985:XI.4.2.4 GR3](../../../../standard/1985/section-xi/#xi-4-2-4-gr3): The result of the execution of a RELEASE statement with the FROM phrase is equivalent to the execution of the following statements in the order specified: a. The statement: MOVE identifier-1 TO record-name-1 according to the rules specified for the MOVE statement. b. The same RELEASE statement without the FROM phrase.
-- `1985-GR-XI.4.2.4-4` [§1985:XI.4.2.4 GR4](../../../../standard/1985/section-xi/#xi-4-2-4-gr4): After the execution of the RELEASE statement is complete, the information in the area referenced by identifier-1 is available, even though the information in the area referenced by record-name-1 is not available except as specified by the SAME RECORD AREA clause.
+After the release, the record is no longer available in the record area, unless the sort file is named in a SAME
+RECORD AREA clause. In that case the record stays available, as a record of the sort file and of the other files the
+same clause names ([§1985:XI.4.2.4 GR2](../../../../standard/1985/section-xi/#xi-4-2-4-gr2)). A program must therefore not read record-name-1 after a RELEASE unless the
+SAME RECORD AREA clause keeps it.
+
+A RELEASE statement with the FROM phrase works as if the program executed `MOVE identifier-1 TO record-name-1`, by the
+rules of the MOVE statement, and then the same RELEASE statement without the FROM phrase ([§1985:XI.4.2.4 GR3](../../../../standard/1985/section-xi/#xi-4-2-4-gr3)).
+Identifier-1 keeps its value after the statement, even though record-name-1 does not ([§1985:XI.4.2.4 GR4](../../../../standard/1985/section-xi/#xi-4-2-4-gr4)). The FROM
+phrase is the usual way to build each record in working storage and release it.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -71,7 +77,15 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-SORT-RELEASE-RETURN-RANGE-85**: the compiler checks the range rule of [§1985:XI.4.2.3 SR2](../../../../standard/1985/section-xi/#xi-4-2-3-sr2) when it compiles the
+program. It follows every path the input procedure can take, through PERFORM, GO TO, fall-through and CALL, and
+refuses a RELEASE statement that no such path reaches ([COBOL7081](../../../../reference/diagnostics/cobol7081/)). A RELEASE in a declarative procedure is accepted
+only when a statement of the range can cause that declarative to run.
 
+**D-SWK**: the standard does not say where a sort file keeps its records. WiseOwl COBOL sorts in memory up to a limit,
+128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY` environment variable sets another, and writes sorted runs to temporary
+files beyond it, in the directory `WISEOWL_COBOL_SORT_TMPDIR` names or the host's temporary directory. The temporary
+files never outlive the SORT statement. Records with equal keys come back in the order they were released.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -91,8 +105,61 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The input procedure builds each record in working storage and releases it with the FROM phrase
+([§1985:XI.4.2.4 GR3](../../../../standard/1985/section-xi/#xi-4-2-4-gr3)). WS-REC keeps the last value moved to it after the statement ([§1985:XI.4.2.4 GR4](../../../../standard/1985/section-xi/#xi-4-2-4-gr4)). The
+SORT statement sequences the released records by the ascending key, and the output procedure returns them in that
+order ([§1985:XI.4.4.4 GR2](../../../../standard/1985/section-xi/#xi-4-4-4-gr2), [§1985:XI.4.4.4 GR10](../../../../standard/1985/section-xi/#xi-4-4-4-gr10)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWORK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-REC.
+           05  SORT-KEY    PIC 9(3).
+           05  SORT-NAME   PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  WS-REC.
+           05  WS-KEY      PIC 9(3).
+           05  WS-NAME     PIC X(8).
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           SORT SORT-FILE ON ASCENDING KEY SORT-KEY
+               INPUT PROCEDURE IS LOAD-RECORDS
+               OUTPUT PROCEDURE IS SHOW-RECORDS.
+           STOP RUN.
+       LOAD-RECORDS.
+           MOVE 300 TO WS-KEY.
+           MOVE "CHARLIE" TO WS-NAME.
+           RELEASE SORT-REC FROM WS-REC.
+           MOVE 100 TO WS-KEY.
+           MOVE "ALPHA" TO WS-NAME.
+           RELEASE SORT-REC FROM WS-REC.
+           MOVE 200 TO WS-KEY.
+           MOVE "BRAVO" TO WS-NAME.
+           RELEASE SORT-REC FROM WS-REC.
+           DISPLAY "LAST RELEASED: " WS-NAME.
+       SHOW-RECORDS.
+           PERFORM UNTIL END-FLAG = "Y"
+               RETURN SORT-FILE
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY SORT-KEY " " SORT-NAME
+               END-RETURN
+           END-PERFORM.
+```
+
+```text
+LAST RELEASED: BRAVO
+100 ALPHA
+200 BRAVO
+300 CHARLIE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

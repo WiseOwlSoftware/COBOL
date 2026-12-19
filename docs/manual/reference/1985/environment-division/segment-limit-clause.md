@@ -11,18 +11,17 @@ Defined in Segmentation module ([§1985:XVI.2.3](../../../../standard/1985/secti
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SEGMENT-LIMIT clause of the OBJECT-COMPUTER paragraph lowers the number of permanent segments of a segmented
+program. Without it, every segment numbered 0 through 49 is permanent. With it, only the segments below the limit stay
+permanent; the segments from the limit through 49 become fixed overlayable segments, which the system may overlay to
+save memory while the program still treats them as always present.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page XVI-5). The whole clause is a high-level specification: the standard prints it
+in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars.
 
 <pre style="line-height:1">
 ║ <u>SEGMENT-LIMIT</u> IS segment-number ║
@@ -32,21 +31,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The clause is written in the OBJECT-COMPUTER paragraph; its general format is shown under Syntax
+([§1985:XVI.2.3.2](../../../../standard/1985/section-xvi/#xvi-2-3-2)). Segment-number is an integer from 1 through 49 ([§1985:XVI.2.3.3 SR1](../../../../standard/1985/section-xvi/#xvi-2-3-3-sr1)).
 
-**General format**
+With the clause, only the segments numbered from 0 up to, but not including, the segment-limit are permanent segments
+of the object program ([§1985:XVI.2.3.4 GR1](../../../../standard/1985/section-xvi/#xvi-2-3-4-gr1)). The segments numbered from the segment-limit through 49 are
+overlayable fixed segments ([§1985:XVI.2.3.4 GR2](../../../../standard/1985/section-xvi/#xvi-2-3-4-gr2)). Without the clause, every segment numbered 0 through 49 is a
+permanent segment ([§1985:XVI.2.3.4 GR3](../../../../standard/1985/section-xvi/#xvi-2-3-4-gr3)).
 
-- `1985-FMT-XVI.2.3.2` [§1985:XVI.2.3.2](../../../../standard/1985/section-xvi/#xvi-2-3-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XVI.2.3.3-1` [§1985:XVI.2.3.3 SR1](../../../../standard/1985/section-xvi/#xvi-2-3-3-sr1): Segment-number must be an integer ranging in value from 1 through 49.
-
-**General rules**
-
-- `1985-GR-XVI.2.3.4-1` [§1985:XVI.2.3.4 GR1](../../../../standard/1985/section-xvi/#xvi-2-3-4-gr1): When the SEGMENT-LIMIT clause is specified, only those segments having segment-numbers from 0 up to, but not including, the segment-number designated as the segment-limit, are considered as permanent segments of the object program.
-- `1985-GR-XVI.2.3.4-2` [§1985:XVI.2.3.4 GR2](../../../../standard/1985/section-xvi/#xvi-2-3-4-gr2): Those segments having segment-numbers from the segment-limit through 49 are considered as overlayable fixed segments.
-- `1985-GR-XVI.2.3.4-3` [§1985:XVI.2.3.4 GR3](../../../../standard/1985/section-xvi/#xvi-2-3-4-gr3): When the SEGMENT-LIMIT clause is omitted, all segments having segment-numbers from 0 through 49 are considered as permanent segments of the object program.
+Either way the segments numbered 0 through 49 make up the fixed portion, which the program treats as always in memory
+([§1985:XVI.1.4.2 p1](../../../../standard/1985/section-xvi/#xvi-1-4-2-p1), [§1985:XVI.1.4.2 p2](../../../../standard/1985/section-xvi/#xvi-1-4-2-p2)). The clause changes how the system may store them, not what the program
+does.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -56,7 +51,11 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL keeps the whole program in memory, so a fixed overlayable segment behaves as a permanent one: it is always
+available in its last used state, which is what [§1985:XVI.1.4.2 p2](../../../../standard/1985/section-xvi/#xvi-1-4-2-p2) requires of it. The clause has no run-time
+effect. Its range is checked: a segment-number outside 1 through 49 is refused
+([COBOL6819](../../../../reference/diagnostics/cobol6819/)). The conformance statement records this in its section on
+segmentation at COBOL-85.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -77,8 +76,34 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+With a segment-limit of 10, segment 5 is a permanent segment and segment 20 a fixed overlayable segment
+([§1985:XVI.2.3.4 GR1](../../../../standard/1985/section-xvi/#xvi-2-3-4-gr1), [§1985:XVI.2.3.4 GR2](../../../../standard/1985/section-xvi/#xvi-2-3-4-gr2)). Both belong to the fixed portion, so the program performs them as
+it would perform any section, and the output does not depend on the clause.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEGDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WORKSTATION SEGMENT-LIMIT IS 10.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC SECTION.
+       BEGIN.
+           PERFORM LOW-SEGMENT.
+           PERFORM HIGH-SEGMENT.
+           STOP RUN.
+       LOW-SEGMENT SECTION 5.
+       LOW-PARA.
+           DISPLAY "SEGMENT 5 IS PERMANENT".
+       HIGH-SEGMENT SECTION 20.
+       HIGH-PARA.
+           DISPLAY "SEGMENT 20 IS FIXED OVERLAYABLE".
+```
+
+```text
+SEGMENT 5 IS PERMANENT
+SEGMENT 20 IS FIXED OVERLAYABLE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

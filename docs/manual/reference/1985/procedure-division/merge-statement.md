@@ -11,18 +11,16 @@ Defined in Sort-Merge module ([§1985:XI.4.1](../../../../standard/1985/section-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The MERGE statement combines two or more files that are already in the same order into one sequence, by the same
+keys. The merged records go either to files the statement writes itself (the GIVING phrase) or to an output procedure
+that obtains them one at a time with the RETURN statement. A program uses MERGE to combine sorted files, such as the
+transaction files of several days, without sorting them again.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page XI-8).
 
 <pre style="line-height:1">
                   ╭    ╭ <u>ASCENDING</u>  ╮                     ╮
@@ -44,41 +42,95 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:XI.4.1.2](../../../../standard/1985/section-xi/#xi-4-1-2)). The USING phrase names at least two files. THRU and
+THROUGH are equivalent ([§1985:XI.4.1.3 SR9](../../../../standard/1985/section-xi/#xi-4-1-3-sr9)).
 
-**General format**
+**Where MERGE may appear, and its files**
 
-- `1985-FMT-XI.4.1.2` [§1985:XI.4.1.2](../../../../standard/1985/section-xi/#xi-4-1-2): the general format (see Syntax)
+A MERGE statement may appear anywhere in the Procedure Division except in the declaratives ([§1985:XI.4.1.3 SR1](../../../../standard/1985/section-xi/#xi-4-1-3-sr1)).
+File-name-1, the merge file, is described by a sort-merge file description entry (an SD entry)
+([§1985:XI.4.1.3 SR2](../../../../standard/1985/section-xi/#xi-4-1-3-sr2)). The USING files (file-name-2 and file-name-3) and the GIVING files (file-name-4) are
+described by ordinary file description entries (FD entries), not SD entries ([§1985:XI.4.1.3 SR5](../../../../standard/1985/section-xi/#xi-4-1-3-sr5)).
 
-**Syntax rules**
+No two files of one MERGE statement may reside on the same multiple file reel ([§1985:XI.4.1.3 SR6](../../../../standard/1985/section-xi/#xi-4-1-3-sr6)), and no file
+name may be repeated in the statement ([§1985:XI.4.1.3 SR7](../../../../standard/1985/section-xi/#xi-4-1-3-sr7)). No two of its files may be named in the same SAME
+AREA, SAME SORT AREA or SAME SORT-MERGE AREA clause, and only the GIVING files may share a SAME RECORD AREA clause
+([§1985:XI.4.1.3 SR8](../../../../standard/1985/section-xi/#xi-4-1-3-sr8)).
 
-- `1985-SR-XI.4.1.3-1` [§1985:XI.4.1.3 SR1](../../../../standard/1985/section-xi/#xi-4-1-3-sr1): A MERGE statement may appear anywhere in the Procedure Division except in the declaratives portion.
-- `1985-SR-XI.4.1.3-2` [§1985:XI.4.1.3 SR2](../../../../standard/1985/section-xi/#xi-4-1-3-sr2): File-name-1 must be described in a sort-merge file description entry in the Data Division.
-- `1985-SR-XI.4.1.3-3` [§1985:XI.4.1.3 SR3](../../../../standard/1985/section-xi/#xi-4-1-3-sr3): If the file referenced by file-name-1 contains variable length records, the size of the records contained in the files referenced by file-name-2 and file-name-3 must not be less than the smallest record nor greater than the largest record described for file-name-1. If the file referenced by file-name-1 contains fixed length records, the size of the records contained in the files referenced by file-name-2 and file-name-3 must not be greater than the largest record described for file-name-1.
-- `1985-SR-XI.4.1.3-4` [§1985:XI.4.1.3 SR4](../../../../standard/1985/section-xi/#xi-4-1-3-sr4): Data-name-1 is a key data-name. Key data-names are subject to the following rules: a. The data items identified by key data-names must be described in records associated with file-name-1. b. Key data-names may be qualified. c. The data items identified by key data-names must not be group items that contain variable occurrence data items. d. If file-name-1 has more than one record description, the data items identified by key data-names need be described in only one of the record descriptions. The same character positions referenced by a key data-name in one record description entry are taken as the key in all records of the file. e. None of the data items identified by key data-names can be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause. f. If the file referenced by file-name-1 contains variable length records, all the data items identified by key data-names must be contained within the first x character positions of the record, where x equals the minimum record size specified for the file referenced by file-name-1.
-- `1985-SR-XI.4.1.3-5` [§1985:XI.4.1.3 SR5](../../../../standard/1985/section-xi/#xi-4-1-3-sr5): File-name-2, file-name-3, and file-name-4 must be described in a file description entry, not in a sort-merge description entry, in the Data Division.
-- `1985-SR-XI.4.1.3-6` [§1985:XI.4.1.3 SR6](../../../../standard/1985/section-xi/#xi-4-1-3-sr6): No two files specified in any one MERGE statement may reside on the same multiple file reel.
-- `1985-SR-XI.4.1.3-7` [§1985:XI.4.1.3 SR7](../../../../standard/1985/section-xi/#xi-4-1-3-sr7): File-names must not be repeated within the MERGE statement.
-- `1985-SR-XI.4.1.3-8` [§1985:XI.4.1.3 SR8](../../../../standard/1985/section-xi/#xi-4-1-3-sr8): No pair of file-names in a MERGE statement may be specified in the same SAME AREA, SAME SORT AREA, or SAME SORT-MERGE AREA clause. The only file-names in a MERGE statement that can be specified in the same SAME RECORD AREA clause are those associated with the GIVING phrase. (See page VII-19, The SAME Clause, and page XI-4, The SAME RECORD/SORT/SORT-MERGE AREA Clause.)
-- `1985-SR-XI.4.1.3-9` [§1985:XI.4.1.3 SR9](../../../../standard/1985/section-xi/#xi-4-1-3-sr9): The words THRU and THROUGH are equivalent.
-- `1985-SR-XI.4.1.3-10` [§1985:XI.4.1.3 SR10](../../../../standard/1985/section-xi/#xi-4-1-3-sr10): If file-name-4 references an indexed file, the first specification of data-name-1 must be associated with an ASCENDING phrase and the data item referenced by that data-name-1 must occupy the same character positions in its record as the data item associated with the prime record key for that file.
-- `1985-SR-XI.4.1.3-11` [§1985:XI.4.1.3 SR11](../../../../standard/1985/section-xi/#xi-4-1-3-sr11): If the GIVING phrase is specified and the file referenced by file-name-4 contains variable length records, the size of the records contained in the file referenced by file-name-1 must not be less than the smallest record nor greater than the largest record described for file-name-4. If the file referenced by file-name-4 contains fixed length records, the size of the records contained in the file referenced by file-name-1 must not be greater than the largest record described for file-name-4.
+**Record sizes**
 
-**General rules**
+A record of a USING file must fit the merge file: no larger than the largest record of the merge file, and, when the
+merge file has variable-length records, no smaller than its smallest record ([§1985:XI.4.1.3 SR3](../../../../standard/1985/section-xi/#xi-4-1-3-sr3)). With the GIVING
+phrase, the same holds between the merge file's records and the GIVING file's records ([§1985:XI.4.1.3 SR11](../../../../standard/1985/section-xi/#xi-4-1-3-sr11)).
 
-- `1985-GR-XI.4.1.4-1` [§1985:XI.4.1.4 GR1](../../../../standard/1985/section-xi/#xi-4-1-4-gr1): The MERGE statement merges all records contained on the files referenced by file-name-2 and file-name-3.
-- `1985-GR-XI.4.1.4-2` [§1985:XI.4.1.4 GR2](../../../../standard/1985/section-xi/#xi-4-1-4-gr2): If the file referenced by file-name-1 contains only fixed length records, any record in the file referenced by file-name-2 or file-name-3 containing fewer character positions than that fixed length is space filled on the right beginning with the first character position after the last character in the record when that record is released to the file referenced by file-name-1.
-- `1985-GR-XI.4.1.4-3` [§1985:XI.4.1.4 GR3](../../../../standard/1985/section-xi/#xi-4-1-4-gr3): The data-names following the word KEY are listed from left to right in the MERGE statement in order of decreasing significance without regard to how they are divided into KEY phrases. The leftmost data-name is the major key, the next data-name is the next more significant key, etc. a. When the ASCENDING phrase is specified, the merged sequence will be from the lowest value of the contents of the data items identified by the key data-names to the highest value, according to the rules for comparison of operands in a relation condition. b. When the DESCENDING phrase is specified, the merged sequence will be from the highest value of the contents of the data items identified by the key data-names to the lowest value, according to the rules for comparison of operands in a relation condition.
-- `1985-GR-XI.4.1.4-4` [§1985:XI.4.1.4 GR4](../../../../standard/1985/section-xi/#xi-4-1-4-gr4): When, according to the rules for the comparison of operands in a relation condition, the contents of all the key data items of one data record are equal to the contents of the corresponding key data items of one or more other data records, the order of return of these records: a. Follows the order of the associated input files as specified in the MERGE statement. b. Is such that all records associated with one input file are returned prior to the return of records from another input file.
-- `1985-GR-XI.4.1.4-5` [§1985:XI.4.1.4 GR5](../../../../standard/1985/section-xi/#xi-4-1-4-gr5): The collating sequence that applies to the comparison of the nonnumeric key data items specified is determined at the beginning of the execution of the MERGE statement in the following order of precedence: a. First, the collating sequence established by the COLLATING SEQUENCE phrase, if specified, in that MERGE statement. b. Second, the collating sequence established as the program collating sequence.
-- `1985-GR-XI.4.1.4-6` [§1985:XI.4.1.4 GR6](../../../../standard/1985/section-xi/#xi-4-1-4-gr6): The results of the merge operation are undefined unless the records in the files referenced by file-name-2 and file-name-3 are ordered as described in the ASCENDING or DESCENDING KEY phrases associated with the MERGE statement.
-- `1985-GR-XI.4.1.4-7` [§1985:XI.4.1.4 GR7](../../../../standard/1985/section-xi/#xi-4-1-4-gr7): All the records in the files referenced by file-name-2 and file-name-3 are transferred to the file referenced by file-name-1. At the start of execution of the MERGE statement, the files referenced by file-name-2 and file-name-3 must not be in the open mode. For each of the files referenced by file-name-2 and file-name-3 the execution of the MERGE statement causes the following actions to be taken: a. The processing of the file is initiated. The initiation is performed as if an OPEN statement with the INPUT phrase had been executed. If an output procedure is specified, this initiation is performed before control passes to the output procedure. b. The logical records are obtained and released to the merge operation. Each record is obtained as if a READ statement with the NEXT and the AT END phrases had been executed. If the file referenced by file-name-1 is described with variable length records, the size of any record written to file-name-1 is the size of that record when it was read from file-name-2 or file-name-3, regardless of the content of the data item referenced by the DEPENDING ON phrase of either a RECORD IS VARYING clause or an OCCURS clause specified in the sort-merge file description entry for file-name-1. c. The processing of the file is terminated. The termination is performed as if a CLOSE statement without optional phrases had been executed. If an output procedure is specified, this termination is not performed until after control passes the last statement in the output procedure. For a relative file, the content of the relative key data item is undefined after the execution of the MERGE statement. These implicit functions are performed such that any associated USE AFTER EXCEPTION/ERROR procedures are executed. The value of the data item referenced by the DEPENDING ON phrase of a RECORD IS VARYING clause specified in the file description entry for file-name-2 or file-name-3 is undefined upon completion of the MERGE statement.
-- `1985-GR-XI.4.1.4-8` [§1985:XI.4.1.4 GR8](../../../../standard/1985/section-xi/#xi-4-1-4-gr8): The output procedure may consist of any procedure needed to select, modify, or copy the records that are made available one at a time by the RETURN statement in merged order from the file referenced by file-name-1. The range includes all statements that are executed as the result of a transfer of control by CALL, EXIT, GO TO, and PERFORM statements in the range of the output procedure, as well as all statements in declarative procedures that are executed as a result of the execution of statements in the range of the output procedure. The range of the output procedure must not cause the execution of any MERGE, RELEASE, or SORT statement. (See page IV-25, Explicit and Implicit Specifications.)
-- `1985-GR-XI.4.1.4-9` [§1985:XI.4.1.4 GR9](../../../../standard/1985/section-xi/#xi-4-1-4-gr9): If an output procedure is specified, control passes to it during execution of the MERGE statement. The compiler inserts a return mechanism at the end of the last statement in the output procedure. When control passes the last statement in the output procedure, the return mechanism provides for termination of the merge, and then passes control to the next executable statement after the MERGE statement. Before entering the output procedure, the merge procedure reaches a point at which it can select the next record in merged order when requested. The RETURN statements in the output procedure are the requests for the next record.
-- `1985-GR-XI.4.1.4-10` [§1985:XI.4.1.4 GR10](../../../../standard/1985/section-xi/#xi-4-1-4-gr10): During the execution of the output procedure, no statement may be executed manipulating the file referenced by or accessing the record area associated with, file-name-2 or file-name-3. During the execution of any USE AFTER EXCEPTION procedure implicitly invoked while executing the MERGE statement, no statement may be executed manipulating the file referenced by, or accessing the record area associated with, file-name-2, file-name-3, or file-name-4.
-- `1985-GR-XI.4.1.4-11` [§1985:XI.4.1.4 GR11](../../../../standard/1985/section-xi/#xi-4-1-4-gr11): If the GIVING phrase is specified, all the merged records are written on the file referenced by file-name-4 as the implied output procedure for the MERGE statement. At the start of execution of the MERGE statement, the file referenced by file-name-4 must not be in the open mode. For each of the files referenced by file-name-4, the execution of the MERGE statement causes the following actions to be taken: a. The processing of the file is initiated. The initiation is performed as if an OPEN statement with the OUTPUT phrase had been executed. b. The merged logical records are returned and written onto the file. Each record is written as if a WRITE statement without any optional phrases had been executed. If the file referenced by file-name-4 is described with variable length records, the size of any record written to file-name-4 is the size of that record when it was read from file-name-1, regardless of the content of the data item referenced by the DEPENDING ON phrase of either a RECORD IS VARYING clause or an OCCURS clause specified in the file description entry for file-name-4. For a relative file, the relative key data item for the first record returned contains the value '1'; for the second record returned, the value '2', etc. After execution of the MERGE statement, the content of the relative key data item indicates the last record returned to the file. c. The processing of the file is terminated. The termination is performed as if a CLOSE statement without optional phrases had been executed. These implicit functions are performed such that any associated USE AFTER EXCEPTION/ERROR procedures are executed; however, the execution of such a USE procedure must not cause the execution of any statement manipulating the file referenced by, or accessing the record area associated with, file-name-4. On the first attempt to write beyond the externally defined boundaries of the file, any USE AFTER EXCEPTION procedure associated with the file connector referenced by file-name-4 is executed; if control is returned from that USE procedure or if no such USE procedure is specified, the processing of the file is terminated as in paragraph 11c above. The value of the data item referenced by the DEPENDING ON phrase of a RECORD IS VARYING clause specified in the sort-merge file description entry for file-name-1 is undefined upon completion of the MERGE statement for which the GIVING phrase is specified.
-- `1985-GR-XI.4.1.4-12` [§1985:XI.4.1.4 GR12](../../../../standard/1985/section-xi/#xi-4-1-4-gr12): If the file referenced by file-name-4 contains only fixed length records, any record in the file referenced by file-name-1 containing fewer character positions than that fixed length is space filled on the right beginning with the first character position after the last character in the record when that record is returned to the file referenced by file-name-4.
-- `1985-GR-XI.4.1.4-13` [§1985:XI.4.1.4 GR13](../../../../standard/1985/section-xi/#xi-4-1-4-gr13): Segmentation, as defined in Section XVI, can be applied to programs containing the MERGE statement. However, the following restrictions apply: a. If the MERGE statement appears in a section that is not in an independent segment, then any output procedure referenced by that MERGE statement must appear: 1\) Totally within non-independent segments, or 2\) Wholly contained in a single independent segment. b. If a MERGE statement appears in an independent segment, then any output procedure referenced by that MERGE statement must be contained: 1\) Totally within non-independent segments, or 2\) Wholly within the same independent segment as that MERGE statement.
+When the merge file has only fixed-length records, a shorter record from a USING file is filled with spaces on the
+right as it is released to the merge file ([§1985:XI.4.1.4 GR2](../../../../standard/1985/section-xi/#xi-4-1-4-gr2)). When a GIVING file has only fixed-length records,
+a shorter merged record is filled with spaces on the right as it is written to that file ([§1985:XI.4.1.4 GR12](../../../../standard/1985/section-xi/#xi-4-1-4-gr12)).
+
+**The keys**
+
+Each data-name-1 is a key data-name ([§1985:XI.4.1.3 SR4](../../../../standard/1985/section-xi/#xi-4-1-3-sr4)). A key is a data item of a record of the merge file, and
+it may be qualified. It must not be a group item that contains a variable occurrence data item, and it must not be
+described with an OCCURS clause or be subordinate to an entry that has one. When the merge file has more than one
+record description, a key need be described in only one of them: the same character positions are the key in every
+record. When the merge file has variable-length records, every key lies within the first x character positions, where
+x is the minimum record size. When a GIVING file is an indexed file, the first key must be ASCENDING and must occupy
+the same character positions as that file's prime record key ([§1985:XI.4.1.3 SR10](../../../../standard/1985/section-xi/#xi-4-1-3-sr10)).
+
+The keys are listed in order of decreasing significance, from left to right, whatever KEY phrases they are written in.
+The leftmost is the major key. ASCENDING merges from the lowest key value to the highest, DESCENDING from the highest
+to the lowest, by the rules for comparing operands in a relation condition ([§1985:XI.4.1.4 GR3](../../../../standard/1985/section-xi/#xi-4-1-4-gr3)). Nonnumeric keys
+are compared in the collating sequence of the COLLATING SEQUENCE phrase, if the statement has one, and otherwise in the
+program collating sequence; the sequence is fixed when the MERGE statement begins ([§1985:XI.4.1.4 GR5](../../../../standard/1985/section-xi/#xi-4-1-4-gr5)).
+
+Records whose keys are all equal come back in the order the USING files are named in the statement: every such record
+of one file before those of the next ([§1985:XI.4.1.4 GR4](../../../../standard/1985/section-xi/#xi-4-1-4-gr4)).
+
+**What MERGE does**
+
+The MERGE statement merges all the records of the USING files ([§1985:XI.4.1.4 GR1](../../../../standard/1985/section-xi/#xi-4-1-4-gr1)). Each USING file must already
+be in the order the KEY phrases describe; if one is not, the result of the merge is undefined
+([§1985:XI.4.1.4 GR6](../../../../standard/1985/section-xi/#xi-4-1-4-gr6)).
+
+No USING file may be open when the MERGE statement begins. For each USING file, MERGE opens the file as if by OPEN
+INPUT, reads its records as if by READ NEXT with AT END, and closes it as if by a CLOSE without phrases. With an output
+procedure, the files are opened before control passes to the procedure and closed only after control passes its last
+statement. A variable-length record keeps the size it was read with. Any USE procedure for the file runs as it would
+for those statements. After the statement, the relative key of a relative USING file is undefined, and so is the
+DEPENDING ON item of a USING file's RECORD IS VARYING clause ([§1985:XI.4.1.4 GR7](../../../../standard/1985/section-xi/#xi-4-1-4-gr7)).
+
+**The output procedure**
+
+An output procedure is whatever the program needs to select, change or copy the merged records it obtains, one at a
+time and in merged order, with RETURN statements. Its range includes every statement executed by a CALL, EXIT, GO TO
+or PERFORM of the range, and every declarative procedure that a statement of the range causes to run. The range must
+not execute a MERGE, RELEASE or SORT statement ([§1985:XI.4.1.4 GR8](../../../../standard/1985/section-xi/#xi-4-1-4-gr8)).
+
+Control passes to the output procedure during the MERGE statement, and each RETURN statement asks for the next record.
+When control passes the last statement of the output procedure, a return mechanism the compiler inserts there ends the
+merge and passes control to the statement after the MERGE statement ([§1985:XI.4.1.4 GR9](../../../../standard/1985/section-xi/#xi-4-1-4-gr9)).
+
+While the output procedure runs, no statement may operate on a USING file or use its record area. While a USE procedure
+the MERGE invokes runs, no statement may operate on a USING or GIVING file or use its record area
+([§1985:XI.4.1.4 GR10](../../../../standard/1985/section-xi/#xi-4-1-4-gr10)).
+
+**The GIVING phrase**
+
+With the GIVING phrase, MERGE writes every merged record to each GIVING file. No GIVING file may be open when the
+statement begins. MERGE opens each file as if by OPEN OUTPUT, writes each record as if by a WRITE without optional
+phrases, and closes the file as if by a CLOSE without phrases. A variable-length record keeps its size in the merge
+file. For a relative GIVING file, the relative key holds 1 for the first record, 2 for the second, and so on, and after
+the statement it identifies the last record written. Any USE procedure for the file runs as it would for those
+statements, but it must not touch the GIVING file or its record area. On the first attempt to write beyond the file's
+externally defined boundaries, the file's USE procedure runs, if there is one, and then the file is closed as above.
+After the statement, the DEPENDING ON item of the merge file's RECORD IS VARYING clause is undefined
+([§1985:XI.4.1.4 GR11](../../../../standard/1985/section-xi/#xi-4-1-4-gr11)).
+
+**Segmentation**
+
+A MERGE statement may be used in a segmented program, but its output procedure must lie either wholly in
+non-independent segments or wholly in one independent segment. When the MERGE statement is itself in an independent
+segment, the independent segment must be the one that holds the MERGE statement ([§1985:XI.4.1.4 GR13](../../../../standard/1985/section-xi/#xi-4-1-4-gr13)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -109,7 +161,33 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-SORT-RELEASE-RETURN-RANGE-85**: the compiler checks when it compiles the program that every RETURN statement lies
+in the range of an output procedure for its file, following every path through PERFORM, GO TO, fall-through and CALL.
+A RETURN that no such path reaches is refused ([COBOL7081](../../../../reference/diagnostics/cobol7081/)).
 
+**D-DEBUG-COMMENT**: a MERGE statement in a debugging section is in the declaratives when the program has the WITH
+DEBUGGING MODE clause, so [§1985:XI.4.1.3 SR1](../../../../standard/1985/section-xi/#xi-4-1-3-sr1) refuses it. Without the clause the whole debugging section is
+compiled as comment lines.
+
+**D-SKE**: a key that is a group containing an occurs-depending item, or that has or lies under an OCCURS clause, is
+refused, as [§1985:XI.4.1.3 SR4](../../../../standard/1985/section-xi/#xi-4-1-3-sr4) requires.
+
+**D-SORT-GIVING-SAME-85**: the GIVING files of one MERGE statement may share a SAME RECORD AREA clause, as
+[§1985:XI.4.1.3 SR8](../../../../standard/1985/section-xi/#xi-4-1-3-sr8) allows.
+
+**D-SORT-IMPLICIT-TRANSFERS**: when an implicit OPEN, READ, WRITE or CLOSE of a USING or GIVING file is unsuccessful,
+the file's USE procedure runs first. A critical status (a 3x or 4x value, such as '35' for a USING file that does not
+exist) then ends the MERGE statement and control passes to the next statement, when the file has a FILE STATUS clause
+or a USE procedure; with neither, the run unit ends as it would for the explicit statement. An invalid key condition on
+a GIVING file leaves that one write unsuccessful; the merge goes on writing the remaining records and then closes the
+file, with or without a USE procedure.
+
+**DRV-1985-GR-XI.4.1.4-10**: [§1985:XI.4.1.4 GR10](../../../../standard/1985/section-xi/#xi-4-1-4-gr10) restricts what the program may do and names no result, so a
+program that breaks it has undefined results. The compiler does not refuse such a statement.
+
+**D-SWK**: WiseOwl COBOL merges in memory up to a limit, 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY` environment
+variable sets another, and uses temporary files beyond it, in the directory `WISEOWL_COBOL_SORT_TMPDIR` names or the
+host's temporary directory. The temporary files never outlive the MERGE statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -138,8 +216,73 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes two files that are each in ascending key order, then merges them into MERGED
+([§1985:XI.4.1.4 GR1](../../../../standard/1985/section-xi/#xi-4-1-4-gr1), [§1985:XI.4.1.4 GR11](../../../../standard/1985/section-xi/#xi-4-1-4-gr11)). Both files hold a record with key 030; the one from DAY-A, the
+first file the USING phrase names, comes first ([§1985:XI.4.1.4 GR4](../../../../standard/1985/section-xi/#xi-4-1-4-gr4)). MERGED is closed when the MERGE statement
+ends, so the program opens it to read the result.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MERGDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DAY-A ASSIGN TO "DAYA".
+           SELECT DAY-B ASSIGN TO "DAYB".
+           SELECT MERGED ASSIGN TO "MERGED".
+           SELECT MERGE-FILE ASSIGN TO "MERGWORK".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DAY-A.
+       01  A-REC           PIC X(4).
+       FD  DAY-B.
+       01  B-REC           PIC X(4).
+       FD  MERGED.
+       01  MERGED-REC      PIC X(4).
+       SD  MERGE-FILE.
+       01  MERGE-REC.
+           05  M-KEY       PIC 9(3).
+           05  M-SOURCE    PIC X.
+       WORKING-STORAGE SECTION.
+       01  EOF-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT DAY-A DAY-B.
+           MOVE "010A" TO A-REC.
+           WRITE A-REC.
+           MOVE "030A" TO A-REC.
+           WRITE A-REC.
+           MOVE "050A" TO A-REC.
+           WRITE A-REC.
+           MOVE "020B" TO B-REC.
+           WRITE B-REC.
+           MOVE "030B" TO B-REC.
+           WRITE B-REC.
+           MOVE "060B" TO B-REC.
+           WRITE B-REC.
+           CLOSE DAY-A DAY-B.
+           MERGE MERGE-FILE ON ASCENDING KEY M-KEY
+               USING DAY-A DAY-B
+               GIVING MERGED.
+           OPEN INPUT MERGED.
+           PERFORM UNTIL EOF-FLAG = "Y"
+               READ MERGED
+                   AT END MOVE "Y" TO EOF-FLAG
+                   NOT AT END DISPLAY MERGED-REC
+               END-READ
+           END-PERFORM.
+           CLOSE MERGED.
+           STOP RUN.
+```
+
+```text
+010A
+020B
+030A
+030B
+050A
+060B
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

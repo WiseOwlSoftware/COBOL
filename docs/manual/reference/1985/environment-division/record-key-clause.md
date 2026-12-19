@@ -11,18 +11,15 @@ Defined in Indexed I-O module ([§1985:IX.2.7](../../../../standard/1985/section
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The RECORD KEY clause names the prime record key of an indexed file: a field of the record whose value identifies the
+record uniquely. Random reads, writes, rewrites and deletes find a record by this key, and sequential access returns the
+records in its order unless the program chooses an alternate key. Every indexed file has one.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page IX-14).
 
 <pre style="line-height:1">
 <u>RECORD</u> KEY IS data-name-1
@@ -32,25 +29,32 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:IX.2.7.2](../../../../standard/1985/section-ix/#ix-2-7-2)).
 
-**General format**
+**The key item**
 
-- `1985-FMT-IX.2.7.2` [§1985:IX.2.7.2](../../../../standard/1985/section-ix/#ix-2-7-2): the general format (see Syntax)
+Data-name-1 may be qualified ([§1985:IX.2.7.3 SR1](../../../../standard/1985/section-ix/#ix-2-7-3-sr1)). It must be a data item of the category alphanumeric within a
+record description entry of the file the clause belongs to ([§1985:IX.2.7.3 SR2](../../../../standard/1985/section-ix/#ix-2-7-3-sr2)), and it must not be a group item
+that contains a variable occurrence data item, one subject to OCCURS DEPENDING ON ([§1985:IX.2.7.3 SR3](../../../../standard/1985/section-ix/#ix-2-7-3-sr3)). If the file
+has variable length records, the prime record key must lie within the first x character positions of the record, where
+x is the minimum record size specified for the file ([§1985:IX.2.7.3 SR4](../../../../standard/1985/section-ix/#ix-2-7-3-sr4)); every record then holds the whole key.
 
-**Syntax rules**
+When the file has more than one record description entry, data-name-1 need be described in only one of them. The same
+character positions are the key in every other record description of the file ([§1985:IX.2.7.4 GR3](../../../../standard/1985/section-ix/#ix-2-7-4-gr3)).
 
-- `1985-SR-IX.2.7.3-1` [§1985:IX.2.7.3 SR1](../../../../standard/1985/section-ix/#ix-2-7-3-sr1): Data-name-1 may be qualified.
-- `1985-SR-IX.2.7.3-2` [§1985:IX.2.7.3 SR2](../../../../standard/1985/section-ix/#ix-2-7-3-sr2): Data-name-1 must reference a data item of the category alphanumeric within a record description entry associated with the file-name to which the RECORD KEY clause is subordinate.
-- `1985-SR-IX.2.7.3-3` [§1985:IX.2.7.3 SR3](../../../../standard/1985/section-ix/#ix-2-7-3-sr3): Data-name-1 must not reference a group item that contains a variable occurrence data item.
-- `1985-SR-IX.2.7.3-4` [§1985:IX.2.7.3 SR4](../../../../standard/1985/section-ix/#ix-2-7-3-sr4): If the indexed file contains variable length records, the prime record key must be contained within the first x character positions of the record, where x equals the minimum record size specified for the file. (See page VII-30, The RECORD Clause.)
+**What the key means**
 
-**General rules**
+The clause specifies the prime record key of the file, and no two records of the file may have the same prime record
+key value ([§1985:IX.2.7.4 GR1](../../../../standard/1985/section-ix/#ix-2-7-4-gr1)). A WRITE that would create a duplicate fails with the invalid key condition, I-O
+status 22 ([§1985:IX.1.3.4](../../../../standard/1985/section-ix/#ix-1-3-4)).
 
-- `1985-GR-IX.2.7.4-1` [§1985:IX.2.7.4 GR1](../../../../standard/1985/section-ix/#ix-2-7-4-gr1): The RECORD KEY clause specifies the prime record key for the file with which this clause is associated. The values of the prime record key must be unique among records of the file.
-- `1985-GR-IX.2.7.4-2` [§1985:IX.2.7.4 GR2](../../../../standard/1985/section-ix/#ix-2-7-4-gr2): The data description of data-name-1 as well as its relative location within a record must be the same as that used when the file was created.
-- `1985-GR-IX.2.7.4-3` [§1985:IX.2.7.4 GR3](../../../../standard/1985/section-ix/#ix-2-7-4-gr3): If the file has more than one record description entry, data-name-1 need only be described in one of these record description entries. The identical character positions referenced by data-name-1 in any one record description entry are implicitly referenced as keys for all other record description entries of that file.
-- `1985-GR-IX.2.7.4-4` [§1985:IX.2.7.4 GR4](../../../../standard/1985/section-ix/#ix-2-7-4-gr4): If the associated file connector is an external file connector, all file description entries in the run unit which are associated with that file connector must specify the same data description entry for data-name-1 with the same relative location within the associated record.
+The key is part of the file. Its description and its position within the record must be the same as when the file was
+created ([§1985:IX.2.7.4 GR2](../../../../standard/1985/section-ix/#ix-2-7-4-gr2)).
+
+**External files**
+
+When the file connector is external, every file description in the run unit for that connector must specify the same
+data description for data-name-1, at the same position within the record ([§1985:IX.2.7.4 GR4](../../../../standard/1985/section-ix/#ix-2-7-4-gr4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -70,7 +74,12 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-85-FORMAT3-KEY-MINIMUM**: when the RECORD clause gives a range (RECORD VARYING IN SIZE FROM integer-4 TO integer-5)
+and integer-4 differs from the smallest record described, the 1985 text does not say which one is the "minimum record
+size specified for the file" of [§1985:IX.2.7.3 SR4](../../../../standard/1985/section-ix/#ix-2-7-3-sr4). WiseOwl COBOL takes the smaller of the two, so the key must end
+within both. A key that reaches past it is refused ([COBOL0863](../../../../reference/diagnostics/cobol0863/)).
 
+Only the data-name-1 form of the clause is accepted at `--std 85`.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -89,8 +98,64 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes three records out of key order with dynamic access, then tries to write a second record with key
+P200. The prime record key must be unique ([§1985:IX.2.7.4 GR1](../../../../standard/1985/section-ix/#ix-2-7-4-gr1)), so that WRITE fails with I-O status 22
+([§1985:IX.1.3.4](../../../../standard/1985/section-ix/#ix-1-3-4)) and the file keeps the first P200 record. A sequential read returns the records in ascending key
+order ([§1985:IX.2.4.4 GR2](../../../../standard/1985/section-ix/#ix-2-4-4-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. KEYDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "KEYDEMO"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS PART-NO
+               FILE STATUS IS PART-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE.
+       01  PART-REC.
+           05  PART-NO     PIC X(4).
+           05  PART-NAME   PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  PART-STATUS     PIC XX.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT PART-FILE.
+           MOVE "P300BOLT" TO PART-REC.
+           PERFORM WRITE-PART.
+           MOVE "P100NUT" TO PART-REC.
+           PERFORM WRITE-PART.
+           MOVE "P200WASHER" TO PART-REC.
+           PERFORM WRITE-PART.
+           MOVE "P200SCREW" TO PART-REC.
+           PERFORM WRITE-PART.
+           CLOSE PART-FILE.
+           OPEN INPUT PART-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ PART-FILE NEXT RECORD
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY PART-NO " " PART-NAME
+               END-READ
+           END-PERFORM.
+           CLOSE PART-FILE.
+           STOP RUN.
+       WRITE-PART.
+           WRITE PART-REC
+               INVALID KEY
+                   DISPLAY "DUPLICATE " PART-NO ": " PART-STATUS.
+```
+
+```text
+DUPLICATE P200: 22
+P100 NUT
+P200 WASHER
+P300 BOLT
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

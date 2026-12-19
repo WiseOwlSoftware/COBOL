@@ -11,18 +11,15 @@ Defined in Sequential I-O module ([§1985:VII.3.9](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The VALUE OF clause gives the value of a field in a file's label records: for example the name a label routine
+checks when the file is opened for input, or writes when it is opened for output. The clause is an obsolete element
+of COBOL-85: the standard marks it to be deleted from the next revision ([§1985:VII.3.9.1 p1](../../../../standard/1985/section-vii/#vii-3-9-1-p1)).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-33).
 
 <pre style="line-height:1">
          ╭                       ╭ ║ data-name-1 ║ ╮ ╮
@@ -30,30 +27,33 @@ This general format is the transcription's. A writer has not yet checked it agai
          │                       │                 │ │
          ╰                       ╰   literal-1     ╯ ╯
 </pre>
+
+The parts between double bars are specifications of the high level of the module; the standard prints them in boxes
+([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The clause particularizes an item of the label records, and it is an obsolete element ([§1985:VII.3.9.1 p1](../../../../standard/1985/section-vii/#vii-3-9-1-p1)). The
+general format is shown under Syntax ([§1985:VII.3.9.2](../../../../standard/1985/section-vii/#vii-3-9-2)).
 
-**General rules**
+**Data-name-1**
 
-- `1985-GR-VII.3.9.1-p1` [§1985:VII.3.9.1 p1](../../../../standard/1985/section-vii/#vii-3-9-1-p1): The VALUE OF clause particularizes the description of an item in the label records associated with a file. The VALUE OF clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+Data-name-1 is qualified when necessary. It cannot be subscripted, and it cannot be an item described with the USAGE
+IS INDEX clause ([§1985:VII.3.9.3 SR1](../../../../standard/1985/section-vii/#vii-3-9-3-sr1)). It must be defined in the Working-Storage Section
+([§1985:VII.3.9.3 SR2](../../../../standard/1985/section-vii/#vii-3-9-3-sr2)).
 
-**General format**
+**What the clause does**
 
-- `1985-FMT-VII.3.9.2` [§1985:VII.3.9.2](../../../../standard/1985/section-vii/#vii-3-9-2): the general format (see Syntax)
+For an input file, the label routine checks that the label field named by implementor-name-1 equals literal-1 or the
+content of data-name-1. For an output file, the label field is set to literal-1 or to the content of data-name-1 at
+the appropriate time ([§1985:VII.3.9.4 GR1](../../../../standard/1985/section-vii/#vii-3-9-4-gr1)).
 
-**Syntax rules**
+**External files**
 
-- `1985-SR-VII.3.9.3-1` [§1985:VII.3.9.3 SR1](../../../../standard/1985/section-vii/#vii-3-9-3-sr1): Data-name-1 should be qualified when necessary, but cannot be subscripted, nor can data-name-1 be an item described with the USAGE IS INDEX clause.
-- `1985-SR-VII.3.9.3-2` [§1985:VII.3.9.3 SR2](../../../../standard/1985/section-vii/#vii-3-9-3-sr2): Data-name-1 must be in the Working-Storage Section.
-
-**General rules**
-
-- `1985-GR-VII.3.9.4-1` [§1985:VII.3.9.4 GR1](../../../../standard/1985/section-vii/#vii-3-9-4-gr1): For an input file, the appropriate label routine checks to see if the value of implementor-name-1 is equal to literal-1 or the content of the data item referenced by data-name-1, whichever has been specified. For an output file, at the appropriate time the value of implementor-name-1 is made equal to literal-1 or the content of the data item referenced by data-name-1, whichever has been specified.
-- `1985-GR-VII.3.9.4-2` [§1985:VII.3.9.4 GR2](../../../../standard/1985/section-vii/#vii-3-9-4-gr2): If the associated file connector is an external file connector, all VALUE OF clauses in the run unit which are associated with that file connector must be consistent. The implementor will specify the consistency rules.
+When the file connector is external, every VALUE OF clause in the run unit for that connector must be consistent, and
+the implementor specifies the consistency rules ([§1985:VII.3.9.4 GR2](../../../../standard/1985/section-vii/#vii-3-9-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -63,7 +63,19 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL reads and writes no labels (see the [LABEL RECORDS clause](../label-records-clause/)), so the clause has
+no effect at run time. Implementor-name-1 may be any word: no label field is checked, so no name is checked against
+a list (the conformance statement, section 3.7). The compiler accepts the clause at `--std 85` and reports it with the
+obsolete-element warning [COBOL0903](../../../../reference/diagnostics/cobol0903/).
 
+The syntax rules are enforced: a data-name-1 that is subscripted draws COBOL2024, and one that is an index data item
+or lies outside the Working-Storage Section draws [COBOL6849](../../../../reference/diagnostics/cobol6849/).
+
+The consistency rule that [§1985:VII.3.9.4 GR2](../../../../standard/1985/section-vii/#vii-3-9-4-gr2) leaves to the implementor: two entries for one external file
+connector are consistent when every implementor-name both of them write is given the same literal-1 value. Values are
+compared, not spellings, so `'A'`, `"A"` and `X"41"` agree, as do `1` and `01`. A data-name-1 has its value only at
+run time and is consistent with anything. A difference draws
+[COBOL6847](../../../../reference/diagnostics/cobol6847/).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -84,8 +96,40 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+WiseOwl COBOL processes no labels, so the label field FILE-ID is neither written nor checked, and the file holds only
+the program's record ([§1985:VII.3.9.4 GR1](../../../../standard/1985/section-vii/#vii-3-9-4-gr1)). The compiler warns that the clause is obsolete (COBOL0903).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTES ASSIGN TO "NOTES".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTES
+           LABEL RECORDS ARE STANDARD
+           VALUE OF FILE-ID IS LABEL-NAME.
+       01  NOTE-REC    PIC X(12).
+       WORKING-STORAGE SECTION.
+       01  LABEL-NAME  PIC X(8) VALUE "NOTES".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT NOTES.
+           MOVE "NO LABEL" TO NOTE-REC.
+           WRITE NOTE-REC.
+           CLOSE NOTES.
+           OPEN INPUT NOTES.
+           READ NOTES AT END DISPLAY "END OF FILE".
+           DISPLAY NOTE-REC.
+           CLOSE NOTES.
+           STOP RUN.
+```
+
+```text
+NO LABEL
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

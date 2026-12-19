@@ -11,18 +11,24 @@ Defined in Nucleus module ([§1985:VI.4.5](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SPECIAL-NAMES paragraph of the Configuration Section relates the program's own names to features of the
+implementation and sets some conventions of the source text. In it a program:
+
+- gives a mnemonic-name to an implementor-name (a device or an external switch) and names the switch's on and off
+  status as condition-names;
+- defines alphabets, as character code sets or collating sequences;
+- defines symbolic characters, figurative constants for characters that may not be printable;
+- defines classes, sets of characters a class condition can test;
+- chooses the currency symbol, and exchanges the roles of comma and period in pictures and numeric literals.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VI-13). The boxed parts (the literal phrase of the ALPHABET clause and the
+SYMBOLIC CHARACTERS clause) are high-level specifications ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars. The
+transcription's SYMBOLIC CHARACTERS clause lacks the outer pair of braces the printed page shows around the repeated
+pairs and the IN phrase; they are restored here.
 
 <pre style="line-height:1">
 <u>SPECIAL-NAMES</u>. [[implementor-name-1                                                      ┐
@@ -41,10 +47,10 @@ This general format is the transcription's. A writer has not yet checked it agai
     │║ ┤literal-1│╰<u>THRU</u>   ╯           │├ …  ║││
     ╰╚ ╰         └{<u>ALSO</u> literal-3} …  ┘╯    ╝╯┘
 
-  ╔┌<u>SYMBOLIC</u> CHARACTERS  ╭{symbolic-character-1} …   ╭IS ╮ {integer-1} …   ╮ …   ┐  ╗
-  ║│                     ┤                           ┤   ├                 ├     │  ║
-  ║│                     ╰                           ╰ARE╯                 ╯     │  ║
-  ╚└                      [<u>IN</u> alphabet-name-2]                                   ┘ …╝
+  ╔┌<u>SYMBOLIC</u> CHARACTERS ╭╭{symbolic-character-1} …   ╭IS ╮ {integer-1} … ╮ … ╮┐  ╗
+  ║│                    │┤                           ┤   ├               ├   ││  ║
+  ║│                    ┤╰                           ╰ARE╯               ╯   ├│  ║
+  ╚└                    ╰   [<u>IN</u> alphabet-name-2]                             ╯┘ …╝
 
   ┌<u>CLASS</u> class-name-1 IS ╭literal-4 ┌╭<u>THROUGH</u>╮ literal-5┐╮ …  ┐ …
   │                      ┤          │┤       ├          │├    │
@@ -59,45 +65,90 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The paragraph specifies the currency sign, the decimal point, symbolic characters, mnemonic-names for implementor-names,
+alphabets and classes ([§1985:VI.4.5.1 p1](../../../../standard/1985/section-vi-4/#vi-4-5-1-p1)). The general format is shown under Syntax ([§1985:VI.4.5.2](../../../../standard/1985/section-vi-4/#vi-4-5-2)). Every
+clause applies to the program that specifies it and to the programs contained within it, and a contained program may
+reference the condition-names its containing program's SPECIAL-NAMES paragraph defines ([§1985:VI.4.5.4 GR1](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr1)).
 
-**General rules**
+**Implementor-names, mnemonic-names and switches**
 
-- `1985-GR-VI.4.5.1-p1` [§1985:VI.4.5.1 p1](../../../../standard/1985/section-vi-4/#vi-4-5-1-p1): The SPECIAL-NAMES paragraph provides a means for specifying the currency sign; choosing the decimal point; specifying symbolic-characters; relating implementor-names to user-specified mnemonic-names; relating alphabet-names to character sets or collating sequences; and relating class-names to sets of characters.
+When implementor-name-1 references an external switch, its mnemonic-name may appear only in the SET statement
+([§1985:VI.4.5.3 SR1](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr1)). Condition-names may name the switch's on status and off status, and a program interrogates
+the switch by testing them in a switch-status condition ([§1985:VI.4.5.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr2)). A format 3 SET statement that names
+the switch's mnemonic-name changes its status; the implementor defines which switches the SET statement may reference
+([§1985:VI.4.5.4 GR3](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr3)).
 
-**General format**
+When implementor-name-1 does not reference an external switch (a device, for example), its mnemonic-name may appear
+only in the ACCEPT, DISPLAY, SEND and WRITE statements, and no condition-name may be associated with it
+([§1985:VI.4.5.3 SR2](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr2)).
 
-- `1985-FMT-VI.4.5.2` [§1985:VI.4.5.2](../../../../standard/1985/section-vi-4/#vi-4-5-2): the general format (see Syntax)
+**The ALPHABET clause**
 
-**Syntax rules**
+The ALPHABET clause relates alphabet-name-1 to a character code set, a collating sequence, or both. Referenced in the
+PROGRAM COLLATING SEQUENCE clause or in the COLLATING SEQUENCE phrase of a SORT or MERGE statement, the alphabet is a
+collating sequence; referenced in a SYMBOLIC CHARACTERS clause or a CODE-SET clause, it is a character code set
+([§1985:VI.4.5.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr4)). The phrases mean:
 
-- `1985-SR-VI.4.5.3-1` [§1985:VI.4.5.3 SR1](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr1): If implementor-name-1 references an external switch, the associated mnemonic-name may be specified only in the SET statement.
-- `1985-SR-VI.4.5.3-2` [§1985:VI.4.5.3 SR2](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr2): If implementor-name-1 does not reference an external switch, the associated mnemonic-name may be specified only in the ACCEPT, DISPLAY, SEND, or WRITE statements. A condition-name cannot be associated with such an implementor-name.
-- `1985-SR-VI.4.5.3-3` [§1985:VI.4.5.3 SR3](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr3): If the literal phrase of the ALPHABET clause is specified, a given character must not be specified more than once in that clause.
-- `1985-SR-VI.4.5.3-4` [§1985:VI.4.5.3 SR4](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr4): The literals specified in the literal phrase of the ALPHABET clause: a. If numeric, must be unsigned integers and must have a value within the range of one through the maximum number of characters in the native character set. b. If nonnumeric and associated with a THROUGH or ALSO phrase, must each be one character in length.
-- `1985-SR-VI.4.5.3-5` [§1985:VI.4.5.3 SR5](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr5): Literal-1, literal-2, literal-3, literal-4, and literal-5 must not specify a symbolic-character figurative constant.
-- `1985-SR-VI.4.5.3-6` [§1985:VI.4.5.3 SR6](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr6): The words THRU and THROUGH are equivalent.
-- `1985-SR-VI.4.5.3-7` [§1985:VI.4.5.3 SR7](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr7): The same symbolic-character-1 must appear only once in a SYMBOLIC CHARACTERS clause.
-- `1985-SR-VI.4.5.3-8` [§1985:VI.4.5.3 SR8](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr8): The relationship between each symbolic-character-1 and the corresponding integer-1 is by position in the SYMBOLIC CHARACTERS clause. The first symbolic-character-1 is paired with the first integer-1; the second symbolic-character-1 is paired with the second integer-1; and so on.
-- `1985-SR-VI.4.5.3-9` [§1985:VI.4.5.3 SR9](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr9): There must be a one-to-one correspondence between occurrences of symbolic-characters-1 and occurrences of integer-1.
-- `1985-SR-VI.4.5.3-10` [§1985:VI.4.5.3 SR10](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr10): The ordinal position specified by integer-1 must exist in the native character set. If the IN phrase is specified, the ordinal position must exist in the character set named by alphabet-name-2.
-- `1985-SR-VI.4.5.3-11` [§1985:VI.4.5.3 SR11](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr11): The literals specified in the literal-4 phrase: a. If numeric, must be unsigned integers and must have a value within the range of one through the maximum number of characters in the native character set. b. If nonnumeric and associated with a THROUGH phrase, must each be one character in length.
-- `1985-SR-VI.4.5.3-12` [§1985:VI.4.5.3 SR12](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr12): Literal-6 must not be a figurative constant.
+- STANDARD-1: the code of American National Standard X3.4-1977 (ASCII). STANDARD-2: the International Reference Version
+  of ISO 646. Each character of the standard set corresponds to the same character of the native set; the implementor
+  defines the correspondence of the rest.
+- NATIVE: the native character code set or collating sequence.
+- implementor-name-2: a code set or collating sequence the implementor defines, with its correspondence to the native
+  set.
+- The literal phrase: a code set or collating sequence the program defines. Such an alphabet may not be referenced in a
+  CODE-SET clause.
 
-**General rules**
+In the literal phrase, a numeric literal gives the ordinal number of a character in the native character set, and a
+nonnumeric literal gives the character itself; each character of a multi-character literal takes the next ascending
+position. The order of the literals gives the ascending order of the alphabet. Characters the phrase does not name
+follow all the named ones, in their native order. THROUGH assigns successive positions to a run of contiguous native
+characters, in ascending or descending native order. ALSO gives literal-1 and literal-3 the same position; when the
+alphabet is used in a SYMBOLIC CHARACTERS clause, only literal-1 represents the character. For a code set, the
+implementor defines the ordinal numbers of the characters the phrase does not name ([§1985:VI.4.5.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr4)).
 
-- `1985-GR-VI.4.5.4-1` [§1985:VI.4.5.4 GR1](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr1): All clauses specified in the SPECIAL-NAMES paragraph for a program also apply to programs contained within that program. The condition-names specified in the containing program's SPECIAL-NAMES paragraph may be referenced from any contained program.
-- `1985-GR-VI.4.5.4-2` [§1985:VI.4.5.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr2): If implementor-name-1 references an external switch, the on status and/or off status of that switch may be associated with condition-names. The status of that switch may be interrogated by testing these condition-names (see page VI-58, Switch-Status Condition).
-- `1985-GR-VI.4.5.4-3` [§1985:VI.4.5.4 GR3](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr3): If implementor-name-1 references an external switch, the status of that switch may be altered by execution of a format 3 SET statement which specifies as its operand the mnemonic-name associated with that switch (see page VI-127, The SET Statement). The implementor defines which external switches can be referenced by the SET statement.
-- `1985-GR-VI.4.5.4-4` [§1985:VI.4.5.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr4): The ALPHABET clause provides a means for relating a name to a specified character code set and/or collating sequence. When alphabet-name-1 is referenced in the PROGRAM COLLATING SEQUENCE clause (see page VI-11, The OBJECT-COMPUTER Paragraph) or the COLLATING SEQUENCE phrase of a SORT or MERGE statement (see page XI-8, The MERGE Statement, and page XI-16, The SORT Statement), the ALPHABET clause specifies a collating sequence. When alphabet-name-1 is referenced in the SYMBOLIC CHARACTERS clause or in a CODE-SET clause in a file description entry (see page VII-24, The CODE-SET Clause), the ALPHABET clause specifies a character code set. a. If the STANDARD-1 phrase is specified, the character code set or collating sequence identified is that defined in American National Standard X3.4-1977, Code for Information Interchange. If the STANDARD-2 phrase is specified, the character code set identified is the International Reference Version of the ISO 7-bit code defined in International Standard 646, 7-Bit Coded Character Set for Information Processing Interchange. Each character of the standard character set is associated with its corresponding character of the native character set. The implementor defines the correspondence between the characters of the standard character set and the characters of the native character set for which there is no correspondence otherwise specified. b. If the NATIVE phrase is specified, the native character code set or native collating sequence is used. c. If the implementor-name-2 phrase is specified, the character code set or collating sequence identified is that defined by the implementor. The implementor also defines the correspondence between characters of the character code set specified by implementor-name-2 and the characters of the native character code set. d. If the literal phrase is specified, the alphabet-name may not be referenced in a CODE-SET clause (see page VII-24, The CODE-SET Clause). The character code set and/or collating sequence identified is that defined according to the following rules: 1\) The value of each literal specifies: a) The ordinal number of a character within the native character set, if the literal is numeric. This value must not exceed the value which represents the number of characters in the native character set. b) The actual character within the native character set, if the literal is nonnumeric. If the value of the nonnumeric literal contains multiple characters, each character in the literal, starting with the leftmost character, is assigned successive ascending positions in the collating sequence being specified. 2\) The order in which the literals appear in the ALPHABET clause specifies, in ascending sequence, the ordinal number of the character within the collating sequence being specified. 3\) Any characters within the native collating sequence, which are not explicitly specified in the literal phrase, assume a position, in the collating sequence being specified, greater than any of the explicitly specified characters. The relative order within the set of these unspecified characters is unchanged from the native collating sequence. 4\) If a character code set is being specified, the implementor defines the ordinal number within the character code set being specified for each character within the native character set that is not specified by the literal-1 phrase. 5\) If the THROUGH phrase is specified, the contiguous characters in the native character set, beginning with the character specified by literal-1 and ending with the character specified by literal-2, are each assigned a successive ascending collating position in the collating sequence being specified and/or a successive ascending ordinal number in the character code set being specified. In addition, the set of contiguous characters specified by a given THROUGH phrase may specify characters of the native character set in either ascending or descending sequence. 6\) If the ALSO phrase is specified, the characters of the native character set specified by the value of literal-1 and literal-3 are assigned to the same ordinal position in the collating sequence being specified or in the character code set that is used to represent the data, and if alphabet-name-1 is referenced in a SYMBOLIC CHARACTERS clause, only literal-1 is used to represent the character in the native character set.
-- `1985-GR-VI.4.5.4-5` [§1985:VI.4.5.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr5): The character that has the highest ordinal position in the program collating sequence is associated with the figurative constant HIGH-VALUE, except when this figurative constant is specified as a literal in the SPECIAL-NAMES paragraph. If more than one character has the highest position in the program collating sequence, the last character specified is associated with the figurative constant HIGH-VALUE.
-- `1985-GR-VI.4.5.4-6` [§1985:VI.4.5.4 GR6](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr6): The character that has the lowest ordinal position in the program collating sequence is associated with the figurative constant LOW-VALUE, except when this figurative constant is specified as a literal in the SPECIAL-NAMES paragraph. If more than one character has the lowest position in the program collating sequence, the first character specified is associated with the figurative constant LOW-VALUE.
-- `1985-GR-VI.4.5.4-7` [§1985:VI.4.5.4 GR7](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr7): When specified as literals in the SPECIAL-NAMES paragraph, the figurative constants HIGH-VALUE and LOW-VALUE are associated with those characters having the highest and lowest positions, respectively, in the native collating sequence.
-- `1985-GR-VI.4.5.4-8` [§1985:VI.4.5.4 GR8](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr8): If the IN phrase is not specified, symbolic-character-1 represents the character whose ordinal position in the native character set is specified by integer-1. If the IN phrase is specified, integer-1 specifies the ordinal position of the character that is represented in the character set named by alphabet-name-2.
-- `1985-GR-VI.4.5.4-9` [§1985:VI.4.5.4 GR9](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr9): The internal representation of symbolic-character-1 is the internal representation of the character that is represented in the native character set.
-- `1985-GR-VI.4.5.4-10` [§1985:VI.4.5.4 GR10](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr10): The CLASS clause provides a means for relating a name to the specified set of characters listed in that clause. Class-name-1 can be referenced only in a class condition. The characters specified by the values of the literals in this clause define the exclusive set of characters of which this class-name-1 consists. The value of each literal specifies: a. The ordinal number of a character within the native character set, if the literal is numeric. This value must not exceed the value which represents the number of characters in the native character set. b. The actual character within the native character set, if the literal is nonnumeric. If the value of the nonnumeric literal contains multiple characters, each character in the literal is included in the set of characters identified by class-name-1. If the THROUGH phrase is specified, the contiguous characters in the native character set beginning with the character specified by the value of literal-4, and ending with the character specified by the value of literal-5, are included in the set of characters identified by class-name-1. In addition, the contiguous characters specified by a given THROUGH phrase may specify characters of the native character set in either ascending or descending sequence.
-- `1985-GR-VI.4.5.4-11` [§1985:VI.4.5.4 GR11](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr11): Literal-6 which appears in the CURRENCY SIGN clause is used in the PICTURE clause to represent the currency symbol. The literal must be nonnumeric and is limited to a single character. It may be any character from the computer's character set except one of the following: a. digits 0 through 9; b. alphabetic characters consisting of the uppercase letters A, B, C, D, P, R, S, V, X, Z; the lowercase letters a through z; or the space; c. special characters \\* + - , . ; ( ) " = / If this clause is not present, only the currency sign defined in the COBOL character set may be used as the currency symbol in the PICTURE clause.
-- `1985-GR-VI.4.5.4-12` [§1985:VI.4.5.4 GR12](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr12): The clause DECIMAL-POINT IS COMMA means that the functions of comma and period are exchanged in the character-string of the PICTURE clause and in numeric literals.
+A character may be named only once in the literal phrase ([§1985:VI.4.5.3 SR3](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr3)). A numeric literal there is an
+unsigned integer from one through the number of characters in the native character set, and a nonnumeric literal used
+with THROUGH or ALSO is one character long ([§1985:VI.4.5.3 SR4](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr4)). Literal-1 to literal-5 must not be symbolic
+characters ([§1985:VI.4.5.3 SR5](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr5)). THRU and THROUGH are equivalent ([§1985:VI.4.5.3 SR6](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr6)).
+
+**HIGH-VALUE and LOW-VALUE**
+
+HIGH-VALUE is the character with the highest position in the program collating sequence, and LOW-VALUE the character
+with the lowest. When several characters share the highest position, HIGH-VALUE is the last of them specified
+([§1985:VI.4.5.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr5)); when several share the lowest, LOW-VALUE is the first specified ([§1985:VI.4.5.4 GR6](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr6)).
+Written as literals in the SPECIAL-NAMES paragraph itself, HIGH-VALUE and LOW-VALUE are the highest and lowest
+characters of the native collating sequence instead ([§1985:VI.4.5.4 GR7](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr7)).
+
+**The SYMBOLIC CHARACTERS clause**
+
+Each symbolic-character-1 is paired with the integer-1 in the same position of the clause: the first with the first,
+the second with the second ([§1985:VI.4.5.3 SR8](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr8)). The two lists must have the same number of entries
+([§1985:VI.4.5.3 SR9](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr9)), and a symbolic-character-1 may appear only once in the clause ([§1985:VI.4.5.3 SR7](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr7)).
+Integer-1 is an ordinal position that must exist in the native character set, or, with the IN phrase, in the character
+set of alphabet-name-2 ([§1985:VI.4.5.3 SR10](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr10)). Without the IN phrase, symbolic-character-1 is the native character
+at that ordinal position; with it, the character at that position of alphabet-name-2 ([§1985:VI.4.5.4 GR8](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr8)). Its
+internal representation is that of the corresponding native character ([§1985:VI.4.5.4 GR9](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr9)).
+
+**The CLASS clause**
+
+The CLASS clause names a set of characters, and class-name-1 may be used only in a class condition. The characters the
+literals give are the whole set: a numeric literal gives the ordinal number of a native character, a nonnumeric literal
+gives each of its characters, and THROUGH gives a run of contiguous native characters, in ascending or descending order
+([§1985:VI.4.5.4 GR10](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr10)). A numeric literal-4 or literal-5 is an unsigned integer from one through the number of
+native characters, and a nonnumeric one used with THROUGH is one character long ([§1985:VI.4.5.3 SR11](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr11)).
+
+**The CURRENCY SIGN clause**
+
+Literal-6 is the character the PICTURE clause uses as the currency symbol. It is a single-character nonnumeric literal
+and may be any character of the computer's character set except the digits 0 to 9; the uppercase letters A, B, C, D,
+P, R, S, V, X and Z; the lowercase letters; the space; and the special characters `* + - , . ; ( ) " = /`. Without the
+clause, only the COBOL currency sign `$` may be the currency symbol ([§1985:VI.4.5.4 GR11](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr11)). Literal-6 must not be a
+figurative constant ([§1985:VI.4.5.3 SR12](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr12)).
+
+**The DECIMAL-POINT IS COMMA clause**
+
+The clause exchanges the functions of comma and period in the character-string of the PICTURE clause and in numeric
+literals ([§1985:VI.4.5.4 GR12](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr12)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -126,7 +177,28 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**Implementor-names** (DOC-A.1-189, DOC-A.1-191): the device names are `CONSOLE` (standard input for ACCEPT and
+standard output for DISPLAY), `SYSIN` (standard input), `SYSOUT` (standard output) and `SYSERR` (standard error). The
+switches are `SWITCH-0` to `SWITCH-36` and `UPSI-0` to `UPSI-7`, and the SET statement may reference every one. A
+switch is shared by the whole run unit. Its initial status comes from the environment variable `COBOL_` followed by
+the switch name with hyphens as underscores (`SWITCH-1` is `COBOL_SWITCH_1`): `ON`, `1` or `TRUE`, in any case, mean
+on, and anything else or no variable means off. Any other implementor-name is refused
+([COBOL2241](../../../../reference/diagnostics/cobol2241/)), and so are ON STATUS and OFF STATUS on a device.
 
+**The native character set** (DOC-A.1-31): the native character set is the UTF-16 Basic Multilingual Plane, one code
+unit per character position, so ordinal position *n* is the character U+(*n*-1): `SYMBOLIC CHARACTERS STAR IS 43` is
+the asterisk.
+
+**STANDARD-1 and STANDARD-2** (DOC-A.1-182, DOC-A.1-187): both reference the ISO 646 International Reference Version,
+whose 128 characters are the native characters U+0000 to U+007F, with the same codes. A native character above U+007F
+has no counterpart in them.
+
+**The literal phrase** (DOC-A.1-186): the ordinal number of each character of an alphabet is its position in the
+alphabet's collating sequence, counting from 1; the characters the phrase does not name are numbered in the order they
+collate.
+
+**The currency symbol** (DOC-A.1-44): at COBOL-85 the excluded letters are those [§1985:VI.4.5.4 GR11](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr11) lists, so `E`
+and `N` may be currency symbols. A character outside the COBOL character set may be one too.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -148,8 +220,79 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The CURRENCY SIGN clause makes `#` the currency symbol, and DECIMAL-POINT IS COMMA makes the period an insertion
+character and the comma the decimal point, in the picture and in the literal `1234,5` ([§1985:VI.4.5.4 GR11](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr11),
+[§1985:VI.4.5.4 GR12](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr12)). STAR is the character at native ordinal position 43, the asterisk
+([§1985:VI.4.5.4 GR8](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr8)). HEX-DIGIT is the class of the characters 0 to 9 and A to F, so "1F0A" is in it and "1G0A" is
+not ([§1985:VI.4.5.4 GR10](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr10)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPNDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS STAR IS 43
+           CLASS HEX-DIGIT IS "0" THRU "9" "A" THRU "F"
+           CURRENCY SIGN IS "#"
+           DECIMAL-POINT IS COMMA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(4)V99 VALUE 1234,5.
+       01  SHOWN           PIC #Z.ZZ9,99.
+       01  CODE-1          PIC X(4) VALUE "1F0A".
+       01  CODE-2          PIC X(4) VALUE "1G0A".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           MOVE AMOUNT TO SHOWN.
+           DISPLAY STAR SHOWN STAR.
+           IF CODE-1 IS HEX-DIGIT
+               DISPLAY CODE-1 " IS HEX"
+           END-IF.
+           IF CODE-2 IS NOT HEX-DIGIT
+               DISPLAY CODE-2 " IS NOT HEX"
+           END-IF.
+           STOP RUN.
+```
+
+```text
+*#1.234,50*
+1F0A IS HEX
+1G0A IS NOT HEX
+```
+
+The switch SWITCH-1 gets the mnemonic-name RUN-SWITCH and two condition-names for its status. The SET statement turns
+the switch on, and the switch-status condition SWITCH-IS-ON tests it ([§1985:VI.4.5.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr2),
+[§1985:VI.4.5.4 GR3](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr3)). The device CONSOLE gets the mnemonic-name OPERATOR-CONSOLE, which only a DISPLAY, ACCEPT, SEND or WRITE
+statement may name ([§1985:VI.4.5.3 SR2](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SWDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SWITCH-1 IS RUN-SWITCH
+               ON STATUS IS SWITCH-IS-ON
+               OFF STATUS IS SWITCH-IS-OFF
+           CONSOLE IS OPERATOR-CONSOLE.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           SET RUN-SWITCH TO ON.
+           IF SWITCH-IS-ON
+               DISPLAY "SWITCH IS ON" UPON OPERATOR-CONSOLE
+           END-IF.
+           SET RUN-SWITCH TO OFF.
+           IF SWITCH-IS-OFF
+               DISPLAY "SWITCH IS OFF" UPON OPERATOR-CONSOLE
+           END-IF.
+           STOP RUN.
+```
+
+```text
+SWITCH IS ON
+SWITCH IS OFF
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

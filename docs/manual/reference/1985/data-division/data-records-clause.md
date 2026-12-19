@@ -11,18 +11,16 @@ Defined in Sequential I-O module ([§1985:VII.3.5](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The DATA RECORDS clause lists the names of the record descriptions of a file. It is documentation only: the record
+descriptions that follow the file description entry define the records whether or not the clause names them. The
+clause is an obsolete element of COBOL-85: the standard marks it to be deleted from the next revision
+([§1985:VII.3.5.1 p1](../../../../standard/1985/section-vii/#vii-3-5-1-p1)).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-25).
 
 <pre style="line-height:1">
      ╭ <u>RECORD</u> IS   ╮
@@ -34,24 +32,15 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The clause serves only as documentation of the names of the file's data records, and it is an obsolete element
+([§1985:VII.3.5.1 p1](../../../../standard/1985/section-vii/#vii-3-5-1-p1)). The general format is shown under Syntax ([§1985:VII.3.5.2](../../../../standard/1985/section-vii/#vii-3-5-2)).
 
-**General rules**
+Each data-name-1 is the name of a data record, and the entry must have a level 01 record description of that name
+([§1985:VII.3.5.3 SR1](../../../../standard/1985/section-vii/#vii-3-5-3-sr1)).
 
-- `1985-GR-VII.3.5.1-p1` [§1985:VII.3.5.1 p1](../../../../standard/1985/section-vii/#vii-3-5-1-p1): The DATA RECORDS clause serves only as documentation for the names of data records within their associated file. The DATA RECORDS clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-
-**General format**
-
-- `1985-FMT-VII.3.5.2` [§1985:VII.3.5.2](../../../../standard/1985/section-vii/#vii-3-5-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VII.3.5.3-1` [§1985:VII.3.5.3 SR1](../../../../standard/1985/section-vii/#vii-3-5-3-sr1): Data-name-1 is the name of a data record and must have an 01 level-number record description, with the same name, associated with it.
-
-**General rules**
-
-- `1985-GR-VII.3.5.4-1` [§1985:VII.3.5.4 GR1](../../../../standard/1985/section-vii/#vii-3-5-4-gr1): The presence of more than one data-name indicates that the file contains more than one type of data record. These records may be of differing sizes, different formats, etc. The order in which they are listed is not significant.
-- `1985-GR-VII.3.5.4-2` [§1985:VII.3.5.4 GR2](../../../../standard/1985/section-vii/#vii-3-5-4-gr2): Conceptually, all data records within a file share the same area. This is in no way altered by the presence of more than one type of data record within the file.
+More than one data-name means that the file has more than one type of record. The records may differ in size and
+format, and the order of the names does not matter ([§1985:VII.3.5.4 GR1](../../../../standard/1985/section-vii/#vii-3-5-4-gr1)). All the records of a file share one
+record area, however many record types the clause lists ([§1985:VII.3.5.4 GR2](../../../../standard/1985/section-vii/#vii-3-5-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -61,7 +50,11 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The compiler accepts the clause at `--std 85` and reports it with the obsolete-element warning
+[COBOL0903](../../../../reference/diagnostics/cobol0903/). It checks [§1985:VII.3.5.3 SR1](../../../../standard/1985/section-vii/#vii-3-5-3-sr1) in a file description
+entry and in a sort-merge file description entry: a data-name-1 that is not the name of a level 01 record of the same
+entry draws [COBOL6849](../../../../reference/diagnostics/cobol6849/). The clause changes nothing at run time (the
+conformance statement, section 3.7).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -81,8 +74,51 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The file has two record types, and the clause names both. They share one record area
+([§1985:VII.3.5.4 GR2](../../../../standard/1985/section-vii/#vii-3-5-4-gr2)), so after a READ the program can look at the record through either name.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DRCDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDERS ASSIGN TO "ORDERS".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDERS
+           DATA RECORDS ARE HEADER-REC DETAIL-REC.
+       01  HEADER-REC.
+           05  HDR-TYPE     PIC X.
+           05  HDR-CUSTOMER PIC X(10).
+       01  DETAIL-REC.
+           05  DTL-TYPE     PIC X.
+           05  DTL-ITEM     PIC X(6).
+           05  DTL-QTY      PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT ORDERS.
+           MOVE "H" TO HDR-TYPE.
+           MOVE "SMITH" TO HDR-CUSTOMER.
+           WRITE HEADER-REC.
+           MOVE "D" TO DTL-TYPE.
+           MOVE "BOLT" TO DTL-ITEM.
+           MOVE 25 TO DTL-QTY.
+           WRITE DETAIL-REC.
+           CLOSE ORDERS.
+           OPEN INPUT ORDERS.
+           READ ORDERS AT END DISPLAY "END OF FILE".
+           DISPLAY "CUSTOMER " HDR-CUSTOMER.
+           READ ORDERS AT END DISPLAY "END OF FILE".
+           DISPLAY "ITEM " DTL-ITEM " QTY " DTL-QTY.
+           CLOSE ORDERS.
+           STOP RUN.
+```
+
+```text
+CUSTOMER SMITH
+ITEM BOLT   QTY 025
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

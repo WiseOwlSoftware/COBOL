@@ -11,18 +11,17 @@ Defined in Sequential I-O module ([§1985:VII.4.2](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The CLOSE statement ends the processing of a file. A program closes every file it opened when it has finished with
+it: the CLOSE completes the file's ending label processing and the implementor's closing operations, takes the file
+out of its open mode, and frees the file for a later OPEN. A sequential file on a reel or unit medium can also be
+closed one reel or unit at a time, and any file can be locked against being opened again in the same run unit.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (VII-35, VIII-17, IX-19 and XIII-63). The parts between double bars are boxed in
+the standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 ### Sequential I-O module ([§1985:VII.4.2.2](../../../../standard/1985/section-vii/#vii-4-2-2))
 
@@ -45,122 +44,99 @@ This general format is the transcription's. A writer has not yet checked it agai
 ### Indexed I-O module ([§1985:IX.4.2.2](../../../../standard/1985/section-ix/#ix-4-2-2))
 
 <pre style="line-height:1">
-<u>CLOSE</u>  {file-name-1 ║[WITH <u>LOCK</u>]║} …
+<u>CLOSE</u> { file-name-1 ║ [ WITH <u>LOCK</u> ] ║ } …
 </pre>
 
 ### Report Writer module ([§1985:XIII.4.2.2](../../../../standard/1985/section-xiii/#xiii-4-2-2))
 
 <pre style="line-height:1">
-      ╭             ┌ ╭<u>REEL</u> ╮  [FOR <u>REMOVAL</u>] ┐ ╮
-      │             │ ┤     ├                │ │
-      │             │ ╰<u>UNIT</u> ╯                │ │
-<u>CLOSE</u> ┤ file-name-1 │                        │ ├ …
-      │             │ WITH  ╭ <u>NO</u> <u>REWIND</u>╮     │ │
-      │             │       ┤          ├     │ │
-      ╰             └       ╰ <u>LOCK</u>     ╯     ┘ ╯
+      ╭             ┌ ╭ <u>REEL</u> ╮  [ FOR <u>REMOVAL</u> ] ┐ ╮
+      │             │ ┤      ├                   │ │
+      │             │ ╰ <u>UNIT</u> ╯                   │ │
+<u>CLOSE</u> ┤ file-name-1 │                           │ ├ …
+      │             │ WITH  ╭ <u>NO</u> <u>REWIND</u> ╮       │ │
+      │             │       ┤           ├       │ │
+      ╰             └       ╰ <u>LOCK</u>      ╯       ┘ ╯
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What CLOSE does, and its formats**
 
-### Sequential I-O module ([§1985:VII.4.2](../../../../standard/1985/section-vii/#vii-4-2))
+The CLOSE statement terminates the processing of files. For a sequential file or a report file it can also end the
+processing of one reel or unit, with an optional rewind, lock or removal ([§1985:VII.4.2.1 p1](../../../../standard/1985/section-vii/#vii-4-2-1-p1),
+[§1985:XIII.4.2.1 p1](../../../../standard/1985/section-xiii/#xiii-4-2-1-p1)); for a relative or indexed file the one option is the lock ([§1985:VIII.4.2.1 p1](../../../../standard/1985/section-viii/#viii-4-2-1-p1)). Each
+module prints its own general format, shown under Syntax ([§1985:VII.4.2.2](../../../../standard/1985/section-vii/#vii-4-2-2), [§1985:VIII.4.2.2](../../../../standard/1985/section-viii/#viii-4-2-2),
+[§1985:IX.4.2.2](../../../../standard/1985/section-ix/#ix-4-2-2), [§1985:XIII.4.2.2](../../../../standard/1985/section-xiii/#xiii-4-2-2)). One CLOSE statement may name files of different organizations and access
+modes ([§1985:VII.4.2.3 SR1](../../../../standard/1985/section-vii/#vii-4-2-3-sr1), [§1985:VIII.4.2.3 SR1](../../../../standard/1985/section-viii/#viii-4-2-3-sr1), [§1985:IX.4.2.3 SR1](../../../../standard/1985/section-ix/#ix-4-2-3-sr1), [§1985:XIII.4.2.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-2-3-sr1)). For a
+report file, the phrases available are those of the level of the Sequential I-O module the implementation supports
+([§1985:XIII.4.2.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-2-3-sr2)).
 
-**General rules**
+**When a CLOSE may be executed**
 
-- `1985-GR-VII.4.2.1-p1` [§1985:VII.4.2.1 p1](../../../../standard/1985/section-vii/#vii-4-2-1-p1): The CLOSE statement terminates the processing of reels/units and files with optional rewind and/or lock or removal where applicable.
+A CLOSE statement may be executed only for a file in an open mode ([§1985:VII.4.2.4 GR1](../../../../standard/1985/section-vii/#vii-4-2-4-gr1),
+[§1985:VIII.4.2.4 GR1](../../../../standard/1985/section-viii/#viii-4-2-4-gr1), [§1985:IX.4.2.4 GR1](../../../../standard/1985/section-ix/#ix-4-2-4-gr1), [§1985:XIII.4.2.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr1)). A CLOSE of a file that is not open fails
+with I-O status 42 ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). Before a report file is closed, every report of the file that was initiated
+must have been ended by a TERMINATE statement ([§1985:XIII.4.2.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr5)).
 
-**General format**
+**The I-O status**
 
-- `1985-FMT-VII.4.2.2` [§1985:VII.4.2.2](../../../../standard/1985/section-vii/#vii-4-2-2): the general format (see Syntax)
+Every CLOSE statement updates the I-O status of the file it closes ([§1985:VII.4.2.4 GR4](../../../../standard/1985/section-vii/#vii-4-2-4-gr4),
+[§1985:VIII.4.2.4 GR3](../../../../standard/1985/section-viii/#viii-4-2-4-gr3), [§1985:IX.4.2.4 GR3](../../../../standard/1985/section-ix/#ix-4-2-4-gr3), [§1985:XIII.4.2.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr4)). The program sees the value in the data
+item its FILE STATUS clause names.
 
-**Syntax rules**
+**Reels, units and the categories of files**
 
-- `1985-SR-VII.4.2.3-1` [§1985:VII.4.2.3 SR1](../../../../standard/1985/section-vii/#vii-4-2-3-sr1): The files referenced in the CLOSE statement need not all have the same organization or access.
+In the CLOSE statement the words REEL and UNIT mean the same thing, unless a rule says otherwise. A sequential mass
+storage file is treated like a file on tape, and a file of a multiple file tape that lies wholly on one reel is
+treated like a single-reel file ([§1985:VII.4.2.4 p1](../../../../standard/1985/section-vii/#vii-4-2-4-p1), [§1985:XIII.4.2.4 p1](../../../../standard/1985/section-xiii/#xiii-4-2-4-p1)).
 
-**General rules**
+For a sequential file and a report file, the effect of a CLOSE depends on the category of the file
+([§1985:VII.4.2.4 GR2](../../../../standard/1985/section-vii/#vii-4-2-4-gr2), [§1985:XIII.4.2.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr2)):
 
-- `1985-GR-VII.4.2.4-p1` [§1985:VII.4.2.4 p1](../../../../standard/1985/section-vii/#vii-4-2-4-p1): Except where otherwise stated in the general rules below, the terms 'reel' and 'unit' are synonymous and completely interchangeable in the CLOSE statement. Treatment of sequential mass storage files is logically equivalent to the treatment of a file on tape or analogous sequential media. Treatment of a file contained in a multiple file tape environment is logically equivalent to the treatment of a sequential single-reel/unit file if the file is wholly contained on one reel.
-- `1985-GR-VII.4.2.4-1` [§1985:VII.4.2.4 GR1](../../../../standard/1985/section-vii/#vii-4-2-4-gr1): A CLOSE statement may only be executed for a file in an open mode.
-- `1985-GR-VII.4.2.4-2` [§1985:VII.4.2.4 GR2](../../../../standard/1985/section-vii/#vii-4-2-4-gr2): For the purpose of showing the effect of various types of CLOSE statements as applied to various storage media, all files are divided into the following categories: a. Non-reel/unit. A file whose input or output medium is such that the concepts of rewind and reels/units have no meaning. b. Sequential single-reel/unit. A sequential file that is entirely contained on one reel/unit. c. Sequential multi-reel/unit. A sequential file that is contained on more than one reel/unit.
-- `1985-GR-VII.4.2.4-3` [§1985:VII.4.2.4 GR3](../../../../standard/1985/section-vii/#vii-4-2-4-gr3): The results of executing each type of CLOSE for each category of file are summarized in table 1 on page VII-36. &lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th rowspan="2"&gt;CLOSE&lt;br&gt;Statement&lt;br&gt;Format&lt;/th&gt; &lt;th colspan="3"&gt;File Category&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Non-Reel/Unit&lt;/th&gt; &lt;th&gt;Sequential&lt;br&gt;Single-&lt;br&gt;Reel/Unit&lt;/th&gt; &lt;th&gt;Sequential&lt;br&gt;Multi-&lt;br&gt;Reel/Unit&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt;&lt;td&gt;CLOSE&lt;/td&gt;&lt;td&gt;C&lt;/td&gt;&lt;td&gt;C,G&lt;/td&gt;&lt;td&gt;A,C,G&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;CLOSE WITH LOCK&lt;/td&gt;&lt;td&gt;C,E&lt;/td&gt;&lt;td&gt;C,E,G&lt;/td&gt;&lt;td&gt;A,C,E,G&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;CLOSE WITH NO REWIND&lt;/td&gt;&lt;td&gt;C,H&lt;/td&gt;&lt;td&gt;B,C&lt;/td&gt;&lt;td&gt;A,B,C&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;CLOSE REEL/UNIT&lt;/td&gt;&lt;td&gt;F&lt;/td&gt;&lt;td&gt;F,G&lt;/td&gt;&lt;td&gt;F,G&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;CLOSE REEL/UNIT&lt;br&gt;FOR REMOVAL&lt;/td&gt;&lt;td&gt;F&lt;/td&gt;&lt;td&gt;D,F,G&lt;/td&gt;&lt;td&gt;D,F,G&lt;/td&gt;&lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; Table 1. Relationship of Categories of Files and the Formats of the CLOSE Statement The definitions of the symbols in the table are given below. Where the definition depends on whether the file is an input, output, or input-output file, alternate definitions are given; otherwise, a definition applies to input, output, and input-output files. A. Effect on Previous Reels/Units &lt;u&gt;Input Files and Input-Output Files&lt;/u&gt;: All reels/units in the file prior to the current reel/unit are closed except those reels/units controlled by a prior CLOSE REEL/UNIT statement. If the current reel/unit is not the last in the file, the reels/units in the file following the current one are not processed. &lt;u&gt;Output Files&lt;/u&gt;: All reels/units in the file prior to the current reel/unit are closed except those reels/units controlled by a prior CLOSE REEL/UNIT statement. B. No Rewind of Current Reel The current reel/unit is left in its current position. C. Close File &lt;u&gt;Input Files and Input-Output Files&lt;/u&gt;: If the file is positioned at its end and label records are specified for the file, the labels are processed according to the implementor's standard label convention. The behavior of the CLOSE statement when label records are specified but not present, or when label records are not specified but are present, is undefined. Closing operations specified by the implementor are executed. If the file is positioned at its end and label records are not specified for the file, label processing does not take place but other closing operations specified by the implementor are executed. If the file is positioned other than at its end, the closing operations specified by the implementor are executed, but there is no ending label processing. &lt;u&gt;Output Files&lt;/u&gt;: If label records are specified for the file, the labels are processed according to the implementor's standard label convention. The behavior of the CLOSE statement when label records are specified but not present, or when label records are not specified but are present, is undefined. Closing operations specified by the implementor are executed. If label records are not specified for the file, label processing does not take place but other closing operations specified by the implementor are executed. D. Reel/Unit Removal The current reel or unit is rewound, when applicable, and the reel or unit is logically removed from the run unit; however, the reel or unit may be accessed again, in its proper order of reels or units within the file, if a CLOSE statement without the REEL or UNIT phrase is subsequently executed for this file followed by the execution of an OPEN statement for the file. E. File Lock The file is locked and cannot be opened again during this execution of this run unit. F. Close Reel/Unit &lt;u&gt;Input Files and Input-Output Files (Reel/Unit Media)&lt;/u&gt;: 1\) If the current reel/unit is the last or only reel/unit for the file, there is no reel/unit swap, the current volume pointer remains unchanged, and the file position indicator is set to indicate that no next reel/unit exists. 2\) If another reel/unit exists for the file, a reel/unit swap occurs, the current volume pointer is updated to point to the next reel/unit existing in the file, the standard beginning reel/unit label procedure is executed, and the file position indicator is set to one less than the number of the first record existing on the new current volume. If no data records exist for the current volume, another reel/unit swap occurs. &lt;u&gt;Output Files (Reel/Unit Media)&lt;/u&gt;: The following operations take place: 1\) The standard ending reel/unit label procedure is executed. 2\) A reel/unit swap. The current volume pointer is updated to point to the new reel/unit. 3\) The standard beginning reel/unit label procedure is executed. 4\) The next executed WRITE statement that references that file directs the next logical data record to the next reel/unit of the file. &lt;u&gt;Input Files, Input-Output Files, and Output Files (Non-Reel/Unit Media)&lt;/u&gt;: Execution of this statement is considered successful. The file remains in the open mode, the file position indicator is unchanged, and no action takes place except as specified in general rule 4. G. Rewind The current reel or analogous device is positioned at its physical beginning. H. Optional Phrases Ignored The CLOSE statement is executed as if none of the optional phrases is present.
-- `1985-GR-VII.4.2.4-4` [§1985:VII.4.2.4 GR4](../../../../standard/1985/section-vii/#vii-4-2-4-gr4): The execution of the CLOSE statement causes the value of the I-O status associated with file-name-1 to be updated. (See page VII-2, I-O Status.)
-- `1985-GR-VII.4.2.4-5` [§1985:VII.4.2.4 GR5](../../../../standard/1985/section-vii/#vii-4-2-4-gr5): If an optional input file is not present, no end-of-file or reel/unit processing is performed for the file and the file position indicator and the current volume pointer are unchanged.
-- `1985-GR-VII.4.2.4-6` [§1985:VII.4.2.4 GR6](../../../../standard/1985/section-vii/#vii-4-2-4-gr6): Following the successful execution of a CLOSE statement without the REEL or UNIT phrase, the record area associated with a file-name-1 is no longer available. The unsuccessful execution of such a CLOSE statement leaves the availability of the record area undefined.
-- `1985-GR-VII.4.2.4-7` [§1985:VII.4.2.4 GR7](../../../../standard/1985/section-vii/#vii-4-2-4-gr7): Following the successful execution of a CLOSE statement without the REEL or UNIT phrase, the file is removed from the open mode, and the file is no longer associated with the file connector.
-- `1985-GR-VII.4.2.4-8` [§1985:VII.4.2.4 GR8](../../../../standard/1985/section-vii/#vii-4-2-4-gr8): If more than one file-name-1 is specified in a CLOSE statement, the result of executing this CLOSE statement is the same as if a separate CLOSE statement had been written for each file-name-1 in the same order as specified in the CLOSE statement.
+- a *non-reel/unit* file is on a medium where rewinding and reels have no meaning;
+- a *sequential single-reel/unit* file lies wholly on one reel or unit;
+- a *sequential multi-reel/unit* file spans more than one reel or unit.
 
-### Relative I-O module ([§1985:VIII.4.2](../../../../standard/1985/section-viii/#viii-4-2))
+Table 1 of the standard gives the effect of each form of CLOSE on each category ([§1985:VII.4.2.4 GR3](../../../../standard/1985/section-vii/#vii-4-2-4-gr3),
+[§1985:XIII.4.2.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr3)). In outline:
 
-**General rules**
+| CLOSE form | Effect |
+|---|---|
+| CLOSE | Closes the file: ending labels are processed if label records are specified, and the implementor's closing operations run. A reel file is rewound; on a multi-reel file the earlier reels are closed too. |
+| CLOSE WITH LOCK | As CLOSE, and the file is locked: it cannot be opened again during this run unit. |
+| CLOSE WITH NO REWIND | As CLOSE, but the current reel is left where it is. On a non-reel/unit file the phrase is ignored. |
+| CLOSE REEL or UNIT | Closes only the current reel or unit and swaps to the next. The file stays open. On a non-reel/unit medium nothing happens except the update of the I-O status. |
+| CLOSE REEL or UNIT FOR REMOVAL | As CLOSE REEL, and the reel is rewound and logically removed from the run unit until the file is closed and opened again. |
 
-- `1985-GR-VIII.4.2.1-p1` [§1985:VIII.4.2.1 p1](../../../../standard/1985/section-viii/#viii-4-2-1-p1): The CLOSE statement terminates the processing of files with optional lock.
+An input file that is closed before its end gets the closing operations but no ending label processing. If label
+records are specified and not present, or present and not specified, the effect of the CLOSE is undefined.
 
-**General format**
+A relative file and an indexed file belong to one category, non-sequential single/multi-reel/unit, and have two
+forms of CLOSE: CLOSE closes the file, and CLOSE WITH LOCK also locks it ([§1985:VIII.4.2.4 GR2](../../../../standard/1985/section-viii/#viii-4-2-4-gr2),
+[§1985:IX.4.2.4 GR2](../../../../standard/1985/section-ix/#ix-4-2-4-gr2)). An attempt to open a locked file fails with I-O status 38 ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
 
-- `1985-FMT-VIII.4.2.2` [§1985:VIII.4.2.2](../../../../standard/1985/section-viii/#viii-4-2-2): the general format (see Syntax)
+**An optional file that is not present**
 
-**Syntax rules**
+If an optional input file is not present, the CLOSE performs no end-of-file or reel processing, and it leaves the
+file position indicator (and, for a sequential file, the current volume pointer) unchanged
+([§1985:VII.4.2.4 GR5](../../../../standard/1985/section-vii/#vii-4-2-4-gr5), [§1985:VIII.4.2.4 GR4](../../../../standard/1985/section-viii/#viii-4-2-4-gr4), [§1985:IX.4.2.4 GR4](../../../../standard/1985/section-ix/#ix-4-2-4-gr4)).
 
-- `1985-SR-VIII.4.2.3-1` [§1985:VIII.4.2.3 SR1](../../../../standard/1985/section-viii/#viii-4-2-3-sr1): The files referenced in the CLOSE statement need not all have the same organization or access.
+**After the CLOSE**
 
-**General rules**
+After a successful CLOSE without the REEL or UNIT phrase, the record area of the file is no longer available. After an
+unsuccessful CLOSE, whether the record area is available is undefined ([§1985:VII.4.2.4 GR6](../../../../standard/1985/section-vii/#vii-4-2-4-gr6),
+[§1985:VIII.4.2.4 GR5](../../../../standard/1985/section-viii/#viii-4-2-4-gr5), [§1985:IX.4.2.4 GR5](../../../../standard/1985/section-ix/#ix-4-2-4-gr5)). The file is removed from the open mode and is no longer associated
+with its file connector, so the program can open it again ([§1985:VII.4.2.4 GR7](../../../../standard/1985/section-vii/#vii-4-2-4-gr7), [§1985:VIII.4.2.4 GR6](../../../../standard/1985/section-viii/#viii-4-2-4-gr6),
+[§1985:IX.4.2.4 GR6](../../../../standard/1985/section-ix/#ix-4-2-4-gr6), [§1985:XIII.4.2.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr6)).
 
-- `1985-GR-VIII.4.2.4-1` [§1985:VIII.4.2.4 GR1](../../../../standard/1985/section-viii/#viii-4-2-4-gr1): A CLOSE statement may only be executed for a file in an open mode.
-- `1985-GR-VIII.4.2.4-2` [§1985:VIII.4.2.4 GR2](../../../../standard/1985/section-viii/#viii-4-2-4-gr2): Relative files are classified as belonging to the category of non-sequential single/multi-reel/unit. The results of executing each type of CLOSE for this category of file are summarized in the following table. \| CLOSE Statement Format \| File Category&lt;br&gt;&lt;br&gt;Non-Sequential Single/Multi-Reel/Unit \| \|---\|---\| \| CLOSE \| A \| \| CLOSE WITH LOCK \| A,B \| The definitions of the symbols in the table are given below. Where the definition depends on whether the file is an input, output, or input-output file, alternate definitions are given; otherwise, a definition applies to input, output, and input-output files. A. Close File &lt;u&gt;Input Files and Input-Output Files (Sequential Access Mode)&lt;/u&gt;: If the file is positioned at its end and label records are specified for the file, the labels are processed according to the implementor's standard label convention. The behavior of the CLOSE statement when label records are specified but not present, or when label records are not specified but are present, is undefined. Closing operations specified by the implementor are executed. If the file is positioned at its end and label records are not specified for the file, label processing does not take place but other closing operations specified by the implementor are executed. If the file is positioned other than at its end, the closing operations specified by the implementor are executed, but there is no ending label processing. &lt;u&gt;Input Files and Input-Output Files (Random or Dynamic Access Mode);&lt;/u&gt; &lt;u&gt;Output Files (Random, Dynamic, or Sequential Access Mode)&lt;/u&gt;: If label records are specified for the file, the labels are processed according to the implementor's standard label convention. The behavior of the CLOSE statement when label records are specified but not present, or when label records are not specified but are present, is undefined. Closing operations specified by the implementor are executed. If label records are not specified for the file, label processing does not take place but other closing operations specified by the implementor are executed. B. File Lock The file is locked and cannot be opened again during this execution of this run unit.
-- `1985-GR-VIII.4.2.4-3` [§1985:VIII.4.2.4 GR3](../../../../standard/1985/section-viii/#viii-4-2-4-gr3): The execution of the CLOSE statement causes the value of the I-O status associated with file-name-1 to be updated. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.2.4-4` [§1985:VIII.4.2.4 GR4](../../../../standard/1985/section-viii/#viii-4-2-4-gr4): If an optional input file is not present, no end-of-file processing is performed for the file and the file position indicator is unchanged.
-- `1985-GR-VIII.4.2.4-5` [§1985:VIII.4.2.4 GR5](../../../../standard/1985/section-viii/#viii-4-2-4-gr5): Following the successful execution of a CLOSE statement, the record area associated with file-name-1 is no longer available. The unsuccessful execution of such a CLOSE statement leaves the availability of the record area undefined.
-- `1985-GR-VIII.4.2.4-6` [§1985:VIII.4.2.4 GR6](../../../../standard/1985/section-viii/#viii-4-2-4-gr6): Following the successful execution of a CLOSE statement, the file is removed from the open mode, and the file is no longer associated with the file connector.
-- `1985-GR-VIII.4.2.4-7` [§1985:VIII.4.2.4 GR7](../../../../standard/1985/section-viii/#viii-4-2-4-gr7): If more than one file-name-1 is specified in a CLOSE statement, the result of executing this CLOSE statement is the same as if a separate CLOSE statement had been written for each file-name-1 in the same order as specified in the CLOSE statement.
+**Several files in one CLOSE**
 
-### Indexed I-O module ([§1985:IX.4.2](../../../../standard/1985/section-ix/#ix-4-2))
-
-**General format**
-
-- `1985-FMT-IX.4.2.2` [§1985:IX.4.2.2](../../../../standard/1985/section-ix/#ix-4-2-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-IX.4.2.3-1` [§1985:IX.4.2.3 SR1](../../../../standard/1985/section-ix/#ix-4-2-3-sr1): The files referenced in the CLOSE statement need not all have the same organization or access.
-
-**General rules**
-
-- `1985-GR-IX.4.2.4-1` [§1985:IX.4.2.4 GR1](../../../../standard/1985/section-ix/#ix-4-2-4-gr1): A CLOSE statement may only be executed for a file in an open mode.
-- `1985-GR-IX.4.2.4-2` [§1985:IX.4.2.4 GR2](../../../../standard/1985/section-ix/#ix-4-2-4-gr2): Indexed files are classified as belonging to the category of non-sequential single/multi-reel/unit. The results of executing each type of CLOSE for this category of file are summarized in the following table. \| CLOSE Statement Format \| File Category&lt;br&gt;Non-Sequential Single/Multi-Reel/Unit \| \|---\|---\| \| CLOSE \| A \| \| CLOSE WITH LOCK \| A,B \| The definitions of the symbols in the table are given below. Where the definition depends on whether the file is an input, output, or input-output file, alternate definitions are given; otherwise, a definition applies to input, output, and input-output files. A. Close File &lt;u&gt;Input Files and Input-Output Files (Sequential Access Mode)&lt;/u&gt;: If the file is positioned at its end and label records are specified for the file, the labels are processed according to the implementor's standard label convention. The behavior of the CLOSE statement when label records are specified but not present, or when label records are not specified but are present, is undefined. Closing operations specified by the implementor are executed. If the file is positioned at its end and label records are not specified for the file, label processing does not take place but other closing operations specified by the implementor are executed. If the file is positioned other than at its end, the closing operations specified by the implementor are executed, but there is no ending label processing. &lt;u&gt;Input Files and Input-Output Files (Random or Dynamic Access Mode)&lt;/u&gt;; &lt;u&gt;Output Files (Random, Dynamic, or Sequential Access Mode)&lt;/u&gt;: If label records are specified for the file, the labels are processed according to the implementor's standard label convention. The behavior of the CLOSE statement when label records are specified but not present, or when label records are not specified but are present, is undefined. Closing operations specified by the implementor are executed. If label records are not specified for the file, label processing does not take place but other closing operations specified by the implementor are executed. B. File Lock The file is locked and cannot be opened again during this execution of this run unit.
-- `1985-GR-IX.4.2.4-3` [§1985:IX.4.2.4 GR3](../../../../standard/1985/section-ix/#ix-4-2-4-gr3): The execution of the CLOSE statement causes the value of the I-O status associated with file-name-1 to be updated. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.2.4-4` [§1985:IX.4.2.4 GR4](../../../../standard/1985/section-ix/#ix-4-2-4-gr4): If an optional input file is not present, no end-of-file processing is performed for the file and the file position indicator is unchanged.
-- `1985-GR-IX.4.2.4-5` [§1985:IX.4.2.4 GR5](../../../../standard/1985/section-ix/#ix-4-2-4-gr5): Following the successful execution of a CLOSE statement, the record area associated with file-name-1 is no longer available. The unsuccessful execution of such a CLOSE statement leaves the availability of the record area undefined.
-- `1985-GR-IX.4.2.4-6` [§1985:IX.4.2.4 GR6](../../../../standard/1985/section-ix/#ix-4-2-4-gr6): Following the successful execution of a CLOSE statement, the file is removed from the open mode, and the file is no longer associated with the file connector.
-- `1985-GR-IX.4.2.4-7` [§1985:IX.4.2.4 GR7](../../../../standard/1985/section-ix/#ix-4-2-4-gr7): If more than one file-name-1 is specified in a CLOSE statement, the result of executing this CLOSE statement is the same as if a separate CLOSE statement had been written for each file-name-1 in the same order as specified in the CLOSE statement.
-
-### Report Writer module ([§1985:XIII.4.2](../../../../standard/1985/section-xiii/#xiii-4-2))
-
-**General rules**
-
-- `1985-GR-XIII.4.2.1-p1` [§1985:XIII.4.2.1 p1](../../../../standard/1985/section-xiii/#xiii-4-2-1-p1): The CLOSE statement terminates the processing of reel/units and files with optional rewind and/or lock or removal where applicable.
-
-**General format**
-
-- `1985-FMT-XIII.4.2.2` [§1985:XIII.4.2.2](../../../../standard/1985/section-xiii/#xiii-4-2-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.4.2.3-1` [§1985:XIII.4.2.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-2-3-sr1): The files referenced in the CLOSE statement need not all have the same organization or access.
-- `1985-SR-XIII.4.2.3-2` [§1985:XIII.4.2.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-2-3-sr2): The availability of the phrases within the CLOSE statement is dependent on the level of Sequential I-O module supported by the implementation. (See page VII-35 in the Sequential I-O module.)
-
-**General rules**
-
-- `1985-GR-XIII.4.2.4-p1` [§1985:XIII.4.2.4 p1](../../../../standard/1985/section-xiii/#xiii-4-2-4-p1): Except where otherwise stated in the general rules below, the terms 'reel' and 'unit' are synonymous and completely interchangeable in the CLOSE statement. Treatment of sequential mass storage files is logically equivalent to the treatment of a file on tape or analogous sequential media. Treatment of a file contained in a multiple file tape environment is logically equivalent to the treatment of a sequential single-reel/unit file if the file is wholly contained on one reel.
-- `1985-GR-XIII.4.2.4-1` [§1985:XIII.4.2.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr1): A CLOSE statement may only be executed for a file in an open mode.
-- `1985-GR-XIII.4.2.4-2` [§1985:XIII.4.2.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr2): For the purpose of showing the effect of various types of CLOSE statements as applied to various storage media, all report files are divided into the following categories: a. Non-reel/unit. A file whose output medium is such that the concepts of rewind and reels/units have no meaning. b. Sequential single-reel/unit. A sequential file that is entirely contained on one reel/unit. c. Sequential multi-reel/unit. A sequential file that is contained on more than one reel/unit.
-- `1985-GR-XIII.4.2.4-3` [§1985:XIII.4.2.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr3): The results of executing each type of CLOSE for each category of file are summarized in table 1 on page XIII-64. &lt;table&gt; &lt;thead&gt; &lt;tr&gt;&lt;th rowspan="2"&gt;CLOSE Statement Format&lt;/th&gt;&lt;th colspan="3"&gt;File Category&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;th&gt;Non-Reel/Unit&lt;/th&gt;&lt;th&gt;Sequential Single-Reel/Unit&lt;/th&gt;&lt;th&gt;Sequential Multi-Reel/Unit&lt;/th&gt;&lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt;&lt;td&gt;CLOSE&lt;/td&gt;&lt;td&gt;C&lt;/td&gt;&lt;td&gt;C,G&lt;/td&gt;&lt;td&gt;A,C,G&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;CLOSE WITH LOCK&lt;/td&gt;&lt;td&gt;C,E&lt;/td&gt;&lt;td&gt;C,E,G&lt;/td&gt;&lt;td&gt;A,C,E,G&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;CLOSE WITH NO REWIND&lt;/td&gt;&lt;td&gt;C,H&lt;/td&gt;&lt;td&gt;B,C&lt;/td&gt;&lt;td&gt;A,B,C&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;CLOSE REEL/UNIT&lt;/td&gt;&lt;td&gt;F&lt;/td&gt;&lt;td&gt;F,G&lt;/td&gt;&lt;td&gt;F,G&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;CLOSE REEL/UNIT FOR REMOVAL&lt;/td&gt;&lt;td&gt;F&lt;/td&gt;&lt;td&gt;D,F,G&lt;/td&gt;&lt;td&gt;D,F,G&lt;/td&gt;&lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; Table 1: Relationship of Categories of Files and the Formats of the CLOSE Statements The definitions of the symbols in the table are given below. A. Effect on Previous Reels/Units for an Output Report File: All reels/units in the report file prior to the current reel/unit are closed except those reels/units controlled by a prior CLOSE REEL/UNIT statement. B. No Rewind of Current Reel The current reel/unit is left in its current position. C. Close Output Report File: If label records are specified for the report file, the labels are processed according to the implementor's standard label convention. The behavior of the CLOSE statement when label records are specified but not present, or when label records are not specified but are present, is undefined. Closing operations specified by the implementor are executed. If label records are not specified for the report file, label processing does not take place but other closing operations specified by the implementor are executed. D. Reel/Unit Removal The current reel or unit is rewound, when applicable, and the reel or unit is logically removed from the run unit; however, the reel or unit may be accessed again, in its proper order of reels or units within the report file, if a CLOSE statement without the REEL or UNIT phrase is subsequently executed for this report file followed by the execution of an OPEN statement for the report file. E. File Lock The report file is locked and cannot be opened again during this execution of this run unit. F. Close Reel/Unit Output Report File (Reel/Unit Media): The following operations take place: 1\) The standard ending reel/unit label procedure is executed. 2\) A reel/unit swap. The current volume pointer is updated to point to the new reel/unit. 3\) The standard beginning reel/unit label procedure is executed. 4\) The next executed write operation that references that file directs the next logical data record to the next reel/unit of the file. Output Report File (Non-Reel/Unit Media): Execution of this statement is considered successful. The file remains in the open mode, and no action takes place except as specified in general rule 4. G. Rewind The current reel or analogous device is positioned at its physical beginning. H. Optional Phrases Ignored The CLOSE statement is executed as if none of the optional phrases is present.
-- `1985-GR-XIII.4.2.4-4` [§1985:XIII.4.2.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr4): The execution of the CLOSE statement causes the value of the I-O status associated with file-name-1 to be updated. (See page VII-2, I-O Status.)
-- `1985-GR-XIII.4.2.4-5` [§1985:XIII.4.2.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr5): All reports associated with a report file that have been initiated must be ended with the execution of a TERMINATE statement before a CLOSE statement is executed for that report file.
-- `1985-GR-XIII.4.2.4-6` [§1985:XIII.4.2.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr6): Following the successful execution of a CLOSE statement without the REEL or UNIT phrase, the report file is removed from the open mode, and the report file is no longer associated with the file connector.
-- `1985-GR-XIII.4.2.4-7` [§1985:XIII.4.2.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr7): If more than one file-name-1 is specified in a CLOSE statement, the result of executing this CLOSE statement is the same as if a separate CLOSE statement had been written for each file-name-1 in the same order as specified in the CLOSE statement.
+A CLOSE statement that names several files has the same effect as a separate CLOSE statement for each, executed in
+the order the files are written ([§1985:VII.4.2.4 GR8](../../../../standard/1985/section-vii/#vii-4-2-4-gr8), [§1985:VIII.4.2.4 GR7](../../../../standard/1985/section-viii/#viii-4-2-4-gr7), [§1985:IX.4.2.4 GR7](../../../../standard/1985/section-ix/#ix-4-2-4-gr7),
+[§1985:XIII.4.2.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr7)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -178,7 +154,16 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-MEDIUM-85**: the standard lets the implementor decide whether a file is on a reel or unit medium. Every file
+WiseOwl COBOL supports at `--std 85` is one host file, on a non-reel/unit medium. So CLOSE WITH NO REWIND, CLOSE REEL,
+CLOSE UNIT and CLOSE ... FOR REMOVAL all complete with I-O status 07, which the I-O status table gives for those
+phrases on a non-reel/unit medium ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). CLOSE REEL and CLOSE UNIT leave the file open.
 
+**DOC-A.1-103**: after a critical I-O status (one that begins with 3 or 4), the implementor decides what happens
+([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). WiseOwl COBOL continues with the next statement when the file has a FILE STATUS clause or a USE
+procedure applies; otherwise it ends the run unit abnormally with a message that names the status, the file and the
+statement. A CLOSE of a file that is not open therefore stops a program that neither checks the status nor declares a
+USE procedure.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -210,8 +195,53 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program closes a file after writing it (status 00), then closes it again while it is not open, which fails with
+status 42 ([§1985:VII.4.2.4 GR1](../../../../standard/1985/section-vii/#vii-4-2-4-gr1), [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). The file has a FILE STATUS clause, so WiseOwl COBOL goes on
+to the next statement. CLOSE WITH NO REWIND on a file on a non-reel/unit medium succeeds with status 07
+([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5), D-MEDIUM-85). CLOSE WITH LOCK succeeds, and the next OPEN of the locked file fails with status 38
+([§1985:VII.4.2.4 GR3](../../../../standard/1985/section-vii/#vii-4-2-4-gr3), [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CLOSEDEM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "CLOSELOG"
+               FILE STATUS IS LOG-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-REC         PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  LOG-STATUS      PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT LOG-FILE.
+           MOVE "FIRST" TO LOG-REC.
+           WRITE LOG-REC.
+           CLOSE LOG-FILE.
+           DISPLAY "CLOSE:       " LOG-STATUS.
+           CLOSE LOG-FILE.
+           DISPLAY "CLOSE AGAIN: " LOG-STATUS.
+           OPEN EXTEND LOG-FILE.
+           CLOSE LOG-FILE WITH NO REWIND.
+           DISPLAY "NO REWIND:   " LOG-STATUS.
+           OPEN INPUT LOG-FILE.
+           CLOSE LOG-FILE WITH LOCK.
+           DISPLAY "WITH LOCK:   " LOG-STATUS.
+           OPEN INPUT LOG-FILE.
+           DISPLAY "OPEN AGAIN:  " LOG-STATUS.
+           STOP RUN.
+```
+
+```text
+CLOSE:       00
+CLOSE AGAIN: 42
+NO REWIND:   07
+WITH LOCK:   00
+OPEN AGAIN:  38
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

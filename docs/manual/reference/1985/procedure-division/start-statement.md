@@ -11,116 +11,105 @@ Defined in Relative I-O module ([§1985:VIII.4.7](../../../../standard/1985/sect
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The START statement positions a relative or an indexed file for the sequential READ statements that follow. It finds
+the first record whose key compares as the KEY phrase asks (equal to, greater than, or not less than a value the
+program supplies) and sets the file position indicator to it. For an indexed file it also chooses the key of
+reference, so a program can read the file in the order of an alternate key, or begin reading partway through.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
-### Relative I-O module ([§1985:VIII.4.7.2](../../../../standard/1985/section-viii/#viii-4-7-2))
+Checked against the printed pages (page VIII-33, Relative I-O module, and page IX-36, Indexed I-O module). The two
+modules print the same general format. The standard prints the whole START statement in a box: it is a specification
+of the high level of the Relative I-O and Indexed I-O modules ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 <pre style="line-height:1">
-╔                  ┌     ╭ IS <u>EQUAL</u> TO                 ╮             ┐ ╗
-║                  │     │ IS =                        │             │ ║
-║                  │     │ IS <u>GREATER</u> THAN             │             │ ║
-║                  │     │ IS &gt;                        │             │ ║
-║<u>START</u> file-name-1 │ <u>KEY</u> ┤ IS <u>NOT</u> <u>LESS</u> THAN            ├ data-name-1 │ ║
-║                  │     │ IS <u>NOT</u> &lt;                    │             │ ║
-║                  │     │ IS <u>GREATER</u> THAN <u>OR</u> <u>EQUAL</u> TO │             │ ║
-║                  └     ╰ IS &gt;=                       ╯             ┘ ║
-║                                                                      ║
-║   [ <u>INVALID</u> KEY imperative-statement-1 ]                             ║
-║                                                                      ║
-║   [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]                         ║
-║                                                                      ║
-╚   [ <u>END-START</u> ]                                                      ╝
-</pre>
+                  ┌     ╭ IS <u>EQUAL</u> TO                 ╮             ┐
+                  │     │ IS =                        │             │
+                  │     │ IS <u>GREATER</u> THAN             │             │
+                  │     │ IS &gt;                        │             │
+<u>START</u> file-name-1 │ <u>KEY</u> ┤ IS <u>NOT</u> <u>LESS</u> THAN            ├ data-name-1 │
+                  │     │ IS <u>NOT</u> &lt;                    │             │
+                  │     │ IS <u>GREATER</u> THAN <u>OR</u> <u>EQUAL</u> TO │             │
+                  └     ╰ IS &gt;=                       ╯             ┘
 
-### Indexed I-O module ([§1985:IX.4.7.2](../../../../standard/1985/section-ix/#ix-4-7-2))
+    [ <u>INVALID</u> KEY imperative-statement-1 ]
 
-<pre style="line-height:1">
-╔                  ┌     ╭ IS <u>EQUAL</u> TO                 ╮             ┐ ╗
-║                  │     │ IS =                        │             │ ║
-║                  │     │ IS <u>GREATER</u> THAN             │             │ ║
-║                  │     │ IS &gt;                        │             │ ║
-║<u>START</u> file-name-1 │ <u>KEY</u> ┤ IS <u>NOT</u> <u>LESS</u> THAN            ├ data-name-1 │ ║
-║                  │     │ IS <u>NOT</u> &lt;                    │             │ ║
-║                  │     │ IS <u>GREATER</u> THAN <u>OR</u> <u>EQUAL</u> TO │             │ ║
-║                  └     ╰ IS &gt;=                       ╯             ┘ ║
-║                                                                      ║
-║   [ <u>INVALID</u> KEY imperative-statement-1 ]                             ║
-║                                                                      ║
-║   [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]                         ║
-║                                                                      ║
-╚   [ <u>END-START</u> ]                                                      ╝
+    [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]
+
+    [ <u>END-START</u> ]
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The Relative I-O module and the Indexed I-O module give the START statement the same general format
+([§1985:VIII.4.7.2](../../../../standard/1985/section-viii/#viii-4-7-2), [§1985:IX.4.7.2](../../../../standard/1985/section-ix/#ix-4-7-2)). Most rules are the same in both; where they differ, the key is the reason.
 
-### Relative I-O module ([§1985:VIII.4.7](../../../../standard/1985/section-viii/#viii-4-7))
+**The file and the phrases**
 
-**General format**
+File-name-1 must be a file in sequential or dynamic access mode ([§1985:VIII.4.7.3 SR1](../../../../standard/1985/section-viii/#viii-4-7-3-sr1), [§1985:IX.4.7.3 SR1](../../../../standard/1985/section-ix/#ix-4-7-3-sr1)),
+open in the input or I-O mode when the START statement executes ([§1985:VIII.4.7.4 GR1](../../../../standard/1985/section-viii/#viii-4-7-4-gr1), [§1985:IX.4.7.4 GR1](../../../../standard/1985/section-ix/#ix-4-7-4-gr1)).
+Data-name-1 may be qualified ([§1985:VIII.4.7.3 SR2](../../../../standard/1985/section-viii/#viii-4-7-3-sr2), [§1985:IX.4.7.3 SR2](../../../../standard/1985/section-ix/#ix-4-7-3-sr2)).
 
-- `1985-FMT-VIII.4.7.2` [§1985:VIII.4.7.2](../../../../standard/1985/section-viii/#viii-4-7-2): the general format (see Syntax)
+The INVALID KEY phrase is required unless a USE AFTER STANDARD EXCEPTION procedure applies to the file
+([§1985:VIII.4.7.3 SR3](../../../../standard/1985/section-viii/#viii-4-7-3-sr3), [§1985:IX.4.7.3 SR3](../../../../standard/1985/section-ix/#ix-4-7-3-sr3)). What happens after the statement depends on the INVALID KEY and
+NOT INVALID KEY phrases ([§1985:VIII.4.7.4 GR7](../../../../standard/1985/section-viii/#viii-4-7-4-gr7), [§1985:IX.4.7.4 GR7](../../../../standard/1985/section-ix/#ix-4-7-4-gr7)), as for every statement that can meet the
+invalid key condition ([§1985:IX.1.3.5 GR2](../../../../standard/1985/section-ix/#ix-1-3-5-gr2), [§1985:IX.1.3.5 GR3](../../../../standard/1985/section-ix/#ix-1-3-5-gr3)). The END-START phrase ends the scope of the
+statement ([§1985:VIII.4.7.4 GR9](../../../../standard/1985/section-viii/#viii-4-7-4-gr9), [§1985:IX.4.7.4 GR9](../../../../standard/1985/section-ix/#ix-4-7-4-gr9)).
 
-**Syntax rules**
+Without the KEY phrase, the relational operator IS EQUAL TO is implied ([§1985:VIII.4.7.4 GR2](../../../../standard/1985/section-viii/#viii-4-7-4-gr2),
+[§1985:IX.4.7.4 GR2](../../../../standard/1985/section-ix/#ix-4-7-4-gr2)).
 
-- `1985-SR-VIII.4.7.3-1` [§1985:VIII.4.7.3 SR1](../../../../standard/1985/section-viii/#viii-4-7-3-sr1): File-name-1 must be the name of a file with a sequential or dynamic access.
-- `1985-SR-VIII.4.7.3-2` [§1985:VIII.4.7.3 SR2](../../../../standard/1985/section-viii/#viii-4-7-3-sr2): Data-name-1 may be qualified.
-- `1985-SR-VIII.4.7.3-3` [§1985:VIII.4.7.3 SR3](../../../../standard/1985/section-viii/#viii-4-7-3-sr3): The INVALID KEY phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is specified for file-name-1.
-- `1985-SR-VIII.4.7.3-4` [§1985:VIII.4.7.3 SR4](../../../../standard/1985/section-viii/#viii-4-7-3-sr4): Data-name-1, if specified, must be the data item specified in the RELATIVE KEY phrase in the ACCESS MODE clause of the associated file control entry.
+**The key of a relative file**
 
-**General rules**
+For a relative file, data-name-1, if written, must be the data item named in the RELATIVE KEY phrase of the file's
+ACCESS MODE clause ([§1985:VIII.4.7.3 SR4](../../../../standard/1985/section-viii/#viii-4-7-3-sr4)). The comparison always uses that relative key data item
+([§1985:VIII.4.7.4 GR10](../../../../standard/1985/section-viii/#viii-4-7-4-gr10)).
 
-- `1985-GR-VIII.4.7.4-1` [§1985:VIII.4.7.4 GR1](../../../../standard/1985/section-viii/#viii-4-7-4-gr1): The file referenced by file-name-1 must be open in the input or I-O mode at the time that the START statement is executed. (See page VIII-21, The OPEN Statement.)
-- `1985-GR-VIII.4.7.4-2` [§1985:VIII.4.7.4 GR2](../../../../standard/1985/section-viii/#viii-4-7-4-gr2): If the KEY phrase is not specified, the relational operator 'IS EQUAL TO' is implied.
-- `1985-GR-VIII.4.7.4-3` [§1985:VIII.4.7.4 GR3](../../../../standard/1985/section-viii/#viii-4-7-4-gr3): The execution of the START statement does not alter either the content of the record area or the content of the data item referenced by the data-name specified in the DEPENDING ON phrase of the RECORD clause associated with file-name-1.
-- `1985-GR-VIII.4.7.4-4` [§1985:VIII.4.7.4 GR4](../../../../standard/1985/section-viii/#viii-4-7-4-gr4): The type of comparison specified by the relational operator in the KEY phrase occurs between a key associated with a record in the file referenced by file-name-1 and a data item as specified in general rule 10. Numeric comparison rules apply. (See page VI-55, Comparison of Numeric Operands.) a. The file position indicator is set to the relative record number of the first logical record in the file whose key satisfies the comparison. b. If the comparison is not satisfied by any record in the file, the invalid key condition exists and the execution of the START statement is unsuccessful.
-- `1985-GR-VIII.4.7.4-5` [§1985:VIII.4.7.4 GR5](../../../../standard/1985/section-viii/#viii-4-7-4-gr5): The execution of the START statement causes the value of the I-O status associated with file-name-1 to be updated. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.7.4-6` [§1985:VIII.4.7.4 GR6](../../../../standard/1985/section-viii/#viii-4-7-4-gr6): If, at the time of the execution of the START statement, the file position indicator indicates that an optional input file is not present, the invalid key condition exists and the execution of the START statement is unsuccessful.
-- `1985-GR-VIII.4.7.4-7` [§1985:VIII.4.7.4 GR7](../../../../standard/1985/section-viii/#viii-4-7-4-gr7): Transfer of control following the successful or unsuccessful execution of the START operation depends on the presence or absence of the optional INVALID KEY and NOT INVALID KEY phrases in the START statement. (See page VIII-5, The Invalid Key Condition.)
-- `1985-GR-VIII.4.7.4-8` [§1985:VIII.4.7.4 GR8](../../../../standard/1985/section-viii/#viii-4-7-4-gr8): Following the unsuccessful execution of a START statement, the file position indicator is set to indicate that no valid next record has been established.
-- `1985-GR-VIII.4.7.4-9` [§1985:VIII.4.7.4 GR9](../../../../standard/1985/section-viii/#viii-4-7-4-gr9): The END-START phrase delimits the scope of the START statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-VIII.4.7.4-10` [§1985:VIII.4.7.4 GR10](../../../../standard/1985/section-viii/#viii-4-7-4-gr10): The comparison described in general rule 4 uses the data item referenced by the RELATIVE KEY phrase of the ACCESS MODE clause associated with file-name-1.
+The comparison is between the relative record number of each record in the file and the relative key, by the rules
+for comparing numeric operands. The file position indicator is set to the relative record number of the first record
+that satisfies the comparison. If no record does, the invalid key condition exists and the START is unsuccessful
+([§1985:VIII.4.7.4 GR4](../../../../standard/1985/section-viii/#viii-4-7-4-gr4)).
 
-### Indexed I-O module ([§1985:IX.4.7](../../../../standard/1985/section-ix/#ix-4-7))
+**The key of an indexed file**
 
-**General format**
+For an indexed file, data-name-1, if written, must be one of the file's record keys (the prime record key or an
+alternate record key), or an alphanumeric data item of the record that begins in the same character position as a
+record key and is no longer than that key ([§1985:IX.4.7.3 SR4](../../../../standard/1985/section-ix/#ix-4-7-3-sr4)).
 
-- `1985-FMT-IX.4.7.2` [§1985:IX.4.7.2](../../../../standard/1985/section-ix/#ix-4-7-2): the general format (see Syntax)
+The START statement establishes the key of reference ([§1985:IX.4.7.4 GR10](../../../../standard/1985/section-ix/#ix-4-7-4-gr10)):
 
-**Syntax rules**
+- without the KEY phrase, it is the prime record key;
+- when data-name-1 is a record key, it is that key;
+- when data-name-1 is another data item, it is the record key that begins in the same character position.
 
-- `1985-SR-IX.4.7.3-1` [§1985:IX.4.7.3 SR1](../../../../standard/1985/section-ix/#ix-4-7-3-sr1): File-name-1 must be the name of a file with sequential or dynamic access.
-- `1985-SR-IX.4.7.3-2` [§1985:IX.4.7.3 SR2](../../../../standard/1985/section-ix/#ix-4-7-3-sr2): Data-name-1 may be qualified.
-- `1985-SR-IX.4.7.3-3` [§1985:IX.4.7.3 SR3](../../../../standard/1985/section-ix/#ix-4-7-3-sr3): The INVALID KEY phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is specified for file-name-1.
-- `1985-SR-IX.4.7.3-4` [§1985:IX.4.7.3 SR4](../../../../standard/1985/section-ix/#ix-4-7-3-sr4): If the KEY phrase is specified, data-name-1 must reference either: a. A data item specified as a record key associated with file-name-1 (see page IX-11, The ALTERNATE RECORD KEY Clause, and page IX-14, The RECORD KEY Clause), or b. Any data item of category alphanumeric whose leftmost character position within a record of the file corresponds to the leftmost character position of a record key associated with file-name-1 and whose length is not greater than the length of that record key.
+The key of reference orders the records for this START and, when the START succeeds, for the sequential READ
+statements that follow. The comparison uses data-name-1 when the KEY phrase is written ([§1985:IX.4.7.4 GR11](../../../../standard/1985/section-ix/#ix-4-7-4-gr11)) and
+the prime record key when it is not ([§1985:IX.4.7.4 GR12](../../../../standard/1985/section-ix/#ix-4-7-4-gr12)).
 
-**General rules**
+The comparison is made on the ascending key of reference, in the collating sequence of the file. When the two operands
+differ in length, the longer is treated as truncated on the right to the length of the shorter, so a short data item
+selects every record whose key begins with its value. All other rules for comparing nonnumeric operands apply. The file
+position indicator is set to the key of reference value of the first record that satisfies the comparison. If no
+record does, the invalid key condition exists and the START is unsuccessful ([§1985:IX.4.7.4 GR4](../../../../standard/1985/section-ix/#ix-4-7-4-gr4)).
 
-- `1985-GR-IX.4.7.4-1` [§1985:IX.4.7.4 GR1](../../../../standard/1985/section-ix/#ix-4-7-4-gr1): The file referenced by file-name-1 must be open in the input or I-O mode at the time that the START statement is executed. (See page IX-23, The OPEN Statement.)
-- `1985-GR-IX.4.7.4-2` [§1985:IX.4.7.4 GR2](../../../../standard/1985/section-ix/#ix-4-7-4-gr2): If the KEY phrase is not specified, the relational operator 'IS EQUAL TO' is implied.
-- `1985-GR-IX.4.7.4-3` [§1985:IX.4.7.4 GR3](../../../../standard/1985/section-ix/#ix-4-7-4-gr3): The execution of the START statement does not alter either the content of the record area or the content of the data item referenced by the data-name specified in the DEPENDING ON phrase of the RECORD clause associated with file-name-1.
-- `1985-GR-IX.4.7.4-4` [§1985:IX.4.7.4 GR4](../../../../standard/1985/section-ix/#ix-4-7-4-gr4): The type of comparison specified by the relational operator in the KEY phrase occurs between a key associated with a record in the file referenced by file-name-1 and a data item as specified in general rules 11 and 12. The comparison is made on the ascending key of reference according to the collating sequence of the file. If the operands are of unequal size, comparison proceeds as though the longer one was truncated on the right such that its length is equal to that of the shorter. All other nonnumeric comparison rules apply. (See page VI-55, Comparison of Nonnumeric Operands.) a. The file position indicator is set to the value of the key of reference in the first logical record whose key satisfies the comparison. b. If the comparison is not satisfied by any record in the file, the invalid key condition exists and the execution of the START statement is unsuccessful.
-- `1985-GR-IX.4.7.4-5` [§1985:IX.4.7.4 GR5](../../../../standard/1985/section-ix/#ix-4-7-4-gr5): The execution of the START statement causes the value of the I-O status associated with file-name-1 to be updated. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.7.4-6` [§1985:IX.4.7.4 GR6](../../../../standard/1985/section-ix/#ix-4-7-4-gr6): If, at the time of the execution of the START statement, the file position indicator indicates that an optional input file is not present, the invalid key condition exists and the execution of the START statement is unsuccessful.
-- `1985-GR-IX.4.7.4-7` [§1985:IX.4.7.4 GR7](../../../../standard/1985/section-ix/#ix-4-7-4-gr7): Transfer of control following the successful or unsuccessful execution of the START operation depends on the presence or absence of the optional INVALID KEY and NOT INVALID KEY phrases in the START statement. (See page IX-6, The Invalid Key Condition.)
-- `1985-GR-IX.4.7.4-8` [§1985:IX.4.7.4 GR8](../../../../standard/1985/section-ix/#ix-4-7-4-gr8): Following the unsuccessful execution of a START statement, the file position indicator is set to indicate that no valid next record has been established. Also, for indexed files, the key of reference is undefined.
-- `1985-GR-IX.4.7.4-9` [§1985:IX.4.7.4 GR9](../../../../standard/1985/section-ix/#ix-4-7-4-gr9): The END-START phrase delimits the scope of the START statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-IX.4.7.4-10` [§1985:IX.4.7.4 GR10](../../../../standard/1985/section-ix/#ix-4-7-4-gr10): A key of reference is established as follows: a. If the KEY phrase is not specified, the prime record key specified for file-name-1 becomes the key of reference. b. If the KEY phrase is specified, and data-name-1 is specified as a record key for file-name-1, that record key becomes the key of reference. c. If the KEY phrase is specified, and data-name-1 is not specified as a record key for file-name-1, the record key whose leftmost character position corresponds to the leftmost character position of the data item specified by data-name-1, becomes the key of reference. This key of reference is used to establish the ordering of records for the purpose of this START statement, see general rule 4; and, if the execution of the START statement is successful, the key of reference is also used for subsequent sequential READ statements. (See page IX-28, The READ Statement.)
-- `1985-GR-IX.4.7.4-11` [§1985:IX.4.7.4 GR11](../../../../standard/1985/section-ix/#ix-4-7-4-gr11): If the KEY phrase is specified, the comparison described in general rule 4 uses the data item referenced by data-name-1.
-- `1985-GR-IX.4.7.4-12` [§1985:IX.4.7.4 GR12](../../../../standard/1985/section-ix/#ix-4-7-4-gr12): If the KEY phrase is not specified, the comparison described in general rule 4 uses the data item referenced in the RECORD KEY clause associated with file-name-1.
+**After the statement**
+
+A START statement changes neither the record area nor the data item named in the DEPENDING ON phrase of the file's
+RECORD clause ([§1985:VIII.4.7.4 GR3](../../../../standard/1985/section-viii/#viii-4-7-4-gr3), [§1985:IX.4.7.4 GR3](../../../../standard/1985/section-ix/#ix-4-7-4-gr3)). It reads no record: the next sequential READ
+obtains the record it found.
+
+If the file position indicator shows that an optional input file is not present, the invalid key condition exists and
+the START is unsuccessful ([§1985:VIII.4.7.4 GR6](../../../../standard/1985/section-viii/#viii-4-7-4-gr6), [§1985:IX.4.7.4 GR6](../../../../standard/1985/section-ix/#ix-4-7-4-gr6)). After any unsuccessful START, the file
+position indicator shows that no valid next record has been established ([§1985:VIII.4.7.4 GR8](../../../../standard/1985/section-viii/#viii-4-7-4-gr8)); for an indexed
+file the key of reference is also undefined ([§1985:IX.4.7.4 GR8](../../../../standard/1985/section-ix/#ix-4-7-4-gr8)). A sequential READ that follows is then
+unsuccessful with I-O status '46' ([§1985:IX.1.3.4 GRL2.5](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-5)).
+
+The START statement updates the file's I-O status ([§1985:VIII.4.7.4 GR5](../../../../standard/1985/section-viii/#viii-4-7-4-gr5), [§1985:IX.4.7.4 GR5](../../../../standard/1985/section-ix/#ix-4-7-4-gr5)). The
+[files](../../concepts/files/) page lists every value.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -134,7 +123,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The conformance statement records no entry of its own for the START statement's 1985 rules. What the I-O status values
+mean, and what WiseOwl COBOL does after a critical status, is on the [files](../../concepts/files/) page.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -155,8 +145,72 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes four customer records to an indexed file whose prime record key is CUST-ID, then opens it for
+input. CUST-REGION is the first character of CUST-ID, so a START with CUST-REGION compares only that first character
+([§1985:IX.4.7.3 SR4](../../../../standard/1985/section-ix/#ix-4-7-3-sr4), [§1985:IX.4.7.4 GR4](../../../../standard/1985/section-ix/#ix-4-7-4-gr4)). The first START finds B200, the first record whose key begins with a
+character not less than "B", and the two READ statements obtain B200 and B210 ([§1985:IX.4.7.4 GR10](../../../../standard/1985/section-ix/#ix-4-7-4-gr10)). No key begins
+with a character not less than "D", so the second START meets the invalid key condition and the INVALID KEY phrase
+runs ([§1985:IX.4.7.4 GR4](../../../../standard/1985/section-ix/#ix-4-7-4-gr4), [§1985:IX.1.3.5 GR2](../../../../standard/1985/section-ix/#ix-1-3-5-gr2)). The I-O status is the invalid key value for a record that does
+not exist, '23' ([§1985:IX.1.3.4 GRL2.3](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRTDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMERS ASSIGN TO "CUSTOMERS"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS SEQUENTIAL
+               RECORD KEY IS CUST-ID
+               FILE STATUS IS CUST-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMERS.
+       01  CUST-REC.
+           05  CUST-ID.
+               10  CUST-REGION PIC X.
+               10  CUST-NUM    PIC X(3).
+           05  CUST-NAME       PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  CUST-STATUS         PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT CUSTOMERS.
+           MOVE "A100ADAMS" TO CUST-REC.
+           WRITE CUST-REC INVALID KEY DISPLAY "WRITE FAILED".
+           MOVE "B200BAKER" TO CUST-REC.
+           WRITE CUST-REC INVALID KEY DISPLAY "WRITE FAILED".
+           MOVE "B210BROWN" TO CUST-REC.
+           WRITE CUST-REC INVALID KEY DISPLAY "WRITE FAILED".
+           MOVE "C300CLARK" TO CUST-REC.
+           WRITE CUST-REC INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE CUSTOMERS.
+           OPEN INPUT CUSTOMERS.
+           MOVE "B" TO CUST-REGION.
+           START CUSTOMERS KEY IS NOT LESS THAN CUST-REGION
+               INVALID KEY DISPLAY "NO REGION B"
+           END-START.
+           READ CUSTOMERS AT END DISPLAY "END".
+           DISPLAY CUST-ID " " CUST-NAME.
+           READ CUSTOMERS AT END DISPLAY "END".
+           DISPLAY CUST-ID " " CUST-NAME.
+           MOVE "D" TO CUST-REGION.
+           START CUSTOMERS KEY IS NOT LESS THAN CUST-REGION
+               INVALID KEY
+                   DISPLAY "NO REGION D OR LATER, STATUS " CUST-STATUS
+               NOT INVALID KEY
+                   DISPLAY "FOUND REGION D OR LATER"
+           END-START.
+           CLOSE CUSTOMERS.
+           STOP RUN.
+```
+
+```text
+B200 BAKER
+B210 BROWN
+NO REGION D OR LATER, STATUS 23
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

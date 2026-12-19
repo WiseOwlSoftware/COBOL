@@ -11,18 +11,17 @@ Defined in Sequential I-O module ([§1985:VII.3.7](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The LINAGE clause describes a logical page for a print file: how many lines its page body holds, where its footing
+area begins, and how many lines its top and bottom margins take. A program writes it in the file description entry
+of a sequential file that it prints with WRITE statements. The clause gives the file a LINAGE-COUNTER, which tells the
+program on which line of the page body the device stands, and it lets a WRITE statement detect the end of the page
+with its END-OF-PAGE phrase.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (pages VII-27 to VII-29).
 
 <pre style="line-height:1">
 ╔           ╭ data-name-1 ╮       ┌                 ╭ data-name-2 ╮ ┐  ╗
@@ -33,37 +32,68 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║ │ LINES AT <u>TOP</u> ┤             ├ │ │ LINES AT <u>BOTTOM</u> ┤             ├ │ ║
 ╚ └              ╰ integer-3   ╯ ┘ └                 ╰ integer-4   ╯ ┘ ╝
 </pre>
+
+The whole clause is a specification of the high level of the Sequential I-O module; the standard prints it in a box
+([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VII.3.7.2](../../../../standard/1985/section-vii/#vii-3-7-2)).
 
-**General format**
+**The operands**
 
-- `1985-FMT-VII.3.7.2` [§1985:VII.3.7.2](../../../../standard/1985/section-vii/#vii-3-7-2): the general format (see Syntax)
+Data-name-1 to data-name-4 must reference elementary unsigned numeric integer data items
+([§1985:VII.3.7.3 SR1](../../../../standard/1985/section-vii/#vii-3-7-3-sr1)), and they may be qualified ([§1985:VII.3.7.3 SR2](../../../../standard/1985/section-vii/#vii-3-7-3-sr2)). Integer-2 must not be greater than
+integer-1 ([§1985:VII.3.7.3 SR3](../../../../standard/1985/section-vii/#vii-3-7-3-sr3)). Integer-3 and integer-4 may be zero ([§1985:VII.3.7.3 SR4](../../../../standard/1985/section-vii/#vii-3-7-3-sr4)).
 
-**Syntax rules**
+**The logical page**
 
-- `1985-SR-VII.3.7.3-1` [§1985:VII.3.7.3 SR1](../../../../standard/1985/section-vii/#vii-3-7-3-sr1): Data-name-1, data-name-2, data-name-3, data-name-4 must reference elementary unsigned numeric integer data items.
-- `1985-SR-VII.3.7.3-2` [§1985:VII.3.7.3 SR2](../../../../standard/1985/section-vii/#vii-3-7-3-sr2): Data-name-1, data-name-2, data-name-3, data-name-4 may be qualified.
-- `1985-SR-VII.3.7.3-3` [§1985:VII.3.7.3 SR3](../../../../standard/1985/section-vii/#vii-3-7-3-sr3): Integer-2 must not be greater than integer-1.
-- `1985-SR-VII.3.7.3-4` [§1985:VII.3.7.3 SR4](../../../../standard/1985/section-vii/#vii-3-7-3-sr4): Integer-3, integer-4 may be zero.
+The logical page is a number of lines: the sum of the page body, the top margin and the bottom margin. The FOOTING
+phrase does not add to it. An omitted TOP or BOTTOM phrase counts as zero. Without the FOOTING phrase there is no
+end-of-page condition apart from page overflow. The logical page need not match the size of a physical page
+([§1985:VII.3.7.4 GR1](../../../../standard/1985/section-vii/#vii-3-7-4-gr1)). One logical page follows the next with no extra spacing ([§1985:VII.3.7.4 GR10](../../../../standard/1985/section-vii/#vii-3-7-4-gr10)).
 
-**General rules**
+- **Page body.** Integer-1 or the value of data-name-1 is the number of lines that can be written or spaced on the
+  page, and it must be greater than zero ([§1985:VII.3.7.4 GR2](../../../../standard/1985/section-vii/#vii-3-7-4-gr2)).
+- **Footing area.** Integer-2 or the value of data-name-2 is the line of the page body at which the footing area
+  begins. It must be greater than zero and not greater than the page body. The footing area runs from that line to
+  the last line of the page body, both included ([§1985:VII.3.7.4 GR3](../../../../standard/1985/section-vii/#vii-3-7-4-gr3)).
+- **Top margin.** Integer-3 or the value of data-name-3 is the number of lines in the top margin, and it may be zero
+  ([§1985:VII.3.7.4 GR4](../../../../standard/1985/section-vii/#vii-3-7-4-gr4)).
+- **Bottom margin.** Integer-4 or the value of data-name-4 is the number of lines in the bottom margin, and it may be
+  zero ([§1985:VII.3.7.4 GR5](../../../../standard/1985/section-vii/#vii-3-7-4-gr5)).
 
-- `1985-GR-VII.3.7.4-1` [§1985:VII.3.7.4 GR1](../../../../standard/1985/section-vii/#vii-3-7-4-gr1): The LINAGE clause provides a means for specifying the size of a logical page in terms of number of lines. The logical page size is the sum of the values referenced by each phrase except the FOOTING phrase. If the LINES AT TOP or LINES AT BOTTOM phrases are not specified, the values of these items are zero. If the FOOTING phrase is not specified, no end-of-page condition independent of the page overflow condition exists. There is not necessarily any relationship between the size of the logical page and the size of a physical page.
-- `1985-GR-VII.3.7.4-2` [§1985:VII.3.7.4 GR2](../../../../standard/1985/section-vii/#vii-3-7-4-gr2): Integer-1 or the value of the data item referenced by data-name-1 specifies the number of lines that can be written and/or spaced on the logical page. The value must be greater than zero. That part of the logical page in which these lines can be written and/or spaced is called the page body.
-- `1985-GR-VII.3.7.4-3` [§1985:VII.3.7.4 GR3](../../../../standard/1985/section-vii/#vii-3-7-4-gr3): Integer-2 or the value of the data item referenced by data-name-2 specifies the line number within the page body at which the footing area begins. The value must be greater than zero and not greater than integer-1 or the value of the data item referenced by data-name-1. The footing area comprises the area of the page body between the line represented by integer-2 or the value of the data item referenced by data-name-2 and the line represented by integer-1 or the value of the data item referenced by data-name-1, inclusive.
-- `1985-GR-VII.3.7.4-4` [§1985:VII.3.7.4 GR4](../../../../standard/1985/section-vii/#vii-3-7-4-gr4): Integer-3 or the value of the data item referenced by data-name-3 specifies the number of lines that comprise the top margin on the logical page. The value may be zero.
-- `1985-GR-VII.3.7.4-5` [§1985:VII.3.7.4 GR5](../../../../standard/1985/section-vii/#vii-3-7-4-gr5): Integer-4 or the value of the data item referenced by data-name-4 specifies the number of lines that comprise the bottom margin on the logical page. The value may be zero.
-- `1985-GR-VII.3.7.4-6` [§1985:VII.3.7.4 GR6](../../../../standard/1985/section-vii/#vii-3-7-4-gr6): Integer-1, integer-3, and integer-4, if specified, are used at the time the file is opened by the execution of an OPEN statement with the OUTPUT phrase, to specify the number of lines that comprise each of the indicated sections of a logical page. Integer-2, if specified, is used at that time to define the footing area. These values are used for all logical pages written for that file during a given execution of the program.
-- `1985-GR-VII.3.7.4-7` [§1985:VII.3.7.4 GR7](../../../../standard/1985/section-vii/#vii-3-7-4-gr7): The values of the data items referenced by data-name-1, data-name-3, and data-name-4, if specified, are used as follows: a. The values of the data items, at the time an OPEN statement with the OUTPUT phrase is executed for the file, are used to specify the number of lines that are to comprise each of the indicated sections for the first logical page. b. The values of the data items, at the time a WRITE statement with the ADVANCING PAGE phrase is executed or a page overflow condition occurs are used to specify the number of lines that are to comprise each of the indicated sections for the next logical page. (See page VII-52, The WRITE Statement.)
-- `1985-GR-VII.3.7.4-8` [§1985:VII.3.7.4 GR8](../../../../standard/1985/section-vii/#vii-3-7-4-gr8): The value of the data item referenced by data-name-2, if specified, at the time an OPEN statement with the OUTPUT phrase is executed for the file, is used to define the footing area for the first logical page. At the time a WRITE statement with the ADVANCING PAGE phrase is executed or a page overflow condition occurs, it is used to define the footing area for the next logical page.
-- `1985-GR-VII.3.7.4-9` [§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9): A LINAGE-COUNTER is generated by the presence of a LINAGE clause. The value in the LINAGE-COUNTER at any given time represents the line number at which the device is positioned within the current page body. The rules governing the LINAGE-COUNTER are as follows: a. A separate LINAGE-COUNTER is supplied for each file described in the File Section whose file description entry contains a LINAGE clause. b. LINAGE-COUNTER may be referenced only in Procedure Division statements; however only the input-output control system may change the value of LINAGE-COUNTER. Since more than one LINAGE-COUNTER may exist in a program, the user must qualify LINAGE-COUNTER by file-name when necessary. c. LINAGE-COUNTER is automatically modified, according to the following rules, during the execution of a WRITE statement to an associated file: 1\) When the ADVANCING PAGE phrase of the WRITE statement is specified, the LINAGE-COUNTER is automatically reset to one. During the resetting of LINAGE-COUNTER to the value one, the value of LINAGE-COUNTER is implicitly incremented to exceed the value specified by integer-1 or the data item referenced by data-name-1. 2\) When the ADVANCING identifier-2 or integer-1 phrase of the WRITE statement is specified, the LINAGE-COUNTER is incremented by integer-1 or the value of the data item referenced by identifier-2. 3\) When the ADVANCING phrase of the WRITE statement is not specified, the LINAGE-COUNTER is incremented by the value one. (See page VII-52, The WRITE Statement.) 4\) The value of LINAGE-COUNTER is automatically reset to one when the device is repositioned to the first line that can be written on for each of the succeeding logical pages. (See page VII-52, The WRITE Statement.) d. The value of LINAGE-COUNTER is automatically set to one at the time an OPEN statement with the OUTPUT phrase is executed for the associated file.
-- `1985-GR-VII.3.7.4-10` [§1985:VII.3.7.4 GR10](../../../../standard/1985/section-vii/#vii-3-7-4-gr10): Each logical page is contiguous to the next with no additional spacing provided.
-- `1985-GR-VII.3.7.4-11` [§1985:VII.3.7.4 GR11](../../../../standard/1985/section-vii/#vii-3-7-4-gr11): If the file connector associated with this file description entry is an external file connector, all file description entries in the run unit which are associated with this file connector must have: a. A LINAGE clause, if any file description entry has a LINAGE clause. b. The same corresponding values for integer-1, integer-2, integer-3, and integer-4, if specified. c. The same corresponding external data items referenced by data-name-1, data-name-2, data-name-3, and data-name-4.
+**When the values are taken**
+
+Integers are read when an OPEN statement with the OUTPUT phrase opens the file, and they hold for every logical page
+written during that execution of the program ([§1985:VII.3.7.4 GR6](../../../../standard/1985/section-vii/#vii-3-7-4-gr6)). Data-names can change from page to page. The
+values of data-name-1, data-name-3 and data-name-4 at the OPEN OUTPUT set up the first logical page; their values when
+a WRITE with the ADVANCING PAGE phrase executes, or when a page overflow occurs, set up the next logical page
+([§1985:VII.3.7.4 GR7](../../../../standard/1985/section-vii/#vii-3-7-4-gr7)). Data-name-2 works the same way for the footing area ([§1985:VII.3.7.4 GR8](../../../../standard/1985/section-vii/#vii-3-7-4-gr8)).
+
+**LINAGE-COUNTER**
+
+The clause creates a LINAGE-COUNTER for the file, whose value is the line of the current page body at which the
+device stands ([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9)):
+
+- Each file with a LINAGE clause has its own LINAGE-COUNTER. When a program has more than one, qualify the name by the
+  file-name: `LINAGE-COUNTER OF REPORT-FILE`.
+- A program may read LINAGE-COUNTER only in Procedure Division statements, and only the input-output control system
+  changes it.
+- An OPEN statement with the OUTPUT phrase sets it to one.
+- A WRITE with ADVANCING PAGE resets it to one. A WRITE that advances a number of lines adds that number. A WRITE with
+  no ADVANCING phrase adds one. It is reset to one when the device moves to the first line of each new logical page.
+
+The WRITE statement uses LINAGE-COUNTER to detect the footing area and page overflow
+([§1985:VII.4.7.4 GR18](../../../../standard/1985/section-vii/#vii-4-7-4-gr18)).
+
+**External files**
+
+When the file connector is external, every file description entry for it in the run unit must have a LINAGE clause if
+any of them has one, the same values for integer-1 to integer-4, and the same external data items for data-name-1 to
+data-name-4 ([§1985:VII.3.7.4 GR11](../../../../standard/1985/section-vii/#vii-3-7-4-gr11)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -87,7 +117,24 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**Page values that break the rules.** [§1985:VII.3.7.4 GR2](../../../../standard/1985/section-vii/#vii-3-7-4-gr2) and [§1985:VII.3.7.4 GR3](../../../../standard/1985/section-vii/#vii-3-7-4-gr3) require a page body greater
+than zero and a footing start between 1 and the page body, and COBOL-85 gives no result for a data-name whose value
+breaks them. WiseOwl COBOL makes the OPEN OUTPUT (or the WRITE that starts the next page) unsuccessful with the
+implementor-defined I-O status `90` (a 9x status, [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)), so a FILE STATUS item or a USE procedure sees it.
 
+**The page on the medium.** OPEN OUTPUT writes nothing: the device stands on line 1 of the first logical page, and the
+top margin lines are written just before the first record. A WRITE without the ADVANCING phrase acts as AFTER
+ADVANCING 1 LINE in every state of the device, so the first such WRITE after the OPEN presents its record on line 2 of
+the page body.
+
+**NOT-EOP-FOOTING-1985.** The end-of-page condition is a state of the page: it occurs when a WRITE prints or spaces in
+the footing area, whichever of the END-OF-PAGE and NOT END-OF-PAGE phrases the WRITE carries. A WRITE with only the NOT
+END-OF-PAGE phrase therefore transfers to its imperative statement only when it stays out of the footing area and does
+not overflow the page.
+
+**D-85-EXTERNAL-FD-AGREEMENT.** The compiler checks [§1985:VII.3.7.4 GR11](../../../../standard/1985/section-vii/#vii-3-7-4-gr11) where the file description entries are
+in one compilation group ([COBOL6847](../../../../reference/diagnostics/cobol6847/)). It does not compare the entries
+of separately compiled programs at `--std 85`; a run unit that breaks the rule has undefined results.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -104,8 +151,104 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The page body has 4 lines and the footing area starts at line 3. The OPEN OUTPUT sets LINAGE-COUNTER to one. Each
+WRITE without an ADVANCING phrase advances one line ([§1985:VII.4.7.4 GR16](../../../../standard/1985/section-vii/#vii-4-7-4-gr16)) and adds one to the counter. The
+second WRITE brings the counter to 3, inside the footing area, so its END-OF-PAGE phrase executes
+([§1985:VII.4.7.4 GR18](../../../../standard/1985/section-vii/#vii-4-7-4-gr18)); the third, at line 4, is still in the footing area. A WRITE with ADVANCING PAGE resets the
+counter to one ([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9)). The top and bottom margins are outside the page body, so they do not change
+the counter.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "PAGES".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           LINAGE IS 4 LINES WITH FOOTING AT 3
+               LINES AT TOP 1 LINES AT BOTTOM 1.
+       01  REPORT-LINE PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  LINE-NO     PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT REPORT-FILE.
+           MOVE LINAGE-COUNTER TO LINE-NO.
+           DISPLAY "AFTER OPEN: " LINE-NO.
+           MOVE "FIRST" TO REPORT-LINE.
+           WRITE REPORT-LINE
+               AT END-OF-PAGE DISPLAY "END OF PAGE"
+           END-WRITE.
+           MOVE LINAGE-COUNTER TO LINE-NO.
+           DISPLAY "AFTER WRITE 1: " LINE-NO.
+           MOVE "SECOND" TO REPORT-LINE.
+           WRITE REPORT-LINE
+               AT END-OF-PAGE DISPLAY "END OF PAGE"
+           END-WRITE.
+           MOVE LINAGE-COUNTER TO LINE-NO.
+           DISPLAY "AFTER WRITE 2: " LINE-NO.
+           MOVE "THIRD" TO REPORT-LINE.
+           WRITE REPORT-LINE
+               AT END-OF-PAGE DISPLAY "END OF PAGE"
+           END-WRITE.
+           MOVE LINAGE-COUNTER TO LINE-NO.
+           DISPLAY "AFTER WRITE 3: " LINE-NO.
+           MOVE "FOURTH" TO REPORT-LINE.
+           WRITE REPORT-LINE BEFORE ADVANCING PAGE.
+           MOVE LINAGE-COUNTER TO LINE-NO.
+           DISPLAY "AFTER PAGE: " LINE-NO.
+           CLOSE REPORT-FILE.
+           STOP RUN.
+```
+
+```text
+AFTER OPEN: 1
+AFTER WRITE 1: 2
+END OF PAGE
+AFTER WRITE 2: 3
+END OF PAGE
+AFTER WRITE 3: 4
+AFTER PAGE: 1
+```
+
+When the page size comes from a data item, its value is read at the OPEN OUTPUT ([§1985:VII.3.7.4 GR7](../../../../standard/1985/section-vii/#vii-3-7-4-gr7)). A value of
+zero breaks [§1985:VII.3.7.4 GR2](../../../../standard/1985/section-vii/#vii-3-7-4-gr2); WiseOwl COBOL makes the OPEN unsuccessful with I-O status `90`, so the file is not
+open and the WRITE fails with status `48`, the status for a WRITE to a file not open in the output mode
+([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINZERO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "PAGES"
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           LINAGE IS PAGE-SIZE LINES.
+       01  REPORT-LINE PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  PAGE-SIZE   PIC 99 VALUE 0.
+       01  FS          PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT REPORT-FILE.
+           DISPLAY "OPEN STATUS " FS.
+           MOVE "X" TO REPORT-LINE.
+           WRITE REPORT-LINE.
+           DISPLAY "WRITE STATUS " FS.
+           STOP RUN.
+```
+
+```text
+OPEN STATUS 90
+WRITE STATUS 48
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

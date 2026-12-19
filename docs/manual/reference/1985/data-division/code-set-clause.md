@@ -11,18 +11,16 @@ Defined in Sequential I-O module ([§1985:VII.3.4](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The CODE-SET clause names the character code a file uses on its external medium. A program writes it when a file
+holds its data in a code other than the native character set, for example a file exchanged with a machine that uses
+EBCDIC. The clause names an alphabet that the ALPHABET clause of the SPECIAL-NAMES paragraph defines; each input or
+output operation then converts between that code and the native character set.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-24).
 
 <pre style="line-height:1">
 <u>CODE-SET</u> IS alphabet-name-1
@@ -32,22 +30,28 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VII.3.4.2](../../../../standard/1985/section-vii/#vii-3-4-2)).
 
-**General format**
+**What the file may contain**
 
-- `1985-FMT-VII.3.4.2` [§1985:VII.3.4.2](../../../../standard/1985/section-vii/#vii-3-4-2): the general format (see Syntax)
+When a file has a CODE-SET clause, all of its data must be described as USAGE IS DISPLAY, and every signed numeric
+item must be described with the SIGN IS SEPARATE clause ([§1985:VII.3.4.3 SR1](../../../../standard/1985/section-vii/#vii-3-4-3-sr1)). The conversion works one
+character at a time, so the file can hold only character data.
 
-**Syntax rules**
+The alphabet that alphabet-name-1 names must not be defined with the literal phrase of the ALPHABET clause
+([§1985:VII.3.4.3 SR2](../../../../standard/1985/section-vii/#vii-3-4-3-sr2)); it names a standard or implementor-defined code.
 
-- `1985-SR-VII.3.4.3-1` [§1985:VII.3.4.3 SR1](../../../../standard/1985/section-vii/#vii-3-4-3-sr1): If the CODE-SET clause is specified for a file, all data in that file must be described as USAGE IS DISPLAY and any signed numeric data must be described with the SIGN IS SEPARATE clause.
-- `1985-SR-VII.3.4.3-2` [§1985:VII.3.4.3 SR2](../../../../standard/1985/section-vii/#vii-3-4-3-sr2): The alphabet-name clause referenced by the CODE-SET clause must not specify the literal phrase.
+**What the clause does**
 
-**General rules**
+Once an OPEN statement succeeds, the data on the external medium is represented in the character set that
+alphabet-name-1 references. The clause also defines how each input or output operation converts that character set
+to and from the native character set ([§1985:VII.3.4.4 GR1](../../../../standard/1985/section-vii/#vii-3-4-4-gr1)). Without the clause, the data on the medium is in the
+native character set ([§1985:VII.3.4.4 GR2](../../../../standard/1985/section-vii/#vii-3-4-4-gr2)).
 
-- `1985-GR-VII.3.4.4-1` [§1985:VII.3.4.4 GR1](../../../../standard/1985/section-vii/#vii-3-4-4-gr1): If the CODE-SET clause is specified: a. Upon successful execution of an OPEN statement, the character set used to represent the data on the external media is the one referenced by alphabet-name-1 in the file description entry associated with the file-name specified in the OPEN statement. (See page VI-13, The SPECIAL-NAMES Paragraph.) b. It specifies the algorithm for converting the character set on the external media from/to the native character set during the execution of an input or output operation.
-- `1985-GR-VII.3.4.4-2` [§1985:VII.3.4.4 GR2](../../../../standard/1985/section-vii/#vii-3-4-4-gr2): If the CODE-SET clause is not specified, the native character set is assumed for data on the external media.
-- `1985-GR-VII.3.4.4-3` [§1985:VII.3.4.4 GR3](../../../../standard/1985/section-vii/#vii-3-4-4-gr3): If the associated file connector is an external file connector, all CODE-SET clauses in the run unit which are associated with that file connector must have the same character set.
+**External files**
+
+When the file connector is external, every CODE-SET clause in the run unit for that connector must give the same
+character set ([§1985:VII.3.4.4 GR3](../../../../standard/1985/section-vii/#vii-3-4-4-gr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -69,7 +73,25 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+The native character set of a file is ISO/IEC 8859-1, one byte for each character position. These alphabets can be
+named by a CODE-SET clause:
 
+- NATIVE, STANDARD-1 and STANDARD-2. STANDARD-1 and STANDARD-2 both reference the ISO/IEC 646 International Reference
+  Version, the first 128 characters of the native set, so the conversion is the identity. A record character above
+  X'7F' has no code in these sets.
+- The implementor-name `EBCDIC`, which is IBM CCSID 37 (code page 037, EBCDIC US/Canada). Every record crossing the
+  medium is converted, for every organization.
+
+A WRITE or REWRITE of a record that holds a character the alphabet does not represent is unsuccessful with the
+implementor-defined I-O status `91`; nothing reaches the medium. The conversion applies to the record's data only.
+The record-length header that a variable-length or keyed file carries stays in the native code.
+
+The compiler enforces [§1985:VII.3.4.3 SR1](../../../../standard/1985/section-vii/#vii-3-4-3-sr1) and [§1985:VII.3.4.3 SR2](../../../../standard/1985/section-vii/#vii-3-4-3-sr2)
+([COBOL1672](../../../../reference/diagnostics/cobol1672/)), and refuses with the same code an alphabet whose medium
+representation it does not provide. The code set is not one of the file attributes an OPEN statement checks.
+The external-connector rule of [§1985:VII.3.4.4 GR3](../../../../standard/1985/section-vii/#vii-3-4-4-gr3) is checked across the entries of one compilation group
+([COBOL6847](../../../../reference/diagnostics/cobol6847/)): entries agree when their alphabets denote the same
+character set.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -89,8 +111,54 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes a record through a file description with the EBCDIC code set and reads it back through the same
+description, so the conversion runs both ways and the record comes back as written ([§1985:VII.3.4.4 GR1](../../../../standard/1985/section-vii/#vii-3-4-4-gr1)). It then
+reads the same physical file through a description with no CODE-SET clause, which takes the medium as native
+characters ([§1985:VII.3.4.4 GR2](../../../../standard/1985/section-vii/#vii-3-4-4-gr2)). In EBCDIC the letter H is X'C8', which is 200; the ORD function returns the
+ordinal position of the character in the program collating sequence, which is the native order here, and the lowest position is 1 ([§1989:A.2.31.1 p1](../../../../standard/1985/amendment-1/#a-2-31-1-p1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CSDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET EBC IS EBCDIC.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CODED-FILE ASSIGN TO "CODED".
+           SELECT RAW-FILE ASSIGN TO "CODED".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CODED-FILE
+           CODE-SET IS EBC.
+       01  CODED-REC   PIC X(5).
+       FD  RAW-FILE.
+       01  RAW-REC     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  FIRST-ORD   PIC 999.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT CODED-FILE.
+           MOVE "HELLO" TO CODED-REC.
+           WRITE CODED-REC.
+           CLOSE CODED-FILE.
+           OPEN INPUT CODED-FILE.
+           READ CODED-FILE AT END DISPLAY "END OF FILE".
+           DISPLAY CODED-REC.
+           CLOSE CODED-FILE.
+           OPEN INPUT RAW-FILE.
+           READ RAW-FILE AT END DISPLAY "END OF FILE".
+           COMPUTE FIRST-ORD = FUNCTION ORD (RAW-REC (1:1)).
+           DISPLAY FIRST-ORD.
+           CLOSE RAW-FILE.
+           STOP RUN.
+```
+
+```text
+HELLO
+201
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

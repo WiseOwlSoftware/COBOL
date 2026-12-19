@@ -26,6 +26,14 @@
       "expected": "ENTER ADD-ONE BY PERFORM LOOP\nCOUNTER IS NOW 001\nENTER ADD-ONE BY PERFORM LOOP\nCOUNTER IS NOW 002\nFINAL 002\n"
     },
     {
+      "name": "reference_1985_compiler-directing_use-statement_0",
+      "page": "docs/manual/reference/1985/compiler-directing/use-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. USEDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT DATA-FILE ASSIGN TO \"USEDATA\"\n               FILE STATUS IS DATA-STATUS.\n           SELECT MISSING-FILE ASSIGN TO \"NOTHERE\"\n               FILE STATUS IS MISSING-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  DATA-FILE.\n       01  DATA-REC        PIC X(5).\n       FD  MISSING-FILE.\n       01  MISSING-REC     PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  DATA-STATUS     PIC XX.\n       01  MISSING-STATUS  PIC XX.\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       DATA-ERROR SECTION.\n           USE AFTER STANDARD ERROR PROCEDURE ON DATA-FILE.\n       DATA-ERROR-REPORT.\n           DISPLAY \"DATA-FILE PROCEDURE: \" DATA-STATUS.\n       INPUT-ERROR SECTION.\n           USE AFTER STANDARD EXCEPTION PROCEDURE ON INPUT.\n       INPUT-ERROR-REPORT.\n           DISPLAY \"INPUT PROCEDURE: \" MISSING-STATUS.\n       END DECLARATIVES.\n       MAIN-LINE SECTION.\n       MAIN-LOGIC.\n           OPEN INPUT MISSING-FILE.\n           DISPLAY \"AFTER OPEN\".\n           OPEN OUTPUT DATA-FILE.\n           MOVE \"ALPHA\" TO DATA-REC.\n           WRITE DATA-REC.\n           CLOSE DATA-FILE.\n           OPEN INPUT DATA-FILE.\n           READ DATA-FILE\n               AT END DISPLAY \"UNEXPECTED END\"\n               NOT AT END DISPLAY \"RECORD: \" DATA-REC\n           END-READ.\n           READ DATA-FILE\n               AT END DISPLAY \"AT END: \" DATA-STATUS\n           END-READ.\n           READ DATA-FILE.\n           CLOSE DATA-FILE.\n           DISPLAY \"DONE\".\n           STOP RUN.\n",
+      "expected": "INPUT PROCEDURE: 35\nAFTER OPEN\nRECORD: ALPHA\nAT END: 10\nDATA-FILE PROCEDURE: 46\nDONE\n"
+    },
+    {
       "name": "reference_1985_concepts_changes-from-cobol-74_0",
       "page": "docs/manual/reference/1985/concepts/changes-from-cobol-74.md",
       "edition": 85,
@@ -88,6 +96,14 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SWITCHDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           SWITCH-1 IS JOB-SWITCH\n               ON STATUS IS JOB-SWITCH-ON\n               OFF STATUS IS JOB-SWITCH-OFF.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET JOB-SWITCH TO ON\n           IF JOB-SWITCH-ON\n               DISPLAY \"SWITCH IS ON\"\n           END-IF\n           SET JOB-SWITCH TO OFF\n           IF JOB-SWITCH-OFF\n               DISPLAY \"SWITCH IS OFF\"\n           END-IF\n           STOP RUN.\n",
       "expected": "SWITCH IS ON\nSWITCH IS OFF\n"
+    },
+    {
+      "name": "reference_1985_concepts_files_0",
+      "page": "docs/manual/reference/1985/concepts/files.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STATDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT LOG-FILE ASSIGN TO \"LOGFILE\"\n               ORGANIZATION IS SEQUENTIAL\n               FILE STATUS IS LOG-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  LOG-FILE.\n       01  LOG-REC         PIC X(10).\n       WORKING-STORAGE SECTION.\n       01  LOG-STATUS      PIC XX.\n       01  EOF-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN INPUT LOG-FILE.\n           DISPLAY \"OPEN INPUT, NO FILE   \" LOG-STATUS.\n           OPEN OUTPUT LOG-FILE.\n           DISPLAY \"OPEN OUTPUT           \" LOG-STATUS.\n           MOVE \"FIRST\" TO LOG-REC.\n           WRITE LOG-REC.\n           DISPLAY \"WRITE                 \" LOG-STATUS.\n           CLOSE LOG-FILE.\n           DISPLAY \"CLOSE                 \" LOG-STATUS.\n           CLOSE LOG-FILE.\n           DISPLAY \"CLOSE, NOT OPEN       \" LOG-STATUS.\n           OPEN INPUT LOG-FILE.\n           DISPLAY \"OPEN INPUT            \" LOG-STATUS.\n           OPEN INPUT LOG-FILE.\n           DISPLAY \"OPEN INPUT, OPEN      \" LOG-STATUS.\n           READ LOG-FILE AT END MOVE \"Y\" TO EOF-FLAG.\n           DISPLAY \"READ                  \" LOG-STATUS.\n           READ LOG-FILE AT END MOVE \"Y\" TO EOF-FLAG.\n           DISPLAY \"READ, END OF FILE     \" LOG-STATUS.\n           READ LOG-FILE AT END MOVE \"Y\" TO EOF-FLAG.\n           DISPLAY \"READ, AFTER END       \" LOG-STATUS.\n           WRITE LOG-REC.\n           DISPLAY \"WRITE, OPEN INPUT     \" LOG-STATUS.\n           CLOSE LOG-FILE.\n           STOP RUN.\n",
+      "expected": "OPEN INPUT, NO FILE   35\nOPEN OUTPUT           00\nWRITE                 00\nCLOSE                 00\nCLOSE, NOT OPEN       42\nOPEN INPUT            00\nOPEN INPUT, OPEN      41\nREAD                  00\nREAD, END OF FILE     10\nREAD, AFTER END       46\nWRITE, OPEN INPUT     48\n"
     },
     {
       "name": "reference_1985_concepts_function-identifier_0",
@@ -202,12 +218,28 @@
       "expected": "[007][  4.50]\n[   ][      ]\n"
     },
     {
+      "name": "reference_1985_data-division_block-contains-clause_0",
+      "page": "docs/manual/reference/1985/data-division/block-contains-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BLKDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"NOTES\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           BLOCK CONTAINS 120 CHARACTERS.\n       01  NOTE-REC    PIC X(12).\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT NOTES.\n           MOVE \"FIRST NOTE\" TO NOTE-REC.\n           WRITE NOTE-REC.\n           MOVE \"SECOND NOTE\" TO NOTE-REC.\n           WRITE NOTE-REC.\n           CLOSE NOTES.\n           OPEN INPUT NOTES.\n           READ NOTES AT END DISPLAY \"END OF FILE\".\n           DISPLAY NOTE-REC.\n           READ NOTES AT END DISPLAY \"END OF FILE\".\n           DISPLAY NOTE-REC.\n           CLOSE NOTES.\n           STOP RUN.\n",
+      "expected": "FIRST NOTE\nSECOND NOTE\n"
+    },
+    {
       "name": "reference_1985_data-division_code-clause_0",
       "page": "docs/manual/reference/1985/data-division/code-clause.md",
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CODEDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           SYMBOLIC CHARACTERS LINE-FEED FORM-FEED CARRIAGE-RETURN\n               ARE 11 13 14.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"codedemo.rpt\".\n           SELECT PRINTED ASSIGN TO \"codedemo.rpt\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE REPORT IS PARTS.\n       FD  PRINTED.\n       01  PRINTED-CHAR  PIC X.\n       WORKING-STORAGE SECTION.\n       01  PART-NAME     PIC X(6)  VALUE \"BOLT\".\n       01  AT-END        PIC X     VALUE \"N\".\n       01  LINE-NO       PIC 99    VALUE 1.\n       01  LINE-SIZE     PIC 99    VALUE 0.\n       01  LINE-TEXT     PIC X(40) VALUE SPACES.\n       REPORT SECTION.\n       RD  PARTS CODE \"P1\".\n       01  PART-LINE TYPE DETAIL LINE PLUS 1.\n           05  COLUMN 1  PIC X(6)  SOURCE PART-NAME.\n       PROCEDURE DIVISION.\n       MAKE-REPORT.\n           OPEN OUTPUT REPORT-FILE.\n           INITIATE PARTS.\n           GENERATE PART-LINE.\n           MOVE \"NUT\" TO PART-NAME.\n           GENERATE PART-LINE.\n           TERMINATE PARTS.\n           CLOSE REPORT-FILE.\n           PERFORM SHOW-REPORT.\n           STOP RUN.\n\n       SHOW-REPORT.\n           OPEN INPUT PRINTED.\n           PERFORM UNTIL AT-END = \"Y\"\n               READ PRINTED\n                   AT END MOVE \"Y\" TO AT-END\n                   NOT AT END PERFORM TAKE-CHARACTER\n               END-READ\n           END-PERFORM.\n           CLOSE PRINTED.\n\n       TAKE-CHARACTER.\n           EVALUATE PRINTED-CHAR\n               WHEN LINE-FEED\n                   PERFORM SHOW-LINE\n                   ADD 1 TO LINE-NO\n               WHEN FORM-FEED\n                   PERFORM SHOW-LINE\n                   DISPLAY \"-- new page --\"\n                   MOVE 1 TO LINE-NO\n               WHEN CARRIAGE-RETURN\n                   CONTINUE\n               WHEN OTHER\n                   ADD 1 TO LINE-SIZE\n                   MOVE PRINTED-CHAR TO LINE-TEXT (LINE-SIZE:1)\n           END-EVALUATE.\n\n       SHOW-LINE.\n           DISPLAY LINE-NO \"|\" LINE-TEXT.\n           MOVE SPACES TO LINE-TEXT.\n           MOVE 0 TO LINE-SIZE.\n",
       "expected": "01|P1BOLT\n02|P1NUT\n"
+    },
+    {
+      "name": "reference_1985_data-division_code-set-clause_0",
+      "page": "docs/manual/reference/1985/data-division/code-set-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CSDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           ALPHABET EBC IS EBCDIC.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT CODED-FILE ASSIGN TO \"CODED\".\n           SELECT RAW-FILE ASSIGN TO \"CODED\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  CODED-FILE\n           CODE-SET IS EBC.\n       01  CODED-REC   PIC X(5).\n       FD  RAW-FILE.\n       01  RAW-REC     PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  FIRST-ORD   PIC 999.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT CODED-FILE.\n           MOVE \"HELLO\" TO CODED-REC.\n           WRITE CODED-REC.\n           CLOSE CODED-FILE.\n           OPEN INPUT CODED-FILE.\n           READ CODED-FILE AT END DISPLAY \"END OF FILE\".\n           DISPLAY CODED-REC.\n           CLOSE CODED-FILE.\n           OPEN INPUT RAW-FILE.\n           READ RAW-FILE AT END DISPLAY \"END OF FILE\".\n           COMPUTE FIRST-ORD = FUNCTION ORD (RAW-REC (1:1)).\n           DISPLAY FIRST-ORD.\n           CLOSE RAW-FILE.\n           STOP RUN.\n",
+      "expected": "HELLO\n201\n"
     },
     {
       "name": "reference_1985_data-division_column-number-clause_0",
@@ -290,12 +322,36 @@
       "expected": "(512) 5550*\nYES\n"
     },
     {
+      "name": "reference_1985_data-division_data-records-clause_0",
+      "page": "docs/manual/reference/1985/data-division/data-records-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DRCDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT ORDERS ASSIGN TO \"ORDERS\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  ORDERS\n           DATA RECORDS ARE HEADER-REC DETAIL-REC.\n       01  HEADER-REC.\n           05  HDR-TYPE     PIC X.\n           05  HDR-CUSTOMER PIC X(10).\n       01  DETAIL-REC.\n           05  DTL-TYPE     PIC X.\n           05  DTL-ITEM     PIC X(6).\n           05  DTL-QTY      PIC 9(3).\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT ORDERS.\n           MOVE \"H\" TO HDR-TYPE.\n           MOVE \"SMITH\" TO HDR-CUSTOMER.\n           WRITE HEADER-REC.\n           MOVE \"D\" TO DTL-TYPE.\n           MOVE \"BOLT\" TO DTL-ITEM.\n           MOVE 25 TO DTL-QTY.\n           WRITE DETAIL-REC.\n           CLOSE ORDERS.\n           OPEN INPUT ORDERS.\n           READ ORDERS AT END DISPLAY \"END OF FILE\".\n           DISPLAY \"CUSTOMER \" HDR-CUSTOMER.\n           READ ORDERS AT END DISPLAY \"END OF FILE\".\n           DISPLAY \"ITEM \" DTL-ITEM \" QTY \" DTL-QTY.\n           CLOSE ORDERS.\n           STOP RUN.\n",
+      "expected": "CUSTOMER SMITH\nITEM BOLT   QTY 025\n"
+    },
+    {
       "name": "reference_1985_data-division_external-clause_0",
       "page": "docs/manual/reference/1985/data-division/external-clause.md",
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EXTDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  SHARED-AREA     IS EXTERNAL.\n           05  SHARED-NAME PIC X(5).\n           05  SHARED-QTY  PIC 9(3).\n       01  LOCAL-AREA      PIC X(8) VALUE \"OUTER\".\n       PROCEDURE DIVISION.\n       MAIN-LINE.\n           MOVE \"BOLTS\" TO SHARED-NAME.\n           MOVE 25 TO SHARED-QTY.\n           CALL \"REPORTER\".\n           DISPLAY \"BACK \" SHARED-QTY.\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. REPORTER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  SHARED-AREA     IS EXTERNAL.\n           05  ITEM-NAME   PIC X(5).\n           05  ITEM-QTY    PIC 9(3).\n       01  WHOLE-AREA REDEFINES SHARED-AREA PIC X(8).\n       01  LOCAL-AREA      PIC X(5) VALUE \"INNER\".\n       PROCEDURE DIVISION.\n       SHOW-SHARED.\n           DISPLAY ITEM-NAME \" \" ITEM-QTY.\n           DISPLAY \"[\" WHOLE-AREA \"] \" LOCAL-AREA.\n           ADD 1 TO ITEM-QTY.\n           EXIT PROGRAM.\n       END PROGRAM REPORTER.\n       END PROGRAM EXTDEMO.\n",
       "expected": "BOLTS 025\n[BOLTS025] INNER\nBACK 026\n"
+    },
+    {
+      "name": "reference_1985_data-division_file-description-entry_0",
+      "page": "docs/manual/reference/1985/data-division/file-description-entry.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FDDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT LOG-FILE ASSIGN TO \"LOGFILE\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  LOG-FILE IS GLOBAL\n           RECORD CONTAINS 20 CHARACTERS.\n       01  LOG-REC     PIC X(20).\n       WORKING-STORAGE SECTION.\n       01  END-FLAG    PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT LOG-FILE.\n           MOVE \"WRITTEN BY FDDEMO\" TO LOG-REC.\n           WRITE LOG-REC.\n           CALL \"ADDLINE\".\n           CLOSE LOG-FILE.\n           OPEN INPUT LOG-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ LOG-FILE\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY LOG-REC\n               END-READ\n           END-PERFORM.\n           CLOSE LOG-FILE.\n           STOP RUN.\n\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ADDLINE.\n       PROCEDURE DIVISION.\n       WRITE-LINE.\n           MOVE \"WRITTEN BY ADDLINE\" TO LOG-REC.\n           WRITE LOG-REC.\n           EXIT PROGRAM.\n       END PROGRAM ADDLINE.\n       END PROGRAM FDDEMO.\n",
+      "expected": "WRITTEN BY FDDEMO\nWRITTEN BY ADDLINE\n"
+    },
+    {
+      "name": "reference_1985_data-division_file-section_0",
+      "page": "docs/manual/reference/1985/data-division/file-section.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FSDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT ACCOUNTS ASSIGN TO \"ACCOUNTS\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  ACCOUNTS.\n       01  ACCOUNT-REC.\n           05  ACCT-NAME   PIC X(6).\n           05  ACCT-STATE  PIC X.\n               88  ACCT-CLOSED VALUE \"C\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT ACCOUNTS.\n           MOVE \"JONES\" TO ACCT-NAME.\n           MOVE \"O\" TO ACCT-STATE.\n           WRITE ACCOUNT-REC.\n           MOVE \"BROWN\" TO ACCT-NAME.\n           MOVE \"C\" TO ACCT-STATE.\n           WRITE ACCOUNT-REC.\n           CLOSE ACCOUNTS.\n           OPEN INPUT ACCOUNTS.\n           READ ACCOUNTS AT END DISPLAY \"END OF FILE\".\n           IF ACCT-CLOSED DISPLAY ACCT-NAME \" CLOSED\"\n           ELSE DISPLAY ACCT-NAME \" OPEN\".\n           READ ACCOUNTS AT END DISPLAY \"END OF FILE\".\n           IF ACCT-CLOSED DISPLAY ACCT-NAME \" CLOSED\"\n           ELSE DISPLAY ACCT-NAME \" OPEN\".\n           CLOSE ACCOUNTS.\n           STOP RUN.\n",
+      "expected": "JONES  OPEN\nBROWN  CLOSED\n"
     },
     {
       "name": "reference_1985_data-division_global-clause_0",
@@ -322,12 +378,36 @@
       "expected": "[     ABC][ABC     ]\n[CDEFGHIJ]\n"
     },
     {
+      "name": "reference_1985_data-division_label-records-clause_0",
+      "page": "docs/manual/reference/1985/data-division/label-records-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LBLDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"NOTES\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           LABEL RECORDS ARE STANDARD.\n       01  NOTE-REC    PIC X(12).\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT NOTES.\n           MOVE \"LABELED\" TO NOTE-REC.\n           WRITE NOTE-REC.\n           CLOSE NOTES.\n           OPEN INPUT NOTES.\n           READ NOTES AT END DISPLAY \"END OF FILE\".\n           DISPLAY NOTE-REC.\n           CLOSE NOTES.\n           STOP RUN.\n",
+      "expected": "LABELED\n"
+    },
+    {
       "name": "reference_1985_data-division_level-number_0",
       "page": "docs/manual/reference/1985/data-division/level-number.md",
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LEVELS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  EMPLOYEE.\n           05  EMP-NAME.\n               10  FIRST-NAME  PIC X(4) VALUE \"ANNE\".\n               10  LAST-NAME   PIC X(5) VALUE \"SMITH\".\n           05  EMP-DEPT    PIC X(3) VALUE \"ACC\".\n       77  EMP-COUNT       PIC 99 VALUE 7.\n       PROCEDURE DIVISION.\n       SHOW-LEVELS.\n           DISPLAY \"[\" EMPLOYEE \"]\".\n           DISPLAY \"[\" EMP-NAME \"]\".\n           DISPLAY \"[\" LAST-NAME \"]\".\n           DISPLAY \"[\" EMP-COUNT \"]\".\n           STOP RUN.\n",
       "expected": "[ANNESMITHACC]\n[ANNESMITH]\n[SMITH]\n[07]\n"
+    },
+    {
+      "name": "reference_1985_data-division_linage-clause_0",
+      "page": "docs/manual/reference/1985/data-division/linage-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LINDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"PAGES\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           LINAGE IS 4 LINES WITH FOOTING AT 3\n               LINES AT TOP 1 LINES AT BOTTOM 1.\n       01  REPORT-LINE PIC X(10).\n       WORKING-STORAGE SECTION.\n       01  LINE-NO     PIC 9.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT REPORT-FILE.\n           MOVE LINAGE-COUNTER TO LINE-NO.\n           DISPLAY \"AFTER OPEN: \" LINE-NO.\n           MOVE \"FIRST\" TO REPORT-LINE.\n           WRITE REPORT-LINE\n               AT END-OF-PAGE DISPLAY \"END OF PAGE\"\n           END-WRITE.\n           MOVE LINAGE-COUNTER TO LINE-NO.\n           DISPLAY \"AFTER WRITE 1: \" LINE-NO.\n           MOVE \"SECOND\" TO REPORT-LINE.\n           WRITE REPORT-LINE\n               AT END-OF-PAGE DISPLAY \"END OF PAGE\"\n           END-WRITE.\n           MOVE LINAGE-COUNTER TO LINE-NO.\n           DISPLAY \"AFTER WRITE 2: \" LINE-NO.\n           MOVE \"THIRD\" TO REPORT-LINE.\n           WRITE REPORT-LINE\n               AT END-OF-PAGE DISPLAY \"END OF PAGE\"\n           END-WRITE.\n           MOVE LINAGE-COUNTER TO LINE-NO.\n           DISPLAY \"AFTER WRITE 3: \" LINE-NO.\n           MOVE \"FOURTH\" TO REPORT-LINE.\n           WRITE REPORT-LINE BEFORE ADVANCING PAGE.\n           MOVE LINAGE-COUNTER TO LINE-NO.\n           DISPLAY \"AFTER PAGE: \" LINE-NO.\n           CLOSE REPORT-FILE.\n           STOP RUN.\n",
+      "expected": "AFTER OPEN: 1\nAFTER WRITE 1: 2\nEND OF PAGE\nAFTER WRITE 2: 3\nEND OF PAGE\nAFTER WRITE 3: 4\nAFTER PAGE: 1\n"
+    },
+    {
+      "name": "reference_1985_data-division_linage-clause_1",
+      "page": "docs/manual/reference/1985/data-division/linage-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LINZERO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"PAGES\"\n               FILE STATUS IS FS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           LINAGE IS PAGE-SIZE LINES.\n       01  REPORT-LINE PIC X(10).\n       WORKING-STORAGE SECTION.\n       01  PAGE-SIZE   PIC 99 VALUE 0.\n       01  FS          PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT REPORT-FILE.\n           DISPLAY \"OPEN STATUS \" FS.\n           MOVE \"X\" TO REPORT-LINE.\n           WRITE REPORT-LINE.\n           DISPLAY \"WRITE STATUS \" FS.\n           STOP RUN.\n",
+      "expected": "OPEN STATUS 90\nWRITE STATUS 48\n"
     },
     {
       "name": "reference_1985_data-division_line-number-clause_0",
@@ -392,6 +472,14 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PICSIGN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  LEAD-MINUS   PIC -9(3).\n       01  TRAIL-CR     PIC 9(3)CR.\n       01  LEAD-PLUS    PIC +ZZ9.\n       01  TRAIL-DB     PIC ZZ9DB.\n       01  FLOAT-MINUS  PIC ----9.\n       01  THOUSANDS    PIC 99PPP.\n       01  WHOLE        PIC 9(6).\n       PROCEDURE DIVISION.\n       SHOW-SIGNS.\n           MOVE -5 TO LEAD-MINUS TRAIL-CR.\n           MOVE 5 TO LEAD-PLUS TRAIL-DB.\n           MOVE -42 TO FLOAT-MINUS.\n           DISPLAY \"[\" LEAD-MINUS \"][\" TRAIL-CR \"]\".\n           DISPLAY \"[\" LEAD-PLUS \"][\" TRAIL-DB \"]\".\n           DISPLAY \"[\" FLOAT-MINUS \"]\".\n           MOVE 12345 TO THOUSANDS.\n           MOVE THOUSANDS TO WHOLE.\n           DISPLAY WHOLE.\n           STOP RUN.\n",
       "expected": "[-005][005CR]\n[+  5][  5  ]\n[  -42]\n012000\n"
+    },
+    {
+      "name": "reference_1985_data-division_record-clause_0",
+      "page": "docs/manual/reference/1985/data-division/record-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT MEMO-FILE ASSIGN TO \"MEMOS\"\n               FILE STATUS IS FS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  MEMO-FILE\n           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS\n               DEPENDING ON MEMO-LEN.\n       01  MEMO-REC    PIC X(20).\n       WORKING-STORAGE SECTION.\n       01  MEMO-LEN    PIC 99.\n       01  FS          PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT MEMO-FILE.\n           MOVE \"SHORT\" TO MEMO-REC.\n           MOVE 5 TO MEMO-LEN.\n           WRITE MEMO-REC.\n           MOVE \"A LONGER MEMO\" TO MEMO-REC.\n           MOVE 13 TO MEMO-LEN.\n           WRITE MEMO-REC.\n           MOVE 25 TO MEMO-LEN.\n           WRITE MEMO-REC.\n           DISPLAY \"TOO LONG: \" FS.\n           CLOSE MEMO-FILE.\n           OPEN INPUT MEMO-FILE.\n           MOVE 0 TO MEMO-LEN.\n           READ MEMO-FILE AT END DISPLAY \"END OF FILE\".\n           DISPLAY MEMO-LEN \" \" MEMO-REC (1:MEMO-LEN).\n           READ MEMO-FILE AT END DISPLAY \"END OF FILE\".\n           DISPLAY MEMO-LEN \" \" MEMO-REC (1:MEMO-LEN).\n           READ MEMO-FILE AT END DISPLAY \"END OF FILE\".\n           DISPLAY \"AFTER END: \" MEMO-LEN.\n           CLOSE MEMO-FILE.\n           STOP RUN.\n",
+      "expected": "TOO LONG: 44\n05 SHORT\n13 A LONGER MEMO\nEND OF FILE\nAFTER END: 13\n"
     },
     {
       "name": "reference_1985_data-division_redefines-clause_0",
@@ -482,6 +570,14 @@
       "expected": "12LJ23\n12CA23\n"
     },
     {
+      "name": "reference_1985_data-division_sort-merge-file-description-entry_0",
+      "page": "docs/manual/reference/1985/data-division/sort-merge-file-description-entry.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SDDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT SORT-FILE ASSIGN TO \"SORTWORK\".\n           SELECT IN-FILE ASSIGN TO \"UNSORTED\".\n           SELECT OUT-FILE ASSIGN TO \"SORTED\".\n       DATA DIVISION.\n       FILE SECTION.\n       SD  SORT-FILE\n           RECORD CONTAINS 8 CHARACTERS.\n       01  SORT-REC.\n           05  SORT-NAME   PIC X(5).\n           05  SORT-QTY    PIC 999.\n       FD  IN-FILE.\n       01  IN-REC          PIC X(8).\n       FD  OUT-FILE.\n       01  OUT-REC         PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT IN-FILE.\n           MOVE \"PEAR 020\" TO IN-REC.\n           WRITE IN-REC.\n           MOVE \"APPLE015\" TO IN-REC.\n           WRITE IN-REC.\n           MOVE \"FIG  030\" TO IN-REC.\n           WRITE IN-REC.\n           CLOSE IN-FILE.\n           SORT SORT-FILE ON DESCENDING KEY SORT-QTY\n               USING IN-FILE GIVING OUT-FILE.\n           OPEN INPUT OUT-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ OUT-FILE\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY OUT-REC\n               END-READ\n           END-PERFORM.\n           CLOSE OUT-FILE.\n           STOP RUN.\n",
+      "expected": "FIG  030\nPEAR 020\nAPPLE015\n"
+    },
+    {
       "name": "reference_1985_data-division_source-clause_0",
       "page": "docs/manual/reference/1985/data-division/source-clause.md",
       "edition": 85,
@@ -546,12 +642,212 @@
       "expected": "70 PASSING\n70 NOT PERFECT\n70 ODD-TEN\n45 NOT PASSING\n"
     },
     {
+      "name": "reference_1985_data-division_value-of-clause_0",
+      "page": "docs/manual/reference/1985/data-division/value-of-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VALDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"NOTES\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           LABEL RECORDS ARE STANDARD\n           VALUE OF FILE-ID IS LABEL-NAME.\n       01  NOTE-REC    PIC X(12).\n       WORKING-STORAGE SECTION.\n       01  LABEL-NAME  PIC X(8) VALUE \"NOTES\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT NOTES.\n           MOVE \"NO LABEL\" TO NOTE-REC.\n           WRITE NOTE-REC.\n           CLOSE NOTES.\n           OPEN INPUT NOTES.\n           READ NOTES AT END DISPLAY \"END OF FILE\".\n           DISPLAY NOTE-REC.\n           CLOSE NOTES.\n           STOP RUN.\n",
+      "expected": "NO LABEL\n"
+    },
+    {
       "name": "reference_1985_data-division_working-storage-section_0",
       "page": "docs/manual/reference/1985/data-division/working-storage-section.md",
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. WSDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       77  RATE        PIC 99 VALUE 15.\n       77  COUNTER     PIC 9(3) VALUE ZERO.\n       01  CUSTOMER.\n           05  CUST-ID     PIC 9(4) VALUE 1234.\n           05  CUST-NAME   PIC X(6) VALUE \"JONES\".\n           05  CUST-CODE   PIC X(2) VALUE \"NY\".\n       PROCEDURE DIVISION.\n       SHOW-STORAGE.\n           ADD RATE TO COUNTER.\n           ADD RATE TO COUNTER.\n           DISPLAY \"COUNTER \" COUNTER.\n           DISPLAY \"[\" CUSTOMER \"]\".\n           DISPLAY \"[\" CUST-NAME \"]\".\n           STOP RUN.\n",
       "expected": "COUNTER 030\n[1234JONES NY]\n[JONES ]\n"
+    },
+    {
+      "name": "reference_1985_environment-division_access-mode-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/access-mode-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RELDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REL-FILE ASSIGN TO \"RELDEMO\"\n               ORGANIZATION IS RELATIVE\n               ACCESS MODE IS DYNAMIC\n               RELATIVE KEY IS REL-NUM\n               FILE STATUS IS REL-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REL-FILE.\n       01  REL-REC         PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  REL-NUM         PIC 9(4).\n       01  REL-STATUS      PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT REL-FILE.\n           MOVE 5 TO REL-NUM.\n           MOVE \"FIFTH\" TO REL-REC.\n           WRITE REL-REC\n               INVALID KEY DISPLAY \"WRITE FAILED: \" REL-STATUS.\n           MOVE 2 TO REL-NUM.\n           MOVE \"SECOND\" TO REL-REC.\n           WRITE REL-REC\n               INVALID KEY DISPLAY \"WRITE FAILED: \" REL-STATUS.\n           CLOSE REL-FILE.\n           OPEN INPUT REL-FILE.\n           MOVE 5 TO REL-NUM.\n           READ REL-FILE\n               INVALID KEY DISPLAY \"NOT FOUND: \" REL-STATUS.\n           DISPLAY \"RANDOM READ OF 5: \" REL-REC.\n           MOVE 3 TO REL-NUM.\n           READ REL-FILE\n               INVALID KEY DISPLAY \"RANDOM READ OF 3: \" REL-STATUS.\n           CLOSE REL-FILE.\n           OPEN INPUT REL-FILE.\n           READ REL-FILE NEXT RECORD\n               AT END DISPLAY \"UNEXPECTED END\".\n           DISPLAY \"NEXT: \" REL-NUM \" \" REL-REC.\n           READ REL-FILE NEXT RECORD\n               AT END DISPLAY \"UNEXPECTED END\".\n           DISPLAY \"NEXT: \" REL-NUM \" \" REL-REC.\n           READ REL-FILE NEXT RECORD\n               AT END DISPLAY \"AT END: \" REL-STATUS.\n           CLOSE REL-FILE.\n           STOP RUN.\n",
+      "expected": "RANDOM READ OF 5: FIFTH\nRANDOM READ OF 3: 23\nNEXT: 0002 SECOND\nNEXT: 0005 FIFTH\nAT END: 10\n"
+    },
+    {
+      "name": "reference_1985_environment-division_alternate-record-key-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/alternate-record-key-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ALTDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT CUST-FILE ASSIGN TO \"ALTDEMO\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS DYNAMIC\n               RECORD KEY IS CUST-ID\n               ALTERNATE RECORD KEY IS CUST-NAME WITH DUPLICATES\n               FILE STATUS IS CUST-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  CUST-FILE.\n       01  CUST-REC.\n           05  CUST-ID     PIC X(3).\n           05  CUST-NAME   PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  CUST-STATUS     PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT CUST-FILE.\n           MOVE \"001SMITH\" TO CUST-REC.\n           PERFORM WRITE-CUST.\n           MOVE \"002JONES\" TO CUST-REC.\n           PERFORM WRITE-CUST.\n           MOVE \"003SMITH\" TO CUST-REC.\n           PERFORM WRITE-CUST.\n           MOVE \"002BROWN\" TO CUST-REC.\n           PERFORM WRITE-CUST.\n           CLOSE CUST-FILE.\n           OPEN INPUT CUST-FILE.\n           MOVE \"SMITH\" TO CUST-NAME.\n           READ CUST-FILE KEY IS CUST-NAME\n               INVALID KEY DISPLAY \"NOT FOUND: \" CUST-STATUS.\n           DISPLAY \"BY NAME: \" CUST-ID \" \" CUST-NAME \" \" CUST-STATUS.\n           READ CUST-FILE NEXT RECORD\n               AT END DISPLAY \"AT END: \" CUST-STATUS.\n           DISPLAY \"NEXT: \" CUST-ID \" \" CUST-NAME \" \" CUST-STATUS.\n           CLOSE CUST-FILE.\n           STOP RUN.\n       WRITE-CUST.\n           WRITE CUST-REC\n               INVALID KEY\n                   DISPLAY \"DUPLICATE \" CUST-ID \": \" CUST-STATUS.\n",
+      "expected": "DUPLICATE 002: 22\nBY NAME: 001 SMITH    02\nNEXT: 003 SMITH    00\n"
+    },
+    {
+      "name": "reference_1985_environment-division_environment-division-structure_0",
+      "page": "docs/manual/reference/1985/environment-division/environment-division-structure.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ENVDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. WORKSTATION.\n       OBJECT-COMPUTER. WORKSTATION.\n       SPECIAL-NAMES.\n           DECIMAL-POINT IS COMMA.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTE-FILE ASSIGN TO \"ENVDEMO.DAT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTE-FILE.\n       01  NOTE-REC        PIC X(16).\n       WORKING-STORAGE SECTION.\n       01  PRICE           PIC 9(3)V99 VALUE 12,5.\n       01  SHOWN           PIC ZZ9,99.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT NOTE-FILE.\n           MOVE \"WRITTEN AND READ\" TO NOTE-REC.\n           WRITE NOTE-REC.\n           CLOSE NOTE-FILE.\n           OPEN INPUT NOTE-FILE.\n           READ NOTE-FILE AT END DISPLAY \"NO RECORD\".\n           DISPLAY NOTE-REC.\n           CLOSE NOTE-FILE.\n           MOVE PRICE TO SHOWN.\n           DISPLAY SHOWN.\n           STOP RUN.\n",
+      "expected": "WRITTEN AND READ\n 12,50\n"
+    },
+    {
+      "name": "reference_1985_environment-division_file-control-entry_0",
+      "page": "docs/manual/reference/1985/environment-division/file-control-entry.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OPTDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT OPTIONAL HIST-FILE ASSIGN TO \"HISTORY\"\n               ORGANIZATION IS SEQUENTIAL\n               ACCESS MODE IS SEQUENTIAL\n               FILE STATUS IS HIST-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  HIST-FILE.\n       01  HIST-REC        PIC X(20).\n       WORKING-STORAGE SECTION.\n       01  HIST-STATUS     PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN INPUT HIST-FILE.\n           DISPLAY \"OPEN: \" HIST-STATUS.\n           READ HIST-FILE\n               AT END DISPLAY \"READ AT END: \" HIST-STATUS.\n           CLOSE HIST-FILE.\n           DISPLAY \"CLOSE: \" HIST-STATUS.\n           STOP RUN.\n",
+      "expected": "OPEN: 05\nREAD AT END: 10\nCLOSE: 00\n"
+    },
+    {
+      "name": "reference_1985_environment-division_file-control-paragraph_0",
+      "page": "docs/manual/reference/1985/environment-division/file-control-paragraph.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FCDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT OLD-FILE ASSIGN TO \"FCOLD\".\n           SELECT NEW-FILE ASSIGN TO \"FCNEW\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  OLD-FILE.\n       01  OLD-REC         PIC X(5).\n       FD  NEW-FILE.\n       01  NEW-REC         PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT OLD-FILE.\n           MOVE \"RED\" TO OLD-REC.\n           WRITE OLD-REC.\n           MOVE \"BLUE\" TO OLD-REC.\n           WRITE OLD-REC.\n           CLOSE OLD-FILE.\n           OPEN INPUT OLD-FILE OUTPUT NEW-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ OLD-FILE\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END WRITE NEW-REC FROM OLD-REC\n               END-READ\n           END-PERFORM.\n           CLOSE OLD-FILE NEW-FILE.\n           MOVE \"N\" TO END-FLAG.\n           OPEN INPUT NEW-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ NEW-FILE\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY \"COPY: \" NEW-REC\n               END-READ\n           END-PERFORM.\n           CLOSE NEW-FILE.\n           STOP RUN.\n",
+      "expected": "COPY: RED\nCOPY: BLUE\n"
+    },
+    {
+      "name": "reference_1985_environment-division_file-status-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/file-status-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FSDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT DATA-FILE ASSIGN TO \"FSDEMO\"\n               FILE STATUS IS DATA-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  DATA-FILE.\n       01  DATA-REC        PIC X(10).\n       WORKING-STORAGE SECTION.\n       01  DATA-STATUS     PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN INPUT DATA-FILE.\n           DISPLAY \"OPEN INPUT, NO FILE: \" DATA-STATUS.\n           OPEN OUTPUT DATA-FILE.\n           DISPLAY \"OPEN OUTPUT: \" DATA-STATUS.\n           MOVE \"FIRST\" TO DATA-REC.\n           WRITE DATA-REC.\n           DISPLAY \"WRITE: \" DATA-STATUS.\n           CLOSE DATA-FILE.\n           DISPLAY \"CLOSE: \" DATA-STATUS.\n           OPEN INPUT DATA-FILE.\n           READ DATA-FILE\n               AT END DISPLAY \"UNEXPECTED END\".\n           DISPLAY \"READ: \" DATA-STATUS \" \" DATA-REC.\n           READ DATA-FILE\n               AT END DISPLAY \"AT END: \" DATA-STATUS.\n           CLOSE DATA-FILE.\n           CLOSE DATA-FILE.\n           DISPLAY \"CLOSE A CLOSED FILE: \" DATA-STATUS.\n           STOP RUN.\n",
+      "expected": "OPEN INPUT, NO FILE: 35\nOPEN OUTPUT: 00\nWRITE: 00\nCLOSE: 00\nREAD: 00 FIRST\nAT END: 10\nCLOSE A CLOSED FILE: 42\n"
+    },
+    {
+      "name": "reference_1985_environment-division_i-o-control-paragraph_0",
+      "page": "docs/manual/reference/1985/environment-division/i-o-control-paragraph.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IOCDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT FIRST-FILE ASSIGN TO \"IOC1.DAT\".\n           SELECT SECOND-FILE ASSIGN TO \"IOC2.DAT\".\n       I-O-CONTROL.\n           SAME AREA FOR FIRST-FILE SECOND-FILE.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  FIRST-FILE.\n       01  FIRST-REC       PIC X(12).\n       FD  SECOND-FILE.\n       01  SECOND-REC      PIC X(12).\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT FIRST-FILE.\n           MOVE \"FIRST FILE\" TO FIRST-REC.\n           WRITE FIRST-REC.\n           CLOSE FIRST-FILE.\n           OPEN OUTPUT SECOND-FILE.\n           MOVE \"SECOND FILE\" TO SECOND-REC.\n           WRITE SECOND-REC.\n           CLOSE SECOND-FILE.\n           OPEN INPUT FIRST-FILE.\n           READ FIRST-FILE AT END DISPLAY \"NO RECORD\".\n           DISPLAY FIRST-REC.\n           CLOSE FIRST-FILE.\n           OPEN INPUT SECOND-FILE.\n           READ SECOND-FILE AT END DISPLAY \"NO RECORD\".\n           DISPLAY SECOND-REC.\n           CLOSE SECOND-FILE.\n           STOP RUN.\n",
+      "expected": "FIRST FILE\nSECOND FILE\n"
+    },
+    {
+      "name": "reference_1985_environment-division_multiple-file-tape-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/multiple-file-tape-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MFTDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT FIRST-FILE ASSIGN TO \"REEL1.DAT\".\n           SELECT SECOND-FILE ASSIGN TO \"REEL2.DAT\".\n       I-O-CONTROL.\n           MULTIPLE FILE TAPE CONTAINS FIRST-FILE POSITION 1\n                                       SECOND-FILE POSITION 2.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  FIRST-FILE.\n       01  FIRST-REC       PIC X(12).\n       FD  SECOND-FILE.\n       01  SECOND-REC      PIC X(12).\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT FIRST-FILE.\n           MOVE \"FIRST FILE\" TO FIRST-REC.\n           WRITE FIRST-REC.\n           CLOSE FIRST-FILE.\n           OPEN OUTPUT SECOND-FILE.\n           MOVE \"SECOND FILE\" TO SECOND-REC.\n           WRITE SECOND-REC.\n           CLOSE SECOND-FILE.\n           OPEN INPUT SECOND-FILE.\n           READ SECOND-FILE AT END DISPLAY \"NO RECORD\".\n           DISPLAY SECOND-REC.\n           CLOSE SECOND-FILE.\n           STOP RUN.\n",
+      "expected": "SECOND FILE\n"
+    },
+    {
+      "name": "reference_1985_environment-division_object-computer-paragraph_0",
+      "page": "docs/manual/reference/1985/environment-division/object-computer-paragraph.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OBJDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. WORKSTATION\n           PROGRAM COLLATING SEQUENCE IS LETTERS-FIRST.\n       SPECIAL-NAMES.\n           ALPHABET LETTERS-FIRST IS \"A\" THRU \"Z\" \"0\" THRU \"9\".\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  LETTER          PIC X VALUE \"Z\".\n       01  DIGIT           PIC X VALUE \"1\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           IF LETTER < DIGIT\n               DISPLAY \"Z COLLATES BEFORE 1\"\n           ELSE\n               DISPLAY \"1 COLLATES BEFORE Z\"\n           END-IF.\n           STOP RUN.\n",
+      "expected": "Z COLLATES BEFORE 1\n"
+    },
+    {
+      "name": "reference_1985_environment-division_organization-is-indexed-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/organization-is-indexed-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. IDXORG.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PART-FILE ASSIGN TO \"IDXORG\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS DYNAMIC\n               RECORD KEY IS PART-NO.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PART-FILE.\n       01  PART-REC.\n           05  PART-NO     PIC X(4).\n           05  PART-NAME   PIC X(6).\n       WORKING-STORAGE SECTION.\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT PART-FILE.\n           MOVE \"P300BOLT\" TO PART-REC.\n           WRITE PART-REC\n               INVALID KEY DISPLAY \"WRITE FAILED\".\n           MOVE \"P100NUT\" TO PART-REC.\n           WRITE PART-REC\n               INVALID KEY DISPLAY \"WRITE FAILED\".\n           MOVE \"P200WASHER\" TO PART-REC.\n           WRITE PART-REC\n               INVALID KEY DISPLAY \"WRITE FAILED\".\n           CLOSE PART-FILE.\n           OPEN INPUT PART-FILE.\n           MOVE \"P200\" TO PART-NO.\n           READ PART-FILE\n               INVALID KEY DISPLAY \"NOT FOUND\".\n           DISPLAY \"BY KEY: \" PART-NO \" \" PART-NAME.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ PART-FILE NEXT RECORD\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY \"NEXT: \" PART-NO \" \" PART-NAME\n               END-READ\n           END-PERFORM.\n           CLOSE PART-FILE.\n           STOP RUN.\n",
+      "expected": "BY KEY: P200 WASHER\nNEXT: P300 BOLT\n"
+    },
+    {
+      "name": "reference_1985_environment-division_organization-is-relative-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/organization-is-relative-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RELORG.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT SLOT-FILE ASSIGN TO \"RELORG\"\n               ORGANIZATION IS RELATIVE\n               ACCESS MODE IS DYNAMIC\n               RELATIVE KEY IS SLOT-NUM.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  SLOT-FILE.\n       01  SLOT-REC        PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  SLOT-NUM        PIC 99.\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT SLOT-FILE.\n           MOVE 3 TO SLOT-NUM.\n           MOVE \"THREE\" TO SLOT-REC.\n           WRITE SLOT-REC\n               INVALID KEY DISPLAY \"WRITE FAILED\".\n           MOVE 1 TO SLOT-NUM.\n           MOVE \"ONE\" TO SLOT-REC.\n           WRITE SLOT-REC\n               INVALID KEY DISPLAY \"WRITE FAILED\".\n           CLOSE SLOT-FILE.\n           OPEN INPUT SLOT-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ SLOT-FILE NEXT RECORD\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY SLOT-NUM \" \" SLOT-REC\n               END-READ\n           END-PERFORM.\n           CLOSE SLOT-FILE.\n           STOP RUN.\n",
+      "expected": "01 ONE\n03 THREE\n"
+    },
+    {
+      "name": "reference_1985_environment-division_organization-is-sequential-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/organization-is-sequential-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SEQDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT OUT-FILE ASSIGN TO \"SEQDEMO\"\n               ORGANIZATION IS SEQUENTIAL.\n           SELECT IN-FILE ASSIGN TO \"SEQDEMO\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  OUT-FILE.\n       01  OUT-REC         PIC X(6).\n       FD  IN-FILE.\n       01  IN-REC          PIC X(6).\n       WORKING-STORAGE SECTION.\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT OUT-FILE.\n           MOVE \"DELTA\" TO OUT-REC.\n           WRITE OUT-REC.\n           MOVE \"ALPHA\" TO OUT-REC.\n           WRITE OUT-REC.\n           MOVE \"OMEGA\" TO OUT-REC.\n           WRITE OUT-REC.\n           CLOSE OUT-FILE.\n           OPEN INPUT IN-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ IN-FILE\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY IN-REC\n               END-READ\n           END-PERFORM.\n           CLOSE IN-FILE.\n           STOP RUN.\n",
+      "expected": "DELTA\nALPHA\nOMEGA\n"
+    },
+    {
+      "name": "reference_1985_environment-division_padding-character-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/padding-character-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PADDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT LOG-FILE ASSIGN TO \"PADDEMO\"\n               PADDING CHARACTER IS \"*\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  LOG-FILE\n           BLOCK CONTAINS 4 RECORDS.\n       01  LOG-REC         PIC X(5).\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT LOG-FILE.\n           MOVE \"ONE\" TO LOG-REC.\n           WRITE LOG-REC.\n           CLOSE LOG-FILE.\n           OPEN INPUT LOG-FILE.\n           READ LOG-FILE\n               AT END DISPLAY \"NO RECORD\"\n               NOT AT END DISPLAY \"[\" LOG-REC \"]\"\n           END-READ.\n           READ LOG-FILE\n               AT END DISPLAY \"AT END\"\n           END-READ.\n           CLOSE LOG-FILE.\n           STOP RUN.\n",
+      "expected": "[ONE  ]\nAT END\n"
+    },
+    {
+      "name": "reference_1985_environment-division_record-delimiter-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/record-delimiter-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RDDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT TEXT-FILE ASSIGN TO \"RDDEMO\"\n               RECORD DELIMITER IS LINE-SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  TEXT-FILE\n           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS\n               DEPENDING ON TEXT-LEN.\n       01  TEXT-REC        PIC X(20).\n       WORKING-STORAGE SECTION.\n       01  TEXT-LEN        PIC 99.\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT TEXT-FILE.\n           MOVE \"AB\" TO TEXT-REC.\n           MOVE 2 TO TEXT-LEN.\n           WRITE TEXT-REC.\n           MOVE \"CDEFG\" TO TEXT-REC.\n           MOVE 5 TO TEXT-LEN.\n           WRITE TEXT-REC.\n           CLOSE TEXT-FILE.\n           OPEN INPUT TEXT-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ TEXT-FILE\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END\n                       DISPLAY TEXT-LEN \" \" TEXT-REC (1:TEXT-LEN)\n               END-READ\n           END-PERFORM.\n           CLOSE TEXT-FILE.\n           STOP RUN.\n",
+      "expected": "02 AB\n05 CDEFG\n"
+    },
+    {
+      "name": "reference_1985_environment-division_record-key-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/record-key-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. KEYDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PART-FILE ASSIGN TO \"KEYDEMO\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS DYNAMIC\n               RECORD KEY IS PART-NO\n               FILE STATUS IS PART-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PART-FILE.\n       01  PART-REC.\n           05  PART-NO     PIC X(4).\n           05  PART-NAME   PIC X(6).\n       WORKING-STORAGE SECTION.\n       01  PART-STATUS     PIC XX.\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT PART-FILE.\n           MOVE \"P300BOLT\" TO PART-REC.\n           PERFORM WRITE-PART.\n           MOVE \"P100NUT\" TO PART-REC.\n           PERFORM WRITE-PART.\n           MOVE \"P200WASHER\" TO PART-REC.\n           PERFORM WRITE-PART.\n           MOVE \"P200SCREW\" TO PART-REC.\n           PERFORM WRITE-PART.\n           CLOSE PART-FILE.\n           OPEN INPUT PART-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ PART-FILE NEXT RECORD\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY PART-NO \" \" PART-NAME\n               END-READ\n           END-PERFORM.\n           CLOSE PART-FILE.\n           STOP RUN.\n       WRITE-PART.\n           WRITE PART-REC\n               INVALID KEY\n                   DISPLAY \"DUPLICATE \" PART-NO \": \" PART-STATUS.\n",
+      "expected": "DUPLICATE P200: 22\nP100 NUT\nP200 WASHER\nP300 BOLT\n"
+    },
+    {
+      "name": "reference_1985_environment-division_rerun-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/rerun-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RERUNDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT OUT-FILE ASSIGN TO \"RERUNOUT.DAT\".\n       I-O-CONTROL.\n           RERUN ON SYSRR EVERY 2 RECORDS OF OUT-FILE.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  OUT-FILE.\n       01  OUT-REC         PIC 9(3).\n       WORKING-STORAGE SECTION.\n       01  WRITTEN         PIC 9(3) VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT OUT-FILE.\n           PERFORM 4 TIMES\n               ADD 1 TO WRITTEN\n               MOVE WRITTEN TO OUT-REC\n               WRITE OUT-REC\n           END-PERFORM.\n           CLOSE OUT-FILE.\n           DISPLAY \"RECORDS WRITTEN: \" WRITTEN.\n           STOP RUN.\n",
+      "expected": "RECORDS WRITTEN: 004\n"
+    },
+    {
+      "name": "reference_1985_environment-division_reserve-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/reserve-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RSVDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT LOG-FILE ASSIGN TO \"RSVDEMO\"\n               RESERVE 2 AREAS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  LOG-FILE.\n       01  LOG-REC         PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT LOG-FILE.\n           MOVE \"ONE\" TO LOG-REC.\n           WRITE LOG-REC.\n           MOVE \"TWO\" TO LOG-REC.\n           WRITE LOG-REC.\n           CLOSE LOG-FILE.\n           OPEN INPUT LOG-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ LOG-FILE\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY LOG-REC\n               END-READ\n           END-PERFORM.\n           CLOSE LOG-FILE.\n           STOP RUN.\n",
+      "expected": "ONE\nTWO\n"
+    },
+    {
+      "name": "reference_1985_environment-division_same-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/same-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SAMEDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT IN-FILE ASSIGN TO \"SAMEIN.DAT\".\n           SELECT OUT-FILE ASSIGN TO \"SAMEOUT.DAT\".\n       I-O-CONTROL.\n           SAME RECORD AREA FOR IN-FILE OUT-FILE.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  IN-FILE.\n       01  IN-REC          PIC X(11).\n       FD  OUT-FILE.\n       01  OUT-REC         PIC X(11).\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT IN-FILE.\n           MOVE \"SHARED AREA\" TO IN-REC.\n           WRITE IN-REC.\n           CLOSE IN-FILE.\n           OPEN INPUT IN-FILE OUTPUT OUT-FILE.\n           READ IN-FILE AT END DISPLAY \"NO RECORD\".\n           DISPLAY OUT-REC.\n           WRITE OUT-REC.\n           CLOSE IN-FILE OUT-FILE.\n           OPEN INPUT OUT-FILE.\n           READ OUT-FILE AT END DISPLAY \"NO RECORD\".\n           DISPLAY \"COPIED: \" OUT-REC.\n           CLOSE OUT-FILE.\n           STOP RUN.\n",
+      "expected": "SHARED AREA\nCOPIED: SHARED AREA\n"
+    },
+    {
+      "name": "reference_1985_environment-division_segment-limit-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/segment-limit-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SEGDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. WORKSTATION SEGMENT-LIMIT IS 10.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC SECTION.\n       BEGIN.\n           PERFORM LOW-SEGMENT.\n           PERFORM HIGH-SEGMENT.\n           STOP RUN.\n       LOW-SEGMENT SECTION 5.\n       LOW-PARA.\n           DISPLAY \"SEGMENT 5 IS PERMANENT\".\n       HIGH-SEGMENT SECTION 20.\n       HIGH-PARA.\n           DISPLAY \"SEGMENT 20 IS FIXED OVERLAYABLE\".\n",
+      "expected": "SEGMENT 5 IS PERMANENT\nSEGMENT 20 IS FIXED OVERLAYABLE\n"
+    },
+    {
+      "name": "reference_1985_environment-division_source-computer-paragraph_0",
+      "page": "docs/manual/reference/1985/environment-division/source-computer-paragraph.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SRCDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. WORKSTATION.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           DISPLAY \"ALWAYS SHOWN\".\n      D    DISPLAY \"DEBUGGING LINE\".\n           STOP RUN.\n",
+      "expected": "ALWAYS SHOWN\n"
+    },
+    {
+      "name": "reference_1985_environment-division_special-names-paragraph_0",
+      "page": "docs/manual/reference/1985/environment-division/special-names-paragraph.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SPNDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           SYMBOLIC CHARACTERS STAR IS 43\n           CLASS HEX-DIGIT IS \"0\" THRU \"9\" \"A\" THRU \"F\"\n           CURRENCY SIGN IS \"#\"\n           DECIMAL-POINT IS COMMA.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  AMOUNT          PIC 9(4)V99 VALUE 1234,5.\n       01  SHOWN           PIC #Z.ZZ9,99.\n       01  CODE-1          PIC X(4) VALUE \"1F0A\".\n       01  CODE-2          PIC X(4) VALUE \"1G0A\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           MOVE AMOUNT TO SHOWN.\n           DISPLAY STAR SHOWN STAR.\n           IF CODE-1 IS HEX-DIGIT\n               DISPLAY CODE-1 \" IS HEX\"\n           END-IF.\n           IF CODE-2 IS NOT HEX-DIGIT\n               DISPLAY CODE-2 \" IS NOT HEX\"\n           END-IF.\n           STOP RUN.\n",
+      "expected": "*#1.234,50*\n1F0A IS HEX\n1G0A IS NOT HEX\n"
+    },
+    {
+      "name": "reference_1985_environment-division_special-names-paragraph_1",
+      "page": "docs/manual/reference/1985/environment-division/special-names-paragraph.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SWDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           SWITCH-1 IS RUN-SWITCH\n               ON STATUS IS SWITCH-IS-ON\n               OFF STATUS IS SWITCH-IS-OFF\n           CONSOLE IS OPERATOR-CONSOLE.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           SET RUN-SWITCH TO ON.\n           IF SWITCH-IS-ON\n               DISPLAY \"SWITCH IS ON\" UPON OPERATOR-CONSOLE\n           END-IF.\n           SET RUN-SWITCH TO OFF.\n           IF SWITCH-IS-OFF\n               DISPLAY \"SWITCH IS OFF\" UPON OPERATOR-CONSOLE\n           END-IF.\n           STOP RUN.\n",
+      "expected": "SWITCH IS ON\nSWITCH IS OFF\n"
+    },
+    {
+      "name": "reference_1985_environment-division_with-debugging-mode-clause_0",
+      "page": "docs/manual/reference/1985/environment-division/with-debugging-mode-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DBGON.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. WORKSTATION WITH DEBUGGING MODE.\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       TRACE-WORK SECTION.\n           USE FOR DEBUGGING ON WORK-PARA.\n       TRACE-PARA.\n           DISPLAY \"DEBUG: \" DEBUG-NAME.\n       END DECLARATIVES.\n       MAIN SECTION.\n       MAIN-PARA.\n           PERFORM WORK-PARA.\n      D    DISPLAY \"DEBUGGING LINE\".\n           STOP RUN.\n       WORK-PARA.\n           DISPLAY \"IN WORK\".\n",
+      "expected": "DEBUG: WORK-PARA\nIN WORK\nDEBUGGING LINE\n"
+    },
+    {
+      "name": "reference_1985_environment-division_with-debugging-mode-clause_1",
+      "page": "docs/manual/reference/1985/environment-division/with-debugging-mode-clause.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DBGOFF.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. WORKSTATION.\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       TRACE-WORK SECTION.\n           USE FOR DEBUGGING ON WORK-PARA.\n       TRACE-PARA.\n           DISPLAY \"DEBUG: \" DEBUG-NAME.\n       END DECLARATIVES.\n       MAIN SECTION.\n       MAIN-PARA.\n           PERFORM WORK-PARA.\n      D    DISPLAY \"DEBUGGING LINE\".\n           STOP RUN.\n       WORK-PARA.\n           DISPLAY \"IN WORK\".\n",
+      "expected": "IN WORK\n"
     },
     {
       "name": "reference_1985_identification-division_date-compiled-paragraph_0",
@@ -978,6 +1274,14 @@
       "expected": "COUNTER 1\nCOUNTER 2\nCOUNTER 1\n"
     },
     {
+      "name": "reference_1985_procedure-division_close-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/close-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CLOSEDEM.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT LOG-FILE ASSIGN TO \"CLOSELOG\"\n               FILE STATUS IS LOG-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  LOG-FILE.\n       01  LOG-REC         PIC X(10).\n       WORKING-STORAGE SECTION.\n       01  LOG-STATUS      PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT LOG-FILE.\n           MOVE \"FIRST\" TO LOG-REC.\n           WRITE LOG-REC.\n           CLOSE LOG-FILE.\n           DISPLAY \"CLOSE:       \" LOG-STATUS.\n           CLOSE LOG-FILE.\n           DISPLAY \"CLOSE AGAIN: \" LOG-STATUS.\n           OPEN EXTEND LOG-FILE.\n           CLOSE LOG-FILE WITH NO REWIND.\n           DISPLAY \"NO REWIND:   \" LOG-STATUS.\n           OPEN INPUT LOG-FILE.\n           CLOSE LOG-FILE WITH LOCK.\n           DISPLAY \"WITH LOCK:   \" LOG-STATUS.\n           OPEN INPUT LOG-FILE.\n           DISPLAY \"OPEN AGAIN:  \" LOG-STATUS.\n           STOP RUN.\n",
+      "expected": "CLOSE:       00\nCLOSE AGAIN: 42\nNO REWIND:   07\nWITH LOCK:   00\nOPEN AGAIN:  38\n"
+    },
+    {
       "name": "reference_1985_procedure-division_common-phrases_0",
       "page": "docs/manual/reference/1985/procedure-division/common-phrases.md",
       "edition": 85,
@@ -1016,6 +1320,14 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CONTDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  N  PIC 9 VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           PERFORM VARYING N FROM 1 BY 1 UNTIL N > 3\n               IF N = 2\n                   CONTINUE\n               ELSE\n                   DISPLAY \"N IS \" N\n               END-IF\n           END-PERFORM.\n           STOP RUN.\n",
       "expected": "N IS 1\nN IS 3\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_delete-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/delete-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DELDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT ACCOUNTS ASSIGN TO \"ACCOUNTS\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS DYNAMIC\n               RECORD KEY IS ACCT-ID\n               FILE STATUS IS ACCT-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  ACCOUNTS.\n       01  ACCT-REC.\n           05  ACCT-ID     PIC X(3).\n           05  ACCT-NAME   PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  ACCT-STATUS     PIC XX.\n       01  EOF-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT ACCOUNTS.\n           MOVE \"A01ADAMS\" TO ACCT-REC.\n           WRITE ACCT-REC INVALID KEY DISPLAY \"WRITE FAILED\".\n           MOVE \"B02BAKER\" TO ACCT-REC.\n           WRITE ACCT-REC INVALID KEY DISPLAY \"WRITE FAILED\".\n           MOVE \"C03CLARK\" TO ACCT-REC.\n           WRITE ACCT-REC INVALID KEY DISPLAY \"WRITE FAILED\".\n           CLOSE ACCOUNTS.\n           OPEN I-O ACCOUNTS.\n           MOVE \"B02\" TO ACCT-ID.\n           PERFORM DELETE-ACCOUNT 2 TIMES.\n           CLOSE ACCOUNTS.\n           OPEN INPUT ACCOUNTS.\n           PERFORM UNTIL EOF-FLAG = \"Y\"\n               READ ACCOUNTS NEXT RECORD\n                   AT END MOVE \"Y\" TO EOF-FLAG\n                   NOT AT END DISPLAY \"REMAINS \" ACCT-REC\n               END-READ\n           END-PERFORM.\n           CLOSE ACCOUNTS.\n           STOP RUN.\n       DELETE-ACCOUNT.\n           DELETE ACCOUNTS RECORD\n               INVALID KEY\n                   DISPLAY \"NO RECORD B02, STATUS \" ACCT-STATUS\n               NOT INVALID KEY\n                   DISPLAY \"DELETED B02, STATUS \" ACCT-STATUS\n           END-DELETE.\n",
+      "expected": "DELETED B02, STATUS 00\nNO RECORD B02, STATUS 23\nREMAINS A01ADAMS\nREMAINS C03CLARK\n"
     },
     {
       "name": "reference_1985_procedure-division_disable-statement_0",
@@ -1130,6 +1442,14 @@
       "expected": "1 ABABXYABC\nAC\"XEYXFYZX#AB\"D\n"
     },
     {
+      "name": "reference_1985_procedure-division_merge-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/merge-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MERGDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT DAY-A ASSIGN TO \"DAYA\".\n           SELECT DAY-B ASSIGN TO \"DAYB\".\n           SELECT MERGED ASSIGN TO \"MERGED\".\n           SELECT MERGE-FILE ASSIGN TO \"MERGWORK\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  DAY-A.\n       01  A-REC           PIC X(4).\n       FD  DAY-B.\n       01  B-REC           PIC X(4).\n       FD  MERGED.\n       01  MERGED-REC      PIC X(4).\n       SD  MERGE-FILE.\n       01  MERGE-REC.\n           05  M-KEY       PIC 9(3).\n           05  M-SOURCE    PIC X.\n       WORKING-STORAGE SECTION.\n       01  EOF-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT DAY-A DAY-B.\n           MOVE \"010A\" TO A-REC.\n           WRITE A-REC.\n           MOVE \"030A\" TO A-REC.\n           WRITE A-REC.\n           MOVE \"050A\" TO A-REC.\n           WRITE A-REC.\n           MOVE \"020B\" TO B-REC.\n           WRITE B-REC.\n           MOVE \"030B\" TO B-REC.\n           WRITE B-REC.\n           MOVE \"060B\" TO B-REC.\n           WRITE B-REC.\n           CLOSE DAY-A DAY-B.\n           MERGE MERGE-FILE ON ASCENDING KEY M-KEY\n               USING DAY-A DAY-B\n               GIVING MERGED.\n           OPEN INPUT MERGED.\n           PERFORM UNTIL EOF-FLAG = \"Y\"\n               READ MERGED\n                   AT END MOVE \"Y\" TO EOF-FLAG\n                   NOT AT END DISPLAY MERGED-REC\n               END-READ\n           END-PERFORM.\n           CLOSE MERGED.\n           STOP RUN.\n",
+      "expected": "010A\n020B\n030A\n030B\n050A\n060B\n"
+    },
+    {
       "name": "reference_1985_procedure-division_move-statement_0",
       "page": "docs/manual/reference/1985/procedure-division/move-statement.md",
       "edition": 85,
@@ -1152,6 +1472,14 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MULDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  RATE        PIC 9V9 VALUE 1.5.\n       01  Q1          PIC 999 VALUE 10.\n       01  Q2          PIC 999 VALUE 7.\n       01  COST        PIC 9V99 VALUE 3.75.\n       01  TOTAL       PIC ZZ9.99.\n       PROCEDURE DIVISION.\n       SHOW-MULTIPLY.\n           MULTIPLY RATE BY Q1 Q2 ROUNDED.\n           DISPLAY \"Q1=\" Q1 \" Q2=\" Q2.\n           MULTIPLY COST BY 3 GIVING TOTAL.\n           DISPLAY \"TOTAL=\" TOTAL.\n           STOP RUN.\n",
       "expected": "Q1=015 Q2=011\nTOTAL= 11.25\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_open-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/open-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OPENDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT MASTER ASSIGN TO \"OPENMAST\"\n               FILE STATUS IS MASTER-STATUS.\n           SELECT MISSING ASSIGN TO \"NOTHERE\"\n               FILE STATUS IS MISSING-STATUS.\n           SELECT OPTIONAL EXTRA ASSIGN TO \"NOTHERE\"\n               FILE STATUS IS EXTRA-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  MASTER.\n       01  MASTER-REC      PIC X(5).\n       FD  MISSING.\n       01  MISSING-REC     PIC X(5).\n       FD  EXTRA.\n       01  EXTRA-REC       PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  MASTER-STATUS   PIC XX.\n       01  MISSING-STATUS  PIC XX.\n       01  EXTRA-STATUS    PIC XX.\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN INPUT MISSING.\n           DISPLAY \"MISSING:  \" MISSING-STATUS.\n           OPEN INPUT EXTRA.\n           DISPLAY \"OPTIONAL: \" EXTRA-STATUS.\n           READ EXTRA\n               AT END DISPLAY \"READ:     \" EXTRA-STATUS\n           END-READ.\n           CLOSE EXTRA.\n           OPEN OUTPUT MASTER.\n           MOVE \"ONE\" TO MASTER-REC.\n           WRITE MASTER-REC.\n           MOVE \"TWO\" TO MASTER-REC.\n           WRITE MASTER-REC.\n           CLOSE MASTER.\n           OPEN EXTEND MASTER.\n           MOVE \"THREE\" TO MASTER-REC.\n           WRITE MASTER-REC.\n           OPEN INPUT MASTER.\n           DISPLAY \"AGAIN:    \" MASTER-STATUS.\n           CLOSE MASTER.\n           OPEN INPUT MASTER.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ MASTER\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY MASTER-REC\n               END-READ\n           END-PERFORM.\n           CLOSE MASTER.\n           STOP RUN.\n",
+      "expected": "MISSING:  35\nOPTIONAL: 05\nREAD:     10\nAGAIN:    41\nONE\nTWO\nTHREE\n"
     },
     {
       "name": "reference_1985_procedure-division_perform-statement_0",
@@ -1186,12 +1514,60 @@
       "expected": "PURGE 00 0\nPURGE 70 4\n000001 FINAL\n"
     },
     {
+      "name": "reference_1985_procedure-division_read-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/read-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. READSEQ.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NAME-FILE ASSIGN TO \"READSEQ\"\n               FILE STATUS IS FS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NAME-FILE.\n       01  NAME-REC        PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  FS              PIC XX.\n       01  WS-NAME         PIC X(5).\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT NAME-FILE.\n           MOVE \"ALPHA\" TO NAME-REC.\n           WRITE NAME-REC.\n           MOVE \"BRAVO\" TO NAME-REC.\n           WRITE NAME-REC.\n           CLOSE NAME-FILE.\n           OPEN INPUT NAME-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ NAME-FILE INTO WS-NAME\n                   AT END\n                       MOVE \"Y\" TO END-FLAG\n                       DISPLAY \"AT END, STATUS \" FS\n                   NOT AT END\n                       DISPLAY \"READ \" WS-NAME \" STATUS \" FS\n               END-READ\n           END-PERFORM.\n           CLOSE NAME-FILE.\n           STOP RUN.\n",
+      "expected": "READ ALPHA STATUS 00\nREAD BRAVO STATUS 00\nAT END, STATUS 10\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_read-statement_1",
+      "page": "docs/manual/reference/1985/procedure-division/read-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. READIDX.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT ITEM-FILE ASSIGN TO \"READIDX\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS DYNAMIC\n               RECORD KEY IS ITEM-KEY\n               FILE STATUS IS FS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  ITEM-FILE.\n       01  ITEM-REC.\n           05  ITEM-KEY    PIC X(3).\n           05  ITEM-NAME   PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  FS              PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT ITEM-FILE.\n           MOVE \"200\" TO ITEM-KEY.\n           MOVE \"BRAVO\" TO ITEM-NAME.\n           WRITE ITEM-REC INVALID KEY DISPLAY \"WRITE FAILED\".\n           MOVE \"100\" TO ITEM-KEY.\n           MOVE \"ALPHA\" TO ITEM-NAME.\n           WRITE ITEM-REC INVALID KEY DISPLAY \"WRITE FAILED\".\n           CLOSE ITEM-FILE.\n           OPEN INPUT ITEM-FILE.\n           MOVE \"100\" TO ITEM-KEY.\n           READ ITEM-FILE\n               INVALID KEY DISPLAY FS \" NOT FOUND\"\n               NOT INVALID KEY DISPLAY FS \" \" ITEM-KEY \" \" ITEM-NAME\n           END-READ.\n           READ ITEM-FILE NEXT\n               AT END DISPLAY FS \" AT END\"\n               NOT AT END DISPLAY FS \" \" ITEM-KEY \" \" ITEM-NAME\n           END-READ.\n           READ ITEM-FILE NEXT\n               AT END DISPLAY FS \" AT END\"\n               NOT AT END DISPLAY FS \" \" ITEM-KEY \" \" ITEM-NAME\n           END-READ.\n           MOVE \"150\" TO ITEM-KEY.\n           READ ITEM-FILE\n               INVALID KEY DISPLAY FS \" NOT FOUND\"\n               NOT INVALID KEY DISPLAY FS \" \" ITEM-KEY \" \" ITEM-NAME\n           END-READ.\n           CLOSE ITEM-FILE.\n           STOP RUN.\n",
+      "expected": "00 100 ALPHA\n00 200 BRAVO\n10 AT END\n23 NOT FOUND\n"
+    },
+    {
       "name": "reference_1985_procedure-division_receive-statement_0",
       "page": "docs/manual/reference/1985/procedure-division/receive-statement.md",
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECVDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT DEFINITIONS ASSIGN TO \"mcs.json\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  DEFINITIONS.\n       01  DEF-LINE                PIC X(40).\n       WORKING-STORAGE SECTION.\n       01  PART                    PIC X(4).\n       COMMUNICATION SECTION.\n       CD  FROM-MCS FOR INPUT\n           SYMBOLIC QUEUE IS IN-QUEUE\n           TEXT LENGTH IS IN-LENGTH\n           END KEY IS IN-END.\n       01  IN-AREA                 PIC X(87).\n       PROCEDURE DIVISION.\n       DEFINE-THE-MCS.\n           OPEN OUTPUT DEFINITIONS.\n           MOVE \"{\"\"queues\"\": [{\"\"name\"\": \"\"ORDERS\"\",\" TO DEF-LINE.\n           WRITE DEF-LINE.\n           MOVE \" \"\"messages\"\": [\"\"ABCDEFGHIJ\"\"]}]}\" TO DEF-LINE.\n           WRITE DEF-LINE.\n           CLOSE DEFINITIONS.\n       RECEIVE-IN-PARTS.\n           MOVE SPACES TO IN-AREA.\n           MOVE \"ORDERS\" TO IN-QUEUE.\n           PERFORM RECEIVE-ONE 4 TIMES.\n           STOP RUN.\n       RECEIVE-ONE.\n           MOVE \"....\" TO PART.\n           RECEIVE FROM-MCS MESSAGE INTO PART\n               NO DATA DISPLAY \"NO DATA\"\n               WITH DATA DISPLAY PART \" \" IN-LENGTH \" \" IN-END.\n",
       "expected": "ABCD 0004 0\nEFGH 0004 0\nIJ.. 0002 2\nNO DATA\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_release-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/release-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RELDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT SORT-FILE ASSIGN TO \"SORTWORK\".\n       DATA DIVISION.\n       FILE SECTION.\n       SD  SORT-FILE.\n       01  SORT-REC.\n           05  SORT-KEY    PIC 9(3).\n           05  SORT-NAME   PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  WS-REC.\n           05  WS-KEY      PIC 9(3).\n           05  WS-NAME     PIC X(8).\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           SORT SORT-FILE ON ASCENDING KEY SORT-KEY\n               INPUT PROCEDURE IS LOAD-RECORDS\n               OUTPUT PROCEDURE IS SHOW-RECORDS.\n           STOP RUN.\n       LOAD-RECORDS.\n           MOVE 300 TO WS-KEY.\n           MOVE \"CHARLIE\" TO WS-NAME.\n           RELEASE SORT-REC FROM WS-REC.\n           MOVE 100 TO WS-KEY.\n           MOVE \"ALPHA\" TO WS-NAME.\n           RELEASE SORT-REC FROM WS-REC.\n           MOVE 200 TO WS-KEY.\n           MOVE \"BRAVO\" TO WS-NAME.\n           RELEASE SORT-REC FROM WS-REC.\n           DISPLAY \"LAST RELEASED: \" WS-NAME.\n       SHOW-RECORDS.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               RETURN SORT-FILE\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY SORT-KEY \" \" SORT-NAME\n               END-RETURN\n           END-PERFORM.\n",
+      "expected": "LAST RELEASED: BRAVO\n100 ALPHA\n200 BRAVO\n300 CHARLIE\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_return-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/return-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RETDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NAMES ASSIGN TO \"NAMES\"\n               ORGANIZATION IS SEQUENTIAL.\n           SELECT SORT-FILE ASSIGN TO \"SORTWORK\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NAMES.\n       01  NAME-REC        PIC X(11).\n       SD  SORT-FILE.\n       01  SORT-REC.\n           05  SORT-KEY    PIC 9(3).\n           05  SORT-NAME   PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  WS-REC.\n           05  WS-KEY      PIC 9(3).\n           05  WS-NAME     PIC X(8).\n       01  COUNTER         PIC 9 VALUE 0.\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT NAMES.\n           MOVE \"200BRAVO\" TO NAME-REC.\n           WRITE NAME-REC.\n           MOVE \"100ALPHA\" TO NAME-REC.\n           WRITE NAME-REC.\n           MOVE \"300CHARLIE\" TO NAME-REC.\n           WRITE NAME-REC.\n           CLOSE NAMES.\n           SORT SORT-FILE ON DESCENDING KEY SORT-KEY\n               USING NAMES\n               OUTPUT PROCEDURE IS SHOW-RECORDS.\n           STOP RUN.\n       SHOW-RECORDS.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               RETURN SORT-FILE INTO WS-REC\n                   AT END\n                       MOVE \"Y\" TO END-FLAG\n                       DISPLAY \"RETURNED \" COUNTER \" RECORDS\"\n                   NOT AT END\n                       ADD 1 TO COUNTER\n                       DISPLAY WS-KEY \" \" WS-NAME\n               END-RETURN\n           END-PERFORM.\n",
+      "expected": "300 CHARLIE\n200 BRAVO\n100 ALPHA\nRETURNED 3 RECORDS\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_rewrite-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/rewrite-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. REWRSEQ.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NAME-FILE ASSIGN TO \"REWRSEQ\"\n               FILE STATUS IS FS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NAME-FILE.\n       01  NAME-REC        PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  FS              PIC XX.\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       NAME-FILE-ERROR SECTION.\n           USE AFTER STANDARD ERROR PROCEDURE ON NAME-FILE.\n       REPORT-ERROR.\n           DISPLAY \"USE PROCEDURE, STATUS \" FS.\n       END DECLARATIVES.\n       MAIN-PROGRAM SECTION.\n       MAIN-LOGIC.\n           OPEN OUTPUT NAME-FILE.\n           MOVE \"ALPHA\" TO NAME-REC.\n           WRITE NAME-REC.\n           MOVE \"BRAVO\" TO NAME-REC.\n           WRITE NAME-REC.\n           CLOSE NAME-FILE.\n           OPEN I-O NAME-FILE.\n           READ NAME-FILE AT END DISPLAY \"EMPTY\".\n           MOVE \"ADAMS\" TO NAME-REC.\n           REWRITE NAME-REC.\n           DISPLAY \"REWRITE STATUS \" FS.\n           CLOSE NAME-FILE.\n           OPEN INPUT NAME-FILE.\n           READ NAME-FILE AT END DISPLAY \"EMPTY\".\n           DISPLAY \"FIRST RECORD \" NAME-REC.\n           CLOSE NAME-FILE.\n           OPEN I-O NAME-FILE.\n           MOVE \"ZULU\" TO NAME-REC.\n           REWRITE NAME-REC.\n           STOP RUN.\n",
+      "expected": "REWRITE STATUS 00\nFIRST RECORD ADAMS\nUSE PROCEDURE, STATUS 43\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_rewrite-statement_1",
+      "page": "docs/manual/reference/1985/procedure-division/rewrite-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. REWRIDX.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT ITEM-FILE ASSIGN TO \"REWRIDX\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS RANDOM\n               RECORD KEY IS ITEM-KEY\n               FILE STATUS IS FS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  ITEM-FILE.\n       01  ITEM-REC.\n           05  ITEM-KEY    PIC X(3).\n           05  ITEM-NAME   PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  FS              PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT ITEM-FILE.\n           MOVE \"100\" TO ITEM-KEY.\n           MOVE \"ALPHA\" TO ITEM-NAME.\n           WRITE ITEM-REC INVALID KEY DISPLAY \"WRITE FAILED\".\n           CLOSE ITEM-FILE.\n           OPEN I-O ITEM-FILE.\n           MOVE \"100\" TO ITEM-KEY.\n           MOVE \"ADAMS\" TO ITEM-NAME.\n           PERFORM REWRITE-ITEM.\n           MOVE \"300\" TO ITEM-KEY.\n           MOVE \"CLARK\" TO ITEM-NAME.\n           PERFORM REWRITE-ITEM.\n           MOVE \"100\" TO ITEM-KEY.\n           READ ITEM-FILE\n               INVALID KEY DISPLAY FS \" NOT FOUND\"\n               NOT INVALID KEY DISPLAY FS \" \" ITEM-KEY \" \" ITEM-NAME\n           END-READ.\n           CLOSE ITEM-FILE.\n           STOP RUN.\n       REWRITE-ITEM.\n           REWRITE ITEM-REC\n               INVALID KEY DISPLAY FS \" NOT FOUND \" ITEM-KEY\n               NOT INVALID KEY DISPLAY FS \" REWRITTEN \" ITEM-KEY\n           END-REWRITE.\n",
+      "expected": "00 REWRITTEN 100\n23 NOT FOUND 300\n00 100 ADAMS\n"
     },
     {
       "name": "reference_1985_procedure-division_search-statement_0",
@@ -1224,6 +1600,22 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SETDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           SWITCH-1 IS TRACE-SWITCH ON STATUS IS TRACE-ON.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  LETTERS     VALUE \"ABCDE\".\n           05  LETTER  PIC X OCCURS 5 TIMES INDEXED BY LX.\n       01  POSITION-NO PIC 9.\n       01  RUN-STATE   PIC X VALUE \"N\".\n           88  FINISHED VALUE \"Y\" \"D\".\n       PROCEDURE DIVISION.\n       SHOW-SET.\n           SET LX TO 2.\n           DISPLAY LETTER (LX).\n           SET LX UP BY 2.\n           DISPLAY LETTER (LX).\n           SET POSITION-NO TO LX.\n           DISPLAY POSITION-NO.\n           SET FINISHED TO TRUE.\n           DISPLAY RUN-STATE.\n           SET TRACE-SWITCH TO ON.\n           IF TRACE-ON DISPLAY \"TRACE ON\".\n           SET TRACE-SWITCH TO OFF.\n           IF NOT TRACE-ON DISPLAY \"TRACE OFF\".\n           STOP RUN.\n",
       "expected": "B\nD\n4\nY\nTRACE ON\nTRACE OFF\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_sort-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/sort-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SORTDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT SALES ASSIGN TO \"SALES\".\n           SELECT SORTED ASSIGN TO \"SORTED\".\n           SELECT SORT-FILE ASSIGN TO \"SORTWORK\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  SALES.\n       01  SALES-REC       PIC X(9).\n       FD  SORTED.\n       01  SORTED-REC      PIC X(9).\n       SD  SORT-FILE.\n       01  SORT-REC.\n           05  S-REGION    PIC X(4).\n           05  S-AMOUNT    PIC 9(3).\n           05  S-TAG       PIC X(2).\n       WORKING-STORAGE SECTION.\n       01  EOF-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT SALES.\n           MOVE \"EAST050A1\" TO SALES-REC.\n           WRITE SALES-REC.\n           MOVE \"WEST100B1\" TO SALES-REC.\n           WRITE SALES-REC.\n           MOVE \"EAST020C1\" TO SALES-REC.\n           WRITE SALES-REC.\n           MOVE \"WEST100D1\" TO SALES-REC.\n           WRITE SALES-REC.\n           MOVE \"EAST050E1\" TO SALES-REC.\n           WRITE SALES-REC.\n           CLOSE SALES.\n           SORT SORT-FILE\n               ON ASCENDING KEY S-REGION\n               ON DESCENDING KEY S-AMOUNT\n               WITH DUPLICATES IN ORDER\n               USING SALES\n               GIVING SORTED.\n           OPEN INPUT SORTED.\n           PERFORM UNTIL EOF-FLAG = \"Y\"\n               READ SORTED\n                   AT END MOVE \"Y\" TO EOF-FLAG\n                   NOT AT END DISPLAY SORTED-REC\n               END-READ\n           END-PERFORM.\n           CLOSE SORTED.\n           STOP RUN.\n",
+      "expected": "EAST050A1\nEAST050E1\nEAST020C1\nWEST100B1\nWEST100D1\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_start-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/start-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STRTDEMO.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT CUSTOMERS ASSIGN TO \"CUSTOMERS\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS SEQUENTIAL\n               RECORD KEY IS CUST-ID\n               FILE STATUS IS CUST-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  CUSTOMERS.\n       01  CUST-REC.\n           05  CUST-ID.\n               10  CUST-REGION PIC X.\n               10  CUST-NUM    PIC X(3).\n           05  CUST-NAME       PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  CUST-STATUS         PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT CUSTOMERS.\n           MOVE \"A100ADAMS\" TO CUST-REC.\n           WRITE CUST-REC INVALID KEY DISPLAY \"WRITE FAILED\".\n           MOVE \"B200BAKER\" TO CUST-REC.\n           WRITE CUST-REC INVALID KEY DISPLAY \"WRITE FAILED\".\n           MOVE \"B210BROWN\" TO CUST-REC.\n           WRITE CUST-REC INVALID KEY DISPLAY \"WRITE FAILED\".\n           MOVE \"C300CLARK\" TO CUST-REC.\n           WRITE CUST-REC INVALID KEY DISPLAY \"WRITE FAILED\".\n           CLOSE CUSTOMERS.\n           OPEN INPUT CUSTOMERS.\n           MOVE \"B\" TO CUST-REGION.\n           START CUSTOMERS KEY IS NOT LESS THAN CUST-REGION\n               INVALID KEY DISPLAY \"NO REGION B\"\n           END-START.\n           READ CUSTOMERS AT END DISPLAY \"END\".\n           DISPLAY CUST-ID \" \" CUST-NAME.\n           READ CUSTOMERS AT END DISPLAY \"END\".\n           DISPLAY CUST-ID \" \" CUST-NAME.\n           MOVE \"D\" TO CUST-REGION.\n           START CUSTOMERS KEY IS NOT LESS THAN CUST-REGION\n               INVALID KEY\n                   DISPLAY \"NO REGION D OR LATER, STATUS \" CUST-STATUS\n               NOT INVALID KEY\n                   DISPLAY \"FOUND REGION D OR LATER\"\n           END-START.\n           CLOSE CUSTOMERS.\n           STOP RUN.\n",
+      "expected": "B200 BAKER\nB210 BROWN\nNO REGION D OR LATER, STATUS 23\n"
     },
     {
       "name": "reference_1985_procedure-division_statements-and-sentences_0",
@@ -1288,6 +1680,30 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. UNSDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  IN-LINE     PIC X(16) VALUE \"AB,CDE,,FGHIJ\".\n       01  FIELD-1     PIC X(4).\n       01  FIELD-2     PIC X(4).\n       01  FIELD-3     PIC X(4).\n       01  FIELD-4     PIC X(4).\n       01  DELIM-2     PIC X.\n       01  COUNT-1     PIC 9.\n       01  PTR         PIC 99 VALUE 1.\n       01  FIELDS-USED PIC 9  VALUE 0.\n       PROCEDURE DIVISION.\n       SHOW-UNSTRING.\n           UNSTRING IN-LINE DELIMITED BY \",\" OR ALL SPACE\n               INTO FIELD-1 COUNT IN COUNT-1\n                    FIELD-2 DELIMITER IN DELIM-2\n                    FIELD-3\n                    FIELD-4\n               WITH POINTER PTR\n               TALLYING IN FIELDS-USED\n               ON OVERFLOW DISPLAY \"OVERFLOW\"\n               NOT ON OVERFLOW DISPLAY \"NO OVERFLOW\"\n           END-UNSTRING.\n           DISPLAY \"[\" FIELD-1 \"] \" COUNT-1.\n           DISPLAY \"[\" FIELD-2 \"] [\" DELIM-2 \"]\".\n           DISPLAY \"[\" FIELD-3 \"]\".\n           DISPLAY \"[\" FIELD-4 \"]\".\n           DISPLAY PTR \" \" FIELDS-USED.\n           STOP RUN.\n",
       "expected": "NO OVERFLOW\n[AB  ] 2\n[CDE ] [,]\n[    ]\n[FGHI]\n17 4\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_write-statement_0",
+      "page": "docs/manual/reference/1985/procedure-division/write-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. WRITESEQ.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT LOG-FILE ASSIGN TO \"WRITESEQ\"\n               FILE STATUS IS FS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  LOG-FILE.\n       01  LOG-REC         PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  FS              PIC XX.\n       01  WS-LINE         PIC X(5).\n       01  END-FLAG        PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT LOG-FILE.\n           MOVE \"ALPHA\" TO WS-LINE.\n           WRITE LOG-REC FROM WS-LINE.\n           DISPLAY \"WROTE \" WS-LINE \" STATUS \" FS.\n           CLOSE LOG-FILE.\n           OPEN EXTEND LOG-FILE.\n           MOVE \"BRAVO\" TO WS-LINE.\n           WRITE LOG-REC FROM WS-LINE.\n           CLOSE LOG-FILE.\n           OPEN INPUT LOG-FILE.\n           PERFORM UNTIL END-FLAG = \"Y\"\n               READ LOG-FILE\n                   AT END MOVE \"Y\" TO END-FLAG\n                   NOT AT END DISPLAY LOG-REC\n               END-READ\n           END-PERFORM.\n           CLOSE LOG-FILE.\n           STOP RUN.\n",
+      "expected": "WROTE ALPHA STATUS 00\nALPHA\nBRAVO\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_write-statement_1",
+      "page": "docs/manual/reference/1985/procedure-division/write-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. WRITEIDX.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT ITEM-FILE ASSIGN TO \"WRITEIDX\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS RANDOM\n               RECORD KEY IS ITEM-KEY\n               FILE STATUS IS FS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  ITEM-FILE.\n       01  ITEM-REC.\n           05  ITEM-KEY    PIC X(3).\n           05  ITEM-NAME   PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  FS              PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT ITEM-FILE.\n           MOVE \"100\" TO ITEM-KEY.\n           MOVE \"ALPHA\" TO ITEM-NAME.\n           PERFORM WRITE-ITEM.\n           MOVE \"BRAVO\" TO ITEM-NAME.\n           PERFORM WRITE-ITEM.\n           CLOSE ITEM-FILE.\n           STOP RUN.\n       WRITE-ITEM.\n           WRITE ITEM-REC\n               INVALID KEY\n                   DISPLAY FS \" DUPLICATE \" ITEM-KEY \" \" ITEM-NAME\n               NOT INVALID KEY\n                   DISPLAY FS \" WRITTEN \" ITEM-KEY \" \" ITEM-NAME\n           END-WRITE.\n",
+      "expected": "00 WRITTEN 100 ALPHA\n22 DUPLICATE 100 BRAVO\n"
+    },
+    {
+      "name": "reference_1985_procedure-division_write-statement_2",
+      "page": "docs/manual/reference/1985/procedure-division/write-statement.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. WRITEREL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT SLOT-FILE ASSIGN TO \"WRITEREL\"\n               ORGANIZATION IS RELATIVE\n               ACCESS MODE IS SEQUENTIAL\n               RELATIVE KEY IS SLOT-NUM\n               FILE STATUS IS FS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  SLOT-FILE.\n       01  SLOT-REC        PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  FS              PIC XX.\n       01  SLOT-NUM        PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-LOGIC.\n           OPEN OUTPUT SLOT-FILE.\n           MOVE \"ALPHA\" TO SLOT-REC.\n           WRITE SLOT-REC INVALID KEY DISPLAY \"FULL \" FS.\n           DISPLAY \"ALPHA IS RECORD \" SLOT-NUM.\n           MOVE \"BRAVO\" TO SLOT-REC.\n           WRITE SLOT-REC INVALID KEY DISPLAY \"FULL \" FS.\n           DISPLAY \"BRAVO IS RECORD \" SLOT-NUM.\n           CLOSE SLOT-FILE.\n           STOP RUN.\n",
+      "expected": "ALPHA IS RECORD 0001\nBRAVO IS RECORD 0002\n"
     },
     {
       "name": "reference_1985_program-structure_end-program-header_0",

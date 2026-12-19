@@ -11,18 +11,16 @@ Defined in Debug module ([§1985:XV.2.1](../../../../standard/1985/section-xv/#x
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The WITH DEBUGGING MODE clause of the SOURCE-COMPUTER paragraph switches the Debug module's facilities on. With the
+clause, the program's debugging sections (declarative sections that begin with USE FOR DEBUGGING) and its debugging
+lines are compiled. Without it, both are compiled as comments, so a program can keep its debugging code in the source
+and leave it out of production runs by removing one clause.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page XV-3).
 
 <pre style="line-height:1">
 <u>SOURCE-COMPUTER</u>. [ computer-name [ WITH <u>DEBUGGING</u> <u>MODE</u> ] . ]
@@ -32,16 +30,13 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The clause is written in the SOURCE-COMPUTER paragraph, whose general format is shown under Syntax
+([§1985:XV.2.1.2](../../../../standard/1985/section-xv/#xv-2-1-2)).
 
-**General format**
-
-- `1985-FMT-XV.2.1.2` [§1985:XV.2.1.2](../../../../standard/1985/section-xv/#xv-2-1-2): the general format (see Syntax)
-
-**General rules**
-
-- `1985-GR-XV.2.1.3-1` [§1985:XV.2.1.3 GR1](../../../../standard/1985/section-xv/#xv-2-1-3-gr1): If the WITH DEBUGGING MODE clause is specified in the SOURCE-COMPUTER paragraph of the Configuration Section of a program, all USE FOR DEBUGGING statements are compiled.
-- `1985-GR-XV.2.1.3-2` [§1985:XV.2.1.3 GR2](../../../../standard/1985/section-xv/#xv-2-1-3-gr2): If the WITH DEBUGGING MODE clause is not specified in the SOURCE-COMPUTER paragraph of the Configuration Section of a program, any USE FOR DEBUGGING statements and all associated debugging sections are compiled as if they were comment lines.
+With the clause in the SOURCE-COMPUTER paragraph of a program, every USE FOR DEBUGGING statement of the program is
+compiled ([§1985:XV.2.1.3 GR1](../../../../standard/1985/section-xv/#xv-2-1-3-gr1)). Without it, every USE FOR DEBUGGING statement and its debugging section are compiled
+as comment lines ([§1985:XV.2.1.3 GR2](../../../../standard/1985/section-xv/#xv-2-1-3-gr2)). The clause decides the debugging lines of the program in the same way
+([§1985:VI.4.3.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr4), [§1985:VI.4.3.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -54,7 +49,16 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-DEBUG-COMMENT**: without the clause, WiseOwl COBOL removes each declarative section whose first sentence is USE FOR
+DEBUGGING before it parses the program, so the section's text need not be valid COBOL and its paragraph names declare
+nothing. A DECLARATIVES portion that holds only such sections goes with them. With the clause, a debugging section is a
+declarative section, so a SORT or MERGE statement in one is refused, as in any declarative procedure
+([COBOL2700](../../../../reference/diagnostics/cobol2700/)).
 
+**D-DEBUG-PROGRAM-RULES**: with the clause in force, WiseOwl COBOL refuses each breach of the debugging sections'
+syntax rules ([§1985:XV.3.2.3 SR1](../../../../standard/1985/section-xv/#xv-3-2-3-sr1) and the rules after it): a debugging section after a declarative section that is
+not one, a reference from outside the debugging sections to a procedure inside them, a procedure-name named twice, and
+ALL PROCEDURES written twice or beside a procedure-name.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -73,8 +77,66 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+With the clause, the debugging section runs immediately before each execution of the procedure its USE FOR DEBUGGING
+statement names ([§1985:XV.3.2.4 GR3](../../../../standard/1985/section-xv/#xv-3-2-4-gr3)), and DEBUG-NAME holds that procedure's name ([§1985:XV.3.2.4 GR13](../../../../standard/1985/section-xv/#xv-3-2-4-gr13),
+[§1985:XV.3.2.4 GR20](../../../../standard/1985/section-xv/#xv-3-2-4-gr20)). The debugging line is compiled as source ([§1985:VI.4.3.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr4)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGON.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WORKSTATION WITH DEBUGGING MODE.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       TRACE-WORK SECTION.
+           USE FOR DEBUGGING ON WORK-PARA.
+       TRACE-PARA.
+           DISPLAY "DEBUG: " DEBUG-NAME.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-PARA.
+           PERFORM WORK-PARA.
+      D    DISPLAY "DEBUGGING LINE".
+           STOP RUN.
+       WORK-PARA.
+           DISPLAY "IN WORK".
+```
+
+```text
+DEBUG: WORK-PARA
+IN WORK
+DEBUGGING LINE
+```
+
+The same program without the clause compiles the debugging section and the debugging line as comments
+([§1985:XV.2.1.3 GR2](../../../../standard/1985/section-xv/#xv-2-1-3-gr2), [§1985:VI.4.3.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr5)). Only the paragraph's own output remains.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGOFF.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WORKSTATION.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       TRACE-WORK SECTION.
+           USE FOR DEBUGGING ON WORK-PARA.
+       TRACE-PARA.
+           DISPLAY "DEBUG: " DEBUG-NAME.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-PARA.
+           PERFORM WORK-PARA.
+      D    DISPLAY "DEBUGGING LINE".
+           STOP RUN.
+       WORK-PARA.
+           DISPLAY "IN WORK".
+```
+
+```text
+IN WORK
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

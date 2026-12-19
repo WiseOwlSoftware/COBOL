@@ -11,18 +11,22 @@ Defined in Sequential I-O module ([§1985:VII.3.2](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The file description entry (the FD entry) describes one file of the program: its record size and blocking, its label
+records, its character code, its logical page and, in the Inter-Program Communication module, whether the file is
+shared with other programs. It ties the file-name to a file connector, and the record description entries that follow
+it describe the records the program reads and writes. Every file the program names in a SELECT clause, other than a
+sort or merge file, has one.
+
+The entry has a general format in each module that uses it: the Sequential I-O, Relative I-O and Indexed I-O modules
+for the three file organizations, the Inter-Program Communication module, which adds the EXTERNAL and GLOBAL clauses,
+and the Report Writer module for a report file. A sort or merge file is described by a
+[sort-merge file description entry](../sort-merge-file-description-entry/) instead.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (pages VII-22, VIII-14, IX-16, X-15 to X-17 and XIII-7).
 
 ### Sequential I-O module ([§1985:VII.3.2.2](../../../../standard/1985/section-vii/#vii-3-2-2))
 
@@ -245,130 +249,77 @@ This general format is the transcription's. A writer has not yet checked it agai
 ┤             ├ { report-name-1 } … .
 ╰ <u>REPORTS</u> ARE ╯
 </pre>
+
+Parts between double bars are specifications of the high level of their module; the standard prints them in boxes
+([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general formats are shown under Syntax: one for the Sequential I-O module ([§1985:VII.3.2.2](../../../../standard/1985/section-vii/#vii-3-2-2)), the Relative I-O
+module ([§1985:VIII.3.2.2](../../../../standard/1985/section-viii/#viii-3-2-2)), the Indexed I-O module ([§1985:IX.3.2.2](../../../../standard/1985/section-ix/#ix-3-2-2)), the Inter-Program Communication module
+([§1985:X.4.2.2](../../../../standard/1985/section-x/#x-4-2-2)) and the Report Writer module ([§1985:XIII.3.2.2](../../../../standard/1985/section-xiii/#xiii-3-2-2)).
 
-### Sequential I-O module ([§1985:VII.3.2](../../../../standard/1985/section-vii/#vii-3-2))
+**What the entry describes**
 
-**General rules**
+The entry gives the physical structure, the identification and the record names of a sequential file
+([§1985:VII.3.2.1 p1](../../../../standard/1985/section-vii/#vii-3-2-1-p1)), a relative file ([§1985:VIII.3.2.1 p1](../../../../standard/1985/section-viii/#viii-3-2-1-p1)) or an indexed file ([§1985:IX.3.2.1 p1](../../../../standard/1985/section-ix/#ix-3-2-1-p1)). For a
+report file it gives the physical structure, the identification and the report names ([§1985:XIII.3.2.1 p1](../../../../standard/1985/section-xiii/#xiii-3-2-1-p1)). In
+the Inter-Program Communication module the entry also decides whether the file connector and its records and data
+items are internal or external, and whether the file-name is a local or a global name ([§1985:X.4.2.1 p1](../../../../standard/1985/section-x/#x-4-2-1-p1)).
 
-- `1985-GR-VII.3.2.1-p1` [§1985:VII.3.2.1 p1](../../../../standard/1985/section-vii/#vii-3-2-1-p1): The file description entry furnishes information concerning the physical structure, identification, and record-names pertaining to a sequential file.
+Every file description entry associates file-name-1 with a file connector ([§1985:VII.3.2.4 GR1](../../../../standard/1985/section-vii/#vii-3-2-4-gr1),
+[§1985:VIII.3.2.4 GR1](../../../../standard/1985/section-viii/#viii-3-2-4-gr1), [§1985:IX.3.2.4 GR1](../../../../standard/1985/section-ix/#ix-3-2-4-gr1), [§1985:XIII.3.2.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr1)).
 
-**General format**
+**Writing the entry**
 
-- `1985-FMT-VII.3.2.2` [§1985:VII.3.2.2](../../../../standard/1985/section-vii/#vii-3-2-2): the general format (see Syntax)
+The level indicator FD begins the entry and comes before file-name-1 ([§1985:VII.3.2.3 SR1](../../../../standard/1985/section-vii/#vii-3-2-3-sr1),
+[§1985:VIII.3.2.3 SR1](../../../../standard/1985/section-viii/#viii-3-2-3-sr1), [§1985:IX.3.2.3 SR1](../../../../standard/1985/section-ix/#ix-3-2-3-sr1)); for a report file it comes before the file-name of the report file
+([§1985:XIII.3.2.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr1)). The clauses after file-name-1 may appear in any order ([§1985:VII.3.2.3 SR2](../../../../standard/1985/section-vii/#vii-3-2-3-sr2),
+[§1985:VIII.3.2.3 SR2](../../../../standard/1985/section-viii/#viii-3-2-3-sr2), [§1985:IX.3.2.3 SR2](../../../../standard/1985/section-ix/#ix-3-2-3-sr2), [§1985:XIII.3.2.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr2)).
 
-**Syntax rules**
+One or more record description entries must follow the entry of a sequential, relative or indexed file
+([§1985:VII.3.2.3 SR3](../../../../standard/1985/section-vii/#vii-3-2-3-sr3), [§1985:VIII.3.2.3 SR3](../../../../standard/1985/section-viii/#viii-3-2-3-sr3), [§1985:IX.3.2.3 SR3](../../../../standard/1985/section-ix/#ix-3-2-3-sr3)).
 
-- `1985-SR-VII.3.2.3-1` [§1985:VII.3.2.3 SR1](../../../../standard/1985/section-vii/#vii-3-2-3-sr1): The level indicator FD identifies the beginning of a file description entry and must precede file-name-1.
-- `1985-SR-VII.3.2.3-2` [§1985:VII.3.2.3 SR2](../../../../standard/1985/section-vii/#vii-3-2-3-sr2): The clauses which follow file-name-1 may appear in any order.
-- `1985-SR-VII.3.2.3-3` [§1985:VII.3.2.3 SR3](../../../../standard/1985/section-vii/#vii-3-2-3-sr3): One or more record description entries must follow the file description entry.
+**The clauses**
 
-**General rules**
+Each clause has its own page: [BLOCK CONTAINS](../block-contains-clause/), [CODE-SET](../code-set-clause/),
+[DATA RECORDS](../data-records-clause/), [LABEL RECORDS](../label-records-clause/), [LINAGE](../linage-clause/),
+[RECORD](../record-clause/) and [VALUE OF](../value-of-clause/). The Sequential I-O module defines them
+([§1985:VII.3.2.4 GR2](../../../../standard/1985/section-vii/#vii-3-2-4-gr2)).
 
-- `1985-GR-VII.3.2.4-1` [§1985:VII.3.2.4 GR1](../../../../standard/1985/section-vii/#vii-3-2-4-gr1): A file description entry associates file-name-1 with a file connector.
-- `1985-GR-VII.3.2.4-2` [§1985:VII.3.2.4 GR2](../../../../standard/1985/section-vii/#vii-3-2-4-gr2): The BLOCK CONTAINS clause, the CODE-SET clause, the DATA RECORDS clause, the LABEL RECORDS clause, the LINAGE clause, the RECORD clause, and the VALUE OF clause are presented in alphabetical order on the following pages.
+A relative file and an indexed file use the same BLOCK CONTAINS, DATA RECORDS, LABEL RECORDS, RECORD and VALUE OF
+clauses as a sequential file; DATA RECORDS, LABEL RECORDS and VALUE OF are obsolete elements
+([§1985:VIII.3.2.4 GR2](../../../../standard/1985/section-viii/#viii-3-2-4-gr2), [§1985:VIII.3.2.4 GR3](../../../../standard/1985/section-viii/#viii-3-2-4-gr3), [§1985:VIII.3.2.4 GR4](../../../../standard/1985/section-viii/#viii-3-2-4-gr4), [§1985:VIII.3.2.4 GR5](../../../../standard/1985/section-viii/#viii-3-2-4-gr5),
+[§1985:VIII.3.2.4 GR6](../../../../standard/1985/section-viii/#viii-3-2-4-gr6); [§1985:IX.3.2.4 GR2](../../../../standard/1985/section-ix/#ix-3-2-4-gr2), [§1985:IX.3.2.4 GR3](../../../../standard/1985/section-ix/#ix-3-2-4-gr3), [§1985:IX.3.2.4 GR4](../../../../standard/1985/section-ix/#ix-3-2-4-gr4),
+[§1985:IX.3.2.4 GR5](../../../../standard/1985/section-ix/#ix-3-2-4-gr5), [§1985:IX.3.2.4 GR6](../../../../standard/1985/section-ix/#ix-3-2-4-gr6)). Only a sequential file has the LINAGE and CODE-SET clauses.
 
-### Relative I-O module ([§1985:VIII.3.2](../../../../standard/1985/section-viii/#viii-3-2))
+**The Inter-Program Communication formats**
 
-**General rules**
+Format 1 is the entry for a sequential file, and the clauses it may use depend on the level of the Sequential I-O
+module the implementation supports ([§1985:X.4.2.3 SR1](../../../../standard/1985/section-x/#x-4-2-3-sr1)). Format 2 is the entry for a relative or an indexed file,
+with its clauses depending on the level of the Relative I-O or Indexed I-O module ([§1985:X.4.2.3 SR2](../../../../standard/1985/section-x/#x-4-2-3-sr2)). Format 3 is
+the entry for a report file, available when the implementation supports the Report Writer module
+([§1985:X.4.2.3 SR3](../../../../standard/1985/section-x/#x-4-2-3-sr3)).
 
-- `1985-GR-VIII.3.2.1-p1` [§1985:VIII.3.2.1 p1](../../../../standard/1985/section-viii/#viii-3-2-1-p1): The file description entry furnishes information concerning the physical structure, identification, and record-names pertaining to a relative file.
+When a sequential file's entry has both the LINAGE clause and the EXTERNAL clause, its LINAGE-COUNTER is an external
+data item. When it has both the LINAGE clause and the GLOBAL clause, the special register LINAGE-COUNTER is a global
+name ([§1985:X.4.2.4 GR1](../../../../standard/1985/section-x/#x-4-2-4-gr1)). The EXTERNAL and GLOBAL clauses have their own pages, and the other clauses are those
+of their modules ([§1985:X.4.2.4 GR2](../../../../standard/1985/section-x/#x-4-2-4-gr2)); see the [EXTERNAL clause](../external-clause/) and the
+[GLOBAL clause](../global-clause/).
 
-**General format**
+**A report file**
 
-- `1985-FMT-VIII.3.2.2` [§1985:VIII.3.2.2](../../../../standard/1985/section-viii/#viii-3-2-2): the general format (see Syntax)
+File-name-1 of a report file may reference only a sequential file ([§1985:XIII.3.2.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr3)). No record description
+entries may follow its entry ([§1985:XIII.3.2.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr4)): the report description entries in the Report Section describe
+its lines. The Procedure Division may name such a file only in a USE statement, a CLOSE statement, or an OPEN
+statement with the OUTPUT or EXTEND phrase ([§1985:XIII.3.2.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr5)). The clauses it may use depend on the level of
+the Sequential I-O module the implementation supports ([§1985:XIII.3.2.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr6)).
 
-**Syntax rules**
-
-- `1985-SR-VIII.3.2.3-1` [§1985:VIII.3.2.3 SR1](../../../../standard/1985/section-viii/#viii-3-2-3-sr1): The level indicator FD identifies the beginning of a file description entry and must precede file-name-1.
-- `1985-SR-VIII.3.2.3-2` [§1985:VIII.3.2.3 SR2](../../../../standard/1985/section-viii/#viii-3-2-3-sr2): The clauses which follow file-name-1 may appear in any order.
-- `1985-SR-VIII.3.2.3-3` [§1985:VIII.3.2.3 SR3](../../../../standard/1985/section-viii/#viii-3-2-3-sr3): One or more record description entries must follow the file description entry.
-
-**General rules**
-
-- `1985-GR-VIII.3.2.4-1` [§1985:VIII.3.2.4 GR1](../../../../standard/1985/section-viii/#viii-3-2-4-gr1): A file description entry associates file-name-1 with a file connector.
-- `1985-GR-VIII.3.2.4-2` [§1985:VIII.3.2.4 GR2](../../../../standard/1985/section-viii/#viii-3-2-4-gr2): The BLOCK CONTAINS clause for the Relative I-O module is the same as the BLOCK CONTAINS clause for the Sequential I-O module. Thus the specifications for the BLOCK CONTAINS clause are located on page VII-23.
-- `1985-GR-VIII.3.2.4-3` [§1985:VIII.3.2.4 GR3](../../../../standard/1985/section-viii/#viii-3-2-4-gr3): The DATA RECORDS clause for the Relative I-O module is the same as the DATA RECORDS clause for the Sequential I-O module. Thus the specifications for the DATA RECORDS clause are located on page VII-25. The DATA RECORDS clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-- `1985-GR-VIII.3.2.4-4` [§1985:VIII.3.2.4 GR4](../../../../standard/1985/section-viii/#viii-3-2-4-gr4): The LABEL RECORDS clause for the Relative I-O module is the same as the LABEL RECORDS clause for the Sequential I-O module. Thus the specifications for the LABEL RECORDS clause are located on page VII-26. The LABEL RECORDS clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-- `1985-GR-VIII.3.2.4-5` [§1985:VIII.3.2.4 GR5](../../../../standard/1985/section-viii/#viii-3-2-4-gr5): The RECORD clause for the Relative I-O module is the same as the RECORD clause for the Sequential I-O module. Thus the specifications for the RECORD clause are located on page VII-30.
-- `1985-GR-VIII.3.2.4-6` [§1985:VIII.3.2.4 GR6](../../../../standard/1985/section-viii/#viii-3-2-4-gr6): The VALUE OF clause for the Relative I-O module is the same as the VALUE OF clause for the Sequential I-O module. Thus the specifications for the VALUE OF clause are located on page VII-33. The VALUE OF clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-
-### Indexed I-O module ([§1985:IX.3.2](../../../../standard/1985/section-ix/#ix-3-2))
-
-**General rules**
-
-- `1985-GR-IX.3.2.1-p1` [§1985:IX.3.2.1 p1](../../../../standard/1985/section-ix/#ix-3-2-1-p1): The file description entry furnishes information concerning the physical structure, identification, and record-names pertaining to an indexed file.
-
-**General format**
-
-- `1985-FMT-IX.3.2.2` [§1985:IX.3.2.2](../../../../standard/1985/section-ix/#ix-3-2-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-IX.3.2.3-1` [§1985:IX.3.2.3 SR1](../../../../standard/1985/section-ix/#ix-3-2-3-sr1): The level indicator FD identifies the beginning of a file description entry and must precede file-name-1.
-- `1985-SR-IX.3.2.3-2` [§1985:IX.3.2.3 SR2](../../../../standard/1985/section-ix/#ix-3-2-3-sr2): The clauses which follow file-name-1 may appear in any order.
-- `1985-SR-IX.3.2.3-3` [§1985:IX.3.2.3 SR3](../../../../standard/1985/section-ix/#ix-3-2-3-sr3): One or more record description entries must follow the file description entry.
-
-**General rules**
-
-- `1985-GR-IX.3.2.4-1` [§1985:IX.3.2.4 GR1](../../../../standard/1985/section-ix/#ix-3-2-4-gr1): A file description entry associates file-name-1 with a file connector.
-- `1985-GR-IX.3.2.4-2` [§1985:IX.3.2.4 GR2](../../../../standard/1985/section-ix/#ix-3-2-4-gr2): The BLOCK CONTAINS clause for the Indexed I-O module is the same as the BLOCK CONTAINS clause for the Sequential I-O module. Thus the specifications for the BLOCK CONTAINS clause are located on page VII-23.
-- `1985-GR-IX.3.2.4-3` [§1985:IX.3.2.4 GR3](../../../../standard/1985/section-ix/#ix-3-2-4-gr3): The DATA RECORDS clause of the Indexed I-O module is the same as the DATA RECORDS clause for the Sequential I-O module. Thus the specifications for the DATA RECORDS clause are located on page VII-25. The DATA RECORDS clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-- `1985-GR-IX.3.2.4-4` [§1985:IX.3.2.4 GR4](../../../../standard/1985/section-ix/#ix-3-2-4-gr4): The LABEL RECORDS clause for the Indexed I-O module is the same as the LABEL RECORDS clause for the Sequential I-O module. Thus the specifications for the LABEL RECORDS clause are located on page VII-26. The LABEL RECORDS clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-- `1985-GR-IX.3.2.4-5` [§1985:IX.3.2.4 GR5](../../../../standard/1985/section-ix/#ix-3-2-4-gr5): The RECORD clause for the Indexed I-O module is the same as the RECORD clause for the Sequential I-O module. Thus the specifications for the RECORD clause are located on page VII-30.
-- `1985-GR-IX.3.2.4-6` [§1985:IX.3.2.4 GR6](../../../../standard/1985/section-ix/#ix-3-2-4-gr6): The VALUE OF clause for the Indexed I-O module is the same as the VALUE OF clause for the Sequential I-O module. Thus the specifications for the VALUE OF clause are located on page VII-33. The VALUE OF clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-
-### Inter-Program Communication module ([§1985:X.4.2](../../../../standard/1985/section-x/#x-4-2))
-
-**General rules**
-
-- `1985-GR-X.4.2.1-p1` [§1985:X.4.2.1 p1](../../../../standard/1985/section-x/#x-4-2-1-p1): Within the Inter-Program Communication module, the file description entry in the File Section determines the internal or external attributes of a file connector, of the associated data records, and of the associated data items. The file description entry also determines whether a file-name is a local name or a global name.
-
-**General format**
-
-- `1985-FMT-X.4.2.2` [§1985:X.4.2.2](../../../../standard/1985/section-x/#x-4-2-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-X.4.2.3-1` [§1985:X.4.2.3 SR1](../../../../standard/1985/section-x/#x-4-2-3-sr1): Format 1 is the file description entry for a sequential file. The availability of specific clauses in this file description entry is dependent on the level of Sequential I-O module supported by the implementation. (See page VII-22 in the Sequential I-O module.)
-- `1985-SR-X.4.2.3-2` [§1985:X.4.2.3 SR2](../../../../standard/1985/section-x/#x-4-2-3-sr2): Format 2 is the file description entry for a relative file or an indexed file. The availability of specific clauses in this file description entry is dependent on the level of Relative I-O module or Indexed I-O module supported by the implementation. (See page VIII-14 in the Relative I-O module and page IX-16 in the Indexed I-O module.)
-- `1985-SR-X.4.2.3-3` [§1985:X.4.2.3 SR3](../../../../standard/1985/section-x/#x-4-2-3-sr3): Format 3 is the file description entry for a report file. The availability of the file description entry for a report file is dependent on whether the Report Writer module is supported by the implementation. (See page XIII-7 in the Report Writer module.)
-
-**General rules**
-
-- `1985-GR-X.4.2.4-1` [§1985:X.4.2.4 GR1](../../../../standard/1985/section-x/#x-4-2-4-gr1): If the file description entry for a sequential file contains the LINAGE clause and the EXTERNAL clause, the LINAGE-COUNTER data item is an external data item. If the file description entry for a sequential file contains the LINAGE clause and the GLOBAL clause, the special register LINAGE-COUNTER is a global name.
-- `1985-GR-X.4.2.4-2` [§1985:X.4.2.4 GR2](../../../../standard/1985/section-x/#x-4-2-4-gr2): The EXTERNAL clause is presented on page X-23. The GLOBAL clause is presented on page X-24. All other clauses in the file description entry are presented in the appropriate module within these specifications.
-
-### Report Writer module ([§1985:XIII.3.2](../../../../standard/1985/section-xiii/#xiii-3-2))
-
-**General rules**
-
-- `1985-GR-XIII.3.2.1-p1` [§1985:XIII.3.2.1 p1](../../../../standard/1985/section-xiii/#xiii-3-2-1-p1): The file description entry furnishes information concerning the physical structure, identification, and report-names pertaining to a report file.
-
-**General format**
-
-- `1985-FMT-XIII.3.2.2` [§1985:XIII.3.2.2](../../../../standard/1985/section-xiii/#xiii-3-2-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.3.2.3-1` [§1985:XIII.3.2.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr1): The level indicator FD identifies the beginning of the file description entry for a report file and must precede the file-name of the report file.
-- `1985-SR-XIII.3.2.3-2` [§1985:XIII.3.2.3 SR2](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr2): The clauses which follow file-name-1 may appear in any order.
-- `1985-SR-XIII.3.2.3-3` [§1985:XIII.3.2.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr3): File-name-1 may only reference a sequential file.
-- `1985-SR-XIII.3.2.3-4` [§1985:XIII.3.2.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr4): No record description entries may follow the file description entry for a report file.
-- `1985-SR-XIII.3.2.3-5` [§1985:XIII.3.2.3 SR5](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr5): The subject of a file description entry that specifies a REPORT clause may be referenced in the Procedure Division only by the USE statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase.
-- `1985-SR-XIII.3.2.3-6` [§1985:XIII.3.2.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-2-3-sr6): The availability of specific clauses in this file description entry is dependent on the level of Sequential I-O module supported by the implementation. (See page VII-22 in the Sequential I-O module.)
-
-**General rules**
-
-- `1985-GR-XIII.3.2.4-1` [§1985:XIII.3.2.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr1): A file description entry associates file-name-1 with a file connector.
-- `1985-GR-XIII.3.2.4-2` [§1985:XIII.3.2.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr2): The report writer logical record structure of the file associated with file-name-1 is defined by the implementor.
-- `1985-GR-XIII.3.2.4-3` [§1985:XIII.3.2.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr3): With the exception of the REPORT clause, all clauses within the file description entry for a report file shown on page XIII-7 are presented within the Sequential I-O module beginning on page VII-22.
-- `1985-GR-XIII.3.2.4-4` [§1985:XIII.3.2.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr4): The REPORT clause is presented on page XIII-9.
+The implementor defines the logical record structure of a report file ([§1985:XIII.3.2.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr2)). Its clauses, except
+the REPORT clause, are those of the Sequential I-O module ([§1985:XIII.3.2.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr3)); the REPORT clause has its own
+page ([§1985:XIII.3.2.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr4)), the [REPORT clause](../report-clause/).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -387,7 +338,17 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**The record size on the medium** (DOC-A.1-146). Each alphanumeric, alphabetic, numeric display or edited character
+position is one byte, in ISO/IEC 8859-1; binary and packed items take their own widths. A sequential file of
+fixed-length records holds exactly integer-1 bytes per record with no control information, and a record description
+shorter than integer-1 is written followed by spaces to the record size. Variable-length records, and the records of
+relative and indexed files, carry a length prefix (see the [RECORD clause](../record-clause/)).
 
+**The report file's logical record** (DOC-A.1-159, the choice [§1985:XIII.3.2.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr2) leaves open). One print line is
+one record: the line's character positions as plain ISO/IEC 8859-1 text, one byte per column, with no length prefix
+and no file header, whatever the file's organization. Each line ends with the host's newline (CR LF on Windows, LF on
+Linux and macOS), or with a form feed when the next line begins a new page. A record is the size the RECORD clause
+gives it; a column past that size is not recorded.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -423,8 +384,56 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The GLOBAL clause makes LOG-FILE a global name, so the nested program ADDLINE writes to the file without describing
+it again ([§1985:X.4.2.1 p1](../../../../standard/1985/section-x/#x-4-2-1-p1), [§1985:X.4.6.4 GR2](../../../../standard/1985/section-x/#x-4-6-4-gr2)). Both programs use the one file connector the entry associates
+with LOG-FILE ([§1985:VII.3.2.4 GR1](../../../../standard/1985/section-vii/#vii-3-2-4-gr1)), so the outer program reads back both records.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FDDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOGFILE".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE IS GLOBAL
+           RECORD CONTAINS 20 CHARACTERS.
+       01  LOG-REC     PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  END-FLAG    PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT LOG-FILE.
+           MOVE "WRITTEN BY FDDEMO" TO LOG-REC.
+           WRITE LOG-REC.
+           CALL "ADDLINE".
+           CLOSE LOG-FILE.
+           OPEN INPUT LOG-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ LOG-FILE
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY LOG-REC
+               END-READ
+           END-PERFORM.
+           CLOSE LOG-FILE.
+           STOP RUN.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDLINE.
+       PROCEDURE DIVISION.
+       WRITE-LINE.
+           MOVE "WRITTEN BY ADDLINE" TO LOG-REC.
+           WRITE LOG-REC.
+           EXIT PROGRAM.
+       END PROGRAM ADDLINE.
+       END PROGRAM FDDEMO.
+```
+
+```text
+WRITTEN BY FDDEMO
+WRITTEN BY ADDLINE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

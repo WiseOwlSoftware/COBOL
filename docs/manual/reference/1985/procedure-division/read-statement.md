@@ -11,18 +11,20 @@ Defined in Sequential I-O module ([§1985:VII.4.4](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The READ statement makes a record of a file available to the program. In sequential access it delivers the next
+record; in random access it delivers the record that the relative key or record key names. A program uses format 1
+(sequential retrieval, with AT END) to process a file from start to end, and format 2 (random retrieval, with INVALID
+KEY) to fetch one record of a relative or indexed file directly.
+
+The Sequential I-O, Relative I-O and Indexed I-O modules each define the statement. The rules below say what the three
+share and then what differs for relative and indexed files.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (VII-44, VIII-26 and IX-28). The phrases between double bars are the boxed
+specifications that the high level of the standard alone provides ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 ### Sequential I-O module ([§1985:VII.4.4.2](../../../../standard/1985/section-vii/#vii-4-4-2))
 
@@ -58,13 +60,10 @@ This general format is the transcription's. A writer has not yet checked it agai
 <u>Format 1</u>:
 
 <pre style="line-height:1">
-<u>READ</u> file-name-1║[<u>NEXT</u>]║RECORD  [<u>INTO</u> identifier-1]
-
-   [AT <u>END</u> imperative-statement-1]
-
-   [<u>NOT</u> AT <u>END</u> imperative-statement-2]
-
-   [<u>END-READ</u>]
+<u>READ</u> file-name-1 ║ [ <u>NEXT</u> ] ║ RECORD [ <u>INTO</u> identifier-1 ]
+[ AT <u>END</u> imperative-statement-1 ]
+[ <u>NOT</u> AT <u>END</u> imperative-statement-2 ]
+[ <u>END-READ</u> ]
 </pre>
 
 <u>Format 2</u>:
@@ -72,120 +71,147 @@ This general format is the transcription's. A writer has not yet checked it agai
 <pre style="line-height:1">
 <u>READ</u> file-name-1 RECORD [ <u>INTO</u> identifier-1 ]
 ║ [ <u>KEY</u> IS data-name-1 ] ║
-  [ <u>INVALID</u> KEY imperative-statement-3 ]
-  [ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-4 ]
-  [ <u>END-READ</u> ]
+[ <u>INVALID</u> KEY imperative-statement-3 ]
+[ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-4 ]
+[ <u>END-READ</u> ]
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The READ statement makes available the next logical record from a file ([§1985:VII.4.4.1 p1](../../../../standard/1985/section-vii/#vii-4-4-1-p1)). The general formats
+are shown under Syntax ([§1985:VII.4.4.2](../../../../standard/1985/section-vii/#vii-4-4-2), [§1985:VIII.4.5.2](../../../../standard/1985/section-viii/#viii-4-5-2), [§1985:IX.4.5.2](../../../../standard/1985/section-ix/#ix-4-5-2)).
 
-### Sequential I-O module ([§1985:VII.4.4](../../../../standard/1985/section-vii/#vii-4-4))
+**Choosing the format**
 
-**General rules**
+A sequential file has only format 1. For a relative or indexed file, format 1 is required in sequential access mode
+([§1985:VIII.4.5.3 SR2](../../../../standard/1985/section-viii/#viii-4-5-3-sr2), [§1985:IX.4.5.3 SR4](../../../../standard/1985/section-ix/#ix-4-5-3-sr4)), and format 2 is the one used in random access mode, or in dynamic
+access mode to retrieve a record randomly ([§1985:VIII.4.5.3 SR4](../../../../standard/1985/section-viii/#viii-4-5-3-sr4), [§1985:IX.4.5.3 SR6](../../../../standard/1985/section-ix/#ix-4-5-3-sr6)). In dynamic access mode,
+format 1 with the NEXT phrase retrieves records sequentially: the NEXT phrase is required there
+([§1985:VIII.4.5.3 SR3](../../../../standard/1985/section-viii/#viii-4-5-3-sr3), [§1985:IX.4.5.3 SR5](../../../../standard/1985/section-ix/#ix-4-5-3-sr5)), and it retrieves the next logical record
+([§1985:VIII.4.5.4 GR13](../../../../standard/1985/section-viii/#viii-4-5-4-gr13), [§1985:IX.4.5.4 GR13](../../../../standard/1985/section-ix/#ix-4-5-4-gr13)). In sequential access mode NEXT is optional and changes nothing
+([§1985:VII.4.4.4 GR2](../../../../standard/1985/section-vii/#vii-4-4-4-gr2), [§1985:VIII.4.5.4 GR2](../../../../standard/1985/section-viii/#viii-4-5-4-gr2), [§1985:IX.4.5.4 GR2](../../../../standard/1985/section-ix/#ix-4-5-4-gr2)).
 
-- `1985-GR-VII.4.4.1-p1` [§1985:VII.4.4.1 p1](../../../../standard/1985/section-vii/#vii-4-4-1-p1): The READ statement makes available the next logical record from a file.
+**The operands**
 
-**General format**
+The storage area of identifier-1 must not be the file's record area ([§1985:VII.4.4.3 SR1](../../../../standard/1985/section-vii/#vii-4-4-3-sr1),
+[§1985:VIII.4.5.3 SR1](../../../../standard/1985/section-viii/#viii-4-5-3-sr1), [§1985:IX.4.5.3 SR1](../../../../standard/1985/section-ix/#ix-4-5-3-sr1)). In the KEY phrase of an indexed file, data-name-1 must be a record
+key of the file, the prime record key or an alternate record key ([§1985:IX.4.5.3 SR2](../../../../standard/1985/section-ix/#ix-4-5-3-sr2)), and it may be qualified
+([§1985:IX.4.5.3 SR3](../../../../standard/1985/section-ix/#ix-4-5-3-sr3)).
 
-- `1985-FMT-VII.4.4.2` [§1985:VII.4.4.2](../../../../standard/1985/section-vii/#vii-4-4-2): the general format (see Syntax)
+The AT END phrase is required for a sequential file unless an applicable USE AFTER STANDARD EXCEPTION procedure is
+specified for it ([§1985:VII.4.4.3 SR2](../../../../standard/1985/section-vii/#vii-4-4-3-sr2)). For a relative or indexed file the requirement is the AT END phrase or the
+INVALID KEY phrase, under the same condition ([§1985:VIII.4.5.3 SR5](../../../../standard/1985/section-viii/#viii-4-5-3-sr5), [§1985:IX.4.5.3 SR7](../../../../standard/1985/section-ix/#ix-4-5-3-sr7)).
 
-**Syntax rules**
+**When a READ may be executed**
 
-- `1985-SR-VII.4.4.3-1` [§1985:VII.4.4.3 SR1](../../../../standard/1985/section-vii/#vii-4-4-3-sr1): The storage area associated with identifier-1 and the record area associated with file-name-1 must not be the same storage area.
-- `1985-SR-VII.4.4.3-2` [§1985:VII.4.4.3 SR2](../../../../standard/1985/section-vii/#vii-4-4-3-sr2): The AT END phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is specified for file-name-1.
+The file must be open in the input or I-O mode ([§1985:VII.4.4.4 GR1](../../../../standard/1985/section-vii/#vii-4-4-4-gr1), [§1985:VIII.4.5.4 GR1](../../../../standard/1985/section-viii/#viii-4-5-4-gr1),
+[§1985:IX.4.5.4 GR1](../../../../standard/1985/section-ix/#ix-4-5-4-gr1)). Every READ updates the file's I-O status ([§1985:VII.4.4.4 GR3](../../../../standard/1985/section-vii/#vii-4-4-4-gr3), [§1985:VIII.4.5.4 GR3](../../../../standard/1985/section-viii/#viii-4-5-4-gr3),
+[§1985:IX.4.5.4 GR3](../../../../standard/1985/section-ix/#ix-4-5-4-gr3)).
 
-**General rules**
+**Which record a sequential READ selects**
 
-- `1985-GR-VII.4.4.4-1` [§1985:VII.4.4.4 GR1](../../../../standard/1985/section-vii/#vii-4-4-4-gr1): The file referenced by file-name-1 must be open in the input or I-O mode at the time this statement is executed. (See page VII-39, The OPEN Statement.)
-- `1985-GR-VII.4.4.4-2` [§1985:VII.4.4.4 GR2](../../../../standard/1985/section-vii/#vii-4-4-4-gr2): The NEXT phrase is optional and has no effect on the execution of the READ statement.
-- `1985-GR-VII.4.4.4-3` [§1985:VII.4.4.4 GR3](../../../../standard/1985/section-vii/#vii-4-4-4-gr3): The execution of the READ statement causes the value of the I-O status associated with file-name-1 to be updated. (See page VII-2, I-O Status.)
-- `1985-GR-VII.4.4.4-4` [§1985:VII.4.4.4 GR4](../../../../standard/1985/section-vii/#vii-4-4-4-gr4): The setting of the file position indicator at the start of the execution of a READ statement is used in determining the record to be made available according to the following rules. Comparisons for records in sequential files relate to the record number. a. If the file position indicator indicates that no valid next record has been established, execution of the READ statement is unsuccessful. b. If the file position indicator indicates that an optional input file is not present, execution proceeds as specified in general rule 10. c. If the file position indicator was established by a previous OPEN statement, the first existing record in the file whose record number is greater than or equal to the file position indicator is selected. d. If the file position indicator was established by a previous READ statement, the first existing record in the file whose record number is greater than the file position indicator is selected. If a record is found which satisfies the above rules, it is made available in the record area associated with file-name-1. If no record is found which satisfies the above rules, the file position indicator is set to indicate that no next logical record exists and execution proceeds as specified in general rule 10. If a record is made available, the file position indicator is set to the record number of the record made available.
-- `1985-GR-VII.4.4.4-5` [§1985:VII.4.4.4 GR5](../../../../standard/1985/section-vii/#vii-4-4-4-gr5): Regardless of the method used to overlap access time with processing time, the concept of the READ statement is unchanged; a record is available to the object program prior to the execution of imperative-statement-2, if specified, or prior to the execution of any statement following the READ statement, if imperative-statement-2 is not specified.
-- `1985-GR-VII.4.4.4-6` [§1985:VII.4.4.4 GR6](../../../../standard/1985/section-vii/#vii-4-4-4-gr6): When the logical records of a file are described with more than one record description, these records automatically share the same record area in storage; this is equivalent to an implicit redefinition of the area. The contents of any data items which lie beyond the range of the current data record are undefined at the completion of the execution of the READ statement.
-- `1985-GR-VII.4.4.4-7` [§1985:VII.4.4.4 GR7](../../../../standard/1985/section-vii/#vii-4-4-4-gr7): The INTO phrase may be specified in a READ statement: a. If only one record description is subordinate to the file description entry, or b. If all record-names associated with file-name-1 and the data item referenced by identifier-1 describe a group item or an elementary alphanumeric item.
-- `1985-GR-VII.4.4.4-8` [§1985:VII.4.4.4 GR8](../../../../standard/1985/section-vii/#vii-4-4-4-gr8): The result of the execution of a READ statement with the INTO phrase is equivalent to the application of the following rules in the order specified: a. The execution of the same READ statement without the INTO phrase. b. The current record is moved from the record area to the area specified by identifier-1 according to the rules for the MOVE statement without the CORRESPONDING phrase. The size of the current record is determined by rules specified in the RECORD clause. If the file description entry contains a RECORD IS VARYING clause, the implied move is a group move. The implied MOVE statement does not occur if the execution of the READ statement was unsuccessful. Any subscripting associated with identifier-1 is evaluated after the record has been read and immediately before it is moved to the data item. The record is available in both the record area and the data item referenced by identifier-1.
-- `1985-GR-VII.4.4.4-9` [§1985:VII.4.4.4 GR9](../../../../standard/1985/section-vii/#vii-4-4-4-gr9): If, during the execution of a READ statement, the end of reel/unit is recognized or a reel/unit contains no logical records, and the logical end of the file has not been reached, the following operations are executed: a. The standard ending reel/unit label procedure. b. A reel/unit swap. The current volume pointer is updated to point to the next reel/unit existing for the file. c. The standard beginning reel/unit label procedure.
-- `1985-GR-VII.4.4.4-10` [§1985:VII.4.4.4 GR10](../../../../standard/1985/section-vii/#vii-4-4-4-gr10): If the file position indicator indicates that no next logical record exists, or that an optional input file is not present, the following occurs in the order specified: a. A value, derived from the setting of the file position indicator, is placed into the I-O status associated with file-name-1 to indicate the at end condition. (See page VII-2, I-O Status.) b. If the AT END phrase is specified in the statement causing the condition, control is transferred to the AT END imperative-statement-1. Any USE AFTER EXCEPTION procedure associated with the file connector referenced by file-name-1 is not executed. Execution then continues according to the rules for each statement specified in imperative-statement-1. If a procedure branching or conditional statement that causes explicit transfer of control is executed, control is transferred in accordance with the rules of that statement; otherwise, upon completion of the execution of imperative-statement-1, control is transferred to the end of the READ statement and the NOT AT END phrase, if specified, is ignored. c. If the AT END phrase is not specified, a USE AFTER EXCEPTION procedure must be associated with the file connector referenced by file-name-1, and that procedure is executed. Return from that procedure is to the next executable statement following the end of the READ statement. When the at end condition occurs, execution of the READ statement is unsuccessful.
-- `1985-GR-VII.4.4.4-11` [§1985:VII.4.4.4 GR11](../../../../standard/1985/section-vii/#vii-4-4-4-gr11): If an at end condition does not occur during the execution of a READ statement, the AT END phrase is ignored, if specified, and the following actions occur: a. The file position indicator is set and the I-O status associated with file-name-1 is updated. b. If an exception condition that is not an at end condition exists, control is transferred according to rules of the USE statement following the execution of any USE AFTER EXCEPTION procedure associated with the file connector referenced by file-name-1. (See page VII-50, The USE Statement.) c. If no exception condition exists, the record is made available in the record area and any implicit move resulting from the presence of an INTO phrase is executed. Control is transferred to the end of the READ statement or to imperative-statement-2, if specified. In the latter case, execution continues according to the rules for each statement specified in imperative-statement-2. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-2, control is transferred to the end of the READ statement.
-- `1985-GR-VII.4.4.4-12` [§1985:VII.4.4.4 GR12](../../../../standard/1985/section-vii/#vii-4-4-4-gr12): Following the unsuccessful execution of a READ statement, the content of the associated record area is undefined and the file position indicator is set to indicate that no valid next record has been established.
-- `1985-GR-VII.4.4.4-13` [§1985:VII.4.4.4 GR13](../../../../standard/1985/section-vii/#vii-4-4-4-gr13): If the number of character positions in the record that is read is less than the minimum size specified by the record description entries for file-name-1, the portion of the record area which is to the right of the last valid character read is undefined. If the number of character positions in the record that is read is greater than the maximum size specified by the record description entries for file-name-1, the record is truncated on the right to the maximum size. In either of these cases, the READ statement is successful and an I-O status is set indicating a record length conflict has occurred. (See page VII-2, I-O Status.)
-- `1985-GR-VII.4.4.4-14` [§1985:VII.4.4.4 GR14](../../../../standard/1985/section-vii/#vii-4-4-4-gr14): The END-READ phrase delimits the scope of the READ statement. (See page IV-40, Scope of Statements.)
+A format 1 READ starts from the file position indicator. If it says that no valid next record has been established,
+the READ is unsuccessful. If it says that an optional input file is not present, the at end condition follows.
+Otherwise the READ selects the first record after the position: after an OPEN (or a START), the first record at or
+beyond the position; after a READ, the first record beyond the record that READ delivered. A record found is made
+available, and the file position indicator moves to it; if none is found, the at end condition follows.
 
-### Relative I-O module ([§1985:VIII.4.5](../../../../standard/1985/section-viii/#viii-4-5))
+The position is measured differently by organization:
 
-**General format**
+- *Sequential files:* by record number ([§1985:VII.4.4.4 GR4](../../../../standard/1985/section-vii/#vii-4-4-4-gr4)).
+- *Relative files:* by relative record number. When the file has a RELATIVE KEY phrase and the selected record's
+  relative record number has more significant digits than the relative key data item holds, the READ takes the at
+  end path instead of delivering the record ([§1985:VIII.4.5.4 GR4](../../../../standard/1985/section-viii/#viii-4-5-4-gr4)). A successful format 1 READ moves the relative
+  record number of the record into the relative key data item, by the rules of the MOVE statement
+  ([§1985:VIII.4.5.4 GR14](../../../../standard/1985/section-viii/#viii-4-5-4-gr14)).
+- *Indexed files:* by the value of the current key of reference, compared in the file's collating sequence. When the
+  key of reference allows duplicates, the READ after a READ selects the next record of the same key value, in the
+  order the duplicates were written, before any record with a greater key ([§1985:IX.4.5.4 GR4](../../../../standard/1985/section-ix/#ix-4-5-4-gr4)). Records with a
+  duplicate alternate key value are delivered in the order WRITE statements released them, or REWRITE statements
+  created the duplicate ([§1985:IX.4.5.4 GR14](../../../../standard/1985/section-ix/#ix-4-5-4-gr14)).
 
-- `1985-FMT-VIII.4.5.2` [§1985:VIII.4.5.2](../../../../standard/1985/section-viii/#viii-4-5-2): the general format (see Syntax)
+**Which record a random READ selects**
 
-**Syntax rules**
+A format 2 READ of a relative file sets the file position indicator to the value of the relative key data item and
+delivers the record with that relative record number ([§1985:VIII.4.5.4 GR15](../../../../standard/1985/section-viii/#viii-4-5-4-gr15)).
 
-- `1985-SR-VIII.4.5.3-1` [§1985:VIII.4.5.3 SR1](../../../../standard/1985/section-viii/#viii-4-5-3-sr1): The storage area associated with identifier-1 and the record area associated with file-name-1 must not be the same storage area.
-- `1985-SR-VIII.4.5.3-2` [§1985:VIII.4.5.3 SR2](../../../../standard/1985/section-viii/#viii-4-5-3-sr2): Format 1 must be used for all files in sequential access mode.
-- `1985-SR-VIII.4.5.3-3` [§1985:VIII.4.5.3 SR3](../../../../standard/1985/section-viii/#viii-4-5-3-sr3): The NEXT phrase must be specified for files in dynamic access mode when records are to be retrieved sequentially.
-- `1985-SR-VIII.4.5.3-4` [§1985:VIII.4.5.3 SR4](../../../../standard/1985/section-viii/#viii-4-5-3-sr4): Format 2 is used for files in random access mode or for files in dynamic access mode when records are to be retrieved randomly.
-- `1985-SR-VIII.4.5.3-5` [§1985:VIII.4.5.3 SR5](../../../../standard/1985/section-viii/#viii-4-5-3-sr5): The INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is specified for file-name-1.
+A format 2 READ of an indexed file uses data-name-1 of the KEY phrase as the key of reference, or the prime record key
+when the phrase is absent ([§1985:IX.4.5.4 GR15](../../../../standard/1985/section-ix/#ix-4-5-4-gr15), [§1985:IX.4.5.4 GR16](../../../../standard/1985/section-ix/#ix-4-5-4-gr16)). In dynamic access mode, that key of
+reference stays in force for later format 1 READ statements until another is established. The READ sets the file
+position indicator to the key's value and delivers the first record with an equal key; for an alternate key with
+duplicates, that is the first of the duplicates written ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-5-4-gr17)).
 
-**General rules**
+When no such record exists, or the file is an optional input file that is not present, the invalid key condition
+exists and the READ is unsuccessful ([§1985:VIII.4.5.4 GR9](../../../../standard/1985/section-viii/#viii-4-5-4-gr9), [§1985:VIII.4.5.4 GR15](../../../../standard/1985/section-viii/#viii-4-5-4-gr15), [§1985:IX.4.5.4 GR9](../../../../standard/1985/section-ix/#ix-4-5-4-gr9),
+[§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-5-4-gr17)). The status is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3)).
 
-- `1985-GR-VIII.4.5.4-1` [§1985:VIII.4.5.4 GR1](../../../../standard/1985/section-viii/#viii-4-5-4-gr1): The file referenced by file-name-1 must be open in the input or I-O mode at the time this statement is executed. (See page VIII-21, The OPEN Statement.)
-- `1985-GR-VIII.4.5.4-2` [§1985:VIII.4.5.4 GR2](../../../../standard/1985/section-viii/#viii-4-5-4-gr2): For files in sequential access mode, the NEXT phrase is optional and has no effect on the execution of the READ statement.
-- `1985-GR-VIII.4.5.4-3` [§1985:VIII.4.5.4 GR3](../../../../standard/1985/section-viii/#viii-4-5-4-gr3): The execution of the READ statement causes the value of the I-O status associated with file-name-1 to be updated. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.5.4-4` [§1985:VIII.4.5.4 GR4](../../../../standard/1985/section-viii/#viii-4-5-4-gr4): The setting of the file position indicator at the start of the execution of a format 1 READ statement is used in determining the record to be made available according to the following rules. Comparisons for records in relative files relate to the relative key number. a. If the file position indicator indicates that no valid next record has been established, execution of the READ statement is unsuccessful. b. If the file position indicator indicates that an optional input file is not present, execution proceeds as specified in general rule 10. c. If the file position indicator was established by a previous OPEN or START statement, the first existing record in the file whose relative record number is greater than or equal to the file position indicator is selected. d. If the file position indicator was established by a previous READ statement, the first existing record in the file whose relative record number is greater than the file position indicator is selected. If a record is found which satisfies the above rules, it is made available in the record area associated with file-name-1 unless the RELATIVE KEY phrase is specified for file-name-1 and the number of significant digits in the relative record number of the selected record is larger than the size of the relative key data item, in which case, the file position indicator is set to indicate this condition and execution proceeds as specified in general rule 10. If no record is found which satisfies the above rules, the file position indicator is set to indicate that no next logical record exists and execution proceeds as specified in general rule 10. If a record is made available, the file position indicator is set to the relative record number of the record made available.
-- `1985-GR-VIII.4.5.4-5` [§1985:VIII.4.5.4 GR5](../../../../standard/1985/section-viii/#viii-4-5-4-gr5): Regardless of the method used to overlap access time with processing time, the concept of the READ statement is unchanged; a record is available to the object program prior to the execution of imperative-statement-2 or imperative-statement-4, if specified, or prior to the execution of any statement following the READ statement, if neither imperative-statement-2 nor imperative-statement-4 is specified.
-- `1985-GR-VIII.4.5.4-6` [§1985:VIII.4.5.4 GR6](../../../../standard/1985/section-viii/#viii-4-5-4-gr6): When the logical records of a file are described with more than one record description, these records automatically share the same record area in storage; this is equivalent to an implicit redefinition of the area. The contents of any data items which lie beyond the range of the current data record are undefined at the completion of the execution of the READ statement.
-- `1985-GR-VIII.4.5.4-7` [§1985:VIII.4.5.4 GR7](../../../../standard/1985/section-viii/#viii-4-5-4-gr7): The INTO phrase may be specified in a READ statement: a. If only one record description is subordinate to the file description entry, or b. If all record-names associated with file-name-1 and the data item referenced by identifier-1 describe a group item or an elementary alphanumeric item.
-- `1985-GR-VIII.4.5.4-8` [§1985:VIII.4.5.4 GR8](../../../../standard/1985/section-viii/#viii-4-5-4-gr8): The result of the execution of a READ statement with the INTO phrase is equivalent to the application of the following rules in the order specified: a. The execution of the same READ statement without the INTO phrase. b. The current record is moved from the record area to the area specified by identifier-1 according to the rules for the MOVE statement without the CORRESPONDING phrase. The size of the current record is determined by rules specified for the RECORD clause. If the file description entry contains a RECORD IS VARYING clause, the implied move is a group move. The implied MOVE statement does not occur if the execution of the READ statement was unsuccessful. Any subscripting associated with identifier-1 is evaluated after the record has been read and immediately before it is moved to the data item. The record is available in both the record area and the data item referenced by identifier-1.
-- `1985-GR-VIII.4.5.4-9` [§1985:VIII.4.5.4 GR9](../../../../standard/1985/section-viii/#viii-4-5-4-gr9): If, at the time of the execution of a format 2 READ statement, the file position indicator indicates that an optional input file is not present, the invalid key condition exists and execution of the READ statement is unsuccessful. (See page VIII-5, The Invalid Key Condition.)
-- `1985-GR-VIII.4.5.4-10` [§1985:VIII.4.5.4 GR10](../../../../standard/1985/section-viii/#viii-4-5-4-gr10): For a format 1 READ statement, if the file position indicator indicates that no next logical record exists, or that the number of significant digits in the relative record number is larger than the size of the relative key data item, or that an optional file is not present, the following occurs in the order specified: a. A value, derived from the setting of the file position indicator, is placed into the I-O status associated with file-name-1 to indicate the at end condition. (See page VIII-2, I-O Status.) b. If the AT END phrase is specified in the statement causing the condition, control is transferred to the AT END imperative-statement-1. Any USE AFTER EXCEPTION procedure associated with the file connector referenced by file-name-1 is not executed. Execution then continues according to the rules for each statement specified in imperative-statement-1. If a procedure branching or conditional statement that causes explicit transfer of control is executed, control is transferred in accordance with the rules of that statement; otherwise, upon completion of the execution of imperative-statement-1, control is transferred to the end of the READ statement and the NOT AT END phrase, if specified, is ignored. c. If the AT END phrase is not specified, a USE AFTER EXCEPTION procedure must be associated with the file connector referenced by file-name-1, and that procedure is executed. Return from that procedure is to the next executable statement following the end of the READ statement. When the at end condition occurs, execution of the READ statement is unsuccessful.
-- `1985-GR-VIII.4.5.4-11` [§1985:VIII.4.5.4 GR11](../../../../standard/1985/section-viii/#viii-4-5-4-gr11): If neither an at end nor an invalid key condition occurs during the execution of a READ statement, the AT END phrase or the INVALID KEY phrase is ignored, if specified, and the following actions occur: a. The file position indicator is set and the I-O status associated with file-name-1 is updated. b. If an exception condition that is not an at end or an invalid key condition exists, control is transferred according to rules of the USE statement following the execution of any USE AFTER EXCEPTION procedure associated with the file connector referenced by file-name-1. (See page VIII-35, The USE Statement.) c. If no exception condition exists, the record is made available in the record area and any implicit move resulting from the presence of an INTO phrase is executed. Control is transferred to the end of the READ statement or to imperative-statement-2, if specified. In the latter case, execution continues according to the rules for each statement specified in imperative-statement-2. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-2, control is transferred to the end of the READ statement.
-- `1985-GR-VIII.4.5.4-12` [§1985:VIII.4.5.4 GR12](../../../../standard/1985/section-viii/#viii-4-5-4-gr12): Following the unsuccessful execution of a READ statement, the content of the associated record area is undefined and the file position indicator is set to indicate that no valid next record has been established.
-- `1985-GR-VIII.4.5.4-13` [§1985:VIII.4.5.4 GR13](../../../../standard/1985/section-viii/#viii-4-5-4-gr13): For a relative file for which dynamic access mode is specified, a format 1 READ statement with the NEXT phrase specified causes the next logical record to be retrieved from that file.
-- `1985-GR-VIII.4.5.4-14` [§1985:VIII.4.5.4 GR14](../../../../standard/1985/section-viii/#viii-4-5-4-gr14): For a relative file, if the RELATIVE KEY phrase is specified for file-name-1, the execution of a format 1 READ statement moves the relative record number of the record made available to the relative key data item according to the rules for the MOVE statement. (See page VI-103, The MOVE Statement.)
-- `1985-GR-VIII.4.5.4-15` [§1985:VIII.4.5.4 GR15](../../../../standard/1985/section-viii/#viii-4-5-4-gr15): For a relative file, execution of a format 2 READ statement sets the file position indicator to the value contained in the data item referenced by the RELATIVE KEY phrase for the file, and the record whose relative record number equals the file position indicator is made available in the record area associated with file-name-1. If the file does not contain such a record, the invalid key condition exists and execution of the READ statement is unsuccessful. (See page VIII-5, The Invalid Key Condition.)
-- `1985-GR-VIII.4.5.4-16` [§1985:VIII.4.5.4 GR16](../../../../standard/1985/section-viii/#viii-4-5-4-gr16): If the number of character positions in the record that is read is less than the minimum size specified by the record description entries for file-name-1, the portion of the record area which is to the right of the last valid character read is undefined. If the number of character positions in the record that is read is greater than the maximum size specified by the record description entries for file-name-1, the record is truncated on the right to the maximum size. In either of these cases, the READ statement is successful and an I-O status is set indicating a record length conflict has occurred. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.5.4-17` [§1985:VIII.4.5.4 GR17](../../../../standard/1985/section-viii/#viii-4-5-4-gr17): The END-READ phrase delimits the scope of the READ statement. (See page IV-40, Scope of Statements.) &lt;pre&gt;Relative I-O - REWRITE&lt;/pre&gt;
+**The at end condition**
 
-### Indexed I-O module ([§1985:IX.4.5](../../../../standard/1985/section-ix/#ix-4-5))
+When the file position indicator says that no next logical record exists, or that an optional input file is not
+present (or, for a relative file, that the relative record number does not fit the relative key data item), the
+following happens in order ([§1985:VII.4.4.4 GR10](../../../../standard/1985/section-vii/#vii-4-4-4-gr10), [§1985:VIII.4.5.4 GR10](../../../../standard/1985/section-viii/#viii-4-5-4-gr10), [§1985:IX.4.5.4 GR10](../../../../standard/1985/section-ix/#ix-4-5-4-gr10)):
 
-**General format**
+1. The I-O status is set to indicate the at end condition: status 10 ([§1985:VII.1.3.5 GRL2.2a](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-2)).
+2. If the AT END phrase is written, imperative-statement-1 runs, and no USE AFTER EXCEPTION procedure does. Unless it
+   transfers control explicitly, control then goes to the end of the READ statement, and the NOT AT END phrase is
+   ignored.
+3. If the AT END phrase is not written, a USE AFTER EXCEPTION procedure must be associated with the file, and it runs.
+   Control then returns to the statement after the READ.
 
-- `1985-FMT-IX.4.5.2` [§1985:IX.4.5.2](../../../../standard/1985/section-ix/#ix-4-5-2): the general format (see Syntax)
+A READ that meets the at end condition is unsuccessful.
 
-**Syntax rules**
+**A successful READ**
 
-- `1985-SR-IX.4.5.3-1` [§1985:IX.4.5.3 SR1](../../../../standard/1985/section-ix/#ix-4-5-3-sr1): The storage area associated with identifier-1 and the record area associated with file-name-1 must not be the same storage area.
-- `1985-SR-IX.4.5.3-2` [§1985:IX.4.5.3 SR2](../../../../standard/1985/section-ix/#ix-4-5-3-sr2): Data-name-1 must be the name of a data item specified as a record key associated with file-name-1.
-- `1985-SR-IX.4.5.3-3` [§1985:IX.4.5.3 SR3](../../../../standard/1985/section-ix/#ix-4-5-3-sr3): Data-name-1 may be qualified.
-- `1985-SR-IX.4.5.3-4` [§1985:IX.4.5.3 SR4](../../../../standard/1985/section-ix/#ix-4-5-3-sr4): Format 1 must be used for all files in sequential access mode.
-- `1985-SR-IX.4.5.3-5` [§1985:IX.4.5.3 SR5](../../../../standard/1985/section-ix/#ix-4-5-3-sr5): The NEXT phrase must be specified for files in dynamic access mode, when records are to be retrieved sequentially.
-- `1985-SR-IX.4.5.3-6` [§1985:IX.4.5.3 SR6](../../../../standard/1985/section-ix/#ix-4-5-3-sr6): Format 2 is used for files in random access mode or for files in dynamic access mode when records are to be retrieved randomly.
-- `1985-SR-IX.4.5.3-7` [§1985:IX.4.5.3 SR7](../../../../standard/1985/section-ix/#ix-4-5-3-sr7): The INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is specified for file-name-1.
+When neither the at end nor the invalid key condition occurs, the AT END and INVALID KEY phrases are ignored. The
+file position indicator is set and the I-O status updated. If another exception condition exists, control follows
+the rules of the USE statement after any USE AFTER EXCEPTION procedure for the file runs. Otherwise the record is made
+available, the INTO move (if any) is done, and control passes to imperative-statement-2 of NOT AT END (or
+imperative-statement-4 of NOT INVALID KEY), if written, and then to the end of the READ statement
+([§1985:VII.4.4.4 GR11](../../../../standard/1985/section-vii/#vii-4-4-4-gr11), [§1985:VIII.4.5.4 GR11](../../../../standard/1985/section-viii/#viii-4-5-4-gr11), [§1985:IX.4.5.4 GR11](../../../../standard/1985/section-ix/#ix-4-5-4-gr11)).
 
-**General rules**
+However the implementor overlaps input with processing, the record is available before imperative-statement-2 or -4
+runs, or before the statement after the READ ([§1985:VII.4.4.4 GR5](../../../../standard/1985/section-vii/#vii-4-4-4-gr5), [§1985:VIII.4.5.4 GR5](../../../../standard/1985/section-viii/#viii-4-5-4-gr5),
+[§1985:IX.4.5.4 GR5](../../../../standard/1985/section-ix/#ix-4-5-4-gr5)).
 
-- `1985-GR-IX.4.5.4-1` [§1985:IX.4.5.4 GR1](../../../../standard/1985/section-ix/#ix-4-5-4-gr1): The file referenced by file-name-1 must be open in the input or I-O mode at the time this statement is executed. (See page IX-23, The OPEN Statement.)
-- `1985-GR-IX.4.5.4-2` [§1985:IX.4.5.4 GR2](../../../../standard/1985/section-ix/#ix-4-5-4-gr2): For files in sequential access mode, the NEXT phrase is optional and has no effect on the execution of the READ statement.
-- `1985-GR-IX.4.5.4-3` [§1985:IX.4.5.4 GR3](../../../../standard/1985/section-ix/#ix-4-5-4-gr3): The execution of the READ statement causes the value of the I-O status associated with file-name-1 to be updated. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.5.4-4` [§1985:IX.4.5.4 GR4](../../../../standard/1985/section-ix/#ix-4-5-4-gr4): The setting of the file position indicator at the start of the execution of a format 1 READ statement is used in determining the record to be made available according to the following rules. Comparisons for records in indexed files relate to the value of the current key of reference. For indexed files, the comparisons are made according to the collating sequence of the file. a. If the file position indicator indicates that no valid next record has been established, execution of the READ statement is unsuccessful. b. If the file position indicator indicates that an optional input file is not present, execution proceeds as specified in general rule 10. c. If the file position indicator was established by a previous OPEN or START statement, the first existing record in the file whose key value is greater than or equal to the file position indicator is selected. d. If the file position indicator was established by a previous READ statement, and the current key of reference does not allow duplicates, the first existing record in the file whose key value is greater than the file position indicator is selected. e. If the file position indicator was established by a previous READ statement, and the current key of reference does allow duplicates, the first record in the file whose key value is either equal to the file position indicator and whose logical position within the set of duplicates is immediately after the record that was made available by that previous READ statement, or whose key value is greater than the file position indicator, is selected. If a record is found which satisfies the above rules, it is made available in the record area associated with file-name-1. If no record is found which satisfies the above rules, the file position indicator is set to indicate that no next logical record exists and execution proceeds as specified in general rule 10. If a record is made available, the file position indicator, is set to the value of the current key of reference of the record made available.
-- `1985-GR-IX.4.5.4-5` [§1985:IX.4.5.4 GR5](../../../../standard/1985/section-ix/#ix-4-5-4-gr5): Regardless of the method used to overlap access time with processing time, the concept of the READ statement is unchanged; a record is available to the object program prior to the execution of imperative-statement-2 or imperative-statement-4, if specified, or prior to the execution of any statement following the READ statement, if neither imperative-statement-2 nor imperative-statement-4 is specified.
-- `1985-GR-IX.4.5.4-6` [§1985:IX.4.5.4 GR6](../../../../standard/1985/section-ix/#ix-4-5-4-gr6): When the logical records of a file are described with more than one record description, these records automatically share the same record area in storage, this is equivalent to an implicit redefinition of the area. The contents of any data items which lie beyond the range of the current data record are undefined at the completion of the execution of the READ statement.
-- `1985-GR-IX.4.5.4-7` [§1985:IX.4.5.4 GR7](../../../../standard/1985/section-ix/#ix-4-5-4-gr7): The INTO phrase may be specified in a READ statement: a. If only one record description is subordinate to the file description entry, or b. If all record-names associated with file-name-1 and the data item referenced by identifier-1 describe a group item or an elementary alphanumeric item.
-- `1985-GR-IX.4.5.4-8` [§1985:IX.4.5.4 GR8](../../../../standard/1985/section-ix/#ix-4-5-4-gr8): The result of the execution of a READ statement with the INTO phrase is equivalent to the application of the following rules in the order specified: a. The execution of the same READ statement without the INTO phrase. b. The current record is moved from the record area to the area specified by identifier-1 according to the rules for the MOVE statement without the CORRESPONDING phrase. The size of the current record is determined by rules specified for the RECORD clause. If the file description entry contains a RECORD IS VARYING clause, the implied move is a group move. The implied MOVE statement does not occur if the execution of the READ statement was unsuccessful. Any subscripting associated with identifier-1 is evaluated after the record has been read and immediately before it is moved to the data item. The record is available in both the record area and the data item referenced by identifier-1.
-- `1985-GR-IX.4.5.4-9` [§1985:IX.4.5.4 GR9](../../../../standard/1985/section-ix/#ix-4-5-4-gr9): If, at the time of the execution of a format 2 READ statement, the file position indicator indicates that an optional input file is not present, the invalid key condition exists and execution of the READ statement is unsuccessful. (See page IX-6, The Invalid Key Condition.)
-- `1985-GR-IX.4.5.4-10` [§1985:IX.4.5.4 GR10](../../../../standard/1985/section-ix/#ix-4-5-4-gr10): For a format 1 READ statement, if the file position indicator indicates that no next logical record exists, or that an optional input file is not present, the following occurs in the order specified: a. A value, derived from the setting of the file position indicator, is placed into the I-O status associated with file-name-1 to indicate the at end condition. (See page IX-2, I-O Status.) b. If the AT END phrase is specified in the statement causing the condition, control is transferred to the AT END imperative-statement-1. Any USE AFTER EXCEPTION procedure associated with the file connector referenced by file-name-1 is not executed. Execution then continues according to the rules for each statement specified in imperative-statement-1. If a procedure branching or conditional statement that causes explicit transfer of control is executed, control is transferred in accordance with the rules of that statement; otherwise, upon completion of the execution of imperative-statement-1 control is transferred to the end of the READ statement and the NOT AT END phrase, if specified, is ignored. c. If the AT END phrase is not specified, a USE AFTER EXCEPTION procedure must be associated with the file connector referenced by file-name-1, and that procedure is executed. Return from that procedure is to the next executable statement following the end of the READ statement. When the at end condition occurs, execution of the READ statement is unsuccessful.
-- `1985-GR-IX.4.5.4-11` [§1985:IX.4.5.4 GR11](../../../../standard/1985/section-ix/#ix-4-5-4-gr11): If neither an at end nor an invalid key condition occurs during the execution of a READ statement, the AT END phrase or the INVALID KEY phrase is ignored, if specified, and the following actions occur: a. The file position indicator is set and the I-O status associated with file-name-1 is updated. b. If an exception condition that is not an at end or an invalid key condition exists, control is transferred according to rules of the USE statement following the execution of any USE AFTER EXCEPTION procedure associated with the file connector referenced by file-name-1. (See page IX-39, The USE Statement.) c. If no exception condition exists, the record is made available in the record area and any implicit move resulting from the presence of an INTO phrase is executed. Control is transferred to the end of the READ statement or to imperative-statement-2, if specified. In the latter case, execution continues according to the rules for each statement specified in imperative-statement-2. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-2, control is transferred to the end of the READ statement.
-- `1985-GR-IX.4.5.4-12` [§1985:IX.4.5.4 GR12](../../../../standard/1985/section-ix/#ix-4-5-4-gr12): Following the unsuccessful execution of a READ statement, the content of the associated record area is undefined, the key of reference is undefined for indexed files, and the file position indicator is set to indicate that no valid next record has been established.
-- `1985-GR-IX.4.5.4-13` [§1985:IX.4.5.4 GR13](../../../../standard/1985/section-ix/#ix-4-5-4-gr13): For an indexed file for which dynamic access mode is specified, a format 1 READ statement with the NEXT phrase specified causes the next logical record to be retrieved from that file.
-- `1985-GR-IX.4.5.4-14` [§1985:IX.4.5.4 GR14](../../../../standard/1985/section-ix/#ix-4-5-4-gr14): For an indexed file being sequentially accessed, records having the same duplicate value in an alternate record key which is the key of reference are made available in the same order in which they are released by execution of WRITE statements, or by execution of REWRITE statements which create such duplicate values.
-- `1985-GR-IX.4.5.4-15` [§1985:IX.4.5.4 GR15](../../../../standard/1985/section-ix/#ix-4-5-4-gr15): For an indexed file, if the KEY phrase is specified in a format 2 READ statement, data-name-1 is established as the key of reference for this retrieval. If the dynamic access mode is specified, this key of reference is also used for retrievals by any subsequent executions of format 1 READ statements for the file until a different key of reference is established for the file.
-- `1985-GR-IX.4.5.4-16` [§1985:IX.4.5.4 GR16](../../../../standard/1985/section-ix/#ix-4-5-4-gr16): For an indexed file, if the KEY phrase is not specified in a format 2 READ statement, the prime record key is established as the key of reference for this statement. If the dynamic access mode is specified, this key of reference is also used for retrievals by any subsequent execution of format 1 READ statements for the file until a different key of reference is established for the file.
-- `1985-GR-IX.4.5.4-17` [§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-5-4-gr17): For an indexed file, execution of a format 2 READ statement sets the file position indicator to the value in the key of reference. This value is compared with the value contained in the corresponding data item of the stored records in the file until the first record having an equal value is found. In the case of an alternate key with duplicate values, the first record found is the first record of a sequence of duplicates which was released to the mass storage control system (MSCS). The record so found is made available in the record area associated with file-name-1. If no record can be so identified, the invalid key condition exists and execution of the READ statement is unsuccessful. (See page IX-6, The Invalid Key Condition.)
-- `1985-GR-IX.4.5.4-18` [§1985:IX.4.5.4 GR18](../../../../standard/1985/section-ix/#ix-4-5-4-gr18): If the number of character positions in the record that is read is less than the minimum size specified by the record description entries for file-name-1, the portion of the record area which is to the right of the last valid character read is undefined. If the number of character positions in the record that is read is greater than the maximum size specified by the record description entries for file-name-1, the record is truncated on the right to the maximum size. In either of these cases, the READ statement is successful and an I-O status is set indicating a record length conflict has occurred. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.5.4-19` [§1985:IX.4.5.4 GR19](../../../../standard/1985/section-ix/#ix-4-5-4-gr19): The END-READ phrase delimits the scope of the READ statement. (See page IV-40, Scope of Statements.)
+**An unsuccessful READ**
+
+After an unsuccessful READ, the record area is undefined and the file position indicator says that no valid next
+record has been established; for an indexed file the key of reference is undefined too ([§1985:VII.4.4.4 GR12](../../../../standard/1985/section-vii/#vii-4-4-4-gr12),
+[§1985:VIII.4.5.4 GR12](../../../../standard/1985/section-viii/#viii-4-5-4-gr12), [§1985:IX.4.5.4 GR12](../../../../standard/1985/section-ix/#ix-4-5-4-gr12)). A sequential READ executed next therefore fails with status 46
+([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
+
+**The record area and record sizes**
+
+All the record descriptions of a file share one record area, an implicit redefinition. After a READ, any data item
+that lies beyond the record just read is undefined ([§1985:VII.4.4.4 GR6](../../../../standard/1985/section-vii/#vii-4-4-4-gr6), [§1985:VIII.4.5.4 GR6](../../../../standard/1985/section-viii/#viii-4-5-4-gr6),
+[§1985:IX.4.5.4 GR6](../../../../standard/1985/section-ix/#ix-4-5-4-gr6)).
+
+When the record read is shorter than the minimum size the record descriptions specify, the record area to the right
+of it is undefined. When it is longer than the maximum, it is truncated on the right. In both cases the READ is
+successful and the I-O status reports a record length conflict ([§1985:VII.4.4.4 GR13](../../../../standard/1985/section-vii/#vii-4-4-4-gr13), [§1985:VIII.4.5.4 GR16](../../../../standard/1985/section-viii/#viii-4-5-4-gr16),
+[§1985:IX.4.5.4 GR18](../../../../standard/1985/section-ix/#ix-4-5-4-gr18)).
+
+**The INTO phrase**
+
+The INTO phrase is allowed when the file has only one record description, or when every record of the file and
+identifier-1 are group items or elementary alphanumeric items ([§1985:VII.4.4.4 GR7](../../../../standard/1985/section-vii/#vii-4-4-4-gr7), [§1985:VIII.4.5.4 GR7](../../../../standard/1985/section-viii/#viii-4-5-4-gr7),
+[§1985:IX.4.5.4 GR7](../../../../standard/1985/section-ix/#ix-4-5-4-gr7)). READ ... INTO works as the same READ without INTO, followed by a MOVE of the current record
+to identifier-1, by the rules of the MOVE statement without CORRESPONDING. The size of the current record follows
+the RECORD clause, and with RECORD IS VARYING the move is a group move. No move happens if the READ is unsuccessful.
+Subscripts of identifier-1 are evaluated after the record is read, just before the move. The record is then in both
+the record area and identifier-1 ([§1985:VII.4.4.4 GR8](../../../../standard/1985/section-vii/#vii-4-4-4-gr8), [§1985:VIII.4.5.4 GR8](../../../../standard/1985/section-viii/#viii-4-5-4-gr8), [§1985:IX.4.5.4 GR8](../../../../standard/1985/section-ix/#ix-4-5-4-gr8)).
+
+**Reels and units**
+
+When a sequential READ reaches the end of a reel or unit before the logical end of the file, the standard ending
+label procedure, a reel swap and the standard beginning label procedure take place ([§1985:VII.4.4.4 GR9](../../../../standard/1985/section-vii/#vii-4-4-4-gr9)).
+
+**Scope**
+
+END-READ ends the scope of the statement ([§1985:VII.4.4.4 GR14](../../../../standard/1985/section-vii/#vii-4-4-4-gr14), [§1985:VIII.4.5.4 GR17](../../../../standard/1985/section-viii/#viii-4-5-4-gr17),
+[§1985:IX.4.5.4 GR19](../../../../standard/1985/section-ix/#ix-4-5-4-gr19)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -228,7 +254,22 @@ These rules of the entry are documented as not supported (the traceability inven
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-IO-STATUS-04**: WiseOwl COBOL measures a record length conflict ([§1985:VII.4.4.4 GR13](../../../../standard/1985/section-vii/#vii-4-4-4-gr13)) against the file's
+minimum and maximum record size, as the RECORD clause states them or the record descriptions imply. A READ of a
+record outside those sizes delivers the record and sets status 04. A line sequential file is excluded: a short line
+is padded with spaces.
 
+**D-MEDIUM-85**: every file WiseOwl COBOL supports is on a non-reel/unit medium, one host path with no reel, unit or
+volume behind it. The reel/unit swap of [§1985:VII.4.4.4 GR9](../../../../standard/1985/section-vii/#vii-4-4-4-gr9) never happens, and that rule is documented as not
+supported.
+
+**D-ODO2**: when a record's size depends on an OCCURS DEPENDING ON item in the record, WiseOwl COBOL reads the item
+after the record lands in the record area and compares the size it gives with the file's maximum record size. A READ
+whose count makes the record larger than that maximum is unsuccessful.
+
+**DOC-A.1-150**: the RECORD DELIMITER clause accepts two implementor names. BINARY-SEQUENTIAL is the method every
+record sequential file already has, each record framed by a length prefix; LINE-SEQUENTIAL makes the file a line
+sequential file, each record ended by a line delimiter.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -271,8 +312,119 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+**A sequential file read to its end.** Each READ delivers the next record and moves it to WS-NAME
+([§1985:VII.4.4.4 GR4](../../../../standard/1985/section-vii/#vii-4-4-4-gr4), [§1985:VII.4.4.4 GR8](../../../../standard/1985/section-vii/#vii-4-4-4-gr8)), with status 00 ([§1985:VII.1.3.5 GRL2.1a](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-1)). The third READ
+finds no next record: the status becomes 10, the AT END phrase runs and the NOT AT END phrase does not
+([§1985:VII.4.4.4 GR10](../../../../standard/1985/section-vii/#vii-4-4-4-gr10), [§1985:VII.1.3.5 GRL2.2a](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. READSEQ.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NAME-FILE ASSIGN TO "READSEQ"
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NAME-FILE.
+       01  NAME-REC        PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  FS              PIC XX.
+       01  WS-NAME         PIC X(5).
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT NAME-FILE.
+           MOVE "ALPHA" TO NAME-REC.
+           WRITE NAME-REC.
+           MOVE "BRAVO" TO NAME-REC.
+           WRITE NAME-REC.
+           CLOSE NAME-FILE.
+           OPEN INPUT NAME-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ NAME-FILE INTO WS-NAME
+                   AT END
+                       MOVE "Y" TO END-FLAG
+                       DISPLAY "AT END, STATUS " FS
+                   NOT AT END
+                       DISPLAY "READ " WS-NAME " STATUS " FS
+               END-READ
+           END-PERFORM.
+           CLOSE NAME-FILE.
+           STOP RUN.
+```
+
+```text
+READ ALPHA STATUS 00
+READ BRAVO STATUS 00
+AT END, STATUS 10
+```
+
+**An indexed file in dynamic access.** The format 2 READ of key 100 delivers that record and sets the file position
+indicator to its key ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-5-4-gr17)). READ NEXT then selects the first record whose key is greater, 200
+([§1985:IX.4.5.4 GR4](../../../../standard/1985/section-ix/#ix-4-5-4-gr4)). The next READ NEXT finds none and meets the at end condition, status 10
+([§1985:IX.4.5.4 GR10](../../../../standard/1985/section-ix/#ix-4-5-4-gr10)). The format 2 READ of key 150 finds no record: the invalid key condition exists and the
+status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-5-4-gr17), [§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. READIDX.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ITEM-FILE ASSIGN TO "READIDX"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS ITEM-KEY
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ITEM-FILE.
+       01  ITEM-REC.
+           05  ITEM-KEY    PIC X(3).
+           05  ITEM-NAME   PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  FS              PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT ITEM-FILE.
+           MOVE "200" TO ITEM-KEY.
+           MOVE "BRAVO" TO ITEM-NAME.
+           WRITE ITEM-REC INVALID KEY DISPLAY "WRITE FAILED".
+           MOVE "100" TO ITEM-KEY.
+           MOVE "ALPHA" TO ITEM-NAME.
+           WRITE ITEM-REC INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE ITEM-FILE.
+           OPEN INPUT ITEM-FILE.
+           MOVE "100" TO ITEM-KEY.
+           READ ITEM-FILE
+               INVALID KEY DISPLAY FS " NOT FOUND"
+               NOT INVALID KEY DISPLAY FS " " ITEM-KEY " " ITEM-NAME
+           END-READ.
+           READ ITEM-FILE NEXT
+               AT END DISPLAY FS " AT END"
+               NOT AT END DISPLAY FS " " ITEM-KEY " " ITEM-NAME
+           END-READ.
+           READ ITEM-FILE NEXT
+               AT END DISPLAY FS " AT END"
+               NOT AT END DISPLAY FS " " ITEM-KEY " " ITEM-NAME
+           END-READ.
+           MOVE "150" TO ITEM-KEY.
+           READ ITEM-FILE
+               INVALID KEY DISPLAY FS " NOT FOUND"
+               NOT INVALID KEY DISPLAY FS " " ITEM-KEY " " ITEM-NAME
+           END-READ.
+           CLOSE ITEM-FILE.
+           STOP RUN.
+```
+
+```text
+00 100 ALPHA
+00 200 BRAVO
+10 AT END
+23 NOT FOUND
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
