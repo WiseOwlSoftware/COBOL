@@ -11,18 +11,18 @@ Defined in Sequential I-O module ([§1985:VII.2.7](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The PADDING CHARACTER clause names the character that fills the unused end of a block in a blocked sequential file.
+On media that store records in fixed-size blocks, the last block of a file is often partly empty; the padding character
+marks that part so that input skips it. A program writes the clause only when the file's medium or another system that
+reads the file requires a particular padding character.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-12). The whole clause is boxed in the printed standard (shown between double
+bars): it belongs to the high level of the Sequential I-O module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). In the file control entry the
+literal operand is written literal-2 ([§1985:VII.2.3.2](../../../../standard/1985/section-vii/#vii-2-3-2)).
 
 <pre style="line-height:1">
 ╔                      ╭ data-name-1 ╮ ╗
@@ -34,26 +34,31 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VII.2.7.2](../../../../standard/1985/section-vii/#vii-2-7-2)).
 
-**General format**
+**The operand**
 
-- `1985-FMT-VII.2.7.2` [§1985:VII.2.7.2](../../../../standard/1985/section-vii/#vii-2-7-2): the general format (see Syntax)
+Literal-1 must be a one-character nonnumeric literal ([§1985:VII.2.7.3 SR1](../../../../standard/1985/section-vii/#vii-2-7-3-sr1)). Data-name-1 may be qualified
+([§1985:VII.2.7.3 SR2](../../../../standard/1985/section-vii/#vii-2-7-3-sr2)). It must be a one-character data item of the category alphanumeric, defined in the Data
+Division but not in the Communication Section, the File Section or the Report Section ([§1985:VII.2.7.3 SR3](../../../../standard/1985/section-vii/#vii-2-7-3-sr3)).
 
-**Syntax rules**
+The padding character is literal-1, or the value of data-name-1 when the OPEN statement that creates the file is
+executed. It is a fixed file attribute: it stays with the file from its creation ([§1985:VII.2.7.4 GR3](../../../../standard/1985/section-vii/#vii-2-7-4-gr3)). If the file
+has a CODE-SET clause, the padding character is converted to that code set when the file is opened
+([§1985:VII.2.7.4 GR4](../../../../standard/1985/section-vii/#vii-2-7-4-gr4)). Without the clause, the implementor defines the padding character
+([§1985:VII.2.7.4 GR5](../../../../standard/1985/section-vii/#vii-2-7-4-gr5)).
 
-- `1985-SR-VII.2.7.3-1` [§1985:VII.2.7.3 SR1](../../../../standard/1985/section-vii/#vii-2-7-3-sr1): Literal-1 must be a one-character nonnumeric literal.
-- `1985-SR-VII.2.7.3-2` [§1985:VII.2.7.3 SR2](../../../../standard/1985/section-vii/#vii-2-7-3-sr2): Data-name-1 may be qualified.
-- `1985-SR-VII.2.7.3-3` [§1985:VII.2.7.3 SR3](../../../../standard/1985/section-vii/#vii-2-7-3-sr3): Data-name-1 must be defined in the Data Division as a one-character data item of the category alphanumeric and must not be defined in the Communication Section, the File Section, or the Report Section.
+**What padding does**
 
-**General rules**
+The padding character is used for block padding on sequential files ([§1985:VII.2.7.4 GR1](../../../../standard/1985/section-vii/#vii-2-7-4-gr1)). On output, the part of a
+block beyond its last logical record is filled with padding characters. On input, that part of a block is bypassed, and
+a logical record made up only of padding characters is ignored. Where padding does not apply to the device the file is
+assigned to, no padding characters are created or recognized ([§1985:VII.2.7.4 GR2](../../../../standard/1985/section-vii/#vii-2-7-4-gr2)).
 
-- `1985-GR-VII.2.7.4-1` [§1985:VII.2.7.4 GR1](../../../../standard/1985/section-vii/#vii-2-7-4-gr1): The PADDING CHARACTER clause specifies the character which is to be used for block padding on sequential files. During input operations, any portion of a block which exists beyond the last logical record and consists entirely of padding characters will be bypassed. During input operations, a logical record which consists solely of padding characters will be ignored. During output operations, any portion of a block which exists beyond the last logical record will be filled entirely with padding characters.
-- `1985-GR-VII.2.7.4-2` [§1985:VII.2.7.4 GR2](../../../../standard/1985/section-vii/#vii-2-7-4-gr2): If the PADDING CHARACTER clause is not applicable to the device type to which the file is assigned, the creation or recognition of padding characters does not occur.
-- `1985-GR-VII.2.7.4-3` [§1985:VII.2.7.4 GR3](../../../../standard/1985/section-vii/#vii-2-7-4-gr3): Literal-1 or the value of the data item referenced by data-name-1, at the time the OPEN statement which creates the file is executed, is used as the value of the padding character. The padding character is a fixed file attribute.
-- `1985-GR-VII.2.7.4-4` [§1985:VII.2.7.4 GR4](../../../../standard/1985/section-vii/#vii-2-7-4-gr4): If the CODE-SET clause is specified for the file, conversion of the padding character specified by literal-1 or the content of data-name-1 is established for the file when the file is opened.
-- `1985-GR-VII.2.7.4-5` [§1985:VII.2.7.4 GR5](../../../../standard/1985/section-vii/#vii-2-7-4-gr5): If the PADDING CHARACTER clause is not specified, the value used for the padding character will be defined by the implementor.
-- `1985-GR-VII.2.7.4-6` [§1985:VII.2.7.4 GR6](../../../../standard/1985/section-vii/#vii-2-7-4-gr6): If the associated file connector is an external file connector, all PADDING CHARACTER clauses in the run unit which are associated with that file connector must have the same specifications. If data-name-1 is specified, it must reference an external data item.
+**External files**
+
+When the file connector is external, every PADDING CHARACTER clause in the run unit for that connector must have the
+same specification, and a data-name-1 must be an external data item ([§1985:VII.2.7.4 GR6](../../../../standard/1985/section-vii/#vii-2-7-4-gr6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -65,7 +70,16 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL files have no blocks (section 3.6 of the conformance statement). The clause therefore does what
+[§1985:VII.2.7.4 GR2](../../../../standard/1985/section-vii/#vii-2-7-4-gr2) provides for a device to which padding does not apply: no padding character is written or
+bypassed, and the implementor's padding character of [§1985:VII.2.7.4 GR5](../../../../standard/1985/section-vii/#vii-2-7-4-gr5) is never used. A record made up only of the
+padding character is read like any other record. OPEN does not validate the padding character against the file. The
+syntax rules are enforced ([COBOL6848](../../../../reference/diagnostics/cobol6848/)).
 
+**D-85-EXTERNAL-FD-AGREEMENT**: for an external file connector the clause is part of the entry that every file control
+entry in one compilation group must agree on ([COBOL6847](../../../../reference/diagnostics/cobol6847/)). The entries of
+two separately compiled programs are not compared at `--std 85`; a run unit whose entries disagree has undefined results,
+as [§1985:VII.2.7.4 GR6](../../../../standard/1985/section-vii/#vii-2-7-4-gr6) leaves them.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -91,8 +105,44 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The file names an asterisk as its padding character. Because WiseOwl COBOL files have no blocks, no padding is written
+([§1985:VII.2.7.4 GR2](../../../../standard/1985/section-vii/#vii-2-7-4-gr2)): the one record reads back as written, and the second READ finds the end of the file.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PADDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "PADDEMO"
+               PADDING CHARACTER IS "*".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE
+           BLOCK CONTAINS 4 RECORDS.
+       01  LOG-REC         PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT LOG-FILE.
+           MOVE "ONE" TO LOG-REC.
+           WRITE LOG-REC.
+           CLOSE LOG-FILE.
+           OPEN INPUT LOG-FILE.
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORD"
+               NOT AT END DISPLAY "[" LOG-REC "]"
+           END-READ.
+           READ LOG-FILE
+               AT END DISPLAY "AT END"
+           END-READ.
+           CLOSE LOG-FILE.
+           STOP RUN.
+```
+
+```text
+[ONE  ]
+AT END
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
