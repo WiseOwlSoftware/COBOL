@@ -5,6 +5,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: whether the Thai letters are extended letters
+      *> depends on the implementor-defined compile-time coded
+      *> character set (§2002:8.1.2.1 GR4a), so whether these
+      *> data-names are accepted is the implementor's; the rule is
+      *> about those characters, so no rewrite keeps it.
       *> §2002:C.2.1 Table 1 row 16 (?). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from

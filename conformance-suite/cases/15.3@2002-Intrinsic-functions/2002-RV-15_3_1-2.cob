@@ -18,8 +18,15 @@
       *> arithmetic 'the value returned is an implementor-defined
       *> approximation'; by scripts/spec/place_witnesses.py (kb/Work
       *> PB4995).
+      *> ARITHMETIC IS STANDARD: with no ARITHMETIC clause native
+      *> arithmetic is in effect (§2002:11.8.4.2 GR3), under which each
+      *> value is an implementor-defined approximation (§2002:15.3.1
+      *> p5); standard arithmetic makes it equal the equivalent
+      *> arithmetic expression.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EQVEXPR.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-SUM   PIC Z9.

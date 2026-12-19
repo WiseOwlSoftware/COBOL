@@ -18,6 +18,12 @@
       *> returned value is not defined, so '=' is not portable (WiseOwl
       *> COBOL's determination: docs/CONFORMANCE.md row 2002-DOC-B.3-8);
       *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The declarative: without ISO/IEC 14651 support the condition
+      *> EC-ORDER-NOT-SUPPORTED is set (§2002:B.3 GR8) and is fatal;
+      *> with checking off the implementor defines whether execution
+      *> continues (§2002:14.5.12.1.2 GR5). Checking on, the declarative
+      *> runs (GR2) and its STOP RUN prints the same line either way.
+       >>TURN EC-ORDER-NOT-SUPPORTED CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STDCMP.
        DATA DIVISION.
@@ -26,6 +32,14 @@
        01  WS-B        PIC X(5) VALUE "HELLO".
        01  WS-R        PIC X VALUE SPACE.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       ORD-ERR SECTION.
+           USE AFTER EXCEPTION CONDITION EC-ORDER-NOT-SUPPORTED.
+       ORD-ERR-PARA.
+           DISPLAY "ACCEPTED"
+           STOP RUN.
+       END DECLARATIVES.
+       MAIN-LOGIC SECTION.
        MAIN-PARA.
            MOVE FUNCTION STANDARD-COMPARE (WS-A WS-B) TO WS-R
            MOVE FUNCTION STANDARD-COMPARE (WS-A "HELLO") TO WS-R
