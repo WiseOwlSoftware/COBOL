@@ -9,6 +9,10 @@
       *> strongly-typed group item." H REDEFINES G, where G is typed by the
       *> strong type ST in a record under a CD, is refused. Fails if a
       *> strongly-typed data-name-2 is admitted in the communication section.
+      *> H is outside G's strong subtree, so §2002:13.16.55.2 SR4 states the
+      *> same restriction ("the subject of the entry shall not be implicitly
+      *> or explicitly redefined"); WiseOwl reports it once, as SR4's
+      *> COBOL5991 (kb/Work PB7390).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2RDF16.
        DATA DIVISION.

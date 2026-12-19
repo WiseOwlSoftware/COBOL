@@ -3534,14 +3534,17 @@ internal sealed class VersionConformancePass
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);
-            // Under WITH DEBUGGING MODE a DEBUG-* occurrence is the X3.23-1985 REGISTER (DEBUG-ITEM family), not a
-            // user-defined word — a legal '85 reference to the now-modeled debug facility (VCR Table 7 row 7.17;
-            // the switch-ABSENT case never gets here — comment treatment skips the section body). The binder
-            // resolves it to a DebugRegisterPlace, so ACCEPT it here (no §2023:8.9 violation, no not-implemented note).
+            // A DEBUG-* occurrence INSIDE A STATEMENT is a reference to the X3.23-1985 DEBUG-ITEM REGISTER family, never a
+            // user-defined word (§1985:XV.1.3.2: "The names of the subordinate data items in DEBUG-ITEM are also reserved
+            // words"; VCR Table 7 row 7.17). The binder rules on every such reference: inside a debugging section under WITH
+            // DEBUGGING MODE it resolves to a DebugRegisterPlace; anywhere else it is §1985:XV.3.2.3 SR11's violation, reported
+            // once as COBOL6442 (NameResolution, StatementBinder). Without the mode a debugging section's body is a comment
+            // and never gets here. Flagging it here as well told the user a reserved word was misused as a user-defined word,
+            // beside the binder's report (kb/Work PB7396).
             // ⛔ ONLY AS A REFERENCE: a DECLARATION (`02 DEBUG-NAME PIC X.`) has no enclosing statement and keeps the
             // funnel, because DEBUG-NAME and its family are reserved at COBOL-85: the register
             // exempts the reference, never a user-defined word of the same spelling.
-            if (_debuggingModeDeclared && word.StartsWith("DEBUG-", StringComparison.Ordinal))
+            if (word.StartsWith("DEBUG-", StringComparison.Ordinal))
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);

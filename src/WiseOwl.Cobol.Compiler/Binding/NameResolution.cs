@@ -78,6 +78,16 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             return;
         }
         if (!refs.ReportOnce(dref)) return;
+        // ⛔ A DEBUG-ITEM WORD IS NOT UNDEFINED: §1985:XV.1.3.2 reserves the register's names, so no declaration can give
+        // them, and the family is activated only inside a debugging section under WITH DEBUGGING MODE. A reference
+        // anywhere else is §1985:XV.3.2.3 SR11's violation ("References to the special register DEBUG-ITEM are restricted
+        // to references from within a debugging section"), the same COBOL6442 the statement funnel reports over an
+        // activated register — never "not defined" (kb/Work PB7396).
+        if (nonData is null && NameTables.DebugRegisterNames.IsRegisterWord(WiseOwl.Cobol.Runtime.CobolNames.UpperFold(name), data.Edition.Edition.Year))
+        {
+            data.Edition.Error(DiagnosticCatalog.DebugItemOutsideDebuggingSection, NameTables.DebugRegisterNames.OutsideDebuggingSectionMessage);
+            return;
+        }
         string text = WrittenSource.Of(dref);
         // The name printed back is the programmer's spelling: `name` is the comparison key, which stands a character the edition does not fold
         // for a private-use one (CobolNames.EditionSpelling).

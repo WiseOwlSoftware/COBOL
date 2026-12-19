@@ -410,7 +410,8 @@ public sealed partial class SpecialNamesBinder
     ///   literal".</item>
     ///   <item>The clause is BRACKETED and unrepeated in the general format (unlike LOCALE / CURRENCY / CLASS,
     ///   which carry a printed ellipsis), so a second ORDER TABLE clause — or a repeated ordering-name — is a form
-    ///   violation.</item>
+    ///   violation, reported by the one reader of "written once" (<c>ClosedFormatPass.ScreenClauseRepetition</c>, COBOL2423,
+    ///   whose SPECIAL-NAMES figure counts the clause); this binder only declines to declare the second name.</item>
     /// </list>
     /// <para>⚖ The ADVISORY (COBOL1662, a warning): GR17 leaves literal-9's allowable content to the
     /// implementor, so a spelling this implementation cannot resolve is legal source with a defined RUNTIME
@@ -431,18 +432,11 @@ public sealed partial class SpecialNamesBinder
         string raw = operand9.literal() is { } lit ? ConcatFolder.Spelling(lit) : WrittenSource.Of(operand9);
         // SR10 / SR11 for literal-9 — the ONE text-literal rule the LOCALE clause's literal-4 shares.
         if (!TryClauseTextLiteral(written9, $"ORDER TABLE {name} IS {raw}", "literal-9", out string text)) return;
-        // ⚠ ONE CLAUSE PER PARAGRAPH, measured off the PRINTED general format rather than inferred from GR17's
-        // singular wording: §2023:12.3.7.2 brackets `ORDER TABLE ordering-name-1 IS literal-9` with NO trailing
-        // ellipsis, where the repeatable clauses beside it (CLASS, CURRENCY, LOCALE, the switch entry, SYMBOLIC
-        // CHARACTERS) each print one. A second clause is therefore a form violation, and so — as a consequence
-        // rather than as a second rule — is a second ordering-name.
-        if (_host.Symbols.Configuration.OrderingNames is { Count: > 0 } declaredOrderings)
-        {
-            Edition.Error(DiagnosticCatalog.OrderTableRepeated, $"ORDER TABLE {name}: the ORDER TABLE clause may be specified only once "
-                + "in a SPECIAL-NAMES paragraph — its general format brackets it without an ellipsis, unlike the "
-                + $"repeatable clauses ({Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.1", "§2023:12.3.7.2", "§2014:12.3.6.1")}); '{declaredOrderings.Names.First()}' is already declared");
-            return;
-        }
+        // ⚠ ONE CLAUSE PER PARAGRAPH: §2023:12.3.7.2 brackets `ORDER TABLE ordering-name-1 IS literal-9` with NO
+        // trailing ellipsis, where the repeatable clauses beside it each print one. The SPECIAL-NAMES figure of
+        // ClauseCardinalities says so, and ClosedFormatPass reports a second clause there once (COBOL2423); a second
+        // report here drew two codes for one violation (kb/Work PB7390). The second clause declares nothing.
+        if (_host.Symbols.Configuration.OrderingNames is { Count: > 0 }) return;
         _host.Symbols.Configuration.DeclareOrderingName(name1.Start, text);
         // GR17's implementor half, checked against the ONE resolver the runtime uses (§2023:15.85.4 RV2 owns the outcome).
         // A site collation file that cannot be used is that resolver's typed failure, named here with its file, never

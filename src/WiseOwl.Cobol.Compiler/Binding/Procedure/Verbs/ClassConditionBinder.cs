@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -50,14 +51,10 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
         // (§2023:8.5.2.12 items 3-7) and stay admitted. A literal or figurative constant is no identifier either
         // (`IF 5 IS NUMERIC` would otherwise compile and abort at run time), and a boolean operand enclosed in parentheses is
         // an expression too (§2023:8.8.2; BooleanExpressionBinder.EnclosedBooleanOperand).
+        if (op is BoundOperandError) return;   // refused where it was written (SubjectWrittenAsExpression), and reported
         if (op is { ExpressionAsWritten: true } or BoundStringLiteral or BoundNumericLiteral { FunctionValue: false } or BoundFigurative or BoundAllLiteral)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ClassConditionSubjectNotIdentifier,
-                "a class condition's subject " + ctx.Edition.Edition.Cite(
-                    "must be identifier-1, not an expression or a literal (§1985:VI.6.3.1.2)",
-                    "shall be identifier-1, not an expression or a literal (ISO §2023:8.8.4.4.2)",
-                y2002: "shall be identifier-1, not an expression or a literal (ISO §2002:8.8.4.1.3.1)",
-                y2014: "shall be identifier-1, not an expression or a literal (ISO §2014:8.8.4.1.3.1)"));
+            ReportSubjectNotIdentifier();
             return;
         }
         if (ClassConditionModel.Sr1Refusal(op) is { } why)
@@ -148,6 +145,29 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
     /// <para><paramref name="operand"/> is a thunk so the operand is bound only on the arms that reach it: the
     /// LOCALE refusal reports a rule about the CLASS-NAME and must not also drag the operand's own diagnostics
     /// into the same statement.</para></summary>
+    /// <summary>COBOL3318, the ONE wording: a class condition's subject is not identifier-1 (§2023:8.8.4.4.2).</summary>
+    private void ReportSubjectNotIdentifier() =>
+        ctx.Edition.Error(DiagnosticCatalog.ClassConditionSubjectNotIdentifier,
+            "a class condition's subject " + ctx.Edition.Edition.Cite(
+                "must be identifier-1, not an expression or a literal (§1985:VI.6.3.1.2)",
+                "shall be identifier-1, not an expression or a literal (ISO §2023:8.8.4.4.2)",
+            y2002: "shall be identifier-1, not an expression or a literal (ISO §2002:8.8.4.1.3.1)",
+            y2014: "shall be identifier-1, not an expression or a literal (ISO §2014:8.8.4.1.3.1)"));
+
+    /// <summary>The written subject of a class condition when it is an arithmetic expression that is not a sole
+    /// unparenthesized primary — an operator, a sign (no <see cref="SoleOperand.Primary"/>) or enclosing parentheses (a
+    /// grouping primary) — is not identifier-1 (§2023:8.8.4.4.2; §1985:VI.6.3.1.2), so COBOL3318 is reported and a refused
+    /// operand returned WITHOUT binding the expression. Binding it first asked the §2023:8.8.1.1 arithmetic-operand screen of a subject
+    /// the class condition never admits, and `IF (ALNUM-ITEM) NUMERIC` drew COBOL0844 in place of COBOL3318 (kb/Work
+    /// PB7395). Null when the subject is not such an expression: the caller binds it, and
+    /// <see cref="CheckClassConditionOperand"/> asks the rest (a sole literal, a computed operand).</summary>
+    internal BoundOperand? SubjectWrittenAsExpression(Core.ValueOperandContext? written)
+    {
+        if (written?.arithmeticExpression() is not { } expr || SoleOperand.Primary(expr) is { } p && p.LPAREN() is null) return null;
+        ReportSubjectNotIdentifier();
+        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, "class condition subject");
+    }
+
     internal BoundCondition BindClassConditionOn(Core.ClassConditionNameContext cls, bool not,
         System.Func<BoundOperand> operand, AbbrevCarry carry)
     {

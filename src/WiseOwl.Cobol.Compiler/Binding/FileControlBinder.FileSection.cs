@@ -315,6 +315,7 @@ public sealed partial class FileControlBinder
                 + $"no record description entry follows it; §1985:{module}.3.2.3 SR3: \"One or more record description "
                 + "entries must follow the file description entry.\" Write the file's record description entries "
                 + "after the FD.");
+            file.RecordLessEntryRefused = true;
             return;
         }
         // §2023:13.4.5.3 SR7 withdraws SR3's permission for an INDEXED file. Rejecting is the whole repair: a prime
@@ -327,6 +328,7 @@ public sealed partial class FileControlBinder
                 + "description entry (ISO §2023:13.4.5.3 SR7) — §2023:13.4.5.3 SR3's permission to omit them is withdrawn "
                 + "here, because the prime RECORD KEY shall reference a data item within a record description "
                 + "entry associated with this file (§2023:12.4.5.12.3 SR2).");
+            file.RecordLessEntryRefused = true;
             return;
         }
         // "the maximum size established by the RECORD clause" (§2023:14.9.30.4 GR6): format 1's integer-1, format 3's
