@@ -258,7 +258,7 @@ public enum DialectBehavior
     /// statement"; the change record §1985:B.2.2 item 45 adds "the program will continue", a zero divisor and an exponentiation
     /// violation included (GR1, GR2). So at <c>--std 85</c> an unphrased arithmetic statement keeps the resultant it cannot form
     /// and the run unit goes on (VCR row 7.71). Both editions are QUOTED. The consumer is
-    /// <c>ArithmeticEmitter.EmitArith</c>, which gives such a statement the two-phase shape with every raise caught when this
+    /// <c>SizeErrorScope.EmitArith</c>, which gives such a statement the two-phase shape with every raise caught when this
     /// behaviour is inactive.</summary>
     UnphrasedSizeErrorIsFatal = 20,
     /// <summary>§2002:14.8.12.2 SR9 — "The permissible combinations of selection subject and selection object operands are indicated in table 16"

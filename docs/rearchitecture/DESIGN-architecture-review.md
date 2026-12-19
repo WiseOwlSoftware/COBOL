@@ -1998,8 +1998,8 @@ placed in an intermediate data item", §2023:14.7.7 GR4); DIVIDE REMAINDER with 
 (`EmitDivideRemainder`, `SubsidiaryForm`, `SubsidiaryShape`, `SubsidiaryShapeOf`, `UnsignedSubsidiary`,
 `NativeSubsidiaryQuotient`, `CarriedSubsidiaryQuotient`, `TakesExactSubsidiary`, `FixedPointSubsidiary`,
 `FloatEditedSubsidiary`, `BinaryFloatSubsidiary`: §2023:14.9.12.4 GR6), the one body with carrier lanes and an edition
-switch of its own; the size-error scope (both `EmitArith`, `WriteSizeCatches`, `GuardedStore`, `ReceiverStore`,
-`KeepsOnProhibitedInexact`, `EmitProhibitedInexactKeep`, `TakenBy`), which writes the statement scratch of `EcState`; and
+switch of its own; the size-error scope (`EmitArith`, `SizeCatches`, `GuardedStore`, `ReceiverStore`,
+`KeepsOnProhibitedInexact`, `ProhibitedInexactKeep`, `TakenBy`), which writes the statement scratch of `EcState`; and
 the numeric store (`StoreArith`, the landing of each receiver category, `ScaleOf`), which reads that scratch and
 nothing else of the scope. Eight emitters that are no arithmetic statement take the whole type only to call `StoreArith`,
 and the report writer calls the keep.
@@ -2012,7 +2012,9 @@ guarded receiver store, the unchecked PROHIBITED keep and the REMAINDER store ga
 `DivideRemainderEmitter` (the statement and the subsidiary family); `ArithmeticEmitter` keeps ADD, SUBTRACT, MULTIPLY,
 DIVIDE and COMPUTE and holds none of the scope's five collaborators.
 *Seams:* `NumericStoreEmitter.StoreArith(Place, NumX, CobolRounding)`, `StoreNodes` (same parameters) and the static `ScaleOf(Place)`; `SizeErrorScope.EmitArith(…)`,
-`GuardedStore(…)`, `GatedStore(…)`, `TakenBy(bool)` and the static `EmitProhibitedInexactKeep(…)`, the scope taking each
+`GuardedStore(…)`, `ReceiverStore(…)` and `KeepsOnProhibitedInexact(…)` (COMPUTE's one receiver that identifies at run time keeps both
+its snapshot and its store, so it asks the two halves of `GuardedStore` apart), `GatedStore(…)`, `TakenBy(bool)` and the static
+`ProhibitedInexactKeep(…)`, the scope taking each
 store as a delegate and naming neither the store nor the statements' emitter;
 `DivideRemainderEmitter.EmitDivideRemainder(BoundDivideRemainder)`, which asks `ArithmeticEmitter.FinalQuotient` and
 `Snapshot` as `CorrespondingEmitter` asks `StoreInPlace`: one former of a quotient, one materialization, and no reference

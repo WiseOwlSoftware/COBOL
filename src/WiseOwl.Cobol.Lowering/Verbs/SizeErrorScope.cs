@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
@@ -18,8 +19,59 @@ internal sealed record SizeScope(Local? Flag, Local? Ec, SizeChecks Checks, IRea
     public Local? LandingFlag => (Checks & SizeChecks.Truncation) != 0 ? Flag : null;
 }
 
-internal sealed partial class ArithmeticEmitter
+/// <summary>
+/// ⛔ THE SIZE-ERROR SCOPE OF A STATEMENT THAT TAKES SIZE ERROR CONDITIONS (ISO §2023:14.7.5; §1985:VI.6.4.2): the two-phase shape (<see cref="EmitArith"/>: the flag,
+/// the outer try of the initial evaluation, the catches by what the statement takes, the EC-SIZE handling and the ON SIZE ERROR pair), one receiver's guarded compute and
+/// store (<see cref="GuardedStore"/>, <see cref="ReceiverStore"/>), the REMAINDER store gated on the statement's flag (<see cref="GatedStore"/>), the unchecked keep of a
+/// PROHIBITED resultant (<see cref="KeepsOnProhibitedInexact"/>, <see cref="ProhibitedInexactKeep"/>) and the conditions a render takes (<see cref="TakenBy"/>). The shape
+/// the statement being built stands in is the statement scratch <see cref="EcState.SizeScope"/>, which the numeric store reads. Each store is handed in as a delegate: the
+/// scope names neither the store nor the statements' emitter (DESIGN-architecture-review §8.3 (22)).
+/// </summary>
+internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter ec, ReceiverBracketEmitter brackets, DebugTriggerEmitter debug, IStatementSink statements)
 {
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
+    private static readonly PrimitiveType Text = new(Primitive.String);
+
+    private readonly HashSet<EmitStmt> _guarded = new(ReferenceEqualityComparer.Instance);   // the try nodes of a flagless statement's receivers
+
+    private EmitBuilder B => ctx.NodeBuilder;
+
+    private Local NewLocal(string name, EmitType type) => B.NewLocal(name, type);
+    private EmitExpr Load(Local local) => B.Load(B.LocalAt(local));
+    private EmitStmt Assign(Local local, EmitExpr value) => B.Do(B.Store(B.LocalAt(local), value));
+    private EmitExpr Not(EmitExpr e) => B.Unary(UnaryOp.Not, e);
+    private EmitExpr Str(string? value) => B.Constant(Text, value);
+    private EmitExpr Flag(bool value) => B.Constant(Bool, value);
+
+    /// <summary>The statements of an ON SIZE ERROR / NOT ON SIZE ERROR phrase, lowered as statements of their own: an arithmetic statement among them does not stand in the
+    /// two-phase shape being built (<see cref="Isolated"/>); it returns its own statements, which the phrase places.</summary>
+    private sealed class PhraseStatements(SizeErrorScope owner, IStatementSink inner) : IStatementSink
+    {
+        public Lowered EmitStatement(BoundStatement s) => owner.Isolated(() => inner.EmitStatement(s));
+
+        public Lowered EmitStatementList(IReadOnlyList<BoundStatement> stmts) => owner.Isolated(() => inner.EmitStatementList(stmts));
+
+        public ImmutableArray<EmitStmt> EmitProcedureRange(PcRange range, string comment = "", Local? lastUsed = null) =>
+            owner.Isolated(() => inner.EmitProcedureRange(range, comment, lastUsed));
+    }
+
+    /// <summary>What <paramref name="write"/> lowers outside the two-phase shape being built (another emitter's statements, a statement of a phrase): the shape the
+    /// statement stands in is not its own.</summary>
+    private T Isolated<T>(Func<T> write) => Under(null, write);
+
+    /// <summary><paramref name="build"/>'s answer under the shape <paramref name="scope"/>: the statement scratch the store reads (<see cref="EcState.SizeScope"/>).</summary>
+    private T Under<T>(SizeScope? scope, Func<T> build)
+    {
+        var saved = ecState.SizeScope;
+        ecState.SizeScope = scope;
+        try { return build(); }
+        finally { ecState.SizeScope = saved; }
+    }
+
+    /// <summary>The size error conditions a render FOR the statement being emitted takes: the shape's while the statement's two-phase shape stands
+    /// (<paramref name="inSizeError"/>), none in the unchecked fast path.</summary>
+    public SizeChecks TakenBy(bool inSizeError) => inSizeError && ecState.SizeScope is { } scope ? scope.Checks : SizeChecks.None;
+
     /// <summary>The size-error catch pair (factored so the outer statement try and every per-receiver <see cref="GuardedStore"/> emit the identical discipline).
     /// <para>⛔ A statement WITHOUT a SIZE ERROR phrase catches only the conditions it TAKES (<see cref="SizeScope.OnlyNames"/>): the enabled names, and §2023:14.7.4.3 GR7's
     /// keep, which the rule makes whether or not checking is enabled (the condition is latched, the receiver stays, and the EC-SIZE handling then finds the name not enabled
@@ -61,7 +113,7 @@ internal sealed partial class ArithmeticEmitter
     /// they would have had. A single statement-wide try would let one receiver's PROHIBITED/overflow raise
     /// abandon every receiver to its right. <paramref name="mode"/> is the receiver's ROUNDED mode: a PROHIBITED
     /// receiver of an unchecked statement keeps its value on an inexact transfer (<see cref="KeepsOnProhibitedInexact"/>).</summary>
-    private ImmutableArray<EmitStmt> GuardedStore(bool inSizeError, Place receiver, CobolRounding mode, Func<Place, ImmutableArray<EmitStmt>> emitOne)
+    public ImmutableArray<EmitStmt> GuardedStore(bool inSizeError, Place receiver, CobolRounding mode, Func<Place, ImmutableArray<EmitStmt>> emitOne)
         => KeepsOnProhibitedInexact(inSizeError, mode, () => ReceiverStore(inSizeError, receiver, emitOne));
 
     /// <summary>One receiver's compute+store with its object-property accessors around it
@@ -69,7 +121,7 @@ internal sealed partial class ArithmeticEmitter
     /// through the place it is handed: the receiver as its store identifies it, "immediately before" the result is stored in it
     /// (§1985:VI.6.4.6 GR2's left-to-right sequence of single results, §1985:VI.6.11.4 GR4's REMAINDER), which a debugging section for the item
     /// reads too (<see cref="DebugTriggerEmitter.IdentifiedAtStore"/>).</summary>
-    private ImmutableArray<EmitStmt> ReceiverStore(bool inSizeError, Place receiver, Func<Place, ImmutableArray<EmitStmt>> emitOne)
+    public ImmutableArray<EmitStmt> ReceiverStore(bool inSizeError, Place receiver, Func<Place, ImmutableArray<EmitStmt>> emitOne)
     {
         var at = debug.IdentifiedAtStore(receiver);
         var scope = ecState.SizeScope;
@@ -130,7 +182,7 @@ internal sealed partial class ArithmeticEmitter
     /// goes on to the next receiver: a zero divisor or any other size error keeps its own disposition. A statement with
     /// a SIZE ERROR phrase or EC-SIZE checking (<paramref name="inSizeError"/>) needs none: its own catch takes the raise
     /// and sets the flag. A receiver of any other mode gets nothing, so the common store is unchanged.</summary>
-    private ImmutableArray<EmitStmt> KeepsOnProhibitedInexact(bool inSizeError, CobolRounding mode, Func<ImmutableArray<EmitStmt>> emit)
+    public ImmutableArray<EmitStmt> KeepsOnProhibitedInexact(bool inSizeError, CobolRounding mode, Func<ImmutableArray<EmitStmt>> emit)
     {
         if (inSizeError || mode != CobolRounding.Prohibited) return emit();
         return [ProhibitedInexactKeep(B, ctx.Names, emit())];
@@ -168,9 +220,10 @@ internal sealed partial class ArithmeticEmitter
     /// <param name="emitStores">The statements of the stores, given whether they stand in the two-phase shape.</param>
     /// <param name="readsFlag">Whether a store reads the statement's flag (a REMAINDER store).</param>
     /// <param name="arithmeticStatement">False for an expression that rides the shape without being an arithmetic statement (a position value,
-    /// <see cref="EmitPositionValue"/>).</param>
-    public ImmutableArray<EmitStmt> EmitArith(SizeErrorPhrase? sizeErr, Func<bool, ImmutableArray<EmitStmt>> emitStores, bool readsFlag = false, bool arithmeticStatement = true) => Entry(() =>
+    /// <see cref="ArithmeticEmitter.EmitPositionValue"/>).</param>
+    public ImmutableArray<EmitStmt> EmitArith(SizeErrorPhrase? sizeErr, Func<bool, ImmutableArray<EmitStmt>> emitStores, bool readsFlag = false, bool arithmeticStatement = true)
     {
+        using var family = B.Family(EmitFamily.Arithmetic);
         // EC-SIZE checking (>>TURN … EC-SIZE … CHECKING ON, ISO §2023:7.3.25): an ENABLED statement routes through
         // the same two-phase TryStore/try-catch shape even WITHOUT the phrase, latching WHICH Table 13 condition
         // occurred so the §2023:14.9.49 F3 selection and the fatal default see the precise level-3 name. Checking off
@@ -243,5 +296,26 @@ internal sealed partial class ArithmeticEmitter
         statement.AddRange(ConditionalPhrase.Pair(B, new PhraseStatements(this, statements), Load(flag), sizeErr?.OnError, sizeErr?.NotOnError,
             new NotPhraseNodes(Not(Load(flag)), ComplementsPhrase: true, Gate: null)));
         return statement.ToImmutable();
-    });
+    }
+
+    /// <summary>The store of a receiver with no ROUNDED phrase that DIVIDE ... REMAINDER stores after the quotient (identifier-4): <paramref name="emitOne"/> stores
+    /// through the place it is handed. §2023:14.9.12.4 GR6c stores identifier-4 only "if the size error condition is not raised": under a SIZE ERROR phrase (ON, NOT
+    /// or both, kb/Work PB3989's one disposition for every [NOT] SIZE ERROR statement) or EC-SIZE checking (<paramref name="inSizeError"/>) the store is gated on the
+    /// statement's flag, so the quotient's size error leaves the remainder untouched. With checking NOT enabled and no phrase it is stored whatever the quotient met
+    /// (§2023:14.6.13.1.3 GR8; docs/CONFORMANCE.md DOC-A.1-70), with the receiver's object-property accessors around it.</summary>
+    public ImmutableArray<EmitStmt> GatedStore(bool inSizeError, Place receiver, Func<Place, ImmutableArray<EmitStmt>> emitOne)
+    {
+        if (!inSizeError)
+            return Bracketed(receiver, null, () => emitOne(debug.IdentifiedAtStore(receiver)));
+        var run = ImmutableArray.CreateBuilder<EmitStmt>();
+        var flag = ecState.SizeScope?.Flag ?? throw new InvalidOperationException("DIVIDE REMAINDER reads the statement's size error flag, which a flagless statement does not declare");
+        var gated = GuardedStore(true, receiver, CobolRounding.Truncation, emitOne);
+        run.Add(B.If(Not(Load(flag)), B.Block(gated)));
+        // The remainder the quotient's size error left unstored is unchanged (§1985:VI.6.11.4 GR8a), so the debugging section for the item
+        // alone does not follow it (§1985:XV.3.2.4 GR6 c: the statement "causes the content of the data item … to be changed"), unless an
+        // earlier store of the same item succeeded (the quotient's).
+        if (debug.StoreFlagFor(receiver) is { } stored)
+            run.Add(B.If(B.Logical(LogicalOp.AndAlso, Load(flag), Not(Load(stored.Ok))), B.Block(Assign(stored.Stored, Flag(false)))));
+        return run.ToImmutable();
+    }
 }

@@ -34,6 +34,8 @@ internal sealed class UnitEmitters
     public EcEmitter Ec { get; }
     /// <summary>The one store of an arithmetic value into a receiver, which the arithmetic statements and every verb that stores a count or a length call.</summary>
     public NumericStoreEmitter NumericStore { get; }
+    /// <summary>The size-error scope of a statement that takes size error conditions: the arithmetic statements and ADD and SUBTRACT CORRESPONDING.</summary>
+    public SizeErrorScope SizeErrorScope { get; }
     public ArithmeticEmitter Arith { get; }
     public AlterSwitchEmitter AlterSwitch { get; }
     public SetSwitchesEmitter SetSwitches { get; }
@@ -87,13 +89,14 @@ internal sealed class UnitEmitters
         Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);
         Records = new MovedRecordBuilder(Converter);
         NumericStore = new NumericStoreEmitter(Ctx, Num, ecState);
-        Arith = new ArithmeticEmitter(Ctx, Num, NumericStore, ecState, Ec, Brackets, Debug, Statements);
+        SizeErrorScope = new SizeErrorScope(Ctx, ecState, Ec, Brackets, Debug, Statements);
+        Arith = new ArithmeticEmitter(Ctx, Num, NumericStore, SizeErrorScope);
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState, Debug);
         SetSwitches = new SetSwitchesEmitter(Ctx);
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
         Evaluate = new EvaluateEmitter(Cond, Statements, Debug, dispatchState);
         Initialize = new InitializeEmitter(Ctx, Move, Debug, dispatchState);
-        Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, Ec, Statements);
+        Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, SizeErrorScope, Ec, Statements);
         Characters = new OperandCharacters(Num);
         Inspect = new InspectEmitter(Ctx, Num, NumericStore, Characters);
         Strings = new StringEmitter(Ctx, Num, NumericStore, Ec, Move, Brackets, Statements, Characters);
