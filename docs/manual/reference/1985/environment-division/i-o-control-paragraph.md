@@ -1,6 +1,6 @@
 ---
 title: "I-O-CONTROL paragraph"
-description: "The I-O-CONTROL paragraph specifies the points at which rerun is to be established, the memory area which is to be shared by different files, and the location of files on a multiple file reel."
+description: "The I-O-CONTROL paragraph of the Input-Output Section states special input-output techniques for the program's files: the points at which rerun information is recorded (the RERUN clause), the storage areas several files share (the SAME clause), and the place of each file on a reel of tape that several files share (the MULTIPLE FILE TAPE clause)."
 sidebar:
   order: 7
 ---

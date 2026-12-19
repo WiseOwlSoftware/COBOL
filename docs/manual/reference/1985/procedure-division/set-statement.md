@@ -1,6 +1,6 @@
 ---
 title: "SET statement"
-description: "(1) The SET statement establishes reference points for table handling operations by setting indices associated with table elements."
+description: "The SET statement has three jobs."
 sidebar:
   order: 42
 ---

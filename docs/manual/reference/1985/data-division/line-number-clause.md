@@ -65,7 +65,7 @@ presents that print line ([§1985:XIII.3.15.4 GR2](../../../../standard/1985/sec
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, one rule neither edition words for a report of several details, and the clause-combination table
+- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
 - **ADVANCING-ZERO** (documented non-support): ADVANCING 0 is an overprint, represented by a bare carriage return
 - **LINE-NEXT-PAGE** (documented non-support): S — three points the LINE clause's NEXT PAGE phrase leaves open

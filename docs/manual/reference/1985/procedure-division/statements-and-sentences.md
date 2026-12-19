@@ -1,6 +1,6 @@
 ---
 title: "Statements and sentences"
-description: "Statements and sentences in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "This entry describes how the Procedure Division is built: procedures made of sections and paragraphs, paragraphs made of sentences, and sentences made of statements."
 sidebar:
   order: 45
 ---

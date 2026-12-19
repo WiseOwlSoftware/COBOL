@@ -1,6 +1,6 @@
 ---
 title: "Nested source programs"
-description: "Nested source programs in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "A COBOL-85 source program can contain other source programs."
 sidebar:
   order: 3
 ---
@@ -66,8 +66,9 @@ separate program that may also reference certain resources defined in the contai
 
 **The initial state.** A program in its initial state has these properties:
 
-- Its Working-Storage and Communication Section data are initialized. An item with a VALUE clause takes the value it
-  defines; an item without one has an undefined initial value ([§1985:X.2.4.1 GR1](../../../../standard/1985/section-x/#x-2-4-1-gr1)).
+- Its internal Working-Storage and Communication Section data are initialized. An item with a VALUE clause takes the
+  value it defines; an item without one has an undefined initial value ([§1985:X.2.4.1 GR1](../../../../standard/1985/section-x/#x-2-4-1-gr1)). An external data item
+  is not part of this: it keeps its value.
 - Its files with internal file connectors are not open ([§1985:X.2.4.1 GR2](../../../../standard/1985/section-x/#x-2-4-1-gr2)).
 - The control mechanisms of all its PERFORM statements are in their initial states ([§1985:X.2.4.1 GR3](../../../../standard/1985/section-x/#x-2-4-1-gr3)).
 - Each GO TO statement that an ALTER statement of the same program refers to is in its initial state

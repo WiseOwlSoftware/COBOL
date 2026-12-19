@@ -1,6 +1,6 @@
 ---
 title: "Character-strings"
-description: "Character-strings in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "A character-string is a run of contiguous characters that separators delimit."
 sidebar:
   order: 3
 ---

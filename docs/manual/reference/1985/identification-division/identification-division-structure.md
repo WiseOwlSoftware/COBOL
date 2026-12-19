@@ -1,6 +1,6 @@
 ---
 title: "Identification Division structure"
-description: "Identification Division structure in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The Identification Division is the first division of every COBOL source program."
 sidebar:
   order: 2
 ---

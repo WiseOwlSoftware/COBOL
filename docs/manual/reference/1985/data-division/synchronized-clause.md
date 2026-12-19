@@ -1,6 +1,6 @@
 ---
 title: "SYNCHRONIZED clause"
-description: "The SYNCHRONIZED clause specifies the alignment of an elementary item on the natural boundaries of the computer memory (see page IV-17, Item Alignment for Increased Object-Code Efficiency)."
+description: "The SYNCHRONIZED clause specifies the alignment of an elementary item on the natural boundaries of the computer memory."
 sidebar:
   order: 41
 ---

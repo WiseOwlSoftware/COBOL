@@ -336,8 +336,8 @@ How WiseOwl COBOL's MCS fills the fields the standard leaves open:
   the INITIAL CD then holds those names. A program scheduled without an INITIAL clause runs as any other program, and the
   message stays queued (**DRV-1985-GR-XIV.2.2.4-7**, **DRV-1985-GR-XIV.2.2.4-29**).
 - **A changed terminal name.** The first statement on an input-output CD fixes its SYMBOLIC TERMINAL, whatever that
-  statement's status. While the program holds a different name there, each statement is unsuccessful (SEND with status
-  20; RECEIVE, PURGE, ENABLE and DISABLE I-O TERMINAL with status 21); moving the fixed name back makes them succeed
+  statement's status. While the program holds a different name there, each statement is unsuccessful (SEND and PURGE
+  with status 20; RECEIVE, ENABLE and DISABLE I-O TERMINAL with status 21); moving the fixed name back makes them succeed
   again.
 - **The source of a message.** The symbolic source is a source or terminal of the definitions; any other name is
   unknown to the MCS, and the field holds spaces.

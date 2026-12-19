@@ -1,6 +1,6 @@
 ---
 title: "Tables"
-description: "Tables in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "A table is a set of logically consecutive data items that share one data description."
 sidebar:
   order: 21
 ---

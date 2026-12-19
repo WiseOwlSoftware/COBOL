@@ -73,7 +73,7 @@ or lies outside the Working-Storage Section draws [COBOL6849](../../../../refere
 
 The consistency rule that [§1985:VII.3.9.4 GR2](../../../../standard/1985/section-vii/#vii-3-9-4-gr2) leaves to the implementor: two entries for one external file
 connector are consistent when every implementor-name both of them write is given the same literal-1 value. Values are
-compared, not spellings, so `'A'`, `"A"` and `X"41"` agree, as do `1` and `01`. A data-name-1 has its value only at
+compared, not spellings, so `'A'` and `"A"` agree, as do `1` and `01`. A data-name-1 has its value only at
 run time and is consistent with anything. A difference draws
 [COBOL6847](../../../../reference/diagnostics/cobol6847/).
 <!-- /hand:specifics -->

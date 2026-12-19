@@ -1,6 +1,6 @@
 ---
 title: "DISABLE statement"
-description: "The DISABLE statement notifies the message control system (MCS) to inhibit data transfer between specified output queues and destinations for output or between specified sources and input queues for i"
+description: "The DISABLE statement notifies the message control system (MCS) to inhibit data transfer between specified output queues and destinations for output or between specified sources and input queues for input or between the program and one specified source or destination for input-output."
 sidebar:
   order: 14
 ---

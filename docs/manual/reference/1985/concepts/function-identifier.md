@@ -1,6 +1,6 @@
 ---
 title: "Function-identifier"
-description: "> ⚠ CORRECTED — see the Errata (C201)."
+description: "A function-identifier is a syntactically correct combination of character-strings and separators that uniquely references the data item resulting from the evaluation of a function."
 sidebar:
   order: 10
 ---

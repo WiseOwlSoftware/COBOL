@@ -1,6 +1,6 @@
 ---
 title: "Intrinsic function concepts"
-description: "Intrinsic function concepts in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "An intrinsic function is a value that the run time computes when a statement refers to it: the square root of a number, the length of an item, today's date, the largest element of a table."
 sidebar:
   order: 15
 ---
@@ -65,8 +65,10 @@ yield at least one argument; otherwise the result of the reference is undefined 
 numeric or integer value. A function is never a receiving operand ([§1989:A.2.3 p1](../../../../standard/1985/amendment-1/#a-2-3-p1)).
 
 - An *alphanumeric function* is of class and category alphanumeric, with an implicit usage of DISPLAY. Its definition
-  states its number of character positions ([§1989:A.2.3 GR1](../../../../standard/1985/amendment-1/#a-2-3-gr1)). It can appear where an identifier of an
-  alphanumeric item can.
+  states its number of character positions ([§1989:A.2.3 GR1](../../../../standard/1985/amendment-1/#a-2-3-gr1)). It can appear wherever an identifier is
+  permitted and the rules do not forbid a function, except as a receiving operand, and except where the rules need the
+  item to have characteristics (class and category, usage, size, sign or permissible values) that the function's value
+  for the arguments written would not have ([§1985:IV.4.3.8.3.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3)).
 - A *numeric function* is of class and category numeric and always has an operational sign. The characteristics of its
   value that its definition does not state are the implementor's. It may be used only in an arithmetic expression, and
   never where an integer operand is required, even when a particular value is an integer ([§1989:A.2.3 GR2](../../../../standard/1985/amendment-1/#a-2-3-gr2)).

@@ -1,6 +1,6 @@
 ---
 title: "END PROGRAM header"
-description: "END PROGRAM header in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The end program header indicates the end of the named COBOL source program."
 sidebar:
   order: 1
 ---

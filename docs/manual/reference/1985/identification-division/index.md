@@ -9,5 +9,5 @@ sidebar:
 The Identification Division and its paragraphs.
 
 - [DATE-COMPILED paragraph](date-compiled-paragraph/): The DATE-COMPILED paragraph provides the compilation date in the Identification Division source program listing.
-- [Identification Division structure](identification-division-structure/): Identification Division structure in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [PROGRAM-ID paragraph](program-id-paragraph/): The PROGRAM-ID paragraph specifies the name by which a program is identified.
+- [Identification Division structure](identification-division-structure/): The Identification Division is the first division of every COBOL source program.
+- [PROGRAM-ID paragraph](program-id-paragraph/): The PROGRAM-ID paragraph names a program.

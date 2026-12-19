@@ -1,6 +1,6 @@
 ---
 title: "START statement"
-description: "The START statement provides a basis for logical positioning within a relative file, for subsequent sequential retrieval of records."
+description: "The START statement positions a relative or an indexed file for the sequential READ statements that follow."
 sidebar:
   order: 44
 ---

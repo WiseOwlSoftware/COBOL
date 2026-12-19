@@ -1,6 +1,6 @@
 ---
 title: "RERUN clause"
-description: "RERUN clause in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The RERUN clause of the I-O-CONTROL paragraph names the points at which the program records rerun information, so that an interrupted run could be restarted from the last such point instead of from the beginning."
 sidebar:
   order: 16
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Source program structure"
-description: "Source program structure in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "A COBOL source program is the unit you write and compile: an Identification Division, then, as the program needs them, an Environment Division, a Data Division and a Procedure Division, in that order."
 sidebar:
   order: 5
 ---

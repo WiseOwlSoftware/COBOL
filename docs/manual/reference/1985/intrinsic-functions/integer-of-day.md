@@ -65,8 +65,8 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 
 <!-- hand:examples -->
 Day 1 of 1601 is day 1. Day 366 of the leap year 2000 is December 31, 2000, which is day 146097, four
-hundred Gregorian years after December 31, 1600 ([§1989:A.2.17.4 RV1](../../../../standard/1985/amendment-1/#a-2-17-4-rv1)). The number of days from day 1 of 2001 to
-day 1 of 2000 is the length of the year 2000.
+hundred Gregorian years after December 31, 1600 ([§1989:A.2.17.4 RV1](../../../../standard/1985/amendment-1/#a-2-17-4-rv1)). The number of days from day 1 of 2000 to
+day 1 of 2001 is the length of the year 2000.
 
 ```cobol edition=85 format=fixed
        IDENTIFICATION DIVISION.

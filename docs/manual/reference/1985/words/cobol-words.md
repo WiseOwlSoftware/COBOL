@@ -1,6 +1,6 @@
 ---
 title: "COBOL words"
-description: "COBOL words in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "COBOL words are the names a COBOL program is written in."
 sidebar:
   order: 1
 ---

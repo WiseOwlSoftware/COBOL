@@ -8,6 +8,6 @@ sidebar:
 
 COBOL words, reserved words and figurative constants.
 
-- [COBOL words](cobol-words/): COBOL words in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Figurative constants](figurative-constants/): Figurative constants in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Reserved words](reserved-words/): Reserved words in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [COBOL words](cobol-words/): COBOL words are the names a COBOL program is written in.
+- [Figurative constants](figurative-constants/): A figurative constant is a reserved word that stands for a constant value the compiler generates: ZERO, SPACE, HIGH-VALUE, LOW-VALUE, QUOTE, a symbolic-character, or ALL followed by a literal.
+- [Reserved words](reserved-words/): A reserved word is a word the standard keeps for its own syntax: a verb such as MOVE, a clause word such as PICTURE, a connective such as OF.

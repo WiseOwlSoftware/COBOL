@@ -8,25 +8,25 @@ sidebar:
 
 The concepts the rest of the language is defined in: character-strings, data description, references, literals, files, tables, modules and levels.
 
-- [Changes from the previous standard](changes-from-cobol-74/): Changes from the previous standard in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Character set](character-set/): Character set in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Character-strings](character-strings/): Character-strings in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Data description concepts](data-description-concepts/): Data description concepts in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Debugging](debugging/): Debugging in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Definitions (glossary)](glossary/): Definitions (glossary) in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Explicit and implicit specifications](explicit-and-implicit-specifications/): Explicit and implicit specifications in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [External switches](external-switches/): External switches in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Files: organization, access and I-O status](files/): Files: organization, access and I-O status in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Function-identifier](function-identifier/): &gt; ⚠ CORRECTED — see the Errata (C201).
+- [Changes from the previous standard](changes-from-cobol-74/): Appendix B of the standard lists how third Standard COBOL (1985) differs from second Standard COBOL (1974): new features, and changes that can make a 1974 program behave differently.
+- [Character set](character-set/): The character is the smallest unit of COBOL source text.
+- [Character-strings](character-strings/): A character-string is a run of contiguous characters that separators delimit.
+- [Data description concepts](data-description-concepts/): These are the concepts the Data Division's clauses build on: how a file's records relate to the physical medium, how level-numbers organize a record into groups and elementary items, the classes and categories of data, the standard data format in which sizes are counted, operational and editing signs, the standard alignment rules that place a value in a receiving item, and the alignment of items on natural machine boundaries.
+- [Debugging](debugging/): COBOL-85 gives a programmer two ways to add debugging code to a program and to switch it off without removing it.
+- [Definitions (glossary)](glossary/): The glossary defines the terms the standard and this reference use: the parts of a program (division, section, paragraph, entry, clause, phrase), the kinds of data (data item, table, record), the states of a file (input mode, I-O mode, file position indicator), and the generic words of the general formats (identifier, condition, integer).
+- [Explicit and implicit specifications](explicit-and-implicit-specifications/): COBOL distinguishes what a program writes from what the language supplies when the program writes nothing.
+- [External switches](external-switches/): An external switch is an on/off setting that lives outside the program, defined and named by the implementor.
+- [Files: organization, access and I-O status](files/): This page describes the files of a COBOL-85 program as the input-output modules define them: the three organizations (sequential, relative and indexed), the sort and merge files, the conceptual entities the statement rules are written in terms of (the file position indicator, the current volume pointer and LINAGE-COUNTER), and the I-O status, the two-character value every input-output statement sets to say how it ended.
+- [Function-identifier](function-identifier/): A function-identifier is a syntactically correct combination of character-strings and separators that uniquely references the data item resulting from the evaluation of a function.
 - [Identifier](identifier/): An identifier is a syntactically correct sequence of character-strings and separators used to reference data uniquely.
-- [Language structure and separators](language-structure/): Language structure and separators in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Literals](literals/): Literals in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Modules and levels](modules-and-levels/): Modules and levels in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Nonnumeric literals](nonnumeric-literals/): Nonnumeric literals in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Notation, syntax rules and general rules](notation/): Notation, syntax rules and general rules in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [Language structure and separators](language-structure/): The text of a COBOL program is a sequence of character-strings (words, literals, PICTURE strings, comment-entries) and the separators between them.
+- [Literals](literals/): A literal is a value written directly in the program text, such as 100, -0.5 or "TOTAL".
+- [Modules and levels](modules-and-levels/): COBOL-85 is organized as modules, and most modules as two levels.
+- [Nonnumeric literals](nonnumeric-literals/): A nonnumeric literal is a string of characters enclosed in quotation marks, such as "END OF REPORT".
+- [Notation, syntax rules and general rules](notation/): The standard describes each statement, clause and entry with a general format and a set of rules.
 - [Reference modification](reference-modification/): Reference modification defines a data item by specifying a leftmost character and length for the data item.
-- [Report Writer concepts](report-writer-concepts/): Report Writer concepts in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Segmentation](segmentation/): Segmentation in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [Report Writer concepts](report-writer-concepts/): The Report Writer module lets a program describe a printed report in the Data Division and produce it with a few Procedure Division statements.
+- [Segmentation](segmentation/): Segmentation lets a program tell the compiler how its Procedure Division may be overlaid in memory.
 - [Subscripting](subscripting/): Subscripts are used when reference is made to an individual element within a table of like elements that have not been assigned individual data-names.
-- [Tables](tables/): Tables in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
-- [Uniqueness of reference and qualification](uniqueness-of-reference/): Uniqueness of reference and qualification in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it.
+- [Tables](tables/): A table is a set of logically consecutive data items that share one data description.
+- [Uniqueness of reference and qualification](uniqueness-of-reference/): Every name a statement refers to must lead to exactly one resource.

@@ -1,6 +1,6 @@
 ---
 title: "COMMUNICATION SECTION"
-description: "COMMUNICATION SECTION in ANSI X3.23-1985: its rules, what WiseOwl COBOL does, and how the later editions change it."
+description: "The Communication Section describes the areas through which a program talks to the message control system (MCS)."
 sidebar:
   order: 7
 ---

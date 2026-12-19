@@ -37,12 +37,16 @@ The general format is above ([§1985:XIII.4.3.2](../../../../standard/1985/secti
 **The operand.** Data-name-1 must name a detail report group, and may be qualified by a report-name
 ([§1985:XIII.4.3.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr1)). Report-name-1 may be used only if its report description has a CONTROL
 clause, not more than one detail report group, and at least one body group
-([§1985:XIII.4.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr2)).
+([§1985:XIII.4.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr2)). WiseOwl COBOL refuses a GENERATE report-name statement for a report with
+several detail report groups ([COBOL6823](../../../../reference/diagnostics/cobol6823/)).
 
 **Detail and summary processing.** GENERATE data-name-1 makes the RWCS perform detail processing for the named detail
 report group, which normally presents it ([§1985:XIII.4.3.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr2)). GENERATE report-name-1 makes the
 RWCS perform summary processing. If every GENERATE statement executed for a report names the report, the result is a
 summary report, in which no detail report group is presented ([§1985:XIII.4.3.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr1)).
+For a report with exactly one detail report group, summary processing performs that detail's steps "as though a GENERATE
+data-name statement were being executed" ([§1985:XIII.3.20.4 GR11](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr11)): the RWCS adds into the sum counters for that
+detail and runs its USE BEFORE REPORTING procedure, and then stops without presenting the detail.
 
 **Control values.** The first GENERATE statement for a report saves the values of the control data items. Later
 GENERATE statements compare the control data items with the saved values to find a control break; at each break the RWCS
@@ -69,10 +73,13 @@ before the TERMINATE statement for it ([§1985:XIII.4.3.4 GR7](../../../../stand
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
+The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) records these entries for this entry's COBOL-85 rules:
+
+- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
+
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)
-- **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, one rule neither edition words for a report of several details, and the clause-combination table
 - **D-RW-PAGE-ADVANCE-CONTROLS** (determination): Report Writer — which control values a page group sees during a control footing's page advance ([§2023:13.18.16.4 GR4](../../../../standard/2023/clause-13-18-16/#13-18-16-4-gr4) a) from 2002; [§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13) at --std 85)
 - **NEXT-GROUP** (documented non-support): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
 - **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
@@ -80,11 +87,6 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The 1985 text processes GENERATE report-name for a report with exactly one detail report group "as though a GENERATE
-data-name statement were being executed" ([§1985:XIII.3.20.4 GR11](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr11)), so the RWCS adds into the sum counters for that detail and runs its USE BEFORE
-REPORTING procedure, without presenting it. For a report with several detail groups GENERATE report-name names none:
-only the SUM operands without an UPON phrase are added, and no detail's USE procedure runs (**D-RW-85**, item d).
-
 At `--std 85`, a detail report group whose presentation a SUPPRESS statement inhibits does not use up its GROUP INDICATE
 occasion: only a GENERATE that presents the detail does (**D-RW-85**, item c).
 <!-- /hand:specifics -->
