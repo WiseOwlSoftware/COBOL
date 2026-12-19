@@ -11,123 +11,156 @@ Defined in Sequential I-O module ([§1985:VII.1.3](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+This page describes the files of a COBOL-85 program as the input-output modules define them: the three organizations
+(sequential, relative and indexed), the sort and merge files, the conceptual entities the statement rules are written
+in terms of (the file position indicator, the current volume pointer and LINAGE-COUNTER), and the I-O status, the
+two-character value every input-output statement sets to say how it ended. Read it with the pages of the statements
+that use it: [OPEN](../../procedure-division/open-statement/), [CLOSE](../../procedure-division/close-statement/),
+[READ](../../procedure-division/read-statement/), [WRITE](../../procedure-division/write-statement/),
+[REWRITE](../../procedure-division/rewrite-statement/), [DELETE](../../procedure-division/delete-statement/),
+[START](../../procedure-division/start-statement/) and the [USE](../../compiler-directing/use-statement/) statement.
+A program sees the I-O status through the [FILE STATUS](../../environment-division/file-status-clause/) clause.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+This entry has no general format of its own. The statements and clauses it describes each have theirs.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+### Organizations
 
-### Sequential I-O module ([§1985:VII.1.3](../../../../standard/1985/section-vii/#vii-1-3))
+**Sequential files.** In a sequential file every record except the last has one successor, and every record except
+the first has one predecessor. The order is the order in which WRITE statements created the records, and it changes
+only when records are added at the end ([§1985:VII.1.3.1 p1](../../../../standard/1985/section-vii/#vii-1-3-1-p1)). A sequential file on mass storage has the same logical
+structure as one on any sequential medium, but it may also be updated in place. Updated in place, it takes no new
+records, and each replaced record must be the same size as the one it replaces ([§1985:VII.1.3.1 p2](../../../../standard/1985/section-vii/#vii-1-3-1-p2)).
 
-**General rules**
+**Relative files.** A relative file is a mass storage file in which a program stores or retrieves any record by its
+relative record number ([§1985:VIII.1.3.1 p1](../../../../standard/1985/section-viii/#viii-1-3-1-p1)). The file is a serial string of record areas, numbered from 1. The
+tenth record is the one in the tenth area, whether or not the first nine areas hold records
+([§1985:VIII.1.3.1 p2](../../../../standard/1985/section-viii/#viii-1-3-1-p2)). The space a record takes on the medium may differ from the size of its description in the
+program ([§1985:VIII.1.3.1 p3](../../../../standard/1985/section-viii/#viii-1-3-1-p3)).
 
-- `1985-GR-VII.1.3.1-p1` [§1985:VII.1.3.1 p1](../../../../standard/1985/section-vii/#vii-1-3-1-p1): Sequential files are organized so that each record, except the last, has a unique successor record; each record, except the first, has a unique predecessor record. The successor relationships are established by the order of execution of WRITE statements when the file is created. Once established, successor relationships do not change except in the case where records are added to the end of a file.
-- `1985-GR-VII.1.3.1-p2` [§1985:VII.1.3.1 p2](../../../../standard/1985/section-vii/#vii-1-3-1-p2): A sequentially organized mass storage file has the same logical structure as a file on any sequential medium; however, a sequential mass storage file may be updated in place. When this technique is used, new records cannot be added to the file and each replaced record must be the same size as the original record.
-- `1985-GR-VII.1.3.3-p1` [§1985:VII.1.3.3 p1](../../../../standard/1985/section-vii/#vii-1-3-3-p1): The current volume pointer is a conceptual entity used in this document to facilitate exact specification of the current physical volume of a sequential file. The status of the current volume pointer is affected by the CLOSE, OPEN, READ, and WRITE statements.
-- `1985-GR-VII.1.3.4-p1` [§1985:VII.1.3.4 p1](../../../../standard/1985/section-vii/#vii-1-3-4-p1): The file position indicator is a conceptual entity used in this document to facilitate exact specification of the next record to be accessed within a given file during certain sequences of input-output operations. The setting of the file position indicator is affected only by the CLOSE, OPEN, and READ statements. The concept of a file position indicator has no meaning for a file opened in the output or extend mode.
-- `1985-GR-VII.1.3.5-p1` [§1985:VII.1.3.5 p1](../../../../standard/1985/section-vii/#vii-1-3-5-p1): The I-O status is a two-character conceptual entity whose value is set to indicate the status of an input-output operation during the execution of a CLOSE, OPEN, READ, REWRITE, or WRITE statement and prior to the execution of any imperative statement associated with that input-output statement or prior to the execution of any applicable USE AFTER STANDARD EXCEPTION procedure. The value of the I-O status is made available to the COBOL program through the use of the FILE STATUS clause in the file control entry for the file.
-- `1985-GR-VII.1.3.5-1` [§1985:VII.1.3.5 GR1](../../../../standard/1985/section-vii/#vii-1-3-5-gr1): Successful Completion. The input-output statement was successfully executed.
-- `1985-GR-VII.1.3.5-2` [§1985:VII.1.3.5 GR2](../../../../standard/1985/section-vii/#vii-1-3-5-gr2): At End. A sequential READ statement was unsuccessfully executed as a result of an at end condition.
-- `1985-GR-VII.1.3.5-p3` [§1985:VII.1.3.5 p3](../../../../standard/1985/section-vii/#vii-1-3-5-p3): Certain classes of I-O status values indicate critical error conditions. These are: any that begin with the digit 3 or 4, and any that begin with the digit 9 that the implementor defines as critical. If the value of the I-O status for an input-output operation indicates such an error condition, the implementor determines what action is taken after the execution of any applicable USE AFTER STANDARD EXCEPTION procedure, or if none applies, after completion of the normal input-output control system error processing.
-- `1985-GR-VII.1.3.5-3` [§1985:VII.1.3.5 GR3](../../../../standard/1985/section-vii/#vii-1-3-5-gr3): Permanent Error. The input-output statement was unsuccessfully executed as the result of an error that precluded further processing of the file. Any specified exception procedures are executed. The permanent error condition remains in effect for all subsequent input-output operations on the file unless an implementor-defined technique is invoked to correct the permanent error condition.
-- `1985-GR-VII.1.3.5-4` [§1985:VII.1.3.5 GR4](../../../../standard/1985/section-vii/#vii-1-3-5-gr4): Logic Error. The input-output statement was unsuccessfully executed as a result of an improper sequence of input-output operations that were performed on the file or as a result of violating a limit defined by the user.
-- `1985-GR-VII.1.3.5-5` [§1985:VII.1.3.5 GR5](../../../../standard/1985/section-vii/#vii-1-3-5-gr5): Implementor Defined. The input-output statement was unsuccessfully executed as a result of a condition that is specified by the implementor.
-- `1985-GR-VII.1.3.5-p5` [§1985:VII.1.3.5 p5](../../../../standard/1985/section-vii/#vii-1-3-5-p5): The following is a list of the values placed in the I-O status for the previously named conditions resulting from the execution of an input-output operation on a sequential file. If more than one value applies, the implementor determines which of the applicable values to place in the I-O status.
-- `1985-GR-VII.1.3.5-L2.1` [§1985:VII.1.3.5 GRL2.1](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-1): Successful Completion a. I-O Status = 00. The input-output statement is successfully executed and no further information is available concerning the input-output operation. b. I-O Status = 04. A READ statement is successfully executed but the length of the record being processed does not conform to the fixed file attributes for that file. c. I-O Status = 05. An OPEN statement is successfully executed but the referenced optional file is not present at the time the OPEN statement is executed. If the open mode is I-O or extend, the file has been created. d. I-O Status = 07. The input-output statement is successfully executed. However, for a CLOSE statement with the NO REWIND, REEL/UNIT, or FOR REMOVAL phrase or for an OPEN statement with the NO REWIND phrase, the referenced file is on a non-reel/unit medium.
-- `1985-GR-VII.1.3.5-L2.2` [§1985:VII.1.3.5 GRL2.2](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-2): At End Condition With Unsuccessful Completion a. I-O Status = 10. A sequential READ statement is attempted and no next logical record exists in the file because: 1\) The end of the file has been reached, or 2\) A sequential READ statement is attempted for the first time on an optional input file that is not present.
-- `1985-GR-VII.1.3.5-L2.3` [§1985:VII.1.3.5 GRL2.3](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-3): Permanent Error Condition With Unsuccessful Completion a. I-O Status = 30. A permanent error exists and no further information is available concerning the input-output operation. b. I-O Status = 34. A permanent error exists because of a boundary violation; an attempt is made to write beyond the externally defined boundaries of a sequential file. The implementor specifies the manner in which these boundaries are defined. c. I-O Status = 35. A permanent error exists because an OPEN statement with the INPUT, I-O, or EXTEND phrase is attempted on a non-optional file that is not present. d. I-O Status = 37. A permanent error exists because an OPEN statement is attempted on a file and that file will not support the open mode specified in the OPEN statement. The possible violations are: 1\) The EXTEND or OUTPUT phrase is specified but the file will not support write operations. 2\) The I-O phrase is specified but the file will not support the input and output operations that are permitted for a sequential file when opened in the I-O mode. 3\) The INPUT phrase is specified but the file will not support read operations. e. I-O Status = 38. A permanent error exists because an OPEN statement is attempted on a file previously closed with lock. f. I-O Status = 39. The OPEN statement is unsuccessful because a conflict has been detected between the fixed file attributes and the attributes specified for that file in the program.
-- `1985-GR-VII.1.3.5-L2.4` [§1985:VII.1.3.5 GRL2.4](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-4): Logic Error Condition With Unsuccessful Completion a. I-O Status = 41. An OPEN statement is attempted for a file in the open mode. b. I-O Status = 42. A CLOSE statement is attempted for a file not in the open mode. c. I-O Status = 43. For a mass storage file in the sequential access mode, the last input-output statement executed for the associated file prior to the execution of a REWRITE statement was not a successfully executed READ statement. d. I-O Status = 44. A boundary violation exists because: 1\) An attempt is made to write or rewrite a record that is larger than the largest or smaller than the smallest record allowed by the RECORD IS VARYING clause of the associated file-name, or 2\) An attempt is made to rewrite a record to a sequential file and the record is not the same size as the record being replaced. e. I-O Status = 46. A sequential READ statement is attempted on a file open in the input or I-O mode and no valid next record has been established because: 1\) The preceding READ statement was unsuccessful but did not cause an at end condition, or 2\) The preceding READ statement caused an at end condition. f. I-O Status = 47. The execution of a READ statement is attempted on a file not open in the input or I-O mode. g. I-O Status = 48. The execution of a WRITE statement is attempted on a file not open in the output or extend mode. h. I-O Status = 49. The execution of a REWRITE statement is attempted on a file not open in the I-O mode.
-- `1985-GR-VII.1.3.5-L2.5` [§1985:VII.1.3.5 GRL2.5](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-5): Implementor-Defined Condition With Unsuccessful Completion a. I-O Status = 9x. An implementor-defined condition exists. This condition must not duplicate any condition specified by the I-O status values 00 through 49. The value of x is defined by the implementor.
-- `1985-GR-VII.1.3.7-p1` [§1985:VII.1.3.7 p1](../../../../standard/1985/section-vii/#vii-1-3-7-p1): The reserved word LINAGE-COUNTER is a name for a line counter generated by the presence of a LINAGE clause in a file description entry. (See page VII-27, The LINAGE Clause.) The implicit description is that of an unsigned integer whose size is equal to the size of integer-1 or the data item referenced by data-name-1 in the LINAGE clause. LINAGE-COUNTER may be referenced only in Procedure Division statements; however, only the input-output control system may change the value of LINAGE-COUNTER.
+**Indexed files.** An indexed file is a mass storage file in which a program reaches any record by the value of a key
+in it. The file keeps an index for each key data item ([§1985:IX.1.3.1 p1](../../../../standard/1985/section-ix/#ix-1-3-1-p1)). The primary index holds the prime record
+key, named in the RECORD KEY clause. Records are inserted, changed and deleted by the prime record key alone; it must
+be unique, and a program must not change it when it updates a record ([§1985:IX.1.3.1 p2](../../../../standard/1985/section-ix/#ix-1-3-1-p2)). Sequential access reads
+the records in ascending order of the key of reference, in the file's collating sequence. Any key of the file can
+become the key of reference, records with equal values of it come back in the order they arrived, and the START
+statement sets a starting point for sequential reading ([§1985:IX.1.3.2 p1](../../../../standard/1985/section-ix/#ix-1-3-2-p1)).
 
-### Relative I-O module ([§1985:VIII.1.3](../../../../standard/1985/section-viii/#viii-1-3))
+**Sort and merge files.** A sort file holds the records a SORT statement sorts, and a merge file the records a MERGE
+statement merges. The program controls no label procedures for them, and blocking and storage are the statement's
+business. RELEASE and RETURN imply nothing about buffers, blocks or reels. A sort file is an internal file that RELEASE
+builds, SORT sequences and RETURN delivers ([§1985:XI.1.2.1 p1](../../../../standard/1985/section-xi/#xi-1-2-1-p1)); a merge file is one that MERGE builds by combining
+its input files as RETURN delivers it ([§1985:XI.1.2.2 p1](../../../../standard/1985/section-xi/#xi-1-2-2-p1)).
 
-**General rules**
+### The conceptual entities
 
-- `1985-GR-VIII.1.3.1-p1` [§1985:VIII.1.3.1 p1](../../../../standard/1985/section-viii/#viii-1-3-1-p1): A file with relative organization is a mass storage file from which any record may be stored or retrieved by providing the value of its relative record number.
-- `1985-GR-VIII.1.3.1-p2` [§1985:VIII.1.3.1 p2](../../../../standard/1985/section-viii/#viii-1-3-1-p2): Conceptually, a file with relative organization comprises a serial string of areas, each capable of holding a logical record. Each of these areas is denominated by a relative record number. Each logical record in a relative file is identified by the relative record number of its storage area. For example, the tenth record is the one addressed by relative record number 10 and is in the tenth record area, whether or not records have been written in any of the first through the ninth record areas.
-- `1985-GR-VIII.1.3.1-p3` [§1985:VIII.1.3.1 p3](../../../../standard/1985/section-viii/#viii-1-3-1-p3): In order to achieve more efficient access to records in a relative file, the number of character positions reserved on the medium to store a particular logical record may be different from the number of character positions in the description of that record in the program.
-- `1985-GR-VIII.1.3.3-p1` [§1985:VIII.1.3.3 p1](../../../../standard/1985/section-viii/#viii-1-3-3-p1): The file position indicator is a conceptual entity used in this document to facilitate exact specification of the next record to be accessed within a given file during certain sequences of input-output operations. The setting of the file position indicator is affected only by the CLOSE, OPEN, READ, and START statements. The concept of a file position indicator has no meaning for a file opened in the output or extend mode.
-- `1985-GR-VIII.1.3.4-p1` [§1985:VIII.1.3.4 p1](../../../../standard/1985/section-viii/#viii-1-3-4-p1): The I-O status is a two-character conceptual entity whose value is set to indicate the status of an input-output operation during the execution of a CLOSE, DELETE, OPEN, READ, REWRITE, START, or WRITE statement and prior to the execution of any imperative statement associated with that input-output statement or prior to the execution of any applicable USE AFTER STANDARD EXCEPTION procedure. The value of the I-O status is made available to the COBOL program through the use of the FILE STATUS clause in the file control entry for the file.
-- `1985-GR-VIII.1.3.4-1` [§1985:VIII.1.3.4 GR1](../../../../standard/1985/section-viii/#viii-1-3-4-gr1): Successful Completion. The input-output statement was successfully executed.
-- `1985-GR-VIII.1.3.4-p2` [§1985:VIII.1.3.4 p2](../../../../standard/1985/section-viii/#viii-1-3-4-p2): The I-O status also determines whether an applicable USE AFTER STANDARD EXCEPTION procedure will be executed. If any condition other than those contained under the heading "Successful Completion" on page VIII-3 results, such a procedure may be executed depending on rules stated elsewhere. If one of the conditions listed under the heading "Successful Completion" on page VIII-3 results, no such procedure will be executed. (See page VIII-35, The USE Statement.)
-- `1985-GR-VIII.1.3.4-2` [§1985:VIII.1.3.4 GR2](../../../../standard/1985/section-viii/#viii-1-3-4-gr2): At End. A sequential READ statement was unsuccessfully executed as a result of an at end condition.
-- `1985-GR-VIII.1.3.4-p3` [§1985:VIII.1.3.4 p3](../../../../standard/1985/section-viii/#viii-1-3-4-p3): Certain classes of I-O status values indicate critical error conditions. These are: any that begin with the digit 3 or 4, and any that begin with the digit 9 that the implementor defines as critical. If the value of the I-O status for an input-output operation indicates such an error condition, the implementor determines what action is taken after the execution of any applicable USE AFTER STANDARD EXCEPTION procedure, or if none applies, after completion of the normal input-output control system error processing.
-- `1985-GR-VIII.1.3.4-3` [§1985:VIII.1.3.4 GR3](../../../../standard/1985/section-viii/#viii-1-3-4-gr3): Invalid Key. The input-output statement was unsuccessfully executed as a result of an invalid key condition.
-- `1985-GR-VIII.1.3.4-4` [§1985:VIII.1.3.4 GR4](../../../../standard/1985/section-viii/#viii-1-3-4-gr4): Permanent Error. The input-output statement was unsuccessfully executed as the result of an error that precluded further processing of the file. Any specified exception procedures are executed. The permanent error condition remains in effect for all subsequent input-output operations on the file unless an implementor-defined technique is invoked to correct the permanent error condition.
-- `1985-GR-VIII.1.3.4-5` [§1985:VIII.1.3.4 GR5](../../../../standard/1985/section-viii/#viii-1-3-4-gr5): Logic Error. The input-output statement was unsuccessfully executed as a result of an improper sequence of input-output operations that were performed on the file or as a result of violating a limit defined by the user.
-- `1985-GR-VIII.1.3.4-p5` [§1985:VIII.1.3.4 p5](../../../../standard/1985/section-viii/#viii-1-3-4-p5): The following is a list of the values placed in the I-O status for the previously named conditions resulting from the execution of an input-output operation on a relative file. If more than one value applies, the implementor determines which of the applicable values to place in the I-O status.
-- `1985-GR-VIII.1.3.4-6` [§1985:VIII.1.3.4 GR6](../../../../standard/1985/section-viii/#viii-1-3-4-gr6): Implementor Defined. The input-output statement was unsuccessfully executed as the result of a condition that is specified by the implementor.
-- `1985-GR-VIII.1.3.4-L2.1` [§1985:VIII.1.3.4 GRL2.1](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-1): Successful Completion a. I-O Status = 00. The input-output statement is successfully executed and no further information is available concerning the input-output operation. b. I-O Status = 04. A READ statement is successfully executed but the length of the record being processed does not conform to the fixed file attributes for that file. c. I-O Status = 05. An OPEN statement is successfully executed but the referenced optional file is not present at the time the OPEN statement is executed. If the open mode is I-O or extend, the file has been created.
-- `1985-GR-VIII.1.3.4-L2.2` [§1985:VIII.1.3.4 GRL2.2](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-2): At End Condition With Unsuccessful Completion. a. I-O Status = 10. A sequential READ statement is attempted and no next logical record exists in the file because: 1\) The end of the file has been reached; or 2\) A sequential READ statement is attempted for the first time on an optional input file that is not present. b. I-O Status = 14. A sequential READ statement is attempted for a relative file and the number of significant digits in the relative record number is larger than the size of the relative key data item described for the file.
-- `1985-GR-VIII.1.3.4-L2.3` [§1985:VIII.1.3.4 GRL2.3](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-3): Invalid Key Condition With Unsuccessful Completion a. I-O Status = 22. An attempt is made to write a record that would create a duplicate key in a relative file. b. I-O Status = 23. This condition exists because: 1\) An attempt is made to randomly access a record that does not exist in the file; or 2\) A START or random READ statement is attempted on an optional input file that is not present. c. I-O Status = 24. An attempt is made to write beyond the externally defined boundaries of a relative file. The implementor specifies the manner in which these boundaries are defined. Or, a sequential WRITE statement is attempted for a relative file and the number of significant digits in the relative record number is larger than the size of the relative key data item described for the file.
-- `1985-GR-VIII.1.3.4-L2.4` [§1985:VIII.1.3.4 GRL2.4](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-4): Permanent Error Condition With Unsuccessful Completion a. I-O Status = 30. A permanent error exists and no further information is available concerning the input-output operation. b. I-O Status = 35. A permanent error exists because an OPEN statement with the INPUT, I-O, or EXTEND phrase is attempted on a non-optional file that is not present. c. I-O Status = 37. A permanent error exists because an OPEN statement is attempted on a file and that file will not support the open mode specified in the OPEN statement. The possible violations are: 1\) The EXTEND or OUTPUT phrase is specified but the file will not support write operations. 2\) The I-O phrase is specified but the file will not support the input and output operations that are permitted for a relative file when opened in the I-O mode. 3\) The INPUT phrase is specified but the file will not support read operations. d. I-O Status = 38. A permanent error exists because an OPEN statement is attempted on a file previously closed with lock. e. I-O Status = 39. The OPEN statement is unsuccessful because a conflict has been detected between the fixed file attributes and the attributes specified for that file in the program.
-- `1985-GR-VIII.1.3.4-L2.5` [§1985:VIII.1.3.4 GRL2.5](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-5): Logic Error Condition With Unsuccessful Completion a. I-O Status = 41. An OPEN statement is attempted for a file in the open mode. b. I-O Status = 42. A CLOSE statement is attempted for a file not in the open mode. c. I-O Status = 43. In the sequential access mode, the last input-output statement executed for the file prior to the execution of a DELETE or REWRITE statement was not a successfully executed READ statement. d. I-O Status = 44. A boundary violation exists because: 1\) An attempt is made to write or rewrite a record that is larger than the largest or smaller than the smallest record allowed by the RECORD IS VARYING clause of the associated file-name. 2\) In level 1 an attempt is made to rewrite a record to a relative file and the record is not the same size as the record being replaced. e. I-O Status = 46. A sequential READ statement is attempted on a file open in the input or I-O mode and no valid next record has been established because: 1\) The preceding START statement was unsuccessful, or 2\) The preceding READ statement was unsuccessful but did not cause an at end condition, or 3\) The preceding READ statement caused an at end condition. f. I-O Status = 47. The execution of a READ or START statement is attempted on a file not open in the input or I-O mode. g. I-O Status = 48. The execution of a WRITE statement is attempted on a file not open in the I-O, output, or extend mode. h. I-O Status = 49. The execution of a DELETE or REWRITE statement is attempted on a file not open in the I-O mode.
-- `1985-GR-VIII.1.3.4-L2.6` [§1985:VIII.1.3.4 GRL2.6](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-6): Implementor-Defined Condition With Unsuccessful Completion a. I-O Status = 9x. An implementor-defined condition exists. This condition must not duplicate any condition specified for the I-O status values 00 through 49. The value of x is defined by the implementor.
-- `1985-GR-VIII.1.3.5-p1` [§1985:VIII.1.3.5 p1](../../../../standard/1985/section-viii/#viii-1-3-5-p1): The invalid key condition can occur as a result of the execution of a DELETE, READ, REWRITE, START, or WRITE statement. When the invalid key condition occurs, execution of the input-output statement which recognized the condition is unsuccessful and the file is not affected. (See page VIII-19, The DELETE Statement; page VIII-26, The READ Statement; page VIII-30, The REWRITE Statement; page VIII-33, The START Statement; and page VIII-37, The WRITE Statement.)
-- `1985-GR-VIII.1.3.5-1` [§1985:VIII.1.3.5 GR1](../../../../standard/1985/section-viii/#viii-1-3-5-gr1): The I-O status of the file connector associated with the statement is set to a value indicating the invalid key condition. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.1.3.5-2` [§1985:VIII.1.3.5 GR2](../../../../standard/1985/section-viii/#viii-1-3-5-gr2): If the INVALID KEY phrase is specified in the input-output statement, any USE AFTER EXCEPTION procedure associated with the file connector is not executed and control is transferred to the imperative-statement specified in the INVALID KEY phrase. Execution then continues according to the rules for each statement specified in that imperative-statement. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of the imperative-statement specified in the INVALID KEY phrase, control is transferred to the end of the input-output statement and the NOT INVALID KEY phrase, if specified, is ignored.
-- `1985-GR-VIII.1.3.5-3` [§1985:VIII.1.3.5 GR3](../../../../standard/1985/section-viii/#viii-1-3-5-gr3): If the INVALID KEY phrase is not specified in the input-output statement, a USE AFTER EXCEPTION procedure must be associated with the file connector and that procedure is executed and control is transferred according to the rules of the USE statement. The NOT INVALID KEY phrase is ignored, if specified. (See page VIII-35, The USE Statement.)
-- `1985-GR-VIII.1.3.5-p3` [§1985:VIII.1.3.5 p3](../../../../standard/1985/section-viii/#viii-1-3-5-p3): If the invalid key condition does not exist after the execution of the input-output operation specified by an input-output statement, the INVALID KEY phrase is ignored, if specified. The I-O status of the file connector associated with the statement is updated and the following actions occur:
-- `1985-GR-VIII.1.3.5-L2.1` [§1985:VIII.1.3.5 GRL2.1](../../../../standard/1985/section-viii/#viii-1-3-5-grl2-1): If an exception condition which is not an invalid key condition exists, control is transferred according to the rules of the USE statement following the execution of any USE AFTER EXCEPTION procedure associated with the file connector. (See page VIII-35, The USE Statement.)
-- `1985-GR-VIII.1.3.5-L2.2` [§1985:VIII.1.3.5 GRL2.2](../../../../standard/1985/section-viii/#viii-1-3-5-grl2-2): If no exception condition exists, control is transferred to the end of the input-output statement or to the imperative-statement specified in the NOT INVALID KEY phrase if it is specified. In the latter case, execution continues according to the rules for each statement specified in that imperative-statement. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of the imperative-statement in the NOT INVALID KEY phrase, control is transferred to the end of the input-output statement.
-- `1985-GR-VIII.1.3.6-p1` [§1985:VIII.1.3.6 p1](../../../../standard/1985/section-viii/#viii-1-3-6-p1): The at end condition can occur as a result of the execution of a READ statement. (See page VIII-26, The READ Statement.)
+**The file position indicator** says which record a sequential READ obtains next. For a sequential file only CLOSE,
+OPEN and READ change it ([§1985:VII.1.3.4 p1](../../../../standard/1985/section-vii/#vii-1-3-4-p1)); for a relative or indexed file, CLOSE, OPEN, READ and START
+([§1985:VIII.1.3.3 p1](../../../../standard/1985/section-viii/#viii-1-3-3-p1), [§1985:IX.1.3.3 p1](../../../../standard/1985/section-ix/#ix-1-3-3-p1)). It has no meaning for a file open in the output or extend mode.
 
-### Indexed I-O module ([§1985:IX.1.3](../../../../standard/1985/section-ix/#ix-1-3))
+**The current volume pointer** says which physical volume of a sequential file is current. CLOSE, OPEN, READ and WRITE
+change it ([§1985:VII.1.3.3 p1](../../../../standard/1985/section-vii/#vii-1-3-3-p1)).
 
-**General rules**
+**LINAGE-COUNTER** is the line counter a LINAGE clause creates for its file. It is an unsigned integer as large as
+integer-1 or data-name-1 of the LINAGE clause. Procedure Division statements may read it; only the input-output control
+system changes it ([§1985:VII.1.3.7 p1](../../../../standard/1985/section-vii/#vii-1-3-7-p1)).
 
-- `1985-GR-IX.1.3.1-p1` [§1985:IX.1.3.1 p1](../../../../standard/1985/section-ix/#ix-1-3-1-p1): A file with indexed organization is a mass storage file from which any record may be accessed by giving the value of a specified key in that record. For each key data item defined for the records of a file, an index is maintained. Each such index represents the set of values from the corresponding key data item in each record. Each index, therefore, is a mechanism which can provide access to any record in the file.
-- `1985-GR-IX.1.3.1-p2` [§1985:IX.1.3.1 p2](../../../../standard/1985/section-ix/#ix-1-3-1-p2): Each indexed file has a primary index which represents the prime record key of each record in the file. Each record is inserted in the file, changed, or deleted from the file based solely upon the value of its prime record key. The prime record key of each record in the file must be unique, and it must not be changed when updating a record. The prime record key is declared in the RECORD KEY clause of the file control entry for the file.
-- `1985-GR-IX.1.3.2-p1` [§1985:IX.1.3.2 p1](../../../../standard/1985/section-ix/#ix-1-3-2-p1): For indexed organization, the order of sequential access is ascending based on the value of the key of reference according to the collating sequence of the file. Any of the keys associated with the file may be established as the key of reference during the processing of a file. The order of retrieval from a set of records which have duplicate key of reference values is the original order of arrival of those records into that set. The START statement may be used to establish a starting point within an indexed file for a series of subsequent sequential retrievals.
-- `1985-GR-IX.1.3.3-p1` [§1985:IX.1.3.3 p1](../../../../standard/1985/section-ix/#ix-1-3-3-p1): The file position indicator is a conceptual entity used in this document to facilitate exact specification of the next record to be accessed within a given file during certain sequences of input-output operations. The setting of the file position indicator is affected only by the CLOSE, OPEN, READ, and START statements. The concept of a file position indicator has no meaning for a file opened in the output or extend mode.
-- `1985-GR-IX.1.3.4-p1` [§1985:IX.1.3.4 p1](../../../../standard/1985/section-ix/#ix-1-3-4-p1): The I-O status is a two-character conceptual entity whose value is set to indicate the status of an input-output operation during the execution of a CLOSE, DELETE, OPEN, READ, REWRITE, START, or WRITE statement and prior to the execution of any imperative statement associated with that input-output statement or prior to the execution of any applicable USE AFTER STANDARD EXCEPTION procedure. The value of the I-O status is made available to the COBOL program through the use of the FILE STATUS clause in the file control entry for the file.
-- `1985-GR-IX.1.3.4-1` [§1985:IX.1.3.4 GR1](../../../../standard/1985/section-ix/#ix-1-3-4-gr1): Successful Completion. The input-output statement was successfully executed.
-- `1985-GR-IX.1.3.4-p2` [§1985:IX.1.3.4 p2](../../../../standard/1985/section-ix/#ix-1-3-4-p2): The I-O status also determines whether an applicable USE AFTER STANDARD EXCEPTION procedure will be executed. If any condition other than those contained under the heading "Successful Completion" on page IX-3 results, such a procedure may be executed depending on rules stated elsewhere. If one of the conditions listed under the heading "Successful Completion" on page IX-3 results, no such procedure will be executed. (See page IX-39, The USE Statement.)
-- `1985-GR-IX.1.3.4-2` [§1985:IX.1.3.4 GR2](../../../../standard/1985/section-ix/#ix-1-3-4-gr2): At End. A sequential READ statement was unsuccessfully executed as a result of an at end condition.
-- `1985-GR-IX.1.3.4-p3` [§1985:IX.1.3.4 p3](../../../../standard/1985/section-ix/#ix-1-3-4-p3): Certain classes of I-O status values indicate critical error conditions. These are: any that begin with the digit 3 or 4, and any that begin with the digit 9 that the implementor defines as critical. If the value of the I-O status for an input-output operation indicates such an error condition, the implementor determines what action is taken after the execution of any applicable USE AFTER STANDARD EXCEPTION procedure, or if none applies, after completion of the normal input-output control system error processing.
-- `1985-GR-IX.1.3.4-3` [§1985:IX.1.3.4 GR3](../../../../standard/1985/section-ix/#ix-1-3-4-gr3): Invalid Key. The input-output statement was unsuccessfully executed as a result of an invalid key condition.
-- `1985-GR-IX.1.3.4-4` [§1985:IX.1.3.4 GR4](../../../../standard/1985/section-ix/#ix-1-3-4-gr4): Permanent Error. The input-output statement was unsuccessfully executed as the result of an error that precluded further processing of the file. Any specified exception procedures are executed. The permanent error condition remains in effect for all subsequent input-output operations on the file unless an implementor-defined technique is invoked to correct the permanent error condition.
-- `1985-GR-IX.1.3.4-5` [§1985:IX.1.3.4 GR5](../../../../standard/1985/section-ix/#ix-1-3-4-gr5): Logic Error. The input-output statement was unsuccessfully executed as a result of an improper sequence of input-output operations that were performed on the file or as a result of violating a limit defined by the user.
-- `1985-GR-IX.1.3.4-p5` [§1985:IX.1.3.4 p5](../../../../standard/1985/section-ix/#ix-1-3-4-p5): The following is a list of the values placed in the I-O status for the previously named conditions resulting from the execution of an input-output operation on an indexed file. If more than one value applies, the implementor determines which of the applicable values to place in the I-O status.
-- `1985-GR-IX.1.3.4-6` [§1985:IX.1.3.4 GR6](../../../../standard/1985/section-ix/#ix-1-3-4-gr6): Implementor Defined. The input-output statement was unsuccessfully executed as the result of a condition that is specified by the implementor.
-- `1985-GR-IX.1.3.4-L2.1` [§1985:IX.1.3.4 GRL2.1](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-1): Successful Completion a. I-O Status = 00. The input-output statement is successfully executed and no further information is available concerning the input-output operation. b. I-O Status = 02. The input-output statement is successfully executed but a duplicate key is detected. 1\) For a READ statement, the key value for the current key of reference is equal to the value of the same key in the next record within the current key of reference. 2\) For a REWRITE or WRITE statement, the record just written created a duplicate key value for at least one alternate record key for which duplicates are allowed. c. I-O Status = 04. A READ statement is successfully executed but the length of the record being processed does not conform to the fixed file attributes for that file. d. I-O Status = 05. An OPEN statement is successfully executed but the referenced optional file is not present at the time the OPEN statement is executed. If the open mode is I-O or extend, the file has been created.
-- `1985-GR-IX.1.3.4-L2.2` [§1985:IX.1.3.4 GRL2.2](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-2): At End Condition With Unsuccessful Completion a. I-O Status = 10. A sequential READ statement is attempted and no next logical record exists in the file because: 1\) The end of the file has been reached; or 2\) A sequential READ statement is attempted for the first time on an optional input file that is not present.
-- `1985-GR-IX.1.3.4-L2.3` [§1985:IX.1.3.4 GRL2.3](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3): Invalid Key Condition With Unsuccessful Completion a. I-O Status = 21. A sequence error exists for a sequentially accessed indexed file. The prime record key value has been changed by the program between the successful execution of a READ statement and the execution of the next REWRITE statement for that file, or the ascending sequence requirements for successive record key values are violated. (See page IX-41, The WRITE Statement.) b. I-O Status = 22. An attempt is made either: 1) to write a record that would create a duplicate prime record key; or 2) to write or rewrite a record that would create a duplicate alternate record key when the DUPLICATES phrase is not specified for that alternate record key. c. I-O Status = 23. This condition exists because: 1\) An attempt is made to randomly access a record that does not exist in the file, or 2\) A START or random READ statement is attempted on an optional input file that is not present. d. I-O Status = 24. An attempt is made to write beyond the externally-defined boundaries of an indexed file. The implementor specifies the manner in which these boundaries are defined.
-- `1985-GR-IX.1.3.4-L2.4` [§1985:IX.1.3.4 GRL2.4](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-4): Permanent Error Condition With Unsuccessful Completion a. I-O Status = 30. A permanent error exists and no further information is available concerning the input-output operation. b. I-O Status = 35. A permanent error exists because an OPEN statement with the INPUT, I-O, or EXTEND phrase is attempted on a non-optional file that is not present. c. I-O Status = 37. A permanent error exists because an OPEN statement is attempted on a file and that file will not support the open mode specified in the OPEN statement. The possible violations are: 1\) The EXTEND or OUTPUT phrase is specified but the file will not support write operations. 2\) The I-O phrase is specified but the file will not support the input and output operations that are permitted for an indexed file when opened in the I-O mode. 3\) The INPUT phrase is specified but the file will not support read operations. d. I-O Status = 38. A permanent error exists because an OPEN statement is attempted on a file previously closed with lock. e. I-O Status = 39. The OPEN statement is unsuccessful because a conflict has been detected between the fixed file attributes and the attributes specified for that file in the program.
-- `1985-GR-IX.1.3.4-L2.5` [§1985:IX.1.3.4 GRL2.5](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-5): Logic Error Condition With Unsuccessful Completion a. I-O Status = 41. An OPEN statement is attempted for a file in the open mode. b. I-O Status = 42. A CLOSE statement is attempted for a file not in the open mode. c. I-O Status = 43. In the sequential access mode, the last input-output statement executed for the file prior to the execution of a DELETE or REWRITE statement was not a successfully executed READ statement. d. I-O Status = 44. A boundary violation exists because: 1\) An attempt is made to write or rewrite a record that is larger than the largest or smaller than the smallest record allowed for the RECORD IS VARYING clause of the associated file-name. 2\) In level 1 an attempt is made to rewrite a record to an indexed file and the record is not the same size as the record being replaced. e. I-O Status = 46. A sequential READ statement is attempted on a file open in the input or I-O mode and no valid next record has been established because: 1\) The preceding START statement was unsuccessful, or 2\) The preceding READ statement was unsuccessful but did not cause an at end condition, or 3\) The preceding READ statement caused an at end condition. f. I-O Status = 47. The execution of a READ or START statement is attempted on a file not open in the input or I-O mode. g. I-O Status = 48. The execution of a WRITE statement is attempted on a file not open in the I-O, output, or extend mode. h. I-O Status = 49. The execution of a DELETE or REWRITE statement is attempted on a file not open in the I-O mode.
-- `1985-GR-IX.1.3.4-L2.6` [§1985:IX.1.3.4 GRL2.6](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-6): Implementor-Defined Condition With Unsuccessful Completion a. I-O Status = 9x. An implementor-defined condition exists. This condition must not duplicate any condition specified for the I-O status values 00 through 49. The value of x is defined by the implementor.
-- `1985-GR-IX.1.3.5-p1` [§1985:IX.1.3.5 p1](../../../../standard/1985/section-ix/#ix-1-3-5-p1): The invalid key condition can occur as a result of the execution of a DELETE, READ, REWRITE, START, or WRITE statement. When the invalid key condition occurs, execution of the input-output statement which recognized the condition is unsuccessful and the file is not affected. (See page IX-21, The DELETE Statement; page IX-28, The READ Statement; page IX-33, The REWRITE Statement; page IX-36, The START Statement; and page IX-41, The WRITE Statement.)
-- `1985-GR-IX.1.3.5-1` [§1985:IX.1.3.5 GR1](../../../../standard/1985/section-ix/#ix-1-3-5-gr1): The I-O status of the file connector associated with the statement is set to a value indicating the invalid key condition. (See page IX-2, I-O Status.)
-- `1985-GR-IX.1.3.5-p2` [§1985:IX.1.3.5 p2](../../../../standard/1985/section-ix/#ix-1-3-5-p2): If the invalid key condition exists after the execution of the input-output operation specified in an input-output statement, the following actions occur in the order shown:
-- `1985-GR-IX.1.3.5-2` [§1985:IX.1.3.5 GR2](../../../../standard/1985/section-ix/#ix-1-3-5-gr2): If the INVALID KEY phrase is specified in the input-output statement, any USE AFTER EXCEPTION procedure associated with the file connector is not executed and control is transferred to the imperative-statement specified in the INVALID KEY phrase. Execution then continues according to the rules for each statement specified in that imperative-statement. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of the imperative-statement specified in the INVALID KEY phrase, control is transferred to the end of the input-output statement and the NOT INVALID KEY phrase, if specified, is ignored.
-- `1985-GR-IX.1.3.5-3` [§1985:IX.1.3.5 GR3](../../../../standard/1985/section-ix/#ix-1-3-5-gr3): If the INVALID KEY phrase is not specified in the input-output statement, a USE AFTER EXCEPTION procedure must be associated with the file connector and that procedure is executed and control is transferred according to the rules of the USE statement. The NOT INVALID KEY phrase is ignored, if specified. (See page IX-39, The USE Statement.)
-- `1985-GR-IX.1.3.5-p3` [§1985:IX.1.3.5 p3](../../../../standard/1985/section-ix/#ix-1-3-5-p3): If the invalid key condition does not exist after the execution of the input-output operation specified by an input-output statement, the INVALID KEY phrase is ignored, if specified. The I-O status of the file connector associated with the statement is updated and the following actions occur:
-- `1985-GR-IX.1.3.5-L2.1` [§1985:IX.1.3.5 GRL2.1](../../../../standard/1985/section-ix/#ix-1-3-5-grl2-1): If an exception condition which is not an invalid key condition exists, control is transferred according to the rules of the USE statement following the execution of any USE AFTER EXCEPTION procedure associated with the file connector. (See page IX-39, The USE Statement.)
-- `1985-GR-IX.1.3.5-L2.2` [§1985:IX.1.3.5 GRL2.2](../../../../standard/1985/section-ix/#ix-1-3-5-grl2-2): If no exception condition exists, control is transferred to the end of the input-output statement or to the imperative-statement specified in the NOT INVALID KEY phrase if it is specified. In the latter case, execution continues according to the rules for each statement specified in that imperative-statement. If a procedure branching or conditional statement which causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of the imperative-statement specified in the NOT INVALID KEY phrase, control is transferred to the end of the input-output statement.
-- `1985-GR-IX.1.3.6-p1` [§1985:IX.1.3.6 p1](../../../../standard/1985/section-ix/#ix-1-3-6-p1): The at end condition can occur as a result of the execution of a READ statement. (See page IX-28, The READ Statement.)
+### The I-O status
 
-### Indexed I-O module ([§1985:IX.4.1](../../../../standard/1985/section-ix/#ix-4-1))
+The I-O status is a two-character value that an input-output statement sets to report how it ended. The statements
+that set it are CLOSE, OPEN, READ, REWRITE and WRITE for a sequential file ([§1985:VII.1.3.5 p1](../../../../standard/1985/section-vii/#vii-1-3-5-p1)), and also DELETE
+and START for a relative or indexed file ([§1985:VIII.1.3.4 p1](../../../../standard/1985/section-viii/#viii-1-3-4-p1), [§1985:IX.1.3.4 p1](../../../../standard/1985/section-ix/#ix-1-3-4-p1)). It is set before any
+imperative statement of the input-output statement runs and before any USE AFTER STANDARD EXCEPTION procedure runs. The
+program sees it through the FILE STATUS clause of the file control entry.
 
-**Syntax rules**
+The first character gives the class of the result:
 
-- `1985-SR-IX.4.1-p1` [§1985:IX.4.1 p1](../../../../standard/1985/section-ix/#ix-4-1-p1): The Procedure Division contains declarative procedures when the USE statement from the Indexed I-O module is present in a COBOL source program. Shown below is the general format of the Procedure Division when the USE statement is present.
+| First character | Class | Meaning | Rules |
+|---|---|---|---|
+| 0 | Successful completion | The statement succeeded. | [§1985:VII.1.3.5 GR1](../../../../standard/1985/section-vii/#vii-1-3-5-gr1), [§1985:VIII.1.3.4 GR1](../../../../standard/1985/section-viii/#viii-1-3-4-gr1), [§1985:IX.1.3.4 GR1](../../../../standard/1985/section-ix/#ix-1-3-4-gr1) |
+| 1 | At end | A sequential READ failed because of the at end condition. | [§1985:VII.1.3.5 GR2](../../../../standard/1985/section-vii/#vii-1-3-5-gr2), [§1985:VIII.1.3.4 GR2](../../../../standard/1985/section-viii/#viii-1-3-4-gr2), [§1985:IX.1.3.4 GR2](../../../../standard/1985/section-ix/#ix-1-3-4-gr2) |
+| 2 | Invalid key | The statement failed because of the invalid key condition (relative and indexed files only). | [§1985:VIII.1.3.4 GR3](../../../../standard/1985/section-viii/#viii-1-3-4-gr3), [§1985:IX.1.3.4 GR3](../../../../standard/1985/section-ix/#ix-1-3-4-gr3) |
+| 3 | Permanent error | An error stopped further processing of the file. Exception procedures run, and the error stays in effect for every later operation on the file until an implementor-defined technique corrects it. | [§1985:VII.1.3.5 GR3](../../../../standard/1985/section-vii/#vii-1-3-5-gr3), [§1985:VIII.1.3.4 GR4](../../../../standard/1985/section-viii/#viii-1-3-4-gr4), [§1985:IX.1.3.4 GR4](../../../../standard/1985/section-ix/#ix-1-3-4-gr4) |
+| 4 | Logic error | The program ran the file's statements in an improper sequence, or broke a limit it defined itself. | [§1985:VII.1.3.5 GR4](../../../../standard/1985/section-vii/#vii-1-3-5-gr4), [§1985:VIII.1.3.4 GR5](../../../../standard/1985/section-viii/#viii-1-3-4-gr5), [§1985:IX.1.3.4 GR5](../../../../standard/1985/section-ix/#ix-1-3-4-gr5) |
+| 9 | Implementor defined | A condition the implementor specifies. | [§1985:VII.1.3.5 GR5](../../../../standard/1985/section-vii/#vii-1-3-5-gr5), [§1985:VIII.1.3.4 GR6](../../../../standard/1985/section-viii/#viii-1-3-4-gr6), [§1985:IX.1.3.4 GR6](../../../../standard/1985/section-ix/#ix-1-3-4-gr6) |
 
-### Sort-Merge module ([§1985:XI.1.2](../../../../standard/1985/section-xi/#xi-1-2))
+Any result other than a successful completion may cause an applicable USE AFTER STANDARD EXCEPTION procedure to run,
+by the rules of the statement and of USE; a successful completion never does ([§1985:VIII.1.3.4 p2](../../../../standard/1985/section-viii/#viii-1-3-4-p2),
+[§1985:IX.1.3.4 p2](../../../../standard/1985/section-ix/#ix-1-3-4-p2)).
 
-**General rules**
+A status that begins with 3 or 4, and a 9x status the implementor defines as critical, is a critical error. After any
+applicable USE procedure, or after the input-output control system's own error processing when none applies, the
+implementor decides what happens next ([§1985:VII.1.3.5 p3](../../../../standard/1985/section-vii/#vii-1-3-5-p3), [§1985:VIII.1.3.4 p3](../../../../standard/1985/section-viii/#viii-1-3-4-p3), [§1985:IX.1.3.4 p3](../../../../standard/1985/section-ix/#ix-1-3-4-p3)).
 
-- `1985-GR-XI.1.2.1-p1` [§1985:XI.1.2.1 p1](../../../../standard/1985/section-xi/#xi-1-2-1-p1): A sort file is a collection of records to be sorted by a SORT statement. The sort file has no label procedures which the programmer can control and the rules for blocking and for allocation of internal storage are peculiar to the SORT statement. The RELEASE and RETURN statements imply nothing with respect to buffer areas, blocks, or reels. A sort file, then, may be considered as an internal file which is created (RELEASE statement) from the input file, processed (SORT statement), and then made available (RETURN statement) to the output file.
-- `1985-GR-XI.1.2.2-p1` [§1985:XI.1.2.2 p1](../../../../standard/1985/section-xi/#xi-1-2-2-p1): A merge file is a collection of records to be merged by a MERGE statement. The merge file has no label procedures which the programmer can control and the rules for blocking and for allocation of internal storage are peculiar to the MERGE statement. The RETURN statement implies nothing with respect to buffer areas, blocks, or reels. A merge file, then, may be considered as an internal file which is created from input files by combining them (MERGE statement) as the file is made available (RETURN statement) to the output file.
+The table below lists every value. When more than one value applies to one statement, the implementor chooses which
+one is set ([§1985:VII.1.3.5 p5](../../../../standard/1985/section-vii/#vii-1-3-5-p5), [§1985:VIII.1.3.4 p5](../../../../standard/1985/section-viii/#viii-1-3-4-p5), [§1985:IX.1.3.4 p5](../../../../standard/1985/section-ix/#ix-1-3-4-p5)). The rules that list the values are, for sequential files, [§1985:VII.1.3.5 GRL2.1](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-1), [§1985:VII.1.3.5 GRL2.2](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-2), [§1985:VII.1.3.5 GRL2.3](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-3), [§1985:VII.1.3.5 GRL2.4](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-4) and [§1985:VII.1.3.5 GRL2.5](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-5); for relative files, [§1985:VIII.1.3.4 GRL2.1](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-1), [§1985:VIII.1.3.4 GRL2.2](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-2), [§1985:VIII.1.3.4 GRL2.3](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-3), [§1985:VIII.1.3.4 GRL2.4](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-4), [§1985:VIII.1.3.4 GRL2.5](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-5) and [§1985:VIII.1.3.4 GRL2.6](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-6); and for indexed files, [§1985:IX.1.3.4 GRL2.1](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-1), [§1985:IX.1.3.4 GRL2.2](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-2), [§1985:IX.1.3.4 GRL2.3](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3), [§1985:IX.1.3.4 GRL2.4](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-4), [§1985:IX.1.3.4 GRL2.5](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-5) and [§1985:IX.1.3.4 GRL2.6](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-6).
+
+| Status | Organizations | Condition |
+|---|---|---|
+| 00 | all | The statement succeeded, and there is no further information. |
+| 02 | indexed | The statement succeeded, but a duplicate key was found: a READ whose key of reference equals the same key in the next record, or a WRITE or REWRITE that created a duplicate value of an alternate key that allows duplicates. |
+| 04 | all | A READ succeeded, but the record's length does not conform to the file's fixed attributes. |
+| 05 | all | An OPEN of an optional file succeeded, but the file is not present. In the I-O or extend mode the OPEN created it. |
+| 07 | sequential | The statement succeeded, but a CLOSE with NO REWIND, REEL/UNIT or FOR REMOVAL, or an OPEN with NO REWIND, names a file on a non-reel/unit medium. |
+| 10 | all | A sequential READ found no next record: the end of the file was reached, or this is the first READ of an optional input file that is not present. |
+| 14 | relative | A sequential READ found a relative record number with more significant digits than the relative key data item holds. |
+| 21 | indexed | A sequence error: the program changed the prime record key between a READ and the next REWRITE in sequential access mode, or a sequential WRITE broke the ascending order of prime record keys. |
+| 22 | relative, indexed | A WRITE would create a duplicate key: a relative record number, or a prime record key; for an indexed file also a WRITE or REWRITE that would duplicate an alternate key that does not allow duplicates. |
+| 23 | relative, indexed | A random access found no record with the key, or a START or random READ named an optional input file that is not present. |
+| 24 | relative, indexed | A WRITE beyond the file's externally defined boundaries; for a relative file also a sequential WRITE whose relative record number has more significant digits than the relative key data item holds. |
+| 30 | all | A permanent error, and there is no further information. |
+| 34 | sequential | A permanent error: a WRITE beyond the file's externally defined boundaries. |
+| 35 | all | A permanent error: an OPEN INPUT, I-O or EXTEND of a non-optional file that is not present. |
+| 37 | all | A permanent error: the file does not support the open mode the OPEN asks for. |
+| 38 | all | A permanent error: an OPEN of a file closed earlier WITH LOCK. |
+| 39 | all | The OPEN failed: the file's fixed attributes conflict with the attributes the program gives it. |
+| 41 | all | An OPEN of a file that is already open. |
+| 42 | all | A CLOSE of a file that is not open. |
+| 43 | all | In sequential access mode, the statement before a REWRITE (or, for a relative or indexed file, a DELETE) was not a successful READ. |
+| 44 | all | A boundary violation: a WRITE or REWRITE of a record larger or smaller than the RECORD IS VARYING clause allows, or a REWRITE of a record whose size differs from the record it replaces (a sequential file; for a relative or indexed file, at level 1). |
+| 46 | all | A sequential READ with no valid next record: the previous READ failed without an at end condition, or caused one; for a relative or indexed file also when the previous START failed. |
+| 47 | all | A READ (or, for a relative or indexed file, a START) of a file not open in the input or I-O mode. |
+| 48 | all | A WRITE of a file not open in the output or extend mode (for a relative or indexed file: the I-O, output or extend mode). |
+| 49 | all | A REWRITE (or, for a relative or indexed file, a DELETE) of a file not open in the I-O mode. |
+| 9x | all | An implementor-defined condition, which must not duplicate any condition of the values 00 to 49; the implementor defines x. |
+
+### The invalid key condition
+
+The invalid key condition can arise from a DELETE, READ, REWRITE, START or WRITE statement on a relative or indexed
+file. When it arises, the statement is unsuccessful and the file is not changed ([§1985:VIII.1.3.5 p1](../../../../standard/1985/section-viii/#viii-1-3-5-p1),
+[§1985:IX.1.3.5 p1](../../../../standard/1985/section-ix/#ix-1-3-5-p1)). Then, in this order ([§1985:IX.1.3.5 p2](../../../../standard/1985/section-ix/#ix-1-3-5-p2)):
+
+1. The I-O status is set to a value that shows the invalid key condition ([§1985:VIII.1.3.5 GR1](../../../../standard/1985/section-viii/#viii-1-3-5-gr1),
+   [§1985:IX.1.3.5 GR1](../../../../standard/1985/section-ix/#ix-1-3-5-gr1)).
+2. If the statement has the INVALID KEY phrase, no USE procedure runs. Control passes to the imperative statement of
+   the phrase, and when it ends without a transfer of control, to the end of the input-output statement; the NOT
+   INVALID KEY phrase is ignored ([§1985:VIII.1.3.5 GR2](../../../../standard/1985/section-viii/#viii-1-3-5-gr2), [§1985:IX.1.3.5 GR2](../../../../standard/1985/section-ix/#ix-1-3-5-gr2)).
+3. If the statement has no INVALID KEY phrase, a USE AFTER EXCEPTION procedure must apply to the file. It runs, and
+   control continues by the rules of the USE statement; the NOT INVALID KEY phrase is ignored
+   ([§1985:VIII.1.3.5 GR3](../../../../standard/1985/section-viii/#viii-1-3-5-gr3), [§1985:IX.1.3.5 GR3](../../../../standard/1985/section-ix/#ix-1-3-5-gr3)).
+
+When the invalid key condition does not arise, the INVALID KEY phrase is ignored and the I-O status is updated
+([§1985:VIII.1.3.5 p3](../../../../standard/1985/section-viii/#viii-1-3-5-p3), [§1985:IX.1.3.5 p3](../../../../standard/1985/section-ix/#ix-1-3-5-p3)). If another exception condition exists, the applicable USE procedure
+runs and control continues by the rules of the USE statement ([§1985:VIII.1.3.5 GRL2.1](../../../../standard/1985/section-viii/#viii-1-3-5-grl2-1), [§1985:IX.1.3.5 GRL2.1](../../../../standard/1985/section-ix/#ix-1-3-5-grl2-1)).
+If none exists, control passes to the NOT INVALID KEY phrase if it is written, and otherwise to the end of the
+statement ([§1985:VIII.1.3.5 GRL2.2](../../../../standard/1985/section-viii/#viii-1-3-5-grl2-2), [§1985:IX.1.3.5 GRL2.2](../../../../standard/1985/section-ix/#ix-1-3-5-grl2-2)).
+
+### The at end condition
+
+The at end condition arises only from a READ statement ([§1985:VIII.1.3.6 p1](../../../../standard/1985/section-viii/#viii-1-3-6-p1), [§1985:IX.1.3.6 p1](../../../../standard/1985/section-ix/#ix-1-3-6-p1)). The
+[READ](../../procedure-division/read-statement/) page gives its rules.
+
+### Declaratives
+
+When a program uses the USE statement of the Indexed I-O module, its Procedure Division has a declaratives portion, in
+the general format the [USE](../../compiler-directing/use-statement/) page shows ([§1985:IX.4.1 p1](../../../../standard/1985/section-ix/#ix-4-1-p1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -188,7 +221,52 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**What happens after a critical status** (DOC-A.1-103): [§1985:VII.1.3.5 p3](../../../../standard/1985/section-vii/#vii-1-3-5-p3) leaves it to the implementor. When the
+file has a FILE STATUS clause or a USE procedure applies to the statement, execution continues at the end of the
+statement, and its NOT AT END or NOT INVALID KEY phrase does not run. When it has neither, the run unit ends abnormally,
+with a message that names the I-O status, the file and the statement.
 
+**Correcting a permanent error** (DOC-A.1-105): the technique is CLOSE. After a failed OPEN the file is closed, so the
+next OPEN starts fresh. After a failed READ, WRITE, REWRITE, DELETE or START with a 3x status, every later statement on
+the file except CLOSE fails with the same status, and a CLOSE ends the condition.
+
+**Which value is set when several apply** (DOC-A.1-104): exactly one value, chosen the same way every time; an
+unsuccessful value always wins over a successful one.
+
+**Implementor-defined values** (DOC-A.1-110, DOC-A.1-106): '90' reports a LINAGE clause whose values break its rules,
+and '91' a record holding a character that the file's character set cannot store. There are no other 0x or 9x values.
+
+**Boundaries** (DOC-A.1-107, DOC-A.1-108): the boundary of a sequential file is the capacity of the host medium (a full
+disk or a size quota gives '34'). The boundary of a relative or indexed file is the host's maximum file size, capped
+at 16 TiB by the file format; a WRITE or REWRITE past it gives '24'.
+
+**D-MEDIUM-85**: every file at `--std 85` is on a non-reel/unit medium, a single host file. An OPEN or CLOSE with NO
+REWIND, and a CLOSE with REEL, UNIT or FOR REMOVAL, succeed with status '07' (**D-IO-STATUS-07-OPEN-CLOSE**: no other
+statement sets '07'). A CLOSE with REEL or UNIT leaves the file open. A file has one volume, so the current volume
+pointer never changes (**DRV-1985-GR-VII.1.3.3-p1**).
+
+**D-85-OPEN-OF-AN-OPEN-FILE**: two SELECT entries whose ASSIGN names reach the same host file name one physical file.
+While one holds it open, an OPEN through the other gets '41', in every pair of modes, and the file is not changed; a
+CLOSE through the refused one gets '42'.
+
+**D-IO-STATUS-04**: a READ gets '04' when the record's length lies outside the file's minimum and maximum record size,
+as the RECORD clause or the record descriptions fix them. The READ succeeds; a long record is truncated on the right.
+
+**D-FIXED-REWRITE-SIZE**: a REWRITE through a record description shorter than the size a fixed-length file's RECORD
+clause gives releases a record of the file's one size, filled with spaces, and succeeds with '00'.
+
+**Record sizes** (DOC-A.1-146, DOC-A.1-147): a character position is one byte. A file with no RECORD clause has
+fixed-length records the size of its largest record description. A record sequential file with fixed-length records
+stores exactly that many bytes per record, with no control information.
+
+**RECORD DELIMITER** (DOC-A.1-150): the implementor names are BINARY-SEQUENTIAL and LINE-SEQUENTIAL.
+
+**D-SORT-IMPLICIT-TRANSFERS**: the implicit OPEN, READ, WRITE and CLOSE statements of a SORT or MERGE set the I-O status
+of the USING and GIVING files as the explicit statements do. The [SORT](../../procedure-division/sort-statement/) page
+says what follows an unsuccessful one.
+
+**DRV-1985-GR-III.2-p185**: the glossary's "next record" is defined by the file position indicator and each
+organization's READ rules; it places no rule of its own.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -217,8 +295,76 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program walks one sequential file through the common I-O status values, with a FILE STATUS clause so that a
+critical status does not end the run (DOC-A.1-103 above). The values come from the sequential file's table
+([§1985:VII.1.3.5 GRL2.1](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-1) to [§1985:VII.1.3.5 GRL2.4](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-4)):
+
+- OPEN INPUT of a file that does not exist yet: '35'.
+- OPEN OUTPUT, WRITE and CLOSE: '00' each.
+- A second CLOSE: '42', a CLOSE of a file not open.
+- OPEN INPUT, then a second OPEN INPUT: '00', then '41'. The refused OPEN leaves the file open.
+- The first READ: '00'. The second: '10', the end of the file. The third: '46', since the previous READ caused the at
+  end condition.
+- A WRITE on the file open for input: '48'.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STATDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "LOGFILE"
+               ORGANIZATION IS SEQUENTIAL
+               FILE STATUS IS LOG-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-REC         PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  LOG-STATUS      PIC XX.
+       01  EOF-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN INPUT LOG-FILE.
+           DISPLAY "OPEN INPUT, NO FILE   " LOG-STATUS.
+           OPEN OUTPUT LOG-FILE.
+           DISPLAY "OPEN OUTPUT           " LOG-STATUS.
+           MOVE "FIRST" TO LOG-REC.
+           WRITE LOG-REC.
+           DISPLAY "WRITE                 " LOG-STATUS.
+           CLOSE LOG-FILE.
+           DISPLAY "CLOSE                 " LOG-STATUS.
+           CLOSE LOG-FILE.
+           DISPLAY "CLOSE, NOT OPEN       " LOG-STATUS.
+           OPEN INPUT LOG-FILE.
+           DISPLAY "OPEN INPUT            " LOG-STATUS.
+           OPEN INPUT LOG-FILE.
+           DISPLAY "OPEN INPUT, OPEN      " LOG-STATUS.
+           READ LOG-FILE AT END MOVE "Y" TO EOF-FLAG.
+           DISPLAY "READ                  " LOG-STATUS.
+           READ LOG-FILE AT END MOVE "Y" TO EOF-FLAG.
+           DISPLAY "READ, END OF FILE     " LOG-STATUS.
+           READ LOG-FILE AT END MOVE "Y" TO EOF-FLAG.
+           DISPLAY "READ, AFTER END       " LOG-STATUS.
+           WRITE LOG-REC.
+           DISPLAY "WRITE, OPEN INPUT     " LOG-STATUS.
+           CLOSE LOG-FILE.
+           STOP RUN.
+```
+
+```text
+OPEN INPUT, NO FILE   35
+OPEN OUTPUT           00
+WRITE                 00
+CLOSE                 00
+CLOSE, NOT OPEN       42
+OPEN INPUT            00
+OPEN INPUT, OPEN      41
+READ                  00
+READ, END OF FILE     10
+READ, AFTER END       46
+WRITE, OPEN INPUT     48
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
