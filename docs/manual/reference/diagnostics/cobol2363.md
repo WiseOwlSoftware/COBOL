@@ -24,13 +24,53 @@ Something that is not a subscript is written in a subscript or reference-modifie
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A subscript or reference-modifier position holds something that is not a subscript there. The common case is the
+subscript ALL written outside the one place it may stand.
+[§1985:IV.4.3.8.2.3 SR7](../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr7): "The subscript ALL may be used only when the subscripted
+identifier is used as a function argument and may not be used when condition-name-1 is specified." COBOL-2023 adds the
+rightmost subscript of a table sorted by the SORT statement
+([§2023:8.4.2.3.3 SR6](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr6)). A reference modifier's leftmost position and length are
+arithmetic expressions ([§1985:IV.4.3.8.4.3 SR2](../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr2)), so ALL or an index-name
+offset has no meaning there either.
+
+To fix it, write the occurrence you mean, as an integer, a data item or an index-name. To process every occurrence, use a
+PERFORM VARYING loop, or pass `table (ALL)` to an intrinsic function that takes a list of arguments.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program displays `ITEM (ALL)`, which is not a function argument:
+
+```cobol edition=85 format=fixed expect=COBOL2363
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TABLE-AREA.
+           05  ITEM        PIC X(3) OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ITEM (ALL)
+           STOP RUN.
+```
+
+The corrected program names one occurrence:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODSUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TABLE-AREA      VALUE "ONETWOSIX".
+           05  ITEM        PIC X(3) OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ITEM (2)
+           STOP RUN.
+```
+
+```text
+TWO
+```
 <!-- /hand:example -->

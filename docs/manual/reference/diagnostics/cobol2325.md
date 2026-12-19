@@ -24,13 +24,67 @@ The VARYING operand of a serial SEARCH violates ISO [§2023:14.9.37.3 SR5](../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The VARYING operand of a serial SEARCH is not an index data item or an integer item, or it is subscripted by the index
+the search itself steps. [§1985:VI.6.22.3 SR2](../../../standard/1985/section-vi-6/#vi-6-22-3-sr2): "Identifier-2 must
+reference a data item described as USAGE IS INDEX or as a numeric elementary data item without any positions to the
+right of the assumed decimal point. Identifier-2 may not be subscripted by the first (or only) index-name specified in
+the INDEXED BY phrase in the OCCURS clause associated with identifier-1."
+[§2023:14.9.37.3 SR5](../../../standard/2023/clause-14-9-37/#14-9-37-3-sr5) says the same. SEARCH adds one to the
+operand each time it steps the index, so the operand must be able to count.
+
+To fix it, describe the VARYING operand as an integer (`PIC 9`) or with USAGE INDEX, and give it its starting value
+before the SEARCH.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program varies an alphanumeric item:
+
+```cobol edition=85 format=fixed expect=COBOL2325
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRCHVAR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "ABC".
+           05  CODE-ENTRY  PIC X OCCURS 3 TIMES INDEXED BY CODE-IX.
+       01  POSITION-TEXT   PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CODE-IX TO 1
+           SEARCH CODE-ENTRY VARYING POSITION-TEXT
+               AT END DISPLAY "NOT FOUND"
+               WHEN CODE-ENTRY (CODE-IX) = "B"
+                   DISPLAY "FOUND"
+           END-SEARCH
+           STOP RUN.
+```
+
+The corrected program varies an integer item that starts at 1. SEARCH steps the index from 1 to 2 to find `B`, and
+adds one to `POSITION-NUMBER` with it
+([§1985:VI.6.22.4 GR8b](../../../standard/1985/section-vi-6/#vi-6-22-4-gr8)):
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRCHVAR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "ABC".
+           05  CODE-ENTRY  PIC X OCCURS 3 TIMES INDEXED BY CODE-IX.
+       01  POSITION-NUMBER PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CODE-IX TO 1
+           MOVE 1 TO POSITION-NUMBER
+           SEARCH CODE-ENTRY VARYING POSITION-NUMBER
+               AT END DISPLAY "NOT FOUND"
+               WHEN CODE-ENTRY (CODE-IX) = "B"
+                   DISPLAY "FOUND AT " POSITION-NUMBER
+           END-SEARCH
+           STOP RUN.
+```
+
+```text
+FOUND AT 2
+```
 <!-- /hand:example -->

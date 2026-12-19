@@ -24,13 +24,49 @@ The second operand of a boolean shift operator (B-SHIFT-L / B-SHIFT-R / B-SHIFT-
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The shift count of a boolean shift operator (`B-SHIFT-L`, `B-SHIFT-R`, `B-SHIFT-LC` or `B-SHIFT-RC`) is not an integer operand. [§2023:8.8.2 SR5](../../../standard/2023/clause-8-8/#8-8-2-sr5): "The second operand shall be an integer operand." An integer operand is an integer literal, a numeric data item with no digit positions to the right of the decimal point, or an integer intrinsic function. A data item described as `PIC 9V9` is not one, even when it holds 2.0.
+
+To fix it, describe the count as an integer item (`PIC 9`), or write an integer literal.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program shifts by a count described with a decimal place:
+
+```cobol edition=2023 format=fixed expect=COBOL2513
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BSHIFT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(8) USAGE BIT VALUE B"00000001".
+       01  RESULT          PIC 1(8) USAGE BIT.
+       01  SHIFT-COUNT     PIC 9V9 VALUE 2.0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FLAGS B-SHIFT-L SHIFT-COUNT
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+The corrected program describes the count as `PIC 9`. Shifting `00000001` two places to the left gives `00000100`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BSHIFT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(8) USAGE BIT VALUE B"00000001".
+       01  RESULT          PIC 1(8) USAGE BIT.
+       01  SHIFT-COUNT     PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FLAGS B-SHIFT-L SHIFT-COUNT
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+00000100
+```
 <!-- /hand:example -->

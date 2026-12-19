@@ -24,13 +24,64 @@ COPY literal-1 or literal-2 is a concatenation expression, a figurative constant
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A COPY statement names its library text with something that is neither a text-name nor an alphanumeric literal: a
+figurative constant, a concatenation expression, or a literal of another category, such as a national literal.
+[§2023:7.2.3.3 SR4](../../../standard/2023/clause-7/#7-2-3-3-sr4): "A concatenation expression or figurative constant shall not be
+specified for literal-1, or literal-2." [§2023:7.2.3.3 SR5](../../../standard/2023/clause-7/#7-2-3-3-sr5): "Literal-1 and literal-2
+shall be alphanumeric literals." At COBOL-85 the library text is named only by a text-name, a user-defined word
+([§1985:XII.2.2](../../../standard/1985/section-xii/#xii-2-2)), and a figurative constant such as SPACES is a reserved word, not a
+user-defined word ([§1985:IV.4.2.2.1.1](../../../standard/1985/section-iv/#iv-4-2-2-1-1)).
+
+To fix it, name the library text by its text-name (`COPY SALESREC.`) or, from COBOL-2002, by one alphanumeric literal
+(`COPY "SALESREC"`).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a figurative constant as the COPY operand:
+
+```cobol edition=85 format=fixed expect=COBOL2450
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADCOPY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COPY SPACES.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+This one names the library text with a national literal:
+
+```cobol edition=2023 format=fixed expect=COBOL2450
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADCOPYN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COPY N"SALESREC".
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+A corrected COPY statement names a library text that exists, which a single-file example cannot supply. With a library
+file `SALESREC.cpy` that holds the statement `DISPLAY "STARTED"`, the statement is:
+
+```cobol
+           COPY SALESREC.
+```
+
+and the program compiles as if it read:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODCOPY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+```text
+STARTED
+```
 <!-- /hand:example -->

@@ -24,13 +24,46 @@ A line with the fixed continuation indicator (a hyphen in column 7) ends in a fl
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A line that is a fixed continuation line (a hyphen in column 7) ends with a floating literal continuation indicator, a
+quotation symbol followed by a hyphen. [§2023:6.2.3.2 SR5](../../../standard/2023/clause-6/#6-2-3-2-sr5): "A floating
+literal continuation indicator shall not be specified on a line that contains a fixed literal continuation indicator."
+Each line of a continued literal uses one form of continuation.
+
+To fix it, continue the literal with the floating indicator on every line ([COBOL2687](../cobol2687/) refuses a literal
+continued in both forms), or with the fixed indicator alone. The floating indicator begins in COBOL-2002, and at
+`--std 2023` the fixed indicator is obsolete ([COBOL0903](../cobol0903/)), so the floating form is the one to keep.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program continues a literal with a hyphen in column 7, and ends that same line with a floating indicator:
+
+```cobol edition=2014 format=fixed expect=COBOL2686
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOFORMS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "THE FIRST PART OF THE MESSAGE AND THE
+      -    " SECOND PART OF IT "-
+               "AND THE THIRD"
+           STOP RUN.
+```
+
+The corrected program continues the literal with the floating indicator on each line:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ONEFORM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "THE FIRST PART OF THE MESSAGE "-
+               "AND THE SECOND PART OF IT "-
+               "AND THE THIRD"
+           STOP RUN.
+```
+
+```text
+THE FIRST PART OF THE MESSAGE AND THE SECOND PART OF IT AND THE THIRD
+```
 <!-- /hand:example -->

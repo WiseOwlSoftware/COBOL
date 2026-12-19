@@ -24,13 +24,61 @@ An ALPHABET clause literal-phrase entry specifies both a THROUGH (THRU) phrase a
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry of an ALPHABET clause writes both a THROUGH (THRU) phrase and an ALSO phrase after one literal, as in
+`"A" THRU "C" ALSO "D"`. The general format of the clause
+([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2),
+[§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2)) offers the two phrases as alternatives inside one pair of
+brackets, and [§2023:5.2.6.2](../../../standard/2023/clause-5/#5-2-6-2) lets a program write only one of the
+alternatives that brackets enclose. The two phrases also mean different things: THROUGH gives each character of a range
+its own ascending position, and ALSO gives several characters one shared position.
+
+To fix it, write the range and the equivalence as separate entries: `"A" THRU "C" "D" ALSO "E"`, or
+`"A" "B" "C" ALSO "D"` if `C` and `D` are to share a position.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program combines THRU and ALSO in one entry:
+
+```cobol edition=85 format=fixed expect=COBOL2242
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHTHRU.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET CODE-ORDER IS "A" THRU "C" ALSO "D".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program writes the range `A` through `C` as one entry and the equivalence of `D` and `E` as another, and
+uses the alphabet as the program collating sequence. `D` and `E` share a position, so they compare equal:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHTHRU.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL
+           PROGRAM COLLATING SEQUENCE IS CODE-ORDER.
+       SPECIAL-NAMES.
+           ALPHABET CODE-ORDER IS "A" THRU "C" "D" ALSO "E".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LETTER-1        PIC X VALUE "D".
+       01  LETTER-2        PIC X VALUE "E".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF LETTER-1 = LETTER-2
+               DISPLAY "D AND E COLLATE EQUAL"
+           END-IF
+           STOP RUN.
+```
+
+```text
+D AND E COLLATE EQUAL
+```
 <!-- /hand:example -->

@@ -24,13 +24,62 @@ A file control entry names a file that has no file description entry (FD) and no
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SELECT clause names a file that has no file description entry (FD) or sort-merge file description entry (SD) in the File Section. [§1985:VII.2.3.3 SR2](../../../standard/1985/section-vii/#vii-2-3-3-sr2): "Each file-name specified in the SELECT clause must have a file description entry in the Data Division of the same program." COBOL-2023 states it as [§2023:12.4.5.2 SR3](../../../standard/2023/clause-12/#12-4-5-2-sr3), which accepts an SD as well. Without the entry, the file has no record area and no record description.
+
+To fix it, add an FD (or, for a sort or merge file, an SD) with the file's records, or remove the SELECT entry if the program does not use the file.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program selects `LOG-FILE` but describes only `CUST-FILE`:
+
+```cobol edition=85 format=fixed expect=COBOL2635
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOFD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST-FILE ASSIGN TO "CUST.DAT".
+           SELECT LOG-FILE ASSIGN TO "LOG.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST-FILE.
+       01  CUST-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUST-FILE
+           CLOSE CUST-FILE
+           STOP RUN.
+```
+
+The corrected program adds the FD for `LOG-FILE` and writes a record to it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WITHFD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST-FILE ASSIGN TO "CUST.DAT".
+           SELECT LOG-FILE ASSIGN TO "LOG.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST-FILE.
+       01  CUST-RECORD     PIC X(10).
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUST-FILE LOG-FILE
+           MOVE "RUN STARTED" TO LOG-RECORD
+           WRITE LOG-RECORD
+           DISPLAY "LOGGED: " LOG-RECORD
+           CLOSE CUST-FILE LOG-FILE
+           STOP RUN.
+```
+
+```text
+LOGGED: RUN STARTED
+```
 <!-- /hand:example -->

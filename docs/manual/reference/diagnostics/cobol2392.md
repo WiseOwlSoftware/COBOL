@@ -24,13 +24,25 @@ A GENERATE, INITIATE, or TERMINATE statement in a contained program names a repo
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GENERATE, INITIATE or TERMINATE statement in a contained program names a report that a containing program defines,
+and the file description entry of that report's file has no GLOBAL clause. The report itself is visible to the
+contained program because its report description entry is GLOBAL; the statement writes to the report's file, which the
+contained program may use only when the file is GLOBAL too.
+[§2023:14.9.21.3 SR2](../../../standard/2023/clause-14-9-21/#14-9-21-3-sr2): "If report-name-1 is defined in a containing program, the
+file description entry associated with report-name-1 shall contain a GLOBAL clause." TERMINATE
+([§2023:14.9.46.3 SR2](../../../standard/2023/clause-14-9-46/#14-9-46-3-sr2)) and GENERATE
+([§2023:14.9.16.3 SR4](../../../standard/2023/clause-14-9-16/#14-9-16-3-sr4), and SR3 for a detail group) say the same. The rule
+begins at COBOL-2002 ([§2002:14.8.20.2 SR2](../../../standard/2002/clause-14-8-20/#14-8-20-2-sr2)).
+
+To fix it, add `IS GLOBAL` to the file description entry of the report's file.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: the page's "At --std 85" line cites COBOL-85 rules for a check that begins at COBOL-2002 (kb/Work PB7381) -->
+
+A contained program that writes INITIATE, GENERATE or TERMINATE for a report of its containing program draws the code
+at `--std 2002` and later when the report's file description entry has no GLOBAL clause and the report description
+entry is GLOBAL.
 <!-- /hand:example -->

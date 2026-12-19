@@ -24,13 +24,54 @@ A SPECIAL-NAMES entry of the switch-name / feature-name / device-name form names
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SPECIAL-NAMES entry of the form `system-name IS mnemonic-name` names a system-name that WiseOwl COBOL does not
+provide. The names of devices, features and switches belong to the implementor:
+[§2023:12.3.7.3 SR8](../../../standard/2023/clause-12/#12-3-7-3-sr8): "The implementor shall specify the names that are
+available for switch-name-1, feature-name-1, and device-name-1." COBOL-85 says the same of its implementor-names
+([§1985:p.XVII-87](../../../standard/1985/appendix-c/#p-xvii-87)).
+
+WiseOwl COBOL provides the device-names CONSOLE, SYSIN, SYSOUT and SYSERR, the feature-names C01 and CSP, and the
+switch-names SWITCH-0 through SWITCH-36 and UPSI-0 through UPSI-7. ON STATUS and OFF STATUS may follow a switch-name
+only.
+
+To fix it, use one of those names, usually a misspelled one, or remove the entry if the program does not use its
+mnemonic-name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a device `TERMINAL-7`, which WiseOwl COBOL does not provide:
+
+```cobol edition=85 format=fixed expect=COBOL2241
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SYSNAME.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           TERMINAL-7 IS OPERATOR-SCREEN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "READY"
+           STOP RUN.
+```
+
+The corrected program uses the device-name CONSOLE and displays upon its mnemonic-name:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SYSNAME.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CONSOLE IS OPERATOR-SCREEN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "READY" UPON OPERATOR-SCREEN
+           STOP RUN.
+```
+
+```text
+READY
+```
 <!-- /hand:example -->

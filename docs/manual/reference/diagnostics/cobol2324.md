@@ -24,13 +24,63 @@ The DEPENDING ON operand of a GO TO statement is not a numeric elementary data i
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The DEPENDING ON operand of a GO TO statement is not a numeric elementary integer item. GO TO DEPENDING transfers to the
+first, second or third procedure-name as the operand's value is 1, 2 or 3, and that choice is defined only for an
+integer value. [§1985:VI.6.15.3 SR1](../../../standard/1985/section-vi-6/#vi-6-15-3-sr1): "Identifier-1 must reference
+a numeric elementary data item which is an integer."
+[§2023:14.9.17.3 SR1](../../../standard/2023/clause-14-9-17/#14-9-17-3-sr1) says the same. An alphanumeric,
+numeric-edited, group, index or floating-point item, or one with decimal places, is refused.
+
+To fix it, describe the operand as an unsigned or signed integer (`PIC 9`), or move the value to such an item before
+the GO TO.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program selects a paragraph by an alphanumeric item:
+
+```cobol edition=85 format=fixed expect=COBOL2324
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GODEP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHOICE          PIC X VALUE "2".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           GO TO FIRST-CHOICE SECOND-CHOICE DEPENDING ON CHOICE
+           DISPLAY "OUT OF RANGE"
+           STOP RUN.
+       FIRST-CHOICE.
+           DISPLAY "FIRST"
+           STOP RUN.
+       SECOND-CHOICE.
+           DISPLAY "SECOND"
+           STOP RUN.
+```
+
+The corrected program describes the selector as `PIC 9`. Its value 2 selects the second procedure-name:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GODEP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHOICE          PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           GO TO FIRST-CHOICE SECOND-CHOICE DEPENDING ON CHOICE
+           DISPLAY "OUT OF RANGE"
+           STOP RUN.
+       FIRST-CHOICE.
+           DISPLAY "FIRST"
+           STOP RUN.
+       SECOND-CHOICE.
+           DISPLAY "SECOND"
+           STOP RUN.
+```
+
+```text
+SECOND
+```
 <!-- /hand:example -->

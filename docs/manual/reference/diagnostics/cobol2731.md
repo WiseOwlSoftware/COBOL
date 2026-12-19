@@ -24,13 +24,111 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SUM clause adds the sum counter of another report group, and the two groups are not a pair whose totals can flow
+from one to the other. Totals move from a lower level of control to a higher one: a control footing may sum a detail
+group's item or the counter of a control footing of a lower level, never the counter of a higher one, which is printed
+after it. At COBOL-85, [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1): when the UPON phrase is omitted, "any identifiers in the
+associated SUM clause which are themselves sum counters must be defined either in the same report group that contains
+this SUM clause or in a report group which is at a lower level in the control hierarchy of this report."
+COBOL 2023's [§2023:13.18.54.3 SR4](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr4) f) lists the permitted pairs: a control footing may sum an item of a detail
+or of a control footing of a lower level of control; a detail, an item of a different detail; a report footing, an
+item of any group but a report heading; a page footing, an item of any body group. An item of a different report is
+not restricted (SR4 g).
+
+To fix it, sum in the other direction: let the higher-level control footing add the counter of the lower one, which
+the report writer then rolls forward.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program has the REGION control footing sum the counter of the FINAL control footing, which is a higher level:
+
+```cobol edition=85 format=fixed expect=COBOL2731
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTROLL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTROLL.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       01  REGION          PIC X VALUE "N".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROLS ARE FINAL REGION
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE IS CONTROL FOOTING REGION.
+           05  LINE PLUS 2.
+               10  COLUMN 1  PIC ZZZ9 SUM GRAND-TOTAL.
+       01  TYPE IS CONTROL FOOTING FINAL.
+           05  LINE PLUS 2.
+               10  GRAND-TOTAL COLUMN 1  PIC ZZZ9 SUM AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program rolls the REGION total forward into the FINAL total:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTROLL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTROLL.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       01  REGION          PIC X VALUE "N".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROLS ARE FINAL REGION
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE IS CONTROL FOOTING REGION.
+           05  LINE PLUS 2.
+               10  REGION-TOTAL COLUMN 1  PIC ZZZ9 SUM AMOUNT.
+       01  TYPE IS CONTROL FOOTING FINAL.
+           05  LINE PLUS 2.
+               10  COLUMN 1  PIC ZZZ9 SUM REGION-TOTAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

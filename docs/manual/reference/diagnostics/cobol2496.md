@@ -24,13 +24,38 @@ A continuation line completes a floating indicator (*&gt; or &gt;&gt;) begun at 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A fixed-form line ends with the first character of a floating indicator, `*>` or `>>`, and its continuation line supplies the rest. [§2023:6.2.3.2 SR3](../../../standard/2023/clause-6/#6-2-3-2-sr3): "All the characters forming a multiple-character floating indicator shall be specified on the same line." Continuation joins the characters of a word or literal; it does not join the two characters of an indicator.
+
+To fix it, write the whole indicator on one line: move it to the start of the comment, on the line where the comment begins.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program ends a line with `*` in column 72 and starts the continuation line with `>`. It is compiled at `--std 2014`:
+
+```cobol edition=2014 format=fixed expect=COBOL2496
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPLITIND.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"                                             *
+      -    > greet the user
+           STOP RUN.
+```
+
+The corrected program writes the comment indicator and its comment on one line:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPLITIND.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO" *> greet the user
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

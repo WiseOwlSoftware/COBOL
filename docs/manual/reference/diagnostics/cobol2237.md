@@ -24,13 +24,105 @@ ISO [§2023:14.9.23.3](../../../standard/2023/clause-14-9-23/#14-9-23-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement passes OMITTED for an argument whose formal parameter in the method's procedure division header
+has no OPTIONAL phrase. Only an optional parameter may be left out, and the method tests it with the omitted-argument
+condition (`IF AMOUNT IS OMITTED`).
+[§2023:14.9.23.3 SR18](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr18): "If an OMITTED phrase is specified, an
+OPTIONAL phrase shall be specified for the corresponding formal parameter in the procedure division header." The
+compiler checks the rule when it knows the class of the object; through a universal object reference the check happens
+when the program runs.
+
+To fix it, pass an argument, or write OPTIONAL before the formal parameter in the method's USING phrase and test for
+OMITTED in the method. The same rule for CALL is [COBOL1685](../cobol1685/), and for a user-defined function
+[COBOL2238](../cobol2238/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes OMITTED to a method whose parameter is not optional:
+
+```cobol edition=2023 format=fixed expect=COBOL2237
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SHOW.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       PROCEDURE DIVISION USING AMOUNT.
+           DISPLAY "AMOUNT " AMOUNT.
+       END METHOD SHOW.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OMITINV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  THE-COUNTER     USAGE OBJECT REFERENCE COUNTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE COUNTER "NEW" RETURNING THE-COUNTER
+           INVOKE THE-COUNTER "SHOW" USING OMITTED
+           STOP RUN.
+       END PROGRAM OMITINV.
+```
+
+The corrected method declares the parameter OPTIONAL and tests for it. The first INVOKE omits the argument, the second
+passes 7:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SHOW.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       PROCEDURE DIVISION USING OPTIONAL AMOUNT.
+           IF AMOUNT IS OMITTED
+               DISPLAY "NO AMOUNT"
+           ELSE
+               DISPLAY "AMOUNT " AMOUNT
+           END-IF.
+       END METHOD SHOW.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OMITINV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  THE-COUNTER     USAGE OBJECT REFERENCE COUNTER.
+       01  TOTAL           PIC 999 VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE COUNTER "NEW" RETURNING THE-COUNTER
+           INVOKE THE-COUNTER "SHOW" USING OMITTED
+           INVOKE THE-COUNTER "SHOW" USING TOTAL
+           STOP RUN.
+       END PROGRAM OMITINV.
+```
+
+```text
+NO AMOUNT
+AMOUNT 007
+```
 <!-- /hand:example -->

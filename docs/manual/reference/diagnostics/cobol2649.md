@@ -24,13 +24,57 @@ A conditional-compilation directive breaks the structure of its general format. 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A conditional compilation directive breaks the structure its general format gives it. An IF directive is `>>IF`, at
+most one `>>ELSE`, then `>>END-IF` ([§2023:7.3.16.2](../../../standard/2023/clause-7/#7-3-16-2)). An EVALUATE
+directive is `>>EVALUATE`, one or more `>>WHEN`, an optional final `>>WHEN OTHER`, then `>>END-EVALUATE`
+([§2023:7.3.13.2](../../../standard/2023/clause-7/#7-3-13-2)). The faults are a second `>>ELSE`, an `>>ELSE` or
+`>>END-IF` with no open `>>IF`, an `>>IF` never closed, a `>>WHEN` after `>>WHEN OTHER`, and the like. All the
+directives of one IF or EVALUATE directive must also be in the same text: all in the source text, or all in one
+library text ([§2023:7.3.16.3 SR7](../../../standard/2023/clause-7/#7-3-16-3-sr7),
+[§2023:7.3.13.3 SR9](../../../standard/2023/clause-7/#7-3-13-3-sr9)).
+
+The message names the directive at fault. To fix it, give each `>>IF` one `>>END-IF` and at most one `>>ELSE`, and
+nest a further `>>IF` inside a branch to test a second condition. Keep a whole IF or EVALUATE directive in one file.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes two `>>ELSE` directives in one `>>IF`:
+
+```cobol edition=2023 format=fixed expect=COBOL2649
+       >>DEFINE TRACE-LEVEL AS 1
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRSTRUC.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>IF TRACE-LEVEL = 1
+           DISPLAY "TRACE ON"
+       >>ELSE
+           DISPLAY "TRACE OFF"
+       >>ELSE
+           DISPLAY "TRACE AGAIN"
+       >>END-IF
+           STOP RUN.
+```
+
+The corrected program has one `>>ELSE`. `TRACE-LEVEL` is 1, so the compiler keeps the first branch:
+
+```cobol edition=2023 format=fixed
+       >>DEFINE TRACE-LEVEL AS 1
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRSTRUC.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>IF TRACE-LEVEL = 1
+           DISPLAY "TRACE ON"
+       >>ELSE
+           DISPLAY "TRACE OFF"
+       >>END-IF
+           STOP RUN.
+```
+
+```text
+TRACE ON
+```
 <!-- /hand:example -->

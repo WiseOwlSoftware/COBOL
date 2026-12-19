@@ -24,13 +24,51 @@ A reference modification of an item of fixed size has a literal leftmost-positio
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A reference modification of a data item of fixed size writes a literal leftmost position or length that reaches outside
+the item ([§2023:8.4.3.3.4](../../../standard/2023/clause-8-4/#8-4-3-3-4) rules 5 b and c), and checking for the
+EC-BOUND-REF-MOD exception condition is enabled at the statement, by a `>>TURN EC-BOUND-REF-MOD CHECKING ON` directive or
+an exception-checking PERFORM. The program compiles, with the warning. Every execution of the statement raises
+EC-BOUND-REF-MOD, a fatal exception condition: unless a declarative or a WHEN phrase handles it, the run unit ends there.
+
+To fix it, correct the literal so that the substring lies inside the item. Without checking enabled the same reference
+is the error [COBOL2670](../cobol2670/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program enables reference-modification checking and displays three characters from position 4 of a
+five-character item. It compiles, with the warning, and stops with EC-BOUND-REF-MOD when it runs:
+
+```cobol edition=2023 format=fixed expect=COBOL2671
+       >>TURN EC-BOUND-REF-MOD CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFMOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TEXT       PIC X(5) VALUE "ABCDE".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CODE-TEXT (4:3)
+           STOP RUN.
+```
+
+The corrected program displays the two characters from position 4, the last two of the item:
+
+```cobol edition=2023 format=fixed
+       >>TURN EC-BOUND-REF-MOD CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFMOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TEXT       PIC X(5) VALUE "ABCDE".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CODE-TEXT (4:2)
+           STOP RUN.
+```
+
+```text
+DE
+```
 <!-- /hand:example -->

@@ -24,13 +24,46 @@ A national literal is continued with the fixed continuation indicator (a hyphen 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A national literal (`N"..."`) is continued with the fixed continuation indicator, a hyphen in column 7.
+[§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) rule 2: "National literals may be continued only with a floating
+literal continuation indicator." The floating indicator is the quotation symbol followed by a hyphen at the end of the
+continued part.
+
+To fix it, close the first part with the quotation symbol and a hyphen (`"-`), and start the continuation line with the
+quotation symbol. The literal continues with the character after it. National literals begin in COBOL-2002. At
+`--std 2023` the fixed continuation indicator is also obsolete, and any use of it draws the warning
+[COBOL0903](../cobol0903/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program continues a national literal with a hyphen in column 7:
+
+```cobol edition=2014 format=fixed expect=COBOL2685
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NATCONT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY N"THE FIRST PART OF THE MESSAGE AND THE
+      -    " SECOND PART"
+           STOP RUN.
+```
+
+The corrected program uses the floating continuation indicator. The second part follows the first at once, so the
+space before `"-` is the one between the words:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NATCONT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY N"THE FIRST PART OF THE MESSAGE AND THE "-
+               "SECOND PART"
+           STOP RUN.
+```
+
+```text
+THE FIRST PART OF THE MESSAGE AND THE SECOND PART
+```
 <!-- /hand:example -->

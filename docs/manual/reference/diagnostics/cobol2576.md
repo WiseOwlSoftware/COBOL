@@ -24,13 +24,43 @@ NULL is written where ISO [§2023:8.4.3.10.3](../../../standard/2023/clause-8-4/
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program writes NULL where NULL may not appear. NULL is not a literal or a figurative constant. It is an identifier: the predefined address of class pointer, or the null object reference. [§2023:8.4.3.10.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-10-3-sr1) says "it may be used only as a sending operand in an INITIALIZE or a SET statement; as an argument in a program-prototype format CALL statement, a function-prototype format function activation, or a method invocation; or in a pointer-or-object-reference relation condition". A DISPLAY, MOVE, STRING or arithmetic operand, an intrinsic function argument and a VALUE clause are none of these.
+
+To fix it, SET a pointer or object reference data item TO NULL, and test it with a relation condition such as `IF REC-PTR = NULL`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program displays NULL:
+
+```cobol edition=2023 format=fixed expect=COBOL2576
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NULLDISP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY NULL
+           STOP RUN.
+```
+
+The corrected program sets a pointer to NULL and tests it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NULLSET.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REC-PTR         USAGE POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET REC-PTR TO NULL
+           IF REC-PTR = NULL
+               DISPLAY "NO RECORD"
+           END-IF
+           STOP RUN.
+```
+
+```text
+NO RECORD
+```
 <!-- /hand:example -->

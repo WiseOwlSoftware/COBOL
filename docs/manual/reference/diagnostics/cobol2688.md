@@ -24,13 +24,46 @@ A continuation line completes a multiple-character separator or operator (== or 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A separator or operator of more than one character, such as the pseudo-text delimiter `==` or the invocation operator
+`::`, starts at the end of one line and is completed on a continuation line. [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5)
+rule 2: "All characters composing any multiple-character separator or multiple-character indicator shall be specified
+on the same line. All characters forming an invocation operator shall be specified on the same line." COBOL-85's
+continuation ([§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2)) joins the continuation line to the last
+nonblank character of the line before it, so it too reports the split delimiter.
+
+To fix it, write all the characters of the separator on one line. Break the line before the separator, or after it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program splits the pseudo-text delimiter `==` across a line and its continuation line:
+
+```cobol edition=85 format=fixed expect=COBOL2688
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPLITTOK.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           REPLACE =
+      -    =GREETING== BY =="HELLO"==.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+The corrected program writes the REPLACE statement on one line. The REPLACE statement replaces `GREETING` by the
+literal in the text that follows:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPLITTOK.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           REPLACE ==GREETING== BY =="HELLO"==.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

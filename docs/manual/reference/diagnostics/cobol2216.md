@@ -24,13 +24,53 @@ A FARTHEST-FROM-ZERO, IN-ARITHMETIC-RANGE or NEAREST-TO-ZERO class condition ref
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A FARTHEST-FROM-ZERO, IN-ARITHMETIC-RANGE or NEAREST-TO-ZERO class condition tests an item whose category is not
+numeric. These tests compare a numeric value with the limits of its format, and an alphanumeric item has no numeric
+value. [§2023:8.8.4.4.3 SR6](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr6): "If FARTHEST-FROM-ZERO,
+IN-ARITHMETIC-RANGE, or NEAREST-TO-ZERO is specified, identifier-1 shall reference a data item whose category is
+numeric."
+
+To fix it, test a numeric item: move the text into a numeric item first (with FUNCTION NUMVAL when it holds digits and
+a decimal point), and test that.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests an alphanumeric item with IN-ARITHMETIC-RANGE:
+
+```cobol edition=2023 format=fixed expect=COBOL2216
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RANGECLS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TEXT       PIC X(4) VALUE "1.25".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF RATE-TEXT IS IN-ARITHMETIC-RANGE
+               DISPLAY "IN RANGE"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program tests a numeric item. A fixed-point item holds only values its PICTURE can represent, so the
+condition is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RANGECLS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE            PIC 9V99 VALUE 1.25.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF RATE IS IN-ARITHMETIC-RANGE
+               DISPLAY "IN RANGE"
+           END-IF
+           STOP RUN.
+```
+
+```text
+IN RANGE
+```
 <!-- /hand:example -->

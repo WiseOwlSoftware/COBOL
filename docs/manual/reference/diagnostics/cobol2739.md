@@ -24,13 +24,58 @@ A REDEFINES clause violates one of its entry-level syntax rules. It shall immedi
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REDEFINES entry stands where the clause cannot apply. A redefinition describes the same storage again, so it has
+to come right after the description it redefines, at the same level. [§1985:VI.5.10.3 SR11](../../../standard/1985/section-vi-5/#vi-5-10-3-sr11): "The entries giving
+the new descriptions of the character positions must follow the entries defining the area of data-name-2, without
+intervening entries that define new character positions." The other entry rules: the clause follows the data-name at
+once (SR1), the two level-numbers are equal (SR2), and a level-01 entry of the file section does not redefine
+([§1985:VI.5.10.3 SR3](../../../standard/1985/section-vi-5/#vi-5-10-3-sr3): the records of a file already share its record area). COBOL 2023 states them in
+[§2023:13.18.44.3 SR10](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr10) and SR1 to SR3, and adds SR13 (no redefinition of a CONSTANT RECORD) and SR15 (the same
+alignment).
+
+To fix it, move the redefining entry so that it directly follows the entry it redefines and its subordinate entries,
+or redefine the item that actually precedes it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes `TIME-NUM` between `DATE-NUM` and the entry that redefines it:
+
+```cobol edition=85 format=fixed expect=COBOL2739
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDEFPOS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-GROUP.
+           05  DATE-NUM        PIC 9(6) VALUE 241231.
+           05  TIME-NUM        PIC 9(4) VALUE 1200.
+           05  DATE-TEXT REDEFINES DATE-NUM PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY DATE-TEXT
+           STOP RUN.
+```
+
+The corrected program writes the redefinition directly after `DATE-NUM`. `DATE-TEXT` shows the same six
+characters:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDEFPOS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-GROUP.
+           05  DATE-NUM        PIC 9(6) VALUE 241231.
+           05  DATE-TEXT REDEFINES DATE-NUM PIC X(6).
+           05  TIME-NUM        PIC 9(4) VALUE 1200.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY DATE-TEXT
+           STOP RUN.
+```
+
+```text
+241231
+```
 <!-- /hand:example -->

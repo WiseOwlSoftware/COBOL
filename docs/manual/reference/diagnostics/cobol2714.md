@@ -24,13 +24,92 @@ A REPORT clause and the report description entries disagree: each report-name-1 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The REPORT clause of a file description entry and the report description entries of the report section do not match
+one to one. A REPORT clause names a report that no RD entry describes, two REPORT clauses name the same report, or an
+RD entry is named by no REPORT clause. [§1985:XIII.3.3.3 SR1](../../../standard/1985/section-xiii/#xiii-3-3-3-sr1): "Each report-name specified in a REPORT clause must
+be the subject of a report description entry in the Report Section of the same program."
+[§1985:XIII.3.3.3 SR2](../../../standard/1985/section-xiii/#xiii-3-3-3-sr2): "A report-name must appear in only one REPORT clause." [§1985:XIII.3.5.3 SR1](../../../standard/1985/section-xiii/#xiii-3-5-3-sr1) adds
+that each report-name of an RD entry "must appear in one and only one REPORT clause". COBOL 2023 states the same rules
+in [§2023:13.18.46.3 SR1](../../../standard/2023/clause-13-18-46/#13-18-46-3-sr1), SR2 and [§2023:13.14.3 SR1](../../../standard/2023/clause-13-14/#13-14-3-sr1).
+
+To fix it, correct the misspelled report-name, add the missing RD entry, or remove the name from the REPORT clause.
+Name each report in the REPORT clause of the one file it is written to.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a report, `OTHER-REPORT`, that the report section does not describe:
+
+```cobol edition=85 format=fixed expect=COBOL2714
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTNAME.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTNAME.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT OTHER-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program names only the report that the report section describes:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTNAME.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTNAME.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

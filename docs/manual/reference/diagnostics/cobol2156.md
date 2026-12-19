@@ -24,13 +24,52 @@ The EXTERNAL clause's AS literal-1 is not an admissible externalized name.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The AS phrase of an EXTERNAL clause gives a literal that cannot be an externalized name.
+[§2023:13.18.22.3 SR3](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr3): "Literal-1 shall be an alphanumeric or
+national literal and shall be neither a figurative constant nor a zero-length literal." `EXTERNAL AS SPACES`,
+`EXTERNAL AS ""` and `EXTERNAL AS 5` all draw the code.
+
+To fix it, write the name that the other programs of the run unit use for the shared item as a nonempty alphanumeric
+or national literal: `EXTERNAL AS "CTRLAREA"`. Or leave the AS phrase out, and the item's own data-name is its
+externalized name.
+
+The AS phrase of the EXTERNAL clause begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives the figurative constant SPACES as the externalized name:
+
+```cobol edition=2023 format=fixed expect=COBOL2156
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. E2156.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-AREA     PIC X(8) EXTERNAL AS SPACES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "READY" TO SHARED-AREA
+           DISPLAY SHARED-AREA
+           STOP RUN.
+```
+
+The corrected program names the external item with an alphanumeric literal:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. E2156g.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-AREA     PIC X(8) EXTERNAL AS "CTRLAREA".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "READY" TO SHARED-AREA
+           DISPLAY SHARED-AREA
+           STOP RUN.
+```
+
+```text
+READY
+```
 <!-- /hand:example -->

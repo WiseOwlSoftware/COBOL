@@ -24,13 +24,64 @@ The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (IS
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The data item a FILE STATUS clause names is not one the clause accepts. The I-O status is a two-character value, so [§1985:VII.2.5.3 SR2](../../../standard/1985/section-vii/#vii-2-5-3-sr2) requires: "Data-name-1 must be defined in the Data Division as a two-character data item of the category alphanumeric and must not be defined in the File Section, Report Section, or the Communication Section." A numeric item such as `PIC 99`, an item of another length, and an item in the File Section all draw the code.
+
+COBOL-2023 states the same rules in [§2023:12.4.5.8.3](../../../standard/2023/clause-12/#12-4-5-8-3): the item is not subject to an OCCURS clause (SR1); it is a two-character alphanumeric item in the working-storage, local-storage or linkage section (SR2); it is not a dynamic-length item or a variable-length group (SR3); and it is not subject to a BASED clause (SR4). The message names the rule the item breaks.
+
+To fix it, describe the status item as `PIC XX` in the Working-Storage Section, outside any table, and name that item in the FILE STATUS clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes its status item as numeric:
+
+```cobol edition=85 format=fixed expect=COBOL2455
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FSTAT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "FSTAT.DAT"
+               FILE STATUS IS IN-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  IN-STATUS       PIC 9(2).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE
+           DISPLAY IN-STATUS
+           STOP RUN.
+```
+
+The corrected program describes the status item as `PIC X(2)`. A successful OPEN sets the I-O status to `00`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FSTAT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "FSTAT.DAT"
+               FILE STATUS IS OUT-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  OUT-STATUS      PIC X(2).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           DISPLAY "STATUS " OUT-STATUS
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+```text
+STATUS 00
+```
 <!-- /hand:example -->

@@ -24,13 +24,74 @@ A PROPERTY clause is written where ISO [§2023:13.18.42.3](../../../standard/202
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PROPERTY clause is written in an entry that [§2023:13.18.42.3](../../../standard/2023/clause-13-18-42/#13-18-42-3) does not allow:
+
+- outside the working-storage section of a factory definition or an instance definition (SR1), for example in a program;
+- for a data item subject to an OCCURS clause (SR2);
+- for a group item, or for an item whose name needs qualification to be unique (SR3);
+- for a data-name that a superclass already defines as a property (SR4);
+- in or under a CONSTANT RECORD without the WITH NO SET phrase (SR5);
+- for an object reference described with ACTIVE-CLASS (SR6).
+
+The message names the rule the entry breaks. A property gives other code access to an object's data, so it exists only in the data of a class.
+
+To fix it, move the item into the working-storage section of the class's factory or instance definition, or remove the PROPERTY clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes PROPERTY in a program's Working-Storage Section:
+
+```cobol edition=2023 format=fixed expect=COBOL2563
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PROPPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) PROPERTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY BALANCE
+           STOP RUN.
+```
+
+The corrected program declares `BALANCE` as a property of the instances of a class. The program names the property in its REPOSITORY paragraph, sets it and displays it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) PROPERTY.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PROPUSE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           PROPERTY BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCT            USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING ACCT
+           MOVE 250 TO BALANCE OF ACCT
+           DISPLAY BALANCE OF ACCT
+           STOP RUN.
+       END PROGRAM PROPUSE.
+```
+
+```text
+00250
+```
 <!-- /hand:example -->

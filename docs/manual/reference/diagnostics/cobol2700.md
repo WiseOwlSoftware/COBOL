@@ -24,13 +24,113 @@ A SORT or MERGE statement appears where its syntax rules do not allow it. ISO [�
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SORT or MERGE statement stands where its syntax rules forbid it. The cases this code reports:
+
+- a SORT or MERGE statement in a declarative procedure.
+  [§1985:XI.4.4.3 SR1](../../../standard/1985/section-xi/#xi-4-4-3-sr1): "A SORT statement may appear anywhere in the
+  Procedure Division except in the declarative portion." MERGE has the same rule
+  ([§1985:XI.4.1.3 SR1](../../../standard/1985/section-xi/#xi-4-1-3-sr1));
+- a file SORT statement in the input or output procedure of another SORT or MERGE statement.
+  [§2023:14.9.40.3 SR3](../../../standard/2023/clause-14-9-40/#14-9-40-3-sr3): "A SORT statement shall not appear in
+  imperative-statement-1 of an exception-checking PERFORM statement, in an input or output procedure, or in a
+  declarative procedure."
+
+A SORT or MERGE in an exception-checking PERFORM is reported as [COBOL1615](../cobol1615/) or
+[COBOL1617](../cobol1617/), and a MERGE in a sort or merge procedure at `--std 2023` as [COBOL1572](../cobol1572/).
+The table SORT (Format 2, COBOL-2002) is not subject to the rule.
+
+To fix it, move the statement into the main procedures of the program, and let the declarative set a flag that the
+main line tests.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sorts a file from a declarative procedure:
+
+```cobol edition=85 format=fixed expect=COBOL2700
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECLSORT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "IN2700.DAT".
+           SELECT OUT-FILE ASSIGN TO "OUT2700.DAT".
+           SELECT SORT-FILE ASSIGN TO "SRT2700.TMP".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(5).
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(5).
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IN-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       IN-ERROR-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               USING IN-FILE GIVING OUT-FILE.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program sorts from its main procedure. The declarative only reports an error. The program writes two
+records, sorts them into ascending order and reads them back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINSORT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "IN2700.DAT".
+           SELECT OUT-FILE ASSIGN TO "OUT2700.DAT".
+           SELECT SORT-FILE ASSIGN TO "SRT2700.TMP".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(5).
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(5).
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(5).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IN-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       IN-ERROR-PARAGRAPH.
+           DISPLAY "INPUT ERROR".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT IN-FILE
+           MOVE "PEAR" TO IN-RECORD
+           WRITE IN-RECORD
+           MOVE "APPLE" TO IN-RECORD
+           WRITE IN-RECORD
+           CLOSE IN-FILE
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               USING IN-FILE GIVING OUT-FILE
+           OPEN INPUT OUT-FILE
+           READ OUT-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY OUT-RECORD
+           READ OUT-FILE
+               AT END DISPLAY "NO SECOND"
+           END-READ
+           DISPLAY OUT-RECORD
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+```text
+APPLE
+PEAR
+```
 <!-- /hand:example -->

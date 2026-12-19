@@ -24,13 +24,61 @@ A FOR ALPHANUMERIC / FOR NATIONAL phrase of the SPECIAL-NAMES paragraph is writt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A FOR ALPHANUMERIC or FOR NATIONAL phrase in the SPECIAL-NAMES paragraph comes after the clause's definition, as in
+`CLASS HEX-DIGIT IS "0" THRU "9" FOR ALPHANUMERIC`. The general format
+[§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) prints the phrase in one place only: right after the name
+the clause declares (`ALPHABET name FOR NATIONAL IS ...`, `CLASS name FOR ALPHANUMERIC IS ...`), or, for SYMBOLIC
+CHARACTERS, before the first symbolic character. No edition admits it at the end.
+
+To fix it, move the phrase between the name and IS.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes FOR ALPHANUMERIC after the class's literals:
+
+```cobol edition=2023 format=fixed expect=COBOL2315
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FORPHR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CLASS HEX-DIGIT IS "0" THRU "9" "A" THRU "F"
+               FOR ALPHANUMERIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TEXT       PIC XX VALUE "3F".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-TEXT IS HEX-DIGIT
+               DISPLAY "HEX"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program writes it after the class-name. `3` and `F` are both in the class, so the condition is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FORPHR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CLASS HEX-DIGIT FOR ALPHANUMERIC
+               IS "0" THRU "9" "A" THRU "F".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TEXT       PIC XX VALUE "3F".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-TEXT IS HEX-DIGIT
+               DISPLAY "HEX"
+           END-IF
+           STOP RUN.
+```
+
+```text
+HEX
+```
 <!-- /hand:example -->

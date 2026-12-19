@@ -24,13 +24,55 @@ A &gt;&gt;DEFINE directive does not match its general format (ISO [§2023:7.3.11
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A DEFINE directive does not follow its general format
+([§2023:7.3.11.2](../../../standard/2023/clause-7/#7-3-11-2)):
+
+```text
+>>DEFINE compilation-variable-name-1 [AS] { { arithmetic-expression-1 | boolean-expression-1 | literal-1 | PARAMETER } [OVERRIDE] | OFF }
+```
+
+The usual faults are a name with no value after it, and OVERRIDE written after OFF. OVERRIDE belongs to the value
+alternative: it lets the directive give a new value to a variable that is already defined. OFF is an alternative of its
+own, and it makes the variable undefined whatever its earlier value, so it takes no OVERRIDE. The message names the part
+at fault.
+
+To fix it, write either a value (with OVERRIDE when the variable is already defined) or OFF alone.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes OVERRIDE after OFF:
+
+```cobol edition=2023 format=fixed expect=COBOL2651
+       >>DEFINE TRACE-LEVEL OFF OVERRIDE
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEFBAD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program defines the variable, then makes it undefined with OFF alone. The IF directive's DEFINED condition
+is then false, so the compiler keeps the `>>ELSE` branch:
+
+```cobol edition=2023 format=fixed
+       >>DEFINE TRACE-LEVEL AS 1
+       >>DEFINE TRACE-LEVEL OFF
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEFOK.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>IF TRACE-LEVEL IS DEFINED
+           DISPLAY "TRACE DEFINED"
+       >>ELSE
+           DISPLAY "TRACE NOT DEFINED"
+       >>END-IF
+           STOP RUN.
+```
+
+```text
+TRACE NOT DEFINED
+```
 <!-- /hand:example -->

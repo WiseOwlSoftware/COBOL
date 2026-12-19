@@ -24,13 +24,52 @@ A relation compares a variable-length group (a group with a dynamic-length eleme
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A relation condition compares a variable-length group with an operand that is not a compatible group. A variable-length group is a group with a dynamic-length elementary item, or a dynamic-capacity table, subordinate to it. [§2023:8.5.1.12.1](../../../standard/2023/clause-8-5/#8-5-1-12-1): "a variable-length group is not equivalent to an alphanumeric data item and may not undergo a comparison or a move operation, in either direction, explicitly or otherwise, unless the other operand is a compatible group." Its length changes as the program runs, so the group has no fixed character image to compare.
+
+To fix it, compare the elementary items of the group, or compare the group with a group whose dynamic-length items and dynamic-capacity tables correspond and match ([§2023:8.5.1.12.2](../../../standard/2023/clause-8-5/#8-5-1-12-2), [§2023:8.5.1.12.3](../../../standard/2023/clause-8-5/#8-5-1-12-3)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program compares a group that holds a dynamic-length item with an alphanumeric item:
+
+```cobol edition=2023 format=fixed expect=COBOL2492
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VLGCMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER.
+           05  CUST-NAME   PIC X DYNAMIC LENGTH.
+       01  OTHER-TEXT      PIC X(20) VALUE "ADAMS".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CUSTOMER = OTHER-TEXT
+               DISPLAY "SAME"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program compares the dynamic-length item itself. The shorter operand is compared as though padded with spaces, so the values are equal:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VLGCMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER.
+           05  CUST-NAME   PIC X DYNAMIC LENGTH.
+       01  OTHER-TEXT      PIC X(20) VALUE "ADAMS".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ADAMS" TO CUST-NAME
+           IF CUST-NAME = OTHER-TEXT
+               DISPLAY "SAME"
+           END-IF
+           STOP RUN.
+```
+
+```text
+SAME
+```
 <!-- /hand:example -->

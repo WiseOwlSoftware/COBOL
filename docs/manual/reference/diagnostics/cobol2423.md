@@ -24,13 +24,46 @@ A clause or phrase is written more than once where its general format admits it 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A clause or phrase is written twice where its general format allows it once. A bracket in a general format means the
+element may be written or left out ([§1985:IV.2.1.4](../../../standard/1985/section-iv/#iv-2-1-4)), and only an ellipsis lets an element
+repeat ([§1985:IV.2.1.5](../../../standard/1985/section-iv/#iv-2-1-5)). A rule that lets the clauses of an entry come in any order does
+not let any of them come twice. COBOL-2023 states the same notation in §2023:5.2.6.2 and §2023:5.2.7.
+
+To fix it, delete the repeated clause or phrase, and keep the one you mean.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes two VALUE clauses in one entry:
+
+```cobol edition=85 format=fixed expect=COBOL2423
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOVALS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 5 VALUE 6.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+The corrected program keeps one:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ONEVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+```text
+005
+```
 <!-- /hand:example -->

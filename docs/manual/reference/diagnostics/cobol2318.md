@@ -24,13 +24,59 @@ An operand that is not a condition is written where a conditional expression is 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand that is not a condition stands where the program needs a conditional expression: in an IF, EVALUATE,
+PERFORM UNTIL or SEARCH WHEN, or as an operand of NOT, AND, OR or XOR. A condition is a relation, class, condition-name,
+switch-status or sign condition, or a combination of them
+([§1985:VI.6.3.1](../../../standard/1985/section-vi-6/#vi-6-3-1)). COBOL-2023 adds the boolean and omitted-argument
+conditions: [§2023:8.8.4.2.1](../../../standard/2023/clause-8-8/#8-8-4-2-1): "The simple conditions are the relation,
+boolean, class, condition-name, switch-status, sign, and omitted-argument conditions".
+
+A data item (other than a one-position boolean item), a literal, an arithmetic expression, a bare class-name or
+alphabet-name, and the mnemonic-name of a switch are none of these. TRUE and FALSE are written only as the subject or an
+object of EVALUATE. Parentheses do not turn an operand into a condition.
+
+To fix it, write a complete condition. Compare the item with a value (`IF END-FLAG = "Y"`), declare a level 88
+condition-name for the value and test that, test a class (`IF CODE-TEXT IS NUMERIC`), or test a switch by the
+condition-name its ON STATUS phrase declares.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a data item as the condition of an IF:
+
+```cobol edition=85 format=fixed expect=COBOL2318
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOTCOND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  END-FLAG        PIC X VALUE "Y".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF END-FLAG
+               DISPLAY "FINISHED"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program declares the condition-name `FINISHED` for the value "Y" and tests it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOTCOND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  END-FLAG        PIC X VALUE "Y".
+           88  FINISHED    VALUE "Y".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF FINISHED
+               DISPLAY "FINISHED"
+           END-IF
+           STOP RUN.
+```
+
+```text
+FINISHED
+```
 <!-- /hand:example -->

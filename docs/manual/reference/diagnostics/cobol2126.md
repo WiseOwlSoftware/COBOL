@@ -24,13 +24,67 @@ A CAPACITY register is referenced whose dynamic-capacity table is itself subordi
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A program names a CAPACITY register (the data-name of the CAPACITY IN phrase of an `OCCURS DYNAMIC` clause) whose
+dynamic-capacity table is itself inside another table, and then references that register.
+[§2023:13.18.38.3 SR30](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr30) treats the register "as though
+implicitly defined at the same level as the entry containing the OCCURS clause", so it stands inside the outer table
+and has one value per outer occurrence. A reference to it would then need one subscript per enclosing OCCURS clause
+([§2023:8.4.2.3.3 SR3](../../../standard/2023/clause-8-4/#8-4-2-3-3-sr3)), but
+[§2023:13.18.38.3 SR31](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr31) says: "Data-name-3 shall not be
+subscripted." No reference to the register can satisfy both rules. Defining the nested table is legal; only the
+reference is refused.
+
+To fix it, keep the CAPACITY phrase on a dynamic-capacity table that no other table contains, or drop the phrase from
+the nested table and do not reference a register for it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program nests a dynamic-capacity table inside a fixed table of three regions and reads the inner table's
+capacity register:
+
+```cobol edition=2023 format=fixed expect=COBOL2126
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CAPNEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REGIONS.
+           05  REGION OCCURS 3 TIMES.
+               10  CITY OCCURS DYNAMIC CAPACITY IN CITY-COUNT
+                       PIC X(8).
+       01  COUNT-OUT       PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "BOSTON" TO CITY (1, 1)
+           MOVE CITY-COUNT TO COUNT-OUT
+           DISPLAY "CITIES: " COUNT-OUT
+           STOP RUN.
+```
+
+The corrected program keeps the dynamic-capacity table at the top of its record, so its register has one value.
+Moving to `CITY (2)` creates the second element ([§2023:8.5.1.9.3](../../../standard/2023/clause-8-5/#8-5-1-9-3)),
+and the register holds the current capacity, 2:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CAPTOP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITIES.
+           05  CITY OCCURS DYNAMIC CAPACITY IN CITY-COUNT
+                   PIC X(8).
+       01  COUNT-OUT       PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "BOSTON" TO CITY (1)
+           MOVE "DENVER" TO CITY (2)
+           MOVE CITY-COUNT TO COUNT-OUT
+           DISPLAY "CITIES: " COUNT-OUT
+           STOP RUN.
+```
+
+```text
+CITIES: 2
+```
 <!-- /hand:example -->

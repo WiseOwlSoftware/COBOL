@@ -24,13 +24,67 @@ A procedure division header's USING parameter or RETURNING item is not admissibl
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The USING phrase or the RETURNING phrase of a procedure division header names a data item that the header may not
+name:
+
+- the same data-name twice in the USING phrase.
+  [§1985:X.5.1](../../../standard/1985/section-x/#x-5-1): "A particular user-defined word may not appear more than once
+  as data-name-1." [§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1) says the same;
+- an item whose description has a BASED or REDEFINES clause, as a USING parameter (SR1) or as the RETURNING item (SR5);
+- the RETURNING item also named in the USING phrase (SR6);
+- OPTIONAL written for a parameter passed BY VALUE; the general format
+  ([§2023:14.2.1](../../../standard/2023/clause-14-2/#14-2-1)) prints OPTIONAL only for BY REFERENCE.
+
+The message names the item and the rule. To fix it, declare one linkage item for each parameter the caller passes, and
+a separate one for the returned value, each without BASED or REDEFINES.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `AMOUNT` twice in its USING phrase:
+
+```cobol edition=85 format=fixed expect=COBOL2648
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DUPPARM.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 9(3).
+       PROCEDURE DIVISION USING AMOUNT AMOUNT.
+       MAIN-PARAGRAPH.
+           DISPLAY AMOUNT
+           EXIT PROGRAM.
+```
+
+The corrected program declares one linkage item per parameter. A calling program passes two values and the called
+program displays them:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3) VALUE 125.
+       01  QUANTITY        PIC 9(3) VALUE 4.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWPARM" USING PRICE QUANTITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWPARM.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 9(3).
+       01  UNITS           PIC 9(3).
+       PROCEDURE DIVISION USING AMOUNT UNITS.
+       MAIN-PARAGRAPH.
+           DISPLAY AMOUNT " " UNITS
+           EXIT PROGRAM.
+       END PROGRAM SHOWPARM.
+       END PROGRAM CALLER.
+```
+
+```text
+125 004
+```
 <!-- /hand:example -->

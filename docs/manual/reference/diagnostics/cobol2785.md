@@ -24,13 +24,56 @@ ADDRESS OF identifier-1 names a data item whose address a program may not take (
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+ADDRESS OF names a data item whose address a program may not take, because a pointer to it would get around a
+guarantee the item carries. [§2023:8.4.3.11.3 SR3](../../../standard/2023/clause-8-4/#8-4-3-11-3-sr3): "Identifier-1 shall not reference a data item that is described
+with the CONSTANT RECORD clause, or any data item subordinate to such a data item." [§2023:8.4.3.11.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-11-3-sr2) forbids an
+object reference and an elementary item subordinate to a strongly-typed group item, and
+[§2023:8.4.3.11.3 SR6](../../../standard/2023/clause-8-4/#8-4-3-11-3-sr6) a dynamic-length elementary item, an element of or item in a dynamic-capacity table, and an
+item in a group that contains a dynamic-length elementary item.
+
+To fix it, take the address of an ordinary data item: drop the CONSTANT RECORD clause when the program has to reach the
+data through a pointer, or keep the constant and reference it by name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program takes the address of an item of a constant record:
+
+```cobol edition=2023 format=fixed expect=COBOL2785
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDRCONST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATES CONSTANT RECORD.
+           05  BASE-RATE       PIC 9(3) VALUE 125.
+       01  RATE-POINTER        USAGE POINTER.
+       PROCEDURE DIVISION.
+           SET RATE-POINTER TO ADDRESS OF BASE-RATE
+           DISPLAY BASE-RATE
+           STOP RUN.
+```
+
+The corrected program describes the rates as an ordinary record, takes the address of `BASE-RATE`, and reads it back
+through a BASED item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDRRATE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATES.
+           05  BASE-RATE       PIC 9(3) VALUE 125.
+       01  RATE-POINTER        USAGE POINTER.
+       01  RATE-VIEW           PIC 9(3) BASED.
+       PROCEDURE DIVISION.
+           SET RATE-POINTER TO ADDRESS OF BASE-RATE
+           SET ADDRESS OF RATE-VIEW TO RATE-POINTER
+           DISPLAY RATE-VIEW
+           STOP RUN.
+```
+
+```text
+125
+```
 <!-- /hand:example -->

@@ -24,13 +24,98 @@ An INVOKE … USING BY VALUE operand is not of a class the standard permits to b
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement passes an argument by value, or to a parameter the method receives by value, and the argument is
+not of a class that can be passed by value. [§2023:14.9.23.3 SR15](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr15): "If identifier-5 or its corresponding formal
+parameter is specified with the BY VALUE phrase, identifier-5 shall be of class message-tag, numeric, object or
+pointer." Alphanumeric, national and boolean items are passed by reference or by content. The class decides, not the
+category ([§2023:8.5.2.1](../../../standard/2023/clause-8-5/#8-5-2-1)): a numeric-edited item of usage display is of class alphanumeric.
+
+To fix it, pass a numeric item where the method takes a number by value, or pass the item BY REFERENCE or BY CONTENT to
+a method that receives it by reference.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes an alphanumeric item to a parameter that the method receives by value:
+
+```cobol edition=2023 format=fixed expect=COBOL2741
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BYVALUE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS PRINTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  P               USAGE OBJECT REFERENCE PRINTER.
+       01  COPIES          PIC X(3) VALUE "002".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE PRINTER "NEW" RETURNING P
+           INVOKE P "PRINT-COPIES" USING BY VALUE COPIES
+           STOP RUN.
+       END PROGRAM BYVALUE.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. PRINTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. PRINT-COPIES.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(3).
+       PROCEDURE DIVISION USING BY VALUE N.
+           DISPLAY "COPIES: " N.
+       END METHOD PRINT-COPIES.
+       END OBJECT.
+       END CLASS PRINTER.
+```
+
+The corrected program passes a numeric item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BYVALUE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS PRINTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  P               USAGE OBJECT REFERENCE PRINTER.
+       01  COPIES          PIC 9(3) VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE PRINTER "NEW" RETURNING P
+           INVOKE P "PRINT-COPIES" USING BY VALUE COPIES
+           STOP RUN.
+       END PROGRAM BYVALUE.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. PRINTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. PRINT-COPIES.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(3).
+       PROCEDURE DIVISION USING BY VALUE N.
+           DISPLAY "COPIES: " N.
+       END METHOD PRINT-COPIES.
+       END OBJECT.
+       END CLASS PRINTER.
+```
+
+```text
+COPIES: 002
+```
 <!-- /hand:example -->

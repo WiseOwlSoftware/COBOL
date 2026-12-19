@@ -24,13 +24,88 @@ A COLUMN clause writes LEFT, CENTER or RIGHT and a relative (PLUS) operand. ISO 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A COLUMN clause writes LEFT, CENTER or RIGHT, and gives a relative operand (`PLUS integer`).
+[§2023:13.18.14.3 SR9](../../../standard/2023/clause-13-18-14/#13-18-14-3-sr9): "If LEFT, CENTER, or RIGHT is
+specified, all the operands shall be absolute." An alignment word says which column of the item a column number names,
+so it needs a column number, not a distance from the item before. COBOL-85's COLUMN clause has neither the alignment
+words nor relative operands.
+
+To fix it, drop the alignment word and keep the relative operand (`COLUMN PLUS 2`), or give an absolute column number
+with the alignment word (`COLUMN RIGHT 11`).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes RIGHT with a relative operand:
+
+```cobol edition=2023 format=fixed expect=COBOL2711
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COL2711.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "RPT2711.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  LINES-USED      PIC 99.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE 60 LINES.
+       01  SALES-LINE TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) VALUE "SALES".
+           05  COLUMN RIGHT PLUS 2 PIC X(5) VALUE "TOTAL".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           GENERATE SALES-LINE
+           MOVE LINE-COUNTER OF SALES-REPORT TO LINES-USED
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           DISPLAY "LINES USED: " LINES-USED
+           STOP RUN.
+```
+
+The corrected program writes the relative operand without RIGHT, so the second item starts two columns after the first:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COL2711.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "RPT2711.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  LINES-USED      PIC 99.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE 60 LINES.
+       01  SALES-LINE TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) VALUE "SALES".
+           05  COLUMN PLUS 2 PIC X(5) VALUE "TOTAL".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           GENERATE SALES-LINE
+           MOVE LINE-COUNTER OF SALES-REPORT TO LINES-USED
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           DISPLAY "LINES USED: " LINES-USED
+           STOP RUN.
+```
+
+```text
+LINES USED: 02
+```
 <!-- /hand:example -->

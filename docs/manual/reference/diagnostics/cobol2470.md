@@ -24,13 +24,73 @@ An argument of a function-identifier that names a function prototype or a functi
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A function-identifier activates a user-defined function through its prototype, or through a function-pointer, and an argument does not conform to the formal parameter it is passed to. [§2023:8.4.3.2.3 SR13](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr13): "If function-prototype-name-1 or function-pointer-name-1 is specified, the rules for conformance specified in 14.8.2, Parameters and 14.8.3, Returning items, apply."
+
+For a parameter passed BY REFERENCE, [§2023:14.8.2.3.2](../../../standard/2023/clause-14-8/#14-8-2-3-2) requires the argument and the formal parameter to have the same description: the same PICTURE, USAGE, SIGN, JUSTIFIED, BLANK WHEN ZERO, ALIGN and DYNAMIC LENGTH clauses. An alphanumeric item passed to a numeric parameter does not conform. For a parameter passed BY CONTENT or BY VALUE, the argument must be one that could be moved, set or computed into the parameter ([§2023:14.8.2.3.3](../../../standard/2023/clause-14-8/#14-8-2-3-3)).
+
+To fix it, pass a data item described like the formal parameter. When the value is held in an item of another description, MOVE it to such an item first.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes an alphanumeric item to a numeric BY REFERENCE parameter of the function `DOUBLED`, whose prototype the source declares:
+
+```cobol edition=2023 format=fixed expect=COBOL2470
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLED IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(4).
+       01  R               PIC 9(5).
+       PROCEDURE DIVISION USING BY REFERENCE N RETURNING R.
+       END FUNCTION DOUBLED.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLED.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC X(4) VALUE "0021".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLED(AMOUNT)
+           STOP RUN.
+       END PROGRAM CALLER.
+```
+
+The corrected program defines the function and passes a numeric item described as `PIC 9(4)`, like the parameter. The function returns twice 21 in its `PIC 9(5)` returning item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLED.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(4).
+       01  R               PIC 9(5).
+       PROCEDURE DIVISION USING BY REFERENCE N RETURNING R.
+           COMPUTE R = N * 2
+           GOBACK.
+       END FUNCTION DOUBLED.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLED.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(4) VALUE 21.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLED(AMOUNT)
+           STOP RUN.
+       END PROGRAM CALLER.
+```
+
+```text
+00042
+```
 <!-- /hand:example -->

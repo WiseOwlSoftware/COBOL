@@ -24,13 +24,55 @@ A user-defined word is used as two different types of user-defined word in one s
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program uses one user-defined word as two kinds of name: a data-name that is also a paragraph-name, a file-name
+that is also a section-name, an alphabet-name that is also a condition-name, and so on.
+[§1985:IV.4.2.2.1.1](../../../standard/1985/section-iv/#iv-4-2-2-1-1): "All user-defined words, except segment-numbers
+and level-numbers, can belong to one and only one of these disjoint sets." [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2):
+"Within a source element, a given user-defined word may be used as only one type of user-defined word". COBOL-2023
+allows a few exceptions: a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and
+the one group of constant-name, data-name, property-name, record-key-name and record-name, whose members share a
+name space.
+
+To fix it, rename one of the two. A suffix that says what each is, such as `SHOW-TOTALS` for a paragraph beside the
+data item `TOTALS`, keeps both readable.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares `TOTALS` as a data item and as a paragraph:
+
+```cobol edition=85 format=fixed expect=COBOL2692
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WORDTYPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTALS          PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM TOTALS
+           STOP RUN.
+       TOTALS.
+           DISPLAY "TOTALS".
+```
+
+The corrected program renames the paragraph:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WORDTYPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTALS          PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM SHOW-TOTALS
+           STOP RUN.
+       SHOW-TOTALS.
+           DISPLAY "TOTALS " TOTALS.
+```
+
+```text
+TOTALS 005
+```
 <!-- /hand:example -->

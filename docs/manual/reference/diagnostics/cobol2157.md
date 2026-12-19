@@ -24,13 +24,71 @@ The operand of ADDRESS OF PROGRAM is not an admissible program-address-identifie
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The operand of `ADDRESS OF PROGRAM` is not one the rule allows. The operand names the program whose address is taken,
+and it may be an alphanumeric or national identifier that holds the name, a nonempty alphanumeric or national literal,
+or a program prototype named in the REPOSITORY paragraph.
+[§2023:8.4.3.13.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-13-3-sr1): "Identifier-1 shall be of category
+alphanumeric or national." SR2 adds that literal-1 "shall be an alphanumeric or national literal whose length is not
+zero", and SR3 that a program-prototype-name shall be a program prototype specified in the REPOSITORY paragraph.
+
+To fix it, hold the program-name in an alphanumeric item, or write it as a literal: `ADDRESS OF PROGRAM "GREET"`.
+
+ADDRESS OF PROGRAM and program-pointers begin in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program takes the address of a program named by a numeric item:
+
+```cobol edition=2023 format=fixed expect=COBOL2157
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PADDR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREET-PTR       USAGE PROGRAM-POINTER.
+       01  PROGRAM-NUMBER  PIC 9(4) VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET GREET-PTR TO ADDRESS OF PROGRAM PROGRAM-NUMBER
+           CALL GREET-PTR
+           STOP RUN.
+       END PROGRAM PADDR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREET.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO FROM GREET"
+           GOBACK.
+       END PROGRAM GREET.
+```
+
+The corrected program holds the program-name `GREET` in an alphanumeric item, sets the program-pointer to that
+program's address and calls through the pointer:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PADDR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREET-PTR       USAGE PROGRAM-POINTER.
+       01  PROGRAM-NAME    PIC X(8) VALUE "GREET".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET GREET-PTR TO ADDRESS OF PROGRAM PROGRAM-NAME
+           CALL GREET-PTR
+           STOP RUN.
+       END PROGRAM PADDR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREET.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO FROM GREET"
+           GOBACK.
+       END PROGRAM GREET.
+```
+
+```text
+HELLO FROM GREET
+```
 <!-- /hand:example -->

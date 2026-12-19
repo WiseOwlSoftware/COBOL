@@ -24,13 +24,74 @@ The ADVANCING phrase of a WRITE statement names a mnemonic-name that is associat
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The ADVANCING phrase of a WRITE statement names a mnemonic-name that the SPECIAL-NAMES paragraph associates with a
+device-name or a switch-name. WRITE ADVANCING accepts only a mnemonic-name of a feature.
+[§1985:VII.4.7.3 SR6](../../../standard/1985/section-vii/#vii-4-7-3-sr6): "When mnemonic-name-1 is specified, the name
+is associated with a particular feature specified by the implementor."
+[§2023:14.9.51.3 SR16](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr16) says the same. A device's mnemonic-name
+belongs to ACCEPT and DISPLAY, and a switch's to SET.
+
+WiseOwl COBOL's feature-names are C01, which advances to the top of the next page, and CSP, which suppresses spacing.
+
+To fix it, associate a mnemonic-name with C01 or CSP and write that name in the ADVANCING phrase, or advance by a
+number of lines or by PAGE.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program advances a printer file by the mnemonic-name of the console:
+
+```cobol edition=85 format=fixed expect=COBOL2243
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADVDEV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CONSOLE IS OPERATOR-SCREEN.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "PRINT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE.
+       01  PRINT-LINE      PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           MOVE "TITLE" TO PRINT-LINE
+           WRITE PRINT-LINE AFTER ADVANCING OPERATOR-SCREEN
+           CLOSE PRINT-FILE
+           STOP RUN.
+```
+
+The corrected program associates `TOP-OF-PAGE` with the feature C01 and advances by it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADVTOP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           C01 IS TOP-OF-PAGE.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "PRINT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE.
+       01  PRINT-LINE      PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           MOVE "TITLE" TO PRINT-LINE
+           WRITE PRINT-LINE AFTER ADVANCING TOP-OF-PAGE
+           CLOSE PRINT-FILE
+           DISPLAY "TITLE WRITTEN"
+           STOP RUN.
+```
+
+```text
+TITLE WRITTEN
+```
 <!-- /hand:example -->

@@ -24,13 +24,119 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SUM clause writes the ROUNDED phrase in an entry that has no COLUMN clause.
+[§2023:13.18.54.3 SR3](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr3): "The ROUNDED phrase may be specified
+in the SUM clause only if the COLUMN clause is specified for the subject of the entry." ROUNDED governs how the sum
+counter is moved to the printable item, and an entry with no COLUMN clause has no printable item: it defines only the
+sum counter.
+
+To fix it, give the entry a COLUMN clause so that the total prints, or remove the ROUNDED phrase.
+
+The ROUNDED phrase of the SUM clause begins in COBOL-2002; COBOL-85 has no such phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes ROUNDED on a sum counter that has no COLUMN clause:
+
+```cobol edition=2023 format=fixed expect=COBOL2143
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2143.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 3.
+       01  REGION          PIC X VALUE "A".
+       REPORT SECTION.
+       RD  SALES-REPORT CONTROL IS REGION.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC ZZ9 SOURCE QTY.
+       01  TYPE CONTROL FOOTING REGION LINE PLUS 1.
+           05  REGION-TOTAL PIC 9(5) SUM QTY ROUNDED.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program gives the total a COLUMN clause, so the control footing prints it. The two details add 3 and 4
+into the sum counter, and TERMINATE prints the control footing with the total 7. The program reads the report file back
+and displays each line in brackets:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2143G.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED CARRIAGE-RETURN ARE 11 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+           SELECT PRINTED ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       FD  PRINTED.
+       01  PRINTED-CHAR    PIC X.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 3.
+       01  REGION          PIC X VALUE "A".
+       01  AT-END          PIC X VALUE "N".
+       01  LINE-SIZE       PIC 99 VALUE 0.
+       01  LINE-TEXT       PIC X(40).
+       REPORT SECTION.
+       RD  SALES-REPORT CONTROL IS REGION.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC ZZ9 SOURCE QTY.
+       01  TYPE CONTROL FOOTING REGION LINE PLUS 1.
+           05  COLUMN 1    PIC ZZZ9 SUM QTY ROUNDED.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           MOVE 4 TO QTY
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           PERFORM SHOW-REPORT
+           STOP RUN.
+       SHOW-REPORT.
+           OPEN INPUT PRINTED
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM
+           CLOSE PRINTED.
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   DISPLAY "[" LINE-TEXT(1:LINE-SIZE) "]"
+                   MOVE 0 TO LINE-SIZE
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT(LINE-SIZE:1)
+           END-EVALUATE.
+```
+
+```text
+[  3]
+[  4]
+[   7]
+```
 <!-- /hand:example -->

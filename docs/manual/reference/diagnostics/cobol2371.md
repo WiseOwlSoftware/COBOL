@@ -24,13 +24,74 @@ An OPEN statement opens a REPORT FILE (an FD carrying a REPORT clause) in the IN
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OPEN statement opens a report file in the INPUT or I-O mode. A report file is one whose file description entry has a
+REPORT clause; the report writer writes it, so the program only opens it for output.
+[§1985:XIII.4.5.3 SR1](../../../standard/1985/section-xiii/#xiii-4-5-3-sr1): "The OPEN statement for a report file must contain only the
+OUTPUT phrase or the EXTEND phrase." COBOL-2023 says the same
+([§2023:14.9.27.3 SR1](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr1)).
+
+To fix it, open the file OUTPUT, or EXTEND to add to an existing report. To read the lines of a report back, describe the
+same external file in a second file description entry without a REPORT clause and open that one INPUT.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program opens its report file INPUT:
+
+```cobol edition=85 format=fixed expect=COBOL2371
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADOPEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE NUMBER IS PLUS 1.
+               10  COLUMN 1 PIC X(5) VALUE "SALES".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT PRINT-FILE
+           CLOSE PRINT-FILE
+           STOP RUN.
+```
+
+The corrected program opens the file OUTPUT and produces the report:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODOPEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE NUMBER IS PLUS 1.
+               10  COLUMN 1 PIC X(5) VALUE "SALES".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

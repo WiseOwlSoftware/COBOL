@@ -24,13 +24,50 @@ A data reference is followed by parentheses with nothing inside them — WS-X or
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data-name is followed by parentheses with nothing inside them: `CUSTOMER-NAME()`. Parentheses after a data reference
+hold subscripts or a reference modifier, and both need content. A subscript list writes at least one subscript
+([§1985:IV.4.3.8.2.2](../../../standard/1985/section-iv/#iv-4-3-8-2-2),
+[§2023:8.4.2.3.2](../../../standard/2023/clause-8-4/#8-4-2-3-2)) and a reference modifier writes at least a leftmost
+character position ([§2023:8.4.3.3.2](../../../standard/2023/clause-8-4/#8-4-3-3-2)). Empty parentheses belong to a
+function-identifier with no arguments ([§2023:8.4.3.2.2](../../../standard/2023/clause-8-4/#8-4-3-2-2)), and a
+data-name is not a function.
+
+To fix it, remove the parentheses, or write the subscripts or the reference modifier you meant:
+`CUSTOMER-NAME (1:5)`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes empty parentheses after a data-name:
+
+```cobol edition=85 format=fixed expect=COBOL2309
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EMPTYPAR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(10) VALUE "ADAMS".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CUSTOMER-NAME()
+           STOP RUN.
+```
+
+The corrected program removes them:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EMPTYPAR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(10) VALUE "ADAMS".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CUSTOMER-NAME
+           STOP RUN.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->

@@ -24,13 +24,75 @@ A report description (RD) entry is followed by no report group description entry
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A report description entry (RD) in the Report Section has no report group description entry after it, so it describes
+a report with nothing to print. [§1985:XIII.3.4](../../../standard/1985/section-xiii/#xiii-3-4) says that "The
+description of each report must begin with a report description entry (RD entry) and be followed by one or more report
+group description entries." [§2023:13.8.4](../../../standard/2023/clause-13-8/#13-8-4): "An RD entry shall be followed
+by one or more report group description entries." A constant entry after the RD is not a report group, so it does not
+satisfy the rule.
+
+To fix it, describe at least one report group under the RD: a level-01 entry with a TYPE clause and the lines and
+columns it prints. If the program writes no report, delete the RD and the REPORT clause of the file description entry.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes a report with no report groups:
+
+```cobol edition=85 format=fixed expect=COBOL2708
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOGROUP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "RPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program describes a detail group and generates it twice. Each GENERATE prints the group on the next line,
+so the report's LINE-COUNTER ends at 2:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ONEGROUP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "RPT2708.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  LINES-USED      PIC 99.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE TYPE IS DETAIL LINE NUMBER IS PLUS 1.
+           05  COLUMN 1    PIC X(5) VALUE "SALES".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           GENERATE SALES-LINE
+           MOVE LINE-COUNTER OF SALES-REPORT TO LINES-USED
+           TERMINATE SALES-REPORT
+           CLOSE PRINT-FILE
+           DISPLAY "LINES USED: " LINES-USED
+           STOP RUN.
+```
+
+```text
+LINES USED: 02
+```
 <!-- /hand:example -->

@@ -24,13 +24,51 @@ ISO [§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE character-string has a repetition factor that is not an unsigned nonzero integer: `X(0)`, `X(+3)`, `X(-3)`,
+or a word or nothing between the parentheses. [§1985:VI.5.9.4 GR7](../../../standard/1985/section-vi-5/#vi-5-9-4-gr7)
+gives the repetition to "An unsigned nonzero integer which is enclosed in parentheses", and
+[§2023:13.18.40.3 SR6](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr6) keeps the same words: "An unsigned
+nonzero integer that is enclosed in parentheses indicates the number of consecutive occurrences of the symbol that
+immediately precedes the left parenthesis." A sign is not allowed even when the value is positive, and zero
+occurrences of a symbol describe nothing.
+
+To fix it, write the number of positions the item needs as an unsigned integer of 1 or more: `PIC X(2)`. From
+COBOL-2002 the factor may also be a constant-name whose value is such an integer.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a repetition factor of zero:
+
+```cobol edition=85 format=fixed expect=COBOL2147
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P2147.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-CODE       PIC X(0).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "A7" TO ITEM-CODE
+           DISPLAY ITEM-CODE
+           STOP RUN.
+```
+
+The corrected program gives the item two positions:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P2147G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-CODE       PIC X(2) VALUE "A7".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ITEM-CODE
+           STOP RUN.
+```
+
+```text
+A7
+```
 <!-- /hand:example -->

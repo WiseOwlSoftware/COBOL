@@ -24,13 +24,92 @@ An OPEN statement's EXTEND phrase names a file whose access mode is not sequenti
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OPEN statement's EXTEND phrase names a file that is not in sequential access mode, or a file whose file description
+entry has a LINAGE clause. EXTEND positions the file after its last record and adds records in order, which only
+sequential access does. [§1985:VIII.4.4.3 SR1](../../../standard/1985/section-viii/#viii-4-4-3-sr1): "The EXTEND phrase must only be
+used for files in the sequential access mode."
+[§1985:VII.4.3.3 SR3](../../../standard/1985/section-vii/#vii-4-3-3-sr3): "The EXTEND phrase must only be used for files for which the
+LINAGE clause has not been specified." COBOL-2023 joins the two in
+[§2023:14.9.27.3 SR2](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr2). The test is the access mode, not the organization: a
+relative or indexed file in sequential access may be opened EXTEND.
+
+To fix it, give the file `ACCESS MODE IS SEQUENTIAL` when the program adds records at its end, or open it I-O and write
+each record by its key. For a print file with LINAGE, open it OUTPUT.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program opens a relative file in random access EXTEND:
+
+```cobol edition=85 format=fixed expect=COBOL2372
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADEXT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO "CUSTEXT.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS RANDOM
+               RELATIVE KEY IS CUSTOMER-NUMBER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE.
+       01  CUSTOMER-RECORD PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NUMBER PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN EXTEND CUSTOMER-FILE
+           CLOSE CUSTOMER-FILE
+           STOP RUN.
+```
+
+The corrected program gives the file sequential access. It writes one record, closes the file, opens it EXTEND to add a
+second record after the first, and reads both back in order:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODEXT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO "CUSTEXT.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE.
+       01  CUSTOMER-RECORD PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUSTOMER-FILE
+           MOVE "ADAMS" TO CUSTOMER-RECORD
+           WRITE CUSTOMER-RECORD
+               INVALID KEY DISPLAY "WRITE 1 FAILED"
+           END-WRITE
+           CLOSE CUSTOMER-FILE
+           OPEN EXTEND CUSTOMER-FILE
+           MOVE "BAKER" TO CUSTOMER-RECORD
+           WRITE CUSTOMER-RECORD
+               INVALID KEY DISPLAY "WRITE 2 FAILED"
+           END-WRITE
+           CLOSE CUSTOMER-FILE
+           OPEN INPUT CUSTOMER-FILE
+           READ CUSTOMER-FILE
+               AT END DISPLAY "NO RECORD 1"
+           END-READ
+           DISPLAY CUSTOMER-RECORD
+           READ CUSTOMER-FILE
+               AT END DISPLAY "NO RECORD 2"
+           END-READ
+           DISPLAY CUSTOMER-RECORD
+           CLOSE CUSTOMER-FILE
+           STOP RUN.
+```
+
+```text
+ADAMS
+BAKER
+```
 <!-- /hand:example -->

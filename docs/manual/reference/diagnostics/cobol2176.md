@@ -24,13 +24,67 @@ ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A condition-name's VALUE clause writes the IN alphabet-name phrase, and the clause has no THROUGH (THRU) range.
+[§2023:13.18.63.3 SR31](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr31): "Alphabet-name-1 may be specified
+only when the literals specified in the THROUGH phrase are of class alphanumeric or national." The alphabet orders the
+two ends of a range. A list of single values is compared by the ordinary relation rules, which the IN phrase does not
+change, and with no THROUGH phrase the condition the rule sets is never met.
+
+To fix it, write the range the alphabet is meant to order (`VALUES ARE "A" THROUGH "C" IN ASCII-ORDER`), or remove the
+IN phrase.
+
+The IN alphabet-name phrase of a condition-name's VALUE clause begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes IN alphabet-name on a list of single values:
+
+```cobol edition=2023 format=fixed expect=COBOL2176
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V2176.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-ORDER IS STANDARD-1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRADE           PIC X.
+           88  PASSING     VALUES ARE "A" "B" "C" IN ASCII-ORDER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "B" TO GRADE
+           IF PASSING
+               DISPLAY "PASS"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program writes the values as a range, ordered by the alphabet. `"B"` lies between `"A"` and `"C"` in the
+STANDARD-1 (ASCII) collating sequence, so the condition is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V2176G.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-ORDER IS STANDARD-1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRADE           PIC X.
+           88  PASSING     VALUES ARE "A" THROUGH "C" IN ASCII-ORDER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "B" TO GRADE
+           IF PASSING
+               DISPLAY "PASS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+PASS
+```
 <!-- /hand:example -->

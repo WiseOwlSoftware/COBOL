@@ -24,13 +24,37 @@ A floating comment indicator *&gt; is written directly after another character. 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A floating comment indicator, `*>`, follows another character with no space between them. [§2023:6.2.3.2 SR2](../../../standard/2023/clause-6/#6-2-3-2-sr2): "The floating comment indicator of an inline comment shall be preceded by a separator space". Written directly after a literal or a word, `*>` is not the start of a comment.
+
+To fix it, write a space before the `*>`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes an inline comment directly after a literal:
+
+```cobol edition=2023 format=fixed expect=COBOL2495
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLOATCMT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"*> greet the user
+           STOP RUN.
+```
+
+The corrected program puts a space before the indicator:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLOATCMT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO" *> greet the user
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->
