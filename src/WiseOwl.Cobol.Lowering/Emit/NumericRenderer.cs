@@ -919,7 +919,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // the §2023:8.8.1.5.1 implementor-defined conversion (CobolDec.FromBinary64 — the exact value of the IEEE value
         // rounded once to 34 digits under INTERMEDIATE ROUNDING; see DecOperand) and the operation itself is the
         // SDIDI one. A float item that is the WHOLE expression (`COMPUTE R = F`) converts through the same function,
-        // at the store (ArithmeticEmitter.StoreArith).
+        // at the store (NumericStoreEmitter.StoreArith).
         // ⛔ AND A NATIVE OPERATION WITH AN SDIDI-CARRIED OPERAND EVALUATES ON THE SDIDI TOO. The
         // Dec producers under NATIVE arithmetic are THREE, not one (D-B makes the third the common case):
         //   · a power with an exact base (CobolExact.Pow for every base shape — exact while it fits the wide form, exact on the
@@ -1988,7 +1988,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// scale (<paramref name="scale"/> — the mask's, or a format-2 LOCALE picture's: <c>PicInfo.ReceiverScale</c>)
     /// for an ARITHMETIC statement's final transfer, which the edit then formats: the edited receiver's sibling of
     /// <see cref="StoreNode"/>, and the ONE place its carriers are told apart (the masked and the
-    /// LOCALE arms of <c>ArithmeticEmitter.StoreArith</c> each spelled this switch). The receiver's ROUNDED
+    /// LOCALE arms of <c>NumericStoreEmitter.StoreArith</c> each spelled this switch). The receiver's ROUNDED
     /// <paramref name="mode"/> applies here, at the receiver's scale, because the formatter only truncates.
     /// <paramref name="checkedLanding"/> is the statement's landing form (an ON SIZE ERROR / EC-SIZE store): a float
     /// lands through <c>ToScaled</c> or <c>ToScaledUnchecked</c> (the low-order digits past the carrier; the Real arm honours the form); an SDIDI through <c>ToUnscaledChecked</c> or <c>ToUnscaled</c>

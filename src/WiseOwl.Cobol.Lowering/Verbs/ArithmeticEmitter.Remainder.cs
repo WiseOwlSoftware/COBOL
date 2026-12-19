@@ -52,7 +52,7 @@ internal sealed partial class ArithmeticEmitter
                 num.Combine(subsidiary, "*", divisor, rcv, keepWide: true), rcv);   // GR7: dividend − subsidiaryQuotient × divisor
             // The quotient STORE sees the whole quotient, so an over-wide one meets ITS size error (§2023:14.7.5) and takes the
             // statement's disposition there.
-            run.AddRange(GuardedStore(ise, d.Quotient.Place, d.Quotient.Rounding, at => StoreNodes(at, quotientFor(d.Quotient.Rounding), d.Quotient.Rounding)));
+            run.AddRange(GuardedStore(ise, d.Quotient.Place, d.Quotient.Rounding, at => store.StoreNodes(at, quotientFor(d.Quotient.Rounding), d.Quotient.Rounding)));
             // GR6c stores identifier-4 only "if the size error condition is not raised": under a SIZE ERROR phrase (ON, NOT
             // or both, kb/Work PB3989's one disposition for every [NOT] SIZE ERROR statement) or EC-SIZE checking the store
             // is gated on the statement's flag, so the quotient's size error leaves the remainder untouched. With checking
@@ -63,8 +63,8 @@ internal sealed partial class ArithmeticEmitter
             // before either store and leaves both.
             if (ise)
             {
-                var flag = _scope?.Flag ?? throw new InvalidOperationException("DIVIDE REMAINDER reads the statement's size error flag, which a flagless statement does not declare");
-                var gated = GuardedStore(true, d.Remainder, CobolRounding.Truncation, at => StoreNodes(at, remainder, CobolRounding.Truncation));
+                var flag = ecState.SizeScope?.Flag ?? throw new InvalidOperationException("DIVIDE REMAINDER reads the statement's size error flag, which a flagless statement does not declare");
+                var gated = GuardedStore(true, d.Remainder, CobolRounding.Truncation, at => store.StoreNodes(at, remainder, CobolRounding.Truncation));
                 run.Add(B.If(Not(Load(flag)), B.Block(gated)));
                 // The remainder the quotient's size error left unstored is unchanged (§1985:VI.6.11.4 GR8a), so the debugging section for the item
                 // alone does not follow it (§1985:XV.3.2.4 GR6 c: the statement "causes the content of the data item … to be changed"), unless an
@@ -73,7 +73,7 @@ internal sealed partial class ArithmeticEmitter
                     run.Add(B.If(B.Logical(LogicalOp.AndAlso, Load(flag), Not(Load(stored.Ok))), B.Block(Assign(stored.Stored, Flag(false)))));
             }
             else
-                run.AddRange(Bracketed(d.Remainder, null, () => StoreNodes(debug.IdentifiedAtStore(d.Remainder), remainder, CobolRounding.Truncation)));   // REMAINDER has no ROUNDED phrase
+                run.AddRange(Bracketed(d.Remainder, null, () => store.StoreNodes(debug.IdentifiedAtStore(d.Remainder), remainder, CobolRounding.Truncation)));   // REMAINDER has no ROUNDED phrase
             return run.ToImmutable();
         }, readsFlag: true);
 
@@ -99,7 +99,7 @@ internal sealed partial class ArithmeticEmitter
     /// <summary>⛔ IDENTIFIER-3'S SHAPE UNDER TRUNCATION - the ONE description of what "the same number of digits and the same
     /// decimal point location as the data item referenced by identifier-3" (ISO §2023:14.9.12.4 GR6c) means for each form of
     /// identifier-3. <see cref="SubsidiaryForm.FixedPoint"/> carries <see cref="Scale"/> (the receiver-scale rule,
-    /// <see cref="ScaleOf"/>): the quotient truncated at identifier-3's decimal point location. It carries NO digit cap.
+    /// <see cref="NumericStoreEmitter.ScaleOf"/>): the quotient truncated at identifier-3's decimal point location. It carries NO digit cap.
     /// GR6 c) applies only "If the size error condition is not raised", and then the quotient fits identifier-3, so its
     /// truncation (never further from zero than the stored quotient, whatever the ROUNDED mode) has identifier-3's digits
     /// already. When the quotient DID meet a size error and the remainder is still stored (checking not enabled and no SIZE
@@ -114,7 +114,7 @@ internal sealed partial class ArithmeticEmitter
         { IsFloatEdited: true } pic => new(SubsidiaryForm.FloatEdited, pic),
         { IsFloat: true } pic => new(SubsidiaryForm.BinaryFloat, pic),
         null => new(SubsidiaryForm.FixedPoint, null),
-        { } pic => new(SubsidiaryForm.FixedPoint, pic, ScaleOf(p)),
+        { } pic => new(SubsidiaryForm.FixedPoint, pic, NumericStoreEmitter.ScaleOf(p)),
     };
 
     /// <summary>⛔ THE 1985 SUBSIDIARY QUOTIENT HAS IDENTIFIER-3'S PRESENCE OR ABSENCE OF A SIGN. §1985:VI.6.11.4 GR6
@@ -286,7 +286,7 @@ internal sealed partial class ArithmeticEmitter
     /// standard-decimal expression GR7 gives.</summary>
     private ImmutableArray<EmitStmt> BinaryFloatSubsidiary(NumX truncated, PicInfo pic, out NumX subsidiary)
     {
-        var (entry, _, leading) = FloatResultantEntry(truncated);
+        var (entry, _, _, leading) = K.FloatResultantEntry(truncated);
         var held = B.Call(entry, null, [.. leading, Mode(CobolRounding.Truncation), Flag(pic.IsSingle)]);
         if (truncated.Real)
         {

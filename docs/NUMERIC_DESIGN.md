@@ -139,7 +139,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   0.1000000000000000055511151231257827, not 0.1, and under PROHIBITED an inexact one raises
 >   EC-SIZE-TRUNCATION; Infinity ⇒ EC-SIZE-OVERFLOW, NaN ⇒ the invalid-operation EC-DATA-INCOMPATIBLE. The
 >   same value is what a MOVE and a native landing see, so `COMPUTE D = F`, `COMPUTE D = F + 0` and `MOVE F TO D` store one value; a float item that is the WHOLE
->   expression is converted at the store (`ArithmeticEmitter.StoreArith`), an operand beside an operator at
+>   expression is converted at the store (`NumericStoreEmitter.StoreArith`), an operand beside an operator at
 >   `DecOperand`. An engine-produced APPROXIMATION (a floating-math function's returned value, a function of approximations only, a non-integer power) is
 >   not a data item: it enters through `CobolDec.FromApproximation`, its SHORTEST round-trip decimal (at most 17
 >   digits; what a reader of `FUNCTION SIN (1)` expects), and it LANDS into a fixed-point receiver by the same value
@@ -1083,7 +1083,7 @@ tests `Int128.Sign(dec.Sig)` (`ConditionNodes.SignOf` — exact at every exponen
 `NumericRenderer.StoreNode` is THE carrier switch at a fixed-point store, spelled once for the
 arithmetic store, the numeric MOVE and INVOKE BY CONTENT; `NumericRenderer.EditedLandingNode` is its sibling at a
 fixed-scale numeric-EDITED receiver (the mask's or the LOCALE picture's scale, `PicInfo.ReceiverScale`), spelled once
-for the masked and LOCALE arms of `ArithmeticEmitter.StoreArith` and for the MOVE's non-native carriers ,
+for the masked and LOCALE arms of `NumericStoreEmitter.StoreArith` and for the MOVE's non-native carriers ,
 a `switch` over `NumX.Carrier` that throws on an unmapped carrier — the unsigned-wide carrier lands through
 `CobolNum.RescaleCheckedU` / `RescaleStoreCapU` at every scale; and `NumericMove.FloatEditedEntry.Of` is the same total
 switch for a floating-point edited receiver (`CobolEdit.FormatFloatStoreU` / `TryFormatFloatU` on that lane).

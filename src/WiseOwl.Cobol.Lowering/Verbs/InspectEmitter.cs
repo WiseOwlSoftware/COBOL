@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>The INSPECT verb emitter: the statement as emit-tree nodes of the <see cref="EmitFamily.StringHandling"/> family (DESIGN-emit-tree.md section 4), built from
 /// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.22.4 GR4), <see cref="PlaceTree"/> for the store and <c>RuntimeRefs</c> for every runtime call. The statement
-/// returns its nodes; a counter's store is the statements the arithmetic emitter returns.</summary>
-internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, OperandCharacters chars)
+/// returns its nodes; a counter's store is the statements the numeric store returns.</summary>
+internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, OperandCharacters chars)
 {
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -126,7 +126,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Arith
                     body.Add(b.Do(b.Store(b.LocalAt(cnt), Tally())));
                 }
                 var count = b.Load(b.ElementAt(b.Load(b.LocalAt(cnt)), b.Constant(Int, k)));
-                body.AddRange(arith.StoreArith(t[k].Counter,
+                body.AddRange(numericStore.StoreArith(t[k].Counter,
                     num.Combine(num.FieldNum(t[k].Counter), "+", new NumX(count, 0), ReceiverContext.None),
                     CobolRounding.Truncation));
             }

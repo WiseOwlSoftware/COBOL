@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>The SET-family emitter (P7 Step 9i — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>): SET … TO / UP-DOWN BY / pointer F4 senders / OCCURS-DYNAMIC capacity /
 /// condition-names TO TRUE, plus the ONE SET-target store/augment pair PERFORM VARYING and SEARCH ride.</summary>
-internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, PtrEmitter ptr, MoveEmitter move,
+internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, PtrEmitter ptr, MoveEmitter move,
     ReceiverBracketEmitter brackets, DebugTriggerEmitter debug)
 {
     /// <summary>The DATA DIVISION emitter of THIS unit, built once on first use — the SET lane reaches it for
@@ -145,7 +145,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// <summary>⛔ THE ONE store into a SET-style target (SET Formats 1 and 2's receivers through <see cref="SetNodes.Indexes"/>, and PERFORM VARYING's
     /// initialization): an index-name field or index data item takes the integer value UNCHANGED (§2023:14.9.39.4 GR2a/2b — an index IS its occurrence number,
     /// <see cref="SetNodes.Occurrence"/>); a numeric data item "is set to the occurrence number" (GR2c), which asks for no store but its PICTURE's, so it is the
-    /// arithmetic store with truncation (<see cref="ArithmeticEmitter.StoreArith"/>), the one store that also takes the decimal or binary64 value a PERFORM VARYING FROM
+    /// arithmetic store with truncation (<see cref="NumericStoreEmitter.StoreArith"/>), the one store that also takes the decimal or binary64 value a PERFORM VARYING FROM
     /// delivers.
     /// <para>⛔ PRECONDITION — <paramref name="value"/> SHALL ALREADY HAVE COME THROUGH THE LANDING (<see cref="SetNodes"/>)
     /// when the target is an index: the integrality (§2023:14.9.39.4 GR2a.1.a) and implementor-range
@@ -160,7 +160,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     public ImmutableArray<EmitStmt> StoreSetTarget(BoundSetTarget t, NumX value)
     {
         if (t is SetPlaceTarget { Place: var p } && p.Item.Pic is not { Usage: Usage.Index })
-            return arith.StoreArith(p, value, CobolRounding.Truncation);
+            return numericStore.StoreArith(p, value, CobolRounding.Truncation);
         var tree = ctx.RequiredTree("the store into a SET-style index");
         using var family = tree.Builder.Family(EmitFamily.Set);
         return [SetNodes.Occurrence(tree.Builder, tree.Places, t, NumericRenderer.AlignNode(value, 0))];
@@ -190,7 +190,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     public ImmutableArray<EmitStmt> AugmentSetTarget(BoundSetTarget t, bool down, NumX amount, string detail)
     {
         if (t is SetPlaceTarget { Place: var p } && p.Item.Pic is not { Usage: Usage.Index })
-            return arith.StoreArith(p, num.Combine(num.FieldNum(p), down ? "-" : "+", amount, ReceiverContext.None), CobolRounding.Truncation);
+            return numericStore.StoreArith(p, num.Combine(num.FieldNum(p), down ? "-" : "+", amount, ReceiverContext.None), CobolRounding.Truncation);
         return [SetNodes.Augment(ctx, t, down, amount, detail)];
     }
 

@@ -19,7 +19,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// record-area image splice, and the RETRY/lock renders KeyedIo consumes.</summary>
 internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places,
     DispatchState dispatch, EcState ecState,
-    ArithmeticEmitter arith, EcEmitter ec, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, ConditionRenderer conditions)
+    NumericStoreEmitter numericStore, EcEmitter ec, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, ConditionRenderer conditions)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -35,7 +35,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     private ReadEmitter? _read;
     /// <summary>The sequential READ and the landing of the record it reads (ISO §2023:14.9.30).</summary>
-    internal ReadEmitter Read => _read ??= new ReadEmitter(ctx, places, arith, move, statements, debug, this);
+    internal ReadEmitter Read => _read ??= new ReadEmitter(ctx, places, numericStore, move, statements, debug, this);
 
     private ReleasedRecordEmitter? _released;
     /// <summary>The record a WRITE, REWRITE or RELEASE releases, and where it is also available (ISO §2023:14.9.51.4 GR4).</summary>

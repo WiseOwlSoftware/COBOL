@@ -72,7 +72,7 @@ internal sealed partial class ArithmeticEmitter
     private ImmutableArray<EmitStmt> ReceiverStore(bool inSizeError, Place receiver, Func<Place, ImmutableArray<EmitStmt>> emitOne)
     {
         var at = debug.IdentifiedAtStore(receiver);
-        var scope = _scope;
+        var scope = ecState.SizeScope;
         return Bracketed(receiver, inSizeError ? scope?.Flag : null, () =>
         {
             if (!inSizeError) return emitOne(at);
@@ -115,7 +115,7 @@ internal sealed partial class ArithmeticEmitter
     private ImmutableArray<EmitStmt> Bracketed(Place receiver, Local? flag, Func<ImmutableArray<EmitStmt>> body)
     {
         if (!brackets.HasBrackets(receiver)) return body();
-        var scope = _scope;
+        var scope = ecState.SizeScope;
         return Isolated(() => brackets.Receive(receiver, flag, () => Under(scope, body)));
     }
 
@@ -125,7 +125,7 @@ internal sealed partial class ArithmeticEmitter
     /// resultant identifier is unchanged": the rule keeps the resultant whether or not checking is enabled, and with
     /// checking off §2023:14.6.13.1.3 GR8 leaves only whether and how execution continues to the implementor — it continues
     /// (docs/CONFORMANCE.md DOC-A.1-70, GnuCOBOL 3.2's disposition). Every landing raises
-    /// <c>CobolSizeError.ProhibitedInexact</c> before it stores (<see cref="StoreNodes"/>), so the receiver's compute+store — and its
+    /// <c>CobolSizeError.ProhibitedInexact</c> before it stores (<see cref="NumericStoreEmitter.StoreNodes"/>), so the receiver's compute+store — and its
     /// accessors, whose SET a size error skips as under checking — runs in a try that catches THAT condition alone and
     /// goes on to the next receiver: a zero divisor or any other size error keeps its own disposition. A statement with
     /// a SIZE ERROR phrase or EC-SIZE checking (<paramref name="inSizeError"/>) needs none: its own catch takes the raise

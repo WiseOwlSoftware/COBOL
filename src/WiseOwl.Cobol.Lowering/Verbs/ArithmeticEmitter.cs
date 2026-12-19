@@ -13,14 +13,14 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE ARITHMETIC FAMILY AS EMIT-TREE NODES (ADD, SUBTRACT, MULTIPLY, DIVIDE with REMAINDER, COMPUTE, boolean COMPUTE and a position value; kb/Work PB6872;
 /// DESIGN-emit-tree.md section 4). Every statement is built through <see cref="EmitBuilder"/> over <see cref="NumericRenderer"/>'s nodes: the receivers' stores
-/// (<c>ArithmeticEmitter.Stores.cs</c>), the two-phase ON SIZE ERROR shape (<c>ArithmeticEmitter.SizeError.cs</c>) and DIVIDE's subsidiary quotient
+/// (<see cref="NumericStoreEmitter"/>), the two-phase ON SIZE ERROR shape (<c>ArithmeticEmitter.SizeError.cs</c>) and DIVIDE's subsidiary quotient
 /// (<c>ArithmeticEmitter.Remainder.cs</c>). Every member returns the statements it builds, in the order they execute (DESIGN-emit-tree.md section 4, "How a lowering
 /// hands back its statements"), and a member that also answers a value gives it through an <c>out</c> parameter (<see cref="Snapshot"/>); the statements another emitter
 /// returns into a statement (a receiver's object-property accessors, the EC-SIZE handling, the imperative statements of a phrase) are lowered outside the two-phase shape
 /// being built (<see cref="Isolated"/>) and placed where they stand.
 /// </summary>
-internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, EcEmitter ec, ReceiverBracketEmitter brackets, DebugTriggerEmitter debug,
-    IStatementSink statements)
+internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter store, EcState ecState, EcEmitter ec,
+    ReceiverBracketEmitter brackets, DebugTriggerEmitter debug, IStatementSink statements)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Text = new(Primitive.String);
@@ -28,13 +28,10 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
 
     // ── the statement being built ─────────────────────────────────────────────────────────────────────────────────────────────
 
-    private SizeScope? _scope;                                           // the two-phase shape the statement being built stands in
     private readonly HashSet<EmitStmt> _guarded = new(ReferenceEqualityComparer.Instance);   // the try nodes of a flagless statement's receivers
 
-    private EmitBuilder? _own;
-
-    /// <summary>The unit's builder; a unit with no emit tree (an object-oriented one) has this emitter's own, whose locals are numbered apart from every other thread's.</summary>
-    private EmitBuilder B => ctx.Tree?.Builder ?? (_own ??= new EmitBuilder());
+    /// <summary>The unit's builder, which the store and every other emitter of the unit build with.</summary>
+    private EmitBuilder B => ctx.NodeBuilder;
     private NumNodes K => new(B);
 
     /// <summary>A public entry's statements: <paramref name="build"/>'s, built in the arithmetic family's scope.</summary>
@@ -63,13 +60,13 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
     /// statement stands in is not its own.</summary>
     private T Isolated<T>(Func<T> write) => Under(null, write);
 
-    /// <summary><paramref name="build"/>'s answer under the shape <paramref name="scope"/>.</summary>
+    /// <summary><paramref name="build"/>'s answer under the shape <paramref name="scope"/>: the statement scratch the store reads (<see cref="EcState.SizeScope"/>).</summary>
     private T Under<T>(SizeScope? scope, Func<T> build)
     {
-        var saved = _scope;
-        _scope = scope;
+        var saved = ecState.SizeScope;
+        ecState.SizeScope = scope;
         try { return build(); }
-        finally { _scope = saved; }
+        finally { ecState.SizeScope = saved; }
     }
 
     // ── the locals and small nodes ────────────────────────────────────────────────────────────────────────────────────────────
@@ -125,7 +122,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
 
     private ImmutableArray<EmitStmt> StoreInPlaceCore(Receiver r, string op, NumX value, bool inSizeError)
         => GuardedStore(inSizeError, r.Place, r.Rounding, at =>
-            StoreNodes(at, num.Combine(num.FieldNum(at), op, value, RcvFor(r, inSizeError), outermost: true), r.Rounding));
+            store.StoreNodes(at, num.Combine(num.FieldNum(at), op, value, RcvFor(r, inSizeError), outermost: true), r.Rounding));
 
     /// <summary>GIVING arithmetic: the value is computed once and stored into each receiver, rounded by that
     /// receiver's own ROUNDED mode (ISO §2023:14.7.5 rule 4 — one value, stored left-to-right into each resultant).</summary>
@@ -145,7 +142,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
             // standard arithmetic a standard intermediate data item "being moved to a resultant-identifier for which the ROUNDED
             // phrase has not been specified" is rounded to 31 digits first (§2002:8.8.1.3.1.3 situation 3).
             foreach (var r in targets)
-                run.AddRange(GuardedStore(ise, r.Place, r.Rounding, at => StoreNodes(at, num.Settle(v, RcvFor(r, ise), outermost: true), r.Rounding)));
+                run.AddRange(GuardedStore(ise, r.Place, r.Rounding, at => store.StoreNodes(at, num.Settle(v, RcvFor(r, ise), outermost: true), r.Rounding)));
             return run.ToImmutable();
         });
 
@@ -164,7 +161,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
             if (MaterializesInitialEvaluation(targets)) { run.Add(Snapshot(ax, out ax)); run.Add(Snapshot(bx, out bx)); }
             foreach (var r in targets)
                 run.AddRange(GuardedStore(ise, r.Place, r.Rounding, at =>
-                    StoreNodes(at, num.Combine(ax, "*", bx, RcvFor(r, ise), outermost: true), r.Rounding)));
+                    store.StoreNodes(at, num.Combine(ax, "*", bx, RcvFor(r, ise), outermost: true), r.Rounding)));
             return run.ToImmutable();
         });
 
@@ -197,7 +194,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
                 // scale), guarded per receiver so the raise does not abandon the receivers to its right. INTO-no-GIVING divides the
                 // target, read through the receiver as its store identifies it.
                 run.AddRange(GuardedStore(ise, r.Place, r.Rounding, at =>
-                    StoreNodes(at, FinalQuotient(dividendX ?? num.FieldNum(at), divisorX, RcvFor(r, ise)), r.Rounding)));
+                    store.StoreNodes(at, FinalQuotient(dividendX ?? num.FieldNum(at), divisorX, RcvFor(r, ise)), r.Rounding)));
             }
             return run.ToImmutable();
         });
@@ -247,7 +244,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
             EmitExpr store = replicate && cb.Rhs is BoundBoolAll all && width > 0 ? Str(ReplicateBits(all.Bits, width))
                 : width < 0 ? value   // a ref-mod boolean receiver — the slice write fits via SpliceInto (pad '0')
                 : B.Call(RuntimeRefs.CobolBool.Store, null, value, Int(width), Flag(t.Item.Justified));
-            run.Add(WritePlace(t, store));
+            run.Add(ctx.RequiredTree("ArithmeticEmitter").Places.Write(t, store));
         }
         return run.ToImmutable();
     });
@@ -276,14 +273,14 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
                     run.Add(Snapshot(num.Render(root.Right, rcv, keepWide: true), out var bx));
                     foreach (var r in c.Targets)
                         run.AddRange(GuardedStore(ise, r.Place, r.Rounding, at =>
-                            StoreNodes(at, num.Combine(ax, rootOp, bx, RcvFor(r, ise), outermost: true), r.Rounding)));
+                            store.StoreNodes(at, num.Combine(ax, rootOp, bx, RcvFor(r, ise), outermost: true), r.Rounding)));
                     return run.ToImmutable();
                 }
                 // An exact WIDE value is snapshotted AS ITSELF and settled per receiver, at that receiver's scale and with its mode.
                 run.Add(Snapshot(num.Render(c.Rhs, rcv, keepWide: true), out var v));
                 foreach (var r in c.Targets)
                     run.AddRange(GuardedStore(ise, r.Place, r.Rounding, at =>
-                        StoreNodes(at, num.Settle(v, RcvFor(r, ise), outermost: true), r.Rounding)));
+                        store.StoreNodes(at, num.Settle(v, RcvFor(r, ise), outermost: true), r.Rounding)));
                 return run.ToImmutable();
             }
             foreach (var r in c.Targets)
@@ -297,11 +294,11 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
                     run.AddRange(KeepsOnProhibitedInexact(ise, r.Rounding, () =>
                     {
                         var snapshot = Snapshot(num.Render(c.Rhs, RcvFor(r, ise), outermost: true), out var v);
-                        return [snapshot, .. ReceiverStore(ise, r.Place, at => StoreNodes(at, v, r.Rounding))];
+                        return [snapshot, .. ReceiverStore(ise, r.Place, at => store.StoreNodes(at, v, r.Rounding))];
                     }));
                 else
                     run.AddRange(GuardedStore(ise, r.Place, r.Rounding, at =>
-                        StoreNodes(at, num.Render(c.Rhs, RcvFor(r, ise), outermost: true), r.Rounding)));
+                        store.StoreNodes(at, num.Render(c.Rhs, RcvFor(r, ise), outermost: true), r.Rounding)));
             }
             return run.ToImmutable();
         });
@@ -325,7 +322,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
                 NumXCarrier.Sdidi => B.Call(RuntimeRefs.CobolPosition_1.ValueDec.On(use), null, value.Node),
                 _ => B.Call(RuntimeRefs.CobolPosition_1.Value.On(use), null, NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale)),
             };
-            return GuardedStore(ise, p.Temp, CobolRounding.Truncation, at => StoreNodes(at, new NumX(read, 0), CobolRounding.Truncation));
+            return GuardedStore(ise, p.Temp, CobolRounding.Truncation, at => store.StoreNodes(at, new NumX(read, 0), CobolRounding.Truncation));
         }, arithmeticStatement: false);
 
     // ── shared services ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -338,10 +335,10 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
 
     /// <summary>The size error conditions a render FOR the statement being emitted takes: the shape's while the statement's two-phase shape stands
     /// (<paramref name="inSizeError"/>), none in the unchecked fast path.</summary>
-    private SizeChecks TakenBy(bool inSizeError) => inSizeError && _scope is { } scope ? scope.Checks : SizeChecks.None;
+    private SizeChecks TakenBy(bool inSizeError) => inSizeError && ecState.SizeScope is { } scope ? scope.Checks : SizeChecks.None;
 
     /// <summary>The <see cref="ReceiverContext"/> for receiver <paramref name="r"/> (the pure factory replacing the mutable <c>SetTarget</c> context writes).</summary>
-    /// <remarks>⛔ <c>FloatEdited</c> is carried because <see cref="ScaleOf"/> gives a FLOATING-POINT
+    /// <remarks>⛔ <c>FloatEdited</c> is carried because <see cref="NumericStoreEmitter.ScaleOf"/> gives a FLOATING-POINT
     /// numeric-edited receiver its mask's SIGNIFICAND scale — a working-scale hint, not a scale the ROUNDED
     /// transfer rounds at (that resultant normalizes into the mask instead, D21).</remarks>
     public ReceiverContext RcvFor(Receiver r, bool inSizeError) =>
@@ -372,13 +369,6 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
         snapshot = v with { Node = Load(local), WithPrecision = null };   // the snapshot is stored, never re-evaluated through another spelling
         return declaration;
     }
-
-    /// <summary>The receiver's working scale: a masked edited receiver's is its MASK's fraction scale (a `.`-pointed
-    /// mask has PicInfo.Scale 0 — the point lives in the mask, not in V); a LOCALE-edited or numeric item's is its PIC
-    /// scale. The edited landing of the store aligns at it.</summary>
-    private static int ScaleOf(Place p) =>
-        // The ONE receiver-scale rule (PicInfo.ReceiverScale, shared with MoveEmitter's SenderContext, so a LOCALE item does not fall to pic.Scale = 0).
-        p.Item.Pic is { } pic ? pic.ReceiverScale() : 0;
 
     /// <summary>A positionless boolean pattern repeated to <paramref name="width"/> positions and truncated
     /// on the right (ISO §2023:8.3.3.6.4 GR2 — "repeated as necessary"); compile-time, the pattern is a bound
