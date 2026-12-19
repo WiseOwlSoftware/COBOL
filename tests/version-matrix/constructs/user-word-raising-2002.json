@@ -3,7 +3,7 @@
  "description": "The word RAISING as a user-defined word — §2023:8.9 interval encoding: user-definable at 85, reserved since 2002 (the EC family; the DEVLOG-585 mechanical correction of the 2023-only assumption).",
  "display": "the word RAISING as a user-defined word",
  "diagnosticCode": "COBOL0901",
- "citation": "§2023:8.9 interval encoding: user-definable at 85, reserved since 2002",
+ "citation": "§2023:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002",
  "introducedIn": 85,
  "removedIn": 2002,
  "expectDiagnostic": "COBOL0901",

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ONE MISTAKE, ONE DIAGNOSTIC — THE ONE ITS RULE NAMES. Each program below breaks exactly one rule, and the compile reports exactly
 /// one error, under the code of that rule, saying what the program wrote. The programs are the repros of the diagnostics-reference
-/// notes kb/Work PB7361-PB7369 and PB7460-PB7463; the expected code and rule are read from the clause each test cites.
+/// notes kb/Work PB7361-PB7369 and PB7460-PB7464; the expected code and rule are read from the clause each test cites.
 /// </summary>
 public sealed class OneMistakeOneDiagnosticTests
 {
@@ -23,7 +23,7 @@ public sealed class OneMistakeOneDiagnosticTests
 
     // ── kb/Work PB7362: a refused declaration draws no second error at each later use ──────────────────────────
 
-    /// <summary>§2023:11.6.2.2 SR6 refuses a REPOSITORY function-prototype entry that names no function the compilation group or
+    /// <summary>§2023:12.3.8.3 SR10 refuses a REPOSITORY function-prototype entry that names no function the compilation group or
     /// the external repository defines (COBOL5962); the invocation of that function is its cascade, not a second mistake.</summary>
     [Fact]
     public void UndefinedRepositoryFunction_IsReportedOnce()
@@ -47,7 +47,7 @@ public sealed class OneMistakeOneDiagnosticTests
         SingleError(source, 2023, "COBOL5962");
     }
 
-    /// <summary>A class whose REPOSITORY interface entry is refused (§2023:11.6.2.2 SR9) reports it once; its IMPLEMENTS clause
+    /// <summary>A class whose REPOSITORY interface entry is refused (§2023:12.3.8.3 SR9) reports it once; its IMPLEMENTS clause
     /// naming that interface is the cascade.</summary>
     [Fact]
     public void RefusedRepositoryInterface_IsNotReportedAgainAtImplements()
@@ -76,7 +76,7 @@ public sealed class OneMistakeOneDiagnosticTests
         Assert.DoesNotContain(errors, e => e.Contains("COBOL0826", StringComparison.Ordinal));
     }
 
-    /// <summary>USE AFTER EXCEPTION OBJECT naming a class the REPOSITORY refused (§2023:11.6.2.2 SR6) draws the refusal alone.</summary>
+    /// <summary>USE AFTER EXCEPTION OBJECT naming a class the REPOSITORY refused (§2023:12.3.8.3 SR6) draws the refusal alone.</summary>
     [Fact]
     public void RefusedRepositoryClass_IsNotReportedAgainAtUseExceptionObject()
     {
@@ -480,5 +480,36 @@ public sealed class OneMistakeOneDiagnosticTests
                        STOP RUN.
             """;
         Assert.Contains($"USAGE {usage} requires a PICTURE", SingleError(source, 2023, "COBOL0881"), StringComparison.Ordinal);
+    }
+
+    // ── kb/Work PB7464: an edition-gate message cites the rule, not the register's notes ───────────────────────────
+
+    /// <summary>WITH DEBUGGING MODE and USE FOR DEBUGGING are obsolete elements of COBOL-85 (§1985:p.XVII-86, obsolete list
+    /// item 18), so each draws the obsolete-element warning COBOL0903 (§1985:I.1.5.2.3), whose text cites the rule. The register's
+    /// notes on the construct — its version-change-reference row, how WiseOwl models it, the rows it accompanies — are not in it.</summary>
+    [Fact]
+    public void ObsoleteElementWarning_CitesTheRuleWithoutRegisterNotes()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. DBG.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+                   PROCEDURE DIVISION.
+                   DECLARATIVES.
+                   D SECTION.
+                       USE FOR DEBUGGING ON ALL PROCEDURES.
+                   END DECLARATIVES.
+                   M SECTION.
+                   P.
+                       STOP RUN.
+            """;
+        var (_, _, warnings) = EditionHarness.CompileFull(source, 85);
+        var obsolete = warnings.Where(w => w.Contains("COBOL0903", StringComparison.Ordinal)).ToList();
+        Assert.Equal(2, obsolete.Count);
+        Assert.Contains(obsolete, w => w.Contains("§1985:XV.2.1.2", StringComparison.Ordinal));
+        foreach (string tag in new[] { "VCR", "modeled at", "companion of", "REMOVED", "row 7." })
+            Assert.DoesNotContain(obsolete, w => w.Contains(tag, StringComparison.Ordinal));
     }
 }

@@ -1290,7 +1290,7 @@ public static class DiagnosticCatalog
         + "it in the INPUT group only, and the phrase's whole effect is a retrieval direction, which the three "
         + "other modes have no READ to apply it to. The sibling rule for WITH NO REWIND is "
         + "open-norewind-open-mode (ISO §2023:14.9.27.3 SR6, INPUT or OUTPUT).",
-        "VCR Table 7 row 7.12 (X3.23-1985 OPEN … REVERSED)");
+        "§1985:VII.4.3.2 (X3.23-1985 OPEN … REVERSED)");
     public static readonly DiagnosticDescriptor ReadIgnoringWithLock = new(
         "COBOL1818", "read-ignoring-with-lock", DiagnosticSeverity.Error,
         "A READ statement specifies both the IGNORING LOCK phrase and the LOCK phrase: \"The LOCK phrase shall "
@@ -2624,7 +2624,7 @@ public static class DiagnosticCatalog
         + "elementary item shall not exceed the size indicated by an explicit PICTURE clause\"; a numeric-edited "
         + "item of usage DISPLAY is of class alphanumeric) — a literal longer than the edited width is rejected. "
         + "The national/alphanumeric class mismatch is the separate COBOL0898 check.",
-        "ISO §2023:13.18.63.3 SR4 (VCR row 34)",
+        "ISO §2023:13.18.63.3 SR4",
         Rule1985: "§1985:VI.5.15.3 SR3");
     // ⛔ COBOL1571 ("debug-sub-facility-staged") is RETIRED — NEVER REALLOCATE IT. It refused a USE FOR DEBUGGING operand that
     //    ordinary reference resolution resolved and no arm of the resolver classified; the one source that reached it, the DEBUG-ITEM
@@ -2636,13 +2636,13 @@ public static class DiagnosticCatalog
         + "output procedure of a file-format SORT (the prior standard allowed it with conflicting rules; SORT "
         + "already disallowed it). A bind-time procedure-range cross-pass rejects it at --std 2023; below 2023 the "
         + "runtime EC-SORT-MERGE-ACTIVE raise (CobolSort, when checking is enabled) is the dynamic net.",
-        "ISO §2023:14.9.24 / Annex E.2 item 20 (VCR row 27)",
+        "ISO §2023:14.9.24 / Annex E.2 item 20",
         Rule1985: "§1985:XI.4.1.4 GR8 / §1985:XI.4.4.4 GR7 / §1985:XI.4.4.4 GR10");
     public static readonly DiagnosticDescriptor ExceptionFileArgumentNotFile = new(
         "COBOL1574", "exception-file-argument-not-file", DiagnosticSeverity.Error,
         "The argument of FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N shall be the name of a file connector specified "
         + "in an FD statement (ISO §2023:15.28.3 rule 1 / §2023:15.29.3) — the given name does not resolve to a declared file.",
-        "ISO §2023:15.28.3 rule 1 / §2023:15.29.3 (VCR rows 68/69)",
+        "ISO §2023:15.28.3 rule 1 / §2023:15.29.3",
         No1985Rule: No1985Exception);
     public static readonly DiagnosticDescriptor ExternalFileStatusConsistency = new(
         "COBOL1573", "external-file-status-consistency", DiagnosticSeverity.Error,
@@ -2650,7 +2650,7 @@ public static class DiagnosticCatalog
         + "FILE STATUS clause naming the same corresponding external data item (ISO §2023:12.4.5.3 GR1(i); §2023:14.8.4.2; Annex "
         + "E.2 item 12) — a corresponding SELECT omitting FILE STATUS, or naming a non-external / different external "
         + "item, is rejected. Below 2023 the requirement did not exist.",
-        "ISO §2023:12.4.5.3 GR1(i) / §2023:14.8.4.2 / Annex E.2 item 12 (VCR row 18)",
+        "ISO §2023:12.4.5.3 GR1(i) / §2023:14.8.4.2 / Annex E.2 item 12",
         No1985Rule: "The FILE STATUS agreement of an external file connector is new in COBOL-2023 (Annex E.2 item 12) and is asked only when DialectLevel >= 2023; the 1985 list of what every file control entry of an external file connector must share, §1985:VII.2.3.4 GR1 and §1985:VIII.2.3.4 GR1 ('all file control entries in the run unit which reference this file connector must have'), names no FILE STATUS item.");
     public static readonly DiagnosticDescriptor ExternalRelativeKeyConsistency = new(
         "COBOL1575", "external-relative-key-consistency", DiagnosticSeverity.Error,
@@ -6280,8 +6280,7 @@ public static class DiagnosticCatalog
         + "the integer substituted for it (kb/Work PB532). The 63 is the 2023 text's bound, in force from COBOL-2014; "
         + "the 2002 text's SR4 says 50, and COBOL-85 allowed 30, so a string of 31 to 63 characters is a length "
         + "error at --std 85 and one of 51 to 63 at --std 2002, the message naming the edition's bound and where "
-        + "63 begins (constructs rows picture-string-50-2002 and picture-string-63-2014, VCR row 7.46; "
-        + "kb/Work PB4304).",
+        + "63 begins.",
         "ISO §2023:13.18.40.3 SR4",
         Rule1985: "§1985:VI.5.9.3 SR4");
 
@@ -9131,7 +9130,7 @@ public static class DiagnosticCatalog
         + "used to refer to a paragraph or section in the source element in which it occurs\"), so it identifies no "
         + "data item (ISO §2023:8.4.2.1). A procedure is a debug subject by the plain operand, USE FOR DEBUGGING ON "
         + "procedure-name, or with every procedure by ALL PROCEDURES.",
-        "ISO §2023:14.4.1; ISO §2023:8.4.2.1 / VCR Table 7 row 7.17 (X3.23-1985 debug module)",
+        "ISO §2023:14.4.1; ISO §2023:8.4.2.1",
         Rule1985: "§1985:XV.3.2.2");
 
     // The identifier-1 of a data-name USE FOR DEBUGGING target is written as the data item, never as an
@@ -9145,7 +9144,7 @@ public static class DiagnosticCatalog
         + "that contains an OCCURS clause, identifier-1 must be specified without the subscripting or indexing normally "
         + "required\"; syntax rule 12: \"Identifier-1 must not be reference modified\"). The section runs for every "
         + "occurrence, and DEBUG-SUB-1 to DEBUG-SUB-3 tell which one a statement referenced.",
-        "X3.23-1985 USE FOR DEBUGGING syntax rules 10 and 12 (VCR Table 7 row 7.17)");
+        "X3.23-1985 USE FOR DEBUGGING syntax rules 10 and 12 (§1985:XV.3.2.3)");
 
     // A data-name, cd-name, file-name or procedure-name debug operand is named once (X3.23-1985 USE FOR DEBUGGING syntax rule 6).
     public static readonly DiagnosticDescriptor DebugTargetRepeated = new(
@@ -9154,7 +9153,7 @@ public static class DiagnosticCatalog
         + "once in it (syntax rule 6: \"Any given identifier, cd-name, file-name, or procedure-name may appear in only "
         + "one USE FOR DEBUGGING statement and may appear only once in that statement\"), so each debugging section "
         + "has its own targets and a statement never runs two sections for one operand.",
-        "X3.23-1985 USE FOR DEBUGGING syntax rule 6 (VCR Table 7 row 7.17)");
+        "X3.23-1985 USE FOR DEBUGGING syntax rule 6 (§1985:XV.3.2.3)");
 
     // A procedure-name of a debugging section is referenced from where §1985:XV.3.2.3 SR3 or SR5 forbids it.
     public static readonly DiagnosticDescriptor DebuggingProcedureReferenced = new(
@@ -9165,7 +9164,7 @@ public static class DiagnosticCatalog
         + "sections.\" (with no PERFORM exception), and SR5: \"Procedure-names defined within debugging sections must not "
         + "appear within USE FOR DEBUGGING statements.\" A debugging section is entered only by the debugging facility "
         + "(general rule 3), so nothing else may name its procedures.",
-        "§1985:XV.3.2.3 SR3 / SR5 (VCR Table 7 row 7.17)");
+        "§1985:XV.3.2.3 SR3 / SR5");
 
     // The ALL PROCEDURES phrase is written twice, or beside a procedure-name subject (§1985:XV.3.2.3 SR7, SR8).
     public static readonly DiagnosticDescriptor DebugAllProceduresConflict = new(
@@ -9176,7 +9175,7 @@ public static class DiagnosticCatalog
         + "specified, procedure-name-1 must not be specified in any USE FOR DEBUGGING statement.\" ALL PROCEDURES already "
         + "makes every procedure outside the debugging sections a subject (general rule 4), so a second one, or a named "
         + "procedure, would give one procedure two debugging sections.",
-        "§1985:XV.3.2.3 SR7 / SR8 (VCR Table 7 row 7.17)");
+        "§1985:XV.3.2.3 SR7 / SR8");
 
     // A debugging section follows a declarative section that is not one (§1985:XV.3.2.3 SR1).
     public static readonly DiagnosticDescriptor DebuggingSectionPlacement = new(
@@ -9185,7 +9184,7 @@ public static class DiagnosticCatalog
         + "section that is not a debugging section. §1985:XV.3.2.3 SR1: \"Debugging section(s), if specified, must appear "
         + "together immediately after the DECLARATIVES header.\" Move the debugging sections ahead of the other "
         + "declarative sections.",
-        "§1985:XV.3.2.3 SR1 (VCR Table 7 row 7.17)");
+        "§1985:XV.3.2.3 SR1");
 
     // The DEBUG-ITEM register is referenced from within a debugging section only (X3.23-1985 syntax rule 11).
     public static readonly DiagnosticDescriptor DebugItemOutsideDebuggingSection = new(
@@ -9195,7 +9194,7 @@ public static class DiagnosticCatalog
         + "rule 11: \"References to the special register DEBUG-ITEM are restricted to references from within a debugging section\"; "
         + "the facility updates the register only immediately before it passes control to a debugging section (general rule 11), so a "
         + "reference elsewhere reads a register that holds nothing of the program's.",
-        "X3.23-1985 USE FOR DEBUGGING syntax rule 11 (§1985:XV.3.2.3; VCR Table 7 row 7.17)");
+        "X3.23-1985 USE FOR DEBUGGING syntax rule 11 (§1985:XV.3.2.3)");
 
     // `MULTIPLE FILE TAPE.` and `MULTIPLE FILE.` compiled clean at --std 85, where `TAPE CONTAINS.`
     // drew COBOL0001. Emitted by FileControlBinder.BindIoControl, the I-O-CONTROL clauses' own syntax rules, at every edition:
@@ -9207,7 +9206,7 @@ public static class DiagnosticCatalog
         + "ellipsis, so at least one file-name is required: the clause states which files share one reel. The format "
         + "is quoted from the 1985 text: §1985:VII.2.11.2 prints MULTIPLE FILE TAPE CONTAINS { file-name-1 [ POSITION "
         + "integer-1 ] } ..., TAPE and CONTAINS being optional words.",
-        "VCR Table 7 row 7.6 (X3.23-1985 MULTIPLE FILE TAPE clause)");
+        "§1985:VII.2.11.2 (X3.23-1985 MULTIPLE FILE TAPE clause)");
 
     // The MULTIPLE FILE TAPE clause's membership was parsed and dropped, so the three rules that read it had
     // nothing to ask. Emitted by StatementValidation.CheckOpenModeForFile (EXTEND, GR20 d) and SortMergePhraseBinder.ScreenMultipleFileReels
@@ -9219,7 +9218,7 @@ public static class DiagnosticCatalog
         + "is the source text that states which files share a reel (\"required when more than one file shares the same "
         + "physical reel of tape\"), and the rule is the OPEN statement's, not the clause's: it holds whatever the "
         + "processor's reel support.",
-        "X3.23-1985 OPEN syntax rule 2 (§1985:VII.4.3.3 SR2; §1985:VII.2.11.3 GR1; VCR Table 7 row 7.6)");
+        "X3.23-1985 OPEN syntax rule 2 (§1985:VII.4.3.3 SR2; §1985:VII.2.11.3 GR1)");
 
     public static readonly DiagnosticDescriptor MergeFilesOnOneReel = new(
         "COBOL6815", "merge-files-on-one-reel", DiagnosticSeverity.Error,
@@ -9227,7 +9226,7 @@ public static class DiagnosticCatalog
         + "X3.23-1985 MERGE syntax rule 6: \"No two files specified in any one MERGE statement may reside on the same "
         + "multiple file reel.\" The SORT statement has the opposite rule (the files referenced by file-name-2 and "
         + "file-name-3 may reside on the same multiple file reel), so only MERGE refuses the pair.",
-        "X3.23-1985 MERGE syntax rule 6 (§1985:XI.4.1.3 SR6; VCR Table 7 row 7.6)");
+        "X3.23-1985 MERGE syntax rule 6 (§1985:XI.4.1.3 SR6)");
 
     public static readonly DiagnosticDescriptor OpenMultipleFileReelNotSequential = new(
         "COBOL6816", "open-multiple-file-reel-not-sequential", DiagnosticSeverity.Error,
@@ -9236,7 +9235,7 @@ public static class DiagnosticCatalog
         + "of files is referenced in an OPEN statement, the following rules apply: ... d. Each of the files must be a "
         + "sequential file.\" The set is what the MULTIPLE FILE TAPE clause names; a relative or indexed file in it "
         + "breaks the rule at every OPEN of any file of the set.",
-        "X3.23-1985 OPEN general rule 20 d (§1985:VII.4.3.4 GR20; VCR Table 7 row 7.6)");
+        "X3.23-1985 OPEN general rule 20 d (§1985:VII.4.3.4 GR20)");
 
     // `RERUN ON SYSRR EVERY 100 RECORDS.` compiled clean at --std 85, because the grammar transcribed the
     // RECORDS arm as `integer-1 RECORDS [OF file-name-2]`. Emitted by FileControlBinder.ScreenRerunClauses at every edition:
@@ -9248,7 +9247,7 @@ public static class DiagnosticCatalog
         + "CLOCK-UNITS | condition-name-1}, closes one brace pair over the END OF REEL/UNIT and RECORDS phrases and "
         + "follows it with OF file-name-2, which is not in brackets: the RECORDS phrase counts the records of "
         + "file-name-2, so file-name-2 is required (OF is an optional word).",
-        "X3.23-1985 RERUN clause general format (§1985:VII.2.12.2; VCR Table 7 row 7.15)");
+        "X3.23-1985 RERUN clause general format (§1985:VII.2.12.2)");
 
     // The RERUN clause's syntax rules were never checked, so `RERUN ON REL-FILE EVERY END OF REEL OF F`
     // compiled clean at --std 85. Emitted by FileControlBinder.ScreenRerunClauses at every edition, as COBOL6496 is.
@@ -9259,7 +9258,7 @@ public static class DiagnosticCatalog
         + "phrase may only be used if file-name-2 is a sequentially organized file.\" A relative or indexed file has "
         + "no reel or unit to end and receives no rerun information; the integer-1 RECORDS phrase alone admits a "
         + "file-name-2 \"with any organization or access\" (general rule 2d).",
-        "X3.23-1985 RERUN clause syntax rules 1 and 2 (§1985:VII.2.12.3; VCR Table 7 row 7.15)");
+        "X3.23-1985 RERUN clause syntax rules 1 and 2 (§1985:VII.2.12.3)");
 
     // `RERUN EVERY 100 RECORDS OF F` and `RERUN ON F EVERY 10 CLOCK-UNITS` compiled clean at --std 85.
     public static readonly DiagnosticDescriptor RerunOnPhraseRequired = new(
@@ -9269,7 +9268,7 @@ public static class DiagnosticCatalog
         + "in the RERUN clause\", so ON file-name-1 or no ON phrase is refused there. General rule 2 lists the seven "
         + "forms of the clause, and both forms of the condition-name-1 phrase (f and g) specify an ON phrase, naming "
         + "implementor-name-1 or file-name-1: condition-name-1 without one is no form of the clause.",
-        "X3.23-1985 RERUN clause syntax rule 3 and general rule 2 (§1985:VII.2.12.3, §1985:VII.2.12.4; VCR Table 7 row 7.15)");
+        "X3.23-1985 RERUN clause syntax rule 3 and general rule 2 (§1985:VII.2.12.3, §1985:VII.2.12.4)");
 
     // Two RERUN clauses counting the records of one file, or two CLOCK-UNITS clauses, compiled clean at --std 85.
     public static readonly DiagnosticDescriptor RerunPhraseRepeated = new(
@@ -9279,7 +9278,7 @@ public static class DiagnosticCatalog
         + "file-name-2. b. When multiple END OF REEL or END OF UNIT phrases are specified, no two of them may specify "
         + "the same file-name-2.\" Syntax rule 5: \"Only one RERUN clause containing the CLOCK-UNITS phrase may be "
         + "specified.\" A RECORDS phrase and an END OF REEL/UNIT phrase may name the same file-name-2.",
-        "X3.23-1985 RERUN clause syntax rules 4 and 5 (§1985:VII.2.12.3; VCR Table 7 row 7.15)");
+        "X3.23-1985 RERUN clause syntax rules 4 and 5 (§1985:VII.2.12.3)");
 
     // ── One descriptor per rule: OCCURS, REDEFINES, ANY LENGTH, VALUE, TYPE, SPECIAL-NAMES collating, file locking ──
 

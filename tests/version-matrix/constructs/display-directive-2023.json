@@ -11,7 +11,7 @@
   "form": "stage",
   "owner": "ConditionalCompilationProcessor",
   "operandRequired": true,
-  "citation": "ISO §2023:7.3.12.2 general format: the operand braces are not bracketed, so at least one operand is written (checked centrally as COBOL1911). The operands themselves - arithmetic-expression-1, boolean-expression-1, literal-1, PARAMETER compilation-variable-name-1, repeated, then the UPON phrase - are parsed by the directive-expression grammar and evaluated by the conditional-compilation driver, which diagnoses them as COBOL1619 and the UPON phrase as COBOL2698."
+  "citation": "ISO §2023:7.3.12.2 general format: the operand braces are not bracketed, so at least one operand is written: arithmetic-expression-1, boolean-expression-1, literal-1 or PARAMETER compilation-variable-name-1, repeated, then the optional UPON phrase."
  },
  "introducedIn": 2023,
  "removedIn": null,
