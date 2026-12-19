@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.50.4-9, GR-14.9.50.4-10]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50.4 GR9 and GR10 (ISO/IEC 1989:2002 §14.8.46.3
       *> GR9, GR10) speak of "the data item referenced by identifier-1",

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.28.4-13]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB436 - PERFORM VARYING ... AFTER, the ORDER of ISO 14.9.28.4 GR13 e) 2's two operations.
       *>

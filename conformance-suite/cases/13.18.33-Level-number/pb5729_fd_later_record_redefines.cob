@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.33.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.33.4 GR3: the level 1 entries of one FD are "implicit redefinitions of the same
       *> area". A REDEFINES written under

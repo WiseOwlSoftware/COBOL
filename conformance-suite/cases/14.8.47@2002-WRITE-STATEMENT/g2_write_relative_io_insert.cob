@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.47.3-28]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR28 - "When a relative file is opened in the
       *> I-O mode and the access mode is random or dynamic, records are

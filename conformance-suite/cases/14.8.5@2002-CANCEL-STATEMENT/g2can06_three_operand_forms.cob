@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.5.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.5.1 - CANCEL takes identifier-1, literal-1 or
       *> program-prototype-name-1, repeated ("..."). One CANCEL statement

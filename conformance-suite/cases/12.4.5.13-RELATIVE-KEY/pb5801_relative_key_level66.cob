@@ -3,7 +3,6 @@
       *> rules: [SR-12.4.5.13.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §2023:12.4.5.13.3 SR2: "Data-name-1 shall
       *>   reference an unsigned integer data item whose description does

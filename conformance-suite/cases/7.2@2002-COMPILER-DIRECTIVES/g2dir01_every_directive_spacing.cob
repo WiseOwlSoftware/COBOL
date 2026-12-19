@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-7.2.1, 2002-SR-7.2.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.1 - the general format of a compiler directive is
       *>   ">>compiler-instruction", and compiler-instruction "is

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-7.1.3.2-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.3.2 SR8 - "Character-strings within pseudo-text-1 and
       *> pseudo-text-2 may be continued in accordance with the rules of

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.16.4-2, GR-14.9.49.4-9]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5337 - GENERATE report-name of a report with SEVERAL details runs no detail's USE BEFORE REPORTING procedure.
       *> §2023:14.9.16.4 GR2 (cite.py: OK) gives the statement "the same processing as for a GENERATE data-name statement for the

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.5.2.1.2.1-L2.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.2.1.2.1 GRL2.1 (Initial and last-used states of
       *> data). An output test: the program must translate and run at

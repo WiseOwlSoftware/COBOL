@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.64.4-3, GR-13.18.64.4-4, GR-14.9.50.4-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.17.4 GR1: when stage one finds an item invalid
       *> on format, "any subsequent reference to that data item during

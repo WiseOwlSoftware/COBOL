@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.3-7]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5599 - a compiler-directive word is reserved within the
       *> context of the directive that specifies it, so outside a

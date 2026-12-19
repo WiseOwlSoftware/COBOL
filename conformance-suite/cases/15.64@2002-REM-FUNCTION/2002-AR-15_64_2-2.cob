@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.64.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.64.2 AR2 (REM function). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.19.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.19.3 GR2 (TURN directive). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.47.3-30, 2002-GR-14.8.47.3-32]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR30 - "Successful execution of a WRITE
       *> statement causes the content of the record area to be released.

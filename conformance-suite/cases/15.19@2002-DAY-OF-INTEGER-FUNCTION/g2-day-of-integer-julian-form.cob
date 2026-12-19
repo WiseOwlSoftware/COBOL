@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.19.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.19.3 RV2 - "The returned value is an integer of the
       *> form (YYYYDDD) where YYYY represents a year in the Gregorian

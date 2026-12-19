@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-13.16.22.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.22.1 - the FORMAT general format encloses BIT,
       *> CHARACTER and NUMERIC in braces with choice indicators and

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.35.4-5, GR-13.18.35.4-6, GR-13.18.35.4-8]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: pb5853c.txt,
       *>    expected: pb5853_unpaged_first_line_zero.exp}
       *>---

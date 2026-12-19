@@ -3,7 +3,6 @@
       *> rules: [GR-14.5.3.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3830, branch review R1-1: the format selectors COBOL 2002
       *> introduced. ISO 14.5.3.3: "Any phrase encountered is the next

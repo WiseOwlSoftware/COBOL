@@ -4,7 +4,6 @@
       *>    2002-SR-8.3.1.2.1.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1393 - a literal's own syntax rules (ISO 8.3.3.2.3
       *> SR1/SR6, 8.3.3.4.3 SR1, 8.3.3.5.3 SR1/SR5) are now asked of

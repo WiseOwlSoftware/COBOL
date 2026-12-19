@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.2.2.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.2.2 SR3 - "Function-prototype-name-1 shall be the
       *> user-function-name of the containing function definition or a

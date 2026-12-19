@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-11.8.4.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.8.4.1 - the ARITHMETIC clause offers exactly two
       *>   alternatives, NATIVE and STANDARD; IS is not underlined on the

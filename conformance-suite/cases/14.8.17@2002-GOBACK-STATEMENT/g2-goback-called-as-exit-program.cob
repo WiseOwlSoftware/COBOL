@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.17.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.17.3 GR1 - a GOBACK executed in a program under the
       *>   control of a calling runtime element: "the program operates as

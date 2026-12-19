@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.2.9.2-3, 2002-SR-8.4.2.9.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.9.2 SR3 - "If the object property is used as a
       *> sending item, a get property method shall exist for

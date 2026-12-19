@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.2 AR3 - a boolean argument is "A bit group item, a
       *> boolean expression or literal, or an elementary boolean data

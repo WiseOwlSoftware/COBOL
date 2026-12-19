@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.41.2-1, 2002-GR-14.8.41.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.41.2 SR1 - SUPPRESS written where it may appear
       *> "The SUPPRESS statement may appear only in a USE BEFORE

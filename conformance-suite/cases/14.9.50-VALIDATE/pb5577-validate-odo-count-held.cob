@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.50.4-7]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50.4 GR7c: the DEPENDING item "is evaluated as
       *> soon as the clause is encountered during the format validation

@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-8.3.1.2.1.1, 2002-SR-8.3.1.2.1.2-1, 2002-GR-8.3.1.2.1.3-3, 2002-GR-8.3.1.2.1.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.2.1.1 - format 1 written with both quotation
       *> symbols and format 2 (X"..." and X'...'), each with one or more

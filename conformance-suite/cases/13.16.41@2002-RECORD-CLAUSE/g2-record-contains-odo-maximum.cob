@@ -4,7 +4,6 @@
       *>     2002-SR-13.16.41.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.41.2 SR2 - "No record description entry for the file
       *>   may specify a number of bytes greater than integer-1."

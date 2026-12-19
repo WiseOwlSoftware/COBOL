@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.47.3-22]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR22 - the end-of-page condition of a WRITE to
       *>     a

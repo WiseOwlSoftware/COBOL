@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.30.3-9]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.30.3 SR9: "If neither the NEXT phrase nor the PREVIOUS
       *> phrase is specified and ACCESS MODE DYNAMIC is specified in the

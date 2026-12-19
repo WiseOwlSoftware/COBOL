@@ -3,7 +3,6 @@
       *> rules: [2002-GR-11.9.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.9.3 GR4 - "The RECURSIVE clause specifies that the
       *> program and any programs contained within it are recursive.

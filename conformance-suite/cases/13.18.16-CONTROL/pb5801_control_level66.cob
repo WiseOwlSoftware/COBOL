@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.16.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §2023:13.18.16.3 SR6: "Data-name-1 shall be
       *>   unique in any given CONTROL clause. Two or more instances of

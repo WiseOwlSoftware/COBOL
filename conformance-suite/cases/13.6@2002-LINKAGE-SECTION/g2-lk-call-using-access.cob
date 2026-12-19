@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.6.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.6.3 GR3 - "In a program definition, access to formal
       *> parameters and the returning item is guaranteed if and only if

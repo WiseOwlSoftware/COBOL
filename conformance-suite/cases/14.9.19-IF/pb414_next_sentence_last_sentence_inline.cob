@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.19.4-4, GR-14.9.19.4-6, 2002-GR-14.8.18.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB414 - NEXT SENTENCE inside an inline PERFORM in the LAST sentence of a paragraph, both arms,
       *> at --std 2002 (NEXT SENTENCE is flagged ARCHAIC with COBOL0903 at 2023 only; at --std 85 these IFs are

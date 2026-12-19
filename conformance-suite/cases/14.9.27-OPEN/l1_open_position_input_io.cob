@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.27.4-14]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR14 — "When the organization of the file
       *> referenced by file-name-1 is sequential or relative and the

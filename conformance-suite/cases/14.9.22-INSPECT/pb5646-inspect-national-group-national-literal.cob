@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.22.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.22.3 SR4, the legal neighbour of
       *> pb5646-inspect-national-group-literal: a national group

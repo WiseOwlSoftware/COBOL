@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.62.2-3, 2002-RV-15.62.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.62 RANDOM, judged on the 2002 text at --std 2002. No
       *> pseudo-random value is displayed (the values are the

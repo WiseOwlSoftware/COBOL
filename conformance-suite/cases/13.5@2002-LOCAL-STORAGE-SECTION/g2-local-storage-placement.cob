@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.5.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.5.2 SR1 - "The local-storage section may be specified
       *> in a program definition or function definition or in a method

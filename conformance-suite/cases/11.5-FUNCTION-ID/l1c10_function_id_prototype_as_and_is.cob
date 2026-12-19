@@ -3,7 +3,6 @@
       *> rules: [FMT-11.5.2, 2002-FMT-11.4.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.5.2 Format 2 — prototype WITH AS literal-1, IS optional
       *>

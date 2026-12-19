@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.34.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.34.2 SR1 - "Identifier-1 shall not be subscripted
       *> or reference modified and its data description entry shall

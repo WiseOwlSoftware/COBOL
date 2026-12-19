@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.17.3-2, GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.18.4-6, GR-13.18.27.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A GLOBAL record's DEFAULT clause names D, a local item of the
       *> program that declares the record: legal, since the DEFAULT clause

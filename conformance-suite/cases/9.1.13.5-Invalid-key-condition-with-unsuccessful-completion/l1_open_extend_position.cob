@@ -4,7 +4,6 @@
       *>    GR-14.9.51.4-18, GR-14.9.51.4-30, GR-14.9.51.4-38]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR15 — "When the EXTEND phrase is specified,
       *> the OPEN statement positions the file immediately after the

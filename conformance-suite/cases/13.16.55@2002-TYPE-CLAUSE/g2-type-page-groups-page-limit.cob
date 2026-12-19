@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.55.2-12]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.55.2 SR12 - "PAGE HEADING and PAGE FOOTING and the
       *> OR PAGE phrase are allowed only if a PAGE clause that defines

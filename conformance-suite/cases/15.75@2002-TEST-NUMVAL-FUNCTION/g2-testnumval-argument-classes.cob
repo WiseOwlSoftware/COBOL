@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.75.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.75.2 AR1 - "Argument-1 shall be an alphanumeric or
       *>   national literal or a data item of class alphanumeric or

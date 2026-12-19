@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.4.3-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.3 GR10 -- "Control is transferred to the called
       *> program in a manner consistent with the entry convention

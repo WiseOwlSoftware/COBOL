@@ -3,7 +3,6 @@
       *> rules: [GR-11.6.4-2, 2002-GR-11.5.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.6.4 GR2 — INHERITS names several interfaces and the
       *> inheriting interface has every method specification of each,

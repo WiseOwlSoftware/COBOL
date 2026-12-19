@@ -3,7 +3,6 @@
       *> rules: [SR-14.2.2-4, 2002-SR-14.1.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.2.2 SR4 — RETURNING in a program definition, a program
       *> prototype and a method definition, each delivering its value.

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.16.4-5, GR-14.9.46.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> COBOL-85 is not an edition of this program: its page footing USE procedure references the control data-name
       *> WS-KEY, and "In page heading and page footing report groups, SOURCE clauses and USE statements must not

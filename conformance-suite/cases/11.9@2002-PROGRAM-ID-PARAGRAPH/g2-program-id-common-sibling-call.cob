@@ -3,7 +3,6 @@
       *> rules: [2002-SR-11.9.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.9.2 SR4 - "The COMMON clause may be specified only if
       *> the program is contained within another program": the granted

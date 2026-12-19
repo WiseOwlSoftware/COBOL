@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.1.3-7, 2002-GR-14.8.1.3-8, 2002-GR-14.8.1.3-9, 2002-GR-14.8.1.3-10, 2002-GR-14.8.1.3-12]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.1.3 GR6 - format 2 transfers the conceptual item
       *> "according to the rules for the MOVE statement"; GR7..GR12

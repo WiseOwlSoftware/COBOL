@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.44.3-15]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.44.3 GR15 - "Either of the following situations
       *>   causes an overflow condition": a) "the value in the data item

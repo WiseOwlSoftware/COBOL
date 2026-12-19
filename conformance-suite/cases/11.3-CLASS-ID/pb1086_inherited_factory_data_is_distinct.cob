@@ -3,7 +3,6 @@
       *> rules: [GR-11.3.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1086. ISO 1989:2023 11.3.4 general rule 2: "The
       *> INHERITS clause specifies the names of classes that are

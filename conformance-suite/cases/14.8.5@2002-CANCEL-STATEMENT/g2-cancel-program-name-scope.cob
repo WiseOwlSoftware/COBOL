@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.5.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.5.3 GR2 - "The program-name is used by the runtime
       *> system to locate the program according to the rules specified

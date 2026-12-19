@@ -4,7 +4,6 @@
       *>     SR-8.4.2.3.3-5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6984, PB6993 - the RECORD clause's DEPENDING ON
       *> data-name-1 takes a subscript from COBOL-2002 on. A data-name-n

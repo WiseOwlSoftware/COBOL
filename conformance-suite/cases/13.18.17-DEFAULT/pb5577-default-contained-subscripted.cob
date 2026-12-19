@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.18.4-6, GR-13.18.27.4-2, GR-8.4.6.2.1-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The container's GLOBAL R writes DEFAULT D(J), over its local
       *> table T and local subscript J, and DESTINATION G-OUT(K), over

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [TURNC.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7 Table 2 row 11 (Compiler directing facility). An output
       *> test: the program must translate and run at 2002 and DISPLAY

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.1.1.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.1.1.2 SR6 - "LINAGE-COUNTER shall be qualified if more
       *> than one file description entry containing a LINAGE clause has

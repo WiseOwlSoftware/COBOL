@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.4.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.4.3 GR3 - "Data items in the working-storage section
       *> are initialized as indicated in 13.16.61, VALUE clause."

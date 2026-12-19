@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.6.4-5, GR-14.9.6.4-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        >>TURN EC-REPORT-NOT-TERMINATED CHECKING ON
       *> kb/Work PB893 - ISO 14.9.6.4 GR5: "If any report is in the

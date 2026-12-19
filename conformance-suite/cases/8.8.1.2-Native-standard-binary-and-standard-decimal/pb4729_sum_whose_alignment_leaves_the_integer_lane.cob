@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-123, GR-8.8.1.2-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4729 (review round 1, R1-7): a native sum or difference of operands whose PICTURE digit bounds are known, and whose
       *> alignment to the common scale needs more than 38 digits, is exact.

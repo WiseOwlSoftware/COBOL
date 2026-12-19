@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.27.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6905 - ISO 2023 13.18.27.4 GR2: "A statement in a program
       *>   contained directly or indirectly within a program that

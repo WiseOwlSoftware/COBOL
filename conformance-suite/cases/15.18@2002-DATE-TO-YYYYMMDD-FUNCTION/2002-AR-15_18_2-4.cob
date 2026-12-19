@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.18.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.18.2 AR4 (DATE-TO-YYYYMMDD function). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

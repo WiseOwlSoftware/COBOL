@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.4.2.6.3-1, 2002-FMT-14.8.13.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.6.3 GR1 - "EXCEPTION-OBJECT references the current
       *> exception object. If an exception object is not associated with

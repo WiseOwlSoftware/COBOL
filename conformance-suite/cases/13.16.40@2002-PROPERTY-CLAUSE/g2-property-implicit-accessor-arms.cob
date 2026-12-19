@@ -4,7 +4,6 @@
       *>     2002-GR-13.16.40.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.40.2 SR1 - "The PROPERTY clause may be specified
       *>   only in the working-storage section of a factory definition

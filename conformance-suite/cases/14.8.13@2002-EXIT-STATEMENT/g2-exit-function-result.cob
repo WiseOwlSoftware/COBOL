@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.13.3-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.3 GR8 - "The execution of an EXIT FUNCTION
       *>   statement causes the executing function to terminate, and

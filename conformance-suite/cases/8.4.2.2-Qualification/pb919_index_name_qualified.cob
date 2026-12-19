@@ -4,7 +4,6 @@
       *>    SR-8.4.2.2.3-6, FMT-8.4.2.2.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A qualified index-name is a COBOL-2002 relaxation (2002 Annex F.2 item 108, kb/Work PB4305), so the
       *> test runs from 2002.

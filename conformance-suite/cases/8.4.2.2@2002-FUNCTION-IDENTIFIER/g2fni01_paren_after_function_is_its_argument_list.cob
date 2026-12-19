@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.2.2.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.2.2 SR4 - "If a function's definition permits
       *> arguments and a left parenthesis immediately follows

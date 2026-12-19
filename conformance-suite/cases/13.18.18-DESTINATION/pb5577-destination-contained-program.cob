@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.18.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A contained program may validate its container's GLOBAL record
       *> (ISO §2023:13.18.27.4 GR2), and the stage two of its elements is

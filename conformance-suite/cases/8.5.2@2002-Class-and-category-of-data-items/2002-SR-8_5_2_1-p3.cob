@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.5.2.1-p3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.2.1 p3 (Class and category of data items and
       *> literals). An output test: the program must translate and run

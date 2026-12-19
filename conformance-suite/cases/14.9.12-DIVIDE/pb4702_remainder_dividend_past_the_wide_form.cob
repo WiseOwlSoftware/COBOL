@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.12.4-6, GR-14.9.12.4-7, DOC-A.1-123, DOC-A.1-179]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4702 (docs/CONFORMANCE.md DOC-A.1-123, DOC-A.1-70):
       *> the remainder of a DIVIDE ... GIVING ... REMAINDER is formed

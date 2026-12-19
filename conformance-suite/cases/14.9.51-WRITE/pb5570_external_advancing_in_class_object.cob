@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-25]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5570 -- §1985:VII.4.7.4 GR16: a WRITE without the
       *> ADVANCING phrase acts as AFTER ADVANCING 1 LINE, also for an

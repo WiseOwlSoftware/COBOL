@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.4.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.3 GR1 -- "The instance of the program, function,
       *> or method that executes the CALL statement is the activating

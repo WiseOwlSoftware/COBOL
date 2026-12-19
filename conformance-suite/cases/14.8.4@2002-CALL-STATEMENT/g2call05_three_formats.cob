@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.4.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.1 - the three 2002 CALL formats: Format 1
       *> (on-overflow, the form 2023 removed: "ON OVERFLOW is an archaic

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.17.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.17.3 GR4 - "If a GOBACK statement is executed in a
       *>   method, the method operates as if executing an EXIT METHOD
