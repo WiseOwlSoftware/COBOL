@@ -102,6 +102,15 @@ public sealed partial class SpecialNamesBinder
         else
         {
             var word = operand.cobolWord();
+            // A symbolic-character name reaches here as a word, and it is a figurative constant (§2023:8.3.3.6.2 Format 7;
+            // §1985:IV.4.2.2.2.3 GR7), so it breaks the operand's FIGURATIVE rule (SR18 for literal-7, SR26 for literal-8) —
+            // not "names no constant entry" (the kb/Work PB7392 sweep; TryClauseTextLiteral asks the same of literal-4/-9).
+            if (IsSymbolicCharacterName(word.GetText()))
+            {
+                Report($"CURRENCY SIGN {word.GetText()}: {op.Name} shall be {op.Requirement} — this is a figurative constant, "
+                    + $"the symbolic-character '{word.GetText()}' ({EditionInfo.Designated(op.CitationAt(Edition.Edition))})");
+                return null;
+            }
             if (_host.SpecialNamesConstant(word, Report, $"CURRENCY SIGN {word.GetText()}", op.Name) is not { } k)
                 return null;
             // A constant's literal-1 is never a figurative constant (§2023:13.10.3 SR6), so its class and its form remain;

@@ -461,6 +461,10 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             using var _ = Edition.At(definition);
             Edition.Error(DiagnosticCatalog.PropertyMethodRule,
                 $"{owner}METHOD-ID {(get ? "GET" : "SET")} PROPERTY {m.PropertyName}: {fault}");
+            // A client's reference to the property invokes this accessor (§2023:8.4.3.9.4 GR1/GR2) and reads its
+            // RETURNING item or its one USING parameter as the property's description; with the header refused there
+            // is none to read, so the reference is refused as a consequence of THIS report (ObjectPropertyResolver).
+            Edition.NoteDeclarationRefusalReported(m);
         }
 
         static bool IsActiveClassReference(DataItem? item) => item?.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass };

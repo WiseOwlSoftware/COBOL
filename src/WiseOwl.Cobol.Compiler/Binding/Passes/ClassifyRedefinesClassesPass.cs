@@ -327,7 +327,14 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// In the template itself it is not: the template root carries TYPEDEF, not a TYPE clause, so an unused STRONG
     /// template holding such a REDEFINES conforms. §2023:13.18.57.3 SR4 answers a different question
     /// — the subject of the TYPE entry — which is a different rule from this one;
-    /// <c>CheckStrongTypeDeclarations</c> still leaves the internal case to this screen so it is reported once.</para></summary>
+    /// <c>CheckStrongTypeDeclarations</c> still leaves the internal case to this screen so it is reported once.</para>
+    /// <para>⛔ AND THE EXTERNAL CASE IS SR4'S, NOT THIS SCREEN'S. Where the subject sits OUTSIDE data-name-2's strong
+    /// subtree (<c>01 PRICE TYPE MONEY-T. 01 PRICE-TEXT REDEFINES PRICE PIC X(7).</c> — data-name-2 is itself the TYPE
+    /// subject, so the two strong roots differ), the standard states the one restriction twice, as SR14 here and as
+    /// §2023:13.18.57.3 SR4 ("the subject of the entry shall not be implicitly or explicitly redefined in whole or in
+    /// part"). SR4 is the rule that covers every such redefinition, the implicit ones included, so
+    /// <c>CheckStrongTypeDeclarations</c> reports it once as COBOL5991 and the SR14 strong arms stand aside: one
+    /// REDEFINES, one diagnostic (kb/Work PB7390).</para></summary>
     private static string? Sr12Sr14Violation(DataItem subject, DataItem target)
     {
         if (PointerObjectClass(subject))
@@ -339,6 +346,8 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         if (PointerObjectClass(target))
             return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is of class "
                 + "object, message-tag, or pointer (ISO §2023:13.18.44.3 SR14)";
+        if (!ReferenceEquals(StrongTypeModel.StrongRoot(subject), StrongTypeModel.StrongRoot(target)))
+            return null;   // redefined from outside its strong subtree: §2023:13.18.57.3 SR4's (COBOL5991), above
         if (StrongTypeModel.IsStrongGroup(target))
             return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is a strongly-typed "
                 + "group item (ISO §2023:13.18.44.3 SR14)";

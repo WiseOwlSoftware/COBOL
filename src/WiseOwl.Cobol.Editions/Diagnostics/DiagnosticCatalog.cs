@@ -4000,13 +4000,18 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL7006 — a word barred from word-1 or word-2 of a COPY statement's REPLACING phrase at an edition that
     /// still admits the word operand forms: COPY (§1985:XII.2.3 SR6, §2002:7.1.2.2 SR10, §2014:7.2.2.2
-    /// SR10), plus the compiler directive indicator (2002, 2014) and the floating debug indicator (2002). At 2023 the word
+    /// SR10), plus the compiler directive indicator and the comment indicator (2002, 2014) and the floating debug indicator
+    /// (2002 only; §2014:7.2.2.2 SR10 does not list it). The comment indicator never reaches the check: the scanner reads it as
+    /// a comment, not a word (ReplacingOperandReader.CopyWord). At 2023 the word
     /// forms are removed altogether (COBOL0902), so the rule has no clause of its own there. The ==pseudo-text== spelling
     /// of the same text is COBOL2451's.</summary>
     public static readonly DiagnosticDescriptor CopyReplacingWordIsCopy = new(
         "COBOL7006", "copy-replacing-word-is-copy", DiagnosticSeverity.Error,
-        "The word COPY, the compiler directive indicator or the floating debug indicator is written as word-1 or word-2 "
-        + "of a COPY statement's REPLACING phrase, which may be any single COBOL word except those.",
+        "A word that the edition bars is written as word-1 or word-2 of a COPY statement's REPLACING phrase. §1985:XII.2.3 "
+        + "SR6: \"Word-1 or word-2 may be any single COBOL word except 'COPY'.\" §2002:7.1.2.2 SR10: \"Word-1 or word-2 may "
+        + "be any single COBOL word except 'COPY', the compiler directive indicator, the floating debug indicator, or the "
+        + "comment indicator.\" §2014:7.2.2.2 SR10: \"Word-1 or word-2 may be any single COBOL word except 'COPY', the "
+        + "compiler directive indicator, or the comment indicator.\"",
         "§1985:XII.2.3 SR6; §2002:7.1.2.2 SR10; §2014:7.2.2.2 SR10");
 
     // At COBOL-85 the text a replacement introduces is laid out in fixed-form lines, so a literal too long
@@ -4685,7 +4690,7 @@ public static class DiagnosticCatalog
         + "receive the record. Applies to the sequential, relative and indexed formats (Formats 1 and 2); a report "
         + "file (Format 3) is not read at all (§2023:13.4.5.3 SR9).",
         "ISO §2023:13.4.5.3 SR3c",
-        Rule1985: "§1985:VII.3.1");
+        No1985Rule: "The permission to omit an FD's record description entries is COBOL-2002's; 1985 requires them with no exception (§1985:VII.3.2.3 SR3, VIII.3.2.3 SR3, IX.3.2.3 SR3), so at 85 a record-less FD is refused under COBOL1837 and no READ rule of it arises (kb/Work PB7397).");
 
     /// <summary>COBOL0862 — the I-O STATEMENT OPERAND/PHRASE band: a START or WRITE statement writes an
     /// operand or a phrase its own syntax rules do not admit. Covers ISO §2023:14.9.41.3 (START — the access mode,
@@ -9124,8 +9129,8 @@ public static class DiagnosticCatalog
         "The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand [ALL REFERENCES OF] identifier-1 is written without "
         + "subscripts or indexes and is not reference modified (syntax rule 10: \"If the data description entry of the "
         + "data item referenced by identifier-1 contains an OCCURS clause or is subordinate to a data description entry "
-        + "that contains an OCCURS clause, identifier-1 must be specified without the subscripting or indexing normally "
-        + "required\"; syntax rule 12: \"Identifier-1 must not be reference modified\"). The section runs for every "
+        + "that contains an OCCURS clause, identifier-1 must be specified without the subscripting normally "
+        + "required\" (as corrected by Errata C160); syntax rule 12: \"Identifier-1 must not be reference modified\"). The section runs for every "
         + "occurrence, and DEBUG-SUB-1 to DEBUG-SUB-3 tell which one a statement referenced.",
         "X3.23-1985 USE FOR DEBUGGING syntax rules 10 and 12 (VCR Table 7 row 7.17)");
 
@@ -9519,13 +9524,10 @@ public static class DiagnosticCatalog
         "ISO §2023:12.3.6.3 SR1, SR2",
         Rule1985: "§1985:VI.4.5.4 GR4");
 
-    /// <summary>COBOL5990 — order table repeated.</summary>
-    public static readonly DiagnosticDescriptor OrderTableRepeated = new(
-        "COBOL5990", "order-table-repeated", DiagnosticSeverity.Error,
-        "The ORDER TABLE clause is specified more than once in a SPECIAL-NAMES paragraph. The general format of §2023:12.3.7.2 "
-        + "brackets the clause without an ellipsis, unlike the repeatable clauses beside it.",
-        "ISO §2023:12.3.7.2 general format",
-        No1985Rule: No1985OrderTable);
+    // ⛔ COBOL5990 (`order-table-repeated`) LIVED HERE AND IS GONE, and this comment stands where it did so it is not
+    //    re-added. It reported a second ORDER TABLE clause, which the SPECIAL-NAMES figure of ClauseCardinalities already
+    //    counts as a once-only element, so ClosedFormatPass reported the same violation as COBOL2423 and one clause drew
+    //    two codes (kb/Work PB7390). The id is retired, never reallocated.
 
     /// <summary>COBOL1532 — strong type level rule.</summary>
     public static readonly DiagnosticDescriptor StrongTypeLevelRule = new(
@@ -9773,13 +9775,10 @@ public static class DiagnosticCatalog
         "ISO §2023:8.8.4.2.2; §2023:8.8.4.2.3 SR2",
         No1985Rule: No1985Boolean);
 
-    /// <summary>COBOL5996 — char function argument not integer.</summary>
-    public static readonly DiagnosticDescriptor CharFunctionArgumentNotInteger = new(
-        "COBOL5996", "char-function-argument-not-integer", DiagnosticSeverity.Error,
-        "The argument of FUNCTION CHAR is not an integer. §2023:15.15.3 rule 1: \"Argument-1 shall be an integer.\" FUNCTION "
-        + "CHAR-NATIONAL is the national program-collating-sequence form.",
-        "ISO §2023:15.15.3 rule 1",
-        No1985Rule: "This refusal fires only for a NATIONAL argument of FUNCTION CHAR, and COBOL-85 has no national class (national literals and data are refused by construct rows national-literal-2002 and national-data-2002); the 1989 rule CHAR's argument obeys, \"Argument-1 must be an integer\" (§1989:A.2.9.3 AR1), is enforced at 85 for its 1985 shapes by COBOL1627.");
+    // ⛔ COBOL5996 (`char-function-argument-not-integer`) LIVED HERE AND IS GONE, and this comment stands where it did
+    //    so it is not re-added. It refused a national argument of FUNCTION CHAR, which the intrinsic argument-class
+    //    screen already refuses under §2023:15.15.3 AR1 as COBOL1627, so one argument drew two codes (kb/Work PB7390,
+    //    PB4480 item 1). The id is retired, never reallocated.
 
     /// <summary>COBOL0846 — inspect literal size.</summary>
     public static readonly DiagnosticDescriptor InspectLiteralSize = new(
@@ -10567,14 +10566,14 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL7558 — STOP followed by a word that names no symbolic-character: literal-1 of the
     /// X3.23-1985 STOP literal statement may be written as a word only when the word is a symbolic-character, a figurative
-    /// constant (§1985:IV.4.2.2.2.3 GR7, GRL2.3).</summary>
+    /// constant (§1985:IV.4.2.2.2.3 GR7, p4).</summary>
     public static readonly DiagnosticDescriptor StopLiteralWordNotLiteral = new(
         "COBOL7558", "stop-literal-word-not-literal", DiagnosticSeverity.Error,
         "STOP is followed by a word that is not RUN and names no symbolic-character. The X3.23-1985 STOP statement is "
         + "STOP RUN or STOP literal-1 (its general format), and a word stands for a literal only as a symbolic-character, which "
-        + "is a figurative constant (§1985:IV.4.2.2.2.3 GR7), and by §1985:IV.4.2.2.2.3 GRL2.3 a figurative constant \"may be "
+        + "is a figurative constant (§1985:IV.4.2.2.2.3 GR7), and by §1985:IV.4.2.2.2.3 p4 a figurative constant \"may be "
         + "used whenever 'literal' appears in a format\". A data-name, a mnemonic-name or an undeclared word is none.",
-        "X3.23-1985 STOP statement general format; §1985:IV.4.2.2.2.3 GR7, GRL2.3");
+        "X3.23-1985 STOP statement general format; §1985:IV.4.2.2.2.3 GR7, p4");
 
     /// <summary>COBOL6818 — an X3.23-1985 target-less GO TO (no procedure-name-1) that is not the whole of a single statement
     /// paragraph. Emitted by PlacementRules.RefusedOutOfSequence (the BareGoToAlone row) where the statement

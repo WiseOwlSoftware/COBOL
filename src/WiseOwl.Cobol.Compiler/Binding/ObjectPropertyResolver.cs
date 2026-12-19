@@ -252,6 +252,13 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             return default;      // not a property of the roster → generic diagnosis
         }
 
+        // An accessor whose header §2023:11.7.3 SR6/SR7 refused (COBOL2790, at its METHOD-ID) has no RETURNING item or
+        // no single USING parameter to describe the property with: the reference is that one error's consequence, refused
+        // without a second report (kb/Work PB7391 — it read the missing description and crashed). A probe sees no item.
+        foreach (var accessor in new[] { get, set })
+            if (accessor is not null && (refs.Probing ? data.Edition.IsDeclarationRefusalReported(accessor)
+                                                      : data.Edition.NoteCauseReportedEarlier(accessor)))
+                return refs.Probing ? default : (null, Refusal());
         var model = get?.Binding!.Returning ?? set!.Binding!.Formals[0].Item;
         // R30 PURITY: a PROBE gets the property's MODEL item — the accessor's own description, carrying
         // the category the sniff asks about — with NO temp, NO pending op and NO diagnostics. The committing resolution

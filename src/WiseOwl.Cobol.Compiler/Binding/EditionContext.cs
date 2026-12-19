@@ -362,6 +362,29 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         return true;
     }
 
+    /// <summary>The DECLARATIONS (by identity) whose refusal was reported where they are written: the ledger the
+    /// <see cref="NoteCauseReportedEarlier(object)"/> overload checks before it answers for a reference.</summary>
+    private readonly HashSet<object> _refusedDeclarationsReported = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Record that <paramref name="declaration"/> (a symbol: a property method whose header §2023:11.7.3 SR6/SR7
+    /// refuses) was refused and the refusal REPORTED by the <see cref="Error(string, string)"/> call the caller just made,
+    /// at the declaration. Called once at the site that writes the refusal, never by a reference.</summary>
+    internal void NoteDeclarationRefusalReported(object declaration) => _refusedDeclarationsReported.Add(declaration);
+
+    /// <summary>The <see cref="NoteCauseReportedEarlier(RefusedSpecifierKind, string)"/> answer for a refused DECLARATION
+    /// known by identity (<see cref="NoteDeclarationRefusalReported"/>): true, and counted as an error recorded, only
+    /// when the ledger holds it, so a reference through it is a silent consequence of the one report.</summary>
+    internal bool NoteCauseReportedEarlier(object declaration)
+    {
+        if (!IsDeclarationRefusalReported(declaration)) return false;
+        ErrorsRecorded++;
+        return true;
+    }
+
+    /// <summary>Whether <paramref name="declaration"/>'s refusal was reported (<see cref="NoteDeclarationRefusalReported"/>),
+    /// asked WITHOUT answering for anything: the question a probe asks (R30 purity — a probe records nothing).</summary>
+    internal bool IsDeclarationRefusalReported(object declaration) => _refusedDeclarationsReported.Contains(declaration);
+
     private readonly List<string> _unbuilt = [];
 
     /// <summary>Record that a REFUSAL node was bound — the source is wrong and the site says it reported why.

@@ -490,6 +490,13 @@ public sealed class FileModel
     /// subject, and a SELECT no entry describes has nothing to ask (COBOL2635).</summary>
     public bool HasNoRecordDescriptionEntries => HasFd && !IsSortMerge && !IsReportFile && !WrittenRecords.Any();
 
+    /// <summary>True when this record-less file description entry was itself REFUSED (COBOL1837): at COBOL-85, where every
+    /// file description entry requires record description entries (§1985:VII.3.2.3 SR3, §1985:VIII.3.2.3 SR3,
+    /// §1985:IX.3.2.3 SR3), and for an indexed file at every later edition (§2023:13.4.5.3 SR7). §2023:13.4.5.3 SR3's verb
+    /// rules for a record-less entry (the READ INTO rule, COBOL3983) speak of an entry SR3 permits; over a refused one they
+    /// would be a cascade of the one error. Set by <c>FileControlBinder.MaterializeImpliedRecord</c>, which reports it.</summary>
+    public bool RecordLessEntryRefused { get; set; }
+
     /// <summary>The source position of the file control entry itself — the cursor the entry's own syntax rules
     /// report at when the violation is the ABSENCE of a clause (ISO §2023:12.4.5.1's required members and §2023:12.4.5.2
     /// SR10), since there is no clause to point at. See <see cref="FileControlKeyRules"/>.</summary>
