@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.4.5.7.3 SR5 (COLLATING SEQUENCE clause). An output
       *> test: the program must translate and run at 2023 and DISPLAY

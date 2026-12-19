@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.28.3 SR1 (GROUP INDICATE clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

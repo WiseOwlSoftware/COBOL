@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-31]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.10.3 SR4 (DELETE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
