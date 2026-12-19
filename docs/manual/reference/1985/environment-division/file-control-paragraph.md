@@ -11,18 +11,14 @@ Defined in Sequential I-O module ([§1985:VII.2.2](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The FILE-CONTROL paragraph of the Input-Output Section holds the file control entries of the program, one for each file
+the program uses. A program with no files omits it.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-7).
 
 <pre style="line-height:1">
 <u>FILE-CONTROL</u>. { file-control-entry } …
@@ -32,15 +28,10 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
-
-**General rules**
-
-- `1985-GR-VII.2.2.1-p1` [§1985:VII.2.2.1 p1](../../../../standard/1985/section-vii/#vii-2-2-1-p1): The FILE-CONTROL paragraph allows specification of file-related information.
-
-**General format**
-
-- `1985-FMT-VII.2.2.2` [§1985:VII.2.2.2](../../../../standard/1985/section-vii/#vii-2-2-2): the general format (see Syntax)
+The FILE-CONTROL paragraph is where a program specifies information about its files ([§1985:VII.2.2.1 p1](../../../../standard/1985/section-vii/#vii-2-2-1-p1)). It is
+the word FILE-CONTROL and a period, followed by one or more file control entries ([§1985:VII.2.2.2](../../../../standard/1985/section-vii/#vii-2-2-2)). The Relative
+I-O, Indexed I-O, Sort-Merge and Report Writer modules use the same paragraph. Each entry declares one file; the
+[file control entry](../file-control-entry/) page gives its clauses and rules.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -50,7 +41,7 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The conformance statement records no implementor choice for this paragraph.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -67,8 +58,57 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The paragraph declares two files: the program writes two records to the first, copies them to the second, and reads the
+copy back.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FCDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OLD-FILE ASSIGN TO "FCOLD".
+           SELECT NEW-FILE ASSIGN TO "FCNEW".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OLD-FILE.
+       01  OLD-REC         PIC X(5).
+       FD  NEW-FILE.
+       01  NEW-REC         PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT OLD-FILE.
+           MOVE "RED" TO OLD-REC.
+           WRITE OLD-REC.
+           MOVE "BLUE" TO OLD-REC.
+           WRITE OLD-REC.
+           CLOSE OLD-FILE.
+           OPEN INPUT OLD-FILE OUTPUT NEW-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ OLD-FILE
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END WRITE NEW-REC FROM OLD-REC
+               END-READ
+           END-PERFORM.
+           CLOSE OLD-FILE NEW-FILE.
+           MOVE "N" TO END-FLAG.
+           OPEN INPUT NEW-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ NEW-FILE
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY "COPY: " NEW-REC
+               END-READ
+           END-PERFORM.
+           CLOSE NEW-FILE.
+           STOP RUN.
+```
+
+```text
+COPY: RED
+COPY: BLUE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

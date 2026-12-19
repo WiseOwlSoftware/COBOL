@@ -11,18 +11,19 @@ Defined in Sequential I-O module ([§1985:VII.2.3](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A file control entry declares one file of the program: its file-name, the physical file it is assigned to, and its
+physical attributes (organization, access mode, keys, status item and buffering). Every file the program uses,
+including sort and merge files and report files, has one entry in the FILE-CONTROL paragraph and one file description
+in the Data Division. The clauses an entry may contain depend on the file's organization.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (pages VII-7, VIII-8, IX-8, XI-2 and XIII-3). The parts between double bars (║) are
+boxed in the printed standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). The printed Indexed I-O
+format shows a stray mark after file-name-1, and the printed Report Writer format a second period after its last
+clause; neither is part of the format, and they are left out here.
 
 ### Sequential I-O module ([§1985:VII.2.3.2](../../../../standard/1985/section-vii/#vii-2-3-2))
 
@@ -67,11 +68,11 @@ This general format is the transcription's. A writer has not yet checked it agai
 
     [ <u>ORGANIZATION</u> IS ] <u>RELATIVE</u>
 
-    ┌               ╭ <u>SEQUENTIAL</u> [ <u>RELATIVE</u> KEY IS data-name-1 ]      ╮ ┐
-    │               │                                                 │ │
-    │ <u>ACCESS</u> MODE IS┤ ╭ <u>RANDOM</u>      ╮                                 ├ │
-    │               │ ┤             ├ <u>RELATIVE</u> KEY IS data-name-1     │ │
-    └               ╰ ╰ ║ <u>DYNAMIC</u> ║ ╯                                 ╯ ┘
+    ┌                ╭ <u>SEQUENTIAL</u> [ <u>RELATIVE</u> KEY IS data-name-1 ]  ╮ ┐
+    │                │                                             │ │
+    │ <u>ACCESS</u> MODE IS ┤ ╭ <u>RANDOM</u>      ╮                               ├ │
+    │                │ ┤             ├ <u>RELATIVE</u> KEY IS data-name-1   │ │
+    └                ╰ ╰ ║<u>DYNAMIC</u>║ ╯                               ╯ ┘
 
     [ FILE <u>STATUS</u> IS data-name-2 ] .
 </pre>
@@ -79,27 +80,27 @@ This general format is the transcription's. A writer has not yet checked it agai
 ### Indexed I-O module ([§1985:IX.2.3.2](../../../../standard/1985/section-ix/#ix-2-3-2))
 
 <pre style="line-height:1">
-<u>SELECT</u> ║ [ <u>OPTIONAL</u> ] ║ file-name-1 .
+<u>SELECT</u> ║ [ <u>OPTIONAL</u> ] ║ file-name-1
 
-          ╭ implementor-name-1 ╮
-<u>ASSIGN</u> TO ┤                    ├ …
-          ╰ literal-1          ╯
+              ╭ implementor-name-1 ╮
+    <u>ASSIGN</u> TO ┤                    ├ …
+              ╰ literal-1          ╯
 
-╔ ┌                   ┌ AREA  ┐ ┐ ╗
-║ │ <u>RESERVE</u> integer-1 │       │ │ ║
-╚ └                   └ AREAS ┘ ┘ ╝
+    ╔ ┌                   ┌ AREA  ┐ ┐ ╗
+    ║ │ <u>RESERVE</u> integer-1 │       │ │ ║
+    ╚ └                   └ AREAS ┘ ┘ ╝
 
-[ <u>ORGANIZATION</u> IS ] <u>INDEXED</u>
+    [ <u>ORGANIZATION</u> IS ] <u>INDEXED</u>
 
-┌                ╭   <u>SEQUENTIAL</u> ╮ ┐
-│                │              │ │
-│ <u>ACCESS</u> MODE IS ┤   <u>RANDOM</u>     ├ │
-│                │              │ │
-└                ╰ ║ <u>DYNAMIC</u> ║  ╯ ┘
+    ┌                ╭ <u>SEQUENTIAL</u> ╮ ┐
+    │ <u>ACCESS</u> MODE IS ┤ <u>RANDOM</u>     ├ │
+    └                ╰ ║<u>DYNAMIC</u>║  ╯ ┘
 
-<u>RECORD</u> KEY IS data-name-1
-║ [ <u>ALTERNATE</u> <u>RECORD</u> KEY IS data-name-2 [ WITH <u>DUPLICATES</u> ] ] … ║
-  [ FILE <u>STATUS</u> IS data-name-3 ] .
+    <u>RECORD</u> KEY IS data-name-1
+
+    ║ [ <u>ALTERNATE</u> <u>RECORD</u> KEY IS data-name-2 [ WITH <u>DUPLICATES</u> ] ] … ║
+
+    [ FILE <u>STATUS</u> IS data-name-3 ] .
 </pre>
 
 ### Sort-Merge module ([§1985:XI.2.3.2](../../../../standard/1985/section-xi/#xi-2-3-2))
@@ -115,152 +116,98 @@ This general format is the transcription's. A writer has not yet checked it agai
 <pre style="line-height:1">
 <u>SELECT</u> [ <u>OPTIONAL</u> ] file-name-1
 
-          ╭ implementor-name-1 ╮
-<u>ASSIGN</u> TO ┤                    ├ …
-          ╰ literal-1          ╯
+              ╭ implementor-name-1 ╮
+    <u>ASSIGN</u> TO ┤                    ├ …
+              ╰ literal-1          ╯
 
-┌                   ┌ AREA  ┐ ┐
-│ <u>RESERVE</u> integer-1 │       │ │
-└                   └ AREAS ┘ ┘
+    ┌                   ┌ AREA  ┐ ┐
+    │ <u>RESERVE</u> integer-1 │       │ │
+    └                   └ AREAS ┘ ┘
 
-[ [ <u>ORGANIZATION</u> IS ] <u>SEQUENTIAL</u> ]
+    [ [ <u>ORGANIZATION</u> IS ] <u>SEQUENTIAL</u> ]
 
-┌                      ╭ data-name-1 ╮ ┐
-│ <u>PADDING</u> CHARACTER IS ┤             ├ │
-└                      ╰ literal-2   ╯ ┘
+    ┌                      ╭ data-name-1        ╮ ┐
+    │ <u>PADDING</u> CHARACTER IS ┤                    ├ │
+    └                      ╰ literal-2          ╯ ┘
 
-┌                     ╭ <u>STANDARD-1</u>         ╮ ┐
-│ <u>RECORD</u> <u>DELIMITER</u> IS ┤                    ├ │
-└                     ╰ implementor-name-2 ╯ ┘
+    ┌                      ╭ <u>STANDARD-1</u>         ╮ ┐
+    │ <u>RECORD</u> <u>DELIMITER</u> IS  ┤                    ├ │
+    └                      ╰ implementor-name-2 ╯ ┘
 
-[ <u>ACCESS</u> MODE IS <u>SEQUENTIAL</u> ]
-[ FILE <u>STATUS</u> IS data-name-2 ] ..
+    [ <u>ACCESS</u> MODE IS <u>SEQUENTIAL</u> ]
+
+    [ FILE <u>STATUS</u> IS data-name-2 ] .
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+A file control entry declares the physical attributes of one file: a sequential file ([§1985:VII.2.3.1 p1](../../../../standard/1985/section-vii/#vii-2-3-1-p1)), a
+relative file ([§1985:VIII.2.3.1 p1](../../../../standard/1985/section-viii/#viii-2-3-1-p1)), an indexed file ([§1985:IX.2.3.1 p1](../../../../standard/1985/section-ix/#ix-2-3-1-p1)), a sort or merge file
+([§1985:XI.2.3.1 p1](../../../../standard/1985/section-xi/#xi-2-3-1-p1)) or a report file ([§1985:XIII.2.3.1 p1](../../../../standard/1985/section-xiii/#xiii-2-3-1-p1)). Each organization has its own general format, shown
+under Syntax ([§1985:VII.2.3.2](../../../../standard/1985/section-vii/#vii-2-3-2), [§1985:VIII.2.3.2](../../../../standard/1985/section-viii/#viii-2-3-2), [§1985:IX.2.3.2](../../../../standard/1985/section-ix/#ix-2-3-2), [§1985:XI.2.3.2](../../../../standard/1985/section-xi/#xi-2-3-2), [§1985:XIII.2.3.2](../../../../standard/1985/section-xiii/#xiii-2-3-2)).
 
-### Sequential I-O module ([§1985:VII.2.3](../../../../standard/1985/section-vii/#vii-2-3))
+**Order and uniqueness**
 
-**General rules**
+The SELECT clause comes first in the entry; the clauses after it may be written in any order ([§1985:VII.2.3.3 SR1](../../../../standard/1985/section-vii/#vii-2-3-3-sr1),
+[§1985:VIII.2.3.3 SR1](../../../../standard/1985/section-viii/#viii-2-3-3-sr1), [§1985:IX.2.3.3 SR1](../../../../standard/1985/section-ix/#ix-2-3-3-sr1), [§1985:XIII.2.3.3 SR1](../../../../standard/1985/section-xiii/#xiii-2-3-3-sr1)).
 
-- `1985-GR-VII.2.3.1-p1` [§1985:VII.2.3.1 p1](../../../../standard/1985/section-vii/#vii-2-3-1-p1): The file control entry declares the relevant physical attributes of a sequential file.
+Each file described in the Data Division is named in exactly one entry of the FILE-CONTROL paragraph, and each file
+named in a SELECT clause has a file description entry in the Data Division of the same program
+([§1985:VII.2.3.3 SR2](../../../../standard/1985/section-vii/#vii-2-3-3-sr2), [§1985:VIII.2.3.3 SR2](../../../../standard/1985/section-viii/#viii-2-3-3-sr2), [§1985:IX.2.3.3 SR2](../../../../standard/1985/section-ix/#ix-2-3-3-sr2)). For a sort or merge file that description
+is a sort-merge file description entry (an SD entry) ([§1985:XI.2.3.3 SR1](../../../../standard/1985/section-xi/#xi-2-3-3-sr1)); for a report file it is a file
+description entry with a REPORT clause ([§1985:XIII.2.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-2-3-3-sr2)).
 
-**General format**
+**The ASSIGN clause**
 
-- `1985-FMT-VII.2.3.2` [§1985:VII.2.3.2](../../../../standard/1985/section-vii/#vii-2-3-2): the general format (see Syntax)
+The ASSIGN clause associates the file with a storage medium, which implementor-name-1 or literal-1 identifies
+([§1985:VII.2.3.4 GR3](../../../../standard/1985/section-vii/#vii-2-3-4-gr3), [§1985:VIII.2.3.4 GR4](../../../../standard/1985/section-viii/#viii-2-3-4-gr4), [§1985:IX.2.3.4 GR5](../../../../standard/1985/section-ix/#ix-2-3-4-gr5), [§1985:XI.2.3.4 GR1](../../../../standard/1985/section-xi/#xi-2-3-4-gr1),
+[§1985:XIII.2.3.4 GR3](../../../../standard/1985/section-xiii/#xiii-2-3-4-gr3)). Literal-1 must be a nonnumeric literal and not a figurative constant. What implementor-name-1
+and the value of literal-1 may contain, and what they mean, the implementor defines ([§1985:VII.2.3.3 SR3](../../../../standard/1985/section-vii/#vii-2-3-3-sr3),
+[§1985:VIII.2.3.3 SR3](../../../../standard/1985/section-viii/#viii-2-3-3-sr3), [§1985:IX.2.3.3 SR3](../../../../standard/1985/section-ix/#ix-2-3-3-sr3), [§1985:XIII.2.3.3 SR3](../../../../standard/1985/section-xiii/#xiii-2-3-3-sr3)).
 
-**Syntax rules**
+**The OPTIONAL phrase**
 
-- `1985-SR-VII.2.3.3-1` [§1985:VII.2.3.3 SR1](../../../../standard/1985/section-vii/#vii-2-3-3-sr1): The SELECT clause must be specified first in the file control entry. The clauses which follow the SELECT clause may appear in any order.
-- `1985-SR-VII.2.3.3-2` [§1985:VII.2.3.3 SR2](../../../../standard/1985/section-vii/#vii-2-3-3-sr2): Each file-name in the Data Division must be specified only once in the FILE-CONTROL paragraph. Each file-name specified in the SELECT clause must have a file description entry in the Data Division of the same program.
-- `1985-SR-VII.2.3.3-3` [§1985:VII.2.3.3 SR3](../../../../standard/1985/section-vii/#vii-2-3-3-sr3): Literal-1 must be a nonnumeric literal and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value of literal-1 are defined by the implementor.
+The OPTIONAL phrase applies only to a file opened in the input, I-O or extend mode. A file that is not necessarily
+present each time the program runs must specify it ([§1985:VII.2.3.4 GR2](../../../../standard/1985/section-vii/#vii-2-3-4-gr2), [§1985:VIII.2.3.4 GR3](../../../../standard/1985/section-viii/#viii-2-3-4-gr3),
+[§1985:IX.2.3.4 GR4](../../../../standard/1985/section-ix/#ix-2-3-4-gr4)). For a report file the phrase applies only to the extend mode, and a report file that is not
+necessarily present must specify it ([§1985:XIII.2.3.4 GR2](../../../../standard/1985/section-xiii/#xiii-2-3-4-gr2)). OPTIONAL is a high-level feature.
 
-**General rules**
+**The other clauses**
 
-- `1985-GR-VII.2.3.4-1` [§1985:VII.2.3.4 GR1](../../../../standard/1985/section-vii/#vii-2-3-4-gr1): If the file connector referenced by file-name-1 is an external file connector (see page X-23, The EXTERNAL Clause), all file control entries in the run unit which reference this file connector must have: a. The same specification for the OPTIONAL phrase. b. A consistent specification for implementor-name-1 or literal-1 in the ASSIGN clause. The implementor will specify the consistency rules for implementor-name-1 or literal-1. c. A consistent specification for implementor-name-2 in the RECORD DELIMITER clause. The implementor will specify the consistency rules for implementor-name-2. d. The same value for integer-1 in the RESERVE clause. e. The same organization. f. The same access mode. g. The same specification for the PADDING CHARACTER clause.
-- `1985-GR-VII.2.3.4-2` [§1985:VII.2.3.4 GR2](../../../../standard/1985/section-vii/#vii-2-3-4-gr2): The OPTIONAL phrase applies only to files opened in the input, I-O, or extend mode. Its specification is required for files that are not necessarily present each time the object program is executed.
-- `1985-GR-VII.2.3.4-3` [§1985:VII.2.3.4 GR3](../../../../standard/1985/section-vii/#vii-2-3-4-gr3): The ASSIGN clause specifies the association of the file referenced by file-name-1 to a storage medium referenced by implementor-name-1 or literal-1.
-- `1985-GR-VII.2.3.4-4` [§1985:VII.2.3.4 GR4](../../../../standard/1985/section-vii/#vii-2-3-4-gr4): The ACCESS MODE clause, the FILE STATUS clause, the ORGANIZATION IS SEQUENTIAL clause, the PADDING CHARACTER clause, the RECORD DELIMITER clause, and the RESERVE clause are presented in alphabetical order on the following pages.
+Each remaining clause has a page of its own: ACCESS MODE, FILE STATUS, ORGANIZATION, PADDING CHARACTER, RECORD
+DELIMITER and RESERVE for a sequential file ([§1985:VII.2.3.4 GR4](../../../../standard/1985/section-vii/#vii-2-3-4-gr4)); ACCESS MODE and ORGANIZATION IS RELATIVE for a
+relative file ([§1985:VIII.2.3.4 GR7](../../../../standard/1985/section-viii/#viii-2-3-4-gr7)); and ACCESS MODE, ALTERNATE RECORD KEY, ORGANIZATION IS INDEXED and RECORD KEY
+for an indexed file ([§1985:IX.2.3.4 GR8](../../../../standard/1985/section-ix/#ix-2-3-4-gr8)). A relative or indexed file uses the RESERVE and FILE STATUS clauses of the
+Sequential I-O module ([§1985:VIII.2.3.4 GR5](../../../../standard/1985/section-viii/#viii-2-3-4-gr5), [§1985:VIII.2.3.4 GR6](../../../../standard/1985/section-viii/#viii-2-3-4-gr6), [§1985:IX.2.3.4 GR6](../../../../standard/1985/section-ix/#ix-2-3-4-gr6),
+[§1985:IX.2.3.4 GR7](../../../../standard/1985/section-ix/#ix-2-3-4-gr7)).
 
-### Relative I-O module ([§1985:VIII.2.3](../../../../standard/1985/section-viii/#viii-2-3))
+The data of a relative or indexed file on the external medium is in the native character set
+([§1985:VIII.2.3.4 GR2](../../../../standard/1985/section-viii/#viii-2-3-4-gr2), [§1985:IX.2.3.4 GR2](../../../../standard/1985/section-ix/#ix-2-3-4-gr2)). An indexed file uses the collating sequence of the native character
+set; it is the order of a key's values when the file is processed sequentially ([§1985:IX.2.3.4 GR3](../../../../standard/1985/section-ix/#ix-2-3-4-gr3)).
 
-**General rules**
+A sort or merge file's entry has only the SELECT and ASSIGN clauses ([§1985:XI.2.3.3 SR2](../../../../standard/1985/section-xi/#xi-2-3-3-sr2)).
 
-- `1985-GR-VIII.2.3.1-p1` [§1985:VIII.2.3.1 p1](../../../../standard/1985/section-viii/#viii-2-3-1-p1): The file control entry declares the relevant physical attributes of a relative file.
+A report file has sequential organization, so its entry takes the clauses of the Sequential I-O module
+([§1985:XIII.2.3.4 GR4](../../../../standard/1985/section-xiii/#xiii-2-3-4-gr4)), and which of them are available depends on the level of that module the implementation
+supports ([§1985:XIII.2.3.3 SR4](../../../../standard/1985/section-xiii/#xiii-2-3-3-sr4)).
 
-**General format**
+**External files**
 
-- `1985-FMT-VIII.2.3.2` [§1985:VIII.2.3.2](../../../../standard/1985/section-viii/#viii-2-3-2): the general format (see Syntax)
+When the file connector is external (it has the EXTERNAL clause), every file control entry in the run unit for that
+connector must agree ([§1985:VII.2.3.4 GR1](../../../../standard/1985/section-vii/#vii-2-3-4-gr1), [§1985:VIII.2.3.4 GR1](../../../../standard/1985/section-viii/#viii-2-3-4-gr1), [§1985:IX.2.3.4 GR1](../../../../standard/1985/section-ix/#ix-2-3-4-gr1),
+[§1985:XIII.2.3.4 GR1](../../../../standard/1985/section-xiii/#xiii-2-3-4-gr1)):
 
-**Syntax rules**
-
-- `1985-SR-VIII.2.3.3-1` [§1985:VIII.2.3.3 SR1](../../../../standard/1985/section-viii/#viii-2-3-3-sr1): The SELECT clause must be specified first in the file control entry. The clauses which follow the SELECT clause may appear in any order.
-- `1985-SR-VIII.2.3.3-2` [§1985:VIII.2.3.3 SR2](../../../../standard/1985/section-viii/#viii-2-3-3-sr2): Each file-name in the Data Division must be specified only once in the FILE-CONTROL paragraph. Each file-name specified in the SELECT clause must have a file description entry in the Data Division of the same program.
-- `1985-SR-VIII.2.3.3-3` [§1985:VIII.2.3.3 SR3](../../../../standard/1985/section-viii/#viii-2-3-3-sr3): Literal-1 must be a nonnumeric literal and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value of literal-1 are defined by the implementor.
-
-**General rules**
-
-- `1985-GR-VIII.2.3.4-1` [§1985:VIII.2.3.4 GR1](../../../../standard/1985/section-viii/#viii-2-3-4-gr1): If the file connector referenced by file-name-1 is an external file connector (see page X-23, The EXTERNAL Clause), all file control entries in the run unit which reference this file connector must have: a. The same specification for the OPTIONAL phrase. b. A consistent specification for implementor-name-1 or literal-1 in the ASSIGN clause. The implementor will specify the consistency rules for implementor-name-1 or literal-1. c. The same value for integer-1 in the RESERVE clause. d. The same organization. e. The same access mode. f. The same external data item for data-name-1 in the RELATIVE KEY phrase.
-- `1985-GR-VIII.2.3.4-2` [§1985:VIII.2.3.4 GR2](../../../../standard/1985/section-viii/#viii-2-3-4-gr2): The native character set is assumed for data on the external media.
-- `1985-GR-VIII.2.3.4-3` [§1985:VIII.2.3.4 GR3](../../../../standard/1985/section-viii/#viii-2-3-4-gr3): The OPTIONAL phrase applies only to files opened in the input, I-O, or extend mode. Its specification is required for files that are not necessarily present each time the object program is executed.
-- `1985-GR-VIII.2.3.4-4` [§1985:VIII.2.3.4 GR4](../../../../standard/1985/section-viii/#viii-2-3-4-gr4): The ASSIGN clause specifies the association of the file referenced by file-name-1 to a storage medium referenced by implementor-name-1 or literal-1.
-- `1985-GR-VIII.2.3.4-5` [§1985:VIII.2.3.4 GR5](../../../../standard/1985/section-viii/#viii-2-3-4-gr5): The RESERVE clause for the Relative I-O module is the same as the RESERVE clause for the Sequential I-O module. Thus the specifications for the RESERVE clause are located on page VII-14.
-- `1985-GR-VIII.2.3.4-6` [§1985:VIII.2.3.4 GR6](../../../../standard/1985/section-viii/#viii-2-3-4-gr6): The FILE STATUS clause for the Relative I-O module is the same as the FILE STATUS clause for the Sequential I-O module. Thus the specifications for the FILE STATUS clause are located on page VII-10. The content of the data item associated with the FILE STATUS clause of a relative file is presented in the paragraph entitled I-O Status beginning on page VIII-2.
-- `1985-GR-VIII.2.3.4-7` [§1985:VIII.2.3.4 GR7](../../../../standard/1985/section-viii/#viii-2-3-4-gr7): The ACCESS MODE clause and the ORGANIZATION IS RELATIVE clause are presented on the following pages.
-
-### Indexed I-O module ([§1985:IX.2.3](../../../../standard/1985/section-ix/#ix-2-3))
-
-**General rules**
-
-- `1985-GR-IX.2.3.1-p1` [§1985:IX.2.3.1 p1](../../../../standard/1985/section-ix/#ix-2-3-1-p1): The file control entry declares the relevant physical attributes of an indexed file.
-
-**General format**
-
-- `1985-FMT-IX.2.3.2` [§1985:IX.2.3.2](../../../../standard/1985/section-ix/#ix-2-3-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-IX.2.3.3-1` [§1985:IX.2.3.3 SR1](../../../../standard/1985/section-ix/#ix-2-3-3-sr1): The SELECT clause must be specified first in the file control entry. The clauses which follow the SELECT clause may appear in any order.
-- `1985-SR-IX.2.3.3-2` [§1985:IX.2.3.3 SR2](../../../../standard/1985/section-ix/#ix-2-3-3-sr2): Each file-name in the Data Division must be specified only once in the FILE-CONTROL paragraph. Each file-name specified in the SELECT clause must have a file description entry in the Data Division of the same program.
-- `1985-SR-IX.2.3.3-3` [§1985:IX.2.3.3 SR3](../../../../standard/1985/section-ix/#ix-2-3-3-sr3): Literal-1 must be a nonnumeric literal and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value of literal-1 are defined by the implementor.
-
-**General rules**
-
-- `1985-GR-IX.2.3.4-1` [§1985:IX.2.3.4 GR1](../../../../standard/1985/section-ix/#ix-2-3-4-gr1): If the file connector referenced by file-name-1 is an external file connector (see page X-23, The EXTERNAL Clause), all file control entries in the run unit which reference this file connector must have: a. The same specification for the OPTIONAL phrase. b. A consistent specification for implementor-name-1 or literal-1 in the ASSIGN clause. The implementor will specify the consistency rules for implementor-name-1 or literal-1. c. The same value for integer-1 in the RESERVE clause. d. The same organization. e. The same access mode. f. The same data description entry for data-name-1 with the same relative location within the associated record. g. The same data description entry for data-name-2, the same relative location within the associated record, the same number of alternate record keys, and the same DUPLICATES phrase.
-- `1985-GR-IX.2.3.4-2` [§1985:IX.2.3.4 GR2](../../../../standard/1985/section-ix/#ix-2-3-4-gr2): The native character set is assumed for data on the external media.
-- `1985-GR-IX.2.3.4-3` [§1985:IX.2.3.4 GR3](../../../../standard/1985/section-ix/#ix-2-3-4-gr3): For an indexed file, the collating sequence associated with the native character set is assumed. This is the sequence of values of a given key of reference used to process the file sequentially.
-- `1985-GR-IX.2.3.4-4` [§1985:IX.2.3.4 GR4](../../../../standard/1985/section-ix/#ix-2-3-4-gr4): The OPTIONAL phrase applies only to files opened in the input, I-O, or extend mode. Its specification is required for files that are not necessarily present each time the object program is executed.
-- `1985-GR-IX.2.3.4-5` [§1985:IX.2.3.4 GR5](../../../../standard/1985/section-ix/#ix-2-3-4-gr5): The ASSIGN clause specifies the association of the file referenced by file-name-1 to a storage medium referenced by implementor-name-1 or literal-1.
-- `1985-GR-IX.2.3.4-6` [§1985:IX.2.3.4 GR6](../../../../standard/1985/section-ix/#ix-2-3-4-gr6): The RESERVE clause for the Indexed I-O module is the same as the RESERVE clause for the Sequential I-O module. Thus the specifications for the RESERVE clause are located on page VII-14.
-- `1985-GR-IX.2.3.4-7` [§1985:IX.2.3.4 GR7](../../../../standard/1985/section-ix/#ix-2-3-4-gr7): The FILE STATUS clause for the Indexed I-O module is the same as the FILE STATUS clause for the Sequential I-O module. Thus the specifications for the FILE STATUS clause are located on page VII-10. The content of the data item associated with the FILE STATUS clause of an indexed file is presented in the paragraph entitled I-O Status beginning on page IX-2.
-- `1985-GR-IX.2.3.4-8` [§1985:IX.2.3.4 GR8](../../../../standard/1985/section-ix/#ix-2-3-4-gr8): The ACCESS MODE clause, the ALTERNATE RECORD KEY clause, the ORGANIZATION IS INDEXED clause, and the RECORD KEY clause are presented on the following pages.
-
-### Sort-Merge module ([§1985:XI.2.3](../../../../standard/1985/section-xi/#xi-2-3))
-
-**General rules**
-
-- `1985-GR-XI.2.3.1-p1` [§1985:XI.2.3.1 p1](../../../../standard/1985/section-xi/#xi-2-3-1-p1): The file control entry declares the relevant physical attributes of a sort or merge file.
-
-**General format**
-
-- `1985-FMT-XI.2.3.2` [§1985:XI.2.3.2](../../../../standard/1985/section-xi/#xi-2-3-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XI.2.3.3-1` [§1985:XI.2.3.3 SR1](../../../../standard/1985/section-xi/#xi-2-3-3-sr1): Each sort or merge file described in the Data Division must be specified only once in the FILE-CONTROL paragraph. Each sort or merge file specified in the SELECT clause must have a sort-merge file description entry in the Data Division of the same program.
-- `1985-SR-XI.2.3.3-2` [§1985:XI.2.3.3 SR2](../../../../standard/1985/section-xi/#xi-2-3-3-sr2): Since file-name-1 represents a sort or merge file, only the ASSIGN clause is permitted to follow file-name-1 in the FILE-CONTROL paragraph.
-
-**General rules**
-
-- `1985-GR-XI.2.3.4-1` [§1985:XI.2.3.4 GR1](../../../../standard/1985/section-xi/#xi-2-3-4-gr1): The ASSIGN clause specifies the association of the file referenced by file-name-1 to a storage medium referenced by implementor-name-1 or literal-1.
-
-### Report Writer module ([§1985:XIII.2.3](../../../../standard/1985/section-xiii/#xiii-2-3))
-
-**General rules**
-
-- `1985-GR-XIII.2.3.1-p1` [§1985:XIII.2.3.1 p1](../../../../standard/1985/section-xiii/#xiii-2-3-1-p1): The file control entry declares the relevant physical attributes of a report file.
-
-**General format**
-
-- `1985-FMT-XIII.2.3.2` [§1985:XIII.2.3.2](../../../../standard/1985/section-xiii/#xiii-2-3-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.2.3.3-1` [§1985:XIII.2.3.3 SR1](../../../../standard/1985/section-xiii/#xiii-2-3-3-sr1): The SELECT clause must be specified first in the file control entry. The clauses which follow the SELECT clause may appear in any order.
-- `1985-SR-XIII.2.3.3-2` [§1985:XIII.2.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-2-3-3-sr2): Each report file described in the Data Division must be specified only once in the FILE-CONTROL paragraph. Each report file specified in the SELECT clause must have a file description entry containing a REPORT clause in the Data Division of the same program.
-- `1985-SR-XIII.2.3.3-3` [§1985:XIII.2.3.3 SR3](../../../../standard/1985/section-xiii/#xiii-2-3-3-sr3): Literal-1 must be a nonnumeric literal and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value of literal-1 are defined by the implementor.
-- `1985-SR-XIII.2.3.3-4` [§1985:XIII.2.3.3 SR4](../../../../standard/1985/section-xiii/#xiii-2-3-3-sr4): The availability of specific clauses in the file control entry for a report file is dependent on the level of Sequential I-O module supported by the implementation. (See page VII-7 in the Sequential I-O module.)
-
-**General rules**
-
-- `1985-GR-XIII.2.3.4-1` [§1985:XIII.2.3.4 GR1](../../../../standard/1985/section-xiii/#xiii-2-3-4-gr1): If the file connector referenced by file-name-1 is an external file connector (see page X-23, The EXTERNAL Clause), all file control entries in the run unit which reference this file connector must have: a. The same specification for the OPTIONAL phrase. b. A consistent specification for implementor-name-1 or literal-1 in the ASSIGN clause. The implementor will specify the consistency rules for implementor-name-1 or literal-1. c. A consistent specification for implementor-name-2 in the RECORD DELIMITER clause. The implementor will specify the consistency rules for implementor-name-2. d. The same value of integer-1 in the RESERVE clause. e. The same organization. f. The same access mode. g. The same specification for the PADDING CHARACTER clause.
-- `1985-GR-XIII.2.3.4-2` [§1985:XIII.2.3.4 GR2](../../../../standard/1985/section-xiii/#xiii-2-3-4-gr2): The OPTIONAL phrase applies only to a report file opened in the extend mode. Its specification is required for a report file that is not necessarily present each time the object program is executed.
-- `1985-GR-XIII.2.3.4-3` [§1985:XIII.2.3.4 GR3](../../../../standard/1985/section-xiii/#xiii-2-3-4-gr3): The ASSIGN clause specifies the association of the report file referenced by file-name-1 to a storage medium referenced by implementor-name-1 or literal-1.
-- `1985-GR-XIII.2.3.4-4` [§1985:XIII.2.3.4 GR4](../../../../standard/1985/section-xiii/#xiii-2-3-4-gr4): A report file has sequential organization. Thus all clauses within the file control entry for a report file shown in the general format on page XIII-3 are present within the Sequential I-O module beginning on page VII-7.
+- the same OPTIONAL phrase;
+- a consistent implementor-name-1 or literal-1 in the ASSIGN clause, by the implementor's consistency rules;
+- the same integer-1 in the RESERVE clause;
+- the same organization and the same access mode;
+- for a sequential or report file, a consistent implementor-name-2 in the RECORD DELIMITER clause and the same PADDING
+  CHARACTER clause;
+- for a relative file, the same external data item in the RELATIVE KEY phrase;
+- for an indexed file, the same description and position of the prime record key, and of each alternate record key,
+  the same number of alternate keys and the same DUPLICATES phrases.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -283,7 +230,26 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**DOC-A.1-71** (the ASSIGN clause): the TO phrase is one operand, implementor-name-1 or literal-1, optionally preceded by
+the device word DISK or PRINTER, which selects nothing further. Any other list, such as two file names, is refused
+([COBOL2256](../../../../reference/diagnostics/cobol2256/)). The operand names a host file. A name that contains a
+period, a slash or a backslash is used as written, as a path; any other name is lowercased and given the extension
+`.txt` in the current directory. `ASSIGN TO "CUSTOMERS"` is the file `customers.txt`, and `ASSIGN TO "cust.dat"` the
+file `cust.dat`. The path is made absolute when the file is opened, and two entries whose names reach the same absolute
+path are one physical file.
 
+**D-85-OPEN-OF-AN-OPEN-FILE**: the 1985 standard has no file sharing. While one file connector holds a physical file
+open, an OPEN of the same file through another file connector ends with I-O status 41 and does not affect the file; a
+CLOSE of that second connector then ends with status 42. Once the first connector closes the file, the second can open
+it.
+
+**DOC-A.1-149**: for an external file connector, two entries that write the RECORD DELIMITER clause agree only when they
+write the same phrase; an entry without the clause agrees with any entry. The other items of the agreement are checked
+as the standard states them, within one compilation group
+([COBOL6847](../../../../reference/diagnostics/cobol6847/)).
+
+**DRV-1985-GR-VII.1.3.3-p1**: every WiseOwl COBOL file is one host file on one volume. A file never spans several reels
+or units, which is why the ASSIGN clause takes one name.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -319,8 +285,41 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The file is OPTIONAL and not present when the program runs. OPEN INPUT succeeds with I-O status 05, and the first READ
+finds the at end condition with status 10 ([§1985:VII.2.3.4 GR2](../../../../standard/1985/section-vii/#vii-2-3-4-gr2); the status values are those of [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPTDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OPTIONAL HIST-FILE ASSIGN TO "HISTORY"
+               ORGANIZATION IS SEQUENTIAL
+               ACCESS MODE IS SEQUENTIAL
+               FILE STATUS IS HIST-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  HIST-FILE.
+       01  HIST-REC        PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  HIST-STATUS     PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN INPUT HIST-FILE.
+           DISPLAY "OPEN: " HIST-STATUS.
+           READ HIST-FILE
+               AT END DISPLAY "READ AT END: " HIST-STATUS.
+           CLOSE HIST-FILE.
+           DISPLAY "CLOSE: " HIST-STATUS.
+           STOP RUN.
+```
+
+```text
+OPEN: 05
+READ AT END: 10
+CLOSE: 00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
