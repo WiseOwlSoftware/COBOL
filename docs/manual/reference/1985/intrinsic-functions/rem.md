@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.37](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The REM function returns the remainder of dividing argument-1 by argument-2, with the sign of argument-1. It is a
+numeric function, so a program uses it in an arithmetic expression. Unlike the [MOD function](../mod/), it accepts
+noninteger arguments, and its result takes the sign of the dividend rather than the divisor. Use it where a remainder
+should follow the sign of the value divided, as the remainder of a long division does.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>REM</u> ( argument-1 argument-2 )
 </pre>
@@ -32,24 +28,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+REM returns a numeric value that is the remainder of argument-1 divided by argument-2, and the type of the function is
+numeric ([§1989:A.2.37.1 p1](../../../../standard/1985/amendment-1/#a-2-37-1-p1)). The general format ([§1989:A.2.37.2](../../../../standard/1985/amendment-1/#a-2-37-2)) takes exactly two arguments.
 
-**Returned values**
+**Arguments.** Argument-1 and argument-2 must be of class numeric ([§1989:A.2.37.3 AR1](../../../../standard/1985/amendment-1/#a-2-37-3-ar1)). Argument-2 must not be
+zero ([§1989:A.2.37.3 AR2](../../../../standard/1985/amendment-1/#a-2-37-3-ar2)); when it is, the argument is outside the permissible range and the result is undefined
+([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-RV-A.2.37.1-p1` [§1989:A.2.37.1 p1](../../../../standard/1985/amendment-1/#a-2-37-1-p1): The REM function returns a numeric value that is the remainder of argument-1 divided by argument-2. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.37.2` [§1989:A.2.37.2](../../../../standard/1985/amendment-1/#a-2-37-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.37.3-1` [§1989:A.2.37.3 AR1](../../../../standard/1985/amendment-1/#a-2-37-3-ar1): Argument-1 and argument-2 must be class numeric.
-- `1989-AR-A.2.37.3-2` [§1989:A.2.37.3 AR2](../../../../standard/1985/amendment-1/#a-2-37-3-ar2): The value of argument-2 must not be zero.
-
-**Returned values**
-
-- `1989-RV-A.2.37.4-1` [§1989:A.2.37.4 RV1](../../../../standard/1985/amendment-1/#a-2-37-4-rv1): The returned value is the remainder of argument-1 / argument-2. It is defined as the expression: &lt;pre style="line-height:1"&gt; argument-1 - (argument-2 \* FUNCTION INTEGER-PART (argument-1 / argument-2)) &lt;/pre&gt;
+**Returned value.** The value is the remainder of argument-1 / argument-2, defined as
+`argument-1 - (argument-2 * FUNCTION INTEGER-PART (argument-1 / argument-2))`
+([§1989:A.2.37.4 RV1](../../../../standard/1985/amendment-1/#a-2-37-4-rv1)). The [INTEGER-PART function](../integer-part/) truncates toward zero, so a nonzero result
+always has the sign of argument-1.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -72,8 +61,39 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program computes the four sign combinations of 11 and 5 that the MOD page shows, and one noninteger case. For
+-11 and 5, the quotient -2.2 truncates to -2, and -11 - (5 * -2) is -1 ([§1989:A.2.37.4 RV1](../../../../standard/1985/amendment-1/#a-2-37-4-rv1)). For 11 and -5, the
+quotient truncates to -2, and 11 - (-5 * -2) is 1. For 7.5 and 2, the quotient 3.75 truncates to 3, and 7.5 - (2 * 3)
+is 1.5. The receiving item is numeric edited with a leading minus sign.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REMDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REMAINDER-VALUE PIC -9.9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE REMAINDER-VALUE = FUNCTION REM (11 5)
+           DISPLAY REMAINDER-VALUE
+           COMPUTE REMAINDER-VALUE = FUNCTION REM (-11 5)
+           DISPLAY REMAINDER-VALUE
+           COMPUTE REMAINDER-VALUE = FUNCTION REM (11 -5)
+           DISPLAY REMAINDER-VALUE
+           COMPUTE REMAINDER-VALUE = FUNCTION REM (-11 -5)
+           DISPLAY REMAINDER-VALUE
+           COMPUTE REMAINDER-VALUE = FUNCTION REM (7.5 2)
+           DISPLAY REMAINDER-VALUE
+           STOP RUN.
+```
+
+```text
+ 1.0
+-1.0
+ 1.0
+-1.0
+ 1.5
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

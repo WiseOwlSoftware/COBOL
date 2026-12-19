@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.12](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The DATE-OF-INTEGER function converts a date from integer date form, a count of days, to standard date form,
+YYYYMMDD. A program does date arithmetic on day counts, adding a number of days to a date with the
+[INTEGER-OF-DATE function](../integer-of-date/), and then uses DATE-OF-INTEGER to turn the result back into a calendar
+date. The integer date form counts days: day 1 is January 1, 1601, the day after December 31, 1600, in the Gregorian calendar.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>DATE-OF-INTEGER</u> ( argument-1 )
 </pre>
@@ -32,24 +28,16 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+DATE-OF-INTEGER converts a date in the Gregorian calendar from integer date form to standard date form (YYYYMMDD),
+and the type of the function is integer ([§1989:A.2.12.1 p1](../../../../standard/1985/amendment-1/#a-2-12-1-p1)). It is an integer function, so a program uses it only in an arithmetic expression, and it may appear where an integer operand is required ([§1989:A.2.3 GR3](../../../../standard/1985/amendment-1/#a-2-3-gr3)). The general format
+([§1989:A.2.12.2](../../../../standard/1985/amendment-1/#a-2-12-2)) takes exactly one argument.
 
-**General rules**
+**Argument.** Argument-1 is a positive integer that represents a number of days succeeding December 31, 1600, in the
+Gregorian calendar ([§1989:A.2.12.3 AR1](../../../../standard/1985/amendment-1/#a-2-12-3-ar1)). An argument outside the permissible range makes the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-GR-A.2.12.1-p1` [§1989:A.2.12.1 p1](../../../../standard/1985/amendment-1/#a-2-12-1-p1): The DATE-OF-INTEGER function converts a date in the Gregorian calendar from integer date form to standard date form (YYYYMMDD). The type of this function is integer.
-
-**General format**
-
-- `1989-FMT-A.2.12.2` [§1989:A.2.12.2](../../../../standard/1985/amendment-1/#a-2-12-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.12.3-1` [§1989:A.2.12.3 AR1](../../../../standard/1985/amendment-1/#a-2-12-3-ar1): Argument-1 is a positive integer that represents a number of days succeeding December 31, 1600, in the Gregorian calendar.
-
-**Returned values**
-
-- `1989-RV-A.2.12.4-1` [§1989:A.2.12.4 RV1](../../../../standard/1985/amendment-1/#a-2-12-4-rv1): The returned value represents the ISO Standard date equivalent of the integer specified in argument-1.
-- `1989-RV-A.2.12.4-2` [§1989:A.2.12.4 RV2](../../../../standard/1985/amendment-1/#a-2-12-4-rv2): The returned value is in the form (YYYYMMDD) where YYYY represents a year in the Gregorian calendar; MM represents the month of that year; and DD represents the day of that month.
+**Returned value.** The value is the ISO Standard date equivalent of argument-1 ([§1989:A.2.12.4 RV1](../../../../standard/1985/amendment-1/#a-2-12-4-rv1)), in the
+form YYYYMMDD: YYYY is the year in the Gregorian calendar, MM the month of that year and DD the day of that month
+([§1989:A.2.12.4 RV2](../../../../standard/1985/amendment-1/#a-2-12-4-rv2)). The value is an integer, so it is the number YYYY * 10000 + MM * 100 + DD.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -61,7 +49,7 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85` an argument value that breaks the argument rule ends the run unit with a message that names the function, the argument and its value (determination **D-85-ARGUMENT-BREACH**). The standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); WiseOwl COBOL never returns a made-up date.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -78,8 +66,33 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Day 1 is January 1, 1601. Four hundred Gregorian years hold 146097 days, so day 146097 is December 31, 2000,
+and adding 60 days to it gives March 1, 2001 (2001 is not a leap year, so January and February hold 59 days)
+([§1989:A.2.12.4 RV2](../../../../standard/1985/amendment-1/#a-2-12-4-rv2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DOIDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC 9(8).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION DATE-OF-INTEGER (1)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION DATE-OF-INTEGER (146097)
+           DISPLAY RESULT
+           COMPUTE RESULT =
+               FUNCTION DATE-OF-INTEGER (146097 + 60)
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+16010101
+20001231
+20010301
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.25](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The MEDIAN function returns the middle value of its numeric arguments when they are arranged in order. A program uses
+it as an average that a few extreme values do not distort, such as a typical price or response time. MEDIAN is a
+numeric function, so it appears in an arithmetic expression.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>MEDIAN</u> ( { argument-1 } … )
 </pre>
@@ -32,25 +27,18 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+MEDIAN returns the content of the argument whose value is the middle value of the list formed by arranging the
+arguments in sorted order, and the type of the function is numeric ([§1989:A.2.25.1 p1](../../../../standard/1985/amendment-1/#a-2-25-1-p1)). The general format
+([§1989:A.2.25.2](../../../../standard/1985/amendment-1/#a-2-25-2)) takes one or more arguments. A table can supply them with the subscript ALL
+([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)).
 
-**General rules**
+**Arguments.** Each argument-1 must be of class numeric ([§1989:A.2.25.3 AR1](../../../../standard/1985/amendment-1/#a-2-25-3-ar1)).
 
-- `1989-GR-A.2.25.1-p1` [§1989:A.2.25.1 p1](../../../../standard/1985/amendment-1/#a-2-25-1-p1): The MEDIAN function returns the content of the argument whose value is the middle value in the list formed by arranging the arguments in sorted order. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.25.2` [§1989:A.2.25.2](../../../../standard/1985/amendment-1/#a-2-25-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.25.3-1` [§1989:A.2.25.3 AR1](../../../../standard/1985/amendment-1/#a-2-25-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.25.4-1` [§1989:A.2.25.4 RV1](../../../../standard/1985/amendment-1/#a-2-25-4-rv1): The returned value is the content of the argument-1 having the middle value in the list formed by arranging all the argument-1 values in sorted order.
-- `1989-RV-A.2.25.4-2` [§1989:A.2.25.4 RV2](../../../../standard/1985/amendment-1/#a-2-25-4-rv2): If the number of occurrences referenced by argument-1 is odd, the returned value is such that at least half of the occurrences referenced by argument-1 are greater than or equal to the returned value and at least half are less than or equal. If the number of occurrences referenced by argument-1 is even, the returned value is the arithmetic mean of the values referenced by the two middle occurrences.
-- `1989-RV-A.2.25.4-3` [§1989:A.2.25.4 RV3](../../../../standard/1985/amendment-1/#a-2-25-4-rv3): The comparisons used to arrange the argument-1 values in sorted order are made according to the rules for simple conditions. (See page VI-54, Simple Conditions.)
+**Returned value.** The value is the content of the argument-1 with the middle value once all the argument-1 values
+are sorted ([§1989:A.2.25.4 RV1](../../../../standard/1985/amendment-1/#a-2-25-4-rv1)). The sort compares the values by the rules of simple conditions, that is, by
+algebraic value ([§1989:A.2.25.4 RV3](../../../../standard/1985/amendment-1/#a-2-25-4-rv3)). With an odd number of occurrences, the result is a value that at least
+half of the occurrences are greater than or equal to and at least half are less than or equal to. With an even number,
+the result is the arithmetic mean of the two middle values ([§1989:A.2.25.4 RV2](../../../../standard/1985/amendment-1/#a-2-25-4-rv2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,8 +61,28 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Sorted, the three values 7, 1 and 4 are 1, 4, 7, and the middle one is 4. Sorted, the four values 7, 1, 4 and 10 are
+1, 4, 7, 10; the count is even, so the result is the mean of 4 and 7, which is 5.5 ([§1989:A.2.25.4 RV2](../../../../standard/1985/amendment-1/#a-2-25-4-rv2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MEDIANDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC -9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION MEDIAN (7 1 4)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION MEDIAN (7 1 4 10)
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+ 4.00
+ 5.50
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

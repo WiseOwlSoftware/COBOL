@@ -11,19 +11,20 @@ Defined in Debug module ([§1985:XV.3.2](../../../../standard/1985/section-xv/#x
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The USE FOR DEBUGGING statement names what a debugging section monitors: a file, a communication description, a data
+item, a procedure, or every procedure of the program. The section runs automatically each time the monitored item is
+used in the way the general rules describe, and the [DEBUG-ITEM](../../special-registers/debug-item/) special register
+tells it what happened. A program uses it to trace the flow of control or the changes to a data item without changing
+the statements it traces.
+
+Debugging sections are compiled only when the SOURCE-COMPUTER paragraph says WITH DEBUGGING MODE, and they run only
+while the object time switch is on (see [Debugging](../../concepts/debugging/)). USE FOR DEBUGGING is part of the
+Debug module, an obsolete element of COBOL-85.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
                      ╭ ╔ cd-name-1                          ╗ ╮
                      │ ║                                    ║ │
@@ -35,58 +36,79 @@ This general format is the transcription's. A writer has not yet checked it agai
                      │                                        │
                      ╰   <u>ALL</u> <u>PROCEDURES</u>                       ╯
 </pre>
+
+The boxed choices (cd-name-1, identifier-1 and file-name-1) are level 2 of the Debug module.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is in Syntax ([§1985:XV.3.2.2](../../../../standard/1985/section-xv/#xv-3-2-2)).
 
-**General format**
+**Where debugging sections go.** Debugging sections, if any, come together immediately after the DECLARATIVES header
+([§1985:XV.3.2.3 SR1](../../../../standard/1985/section-xv/#xv-3-2-3-sr1)). Apart from the USE FOR DEBUGGING statement itself, a debugging section must
+not reference any nondeclarative procedure ([§1985:XV.3.2.3 SR2](../../../../standard/1985/section-xv/#xv-3-2-3-sr2)), and it may reference a procedure
+of a different USE procedure only with a PERFORM statement ([§1985:XV.3.2.3 SR4](../../../../standard/1985/section-xv/#xv-3-2-3-sr4)). Statements
+outside the debugging sections must not reference procedure-names defined inside them
+([§1985:XV.3.2.3 SR3](../../../../standard/1985/section-xv/#xv-3-2-3-sr3)), and those procedure-names must not appear in a USE FOR DEBUGGING statement
+([§1985:XV.3.2.3 SR5](../../../../standard/1985/section-xv/#xv-3-2-3-sr5)).
 
-- `1985-FMT-XV.3.2.2` [§1985:XV.3.2.2](../../../../standard/1985/section-xv/#xv-3-2-2): the general format (see Syntax)
+**What a statement may name.** A given identifier, cd-name, file-name or procedure-name may appear in only one USE FOR
+DEBUGGING statement, and only once in it ([§1985:XV.3.2.3 SR6](../../../../standard/1985/section-xv/#xv-3-2-3-sr6)). ALL PROCEDURES may appear only
+once in a program ([§1985:XV.3.2.3 SR7](../../../../standard/1985/section-xv/#xv-3-2-3-sr7)), and a program that uses it must not name any
+procedure-name-1 in a USE FOR DEBUGGING statement ([§1985:XV.3.2.3 SR8](../../../../standard/1985/section-xv/#xv-3-2-3-sr8)). Identifier-1 must not
+reference an item of the Report Section other than a sum counter ([§1985:XV.3.2.3 SR9](../../../../standard/1985/section-xv/#xv-3-2-3-sr9)), must be
+written without the subscripting its OCCURS clause would otherwise require
+([§1985:XV.3.2.3 SR10](../../../../standard/1985/section-xv/#xv-3-2-3-sr10)), and must not be reference modified
+([§1985:XV.3.2.3 SR12](../../../../standard/1985/section-xv/#xv-3-2-3-sr12)). Only a debugging section may reference DEBUG-ITEM
+([§1985:XV.3.2.3 SR11](../../../../standard/1985/section-xv/#xv-3-2-3-sr11)).
 
-**Syntax rules**
+**When a debugging section runs.** A statement inside a debugging section never causes a debugging section to run
+([§1985:XV.3.2.4 GR1](../../../../standard/1985/section-xv/#xv-3-2-4-gr1)). A reference used only as a qualifier does not count as a reference to that
+item ([§1985:XV.3.2.4 GR9](../../../../standard/1985/section-xv/#xv-3-2-4-gr9)). Otherwise the section runs:
 
-- `1985-SR-XV.3.2.3-1` [§1985:XV.3.2.3 SR1](../../../../standard/1985/section-xv/#xv-3-2-3-sr1): Debugging section(s), if specified, must appear together immediately after the DECLARATIVES header.
-- `1985-SR-XV.3.2.3-2` [§1985:XV.3.2.3 SR2](../../../../standard/1985/section-xv/#xv-3-2-3-sr2): Except in the USE FOR DEBUGGING statement itself, there must be no reference to any non-declarative procedure within the debugging section.
-- `1985-SR-XV.3.2.3-3` [§1985:XV.3.2.3 SR3](../../../../standard/1985/section-xv/#xv-3-2-3-sr3): Statements appearing outside of the set of debugging sections must not reference procedure-names defined within the set of debugging sections.
-- `1985-SR-XV.3.2.3-4` [§1985:XV.3.2.3 SR4](../../../../standard/1985/section-xv/#xv-3-2-3-sr4): Except for the USE FOR DEBUGGING statement itself, statements appearing within a given debugging section may reference procedure-names defined within a different USE procedure only with a PERFORM statement.
-- `1985-SR-XV.3.2.3-5` [§1985:XV.3.2.3 SR5](../../../../standard/1985/section-xv/#xv-3-2-3-sr5): Procedure-names defined within debugging sections must not appear within USE FOR DEBUGGING statements.
-- `1985-SR-XV.3.2.3-6` [§1985:XV.3.2.3 SR6](../../../../standard/1985/section-xv/#xv-3-2-3-sr6): Any given identifier, cd-name, file-name, or procedure-name may appear in only one USE FOR DEBUGGING statement and may appear only once in that statement.
-- `1985-SR-XV.3.2.3-7` [§1985:XV.3.2.3 SR7](../../../../standard/1985/section-xv/#xv-3-2-3-sr7): The ALL PROCEDURES phrase can appear only once in a program.
-- `1985-SR-XV.3.2.3-8` [§1985:XV.3.2.3 SR8](../../../../standard/1985/section-xv/#xv-3-2-3-sr8): When the ALL PROCEDURES phrase is specified, procedure-name-1 must not be specified in any USE FOR DEBUGGING statement.
-- `1985-SR-XV.3.2.3-9` [§1985:XV.3.2.3 SR9](../../../../standard/1985/section-xv/#xv-3-2-3-sr9): Identifier-1 must not reference any data item defined in the Report Section except sum counters.
-- `1985-SR-XV.3.2.3-10` [§1985:XV.3.2.3 SR10](../../../../standard/1985/section-xv/#xv-3-2-3-sr10): If the data description entry of the data item referenced by identifier-1 contains an OCCURS clause or is subordinate to a data description entry that contains an OCCURS clause, identifier-1 must be specified without the subscripting normally required.
-- `1985-SR-XV.3.2.3-11` [§1985:XV.3.2.3 SR11](../../../../standard/1985/section-xv/#xv-3-2-3-sr11): References to the special register DEBUG-ITEM are restricted to references from within a debugging section.
-- `1985-SR-XV.3.2.3-12` [§1985:XV.3.2.3 SR12](../../../../standard/1985/section-xv/#xv-3-2-3-sr12): Identifier-1 must not be reference modified.
+- for **file-name-1**: after each OPEN, CLOSE, DELETE or START that references the file, and after each READ that does
+  not take its AT END or INVALID KEY branch, after any other USE procedure
+  ([§1985:XV.3.2.4 GR2](../../../../standard/1985/section-xv/#xv-3-2-4-gr2));
+- for **procedure-name-1**: immediately before each execution of the procedure, and immediately after an ALTER
+  statement that references it ([§1985:XV.3.2.4 GR3](../../../../standard/1985/section-xv/#xv-3-2-4-gr3)); **ALL PROCEDURES** does the same for every
+  procedure-name outside the debugging sections ([§1985:XV.3.2.4 GR4](../../../../standard/1985/section-xv/#xv-3-2-4-gr4));
+- for **ALL REFERENCES OF identifier-1**: for every statement that names identifier-1, immediately after it, or before a
+  WRITE or REWRITE (after its FROM move), before the transfer of a GO TO DEPENDING ON, and after each initialization,
+  modification or evaluation by a PERFORM VARYING, AFTER or UNTIL phrase
+  ([§1985:XV.3.2.4 GR5](../../../../standard/1985/section-xv/#xv-3-2-4-gr5));
+- for **identifier-1** without ALL REFERENCES OF: only when a statement that names it changes it, at the same times, and
+  before a WRITE or REWRITE that names it ([§1985:XV.3.2.4 GR6](../../../../standard/1985/section-xv/#xv-3-2-4-gr6));
+- for **cd-name-1**: after each ENABLE, DISABLE, SEND or ACCEPT MESSAGE COUNT that references it, and after a RECEIVE
+  that does not take its NO DATA branch ([§1985:XV.3.2.4 GR8](../../../../standard/1985/section-xv/#xv-3-2-4-gr8)).
 
-**General rules**
+In the identifier cases, a phrase that is not executed or evaluated does not run the section. One statement runs the
+section at most once for a given operand, however often it names the operand; a PERFORM runs it once for each
+iteration; and each verb of an imperative statement is a separate statement
+([§1985:XV.3.2.4 GR7](../../../../standard/1985/section-xv/#xv-3-2-4-gr7)).
 
-- `1985-GR-XV.3.2.4-1` [§1985:XV.3.2.4 GR1](../../../../standard/1985/section-xv/#xv-3-2-4-gr1): Automatic execution of a debugging section is not caused by a statement appearing in a debugging section.
-- `1985-GR-XV.3.2.4-2` [§1985:XV.3.2.4 GR2](../../../../standard/1985/section-xv/#xv-3-2-4-gr2): When file-name-1 is specified in a USE FOR DEBUGGING statement, that debugging section is executed: a. After the execution of any OPEN or CLOSE statement that references file-name-1, and b. After the execution of any READ statement (after any other specified USE procedure) not resulting in the execution of an associated AT END or INVALID KEY imperative statement, and c. After the execution of any DELETE or START statement that references file-name-1.
-- `1985-GR-XV.3.2.4-3` [§1985:XV.3.2.4 GR3](../../../../standard/1985/section-xv/#xv-3-2-4-gr3): When procedure-name-1 is specified in a USE FOR DEBUGGING statement that debugging section is executed: a. Immediately before each execution of the named procedure; b. Immediately after the execution of an ALTER statement which references procedure-name-1.
-- `1985-GR-XV.3.2.4-4` [§1985:XV.3.2.4 GR4](../../../../standard/1985/section-xv/#xv-3-2-4-gr4): The ALL PROCEDURES phrase causes the effects described in general rule 3 to occur for every procedure-name in the program, except those appearing within a debugging section.
-- `1985-GR-XV.3.2.4-5` [§1985:XV.3.2.4 GR5](../../../../standard/1985/section-xv/#xv-3-2-4-gr5): When the ALL REFERENCES OF identifier-1 phrase is specified, that debugging section is executed for every statement that explicitly references identifier-1 at each of the following times: a. In the case of a WRITE or REWRITE statement immediately before the execution of that WRITE or REWRITE statement and after the execution of any implicit move resulting from the presence of the FROM phrase. b. In the case of a GO TO statement with a DEPENDING ON phrase, immediately before control is transferred and prior to the execution of any debugging section associated with the procedure-name to which control is to be transferred. c. In the case of a PERFORM statement in which a VARYING, AFTER, or UNTIL phrase references identifier-1, immediately after each initialization, modification, or evaluation of the content of the data item referenced by identifier-1. d. In the case of any other COBOL statement, immediately after execution of that statement. If identifier-1 is specified in a phrase that is not executed or evaluated, the associated debugging section is not executed.
-- `1985-GR-XV.3.2.4-6` [§1985:XV.3.2.4 GR6](../../../../standard/1985/section-xv/#xv-3-2-4-gr6): When identifier-1 is specified without the ALL REFERENCES OF phrase, that debugging section is executed at each of the following times: a. In the case of a WRITE or REWRITE statement that explicitly references identifier-1, immediately before the execution of that WRITE or REWRITE statement and after the execution of any implicit move resulting from the presence of the FROM phrase. b. In the case of a PERFORM statement in which a VARYING, AFTER, or UNTIL phrase references identifier-1, immediately after each initialization, modification, or evaluation of the content of the data item referenced by identifier-1. c. Immediately after the execution of any other COBOL statement that explicitly references and causes the content of the data item referenced by identifier-1 to be changed. If identifier-1 is specified in a phrase that is not executed or evaluated, the associated debugging section is not executed.
-- `1985-GR-XV.3.2.4-7` [§1985:XV.3.2.4 GR7](../../../../standard/1985/section-xv/#xv-3-2-4-gr7): The associated debugging section is not executed for a specific operand more than once as a result of the execution of a single statement, regardless of the number of times that operand is explicitly specified. In the case of a PERFORM statement which causes iterative execution of a referenced procedure, the associated debugging section is executed once for each iteration. Within an imperative statement, each individual occurrence of an imperative verb identifies a separate statement for the purpose of debugging.
-- `1985-GR-XV.3.2.4-8` [§1985:XV.3.2.4 GR8](../../../../standard/1985/section-xv/#xv-3-2-4-gr8): When cd-name-1 is specified in a USE FOR DEBUGGING statement, that debugging section is executed: a. After the execution of any ENABLE, DISABLE, and SEND statement that references cd-name-1, b. After the execution of a RECEIVE statement referencing cd-name-1 that does not result in the execution of the NO DATA imperative-statement, and c. After the execution of an ACCEPT MESSAGE COUNT statement that references cd-name-1.
-- `1985-GR-XV.3.2.4-9` [§1985:XV.3.2.4 GR9](../../../../standard/1985/section-xv/#xv-3-2-4-gr9): A reference to identifier-1, cd-name-1, file-name-1, or procedure-name-1 as a qualifier does not constitute reference to that item for the debugging described in the general rules above.
-- `1985-GR-XV.3.2.4-10` [§1985:XV.3.2.4 GR10](../../../../standard/1985/section-xv/#xv-3-2-4-gr10): Associated with each execution of a debugging section is the special register DEBUG-ITEM, which provides information about the conditions that caused the execution of a debugging section. DEBUG-ITEM has the following implicit description: &lt;pre style="line-height:1"&gt; 01 DEBUG-ITEM. 02 DEBUG-LINE PICTURE IS X(6). 02 FILLER PICTURE IS X VALUE IS SPACE. 02 DEBUG-NAME PICTURE IS X(30). 02 FILLER PICTURE IS X VALUE IS SPACE. 02 DEBUG-SUB-1 PICTURE IS S9999 SIGN IS LEADING SEPARATE CHARACTER. 02 FILLER PICTURE IS X VALUE IS SPACE. 02 DEBUG-SUB-2 PICTURE IS S9999 SIGN IS LEADING SEPARATE CHARACTER. 02 FILLER PICTURE IS X VALUE IS SPACE. 02 DEBUG-SUB-3 PICTURE IS S9999 SIGN IS LEADING SEPARATE CHARACTER. 02 FILLER PICTURE IS X VALUE IS SPACE. 02 DEBUG-CONTENTS PICTURE IS X(n). &lt;/pre&gt;
-- `1985-GR-XV.3.2.4-11` [§1985:XV.3.2.4 GR11](../../../../standard/1985/section-xv/#xv-3-2-4-gr11): Prior to each execution of a debugging section, the content of the data item referenced by DEBUG-ITEM is space filled. The contents of data items subordinate to DEBUG-ITEM are then updated, according to the following general rules, immediately before control is passed to that debugging section. The content of any data item not specified in the following general rules remains spaces. Updating is accomplished in accordance with the rules for the MOVE statement, the sole exception being the move to DEBUG-CONTENTS when the move is treated exactly as if it was an alphanumeric to alphanumeric elementary move with no conversion of data from one form of internal representation to another.
-- `1985-GR-XV.3.2.4-12` [§1985:XV.3.2.4 GR12](../../../../standard/1985/section-xv/#xv-3-2-4-gr12): The content of DEBUG-LINE is the implementor-defined means of identifying a particular source statement.
-- `1985-GR-XV.3.2.4-13` [§1985:XV.3.2.4 GR13](../../../../standard/1985/section-xv/#xv-3-2-4-gr13): DEBUG-NAME contains the first 30 characters of the name that caused the debugging section to be executed. All qualifiers of the name are separated in DEBUG-NAME by the word 'IN' or 'OF'. Subscripts/indices, if any, are not entered into DEBUG-NAME.
-- `1985-GR-XV.3.2.4-14` [§1985:XV.3.2.4 GR14](../../../../standard/1985/section-xv/#xv-3-2-4-gr14): If the reference to a data item that causes the debugging section to be executed is subscripted or indexed, the occurrence number of each level is entered in DEBUG-SUB-1, DEBUG-SUB-2, DEBUG-SUB-3 respectively as necessary.
-- `1985-GR-XV.3.2.4-15` [§1985:XV.3.2.4 GR15](../../../../standard/1985/section-xv/#xv-3-2-4-gr15): DEBUG-CONTENTS is a data item that is large enough to contain the data required by the following general rules.
-- `1985-GR-XV.3.2.4-16` [§1985:XV.3.2.4 GR16](../../../../standard/1985/section-xv/#xv-3-2-4-gr16): If the first execution of the first nondeclarative procedure in the program causes the debugging section to be executed, the following conditions exist: a. DEBUG-LINE identifies the first statement of that procedure. b. DEBUG-NAME contains the name of that procedure. c. DEBUG-CONTENTS contains 'START PROGRAM'.
-- `1985-GR-XV.3.2.4-17` [§1985:XV.3.2.4 GR17](../../../../standard/1985/section-xv/#xv-3-2-4-gr17): If a reference to procedure-name-1 in an ALTER statement causes the debugging section to be executed, the following conditions exist: a. DEBUG-LINE identifies the ALTER statement that references procedure-name-1. b. DEBUG-NAME contains procedure-name-1. c. DEBUG-CONTENTS contains the applicable procedure-name associated with the TO phrase of the ALTER statement.
-- `1985-GR-XV.3.2.4-18` [§1985:XV.3.2.4 GR18](../../../../standard/1985/section-xv/#xv-3-2-4-gr18): If the transfer of control associated with the execution of a GO TO statement causes the debugging section to be executed, the following conditions exist: a. DEBUG-LINE identifies the GO TO statement whose execution transfers control to procedure-name-1. b. DEBUG-NAME contains procedure-name-1.
-- `1985-GR-XV.3.2.4-19` [§1985:XV.3.2.4 GR19](../../../../standard/1985/section-xv/#xv-3-2-4-gr19): If reference to procedure-name-1 in the INPUT or OUTPUT phrase of a SORT or MERGE statement causes the debugging section to be executed, the following conditions exist: a. DEBUG-LINE identifies the SORT or MERGE statement that references procedure-name-1. b. DEBUG-NAME contains procedure-name-1. c. DEBUG-CONTENTS contains: 1\) If the reference to procedure-name-1 is in the INPUT phrase of a SORT statement, 'SORT INPUT'. 2\) If the reference to procedure-name-1 is in the OUTPUT phrase of a SORT statement, 'SORT OUTPUT'. 3\) If the reference to procedure-name-1 is in the OUTPUT phrase of a MERGE statement, 'MERGE OUTPUT'.
-- `1985-GR-XV.3.2.4-20` [§1985:XV.3.2.4 GR20](../../../../standard/1985/section-xv/#xv-3-2-4-gr20): If the transfer of control from the control mechanism associated with a PERFORM statement caused the debugging section associated with procedure-name-1 to be executed, the following conditions exist: a. DEBUG-LINE identifies the PERFORM statement that references procedure-name-1. b. DEBUG-NAME contains procedure-name-1. c. DEBUG-CONTENTS contains 'PERFORM LOOP'.
-- `1985-GR-XV.3.2.4-21` [§1985:XV.3.2.4 GR21](../../../../standard/1985/section-xv/#xv-3-2-4-gr21): If procedure-name-1 is a USE procedure that is to be executed, the following conditions exist: a. DEBUG-LINE identifies the statement that causes execution of the USE procedure. b. DEBUG-NAME contains procedure-name-1. c. DEBUG-CONTENTS contains 'USE PROCEDURE'.
-- `1985-GR-XV.3.2.4-22` [§1985:XV.3.2.4 GR22](../../../../standard/1985/section-xv/#xv-3-2-4-gr22): If an implicit transfer of control from the previous sequential paragraph to procedure-name-1 causes the debugging section to be executed, the following conditions exist: a. DEBUG-LINE identifies the previous statement. b. DEBUG-NAME contains procedure-name-1. c. DEBUG-CONTENTS contains 'FALL THROUGH'.
-- `1985-GR-XV.3.2.4-23` [§1985:XV.3.2.4 GR23](../../../../standard/1985/section-xv/#xv-3-2-4-gr23): If reference to file-name-1 or cd-name-1 causes the debugging section to be executed, then: a. DEBUG-LINE identifies the source statement that references file-name-1 or cd-name-1. b. DEBUG-NAME contains the name of file-name-1 or cd-name-1. c. For READ, DEBUG-CONTENTS contains the entire record read. d. For all other references to file-name-1, DEBUG-CONTENTS contains spaces. e. For any reference to cd-name-1, DEBUG-CONTENTS contains the content of the area associated with the cd-name.
-- `1985-GR-XV.3.2.4-24` [§1985:XV.3.2.4 GR24](../../../../standard/1985/section-xv/#xv-3-2-4-gr24): If a reference to identifier-1 causes the debugging section to be executed, then: a. DEBUG-LINE identifies the source statement that references identifier-1. b. DEBUG-NAME contains the name of identifier-1, and c. DEBUG-CONTENTS contains the content of the data item referenced by identifier-1 at the time that control passes to the debugging section (see general rules 5 and 6).
+**What DEBUG-ITEM holds.** DEBUG-ITEM has the implicit description of the
+[DEBUG-ITEM](../../special-registers/debug-item/) page ([§1985:XV.3.2.4 GR10](../../../../standard/1985/section-xv/#xv-3-2-4-gr10)). Before each
+execution of a debugging section it is filled with spaces, and then the members below are set by the rules of the
+MOVE statement; DEBUG-CONTENTS is set as an alphanumeric move with no conversion
+([§1985:XV.3.2.4 GR11](../../../../standard/1985/section-xv/#xv-3-2-4-gr11)). DEBUG-LINE identifies the source statement in an implementor-defined way
+([§1985:XV.3.2.4 GR12](../../../../standard/1985/section-xv/#xv-3-2-4-gr12)). DEBUG-NAME holds the first 30 characters of the name that caused the
+section to run, its qualifiers separated by IN or OF and with no subscripts
+([§1985:XV.3.2.4 GR13](../../../../standard/1985/section-xv/#xv-3-2-4-gr13)). For a subscripted or indexed reference, DEBUG-SUB-1, DEBUG-SUB-2 and
+DEBUG-SUB-3 hold the occurrence number of each level ([§1985:XV.3.2.4 GR14](../../../../standard/1985/section-xv/#xv-3-2-4-gr14)). DEBUG-CONTENTS is
+large enough for what the rules put in it ([§1985:XV.3.2.4 GR15](../../../../standard/1985/section-xv/#xv-3-2-4-gr15)). By cause:
+
+| Cause | DEBUG-LINE identifies | DEBUG-NAME | DEBUG-CONTENTS |
+|---|---|---|---|
+| first execution of the first nondeclarative procedure ([§1985:XV.3.2.4 GR16](../../../../standard/1985/section-xv/#xv-3-2-4-gr16)) | its first statement | the procedure | `START PROGRAM` |
+| an ALTER that references procedure-name-1 ([§1985:XV.3.2.4 GR17](../../../../standard/1985/section-xv/#xv-3-2-4-gr17)) | the ALTER | procedure-name-1 | the procedure-name of the TO phrase |
+| a GO TO that transfers to it ([§1985:XV.3.2.4 GR18](../../../../standard/1985/section-xv/#xv-3-2-4-gr18)) | the GO TO | procedure-name-1 | spaces |
+| a SORT or MERGE input or output procedure ([§1985:XV.3.2.4 GR19](../../../../standard/1985/section-xv/#xv-3-2-4-gr19)) | the SORT or MERGE | procedure-name-1 | `SORT INPUT`, `SORT OUTPUT` or `MERGE OUTPUT` |
+| a PERFORM ([§1985:XV.3.2.4 GR20](../../../../standard/1985/section-xv/#xv-3-2-4-gr20)) | the PERFORM | procedure-name-1 | `PERFORM LOOP` |
+| a USE procedure about to run ([§1985:XV.3.2.4 GR21](../../../../standard/1985/section-xv/#xv-3-2-4-gr21)) | the statement that caused it | procedure-name-1 | `USE PROCEDURE` |
+| falling through from the previous paragraph ([§1985:XV.3.2.4 GR22](../../../../standard/1985/section-xv/#xv-3-2-4-gr22)) | the previous statement | procedure-name-1 | `FALL THROUGH` |
+| file-name-1 or cd-name-1 ([§1985:XV.3.2.4 GR23](../../../../standard/1985/section-xv/#xv-3-2-4-gr23)) | the statement | the file-name or cd-name | for READ, the record read; for another file statement, spaces; for a cd-name, the area of the cd-name |
+| identifier-1 ([§1985:XV.3.2.4 GR24](../../../../standard/1985/section-xv/#xv-3-2-4-gr24)) | the statement | identifier-1 | the item's contents when control passes to the section |
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -104,7 +126,11 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The debugging sections run only while the object time switch is on. In WiseOwl COBOL that switch is the environment
+variable `WISEOWL_COBOL_DEBUG`: unset, empty or `ON` turns them on, `OFF` turns them off (conformance entry
+**D-DEBUG-SWITCH-85**; see [Debugging](../../concepts/debugging/)). DEBUG-LINE identifies a source statement in an
+implementor-defined way; do not depend on its contents. The Debug module is obsolete at COBOL-85, so USE FOR DEBUGGING
+draws warning COBOL0903.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -157,8 +183,50 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+One section monitors the paragraph ADD-ONE, the other the data item COUNTER. Each PERFORM iteration runs the paragraph's
+section before the paragraph, with `PERFORM LOOP` in DEBUG-CONTENTS ([§1985:XV.3.2.4 GR3](../../../../standard/1985/section-xv/#xv-3-2-4-gr3),
+[§1985:XV.3.2.4 GR7](../../../../standard/1985/section-xv/#xv-3-2-4-gr7), [§1985:XV.3.2.4 GR20](../../../../standard/1985/section-xv/#xv-3-2-4-gr20)). The ADD statement changes
+COUNTER, so the item's section runs after it, with the new value in DEBUG-CONTENTS
+([§1985:XV.3.2.4 GR6](../../../../standard/1985/section-xv/#xv-3-2-4-gr6) c, [§1985:XV.3.2.4 GR24](../../../../standard/1985/section-xv/#xv-3-2-4-gr24)). The final DISPLAY names
+COUNTER but does not change it, so no debugging section runs for it.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGUSE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. ANY-COMPUTER WITH DEBUGGING MODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 999 VALUE ZERO.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       WATCH-PARAGRAPH SECTION.
+           USE FOR DEBUGGING ON ADD-ONE.
+       WATCH-PARAGRAPH-1.
+           DISPLAY "ENTER " DEBUG-NAME (1:7) " BY "
+               DEBUG-CONTENTS (1:12).
+       WATCH-COUNTER SECTION.
+           USE FOR DEBUGGING ON COUNTER.
+       WATCH-COUNTER-1.
+           DISPLAY DEBUG-NAME (1:7) " IS NOW " DEBUG-CONTENTS (1:3).
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-PARAGRAPH.
+           PERFORM ADD-ONE 2 TIMES.
+           DISPLAY "FINAL " COUNTER.
+           STOP RUN.
+       ADD-ONE.
+           ADD 1 TO COUNTER.
+```
+
+```text
+ENTER ADD-ONE BY PERFORM LOOP
+COUNTER IS NOW 001
+ENTER ADD-ONE BY PERFORM LOOP
+COUNTER IS NOW 002
+FINAL 002
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

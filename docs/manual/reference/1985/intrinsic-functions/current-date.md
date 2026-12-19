@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.11](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The CURRENT-DATE function returns the date and time at the moment the program evaluates it: a 21-character
+alphanumeric value holding the year, month and day, the time of day to the hundredth of a second, and the local time's
+difference from Greenwich Mean Time. A program uses it to time-stamp a record or a report, or to read the date with a
+four-digit year.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>CURRENT-DATE</u>
 </pre>
@@ -32,21 +28,29 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+CURRENT-DATE returns a 21-character alphanumeric value that represents the calendar date, the time of day and the
+local time differential factor provided by the system on which the function is evaluated. The type of the function is
+alphanumeric ([§1989:A.2.11.1 p1](../../../../standard/1985/amendment-1/#a-2-11-1-p1)), so a program may use it wherever an alphanumeric data item may be referenced,
+except as a receiving operand ([§1989:A.2.3 GR1](../../../../standard/1985/amendment-1/#a-2-3-gr1)). The general format ([§1989:A.2.11.2](../../../../standard/1985/amendment-1/#a-2-11-2)) takes no arguments.
 
-**General rules**
+**Returned value.** The character positions, numbered from left to right, hold ([§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1)):
 
-- `1989-GR-A.2.11.1-p1` [§1989:A.2.11.1 p1](../../../../standard/1985/amendment-1/#a-2-11-1-p1): The CURRENT-DATE function returns a 21-character alphanumeric value that represents the calendar date, time of day, and local time differential factor provided by the system on which the function is evaluated. The type of this function is alphanumeric.
+| Positions | Contents |
+|---|---|
+| 1-4 | the year in the Gregorian calendar, four digits |
+| 5-6 | the month of the year, 01 through 12 |
+| 7-8 | the day of the month, 01 through 31 |
+| 9-10 | the hours past midnight, 00 through 23 |
+| 11-12 | the minutes past the hour, 00 through 59 |
+| 13-14 | the seconds past the minute, 00 through 59 |
+| 15-16 | the hundredths of a second past the second, 00 through 99 |
+| 17 | `-` when the local time is behind Greenwich Mean Time, `+` when it is the same or ahead, `0` when the system cannot provide the difference |
+| 18-19 | the hours behind (00 through 12, after `-`) or ahead (00 through 13, after `+`) of Greenwich Mean Time; 00 after `0` |
+| 20-21 | the additional minutes, 00 through 59, behind or ahead of Greenwich Mean Time; 00 after `0` |
 
-**General format**
-
-- `1989-FMT-A.2.11.2` [§1989:A.2.11.2](../../../../standard/1985/amendment-1/#a-2-11-2): the general format (see Syntax)
-
-**Returned values**
-
-- `1989-RV-A.2.11.3-1` [§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1): The character positions returned, numbered from left to right, are: \| Character &lt;u&gt;Positions&lt;/u&gt; \| &lt;u&gt;Contents&lt;/u&gt; \| \|---\|---\| \| 1-4 \| Four numeric digits of the year in the Gregorian calendar. \| \| 5-6 \| Two numeric digits of the month of the year, in the range 01 through 12. \| \| 7-8 \| Two numeric digits of the day of the month, in the range 01 through 31. \| \| 9-10 \| Two numeric digits of the hours past midnight, in the range 00 through 23. \| \| 11-12 \| Two numeric digits of the minutes past the hour, in the range 00 through 59. \| \| 13-14 \| Two numeric digits of the seconds past the minute, in the range 00 through 59. \| \| 15-16 \| Two numeric digits of the hundredths of a second past the second, in the range 00 through 99. The value 00 is returned if the system on which the function is evaluated does not have the facility to provide the fractional part of a second. \| \| 17 \| Either the character '-', the character '+', or the character '0'. The character '-' is returned if the local time indicated in the previous character positions is behind Greenwich Mean Time. The character '+' is returned if the local time indicated is the same as or ahead of Greenwich Mean Time. The character '0' is returned if the system on which this function is evaluated does not have the facility to provide the local time differential factor. \| \| 18-19 \| If character position 17 is '-', two numeric digits are returned in the range 00 through 12 indicating the number of hours that the reported time is behind Greenwich Mean Time. If character position 17 is '+', two numeric digits are returned in the range 00 through 13 indicating the number of hours that the reported time is ahead of Greenwich Mean Time. If character position 17 is '0', the value 00 is returned. \| \| Character &lt;u&gt;Positions&lt;/u&gt; \| &lt;u&gt;Contents&lt;/u&gt; \| \|---\|---\| \| 20-21 \| Two numeric digits are returned in the range 00 through 59 indicating the number of additional minutes that the reported time is ahead of or behind Greenwich Mean Time, depending on whether character position 17 is '+' or '-', respectively. If character position 17 is '0', the value 00 is returned. \|
-- `1989-RV-A.2.11.3-2` [§1989:A.2.11.3 RV2](../../../../standard/1985/amendment-1/#a-2-11-3-rv2): If the system does not have the facility to provide fractional parts of a second, the value 00 is returned in character positions 15 and 16.
-- `1989-RV-A.2.11.3-3` [§1989:A.2.11.3 RV3](../../../../standard/1985/amendment-1/#a-2-11-3-rv3): If the system does not have the facility to provide the local time differential factor, the value 00000 is returned in character positions 17 through 21.
+**Missing facilities.** A system that cannot provide fractions of a second returns 00 in positions 15 and 16
+([§1989:A.2.11.3 RV2](../../../../standard/1985/amendment-1/#a-2-11-3-rv2)). A system that cannot provide the local time differential factor returns 00000 in
+positions 17 through 21 ([§1989:A.2.11.3 RV3](../../../../standard/1985/amendment-1/#a-2-11-3-rv3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -67,7 +71,18 @@ These rules of the entry are documented as not supported (the traceability inven
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL reads the system clock with its offset from UTC, so it always provides the hundredths of a second and
+the local time differential factor: the cases of [§1989:A.2.11.3 RV2](../../../../standard/1985/amendment-1/#a-2-11-3-rv2) and [§1989:A.2.11.3 RV3](../../../../standard/1985/amendment-1/#a-2-11-3-rv3) do not arise
+(signed derivations **DRV-1989-RV-A.2.11.3-2** and **DRV-1989-RV-A.2.11.3-3**).
 
+Positions 18 and 19 report the true offset, even where it lies outside the ranges the standard prints. A zone at
+UTC+14:00 (Kiritimati) returns `+1400`, which breaks the 00 through 13 range of [§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1); clamping the
+value would misreport the offset, and `00000` would claim a facility the system has. This is documented non-support of
+that range, confined to offsets beyond +13:00 and -12:00 (determination **D-UTC-OFFSET**).
+
+The environment variable `WISEOWL_COBOL_CLOCK` pins the clock for a test run: an invariant-culture date and time such as
+`2026-06-10T14:30:45.67`, optionally with an offset such as `+02:30`. Without an offset the machine's local offset
+applies. A value the runtime cannot read stops the run.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -84,8 +99,51 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The value changes from one run to the next, so the program shows what does not change: the value is 21
+characters long ([§1989:A.2.11.1 p1](../../../../standard/1985/amendment-1/#a-2-11-1-p1)), positions 1 through 16 and 18 through 21 are digits, the month is in the
+range 01 through 12, and position 17 is `+`, `-` or `0` ([§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1)). The program moves the value to a
+group whose subordinate items name the positions.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CDATDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOW.
+           05  NOW-YEAR        PIC 9(4).
+           05  NOW-MONTH       PIC 99.
+               88  VALID-MONTH VALUE 1 THRU 12.
+           05  NOW-DAY         PIC 99.
+           05  NOW-TIME        PIC 9(8).
+           05  NOW-SIGN        PIC X.
+               88  VALID-SIGN  VALUE "+" "-" "0".
+           05  NOW-OFFSET      PIC 9(4).
+       01  LEN             PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE LEN = FUNCTION LENGTH (FUNCTION CURRENT-DATE)
+           DISPLAY LEN
+           MOVE FUNCTION CURRENT-DATE TO NOW
+           IF NOW-YEAR IS NUMERIC AND NOW-MONTH IS NUMERIC
+               AND NOW-DAY IS NUMERIC AND NOW-TIME IS NUMERIC
+               AND NOW-OFFSET IS NUMERIC
+               DISPLAY "DIGITS WHERE DIGITS BELONG"
+           END-IF
+           IF VALID-MONTH
+               DISPLAY "MONTH IN RANGE"
+           END-IF
+           IF VALID-SIGN
+               DISPLAY "OFFSET SIGN VALID"
+           END-IF
+           STOP RUN.
+```
+
+```text
+21
+DIGITS WHERE DIGITS BELONG
+MONTH IN RANGE
+OFFSET SIGN VALID
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.46](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The WHEN-COMPILED function returns the date and time the program was compiled, as a 21-character alphanumeric value.
+A program uses it to identify the build that is running, for example to display or log the compile time at start-up.
+Every reference in a program returns the same value, fixed when the program is compiled. The
+[CURRENT-DATE function](../current-date/) has the same layout and returns the date and time when it is evaluated.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>WHEN-COMPILED</u>
 </pre>
@@ -32,21 +28,29 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+WHEN-COMPILED returns the date and time the program was compiled, as the system on which it was compiled provides them.
+The type of the function is alphanumeric ([§1989:A.2.46.1 p1](../../../../standard/1985/amendment-1/#a-2-46-1-p1)). The general format ([§1989:A.2.46.2](../../../../standard/1985/amendment-1/#a-2-46-2)) takes
+no arguments.
 
-**Returned values**
+**The layout.** The character positions of the value, numbered from the left, hold ([§1989:A.2.46.3 RV1](../../../../standard/1985/amendment-1/#a-2-46-3-rv1)):
 
-- `1989-RV-A.2.46.1-p1` [§1989:A.2.46.1 p1](../../../../standard/1985/amendment-1/#a-2-46-1-p1): The WHEN-COMPILED function returns the date and time the program was compiled as provided by the system on which the program was compiled. The type of this function is alphanumeric.
+| Positions | Contents |
+|---|---|
+| 1-4 | The year in the Gregorian calendar, four digits. |
+| 5-6 | The month of the year, 01 through 12. |
+| 7-8 | The day of the month, 01 through 31. |
+| 9-10 | The hours past midnight, 00 through 23. |
+| 11-12 | The minutes past the hour, 00 through 59. |
+| 13-14 | The seconds past the minute, 00 through 59. |
+| 15-16 | The hundredths of a second past the second, 00 through 99; 00 when the compiling system cannot provide fractions of a second. |
+| 17 | `-` when the local time of compilation is behind Greenwich Mean Time, `+` when it is the same or ahead, `0` when the compiling system cannot provide the local time differential. |
+| 18-19 | The hours behind (00 through 12, after `-`) or ahead of (00 through 13, after `+`) Greenwich Mean Time; 00 when position 17 is `0`. |
+| 20-21 | The additional minutes, 00 through 59, ahead or behind as position 17 says; 00 when position 17 is `0`. |
 
-**General format**
-
-- `1989-FMT-A.2.46.2` [§1989:A.2.46.2](../../../../standard/1985/amendment-1/#a-2-46-2): the general format (see Syntax)
-
-**Returned values**
-
-- `1989-RV-A.2.46.3-1` [§1989:A.2.46.3 RV1](../../../../standard/1985/amendment-1/#a-2-46-3-rv1): The character positions returned, numbered from left to right, are: \| &lt;u&gt;Positions&lt;/u&gt; \| &lt;u&gt;Contents&lt;/u&gt; \| \|---\|---\| \| 1-4 \| Four numeric digits of the year in the Gregorian calendar. \| \| 5-6 \| Two numeric digits of the month of the year, in the range 01 through 12. \| \| 7-8 \| Two numeric digits of the day of the month, in the range 01 through 31. \| \| 9-10 \| Two numeric digits of the hours past midnight, in the range 00 through 23. \| \| 11-12 \| Two numeric digits of the minutes past the hour, in the range 00 through 59. \| \| 13-14 \| Two numeric digits of the seconds past the minute, in the range 00 through 59. \| \| 15-16 \| Two numeric digits of the hundredths of a second past the second, in the range 00 through 99. The value 00 is returned if the system on which the program was compiled did not have the facility to provide the fractional part of a second. \| \| 17 \| Either the character '-', the character '+', or the character '0'. The character '-' is returned if the local time of compilation, reported in the previous character positions, is behind Greenwich Mean Time. The character '+' is returned if the reported time is the same as or ahead of Greenwich Mean Time. The character '0' is returned if the system on which the program was compiled did not have the facility to provide the local time differential factor. \| \| 18-19 \| If character position 17 is '-', two numeric digits are returned in the range 00 through 12 indicating the number of hours that the reported time is behind Greenwich Mean Time. If character position 17 is '+', two numeric digits are returned in the range 00 through 13 indicating the number of hours that the reported time is ahead of Greenwich Mean Time. If character position 17 is '0', the value 00 is returned. \| \| Character &lt;u&gt;Positions&lt;/u&gt; \| &lt;u&gt;Contents&lt;/u&gt; \| \|---\|---\| \| 20-21 \| Two numeric digits are returned in the range 00 through 59 indicating the number of additional minutes that the reported time is ahead of or behind Greenwich Mean Time, depending on whether character position 17 is '+' or '-', respectively. If character position 17 is '0', the value 00 is returned. \|
-- `1989-RV-A.2.46.3-2` [§1989:A.2.46.3 RV2](../../../../standard/1985/amendment-1/#a-2-46-3-rv2): The returned value is the date and time of compilation of the source program that contains this function. If the program is a contained program, the returned value is the compilation date and time associated with the separately compiled program in which it is contained.
-- `1989-RV-A.2.46.3-3` [§1989:A.2.46.3 RV3](../../../../standard/1985/amendment-1/#a-2-46-3-rv3): The returned value must denote the same time as the compilation date and time if provided in the listing of the source program and in the generated object code for the source program, although their representations and precisions may differ.
+**Which compilation.** The value is the date and time of compilation of the source program that contains the function.
+In a contained program, it is the compilation date and time of the separately compiled program that contains it
+([§1989:A.2.46.3 RV2](../../../../standard/1985/amendment-1/#a-2-46-3-rv2)). Where the listing and the object code carry a compilation date and time, the value denotes
+the same time, although the representations and precisions may differ ([§1989:A.2.46.3 RV3](../../../../standard/1985/amendment-1/#a-2-46-3-rv3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -62,7 +66,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL reports the true offset of the compiling host from Greenwich Mean Time in positions 17 through 21. On a
+host more than 13 hours ahead of Greenwich (UTC+14:00, the Line Islands), positions 18 and 19 hold 14, outside the
+range that [§1989:A.2.46.3 RV1](../../../../standard/1985/amendment-1/#a-2-46-3-rv1) states; a clock pinned 14 hours behind reports 14 after `-`. The
+conformance statement records this departure as D-UTC-OFFSET: no value in the stated range would be true for such a
+host. The CURRENT-DATE function reports its offset the same way.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -75,8 +83,36 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The compile time differs from one compilation to the next, so the program displays only what the layout guarantees
+([§1989:A.2.46.3 RV1](../../../../standard/1985/amendment-1/#a-2-46-3-rv1)): positions 1 through 16 are digits, and position 17 is a sign or zero. Both references in
+the last test name the compilation of this program ([§1989:A.2.46.3 RV2](../../../../standard/1985/amendment-1/#a-2-46-3-rv2)), so the values are equal. A
+function-identifier of an alphanumeric function can be reference-modified ([§1985:IV.4.3.8.3.3 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WHENDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FILLER          PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF FUNCTION WHEN-COMPILED (1:16) IS NUMERIC
+               DISPLAY "POSITIONS 1 TO 16 ARE DIGITS"
+           END-IF
+           IF FUNCTION WHEN-COMPILED (17:1) = "+" OR "-" OR "0"
+               DISPLAY "POSITION 17 IS A SIGN OR ZERO"
+           END-IF
+           IF FUNCTION WHEN-COMPILED = FUNCTION WHEN-COMPILED
+               DISPLAY "EVERY REFERENCE GIVES ONE VALUE"
+           END-IF
+           STOP RUN.
+```
+
+```text
+POSITIONS 1 TO 16 ARE DIGITS
+POSITION 17 IS A SIGN OR ZERO
+EVERY REFERENCE GIVES ONE VALUE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

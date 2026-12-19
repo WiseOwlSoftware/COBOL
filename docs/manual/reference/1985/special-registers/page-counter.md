@@ -9,8 +9,10 @@ sidebar:
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+PAGE-COUNTER holds the page number of a report. The compiler creates one for each report description entry in the
+Report Section. The report writer control system sets it to one at INITIATE and adds one at each page advance, and a
+report usually prints it in a page heading through a SOURCE clause. Unlike LINE-COUNTER, a program may change it, for
+example to start a report at a page number other than one.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -22,7 +24,21 @@ A special register is a reserved word; it has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-This register has no clause of its own. The rules that name it are listed below.
+This register has no clause of its own. The rules that describe it belong to the report description entry, the SOURCE
+clause and the INITIATE statement, and the list after this section links each of them. In short:
+
+- **Where it exists.** One PAGE-COUNTER is created for each report in the Report Section. Its implicit description is
+  an unsigned integer able to hold 1 through 999999, with a usage the implementor defines
+  ([§1985:XIII.1.2.2 p1](../../../../standard/1985/section-xiii/#xiii-1-2-2-p1), [§1985:XIII.3.5.5 GR1](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr1)).
+- **Who may use it.** In the Report Section it may appear only in a SOURCE clause; in the Procedure Division it may
+  appear wherever an integer data item may ([§1985:XIII.3.5.5 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr2)), and Procedure Division
+  statements may change it ([§1985:XIII.3.5.5 SR6](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr6)). It may not be used as a subscript in the
+  Report Section ([§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1-2-4-p1)). With more than one report, a reference is qualified by the
+  report-name ([§1985:XIII.3.5.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr3); the format is
+  [§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)).
+- **How it changes.** INITIATE sets it to one ([§1985:XIII.3.5.5 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr4),
+  [§1985:XIII.4.4.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr1)), and each page advance adds one
+  ([§1985:XIII.3.5.5 GR5](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr5)).
 <!-- /hand:rules -->
 
 <!-- generated:named-by -->
@@ -53,7 +69,9 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The standard leaves the usage of PAGE-COUNTER to the implementor. WiseOwl COBOL describes it as an unsigned 32-bit
+binary integer, the shape of `BINARY-LONG UNSIGNED`, so its character image is 10 digits (conformance entry
+**D-COUNTER-REGISTERS**). Move it to a numeric or numeric edited item of your own before you display it.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -65,8 +83,65 @@ This entry has no rules of its own.
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The page has four lines and the detail group is one line at LINE NUMBER PLUS 1, so four details fill a page. INITIATE
+sets PAGE-COUNTER to one ([§1985:XIII.3.5.5 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr4)). The fifth detail does not fit, so the report
+writer control system advances the page and adds one ([§1985:XIII.3.5.5 GR5](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr5);
+[§1985:XIII.3.10.8 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr3) b). The program then stores 10 in PAGE-COUNTER, which it may do
+([§1985:XIII.3.5.5 SR6](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr6)). The fifth detail sits on line 1 of page 2, so the next three details
+fill lines 2 to 4 and the fourth starts a new page, numbered 11.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAGECTR.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO PAGELIST.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS LISTING.
+       WORKING-STORAGE SECTION.
+       01  SHOW-COUNTER    PIC Z9.
+       REPORT SECTION.
+       RD  LISTING
+           PAGE LIMIT IS 4 LINES
+           HEADING 1
+           FIRST DETAIL 1
+           LAST DETAIL 4.
+       01  LIST-LINE TYPE IS DETAIL LINE NUMBER IS PLUS 1.
+           05  COLUMN NUMBER IS 1 PIC X(4) VALUE "ITEM".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE LISTING.
+           MOVE PAGE-COUNTER TO SHOW-COUNTER.
+           DISPLAY "AFTER INITIATE " SHOW-COUNTER.
+           PERFORM 4 TIMES
+               GENERATE LIST-LINE
+           END-PERFORM.
+           MOVE PAGE-COUNTER TO SHOW-COUNTER.
+           DISPLAY "AFTER 4 DETAIL " SHOW-COUNTER.
+           GENERATE LIST-LINE.
+           MOVE PAGE-COUNTER TO SHOW-COUNTER.
+           DISPLAY "AFTER 5 DETAIL " SHOW-COUNTER.
+           MOVE 10 TO PAGE-COUNTER.
+           PERFORM 4 TIMES
+               GENERATE LIST-LINE
+           END-PERFORM.
+           MOVE PAGE-COUNTER TO SHOW-COUNTER.
+           DISPLAY "AFTER 9 DETAIL " SHOW-COUNTER.
+           TERMINATE LISTING.
+           CLOSE REPORT-FILE.
+           STOP RUN.
+```
+
+```text
+AFTER INITIATE  1
+AFTER 4 DETAIL  1
+AFTER 5 DETAIL  2
+AFTER 9 DETAIL 11
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,19 @@ Defined in Section IV ([§1985:IV.4.3.8.5](../../../../standard/1985/section-iv/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+An identifier is the way a Procedure Division statement names one data item, or the value of one function, without
+ambiguity. In its simplest form it is a data-name. When the data-name alone does not single out one item, the
+identifier adds what is needed: qualifiers (IN or OF and a higher level name), subscripts for an element of a table,
+and a reference modifier for a part of the item. A [function-identifier](../function-identifier/) is also an
+identifier.
+
+Where a general format of a statement says *identifier*, any of these forms may be written, subject to the rules of
+that statement.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -39,28 +39,31 @@ data-name-1 │┤  ├ data-name-2 │ …   │┤  ├ ┤file-name-1   ├ �
 
      [({subscript} …   )] [reference-modifier]
 </pre>
+
+The general format is Amendment 1's, which replaced the 1985 paragraph (printed on page A-13 of the amendment).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+An identifier is a syntactically correct sequence of character-strings and separators used to reference data uniquely
+([§1985:IV.4.3.8.5.1 p1](../../../../standard/1985/section-iv/#iv-4-3-8-5-1-p1)). The general format
+([§1985:IV.4.3.8.5.2](../../../../standard/1985/section-iv/#iv-4-3-8-5-2)) has two forms: format 1 is a
+function-identifier, and format 2 is a data-name with whatever qualifiers, subscripts and reference modifier it needs.
 
-**Syntax rules**
+**What format 2 must add.** When the item referenced is not a function, a data-name that is not unique in the program
+must be followed by the qualifiers, subscripts or reference modifiers that make the reference unique
+([§1985:IV.4.3.8.5.1 p2](../../../../standard/1985/section-iv/#iv-4-3-8-5-1-p2)). The
+scope of names ([§1985:X.1.3.8](../../../../standard/1985/section-x/#x-1-3-8)) decides which of two identically named items in different
+programs a reference reaches. The rules of each part are on their own pages:
+[qualification](../uniqueness-of-reference/) ([§1985:IV.4.3.8.1](../../../../standard/1985/section-iv/#iv-4-3-8-1)),
+[subscripting](../subscripting/) ([§1985:IV.4.3.8.2](../../../../standard/1985/section-iv/#iv-4-3-8-2)) and
+[reference modification](../reference-modification/)
+([§1985:IV.4.3.8.4](../../../../standard/1985/section-iv/#iv-4-3-8-4)).
 
-- `1985-SR-IV.4.3.8.5.1-p2` [§1985:IV.4.3.8.5.1 p2](../../../../standard/1985/section-iv/#iv-4-3-8-5-1-p2): When a data item other than a function is being referenced, identifier is a term used to reflect that a data-name, if not unique in a program, must be followed by a syntactically correct combination of qualifiers, subscripts, or reference modifiers necessary for uniqueness of reference. (See page X-4, Scope of Names.)
-
-**General rules**
-
-- `1985-GR-IV.4.3.8.5.1-p1` [§1985:IV.4.3.8.5.1 p1](../../../../standard/1985/section-iv/#iv-4-3-8-5-1-p1): An identifier is a syntactically correct sequence of character-strings and separators used to reference data uniquely.
-
-**General format**
-
-- `1985-FMT-IV.4.3.8.5.2` [§1985:IV.4.3.8.5.2](../../../../standard/1985/section-iv/#iv-4-3-8-5-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-IV.4.3.8.5.3-1` [§1985:IV.4.3.8.5.3 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-5-3-sr1): The words IN and OF are equivalent.
+**IN and OF.** The words IN and OF are equivalent
+([§1985:IV.4.3.8.5.3 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-5-3-sr1)). The last qualifier may be the name
+of a file, a report or a communication description (cd-name) that contains the item.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -89,8 +92,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+ITEM-NAME occurs in two records, so each reference qualifies it, once with OF and once with IN
+([§1985:IV.4.3.8.5.3 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-5-3-sr1)). The second reference also
+subscripts the element and reference-modifies it to its first three characters
+([§1985:IV.4.3.8.5.2](../../../../standard/1985/section-iv/#iv-4-3-8-5-2)), so it names "PEA" of the second
+occurrence. The third DISPLAY uses a function-identifier, format 1.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IDENTDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SINGLE-ITEM.
+           05  ITEM-NAME   PIC X(6) VALUE "APPLE".
+       01  ITEM-LIST.
+           05  LIST-ENTRY  OCCURS 2 TIMES.
+               10  ITEM-NAME   PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "BANANA" TO ITEM-NAME OF LIST-ENTRY (1)
+           MOVE "PEANUT" TO ITEM-NAME IN ITEM-LIST (2)
+           DISPLAY ITEM-NAME OF SINGLE-ITEM
+           DISPLAY ITEM-NAME IN ITEM-LIST (2) (1:3)
+           DISPLAY FUNCTION UPPER-CASE ("done")
+           STOP RUN.
+```
+
+```text
+APPLE
+PEA
+DONE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

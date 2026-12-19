@@ -11,18 +11,19 @@ Defined in Section IV ([§1985:IV.6.1](../../../../standard/1985/section-iv/#iv-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The Identification Division is the first division of every COBOL source program. It names the program in the
+PROGRAM-ID paragraph, and it may carry documentation: who wrote the program, where, when it was written and compiled,
+and how it is to be protected. Only the program's name affects the compiled program; the other paragraphs hold
+comment-entries that the compiler does not check, and DATE-COMPILED is replaced in the listing by the date of
+compilation.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+The standard prints two general formats. Section IV gives the overall division, with a program-identification-entry
+after PROGRAM-ID; the Nucleus module gives the same division with the PROGRAM-ID paragraph spelled out. The printed
+Nucleus format boxes the DATE-COMPILED paragraph, a level-2 element of that module.
 
 ### Section IV ([§1985:IV.6.1.3.1](../../../../standard/1985/section-iv/#iv-6-1-3-1))
 
@@ -58,42 +59,25 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What the division does.** The Identification Division identifies the program
+([§1985:IV.6.1.1 p1](../../../../standard/1985/section-iv/#iv-6-1-1-p1), [§1985:VI.3.1 p1](../../../../standard/1985/section-vi-3/#vi-3-1-p1)). It is required in a COBOL source program ([§1985:VI.3.1 p1](../../../../standard/1985/section-vi-3/#vi-3-1-p1)). In
+addition to the name, you may record the date the program was written, the date it was compiled, and any other
+information you want under the paragraphs of the general format ([§1985:IV.6.1.1 p1](../../../../standard/1985/section-iv/#iv-6-1-1-p1)).
 
-### Section IV ([§1985:IV.6.1](../../../../standard/1985/section-iv/#iv-6-1))
+**Paragraphs and their order.** Each paragraph header identifies the type of information in its paragraph. The first
+paragraph must be the PROGRAM-ID paragraph, which gives the name of the program. The other paragraphs are optional,
+and those you include must appear in the order the general format shows: AUTHOR, INSTALLATION, DATE-WRITTEN,
+DATE-COMPILED, SECURITY ([§1985:IV.6.1.2 p1](../../../../standard/1985/section-iv/#iv-6-1-2-p1), [§1985:VI.3.2 p1](../../../../standard/1985/section-vi-3/#vi-3-2-p1)). The general formats are
+[§1985:IV.6.1.3.1](../../../../standard/1985/section-iv/#iv-6-1-3-1) and [§1985:VI.3.2.1.1](../../../../standard/1985/section-vi-3/#vi-3-2-1-1); the [PROGRAM-ID paragraph](../program-id-paragraph/) and the
+[DATE-COMPILED paragraph](../date-compiled-paragraph/) have pages of their own.
 
-**General rules**
+**Comment-entries.** A comment-entry may be any combination of characters from the computer's character set. It may
+be contained on one or more lines, but it must not be continued by a hyphen in the indicator area
+([§1985:VI.3.2.1.2 SR1](../../../../standard/1985/section-vi-3/#vi-3-2-1-2-sr1)).
 
-- `1985-GR-IV.6.1.1-p1` [§1985:IV.6.1.1 p1](../../../../standard/1985/section-iv/#iv-6-1-1-p1): The Identification Division identifies the program. In addition, the user may include the date the program is written, the date the compilation of the source program is accomplished and such other information as desired under the paragraphs in the general format shown below.
-
-**Syntax rules**
-
-- `1985-SR-IV.6.1.2-p1` [§1985:IV.6.1.2 p1](../../../../standard/1985/section-iv/#iv-6-1-2-p1): Paragraph headers identify the type of information contained in the paragraph. The name of the program must be given in the first paragraph, which is the PROGRAM-ID paragraph. The other paragraphs are optional and may be included in this division at the user's choice, in order of presentation shown by the format below.
-
-**General format**
-
-- `1985-FMT-IV.6.1.3.1` [§1985:IV.6.1.3.1](../../../../standard/1985/section-iv/#iv-6-1-3-1): the general format (see Syntax)
-
-### Nucleus module ([§1985:VI.3.1](../../../../standard/1985/section-vi-3/#vi-3-1))
-
-**General rules**
-
-- `1985-GR-VI.3.1-p1` [§1985:VI.3.1 p1](../../../../standard/1985/section-vi-3/#vi-3-1-p1): The Identification Division identifies the program. The Identification Division is required in a COBOL source program. In addition, the user may include the date the program is written and such other information as desired under the paragraphs in the general format shown below.
-
-### Nucleus module ([§1985:VI.3.2](../../../../standard/1985/section-vi-3/#vi-3-2))
-
-**General rules**
-
-- `1985-GR-VI.3.2-p1` [§1985:VI.3.2 p1](../../../../standard/1985/section-vi-3/#vi-3-2-p1): Paragraph headers identify the type of information contained in the paragraph. The name of the program must be given in the first paragraph, which is the PROGRAM-ID paragraph. The other paragraphs are optional and may be included in this division at the user's choice, in order of presentation shown by the general format below.
-- `1985-GR-VI.3.2-p2` [§1985:VI.3.2 p2](../../../../standard/1985/section-vi-3/#vi-3-2-p2): The AUTHOR paragraph, INSTALLATION paragraph, DATE-WRITTEN paragraph, DATE-COMPILED paragraph, and SECURITY paragraph are obsolete elements in Standard COBOL because they are to be deleted from the next revision of Standard COBOL.
-
-**General format**
-
-- `1985-FMT-VI.3.2.1.1` [§1985:VI.3.2.1.1](../../../../standard/1985/section-vi-3/#vi-3-2-1-1): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.3.2.1.2-1` [§1985:VI.3.2.1.2 SR1](../../../../standard/1985/section-vi-3/#vi-3-2-1-2-sr1): The comment-entry may be any combination of the characters from the computer's character set. The continuation of the comment-entry by the use of the hyphen in the indicator area is not permitted; however, the comment-entry may be contained on one or more lines.
+**Obsolete paragraphs.** The AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED and SECURITY paragraphs are obsolete
+elements in Standard COBOL "because they are to be deleted from the next revision of Standard COBOL"
+([§1985:VI.3.2 p2](../../../../standard/1985/section-vi-3/#vi-3-2-p2)). A COBOL-85 compiler still accepts them.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -105,7 +89,8 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL accepts each of the five obsolete paragraphs at `--std 85` and gives warning COBOL0903 for each one, so
+that a program that is to move to a later edition can find them.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -127,8 +112,28 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program carries every optional paragraph, in the order of the general format
+([§1985:VI.3.2 p1](../../../../standard/1985/section-vi-3/#vi-3-2-p1)). The SECURITY comment-entry runs onto a second line without a hyphen
+([§1985:VI.3.2.1.2 SR1](../../../../standard/1985/section-vi-3/#vi-3-2-1-2-sr1)). None of the comment-entries changes what the program does, so it displays one line.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYROLL.
+       AUTHOR. A. PROGRAMMER.
+       INSTALLATION. HEAD OFFICE, DATA CENTER 2.
+       DATE-WRITTEN. 14 MARCH 1987.
+       DATE-COMPILED. ANY TEXT; THE COMPILER REPLACES IT.
+       SECURITY. NONE: THIS IS AN EXAMPLE
+           THAT CONTINUES ON A SECOND LINE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "PAYROLL RUNS"
+           STOP RUN.
+```
+
+```text
+PAYROLL RUNS
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

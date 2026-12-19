@@ -11,8 +11,11 @@ Defined in Section IV ([§1985:IV.4.2.2](../../../../standard/1985/section-iv/#i
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A character-string is a run of contiguous characters that separators delimit. Every piece of a COBOL program that is
+not a separator is a character-string of one of four kinds: a COBOL word, a literal, a PICTURE character-string or a
+comment-entry. Knowing which kind a string is tells you which rules form it: the [COBOL words](../../words/cobol-words/),
+[literals](../literals/) and [PICTURE clause](../../data-division/picture-clause/) pages give the rules of the first
+three, and this page covers the last two.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,25 +27,18 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Character-strings.** A character-string is one character, or a sequence of contiguous characters, that forms a COBOL
+word, a literal, a PICTURE character-string or a comment-entry. Separators delimit it
+([§1985:IV.4.2.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-p1)).
 
-### Section IV ([§1985:IV.4.2.2](../../../../standard/1985/section-iv/#iv-4-2-2))
+**PICTURE character-strings.** A PICTURE character-string is made of the currency symbol and certain combinations of
+characters of the COBOL character set. The [PICTURE clause](../../data-division/picture-clause/) gives the symbols and
+the rules for combining them ([§1985:IV.4.2.2.3 p1](../../../../standard/1985/section-iv/#iv-4-2-2-3-p1)).
 
-**Syntax rules**
-
-- `1985-SR-IV.4.2.2-p1` [§1985:IV.4.2.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-p1): A character-string is a character or a sequence of contiguous characters which forms a COBOL word, a literal, a PICTURE character-string, or a comment-entry. A character-string is delimited by separators.
-
-### Section IV ([§1985:IV.4.2.2.3](../../../../standard/1985/section-iv/#iv-4-2-2-3))
-
-**Syntax rules**
-
-- `1985-SR-IV.4.2.2.3-p1` [§1985:IV.4.2.2.3 p1](../../../../standard/1985/section-iv/#iv-4-2-2-3-p1): A PICTURE character-string consists of certain symbols which are composed of the currency symbol and certain combinations of characters in the COBOL character set. An explanation of the PICTURE character-string and the rules that govern its use are given under the appropriate paragraph. (See page VI-29, The PICTURE Clause.)
-
-### Section IV ([§1985:IV.4.2.2.4](../../../../standard/1985/section-iv/#iv-4-2-2-4))
-
-**Syntax rules**
-
-- `1985-SR-IV.4.2.2.4-p1` [§1985:IV.4.2.2.4 p1](../../../../standard/1985/section-iv/#iv-4-2-2-4-p1): A comment-entry is an entry in the Identification Division that may be any combination of characters from the computer's character set. Comment-entry is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+**Comment-entries (obsolete).** A comment-entry is an entry of the Identification Division that may contain any
+combination of characters of the computer's character set; the compiler does not interpret it. The comment-entry is an
+obsolete element, to be deleted from the next revision of the standard
+([§1985:IV.4.2.2.4 p1](../../../../standard/1985/section-iv/#iv-4-2-2-4-p1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -65,8 +61,30 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The AUTHOR paragraph holds a comment-entry, which may contain any characters, a period and a comma included
+([§1985:IV.4.2.2.4 p1](../../../../standard/1985/section-iv/#iv-4-2-2-4-p1)). `PRICE` is a COBOL word, `$$9.99` a
+PICTURE character-string and `"PRICE IS "` a literal, each delimited by separators
+([§1985:IV.4.2.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-p1)). The picture's leftmost `$` floats: it is
+written immediately to the left of the first nonzero digit
+([§1985:VI.5.9.5 GR7](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr7)), so 4.50 is edited as a space, `$4.50`.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHARSTRINGSDEMO.
+       AUTHOR. A. PROGRAMMER, ACCOUNTS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE       PIC $$9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 4.5 TO PRICE
+           DISPLAY "PRICE IS " PRICE
+           STOP RUN.
+```
+
+```text
+PRICE IS  $4.50
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,19 @@ Defined in Segmentation module ([§1985:XVI.1.3](../../../../standard/1985/secti
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+Segmentation lets a program tell the compiler how its Procedure Division may be overlaid in memory. The program puts
+every procedure in a section and gives each section header a segment-number from 0 to 99. Sections numbered 0 to 49
+form the fixed portion, which behaves as if it were always in memory; sections numbered 50 to 99 are independent
+segments, which may overlay one another. The one effect a program can observe is that an independent segment starts in
+its initial state each time control enters it from another segment, so an ALTER inside it is undone.
+
+Segmentation was written for machines with small memories. COBOL-85 makes the Segmentation module an obsolete element,
+to be deleted from the next standard ([§1985:XVI.1.1 p2](../../../../standard/1985/section-xvi/#xvi-1-1-p2)).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 section-name <u>SECTION</u> [ segment-number ] .
 </pre>
@@ -32,83 +32,77 @@ section-name <u>SECTION</u> [ segment-number ] .
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is in Syntax ([§1985:XVI.3.2.2](../../../../standard/1985/section-xvi/#xvi-3-2-2)): a segment-number is written after the word
+SECTION of a section header.
 
-### Segmentation module ([§1985:XVI.1.3](../../../../standard/1985/section-xvi/#xvi-1-3))
+**What is segmented.** Segmentation concerns only procedures, so only the Procedure Division and the Environment
+Division decide the segmentation of a program ([§1985:XVI.1.3 p1](../../../../standard/1985/section-xvi/#xvi-1-3-p1)). When a program uses
+segmentation, its whole Procedure Division must be in sections, and each section belongs either to the fixed portion
+or to one independent segment. Segmentation does not change the need to qualify procedure-names
+([§1985:XVI.1.4.1 p1](../../../../standard/1985/section-xvi/#xvi-1-4-1-p1)).
 
-**General rules**
+**Segment-numbers.** A segment-number is an integer from 0 to 99 ([§1985:XVI.3.2.3 SR1](../../../../standard/1985/section-xvi/#xvi-3-2-3-sr1)); a
+section header without one has segment-number 0 ([§1985:XVI.3.2.3 SR2](../../../../standard/1985/section-xvi/#xvi-3-2-3-sr2)). Sections in the
+declaratives must have segment-numbers below 50 ([§1985:XVI.3.2.3 SR3](../../../../standard/1985/section-xvi/#xvi-3-2-3-sr3)). All sections with the
+same segment-number form one program segment; at level 1 they must be together in the source program, at level 2 they
+need not be ([§1985:XVI.3.2.4 GR1](../../../../standard/1985/section-xvi/#xvi-3-2-4-gr1)). Segments 0 to 49 belong to the fixed portion, and at level 1
+those sections must be together ([§1985:XVI.3.2.4 GR2](../../../../standard/1985/section-xvi/#xvi-3-2-4-gr2)). Segments 50 to 99 are independent
+segments ([§1985:XVI.3.2.4 GR3](../../../../standard/1985/section-xvi/#xvi-3-2-4-gr3)).
 
-- `1985-GR-XVI.1.3-p1` [§1985:XVI.1.3 p1](../../../../standard/1985/section-xvi/#xvi-1-3-p1): COBOL segmentation deals only with segmentation of procedures. As such, only the Procedure Division and the Environment Division are considered in determining segmentation requirements for an object program.
+**The fixed portion.** The fixed portion is the part of the program treated as if it were always in memory. It has
+fixed permanent segments, which are never overlaid, and fixed overlayable segments, which may be overlaid but behave
+as if they were not ([§1985:XVI.1.4.2 p1](../../../../standard/1985/section-xvi/#xvi-1-4-2-p1)). The
+[SEGMENT-LIMIT clause](../../environment-division/segment-limit-clause/) sets how many are permanent. A fixed segment
+is always made available in its last used state ([§1985:XVI.1.4.2 p2](../../../../standard/1985/section-xvi/#xvi-1-4-2-p2)).
 
-### Segmentation module ([§1985:XVI.1.4](../../../../standard/1985/section-xvi/#xvi-1-4))
+**Independent segments.** An independent segment can overlay, and be overlaid by, a fixed overlayable segment or
+another independent segment. It is in its initial state the first time control reaches it in a run
+([§1985:XVI.1.4.3 p1](../../../../standard/1985/section-xvi/#xvi-1-4-3-p1)). On a later transfer of control it is again in its initial state when control
+falls into it from the last statement of a segment with a different segment-number
+([§1985:XVI.1.4.3 GR1](../../../../standard/1985/section-xvi/#xvi-1-4-3-gr1)), when a SORT or MERGE statement in another segment passes control to an
+input or output procedure in it ([§1985:XVI.1.4.3 GR2](../../../../standard/1985/section-xvi/#xvi-1-4-3-gr2)), or when control is transferred to it
+explicitly from a segment with a different segment-number ([§1985:XVI.1.4.3 GR3](../../../../standard/1985/section-xvi/#xvi-1-4-3-gr3)).
 
-**Syntax rules**
+An independent segment is in its last used state, not its initial state, when control is transferred to it implicitly
+from a segment with a different segment-number, other than in the two implicit cases above
+([§1985:XVI.1.4.3 GRL2.1](../../../../standard/1985/section-xvi/#xvi-1-4-3-grl2-1)), and when control returns to it explicitly as the result of an
+EXIT PROGRAM statement ([§1985:XVI.1.4.3 GRL2.2](../../../../standard/1985/section-xvi/#xvi-1-4-3-grl2-2)). Which transfers are explicit and which are
+implicit is set out under [explicit and implicit transfers of control](../explicit-and-implicit-specifications/): a
+PERFORM statement transfers control explicitly to its range, but each later iteration of an iterative PERFORM enters
+the range by an implicit transfer
+([§1985:IV.4.4.2 GR1](../../../../standard/1985/section-iv/#iv-4-4-2-gr1)).
 
-- `1985-SR-XVI.1.4.1-p1` [§1985:XVI.1.4.1 p1](../../../../standard/1985/section-xvi/#xvi-1-4-1-p1): Although it is not mandatory, the Procedure Division for a source program is usually written as a consecutive group of sections, each of which is composed of a series of closely related operations that are designed to collectively perform a particular function. However, when segmentation is used, the entire Procedure Division must be in sections. In addition, each section must be classified as belonging either to the fixed portion or to one of the independent segments of the object program. Segmentation in no way affects the need for qualification of procedure-names to insure uniqueness.
+**Logical order.** The program runs in the order it is written, apart from its explicit transfers of control. If the
+object program must be reordered to handle the flow from segment to segment, the implementor supplies the transfers
+that keep the written order, and everything a segment needs to operate. Control may go to any paragraph of a section,
+not only to its first ([§1985:XVI.1.6 p1](../../../../standard/1985/section-xvi/#xvi-1-6-p1)).
 
-**General rules**
+**Restrictions on ALTER.** An ALTER statement must not refer to a GO TO statement in a section with segment-number 50 or
+more unless the ALTER is in a section with the same segment-number ([§1985:XVI.3.3.1 p1](../../../../standard/1985/section-xvi/#xvi-3-3-1-p1)). Every
+other ALTER is valid, even one whose GO TO is in a fixed overlayable segment ([§1985:XVI.3.3.1 p2](../../../../standard/1985/section-xvi/#xvi-3-3-1-p2)).
 
-- `1985-GR-XVI.1.4.2-p1` [§1985:XVI.1.4.2 p1](../../../../standard/1985/section-xvi/#xvi-1-4-2-p1): The fixed portion is defined as that part of the object program which is logically treated as if it were always in memory. This portion of the program is composed of two types of segments: fixed permanent segments and fixed overlayable segments.
-- `1985-GR-XVI.1.4.2-p2` [§1985:XVI.1.4.2 p2](../../../../standard/1985/section-xvi/#xvi-1-4-2-p2): A fixed permanent segment is a segment in the fixed portion which cannot be overlaid by any other part of the program. A fixed overlayable segment is a segment in the fixed portion which, although logically treated as if it were always in memory, can be overlaid by another segment to optimize memory utilization. Variation of the number of fixed permanent segments in the fixed portion can be accomplished by using a special facility called the SEGMENT-LIMIT clause (see page XVI-5, The SEGMENT-LIMIT Clause). Such a segment, if called for by the program, is always made available in its last used state.
-- `1985-GR-XVI.1.4.3-p1` [§1985:XVI.1.4.3 p1](../../../../standard/1985/section-xvi/#xvi-1-4-3-p1): An independent segment is defined as part of the object program which can overlay, and can be overlaid by, either a fixed overlayable segment or another independent segment. An independent segment is in its initial state whenever control is transferred (either implicitly or explicitly) to that segment for the first time during the execution of a program. On subsequent transfers of control to the segment, an independent segment is also in its initial state when:
-- `1985-GR-XVI.1.4.3-1` [§1985:XVI.1.4.3 GR1](../../../../standard/1985/section-xvi/#xvi-1-4-3-gr1): Control is transferred to that segment as a result of the implicit transfer of control between consecutive statements from a segment with a different segment-number.
-- `1985-GR-XVI.1.4.3-2` [§1985:XVI.1.4.3 GR2](../../../../standard/1985/section-xvi/#xvi-1-4-3-gr2): Control is transferred to that segment as the result of the implicit transfer of control between a SORT or MERGE statement, in a segment with a different segment-number, and an associated input or output procedure in that independent segment.
-- `1985-GR-XVI.1.4.3-3` [§1985:XVI.1.4.3 GR3](../../../../standard/1985/section-xvi/#xvi-1-4-3-gr3): Control is transferred explicitly to that segment from a segment with a different segment-number (with the exception noted in paragraph 2 below).
-- `1985-GR-XVI.1.4.3-L2.1` [§1985:XVI.1.4.3 GRL2.1](../../../../standard/1985/section-xvi/#xvi-1-4-3-grl2-1): Control is transferred implicitly to that segment from a segment with a different segment-number (except as noted in paragraphs 1 and 2 above).
-- `1985-GR-XVI.1.4.3-L2.2` [§1985:XVI.1.4.3 GRL2.2](../../../../standard/1985/section-xvi/#xvi-1-4-3-grl2-2): Control is transferred explicitly to that segment as the result of the execution of an EXIT PROGRAM statement.
+**Restrictions on PERFORM.** Besides the declarative sections it causes to run, the range of a PERFORM statement may
+hold only one of two things. For a PERFORM outside an independent segment ([§1985:XVI.3.3.2 p1](../../../../standard/1985/section-xvi/#xvi-3-3-2-p1)):
+sections and paragraphs wholly in one or more non-independent segments ([§1985:XVI.3.3.2 SR1](../../../../standard/1985/section-xvi/#xvi-3-3-2-sr1)),
+or sections and paragraphs wholly in a single independent segment ([§1985:XVI.3.3.2 SR2](../../../../standard/1985/section-xvi/#xvi-3-3-2-sr2)). For a
+PERFORM inside an independent segment ([§1985:XVI.3.3.2 p2](../../../../standard/1985/section-xvi/#xvi-3-3-2-p2)): sections and paragraphs wholly in
+one or more non-independent segments ([§1985:XVI.3.3.2 SRL2.1](../../../../standard/1985/section-xvi/#xvi-3-3-2-srl2-1)), or wholly in the same
+independent segment as the PERFORM ([§1985:XVI.3.3.2 SRL2.2](../../../../standard/1985/section-xvi/#xvi-3-3-2-srl2-2)).
 
-### Segmentation module ([§1985:XVI.1.6](../../../../standard/1985/section-xvi/#xvi-1-6))
+**Restrictions on MERGE.** For a MERGE statement outside an independent segment
+([§1985:XVI.3.3.3 p1](../../../../standard/1985/section-xvi/#xvi-3-3-3-p1)), its output procedure must be wholly in non-independent segments
+([§1985:XVI.3.3.3 SR1](../../../../standard/1985/section-xvi/#xvi-3-3-3-sr1)) or wholly in a single independent segment
+([§1985:XVI.3.3.3 SR2](../../../../standard/1985/section-xvi/#xvi-3-3-3-sr2)). For a MERGE statement inside an independent segment
+([§1985:XVI.3.3.3 p2](../../../../standard/1985/section-xvi/#xvi-3-3-3-p2)), its output procedure must be wholly in non-independent segments
+([§1985:XVI.3.3.3 SRL2.1](../../../../standard/1985/section-xvi/#xvi-3-3-3-srl2-1)) or wholly in the same independent segment as the MERGE
+([§1985:XVI.3.3.3 SRL2.2](../../../../standard/1985/section-xvi/#xvi-3-3-3-srl2-2)).
 
-**General rules**
-
-- `1985-GR-XVI.1.6-p1` [§1985:XVI.1.6 p1](../../../../standard/1985/section-xvi/#xvi-1-6-p1): The logical sequence of the program is the same as the physical sequence except for specific transfers of control. If any reordering of the object program is required to handle the flow from segment to segment, according to the rules for segment-numbers on page XVI-7, the implementor must provide control transfers to maintain the logical flow specified in the source program. The implementor must also provide all controls necessary for a segment to operate whenever the segment is used. Control may be transferred within a source program to any paragraph in a section; that is, it is not mandatory to transfer control to the beginning of a section.
-
-### Segmentation module ([§1985:XVI.3.2](../../../../standard/1985/section-xvi/#xvi-3-2))
-
-**General format**
-
-- `1985-FMT-XVI.3.2.2` [§1985:XVI.3.2.2](../../../../standard/1985/section-xvi/#xvi-3-2-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XVI.3.2.3-1` [§1985:XVI.3.2.3 SR1](../../../../standard/1985/section-xvi/#xvi-3-2-3-sr1): The segment-number must be an integer ranging in value from 0 through 99.
-- `1985-SR-XVI.3.2.3-2` [§1985:XVI.3.2.3 SR2](../../../../standard/1985/section-xvi/#xvi-3-2-3-sr2): If the segment-number is omitted from the section header, the segment-number is assumed to be 0.
-- `1985-SR-XVI.3.2.3-3` [§1985:XVI.3.2.3 SR3](../../../../standard/1985/section-xvi/#xvi-3-2-3-sr3): Sections in the declaratives must contain segment-numbers less than 50.
-
-**General rules**
-
-- `1985-GR-XVI.3.2.4-1` [§1985:XVI.3.2.4 GR1](../../../../standard/1985/section-xvi/#xvi-3-2-4-gr1): All sections which have the same segment-number constitute a program segment. In level 1 all sections which have the same segment-number must be together in the source program. In level 2 sections with the same segment-numbers need not be physically contiguous in the source program.
-- `1985-GR-XVI.3.2.4-2` [§1985:XVI.3.2.4 GR2](../../../../standard/1985/section-xvi/#xvi-3-2-4-gr2): Segments with segment-number 0 through 49 belong to the fixed portion of the object program. In level 1 all sections with segment-number 0 through 49 must be together in the source program.
-- `1985-GR-XVI.3.2.4-3` [§1985:XVI.3.2.4 GR3](../../../../standard/1985/section-xvi/#xvi-3-2-4-gr3): Segments with segment-number 50 through 99 are independent segments.
-
-### Segmentation module ([§1985:XVI.3.3](../../../../standard/1985/section-xvi/#xvi-3-3))
-
-**Syntax rules**
-
-- `1985-SR-XVI.3.3.1-p1` [§1985:XVI.3.3.1 p1](../../../../standard/1985/section-xvi/#xvi-3-3-1-p1): A GO TO statement in a section whose segment-number is greater than or equal to 50 must not be referred to by an ALTER statement in a section with a different segment-number.
-
-**General rules**
-
-- `1985-GR-XVI.3.3.1-p2` [§1985:XVI.3.3.1 p2](../../../../standard/1985/section-xvi/#xvi-3-3-1-p2): All other uses of the ALTER statement are valid and are performed even if the GO TO to which the ALTER refers is in a fixed overlayable segment.
-
-**Syntax rules**
-
-- `1985-SR-XVI.3.3.2-p1` [§1985:XVI.3.3.2 p1](../../../../standard/1985/section-xvi/#xvi-3-3-2-p1): A PERFORM statement that appears in a section that is not in an independent segment can have within its range, in addition to any declarative sections whose execution is caused within that range, only one of the following:
-- `1985-SR-XVI.3.3.2-1` [§1985:XVI.3.3.2 SR1](../../../../standard/1985/section-xvi/#xvi-3-3-2-sr1): Sections and/or paragraphs wholly contained in one or more non-independent segments.
-- `1985-SR-XVI.3.3.2-2` [§1985:XVI.3.3.2 SR2](../../../../standard/1985/section-xvi/#xvi-3-3-2-sr2): Sections and/or paragraphs wholly contained in a single independent segment.
-- `1985-SR-XVI.3.3.2-p2` [§1985:XVI.3.3.2 p2](../../../../standard/1985/section-xvi/#xvi-3-3-2-p2): A PERFORM statement that appears in an independent segment can have within its range, in addition to any declarative sections whose execution is caused within that range, only one of the following:
-- `1985-SR-XVI.3.3.2-L2.1` [§1985:XVI.3.3.2 SRL2.1](../../../../standard/1985/section-xvi/#xvi-3-3-2-srl2-1): Sections and/or paragraphs wholly contained in one or more non-independent segments.
-- `1985-SR-XVI.3.3.2-L2.2` [§1985:XVI.3.3.2 SRL2.2](../../../../standard/1985/section-xvi/#xvi-3-3-2-srl2-2): Sections and/or paragraphs wholly contained in the same independent segment as that PERFORM statement.
-- `1985-SR-XVI.3.3.3-p1` [§1985:XVI.3.3.3 p1](../../../../standard/1985/section-xvi/#xvi-3-3-3-p1): If the MERGE statement appears in a section that is not in an independent segment, then any output procedure referenced by that MERGE statement must appear:
-- `1985-SR-XVI.3.3.3-1` [§1985:XVI.3.3.3 SR1](../../../../standard/1985/section-xvi/#xvi-3-3-3-sr1): Totally within non-independent segments, or
-- `1985-SR-XVI.3.3.3-2` [§1985:XVI.3.3.3 SR2](../../../../standard/1985/section-xvi/#xvi-3-3-3-sr2): Wholly contained in a single independent segment.
-- `1985-SR-XVI.3.3.3-p2` [§1985:XVI.3.3.3 p2](../../../../standard/1985/section-xvi/#xvi-3-3-3-p2): If a MERGE statement appears in an independent segment, then any output procedure referenced by that MERGE statement must be contained:
-- `1985-SR-XVI.3.3.3-L2.1` [§1985:XVI.3.3.3 SRL2.1](../../../../standard/1985/section-xvi/#xvi-3-3-3-srl2-1): Totally within non-independent segments, or
-- `1985-SR-XVI.3.3.3-L2.2` [§1985:XVI.3.3.3 SRL2.2](../../../../standard/1985/section-xvi/#xvi-3-3-3-srl2-2): Wholly within the same independent segment as that MERGE statement.
-- `1985-SR-XVI.3.3.4-1` [§1985:XVI.3.3.4 SR1](../../../../standard/1985/section-xvi/#xvi-3-3-4-sr1): Totally within non-independent segments, or
-- `1985-SR-XVI.3.3.4-2` [§1985:XVI.3.3.4 SR2](../../../../standard/1985/section-xvi/#xvi-3-3-4-sr2): Wholly contained in a single independent segment.
-- `1985-SR-XVI.3.3.4-L2.1` [§1985:XVI.3.3.4 SRL2.1](../../../../standard/1985/section-xvi/#xvi-3-3-4-srl2-1): Totally within non-independent segments, or
-- `1985-SR-XVI.3.3.4-L2.2` [§1985:XVI.3.3.4 SRL2.2](../../../../standard/1985/section-xvi/#xvi-3-3-4-srl2-2): Wholly within the same independent segment as that SORT statement. &lt;!-- This page is blank apart from scanning specks. --&gt;
+**Restrictions on SORT.** The same holds for the input and output procedures of a SORT statement. For a SORT statement
+outside an independent segment, they must be wholly in non-independent segments
+([§1985:XVI.3.3.4 SR1](../../../../standard/1985/section-xvi/#xvi-3-3-4-sr1)) or wholly in a single independent segment
+([§1985:XVI.3.3.4 SR2](../../../../standard/1985/section-xvi/#xvi-3-3-4-sr2)). For a SORT statement inside an independent segment, they must be wholly
+in non-independent segments ([§1985:XVI.3.3.4 SRL2.1](../../../../standard/1985/section-xvi/#xvi-3-3-4-srl2-1)) or wholly in the same independent
+segment as the SORT ([§1985:XVI.3.3.4 SRL2.2](../../../../standard/1985/section-xvi/#xvi-3-3-4-srl2-2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -118,7 +112,10 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL claims the highest level of the Segmentation module at `--std 85`, so the level 2 rules apply and the
+level 1 restrictions on where sections stand are not enforced. A .NET program is not overlaid in memory; what the
+compiler keeps is the behavior the rules make observable, the initial state of an independent segment. The Segmentation
+module is obsolete at COBOL-85, so a segment-number draws warning COBOL0903.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -154,8 +151,62 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Both sections hold a GO TO that an ALTER in the same section changes on the first pass
+([§1985:XVI.3.3.1 p1](../../../../standard/1985/section-xvi/#xvi-3-3-1-p1) allows it, as each ALTER and its GO TO share a section). FIXED-SECTION has
+segment-number 10, so it is in the fixed portion and is always in its last used state
+([§1985:XVI.3.2.4 GR2](../../../../standard/1985/section-xvi/#xvi-3-2-4-gr2), [§1985:XVI.1.4.2 p2](../../../../standard/1985/section-xvi/#xvi-1-4-2-p2)): the second PERFORM finds the
+GO TO altered. INDEPENDENT-SECTION has segment-number 60, so it is an independent segment
+([§1985:XVI.3.2.4 GR3](../../../../standard/1985/section-xvi/#xvi-3-2-4-gr3)). Each of the next two PERFORM statements transfers control to it
+explicitly from segment 0, so it is in its initial state both times and the ALTER is undone
+([§1985:XVI.1.4.3 GR3](../../../../standard/1985/section-xvi/#xvi-1-4-3-gr3)). The last PERFORM iterates: its first iteration is again an explicit
+transfer, but its second enters the range by an implicit transfer
+([§1985:IV.4.4.2 GR1](../../../../standard/1985/section-iv/#iv-4-4-2-gr1)), so the segment is in its last used state
+and the altered GO TO takes the other path ([§1985:XVI.1.4.3 GRL2.1](../../../../standard/1985/section-xvi/#xvi-1-4-3-grl2-1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEGSTATE.
+       PROCEDURE DIVISION.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           PERFORM FIXED-SECTION.
+           PERFORM FIXED-SECTION.
+           PERFORM INDEPENDENT-SECTION.
+           PERFORM INDEPENDENT-SECTION.
+           PERFORM INDEPENDENT-SECTION 2 TIMES.
+           STOP RUN.
+       FIXED-SECTION SECTION 10.
+       FIXED-SWITCH.
+           GO TO FIXED-FIRST.
+       FIXED-FIRST.
+           DISPLAY "FIXED: FIRST PATH".
+           ALTER FIXED-SWITCH TO PROCEED TO FIXED-LATER.
+           GO TO FIXED-END.
+       FIXED-LATER.
+           DISPLAY "FIXED: ALTERED PATH".
+       FIXED-END.
+           EXIT.
+       INDEPENDENT-SECTION SECTION 60.
+       INDEPENDENT-SWITCH.
+           GO TO INDEPENDENT-FIRST.
+       INDEPENDENT-FIRST.
+           DISPLAY "INDEPENDENT: FIRST PATH".
+           ALTER INDEPENDENT-SWITCH TO PROCEED TO INDEPENDENT-LATER.
+           GO TO INDEPENDENT-END.
+       INDEPENDENT-LATER.
+           DISPLAY "INDEPENDENT: ALTERED PATH".
+       INDEPENDENT-END.
+           EXIT.
+```
+
+```text
+FIXED: FIRST PATH
+FIXED: ALTERED PATH
+INDEPENDENT: FIRST PATH
+INDEPENDENT: FIRST PATH
+INDEPENDENT: FIRST PATH
+INDEPENDENT: ALTERED PATH
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,47 +11,40 @@ Defined in Section IV ([§1985:IV.4.2.2.2.1](../../../../standard/1985/section-i
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A nonnumeric literal is a string of characters enclosed in quotation marks, such as `"END OF REPORT"`. A program uses
+one for text it displays, for the initial value of an alphanumeric item, and for any alphanumeric operand of a
+statement. Inside the quotation marks you may write any character the computer has; a quotation mark itself is written
+twice.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
-   "{character-1} …   "
+"{character-1} … "
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Form and length.** A nonnumeric literal is a character-string that begins and ends with the separator quotation
+mark. Every implementation accepts nonnumeric literals of 1 to 160 characters, and the length counts the literal as
+it is represented in the object program
+([§1985:IV.4.2.2.2.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-p1)). The general format
+([§1985:IV.4.2.2.2.1.1](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-1)) is one or more characters between
+quotation marks.
 
-**Syntax rules**
+**Characters.** Character-1 may be any character of the computer's character set
+([§1985:IV.4.2.2.2.1.2 SR1](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-2-sr1)). To put a quotation mark in
+the literal, write two contiguous quotation marks for each one you want
+([§1985:IV.4.2.2.2.1.2 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-2-sr2)).
 
-- `1985-SR-IV.4.2.2.2.1-p1` [§1985:IV.4.2.2.2.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-p1): A nonnumeric literal is a character-string delimited at the beginning and at the end by the separator quotation mark. The implementor must allow for nonnumeric literals of 1 through 160 characters in length. The length of a nonnumeric literal applies to its representation in the object program.
-
-**General format**
-
-- `1985-FMT-IV.4.2.2.2.1.1` [§1985:IV.4.2.2.2.1.1](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-1): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-IV.4.2.2.2.1.2-1` [§1985:IV.4.2.2.2.1.2 SR1](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-2-sr1): Character-1 may be any character in the computer character set.
-- `1985-SR-IV.4.2.2.2.1.2-2` [§1985:IV.4.2.2.2.1.2 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-2-sr2): If character-1 is to represent the quotation mark, two contiguous quotation mark characters must be used to represent a single occurrence of that character.
-
-**General rules**
-
-- `1985-GR-IV.4.2.2.2.1.3-1` [§1985:IV.4.2.2.2.1.3 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-3-gr1): The value of a nonnumeric literal in the object program is the value represented by character-1.
-- `1985-GR-IV.4.2.2.2.1.3-2` [§1985:IV.4.2.2.2.1.3 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-3-gr2): The separator quotation mark that delimits the nonnumeric literal is not part of the value of the nonnumeric literal.
-- `1985-GR-IV.4.2.2.2.1.3-3` [§1985:IV.4.2.2.2.1.3 GR3](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-3-gr3): All nonnumeric literals are of category alphanumeric.
+**Value.** The value of the literal in the object program is the characters it contains
+([§1985:IV.4.2.2.2.1.3 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-3-gr1)); the delimiting quotation
+marks are not part of it ([§1985:IV.4.2.2.2.1.3 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-3-gr2)).
+Every nonnumeric literal is of category alphanumeric, even when its characters look like a number
+([§1985:IV.4.2.2.2.1.3 GR3](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-3-gr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -83,8 +76,34 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first literal writes each quotation mark it holds as two quotation marks, so its value contains two single ones
+([§1985:IV.4.2.2.2.1.2 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-2-sr2)). The delimiting quotation
+marks are not part of a value, but spaces inside them are
+([§1985:IV.4.2.2.2.1.3 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-3-gr1),
+[§1985:IV.4.2.2.2.1.3 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-3-gr2)). `"0042"` is alphanumeric, so
+it moves to the longer alphanumeric item as characters, padded on the right with spaces
+([§1985:IV.4.2.2.2.1.3 GR3](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-3-gr3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NONNUMLITDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TEXT   PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "SAY ""HELLO"""
+           DISPLAY "[" "  A  " "]"
+           MOVE "0042" TO CODE-TEXT
+           DISPLAY "[" CODE-TEXT "]"
+           STOP RUN.
+```
+
+```text
+SAY "HELLO"
+[  A  ]
+[0042  ]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

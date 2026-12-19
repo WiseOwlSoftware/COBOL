@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.44](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The UPPER-CASE function returns its argument with each lowercase letter replaced by the corresponding uppercase letter.
+It is an alphanumeric function, so a program can use it wherever an identifier of category alphanumeric may be
+referenced, other than as a receiving operand. Use it to compare or store text without regard to case, for example to
+match a keyword a user typed in either case. The [LOWER-CASE function](../lower-case/) converts the other way.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>UPPER-CASE</u> ( argument-1 )
 </pre>
@@ -32,24 +28,16 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+UPPER-CASE returns a character string of the same length as argument-1, with each lowercase letter replaced by the
+corresponding uppercase letter. The type of the function is alphanumeric ([§1989:A.2.44.1 p1](../../../../standard/1985/amendment-1/#a-2-44-1-p1)). The general format
+([§1989:A.2.44.2](../../../../standard/1985/amendment-1/#a-2-44-2)) takes exactly one argument.
 
-**Returned values**
+**Argument.** Argument-1 must be of class alphabetic or alphanumeric, and at least one character in length
+([§1989:A.2.44.3 AR1](../../../../standard/1985/amendment-1/#a-2-44-3-ar1)).
 
-- `1989-RV-A.2.44.1-p1` [§1989:A.2.44.1 p1](../../../../standard/1985/amendment-1/#a-2-44-1-p1): The UPPER-CASE function returns a character string that is the same length as argument-1 with each lowercase letter replaced by the corresponding uppercase letter. The type of this function is alphanumeric.
-
-**General format**
-
-- `1989-FMT-A.2.44.2` [§1989:A.2.44.2](../../../../standard/1985/amendment-1/#a-2-44-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.44.3-1` [§1989:A.2.44.3 AR1](../../../../standard/1985/amendment-1/#a-2-44-3-ar1): Argument-1 must be class alphabetic or alphanumeric and must be at least one character in length.
-
-**Returned values**
-
-- `1989-RV-A.2.44.4-1` [§1989:A.2.44.4 RV1](../../../../standard/1985/amendment-1/#a-2-44-4-rv1): The same character string as argument-1 is returned, except that each lowercase letter is replaced by the corresponding uppercase letter.
-- `1989-RV-A.2.44.4-2` [§1989:A.2.44.4 RV2](../../../../standard/1985/amendment-1/#a-2-44-4-rv2): The character string returned has the same length as argument-1.
+**Returned value.** The value is the same character string as argument-1, except that each lowercase letter is replaced
+by the corresponding uppercase letter ([§1989:A.2.44.4 RV1](../../../../standard/1985/amendment-1/#a-2-44-4-rv1)). Digits, spaces, punctuation and uppercase letters
+are unchanged. The value has the same length as argument-1 ([§1989:A.2.44.4 RV2](../../../../standard/1985/amendment-1/#a-2-44-4-rv2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -80,8 +68,30 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Each lowercase letter becomes uppercase; the comma, the spaces, the digits and the uppercase letters stay as they are
+([§1989:A.2.44.4 RV1](../../../../standard/1985/amendment-1/#a-2-44-4-rv1)). The last DISPLAY converts a ten-character item that holds seven characters and three
+spaces; the value keeps all ten positions ([§1989:A.2.44.4 RV2](../../../../standard/1985/amendment-1/#a-2-44-4-rv2)), as the brackets show.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UPPERDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  USER-WORD       PIC X(10) VALUE "Mixed Case".
+       01  SHORT-WORD      PIC X(10) VALUE "abc1234".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION UPPER-CASE ("Hello, World 85")
+           DISPLAY FUNCTION UPPER-CASE (USER-WORD)
+           DISPLAY "[" FUNCTION UPPER-CASE (SHORT-WORD) "]"
+           STOP RUN.
+```
+
+```text
+HELLO, WORLD 85
+MIXED CASE
+[ABC1234   ]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

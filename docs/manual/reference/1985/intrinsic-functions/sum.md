@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.42](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The SUM function returns the sum of its arguments. A program uses it in an arithmetic expression, most often to total
+the elements of a table with the subscript ALL, in place of a loop of ADD statements. When every argument is an integer
+the function is an integer function; otherwise it is numeric.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>SUM</u> ( { argument-1 } … )
 </pre>
@@ -32,21 +27,14 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format ([§1989:A.2.42.2](../../../../standard/1985/amendment-1/#a-2-42-2)) takes one or more arguments.
 
-**General format**
+**Arguments.** Each argument-1 must be of class numeric ([§1989:A.2.42.3 AR1](../../../../standard/1985/amendment-1/#a-2-42-3-ar1)). A table can be passed with the
+subscript ALL, which stands for every element in turn ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)).
 
-- `1989-FMT-A.2.42.2` [§1989:A.2.42.2](../../../../standard/1985/amendment-1/#a-2-42-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.42.3-1` [§1989:A.2.42.3 AR1](../../../../standard/1985/amendment-1/#a-2-42-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.42.4-1` [§1989:A.2.42.4 RV1](../../../../standard/1985/amendment-1/#a-2-42-4-rv1): The returned value is the sum of the arguments.
-- `1989-RV-A.2.42.4-2` [§1989:A.2.42.4 RV2](../../../../standard/1985/amendment-1/#a-2-42-4-rv2): If the argument-1 series are all integers, the value returned is an integer.
-- `1989-RV-A.2.42.4-3` [§1989:A.2.42.4 RV3](../../../../standard/1985/amendment-1/#a-2-42-4-rv3): If the argument-1 series are not all integers, a numeric value is returned.
+**Returned value.** The value is the sum of the arguments ([§1989:A.2.42.4 RV1](../../../../standard/1985/amendment-1/#a-2-42-4-rv1)). When the arguments are all
+integers, the value is an integer ([§1989:A.2.42.4 RV2](../../../../standard/1985/amendment-1/#a-2-42-4-rv2)), and the function can be used where an integer is
+required ([§1989:A.2.3 GR3](../../../../standard/1985/amendment-1/#a-2-3-gr3)). When they are not all integers, the value is numeric ([§1989:A.2.42.4 RV3](../../../../standard/1985/amendment-1/#a-2-42-4-rv3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -69,8 +57,36 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first reference adds four integer literals: 10. The second adds every element of a four-element table through the
+subscript ALL ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)): 12 + 40 + 7 + 31 is 90. The third adds noninteger values, so its value is numeric
+([§1989:A.2.42.4 RV3](../../../../standard/1985/amendment-1/#a-2-42-4-rv3)): 1.5 + 2.25 - 0.75 is 3.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUMDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TABLE-VALUES    PIC X(8) VALUE "12400731".
+       01  SCORE-TABLE REDEFINES TABLE-VALUES.
+           05  SCORE       PIC 99 OCCURS 4 TIMES.
+       01  INTEGER-TOTAL   PIC 999.
+       01  DECIMAL-TOTAL   PIC -9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE INTEGER-TOTAL = FUNCTION SUM (1 2 3 4)
+           DISPLAY INTEGER-TOTAL
+           COMPUTE INTEGER-TOTAL = FUNCTION SUM (SCORE (ALL))
+           DISPLAY INTEGER-TOTAL
+           COMPUTE DECIMAL-TOTAL = FUNCTION SUM (1.5 2.25 -0.75)
+           DISPLAY DECIMAL-TOTAL
+           STOP RUN.
+```
+
+```text
+010
+090
+ 3.00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
