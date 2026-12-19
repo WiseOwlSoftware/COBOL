@@ -25,6 +25,7 @@
        WORKING-STORAGE SECTION.
        01  WS-AMT         PIC 9(3) VALUE ZERO.
        01  WS-OUT         PIC 9(5) VALUE ZERO.
+       01  WS-OUT-E PIC ZZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.
@@ -51,6 +52,7 @@
            GENERATE DET-LINE
            TERMINATE RPT
            CLOSE RPT-FILE
-           DISPLAY "TOTAL " WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY "TOTAL " WS-OUT-E
            DISPLAY "DONE"
            STOP RUN.

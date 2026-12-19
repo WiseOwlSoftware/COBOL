@@ -23,6 +23,8 @@
        WORKING-STORAGE SECTION.
        01  WS-A PIC 9(4).
        01  WS-B PIC 9(4).
+       01  WS-A-E PIC ZZZ9.
+       01  WS-B-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT-A PAGE LIMIT IS 60 LINES.
        01  DETAIL-A TYPE IS DETAIL LINE PLUS 1.
@@ -38,8 +40,10 @@
            ADD 2 TO PAGE-COUNTER IN RPT-A
            MOVE PAGE-COUNTER OF RPT-A TO WS-A
            MOVE PAGE-COUNTER IN RPT-B TO WS-B
-           DISPLAY "A=" WS-A
-           DISPLAY "B=" WS-B
+           MOVE WS-A TO WS-A-E
+           DISPLAY "A=" WS-A-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "B=" WS-B-E
            TERMINATE RPT-A RPT-B
            CLOSE RPT-FILE
            STOP RUN.

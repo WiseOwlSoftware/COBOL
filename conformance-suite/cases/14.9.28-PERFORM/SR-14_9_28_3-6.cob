@@ -16,12 +16,16 @@
        WORKING-STORAGE SECTION.
        01 I PIC 99 VALUE 0.
        01 J PIC 99 VALUE 0.
+       01  I-E PIC Z9.
+       01  J-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM VARYING I FROM 1 BY 3 UNTIL I > 10
-               DISPLAY "I=" I
+               MOVE I TO I-E
+               DISPLAY "I=" I-E
            END-PERFORM
            PERFORM VARYING J FROM 9 BY -2 UNTIL J < 2
-               DISPLAY "J=" J
+               MOVE J TO J-E
+               DISPLAY "J=" J-E
            END-PERFORM
            STOP RUN.

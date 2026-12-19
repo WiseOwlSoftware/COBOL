@@ -25,6 +25,8 @@
        01  WS-AMT PIC 9(3) VALUE 0.
        01  WS-PG  PIC 9.
        01  WS-N   PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
+       01  WS-PG-E PIC X.
        REPORT SECTION.
        RD  SALES-RPT
            PAGE LIMIT IS 60 LINES.
@@ -42,6 +44,8 @@
            MOVE PAGE-COUNTER OF SALES-RPT TO WS-PG
            TERMINATE SALES-RPT
            CLOSE RPT-FILE
-           DISPLAY "GENERATED " WS-N
-           DISPLAY "PAGE " WS-PG
+           MOVE WS-N TO WS-N-E
+           DISPLAY "GENERATED " WS-N-E
+           MOVE WS-PG TO WS-PG-E
+           DISPLAY "PAGE " WS-PG-E
            STOP RUN.

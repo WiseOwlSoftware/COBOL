@@ -24,6 +24,7 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC X.
        01  WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
        REPORT SECTION.
        RD  RPT
            CONTROL IS WS-KEY.
@@ -37,7 +38,8 @@
            USE BEFORE REPORTING CFG.
        CF-PARA.
            ADD 1 TO WS-CNT
-           DISPLAY "CF " WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "CF " WS-CNT-E.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.

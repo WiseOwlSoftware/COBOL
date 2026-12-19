@@ -24,6 +24,7 @@
            05  F2   PIC 9(2) VALUE 0.
            05  F1   PIC X(2) VALUE SPACES.
            05  F4   PIC X(2) VALUE "QQ".
+       01  F2-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "XYZ" TO A B.
@@ -31,7 +32,8 @@
            DISPLAY B.
            MOVE CORRESPONDING G1 TO G2.
            DISPLAY F1 OF G2.
-           DISPLAY F2 OF G2.
+           MOVE F2 OF G2 TO F2-E1
+           DISPLAY F2-E1.
            DISPLAY F4 OF G2.
            MOVE "CD" TO F1 OF G1.
            MOVE CORR G1 TO G2.

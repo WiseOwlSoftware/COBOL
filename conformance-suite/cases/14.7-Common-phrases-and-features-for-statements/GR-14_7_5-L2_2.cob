@@ -16,6 +16,8 @@
        WORKING-STORAGE SECTION.
        01  A PIC 99 VALUE 90.
        01  B PIC 999 VALUE 900.
+       01  A-E PIC Z9.
+       01  B-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD 20 TO A B
                ON SIZE ERROR
@@ -23,6 +25,8 @@
                NOT ON SIZE ERROR
                    DISPLAY "NO ERROR"
            END-ADD
-           DISPLAY A
-           DISPLAY B
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.

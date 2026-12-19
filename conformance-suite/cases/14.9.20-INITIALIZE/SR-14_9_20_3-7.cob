@@ -19,10 +19,12 @@
           05 WS-N PIC 9(3) VALUE 123.
        01 WS-SRC PIC X(3) VALUE "XYZ".
        01 WS-B PIC X(3) VALUE "QQQ".
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
            INITIALIZE WS-GRP
            DISPLAY "[" WS-A "]"
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            INITIALIZE WS-B REPLACING ALPHANUMERIC DATA BY WS-SRC
            DISPLAY WS-B
            DISPLAY WS-SRC

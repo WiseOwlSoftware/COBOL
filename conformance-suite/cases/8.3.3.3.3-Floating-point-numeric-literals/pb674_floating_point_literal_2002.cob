@@ -30,6 +30,7 @@
        01 B PIC 9(5)V99.
        01 C PIC 9(3).
        01 ED PIC ZZZZ9.99.
+01  C-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE A TO ED
@@ -49,5 +50,6 @@
                DISPLAY "RELATION FALSE"
            END-IF
            COMPUTE C = FUNCTION INTEGER (1.25E2)
-           DISPLAY "FUNCTION " C
+           MOVE C TO C-E
+           DISPLAY "FUNCTION " C-E
            STOP RUN.

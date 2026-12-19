@@ -24,10 +24,12 @@
        01 WS-T.
           05 WS-E PIC X(2) OCCURS 1 TO 5 TIMES DEPENDING ON WS-N.
        01 WS-L PIC 99.
+       01  WS-L-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "AABBCC" TO WS-T
            DISPLAY WS-T
            DISPLAY WS-E (2)
            MOVE FUNCTION LENGTH (WS-T) TO WS-L
-           DISPLAY WS-L
+           MOVE WS-L TO WS-L-E
+           DISPLAY WS-L-E
            STOP RUN.

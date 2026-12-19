@@ -15,16 +15,19 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-COUNT PIC 9 VALUE 0.
+       01  WS-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM STEP-1 THRU STEP-EXIT 3 TIMES
-           DISPLAY "COUNT=" WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "COUNT=" WS-COUNT-E
            STOP RUN.
        STEP-1.
            ADD 1 TO WS-COUNT
            IF WS-COUNT = 2
                GO TO STEP-EXIT
            END-IF
-           DISPLAY "STEP " WS-COUNT.
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "STEP " WS-COUNT-E.
        STEP-EXIT.
            EXIT.

@@ -38,15 +38,19 @@
        WORKING-STORAGE SECTION.
        01 R PIC 9(4).
        01 DL PIC X DYNAMIC LENGTH.
+01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION FCTR154
-           DISPLAY "F1=" R
+           MOVE R TO R-E
+           DISPLAY "F1=" R-E
            COMPUTE R = FUNCTION FCTR154
-           DISPLAY "F2=" R
+           MOVE R TO R-E
+           DISPLAY "F2=" R-E
            CANCEL "FCTR154"
            COMPUTE R = FUNCTION FCTR154
-           DISPLAY "F3=" R
+           MOVE R TO R-E
+           DISPLAY "F3=" R-E
            CALL "HLP154"
            CANCEL DL
            CALL "HLP154"
@@ -59,9 +63,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 0.
+01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO N
-           DISPLAY "H=" N
+           MOVE N TO N-E
+           DISPLAY "H=" N-E
            GOBACK.
        END PROGRAM HLP154.

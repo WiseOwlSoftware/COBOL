@@ -14,6 +14,10 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LS-A-E PIC ZZZ9.
+       01  LS-B-E PIC ZZZ9.
+       01  LS-R-E PIC ZZZ9.
        LOCAL-STORAGE SECTION.
        01 LS-A PIC 9(4) VALUE 10.
        01 LS-B PIC 9(4) VALUE 20.
@@ -22,9 +26,12 @@
            CALL "SUBPROG" USING BY REFERENCE LS-A
                                 BY CONTENT LS-B
                           RETURNING LS-R
-           DISPLAY LS-A
-           DISPLAY LS-B
-           DISPLAY LS-R
+           MOVE LS-A TO LS-A-E
+           DISPLAY LS-A-E
+           MOVE LS-B TO LS-B-E
+           DISPLAY LS-B-E
+           MOVE LS-R TO LS-R-E
+           DISPLAY LS-R-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROG.

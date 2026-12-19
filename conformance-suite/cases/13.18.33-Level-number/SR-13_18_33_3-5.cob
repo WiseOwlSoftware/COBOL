@@ -21,8 +21,10 @@
            05  W-B.
                49  W-C PIC X(2) VALUE "DE".
        66  W-REN RENAMES W-A THRU W-B.
+       01  W-COUNT-E PIC Z9.
        PROCEDURE DIVISION.
-           DISPLAY W-COUNT
+           MOVE W-COUNT TO W-COUNT-E
+           DISPLAY W-COUNT-E
            DISPLAY W-REN
            DISPLAY W-C
            IF A-IS-ABC

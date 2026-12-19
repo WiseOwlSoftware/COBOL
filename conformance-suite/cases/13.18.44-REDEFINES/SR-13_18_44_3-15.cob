@@ -24,10 +24,13 @@
           05 X PIC 9(4) BINARY SYNCHRONIZED VALUE 5.
           05 Y REDEFINES X PIC 9(4) BINARY SYNCHRONIZED.
        01 D PIC 9(4).
+       01  D-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE Y TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            MOVE 7 TO Y
            MOVE X TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            STOP RUN.

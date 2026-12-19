@@ -16,9 +16,11 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC 9(3) VALUE 5.
        01 WS-B PIC X(5) VALUE "HELLO".
+       01  WS-A-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD 10 TO WS-A
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            DISPLAY WS-B
            CALL "SUB1"
            CALL "SUB1"
@@ -28,9 +30,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            GOBACK.
        END PROGRAM SUB1.
        END PROGRAM WSTEST.

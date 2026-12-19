@@ -23,6 +23,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 9(3).
+       01  WS-LC-E PIC ZZ9.
        REPORT SECTION.
        RD  RPT.
        01  DTL TYPE IS DETAIL
@@ -35,10 +36,12 @@
            INITIATE RPT
            GENERATE DTL
            MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E
            GENERATE DTL
            MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

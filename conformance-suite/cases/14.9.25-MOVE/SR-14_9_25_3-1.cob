@@ -20,13 +20,15 @@
        01 DST-E   PIC ZZ9.
        01 DST-N   PIC 9(2).
        01 DST-W   PIC X(7).
+       01  DST-N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE SRC-A TO DST-A
            DISPLAY "[" DST-A "]"
            MOVE SRC-N TO DST-E
            DISPLAY "[" DST-E "]"
            MOVE SRC-N TO DST-N
-           DISPLAY "[" DST-N "]"
+           MOVE DST-N TO DST-N-E
+           DISPLAY "[" DST-N-E "]"
            MOVE SRC-A TO DST-W
            DISPLAY "[" DST-W "]"
            STOP RUN.

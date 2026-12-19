@@ -21,6 +21,7 @@
           05 B PIC X(3) VALUE "XYZ".
        66 R RENAMES B.
        01 D PIC 9(4).
+       01  D-E PIC ZZZ9.
        PROCEDURE DIVISION.
            IF A-TWELVE
               DISPLAY "TWELVE"
@@ -28,7 +29,8 @@
               DISPLAY "OTHER"
            END-IF
            MOVE A TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            MOVE 7 TO A
            IF A-TWELVE
               DISPLAY "TWELVE"

@@ -24,11 +24,15 @@
            05  B PIC X(2) VALUE "CD".
            05  C PIC X VALUE "E".
        66  R RENAMES A THRU B.
+       01  WS-D-E PIC Z9.
+       01  WS-E-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD 5 TO WS-N
            MOVE WS-N TO WS-D
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            COMPUTE WS-E = WS-S * 4
-           DISPLAY WS-E
+           MOVE WS-E TO WS-E-E
+           DISPLAY WS-E-E
            DISPLAY R
            STOP RUN.

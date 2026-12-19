@@ -23,6 +23,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-PC PIC 9.
+       01  WS-PC-E PIC X.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT 20 LINES
@@ -56,7 +57,8 @@
            OPEN OUTPUT REPORT-FILE
            INITIATE RPT
            MOVE PAGE-COUNTER OF RPT TO WS-PC
-           DISPLAY "PC=" WS-PC
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "PC=" WS-PC-E
            GENERATE DE-GRP
            TERMINATE RPT
            CLOSE REPORT-FILE

@@ -29,12 +29,15 @@
        WORKING-STORAGE SECTION.
        01  B27 PIC 9(27) VALUE 999999999999999999999999999.
        01  R   PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD
                (B27 / 0.0001 / 16384 * 16384 * 0.0001, 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD
                ((B27 / 0.0001 / 16384 * 16384 * 0.0001) ** 1, 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

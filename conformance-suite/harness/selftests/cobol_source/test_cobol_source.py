@@ -352,11 +352,15 @@ def case_function_results_are_judged_by_their_standard_type(expect):
     data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X(3).", "       01 N PIC 99."]
     shown = ['FUNCTION UPPER-CASE (W)', 'FUNCTION UPPER-CASE ("abc")', "FUNCTION REVERSE (W)", "FUNCTION MAX (W W)",
              "FUNCTION CHAR (67)", "FUNCTION UPPER-CASE (W) (2:2)", "FUNCTION UPPER-CASE (FUNCTION REVERSE (W))",
-             "FUNCTION MAX (N N)", "FUNCTION LENGTH (W)", "FUNCTION UPPER-CASE (N)", "FUNCTION MIN (W 4)"]
-    expect.equal("an alphanumeric result passes (§2023:15.97.1), CHAR's and MAX's of alphanumeric arguments with it "
-                 "(which character they choose is collating_issues'); a numeric result, an unlisted function and a "
-                 "mixed argument list are refused", _issues(data, *shown),
-                 ["FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE", "FUNCTION MIN"])
+             "FUNCTION MAX (N N)", "FUNCTION LENGTH (W)", "FUNCTION UPPER-CASE (N)", "FUNCTION MIN (W 4)",
+             "FUNCTION EXCEPTION-STATUS", "FUNCTION TRIM (W)", "FUNCTION TRIM (W LEADING)", "FUNCTION TRIM (N)",
+             "FUNCTION EXCEPTION-LOCATION"]
+    expect.equal("an alphanumeric result passes (§2023:15.97.1, EXCEPTION-STATUS §2023:15.33.3, TRIM of an alphanumeric "
+                 "argument §2023:15.96), CHAR's and MAX's of alphanumeric arguments with it (which character they choose "
+                 "is collating_issues'); a numeric result, an unlisted function, a mixed argument list and a function whose "
+                 "value is the implementor's (EXCEPTION-LOCATION) are refused", _issues(data, *shown),
+                 ["FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE", "FUNCTION MIN", "FUNCTION TRIM",
+                  "FUNCTION EXCEPTION-LOCATION"])
 
 
 def case_index_name_spelled_object_is_no_object_reference(expect):

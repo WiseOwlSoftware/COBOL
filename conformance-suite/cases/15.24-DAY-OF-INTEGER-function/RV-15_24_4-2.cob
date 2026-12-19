@@ -15,13 +15,18 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9(7).
+       01  WS-R-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-R = FUNCTION DAY-OF-INTEGER(1)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION DAY-OF-INTEGER(365)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION DAY-OF-INTEGER(366)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION DAY-OF-INTEGER(1461)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

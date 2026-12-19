@@ -38,10 +38,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-NUM PIC 9(3).
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE Counter :: "GetValue" TO WS-NUM
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            COMPUTE WS-NUM = Counter :: "GetValue" + 1
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            STOP RUN.
        END PROGRAM MAINPROG.

@@ -19,14 +19,18 @@
        01 WS-STR PIC X(6) VALUE "ABCDEF".
        01 WS-N PIC 9(3) VALUE 0.
        01 WS-I PIC 9 VALUE 2.
+       01  WS-ELEM-E1 PIC Z9.
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE 10 TO WS-ELEM (1)
            MOVE 20 TO WS-ELEM (2)
            MOVE 30 TO WS-ELEM (3)
-           DISPLAY WS-ELEM (WS-I)
+           MOVE WS-ELEM (WS-I) TO WS-ELEM-E1
+           DISPLAY WS-ELEM-E1
            DISPLAY WS-STR (2:3)
            COMPUTE WS-N = (2 + 3) * 4
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            IF (WS-N = 20) AND (WS-I = 2)
                DISPLAY "COND OK"
            ELSE

@@ -36,10 +36,14 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 21.
        01 WS-R PIC 9(4) VALUE 0.
+       01  WS-R-E PIC ZZZ9.
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INVOKE COUNTER "TWICE" USING BY REFERENCE WS-N
                RETURNING WS-R
-           DISPLAY WS-R
-           DISPLAY WS-N
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.
        END PROGRAM MAINP.

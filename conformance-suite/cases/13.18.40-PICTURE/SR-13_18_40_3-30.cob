@@ -16,10 +16,12 @@
        WORKING-STORAGE SECTION.
        01 WS-NAT PICTURE N(3) USAGE NATIONAL.
        01 WS-LEN PICTURE 99.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE N"AB" TO WS-NAT
            MOVE FUNCTION LENGTH(WS-NAT) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            IF WS-NAT = N"AB "
               DISPLAY "PADDED"
            ELSE

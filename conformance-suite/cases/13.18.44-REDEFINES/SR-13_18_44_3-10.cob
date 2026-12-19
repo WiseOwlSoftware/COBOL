@@ -21,10 +21,12 @@
                10 C-1 PIC XX.
                10 C-2 PIC XX.
            05 D-NEXT PIC X(2).
+       01  B-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE "1234" TO A-AREA
            MOVE "ZZ" TO D-NEXT
-           DISPLAY B-NUM
+           MOVE B-NUM TO B-NUM-E
+           DISPLAY B-NUM-E
            DISPLAY C-2
            DISPLAY C-1
            DISPLAY WS-GROUP

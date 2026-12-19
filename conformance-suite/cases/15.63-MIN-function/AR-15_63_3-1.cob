@@ -22,9 +22,11 @@
        01 A2 PIC X(5) VALUE "APPLE".
        01 A3 PIC X(5) VALUE "ZEBRA".
        01 RA PIC X(5).
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION MIN(N1 N2 N3) TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            MOVE FUNCTION MIN(A1 A2 A3) TO RA
            DISPLAY RA
            STOP RUN.

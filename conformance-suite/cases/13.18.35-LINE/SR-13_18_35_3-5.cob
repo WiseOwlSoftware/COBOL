@@ -24,6 +24,7 @@
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
        01  WS-N  PIC 9 VALUE 0.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  REL-REPORT.
        01  DET-LINE TYPE IS DETAIL LINE NUMBER IS PLUS 2.
@@ -33,12 +34,14 @@
            OPEN OUTPUT RPT-FILE
            INITIATE REL-REPORT
            MOVE LINE-COUNTER OF REL-REPORT TO WS-LC
-           DISPLAY WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E
            PERFORM 3 TIMES
                ADD 1 TO WS-N
                GENERATE DET-LINE
                MOVE LINE-COUNTER OF REL-REPORT TO WS-LC
-               DISPLAY WS-LC
+               MOVE WS-LC TO WS-LC-E
+               DISPLAY WS-LC-E
            END-PERFORM
            TERMINATE REL-REPORT
            CLOSE RPT-FILE

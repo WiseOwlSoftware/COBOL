@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 99.
           88 IN-RANGE VALUE 10 THRU 20.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 9 TO WS-N
@@ -31,7 +32,9 @@
            STOP RUN.
        CHK.
            IF IN-RANGE
-              DISPLAY "IN " WS-N
+              MOVE WS-N TO WS-N-E
+              DISPLAY "IN " WS-N-E
            ELSE
-              DISPLAY "OUT " WS-N
+              MOVE WS-N TO WS-N-E
+              DISPLAY "OUT " WS-N-E
            END-IF.

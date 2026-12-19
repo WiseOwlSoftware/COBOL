@@ -64,7 +64,7 @@ def case_04_a_one_digit_item_goes_through_a_one_character_alphanumeric_item(expe
 
 def case_05_each_case_it_does_not_reach_is_skipped_with_its_reason(expect):
     expect.equal("a program with no PROGRAM-ID paragraph", _skipped("       PROCEDURE DIVISION.\n"),
-                 "no PROGRAM-ID paragraph")
+                 "no PROGRAM-ID, FUNCTION-ID, METHOD-ID or CLASS-ID paragraph")
     refmod = T.rewrite(_prog(["01  A PIC 99.", "01  B PIC 99."], ["DISPLAY A (1:1) B."]))
     expect("a reference-modified item of usage display is alphanumeric (§2023:8.4.3.3.4 GR2): left as written, the whole one edited",
            "DISPLAY A (1:1) B-E." in refmod and "A-E" not in refmod, refmod)
@@ -158,10 +158,59 @@ def case_09_a_proven_rewrite_is_written_and_a_differing_one_is_not(expect):
     case.write_text("*> build: [{self}]\n" + src, encoding="utf-8", newline="")
     line4, _, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "x")
     expect("a test that declares a build is skipped", line4.startswith("SKIP") and "build" in line4, line4)
-    case.write_text("*> source-format: free\n" + src, encoding="utf-8", newline="")
+    case.write_text("*> source-format: free\n" + "\n".join(x.strip() for x in src.split("\n")), encoding="utf-8",
+                    newline="")
     line5, new5, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "  7\n")
-    expect("a free-form test is skipped, never run as fixed form", line5.startswith("SKIP") and "free-form" in line5
-           and new5 is None, line5)
+    expect("a free-form test is rewritten in free form, no fixed-form margin added",
+           line5.startswith("OK") and "\nMOVE CNT TO CNT-E\nDISPLAY CNT-E." in new5 and "\n01  CNT-E PIC ZZ9.\n" in new5,
+           f"{line5}\n{new5}")
+
+
+def _free(data, proc):
+    """A free-form program: its header names the format, its text starts in column 1."""
+    return ("*> source-format: free\nIDENTIFICATION DIVISION.\nPROGRAM-ID. P1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n"
+            + "".join(f"{d}\n" for d in data) + "PROCEDURE DIVISION.\n" + "".join(f"    {p}\n" for p in proc))
+
+
+def case_09a_free_form_is_read_and_written_as_free_form(expect):
+    got = T.rewrite(_free(["01  CNT PIC 9(3) VALUE 7."], ['DISPLAY "N=" CNT.', "STOP RUN."]))
+    expect.equal("the edited item ends WORKING-STORAGE at column 1, the MOVE precedes the DISPLAY at its indent",
+                 got, _free(["01  CNT PIC 9(3) VALUE 7.", "01  CNT-E PIC ZZ9."],
+                            ["MOVE CNT TO CNT-E", 'DISPLAY "N=" CNT-E.', "STOP RUN."]))
+    long_line = "DISPLAY " + " ".join(['"' + "X" * 70 + '"'] * 3) + " CNT."
+    got = T.rewrite(_free(["01  CNT PIC 9(3) VALUE 7."], [long_line]))
+    expect("a free-form line past column 72 is program text, never cut there",
+           ("    " + long_line.replace(" CNT.", " CNT-E.")) in got.split("\n"), got)
+    got = T.rewrite(_free(["01  CNT PIC 9(3) VALUE 7.", "01  TOT PIC 99 VALUE 3."], ["DISPLAY CNT", "   TOT.", "STOP RUN."]))
+    expect("a DISPLAY whose last operand stands alone with its period goes on to it: no paragraph follows an open sentence",
+           "    MOVE TOT TO TOT-E" in got and "   TOT-E." in got, got)
+    got = T.rewrite(_free(["01  CNT PIC 9(3) VALUE 7."], ["DISPLAY CNT", "INVOKE SELF \"M\" USING CNT.", "STOP RUN."]))
+    expect("a DISPLAY ends where an INVOKE statement begins: the INVOKE's operand stays as written",
+           "INVOKE SELF \"M\" USING CNT." in got and "DISPLAY CNT-E" in got, got)
+    expect("a free-form comment line holding DISPLAY is never rewritten",
+           "*> DISPLAY CNT" in T.rewrite(_free(["01  CNT PIC 9(3) VALUE 7."], ["*> DISPLAY CNT", "DISPLAY CNT."])))
+    expect.equal("a SOURCE FORMAT directive is skipped with its reason",
+                 _skipped(_free(["01  CNT PIC 9(3) VALUE 7."], [">>SOURCE FORMAT FIXED", "DISPLAY CNT."])),
+                 "a SOURCE FORMAT directive changes the reference format, which one layout cannot follow")
+
+
+def case_09c_a_method_gets_its_own_edited_items(expect):
+    cls = ["       IDENTIFICATION DIVISION.", "       CLASS-ID. C1.", "       IDENTIFICATION DIVISION.", "       OBJECT.",
+           "       PROCEDURE DIVISION.", "       IDENTIFICATION DIVISION.", "       METHOD-ID. M1.", "       DATA DIVISION.",
+           "       LINKAGE SECTION.", "       01  LN PIC 9(8).", "       PROCEDURE DIVISION USING LN.",
+           '           DISPLAY "M1:" LN.', "       END METHOD M1.", "       END OBJECT.", "       END CLASS C1."]
+    got = T.rewrite("\n".join(cls) + "\n").split("\n")
+    at = got.index("       LOCAL-STORAGE SECTION.")
+    expect("the method's edited item is declared in a LOCAL-STORAGE of the method's own (a method has no WORKING-STORAGE, "
+           "§2023:13.5.3 SR1), before its LINKAGE SECTION",
+           got.index("       METHOD-ID. M1.") < at < got.index("       LINKAGE SECTION.")
+           and got[at + 1] == "       01  LN-E PIC ZZZZZZZ9." and "           MOVE LN TO LN-E" in got
+           and "       WORKING-STORAGE SECTION." not in got, "\n".join(got))
+    with_ls = cls[:8] + ["       LOCAL-STORAGE SECTION.", "       01  K PIC X."] + cls[8:]
+    got = T.rewrite("\n".join(with_ls) + "\n").split("\n")
+    at = got.index("       01  K PIC X.")
+    expect("an existing LOCAL-STORAGE SECTION of the method takes the edited item at its end",
+           got[at + 1] == "       01  LN-E PIC ZZZZZZZ9." and got[at + 2] == "       LINKAGE SECTION.", "\n".join(got))
 
 
 def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
@@ -188,6 +237,15 @@ def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
     good.write_text("OUT, ERR, CODE = 'HELLO\\n', '', 0\n" + maker, encoding="utf-8", newline="\n")
     work = root / "work2"
     expect.equal("a run's own output", T.probe_runner(work, good)(program, "85", [], None), "HELLO\n")
+    echo = root / "echo_probe.py"
+    echo.write_text("import sys\nOUT, ERR, CODE = repr(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []), '', 0\n"
+                    + maker, encoding="utf-8", newline="\n")
+    free = root / "f.cob"
+    free.write_text("*> source-format: free\nDISPLAY 1.\n", encoding="utf-8", newline="\n")
+    expect.equal("a free-form program is compiled in free form", T.probe_runner(work, echo)(free, "85", [], None),
+                 "['--source-format', 'free']")
+    expect.equal("a fixed-form program is compiled as the compiler starts, in fixed form",
+                 T.probe_runner(work, echo)(program, "85", [], None), "[]")
     try:
         T.probe_runner(work, refusing)(program, "85", [], None)
     except T.ProbeFailed as e:

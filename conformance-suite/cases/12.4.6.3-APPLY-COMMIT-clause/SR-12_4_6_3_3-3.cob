@@ -21,11 +21,13 @@
        WORKING-STORAGE SECTION.
        01  WS-A                PIC X(5) VALUE 'AAAAA'.
        77  WS-B                PIC 9(3) VALUE 7.
+       01  WS-B-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 'HELLO' TO WS-A
            ADD 5 TO WS-B
            COMMIT
            DISPLAY WS-A
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            STOP RUN.

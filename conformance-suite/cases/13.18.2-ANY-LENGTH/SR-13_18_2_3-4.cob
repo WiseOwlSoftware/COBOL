@@ -33,10 +33,13 @@
        01 WS-A PIC X(5) VALUE "HELLO".
        01 WS-B PIC X(12) VALUE "ABCDEFGHIJKL".
        01 WS-N PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE STRLEN(WS-A) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE STRLEN(WS-B) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.
        END PROGRAM MAINPROG.

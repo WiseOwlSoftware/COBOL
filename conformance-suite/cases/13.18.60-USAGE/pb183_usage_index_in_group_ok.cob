@@ -34,6 +34,7 @@
           05 IX USAGE INDEX.
           05 GB PIC X(3) VALUE "xyz".
        01 W-N PIC 9.
+01  W-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            SET TIX TO 4.
@@ -42,6 +43,7 @@
            SET TIX TO IX.
            MOVE 0 TO W-N.
            IF TIX = 4 MOVE 1 TO W-N END-IF.
-           DISPLAY "IX-ROUNDTRIP=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "IX-ROUNDTRIP=" W-N-E.
            DISPLAY "GA=" GA " GB=" GB.
            STOP RUN.

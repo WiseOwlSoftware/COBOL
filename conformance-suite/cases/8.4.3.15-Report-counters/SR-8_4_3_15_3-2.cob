@@ -23,6 +23,7 @@
            REPORTS ARE RPT-A RPT-B.
        WORKING-STORAGE SECTION.
        01  WS-N            PIC 9(3).
+       01  WS-N-E PIC ZZ9.
        REPORT SECTION.
        RD  RPT-A.
        01  DET-A TYPE DETAIL.
@@ -38,11 +39,14 @@
            INITIATE RPT-A RPT-B
            MOVE 5 TO PAGE-COUNTER OF RPT-B
            MOVE PAGE-COUNTER OF RPT-A TO WS-N
-           DISPLAY "PAGE A " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "PAGE A " WS-N-E
            MOVE PAGE-COUNTER OF RPT-B TO WS-N
-           DISPLAY "PAGE B " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "PAGE B " WS-N-E
            MOVE LINE-COUNTER OF RPT-A TO WS-N
-           DISPLAY "LINE A " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "LINE A " WS-N-E
            TERMINATE RPT-A RPT-B
            CLOSE RPT-FILE
            STOP RUN.

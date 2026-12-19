@@ -21,9 +21,11 @@
        01 E PIC 9V99 VALUE 4.25.
        01 W PIC 99.
        01 X PIC 9.99.
+       01  W-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE W = FUNCTION RANGE (A B C)
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            COMPUTE X = FUNCTION RANGE (D E)
            DISPLAY X
            STOP RUN.

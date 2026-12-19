@@ -24,6 +24,8 @@
        WORKING-STORAGE SECTION.
        01  WS-X                PIC 99.
        01  WS-Y                PIC 99.
+       01  WS-X-E PIC Z9.
+       01  WS-Y-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES.
@@ -34,12 +36,15 @@
            OPEN OUTPUT REPORT-FILE
            INITIATE RPT
            MOVE LINE-COUNTER OF RPT TO WS-X
-           DISPLAY WS-X
+           MOVE WS-X TO WS-X-E
+           DISPLAY WS-X-E
            GENERATE DET
            MOVE LINE-COUNTER OF RPT TO WS-X
-           DISPLAY WS-X
+           MOVE WS-X TO WS-X-E
+           DISPLAY WS-X-E
            COMPUTE WS-Y = LINE-COUNTER OF RPT + 1
-           DISPLAY WS-Y
+           MOVE WS-Y TO WS-Y-E
+           DISPLAY WS-Y-E
            TERMINATE RPT
            CLOSE REPORT-FILE
            STOP RUN.

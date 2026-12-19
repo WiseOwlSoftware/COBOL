@@ -28,9 +28,11 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC 9(4) VALUE 21.
        01 WS-R PIC 9(4) VALUE 0.
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-R = FUNCTION DOUBLE-IT(WS-A)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            DISPLAY "PROTOTYPE FIRST OK"
            STOP RUN.
        END PROGRAM MAINPROG.

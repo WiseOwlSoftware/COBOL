@@ -75,6 +75,7 @@
        WORKING-STORAGE SECTION.
        01 L1FDX-PG PIC 99 EXTERNAL.
        01 WS-LC PIC 9(4).
+01  WS-LC-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 20 TO L1FDX-PG.
@@ -86,7 +87,8 @@
            WRITE XF-REC FROM "MAIN-2".
            WRITE YF-REC FROM "CCCC".
            MOVE LINAGE-COUNTER OF XF TO WS-LC.
-           DISPLAY "MAIN LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "MAIN LC=" WS-LC-E.
            CLOSE XF YF ZF.
            OPEN INPUT YF.
            READ YF.
@@ -134,14 +136,17 @@
        WORKING-STORAGE SECTION.
        01 L1FDX-PG PIC 99 EXTERNAL.
        01 WS-LC PIC 9(4).
+01  WS-LC-E PIC ZZZ9.
        PROCEDURE DIVISION.
        SB1.
            WRITE XF-REC FROM "SUB--1".
            WRITE YF-REC FROM "BBBB".
            MOVE LINAGE-COUNTER OF XF TO WS-LC.
-           DISPLAY "SUB LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "SUB LC=" WS-LC-E.
            WRITE ZF-REC FROM "ZZZ2".
            MOVE LINAGE-COUNTER OF ZF TO WS-LC.
-           DISPLAY "SUB ZLC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "SUB ZLC=" WS-LC-E.
            GOBACK.
        END PROGRAM L1FDXSB.

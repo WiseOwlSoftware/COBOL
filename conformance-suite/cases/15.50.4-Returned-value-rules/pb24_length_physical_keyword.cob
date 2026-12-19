@@ -36,18 +36,24 @@
           05 VD PIC X DYNAMIC LENGTH.
        01 WS-NAME PIC X(20).
        01 R PIC 9(4).
+01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION LENGTH(WS-FIX PHYSICAL)
-           DISPLAY "FIXPHYS=" R
+           MOVE R TO R-E
+           DISPLAY "FIXPHYS=" R-E
            COMPUTE R = FUNCTION LENGTH(WS-FIX)
-           DISPLAY "FIXPLAIN=" R
+           MOVE R TO R-E
+           DISPLAY "FIXPLAIN=" R-E
            MOVE "XYZ" TO VD
            COMPUTE R = FUNCTION LENGTH(WS-VAR PHYSICAL)
-           DISPLAY "VARPHYS=" R
+           MOVE R TO R-E
+           DISPLAY "VARPHYS=" R-E
            COMPUTE R = FUNCTION LENGTH(WS-VAR)
-           DISPLAY "VARPLAIN=" R
+           MOVE R TO R-E
+           DISPLAY "VARPLAIN=" R-E
       *> A reference-modified argument also takes the keyword (15.50.3 r1 admits the item; the keyword is
       *> orthogonal to which item argument-1 is).
            COMPUTE R = FUNCTION LENGTH(WS-NAME(1:5) PHYSICAL)
-           DISPLAY "RMPHYS=" R
+           MOVE R TO R-E
+           DISPLAY "RMPHYS=" R-E
            STOP RUN.

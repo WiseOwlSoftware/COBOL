@@ -39,10 +39,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            INVOKE COUNTER "BUMP" RETURNING R
-           DISPLAY "FACTORY " R
+           MOVE R TO R-E
+           DISPLAY "FACTORY " R-E
            INVOKE COUNTER "BUMP" RETURNING R
-           DISPLAY "FACTORY " R
+           MOVE R TO R-E
+           DISPLAY "FACTORY " R-E
            STOP RUN.
        END PROGRAM MAINPROG.

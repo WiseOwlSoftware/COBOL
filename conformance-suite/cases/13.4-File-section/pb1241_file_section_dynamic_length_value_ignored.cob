@@ -33,12 +33,18 @@
        WORKING-STORAGE SECTION.
        01 LD PIC 9.
        01 LE PIC 9.
+01  LD-E PIC X.
+01  LE-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(DL) TO LD
            MOVE FUNCTION LENGTH(EL) TO LE
-           DISPLAY "LEN-D=" LD " LEN-E=" LE
+           MOVE LD TO LD-E
+           MOVE LE TO LE-E
+           DISPLAY "LEN-D=" LD-E " LEN-E=" LE-E
            INITIALIZE R ALL TO VALUE
            MOVE FUNCTION LENGTH(DL) TO LD
            MOVE FUNCTION LENGTH(EL) TO LE
-           DISPLAY "LEN-D=" LD " D=[" DL "] LEN-E=" LE
+           MOVE LD TO LD-E
+           MOVE LE TO LE-E
+           DISPLAY "LEN-D=" LD-E " D=[" DL "] LEN-E=" LE-E
            STOP RUN.

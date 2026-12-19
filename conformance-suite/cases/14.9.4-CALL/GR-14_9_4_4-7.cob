@@ -29,12 +29,16 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 5.
        01 WS-R PIC 9(4) VALUE 0.
+       01  WS-N-E PIC ZZZ9.
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "SUBP" AS SUBPP USING BY REFERENCE WS-N
                RETURNING WS-R
            END-CALL
-           DISPLAY "N=" WS-N
-           DISPLAY "R=" WS-R
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E
+           MOVE WS-R TO WS-R-E
+           DISPLAY "R=" WS-R-E
            STOP RUN.
        END PROGRAM MAINP.
        IDENTIFICATION DIVISION.

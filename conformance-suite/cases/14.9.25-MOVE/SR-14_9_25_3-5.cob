@@ -17,10 +17,12 @@
        01  WS-NUM      PIC 9(3) VALUE 123.
        01  WS-EDIT     PIC 9.99.
        01  WS-ALPHA    PIC X(5).
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE ZERO TO WS-NUM
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            MOVE ZEROS TO WS-EDIT
            DISPLAY WS-EDIT
            MOVE ALL "12" TO WS-ALPHA

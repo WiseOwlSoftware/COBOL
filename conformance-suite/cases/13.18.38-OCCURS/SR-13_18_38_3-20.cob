@@ -20,6 +20,7 @@
              10 ITEM PIC X OCCURS 1 TO 5 TIMES
                 DEPENDING ON CNT.
        01 LEN PIC 99.
+       01  LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 5 TO CNT
            MOVE "ABCDE" TO TBL-GRP
@@ -27,6 +28,7 @@
            DISPLAY REC
            DISPLAY TBL-GRP
            MOVE FUNCTION LENGTH(REC) TO LEN
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            DISPLAY ITEM(2)
            STOP RUN.

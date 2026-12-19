@@ -25,6 +25,7 @@
        01  R-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4).
+       01  WS-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RFILE
@@ -47,7 +48,8 @@
                AT END DISPLAY "BAD READ"
            END-READ
            DISPLAY R-REC
-           DISPLAY WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY WS-KEY-E
            MOVE 5 TO WS-KEY
            START RFILE KEY IS EQUAL TO WS-KEY
                INVALID KEY DISPLAY "BAD START"
@@ -56,6 +58,7 @@
                AT END DISPLAY "BAD READ"
            END-READ
            DISPLAY R-REC
-           DISPLAY WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY WS-KEY-E
            CLOSE RFILE
            STOP RUN.

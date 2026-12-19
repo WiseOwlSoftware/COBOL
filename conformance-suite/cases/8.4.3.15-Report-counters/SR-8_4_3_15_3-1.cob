@@ -23,6 +23,8 @@
        WORKING-STORAGE SECTION.
        01  WS-P PIC 9(4).
        01  WS-L PIC 9(4).
+       01  WS-P-E PIC ZZZ9.
+       01  WS-L-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 60 LINES.
        01  DL TYPE IS DETAIL LINE NUMBER IS 5.
@@ -34,13 +36,18 @@
            INITIATE RPT
            MOVE PAGE-COUNTER TO WS-P
            MOVE LINE-COUNTER TO WS-L
-           DISPLAY "P=" WS-P " L=" WS-L
+           MOVE WS-P TO WS-P-E
+           MOVE WS-L TO WS-L-E
+           DISPLAY "P=" WS-P-E " L=" WS-L-E
            GENERATE DL
            MOVE PAGE-COUNTER TO WS-P
            MOVE LINE-COUNTER TO WS-L
-           DISPLAY "P=" WS-P " L=" WS-L
+           MOVE WS-P TO WS-P-E
+           MOVE WS-L TO WS-L-E
+           DISPLAY "P=" WS-P-E " L=" WS-L-E
            ADD PAGE-COUNTER LINE-COUNTER GIVING WS-P
-           DISPLAY "SUM=" WS-P
+           MOVE WS-P TO WS-P-E
+           DISPLAY "SUM=" WS-P-E
            TERMINATE RPT
            CLOSE RFILE
            STOP RUN.

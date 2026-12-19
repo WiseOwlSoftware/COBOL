@@ -17,7 +17,9 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(3) VALUE "ABC".
        01 WS-N PIC 9(3) VALUE 42.
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
            DISPLAY "HELLO".
-           DISPLAY WS-A "-" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-A "-" WS-N-E.
            STOP RUN.

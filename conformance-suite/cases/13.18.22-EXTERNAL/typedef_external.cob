@@ -21,13 +21,15 @@
           05 CFG-NAME PIC X(5).
           05 CFG-NUM  PIC 9(3).
        01 SHARED-CFG TYPE CFG-T.
+01  CFG-NUM-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "HELLO" TO CFG-NAME OF SHARED-CFG.
            MOVE 123 TO CFG-NUM OF SHARED-CFG.
            CALL "TYPEDEF-EXT-SUB-P10TS".
+           MOVE CFG-NUM OF SHARED-CFG TO CFG-NUM-E1
            DISPLAY "MAIN=[" CFG-NAME OF SHARED-CFG "]["
-               CFG-NUM OF SHARED-CFG "]".
+               CFG-NUM-E1 "]".
            STOP RUN.
        END PROGRAM TYPEDEF-EXT-P10TS.
 
@@ -39,9 +41,11 @@
           05 CFG-NAME PIC X(5).
           05 CFG-NUM  PIC 9(3).
        01 SHARED-CFG TYPE CFG-T.
+01  CFG-NUM-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        SUB-PARA.
+           MOVE CFG-NUM OF SHARED-CFG TO CFG-NUM-E1
            DISPLAY "SUB=[" CFG-NAME OF SHARED-CFG "]["
-               CFG-NUM OF SHARED-CFG "]".
+               CFG-NUM-E1 "]".
            MOVE 456 TO CFG-NUM OF SHARED-CFG.
            EXIT PROGRAM.

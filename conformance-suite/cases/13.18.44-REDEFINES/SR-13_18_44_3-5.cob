@@ -19,12 +19,17 @@
                10  FLD-A      PIC X(4).
                10  FLD-B      REDEFINES FLD-A PIC 9(4).
        01  N              PIC 9(4).
+       01  N-E PIC ZZZ9.
+       01  FLD-B-E1 PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE "0042" TO FLD-A (2)
            MOVE "0007" TO FLD-A (3)
            COMPUTE N = FLD-B (2) + 1
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE N = FLD-B (3) + FLD-B (2)
-           DISPLAY N
-           DISPLAY FLD-B (2)
+           MOVE N TO N-E
+           DISPLAY N-E
+           MOVE FLD-B (2) TO FLD-B-E1
+           DISPLAY FLD-B-E1
            STOP RUN.

@@ -27,6 +27,8 @@
        WORKING-STORAGE SECTION.
        01  WS-P PIC 9.
        01  WS-L PIC 9.
+       01  WS-P-E PIC X.
+       01  WS-L-E PIC X.
        REPORT SECTION.
        RD  R1
            PAGE LIMIT 10.
@@ -42,10 +44,14 @@
            INITIATE R1 R2.
            MOVE PAGE-COUNTER IN R1 TO WS-P.
            MOVE LINE-COUNTER IN R1 TO WS-L.
-           DISPLAY "R1 " WS-P WS-L.
+           MOVE WS-P TO WS-P-E
+           MOVE WS-L TO WS-L-E
+           DISPLAY "R1 " WS-P-E WS-L-E.
            MOVE PAGE-COUNTER IN R2 TO WS-P.
            MOVE LINE-COUNTER IN R2 TO WS-L.
-           DISPLAY "R2 " WS-P WS-L.
+           MOVE WS-P TO WS-P-E
+           MOVE WS-L TO WS-L-E
+           DISPLAY "R2 " WS-P-E WS-L-E.
            GENERATE D1.
            GENERATE D2.
            TERMINATE R1 R2.

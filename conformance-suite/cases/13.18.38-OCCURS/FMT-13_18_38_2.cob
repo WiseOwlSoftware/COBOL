@@ -24,6 +24,7 @@
        01  L   PIC 9.
        01  T2.
            05  E2 OCCURS 1 TO 5 TIMES DEPENDING ON N PIC X.
+       01  L-E PIC X.
        PROCEDURE DIVISION.
            MOVE "1A2B3C" TO T1
            SEARCH ALL E1
@@ -35,5 +36,6 @@
            DISPLAY T2
            MOVE 4 TO N
            MOVE FUNCTION LENGTH (T2) TO L
-           DISPLAY L
+           MOVE L TO L-E
+           DISPLAY L-E
            STOP RUN.

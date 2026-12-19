@@ -16,9 +16,11 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9 .
        01 W PIC X(3) VALUE "AB " .
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH ( "AB " ) TO N .
-           DISPLAY N .
+           MOVE N TO N-E
+           DISPLAY N-E .
            DISPLAY "[" "AB " "]" .
            DISPLAY "[" W "]" .
            STOP RUN .

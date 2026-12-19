@@ -52,20 +52,27 @@
        WORKING-STORAGE SECTION.
        01 W-R PIC 9(19) VALUE 0.
        01 W-N PIC 9(2) VALUE 3.
+01  W-R-E PIC ZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE W-R = FUNCTION FACTORIAL ( 0 ).
-           DISPLAY "A-ZERO  =" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "A-ZERO  =" W-R-E.
            COMPUTE W-R = FUNCTION FACTORIAL ( 1 ).
-           DISPLAY "A-ONE   =" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "A-ONE   =" W-R-E.
            COMPUTE W-R = FUNCTION FACTORIAL ( 2 ).
-           DISPLAY "B-TWO   =" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "B-TWO   =" W-R-E.
            COMPUTE W-R = FUNCTION FACTORIAL ( 5 ).
-           DISPLAY "C-FIVE  =" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "C-FIVE  =" W-R-E.
            COMPUTE W-R = FUNCTION FACTORIAL ( 20 ).
-           DISPLAY "C-TWENTY=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "C-TWENTY=" W-R-E.
       *> The arms must meet: r1c's product at n = 3 divided by r1b's value at 2 is 3.
            COMPUTE W-R = FUNCTION FACTORIAL(W-N)
                        / FUNCTION FACTORIAL(W-N - 1).
-           DISPLAY "C-RATIO3=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "C-RATIO3=" W-R-E.
            STOP RUN.

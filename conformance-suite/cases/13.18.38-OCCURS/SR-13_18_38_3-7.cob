@@ -18,6 +18,7 @@
        01  TBL REDEFINES TBL-DATA.
            05  ELEM PIC X OCCURS 5 TIMES INDEXED BY IX.
        01  N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 5
                DISPLAY ELEM (IX)
@@ -34,6 +35,7 @@
                AT END DISPLAY "NOT FOUND"
                WHEN ELEM (IX) = "D"
                    SET N TO IX
-                   DISPLAY N
+                   MOVE N TO N-E
+                   DISPLAY N-E
            END-SEARCH
            STOP RUN.

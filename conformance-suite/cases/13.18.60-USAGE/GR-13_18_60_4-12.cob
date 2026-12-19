@@ -33,22 +33,30 @@
        01 E10U PIC 9(10).
        01 E19S PIC +9(19).
        01 E20U PIC 9(20).
+       01  E3U-E PIC ZZ9.
+       01  E5U-E PIC ZZZZ9.
+       01  E10U-E PIC ZZZZZZZZZ9.
+       01  E20U-E PIC ZZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE BL-U = 4294967294 + 1
            MOVE BC-S TO E3S
            DISPLAY E3S
            MOVE BC-U TO E3U
-           DISPLAY E3U
+           MOVE E3U TO E3U-E
+           DISPLAY E3U-E
            MOVE BS-S TO E5S
            DISPLAY E5S
            MOVE BS-U TO E5U
-           DISPLAY E5U
+           MOVE E5U TO E5U-E
+           DISPLAY E5U-E
            MOVE BL-S TO E10S
            DISPLAY E10S
            MOVE BL-U TO E10U
-           DISPLAY E10U
+           MOVE E10U TO E10U-E
+           DISPLAY E10U-E
            MOVE BD-S TO E19S
            DISPLAY E19S
            MOVE BD-U TO E20U
-           DISPLAY E20U
+           MOVE E20U TO E20U-E
+           DISPLAY E20U-E
            STOP RUN.

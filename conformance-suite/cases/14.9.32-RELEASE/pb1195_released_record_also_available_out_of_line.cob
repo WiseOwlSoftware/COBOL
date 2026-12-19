@@ -51,6 +51,7 @@
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 9.
        01  WS-EOF PIC X VALUE "N".
+01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
        MAIN SECTION.
        M-1.
@@ -67,7 +68,8 @@
            MOVE "WORLD123" TO F2-REC.
            WRITE F2-REC.
            MOVE FUNCTION LENGTH(F1-DYN) TO WS-LEN.
-           DISPLAY "W2 [" F1-DYN "] " WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "W2 [" F1-DYN "] " WS-LEN-E.
            CLOSE F2.
       *> R and RW - F1 open I-O: READ, then REWRITE the second record.
            OPEN I-O F1.

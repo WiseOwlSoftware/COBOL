@@ -21,15 +21,19 @@
        01 P PIC S9(5) USAGE PACKED-DECIMAL.
        01 C PIC S9(5) USAGE COMPUTATIONAL.
        01 OUT PIC 9(5).
+       01  OUT-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            MOVE -12 TO A
            MOVE 345 TO B
            COMPUTE P = A + B
            COMPUTE C = P * 2
            MOVE B TO OUT
-           DISPLAY OUT
+           MOVE OUT TO OUT-E
+           DISPLAY OUT-E
            MOVE P TO OUT
-           DISPLAY OUT
+           MOVE OUT TO OUT-E
+           DISPLAY OUT-E
            MOVE C TO OUT
-           DISPLAY OUT
+           MOVE OUT TO OUT-E
+           DISPLAY OUT-E
            STOP RUN.

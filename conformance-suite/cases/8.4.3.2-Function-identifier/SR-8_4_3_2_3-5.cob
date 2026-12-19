@@ -31,9 +31,11 @@
        01 FP USAGE FUNCTION-POINTER TO DOUBLEIT.
        01 X PIC 9(4) VALUE 21.
        01 Y PIC 9(4).
+       01  Y-E PIC ZZZ9.
        PROCEDURE DIVISION.
            SET FP TO ADDRESS OF FUNCTION DOUBLEIT
            COMPUTE Y = FP (X)
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.
        END PROGRAM MAINP.

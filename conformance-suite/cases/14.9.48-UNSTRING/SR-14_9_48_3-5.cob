@@ -22,6 +22,10 @@
        01 W-CB    PIC 99 VALUE 0.
        01 W-CC    PIC 99 VALUE 0.
        01 W-TALLY PIC 99 VALUE 0.
+       01  W-CA-E PIC Z9.
+       01  W-CB-E PIC Z9.
+       01  W-CC-E PIC Z9.
+       01  W-TALLY-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            UNSTRING W-SRC DELIMITED BY ","
@@ -31,8 +35,12 @@
                TALLYING IN W-TALLY
            END-UNSTRING
            DISPLAY "A=" W-A
-           DISPLAY "CA=" W-CA
-           DISPLAY "CB=" W-CB
-           DISPLAY "CC=" W-CC
-           DISPLAY "T=" W-TALLY
+           MOVE W-CA TO W-CA-E
+           DISPLAY "CA=" W-CA-E
+           MOVE W-CB TO W-CB-E
+           DISPLAY "CB=" W-CB-E
+           MOVE W-CC TO W-CC-E
+           DISPLAY "CC=" W-CC-E
+           MOVE W-TALLY TO W-TALLY-E
+           DISPLAY "T=" W-TALLY-E
            STOP RUN.

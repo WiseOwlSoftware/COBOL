@@ -17,9 +17,11 @@
        01 REC.
           05 A PIC X(3) VALUE "ABC".
           05 N PIC 9(3) VALUE 123.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            INITIALIZE REC REPLACING ALPHANUMERIC DATA BY "Z"
                                     NUMERIC DATA BY 7.
            DISPLAY "[" A "]".
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            STOP RUN.

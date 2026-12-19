@@ -39,10 +39,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9(4).
+       01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE Calc :: "Answer" TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            COMPUTE W = Calc :: "Answer" + 1
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.
        END PROGRAM MAINPROG.

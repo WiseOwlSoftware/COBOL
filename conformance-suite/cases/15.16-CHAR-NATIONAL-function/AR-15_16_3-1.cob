@@ -17,11 +17,15 @@
        01 W-POS  PIC 9(3) VALUE 66.
        01 W-LEN  PIC 9.
        01 W-LEN2 PIC 9.
+       01  W-LEN-E PIC X.
+       01  W-LEN2-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(FUNCTION CHAR-NATIONAL(W-POS))
              TO W-LEN
-           DISPLAY W-LEN
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY W-LEN-E
            MOVE FUNCTION LENGTH(FUNCTION CHAR-NATIONAL(66))
              TO W-LEN2
-           DISPLAY W-LEN2
+           MOVE W-LEN2 TO W-LEN2-E
+           DISPLAY W-LEN2-E
            STOP RUN.

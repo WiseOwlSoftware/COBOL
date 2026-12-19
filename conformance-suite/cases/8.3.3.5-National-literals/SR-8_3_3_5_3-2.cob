@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC N(5).
        01 WS-L PIC 9.
+       01  WS-L-E PIC X.
        PROCEDURE DIVISION.
            MOVE N'ABC' TO WS-N
            IF WS-N = N'ABC  '
@@ -24,7 +25,8 @@
                DISPLAY 'NOT EQUAL'
            END-IF
            MOVE FUNCTION LENGTH(N'ABC') TO WS-L
-           DISPLAY WS-L
+           MOVE WS-L TO WS-L-E
+           DISPLAY WS-L-E
            IF WS-N(2:1) = N'B'
                DISPLAY 'SECOND B'
            ELSE

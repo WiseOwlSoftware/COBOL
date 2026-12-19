@@ -32,6 +32,7 @@
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 99.
        01  WS-EOF PIC X VALUE "N".
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SORT SORT-FILE ON ASCENDING KEY S-KEY
@@ -50,7 +51,8 @@
                RETURN SORT-FILE
                    AT END MOVE "Y" TO WS-EOF
                    NOT AT END
-                       DISPLAY WS-LEN
+                       MOVE WS-LEN TO WS-LEN-E
+                       DISPLAY WS-LEN-E
                        DISPLAY SORT-REC(1:WS-LEN)
                END-RETURN
            END-PERFORM.

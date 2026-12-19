@@ -27,23 +27,32 @@
        01 S2   PIC 9V9 VALUE 2.5.
        01 T    PIC 9(4).
        01 CNT  PIC 9 VALUE 0.
+01  T-E PIC ZZZ9.
+01  CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE T = FUNCTION FACTORIAL(FUNCTION ABS(I2 + 1))
-           DISPLAY "ADD=" T
+           MOVE T TO T-E
+           DISPLAY "ADD=" T-E
            COMPUTE T = FUNCTION FACTORIAL(FUNCTION ABS(- I2))
-           DISPLAY "NEGATE=" T
+           MOVE T TO T-E
+           DISPLAY "NEGATE=" T-E
            PERFORM FUNCTION MAX(I2 + 1 1) TIMES
                ADD 1 TO CNT
            END-PERFORM
-           DISPLAY "TIMES=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "TIMES=" CNT-E
            COMPUTE T = FUNCTION FACTORIAL(FUNCTION MIN(I2 * 2 - 1 I2 + 7))
-           DISPLAY "MIN=" T
+           MOVE T TO T-E
+           DISPLAY "MIN=" T-E
            COMPUTE T = FUNCTION FACTORIAL(FUNCTION ABS(FUNCTION INTEGER(S2) + 1))
-           DISPLAY "FUNCTION=" T
+           MOVE T TO T-E
+           DISPLAY "FUNCTION=" T-E
            COMPUTE T = FUNCTION FACTORIAL(FUNCTION ABS(I2 - 5))
-           DISPLAY "SUBTRACT=" T
+           MOVE T TO T-E
+           DISPLAY "SUBTRACT=" T-E
            COMPUTE T = FUNCTION FACTORIAL(FUNCTION ABS(2 ** 2 - 7))
-           DISPLAY "POWER=" T
+           MOVE T TO T-E
+           DISPLAY "POWER=" T-E
            STOP RUN.
        END PROGRAM PB4709INTEXPR.

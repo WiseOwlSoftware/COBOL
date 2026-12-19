@@ -18,9 +18,15 @@
        01  R1 PIC 9V9 VALUE ZERO.
        01  R2 PIC 9V9 VALUE ZERO.
        01  R3 PIC 9V9 VALUE ZERO.
+01  R1-E PIC Z9,9.
+01  R2-E PIC Z9,9.
+01  R3-E PIC Z9,9.
        PROCEDURE DIVISION.
            MOVE 1,5 TO R1
            MOVE ,5 TO R2
            COMPUTE R3 = 1 + ,5
-           DISPLAY R1 " " R2 " " R3
+           MOVE R1 TO R1-E
+           MOVE R2 TO R2-E
+           MOVE R3 TO R3-E
+           DISPLAY R1-E " " R2-E " " R3-E
            STOP RUN.

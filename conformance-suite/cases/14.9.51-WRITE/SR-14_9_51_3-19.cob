@@ -25,6 +25,7 @@
        01  PRT-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
@@ -33,9 +34,11 @@
                MOVE "LINE" TO PRT-REC
                WRITE PRT-REC BEFORE ADVANCING 1 LINE
                    END-OF-PAGE
-                       DISPLAY "EOP " WS-N
+                       MOVE WS-N TO WS-N-E
+                       DISPLAY "EOP " WS-N-E
                    NOT END-OF-PAGE
-                       DISPLAY "NOT EOP " WS-N
+                       MOVE WS-N TO WS-N-E
+                       DISPLAY "NOT EOP " WS-N-E
                END-WRITE
            END-PERFORM
            CLOSE PRT-FILE

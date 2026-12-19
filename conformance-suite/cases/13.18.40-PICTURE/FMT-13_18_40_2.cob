@@ -18,10 +18,14 @@
        01 WS-B PIC ZZ9.
        01 WS-C PIC IS X(5) VALUE "HELLO".
        01 WS-D PICTURE 9(4) VALUE 7.
+       01  WS-A-E PIC ZZ9.
+       01  WS-D-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE WS-A TO WS-B
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            DISPLAY "[" WS-B "]"
            DISPLAY WS-C
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            STOP RUN.

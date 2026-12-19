@@ -23,17 +23,24 @@
        01 R PIC 9.
        01 M PIC 999.
        01 Q PIC 9.
+       01  R-E PIC X.
+       01  M-E PIC ZZ9.
+       01  Q-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = 2.000000000000000000000000000000005E+33 / 2
                - 1.0E+33
-           DISPLAY "TIE=" R
+           MOVE R TO R-E
+           DISPLAY "TIE=" R-E
            COMPUTE R = 2.000000000000000000000000000000003E+33 / 2
                - 1.0E+33
-           DISPLAY "TIE2=" R
+           MOVE R TO R-E
+           DISPLAY "TIE2=" R-E
            COMPUTE M = 1.23456789012345678901234567890123455E0
                * 1.0E+33 - 1.234567890123456789012345678901E+33
-           DISPLAY "L36=" M
+           MOVE M TO M-E
+           DISPLAY "L36=" M-E
            COMPUTE Q = (1.5E-6000 / 1.0E+176) * 1.0E+6144 * 1.0E+32
-           DISPLAY "SUB=" Q
+           MOVE Q TO Q-E
+           DISPLAY "SUB=" Q-E
            STOP RUN.

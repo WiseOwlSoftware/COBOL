@@ -62,6 +62,7 @@
        01  DEPTH PIC 9 VALUE 0.
        01  EOPF  PIC X.
        01  LCD   PIC 99.
+01  LCD-E PIC Z9.
        LOCAL-STORAGE SECTION.
        01  LS-NAME PIC X(20) VALUE "pb673i.dat".
        01  LS-BODY PIC 99 VALUE 09.
@@ -85,7 +86,8 @@
                        AT END-OF-PAGE MOVE "Y" TO EOPF
                    END-WRITE
                    MOVE LINAGE-COUNTER OF PRT TO LCD
-                   DISPLAY "EOP=" EOPF " LC=" LCD
+                   MOVE LCD TO LCD-E
+                   DISPLAY "EOP=" EOPF " LC=" LCD-E
                END-PERFORM
                CLOSE PRT
                OPEN INPUT CHKI

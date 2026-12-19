@@ -25,11 +25,13 @@
        01  PRT-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9(2).
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
            MOVE LINAGE-COUNTER TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            IF LINAGE-COUNTER = 1
                DISPLAY "ONE"
            ELSE

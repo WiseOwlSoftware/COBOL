@@ -16,11 +16,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-COUNT PIC 9(2) VALUE 0.
+       01  WS-COUNT-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 1 TO WS-COUNT
            COMMIT
            ADD 1 TO WS-COUNT
-           DISPLAY "COUNT " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "COUNT " WS-COUNT-E
            DISPLAY "COMMIT DONE"
            STOP RUN.

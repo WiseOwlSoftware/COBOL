@@ -15,13 +15,15 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE 1 TO WS-N DISPLAY "A" GO TO P3.
        P2.
            DISPLAY "SKIPPED".
        P3.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
            IF WS-N = 1
               ADD 1 TO WS-N
               GO TO P3

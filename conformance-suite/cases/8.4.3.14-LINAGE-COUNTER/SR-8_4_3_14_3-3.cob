@@ -31,6 +31,8 @@
        WORKING-STORAGE SECTION.
        01  WS-A PIC 99.
        01  WS-B PIC 99.
+       01  WS-A-E PIC Z9.
+       01  WS-B-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT-A RPT-B.
@@ -38,7 +40,9 @@
            WRITE REC-A BEFORE ADVANCING 2 LINES.
            MOVE LINAGE-COUNTER OF RPT-A TO WS-A.
            MOVE LINAGE-COUNTER IN RPT-B TO WS-B.
-           DISPLAY "A=" WS-A.
-           DISPLAY "B=" WS-B.
+           MOVE WS-A TO WS-A-E
+           DISPLAY "A=" WS-A-E.
+           MOVE WS-B TO WS-B-E
+           DISPLAY "B=" WS-B-E.
            CLOSE RPT-A RPT-B.
            STOP RUN.

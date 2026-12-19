@@ -18,9 +18,11 @@
        01 WS-A PIC 9(2) VALUE 7.
        01 WS-B PIC 9(2) VALUE 5.
        01 WS-C PIC 9(2) VALUE 0.
+       01  WS-C-E PIC Z9.
        PROCEDURE DIVISION.
            ADD WS-A TO WS-B GIVING WS-C
-           DISPLAY "SUM=" WS-C
+           MOVE WS-C TO WS-C-E
+           DISPLAY "SUM=" WS-C-E
            DISPLAY "PROPAGATE OUTSIDE UNIT OK"
            STOP RUN.
        END PROGRAM PROPDIR.

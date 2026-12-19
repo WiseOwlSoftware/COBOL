@@ -16,12 +16,15 @@
        WORKING-STORAGE SECTION.
        01 B-ITEM PIC X(5) BASED.
        01 B-NUM  PIC 9(3) BASED.
+       01  B-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            ALLOCATE B-ITEM
            MOVE "HELLO" TO B-ITEM
            DISPLAY B-ITEM
            ALLOCATE B-NUM INITIALIZED
-           DISPLAY B-NUM
+           MOVE B-NUM TO B-NUM-E
+           DISPLAY B-NUM-E
            ADD 7 TO B-NUM
-           DISPLAY B-NUM
+           MOVE B-NUM TO B-NUM-E
+           DISPLAY B-NUM-E
            STOP RUN.

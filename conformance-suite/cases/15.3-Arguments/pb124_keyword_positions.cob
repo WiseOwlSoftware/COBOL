@@ -24,12 +24,17 @@
           05 B PIC X(6).
        01 R PIC 9(3).
        01 RS PIC X(8).
+01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION LENGTH(PHYSICAL)
-           IF R = 3 DISPLAY "NAME OK" ELSE DISPLAY "NAME BAD " R END-IF
+           IF R = 3 DISPLAY "NAME OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "NAME BAD " R-E END-IF
            COMPUTE R = FUNCTION LENGTH(WS-G PHYSICAL)
-           IF R = 10 DISPLAY "KEYW OK" ELSE DISPLAY "KEYW BAD " R END-IF
+           IF R = 10 DISPLAY "KEYW OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "KEYW BAD " R-E END-IF
            MOVE FUNCTION TRIM("  x " LEADING) TO RS
            IF RS = "x " DISPLAY "TRIM OK" ELSE DISPLAY "TRIM BAD [" RS "]"
            END-IF

@@ -21,10 +21,12 @@
              10 H-B PIC 9(2) VALUE 12.
           05 CNT PIC 9 VALUE 2.
           05 TBL PIC X OCCURS 1 TO 5 DEPENDING ON CNT.
+       01  H-B-E PIC Z9.
        PROCEDURE DIVISION.
            CALL "SUBP" USING BY REFERENCE HDR
            DISPLAY H-A
-           DISPLAY H-B
+           MOVE H-B TO H-B-E
+           DISPLAY H-B-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

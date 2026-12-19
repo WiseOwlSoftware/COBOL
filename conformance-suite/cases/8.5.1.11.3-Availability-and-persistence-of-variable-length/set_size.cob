@@ -17,6 +17,7 @@
        WORKING-STORAGE SECTION.
        01 WS-D  PIC X DYNAMIC LENGTH.
        01 WS-N  PIC 9(2).
+01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "HELLO" TO WS-D.
@@ -26,5 +27,6 @@
            SET SIZE OF WS-D TO 6.
            DISPLAY "C[" WS-D "]".
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
-           DISPLAY "LEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "LEN=" WS-N-E.
            STOP RUN.

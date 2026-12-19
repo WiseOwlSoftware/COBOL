@@ -16,14 +16,19 @@
        WORKING-STORAGE SECTION.
        77  WS-A PIC 9(3) VALUE 123.
        77  WS-B PIC X(5) VALUE "HELLO".
+       01  WS-A-E PIC ZZ9.
+       01  LS-C-E PIC Z9.
        LOCAL-STORAGE SECTION.
        77  LS-C PIC 9(2) VALUE 42.
        PROCEDURE DIVISION.
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            DISPLAY WS-B
-           DISPLAY LS-C
+           MOVE LS-C TO LS-C-E
+           DISPLAY LS-C-E
            CALL "SUB77" USING WS-A
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUB77.

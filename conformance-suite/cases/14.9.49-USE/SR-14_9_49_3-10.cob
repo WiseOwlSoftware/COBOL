@@ -23,6 +23,7 @@
        WORKING-STORAGE SECTION.
        01  WS-CNT PIC 9 VALUE 0.
        01  WS-TXT PIC X(5) VALUE "LINE".
+       01  WS-CNT-E PIC X.
        REPORT SECTION.
        RD  RPT.
        01  DETL TYPE DETAIL LINE PLUS 1.
@@ -33,7 +34,8 @@
            USE BEFORE REPORTING DETL.
        BEFORE-DETL-PARA.
            ADD 1 TO WS-CNT
-           DISPLAY "BEFORE " WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "BEFORE " WS-CNT-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
@@ -43,5 +45,6 @@
            GENERATE DETL
            TERMINATE RPT
            CLOSE RPT-FILE
-           DISPLAY "DONE " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "DONE " WS-CNT-E
            STOP RUN.

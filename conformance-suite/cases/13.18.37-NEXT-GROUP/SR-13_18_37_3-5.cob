@@ -23,6 +23,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-P PIC 9.
+       01  WS-P-E PIC X.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 60 LINES
@@ -40,10 +41,12 @@
            INITIATE RPT
            GENERATE DET
            MOVE PAGE-COUNTER TO WS-P
-           DISPLAY "PAGE " WS-P
+           MOVE WS-P TO WS-P-E
+           DISPLAY "PAGE " WS-P-E
            GENERATE DET
            MOVE PAGE-COUNTER TO WS-P
-           DISPLAY "PAGE " WS-P
+           MOVE WS-P TO WS-P-E
+           DISPLAY "PAGE " WS-P-E
            TERMINATE RPT
            CLOSE REP-FILE
            STOP RUN.

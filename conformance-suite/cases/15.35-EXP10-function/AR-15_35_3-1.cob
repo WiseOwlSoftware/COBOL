@@ -16,9 +16,12 @@
        WORKING-STORAGE SECTION.
        01 ARG1 PIC 9 VALUE 3.
        01 RES  PIC 9(4).
+       01  RES-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE RES ROUNDED = FUNCTION EXP10(ARG1)
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            COMPUTE RES ROUNDED = FUNCTION EXP10(2)
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            STOP RUN.

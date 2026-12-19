@@ -21,11 +21,15 @@
        01 D PIC 9(4)V99 VALUE 0.
        01 ED PIC 9999.99.
        01 E PIC 9(5) VALUE 7.
+       01  C-E PIC ZZZZZ9.
+       01  E-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            MULTIPLY A BY B GIVING C D
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            MOVE D TO ED
            DISPLAY ED
            MULTIPLY A BY E
-           DISPLAY E
+           MOVE E TO E-E
+           DISPLAY E-E
            STOP RUN.

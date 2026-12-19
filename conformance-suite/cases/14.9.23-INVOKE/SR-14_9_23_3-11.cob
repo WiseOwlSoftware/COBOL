@@ -40,13 +40,17 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 21.
        01 WS-R PIC 9(4) VALUE 0.
+       01  WS-R-E PIC ZZZ9.
+       01  LS-R-E PIC ZZZ9.
        LOCAL-STORAGE SECTION.
        01 LS-N PIC 9(4) VALUE 50.
        01 LS-R PIC 9(4) VALUE 0.
        PROCEDURE DIVISION.
            INVOKE Doubler "Twice" USING WS-N RETURNING WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            INVOKE Doubler "Twice" USING LS-N RETURNING LS-R
-           DISPLAY LS-R
+           MOVE LS-R TO LS-R-E
+           DISPLAY LS-R-E
            STOP RUN.
        END PROGRAM MAINPROG.

@@ -19,10 +19,12 @@
        01 R PIC -9.
        01 P PIC 9.
        01 D PIC 9.9.
+       01  P-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE P = FUNCTION REM(11, 5)
-           DISPLAY P
+           MOVE P TO P-E
+           DISPLAY P-E
            COMPUTE R = FUNCTION REM(A, B)
            DISPLAY R
            COMPUTE D = FUNCTION REM(7.5, 2)

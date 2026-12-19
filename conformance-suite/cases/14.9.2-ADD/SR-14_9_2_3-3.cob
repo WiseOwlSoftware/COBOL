@@ -16,11 +16,14 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9(3) VALUE 10.
        01 Z PIC 9.9 VALUE 0.
+       01  X-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD 2 3 TO X.
-           DISPLAY X.
+           MOVE X TO X-E
+           DISPLAY X-E.
            ADD 1.5 2.5 GIVING Z.
            DISPLAY Z.
            ADD -1 TO X.
-           DISPLAY X.
+           MOVE X TO X-E
+           DISPLAY X-E.
            STOP RUN.

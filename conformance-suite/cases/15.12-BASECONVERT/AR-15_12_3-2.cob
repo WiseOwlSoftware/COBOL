@@ -20,6 +20,10 @@
        01 N2 PIC 9(5).
        01 N3 PIC 9(5).
        01 N4 PIC 9(5).
+       01  N1-E PIC ZZZZ9.
+       01  N2-E PIC ZZZZ9.
+       01  N3-E PIC ZZZZ9.
+       01  N4-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE N1 = FUNCTION NUMVAL(
                FUNCTION BASECONVERT("FF" 16 10))
@@ -29,8 +33,12 @@
                FUNCTION BASECONVERT(17 8 10))
            COMPUTE N4 = FUNCTION NUMVAL(
                FUNCTION BASECONVERT("C" 16 8))
-           DISPLAY N1
-           DISPLAY N2
-           DISPLAY N3
-           DISPLAY N4
+           MOVE N1 TO N1-E
+           DISPLAY N1-E
+           MOVE N2 TO N2-E
+           DISPLAY N2-E
+           MOVE N3 TO N3-E
+           DISPLAY N3-E
+           MOVE N4 TO N4-E
+           DISPLAY N4-E
            STOP RUN.

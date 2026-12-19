@@ -24,6 +24,7 @@
        01 A PIC X(2) VALUE "ab".
        01 T PIC X(4) VALUE SPACES.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> POSITION 1 - A RELATION CONDITION (8.8.4.2.1 ADMITS A
@@ -39,7 +40,8 @@
       *> POSITION 3 - AN INTRINSIC ARGUMENT. 15.x ADMITS AN
       *> ALPHANUMERIC LITERAL, AND THIS IS ONE.
            COMPUTE R = FUNCTION LENGTH(X"61626364").
-           DISPLAY "LEN=" R.
+           MOVE R TO R-E
+           DISPLAY "LEN=" R-E.
            MOVE FUNCTION UPPER-CASE(X"6162") TO T.
            DISPLAY "UPP=[" T "]".
            STOP RUN.

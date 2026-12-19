@@ -36,10 +36,12 @@
        88  N-IS-THREE VALUE 3.
        88  N-IN-RANGE VALUES ARE 1 THRU 5.
        88  N-TOGGLE VALUE 3 WHEN SET TO FALSE 0.
+01  N-E PIC X.
        PROCEDURE DIVISION.
            DISPLAY R
            IF N-IS-THREE DISPLAY "THREE" END-IF
            IF N-IN-RANGE DISPLAY "RANGE" END-IF
            IF N-TOGGLE DISPLAY "TOGGLE" END-IF
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

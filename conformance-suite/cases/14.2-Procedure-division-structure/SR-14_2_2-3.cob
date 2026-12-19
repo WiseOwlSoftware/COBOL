@@ -30,8 +30,10 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9(4) VALUE 21.
        01 Y PIC 9(4).
+       01  Y-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE DOUBLE-IT(X) TO Y
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.
        END PROGRAM MAINPROG.

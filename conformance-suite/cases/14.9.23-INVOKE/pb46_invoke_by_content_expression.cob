@@ -71,11 +71,14 @@
        PROCEDURE DIVISION.
        METHOD-ID. TAKEN.
        DATA DIVISION.
+LOCAL-STORAGE SECTION.
+01  P-E PIC +9999.
        LINKAGE SECTION.
        01 P PIC S9(4).
        PROCEDURE DIVISION USING P.
        M.
-           DISPLAY "N=[" P "]".
+           MOVE P TO P-E
+           DISPLAY "N=[" P-E "]".
        END METHOD TAKEN.
        METHOD-ID. TAKEA.
        DATA DIVISION.

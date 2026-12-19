@@ -34,10 +34,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE CALC :: "ANSWER" TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = CALC :: "ANSWER" + 1
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.
        END PROGRAM MAINPROG.

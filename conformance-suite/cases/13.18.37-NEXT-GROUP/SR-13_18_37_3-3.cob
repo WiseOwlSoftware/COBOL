@@ -23,6 +23,7 @@
            REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  WS-LC        PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  R1.
        01  DET TYPE IS DETAIL
@@ -35,10 +36,12 @@
            INITIATE R1
            GENERATE DET
            MOVE LINE-COUNTER OF R1 TO WS-LC
-           DISPLAY WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E
            GENERATE DET
            MOVE LINE-COUNTER OF R1 TO WS-LC
-           DISPLAY WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E
            TERMINATE R1
            CLOSE RPT-FILE
            STOP RUN.

@@ -58,6 +58,11 @@
        01 C PIC 9 VALUE 7.
        01 D PIC 9 VALUE 7.
        01 N PIC 9 VALUE 0.
+01  A-E PIC X.
+01  B-E PIC X.
+01  C-E PIC X.
+01  D-E PIC X.
+01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN SECTION.
        MAIN-P.
@@ -68,27 +73,38 @@
                      AFTER D FROM 1 BY 1 UNTIL D > 3
                CONTINUE
            END-PERFORM
-           DISPLAY "OUTOFLINE A=" A " B=" B
-           DISPLAY "INLINE    C=" C " D=" D
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "OUTOFLINE A=" A-E " B=" B-E
+           MOVE C TO C-E
+           MOVE D TO D-E
+           DISPLAY "INLINE    C=" C-E " D=" D-E
            MOVE 0 TO N
            PERFORM EMPTY-SEC
-           DISPLAY "PLAIN N=" N
+           MOVE N TO N-E
+           DISPLAY "PLAIN N=" N-E
            MOVE 0 TO N
            PERFORM EMPTY-SEC THRU EMPTY-SEC
-           DISPLAY "THRUBASIC N=" N
+           MOVE N TO N-E
+           DISPLAY "THRUBASIC N=" N-E
            MOVE 0 TO N
            PERFORM EMPTY-SEC THRU EMPTY-SEC 3 TIMES
-           DISPLAY "THRUTIMES N=" N
+           MOVE N TO N-E
+           DISPLAY "THRUTIMES N=" N-E
            MOVE 0 TO N
            MOVE 7 TO A
            MOVE 7 TO B
            PERFORM EMPTY-SEC THRU EMPTY-SEC
                    VARYING A FROM 1 BY 1 UNTIL A > 3
                      AFTER B FROM 1 BY 1 UNTIL B > 3
-           DISPLAY "THRUVAR A=" A " B=" B " N=" N
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE N TO N-E
+           DISPLAY "THRUVAR A=" A-E " B=" B-E " N=" N-E
            MOVE 0 TO N
            PERFORM EMPTY-SEC UNTIL N = 0
-           DISPLAY "ZEROTRIP N=" N
+           MOVE N TO N-E
+           DISPLAY "ZEROTRIP N=" N-E
            STOP RUN.
        EMPTY-SEC SECTION.
        TAIL-SEC SECTION.

@@ -18,10 +18,12 @@
        01  B        PIC 9   VALUE 3.
        01  E        PIC 9.99.
        01  F        PIC 999.
+       01  F-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MULTIPLY A BY B GIVING E
            DISPLAY E
            MULTIPLY A BY B GIVING F
-           DISPLAY F
+           MOVE F TO F-E
+           DISPLAY F-E
            STOP RUN.

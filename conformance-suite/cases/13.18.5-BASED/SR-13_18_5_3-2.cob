@@ -20,10 +20,12 @@
        01 B-GRP BASED.
           05 B-A PIC X(3).
           05 B-B PIC 9(2).
+       01  B-B-E PIC Z9.
        PROCEDURE DIVISION.
            SET ADDRESS OF B-GRP TO ADDRESS OF WS-SRC
            DISPLAY B-A
-           DISPLAY B-B
+           MOVE B-B TO B-B-E
+           DISPLAY B-B-E
            MOVE "XYZ" TO B-A
            MOVE 7 TO B-B
            DISPLAY WS-SRC

@@ -19,6 +19,8 @@
        01 WS-REC.
           05 WS-NAME PIC X(5) VALUE "ALPHA".
           05 WS-NUM  PIC 99 VALUE 42.
+       01  WS-COUNT-E PIC X.
+       01  WS-NUM-E PIC Z9.
        LOCAL-STORAGE SECTION.
        01 LS-CONST CONSTANT AS "LS".
        77 LS-ITEM PIC X(4) VALUE "LOCL".
@@ -26,8 +28,10 @@
           05 LS-A PIC X(2) VALUE "AB".
        PROCEDURE DIVISION.
            MOVE WS-LIMIT TO WS-COUNT
-           DISPLAY WS-COUNT
-           DISPLAY WS-NAME WS-NUM
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY WS-COUNT-E
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NAME WS-NUM-E
            DISPLAY LS-CONST LS-ITEM
            DISPLAY LS-REC
            STOP RUN.

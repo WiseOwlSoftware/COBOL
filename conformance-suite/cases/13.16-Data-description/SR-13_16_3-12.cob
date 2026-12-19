@@ -20,13 +20,19 @@
        01 WS-TBL.
           05 T-ENTRY SAME AS WS-SRC OCCURS 2 TIMES.
        01 WS-LEN PIC 99.
+       01  S-B-E1 PIC Z9.
+       01  S-B-E2 PIC Z9.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABC" TO S-A OF T-ENTRY (1)
            MOVE 3 TO S-B OF T-ENTRY (1)
            MOVE "XYZ" TO S-A OF T-ENTRY (2)
            MOVE 7 TO S-B OF T-ENTRY (2)
-           DISPLAY S-A OF T-ENTRY (1) S-B OF T-ENTRY (1)
-           DISPLAY S-A OF T-ENTRY (2) S-B OF T-ENTRY (2)
+           MOVE S-B OF T-ENTRY (1) TO S-B-E1
+           DISPLAY S-A OF T-ENTRY (1) S-B-E1
+           MOVE S-B OF T-ENTRY (2) TO S-B-E2
+           DISPLAY S-A OF T-ENTRY (2) S-B-E2
            MOVE FUNCTION LENGTH (WS-TBL) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            STOP RUN.

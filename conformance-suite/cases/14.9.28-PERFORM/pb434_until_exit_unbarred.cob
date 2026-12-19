@@ -27,6 +27,8 @@
        01 K PIC 9(4) VALUE 0.
        01 M PIC 9(4) VALUE 0.
        01 N PIC 9(4) VALUE 0.
+01  N-E PIC ZZZ9.
+01  C-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM 2 TIMES
@@ -35,7 +37,8 @@
                    EXIT PERFORM
                END-PERFORM
            END-PERFORM
-           DISPLAY "TIMES " N
+           MOVE N TO N-E
+           DISPLAY "TIMES " N-E
            PERFORM UNTIL M > 2
                ADD 1 TO M
                PERFORM UNTIL EXIT
@@ -43,10 +46,13 @@
                    EXIT PERFORM
                END-PERFORM
            END-PERFORM
-           DISPLAY "UNTIL " N
+           MOVE N TO N-E
+           DISPLAY "UNTIL " N-E
            PERFORM SUB-A VARYING K FROM 1 BY 1 UNTIL K > 3
            PERFORM SUB-B 2 TIMES
-           DISPLAY "VARYING " C " " N
+           MOVE C TO C-E
+           MOVE N TO N-E
+           DISPLAY "VARYING " C-E " " N-E
            STOP RUN.
        SUB-A.
            ADD 1 TO C.

@@ -17,11 +17,13 @@
        01  A-SHORT        PIC X(4).
        01  B-LONG REDEFINES A-SHORT PIC X(8).
        01  LEN            PIC 99.
+       01  LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABCDEFGH" TO B-LONG
            DISPLAY A-SHORT
            MOVE "WXYZ" TO A-SHORT
            DISPLAY B-LONG(1:4)
            MOVE FUNCTION LENGTH(B-LONG) TO LEN
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            STOP RUN.

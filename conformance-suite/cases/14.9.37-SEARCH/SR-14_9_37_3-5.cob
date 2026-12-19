@@ -18,12 +18,14 @@
        01 TBL REDEFINES TBL-DATA.
           05 ELEM PIC X OCCURS 5 TIMES INDEXED BY IX.
        01 CNT PIC 99 VALUE 0.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
            SET IX TO 1
            MOVE 10 TO CNT
            SEARCH ELEM VARYING CNT
                AT END DISPLAY "NOT FOUND"
                WHEN ELEM (IX) = "C"
-                   DISPLAY "FOUND " CNT
+                   MOVE CNT TO CNT-E
+                   DISPLAY "FOUND " CNT-E
            END-SEARCH
            STOP RUN.

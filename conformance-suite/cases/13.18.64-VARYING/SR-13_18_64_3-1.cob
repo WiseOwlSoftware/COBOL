@@ -17,10 +17,12 @@
        01 TAB-GRP.
           05 TAB-ENT PIC 9 OCCURS 3 TIMES VARYING V-CNT FROM 1 BY 1.
        01 IX PIC 9.
+       01  TAB-ENT-E1 PIC X.
        PROCEDURE DIVISION.
            PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 3
                MOVE IX TO TAB-ENT (IX)
            END-PERFORM
            DISPLAY TAB-GRP
-           DISPLAY TAB-ENT (2)
+           MOVE TAB-ENT (2) TO TAB-ENT-E1
+           DISPLAY TAB-ENT-E1
            STOP RUN.

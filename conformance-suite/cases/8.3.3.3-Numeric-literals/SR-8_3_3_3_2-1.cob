@@ -19,12 +19,14 @@
        01 WS-B PIC 99.
        01 WS-C PIC 9V99.
        01 WS-F PIC 9.99.
+       01  WS-B-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE WS-A = .5 + 1
            MOVE WS-A TO WS-E
            DISPLAY WS-E
            MOVE 7 TO WS-B
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            COMPUTE WS-C = 0.25 * 4
            MOVE WS-C TO WS-F
            DISPLAY WS-F

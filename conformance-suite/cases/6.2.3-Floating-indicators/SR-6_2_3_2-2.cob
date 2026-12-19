@@ -15,9 +15,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 1. *> initial value
+       01  X-E PIC X.
        PROCEDURE DIVISION.
            ADD 2 *> addend, comment between operands
                TO X.
-           DISPLAY X *> shows the sum
+           MOVE X TO X-E
+           DISPLAY X-E *> shows the sum
            DISPLAY "A*>B" *> indicator inside literal is data
            STOP RUN.

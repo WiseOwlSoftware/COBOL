@@ -25,13 +25,17 @@
                OCCURS DYNAMIC CAPACITY IN WS-CAP
                FROM 2 TO 10 INITIALIZED.
        01  WS-OUT PIC 99.
+       01  WS-OUT-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE WS-CAP TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            SET WS-CAP TO 5
            MOVE WS-CAP TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            SET WS-CAP TO 2
            MOVE WS-CAP TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            STOP RUN.

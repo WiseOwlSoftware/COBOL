@@ -16,8 +16,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 1 TO WS-N
-           DISPLAY "BEFORE STOP " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "BEFORE STOP " WS-N-E
            STOP RUN WITH NORMAL STATUS 0.

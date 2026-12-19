@@ -26,6 +26,8 @@
            05  WS-KEY      PIC X.
        01  FOOT-COUNT      PIC 9 VALUE 0.
        01  GEN-COUNT       PIC 9 VALUE 0.
+       01  FOOT-COUNT-E PIC X.
+       01  GEN-COUNT-E PIC X.
        REPORT SECTION.
        RD  RPT
            CONTROL IS WS-CTL.
@@ -39,7 +41,8 @@
            USE BEFORE REPORTING CF-GRP.
        CF-PARA.
            ADD 1 TO FOOT-COUNT
-           DISPLAY "FOOTING " FOOT-COUNT.
+           MOVE FOOT-COUNT TO FOOT-COUNT-E
+           DISPLAY "FOOTING " FOOT-COUNT-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
@@ -48,14 +51,17 @@
            MOVE "A" TO WS-KEY
            GENERATE DET-LINE
            ADD 1 TO GEN-COUNT
-           DISPLAY "GEN " GEN-COUNT
+           MOVE GEN-COUNT TO GEN-COUNT-E
+           DISPLAY "GEN " GEN-COUNT-E
            GENERATE DET-LINE
            ADD 1 TO GEN-COUNT
-           DISPLAY "GEN " GEN-COUNT
+           MOVE GEN-COUNT TO GEN-COUNT-E
+           DISPLAY "GEN " GEN-COUNT-E
            MOVE "B" TO WS-KEY
            GENERATE DET-LINE
            ADD 1 TO GEN-COUNT
-           DISPLAY "GEN " GEN-COUNT
+           MOVE GEN-COUNT TO GEN-COUNT-E
+           DISPLAY "GEN " GEN-COUNT-E
            TERMINATE RPT
            CLOSE REPORT-FILE
            DISPLAY "DONE"

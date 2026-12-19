@@ -20,12 +20,14 @@
        01  U        PIC 9(3)    VALUE 7.
        01  B        PIC 9(3)    BLANK WHEN ZERO.
        01  E        PIC -999.9.
+       01  U-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD U TO N
            MOVE N TO E
            DISPLAY "[" E "]"
            ADD 5 TO U
-           DISPLAY "[" U "]"
+           MOVE U TO U-E
+           DISPLAY "[" U-E "]"
            IF U IS NUMERIC
                DISPLAY "U NUMERIC"
            END-IF

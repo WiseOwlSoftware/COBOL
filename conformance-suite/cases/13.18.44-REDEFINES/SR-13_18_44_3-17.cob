@@ -20,9 +20,11 @@
              10 A PIC X(4).
              10 B REDEFINES A PIC 9(4).
           05 T PIC X OCCURS 1 TO 5 TIMES DEPENDING ON N.
+       01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE "1234" TO A
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            ADD 1 TO B
            DISPLAY A
            STOP RUN.

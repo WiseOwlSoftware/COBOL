@@ -18,13 +18,18 @@
        01 WS-B PIC 9V9 VALUE 1.5.
        01 WS-C PIC S9V9 VALUE -0.5.
        01 WS-R PIC 99.
+       01  WS-R-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE WS-R = FUNCTION VARIANCE(2 4 4 4 5 5 7 9)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION VARIANCE(WS-A)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION VARIANCE(WS-B 3.5)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION VARIANCE(WS-C 1.5)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

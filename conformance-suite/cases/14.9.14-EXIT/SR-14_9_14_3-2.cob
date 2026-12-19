@@ -25,6 +25,7 @@
        WORKING-STORAGE SECTION.
        01  FS PIC XX.
        01  CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -37,7 +38,8 @@
        MAIN SECTION.
        M1.
            PERFORM P1 THRU P1-X.
-           DISPLAY "CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "CNT=" CNT-E.
            STOP RUN.
        P1.
            ADD 2 TO CNT.

@@ -21,16 +21,20 @@
        01 WS-B PIC X(21).
        01 WS-LEN PIC 99.
        01 WS-TST PIC 9.
+       01  WS-LEN-E PIC Z9.
+       01  WS-TST-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION WHEN-COMPILED TO WS-A
            MOVE FUNCTION WHEN-COMPILED TO WS-B
            MOVE FUNCTION LENGTH(FUNCTION WHEN-COMPILED) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            IF WS-A = WS-B
               DISPLAY "SAME"
            ELSE
               DISPLAY "DIFFERENT"
            END-IF
            MOVE FUNCTION TEST-DATE-YYYYMMDD(WS-DATE) TO WS-TST
-           DISPLAY WS-TST
+           MOVE WS-TST TO WS-TST-E
+           DISPLAY WS-TST-E
            STOP RUN.

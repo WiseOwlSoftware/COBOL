@@ -16,9 +16,13 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9(3).
        01 Y PIC 9(3) VALUE 5.
+       01  X-E PIC ZZ9.
+       01  Y-E PIC ZZ9.
        PROCEDURE DIVISION.
            MULTIPLY 3 BY 4 GIVING X.
-           DISPLAY X.
+           MOVE X TO X-E
+           DISPLAY X-E.
            MULTIPLY 2.5 BY Y.
-           DISPLAY Y.
+           MOVE Y TO Y-E
+           DISPLAY Y-E.
            STOP RUN.

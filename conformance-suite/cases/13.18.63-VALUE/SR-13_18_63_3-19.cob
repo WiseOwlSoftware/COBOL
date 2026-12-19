@@ -17,8 +17,12 @@
        01  TAB-GRP.
            05  TAB-EL PIC 9 OCCURS 4 TIMES
                VALUE 1 2 FROM (1) 3 4 FROM (3) TO (4).
+       01  TAB-EL-E1 PIC X.
+       01  TAB-EL-E2 PIC X.
        PROCEDURE DIVISION.
            DISPLAY TAB-GRP
-           DISPLAY TAB-EL (2)
-           DISPLAY TAB-EL (3)
+           MOVE TAB-EL (2) TO TAB-EL-E1
+           DISPLAY TAB-EL-E1
+           MOVE TAB-EL (3) TO TAB-EL-E2
+           DISPLAY TAB-EL-E2
            STOP RUN.

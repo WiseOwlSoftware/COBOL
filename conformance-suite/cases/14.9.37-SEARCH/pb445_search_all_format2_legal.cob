@@ -40,6 +40,7 @@
              10 V2 PIC X(3).
        01 R    PIC 9.
        01 BASE PIC 9(2) VALUE 03.
+01  R-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "01aaa" TO E1 (1).
@@ -55,37 +56,43 @@
                AT END DISPLAY "A NONE"
                WHEN K1 (IX1) = 05
                    SET R TO IX1
-                   DISPLAY "A " R " " V1 (IX1)
+                   MOVE R TO R-E
+                   DISPLAY "A " R-E " " V1 (IX1)
            END-SEARCH.
            SEARCH ALL E1
                AT END DISPLAY "B NONE"
                WHEN K1 (IX1) = BASE
                    SET R TO IX1
-                   DISPLAY "B " R " " V1 (IX1)
+                   MOVE R TO R-E
+                   DISPLAY "B " R-E " " V1 (IX1)
            END-SEARCH.
            SEARCH ALL E1
                AT END DISPLAY "C NONE"
                WHEN K1 (IX1) = BASE + 4
                    SET R TO IX1
-                   DISPLAY "C " R " " V1 (IX1)
+                   MOVE R TO R-E
+                   DISPLAY "C " R-E " " V1 (IX1)
            END-SEARCH.
            SEARCH ALL E1
                AT END DISPLAY "D NONE"
                WHEN K1 OF E1 (IX1) = 09
                    SET R TO IX1
-                   DISPLAY "D " R " " V1 (IX1)
+                   MOVE R TO R-E
+                   DISPLAY "D " R-E " " V1 (IX1)
            END-SEARCH.
            SEARCH ALL E2
                AT END DISPLAY "E NONE"
                WHEN KA (IX2) = 03 AND KB (IX2) = 02
                    SET R TO IX2
-                   DISPLAY "E " R " " V2 (IX2)
+                   MOVE R TO R-E
+                   DISPLAY "E " R-E " " V2 (IX2)
            END-SEARCH.
            SEARCH ALL E2
                AT END DISPLAY "F NONE"
                WHEN KA-IS-3 (IX2) AND KB (IX2) = 01
                    SET R TO IX2
-                   DISPLAY "F " R " " V2 (IX2)
+                   MOVE R TO R-E
+                   DISPLAY "F " R-E " " V2 (IX2)
            END-SEARCH.
            SEARCH ALL E1
                AT END DISPLAY "G NONE"

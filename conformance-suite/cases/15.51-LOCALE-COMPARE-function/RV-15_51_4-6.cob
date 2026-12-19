@@ -16,11 +16,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-LEN PIC 9(4).
+       01  WS-LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(
                 FUNCTION LOCALE-COMPARE("ABC" "ABC"))
              TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            DISPLAY "["
                    FUNCTION LOCALE-COMPARE("ABC" "ABC")
                    "]"

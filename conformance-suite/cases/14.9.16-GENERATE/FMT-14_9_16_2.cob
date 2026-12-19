@@ -25,6 +25,7 @@
        WORKING-STORAGE SECTION.
        01  WS-AMT PIC 9(3) VALUE 0.
        01  WS-TOT PIC 9(4) VALUE 0.
+       01  WS-TOT-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL
@@ -44,7 +45,8 @@
            MOVE 3 TO WS-AMT
            GENERATE RPT
            MOVE TOT-AMT TO WS-TOT
-           DISPLAY WS-TOT
+           MOVE WS-TOT TO WS-TOT-E
+           DISPLAY WS-TOT-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

@@ -18,6 +18,7 @@
           88 IS-ONE VALUE 1.
           88 IS-ODD-SMALL VALUE 1 3 5 7 9.
           88 IS-TEEN VALUE 13 THRU 19.
+       01  WS-CODE-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF IS-ONE
@@ -52,5 +53,6 @@
               DISPLAY "NOT TEEN"
            END-IF
            SET IS-ONE TO TRUE
-           DISPLAY WS-CODE
+           MOVE WS-CODE TO WS-CODE-E
+           DISPLAY WS-CODE-E
            STOP RUN.

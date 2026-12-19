@@ -185,8 +185,8 @@ def needs(stream: str) -> list[str]:
         verb = _verb_before(words, i)
         if w == "LOCK" and verb not in ("CLOSE",):                # CLOSE ... WITH LOCK is the core CLOSE phrase
             found.add("A.4.7")
-        if w == "SUPPRESS" and (i + 1 >= len(words) or words[i + 1] != "PRINTING"):
-            found.add("A.4.11")
+        if w == "SUPPRESS" and i + 1 < len(words) and words[i + 1] == "PRINTING":
+            found.add("A.4.11")                                   # the SUPPRESS statement (14.9.45), not SUPPRESS WHEN of a key
         if w == "DYNAMIC" and (i == 0 or words[i - 1] not in ("OCCURS", "MODE", "ACCESS", "IS")):
             found.add("A.4.5")                                    # DYNAMIC [LENGTH] (13.18.19); not the access mode
         if w == "DEFAULT" and data[0] <= i < data[1] and (i + 1 >= len(words) or words[i + 1] != "ROUNDED"):

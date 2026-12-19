@@ -71,6 +71,8 @@
        01 R-U1   PIC 9(3).
        01 R-UF   PIC 9(3).
        01 W-ED   PIC -999.
+01  R-U1-E PIC ZZ9.
+01  R-UF-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE W-US TO R-S1
@@ -93,7 +95,8 @@
            MOVE R-S3 TO W-ED
            DISPLAY "A-POS-SENDER=[" W-ED "]"
            MOVE W-SN TO R-U1
-           DISPLAY "B-UNSIGNED-RCVR=[" R-U1 "]"
+           MOVE R-U1 TO R-U1-E
+           DISPLAY "B-UNSIGNED-RCVR=[" R-U1-E "]"
            MOVE R-U1 TO W-ED
            DISPLAY "B-EDITED=[" W-ED "]"
            IF R-U1 IS NEGATIVE
@@ -106,5 +109,6 @@
            MOVE R-SF TO W-ED
            DISPLAY "F-SIGNED=[" W-ED "]"
            MOVE W-FL TO R-UF
-           DISPLAY "F-UNSIGNED=[" R-UF "]"
+           MOVE R-UF TO R-UF-E
+           DISPLAY "F-UNSIGNED=[" R-UF-E "]"
            STOP RUN.

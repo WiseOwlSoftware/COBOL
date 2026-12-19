@@ -23,9 +23,11 @@
        WORKING-STORAGE SECTION.
        01 WS-NAT PIC N(4) VALUE N"WXYZ".
        01 WS-LEN PIC 9.
+       01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(WS-NAT) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            MOVE N"AB" TO WS-NAT
            IF WS-NAT = N"AB  "
                DISPLAY "NATIONAL PADDED"

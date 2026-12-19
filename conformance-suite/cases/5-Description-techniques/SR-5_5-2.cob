@@ -17,11 +17,15 @@
        01  A           PIC 9(3) VALUE 17.
        01  B           PIC S9(2) VALUE 5.
        01  R           PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION MOD(17 5)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION MOD(A B)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION MOD(FUNCTION INTEGER(-7.5) 3)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

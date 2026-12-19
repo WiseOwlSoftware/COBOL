@@ -18,9 +18,11 @@
            05  C-A     PIC X(3) VALUE "ABC".
            05  C-B     PIC 9(2) VALUE 42.
            05  C-C     PIC X(4) VALUE "WXYZ".
+       01  C-B-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY C-A
-           DISPLAY C-B
+           MOVE C-B TO C-B-E
+           DISPLAY C-B-E
            DISPLAY C-C
            DISPLAY WS-CONST
            STOP RUN.

@@ -19,6 +19,7 @@
        01 MSG-BODY  PIC X(8)  VALUE "BODY".
        01 MSG-LEN   PIC 9(4)  VALUE 0.
        01 COUNTER   PIC 9     VALUE 0.
+01  COUNTER-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "START".
@@ -33,6 +34,7 @@
            PERFORM 3 TIMES
                ADD 1 TO COUNTER
            END-PERFORM.
-           DISPLAY "COUNT=" COUNTER.
+           MOVE COUNTER TO COUNTER-E
+           DISPLAY "COUNT=" COUNTER-E.
            DISPLAY "END".
            STOP RUN.

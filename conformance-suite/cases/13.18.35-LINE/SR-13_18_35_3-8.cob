@@ -25,6 +25,9 @@
        01  WS-L2 PIC 99.
        01  WS-P1 PIC 99.
        01  WS-D  PIC 99.
+       01  WS-L1-E PIC Z9.
+       01  WS-L2-E PIC Z9.
+       01  WS-D-E PIC Z9.
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 20 LINES.
        01  DET TYPE IS DETAIL LINE NUMBER IS 3 ON NEXT PAGE.
@@ -42,7 +45,10 @@
            COMPUTE WS-D = PAGE-COUNTER - WS-P1
            TERMINATE RPT
            CLOSE REPFILE
-           DISPLAY WS-L1
-           DISPLAY WS-L2
-           DISPLAY WS-D
+           MOVE WS-L1 TO WS-L1-E
+           DISPLAY WS-L1-E
+           MOVE WS-L2 TO WS-L2-E
+           DISPLAY WS-L2-E
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            STOP RUN.

@@ -15,10 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM P-ONE THRU P-THREE
-           DISPLAY "COUNT " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "COUNT " WS-N-E
            STOP RUN.
        P-ONE.
            ADD 1 TO WS-N

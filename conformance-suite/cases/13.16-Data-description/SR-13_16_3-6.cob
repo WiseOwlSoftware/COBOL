@@ -23,8 +23,12 @@
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  G-NUM-E PIC Z9.
        PROCEDURE DIVISION.
-           DISPLAY G-NAME " " G-NUM
+           MOVE G-NUM TO G-NUM-E
+           DISPLAY G-NAME " " G-NUM-E
            MOVE "WORLD" TO G-NAME
            GOBACK.
        END PROGRAM INNER.

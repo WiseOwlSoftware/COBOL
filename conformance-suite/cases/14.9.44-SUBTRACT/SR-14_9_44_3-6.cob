@@ -22,10 +22,18 @@
            05  A    PIC 99 VALUE 10.
            05  B    PIC 99 VALUE 20.
            05  D    PIC 99 VALUE 30.
+       01  A-E1 PIC Z9.
+       01  B-E1 PIC Z9.
+       01  D-E1 PIC Z9.
+       01  C-E1 PIC Z9.
        PROCEDURE DIVISION.
            SUBTRACT CORRESPONDING G1 FROM G2.
-           DISPLAY A OF G2.
-           DISPLAY B OF G2.
-           DISPLAY D OF G2.
-           DISPLAY C OF G1.
+           MOVE A OF G2 TO A-E1
+           DISPLAY A-E1.
+           MOVE B OF G2 TO B-E1
+           DISPLAY B-E1.
+           MOVE D OF G2 TO D-E1
+           DISPLAY D-E1.
+           MOVE C OF G1 TO C-E1
+           DISPLAY C-E1.
            STOP RUN.

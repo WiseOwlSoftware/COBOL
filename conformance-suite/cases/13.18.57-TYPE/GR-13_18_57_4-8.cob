@@ -24,6 +24,7 @@
        WORKING-STORAGE SECTION.
        01  WS-PH-COUNT     PIC 9 VALUE 0.
        01  WS-AMT          PIC 99 VALUE 5.
+       01  WS-PH-COUNT-E PIC X.
        REPORT SECTION.
        RD  RPT
            CONTROLS ARE FINAL
@@ -55,5 +56,6 @@
            END-PERFORM
            TERMINATE RPT
            CLOSE RPT-FILE
-           DISPLAY "PAGE HEADINGS: " WS-PH-COUNT
+           MOVE WS-PH-COUNT TO WS-PH-COUNT-E
+           DISPLAY "PAGE HEADINGS: " WS-PH-COUNT-E
            STOP RUN.

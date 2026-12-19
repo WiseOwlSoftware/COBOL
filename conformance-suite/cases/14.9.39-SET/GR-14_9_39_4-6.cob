@@ -18,11 +18,13 @@
           88 CODE-OK VALUE "BBB" "AAA" "CCC".
        01 WS-NUM PIC 99 VALUE 0.
           88 NUM-SET VALUE 7 THRU 9, 3.
+       01  WS-NUM-E PIC Z9.
        PROCEDURE DIVISION.
            SET CODE-OK TO TRUE
            DISPLAY WS-CODE
            SET NUM-SET TO TRUE
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            IF CODE-OK AND NUM-SET
                DISPLAY "BOTH TRUE"
            END-IF

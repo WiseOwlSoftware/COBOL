@@ -18,9 +18,11 @@
           05 A PIC N(3) VALUE N"ABC".
           05 B PIC N(2) VALUE N"DE".
        01 LEN PIC 9(2).
+       01  LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(G) TO LEN
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            MOVE ALL N"Z" TO G
            IF A = N"ZZZ" AND B = N"ZZ"
               DISPLAY "FILLED"

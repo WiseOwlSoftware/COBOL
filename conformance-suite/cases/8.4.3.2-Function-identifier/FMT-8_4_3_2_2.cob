@@ -15,11 +15,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY FUNCTION UPPER-CASE("abc")
            DISPLAY FUNCTION REVERSE("xyz")
            MOVE FUNCTION LENGTH("abcd") TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            MOVE FUNCTION MAX(3 7 5) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

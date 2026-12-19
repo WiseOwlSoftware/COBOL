@@ -37,6 +37,7 @@
        01 AN  PIC 9.99.
        01 PV  PIC 9.
        01 SDV PIC 9.9.
+01  PV-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE SG = FUNCTION SIGN(A9 - 0)
@@ -52,7 +53,8 @@
            COMPUTE AN = FUNCTION ANNUITY(0, 4)
            DISPLAY "AN=" AN
            COMPUTE PV = FUNCTION PRESENT-VALUE(1, 8, 8)
-           DISPLAY "PV=" PV
+           MOVE PV TO PV-E
+           DISPLAY "PV=" PV-E
            COMPUTE SDV = FUNCTION STANDARD-DEVIATION(2, 2, 2)
            DISPLAY "SD=" SDV
       *> The exponent lifts from the RAW operand (e^1e-9 = 1.000000001…, §2023:15.34.4 RV1's EAE over the

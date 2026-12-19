@@ -28,6 +28,7 @@
        01  WS-STAT PIC XX.
        01  WS-EOF  PIC X VALUE "N".
        01  WS-CNT  PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
            OPEN OUTPUT SEQ-FILE
            MOVE "FIRST" TO SEQ-REC
@@ -47,9 +48,11 @@
                        MOVE "Y" TO WS-EOF
                    NOT AT END
                        ADD 1 TO WS-CNT
-                       DISPLAY "REC " WS-CNT " " SEQ-REC
+                       MOVE WS-CNT TO WS-CNT-E
+                       DISPLAY "REC " WS-CNT-E " " SEQ-REC
                END-READ
            END-PERFORM
            CLOSE SEQ-FILE
-           DISPLAY "COUNT " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "COUNT " WS-CNT-E
            STOP RUN.

@@ -19,9 +19,13 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9.
        01 Y PIC 9.
+       01  X-E PIC X.
+       01  Y-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE X ROUNDED = 7.8
            COMPUTE Y ROUNDED MODE IS NEAREST-AWAY-FROM-ZERO = 7.8
-           DISPLAY X
-           DISPLAY Y
+           MOVE X TO X-E
+           DISPLAY X-E
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.

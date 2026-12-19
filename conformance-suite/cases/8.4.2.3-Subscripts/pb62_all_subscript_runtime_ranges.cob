@@ -73,38 +73,78 @@
        01 W.
           05 WD PIC X(3) OCCURS 3 TIMES.
        01 R8 PIC X(8).
+01  WS-R-E PIC +9999.9999.
+01  WS-I-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE 1.00 TO WS-E(1) MOVE 5.00 TO WS-E(2) MOVE 9.00 TO WS-E(3)
-           COMPUTE WS-R = MEAN(WS-E(ALL))      DISPLAY "MEAN=" WS-R
-           COMPUTE WS-R = MEDIAN(WS-E(ALL))    DISPLAY "MEDIAN=" WS-R
-           COMPUTE WS-R = MIDRANGE(WS-E(ALL))  DISPLAY "MIDRANGE=" WS-R
-           COMPUTE WS-R = RANGE(WS-E(ALL))     DISPLAY "RANGE=" WS-R
-           COMPUTE WS-R = SUM(WS-E(ALL))       DISPLAY "SUM=" WS-R
-           COMPUTE WS-R = MAX(WS-E(ALL))       DISPLAY "MAX=" WS-R
-           COMPUTE WS-I = ORD-MAX(WS-E(ALL))   DISPLAY "ORDMAX=" WS-I
+           COMPUTE WS-R = MEAN(WS-E(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MEAN=" WS-R-E
+           COMPUTE WS-R = MEDIAN(WS-E(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MEDIAN=" WS-R-E
+           COMPUTE WS-R = MIDRANGE(WS-E(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MIDRANGE=" WS-R-E
+           COMPUTE WS-R = RANGE(WS-E(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "RANGE=" WS-R-E
+           COMPUTE WS-R = SUM(WS-E(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "SUM=" WS-R-E
+           COMPUTE WS-R = MAX(WS-E(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MAX=" WS-R-E
+           COMPUTE WS-I = ORD-MAX(WS-E(ALL))
+           MOVE WS-I TO WS-I-E
+           DISPLAY "ORDMAX=" WS-I-E
            MOVE 4 TO WS-N MOVE 2.00 TO WS-E(4)
-           COMPUTE WS-R = MEDIAN(WS-E(ALL))    DISPLAY "MEDIAN4=" WS-R
-           COMPUTE WS-R = MEAN(WS-E(ALL))      DISPLAY "MEAN4=" WS-R
+           COMPUTE WS-R = MEDIAN(WS-E(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MEDIAN4=" WS-R-E
+           COMPUTE WS-R = MEAN(WS-E(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MEAN4=" WS-R-E
            MOVE 3 TO WS-N
            MOVE 7 TO F(1) MOVE 8 TO F(2) MOVE 9 TO F(3)
-           COMPUTE WS-R = SUM(F(ALL) WS-E(ALL)) DISPLAY "MIXED=" WS-R
+           COMPUTE WS-R = SUM(F(ALL) WS-E(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "MIXED=" WS-R-E
            SET CAP TO 3 MOVE 10 TO D(1) MOVE 20 TO D(2) MOVE 30 TO D(3)
-           COMPUTE WS-R = SUM(D(ALL))           DISPLAY "DYN3=" WS-R
-           COMPUTE WS-R = MIDRANGE(D(ALL))      DISPLAY "DYNMID=" WS-R
+           COMPUTE WS-R = SUM(D(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "DYN3=" WS-R-E
+           COMPUTE WS-R = MIDRANGE(D(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "DYNMID=" WS-R-E
            MOVE 1 TO C(1 1) MOVE 2 TO C(1 2) MOVE 3 TO C(1 3)
            MOVE 4 TO C(2 1) MOVE 5 TO C(2 2) MOVE 6 TO C(2 3)
-           COMPUTE WS-R = SUM(C(ALL ALL))       DISPLAY "ALLALL=" WS-R
-           COMPUTE WS-R = SUM(C(2 ALL))         DISPLAY "2ALL=" WS-R
-           COMPUTE WS-R = SUM(C(ALL 3))         DISPLAY "ALL3=" WS-R
-           COMPUTE WS-I = ORD-MAX(C(ALL ALL))   DISPLAY "ORDALLALL=" WS-I
+           COMPUTE WS-R = SUM(C(ALL ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "ALLALL=" WS-R-E
+           COMPUTE WS-R = SUM(C(2 ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "2ALL=" WS-R-E
+           COMPUTE WS-R = SUM(C(ALL 3))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "ALL3=" WS-R-E
+           COMPUTE WS-I = ORD-MAX(C(ALL ALL))
+           MOVE WS-I TO WS-I-E
+           DISPLAY "ORDALLALL=" WS-I-E
            MOVE "abc" TO S(1) MOVE "xyz" TO S(2) MOVE "mno" TO S(3)
            MOVE MAX(S(ALL)) TO WS-A             DISPLAY "SMAX=" WS-A
            MOVE MIN(S(ALL)) TO WS-A             DISPLAY "SMIN=" WS-A
-           COMPUTE WS-I = ORD-MIN(S(ALL))       DISPLAY "SORDMIN=" WS-I
+           COMPUTE WS-I = ORD-MIN(S(ALL))
+           MOVE WS-I TO WS-I-E
+           DISPLAY "SORDMIN=" WS-I-E
            MOVE 1 TO ND(1 1) MOVE 2 TO ND(1 2) MOVE 3 TO ND(2 1)
-           COMPUTE WS-R = SUM(ND(ALL ALL))      DISPLAY "NEST=" WS-R
+           COMPUTE WS-R = SUM(ND(ALL ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "NEST=" WS-R-E
            MOVE 100 TO AM(1) MOVE 200 TO AM(2) MOVE 300 TO AM(3)
-           COMPUTE WS-R = PRESENT-VALUE(RT AM(ALL)) DISPLAY "PV=" WS-R
+           COMPUTE WS-R = PRESENT-VALUE(RT AM(ALL))
+           MOVE WS-R TO WS-R-E
+           DISPLAY "PV=" WS-R-E
            MOVE 2 TO WS-N MOVE "x" TO TC(1) MOVE "y" TO TC(2)
            MOVE TRIM(X8 TC(ALL)) TO R8              DISPLAY "TRIM=[" R8 "]"
            MOVE "abc" TO WD(1) MOVE "def" TO WD(2) MOVE "ghi" TO WD(3)

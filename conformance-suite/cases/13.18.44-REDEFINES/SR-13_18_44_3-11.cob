@@ -19,9 +19,11 @@
        01 REC-B REDEFINES REC-A.
           05 B-ALPHA PIC X(4).
           05 B-NUM REDEFINES B-ALPHA PIC 9(4).
+       01  B-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
            DISPLAY B-ALPHA
-           DISPLAY B-NUM
+           MOVE B-NUM TO B-NUM-E
+           DISPLAY B-NUM-E
            ADD 1 TO B-NUM
            DISPLAY A-PART
            DISPLAY B-ALPHA

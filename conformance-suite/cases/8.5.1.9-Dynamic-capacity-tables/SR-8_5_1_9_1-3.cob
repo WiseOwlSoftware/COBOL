@@ -20,9 +20,12 @@
        01 G2.
           05 E2 PIC X OCCURS DYNAMIC CAPACITY IN C2.
        01 D PIC 9(4).
+       01  D-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE C1 TO D
-           DISPLAY "C1=" D
+           MOVE D TO D-E
+           DISPLAY "C1=" D-E
            MOVE C2 TO D
-           DISPLAY "C2=" D
+           MOVE D TO D-E
+           DISPLAY "C2=" D-E
            STOP RUN.

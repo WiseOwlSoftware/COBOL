@@ -25,6 +25,7 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4) VALUE 0.
        01  WS-EOF PIC X VALUE "N".
+       01  WS-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
            OPEN OUTPUT RFILE
            MOVE "ALPHA" TO RREC
@@ -40,7 +41,8 @@
                    AT END
                        MOVE "Y" TO WS-EOF
                    NOT AT END
-                       DISPLAY RREC " " WS-KEY
+                       MOVE WS-KEY TO WS-KEY-E
+                       DISPLAY RREC " " WS-KEY-E
                END-READ
            END-PERFORM
            CLOSE RFILE

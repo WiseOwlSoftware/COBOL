@@ -24,6 +24,7 @@
        FD  F2 REPORT IS R2.
        WORKING-STORAGE SECTION.
        01  W-N PIC 9.
+       01  W-N-E PIC X.
        REPORT SECTION.
        RD  R1.
        01  D1 TYPE DETAIL LINE PLUS 1.
@@ -39,9 +40,11 @@
            GENERATE D1
            GENERATE D2
            MOVE LINE-COUNTER OF R1 TO W-N
-           DISPLAY "R1 " W-N
+           MOVE W-N TO W-N-E
+           DISPLAY "R1 " W-N-E
            MOVE LINE-COUNTER OF R2 TO W-N
-           DISPLAY "R2 " W-N
+           MOVE W-N TO W-N-E
+           DISPLAY "R2 " W-N-E
            TERMINATE R1 R2
            CLOSE F1 F2
            STOP RUN.

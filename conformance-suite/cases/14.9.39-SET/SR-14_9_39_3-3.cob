@@ -18,6 +18,7 @@
            05  ELEM PIC X OCCURS 5 TIMES INDEXED BY IX.
        01  WS-IDX USAGE INDEX.
        01  WS-N   PIC 9.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            MOVE "ABCDE" TO TBL
            SET IX TO 3
@@ -25,6 +26,7 @@
            SET IX TO 1
            SET IX TO WS-IDX
            SET WS-N TO IX
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            DISPLAY ELEM (IX)
            STOP RUN.

@@ -18,11 +18,15 @@
        01  B   PIC 9 VALUE 5.
        01  R1  PIC 9.
        01  R2  PIC 9.
+       01  R1-E PIC X.
+       01  R2-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE R1 = FUNCTION INTEGER
                (FUNCTION SUM (FUNCTION RANDOM (A) B))
            COMPUTE R2 = FUNCTION INTEGER
                (FUNCTION SUM (FUNCTION RANDOM () A B))
-           DISPLAY R1
-           DISPLAY R2
+           MOVE R1 TO R1-E
+           DISPLAY R1-E
+           MOVE R2 TO R2-E
+           DISPLAY R2-E
            STOP RUN.

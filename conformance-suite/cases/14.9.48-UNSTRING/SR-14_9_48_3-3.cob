@@ -21,6 +21,8 @@
        01 D1  PIC N(1).
        01 C1  PIC 99 VALUE 0.
        01 T   PIC 99 VALUE 0.
+       01  C1-E PIC Z9.
+       01  T-E PIC Z9.
        PROCEDURE DIVISION.
            UNSTRING SRC DELIMITED BY N","
                INTO R1 DELIMITER IN D1 COUNT IN C1
@@ -48,6 +50,8 @@
            ELSE
               DISPLAY "D1 BAD"
            END-IF
-           DISPLAY C1
-           DISPLAY T
+           MOVE C1 TO C1-E
+           DISPLAY C1-E
+           MOVE T TO T-E
+           DISPLAY T-E
            STOP RUN.

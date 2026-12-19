@@ -24,8 +24,10 @@
        01  WS-FLAG PIC X VALUE "Y".
            88  FLAG-ON VALUE "Y".
            88  FLAG-OFF VALUE "N".
+       01  WS-COUNT-E PIC Z9.
        PROCEDURE DIVISION.
-           DISPLAY WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY WS-COUNT-E
            DISPLAY WS-AB
            DISPLAY WS-BC
            IF FLAG-ON

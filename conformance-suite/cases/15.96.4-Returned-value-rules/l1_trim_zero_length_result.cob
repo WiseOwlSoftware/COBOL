@@ -50,20 +50,27 @@
        01 T-D  PIC X DYNAMIC LENGTH LIMIT IS 10.
        01 T-M  PIC X(6) VALUE "  AB  ".
        01 T-N  PIC 9(2).
+01  T-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(T-SP)) TO T-N.
-           DISPLAY "ALLSP=" T-N.
+           MOVE T-N TO T-N-E
+           DISPLAY "ALLSP=" T-N-E.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(T-SP LEADING)) TO T-N.
-           DISPLAY "LEAD=" T-N.
+           MOVE T-N TO T-N-E
+           DISPLAY "LEAD=" T-N-E.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(T-SP TRAILING)) TO T-N.
-           DISPLAY "TRAIL=" T-N.
+           MOVE T-N TO T-N-E
+           DISPLAY "TRAIL=" T-N-E.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(T-Z "0")) TO T-N.
-           DISPLAY "ALLA2=" T-N.
+           MOVE T-N TO T-N-E
+           DISPLAY "ALLA2=" T-N-E.
            MOVE "" TO T-D.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(T-D)) TO T-N.
-           DISPLAY "ZEROL=" T-N.
+           MOVE T-N TO T-N-E
+           DISPLAY "ZEROL=" T-N-E.
            MOVE FUNCTION LENGTH(FUNCTION TRIM(T-M)) TO T-N.
-           DISPLAY "CTRL=" T-N.
+           MOVE T-N TO T-N-E
+           DISPLAY "CTRL=" T-N-E.
            STOP RUN.
        END PROGRAM L1TRIMR4.

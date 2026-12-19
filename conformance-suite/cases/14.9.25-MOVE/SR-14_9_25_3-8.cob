@@ -22,13 +22,17 @@
        01 E-NUM   PIC ZZZ,ZZ9.
        01 E-NEG   PIC -(5)9.
        01 N2      PIC 99.
+       01  N6-E PIC ZZZZZ9.
+       01  N2-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE B-LONG TO N6
            MOVE B-LONG TO E-NUM
            MOVE B-SHORT TO E-NEG
            MOVE B-CHAR TO N2
-           DISPLAY N6
+           MOVE N6 TO N6-E
+           DISPLAY N6-E
            DISPLAY E-NUM
            DISPLAY E-NEG
-           DISPLAY N2
+           MOVE N2 TO N2-E
+           DISPLAY N2-E
            STOP RUN.

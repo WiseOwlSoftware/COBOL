@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-N   PIC N(5).
        01 WS-LEN PIC 9.
+       01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
            MOVE N"AB" TO WS-N
            IF WS-N = N"AB   "
@@ -24,5 +25,6 @@
                DISPLAY "NOT EQUAL"
            END-IF
            COMPUTE WS-LEN = FUNCTION LENGTH(N"ABC")
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            STOP RUN.

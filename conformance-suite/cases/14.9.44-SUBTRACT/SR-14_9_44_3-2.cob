@@ -18,12 +18,18 @@
        01  B           PIC 9(3) VALUE 25.
        01  C           PIC 9(3) VALUE 100.
        01  D           PIC 9(3) VALUE 0.
+       01  B-E PIC ZZ9.
+       01  C-E PIC ZZ9.
+       01  D-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SUBTRACT A FROM B
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            SUBTRACT A B FROM C
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            SUBTRACT A FROM B GIVING D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            STOP RUN.

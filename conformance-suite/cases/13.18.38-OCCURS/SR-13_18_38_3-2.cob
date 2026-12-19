@@ -22,6 +22,7 @@
                    INDEXED BY IX.
                10  ENT-KEY PIC 9.
                10  ENT-VAL PIC X.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 1 TO ENT-KEY (1)
@@ -31,7 +32,8 @@
            MOVE 5 TO ENT-KEY (3)
            MOVE "C" TO ENT-VAL (3)
            MOVE FUNCTION LENGTH (TBL) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            SEARCH ALL ENT
                AT END DISPLAY "NOT FOUND"
                WHEN ENT-KEY (IX) = 3

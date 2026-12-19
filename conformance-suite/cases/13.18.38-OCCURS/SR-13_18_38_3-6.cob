@@ -20,18 +20,21 @@
                 ASCENDING KEY IS T-ENT
                 INDEXED BY IX.
        01 W PIC 9.
+       01  W-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SEARCH ALL T-ENT
                AT END DISPLAY "NOT FOUND 30"
                WHEN T-ENT (IX) = 30
                    SET W TO IX
-                   DISPLAY "FOUND " W
+                   MOVE W TO W-E
+                   DISPLAY "FOUND " W-E
            END-SEARCH
            SEARCH ALL T-ENT
                AT END DISPLAY "NOT FOUND 35"
                WHEN T-ENT (IX) = 35
                    SET W TO IX
-                   DISPLAY "FOUND " W
+                   MOVE W TO W-E
+                   DISPLAY "FOUND " W-E
            END-SEARCH
            STOP RUN.

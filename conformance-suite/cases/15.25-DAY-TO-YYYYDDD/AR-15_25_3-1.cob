@@ -17,11 +17,17 @@
        01 WS-R1 PIC 9(7).
        01 WS-R2 PIC 9(7).
        01 WS-R3 PIC 9(7).
+       01  WS-R1-E PIC ZZZZZZ9.
+       01  WS-R2-E PIC ZZZZZZ9.
+       01  WS-R3-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-R1 = FUNCTION DAY-TO-YYYYDDD(95001, 50, 1995)
            COMPUTE WS-R2 = FUNCTION DAY-TO-YYYYDDD(10001, 50, 1995)
            COMPUTE WS-R3 = FUNCTION DAY-TO-YYYYDDD(99366, 50, 1995)
-           DISPLAY WS-R1
-           DISPLAY WS-R2
-           DISPLAY WS-R3
+           MOVE WS-R1 TO WS-R1-E
+           DISPLAY WS-R1-E
+           MOVE WS-R2 TO WS-R2-E
+           DISPLAY WS-R2-E
+           MOVE WS-R3 TO WS-R3-E
+           DISPLAY WS-R3-E
            STOP RUN.

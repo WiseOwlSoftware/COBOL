@@ -18,10 +18,12 @@
           05 PA PIC X(3).
           05 PB PIC 9(2).
        01 WS-P TYPE PAIR-T.
+       01  PB-E1 PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABC" TO PA OF WS-P
            MOVE 42 TO PB OF WS-P
            DISPLAY PA OF WS-P
-           DISPLAY PB OF WS-P
+           MOVE PB OF WS-P TO PB-E1
+           DISPLAY PB-E1
            STOP RUN.
        END PROGRAM TSTRONG.

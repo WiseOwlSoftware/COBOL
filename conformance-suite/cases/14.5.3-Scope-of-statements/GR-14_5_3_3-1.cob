@@ -16,7 +16,10 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 1.
        01 Y PIC 9 VALUE 0.
+       01  Y-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           ADD 2 TO X MOVE X TO Y DISPLAY Y DISPLAY "END"
+           ADD 2 TO X MOVE X TO Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E DISPLAY "END"
            STOP RUN.

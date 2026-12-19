@@ -36,16 +36,22 @@
        01 D  PIC 9(14) VALUE 99999999999999.
        01 D1 PIC 9(14) VALUE 1.
        01 R  PIC S9(9).
+01  R-E PIC +999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION REM (FUNCTION INTEGER (A * B * C), 1000)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION REM (FUNCTION INTEGER (A * B * D1), 1000)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION REM (FUNCTION INTEGER (0 - A * B * C), 1000)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION REM (FUNCTION RANGE (A * A2 * D, 1), 1000)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION REM (FUNCTION MEDIAN (A * A2 * C, 1, 3), 1000)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

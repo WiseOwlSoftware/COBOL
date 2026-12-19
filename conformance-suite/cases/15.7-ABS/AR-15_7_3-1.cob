@@ -19,11 +19,14 @@
        01 P   PIC S9(3)V9 VALUE -3.5.
        01 R   PIC 9(3).
        01 R2  PIC 9.9.
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION ABS(N)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION ABS(Q)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R2 = FUNCTION ABS(P)
            DISPLAY R2
            STOP RUN.

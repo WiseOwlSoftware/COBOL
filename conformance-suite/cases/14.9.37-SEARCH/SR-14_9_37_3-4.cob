@@ -17,6 +17,7 @@
        01 TBL-DATA VALUE "ABCDE".
           05 TBL-ENT PIC X OCCURS 5 TIMES INDEXED BY IX.
        01 WS-POS PIC 9.
+       01  WS-POS-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET IX TO 1
@@ -24,7 +25,8 @@
                AT END DISPLAY "NOT FOUND"
                WHEN TBL-ENT (IX) = "C"
                    SET WS-POS TO IX
-                   DISPLAY "FOUND " WS-POS
+                   MOVE WS-POS TO WS-POS-E
+                   DISPLAY "FOUND " WS-POS-E
            END-SEARCH
            DISPLAY "AFTER SEARCH"
            SET IX TO 1

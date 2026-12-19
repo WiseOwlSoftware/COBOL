@@ -18,6 +18,8 @@
        01 WS-B PIC X(5) VALUE SPACES.
        01 WS-C PIC 9(3) VALUE 0.
        01 WS-D PIC 9(3) VALUE 0.
+       01  WS-C-E PIC ZZ9.
+       01  WS-D-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "WORLD" TO WS-B
@@ -27,6 +29,8 @@
            DISPLAY WS-B
            MOVE 42 TO WS-C
            MOVE WS-C TO WS-D
-           DISPLAY WS-C
-           DISPLAY WS-D
+           MOVE WS-C TO WS-C-E
+           DISPLAY WS-C-E
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            STOP RUN.

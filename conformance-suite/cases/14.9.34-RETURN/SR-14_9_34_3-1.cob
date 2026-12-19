@@ -23,6 +23,7 @@
            05 SORT-KEY PIC 9.
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
+       01  SORT-KEY-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SORT SORT-FILE ON ASCENDING KEY SORT-KEY
@@ -43,6 +44,7 @@
                        MOVE "Y" TO WS-EOF
                        DISPLAY "END"
                    NOT AT END
-                       DISPLAY "KEY " SORT-KEY
+                       MOVE SORT-KEY TO SORT-KEY-E
+                       DISPLAY "KEY " SORT-KEY-E
                END-RETURN
            END-PERFORM.

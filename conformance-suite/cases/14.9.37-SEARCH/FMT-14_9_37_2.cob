@@ -19,6 +19,8 @@
              10 K PIC 99.
        01 J PIC 99.
        01 CNT PIC 99 VALUE 0.
+       01  J-E PIC Z9.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
            PERFORM VARYING J FROM 1 BY 1 UNTIL J > 5
               COMPUTE K(J) = J * 10
@@ -29,17 +31,21 @@
               AT END DISPLAY "NOT FOUND"
               WHEN K(IX) = 30
                  SET J TO IX
-                 DISPLAY "FOUND " J " " CNT
+                 MOVE J TO J-E
+                 MOVE CNT TO CNT-E
+                 DISPLAY "FOUND " J-E " " CNT-E
            END-SEARCH
            SET IX TO 1
            SEARCH ENT
               AT END DISPLAY "NOT FOUND"
               WHEN K(IX) = 99
                  SET J TO IX
-                 DISPLAY "A " J
+                 MOVE J TO J-E
+                 DISPLAY "A " J-E
               WHEN K(IX) > 35
                  SET J TO IX
-                 DISPLAY "B " J
+                 MOVE J TO J-E
+                 DISPLAY "B " J-E
            END-SEARCH
            SET IX TO 1
            SEARCH ENT
@@ -51,6 +57,7 @@
               AT END DISPLAY "NOT FOUND"
               WHEN K(IX) = 50
                  SET J TO IX
-                 DISPLAY "ALL " J
+                 MOVE J TO J-E
+                 DISPLAY "ALL " J-E
            END-SEARCH
            STOP RUN.

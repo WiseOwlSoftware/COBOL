@@ -1,18 +1,18 @@
 SORT 00 00
-01 AAAAA
+ 1 AAAAA
 tag null
-02 BBBBB
+ 2 BBBBB
 tag null
-03 CCCCC
+ 3 CCCCC
 tag null
-03 CCCCC returned
-02 BBBBB returned
-01 AAAAA returned
+ 3 CCCCC returned
+ 2 BBBBB returned
+ 1 AAAAA returned
 MERGE 00 00
-01 AAAAA
-02 BBBBB
-03 CCCCC
-04 DDDDD
+ 1 AAAAA
+ 2 BBBBB
+ 3 CCCCC
+ 4 DDDDD
 EMPTY 10
 BYTES KEPT
 FOREIGN NOT NULL

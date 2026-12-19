@@ -23,6 +23,7 @@
        FD  RPT-FILE REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 10 LINES 20 COLUMNS.
        01  DET TYPE IS DETAIL LINE NUMBER IS 3.
@@ -33,7 +34,8 @@
            INITIATE RPT
            GENERATE DET
            MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY "LC=" WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E
            TERMINATE RPT
            CLOSE RPT-FILE
            DISPLAY "DONE"

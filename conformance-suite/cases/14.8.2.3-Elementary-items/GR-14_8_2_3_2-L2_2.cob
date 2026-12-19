@@ -31,10 +31,13 @@
        01 A PIC X(7) VALUE "ABCDEFG".
        01 B PIC X(3) VALUE "XYZ".
        01 N PIC 9(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FLEN(A) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            MOVE FLEN(B) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.
        END PROGRAM MAINP.

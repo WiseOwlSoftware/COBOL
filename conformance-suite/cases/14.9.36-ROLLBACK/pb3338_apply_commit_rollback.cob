@@ -34,6 +34,7 @@
        01 RK PIC 9(4).
        01 FS PIC XX.
        01 WS-COUNT PIC 9(4) VALUE 0.
+01  WS-COUNT-E PIC ZZZ9.
        PROCEDURE DIVISION.
            OPEN OUTPUT RELF
            MOVE 1 TO RK
@@ -46,11 +47,14 @@
            WRITE RREC
            ADD 1 TO WS-COUNT
            MOVE "99" TO FS
-           DISPLAY "BEFORE ROLLBACK COUNT=" WS-COUNT " FS=" FS
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "BEFORE ROLLBACK COUNT=" WS-COUNT-E " FS=" FS
            ROLLBACK
-           DISPLAY "AFTER ROLLBACK COUNT=" WS-COUNT " FS=" FS
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "AFTER ROLLBACK COUNT=" WS-COUNT-E " FS=" FS
            ROLLBACK
-           DISPLAY "AGAIN COUNT=" WS-COUNT " FS=" FS
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "AGAIN COUNT=" WS-COUNT-E " FS=" FS
            CLOSE RELF
            OPEN INPUT RELF
            MOVE 2 TO RK

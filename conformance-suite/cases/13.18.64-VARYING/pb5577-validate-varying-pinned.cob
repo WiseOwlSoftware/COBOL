@@ -35,6 +35,7 @@
                10  CELL  OCCURS 2 VARYING Q FROM K.
                    15 C  PIC X INVALID WHEN Q > 4.
        01  OUT-A         PIC 9.
+       01  OUT-A-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-RELATION SECTION.
@@ -48,11 +49,14 @@
            MOVE "123456789" TO DEFS
            MOVE "1ab2cd ef4gh" TO REC
            VALIDATE ROW(1)
-           DISPLAY "ROW(1) " OUT-A
+           MOVE OUT-A TO OUT-A-E
+           DISPLAY "ROW(1) " OUT-A-E
            VALIDATE ROW(2)
-           DISPLAY "ROW(2) " OUT-A
+           MOVE OUT-A TO OUT-A-E
+           DISPLAY "ROW(2) " OUT-A-E
            VALIDATE AMT(SUB-I)
-           DISPLAY "AMT(3) " OUT-A
+           MOVE OUT-A TO OUT-A-E
+           DISPLAY "AMT(3) " OUT-A-E
            VALIDATE CELL(1, 2)
            DISPLAY "CELL(1,2)"
            VALIDATE CELL(2, 2)

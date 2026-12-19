@@ -19,6 +19,8 @@
        01 F2      PIC X(2).
        01 PTR     PIC 99.
        01 TLY     PIC 99.
+       01  PTR-E PIC Z9.
+       01  TLY-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 1 TO PTR
            MOVE 0 TO TLY
@@ -29,7 +31,9 @@
                ON OVERFLOW DISPLAY "OVF1"
                NOT ON OVERFLOW DISPLAY "NOOVF1"
            END-UNSTRING
-           DISPLAY F1 "/" F2 "/" PTR "/" TLY
+           MOVE PTR TO PTR-E
+           MOVE TLY TO TLY-E
+           DISPLAY F1 "/" F2 "/" PTR-E "/" TLY-E
            MOVE 1 TO PTR
            MOVE 0 TO TLY
            MOVE SPACES TO F1
@@ -40,5 +44,7 @@
                ON OVERFLOW DISPLAY "OVF2"
                NOT ON OVERFLOW DISPLAY "NOOVF2"
            END-UNSTRING
-           DISPLAY F1 "/" PTR "/" TLY
+           MOVE PTR TO PTR-E
+           MOVE TLY TO TLY-E
+           DISPLAY F1 "/" PTR-E "/" TLY-E
            STOP RUN.

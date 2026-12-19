@@ -32,6 +32,7 @@
            05 FILLER PIC X(5).
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
+       01  B-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT TFILE
@@ -50,7 +51,8 @@
                        DISPLAY "TYPE A " A-DATA
                     END-IF
                     IF TYPE-B
-                       DISPLAY "TYPE B " B-NUM
+                       MOVE B-NUM TO B-NUM-E
+                       DISPLAY "TYPE B " B-NUM-E
                     END-IF
               END-READ
            END-PERFORM

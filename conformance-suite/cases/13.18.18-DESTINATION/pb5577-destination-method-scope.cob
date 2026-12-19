@@ -34,12 +34,16 @@
           05 A PIC 9 DESTINATION B.
        01 B PIC 9.
        01 OB PIC 9 VALUE 5.
+       01  B-E PIC X.
+       01  OB-E PIC X.
        PROCEDURE DIVISION.
            MOVE 7 TO A
            VALIDATE R
            MOVE 8 TO OA
            VALIDATE OR1
-           DISPLAY B " " OB
+           MOVE B TO B-E
+           MOVE OB TO OB-E
+           DISPLAY B-E " " OB-E
            GOBACK.
        END METHOD M1.
        IDENTIFICATION DIVISION.

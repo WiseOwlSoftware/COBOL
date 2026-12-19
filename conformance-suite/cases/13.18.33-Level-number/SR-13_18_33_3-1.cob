@@ -20,10 +20,12 @@
              88 AB-SET VALUE "AB".
           05 FLD-B PIC 9 VALUE 7.
        77 CNT PIC 9(2) VALUE 5.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY REC
            IF AB-SET
                DISPLAY "SET"
            END-IF
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            STOP RUN.

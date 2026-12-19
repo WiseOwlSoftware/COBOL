@@ -18,8 +18,10 @@
        01 REC.
           05 F1 PIC X(3) VALUE "ABC".
           05 F2 PIC 9(2) VALUE 42.
+       01  F2-E PIC Z9.
        PROCEDURE DIVISION.
            VALIDATE REC
            DISPLAY F1
-           DISPLAY F2
+           MOVE F2 TO F2-E
+           DISPLAY F2-E
            STOP RUN.

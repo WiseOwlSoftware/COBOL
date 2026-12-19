@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 PTR USAGE POINTER.
+       01  REC-N-E PIC ZZ9.
        LINKAGE SECTION.
        01 REC BASED.
           05 REC-N PIC 9(3).
@@ -31,5 +32,6 @@
            ELSE
               DISPLAY "DIFFERENT"
            END-IF
-           DISPLAY "[" REC-N "][" REC-X "]"
+           MOVE REC-N TO REC-N-E
+           DISPLAY "[" REC-N-E "][" REC-X "]"
            STOP RUN.

@@ -19,8 +19,10 @@
           05 N PIC 9(3).
        01 G2 VALUE ALL "*".
           05 S PIC X(4).
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            DISPLAY A
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY S
            STOP RUN.

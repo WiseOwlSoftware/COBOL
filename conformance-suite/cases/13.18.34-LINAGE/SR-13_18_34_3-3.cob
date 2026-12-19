@@ -25,14 +25,17 @@
        01  PRT-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
            MOVE LINAGE-COUNTER OF PRT-FILE TO WS-LC
-           DISPLAY "LC=" WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E
            MOVE "LINE ONE" TO PRT-REC
            WRITE PRT-REC BEFORE ADVANCING 2 LINES
            MOVE LINAGE-COUNTER OF PRT-FILE TO WS-LC
-           DISPLAY "LC=" WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E
            CLOSE PRT-FILE
            STOP RUN.

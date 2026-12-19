@@ -25,11 +25,15 @@
        01 F3 USAGE FLOAT-LONG.
        01 N1 PIC 9(5)V9(3) VALUE 1.5E+3.
        01 N2 PIC 9V9(9) VALUE 5.0E-9.
+01  N1-E PIC ZZZZ9.999.
+01  N2-E PIC Z9.999999999.
        PROCEDURE DIVISION.
            DISPLAY "E1=[" E1 "]".
            DISPLAY "E2=[" E2 "] E3=[" E3 "]".
            MOVE 1.0E-300 TO F3
            IF F3 < 1.0E-299 AND F1 > 1.0E+308 DISPLAY "F1/F3 in range" END-IF
            IF F2 > 2.0E+38 DISPLAY "F2 in range" END-IF
-           DISPLAY "N1=" N1 " N2=" N2.
+           MOVE N1 TO N1-E
+           MOVE N2 TO N2-E
+           DISPLAY "N1=" N1-E " N2=" N2-E.
            STOP RUN.

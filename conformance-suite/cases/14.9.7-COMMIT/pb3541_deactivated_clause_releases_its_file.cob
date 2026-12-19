@@ -27,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01 WS-X PIC 9(4) VALUE 1.
        01 WS-OP PIC X.
+01  WS-X-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "PB3541S"
            CANCEL "PB3541S"
@@ -35,7 +36,8 @@
            CALL "PB3541T" USING WS-OP
            MOVE 5 TO WS-X
            ROLLBACK
-           DISPLAY "AFTER ROLLBACK WS-X=" WS-X
+           MOVE WS-X TO WS-X-E
+           DISPLAY "AFTER ROLLBACK WS-X=" WS-X-E
            MOVE "R" TO WS-OP
            CALL "PB3541T" USING WS-OP
            STOP RUN.

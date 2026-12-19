@@ -82,6 +82,7 @@
           05 T PIC 9(2) OCCURS 3 TIMES.
        01 IDX PIC 9(2) VALUE 5.
        01 R  PIC 9(2) VALUE 0.
+01  R-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -137,7 +138,8 @@
            DISPLAY "AFTER-READ FS=" FS1.
            CLOSE F1.
            MOVE T (IDX) TO R.
-           DISPLAY "AFTER-SUB R=" R.
+           MOVE R TO R-E
+           DISPLAY "AFTER-SUB R=" R-E.
            RAISE EXCEPTION EC-USER-DEMO.
            DISPLAY "AFTER-RAISE".
            STOP RUN.

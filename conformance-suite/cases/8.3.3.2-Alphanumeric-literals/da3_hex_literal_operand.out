@@ -1,4 +1,4 @@
 CMP=EQ
 MOV=[ab  ]
-LEN=0004
+LEN=   4
 UPP=[AB  ]

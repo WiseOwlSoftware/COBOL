@@ -24,6 +24,8 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LK-B-E PIC ZZ9.
        LINKAGE SECTION.
        77 LK-B PIC 9(3).
        01 LK-A PIC X(4).
@@ -33,7 +35,8 @@
        PROCEDURE DIVISION USING LK-A LK-B.
            DISPLAY LK-R1
            DISPLAY LK-R2
-           DISPLAY LK-B
+           MOVE LK-B TO LK-B-E
+           DISPLAY LK-B-E
            MOVE "ZZ" TO LK-R2
            GOBACK.
        END PROGRAM SUBP.

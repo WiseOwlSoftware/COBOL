@@ -18,14 +18,18 @@
           05 WS-A PIC X(3) VALUE "ABC".
           05 WS-B PIC 9(2) VALUE 42.
        77 WS-N PIC 9(3) VALUE 7.
+       01  WS-B-E PIC Z9.
        PROCEDURE DIVISION.
            CALL "SUBP" USING WS-REC WS-N
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            STOP RUN.
        END PROGRAM MAINP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LK-N-E PIC ZZ9.
        LINKAGE SECTION.
        01 LK-MAX CONSTANT AS 5.
        01 LK-T TYPEDEF PIC 9(2).
@@ -35,7 +39,8 @@
           05 LK-B TYPE LK-T.
        PROCEDURE DIVISION USING LK-REC LK-N.
            DISPLAY LK-A
-           DISPLAY LK-N
+           MOVE LK-N TO LK-N-E
+           DISPLAY LK-N-E
            DISPLAY LK-MAX
            ADD LK-MAX TO LK-B
            GOBACK.

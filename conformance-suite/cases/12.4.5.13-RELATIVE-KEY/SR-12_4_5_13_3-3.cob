@@ -27,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY  PIC 9(4).
        01  WS-STAT PIC XX.
+       01  WS-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT REL-FILE
@@ -42,7 +43,8 @@
            READ REL-FILE
            DISPLAY REL-REC(1:5)
            DISPLAY WS-STAT
-           DISPLAY WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY WS-KEY-E
            MOVE 2 TO WS-KEY
            READ REL-FILE
            DISPLAY REL-REC(1:6)

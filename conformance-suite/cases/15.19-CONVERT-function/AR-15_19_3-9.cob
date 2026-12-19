@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-LEN PIC 9.
+       01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
            IF FUNCTION CONVERT("414243" HEX BYTE) = X"414243"
                DISPLAY "BYTES OK"
@@ -23,5 +24,6 @@
            END-IF
            MOVE FUNCTION LENGTH(FUNCTION CONVERT("414243" HEX BYTE))
                TO WS-LEN
-           DISPLAY "LEN " WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "LEN " WS-LEN-E
            STOP RUN.

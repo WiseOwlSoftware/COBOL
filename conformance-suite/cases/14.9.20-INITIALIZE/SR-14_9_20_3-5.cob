@@ -19,8 +19,10 @@
            05  B           PIC 9(3) VALUE 123.
            05  C           PIC X(2) VALUE "ZZ".
        66  AB RENAMES A THRU B.
+       01  B-E PIC ZZ9.
        PROCEDURE DIVISION.
            INITIALIZE REC
-           DISPLAY "[" A "]" B "[" C "]"
+           MOVE B TO B-E
+           DISPLAY "[" A "]" B-E "[" C "]"
            DISPLAY "[" AB "]"
            STOP RUN.

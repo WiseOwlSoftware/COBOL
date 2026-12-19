@@ -17,11 +17,13 @@
        01 WS-NUM PIC S9(3) VALUE -5.
        01 WS-ED  PIC -9(3).
        01 WS-U   PIC 9(3).
+       01  WS-U-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE WS-NUM TO WS-ED
            DISPLAY WS-ED
            MOVE WS-NUM TO WS-U
-           DISPLAY WS-U
+           MOVE WS-U TO WS-U-E
+           DISPLAY WS-U-E
            IF WS-NUM < 0
                DISPLAY "NEGATIVE"
            ELSE

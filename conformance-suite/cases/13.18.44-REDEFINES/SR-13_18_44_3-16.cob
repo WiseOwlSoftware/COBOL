@@ -16,8 +16,10 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(4) VALUE "1234".
        01 WS-B REDEFINES WS-A PIC 9(4).
+       01  WS-B-E PIC ZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            MOVE 5678 TO WS-B
            DISPLAY WS-A
            STOP RUN.

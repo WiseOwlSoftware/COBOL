@@ -19,6 +19,7 @@
           05 B-NUM PIC 9(3).
           05 B-TXT PIC X(5).
        01 BBUF PIC X(10) BASED.
+       01  B-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            ALLOCATE BREC INITIALIZED
            IF ADDRESS OF BREC = NULL
@@ -26,10 +27,12 @@
            ELSE
               DISPLAY "BREC OK"
            END-IF
-           DISPLAY "[" B-NUM "][" B-TXT "]"
+           MOVE B-NUM TO B-NUM-E
+           DISPLAY "[" B-NUM-E "][" B-TXT "]"
            MOVE 42 TO B-NUM
            MOVE "ABC" TO B-TXT
-           DISPLAY "[" B-NUM "][" B-TXT "]"
+           MOVE B-NUM TO B-NUM-E
+           DISPLAY "[" B-NUM-E "][" B-TXT "]"
            ALLOCATE 10 CHARACTERS RETURNING WS-PTR
            IF WS-PTR = NULL
               DISPLAY "PTR NULL"

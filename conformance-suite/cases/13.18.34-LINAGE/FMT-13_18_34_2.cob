@@ -28,10 +28,13 @@
        01  WS-LC  PIC 99.
        01  WS-I   PIC 99 VALUE 0.
        01  WS-EOP PIC 99 VALUE 0.
+       01  WS-LC-E PIC Z9.
+       01  WS-EOP-E PIC Z9.
        PROCEDURE DIVISION.
            OPEN OUTPUT PRT
            MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "LC " WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E
            PERFORM 7 TIMES
               ADD 1 TO WS-I
               MOVE "LINE" TO PRT-REC
@@ -40,7 +43,9 @@
               END-WRITE
            END-PERFORM
            MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "LC " WS-LC
-           DISPLAY "EOP " WS-EOP
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E
+           MOVE WS-EOP TO WS-EOP-E
+           DISPLAY "EOP " WS-EOP-E
            CLOSE PRT
            STOP RUN.

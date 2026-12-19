@@ -18,9 +18,12 @@
        01 B PIC 9(25) VALUE 2.
        01 D PIC 9(25) VALUE 5.
        01 C PIC 9(6)V9(10).
+01  C-E PIC ZZZZZ9.9999999999.
        PROCEDURE DIVISION.
            ADD A B GIVING C.
-           DISPLAY C.
+           MOVE C TO C-E
+           DISPLAY C-E.
            SUBTRACT B FROM D GIVING C.
-           DISPLAY C.
+           MOVE C TO C-E
+           DISPLAY C-E.
            STOP RUN.

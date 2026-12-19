@@ -24,6 +24,7 @@
        WORKING-STORAGE SECTION.
        01  WS-NAME      PIC X(5) VALUE "ALPHA".
        01  WS-PAGE      PIC 9.
+       01  WS-PAGE-E PIC X.
        REPORT SECTION.
        RD  ORDER-RPT
            PAGE LIMIT IS 20 LINES
@@ -41,7 +42,8 @@
            MOVE "BETA " TO WS-NAME
            GENERATE DET-LINE
            MOVE PAGE-COUNTER OF ORDER-RPT TO WS-PAGE
-           DISPLAY "PAGE " WS-PAGE
+           MOVE WS-PAGE TO WS-PAGE-E
+           DISPLAY "PAGE " WS-PAGE-E
            TERMINATE ORDER-RPT
            CLOSE RPT-FILE
            DISPLAY "DONE"

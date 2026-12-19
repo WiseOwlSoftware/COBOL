@@ -21,13 +21,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 EXT-A PIC 9 EXTERNAL.
+       01  EXT-A-E PIC X.
        PROCEDURE DIVISION.
            MOVE 1 TO EXT-A
            COMMIT
            CALL "SUBPROG"
-           DISPLAY "B " EXT-A
+           MOVE EXT-A TO EXT-A-E
+           DISPLAY "B " EXT-A-E
            ROLLBACK
-           DISPLAY "A " EXT-A
+           MOVE EXT-A TO EXT-A-E
+           DISPLAY "A " EXT-A-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROG IS INITIAL.

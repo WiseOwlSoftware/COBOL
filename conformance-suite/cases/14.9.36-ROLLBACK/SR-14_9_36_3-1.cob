@@ -16,9 +16,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-X PIC 9 VALUE 1.
+       01  WS-X-E PIC X.
        PROCEDURE DIVISION.
            DISPLAY "BEFORE"
            ROLLBACK
            ADD 1 TO WS-X
-           DISPLAY "AFTER " WS-X
+           MOVE WS-X TO WS-X-E
+           DISPLAY "AFTER " WS-X-E
            STOP RUN.

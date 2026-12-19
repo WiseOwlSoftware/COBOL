@@ -50,28 +50,35 @@
        01 RS PIC XX.
        01 LC PIC 99.
        01 N PIC 99 VALUE 0.
+01  LC-E PIC Z9.
+01  N-E PIC Z9.
        PROCEDURE DIVISION.
            OPEN OUTPUT P
            MOVE "AAAA" TO PREC
            WRITE PREC AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "W1 FS=" FS " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "W1 FS=" FS " LC=" LC-E
            COMMIT
            MOVE "BBBB" TO PREC
            WRITE PREC AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "W2 FS=" FS " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "W2 FS=" FS " LC=" LC-E
            MOVE "CCCC" TO PREC
            WRITE PREC AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "W3 FS=" FS " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "W3 FS=" FS " LC=" LC-E
            ROLLBACK
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "ROLLBACK LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "ROLLBACK LC=" LC-E
            MOVE "DDDD" TO PREC
            WRITE PREC AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "W4 FS=" FS " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "W4 FS=" FS " LC=" LC-E
            CLOSE P
            COMMIT
            OPEN INPUT R
@@ -81,7 +88,8 @@
                    AT END CONTINUE
                    NOT AT END
                        ADD 1 TO N
-                       DISPLAY "R" N "=[" RREC "]"
+                       MOVE N TO N-E
+                       DISPLAY "R" N-E "=[" RREC "]"
                END-READ
            END-PERFORM
            CLOSE R

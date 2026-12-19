@@ -29,12 +29,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC S9 SIGN LEADING SEPARATE.
+01  R-E PIC +9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = ((1 - 1.0E-50) - 1) * 1.0E+34
-           DISPLAY "SUB-FAR=" R
+           MOVE R TO R-E
+           DISPLAY "SUB-FAR=" R-E
            COMPUTE R = ((1.0E-50 - 1) + 1) * 1.0E+34
-           DISPLAY "ADD-FAR=" R
+           MOVE R TO R-E
+           DISPLAY "ADD-FAR=" R-E
            COMPUTE R = ((1 - 1.0E-36) - 1) * 1.0E+34
-           DISPLAY "CONTROL=" R
+           MOVE R TO R-E
+           DISPLAY "CONTROL=" R-E
            STOP RUN.

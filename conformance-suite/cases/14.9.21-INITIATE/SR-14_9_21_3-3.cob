@@ -27,6 +27,10 @@
        01  WS-L1 PIC 9.
        01  WS-P2 PIC 9.
        01  WS-L2 PIC 9.
+       01  WS-P1-E PIC X.
+       01  WS-L1-E PIC X.
+       01  WS-P2-E PIC X.
+       01  WS-L2-E PIC X.
        REPORT SECTION.
        RD  R1
            PAGE LIMIT IS 20 LINES.
@@ -44,10 +48,14 @@
            MOVE LINE-COUNTER IN R1 TO WS-L1
            MOVE PAGE-COUNTER IN R2 TO WS-P2
            MOVE LINE-COUNTER IN R2 TO WS-L2
-           DISPLAY "P1=" WS-P1
-           DISPLAY "L1=" WS-L1
-           DISPLAY "P2=" WS-P2
-           DISPLAY "L2=" WS-L2
+           MOVE WS-P1 TO WS-P1-E
+           DISPLAY "P1=" WS-P1-E
+           MOVE WS-L1 TO WS-L1-E
+           DISPLAY "L1=" WS-L1-E
+           MOVE WS-P2 TO WS-P2-E
+           DISPLAY "P2=" WS-P2-E
+           MOVE WS-L2 TO WS-L2-E
+           DISPLAY "L2=" WS-L2-E
            TERMINATE R1 R2
            CLOSE RPT-FILE
            STOP RUN.

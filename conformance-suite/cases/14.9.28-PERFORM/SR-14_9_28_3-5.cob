@@ -17,10 +17,13 @@
        01 TBL.
           05 ELEM PIC X OCCURS 9 TIMES INDEXED BY IX.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            SET IX TO 3
            PERFORM VARYING N FROM IX BY 2 UNTIL N > 7
-               DISPLAY N
+               MOVE N TO N-E
+               DISPLAY N-E
            END-PERFORM
-           DISPLAY "END " N
+           MOVE N TO N-E
+           DISPLAY "END " N-E
            STOP RUN.

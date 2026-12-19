@@ -18,13 +18,16 @@
        IDENTIFICATION DIVISION.
        METHOD-ID. SHOWIT.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LS-B-E PIC Z9.
        LINKAGE SECTION.
        01 LS-GRP.
           05 LS-A PIC X(3).
           05 LS-B PIC 9(2).
        PROCEDURE DIVISION USING LS-GRP.
            DISPLAY LS-A
-           DISPLAY LS-B
+           MOVE LS-B TO LS-B-E
+           DISPLAY LS-B-E
            MOVE "XYZ" TO LS-A
            GOBACK.
        END METHOD SHOWIT.

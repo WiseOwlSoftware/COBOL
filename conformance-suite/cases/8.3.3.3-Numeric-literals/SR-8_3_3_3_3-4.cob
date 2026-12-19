@@ -17,13 +17,19 @@
        01 WS-N PIC 99 VALUE 77.
        01 WS-P PIC 99 VALUE 55.
        01 WS-M PIC 99 VALUE 0.
+       01  WS-N-E PIC Z9.
+       01  WS-P-E PIC Z9.
+       01  WS-M-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 0.0E0 TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE +0.0E+0 TO WS-P
-           DISPLAY WS-P
+           MOVE WS-P TO WS-P-E
+           DISPLAY WS-P-E
            MOVE 1.5E+1 TO WS-M
-           DISPLAY WS-M
+           MOVE WS-M TO WS-M-E
+           DISPLAY WS-M-E
            IF 0.0E0 = ZERO
                DISPLAY "ZERO"
            ELSE

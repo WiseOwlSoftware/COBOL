@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-DT  PIC X(19).
        01 WS-LEN PIC 99.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION FORMATTED-CURRENT-DATE
                 ("YYYY-MM-DDThh:mm:ss")
@@ -31,5 +32,6 @@
                 (FUNCTION FORMATTED-CURRENT-DATE
                    ("YYYYMMDDThhmmss"))
              TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            STOP RUN.

@@ -19,9 +19,11 @@
            05  TBL-ENT PIC X(2) OCCURS DYNAMIC CAPACITY IN TBL-CAP
                    FROM 3 TO 10.
        01  WS-D PIC 9(3).
+       01  WS-D-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE TBL-CAP TO WS-D
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            IF TBL-CAP = 3
                DISPLAY "CAP OK"
            ELSE

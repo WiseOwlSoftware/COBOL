@@ -26,9 +26,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE N = FUNCTION ORD-MIN("B" "A" "C")
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE N = FUNCTION ORD-MIN("Q")
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

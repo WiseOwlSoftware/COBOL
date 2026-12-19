@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 99 VALUE 0.
           88 IN-RANGE VALUE 3 THROUGH 7.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 2 TO WS-N
@@ -28,11 +29,14 @@
            PERFORM SHOW-IT
            MOVE 0 TO WS-N
            SET IN-RANGE TO TRUE
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.
        SHOW-IT.
            IF IN-RANGE
-               DISPLAY WS-N " IN"
+               MOVE WS-N TO WS-N-E
+               DISPLAY WS-N-E " IN"
            ELSE
-               DISPLAY WS-N " OUT"
+               MOVE WS-N TO WS-N-E
+               DISPLAY WS-N-E " OUT"
            END-IF.

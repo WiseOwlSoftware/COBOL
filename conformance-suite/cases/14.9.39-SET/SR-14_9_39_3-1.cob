@@ -19,6 +19,8 @@
        01 WS-IDX USAGE INDEX.
        01 WS-NUM PIC 99 VALUE 0.
        01 WS-NUM2 PIC 99 VALUE 0.
+       01  WS-NUM-E PIC Z9.
+       01  WS-NUM2-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABCDE" TO TBL.
            SET IX TO 3.
@@ -29,6 +31,8 @@
            SET IX TO WS-IDX.
            DISPLAY ELEM (IX).
            SET WS-NUM2 TO IX.
-           DISPLAY WS-NUM.
-           DISPLAY WS-NUM2.
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E.
+           MOVE WS-NUM2 TO WS-NUM2-E
+           DISPLAY WS-NUM2-E.
            STOP RUN.

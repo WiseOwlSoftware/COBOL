@@ -49,6 +49,7 @@
        01 GS PIC XX.
        01 LS PIC XX.
        01 N PIC 9.
+01  N-E PIC X.
        PROCEDURE DIVISION.
            OPEN OUTPUT F
            WRITE FREC FROM "C1"
@@ -114,7 +115,8 @@
                END-READ
            END-PERFORM
            CLOSE L
-           DISPLAY "L RECORDS " N
+           MOVE N TO N-E
+           DISPLAY "L RECORDS " N-E
            STOP RUN.
        SHOW-F.
            OPEN INPUT F

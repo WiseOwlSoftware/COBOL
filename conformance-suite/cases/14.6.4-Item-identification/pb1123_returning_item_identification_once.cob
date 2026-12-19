@@ -51,14 +51,26 @@
        01 V PIC 9(4) VALUE 5.
        01 TT.
           05 T PIC 9(4) OCCURS 3 VALUE 0.
+01  I-E PIC ZZZ9.
+01  T-E1 PIC ZZZ9.
+01  T-E2 PIC ZZZ9.
+01  T-E3 PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "PB1123BUMPP" USING I BY CONTENT V RETURNING T(I)
-           DISPLAY "C1=I=" I " T1=" T(1) " T2=" T(2) " T3=" T(3)
+           MOVE I TO I-E
+           MOVE T (1) TO T-E1
+           MOVE T (2) TO T-E2
+           MOVE T (3) TO T-E3
+           DISPLAY "C1=I=" I-E " T1=" T-E1 " T2=" T-E2 " T3=" T-E3
            MOVE 1 TO I
            MOVE 0 TO T(1) T(2) T(3)
            INVOKE CBUMP "NEW" RETURNING OBJ
            INVOKE OBJ "BUMP" USING I BY CONTENT V RETURNING T(I)
-           DISPLAY "I1=I=" I " T1=" T(1) " T2=" T(2) " T3=" T(3)
+           MOVE I TO I-E
+           MOVE T (1) TO T-E1
+           MOVE T (2) TO T-E2
+           MOVE T (3) TO T-E3
+           DISPLAY "I1=I=" I-E " T1=" T-E1 " T2=" T-E2 " T3=" T-E3
            STOP RUN.
        END PROGRAM PB1123RET.
        IDENTIFICATION DIVISION.

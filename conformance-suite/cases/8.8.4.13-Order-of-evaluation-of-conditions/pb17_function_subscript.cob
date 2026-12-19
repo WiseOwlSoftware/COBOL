@@ -55,6 +55,8 @@
        01 W-X PIC 9(4) VALUE 1.
        01 W-I PIC 9 VALUE 1.
        01 W-K PIC 9(2) VALUE 0.
+01  W-R-E PIC Z9.
+01  W-I-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 11 TO W-E (1).
@@ -63,7 +65,8 @@
            MOVE 3 TO W-F (2).
       *> 1 - the SUBSCRIPT shape. FUNCTION INTEGER(3) = 3 -> W-E(3) = 33.
            MOVE W-E (FUNCTION INTEGER(3)) TO W-R.
-           DISPLAY "SUB=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "SUB=" W-R-E.
       *> 2 - the REF-MOD leftmost-position shape. Position 3, length 2.
            MOVE W-A (FUNCTION INTEGER(3):2) TO W-T.
            DISPLAY "RM=[" W-T "]".
@@ -71,11 +74,13 @@
       *> one's, which is why the segment binds at RESOLVE time and not at the
       *> pending-list drain: W-F(2) = 3, so the outer names W-E(3) = 33.
            MOVE W-E (FUNCTION INTEGER(W-F (FUNCTION INTEGER(2)))) TO W-R.
-           DISPLAY "NESTED=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "NESTED=" W-R-E.
       *> 4 - a USER-DEFINED function as a subscript. The fragment binds through
       *> BindIntrinsicCore, which 12.3.8.4 GR12 dispatches to the REPOSITORY name.
            MOVE W-E (FUNCTION PB17PICK(W-X)) TO W-R.
-           DISPLAY "UDFSUB=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "UDFSUB=" W-R-E.
       *> 5 - THE 8.8.4.13 r2 PER-EVALUATION WINDOW, decisively. The subscript's
       *> OWN operand changes inside the loop, so a temp hoisted ONCE out of the
       *> PERFORM UNTIL condition would pin the subscript at 1 and W-E(1) = 11
@@ -89,6 +94,7 @@
                    STOP RUN
                END-IF
            END-PERFORM.
-           DISPLAY "PEREVAL=" W-I.
+           MOVE W-I TO W-I-E
+           DISPLAY "PEREVAL=" W-I-E.
            STOP RUN.
        END PROGRAM PB17FNSUB.

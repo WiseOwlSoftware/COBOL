@@ -26,6 +26,7 @@
        01  WS-A PIC 99.
        01  WS-B PIC 99.
        01  WS-D PIC 99.
+       01  WS-D-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
@@ -36,12 +37,14 @@
            WRITE PRT-REC AFTER ADVANCING 3 LINES
            MOVE LINAGE-COUNTER TO WS-B
            COMPUTE WS-D = WS-B - WS-A
-           DISPLAY "DIFF " WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY "DIFF " WS-D-E
            MOVE WS-B TO WS-A
            MOVE "LINE THREE" TO PRT-REC
            WRITE PRT-REC BEFORE ADVANCING 2 LINES
            MOVE LINAGE-COUNTER TO WS-B
            COMPUTE WS-D = WS-B - WS-A
-           DISPLAY "DIFF " WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY "DIFF " WS-D-E
            CLOSE PRT-FILE
            STOP RUN.

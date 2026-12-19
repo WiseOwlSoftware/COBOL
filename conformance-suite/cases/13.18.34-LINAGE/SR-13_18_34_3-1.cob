@@ -35,14 +35,17 @@
            05  WS-BOT         PIC 99 VALUE 2.
            05  WS-TAB         PIC 99 OCCURS 3 TIMES.
        01  WS-LC              PIC 9.
+       01  WS-LC-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE
            MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "AFTER OPEN " WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER OPEN " WS-LC-E
            MOVE "LINE ONE" TO PRT-REC
            WRITE PRT-REC BEFORE ADVANCING 1 LINE
            MOVE LINAGE-COUNTER TO WS-LC
-           DISPLAY "AFTER WRITE " WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER WRITE " WS-LC-E
            CLOSE PRT-FILE
            STOP RUN.

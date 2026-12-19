@@ -19,18 +19,21 @@
            05  EXT-ITEM PIC X OCCURS 1 TO 10 TIMES
                         DEPENDING ON EXT-CNT.
        01  WS-LEN   PIC 9(2).
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 3 TO EXT-CNT
            MOVE "ABC" TO EXT-REC
            MOVE FUNCTION LENGTH(EXT-REC) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            DISPLAY EXT-REC
            DISPLAY EXT-ITEM(2)
            MOVE 5 TO EXT-CNT
            MOVE "VWXYZ" TO EXT-REC
            MOVE FUNCTION LENGTH(EXT-REC) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            DISPLAY EXT-REC
            DISPLAY EXT-ITEM(5)
            STOP RUN.

@@ -12,11 +12,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(2) VALUE 0.
+01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM UNTIL EXIT
                ADD 1 TO WS-N
-               DISPLAY WS-N
+               MOVE WS-N TO WS-N-E
+               DISPLAY WS-N-E
                IF WS-N = 3
                    EXIT PERFORM
                END-IF

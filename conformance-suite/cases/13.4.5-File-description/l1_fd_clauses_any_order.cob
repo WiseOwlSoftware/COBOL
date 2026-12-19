@@ -75,6 +75,7 @@
            IS GLOBAL.
        WORKING-STORAGE SECTION.
        01 WS-LC PIC 9(4).
+01  WS-LC-E PIC ZZZ9.
        REPORT SECTION.
        RD L1FDO-RPT.
        01 L1FDO-D TYPE DETAIL.
@@ -85,7 +86,8 @@
            WRITE PF-REC FROM "LINE-1".
            CALL "L1FDORN".
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E.
            CLOSE L1FDO-P.
            OPEN OUTPUT SF.
            WRITE SF-REC FROM "ABCD".

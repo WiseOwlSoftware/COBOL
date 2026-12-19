@@ -17,8 +17,10 @@
        WORKING-STORAGE SECTION.
        01 W-A PIC 9(3) VALUE 123.
        01 W-B PIC X(3) VALUE "XYZ".
+       01  W-A-E PIC ZZ9.
        PROCEDURE DIVISION.
            VALIDATE W-A W-B
-           DISPLAY W-A
+           MOVE W-A TO W-A-E
+           DISPLAY W-A-E
            DISPLAY W-B
            STOP RUN.

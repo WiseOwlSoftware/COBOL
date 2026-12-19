@@ -20,9 +20,11 @@
        01 W        PIC 99.
        01 X        PIC 9V9.
        01 XE       PIC 9.9.
+       01  W-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE W = FUNCTION MEAN (A B C)
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            COMPUTE X = FUNCTION MEAN (1 2)
            MOVE X TO XE
            DISPLAY XE

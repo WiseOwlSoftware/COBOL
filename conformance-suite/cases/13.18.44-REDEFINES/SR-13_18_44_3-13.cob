@@ -19,9 +19,11 @@
           05 K1 PIC X(3) VALUE "ABC".
        01 A PIC X(4) VALUE "1234".
        01 B REDEFINES A PIC 9(4).
+       01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
            DISPLAY K1.
-           DISPLAY B.
+           MOVE B TO B-E
+           DISPLAY B-E.
            ADD 1 TO B.
            DISPLAY A.
            STOP RUN.

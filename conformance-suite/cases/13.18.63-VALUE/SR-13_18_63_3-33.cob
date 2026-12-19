@@ -17,6 +17,7 @@
        01 WS-N PIC 99 VALUE 5.
           88 N-LOW VALUE 1 THRU 9.
           88 N-HIGH VALUES ARE 10 THROUGH 20, 50.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
            IF N-LOW
               DISPLAY "LOW"
@@ -46,5 +47,6 @@
               DISPLAY "NOT HIGH"
            END-IF
            SET N-LOW TO TRUE
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

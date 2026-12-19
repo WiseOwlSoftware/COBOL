@@ -23,6 +23,8 @@
        WORKING-STORAGE SECTION.
        01  WS-COUNT PIC 9 VALUE 0.
        01  WS-VAL   PIC 9 VALUE 0.
+       01  WS-VAL-E PIC X.
+       01  WS-COUNT-E PIC X.
        REPORT SECTION.
        RD  RPT.
        01  DET-LINE TYPE DETAIL LINE PLUS 1.
@@ -35,7 +37,8 @@
            ADD 1 TO WS-COUNT
            IF WS-VAL = 2
                SUPPRESS PRINTING
-               DISPLAY "SUPPRESSED " WS-VAL
+               MOVE WS-VAL TO WS-VAL-E
+               DISPLAY "SUPPRESSED " WS-VAL-E
            END-IF.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
@@ -47,5 +50,6 @@
            END-PERFORM
            TERMINATE RPT
            CLOSE RPT-FILE
-           DISPLAY "COUNT " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "COUNT " WS-COUNT-E
            STOP RUN.

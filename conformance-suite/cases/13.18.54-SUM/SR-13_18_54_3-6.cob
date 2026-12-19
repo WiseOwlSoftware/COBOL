@@ -26,6 +26,7 @@
        01  WS-QTY    PIC 99.
        01  WS-PRICE  PIC 99.
        01  WS-OUT    PIC 9(4).
+       01  WS-OUT-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.
@@ -44,7 +45,8 @@
            MOVE 5 TO WS-PRICE
            GENERATE DET
            MOVE TOT TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

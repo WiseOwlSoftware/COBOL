@@ -102,6 +102,7 @@
        01 N      PIC 9 VALUE 0.
        01 SEEN-P PIC X VALUE "N".
        01 SEEN-Q PIC X VALUE "N".
+01  N-E PIC X.
        PROCEDURE DIVISION.
            OPEN OUTPUT F-S
            MOVE "AAAA" TO S-REC
@@ -154,5 +155,6 @@
                IF S-REC = "QQQQ" MOVE "Y" TO SEEN-Q END-IF
            END-PERFORM
            CLOSE F-S
-           DISPLAY "N=" N " P=" SEEN-P " Q=" SEEN-Q
+           MOVE N TO N-E
+           DISPLAY "N=" N-E " P=" SEEN-P " Q=" SEEN-Q
            STOP RUN.

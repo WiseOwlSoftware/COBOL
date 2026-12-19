@@ -16,13 +16,18 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9 VALUE 3.
        01 W PIC 99.
+       01  W-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION MAX(A + 4, 2 * 5) TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            MOVE FUNCTION MOD(A * 5, 4) TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            COMPUTE W = FUNCTION INTEGER(A / 2 + 1)
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            MOVE FUNCTION MAX(A, 2) TO W
-           DISPLAY W
+           MOVE W TO W-E
+           DISPLAY W-E
            STOP RUN.

@@ -18,6 +18,7 @@
        01 WS-L PIC 99 VALUE 99.
        01 WS-TAB.
           05 WS-E PIC X OCCURS 0 TO 5 TIMES DEPENDING ON WS-N.
+       01  WS-L-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 3 TO WS-N
            MOVE "A" TO WS-E(1)
@@ -25,8 +26,10 @@
            MOVE "C" TO WS-E(3)
            DISPLAY WS-TAB
            MOVE FUNCTION LENGTH(WS-TAB) TO WS-L
-           DISPLAY WS-L
+           MOVE WS-L TO WS-L-E
+           DISPLAY WS-L-E
            MOVE 0 TO WS-N
            MOVE FUNCTION LENGTH(WS-TAB) TO WS-L
-           DISPLAY WS-L
+           MOVE WS-L TO WS-L-E
+           DISPLAY WS-L-E
            STOP RUN.

@@ -36,12 +36,16 @@
        01 R  PIC S9(9)V99.
        01 I  PIC S9(9).
        01 J  PIC S9(9) VALUE 3.
+01  R-E PIC +999999999.99.
+01  I-E PIC +999999999.
        PROCEDURE DIVISION.
       *> The variadic family - reached through AlignedArgs.
            COMPUTE R = FUNCTION MAX(A + B, B)
-           DISPLAY "MAX=" R
+           MOVE R TO R-E
+           DISPLAY "MAX=" R-E
            COMPUTE R = FUNCTION MIN(A + B, B)
-           DISPLAY "MIN=" R
+           MOVE R TO R-E
+           DISPLAY "MIN=" R-E
       *> ⚠ MOD's OPERANDS ARE INTEGERS, AND THIS LINE USED SCALED ONES (corrected
       *> with fix-queue PB40). 15.64.3 r1 is "Argument-1 and argument-2 shall be
       *> integers" - MOD is a 15.3 TYPE 6 position, not the type 10 this file's
@@ -52,19 +56,26 @@
       *> untouched: `J + 10` is still an arithmetic-expression argument reaching
       *> the AlignedArgs route under ARITHMETIC IS STANDARD-DECIMAL.
            COMPUTE R = FUNCTION MOD(J + 10, 7)
-           DISPLAY "MOD=" R
+           MOVE R TO R-E
+           DISPLAY "MOD=" R-E
            COMPUTE R = FUNCTION MEDIAN(A + B, B, A)
-           DISPLAY "MEDIAN=" R
+           MOVE R TO R-E
+           DISPLAY "MEDIAN=" R-E
       *> The single-argument arms - reached through Arg().Expr, which Align never sees.
            COMPUTE R = FUNCTION ABS(A - B)
-           DISPLAY "ABS=" R
+           MOVE R TO R-E
+           DISPLAY "ABS=" R-E
            COMPUTE I = FUNCTION SIGN(A - B)
-           DISPLAY "SIGN=" I
+           MOVE I TO I-E
+           DISPLAY "SIGN=" I-E
            COMPUTE I = FUNCTION INTEGER(A + B)
-           DISPLAY "INTEGER=" I
+           MOVE I TO I-E
+           DISPLAY "INTEGER=" I-E
            COMPUTE R = FUNCTION FRACTION-PART(A + B)
-           DISPLAY "FRACTION=" R
+           MOVE R TO R-E
+           DISPLAY "FRACTION=" R-E
       *> The integer-argument arm - reached through AsInt, a third route again.
            COMPUTE I = FUNCTION FACTORIAL(A - A + 3)
-           DISPLAY "FACTORIAL=" I
+           MOVE I TO I-E
+           DISPLAY "FACTORIAL=" I-E
            STOP RUN.

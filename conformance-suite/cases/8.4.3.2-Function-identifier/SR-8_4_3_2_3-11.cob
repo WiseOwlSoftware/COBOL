@@ -16,8 +16,10 @@
        WORKING-STORAGE SECTION.
        01 WS-STR PIC X(5) VALUE "ABCDE".
        01 WS-N   PIC 9.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION MOD(FUNCTION INTEGER(7.5), 3) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            DISPLAY WS-STR(FUNCTION INTEGER(2.9):2)
            STOP RUN.

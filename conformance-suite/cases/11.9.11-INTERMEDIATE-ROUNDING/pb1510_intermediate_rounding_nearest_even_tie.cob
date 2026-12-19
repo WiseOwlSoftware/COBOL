@@ -41,19 +41,28 @@
        01 R  PIC S9 SIGN LEADING SEPARATE.
        01 W  PIC S9(31) SIGN LEADING SEPARATE.
        01 T  PIC S9 SIGN LEADING SEPARATE.
+01  R-E PIC +9.
+01  T-E PIC +9.
+01  W-E PIC +9999999999999999999999999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = ((1 - 1.0E-50) - 1) * 1.0E+34
-           DISPLAY "SUB-FAR=" R
+           MOVE R TO R-E
+           DISPLAY "SUB-FAR=" R-E
            COMPUTE R = ((1 - (5.0E-35 + 1.0E-60)) - 1) * 1.0E+34
-           DISPLAY "BELOW-TIE=" R
+           MOVE R TO R-E
+           DISPLAY "BELOW-TIE=" R-E
            COMPUTE R = ((1 - 5.0E-35) - 1) * 1.0E+34
-           DISPLAY "TIE=" R
+           MOVE R TO R-E
+           DISPLAY "TIE=" R-E
            COMPUTE T = ((1 + 2.5E-33) - 1) * 1.0E+33
-           DISPLAY "TIE-EVEN-DIFFERS=" T
+           MOVE T TO T-E
+           DISPLAY "TIE-EVEN-DIFFERS=" T-E
            COMPUTE T = ((1.000000000000000000000000000000003E+0
                - 5.0000001E-34) - 1) * 1.0E+33
-           DISPLAY "BELOW-TIE-2=" T
+           MOVE T TO T-E
+           DISPLAY "BELOW-TIE-2=" T-E
            COMPUTE W = 1234567890123456789012345678901 - 7.0E-30
-           DISPLAY "WIDE=" W
+           MOVE W TO W-E
+           DISPLAY "WIDE=" W-E
            STOP RUN.

@@ -52,6 +52,7 @@
        01 RG.
           05 RP PIC X(3).
           05 RDYN PIC X DYNAMIC LENGTH.
+01  WS-C-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "abc" TO VP
@@ -62,13 +63,16 @@
            MOVE "wxyz" TO VD
            MOVE "XY" TO VS
            MOVE VC TO WS-C
-           DISPLAY "A1=" WS-C " [" VG "]"
+           MOVE WS-C TO WS-C-E
+           DISPLAY "A1=" WS-C-E " [" VG "]"
            CALL "PB204S1" AS NESTED USING VG
            MOVE VC TO WS-C
-           DISPLAY "A2=" WS-C " [" VG "]"
+           MOVE WS-C TO WS-C-E
+           DISPLAY "A2=" WS-C-E " [" VG "]"
            CALL "PB204S2" AS NESTED USING BY CONTENT VG
            MOVE VC TO WS-C
-           DISPLAY "A3=" WS-C " [" VG "]"
+           MOVE WS-C TO WS-C-E
+           DISPLAY "A3=" WS-C-E " [" VG "]"
            CALL "PB204S3" AS NESTED RETURNING RG
            DISPLAY "A4=[" RP "][" RDYN "]"
            STOP RUN.
@@ -76,6 +80,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB204S1.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  LT-N-E1 PIC Z9.
+01  LT-N-E2 PIC Z9.
        LINKAGE SECTION.
        01 LVG.
           05 LP1 PIC X.
@@ -87,7 +94,9 @@
           05 LS PIC X(2).
        PROCEDURE DIVISION USING LVG.
        S1.
-           DISPLAY "S1=[" LP1 "][" LP2 "][" LT-N(1) LT-A(1) "][" LT-N(2) LT-A(2)
+           MOVE LT-N (1) TO LT-N-E1
+           MOVE LT-N (2) TO LT-N-E2
+           DISPLAY "S1=[" LP1 "][" LP2 "][" LT-N-E1 LT-A(1) "][" LT-N-E2 LT-A(2)
                "][" LD "][" LS "]"
            MOVE "Z" TO LP1
            MOVE 33 TO LT-N(3)

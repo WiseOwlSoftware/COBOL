@@ -38,11 +38,14 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 21.
        01 WS-R PIC 9(4) VALUE 0.
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INVOKE GREETER "TWICE" USING WS-N RETURNING WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE 7 TO WS-N
            INVOKE GREETER "TWICE" USING WS-N RETURNING WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.
        END PROGRAM MAINPROG.

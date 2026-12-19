@@ -25,6 +25,8 @@
        01  WS-TXT PIC X(5) VALUE "HELLO" IS GLOBAL.
        01  WS-CNT PIC 9 VALUE 0 IS GLOBAL.
        01  WS-LC  PIC 99.
+       01  WS-CNT-E PIC X.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT IS GLOBAL
            PAGE LIMIT IS 20 LINES
@@ -37,8 +39,10 @@
            INITIATE RPT
            CALL "INNER"
            MOVE LINE-COUNTER OF RPT TO WS-LC
-           DISPLAY "GENERATED " WS-CNT
-           DISPLAY "LINE " WS-LC
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "GENERATED " WS-CNT-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LINE " WS-LC-E
            TERMINATE RPT
            CLOSE REPORT-FILE
            STOP RUN.

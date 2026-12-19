@@ -18,16 +18,23 @@
        01 C PIC 9(4).
        01 D PIC 9(4).
        01 N PIC 9(4) VALUE 9.
+01  C-E PIC ZZZ9.
+01  D-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            ADD 1 TO 2 GIVING C
-           DISPLAY "C=" C
+           MOVE C TO C-E
+           DISPLAY "C=" C-E
            ADD 1 TO FUNCTION SQRT(N) GIVING D
-           DISPLAY "D=" D
+           MOVE D TO D-E
+           DISPLAY "D=" D-E
            DIVIDE 2 INTO 10 GIVING C
-           DISPLAY "Q=" C
+           MOVE C TO C-E
+           DISPLAY "Q=" C-E
            SUBTRACT 1 FROM 5 GIVING C
-           DISPLAY "S=" C
+           MOVE C TO C-E
+           DISPLAY "S=" C-E
            MULTIPLY 3 BY 4 GIVING C
-           DISPLAY "M=" C
+           MOVE C TO C-E
+           DISPLAY "M=" C-E
            STOP RUN.

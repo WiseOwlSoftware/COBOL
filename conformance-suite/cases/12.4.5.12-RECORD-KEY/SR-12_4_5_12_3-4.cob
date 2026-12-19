@@ -29,6 +29,7 @@
            05 IDATA PIC X(15).
        WORKING-STORAGE SECTION.
        01  WLEN PIC 99.
+       01  WLEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IFILE
@@ -44,11 +45,13 @@
            OPEN INPUT IFILE
            MOVE "BBBBB" TO IKEY
            READ IFILE INVALID KEY DISPLAY "NOTFOUND B" END-READ
-           DISPLAY "LEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "LEN=" WLEN-E
            DISPLAY IREC(1:WLEN)
            MOVE "AAAAA" TO IKEY
            READ IFILE INVALID KEY DISPLAY "NOTFOUND A" END-READ
-           DISPLAY "LEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "LEN=" WLEN-E
            DISPLAY IREC(1:WLEN)
            CLOSE IFILE
            STOP RUN.

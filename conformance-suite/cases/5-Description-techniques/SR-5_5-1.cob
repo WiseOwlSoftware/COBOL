@@ -20,10 +20,13 @@
            05  HDR PIC X VALUE "H".
            05  ELT PIC X(2) OCCURS 0 TO 3 TIMES DEPENDING ON N.
        01  LEN PIC 9.
+       01  LEN-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(GRP) TO LEN
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            MOVE 3 TO N
            MOVE FUNCTION LENGTH(GRP) TO LEN
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            STOP RUN.

@@ -20,12 +20,15 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R3  PIC 999.
+01  R3-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION NUMVAL-F(" + 1.5E + 1 ") TO R3
-           DISPLAY "S1=" R3
+           MOVE R3 TO R3-E
+           DISPLAY "S1=" R3-E
            MOVE FUNCTION NUMVAL-F("  2.5E+2  ") TO R3
-           DISPLAY "S2=" R3
+           MOVE R3 TO R3-E
+           DISPLAY "S2=" R3-E
            CALL "DPCPROG"
            STOP RUN.
        END PROGRAM NUMVALFSPC.
@@ -38,11 +41,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R3  PIC 999.
+01  R3-E PIC ZZ9.
        PROCEDURE DIVISION.
        DP.
            MOVE FUNCTION NUMVAL-F("1,5E+1") TO R3
-           DISPLAY "D1=" R3
+           MOVE R3 TO R3-E
+           DISPLAY "D1=" R3-E
            MOVE FUNCTION NUMVAL-F("2,25E+2") TO R3
-           DISPLAY "D2=" R3
+           MOVE R3 TO R3-E
+           DISPLAY "D2=" R3-E
            GOBACK.
        END PROGRAM DPCPROG.

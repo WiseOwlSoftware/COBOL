@@ -26,6 +26,7 @@
        01  WS-SECOND            PIC X(10) VALUE "SECOND".
        01  WS-EOF               PIC X VALUE "N".
        01  WS-COUNT             PIC 9 VALUE 0.
+       01  WS-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SEQ-FILE
@@ -44,5 +45,6 @@
                END-READ
            END-PERFORM
            CLOSE SEQ-FILE
-           DISPLAY WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY WS-COUNT-E
            STOP RUN.

@@ -23,19 +23,23 @@
        01  F1-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01  CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-SEC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F1.
        D-P1.
            ADD 1 TO CNT
-           DISPLAY "D1 " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "D1 " CNT-E.
        D-P2.
            ADD 1 TO CNT
-           DISPLAY "D2 " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "D2 " CNT-E.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        M-P.
            PERFORM D-P1 THRU D-P2
-           DISPLAY "DONE " CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "DONE " CNT-E
            STOP RUN.

@@ -24,6 +24,7 @@
        01  WS-KEY PIC X VALUE "A".
        01  WS-CNT PIC 9 VALUE 0.
        01  WS-I   PIC 99 VALUE 0.
+       01  WS-CNT-E PIC X.
        REPORT SECTION.
        RD  RPT CONTROL IS WS-KEY
            PAGE LIMIT IS 10 LINES
@@ -48,10 +49,12 @@
            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 12
               GENERATE DL
            END-PERFORM
-           DISPLAY "CH COUNT " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "CH COUNT " WS-CNT-E
            MOVE "B" TO WS-KEY
            GENERATE DL
-           DISPLAY "CH COUNT " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "CH COUNT " WS-CNT-E
            TERMINATE RPT
            CLOSE RFILE
            STOP RUN.

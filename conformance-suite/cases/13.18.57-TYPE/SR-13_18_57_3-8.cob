@@ -25,6 +25,7 @@
        01  REC-T TYPEDEF.
            05  R-NAME PIC X(5).
            05  R-NUM  PIC 9(3).
+       01  R-NUM-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1
@@ -37,7 +38,8 @@
                AT END DISPLAY "EOF"
            END-READ
            DISPLAY R-NAME OF F1-REC
-           DISPLAY R-NUM OF F1-REC
+           MOVE R-NUM OF F1-REC TO R-NUM-E1
+           DISPLAY R-NUM-E1
            DISPLAY F1-REC
            CLOSE F1
            STOP RUN.

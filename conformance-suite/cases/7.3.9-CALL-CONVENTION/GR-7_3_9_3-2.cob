@@ -25,9 +25,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO WS-CNT
-           DISPLAY WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E
            GOBACK.
        END PROGRAM SUB1.
        END PROGRAM MAINPROG.

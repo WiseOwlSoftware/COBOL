@@ -17,10 +17,12 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9 VALUE 5.
        01 B PIC 9 VALUE 3.
+       01  A-E PIC X.
        PROCEDURE DIVISION.
            IF A GREATER B
                DISPLAY "GREATER"
            END-IF
            MOVE B TO A
-           DISPLAY A
+           MOVE A TO A-E
+           DISPLAY A-E
            STOP RUN.

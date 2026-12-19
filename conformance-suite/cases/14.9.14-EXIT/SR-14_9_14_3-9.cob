@@ -15,11 +15,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-COUNT PIC 9 VALUE 0.
+       01  WS-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        MAIN-PARA.
            PERFORM WORK-SEC
-           DISPLAY "BACK " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "BACK " WS-COUNT-E
            STOP RUN.
        WORK-SEC SECTION.
        W1.

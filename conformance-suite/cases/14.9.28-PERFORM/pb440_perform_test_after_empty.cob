@@ -50,25 +50,41 @@
        01 N PIC 9(4) VALUE 0.
        01 M PIC 9(4) VALUE 0.
        01 K PIC 9(4) VALUE 0.
+01  A-E PIC X.
+01  B-E PIC X.
+01  N-E PIC ZZZ9.
+01  C-E PIC X.
+01  D-E PIC X.
+01  M-E PIC ZZZ9.
+01  K-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN SECTION.
        MAIN-P.
            PERFORM EMPTY-SEC WITH TEST AFTER
                    VARYING A FROM 1 BY 1 UNTIL A > 3
                      AFTER B FROM 1 BY 1 UNTIL B > 3
-           DISPLAY "EMPTY    A=" A " B=" B " N=" N
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE N TO N-E
+           DISPLAY "EMPTY    A=" A-E " B=" B-E " N=" N-E
            PERFORM WITH TEST AFTER
                    VARYING C FROM 1 BY 1 UNTIL C > 3
                      AFTER D FROM 1 BY 1 UNTIL D > 3
                ADD 1 TO M
            END-PERFORM
-           DISPLAY "INLINE   C=" C " D=" D " M=" M
+           MOVE C TO C-E
+           MOVE D TO D-E
+           MOVE M TO M-E
+           DISPLAY "INLINE   C=" C-E " D=" D-E " M=" M-E
            MOVE 7 TO A
            MOVE 7 TO B
            PERFORM COUNT-P WITH TEST AFTER
                    VARYING A FROM 1 BY 1 UNTIL A > 3
                      AFTER B FROM 1 BY 1 UNTIL B > 3
-           DISPLAY "NONEMPTY A=" A " B=" B " K=" K
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE K TO K-E
+           DISPLAY "NONEMPTY A=" A-E " B=" B-E " K=" K-E
            STOP RUN.
        COUNT-P.
            ADD 1 TO K.

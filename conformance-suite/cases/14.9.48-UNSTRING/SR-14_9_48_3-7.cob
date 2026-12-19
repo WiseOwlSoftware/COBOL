@@ -21,6 +21,8 @@
        01 WS-D2  PIC X(1).
        01 WS-C1  PIC 9(1).
        01 WS-C2  PIC 9(1).
+       01  WS-C1-E PIC X.
+       01  WS-C2-E PIC X.
        PROCEDURE DIVISION.
            MOVE "*" TO WS-D1 WS-D2
            MOVE 0 TO WS-C1 WS-C2
@@ -30,8 +32,10 @@
            END-UNSTRING
            DISPLAY "A=[" WS-A "]"
            DISPLAY "D1=[" WS-D1 "]"
-           DISPLAY "C1=" WS-C1
+           MOVE WS-C1 TO WS-C1-E
+           DISPLAY "C1=" WS-C1-E
            DISPLAY "B=[" WS-B "]"
            DISPLAY "D2=[" WS-D2 "]"
-           DISPLAY "C2=" WS-C2
+           MOVE WS-C2 TO WS-C2-E
+           DISPLAY "C2=" WS-C2-E
            STOP RUN.

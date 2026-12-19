@@ -40,6 +40,8 @@
        01 WS-C PIC X(5) VALUE "CCCCC".
        01 BX PIC X(5) BASED.
        01 WS-I PIC 9(2).
+01  SKEY-E1 PIC Z9.
+01  SKEY-E2 PIC Z9.
        PROCEDURE DIVISION.
        MAIN SECTION.
            SORT SF ON ASCENDING KEY SKEY OF SREC
@@ -61,9 +63,11 @@
            PERFORM 3 TIMES
               RETURN SF INTO WS-OUT AT END EXIT PERFORM END-RETURN
               SET ADDRESS OF BX TO SPTR OF SREC
-              DISPLAY SKEY OF SREC " " BX " area"
+              MOVE SKEY OF SREC TO SKEY-E1
+              DISPLAY SKEY-E1 " " BX " area"
               SET ADDRESS OF BX TO SPTR OF WS-OUT
-              DISPLAY SKEY OF WS-OUT " " BX " into"
+              MOVE SKEY OF WS-OUT TO SKEY-E2
+              DISPLAY SKEY-E2 " " BX " into"
               IF STAG OF SREC = NULL AND STAG OF WS-OUT = NULL
                  DISPLAY "tags null"
               END-IF

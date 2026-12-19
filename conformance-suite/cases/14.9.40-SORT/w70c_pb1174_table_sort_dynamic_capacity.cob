@@ -29,13 +29,27 @@
        WORKING-STORAGE SECTION.
        01 T.
           05 R PIC 99 OCCURS DYNAMIC CAPACITY IN RCAP FROM 1 TO 9.
+01  R-E1 PIC Z9.
+01  R-E2 PIC Z9.
+01  R-E3 PIC Z9.
+01  R-E4 PIC Z9.
        PROCEDURE DIVISION.
            MOVE 30 TO R(1) MOVE 10 TO R(2) MOVE 20 TO R(3)
            SORT R ASCENDING
-           DISPLAY "1 " RCAP " " R(1) " " R(2) " " R(3)
+           MOVE R (1) TO R-E1
+           MOVE R (2) TO R-E2
+           MOVE R (3) TO R-E3
+           DISPLAY "1 " RCAP " " R-E1 " " R-E2 " " R-E3
            SORT R DESCENDING
-           DISPLAY "2 " R(1) " " R(2) " " R(3)
+           MOVE R (1) TO R-E1
+           MOVE R (2) TO R-E2
+           MOVE R (3) TO R-E3
+           DISPLAY "2 " R-E1 " " R-E2 " " R-E3
            MOVE 25 TO R(4)
            SORT R ASCENDING
-           DISPLAY "3 " RCAP " " R(1) " " R(2) " " R(3) " " R(4)
+           MOVE R (1) TO R-E1
+           MOVE R (2) TO R-E2
+           MOVE R (3) TO R-E3
+           MOVE R (4) TO R-E4
+           DISPLAY "3 " RCAP " " R-E1 " " R-E2 " " R-E3 " " R-E4
            STOP RUN.

@@ -30,6 +30,7 @@
        01 T.
           05 R PIC 9 OCCURS 3 VALUE 5.
        01 CNT PIC 99 VALUE 0.
+01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -45,17 +46,20 @@
               WHEN 1 ALSO 5 DISPLAY "A"
               WHEN OTHER DISPLAY "O"
            END-EVALUATE
-           DISPLAY "1 CNT=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "1 CNT=" CNT-E
            EVALUATE X ALSO R (J)
               WHEN ANY ALSO 5 DISPLAY "A"
               WHEN OTHER DISPLAY "O"
            END-EVALUATE
-           DISPLAY "2 CNT=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "2 CNT=" CNT-E
            MOVE 2 TO J
            MOVE 1 TO X
            EVALUATE X ALSO R (J)
               WHEN 1 ALSO 5 DISPLAY "3 A" WITH NO ADVANCING
               WHEN OTHER DISPLAY "3 O" WITH NO ADVANCING
            END-EVALUATE
-           DISPLAY " CNT=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY " CNT=" CNT-E
            STOP RUN.

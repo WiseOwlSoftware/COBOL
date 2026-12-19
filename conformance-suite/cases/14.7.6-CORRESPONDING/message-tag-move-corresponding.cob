@@ -21,11 +21,13 @@
           05 T USAGE MESSAGE-TAG.
        01 G1 TYPE TG.
        01 G2 TYPE TG.
+01  X-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 5 TO X OF G1
            MOVE CORRESPONDING G1 TO G2
-           DISPLAY X OF G2
+           MOVE X OF G2 TO X-E1
+           DISPLAY X-E1
            IF T OF G2 = NULL
               DISPLAY "TAG NULL"
            END-IF

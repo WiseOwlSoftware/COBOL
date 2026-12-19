@@ -17,6 +17,7 @@
        01 WS-OUT PIC X(10) VALUE ALL "*".
        01 WS-PTR PIC 99 VALUE 1.
        01 WS-TWO PIC X(6) VALUE ALL "-".
+       01  WS-PTR-E PIC Z9.
        PROCEDURE DIVISION.
            STRING SPACE DELIMITED BY SIZE
                   "AB" DELIMITED BY SIZE
@@ -24,7 +25,8 @@
                INTO WS-OUT WITH POINTER WS-PTR
            END-STRING
            DISPLAY "[" WS-OUT "]"
-           DISPLAY WS-PTR
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E
            STRING "HI THERE" DELIMITED BY SPACE
                INTO WS-TWO
            END-STRING

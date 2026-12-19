@@ -33,17 +33,21 @@
        01 H.
           05 D PIC X DYNAMIC LENGTH LIMIT IS 8.
        01 WS-N PIC 9(2).
+01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABCD" TO D OF G.
            SET D OF G TO 2.
            MOVE FUNCTION LENGTH(D OF G) TO WS-N.
-           DISPLAY "BARE[" D OF G "]" " LEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "BARE[" D OF G "]" " LEN=" WS-N-E.
            MOVE "ABCD" TO D OF H.
            SET SIZE OF D OF H TO 2.
            MOVE FUNCTION LENGTH(D OF H) TO WS-N.
-           DISPLAY "EXPL[" D OF H "]" " LEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "EXPL[" D OF H "]" " LEN=" WS-N-E.
            SET D OF G TO 4.
            MOVE FUNCTION LENGTH(D OF G) TO WS-N.
-           DISPLAY "GROW[" D OF G "]" " LEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "GROW[" D OF G "]" " LEN=" WS-N-E.
            STOP RUN.

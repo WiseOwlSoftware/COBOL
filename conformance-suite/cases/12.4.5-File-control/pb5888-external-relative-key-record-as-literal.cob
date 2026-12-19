@@ -63,12 +63,14 @@
        01  KB IS EXTERNAL AS "PB5888KEYS".
            05  GB.
                10  REL-KEY PIC 9(4).
+       01  REL-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN INPUT EXT-REL.
            MOVE 2 TO REL-KEY.
            READ EXT-REL INVALID KEY DISPLAY "NOREC".
-           DISPLAY "B[" EXT-REC "] KEY[" REL-KEY "]".
+           MOVE REL-KEY TO REL-KEY-E
+           DISPLAY "B[" EXT-REC "] KEY[" REL-KEY-E "]".
            CLOSE EXT-REL.
            GOBACK.
        END PROGRAM PB5888F.

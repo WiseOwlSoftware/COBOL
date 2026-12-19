@@ -55,6 +55,14 @@
        01 T-TAB.
           05 WE PIC 9 OCCURS 5 TIMES.
        01 WK     PIC 9 VALUE 1.
+       01  A-CNT-E PIC X.
+       01  LOOPN-E PIC X.
+       01  B-CNT-E PIC X.
+       01  C-CNT-E PIC X.
+       01  D-CNT-E PIC X.
+       01  E-CNT-E PIC X.
+       01  F-CNT-E PIC X.
+       01  WK-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
       *> S1 — the loop stops the first time the condition is true.
@@ -62,20 +70,26 @@
                ADD 1 TO A-CNT
                ADD 1 TO LOOPN
            END-PERFORM.
-           DISPLAY "GR10-S1 COUNT=" A-CNT " LOOPN=" LOOPN.
+           MOVE A-CNT TO A-CNT-E
+           MOVE LOOPN TO LOOPN-E
+           DISPLAY "GR10-S1 COUNT=" A-CNT-E " LOOPN=" LOOPN-E.
       *> S2 — condition already true at entry, TEST BEFORE implied.
            PERFORM UNTIL GUARD = 1
                ADD 1 TO B-CNT
            END-PERFORM.
            PERFORM BUMP-C UNTIL GUARD = 1.
-           DISPLAY "GR10-S2 INLINE=" B-CNT " OUTLINE=" C-CNT.
+           MOVE B-CNT TO B-CNT-E
+           MOVE C-CNT TO C-CNT-E
+           DISPLAY "GR10-S2 INLINE=" B-CNT-E " OUTLINE=" C-CNT-E.
       *> S3 — the same condition with TEST AFTER: tested AFTER the set
       *> of statements has been executed, so exactly one execution.
            PERFORM WITH TEST AFTER UNTIL GUARD = 1
                ADD 1 TO D-CNT
            END-PERFORM.
            PERFORM BUMP-E WITH TEST AFTER UNTIL GUARD = 1.
-           DISPLAY "GR10-S3 INLINE=" D-CNT " OUTLINE=" E-CNT.
+           MOVE D-CNT TO D-CNT-E
+           MOVE E-CNT TO E-CNT-E
+           DISPLAY "GR10-S3 INLINE=" D-CNT-E " OUTLINE=" E-CNT-E.
       *> S4 — item identification is redone at every test. WE (3) is
       *> the only element holding 9.
            MOVE 0 TO WE (1).
@@ -88,7 +102,9 @@
                ADD 1 TO F-CNT
                ADD 1 TO WK
            END-PERFORM.
-           DISPLAY "GR10-S4 COUNT=" F-CNT " WK=" WK.
+           MOVE F-CNT TO F-CNT-E
+           MOVE WK TO WK-E
+           DISPLAY "GR10-S4 COUNT=" F-CNT-E " WK=" WK-E.
            STOP RUN.
 
        BUMP-C.

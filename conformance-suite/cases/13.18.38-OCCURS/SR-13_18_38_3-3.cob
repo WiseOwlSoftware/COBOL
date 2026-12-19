@@ -27,18 +27,21 @@
              10 K1 PIC X.
              10 K2 PIC 9.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SEARCH ALL E
                AT END DISPLAY "NOT FOUND 1"
                WHEN E (IX) = 7
                    SET N TO IX
-                   DISPLAY "FOUND " N
+                   MOVE N TO N-E
+                   DISPLAY "FOUND " N-E
            END-SEARCH
            SEARCH ALL R
                AT END DISPLAY "NOT FOUND 2"
                WHEN K1 (JX) = "B" AND K2 (JX) = 2
                    SET N TO JX
-                   DISPLAY "FOUND " N
+                   MOVE N TO N-E
+                   DISPLAY "FOUND " N-E
            END-SEARCH
            STOP RUN.

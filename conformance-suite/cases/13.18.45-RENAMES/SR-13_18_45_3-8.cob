@@ -21,8 +21,10 @@
        66 R1 RENAMES A THRU B.
        66 R2 RENAMES B.
        66 R3 RENAMES B THRU C.
+       01  R2-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY R1
-           DISPLAY R2
+           MOVE R2 TO R2-E
+           DISPLAY R2-E
            DISPLAY R3
            STOP RUN.

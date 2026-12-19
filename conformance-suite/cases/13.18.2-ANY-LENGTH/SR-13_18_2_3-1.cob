@@ -31,10 +31,13 @@
        01 WS-A PIC X(3) VALUE "ABC".
        01 WS-B PIC X(7) VALUE "ABCDEFG".
        01 WS-N PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE ANYLEN(WS-A) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE ANYLEN(WS-B) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.
        END PROGRAM MAINP.

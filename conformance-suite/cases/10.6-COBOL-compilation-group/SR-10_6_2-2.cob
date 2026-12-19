@@ -26,9 +26,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9(4) VALUE 41.
+       01  X-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL ADDONE USING X
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.
        END PROGRAM MAINP.
        IDENTIFICATION DIVISION.

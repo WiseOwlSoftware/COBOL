@@ -28,6 +28,7 @@
            05 SRT-NAME PIC X(5).
        WORKING-STORAGE SECTION.
        01  EOF-FLAG PIC X VALUE "N".
+       01  SRT-KEY-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SORT SRT-FILE ON ASCENDING KEY SRT-KEY
@@ -51,6 +52,7 @@
                    AT END
                        MOVE "Y" TO EOF-FLAG
                    NOT AT END
-                       DISPLAY SRT-KEY " " SRT-NAME
+                       MOVE SRT-KEY TO SRT-KEY-E
+                       DISPLAY SRT-KEY-E " " SRT-NAME
                END-RETURN
            END-PERFORM.

@@ -41,9 +41,11 @@
        WORKING-STORAGE SECTION.
        01 OBJ USAGE OBJECT REFERENCE Counter.
        01 RES PIC 9(4).
+       01  RES-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INVOKE Counter "NEW" RETURNING OBJ
            MOVE OBJ :: "GetValue" TO RES
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            STOP RUN.
        END PROGRAM MAINPROG.

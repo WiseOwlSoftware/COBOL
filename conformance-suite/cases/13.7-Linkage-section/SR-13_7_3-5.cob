@@ -30,9 +30,13 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9(4) VALUE 21.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
+       01  A-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION TWICE(A) TO R
-           DISPLAY R
-           DISPLAY A
+           MOVE R TO R-E
+           DISPLAY R-E
+           MOVE A TO A-E
+           DISPLAY A-E
            STOP RUN.
        END PROGRAM MAINP.

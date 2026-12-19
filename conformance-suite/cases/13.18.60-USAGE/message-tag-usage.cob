@@ -30,6 +30,7 @@
        01 G1 TYPE TG.
        01 T1 USAGE MESSAGE-TAG.
        01 BLEN PIC 9(3).
+01  BLEN-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            IF T1 = NULL
@@ -43,8 +44,10 @@
               DISPLAY "TGT NOT NULL"
            END-IF
            MOVE FUNCTION BYTE-LENGTH(T1) TO BLEN
-           DISPLAY "TAG BYTES " BLEN
+           MOVE BLEN TO BLEN-E
+           DISPLAY "TAG BYTES " BLEN-E
            MOVE FUNCTION BYTE-LENGTH(G1) TO BLEN
-           DISPLAY "GROUP BYTES " BLEN
+           MOVE BLEN TO BLEN-E
+           DISPLAY "GROUP BYTES " BLEN-E
            STOP RUN.
        END PROGRAM MSGTAGUSAGE.

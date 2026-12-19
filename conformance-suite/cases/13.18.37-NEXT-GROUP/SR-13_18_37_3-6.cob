@@ -24,6 +24,7 @@
        WORKING-STORAGE SECTION.
        01  WS-X   PIC X(5) VALUE "ITEM ".
        01  WS-PG  PIC 9.
+       01  WS-PG-E PIC X.
        REPORT SECTION.
        RD  RPT1
            PAGE LIMIT IS 30 LINES
@@ -39,11 +40,13 @@
            INITIATE RPT1
            GENERATE DET
            MOVE PAGE-COUNTER OF RPT1 TO WS-PG
-           DISPLAY "PAGE AFTER 1: " WS-PG
+           MOVE WS-PG TO WS-PG-E
+           DISPLAY "PAGE AFTER 1: " WS-PG-E
            GENERATE DET
            GENERATE DET
            MOVE PAGE-COUNTER OF RPT1 TO WS-PG
-           DISPLAY "PAGE AFTER 3: " WS-PG
+           MOVE WS-PG TO WS-PG-E
+           DISPLAY "PAGE AFTER 3: " WS-PG-E
            TERMINATE RPT1
            CLOSE RPT-FILE
            DISPLAY "DONE"

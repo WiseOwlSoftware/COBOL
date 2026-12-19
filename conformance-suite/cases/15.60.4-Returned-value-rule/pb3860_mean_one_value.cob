@@ -56,45 +56,68 @@
        01 TWO  PIC 9          VALUE 2.
        01 TBL.
           05 TE PIC S9V9(8)   OCCURS 20.
+01  R12-E PIC +9.999999999999.
+01  R2-E PIC +9.99.
+01  R10-E PIC +9.9999999999.
+01  R9-E PIC +9.999999999.
        PROCEDURE DIVISION.
            COMPUTE R12 = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "A1=" R12.
+           MOVE R12 TO R12-E
+           DISPLAY "A1=" R12-E.
            COMPUTE R2 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "A2=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A2=" R2-E.
            COMPUTE R10 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "A3=" R10.
+           MOVE R10 TO R10-E
+           DISPLAY "A3=" R10-E.
            COMPUTE R9 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "A4=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "A4=" R9-E.
            COMPUTE R9 = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "A5=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "A5=" R9-E.
            COMPUTE R2 ROUNDED MODE TOWARD-GREATER = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "A6=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A6=" R2-E.
            COMPUTE R2 ROUNDED MODE TOWARD-LESSER = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "A7=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "A7=" R2-E.
            COMPUTE R9 ROUNDED MODE NEAREST-EVEN = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "A8=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "A8=" R9-E.
            COMPUTE R9 ROUNDED MODE NEAREST-AWAY-FROM-ZERO = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "A9=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "A9=" R9-E.
            COMPUTE R9 ROUNDED MODE NEAREST-TOWARD-ZERO = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "A10=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "A10=" R9-E.
            COMPUTE R2 ROUNDED MODE TOWARD-LESSER = FUNCTION MEAN(NA 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "B1=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "B1=" R2-E.
            COMPUTE R9 ROUNDED MODE NEAREST-AWAY-FROM-ZERO = FUNCTION MEAN(NA 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "B2=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "B2=" R9-E.
            COMPUTE R2 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MEAN(B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "C1=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "C1=" R2-E.
            COMPUTE R9 = FUNCTION MEAN(B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0).
-           DISPLAY "C2=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "C2=" R9-E.
            COMPUTE R2 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MEAN(ONE TWO TWO).
-           DISPLAY "D1=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "D1=" R2-E.
            COMPUTE R2 ROUNDED MODE TOWARD-LESSER = FUNCTION MEAN(ONE TWO TWO).
-           DISPLAY "D2=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "D2=" R2-E.
            COMPUTE R2 = FUNCTION MEAN(ONE TWO TWO).
-           DISPLAY "D3=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "D3=" R2-E.
            COMPUTE R9 ROUNDED MODE TOWARD-GREATER = FUNCTION MEAN(ONE TWO TWO).
-           DISPLAY "D4=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "D4=" R9-E.
            COMPUTE R9 ROUNDED MODE NEAREST-AWAY-FROM-ZERO = FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0) * 1.
-           DISPLAY "E1=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "E1=" R9-E.
            IF FUNCTION MEAN(A 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0) = 0.0000000005
                DISPLAY "F1=EQ"
            ELSE
@@ -108,8 +131,10 @@
            MOVE ZERO TO TBL.
            MOVE 0.00000001 TO TE(1).
            COMPUTE R2 ROUNDED MODE AWAY-FROM-ZERO = FUNCTION MEAN(TE(ALL)).
-           DISPLAY "G1=" R2.
+           MOVE R2 TO R2-E
+           DISPLAY "G1=" R2-E.
            COMPUTE R9 ROUNDED MODE NEAREST-AWAY-FROM-ZERO = FUNCTION MEAN(TE(ALL)).
-           DISPLAY "G2=" R9.
+           MOVE R9 TO R9-E
+           DISPLAY "G2=" R9-E.
            STOP RUN.
        END PROGRAM PB3860MEAN.

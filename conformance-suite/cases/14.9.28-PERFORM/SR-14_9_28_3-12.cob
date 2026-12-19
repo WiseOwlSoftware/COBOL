@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-COUNT PIC 9 VALUE 0.
+       01  WS-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-SECTION SECTION.
        MAIN-PARA.
@@ -24,10 +25,13 @@
            STOP RUN.
        ADD-PARA.
            ADD 1 TO WS-COUNT
-           DISPLAY "PARA " WS-COUNT.
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "PARA " WS-COUNT-E.
        SHOW-SECTION SECTION.
        SHOW-1.
            ADD 1 TO WS-COUNT
-           DISPLAY "SECT1 " WS-COUNT.
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "SECT1 " WS-COUNT-E.
        SHOW-2.
-           DISPLAY "SECT2 " WS-COUNT.
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "SECT2 " WS-COUNT-E.

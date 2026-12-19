@@ -19,10 +19,14 @@
           05 PY PIC 9(3).
        01 P1 TYPE POINT-T.
        01 P2 TYPE POINT-T.
+       01  PX-E1 PIC ZZ9.
+       01  PY-E1 PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE 12 TO PX OF P1
            MOVE 345 TO PY OF P1
            MOVE P1 TO P2
-           DISPLAY PX OF P2
-           DISPLAY PY OF P2
+           MOVE PX OF P2 TO PX-E1
+           DISPLAY PX-E1
+           MOVE PY OF P2 TO PY-E1
+           DISPLAY PY-E1
            STOP RUN.

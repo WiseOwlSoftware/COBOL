@@ -19,8 +19,10 @@
        01 ITEM-01 PIC 9(3) VALUE 123.
        01 GRP.
           05 FLD-A PIC X(2) VALUE "AB".
+       01  ITEM-01-E PIC ZZ9.
        PROCEDURE DIVISION.
            DISPLAY ITEM-77
-           DISPLAY ITEM-01
+           MOVE ITEM-01 TO ITEM-01-E
+           DISPLAY ITEM-01-E
            DISPLAY FLD-A
            STOP RUN.

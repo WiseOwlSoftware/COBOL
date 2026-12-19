@@ -27,11 +27,15 @@
        01 K3  PIC 999 VALUE 999.
        01 R   PIC S9(9).
        01 RV  PIC S9(9)V9(4).
+       01  R-E PIC +999999999.
+       01  RV-E PIC +999999999.9999.
        PROCEDURE DIVISION.
            COMPUTE R = (BIG * BIG * K3 * 1.0E0) ** 2 / (BIG * BIG * K3)
                        - BIG * BIG * K3
-           DISPLAY "SDW1  " R
+           MOVE R TO R-E
+           DISPLAY "SDW1  " R-E
            COMPUTE RV = (BIG * BIG * K3 + 1.0E-50) - BIG * BIG * K3
-           DISPLAY "SDW2  " RV
+           MOVE RV TO RV-E
+           DISPLAY "SDW2  " RV-E
            STOP RUN.
        END PROGRAM PB4592SDEC.

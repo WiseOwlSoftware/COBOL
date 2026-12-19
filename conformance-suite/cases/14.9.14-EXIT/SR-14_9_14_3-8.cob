@@ -16,6 +16,8 @@
        WORKING-STORAGE SECTION.
        01 I PIC 99 VALUE 0.
        01 S PIC 99 VALUE 0.
+       01  S-E PIC Z9.
+       01  I-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
@@ -27,6 +29,8 @@
                END-IF
                ADD I TO S
            END-PERFORM
-           DISPLAY S
-           DISPLAY I
+           MOVE S TO S-E
+           DISPLAY S-E
+           MOVE I TO I-E
+           DISPLAY I-E
            STOP RUN.

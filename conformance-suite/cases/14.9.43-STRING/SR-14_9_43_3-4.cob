@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01  WS-TARGET   PIC X(10) VALUE ALL "*".
        01  WS-PTR      PIC 99 VALUE 3.
+       01  WS-PTR-E PIC Z9.
        PROCEDURE DIVISION.
            STRING "AB" DELIMITED BY SIZE
                   "CD" DELIMITED BY SIZE
@@ -23,5 +24,6 @@
                   WITH POINTER WS-PTR
            END-STRING
            DISPLAY WS-TARGET
-           DISPLAY WS-PTR
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E
            STOP RUN.

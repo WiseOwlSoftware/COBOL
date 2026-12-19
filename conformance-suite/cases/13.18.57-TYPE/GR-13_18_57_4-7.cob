@@ -24,6 +24,8 @@
        WORKING-STORAGE SECTION.
        01  WS-LC  PIC 99.
        01  WS-PC  PIC 99.
+       01  WS-LC-E PIC Z9.
+       01  WS-PC-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT 20 LINES
@@ -44,11 +46,15 @@
            GENERATE DET
            MOVE LINE-COUNTER OF RPT TO WS-LC
            MOVE PAGE-COUNTER OF RPT TO WS-PC
-           DISPLAY "L" WS-LC " P" WS-PC
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "L" WS-LC-E " P" WS-PC-E
            GENERATE DET
            MOVE LINE-COUNTER OF RPT TO WS-LC
            MOVE PAGE-COUNTER OF RPT TO WS-PC
-           DISPLAY "L" WS-LC " P" WS-PC
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "L" WS-LC-E " P" WS-PC-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

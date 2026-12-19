@@ -15,11 +15,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A PIC 9 VALUE 1.
+       01  WS-A-E PIC X.
        PROCEDURE DIVISION.
        >>PUSH CALL-CONVENTION
        >>CALL-CONVENTION COBOL
            DISPLAY "PUSHED"
        >>POP CALL-CONVENTION
            ADD 1 TO WS-A
-           DISPLAY "A=" WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY "A=" WS-A-E
            STOP RUN.

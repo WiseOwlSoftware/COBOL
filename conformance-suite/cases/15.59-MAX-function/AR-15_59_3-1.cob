@@ -21,9 +21,11 @@
        01 WS-X PIC X(3) VALUE "ABC".
        01 WS-Y PIC X(3) VALUE "ABD".
        01 WS-R PIC X(3).
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION MAX(WS-A WS-B WS-C) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE FUNCTION MAX(WS-X WS-Y) TO WS-R
            DISPLAY WS-R
            STOP RUN.

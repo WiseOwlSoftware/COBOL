@@ -43,11 +43,13 @@
        01 RE   PIC V9.
        01 ET   PIC .9(30).
        01 EN   PIC -.9(30).
+       01  R-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R ROUNDED
                = 9.999999999999999999999999999999999E-1 / 2.0E0
-           DISPLAY "ROUND  " R
+           MOVE R TO R-E
+           DISPLAY "ROUND  " R-E
            COMPUTE RT
                = 9.999999999999999999999999999999999E-1 / 2.0E0
            MOVE RT TO ET

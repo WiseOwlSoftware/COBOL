@@ -39,17 +39,21 @@
        01 L1CA PIC 9(18)   VALUE 7.
        01 L1CB PIC 9V9(17) VALUE 0.5.
        01 L1CR PIC 9(4)V99 VALUE 0.
+01  L1CR-E PIC ZZZ9.99.
        PROCEDURE DIVISION.
        MAIN-P.
       *> Two operands, 35-digit composite, one operator.
            COMPUTE L1CR = L1CA + L1CB.
-           DISPLAY "SUM    =" L1CR.
+           MOVE L1CR TO L1CR-E
+           DISPLAY "SUM    =" L1CR-E.
       *> "Combine arithmetic operations" — multiplication and addition and subtraction in one expression over
       *> the same 35-digit-composite operands.  §2023:8.8.1.2 GR2 puts multiplication above addition/subtraction, so
       *> this is (L1CA * 2) - (L1CB * 4) + 1 = 14 - 2 + 1.
            COMPUTE L1CR = L1CA * 2 - L1CB * 4 + 1.
-           DISPLAY "COMBINE=" L1CR.
+           MOVE L1CR TO L1CR-E
+           DISPLAY "COMBINE=" L1CR-E.
       *> §2023:8.8.1.2 GR1 — parenthesized grouping over the same operands: (7 - 1) * (0.5 + 0.5).
            COMPUTE L1CR = (L1CA - 1) * (L1CB + L1CB).
-           DISPLAY "PARENS =" L1CR.
+           MOVE L1CR TO L1CR-E
+           DISPLAY "PARENS =" L1CR-E.
            STOP RUN.

@@ -19,13 +19,18 @@
        01 WS-B PIC 9(3) VALUE 0.
        01 WS-C PIC 9(3)V9 VALUE 10.0.
        01 WS-E PIC ZZ9.9.
+       01  WS-A-E PIC ZZ9.
+       01  WS-B-E PIC ZZ9.
        PROCEDURE DIVISION.
            SUBTRACT 25 FROM WS-A
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            SUBTRACT 3 FROM 10 GIVING WS-B
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            SUBTRACT -5 FROM WS-A
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            SUBTRACT 2.5 FROM WS-C
            MOVE WS-C TO WS-E
            DISPLAY WS-E

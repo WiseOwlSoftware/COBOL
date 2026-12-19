@@ -23,17 +23,20 @@
        01 F1-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01 WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F1.
        D1-PARA.
            ADD 1 TO WS-CNT
-           DISPLAY "IN DECL " WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "IN DECL " WS-CNT-E.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
            PERFORM D1-PARA
            PERFORM D1-PARA
-           DISPLAY "DONE " WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "DONE " WS-CNT-E
            STOP RUN.

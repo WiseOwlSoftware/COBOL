@@ -17,12 +17,15 @@
        01 WS-ALPHA PIC X(5) VALUE "HELLO".
        01 WS-NUM PIC 9(3) VALUE 42.
        01 WS-PTR USAGE POINTER.
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            SET WS-PTR TO NULL
            IF WS-PTR = NULL
               DISPLAY "PTR NULL"
            END-IF
            DISPLAY WS-ALPHA
-           DISPLAY WS-NUM
-           DISPLAY WS-ALPHA WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-ALPHA WS-NUM-E
            STOP RUN.

@@ -23,10 +23,12 @@
           05 A PIC X(2) VALUE "AB".
           05 B PIC X(2) VALUE "CD".
        66 R RENAMES A THRU B.
+       01  PY-E1 PIC Z9.
        PROCEDURE DIVISION.
            MOVE "XYZ" TO PX OF S
            MOVE 42 TO PY OF S
            DISPLAY R
            DISPLAY PX OF S
-           DISPLAY PY OF S
+           MOVE PY OF S TO PY-E1
+           DISPLAY PY-E1
            STOP RUN.

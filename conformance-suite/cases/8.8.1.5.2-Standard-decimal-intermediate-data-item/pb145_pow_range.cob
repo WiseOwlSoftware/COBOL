@@ -29,14 +29,17 @@
        01 R1 PIC 9(5).9(2).
        01 R2 PIC S9 SIGN LEADING SEPARATE.
        01 T1 PIC 9.9(4).
+01  R2-E PIC +9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R1 = 1.00001 ** 1000000
            DISPLAY "NEARONE=" R1
            COMPUTE R2 = B ** N
-           DISPLAY "EVENPOS=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "EVENPOS=" R2-E
            COMPUTE R2 = B ** NN
-           DISPLAY "EVENNEG=" R2
+           MOVE R2 TO R2-E
+           DISPLAY "EVENNEG=" R2-E
            COMPUTE T1 = (1.0E-400 ** 0.5) * 1.0E+200
            DISPLAY "TINY=" T1
            COMPUTE T1 = (2.0E+400 ** 0.5) / 1.0E+200

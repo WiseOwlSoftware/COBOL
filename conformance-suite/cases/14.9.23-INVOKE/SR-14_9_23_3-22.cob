@@ -40,10 +40,15 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9(4) VALUE 21.
        01 Y PIC 9(4) VALUE 0.
+       01  Y-E PIC ZZZ9.
+       01  X-E PIC ZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            INVOKE CALC "TWICE" USING X RETURNING Y
-           DISPLAY Y
-           DISPLAY X
+           MOVE Y TO Y-E
+           DISPLAY Y-E
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.
        END PROGRAM MAINPROG.

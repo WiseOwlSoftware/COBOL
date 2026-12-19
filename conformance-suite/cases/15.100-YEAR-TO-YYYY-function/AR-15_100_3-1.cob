@@ -15,13 +15,18 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-Y PIC 9(4).
+       01  WS-Y-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION YEAR-TO-YYYY(5, 50, 2000) TO WS-Y
-           DISPLAY WS-Y
+           MOVE WS-Y TO WS-Y-E
+           DISPLAY WS-Y-E
            MOVE FUNCTION YEAR-TO-YYYY(99, 50, 2000) TO WS-Y
-           DISPLAY WS-Y
+           MOVE WS-Y TO WS-Y-E
+           DISPLAY WS-Y-E
            MOVE FUNCTION YEAR-TO-YYYY(0, 50, 2000) TO WS-Y
-           DISPLAY WS-Y
+           MOVE WS-Y TO WS-Y-E
+           DISPLAY WS-Y-E
            MOVE FUNCTION YEAR-TO-YYYY(50, 50, 2000) TO WS-Y
-           DISPLAY WS-Y
+           MOVE WS-Y TO WS-Y-E
+           DISPLAY WS-Y-E
            STOP RUN.

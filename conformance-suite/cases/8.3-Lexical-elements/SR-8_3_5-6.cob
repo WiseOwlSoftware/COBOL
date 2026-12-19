@@ -15,10 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 99 VALUE 0.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        REPLACE ==MSG-ONE== BY =="REPLACED"==;
                ==LIT-NUM== BY ==42==.
            DISPLAY MSG-ONE
            MOVE LIT-NUM TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

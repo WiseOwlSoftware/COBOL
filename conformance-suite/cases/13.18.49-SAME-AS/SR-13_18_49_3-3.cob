@@ -18,12 +18,16 @@
           05 A PIC X(3) VALUE "ABC".
           05 B PIC 9(2) VALUE 42.
        01 COPYG SAME AS ORIG.
+       01  B-E1 PIC Z9.
+       01  B-E2 PIC Z9.
        PROCEDURE DIVISION.
            MOVE "XYZ" TO A OF COPYG
            MOVE 7 TO B OF COPYG
            DISPLAY A OF COPYG
-           DISPLAY B OF COPYG
+           MOVE B OF COPYG TO B-E1
+           DISPLAY B-E1
            DISPLAY A OF ORIG
-           DISPLAY B OF ORIG
+           MOVE B OF ORIG TO B-E2
+           DISPLAY B-E2
            DISPLAY FUNCTION LENGTH(COPYG)
            STOP RUN.

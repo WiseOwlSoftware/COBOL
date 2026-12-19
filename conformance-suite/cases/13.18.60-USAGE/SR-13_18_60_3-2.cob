@@ -22,8 +22,10 @@
           05 N1 PIC 9(4) USAGE BINARY VALUE 40.
           05 N2 PIC 9(4) VALUE 2.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            DISPLAY G1
            COMPUTE R = N1 + N2
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            GOBACK.

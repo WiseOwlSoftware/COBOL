@@ -26,6 +26,7 @@
            05  TF-Y PIC X(2).
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9(4).
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            OPEN OUTPUT TF
            MOVE "0123" TO TF-X
@@ -36,7 +37,8 @@
            READ TF
            ADD 1 TO TF-N GIVING WS-N
            DISPLAY TF-X
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            DISPLAY TF-Y
            CLOSE TF
            STOP RUN.

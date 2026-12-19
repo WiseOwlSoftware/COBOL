@@ -16,9 +16,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-R      PIC 99.
+       01  WS-R-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE WS-R = FUNCTION REM (11 4)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION REM (17 5)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

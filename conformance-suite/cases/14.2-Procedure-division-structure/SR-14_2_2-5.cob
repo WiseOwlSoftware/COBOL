@@ -15,20 +15,25 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE 0 TO WS-R
            CALL "SUBP" RETURNING WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RES-E PIC ZZZ9.
        LINKAGE SECTION.
        01 RES PIC 9(4).
        01 RES-X REDEFINES RES PIC X(4).
        PROCEDURE DIVISION RETURNING RES.
            MOVE "0042" TO RES-X
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            ADD 1 TO RES
            GOBACK.
        END PROGRAM SUBP.

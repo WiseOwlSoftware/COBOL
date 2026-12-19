@@ -16,12 +16,17 @@
        WORKING-STORAGE SECTION.
        01 I PIC 9.
        01 N PIC 9 VALUE 0.
+       01  I-E PIC X.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM VARYING I FROM 1 BY 2 UNTIL I > 7
-               DISPLAY I
+               MOVE I TO I-E
+               DISPLAY I-E
                ADD 1 TO N
            END-PERFORM
-           DISPLAY "COUNT " N
-           DISPLAY "FINAL " I
+           MOVE N TO N-E
+           DISPLAY "COUNT " N-E
+           MOVE I TO I-E
+           DISPLAY "FINAL " I-E
            STOP RUN.

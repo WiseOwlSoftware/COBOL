@@ -35,13 +35,16 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MSGTAGSUB.
        DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  L-N-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-T USAGE MESSAGE-TAG.
        01 L-N PIC 9(4).
        PROCEDURE DIVISION USING L-T L-N.
        MAIN.
            IF L-T = NULL
-              DISPLAY "CALLEE SEES NULL " L-N
+              MOVE L-N TO L-N-E
+              DISPLAY "CALLEE SEES NULL " L-N-E
            END-IF
            SET L-T TO NULL
            GOBACK.

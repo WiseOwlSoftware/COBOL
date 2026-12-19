@@ -50,6 +50,11 @@ def case_00_an_optional_module_is_read_from_its_own_syntax(expect):
 def case_01_a_phrase_is_read_in_the_statement_or_division_that_gives_it_meaning(expect):
     expect.equal("CLOSE ... WITH LOCK is the core CLOSE phrase; READ ... WITH LOCK is record locking (A.4.7)",
                  [_needs("CLOSE F WITH LOCK."), _needs("READ F WITH LOCK.")], [[], ["A.4.7"]])
+    expect.equal("the SUPPRESS statement is Report Writer (A.4.11 item 23); SUPPRESS WHEN of an alternate key is core",
+                 [_needs("USE BEFORE REPORTING G. SUPPRESS PRINTING."),
+                  _needs("ENVIRONMENT DIVISION. INPUT-OUTPUT SECTION. FILE-CONTROL. SELECT F ASSIGN TO \"F\" "
+                         "ORGANIZATION INDEXED RECORD KEY K ALTERNATE RECORD KEY A WITH DUPLICATES SUPPRESS WHEN SPACES.")],
+                 [["A.4.11"], []])
     expect.equal("ACCESS MODE IS DYNAMIC is the access mode, no dynamic-length item",
                  _needs("ENVIRONMENT DIVISION. INPUT-OUTPUT SECTION. FILE-CONTROL. SELECT F ASSIGN TO \"F\" "
                         "ORGANIZATION INDEXED ACCESS MODE IS DYNAMIC RECORD KEY K."), [])

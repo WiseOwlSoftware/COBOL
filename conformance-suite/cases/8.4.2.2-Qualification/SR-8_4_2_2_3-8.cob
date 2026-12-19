@@ -30,20 +30,25 @@
        01  REC-B PIC X(20).
        WORKING-STORAGE SECTION.
        01  WS-N PIC 99.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT-A RPT-B
            MOVE LINAGE-COUNTER OF RPT-A TO WS-N
-           DISPLAY "A=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "A=" WS-N-E
            MOVE LINAGE-COUNTER OF RPT-B TO WS-N
-           DISPLAY "B=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "B=" WS-N-E
            MOVE "LINE A" TO REC-A
            WRITE REC-A AFTER ADVANCING 2 LINES
            MOVE "LINE B" TO REC-B
            WRITE REC-B AFTER ADVANCING 1 LINE
            MOVE LINAGE-COUNTER OF RPT-A TO WS-N
-           DISPLAY "A=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "A=" WS-N-E
            MOVE LINAGE-COUNTER IN RPT-B TO WS-N
-           DISPLAY "B=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "B=" WS-N-E
            CLOSE RPT-A RPT-B
            STOP RUN.

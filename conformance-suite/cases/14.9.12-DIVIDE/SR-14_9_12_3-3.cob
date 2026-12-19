@@ -18,12 +18,20 @@
        01 Y PIC 99.
        01 Q PIC 99.
        01 R PIC 99.
+       01  X-E PIC Z9.
+       01  Y-E PIC Z9.
+       01  Q-E PIC Z9.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
            DIVIDE 4 INTO 100 GIVING X.
            DIVIDE 30 BY 5 GIVING Y.
            DIVIDE 17 BY 5 GIVING Q REMAINDER R.
-           DISPLAY X.
-           DISPLAY Y.
-           DISPLAY Q.
-           DISPLAY R.
+           MOVE X TO X-E
+           DISPLAY X-E.
+           MOVE Y TO Y-E
+           DISPLAY Y-E.
+           MOVE Q TO Q-E
+           DISPLAY Q-E.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

@@ -69,6 +69,8 @@
        01 WS-I PIC 9(2).
        01 FS1 PIC XX.
        01 FS2 PIC XX.
+01  SKEY-E1 PIC Z9.
+01  SKEY-E2 PIC Z9.
        PROCEDURE DIVISION.
        MAIN SECTION.
        M-P.
@@ -91,7 +93,8 @@
            PERFORM 3 TIMES
               READ OUT-F
               SET ADDRESS OF BX TO SPTR OF OUT-REC
-              DISPLAY SKEY OF OUT-REC " " BX
+              MOVE SKEY OF OUT-REC TO SKEY-E1
+              DISPLAY SKEY-E1 " " BX
               IF STAG OF OUT-REC = NULL
                  DISPLAY "tag null"
               END-IF
@@ -122,7 +125,8 @@
            PERFORM 4 TIMES
               READ OUT-F
               SET ADDRESS OF BX TO SPTR OF OUT-REC
-              DISPLAY SKEY OF OUT-REC " " BX
+              MOVE SKEY OF OUT-REC TO SKEY-E1
+              DISPLAY SKEY-E1 " " BX
            END-PERFORM
            CLOSE OUT-F
            OPEN OUTPUT IN-F
@@ -160,5 +164,6 @@
            PERFORM 3 TIMES
               RETURN SF AT END EXIT PERFORM END-RETURN
               SET ADDRESS OF BX TO SPTR OF SREC
-              DISPLAY SKEY OF SREC " " BX " returned"
+              MOVE SKEY OF SREC TO SKEY-E2
+              DISPLAY SKEY-E2 " " BX " returned"
            END-PERFORM.

@@ -18,8 +18,10 @@
        01 W-A PIC X(4) VALUE "1234".
        01 W-B REDEFINES W-A PIC 9(4).
        01 W-C TYPE T-CODE VALUE "ABCD".
+       01  W-B-E PIC ZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY W-B
+           MOVE W-B TO W-B-E
+           DISPLAY W-B-E
            ADD 1 TO W-B
            DISPLAY W-A
            DISPLAY W-C

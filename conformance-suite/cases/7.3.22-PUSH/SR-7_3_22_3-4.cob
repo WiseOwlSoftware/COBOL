@@ -16,14 +16,17 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-COUNT PIC 9 VALUE 0.
+       01  WS-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM 1 TIMES
        >>PUSH ALL
                ADD 1 TO WS-COUNT
-               DISPLAY "PUSHED " WS-COUNT
+               MOVE WS-COUNT TO WS-COUNT-E
+               DISPLAY "PUSHED " WS-COUNT-E
        >>POP ALL
            END-PERFORM
            ADD 1 TO WS-COUNT
-           DISPLAY "POPPED " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "POPPED " WS-COUNT-E
            STOP RUN.

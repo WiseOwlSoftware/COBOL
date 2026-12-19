@@ -20,6 +20,7 @@
              10 T-A PIC X.
              10 T-B PIC X.
        01 LEN PIC 99.
+       01  LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 3 TO CNT
            MOVE "A" TO T-A (1)
@@ -30,6 +31,7 @@
            MOVE "F" TO T-B (3)
            DISPLAY REC
            MOVE FUNCTION LENGTH (REC) TO LEN
-           DISPLAY LEN
+           MOVE LEN TO LEN-E
+           DISPLAY LEN-E
            DISPLAY TBL (2)
            STOP RUN.

@@ -27,14 +27,17 @@
        WORKING-STORAGE SECTION.
        01  WS-N PIC 99.
        01  WS-E PIC Z9.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
            OPEN OUTPUT PRT
            COMPUTE WS-N = LINAGE-COUNTER * 7
-           DISPLAY "N=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E
            MOVE "LINE" TO PRT-REC
            WRITE PRT-REC BEFORE ADVANCING 2 LINES
            COMPUTE WS-N = LINAGE-COUNTER * 7
-           DISPLAY "N=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E
            MOVE LINAGE-COUNTER TO WS-E
            DISPLAY "E=" WS-E
            CLOSE PRT

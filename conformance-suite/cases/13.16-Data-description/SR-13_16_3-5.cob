@@ -18,11 +18,15 @@
            05  EXT-A          PIC X(4).
            05  EXT-B REDEFINES EXT-A PIC 9(4).
        01  WS-SUM             PIC 9(4).
+       01  EXT-B-E PIC ZZZ9.
+       01  WS-SUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE "1234" TO EXT-A
-           DISPLAY EXT-B
+           MOVE EXT-B TO EXT-B-E
+           DISPLAY EXT-B-E
            ADD 1 TO EXT-B GIVING WS-SUM
-           DISPLAY WS-SUM
+           MOVE WS-SUM TO WS-SUM-E
+           DISPLAY WS-SUM-E
            MOVE 42 TO EXT-B
            DISPLAY EXT-A
            STOP RUN.

@@ -26,9 +26,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-E PIC 9(3) EXTERNAL.
+       01  WS-E-E PIC ZZ9.
        PROCEDURE DIVISION.
            DISPLAY WS-G
-           DISPLAY WS-E
+           MOVE WS-E TO WS-E-E
+           DISPLAY WS-E-E
            MOVE "WORLD" TO WS-G
            GOBACK.
        END PROGRAM INNERP.

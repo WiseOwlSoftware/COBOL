@@ -18,9 +18,11 @@
            05  FLD-A     PIC X(5).
            05  FLD-N     PIC 9(5) USAGE DISPLAY.
            05  FLD-C     PIC X(2).
+       01  FLD-N-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            DISPLAY FLD-A
-           DISPLAY FLD-N
+           MOVE FLD-N TO FLD-N-E
+           DISPLAY FLD-N-E
            DISPLAY FLD-C
            DISPLAY GRP
            STOP RUN.

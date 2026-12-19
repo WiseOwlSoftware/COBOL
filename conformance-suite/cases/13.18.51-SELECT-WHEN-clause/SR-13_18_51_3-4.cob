@@ -30,6 +30,8 @@
                88  TYPE-B VALUE "B".
            05  B-NUM      PIC 9(4).
            05  B-REST     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  B-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1
@@ -50,7 +52,8 @@
            END-IF
            READ F1
            IF TYPE-B
-               DISPLAY "B " B-NUM
+               MOVE B-NUM TO B-NUM-E
+               DISPLAY "B " B-NUM-E
            ELSE
                DISPLAY "NOT B"
            END-IF

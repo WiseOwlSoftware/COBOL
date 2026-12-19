@@ -41,6 +41,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 Y  PIC 9 VALUE 7.
+01  Y-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HF SECTION.
@@ -52,6 +53,7 @@
        MAIN SECTION.
        M-P.
            MOVE FUNCTION W59HFN TO Y
-           DISPLAY "Y=" Y
+           MOVE Y TO Y-E
+           DISPLAY "Y=" Y-E
            STOP RUN.
        END PROGRAM W59HFNF.

@@ -32,6 +32,7 @@
        01 FP2 USAGE FUNCTION-POINTER TO DOUBLE-IT.
        01 X PIC 9(4) VALUE 21.
        01 Y PIC 9(4).
+       01  Y-E PIC ZZZ9.
        PROCEDURE DIVISION.
            SET FP1 TO ADDRESS OF FUNCTION DOUBLE-IT
            SET FP2 TO FP1
@@ -46,6 +47,7 @@
                DISPLAY "UNEQUAL"
            END-IF
            MOVE FUNCTION DOUBLE-IT (X) TO Y
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.
        END PROGRAM MAINP.

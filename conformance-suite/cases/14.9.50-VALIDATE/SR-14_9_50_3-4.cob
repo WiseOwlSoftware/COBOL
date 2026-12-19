@@ -20,9 +20,11 @@
           05 WS-NUM PIC 9(3) VALUE 123.
           05 WS-TXT PIC X(3) VALUE "ABC".
        66 WS-ALIAS RENAMES WS-NUM THRU WS-TXT.
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            VALIDATE WS-REC.
            DISPLAY WS-ALIAS.
-           DISPLAY WS-NUM.
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E.
            STOP RUN.

@@ -16,6 +16,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            >>PUSH TURN
@@ -23,7 +24,8 @@
            >>POP TURN
            PERFORM 2 TIMES
                ADD 1 TO WS-N
-               DISPLAY "ITER " WS-N
+               MOVE WS-N TO WS-N-E
+               DISPLAY "ITER " WS-N-E
            END-PERFORM
            DISPLAY "DONE"
            STOP RUN.

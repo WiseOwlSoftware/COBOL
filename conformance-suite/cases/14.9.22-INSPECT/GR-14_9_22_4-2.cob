@@ -18,13 +18,17 @@
        01 G.
           05 E PIC X OCCURS 0 TO 5 TIMES DEPENDING ON N.
        01 CNT PIC 99 VALUE 7.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT G TALLYING CNT FOR ALL "A"
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            INSPECT G TALLYING CNT FOR CHARACTERS
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            MOVE 3 TO N
            MOVE "AAA" TO G
            INSPECT G TALLYING CNT FOR ALL "A"
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            STOP RUN.

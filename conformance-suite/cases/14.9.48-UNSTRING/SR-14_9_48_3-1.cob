@@ -19,6 +19,7 @@
        01 WS-B PIC X(4).
        01 WS-C PIC X(4).
        01 WS-T PIC 9 VALUE 0.
+       01  WS-T-E PIC X.
        PROCEDURE DIVISION.
            UNSTRING WS-SRC DELIMITED BY "," OR ";"
                INTO WS-A WS-B WS-C
@@ -27,5 +28,6 @@
            DISPLAY "[" WS-A "]"
            DISPLAY "[" WS-B "]"
            DISPLAY "[" WS-C "]"
-           DISPLAY WS-T
+           MOVE WS-T TO WS-T-E
+           DISPLAY WS-T-E
            STOP RUN.

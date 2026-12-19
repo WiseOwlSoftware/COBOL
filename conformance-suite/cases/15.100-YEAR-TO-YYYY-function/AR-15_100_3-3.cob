@@ -21,14 +21,18 @@
        01 WS-A2 PIC 99.
        01 WS-D1 PIC 99.
        01 WS-D2 PIC 99.
+       01  WS-D1-E PIC Z9.
+       01  WS-D2-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION CURRENT-DATE TO WS-CD
            COMPUTE WS-A1 = FUNCTION MOD(WS-CY + 50, 100)
            COMPUTE WS-A2 = FUNCTION MOD(WS-CY + 51, 100)
            COMPUTE WS-D1 = FUNCTION YEAR-TO-YYYY(WS-A1) - WS-CY
            COMPUTE WS-D2 = WS-CY - FUNCTION YEAR-TO-YYYY(WS-A2)
-           DISPLAY "D1=" WS-D1
-           DISPLAY "D2=" WS-D2
+           MOVE WS-D1 TO WS-D1-E
+           DISPLAY "D1=" WS-D1-E
+           MOVE WS-D2 TO WS-D2-E
+           DISPLAY "D2=" WS-D2-E
            IF FUNCTION YEAR-TO-YYYY(WS-A1) =
               FUNCTION YEAR-TO-YYYY(WS-A1, 50)
               DISPLAY "SAME"

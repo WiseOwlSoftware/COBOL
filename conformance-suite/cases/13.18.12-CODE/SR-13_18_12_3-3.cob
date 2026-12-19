@@ -23,6 +23,7 @@
            REPORTS ARE R1 R2.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9.
+       01  WS-N-E PIC X.
        REPORT SECTION.
        RD  R1
            CODE "AA".
@@ -40,9 +41,11 @@
            GENERATE D1
            GENERATE D2
            MOVE LINE-COUNTER OF R1 TO WS-N
-           DISPLAY "R1 " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "R1 " WS-N-E
            MOVE LINE-COUNTER OF R2 TO WS-N
-           DISPLAY "R2 " WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "R2 " WS-N-E
            TERMINATE R1 R2
            CLOSE RPT-FILE
            DISPLAY "DONE"

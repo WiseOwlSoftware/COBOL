@@ -25,6 +25,8 @@
        01  WS-TXT     PIC X(4) VALUE "ROW ".
        01  WS-PAGE    PIC 9.
        01  WS-LINE    PIC 9.
+       01  WS-PAGE-E PIC X.
+       01  WS-LINE-E PIC X.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 5 LINES
@@ -43,11 +45,15 @@
            GENERATE DL
            MOVE PAGE-COUNTER TO WS-PAGE
            MOVE LINE-COUNTER TO WS-LINE
-           DISPLAY "P" WS-PAGE " L" WS-LINE
+           MOVE WS-PAGE TO WS-PAGE-E
+           MOVE WS-LINE TO WS-LINE-E
+           DISPLAY "P" WS-PAGE-E " L" WS-LINE-E
            GENERATE DL
            MOVE PAGE-COUNTER TO WS-PAGE
            MOVE LINE-COUNTER TO WS-LINE
-           DISPLAY "P" WS-PAGE " L" WS-LINE
+           MOVE WS-PAGE TO WS-PAGE-E
+           MOVE WS-LINE TO WS-LINE-E
+           DISPLAY "P" WS-PAGE-E " L" WS-LINE-E
            TERMINATE RPT
            CLOSE RPT-FILE
            STOP RUN.

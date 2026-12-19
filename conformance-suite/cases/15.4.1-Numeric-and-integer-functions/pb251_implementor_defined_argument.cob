@@ -44,6 +44,7 @@
        01 R    PIC S9(9)V9(9).
        01 E    PIC -(9)9.9(9).
        01 S    PIC S9(9).
+01  S-E PIC +999999999.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION INTEGER-PART(FUNCTION RANDOM).
            MOVE R TO E.
@@ -67,7 +68,8 @@
            IF S >= 0 AND S <= 86399
                DISPLAY "SPM=OK"
            ELSE
-               DISPLAY "SPM=" S
+               MOVE S TO S-E
+               DISPLAY "SPM=" S-E
            END-IF.
            STOP RUN.
        END PROGRAM PB251IDARG.

@@ -40,8 +40,10 @@
        WORKING-STORAGE SECTION.
        01 x PIC 9(4) VALUE 21.
        01 y PIC 9(4).
+       01  Y-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE Calc :: "Twice" (x) TO y
-           DISPLAY y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.
        END PROGRAM MainProg.

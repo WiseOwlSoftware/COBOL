@@ -43,18 +43,25 @@
        01 R9  PIC S9(3)V9(9) SIGN LEADING SEPARATE.
        01 X-K PIC 9(4) VALUE 1000.
        01 X-H PIC 9(4) VALUE 100.
+       01  R9-E PIC +999.999999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R9 ROUNDED = FUNCTION LOG10(1000)
-           DISPLAY "LIT=" R9
+           MOVE R9 TO R9-E
+           DISPLAY "LIT=" R9-E
            COMPUTE R9 ROUNDED = FUNCTION LOG10(X-K)
-           DISPLAY "ITEM=" R9
+           MOVE R9 TO R9-E
+           DISPLAY "ITEM=" R9-E
            COMPUTE R9 ROUNDED = FUNCTION LOG10(X-K / 10)
-           DISPLAY "EXPR=" R9
+           MOVE R9 TO R9-E
+           DISPLAY "EXPR=" R9-E
            COMPUTE R9 ROUNDED = FUNCTION LOG10(FUNCTION ABS(X-H))
-           DISPLAY "NEST=" R9
+           MOVE R9 TO R9-E
+           DISPLAY "NEST=" R9-E
            COMPUTE R9 ROUNDED = FUNCTION LOG10(+1000)
-           DISPLAY "SLIT=" R9
+           MOVE R9 TO R9-E
+           DISPLAY "SLIT=" R9-E
            COMPUTE R9 ROUNDED = FUNCTION LOG10(+1.0E+3)
-           DISPLAY "SFLOAT=" R9
+           MOVE R9 TO R9-E
+           DISPLAY "SFLOAT=" R9-E
            STOP RUN.

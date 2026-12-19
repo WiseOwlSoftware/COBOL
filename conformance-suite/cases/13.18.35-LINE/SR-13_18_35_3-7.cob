@@ -25,6 +25,8 @@
        01  W-P1 PIC 99.
        01  W-P2 PIC 99.
        01  W-D  PIC 9.
+       01  W-LC-E PIC Z9.
+       01  W-D-E PIC X.
        REPORT SECTION.
        RD  RPT1
            PAGE LIMIT IS 20 LINES
@@ -43,13 +45,16 @@
            GENERATE DTL.
            MOVE LINE-COUNTER TO W-LC.
            MOVE PAGE-COUNTER TO W-P1.
-           DISPLAY W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY W-LC-E.
            GENERATE DTL.
            MOVE LINE-COUNTER TO W-LC.
            MOVE PAGE-COUNTER TO W-P2.
-           DISPLAY W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY W-LC-E.
            COMPUTE W-D = W-P2 - W-P1.
-           DISPLAY W-D.
+           MOVE W-D TO W-D-E
+           DISPLAY W-D-E.
            TERMINATE RPT1.
            CLOSE RPT-FILE.
            STOP RUN.

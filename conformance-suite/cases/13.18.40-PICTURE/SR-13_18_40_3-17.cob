@@ -20,10 +20,12 @@
        01 C PIC PP9.
        01 E PIC 9.999.
        01 F PIC ZZ9PP.
+       01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE 1234 TO A
            MOVE A TO B
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            MOVE 0.008 TO C
            MOVE C TO E
            DISPLAY E

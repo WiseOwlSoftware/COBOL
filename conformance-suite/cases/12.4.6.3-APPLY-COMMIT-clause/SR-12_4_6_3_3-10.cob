@@ -28,6 +28,7 @@
        WORKING-STORAGE SECTION.
        01  WS-STAT PIC XX.
        01  WS-CTR  PIC 9(3) VALUE 7.
+       01  WS-CTR-E PIC ZZ9.
        PROCEDURE DIVISION.
            OPEN OUTPUT OUT-FILE
            DISPLAY "OPEN " WS-STAT
@@ -37,5 +38,6 @@
            ADD 1 TO WS-CTR
            CLOSE OUT-FILE
            DISPLAY "CLOSE " WS-STAT
-           DISPLAY "CTR " WS-CTR
+           MOVE WS-CTR TO WS-CTR-E
+           DISPLAY "CTR " WS-CTR-E
            STOP RUN.

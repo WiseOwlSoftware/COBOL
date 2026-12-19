@@ -17,11 +17,15 @@
        01 WS-A PIC X(10) VALUE "1.5E+02".
        01 WS-B PIC X(4) VALUE "A   ".
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION TEST-NUMVAL-F(WS-A) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE FUNCTION TEST-NUMVAL-F("12.5E-03") TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE FUNCTION TEST-NUMVAL-F(WS-B) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

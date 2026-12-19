@@ -25,9 +25,11 @@
        01  X  PIC 9(31) VALUE 9999999999999999999999999999999.
        01  Y  PIC 9(31) VALUE 2050000000000000000000000000000.
        01  R  PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD ((Y * 100 - (X * 10.25)) * 4,
                1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

@@ -26,13 +26,17 @@
           05 SQRT PIC 9 OCCURS 3 TIMES VALUE 7.
        01 MOD PIC 9 VALUE 4.
        01 R1 PIC 9.
+01  R1-E PIC X.
        PROCEDURE DIVISION.
            MOVE SQRT(2) TO R1.
-           DISPLAY "T1 SQRT(2) data-name=" R1.
+           MOVE R1 TO R1-E
+           DISPLAY "T1 SQRT(2) data-name=" R1-E.
            MOVE MOD TO R1.
-           DISPLAY "T2 MOD data-name=" R1.
+           MOVE R1 TO R1-E
+           DISPLAY "T2 MOD data-name=" R1-E.
            MOVE FUNCTION SQRT(16) TO R1.
-           DISPLAY "T3 FUNCTION SQRT(16)=" R1.
+           MOVE R1 TO R1-E
+           DISPLAY "T3 FUNCTION SQRT(16)=" R1-E.
            CALL "PB65R5SUB".
            STOP RUN.
        END PROGRAM PB65R5MAIN.

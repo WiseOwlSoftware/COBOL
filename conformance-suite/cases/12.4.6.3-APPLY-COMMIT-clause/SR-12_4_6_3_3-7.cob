@@ -24,11 +24,13 @@
        01  WS-REC.
            05  WS-NAME     PIC X(5).
            05  WS-COUNT    PIC 9(3).
+       01  WS-COUNT-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABCDE" TO WS-NAME
            MOVE 42 TO WS-COUNT
            COMMIT
            DISPLAY WS-NAME
-           DISPLAY WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY WS-COUNT-E
            STOP RUN.

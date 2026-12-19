@@ -29,8 +29,10 @@
        01 A PIC 9V9 VALUE 1.5.
        01 B PIC 9.
        01 W PIC X(4).
+01  B-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE B ROUNDED = A.
-           DISPLAY "B=" B " W=[" W "]".
+           MOVE B TO B-E
+           DISPLAY "B=" B-E " W=[" W "]".
            STOP RUN.

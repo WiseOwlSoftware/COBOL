@@ -27,17 +27,20 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4).
        01  WS-FS PIC XX.
+       01  WS-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RFILE
            MOVE "ALPHA" TO RREC
            WRITE RREC
            DISPLAY WS-FS
-           DISPLAY WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY WS-KEY-E
            MOVE "BRAVO" TO RREC
            WRITE RREC
            DISPLAY WS-FS
-           DISPLAY WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY WS-KEY-E
            CLOSE RFILE
            OPEN INPUT RFILE
            READ RFILE

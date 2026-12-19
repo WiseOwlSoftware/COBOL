@@ -18,11 +18,15 @@
            05  ELEM PIC X(4) OCCURS 5 TIMES INDEXED BY IDX.
        01  N    PIC 9(2) VALUE 0.
        01  M    PIC 9(2) VALUE 0.
+       01  N-E PIC Z9.
+       01  M-E PIC Z9.
        PROCEDURE DIVISION.
            SET IDX TO 3
            SET N TO IDX
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            SET IDX UP BY 2
            SET M TO IDX
-           DISPLAY M
+           MOVE M TO M-E
+           DISPLAY M-E
            STOP RUN.

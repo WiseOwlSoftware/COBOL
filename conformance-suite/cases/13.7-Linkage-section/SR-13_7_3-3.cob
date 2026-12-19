@@ -17,10 +17,14 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9(3) VALUE 5.
        01 R PIC 9(3) VALUE 0.
+       01  R-E PIC ZZ9.
+       01  A-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "SUBP" USING A RETURNING R
-           DISPLAY R
-           DISPLAY A
+           MOVE R TO R-E
+           DISPLAY R-E
+           MOVE A TO A-E
+           DISPLAY A-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

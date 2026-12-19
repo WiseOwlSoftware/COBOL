@@ -26,15 +26,21 @@
           05 F2 PIC X(6).
        01 WS-ELEM PIC X(4).
        01 R PIC 9(4).
+01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION LENGTH(WS-FIX PHYSICAL)
-           DISPLAY "LENPHYS=" R
+           MOVE R TO R-E
+           DISPLAY "LENPHYS=" R-E
            COMPUTE R = FUNCTION LENGTH(WS-FIX)
-           DISPLAY "LENPLAIN=" R
+           MOVE R TO R-E
+           DISPLAY "LENPLAIN=" R-E
            COMPUTE R = FUNCTION BYTE-LENGTH(WS-FIX PHYSICAL)
-           DISPLAY "BYTPHYS=" R
+           MOVE R TO R-E
+           DISPLAY "BYTPHYS=" R-E
            COMPUTE R = FUNCTION BYTE-LENGTH(WS-FIX)
-           DISPLAY "BYTPLAIN=" R
+           MOVE R TO R-E
+           DISPLAY "BYTPLAIN=" R-E
            COMPUTE R = FUNCTION LENGTH(WS-ELEM PHYSICAL)
-           DISPLAY "ELEMPHYS=" R
+           MOVE R TO R-E
+           DISPLAY "ELEMPHYS=" R-E
            STOP RUN.

@@ -21,19 +21,27 @@
        01 C1 PIC 99 VALUE 0.
        01 C2 PIC 99 VALUE 0.
        01 C3 PIC 99 VALUE 0.
+       01  C1-E PIC Z9.
+       01  U-E PIC ZZZZ9.
+       01  C2-E PIC Z9.
+       01  C3-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT U TALLYING C1 FOR ALL "0"
            INSPECT U REPLACING ALL "0" BY "9"
-           DISPLAY C1
-           DISPLAY U
+           MOVE C1 TO C1-E
+           DISPLAY C1-E
+           MOVE U TO U-E
+           DISPLAY U-E
            INSPECT S TALLYING C2 FOR ALL "3"
            INSPECT S REPLACING ALL "0" BY "9"
-           DISPLAY C2
+           MOVE C2 TO C2-E
+           DISPLAY C2-E
            MOVE S TO D
            DISPLAY D
            MOVE 1.5 TO E
            INSPECT E TALLYING C3 FOR LEADING SPACE
            INSPECT E REPLACING ALL SPACE BY "*"
-           DISPLAY C3
+           MOVE C3 TO C3-E
+           DISPLAY C3-E
            DISPLAY E
            STOP RUN.

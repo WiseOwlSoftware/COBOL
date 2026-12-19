@@ -31,6 +31,7 @@
            05  REC-DATA PIC X(20).
        WORKING-STORAGE SECTION.
        01  REC-LEN PIC 99.
+       01  REC-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IDX-FILE
@@ -52,7 +53,8 @@
                INVALID KEY DISPLAY "NOT FOUND"
                NOT INVALID KEY
                    DISPLAY REC-KEY
-                   DISPLAY REC-LEN
+                   MOVE REC-LEN TO REC-LEN-E
+                   DISPLAY REC-LEN-E
                    DISPLAY REC-DATA(1:5)
            END-READ
            MOVE "ZZZZZ" TO ALT-KEY
@@ -60,7 +62,8 @@
                INVALID KEY DISPLAY "NOT FOUND"
                NOT INVALID KEY
                    DISPLAY REC-KEY
-                   DISPLAY REC-LEN
+                   MOVE REC-LEN TO REC-LEN-E
+                   DISPLAY REC-LEN-E
            END-READ
            CLOSE IDX-FILE
            STOP RUN.

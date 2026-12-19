@@ -29,6 +29,7 @@
        WORKING-STORAGE SECTION.
        01  WS-VAL PIC 9V9 VALUE 2.0.
        01  WS-OUT PIC 9.
+       01  WS-OUT-E PIC X.
        REPORT SECTION.
        RD  RPT1 CONTROL IS FINAL PAGE LIMIT 20 LINES.
        01  DET TYPE DETAIL LINE PLUS 1.
@@ -41,7 +42,8 @@
            INITIATE RPT1
            GENERATE DET
            MOVE TOT TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            TERMINATE RPT1
            CLOSE RPT-FILE
            STOP RUN.

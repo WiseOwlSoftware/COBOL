@@ -52,9 +52,11 @@
        WORKING-STORAGE SECTION.
        01 G  PIC 9(4).
        01 NE PIC ZZZ9.
+       01  G-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            SUBTRACT 1 FROM 20 GIVING G NE.
-           DISPLAY "G=" G
+           MOVE G TO G-E
+           DISPLAY "G=" G-E
            DISPLAY "NE=[" NE "]"
            STOP RUN.

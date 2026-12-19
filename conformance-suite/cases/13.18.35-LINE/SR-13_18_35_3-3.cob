@@ -23,6 +23,7 @@
            REPORT IS REP-1.
        WORKING-STORAGE SECTION.
        01  WS-LC              PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  REP-1
            PAGE LIMIT IS 20 LINES.
@@ -40,10 +41,12 @@
            INITIATE REP-1
            GENERATE DET-1
            MOVE LINE-COUNTER TO WS-LC
-           DISPLAY "LC1=" WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC1=" WS-LC-E
            GENERATE DET-2
            MOVE LINE-COUNTER TO WS-LC
-           DISPLAY "LC2=" WS-LC
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC2=" WS-LC-E
            TERMINATE REP-1
            CLOSE REPORT-FILE
            STOP RUN.

@@ -27,6 +27,7 @@
        01  WS-STAT  PIC XX.
        01  WS-COUNT PIC 9 VALUE 0.
        01  WS-EOF   PIC X VALUE "N".
+       01  WS-COUNT-E PIC X.
        PROCEDURE DIVISION.
            OPEN OUTPUT WORK-FILE
            DISPLAY "OPEN " WS-STAT
@@ -46,5 +47,6 @@
                END-READ
            END-PERFORM
            CLOSE WORK-FILE
-           DISPLAY "COUNT " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "COUNT " WS-COUNT-E
            STOP RUN.

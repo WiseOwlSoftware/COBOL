@@ -19,14 +19,18 @@
        01 WS-A     PIC 9(3) VALUE 100.
        01 WS-B     PIC 9(3) VALUE 200.
        01 WS-R     PIC 9(5).
+       01  WS-R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-R ROUNDED =
                FUNCTION PRESENT-VALUE(WS-RATE WS-A WS-B)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R ROUNDED =
                FUNCTION PRESENT-VALUE(WS-ZERO WS-A WS-B)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R ROUNDED =
                FUNCTION PRESENT-VALUE(1 400)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

@@ -36,6 +36,7 @@
        01 FP USAGE FUNCTION-POINTER TO DOUBLEIT.
        01 W-IN PIC 9(3) VALUE 21.
        01 W-OUT PIC 9(3).
+       01  W-OUT-E PIC ZZ9.
        PROCEDURE DIVISION.
            IF FP = NULL
                DISPLAY "NULL BEFORE"
@@ -49,6 +50,7 @@
                DISPLAY "NULL AFTER"
            END-IF.
            MOVE FUNCTION DOUBLEIT(W-IN) TO W-OUT.
-           DISPLAY W-OUT.
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E.
            STOP RUN.
        END PROGRAM FADDRTST.

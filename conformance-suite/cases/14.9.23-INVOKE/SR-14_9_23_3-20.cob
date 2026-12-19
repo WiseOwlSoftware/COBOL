@@ -39,9 +39,12 @@
        WORKING-STORAGE SECTION.
        01 ARG PIC 9(3) VALUE 21.
        01 RES PIC 9(4) VALUE 9999.
+       01  RES-E PIC ZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            INVOKE CALC "TWICE" USING ARG RETURNING RES
-           DISPLAY RES
+           MOVE RES TO RES-E
+           DISPLAY RES-E
            STOP RUN.
        END PROGRAM MAINP.
