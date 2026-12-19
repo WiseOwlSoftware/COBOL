@@ -10,7 +10,6 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering;
 
-using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Tree;
 using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 
@@ -21,13 +20,13 @@ using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 /// <c>StopRun</c>, caught at <c>Main</c>. This realizes the legacy's proven return-address / exit-bounded
 /// dispatch (DEVLOG 259–260) in idiomatic C#. Parameterized over program AND class units — the
 /// <c>__MDispatch</c> swap rides <see cref="DispatchState.DispatchName"/> (the OO emit-into-a-type reuse).
-/// <para>⛔ THE DISPATCHER IS EMIT-TREE NODES (kb/Work PB6906, plan r2 section 4.2 P2 step 4): its constant, its debugging fields, <c>__Activate</c>, the USE machinery's
-/// guard array, <c>__RunUse</c> and <c>__IoCheck</c>, the debug runners and the dispatch method (a <see cref="While"/> over a <see cref="Switch"/> of one section per paragraph, the
+/// <para>⛔ THE DISPATCHER IS EMIT-TREE NODES (kb/Work PB6906, plan r2 section 4.2 P2 step 4): its constant, the debugging fields (<see cref="DebugRunnerEmitter.Fields"/>), <c>__Activate</c>, the USE machinery's
+/// guard array, <c>__RunUse</c> and <c>__IoCheck</c>, the debug runners (<see cref="DebugRunnerEmitter.Runner"/>) and the dispatch method (a <see cref="While"/> over a <see cref="Switch"/> of one section per paragraph, the
 /// transfer <see cref="Label"/> after it) are declarations of the program class, and each paragraph body is the statements its emitters return, standing in its section
 /// between the dispatcher's own nodes. An OO method builds the same bodies as local functions of its body (<see cref="LocalFunctionDecl"/>, kb/Work PB6907), returned in order
 /// (<see cref="EmitMethodUseMachinery"/>).</para>
 /// </summary>
-internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, ProgramClassRefs classRefs, EcState ecState,
+internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, ProgramClassRefs classRefs, DebugRunnerEmitter debugRunner, EcState ecState,
     ReportSectionEmitter reportSection, SequentialIoEmitter seqIo, KeyedIoEmitter keyedIo,
     EcEmitter ec, IStatementSink statements, TransactionEmitter transactions, CommunicationEmitter communication)
 {
@@ -51,7 +50,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         members.AddRange(AlterSwitchEmitter.SegmentState(bound, b, self, out bool segmentEntry));   // an independent segment's initial state (§1985:XVI.1.4.3)
         dispatchState.SegmentEntry = segmentEntry;
         members.AddRange(reportSection.EmitReportMembers());   // per-report engine fields, presence probes and line compose methods (Verbs/ReportSectionEmitter.cs)
-        if (ctx.Element.DebugActive) members.AddRange(DebugFields(bound, b));
+        if (ctx.Element.DebugActive) members.AddRange(debugRunner.Fields(bound, b));
         members.Add(Activate());
         // The machinery also emits for a declarative-FREE program whose statements carry enabled EC-I-O checking
         // (__IoCheckEc needs no declaratives to bridge status→EC and apply the fatal default) — gated so an
@@ -59,7 +58,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         if (ctx.Element.UseDecls || bound.Ec is { HasIoChecked: true } || bound.Ec is { HasF3Perform: true })
             members.AddRange(EmitUseMachinery(bound.Declaratives ?? [], bound.F3HandlerBasePc is int hb0 ? bound.Paragraphs.Count - hb0 : 0,
                 bound.Ec is { HasIoChecked: true }, bound.Ec is { HasF3Perform: true }));   // an F3 PERFORM needs __RunUse/__EcPerform even with no USE declaratives (§2023:14.9.28)
-        if (ctx.Element.DebugActive) members.AddRange(EmitDebugRunner(b, self));
+        if (ctx.Element.DebugActive) members.AddRange(debugRunner.Runner(b, self));
         // The source element's paragraphs are [0..LastElementPc]; the unit's appended Format-3 handler pc-ranges
         // (above them, entered only through __RunUse) are the second case set.
         int last = LastElementPc(bound);
@@ -122,7 +121,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // names no statement. A fresh instance (first CALL, after a CANCEL, an INITIAL program) starts again.
             if (ctx.Element.DebugActive)
             {
-                var started = Field(b, self, DebugStartedField, Bool);
+                var started = Field(b, self, DebugRunnerEmitter.DebugStartedField, Bool);
                 var cause = RuntimeRefs.Types.DebugCause;
                 body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(started)),
                     b.Block([Set(b, started, b.Constant(Bool, true)), .. dispatchState.DebugCauseNodes(ctx.Element, b, self, "StartProgram")]),
@@ -166,35 +165,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var element = b.Call(RuntimeRefs.ReadOnlySpan_1.get_Item.On(segment), b.AddressOf(b.ValueAt(b.Call(getter, null)), EmitRefKind.In), pc);
         return b.Convert(b.Load(b.DerefAt(element)), Int, ConversionKind.NumericWiden, isImplicit: implicitly);
     }
-
-    /// <summary>The X3.23-1985 DEBUG-ITEM special register and the state of its triggers (VCR Table 7 row 7.17), fields of a debug-active program class.</summary>
-    private IEnumerable<EmitMember> DebugFields(BoundProgram bound, EmitBuilder b)
-    {
-        FieldDecl Declare(string name, EmitType type, EmitExpr? initializer = null, bool isStatic = false, bool isReadOnly = false) =>
-            b.Stamp(new FieldDecl(name, type, Nullability.Oblivious, isStatic, isReadOnly, Visibility.Private, [], initializer));
-        // DEBUG-CONTENTS is declared as wide as the widest data-name or cd-name target needs (general rule 15).
-        yield return Declare("__dbgItem", RuntimeRefs.Types.DebugItem, b.New(RuntimeRefs.DebugItem.New, b.Constant(Int, bound.DebugContentsWidth)), isReadOnly: true);
-        // DEBUG-SUB-1..3 are numeric items (general rule 10: PICTURE S9999 SIGN IS LEADING SEPARATE), image-carried: a numeric use
-        // decodes their image through the profile of their description.
-        foreach (var sub in bound.DebugSubRegisters ?? [])
-            yield return Declare(sub.ProfileName, RuntimeRefs.Types.NumProfile, NumProfileTree.Of(sub.Pic!, ctx.SignEncoding), isStatic: true, isReadOnly: true);   // the profile of sub.CobolName
-        // the transfer-of-control cause of the next debug trigger (default Transfer → SPACES)
-        yield return Declare(DispatchState.DebugCauseField, RuntimeRefs.Types.DebugCause);
-        // the paragraph (pc) the transfer that set __dbgCause was made from, -1 for none: a section subject runs only for control reaching the section from outside it (§1985:XV.3.2.4 GR3a)
-        yield return Declare(DispatchState.DebugFromField, Int, b.Constant(Int, DispatchState.NoDebugSource));
-        // this program instance has begun its first execution: START PROGRAM is the first execution only (§1985:XV.3.2.4 GR16)
-        yield return Declare(DebugStartedField, Bool);
-        // the CAUSING statement's source line — DEBUG-LINE for a non-START-PROGRAM trigger
-        yield return Declare(DispatchState.DebugLineField, Int);
-        // the statement last begun lies in a debugging section (recorded with __dbgLine where a debugging section monitors a USE procedure)
-        yield return Declare(DebugRaisedInSectionField, Bool);
-        // the transfer of control that set __dbgCause was written in a debugging section, which causes no debugging section (§1985:XV.3.2.4 GR1)
-        yield return Declare(DispatchState.DebugInSectionField, Bool);
-    }
-
-    private const string DebugItemField = "__dbgItem";
-    private const string DebugStartedField = "__dbgStarted";
-    private const string DebugRaisedInSectionField = "__dbgRaisedInSection";
 
     /// <summary>One dispatch-method body over the pc slice [<paramref name="fromPc"/>..<paramref name="toPc"/>] — SHARED by program classes (<see cref="EmitDispatcher"/>:
     /// the program's paragraphs as the instance <c>__Dispatch</c>, <paramref name="inMethod"/> false) and COBOL classes (<c>OoEmitMethod</c>: an OO method's slice of the
@@ -245,7 +215,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // of its first paragraph are two, the section first, each under its own name.
             if (ctx.Element.DebugActive)
                 foreach (var subj in ctx.Element.DebugByPc[i].OrderByDescending(s => s.IsSection))
-                    body.Add(b.Do(b.Call(RunDebugMethod(self!), This(b, self!),
+                    body.Add(b.Do(b.Call(DebugRunnerEmitter.RunDebug(self!), This(b, self!),
                         b.Constant(Str, subj.SubjectName), b.Constant(Int, subj.SourceLine), b.Constant(Int, subj.SectionStartPc), b.Constant(Int, subj.SectionEndPc),
                         b.Constant(Int, subj.IsSection ? subj.SubjectPc : 0), b.Constant(Int, subj.IsSection ? subj.SubjectEndPc : -1))));
             bool terminated = EmitParagraphBody(bound.Paragraphs[i], i, body);
@@ -359,99 +329,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             dispatchState.SentenceEnd = null;
             return terminated;
         }
-    }
-
-    /// <summary>The debug trigger runner <c>__RunDebug</c> of the program class, by its declared signature (<see cref="EmitDebugRunner"/>), its section bounds optional.</summary>
-    private static MethodRef RunDebugMethod(ModuleType self) =>
-        new(self, "__RunDebug", [Str, Int, Int, Int, Int, Int], Void, false, 0, MethodRole.Ordinary, [new(4, "__ss", 0), new(5, "__se", -1)], false);
-
-    /// <summary>Emit the X3.23-1985 debug trigger runner (VCR Table 7 row 7.17): space-fill DEBUG-ITEM, set
-    /// DEBUG-LINE/DEBUG-NAME/DEBUG-CONTENTS for the triggering occurrence, then run the debugging declarative body
-    /// over the bounded pc range. Guarded by the OBJECT-TIME switch (<c>RunUnit.DebugMode</c>, default ON — the CCVS
-    /// posture) and by the causing statement's place: a statement appearing in a debugging section causes no debugging section (§1985:XV.3.2.4 GR1;
-    /// <see cref="DispatchState.DebugCauseNodes"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does. Emitted ONLY for a debug-active program.</summary>
-    private IEnumerable<EmitMember> EmitDebugRunner(EmitBuilder b, ModuleType self)
-    {
-        var cause = RuntimeRefs.Types.DebugCause;
-        FieldPlace F(string name, EmitType type) => Field(b, self, name, type);
-        EmitExpr P(int index, string name, EmitType type) => b.Load(b.ParamAt(index, name, type));
-        EmitExpr DebugMode() => b.Call(RuntimeRefs.RunUnit.get_DebugMode, b.Call(RuntimeRefs.RunUnit.get_Current, null));
-
-        // The debugging section runs over its bounded range; the trigger's state it found is restored however the section ends. The section's own PERFORMs and GO TOs
-        // set the cause of the transfer they make; the cause this trigger found is the next trigger's too when one procedure-name pair shares the pc (a section and its
-        // first paragraph, §1985:XV.3.2.4 GR3a), so it is restored.
-        (List<EmitStmt> Saves, List<EmitStmt> Restores) Saved(params (string Field, EmitType Type, string Local, EmitExpr? Restore)[] state)
-        {
-            var saves = new List<EmitStmt>();
-            var restores = new List<EmitStmt>();
-            foreach (var (field, type, name, restore) in state)
-            {
-                var local = name.Length == 0 ? null : b.NewLocal(name, type);
-                if (local is not null) saves.Add(b.LocalDecl(local, b.Load(F(field, type))));
-                restores.Add(Set(b, F(field, type), restore ?? b.Load(b.LocalAt(local!))));
-            }
-            return (saves, restores);
-        }
-
-        // __RunDebug(string __nm, int __subjLine, int __ds, int __de, int __ss = 0, int __se = -1)
-        var runDebug = new List<EmitStmt>
-        {
-            b.Commented(b.If(b.Unary(UnaryOp.Not, DebugMode()), b.Block(b.Return())), "the X3.23-1985 object-time debug switch (default ON)"),
-            // ⛔ THIS GUARD IS NOT §2023:14.9.49.4 GR2's, and deliberately raises no EC-FLOW-USE. The two are EDITION-DISJOINT: USE FOR DEBUGGING is the
-            // X3.23-1985 declarative ISO 2002 deleted (`use-for-debugging-removed-2002`, COBOL0902), and
-            // EC-FLOW-USE is a 2002 EC-model name — at --std 85 there is no exception-name to set, and at 2002+
-            // there is no debugging declarative to re-enter. GR2's guard is EmitRunUseBody's. This one is
-            // §1985:XV.3.2.4 GR1's, asked of the statement that transferred control here.
-            b.If(b.Load(F(DispatchState.DebugInSectionField, Bool)), b.Block(b.Return())),
-            // A SECTION subject (__ss..__se, its own pcs) is executed when control reaches it from outside: a transfer made from one of its own
-            // paragraphs, a loop back to its first, is not (§1985:XV.3.2.4 GR3a).
-            b.If(b.Logical(LogicalOp.AndAlso,
-                    b.Binary(BinaryOp.GreaterOrEqual, b.Load(F(DispatchState.DebugFromField, Int)), P(4, "__ss", Int)),
-                    b.Binary(BinaryOp.LessOrEqual, b.Load(F(DispatchState.DebugFromField, Int)), P(5, "__se", Int))),
-                b.Block(b.Return())),
-        };
-        // DEBUG-LINE: START PROGRAM has no causing statement — it is the subject's own first executable
-        // statement (DB101A START-PROGRAM-TEST :257-264); every other cause is the causing (transferring)
-        // statement, carried in __dbgLine by the transfer site.
-        var line = b.NewLocal("__line", Int);
-        runDebug.Add(b.LocalDecl(line, b.Conditional(
-            b.Binary(BinaryOp.Equal, b.Load(F(DispatchState.DebugCauseField, cause)), b.Constant(cause, (int)DebugCause.StartProgram)),
-            P(1, "__subjLine", Int), b.Load(F(DispatchState.DebugLineField, Int)))));
-        runDebug.Add(b.Do(b.Call(RuntimeRefs.DebugItem.Populate, b.Load(F(DebugItemField, RuntimeRefs.Types.DebugItem)),
-            b.Load(b.LocalAt(line)), P(0, "__nm", Str), b.Load(F(DispatchState.DebugCauseField, cause)))));
-        var (saves, restores) = Saved(
-            (DispatchState.DebugCauseField, cause, "__savedCause", null), (DispatchState.DebugLineField, Int, "__savedLine", null),
-            (DispatchState.DebugFromField, Int, "__savedFrom", null), (DebugRaisedInSectionField, Bool, "__savedRaised", null),
-            (DispatchState.DebugInSectionField, Bool, "", b.Constant(Bool, false)));
-        runDebug.AddRange(saves);
-        runDebug.Add(b.Try(b.Block(classRefs.BoundedDispatch(b, self, P(2, "__ds", Int), P(3, "__de", Int))), [], b.Block([.. restores])));
-        yield return b.Stamp(new MethodDecl("__RunDebug",
-            [Param(b, "__nm", Str), Param(b, "__subjLine", Int), Param(b, "__ds", Int), Param(b, "__de", Int), Param(b, "__ss", Int, b.Constant(Int, 0)), Param(b, "__se", Int, b.Constant(Int, -1))],
-            Void, Nullability.Oblivious, false, Visibility.Private, b.Block([.. runDebug]), []));
-
-        // The data-name, ALL REFERENCES OF and cd-name triggers (docs/CONTROL_FLOW_DESIGN.md D20), named __DebugReady so a fire evaluates its
-        // DEBUG-CONTENTS operand only when the section will run. The planner gives a statement of a debugging section no fire (§1985:XV.3.2.4 GR1),
-        // so no run-time guard stands in for it: a statement of a USE procedure the section PERFORMs does run the section that monitors what it changes.
-        yield return b.Stamp(new PropertyDecl("__DebugReady", Bool, Nullability.Oblivious, false, Visibility.Private,
-            b.Block(b.Commented(b.Return(DebugMode()), "the object-time switch"))));
-
-        // __RunDebugRef(int __line, string __nm, string __contents, int __ds, int __de, params long[] __occ)
-        var occurrences = new ArrayType(new PrimitiveType(Primitive.Int64));
-        var runRef = new List<EmitStmt>
-        {
-            b.Do(b.Call(RuntimeRefs.DebugItem.PopulateReference, b.Load(F(DebugItemField, RuntimeRefs.Types.DebugItem)),
-                P(0, "__line", Int), P(1, "__nm", Str), P(2, "__contents", Str), P(5, "__occ", occurrences))),
-        };
-        (saves, restores) = Saved(
-            (DispatchState.DebugCauseField, cause, "__savedCause", null), (DispatchState.DebugLineField, Int, "__savedLine", null),
-            (DispatchState.DebugFromField, Int, "__savedFrom", null), (DispatchState.DebugInSectionField, Bool, "__savedIn", null),
-            (DebugRaisedInSectionField, Bool, "__savedRaised", null));
-        // the restores in the text's order: the cause, the line, the source pc, the raised-in-section mark, then the in-section mark
-        runRef.AddRange(saves);
-        runRef.Add(b.Try(b.Block(classRefs.BoundedDispatch(b, self, P(3, "__ds", Int), P(4, "__de", Int))), [], b.Block(restores[0], restores[1], restores[2], restores[4], restores[3])));
-        yield return b.Stamp(new MethodDecl("__RunDebugRef",
-            [Param(b, "__line", Int), Param(b, "__nm", Str), Param(b, "__contents", Str), Param(b, "__ds", Int), Param(b, "__de", Int), Param(b, "__occ", occurrences, isParams: true)],
-            Void, Nullability.Oblivious, false, Visibility.Private, b.Block([.. runRef]), []));
     }
 
     /// <summary>An OO method's body, which its selection machinery joins (kb/Work PB6907): <paramref name="Builder"/> is the method's, <paramref name="MethodDispatch"/> its
@@ -698,7 +575,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 var record = b.Block(
                     Set(b, Field(b, self!, DispatchState.DebugCauseField, cause), b.Constant(cause, (int)DebugCause.UseProcedure)),
                     Set(b, Field(b, self!, DispatchState.DebugFromField, Int), b.Constant(Int, DispatchState.NoDebugSource)),
-                    Set(b, Field(b, self!, DispatchState.DebugInSectionField, Bool), b.Load(Field(b, self!, DebugRaisedInSectionField, Bool))));
+                    Set(b, Field(b, self!, DispatchState.DebugInSectionField, Bool), b.Load(Field(b, self!, DispatchState.DebugRaisedInSectionField, Bool))));
                 body.Add(handlers ? b.If(IsDeclarative(ctx.Element.DeclCount), record) : record);
             }
             if (ecModel)

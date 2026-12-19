@@ -1920,6 +1920,13 @@ its shorthand and primitive types (`Int`, `Bool`, `Void`, `Str`) are static, imp
 signature is stated once, in the static `DispatchMethod(ModuleType, bool segmentEntry)`: the instance form passes
 `DispatchState.SegmentEntry`, and `DispatchState.DispatchCallNodes`, the statement emitters' bounded call, which cannot hold the
 type built over it, calls the static form.
+*As built (step 2, kb/Work PB7058):* `DebugRunnerEmitter(EmitContext, ProgramClassRefs)` is `UnitEmitters.DebugRunner`, handed to
+`DispatchEmitter`; `Runner` returns all three runners (`__RunDebug`, `__DebugReady`, `__RunDebugRef`), and its members are built in
+the ProgramShell scope `EmitDispatcher` opens, so their origins are unchanged. Its own field names are two, `DebugItemField` (which
+`PlaceTree.DebugRead` reads, no longer a literal of its own) and `DebugStartedField` (which the dispatcher's `__Activate` writes):
+`__dbgRaisedInSection`, which `DispatchEmitter` had spelled a second time, is a name the statement emitters write and stays
+`DispatchState.DebugRaisedInSectionField`. `DebugTriggerEmitter` still states the `__RunDebugRef` and `__DebugReady` references
+itself.
 
 **(19) `WiseOwl.Cobol.Lowering.Tree.EmitBodyChecker`** (one file; the per-body half of `EmitTreeChecker`).
 *Responsibilities, from the members.* The four visitors of one body (statements, expressions, places, member initializers),

@@ -61,6 +61,8 @@ internal sealed class UnitEmitters
     public StatementEmitter Statements { get; }
     /// <summary>The references into the program class that every emitter calling the dispatcher builds nodes with (the <c>__Dispatch</c> signature, its bounded call).</summary>
     public ProgramClassRefs ClassRefs { get; }
+    /// <summary>The debugging members of a debug-active program class (the DEBUG-ITEM fields and the debug runners).</summary>
+    public DebugRunnerEmitter DebugRunner { get; }
     public DispatchEmitter Dispatch { get; }
 
     public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
@@ -112,7 +114,8 @@ internal sealed class UnitEmitters
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
         ClassRefs = new ProgramClassRefs(dispatchState);
-        Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, ecState, ReportSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
+        DebugRunner = new DebugRunnerEmitter(Ctx, ClassRefs);
+        Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, DebugRunner, ecState, ReportSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
     }
 
     /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="OoEmitter.CellProperties"/>) and the by-value bridges over a
