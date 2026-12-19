@@ -10,20 +10,28 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
-/// ⛔ THE COBOL-85 DEBUGGING-LINE SYNTAX RULES (§1985:VI.7.3; docs/CONFORMANCE.md D-DEBUG), the one home of the two rules of the
-/// debugging-line presentation that are about a PROGRAM'S SYNTAX: a debugging line is only permitted after the OBJECT-COMPUTER paragraph
-/// (COBOL7060), and "a syntactically correct program is formed with or without the debugging lines being considered as comment lines"
-/// (COBOL7061, decided by parsing the other reading of the stream). A COBOL-85 rule: the later editions carry the facility as obsolete or not
-/// at all, so <c>FrontendDriver</c> asks it only below COBOL-2002. Stateless: each reporter is handed the stream and the parse it judges.
+/// ⛔ THE DEBUGGING-LINE SYNTAX RULES (§1985:VI.7.3, §2002:6.2.7; docs/CONFORMANCE.md D-DEBUG), the one home of the rules of the
+/// debugging-line presentation that are about a PROGRAM'S SYNTAX: where a debugging line may stand, after the paragraph the edition
+/// names (<see cref="DebuggingLinePlacement"/>: OBJECT-COMPUTER at 85, COBOL7060; SOURCE-COMPUTER at 2002, COBOL9469), asked at every
+/// edition that has debugging lines; and the COBOL-85 rule "a syntactically correct program is formed with or without the debugging lines
+/// being considered as comment lines" (COBOL7061, decided by parsing the other reading of the stream), asked only below COBOL-2002.
+/// Stateless: each reporter is handed the stream and the parse it judges.
 /// </summary>
 internal static class DebuggingLineSyntax
 {
-    /// <summary>§1985:VI.7.3: "A debugging line is only permitted in the separately compiled program after the OBJECT-COMPUTER
-    /// paragraph." Each line <see cref="DebuggingLineRewriter.Rewrite"/> found before it is COBOL7060, at the line.</summary>
-    internal static void ReportMisplaced(IReadOnlyList<IToken> misplaced, DiagnosticBag diagnostics, string sourcePath,
-        SourceLineMap lineMap)
+    /// <summary>Each line <see cref="DebuggingLineRewriter.Rewrite"/> found before the paragraph of <paramref name="placement"/>, at
+    /// the line: §1985:VI.7.3, "A debugging line is only permitted in the separately compiled program after the OBJECT-COMPUTER
+    /// paragraph" (COBOL7060); §2002:6.2.7, "A debugging line is permitted anywhere in a compilation unit after the
+    /// SOURCE-COMPUTER paragraph" (COBOL9469).</summary>
+    internal static void ReportMisplaced(DebuggingLinePlacement placement, IReadOnlyList<IToken> misplaced, DiagnosticBag diagnostics,
+        string sourcePath, SourceLineMap lineMap)
     {
-        var descriptor = Editions.Diagnostics.DiagnosticCatalog.DebuggingLineBeforeObjectComputer;
+        var descriptor = placement switch
+        {
+            DebuggingLinePlacement.AfterObjectComputer => Editions.Diagnostics.DiagnosticCatalog.DebuggingLineBeforeObjectComputer,
+            DebuggingLinePlacement.AfterSourceComputer => Editions.Diagnostics.DiagnosticCatalog.DebuggingLineBeforeSourceComputer,
+            _ => throw new ArgumentOutOfRangeException(nameof(placement), placement, null),
+        };
         foreach (var marker in misplaced)
             diagnostics.ReportError(descriptor.Code, descriptor.Title, lineMap.Locate(marker.Line, marker.Column, sourcePath), default);
     }
@@ -80,7 +88,8 @@ internal static class DebuggingLineSyntax
         var (asSource, _) = CobolTokenStream.Prepare(asSourceText, edition, retypes, () => lexErrors,
             (lexed, _) =>
             {
-                DebuggingLineRewriter.Rewrite(lexed, ConstructRegistry.IsAvailable(edition, Constructs.UseForDebuggingRemoved2002));
+                DebuggingLineRewriter.Rewrite(lexed, DebuggingLinePlacement.AfterObjectComputer,
+                    ConstructRegistry.IsAvailable(edition, Constructs.UseForDebuggingRemoved2002));
                 return null;
             },
             rewriteZero: true, CobolTokenStream.Retype.WholeText);

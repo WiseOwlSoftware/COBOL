@@ -1347,7 +1347,8 @@
     "COBOL9437",
     "COBOL9446",
     "COBOL9467",
-    "COBOL9468"
+    "COBOL9468",
+    "COBOL9469"
   ],
   "cliOptions": [
     "--backend",
