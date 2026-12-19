@@ -3,7 +3,6 @@
 *> rules: [FMT-13.18.60.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:13.18.60.2 with §2023:8.10 and §2023:8.3.2.1 SR3 — a TO-less pointer operand spelled with a
       *> SCREEN attribute word is the operand in a data description entry. kb/Work PB4235.

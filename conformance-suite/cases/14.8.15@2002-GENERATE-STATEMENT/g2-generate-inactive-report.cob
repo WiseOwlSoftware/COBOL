@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.15.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.15.3 GR7 - "The report associated with data-name-1
       *>   or report-name-1 shall be in the active state. If it is not,

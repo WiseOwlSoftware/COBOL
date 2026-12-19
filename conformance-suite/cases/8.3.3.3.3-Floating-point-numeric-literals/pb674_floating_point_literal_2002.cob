@@ -3,7 +3,6 @@
 *> rules: [SR-8.3.3.3.3-1, GR-8.3.3.3.3-5]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB674 - the FLOATING-POINT NUMERIC LITERAL, 8.3.3.3.3 1): "A floating-point numeric literal is formed
       *> from two fixed-point numeric literals separated by the letter 'E' without intervening spaces", and 5): its

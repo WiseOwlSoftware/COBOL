@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.14.4-6, GR-14.9.14.4-7, 2002-GR-14.8.13.3-11, 2002-GR-14.8.13.3-12]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB405 - EXIT PARAGRAPH and EXIT SECTION written INSIDE an inline PERFORM, at --std 2002
       *> (the edition that introduced the structured-exit statements; the 85 witness is the negative case

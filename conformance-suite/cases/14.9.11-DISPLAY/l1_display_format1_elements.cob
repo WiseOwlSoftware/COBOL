@@ -3,7 +3,6 @@
 *> rules: [FMT-14.9.11.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.11.2 — the DISPLAY statement's GENERAL FORMATS. Format 1 (device) prints:
       *>     DISPLAY { identifier-1 | literal-1 } … [ UPON mnemonic-name-1 ] [ WITH NO ADVANCING ]

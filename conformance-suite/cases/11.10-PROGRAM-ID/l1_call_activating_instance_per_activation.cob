@@ -3,7 +3,6 @@
 *> rules: [GR-11.10.4-4, GR-14.9.4.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.4.4 GR1 — "The instance of the program, function, or method that executes the CALL
       *> statement is the activating runtime element."

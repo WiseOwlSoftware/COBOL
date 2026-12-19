@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.25.4-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.25.4 GR6d 1 — THE POSITIVE CONTROL FOR THE ALPHANUMERIC SENDER'S EXCEPTION CONDITION,
       *> at the earliest edition that has the checking model it needs (>>TURN is COBOL-2002, §2023:7.3.25 —

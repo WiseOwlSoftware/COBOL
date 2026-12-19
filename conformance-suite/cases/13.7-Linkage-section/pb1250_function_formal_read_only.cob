@@ -3,7 +3,6 @@
 *> rules: [SR-13.7.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.7.3 SR5: "A formal parameter of a function shall not be used as a receiving
       *>   operand." (cite.py --check 13.7.3 "A formal parameter of a function shall not be

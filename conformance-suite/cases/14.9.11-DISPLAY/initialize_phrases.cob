@@ -4,7 +4,6 @@
 *>    GR-14.9.20.4-5, GR-14.9.20.4-6, GR-14.9.20.4-8, FMT-14.9.20.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.20 — COBOL-2002 INITIALIZE phrases: WITH FILLER, {ALL|category-name} TO VALUE,
       *> THEN TO DEFAULT. Per-item precedence: TO VALUE (item's VALUE clause) > REPLACING > default.

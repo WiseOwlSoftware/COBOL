@@ -5,7 +5,6 @@
 *>    2002-GR-12.2.7.3-10]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB894 -- ISO 11.10.2 Format 2, the program prototype
       *> definition, at its introducing edition (2002, with the

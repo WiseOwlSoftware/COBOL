@@ -3,7 +3,6 @@
 *> rules: [GR-14.7.9.3-1, GR-14.7.9.3-2, GR-14.9.17.4-2, GR-14.9.43.4-4, 2002-GR-14.8.16.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> AN INTEGER OPERAND IS CARRIED AT ITS FULL VALUE (kb/Work PB1033).
       *> An integer data item or literal holds up to 31 digits, and every

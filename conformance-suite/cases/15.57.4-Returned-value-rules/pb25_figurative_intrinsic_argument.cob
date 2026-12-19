@@ -3,7 +3,6 @@
 *> rules: [RV-15.57.4-1]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.3.3.6.3 SR1 - "A figurative constant may be used whenever 'literal'
       *> appears in a format or when a rule allows it", and 8.4.3.2.3 SR8 makes

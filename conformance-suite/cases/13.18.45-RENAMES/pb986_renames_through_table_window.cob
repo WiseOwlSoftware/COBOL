@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.45.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB986 - ISO 13.18.45.3 SR3: "Data-name-1, data-name-2 and data-name-3 shall not be subject to
       *>   any OCCURS clauses." The rule bars an OCCURS on the three NAMED operands only; a table that lies

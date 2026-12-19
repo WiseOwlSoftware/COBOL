@@ -5,7 +5,6 @@
       *>    GR-13.18.18.4-5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.64 VARYING clause (§2002:13.16.62) in a
       *> VALIDATE statement (§2023:14.9.50). TRV displays its tag and

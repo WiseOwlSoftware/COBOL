@@ -3,7 +3,6 @@
 *> rules: [GR-11.5.4-2, GR-12.3.8.4-11, 2002-GR-12.2.7.3-11]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB989 - a REPOSITORY function entry activates the function whose EXTERNALIZED name it carries, and a
       *> function DEFINITION that merely shares the entry's WORD (and follows the caller) is not that function.

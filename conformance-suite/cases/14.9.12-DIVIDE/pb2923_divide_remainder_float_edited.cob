@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.12.4-5, GR-14.9.12.4-6, GR-14.9.12.4-7]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB2923 - DIVIDE ... GIVING identifier-3 REMAINDER identifier-4 WHEN IDENTIFIER-3 IS A FLOATING-POINT
       *> NUMERIC-EDITED ITEM (PIC +9.99E+99: a three-digit significand and an exponent). Native arithmetic.

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.28.3-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4865 - an index-name is varied, so ISO §2023:14.9.28.3 SR4a asks of the identifier in the associated FROM and BY phrases an
       *> integer data item. FUNCTION TWO is a user-defined function-identifier (§2023:8.4.3.1.2 Format 1) that references a temporary item

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.20.4-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB419 - the PER-IMPLICIT-STATEMENT RESUMPTION BOUNDARY of a multi-operand INITIALIZE.
       *>

@@ -7,7 +7,6 @@
 *>    2002-RV-15.69.3-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 15.85 STANDARD-COMPARE + the SPECIAL-NAMES ORDER TABLE clause (12.3.7.2) — increment T7 of
       *> docs/rearchitecture/DESIGN-locale-facility.md 4.9 (kb/Work PB101; owner decision Q4, 2026-08-18).

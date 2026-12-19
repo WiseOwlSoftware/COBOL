@@ -3,7 +3,6 @@
       *> rules: [GR-14.7.5-L2.1, GR-14.7.5-L3.2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4623 - a function's returned value that leaves the
       *> binary64 range is ONE condition whether it is the whole

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.4.4-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB165 closing GR-14.9.4.4-4 - ISO 14.9.4.4 GR4: "If a RETURNING phrase is specified, the
       *> result of the activated program is placed into identifier-3." The delivery has to be TOTAL over the

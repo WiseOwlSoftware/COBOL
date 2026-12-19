@@ -3,7 +3,6 @@
 *> rules: [AR-15.23.3-5, AR-15.25.3-5, 2002-AR-15.18.2-5, 2002-AR-15.20.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.23.3 AR5 / §2023:15.25.3 AR5 — an OMITTED argument-3 evaluates as though
       *> "(FUNCTION NUMVAL (FUNCTION CURRENT-DATE (1:4)))" had been written there.

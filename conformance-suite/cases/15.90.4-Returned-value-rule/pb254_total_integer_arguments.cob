@@ -3,7 +3,6 @@
 *> rules: [RV-15.90.4-1, RV-15.91.4-1, 2002-RV-15.73.3-1, 2002-RV-15.74.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB254 — ISO §2023:15.90 TEST-DATE-YYYYMMDD / §2023:15.91 TEST-DAY-YYYYDDD are TOTAL over the
       *> integers, and this program pins the half that had no coverage: r1a's UPPER bound, on every

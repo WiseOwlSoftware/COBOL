@@ -4,7 +4,6 @@
 *>    SR-14.9.3.3-5]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB153RP.

@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.60.4-13]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18 — standard floating-point USAGE FLOAT-SHORT (IEEE-754 single = COMP-1), FLOAT-LONG
       *> (IEEE-754 double = COMP-2), and FLOAT-EXTENDED (mapped to double — .NET has no native quad).

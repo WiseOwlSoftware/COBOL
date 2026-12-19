@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.42.3-1, 2002-GR-14.8.42.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.42.3 GR1 - TERMINATE of an inactive report
       *> "If the report is not in the active state, the

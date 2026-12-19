@@ -3,7 +3,6 @@
 *> rules: [SR-13.7.3-2, 2002-SR-13.6.2-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1115, row SR-13.7.3-2 -- ISO 13.7.3 SR2: "The
       *> description of the formal parameters and the returning item that

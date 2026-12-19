@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.28.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4831 - PERFORM VARYING's FROM and BY take a function-identifier. ISO §2023:14.9.28.3 SR2 asks of each identifier a numeric
       *> item, and FUNCTION LENGTH (VG) is a function-identifier (§2023:8.4.3.1.2 Format 1) whose value is the integer 3 while VG's

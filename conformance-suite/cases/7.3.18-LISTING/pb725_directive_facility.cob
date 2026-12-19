@@ -4,7 +4,6 @@
 *>    2002-GR-7.2.15.2-1, 2002-FMT-7.2.16.1, 2002-GR-7.2.16.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB725P02.

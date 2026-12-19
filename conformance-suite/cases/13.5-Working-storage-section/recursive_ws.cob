@@ -4,7 +4,6 @@
 *>    FMT-11.10.2, FMT-14.9.5.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.6.6 (:8819 a recursive program's internal data is initialized per 14.6.2; :8821
       *> functions are ALWAYS recursive) + 13.5.4 GR1 (the WS of a non-initial program or a function

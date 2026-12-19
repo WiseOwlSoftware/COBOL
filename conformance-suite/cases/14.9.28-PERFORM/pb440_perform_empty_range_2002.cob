@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-4, GR-14.9.28.4-8, GR-14.9.28.4-9, GR-14.9.28.4-13, 2002-GR-14.8.27.3-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB440 - PERFORM of an EMPTY procedure range, at --std 2002. The full derivation and both
       *> measured arms are in conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_2023.cob; this is the 2002

@@ -3,7 +3,6 @@
 *> rules: [AR-15.23.3-6, AR-15.25.3-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.23.3 AR6 / §2023:15.25.3 AR6 — the SUM WINDOW of the two composite windowing functions, with an
       *> EXPLICIT argument-3 chosen FAR FROM THE EXECUTION YEAR on both bounds (kb/Work PB311).

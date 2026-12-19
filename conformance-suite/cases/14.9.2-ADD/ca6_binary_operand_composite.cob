@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.2.3-1, GR-14.9.2.4-1, GR-14.9.2.4-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> CA6 (CONFORMANCE-FIX-QUEUE): a data item of usage BINARY-CHAR/-SHORT/-LONG/-DOUBLE is EXCLUDED from the
       *> composite of operands (ISO 14.7.7 rule 2b) — the composite is then over the OTHER operands, still capped at

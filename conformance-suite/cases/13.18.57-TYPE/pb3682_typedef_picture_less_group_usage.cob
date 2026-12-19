@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.57.4-1, GR-13.18.60.4-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3682 - 13.18.60.4 GR1: "If the USAGE clause is specified or implied at a group level, it applies only to each elementary
       *> item in the group" (cite.py: OK  13.18.60.4 1)), and 13.18.57.4 GR1: the effect of a TYPE clause is "as though the data

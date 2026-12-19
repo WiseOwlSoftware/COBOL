@@ -3,7 +3,6 @@
 *> rules: [2002-GR-14.8.4.3-12]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5623 - §2002:14.8.4.3 GR12: "If a parameter for which the omitted-argument condition is true is
       *> referenced in a called program, except as an argument or in the omitted-argument condition, the

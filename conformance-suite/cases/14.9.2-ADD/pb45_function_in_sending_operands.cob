@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.2.4-1, GR-14.9.2.4-2, GR-14.9.12.4-5, FMT-14.9.2.2, GR-14.9.12.4-2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.4.3.1.2 Format 1 - A FUNCTION-IDENTIFIER IS AN IDENTIFIER, so it is
       *> admissible wherever a general format writes `identifier-n | literal-n` in a

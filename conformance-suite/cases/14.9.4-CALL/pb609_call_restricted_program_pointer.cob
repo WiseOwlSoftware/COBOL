@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-14]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB609 -- ISO 14.9.4.3 SR14, the CALL side of the restricted program-pointer.
       *> 13.18.60.4 GR25: "A restricted program-pointer shall contain only the predefined address NULL or the

@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.8.4-13]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.4.3.2.3 SR2 / §2023:12.3.8.4 GR13-GR14 — FUNCTION ALL INTRINSIC in the REPOSITORY lets the word
       *> FUNCTION be OMITTED when referencing an intrinsic (SR6: a '(' after an intrinsic-function-name is

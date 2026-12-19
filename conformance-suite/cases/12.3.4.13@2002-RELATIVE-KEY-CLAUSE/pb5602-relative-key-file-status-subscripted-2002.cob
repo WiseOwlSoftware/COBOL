@@ -4,7 +4,6 @@
 *>    2002-GR-14.8.33.3-20, 2002-SR-14.8.37.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5602 - at COBOL-2002 the RELATIVE KEY and FILE STATUS clauses take a subscripted data-name.
       *> §2002:12.3.4.13.2 SR1 ("Data-name-1 may be qualified.") and §2002:12.3.4.7.2 SR1 say only that the

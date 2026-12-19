@@ -3,7 +3,6 @@
 *> rules: [FMT-15.94.2, 2002-FMT-15.76.1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB250 - the three TEST-NUMVAL-C shapes the FMT-15.94.2 inventory row recorded as still
       *> owed. 15.94.2's general format is `FUNCTION TEST-NUMVAL-C ( argument-1 [ LOCALE [ locale-name-1 ]

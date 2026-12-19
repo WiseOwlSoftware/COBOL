@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.63.4-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.63.4 GR 9 — a VALUE clause on (or subordinate to) an OCCURS clause initializes EVERY
       *> occurrence to the value (the COBOL-2002 table-format VALUE clause; COBOL-85 prohibited it). Covers a

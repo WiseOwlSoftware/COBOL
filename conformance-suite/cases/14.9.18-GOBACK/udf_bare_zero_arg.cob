@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.18.4-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work R35 - 8.4.3.2.3 SR2 permits omitting the word FUNCTION for a REPOSITORY-declared
       *> USER function exactly as for a declared intrinsic, and a zero-argument function's reference

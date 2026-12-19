@@ -3,7 +3,6 @@
 *> rules: [SR-11.10.3-5, FMT-10.6.1, 2002-SR-11.9.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1507 - THE LEGAL SPELLINGS NEXT TO THE 10.6.1 SHAPE RULES (negatives pb1507-*).
       *>   10.6.1: a function-definition is `FUNCTION-ID. ... [ procedure-division ] END FUNCTION name.` - the end marker

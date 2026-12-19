@@ -3,7 +3,6 @@
 *> rules: [AR-15.50.3-1, AR-15.14.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4764 - the length of a function-identifier whose value is a variable-length group's LENGTH. ISO §2023:15.50.3 AR1 and §2023:15.14.3 AR1
       *> admit "a data item of any class or category", and a function-identifier "references a temporary data item" (§2023:8.4.3.2.4 GR1),

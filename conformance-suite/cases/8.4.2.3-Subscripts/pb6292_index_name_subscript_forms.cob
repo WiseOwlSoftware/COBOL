@@ -3,7 +3,6 @@
 *> rules: [FMT-8.4.2.3.2, GR-8.4.2.3.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6292 - the LEGAL subscript shapes around an index-name, the control of its refusal
       *> (pb6292-index-name-compound-subscript). ISO 8.4.2.3.2 writes a subscript as ALL, arithmetic-expression-1,

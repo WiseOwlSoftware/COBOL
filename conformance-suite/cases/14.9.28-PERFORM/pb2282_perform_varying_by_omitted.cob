@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.28.4-12]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB2282 - a PERFORM VARYING phrase and an AFTER phrase with their BY phrases omitted, at the
       *> introducing edition COBOL-2002 (VCR row 7.42; constructs.json perform-varying-by-omitted-2002; below

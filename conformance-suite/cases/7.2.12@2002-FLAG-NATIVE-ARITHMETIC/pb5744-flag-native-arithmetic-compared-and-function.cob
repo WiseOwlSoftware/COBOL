@@ -3,7 +3,6 @@
 *> rules: [2002-GR-7.2.12.3-1, 2002-GR-7.2.12.3-2, 2002-GR-7.2.12.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5744. §2002:7.2.12.3 GR2 enables flagging of "any operation that uses or has the potential to use native
 *> arithmetic" while standard arithmetic is in effect. Two operations of that kind are not statements: a numeric function

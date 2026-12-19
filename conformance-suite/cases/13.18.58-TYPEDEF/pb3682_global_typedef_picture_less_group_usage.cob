@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.58.4-3, GR-13.18.60.4-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3682 - 13.18.58.4 GR3: "The GLOBAL clause applies to the scope of the type-name" - a contained program copies the
       *> container's declaration, which the container's own bind has completed already. The group's picture-less BINARY-LONG

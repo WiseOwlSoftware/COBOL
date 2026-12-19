@@ -4,7 +4,6 @@
 *>    GR-13.18.63.4-14]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB505TV2.

@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.5.14.3-1, DOC-A.1-164]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB643, PB1587 - the RESERVE clause allocates integer-1
       *> input-output areas, and how many there are is NOT visible to a

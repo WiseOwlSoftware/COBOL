@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.2.4-5, GR-14.9.44.4-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB229 - every implied statement of ADD / SUBTRACT
       *>   CORRESPONDING is a separate statement, so a size error in

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.18.4-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:13.18.2 ANY LENGTH — a FUNCTION's LINKAGE formal (SR4: a BY REFERENCE formal
       *> parameter): the user-defined function returns FUNCTION LENGTH of its ANY LENGTH argument, once

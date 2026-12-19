@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9, GR-8.4.3.2.4-5]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3760: every lane tells a written literal from a parenthesized one by what was WRITTEN, and an
 *> arithmetic expression is accepted wherever a numeric formal takes one. Opposite a numeric formal BY CONTENT or

@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.2.3-1, 2002-SR-13.16.2.2-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.2.3 SR1: "The character-string specified in that PICTURE clause shall be one instance
       *> of the picture symbol 'N', 'X', or '1'." 13.18.40.3 SR6: the parenthesized integer "indicates the

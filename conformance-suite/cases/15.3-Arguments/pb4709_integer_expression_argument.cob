@@ -3,7 +3,6 @@
 *> rules: [AR-15.3-6]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4709 - ISO §2023:15.7.1 (cite.py --check 15.7.1 OK): "The type of this function depends on the argument type as follows: Integer
       *> -> Integer, Numeric -> Numeric", and §2023:15.3 AR6 (cite.py --check 15.3 OK): an Integer argument is "an arithmetic expression

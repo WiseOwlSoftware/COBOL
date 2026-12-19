@@ -4,7 +4,6 @@
 *>    2002-FMT-14.8.3.1, 2002-GR-14.8.3.3-4, 2002-GR-14.8.3.3-6, 2002-GR-14.8.3.3-10]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.3 — ALLOCATE … INITIALIZED (COBOL-2002).
       *>   GR7 (based form): the allocated storage is initialized "as if an INITIALIZE data-name-1

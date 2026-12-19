@@ -3,7 +3,6 @@
 *> rules: [SR-8.3.2.1-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.9 - words the 2002 reserved-word list DROPPED are user-defined words
       *> from 2002 on (kb/Work PB655). ALTER, AUTHOR, LABEL, TAPE and SECURITY are

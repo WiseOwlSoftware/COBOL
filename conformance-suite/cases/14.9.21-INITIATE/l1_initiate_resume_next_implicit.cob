@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.21.4-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.21.4 GR5 — multi-name INITIATE order, RESUME NEXT
       *> GR5: "The results of executing an INITIATE statement in which

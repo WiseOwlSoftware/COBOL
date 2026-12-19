@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.26.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.26.3 GR5 - "The OPEN statement for a report file
       *> connector shall be executed before the execution of an INITIATE

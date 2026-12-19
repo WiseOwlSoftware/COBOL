@@ -3,7 +3,6 @@
 *> rules: [FMT-12.4.5.9.2, SR-8.3.2.1-3]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3794 - a data item named MULTIPLE in a program whose LOCK MODE clause writes the MULTIPLE
       *> phrase. ISO 12.4.5.9.2 prints LOCK MODE IS { MANUAL | AUTOMATIC } [ [WITH] LOCK ON [MULTIPLE]

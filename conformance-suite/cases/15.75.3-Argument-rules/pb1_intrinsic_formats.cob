@@ -3,7 +3,6 @@
 *> rules: [AR-15.75.3-5, FMT-15.71.2, FMT-15.72.2, FMT-15.74.2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> The general formats of ORD-MAX, ORD-MIN and PRESENT-VALUE, plus RANDOM's sequence rules. Every
       *> value below is derived from the spec (2002 numbering; the 2023 rows are in the rules list):

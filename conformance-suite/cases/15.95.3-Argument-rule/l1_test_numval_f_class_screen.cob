@@ -3,7 +3,6 @@
 *> rules: [AR-15.95.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.95.3 AR1 — TEST-NUMVAL-F's argument-1 class screen, the ADMIT side.
       *> "Argument-1 shall be an alphanumeric or national literal or a data item of class alphanumeric or

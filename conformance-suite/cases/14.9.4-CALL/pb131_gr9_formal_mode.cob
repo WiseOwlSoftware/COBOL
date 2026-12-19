@@ -4,7 +4,6 @@
 *>    GR-14.9.4.4-6, GR-14.9.4.4-9]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB131 — Format 2's keyword-less argument takes its mode from the CORRESPONDING FORMAL
       *> (ISO 14.9.4.4 GR9 a)1 — GR5's transitivity is printed under FORMAT 1 and names only BY REFERENCE

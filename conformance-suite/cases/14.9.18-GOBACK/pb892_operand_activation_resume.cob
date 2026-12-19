@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.18.4-1, GR-14.9.33.4-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB892 - a condition a USER-DEFINED FUNCTION propagates
       *> (GOBACK RAISING EXCEPTION) is raised in the ACTIVATING element

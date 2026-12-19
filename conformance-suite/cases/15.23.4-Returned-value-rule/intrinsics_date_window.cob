@@ -4,7 +4,6 @@
 *>    FMT-15.100.2, RV-15.100.4-2, 2002-FMT-15.20.1, 2002-RV-15.81.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.100 YEAR-TO-YYYY / §2023:15.23 DATE-TO-YYYYMMDD / §2023:15.25 DAY-TO-YYYYDDD — the Y2K windowing
       *> trio (P11 Step 5). (The SECONDS-PAST-MIDNIGHT clock leg moved to 2014/seconds_past_midnight:

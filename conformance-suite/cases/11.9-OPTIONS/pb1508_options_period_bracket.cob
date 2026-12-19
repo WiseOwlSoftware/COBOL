@@ -3,7 +3,6 @@
 *> rules: [SR-11.9.3-1, FMT-11.9.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 11.9.2 (kb/Work PB1508): the OPTIONS paragraph's general format prints `OPTIONS.`, seven
       *> separate clause brackets and then an INDEPENDENT `[.]` bracket. 5.2.6.2 lets a bracketed portion

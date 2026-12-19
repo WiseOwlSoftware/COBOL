@@ -4,7 +4,6 @@
 *>    2002-GR-13.16.41.3-16]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB339 — the sending operand of a READ … INTO / RETURN … INTO
       *> implicit MOVE is THE CURRENT RECORD, not the padded record area.

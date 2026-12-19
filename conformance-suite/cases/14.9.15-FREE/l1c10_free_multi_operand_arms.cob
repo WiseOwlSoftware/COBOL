@@ -4,7 +4,6 @@
       *>    2002-GR-14.8.14.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.15 FREE — format, GR1 a) b) c) and GR2 order/resume
       *>

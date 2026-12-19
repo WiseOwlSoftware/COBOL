@@ -3,7 +3,6 @@
 *> rules: [AR-15.50.3-1, AR-15.14.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4712 - the legal side of the parenthesized-function refusals (pb4712-length-parenthesized-numeric-function,
       *> pb4712-length-parenthesized-boolean-function, pb4712-byte-length-parenthesized-numeric-function). ISO §2023:15.50.3 AR1 and

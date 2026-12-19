@@ -3,7 +3,6 @@
 *> rules: [2002-GR-14.8.44.3-2, 2002-GR-14.8.44.3-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5621 - an ANY LENGTH formal takes the length of its argument (§2002:13.16.2.3 GR1: "a zero-length item
       *> when the corresponding argument or returning item of the activating runtime element is a zero-length item",

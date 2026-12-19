@@ -3,7 +3,6 @@
 *> rules: [DOC-A.1-17]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.4.4 GR3h.2 (Annex A.1 item 17) - the other effects
       *> of a CALL that was not successful, whose condition is handled by

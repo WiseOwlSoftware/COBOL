@@ -3,7 +3,6 @@
 *> rules: [AR-15.100.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 15.100.3 r1 - YEAR-TO-YYYY argument-1's VALUE domain, both arms. The row AR-15.100.3-1 was held
       *> at PARTIAL by two things: the integer-ness half (kb/Work PB248 - a floating-point argument-1 passed

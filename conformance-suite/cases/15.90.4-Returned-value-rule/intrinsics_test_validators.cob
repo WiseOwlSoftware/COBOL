@@ -5,7 +5,6 @@
 *>    2002-FMT-15.75.1, 2002-FMT-15.76.1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.90 TEST-DATE-YYYYMMDD / §2023:15.91 TEST-DAY-YYYYDDD / §2023:15.93 TEST-NUMVAL / §2023:15.94 and NUMVAL-C
       *> TEST-NUMVAL-C — the validator quartet (P11 Step 6). Values hand-derived in

@@ -3,7 +3,6 @@
 *> rules: [FMT-15.25.2, 2002-FMT-15.20.1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.25.2 general format — FUNCTION DAY-TO-YYYYDDD ( argument-1
       *> [ argument-2 [ argument-3 ] ] ): the three argument counts it admits.

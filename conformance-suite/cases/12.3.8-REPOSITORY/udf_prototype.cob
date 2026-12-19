@@ -3,7 +3,6 @@
 *> rules: [GR-12.3.8.4-11, GR-13.7.4-4, 2002-GR-12.2.7.3-11, 2002-GR-13.6.3-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:11.5 Format 2 / §2023:10.6 / §2023:12.3.8 — a FUNCTION-ID … IS PROTOTYPE signature-only unit
       *> (LINKAGE-only data + a header-only PROCEDURE DIVISION, §2023:10.6.2 SR4) precedes the caller (SR1); the

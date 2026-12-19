@@ -3,7 +3,6 @@
 *> rules: [RV-15.95.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB121 — TEST-NUMVAL-F's ISO 15.95.4 r1 b)/c) dispatch under NATIVE arithmetic. Leg b: "if one
       *> or more characters are in error, the position of the first character in error" — a scan that broke on

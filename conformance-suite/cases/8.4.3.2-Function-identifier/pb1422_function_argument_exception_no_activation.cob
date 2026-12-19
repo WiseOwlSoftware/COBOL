@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.2.4-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1422 - the evaluation of a user-defined function's
       *> arguments precedes its activation, and an exception condition

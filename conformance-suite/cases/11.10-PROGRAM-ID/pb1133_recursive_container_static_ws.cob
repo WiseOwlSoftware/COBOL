@@ -4,7 +4,6 @@
 *>    GR-14.6.2.3.2-L2.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1133 - A RECURSIVE PROGRAM THAT CONTAINS PROGRAMS OWNS STATIC WORKING-STORAGE, AND ITS CONTAINEES
       *>   REACH ITS GLOBAL DATA THROUGH THAT STATIC COPY.

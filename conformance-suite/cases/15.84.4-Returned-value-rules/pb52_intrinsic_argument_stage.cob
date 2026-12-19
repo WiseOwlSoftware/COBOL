@@ -3,7 +3,6 @@
 *> rules: [RV-15.84.4-4, FMT-15.84.2, AR-15.84.3-1]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> Fix-queue PB52: illegal intrinsic arguments that were decidable at BIND
       *> and reported at RUN TIME instead - the wrong-STAGE family, never a wrong

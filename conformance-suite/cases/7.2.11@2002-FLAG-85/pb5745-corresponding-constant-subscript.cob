@@ -3,7 +3,6 @@
 *> rules: [2002-GR-7.2.11.3-1, 2002-GR-7.2.11.3-2, 2002-GR-7.2.11.3-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5745. §2002:7.2.11.3 GR4 b flags a CORRESPONDING statement "if subscripting with other than a constant is
 *> specified on any of the operands". §2002:13.9.2 SR2 lets a constant-name stand "anywhere that a format specifies a

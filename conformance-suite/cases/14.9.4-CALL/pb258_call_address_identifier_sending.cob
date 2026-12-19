@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB258 - inventory row SR-14.9.4.3-5, the exception arm.
       *> ISO 14.9.4.3 SR5: "If the BY REFERENCE phrase is specified or

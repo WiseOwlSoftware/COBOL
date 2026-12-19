@@ -4,7 +4,6 @@
 *>    2002-GR-7.2.3-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5600. The FLAG-NATIVE-ARITHMETIC directive of §2002:7.2.12 prints `>> FLAG-NATIVE-ARITHMETIC { ON | OFF }`
 *> (ON not underlined, hence optional and the default of its braces, §2002:5.1.5.2), may be written only between

@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.63.4-6, GR-13.18.63.4-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB577 — ISO 13.18.63.4 GR6 and GR9 at the OTHER occasion the VALUE clause takes effect on:
       *> GR4c's second bullet, "during the execution of an INITIALIZE statement". Before kb/Work PB393 this whole

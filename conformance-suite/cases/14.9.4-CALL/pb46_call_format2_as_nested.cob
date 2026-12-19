@@ -4,7 +4,6 @@
 *>    GR-14.9.4.4-8, FMT-14.9.4.2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 14.9.4.2 Format 2 (program-prototype CALL):
       *>   CALL { identifier-1 | literal-1 } AS { NESTED | program-prototype-name-1 }

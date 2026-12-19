@@ -3,7 +3,6 @@
 *> rules: [AR-15.67.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB658 -- the admit side of the CATEGORY-worded string arguments.
       *> NUMVAL (ISO 15.67.3 r1, "an alphanumeric or national ... data item", category by 8.5.2.1's closing

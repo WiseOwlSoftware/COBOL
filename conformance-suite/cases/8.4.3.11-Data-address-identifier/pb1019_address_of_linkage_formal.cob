@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.11.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1019 -- ADDRESS OF a program's own LINKAGE formal.
       *> ISO 8.4.3.11.3 SR1: identifier-1 "shall reference a data item

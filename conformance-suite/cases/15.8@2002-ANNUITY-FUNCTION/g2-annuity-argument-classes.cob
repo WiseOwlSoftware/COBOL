@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.8.2-1, 2002-AR-15.8.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
       *> §2002:15.8.2 AR1 - "Argument-1 shall be of class numeric."

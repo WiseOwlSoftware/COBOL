@@ -3,7 +3,6 @@
 *> rules: [2002-GR-13.16.36.3-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB5605 - EC-BOUND-ODO AT A REFERENCE THROUGH THE SECOND RECORD OF AN FD.
       *> RULE (2002): "If the value of the data item does not fall within the specified bounds, the EC-BOUND-ODO exception condition is set to exist"

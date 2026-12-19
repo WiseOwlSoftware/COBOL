@@ -3,7 +3,6 @@
 *> rules: [RV-15.93.4-1, RV-15.95.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB256 — ⛔ THE TWO COMPILER-SIDE FLAGS THE TEST- SCANNERS TAKE AS PARAMETERS, MEASURED FROM
       *> THE SOURCE CONSTRUCT THAT SETS THEM. NvScan/NvfScan receive `commaMode` and `digitCap` as arguments;

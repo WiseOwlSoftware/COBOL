@@ -3,7 +3,6 @@
 *> rules: [RV-15.4.1-1, DOC-A.1-123]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB125 — FACTORIAL's NATIVE lane past the Int128 intermediate. ISO 15.36.3 r1 admits every
       *> nonnegative integer, so 34 is a CONFORMING argument and the old EC-ARGUMENT-FUNCTION default 0 was a

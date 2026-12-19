@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.51.4-27]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        >>TURN EC-I-O-EOP EC-I-O-EOP-OVERFLOW CHECKING ON
       *> kb/Work PB854 -- §2023:14.9.51.4 GR27a's two exception conditions

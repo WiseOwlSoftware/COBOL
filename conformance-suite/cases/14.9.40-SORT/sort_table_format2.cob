@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.40.4-23, GR-14.9.40.4-24, 2002-GR-14.8.36.3-22]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.40 Format 2 — COBOL-2002 table SORT (sort a table in place). The "self-key" form sorts
       *> the elements of an OCCURS table on the elements themselves (ASCENDING/DESCENDING), with no input/

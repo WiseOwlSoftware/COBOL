@@ -3,7 +3,6 @@
 *> rules: [AR-15.75.3-2, RV-15.75.4-1, RV-15.75.4-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB636 — ISO §2023:15.75 RANDOM's SEED is a TOTAL argument, and this program pins the half
       *> that had no coverage: a seed past the 64-bit window, WITH EC-ARGUMENT-FUNCTION CHECKING ON.

@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.44.4-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.44.4 GR6 (SUBTRACT) is a POINTER rule — "The following specifications apply: 14.7.4 ROUNDED
       *> phrase, 14.7.5 SIZE ERROR phrase and size error condition, 14.7.6 CORRESPONDING phrase, 14.7.7 Arithmetic

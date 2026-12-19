@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.22.4-10, FMT-14.9.22.2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1125 - ISO 14.9.22.2 writes the tallying phrase as
       *>   `identifier-2 FOR ...` repeated, and 14.9.22.4 GR10 makes ALL

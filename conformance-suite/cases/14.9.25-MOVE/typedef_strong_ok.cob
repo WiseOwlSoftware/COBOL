@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.25.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> STRONG TYPEDEF (data-model D17; ISO 13.18.58.2 / 8.5.3.3, COBOL-2002). Two records of the SAME strong type
       *> MOVE and COMPARE as whole records - 14.9.25.3 SR2 / 8.8.4.2.3 SR1 permit same-type whole-group operands;

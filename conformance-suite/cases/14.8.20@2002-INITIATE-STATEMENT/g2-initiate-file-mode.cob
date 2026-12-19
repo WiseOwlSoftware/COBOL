@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.20.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.20.3 GR3 - "the INITIATE statement may be executed
       *> only if the corresponding file connector is open in the extend

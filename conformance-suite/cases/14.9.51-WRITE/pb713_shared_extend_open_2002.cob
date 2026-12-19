@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.51.4-18]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB713E02.

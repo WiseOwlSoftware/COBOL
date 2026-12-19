@@ -3,7 +3,6 @@
 *> rules: [AR-15.100.3-3, AR-15.100.3-6, RV-15.100.4-1, 2002-AR-15.81.2-3, 2002-RV-15.81.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.100.3 AR3, §2023:15.100.3 AR6 and §2023:15.100.4 RV1 — YEAR-TO-YYYY's omitted-argument-2 default, the
       *> window its two arguments' SUM has to fall in, and the maximum-year that sum IS.

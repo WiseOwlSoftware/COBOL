@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.13.4-4, SR-14.9.4.3-3, SR-14.9.4.3-4, FMT-14.9.4.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB239 - an ADDRESS-IDENTIFIER as a CALL argument. ISO
       *> 14.9.4.3 SR3: "Identifier-2 shall reference an address-identifier

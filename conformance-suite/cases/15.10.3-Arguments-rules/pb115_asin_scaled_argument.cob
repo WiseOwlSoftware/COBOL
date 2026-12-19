@@ -3,7 +3,6 @@
 *> rules: [AR-15.10.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB115 — the float lane's scaled-argument conversion must be CORRECTLY ROUNDED. ISO 15.10.3 r2
       *> admits any |argument-1| <= 1 and 15.10.4 r1 requires "the approximation of the arcsine ... greater than

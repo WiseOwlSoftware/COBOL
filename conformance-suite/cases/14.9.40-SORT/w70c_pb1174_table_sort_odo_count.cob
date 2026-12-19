@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.40.4-18, GR-14.9.40.4-20, GR-14.9.40.4-24, 2002-GR-14.8.36.3-17]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1174 — THE FORMAT-2 TABLE SORT SORTS THE TABLE'S CURRENT OCCURRENCES, NOT ITS PHYSICAL ARRAY.
       *>

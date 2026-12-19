@@ -3,7 +3,6 @@
 *> rules: [AR-15.100.3-5, 2002-AR-15.81.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB119 — the date-windowing functions' FLOAT lane with argument-3 OMITTED (ISO 15.100.3 r3: "If
       *> argument-2 is omitted, the function shall be evaluated as though 50 were specified" and the omitted

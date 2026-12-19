@@ -3,7 +3,6 @@
 *> rules: [GR-14.2.3-8, GR-14.9.4.4-3]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4768 - a formal passed on BY REFERENCE through a deep recursion is the SAME storage at every level.
       *> Derived from ISO/IEC 1989:2023:

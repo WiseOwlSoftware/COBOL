@@ -3,7 +3,6 @@
 *> rules: [GR-11.5.4-2, GR-12.3.8.4-11, 2002-GR-12.2.7.3-11]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB989 - ISO 12.3.8.4 GR11 a), keyed by EXTERNALIZED name, with determination D-R3
       *> (docs/rearchitecture/DESIGN-external-repository.md 8.3): `FUNCTION PB989F` activates the function externalized

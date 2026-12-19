@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.49.3-14, 2002-SR-14.8.45.2-14]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.49.3 SR14 - "The same pair of exception-name-2 and file-name-2 shall not be
       *> specified in more than one USE statement within the same procedure division." The rule

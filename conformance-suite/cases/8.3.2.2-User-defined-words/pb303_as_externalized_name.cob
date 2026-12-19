@@ -5,7 +5,6 @@
 *>    GR-11.10.4-1, DOC-A.1-68]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        *> The identification-division AS externalized-name phrase.
        *> §2002:8.3.1.1.1 p8: "For any externalized user-defined words for which the AS

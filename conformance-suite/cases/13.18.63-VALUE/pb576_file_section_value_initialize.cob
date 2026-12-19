@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.63.4-1, GR-13.18.63.4-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB576 — ISO 13.18.63.4 GR2, "In the file section, VALUE clauses take effect only during the
       *> execution of an INITIALIZE statement. The initial value of the data items in the file section is

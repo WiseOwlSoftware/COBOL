@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.38.4-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1268 — EC-BOUND-ODO AT EVERY REFERENCE §2023:13.18.38.4 GR7 NAMES: the subject of the entry, an item
       *> subordinate to it, and an item superordinate to it.

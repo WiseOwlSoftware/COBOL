@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.6.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1460 - the positive half. ISO 8.4.6.3 2) (cite.py
       *> --check 8.4.6.3 -> OK 2)): the COMMON program and the programs

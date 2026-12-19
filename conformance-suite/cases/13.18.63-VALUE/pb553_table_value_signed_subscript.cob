@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-19]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB553SGN.

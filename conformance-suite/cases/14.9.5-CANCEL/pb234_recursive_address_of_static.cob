@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.5.4-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB234 - ADDRESS OF a static WORKING-STORAGE item of a
       *> RECURSIVE program. Before PB234 the program was refused outright

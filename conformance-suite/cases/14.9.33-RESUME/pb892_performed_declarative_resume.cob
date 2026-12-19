@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.33.4-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB892 - RESUME in a declarative that a PERFORM in the
       *> NONDECLARATIVE portion executed (ISO 14.9.49.3 SR4 admits the

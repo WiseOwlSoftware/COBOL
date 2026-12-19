@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.2.3.2-3, GR-14.6.2.3.2-L2.3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1133 - A RECURSIVE PROGRAM THAT CONTAINS PROGRAMS MAY DECLARE A FILE SECTION.
       *>   8.6.4: "Data items and file connectors defined in the working-storage or file section of a source element
