@@ -2,6 +2,7 @@
       *> id: pb5613-floating-literal-wide-limits-2014
       *> rules: [SR-8.3.3.3.3-2, SR-8.3.3.3.3-3]
       *> accept: {from: 2014}
+      *> requires: [A.3-1]
       *> source-format: fixed
       *>---
       *> kb/Work PB5613, PB6039 - the floating-point literal's digit limits are the edition's. §2014:8.3.1.2.2.2 (cite.py

@@ -3,6 +3,7 @@
 *> rules: [SR-13.18.51.3-1, GR-13.18.51.4-2]
 *> accept: {from: 2002}
 *> constructs: [select-when-clause-2002]
+*> requires: [A.4.8]
 *> source-format: free
 *>---
 *> kb/Work PB6276 -- §2023:13.18.51.3 SR1 (cite.py --check) "A SELECT WHEN clause may be specified only at the 01 level of a record

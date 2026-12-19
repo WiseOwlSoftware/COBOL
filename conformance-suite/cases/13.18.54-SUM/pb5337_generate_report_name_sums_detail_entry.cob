@@ -2,6 +2,7 @@
       *> id: pb5337_generate_report_name_sums_detail_entry
       *> rules: [GR-14.9.16.4-2, GR-13.18.54.4-7]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5337 - the sole detail a GENERATE report-name PROCESSES adds its entries into the SUM counters that name them.

@@ -2,6 +2,7 @@
 *> id: pb1148_resume_at_paragraph_after_perform_exit
 *> rules: [GR-14.9.33.4-3]
 *> accept: [2002, 2023]
+*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> PB1148 - ISO 14.9.33.4 GR3: "If procedure-name-1 is specified,

@@ -2,6 +2,7 @@
 *> id: pb3997_value_binary_usage_band_edges_2002
 *> rules: [SR-13.18.63.3-2]
 *> accept: {from: 2002}
+*> requires: [A.3-16]
 *> source-format: free
 *>---
 *> kb/Work PB3997 - the over-rejection guard for the USAGE half of the VALUE range screen

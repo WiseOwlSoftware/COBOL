@@ -2,6 +2,7 @@
       *> id: pb1421_goto_depending_function_identifier
       *> rules: [SR-14.9.17.3-1, SR-14.9.51.3-14, FMT-14.9.17.2]
       *> accept: {from: 2002}
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> kb/Work PB5108: accepted from 2002 only. X3.23-1985 Amendment 1 lets a numeric or integer function stand

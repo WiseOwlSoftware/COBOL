@@ -2,6 +2,7 @@
       *> id: pb5337_generate_report_name_runs_detail_use
       *> rules: [GR-14.9.16.4-2, GR-14.9.49.4-9]
       *> accept: {from: 85}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5337 - GENERATE report-name of a report with one detail runs that detail's USE BEFORE REPORTING procedure.

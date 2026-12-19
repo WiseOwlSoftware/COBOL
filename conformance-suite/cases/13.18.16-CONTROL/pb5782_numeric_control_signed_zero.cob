@@ -2,6 +2,7 @@
       *> id: pb5782_numeric_control_signed_zero
       *> rules: [GR-13.18.16.4-3]
       *> accept: {from: 85}
+      *> requires: [A.3-23, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5782 - a numeric CONTROL item is compared as two numeric operands. §1985:XIII.3.7.4 GR3 (cite.py: OK):

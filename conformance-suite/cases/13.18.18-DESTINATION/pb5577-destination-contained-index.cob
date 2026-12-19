@@ -2,6 +2,7 @@
       *> id: pb5577-destination-contained-index
       *> rules: [GR-13.18.18.4-6, GR-13.18.27.4-2]
       *> accept: {from: 2002}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> The container's GLOBAL R writes DESTINATION G-OUT(IX), IX an

@@ -2,6 +2,7 @@
 *> id: pb5579_write_file_indexed_relative
 *> rules: [FMT-14.9.51.2, SR-14.9.51.3-7, GR-14.9.51.4-8]
 *> accept: {from: 2002}
+*> requires: [A.4.13]
 *> source-format: free
 *>---
 *> kb/Work PB5579 - WRITE FILE file-name-1 FROM ... on an INDEXED and a RELATIVE file, the printed Format 2

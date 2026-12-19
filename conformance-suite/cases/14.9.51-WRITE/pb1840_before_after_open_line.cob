@@ -2,6 +2,7 @@
       *> id: pb1840_before_after_open_line
       *> rules: [GR-14.9.51.4-25]
       *> accept: {from: 85}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1840 -- a line presented while an earlier write's

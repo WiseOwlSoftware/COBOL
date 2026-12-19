@@ -2,6 +2,7 @@
 *> id: pb4753_negation_and_even_median_beside_a_float_item_land_by_the_binary64
 *> rules: [RV-15.61.4-2, RV-15.59.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *>---
       *> kb/Work PB4753 (after PB4622, PB4730): a binary64 that is an engine's APPROXIMATION keeps the double it came from when it is

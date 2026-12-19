@@ -2,6 +2,7 @@
       *> id: pb5424-use-control-name-in-page-heading-legal
       *> rules: [SR-14.9.49.3-11]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5424 - 1985:XIII.3.20.3 SR5, last sentence: "In page heading and page footing report groups, SOURCE clauses

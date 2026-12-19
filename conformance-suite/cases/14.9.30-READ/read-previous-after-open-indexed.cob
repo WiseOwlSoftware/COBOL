@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.30.4-21]
       *> accept: {from: 2002}
       *> constructs: [read-previous-2002]
+      *> requires: [A.3-39]
       *> source-format: fixed
       *>---
       *> ISO 14.9.30.4 GR 21, the indexed-file block, rule d) 3: "If no

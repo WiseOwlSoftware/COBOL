@@ -3,6 +3,7 @@
       *> rules: [GR-9.1.13.2-2, GR-14.9.30.4-26, GR-14.9.30.4-32,
       *>    GR-14.9.35.4-24]
       *> accept: [2002, 2023]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> ISO 14.9.35.4 GR24 - a REWRITE repositions the record in the

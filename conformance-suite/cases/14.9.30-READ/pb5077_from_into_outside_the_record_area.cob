@@ -2,6 +2,7 @@
       *> id: pb5077_from_into_outside_the_record_area
       *> rules: [GR-14.9.30.4-4, GR-14.9.51.4-5, GR-14.9.35.4-7, GR-14.9.32.4-4, GR-14.9.34.4-5]
       *> accept: {from: 85}
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> kb/Work PB5077 - the LEGAL side of the record-area operand rule (1985:VII.4.4.3 SR1, VII.4.7.3 SR1, VII.4.5.3 SR1, XI.4.2.3 SR3,
