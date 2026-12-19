@@ -3,7 +3,7 @@
  "rule-digest": "1b958c54801e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#CheckReturning",
- "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1145-method-header-redefines-formal",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1145-method-header-redefines-formal; conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-5",
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB1145: a RETURNING item with a REDEFINES or BASED clause is COBOL2648 on every arm.",
  "restricts": "yes",
