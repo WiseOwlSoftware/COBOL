@@ -195,7 +195,7 @@ internal static class ParseErrorDiagnoses
             string reserved = token.Type == CobolLexer.JSON ? "JSON" : "XML";
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0313, HintRank.Structural,
                 [ExtensionReservationSentence(recognizer, token, reserved)
-                + $"; {reserved} GENERATE/PARSE is not an ISO/IEC 1989 construct — vendor-dialect extension, deferred (owner decision 2, DEVLOG 581)."]));
+                + $"; {reserved} GENERATE and {reserved} PARSE are statements of other compilers that ISO/IEC 1989 does not define, and WiseOwl COBOL does not implement them."]));
         }
         // ⛔ 0 again: ANY OTHER WORD THIS IMPLEMENTATION RESERVES FOR AN EXTENSION, WRITTEN WHERE THE ENTRY'S NAME IS DUE
         // (`01 ENTRY PIC X.`): the same reservation and sentence, without the vendor statement's tail.

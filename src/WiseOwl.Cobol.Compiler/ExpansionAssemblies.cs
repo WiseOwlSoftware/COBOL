@@ -92,7 +92,7 @@ internal static class ExpansionAssemblies
                     edition.WithdrawWarningsOf(region);
                 }
                 if (!result.Success)
-                    return new(files, [$"the expansion assembly '{target}' (ISO §2023:9.3.12; DESIGN-external-repository §10.5):",
+                    return new(files, [$"the expansion assembly '{target}' (ISO §2023:9.3.12):",
                         .. reported.Errors], warnings, result.GeneratedCsPath, result.Status, [.. records, .. reported.Records.Where(d => d.IsError)]);
                 files.AddRange(result.OutputFiles);
                 references.Add(target);

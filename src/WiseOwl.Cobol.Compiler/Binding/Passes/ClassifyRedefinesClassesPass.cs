@@ -181,7 +181,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     + "§2023:8.5.1.9.1), so it has no fixed area for the storage association §2023:13.18.44.4 GR1 requires; "
                     + "it shall not be the subject of a REDEFINES");
                 tier = RedefinesTier.Rejected;
-                reject ??= "REDEFINES subject is a dynamic-capacity table (§2023:13.18.44.4 GR1 / §2023:8.5.1.9.1, D9)";
+                reject ??= "REDEFINES subject is a dynamic-capacity table (§2023:13.18.44.4 GR1 / §2023:8.5.1.9.1)";
             }
             // The §2023:13.18.44.3 SR5 sentence-1 TIER verdict, same posture as SR12/SR14's and SR17's below (the
             // DIAGNOSTIC fired per written entry, before dissolution — no second diagnostic here). The tier
