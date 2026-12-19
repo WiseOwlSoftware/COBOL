@@ -8,6 +8,8 @@ sidebar:
 
 This reference describes COBOL as ANSI X3.23-1985 and its Intrinsic Function amendment (ANSI X3.23a-1989) define it, as WiseOwl COBOL compiles it with `--std 85`. Each entry gives the element's syntax and rules, links each rule to the standard's own text in the appendix, says what WiseOwl COBOL decides where the standard leaves a choice to the implementor, and shows how the 2002, 2014 and 2023 editions change it.
 
+A rule is cited by its block and number: SR3 is syntax rule (3), GR4 general rule (4). Where a block prints a second numbered list whose numbers start again at (1), its rules are cited GRL2.1, GRL2.2: list 2, rules (1) and (2). The L names the list, never a level of a module; a rule's level is shown by the standard's box.
+
 - [Language concepts](concepts/): 22 entries. The concepts the rest of the language is defined in: character-strings, data description, references, literals, files, tables, modules and levels.
 - [Program structure](program-structure/): 5 entries. A source program, nested programs, inter-program communication, the END PROGRAM header and the reference format.
 - [Identification Division](identification-division/): 3 entries. The Identification Division and its paragraphs.

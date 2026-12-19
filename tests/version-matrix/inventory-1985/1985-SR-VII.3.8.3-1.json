@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-SR-VII.3.8.3-1",
- "rule-digest": "28b03a27ec7b",
+ "rule-digest": "7d04e548e8e7",
  "test-ref": "conformance:cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf22_07",
  "next": {
   "kind": "KEPT",

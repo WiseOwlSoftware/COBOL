@@ -1115,7 +1115,10 @@ kb/Work PB5256), its change records do not yet.
 - **A rule block** is a paragraph headed Syntax Rules (SR), General Rules (GR), Arguments (AR) or Returned Values (RV),
   headed with `#` or, where the transcription did not head it, a plain line opening with its number; a **rule** is a
   column-0 `(n)`, and its lettered `a.` items and their `1)` items are its text (THE RULE IS THE UNIT, §3). A General
-  Format paragraph is an FMT row. The page-break furniture (the folio, the page's running header) is never rule text.
+  Format paragraph is an FMT row. The page-break furniture (the folio, the page's running header, read by its place
+  whether a plain line or a display holding nothing else) and the transcriber's HTML comments are never rule text.
+  A format band between rules ("<u>FORMAT 2</u>:", boxed or not, "ALL FORMATS"; `rule_catalog_1985.format_band`) ends
+  the rule before it and is the `band` of the rules after it; a band above a display a rule holds stays its text.
 - **The row key** is `<year>-<kind>-<locator>-<n>` (`1985-SR-VI.5.7.3-1`; a list restarted inside a block `-L<k>.<n>`, an
   FMT row `1985-FMT-VI.5.8.2`), with its citation (`§1985:VI.5.7.3 SR1`). A CITATION NAMES ONE RULE: a rule of a
   restarted list is cited by its list, `GRL2.1` for the id's `-L2.1` (`citation.rule_designator`, the one writer; the format's

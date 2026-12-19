@@ -27,8 +27,9 @@ implementation and sets some conventions of the source text. In it a program:
 <!-- hand:syntax -->
 Checked against the printed page (page VI-13). The boxed parts (the literal phrase of the ALPHABET clause and the
 SYMBOLIC CHARACTERS clause) are high-level specifications ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars. The
-transcription's SYMBOLIC CHARACTERS clause lacks the outer pair of braces the printed page shows around the repeated
-pairs and the IN phrase; they are restored here.
+printed page draws one more pair of braces around the SYMBOLIC CHARACTERS clause's repeated pairs and its IN phrase;
+Amendment 1 (ANSI X3.23a-1989) deletes that outermost pair as a typographical error (its Addendum 1, change for page
+VI-13), and the format here is the amended one. A brace with one alternative only groups, so both admit the same text.
 
 <pre style="line-height:1">
 <u>SPECIAL-NAMES</u>. [[implementor-name-1                                                      ┐
@@ -47,10 +48,10 @@ pairs and the IN phrase; they are restored here.
     │║ ┤literal-1│╰<u>THRU</u>   ╯           │├ …  ║││
     ╰╚ ╰         └{<u>ALSO</u> literal-3} …  ┘╯    ╝╯┘
 
-  ╔┌<u>SYMBOLIC</u> CHARACTERS ╭╭{symbolic-character-1} …   ╭IS ╮ {integer-1} … ╮ … ╮┐  ╗
-  ║│                    │┤                           ┤   ├               ├   ││  ║
-  ║│                    ┤╰                           ╰ARE╯               ╯   ├│  ║
-  ╚└                    ╰   [<u>IN</u> alphabet-name-2]                             ╯┘ …╝
+  ╔┌<u>SYMBOLIC</u> CHARACTERS  ╭{symbolic-character-1} …   ╭IS ╮ {integer-1} …   ╮ …   ┐  ╗
+  ║│                     ┤                           ┤   ├                 ├     │  ║
+  ║│                     ╰                           ╰ARE╯                 ╯     │  ║
+  ╚└                      [<u>IN</u> alphabet-name-2]                                   ┘ …╝
 
   ┌<u>CLASS</u> class-name-1 IS ╭literal-4 ┌╭<u>THROUGH</u>╮ literal-5┐╮ …  ┐ …
   │                      ┤          │┤       ├          │├    │

@@ -1,6 +1,6 @@
 {
  "rule-id": "1985-GR-VI.6.5.4-5",
- "rule-digest": "3dde81f2f649",
+ "rule-digest": "97ffaaf62c43",
  "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z05",
  "next": {
   "kind": "KEPT",
