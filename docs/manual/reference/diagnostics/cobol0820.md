@@ -24,13 +24,74 @@ Two class or interface definitions of the compilation group declare the same nam
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+Two CLASS-ID paragraphs, two INTERFACE-ID paragraphs, or a CLASS-ID and an INTERFACE-ID of one compilation group give
+the same name. The rest of the run unit finds a class or an interface by its name, so the name identifies one
+definition. [§2023:8.4.6.4](../../../standard/2023/clause-8-4/#8-4-6-4) requires unique object-class-names among the class
+definitions of a compilation group, and the interface definitions need unique interface-names in the same way. A class
+and an interface cannot share a name either: both names are externalized, and
+[§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2) says that "all instances of a given name that is externalized to
+the operating environment shall identify the same kind of entity or item." Names compare without regard to case.
+
+To fix it, rename one of the definitions, together with its END CLASS or END INTERFACE marker and every reference to
+it. If the two are copies of one class, delete one.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This compilation group defines the class ACCOUNT twice:
+
+```cobol edition=2023 format=fixed expect=COBOL0820
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+The corrected group names the second class LEDGER:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. LEDGER INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS LEDGER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

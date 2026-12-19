@@ -24,13 +24,59 @@ A written exception-name is neither in the [§2023:14.6.13.1](../../../standard/
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement, a USE statement, a WHEN phrase or a >>TURN directive writes an exception-name that the standard does not
+define: a misspelled predefined name such as `EC-SIZE-OVERFLOWS`, or a user-defined name that breaks the EC-USER-
+rule. The predefined names are listed in [§2023:14.6.13.1](../../../standard/2023/clause-14-6/#14-6-13-1).
+[§2023:14.6.13.1.1](../../../standard/2023/clause-14-6/#14-6-13-1-1) says of your own names: "The level-3
+exception-names for user-defined exceptions shall start with the characters 'EC-USER-' and end with a suffix
+containing only characters selected from the set of basic letters, basic digits, and the hyphen and underscore basic
+special characters. The hyphen or underscore shall not appear as the last character of the suffix." Names beginning
+EC-IMP- are defined by the implementor, and WiseOwl COBOL defines none.
+
+To fix it, correct the spelling to a name of the list, or name your own condition `EC-USER-` followed by letters,
+digits, hyphens and underscores, ending with a letter or digit.
+
+Exception checking is not in COBOL-85; at `--std 85` the construct is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program misspells EC-SIZE-OVERFLOW:
+
+```cobol edition=2023 format=fixed expect=COBOL0711
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADNAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               RAISE EXCEPTION EC-SIZE-OVERFLOWS
+           WHEN EC-SIZE
+               DISPLAY "SIZE CONDITION"
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program spells the name as the standard defines it. The WHEN phrase catches the condition, and RESUME
+NEXT STATEMENT continues after the RAISE statement, which ends the PERFORM:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODNAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               RAISE EXCEPTION EC-SIZE-OVERFLOW
+           WHEN EC-SIZE
+               DISPLAY "SIZE CONDITION"
+               RESUME NEXT STATEMENT
+           END-PERFORM
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+SIZE CONDITION
+DONE
+```
 <!-- /hand:example -->

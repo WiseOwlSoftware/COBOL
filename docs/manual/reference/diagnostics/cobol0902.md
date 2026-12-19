@@ -23,13 +23,51 @@ A construct removed by the targeted edition is used (error strict / warning perm
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program uses a language element that an earlier edition had and the edition the compilation targets has removed.
+An edition removes an element after a previous one marked it obsolete. The message names the element and the edition
+that removed it. Examples: the debugging line (`D` in the indicator area) and the communication facility, removed by
+COBOL-2014 ([§2014:E.2 item 19](../../../standard/2014/annex-e/#e-2): the features "classified as obsolete in the
+previous COBOL standard, have been removed from this International Standard"); the CLOSE WITH LOCK phrase and the
+non-pseudo-text COPY REPLACING operands, removed by COBOL-2023; the ENTER statement, removed by COBOL-2002.
+
+Under `--permissive` the element is accepted with a warning in place of the error. In the edition that still has it,
+the element may draw the obsolete-element warning [COBOL0903](../cobol0903/).
+
+There are two fixes:
+
+- rewrite the code without the element: for a debugging line, delete it or make it a comment line (`*` in the
+  indicator area);
+- or compile at an edition that still has the element.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program has a debugging line, and is compiled at `--std 2014`:
+
+```cobol edition=2014 format=fixed expect=COBOL0902
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGLN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+      D    DISPLAY "TRACE"
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program turns the debugging line into a comment line, which the compiler ignores:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGLN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+      *    DISPLAY "TRACE"
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

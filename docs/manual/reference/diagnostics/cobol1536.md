@@ -24,13 +24,62 @@ A level 77 item references a type that is not elementary. [§2023:13.18.57.3 SR7
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A level 77 entry has a TYPE clause that names a group type. A level 77 item is a noncontiguous elementary item: it
+cannot have subordinate items, and a group type would give it some.
+[§2023:13.18.57.3 SR7](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr7): "If the subject of the entry is a level
+77 item, type-name-1 shall be an elementary item."
+
+To fix it, declare the item at level 1 when its type is a group. Keep level 77 for items whose type is elementary.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares a level 77 item of a group type:
+
+```cobol edition=2023 format=fixed expect=COBOL1536
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPE77.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONEY-T         TYPEDEF.
+           05  AMOUNT      PIC 9(5).
+           05  CURRENCY-CODE PIC X(3).
+       77  BALANCE         TYPE MONEY-T.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "00250USD" TO BALANCE
+           DISPLAY BALANCE
+           STOP RUN.
+```
+
+The corrected program declares `BALANCE` at level 1, so it has the subordinate items of its type, and keeps
+level 77 for an item of an elementary type:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPE01.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONEY-T         TYPEDEF.
+           05  AMOUNT      PIC 9(5).
+           05  CURRENCY-CODE PIC X(3).
+       01  COUNT-T         TYPEDEF PIC 9(3).
+       01  BALANCE         TYPE MONEY-T.
+       77  ENTRY-COUNT     TYPE COUNT-T.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "00250USD" TO BALANCE
+           MOVE 12 TO ENTRY-COUNT
+           DISPLAY BALANCE
+           DISPLAY CURRENCY-CODE OF BALANCE
+           DISPLAY ENTRY-COUNT
+           STOP RUN.
+```
+
+```text
+00250USD
+USD
+012
+```
 <!-- /hand:example -->

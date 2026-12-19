@@ -24,13 +24,57 @@ The subject of a REDEFINES clause is itself a dynamic-capacity table. Its capaci
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry with a REDEFINES clause also has an OCCURS DYNAMIC phrase: the redefinition is a
+dynamic-capacity table. A redefinition lays a new description over the bytes of an existing item, so its size must be
+known when the program is compiled. A dynamic-capacity table has no such size: its capacity "may vary during
+execution" ([§2023:8.5.1.9.1](../../../standard/2023/clause-8-5/#8-5-1-9-1)), and its occurrences need not even be
+contiguous. That leaves no fixed area for the storage association that
+[§2023:13.18.44.4 GR1](../../../standard/2023/clause-13-18-44/#13-18-44-4-gr1) describes.
+
+To fix it, give the redefinition a fixed number of occurrences, `OCCURS 4 TIMES`, that fits in the redefined item. If
+the program needs a table that grows, declare it as an item of its own, not as a redefinition, and move the data
+into it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program redefines a 12-character item as a dynamic-capacity table:
+
+```cobol edition=2023 format=fixed expect=COBOL1525
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDYN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-AREA.
+           05  CODE-TEXT   PIC X(12) VALUE "ABCDEFGHIJKL".
+           05  CODE-PART   REDEFINES CODE-TEXT
+                           PIC X(3) OCCURS DYNAMIC.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CODE-TEXT
+           STOP RUN.
+```
+
+The corrected program redefines it as a table of four 3-character occurrences. The second occurrence holds
+characters 4 to 6 of `CODE-TEXT`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFIXED.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-AREA.
+           05  CODE-TEXT   PIC X(12) VALUE "ABCDEFGHIJKL".
+           05  CODE-PART   REDEFINES CODE-TEXT
+                           PIC X(3) OCCURS 4 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CODE-PART(2)
+           STOP RUN.
+```
+
+```text
+DEF
+```
 <!-- /hand:example -->

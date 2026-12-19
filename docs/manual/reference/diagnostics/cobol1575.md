@@ -24,13 +24,125 @@ At COBOL-2023, for an external relative file all corresponding file control entr
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+Two programs of the run unit describe the same external relative file, and they do not name the same external data
+item as its relative key: one SELECT has a RELATIVE KEY clause and the other does not, or they name different items, or
+an item that is not external. For an external file connector,
+[§2023:12.4.5.3 GR1](../../../standard/2023/clause-12/#12-4-5-3-gr1) item h) requires "The same specification of the
+RELATIVE KEY clause, where data-name-7 references an external data item." Annex E.2 item 24 makes the intent explicit:
+the relative key "is always the same corresponding external data item", so every program sees the record number that
+the last operation on the shared file set.
+
+The rule is not new. COBOL-85 says it in so many words:
+[§1985:VIII.2.4.4 GR8](../../../standard/1985/section-viii/#viii-2-4-4-gr8) requires that "the RELATIVE KEY phrase in
+each associated file control entry must reference that same external data item in each case", and COBOL-2002 and
+COBOL-2014 require the same specification of the clause
+([§2014:12.4.4.3 GR1h](../../../standard/2014/clause-12/#12-4-4-3-gr1)). The compiler checks it across the programs of
+one source file.
+
+To fix it, write the same RELATIVE KEY clause in every SELECT for the external file, naming a key item that each
+program declares with the EXTERNAL clause and the same name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+In this program `RELWRITE` names the external relative key `PART-NUMBER`, and `RELADD`, which describes the same
+external file, has no RELATIVE KEY clause:
+
+```cobol edition=2023 format=fixed expect=COBOL1575
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELWRITE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "EXTREL.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL
+               RELATIVE KEY IS PART-NUMBER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE IS EXTERNAL.
+       01  PART-RECORD     PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  PART-NUMBER     PIC 9(4) IS EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PART-FILE
+           CALL "RELADD"
+           CLOSE PART-FILE
+           STOP RUN.
+       END PROGRAM RELWRITE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELADD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "EXTREL.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE IS EXTERNAL.
+       01  PART-RECORD     PIC X(8).
+       PROCEDURE DIVISION.
+       ADD-PARAGRAPH.
+           WRITE PART-RECORD FROM "BOLT"
+           GOBACK.
+       END PROGRAM RELADD.
+```
+
+The corrected program gives both SELECT statements the same RELATIVE KEY clause. When `RELADD` writes the first record
+after the OPEN OUTPUT, the record number 1 is moved into the relative key
+([§2023:14.9.51.4 GR29a](../../../standard/2023/clause-14-9-51/#14-9-51-4-gr29)), and `RELWRITE` sees it in the
+shared item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELWRITE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "EXTREL.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL
+               RELATIVE KEY IS PART-NUMBER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE IS EXTERNAL.
+       01  PART-RECORD     PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  PART-NUMBER     PIC 9(4) IS EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PART-FILE
+           CALL "RELADD"
+           DISPLAY "RECORD NUMBER: " PART-NUMBER
+           CLOSE PART-FILE
+           STOP RUN.
+       END PROGRAM RELWRITE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELADD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "EXTREL.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL
+               RELATIVE KEY IS PART-NUMBER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE IS EXTERNAL.
+       01  PART-RECORD     PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  PART-NUMBER     PIC 9(4) IS EXTERNAL.
+       PROCEDURE DIVISION.
+       ADD-PARAGRAPH.
+           WRITE PART-RECORD FROM "BOLT"
+           GOBACK.
+       END PROGRAM RELADD.
+```
+
+```text
+RECORD NUMBER: 0001
+```
 <!-- /hand:example -->

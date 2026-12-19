@@ -24,13 +24,50 @@ OMITTED is specified as an intrinsic-function argument. [§2023:8.4.3.2.3 SR7](.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An argument list of an intrinsic function contains the word OMITTED. OMITTED stands for an argument left out of a
+call to a user-defined function or program whose formal parameter is declared OPTIONAL; intrinsic functions have no
+optional formal parameters of that kind.
+[§2023:8.4.3.2.3 SR7](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr7): "The word OMITTED shall not be specified if
+intrinsic-function-name-1 is specified."
+
+To fix it, remove OMITTED. Where the function takes a variable number of arguments (MAX, MIN, SUM and others), pass
+only the arguments you have. Where an argument is required, pass a value for it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes OMITTED in the argument list of FUNCTION MAX:
+
+```cobol edition=2023 format=fixed expect=COBOL1544
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OMITARG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BIGGEST         PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE BIGGEST = FUNCTION MAX(12 OMITTED 7)
+           DISPLAY BIGGEST
+           STOP RUN.
+```
+
+The corrected program passes the two values it has. MAX returns the greater, 12:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALLARGS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BIGGEST         PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE BIGGEST = FUNCTION MAX(12 7)
+           DISPLAY BIGGEST
+           STOP RUN.
+```
+
+```text
+012
+```
 <!-- /hand:example -->

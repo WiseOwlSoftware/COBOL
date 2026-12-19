@@ -24,13 +24,75 @@ A SCREEN SECTION construct (the section header [§2023:13.9](../../../standard/2
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program uses the screen facility: a SCREEN SECTION, a screen description entry or one of its clauses (LINE,
+COLUMN, FROM, TO, USING and the rest), or the CURSOR or CRT STATUS clause of the SPECIAL-NAMES paragraph. The screen
+facility is an optional module of the standard
+([§2023:4.2.7](../../../standard/2023/clause-4/#4-2-7); Annex A.4.2), and WiseOwl COBOL does not implement it. Annex
+A.4.1 lets an implementation accept an optional element's syntax only when it claims support for that element, so the
+compiler refuses each screen construct by name. It reports one record for each construct, so one screen description
+draws several. A DISPLAY or ACCEPT statement that names a screen item is reported as [COBOL1707](../cobol1707/).
+
+COBOL-85 has no screen facility at all; the facility starts in COBOL-2002, and no edition of WiseOwl COBOL compiles it.
+
+To fix it, write the program with the line-oriented ACCEPT and DISPLAY statements, which read from and write to the
+console a line at a time. A program that needs a full-screen form needs a screen library called from the program.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a CRT STATUS item in its SPECIAL-NAMES paragraph:
+
+```cobol edition=2023 format=fixed expect=COBOL1560
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CRTSTAT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CRT STATUS IS KEY-STATUS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  KEY-STATUS      PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "READY"
+           STOP RUN.
+```
+
+This one declares a screen and displays it. Each screen construct draws COBOL1560, and the DISPLAY of the screen
+draws COBOL1707:
+
+```cobol edition=2023 format=fixed expect=COBOL1560,COBOL1707
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCRDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(5) VALUE "ADAMS".
+       SCREEN SECTION.
+       01  NAME-SCREEN.
+           05  LINE 1 COLUMN 1 VALUE "NAME:".
+           05  LINE 1 COLUMN 7 PIC X(5) FROM CUSTOMER-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY NAME-SCREEN
+           STOP RUN.
+```
+
+The corrected program writes the same text with a line-oriented DISPLAY:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCRDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(5) VALUE "ADAMS".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "NAME: " CUSTOMER-NAME
+           STOP RUN.
+```
+
+```text
+NAME: ADAMS
+```
 <!-- /hand:example -->

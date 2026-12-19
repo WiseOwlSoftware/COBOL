@@ -24,13 +24,81 @@ An exception-name belongs to a family introduced by a later edition than the tar
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program names an exception-name, in a USE statement, a RAISE statement, a RAISING phrase, a `>>TURN`
+directive or a WHEN phrase of an exception-checking PERFORM, that the targeted edition does not define. The table of
+exception-names grew with each edition ([§2023:14.6.13.1](../../../standard/2023/clause-14-6/#14-6-13-1) is the current one). COBOL-2023
+added families that COBOL-2002 and COBOL-2014 do not have, among them `EC-EXTERNAL` (an external item described
+differently by two programs), `EC-CONTINUE` and `EC-MCS`; COBOL-2014 added `EC-FUNCTION`. The message names the
+edition that introduced the name.
+
+There are two fixes:
+
+- compile at the edition that introduced the name, or a later one;
+- or name a condition the targeted edition has: the level-2 family name that covers the case, or `EC-ALL`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares a procedure for `EC-EXTERNAL`, and is compiled at `--std 2014`:
+
+```cobol edition=2014 format=fixed expect=COBOL0878
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ECLATER.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       EXTERNAL-HANDLER SECTION.
+           USE AFTER EXCEPTION CONDITION EC-EXTERNAL.
+       EXTERNAL-PARAGRAPH.
+           DISPLAY "EXTERNAL MISMATCH".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+The same program compiles at `--std 2023`. No exception occurs, so the declarative does not run:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ECLATER.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       EXTERNAL-HANDLER SECTION.
+           USE AFTER EXCEPTION CONDITION EC-EXTERNAL.
+       EXTERNAL-PARAGRAPH.
+           DISPLAY "EXTERNAL MISMATCH".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+```text
+STARTED
+```
+
+At COBOL-2014 the program names a family that edition has, here `EC-DATA`:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ECNOW.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       DATA-HANDLER SECTION.
+           USE AFTER EXCEPTION CONDITION EC-DATA.
+       DATA-PARAGRAPH.
+           DISPLAY "DATA EXCEPTION".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+```text
+STARTED
+```
 <!-- /hand:example -->

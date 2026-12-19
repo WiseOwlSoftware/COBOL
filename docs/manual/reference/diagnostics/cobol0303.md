@@ -22,13 +22,18 @@ In a MOVE statement, did you forget TO before the target?
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A MOVE statement names its sending operand and its receiving operand with no TO between them: `MOVE "HELLO" GREETING`.
+The general format of the MOVE statement is `MOVE {identifier-1 | literal-1} TO {identifier-2} ...`, and TO is a
+required word.
+
+To fix it, write TO before the receiving operand: `MOVE "HELLO" TO GREETING`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: blocked by PB7361: the compiler reports a MOVE without TO as COBOL5506 ("expected TO"), never as COBOL0303 -->
+
+A MOVE statement without TO is the fault this code describes. The compiler reports it today as
+[COBOL5506](../cobol5506/), whose message says that TO is expected.
 <!-- /hand:example -->

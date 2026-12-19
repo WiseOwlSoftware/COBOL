@@ -24,13 +24,71 @@ The argument of FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N shall be the name of 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The argument of FUNCTION EXCEPTION-FILE or EXCEPTION-FILE-N is not the name of a file. The functions report the I-O
+status and the name of a file connector, so the argument names one.
+[§2023:15.28.3](../../../standard/2023/clause-15/#15-28-3) rule 1: "Argument-1 is optional and when specified shall
+be the name of a file connector that is specified in an FD statement." EXCEPTION-FILE-N has the same rule
+([§2023:15.29.3](../../../standard/2023/clause-15/#15-29-3)). The usual mistakes are the record name in place of the
+file name, the file's status item, or the name of a sort-merge file, which an SD describes.
+
+To fix it, pass the file-name of the FD. Or omit the argument to get the file of the last exception, whatever file it
+was. The argument form is COBOL-2023's; at an earlier edition it draws [COBOL0900](../cobol0900/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes the record name to EXCEPTION-FILE:
+
+```cobol edition=2023 format=fixed expect=COBOL1574
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXCFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "EXCLOG.DAT"
+               FILE STATUS IS LOG-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  LOG-STATUS      PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           DISPLAY FUNCTION EXCEPTION-FILE(LOG-RECORD)
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program passes the file-name. After the OPEN the function returns the status `00` followed by the
+file-name as the SELECT clause spells it
+([§2023:15.28.4 RV2b](../../../standard/2023/clause-15/#15-28-4-rv2)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXCFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "EXCLOG.DAT"
+               FILE STATUS IS LOG-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  LOG-STATUS      PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           DISPLAY FUNCTION EXCEPTION-FILE(LOG-FILE)
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+00LOG-FILE
+```
 <!-- /hand:example -->

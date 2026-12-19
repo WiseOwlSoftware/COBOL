@@ -23,13 +23,26 @@ The X3.23-1985 USE FOR DEBUGGING ON procedure-name / ALL PROCEDURES, data-name (
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USE FOR DEBUGGING statement names an operand that is none of the things its general format allows. The format
+([§1985:XV.3.2](../../../standard/1985/section-xv/#xv-3-2), the 3.2.2 general format) takes a cd-name, an
+identifier (written alone or after ALL REFERENCES OF), a file-name, a procedure-name, or ALL PROCEDURES. WiseOwl
+COBOL implements each of these at `--std 85`, with the DEBUG-ITEM special register, and refuses an operand it cannot
+place in one of them so that no debugging trigger is silently lost.
+
+Most operands of the wrong kind are reported first by name resolution, under their own codes: a condition-name, an
+alphabet-name, a mnemonic-name or a report-name draws [COBOL1639](../cobol1639/), and an index-name draws
+[COBOL1637](../cobol1637/).
+
+To fix it, name in the USE FOR DEBUGGING statement a paragraph or section, a data item, a file or a communication
+description entry. The debugging facility is obsolete in COBOL-85 and was removed in COBOL-2002: for new code, write
+DISPLAY statements under a switch of your own, which every edition compiles.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: blocked by PB7367: no single source file found draws COBOL1571; every misplaced operand tried is reported by name resolution first -->
+No example is shown. Every operand kind tried (index-name, condition-name, alphabet-name, mnemonic-name, report-name,
+program-name, symbolic-character, special register) is reported under another code before this check is reached; see
+the note named above.
 <!-- /hand:example -->

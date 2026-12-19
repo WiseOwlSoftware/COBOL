@@ -24,13 +24,83 @@ A constant entry, data description entry, file description entry or report descr
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry in a factory definition, an instance definition or a method definition (a method prototype included)
+specifies the GLOBAL clause: a constant entry, a data description entry, a file description entry or a report
+description entry. [§2023:13.18.27.3 SR4](../../../standard/2023/clause-13-18-27/#13-18-27-3-sr4): "The GLOBAL clause
+shall not be specified in a factory definition, an instance definition, or a method definition." GLOBAL makes a name
+visible to the programs a program contains; a class has no contained programs, and its methods already see the data
+of the factory or object they belong to.
+
+To fix it, remove the GLOBAL clause. Factory data is visible to every factory method, and object data to every object
+method.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This factory definition declares its data GLOBAL:
+
+```cobol edition=2023 format=fixed expect=COBOL1520
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE GREETER "SAYHI"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. GREETER.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING        PIC X(5) GLOBAL VALUE "HELLO".
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SAYHI.
+       PROCEDURE DIVISION.
+           DISPLAY GREETING.
+       END METHOD SAYHI.
+       END FACTORY.
+       END CLASS GREETER.
+```
+
+The corrected class drops GLOBAL. The factory method `SAYHI` still sees the factory's data:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE GREETER "SAYHI"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. GREETER.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING        PIC X(5) VALUE "HELLO".
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SAYHI.
+       PROCEDURE DIVISION.
+           DISPLAY GREETING.
+       END METHOD SAYHI.
+       END FACTORY.
+       END CLASS GREETER.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

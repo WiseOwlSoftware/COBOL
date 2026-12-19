@@ -24,13 +24,70 @@ A subscript-2 of a Format 2 VALUE TO phrase exceeds the maximum number of occurr
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The TO phrase of a table VALUE clause (Format 2) names an element the table does not have, or an element before the
+one the FROM phrase names. [§2023:13.18.63.3 SR21](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr21) requires that "Each instance
+of subscript-2 shall not exceed the maximum number of occurrences specified in the OCCURS clause associated with that
+instance", and that "the table element associated with subscript-2 is the same occurrence or a successive occurrence
+of the table element associated with the corresponding subscript-1."
+
+To fix it, make the TO subscripts name an element that exists and does not come before the FROM element. To fill the
+table to its end, you may leave the TO phrase out: the clause then runs to the last occurrence
+(§2023:13.18.63.4 GR14).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program fills a three-element table up to element 4:
+
+```cobol edition=2023 format=fixed expect=COBOL1587
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V1587.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE.
+           05  RATE        PIC 99 OCCURS 3 TIMES
+                           VALUE 10 FROM (1) TO (4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE (2)
+           STOP RUN.
+```
+
+This one names a TO element before its FROM element:
+
+```cobol edition=2023 format=fixed expect=COBOL1587
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V1587B.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE.
+           05  RATE        PIC 99 OCCURS 3 TIMES
+                           VALUE 10 FROM (3) TO (2).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE (2)
+           STOP RUN.
+```
+
+The corrected program fills elements 1 to 3. The TO phrase reuses the literal until it reaches element 3
+(§2023:13.18.63.4 GR13):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V87OK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE.
+           05  RATE        PIC 99 OCCURS 3 TIMES
+                           VALUE 10 FROM (1) TO (3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE (1) " " RATE (2) " " RATE (3)
+           STOP RUN.
+```
+
+```text
+10 10 10
+```
 <!-- /hand:example -->

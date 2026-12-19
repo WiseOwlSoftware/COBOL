@@ -24,13 +24,77 @@ An INSPECT operand violates one of the statement's operand syntax rules: a TALLY
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of an INSPECT statement is of a kind the statement does not accept. Two mistakes draw it:
+
+- the TALLYING counter is not an elementary numeric data item. [§1985:VI.6.18.3 SR6](../../../standard/1985/section-vi-6/#vi-6-18-3-sr6):
+  "Identifier-2 must reference an elementary numeric data item"; COBOL-2023 states it in
+  [§2023:14.9.22.3 SR5](../../../standard/2023/clause-14-9-22/#14-9-22-3-sr5);
+- an operand compared against or used for replacing (identifier-3 onward) is not usage display (or, from COBOL-2002,
+  national): a binary, packed-decimal, floating-point, index or pointer item, or a function-identifier of a numeric,
+  integer, index or boolean function. [§1985:VI.6.18.3 SR2](../../../standard/1985/section-vi-6/#vi-6-18-3-sr2):
+  "Identifier-3, ... , identifier-n must reference an elementary item described, implicitly or explicitly, as USAGE IS
+  DISPLAY"; COBOL-2023 states it in [§2023:14.9.22.3 SR2](../../../standard/2023/clause-14-9-22/#14-9-22-3-sr2).
+
+To fix it, describe the counter as a numeric item (`PIC 99`), and give it a starting value: INSPECT adds to the counter
+and does not clear it. For a comparison operand, use an item of usage display, or move the binary item to one first.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program counts into an alphanumeric item:
+
+```cobol edition=85 format=fixed expect=COBOL0847
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPCNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SENTENCE-TEXT   PIC X(20) VALUE "TO BE OR NOT TO BE".
+       01  SPACE-COUNT     PIC X(2).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT SENTENCE-TEXT TALLYING SPACE-COUNT FOR ALL SPACE
+           DISPLAY SPACE-COUNT
+           STOP RUN.
+```
+
+This one searches for the content of a binary item:
+
+```cobol edition=85 format=fixed expect=COBOL0847
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPBIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SENTENCE-TEXT   PIC X(20) VALUE "TO BE OR NOT TO BE".
+       01  SEARCH-CHAR     PIC 9 BINARY VALUE 0.
+       01  CHAR-COUNT      PIC 99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT SENTENCE-TEXT TALLYING CHAR-COUNT
+               FOR ALL SEARCH-CHAR
+           DISPLAY CHAR-COUNT
+           STOP RUN.
+```
+
+The corrected program counts into a numeric item that starts at zero. The 20-character item holds five spaces
+between its words and two after the last one:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPCNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SENTENCE-TEXT   PIC X(20) VALUE "TO BE OR NOT TO BE".
+       01  SPACE-COUNT     PIC 99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT SENTENCE-TEXT TALLYING SPACE-COUNT
+               FOR ALL SPACE
+           DISPLAY SPACE-COUNT
+           STOP RUN.
+```
+
+```text
+07
+```
 <!-- /hand:example -->

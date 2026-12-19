@@ -24,13 +24,58 @@ An EXTERNAL type declaration is misused: a data description containing an EXTERN
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A type declared with both TYPEDEF and EXTERNAL is used where an external type cannot go, or an external record uses a
+strongly-typed type that is not external.
+
+- [§2023:13.18.22.4 GR2](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr2): "If the EXTERNAL clause is
+  specified in a type declaration entry, any data description containing that type declaration shall be at
+  level-number 1." Every item that uses an external type becomes an external record (GR3), and only a level-1 entry can
+  be one. A TYPE clause naming an external type on a level-05 item draws it.
+- [§2023:13.18.22.3 SR5](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr5): "When a record description is an
+  external item, any associated type declaration that is strongly typed shall also be external."
+
+To fix it, write the TYPE clause that names the external type on a level-01 entry, or remove EXTERNAL from the type
+declaration when the items that use it are not meant to be shared across the run unit. For an external record built on
+a strongly-typed type, add EXTERNAL to the type declaration.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program uses an external type on a level-05 item:
+
+```cobol edition=2023 format=fixed expect=COBOL1558
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTTYPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER-TYPE    TYPEDEF IS EXTERNAL PIC 9(4).
+       01  STATS.
+           05  RUN-COUNT   TYPE COUNTER-TYPE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 7 TO RUN-COUNT
+           DISPLAY RUN-COUNT
+           STOP RUN.
+```
+
+The corrected program writes the TYPE clause on a level-01 entry, which becomes an external record of four digits:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTTYPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER-TYPE    TYPEDEF IS EXTERNAL PIC 9(4).
+       01  RUN-COUNT       TYPE COUNTER-TYPE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 7 TO RUN-COUNT
+           DISPLAY RUN-COUNT
+           STOP RUN.
+```
+
+```text
+0007
+```
 <!-- /hand:example -->

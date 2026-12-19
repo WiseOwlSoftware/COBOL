@@ -24,13 +24,80 @@ An OCCURS DYNAMIC table is defined in the file section. [§2023:8.5.1.9.1](../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A record description in the file section contains a table with the OCCURS DYNAMIC phrase. A file record has a layout
+fixed by its description: the record is read and written as a run of bytes. A dynamic-capacity table has no fixed
+size, and its occurrences need not be contiguous in storage, so it cannot describe part of a record.
+[§2023:8.5.1.9.1](../../../standard/2023/clause-8-5/#8-5-1-9-1) says a dynamic-capacity table "may be defined in any
+place, other than the file section, in which a fixed-capacity table may be defined".
+
+To fix it, describe the table in the record with a fixed number of occurrences, `OCCURS 3 TIMES`, or with
+`OCCURS 1 TO 3 TIMES DEPENDING ON` for a record of variable length. If the program needs a table that grows, declare it
+in the working-storage or local-storage section and move its occurrences to the record before each WRITE.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This record description holds a dynamic-capacity table:
+
+```cobol edition=2023 format=fixed expect=COBOL1526
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FILEDYN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-RECORD.
+           05  ORDER-LINE  PIC X(6) OCCURS DYNAMIC.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ORDER-FILE
+           CLOSE ORDER-FILE
+           STOP RUN.
+```
+
+The corrected program gives the record a table of three occurrences and keeps the dynamic-capacity table in
+working storage. It writes one record from the table and reads it back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FILEFIX.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-RECORD.
+           05  ORDER-LINE  PIC X(6) OCCURS 3 TIMES.
+       WORKING-STORAGE SECTION.
+       01  ORDER-LIST.
+           05  LIST-LINE   PIC X(6) OCCURS DYNAMIC.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "BOLT" TO LIST-LINE(1)
+           MOVE "NUT" TO LIST-LINE(2)
+           MOVE "WASHER" TO LIST-LINE(3)
+           OPEN OUTPUT ORDER-FILE
+           MOVE LIST-LINE(1) TO ORDER-LINE(1)
+           MOVE LIST-LINE(2) TO ORDER-LINE(2)
+           MOVE LIST-LINE(3) TO ORDER-LINE(3)
+           WRITE ORDER-RECORD
+           CLOSE ORDER-FILE
+           OPEN INPUT ORDER-FILE
+           READ ORDER-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY ORDER-RECORD
+           CLOSE ORDER-FILE
+           STOP RUN.
+```
+
+```text
+BOLT  NUT   WASHER
+```
 <!-- /hand:example -->

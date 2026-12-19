@@ -24,13 +24,63 @@ A CONSTANT RECORD clause violates a structural rule: WS/LS sections only (SR1); 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A record described with the CONSTANT RECORD clause is placed or built in a way the clause does not allow. The rules
+are:
+
+- [§2023:13.18.15.3 SR1](../../../standard/2023/clause-13-18-15/#13-18-15-3-sr1): "The CONSTANT RECORD clause may be
+  specified only in the local-storage or working-storage sections."
+- [§2023:13.16.3 SR6](../../../standard/2023/clause-13-16/#13-16-3-sr6): "The CONSTANT RECORD and GLOBAL clauses may
+  be specified only in data description entries whose level-number is 1." The record also cannot carry a REDEFINES
+  clause ([§2023:13.16.3 SR3](../../../standard/2023/clause-13-16/#13-16-3-sr3)).
+- Neither the record nor any item in it may carry ANY LENGTH, BASED, BLANK WHEN ZERO, DYNAMIC LENGTH, SYNCHRONIZED,
+  TYPEDEF, a select-when clause or a validation clause (SR13).
+- No item in it may have a variable number of occurrences: no OCCURS ... TO or DEPENDING ON phrase, and no OCCURS
+  DYNAMIC table ([§2023:13.18.38.3 SR19](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr19), SR23, SR33).
+
+The usual mistake is a CONSTANT RECORD clause on a group inside a larger record.
+
+To fix it, make the constant record a level-01 entry of its own in the working-storage or local-storage section, with
+fixed-size items that take their values from VALUE clauses. If the group must stay part of a larger record, drop the
+clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes CONSTANT RECORD on a level-05 group:
+
+```cobol edition=2023 format=fixed expect=COBOL1549
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTREC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE.
+           05  RATE-GROUP  CONSTANT RECORD.
+               10  RATE-A  PIC 99 VALUE 12.
+               10  RATE-B  PIC 99 VALUE 34.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE-A RATE-B
+           STOP RUN.
+```
+
+The corrected program makes the constant record a level-01 entry. Its items hold their VALUE clauses' values:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTREC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-GROUP      CONSTANT RECORD.
+           05  RATE-A      PIC 99 VALUE 12.
+           05  RATE-B      PIC 99 VALUE 34.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE-A RATE-B
+           STOP RUN.
+```
+
+```text
+1234
+```
 <!-- /hand:example -->

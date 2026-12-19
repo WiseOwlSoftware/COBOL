@@ -24,13 +24,78 @@ A TYPEDEF entry or a TYPE reference is malformed (ISO [§2023:13.18.58](../../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A type declaration (an entry with the TYPEDEF clause) or a typed entry (one with the TYPE clause) breaks one of the
+rules of their shape. The usual mistakes are these:
+
+- a TYPEDEF clause on an entry that is not at level 1, or on an unnamed (FILLER) entry.
+  [§2023:13.16.3 SR15](../../../standard/2023/clause-13-16/#13-16-3-sr15): "The TYPEDEF clause may be specified only in
+  a data description entry whose level-number is 1 and for which the data-name format of the entry-name clause is
+  specified.";
+- the STRONG phrase on a type that is an elementary item.
+  [§2023:13.18.58.3 SR1](../../../standard/2023/clause-13-18-58/#13-18-58-3-sr1): "If the subject of the entry is an
+  elementary item, the STRONG phrase shall not be specified." Only group items may be strongly typed
+  ([§2023:8.5.3.3](../../../standard/2023/clause-8-5/#8-5-3-3));
+- TYPEDEF combined with a clause it excludes, such as REDEFINES
+  ([§2023:13.16.3 SR3](../../../standard/2023/clause-13-16/#13-16-3-sr3)).
+
+The message names the rule the entry breaks. To fix it, write the type declaration as a level-1 entry with a name of
+its own, give STRONG only to a group type, and remove the clauses a type declaration cannot carry.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares an elementary type with the STRONG phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL1529
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPESTR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-T        TYPEDEF STRONG PIC 9(5).
+       01  TOTAL           TYPE AMOUNT-T.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO TOTAL
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+This one writes the type declaration at level 5, inside a record:
+
+```cobol edition=2023 format=fixed expect=COBOL1529
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPELVL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TYPE-HOLDER.
+           05  AMOUNT-T    TYPEDEF PIC 9(5).
+       01  TOTAL           PIC 9(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO TOTAL
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+The corrected program declares the elementary type at level 1 without STRONG. `TOTAL` takes the type's
+five-digit picture:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPESTR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-T        TYPEDEF PIC 9(5).
+       01  TOTAL           TYPE AMOUNT-T.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO TOTAL
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+```text
+00125
+```
 <!-- /hand:example -->

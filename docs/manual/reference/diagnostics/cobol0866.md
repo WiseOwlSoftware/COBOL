@@ -24,13 +24,147 @@ An INVOKE breaks a rule of the universal object reference and the data-name meth
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement breaks one of the rules for a universal object reference (an item described as
+`USAGE OBJECT REFERENCE` with no class or interface) or for a method name held in a data item. Through a universal
+reference the compiler cannot see the method's parameters, so the arguments pass in the one way every method
+accepts. [§2023:14.9.23.3 SR6](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr6): "If identifier-1 references a universal object
+reference, neither the BY CONTENT nor the BY VALUE phrase shall be specified and the BY REFERENCE phrase, if not
+specified explicitly, is assumed implicitly." SR7: "Identifier-2 may be specified only when identifier-1 is a
+universal object reference." SR8: "Identifier-2 shall reference an alphanumeric or national data item."
+
+To fix it, pass arguments through a universal reference BY REFERENCE (or with no phrase). To keep BY CONTENT or BY
+VALUE, describe the reference with its class, `USAGE OBJECT REFERENCE class-name`. To name the method in a data item,
+invoke it through a universal reference, and make the data item alphanumeric or national; through a typed reference,
+write the method name as a literal.
+
+Object orientation is not in COBOL-85; at `--std 85` the edition gate refuses INVOKE.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes an argument BY CONTENT through a universal object reference:
+
+```cobol edition=2023 format=fixed expect=COBOL0866
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-AMOUNT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 9(3).
+       PROCEDURE DIVISION USING BY REFERENCE AMOUNT.
+           DISPLAY "AMOUNT " AMOUNT
+           GOBACK.
+       END METHOD SHOW-AMOUNT.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVUNIV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANY-OBJECT      USAGE OBJECT REFERENCE.
+       01  AMOUNT          PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE COUNTER "NEW" RETURNING ANY-OBJECT
+           INVOKE ANY-OBJECT "SHOW-AMOUNT" USING BY CONTENT AMOUNT
+           GOBACK.
+       END PROGRAM INVUNIV.
+```
+
+This one names the method in a data item but invokes it through a reference typed with its class:
+
+```cobol edition=2023 format=fixed expect=COBOL0866
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-AMOUNT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 9(3).
+       PROCEDURE DIVISION USING BY REFERENCE AMOUNT.
+           DISPLAY "AMOUNT " AMOUNT
+           GOBACK.
+       END METHOD SHOW-AMOUNT.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVNAME.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER-OBJECT  USAGE OBJECT REFERENCE COUNTER.
+       01  METHOD-NAME     PIC X(11) VALUE "SHOW-AMOUNT".
+       01  AMOUNT          PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE COUNTER "NEW" RETURNING COUNTER-OBJECT
+           INVOKE COUNTER-OBJECT METHOD-NAME USING BY REFERENCE AMOUNT
+           GOBACK.
+       END PROGRAM INVNAME.
+```
+
+The corrected program passes the argument BY REFERENCE. The method displays the amount it receives:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-AMOUNT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 9(3).
+       PROCEDURE DIVISION USING BY REFERENCE AMOUNT.
+           DISPLAY "AMOUNT " AMOUNT
+           GOBACK.
+       END METHOD SHOW-AMOUNT.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVUNIV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ANY-OBJECT      USAGE OBJECT REFERENCE.
+       01  AMOUNT          PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE COUNTER "NEW" RETURNING ANY-OBJECT
+           INVOKE ANY-OBJECT "SHOW-AMOUNT" USING BY REFERENCE AMOUNT
+           GOBACK.
+       END PROGRAM INVUNIV.
+```
+
+```text
+AMOUNT 005
+```
 <!-- /hand:example -->

@@ -24,13 +24,58 @@ FUNCTION CONVERT breaks one of its argument rules. [§2023:15.19.3](../../../sta
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A FUNCTION CONVERT reference names a pair of formats the function does not convert between, or an argument the
+source format does not admit. The common mistakes are these:
+
+- the source and destination formats are the same: [§2023:15.19.3 AR3](../../../standard/2023/clause-15/#15-19-3-ar3),
+  "The source-format shall be different from the destination-format." `ALPHANUMERIC` and `ANUM` count as the same
+  format, as do `NATIONAL` and `NAT` (AR2);
+- the source format is `ANY` and the destination is not a hexadecimal one:
+  [§2023:15.19.3 AR8](../../../standard/2023/clause-15/#15-19-3-ar8), "When the source-format is ANY, the
+  destination-format shall be ANUM HEX or NAT HEX.";
+- the destination is `BYTE` and the source is not `HEX`:
+  [§2023:15.19.3 AR9](../../../standard/2023/clause-15/#15-19-3-ar9), "When the destination-format is BYTE, the
+  source-format shall be HEX.";
+- argument-1 has zero length, or is of a usage the source format excludes (AR1, AR4 to AR7).
+
+To fix it, name the conversion you want: `ANUM HEX` or `NAT HEX` to show an item's bytes in hexadecimal, `HEX` to
+`ANUM`, `NAT` or `BYTE` to turn hexadecimal digits back into characters or bytes, `ANUM` to `NAT` and back to change
+the character set. If source and destination would be the same, drop the function: the item already holds the value.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program converts an alphanumeric item to alphanumeric:
+
+```cobol edition=2023 format=fixed expect=COBOL1514
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONVSAME.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TEXT       PIC X(2) VALUE "AB".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION CONVERT(CODE-TEXT ANUM ANUM)
+           STOP RUN.
+```
+
+The corrected program asks for the hexadecimal form of the item. Each character of `"AB"` becomes the two
+hexadecimal digits of its code in the alphanumeric character set (ISO/IEC 646: 41 and 42):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONVHEX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TEXT       PIC X(2) VALUE "AB".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION CONVERT(CODE-TEXT ANUM ANUM HEX)
+           STOP RUN.
+```
+
+```text
+4142
+```
 <!-- /hand:example -->

@@ -24,13 +24,54 @@ The arguments of an intrinsic function do not follow its general format: the cou
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The argument list of an intrinsic function does not match the function's general format: it has more or fewer
+arguments than the function takes, or a keyword phrase (such as LEADING or TRAILING of TRIM, or ANYCASE) is repeated,
+misplaced or combined with one it excludes. Each function's general format and argument rules are in its own clause.
+[§1985:IV.4.3.8.3.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr1): "Specific rules governing the number,
+class, and category of argument-1 are given in the definition of each function." In COBOL-2023 the general format of
+each function is the .2 subclause of its clause in clause 15.
+
+A common cause is passing a list to a function that takes one argument, such as UPPER-CASE in the example: convert
+each item with its own function reference.
+
+To fix it, write the arguments the function's general format prints, in its order, with each keyword phrase once.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes two arguments to UPPER-CASE, which takes one:
+
+```cobol edition=85 format=fixed expect=COBOL1504
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FNARGS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-NAME      PIC X(5) VALUE "Alice".
+       01  LAST-NAME       PIC X(5) VALUE "Brown".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION UPPER-CASE(FIRST-NAME LAST-NAME)
+           STOP RUN.
+```
+
+The corrected program converts each item with its own reference to the function:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FNARGS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-NAME      PIC X(5) VALUE "Alice".
+       01  LAST-NAME       PIC X(5) VALUE "Brown".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION UPPER-CASE(FIRST-NAME) " "
+                   FUNCTION UPPER-CASE(LAST-NAME)
+           STOP RUN.
+```
+
+```text
+ALICE BROWN
+```
 <!-- /hand:example -->

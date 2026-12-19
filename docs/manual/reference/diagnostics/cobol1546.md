@@ -24,13 +24,60 @@ An argument of FUNCTION NATIONAL-OF or DISPLAY-OF breaks its argument rules. [§
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An argument of the DISPLAY-OF or NATIONAL-OF intrinsic function is of the wrong class or size. The two functions convert
+in opposite directions, so each takes one kind of argument-1:
+
+- DISPLAY-OF converts national characters to alphanumeric ones.
+  [§2023:15.26.3](../../../standard/2023/clause-15/#15-26-3) rule 1: "Argument-1 shall be of class national."
+- NATIONAL-OF converts alphanumeric characters to national ones.
+  [§2023:15.66.3](../../../standard/2023/clause-15/#15-66-3) rule 1: "Argument-1 shall be of class alphabetic or
+  class alphanumeric." Its optional argument-2, the substitution character, "shall be of category national and shall be
+  one character in length" (rule 2).
+
+The usual cause is a function applied to an item that already has the class the function produces, such as DISPLAY-OF
+of a `PIC X` item.
+
+To fix it, pass an argument of the class the function converts from: a national item (`PIC N`, or `USAGE NATIONAL`) or
+a national literal to DISPLAY-OF, and an alphanumeric item or literal to NATIONAL-OF. If the item already has the class
+you need, move it directly and drop the function.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program applies DISPLAY-OF to an alphanumeric item:
+
+```cobol edition=2023 format=fixed expect=COBOL1546
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DISPOF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(5) VALUE "ADAMS".
+       01  NAME-OUT        PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION DISPLAY-OF(CUSTOMER-NAME) TO NAME-OUT
+           DISPLAY NAME-OUT
+           STOP RUN.
+```
+
+The corrected program declares the name as a national item, which DISPLAY-OF converts to the alphanumeric `NAME-OUT`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DISPOF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC N(5) VALUE N"ADAMS".
+       01  NAME-OUT        PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION DISPLAY-OF(CUSTOMER-NAME) TO NAME-OUT
+           DISPLAY NAME-OUT
+           STOP RUN.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->

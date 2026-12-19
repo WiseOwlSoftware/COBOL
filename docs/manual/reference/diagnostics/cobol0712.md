@@ -24,13 +24,57 @@ A RESUME statement is neither in a declarative nor in an imperative statement of
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RESUME statement stands in the ordinary flow of the procedure division, outside every declarative and every WHEN
+phrase of an exception-checking PERFORM statement. RESUME says where to continue after an exception has been handled,
+so it belongs only in a handler.
+[§2023:14.9.33.3 SR1](../../../standard/2023/clause-14-9-33/#14-9-33-3-sr1): "The RESUME statement may be specified
+only in a declarative or in an imperative statement in a WHEN phrase of an exception-checking PERFORM statement. In the
+latter case, the NEXT STATEMENT phrase shall be specified."
+
+To fix it, move the RESUME statement into the handler for the exception: a WHEN phrase of an exception-checking
+PERFORM (with NEXT STATEMENT), or a declarative procedure. Where no exception is involved, remove it, or write a GO TO
+or PERFORM for the transfer you want.
+
+Exception checking is not in COBOL-85; at `--std 85` the statement is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes RESUME among its ordinary statements:
+
+```cobol edition=2023 format=fixed expect=COBOL0712
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESUMEOUT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "START"
+           RESUME NEXT STATEMENT
+           STOP RUN.
+```
+
+The corrected program puts RESUME NEXT STATEMENT in the WHEN phrase that handles the exception. Control returns to the
+statement after the RAISE statement ([§2023:14.9.33.4 GR2](../../../standard/2023/clause-14-9-33/#14-9-33-4-gr2)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESUMEIN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               RAISE EXCEPTION EC-USER-BAD-INPUT
+               DISPLAY "AFTER RAISE"
+           WHEN EC-USER-BAD-INPUT
+               DISPLAY "BAD INPUT"
+               RESUME NEXT STATEMENT
+           END-PERFORM
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+BAD INPUT
+AFTER RAISE
+DONE
+```
 <!-- /hand:example -->

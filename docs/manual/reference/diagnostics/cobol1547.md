@@ -24,13 +24,80 @@ A constant entry violates a [§2023:13.10.3](../../../standard/2023/clause-13-10
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A constant entry (`01 name CONSTANT AS ...`) breaks one of the syntax rules of
+[§2023:13.10.3](../../../standard/2023/clause-13-10/#13-10-3). The common causes are:
+
+- a figurative constant as the value. SR6: "Neither literal-1 nor any of the literals in arithmetic-expression-1
+  shall be a figurative constant." `CONSTANT AS SPACE` and `CONSTANT AS ZERO` draw it.
+- the same constant-name declared twice with different values. SR9: "If constant-name-1 duplicates another
+  constant-name, the specification of arithmetic-expression-1, literal-1, data-name-1, data-name-2, or
+  compilation-variable-name-1 shall be the same as specified in the other constant-name."
+- an arithmetic expression that is not a valid compile-time expression: an operand that is not a literal, or a
+  division by zero ([§2023:7.3.6.2](../../../standard/2023/clause-7/#7-3-6-2), as SR7 requires).
+- `LENGTH OF` or `BYTE-LENGTH OF` an item described with ANY LENGTH, or a dynamic-length item or variable-length group
+  (SR10, SR12).
+
+To fix it, write the value as an ordinary literal (`" "` in place of `SPACE`, `0` in place of `ZERO`), give each
+constant its own name, and build an arithmetic expression from numeric literals alone.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a constant a figurative constant as its value:
+
+```cobol edition=2023 format=fixed expect=COBOL1547
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTFIG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FILL-CHAR       CONSTANT AS SPACE.
+       01  TITLE-LINE      PIC X(5) VALUE SPACES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "[" TITLE-LINE "]"
+           STOP RUN.
+```
+
+This one declares `MAX-ITEMS` twice, with different values:
+
+```cobol edition=2023 format=fixed expect=COBOL1547
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTDUP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MAX-ITEMS       CONSTANT AS 10.
+       01  MAX-ITEMS       CONSTANT AS 20.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY MAX-ITEMS
+           STOP RUN.
+```
+
+The corrected program writes the space as a literal and gives the second constant its own name. A constant stands for
+its literal wherever it is written ([§2023:13.10.4 GR1](../../../standard/2023/clause-13-10/#13-10-4-gr1)), so
+`TITLE-LINE` starts as five spaces and the two constants display as 10 and 20:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FILL-CHAR       CONSTANT AS " ".
+       01  MAX-ITEMS       CONSTANT AS 10.
+       01  MAX-BATCH       CONSTANT AS 20.
+       01  TITLE-LINE      PIC X(5) VALUE FILL-CHAR.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "[" TITLE-LINE "]"
+           DISPLAY MAX-ITEMS
+           DISPLAY MAX-BATCH
+           STOP RUN.
+```
+
+```text
+[     ]
+10
+20
+```
 <!-- /hand:example -->

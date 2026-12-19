@@ -24,13 +24,45 @@ A name in a RAISING phrase is not what [§2023:14.2.2](../../../standard/2023/cl
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The RAISING phrase of a procedure division header lists the exceptions the program, function or method can raise to
+its caller. You wrote a name there that the phrase does not take. [§2023:14.2.2](../../../standard/2023/clause-14-2/#14-2-2)
+allows three kinds of name: SR7 "Exception-name-1 shall be a level-3 exception-name for EC-USER."; SR8
+"Object-class-name-1 shall be the name of a class specified in the REPOSITORY paragraph."; SR9 "Interface-name-1 shall
+be the name of an interface specified in the REPOSITORY paragraph." A predefined exception-name such as
+`EC-SIZE-OVERFLOW` is not an EC-USER name, so it cannot appear in the list.
+
+To fix it, name an exception of your own, `EC-USER-` followed by a name, or a class or interface that the REPOSITORY
+paragraph specifies. A predefined exception needs no RAISING entry.
+
+Exception checking is not in COBOL-85; at `--std 85` the RAISING phrase is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program lists the predefined exception-name `EC-SIZE-OVERFLOW` in its RAISING phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL0858
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RAISEBAD.
+       PROCEDURE DIVISION RAISING EC-SIZE-OVERFLOW.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           GOBACK.
+```
+
+The corrected program lists a level-3 EC-USER exception-name:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RAISEOK.
+       PROCEDURE DIVISION RAISING EC-USER-BAD-ORDER.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           GOBACK.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

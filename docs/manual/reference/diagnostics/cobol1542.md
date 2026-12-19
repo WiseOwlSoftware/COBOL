@@ -24,13 +24,68 @@ An ANY LENGTH clause is written where it may not be. [§2023:13.18.2.3 SR2](../.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry has the ANY LENGTH clause where the clause is not allowed: in an outermost program, outside the linkage
+section, in a group or subordinate entry, or in a property method.
+[§2023:13.18.2.3 SR2](../../../standard/2023/clause-13-18-2/#13-18-2-3-sr2): "The ANY LENGTH clause may be specified only
+in an elementary level 1 entry in the linkage section of a function, of a contained program, or of a method that is not
+a property method." Its note gives the reason for the outermost program: such a program can be called without a
+prototype, and then nothing tells the caller that it must pass the argument's length.
+
+To fix it, move the parameter to a program that is contained in another, to a function, or to a method, and keep it an
+elementary level-1 linkage entry. If the program must stay outermost, describe the parameter with a fixed length
+large enough for every caller and pass the length in a second parameter.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This outermost program takes a parameter of any length:
+
+```cobol edition=2023 format=fixed expect=COBOL1542
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWLEN.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING TEXT-IN.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION LENGTH(TEXT-IN)
+           GOBACK.
+```
+
+The corrected program makes `SHOWLEN` a contained program. Each call passes an argument of a different
+length, and the parameter takes the length of its argument:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHORT-TEXT      PIC X(3) VALUE "ABC".
+       01  LONG-TEXT       PIC X(12) VALUE "ABCDEFGHIJKL".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWLEN" USING SHORT-TEXT
+           CALL "SHOWLEN" USING LONG-TEXT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWLEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LENGTH-OUT      PIC Z9.
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING TEXT-IN.
+       SHOW-PARAGRAPH.
+           MOVE FUNCTION LENGTH(TEXT-IN) TO LENGTH-OUT
+           DISPLAY TEXT-IN " " LENGTH-OUT
+           GOBACK.
+       END PROGRAM SHOWLEN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+ABC  3
+ABCDEFGHIJKL 12
+```
 <!-- /hand:example -->

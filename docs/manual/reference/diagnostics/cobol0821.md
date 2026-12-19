@@ -24,13 +24,72 @@ The INHERITS clause of a CLASS-ID paragraph names no class this definition may r
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The INHERITS clause of a CLASS-ID paragraph names a class that the class definition's own REPOSITORY paragraph does
+not declare. [§2023:11.3.3 SR2](../../../standard/2023/clause-11/#11-3-3-sr2): "Object-class-name-2 shall be the name of a
+class specified in the REPOSITORY paragraph of this source element." A class defined earlier in the same compilation
+group is no exception: each source element declares the classes it names
+([§2023:8.4.6.4](../../../standard/2023/clause-8-4/#8-4-6-4)).
+
+To fix it, add a `CLASS` entry for the inherited class to the REPOSITORY paragraph of the inheriting class, and check
+that the name in INHERITS is spelled as the class's CLASS-ID.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The class SAVINGS inherits from ACCOUNT, but its REPOSITORY paragraph declares only BASE:
+
+```cobol edition=2023 format=fixed expect=COBOL0821
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. SAVINGS INHERITS ACCOUNT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS SAVINGS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+The corrected class declares ACCOUNT in its REPOSITORY paragraph:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. SAVINGS INHERITS ACCOUNT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       END CLASS SAVINGS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

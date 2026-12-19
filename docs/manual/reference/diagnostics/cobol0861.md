@@ -24,13 +24,73 @@ A WRITE statement specifies both ADVANCING PAGE and END-OF-PAGE. [§2023:14.9.51
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A WRITE statement has both the ADVANCING PAGE phrase and an END-OF-PAGE phrase. ADVANCING PAGE moves to the top of a
+new page before the record is written, so the WRITE cannot reach the footing area of the current page.
+[§1985:VII.4.7.3 SR7](../../../standard/1985/section-vii/#vii-4-7-3-sr7): "The phrases ADVANCING PAGE and END-OF-PAGE must not both be
+specified in a single WRITE statement." [§2023:14.9.51.3 SR18](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr18) states the same rule.
+
+To fix it, remove the END-OF-PAGE phrase from the WRITE that advances to a new page, and put it on the WRITE
+statements that advance by lines.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a heading at the top of a new page and asks for an end-of-page action on the same WRITE:
+
+```cobol edition=85 format=fixed expect=COBOL0861
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAGEEOP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "REPORT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           LINAGE IS 10 LINES.
+       01  REPORT-LINE     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           MOVE "HEADING" TO REPORT-LINE
+           WRITE REPORT-LINE AFTER ADVANCING PAGE
+               AT END-OF-PAGE DISPLAY "PAGE FULL"
+           END-WRITE
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program writes the heading without the phrase and tests for the end of the page on the detail line.
+The detail line is the second line of a 10-line page, so NOT END-OF-PAGE runs:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAGENOEOP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "REPORT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           LINAGE IS 10 LINES.
+       01  REPORT-LINE     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           MOVE "HEADING" TO REPORT-LINE
+           WRITE REPORT-LINE AFTER ADVANCING PAGE
+           MOVE "DETAIL" TO REPORT-LINE
+           WRITE REPORT-LINE AFTER ADVANCING 1 LINE
+               AT END-OF-PAGE DISPLAY "PAGE FULL"
+               NOT AT END-OF-PAGE DISPLAY "DETAIL WRITTEN"
+           END-WRITE
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+DETAIL WRITTEN
+```
 <!-- /hand:example -->

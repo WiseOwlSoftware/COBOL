@@ -24,13 +24,57 @@ The data-name-3 of a SET SIZE OF statement is not a dynamic-length elementary it
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SET statement of the form `SET SIZE OF data-name-3 TO ...` names an item whose length is fixed. The statement
+changes the current length of a dynamic-length item, and no other item has a length to change.
+[§2023:14.9.39.3 SR33](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr33): "Data-name-3 shall reference a
+dynamic-length elementary data item." A dynamic-length elementary item is one described with the DYNAMIC LENGTH
+clause.
+
+To fix it, declare the item with `PIC X DYNAMIC LENGTH` (or `PIC N DYNAMIC LENGTH`) if its length is meant to change.
+For a fixed-length item, use reference modification to work with part of it, for example `NOTE-TEXT(1:4)`, or move
+spaces over the characters you want to clear.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets the size of a fixed-length item:
+
+```cobol edition=2023 format=fixed expect=COBOL1568
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETSIZE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOTE-TEXT       PIC X(10) VALUE "SHIPPED".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET SIZE OF NOTE-TEXT TO 4
+           DISPLAY NOTE-TEXT "|"
+           STOP RUN.
+```
+
+The corrected program declares `NOTE-TEXT` as a dynamic-length item. Setting its size to 4 keeps the first four
+characters; setting it to 6 adds two characters, which are "initialized to alphanumeric or national spaces"
+([§2023:14.9.39.4 GR39](../../../standard/2023/clause-14-9-39/#14-9-39-4-gr39)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETSIZE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOTE-TEXT       PIC X DYNAMIC LENGTH.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "SHIPPED" TO NOTE-TEXT
+           SET SIZE OF NOTE-TEXT TO 4
+           DISPLAY NOTE-TEXT "|"
+           SET SIZE OF NOTE-TEXT TO 6
+           DISPLAY NOTE-TEXT "|"
+           STOP RUN.
+```
+
+```text
+SHIP|
+SHIP  |
+```
 <!-- /hand:example -->

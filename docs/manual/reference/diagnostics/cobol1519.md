@@ -24,13 +24,93 @@ The data division of a method, factory or instance definition carries a section 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The data division of a definition inside a class carries a section that kind of definition does not have. Data that
+lasts belongs to the factory or to the object; data that lasts for one invocation belongs to the method:
+
+- a method definition writes a file, working-storage, report or screen section. Each of the four rules says, here
+  [§2023:13.5.3 SR1](../../../standard/2023/clause-13-5/#13-5-3-sr1): "Within a class definition, the working-storage
+  section may be specified only in a factory definition or an instance definition, but not in a method definition."
+  The file, report and screen sections have the same rule
+  ([§2023:13.4.3 SR1](../../../standard/2023/clause-13-4/#13-4-3-sr1),
+  [§2023:13.8.3 SR1](../../../standard/2023/clause-13-8/#13-8-3-sr1),
+  [§2023:13.9.3 SR1](../../../standard/2023/clause-13-9/#13-9-3-sr1));
+- a factory or instance definition writes a local-storage or linkage section, which
+  [§2023:13.6.3 SR1](../../../standard/2023/clause-13-6/#13-6-3-sr1) and
+  [§2023:13.7.3 SR1](../../../standard/2023/clause-13-7/#13-7-3-sr1) give to methods (and to programs and functions),
+  not to factories or objects.
+
+To fix it, move the entries to the right place. Data a method needs only while it runs goes in the method's
+local-storage section, which is fresh on each invocation. Data that must keep its value between invocations goes in
+the working-storage section of the factory definition (one copy for the class) or of the instance definition (one copy
+for each object). Parameters go in the method's linkage section.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This factory method declares a working-storage section:
+
+```cobol edition=2023 format=fixed expect=COBOL1519
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE GREETER "SAYHI"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. GREETER.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SAYHI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING        PIC X(5) VALUE "HELLO".
+       PROCEDURE DIVISION.
+           DISPLAY GREETING.
+       END METHOD SAYHI.
+       END FACTORY.
+       END CLASS GREETER.
+```
+
+The corrected method holds its data in a local-storage section, set to its VALUE on each invocation:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE GREETER "SAYHI"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. GREETER.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SAYHI.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  GREETING        PIC X(5) VALUE "HELLO".
+       PROCEDURE DIVISION.
+           DISPLAY GREETING.
+       END METHOD SAYHI.
+       END FACTORY.
+       END CLASS GREETER.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

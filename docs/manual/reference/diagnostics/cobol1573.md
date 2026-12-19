@@ -24,13 +24,112 @@ At COBOL-2023, for an external file all corresponding file control entries in th
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+Two programs of the run unit describe the same external file, and they do not agree about its FILE STATUS item. One
+SELECT has a FILE STATUS clause and the other does not, or the two name different items, or an item that is not
+external. When a file connector is external,
+[§2023:12.4.5.3 GR1](../../../standard/2023/clause-12/#12-4-5-3-gr1) requires that "all file control entries in the
+run unit that reference this file connector shall have" the same specifications, and item i) adds "The same
+specification of the FILE STATUS clause, where data-name-4 shall reference the same corresponding external data item."
+Every program then sees the status of the last operation on the shared file, whichever program performed it.
+
+The requirement is new in COBOL-2023 (Annex E.2 item 12), and the compiler checks it at `--std 2023` across the
+programs of one source file. COBOL-85's list of what the entries of an external file must share
+([§1985:VII.2.3.4 GR1](../../../standard/1985/section-vii/#vii-2-3-4-gr1)) names no FILE STATUS item.
+
+To fix it, write the same FILE STATUS clause in every SELECT for the external file, naming a status item that each
+program declares with the EXTERNAL clause and the same name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+In this program `EXTWRITE` declares a FILE STATUS item for the external file `LOG-FILE`, and `EXTCLOSE` does not:
+
+```cobol edition=2023 format=fixed expect=COBOL1573
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTWRITE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "EXTLOG.DAT"
+               FILE STATUS IS LOG-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE IS EXTERNAL.
+       01  LOG-RECORD      PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  LOG-STATUS      PIC XX IS EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           WRITE LOG-RECORD FROM "STARTED"
+           CALL "EXTCLOSE"
+           STOP RUN.
+       END PROGRAM EXTWRITE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTCLOSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "EXTLOG.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE IS EXTERNAL.
+       01  LOG-RECORD      PIC X(8).
+       PROCEDURE DIVISION.
+       CLOSE-PARAGRAPH.
+           CLOSE LOG-FILE
+           GOBACK.
+       END PROGRAM EXTCLOSE.
+```
+
+The corrected program gives both SELECT statements the same FILE STATUS clause, naming the external item
+`LOG-STATUS`. The CLOSE in `EXTCLOSE` succeeds, and `EXTWRITE` sees the status it stores, `00`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTWRITE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "EXTLOG.DAT"
+               FILE STATUS IS LOG-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE IS EXTERNAL.
+       01  LOG-RECORD      PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  LOG-STATUS      PIC XX IS EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           WRITE LOG-RECORD FROM "STARTED"
+           MOVE "99" TO LOG-STATUS
+           CALL "EXTCLOSE"
+           DISPLAY "CLOSE STATUS: " LOG-STATUS
+           STOP RUN.
+       END PROGRAM EXTWRITE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTCLOSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "EXTLOG.DAT"
+               FILE STATUS IS LOG-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE IS EXTERNAL.
+       01  LOG-RECORD      PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  LOG-STATUS      PIC XX IS EXTERNAL.
+       PROCEDURE DIVISION.
+       CLOSE-PARAGRAPH.
+           CLOSE LOG-FILE
+           GOBACK.
+       END PROGRAM EXTCLOSE.
+```
+
+```text
+CLOSE STATUS: 00
+```
 <!-- /hand:example -->

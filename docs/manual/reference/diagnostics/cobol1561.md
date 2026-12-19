@@ -24,13 +24,56 @@ The subject of a DYNAMIC LENGTH clause has no PICTURE clause, or its PICTURE is 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry with the DYNAMIC LENGTH clause has no PICTURE clause, or its PICTURE is not the single symbol `X` or `N`.
+[§2023:13.18.19.3 SR1](../../../standard/2023/clause-13-18-19/#13-18-19-3-sr1): "A PICTURE clause shall be specified
+for the subject of the entry. The character-string specified in that PICTURE clause shall be one instance of the
+picture symbol 'N', or 'X'." The picture of a dynamic-length item says only its class; its length changes as the
+program stores values in it. `PIC X(20) DYNAMIC LENGTH` draws it, because `X(20)` is twenty instances of `X`.
+
+To fix it, write `PIC X` for an alphanumeric item or `PIC N` for a national one. To cap the length, write the LIMIT
+phrase: `PIC X DYNAMIC LENGTH LIMIT 20`. Integer-1 of LIMIT "specifies the maximum number of characters that can be
+contained by the subject of the entry"
+([§2023:13.18.19.4 GR2](../../../standard/2023/clause-13-18-19/#13-18-19-4-gr2)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a length in the PICTURE of a dynamic-length item:
+
+```cobol edition=2023 format=fixed expect=COBOL1561
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNLEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOTE-TEXT       PIC X(20) DYNAMIC LENGTH.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "SHIPPED" TO NOTE-TEXT
+           DISPLAY NOTE-TEXT
+           STOP RUN.
+```
+
+The corrected program writes `PIC X` and gives the maximum in the LIMIT phrase. Each MOVE sets the item's length to
+that of the value moved ([§2023:8.5.1.10.4](../../../standard/2023/clause-8-5/#8-5-1-10-4)), so no spaces pad it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNLEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOTE-TEXT       PIC X DYNAMIC LENGTH LIMIT 20.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "SHIPPED" TO NOTE-TEXT
+           DISPLAY NOTE-TEXT "|"
+           MOVE "OK" TO NOTE-TEXT
+           DISPLAY NOTE-TEXT "|"
+           STOP RUN.
+```
+
+```text
+SHIPPED|
+OK|
+```
 <!-- /hand:example -->

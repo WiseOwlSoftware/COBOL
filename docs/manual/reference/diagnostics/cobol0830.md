@@ -23,13 +23,82 @@ INITIALIZE WITH FILLER
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INITIALIZE statement carries the WITH FILLER phrase, and the compilation targets COBOL-85. COBOL-2002 added the
+phrase ([§2002:14.8.19.1](../../../standard/2002/clause-14-8-19/#14-8-19-1)). Without it, INITIALIZE leaves every
+elementary item with an explicit or implicit FILLER clause unchanged; with it, those items are initialized too
+([§2002:14.8.19.3 GR5](../../../standard/2002/clause-14-8-19/#14-8-19-3-gr5)).
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, clear the whole group with a MOVE before the INITIALIZE: `MOVE SPACES TO group` sets the FILLER
+  positions to spaces, and the INITIALIZE then sets the named items as before.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program initializes a record and its FILLER, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0830
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITFILL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-RECORD.
+           05  PART-NAME   PIC X(5) VALUE "BOLTS".
+           05  FILLER      PIC X    VALUE "/".
+           05  PART-QTY    PIC 9(3) VALUE 125.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE PART-RECORD WITH FILLER
+           DISPLAY "[" PART-RECORD "]"
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002`. The name becomes spaces, the FILLER position a space and the quantity
+zeros:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITFILL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-RECORD.
+           05  PART-NAME   PIC X(5) VALUE "BOLTS".
+           05  FILLER      PIC X    VALUE "/".
+           05  PART-QTY    PIC 9(3) VALUE 125.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE PART-RECORD WITH FILLER
+           DISPLAY "[" PART-RECORD "]"
+           STOP RUN.
+```
+
+```text
+[      000]
+```
+
+At COBOL-85 a MOVE of SPACES to the group clears the FILLER position first, so the program displays the same:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITFILL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-RECORD.
+           05  PART-NAME   PIC X(5) VALUE "BOLTS".
+           05  FILLER      PIC X    VALUE "/".
+           05  PART-QTY    PIC 9(3) VALUE 125.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE SPACES TO PART-RECORD
+           INITIALIZE PART-RECORD
+           DISPLAY "[" PART-RECORD "]"
+           STOP RUN.
+```
+
+```text
+[      000]
+```
 <!-- /hand:example -->

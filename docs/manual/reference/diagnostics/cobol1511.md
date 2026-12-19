@@ -24,13 +24,64 @@ A boolean expression, boolean COMPUTE or boolean relation breaks a rule of [§20
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A boolean expression, a boolean COMPUTE or a boolean condition is written with an operand its rules exclude. The usual
+causes:
+
+- a boolean COMPUTE stores its result in an item that is not boolean.
+  [§2023:14.9.8.3 SR2](../../../standard/2023/clause-14-9-8/#14-9-8-3-sr2): "Identifier-2 shall reference an
+  elementary boolean data item.";
+- both operands of a binary boolean operator (B-AND, B-OR, B-XOR) are the figurative constant ALL literal
+  ([§2023:8.8.2](../../../standard/2023/clause-8-8/#8-8-2) rule 4);
+- a boolean condition tests an expression of items longer than one boolean position.
+  [§2023:8.8.4.3.3 SR1](../../../standard/2023/clause-8-8/#8-8-4-3-3-sr1): "Boolean-expression-1 shall reference only
+  boolean items of length 1."
+
+Boolean items and boolean expressions are COBOL-2002 and later.
+
+To fix it, describe the receiving item as boolean, `PIC 1(n)`, with as many positions as the result needs. Give a
+binary operator at least one operand that is a data item, and test boolean items of length 1 in a boolean condition,
+or compare longer items in a relation condition.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program stores the result of a boolean COMPUTE in an alphanumeric item:
+
+```cobol edition=2023 format=fixed expect=COBOL1511
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOOLOPS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(4) VALUE B"1010".
+       01  MASK            PIC 1(4) VALUE B"0110".
+       01  RESULT          PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FLAGS B-AND MASK
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+The corrected program describes `RESULT` as a boolean item of four positions. B-AND sets each position to 1 only where
+both operands have 1, which is the third position alone:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BOOLOPS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAGS           PIC 1(4) VALUE B"1010".
+       01  MASK            PIC 1(4) VALUE B"0110".
+       01  RESULT          PIC 1(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FLAGS B-AND MASK
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+0010
+```
 <!-- /hand:example -->

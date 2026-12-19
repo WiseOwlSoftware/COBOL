@@ -24,13 +24,60 @@ The bounds of an OCCURS integer-1 TO integer-2 phrase (formats 2 and 3) are out 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OCCURS clause gives its bounds as `integer-1 TO integer-2` with the larger number first, or with the two equal.
+integer-1 is the minimum number of occurrences and integer-2 the maximum.
+[§1985:VI.5.8.3 SR5](../../../standard/1985/section-vi-5/#vi-5-8-3-sr5): "Where both integer-1 and integer-2 are used,
+integer-1 must be greater than or equal to zero and integer-2 must be greater than integer-1."
+[§2023:13.18.38.3 SR16](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr16) states the same rule.
+
+To fix it, write the minimum first: `OCCURS 1 TO 5 TIMES`. If the table always has the same number of entries, drop the
+TO and the DEPENDING ON phrases and write `OCCURS 5 TIMES`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the bounds of a variable table in the wrong order:
+
+```cobol edition=85 format=fixed expect=COBOL0850
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9.
+       01  ORDER-TABLE.
+           05  ORDER-ITEM      PIC X(4)
+               OCCURS 5 TO 1 TIMES DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 2 TO ITEM-COUNT
+           MOVE "PENS" TO ORDER-ITEM (1)
+           MOVE "INK" TO ORDER-ITEM (2)
+           DISPLAY "[" ORDER-TABLE "]"
+           STOP RUN.
+```
+
+The corrected program writes the minimum first. With `ITEM-COUNT` at 2 the table holds two 4-character entries:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9.
+       01  ORDER-TABLE.
+           05  ORDER-ITEM      PIC X(4)
+               OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 2 TO ITEM-COUNT
+           MOVE "PENS" TO ORDER-ITEM (1)
+           MOVE "INK" TO ORDER-ITEM (2)
+           DISPLAY "[" ORDER-TABLE "]"
+           STOP RUN.
+```
+
+```text
+[PENSINK ]
+```
 <!-- /hand:example -->
