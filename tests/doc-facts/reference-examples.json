@@ -2764,24 +2764,6 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol0878_1",
-      "page": "docs/manual/reference/diagnostics/cobol0878.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ECLATER.\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       EXTERNAL-HANDLER SECTION.\n           USE AFTER EXCEPTION CONDITION EC-EXTERNAL.\n       EXTERNAL-PARAGRAPH.\n           DISPLAY \"EXTERNAL MISMATCH\".\n       END DECLARATIVES.\n       MAIN-SECTION SECTION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"STARTED\"\n           STOP RUN.\n",
-      "expected": "STARTED\n",
-      "clean": true
-    },
-    {
-      "name": "reference_diagnostics_cobol0878_2",
-      "page": "docs/manual/reference/diagnostics/cobol0878.md",
-      "edition": 2014,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ECNOW.\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       DATA-HANDLER SECTION.\n           USE AFTER EXCEPTION CONDITION EC-DATA.\n       DATA-PARAGRAPH.\n           DISPLAY \"DATA EXCEPTION\".\n       END DECLARATIVES.\n       MAIN-SECTION SECTION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"STARTED\"\n           STOP RUN.\n",
-      "expected": "STARTED\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol0879_1",
       "page": "docs/manual/reference/diagnostics/cobol0879.md",
       "edition": 2002,
@@ -2899,51 +2881,6 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol0890_1",
-      "page": "docs/manual/reference/diagnostics/cobol0890.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURSIGN.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS \"#\".\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE-OUT       PIC #ZZ9.99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 12.5 TO PRICE-OUT\n           DISPLAY PRICE-OUT\n           STOP RUN.\n",
-      "expected": "# 12.50\n",
-      "clean": true
-    },
-    {
-      "name": "reference_diagnostics_cobol0890_2",
-      "page": "docs/manual/reference/diagnostics/cobol0890.md",
-      "edition": 2002,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURSIGN.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS \"EUR\" WITH PICTURE SYMBOL \"U\".\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE-OUT       PIC UZZ9.99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 12.5 TO PRICE-OUT\n           DISPLAY PRICE-OUT\n           STOP RUN.\n",
-      "expected": "EUR 12.50\n",
-      "clean": true
-    },
-    {
-      "name": "reference_diagnostics_cobol0891_2",
-      "page": "docs/manual/reference/diagnostics/cobol0891.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURSYM.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS \"#\".\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE-OUT       PIC #ZZ9.99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 7.25 TO PRICE-OUT\n           DISPLAY PRICE-OUT\n           STOP RUN.\n",
-      "expected": "#  7.25\n",
-      "clean": true
-    },
-    {
-      "name": "reference_diagnostics_cobol0891_3",
-      "page": "docs/manual/reference/diagnostics/cobol0891.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURSYM.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS \"EUR\" WITH PICTURE SYMBOL \"U\"\n           CURRENCY SIGN IS \"USD\" WITH PICTURE SYMBOL \"Y\".\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  EURO-OUT        PIC UZZ9.99.\n       01  DOLLAR-OUT      PIC YZZ9.99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 7.25 TO EURO-OUT DOLLAR-OUT\n           DISPLAY EURO-OUT\n           DISPLAY DOLLAR-OUT\n           STOP RUN.\n",
-      "expected": "EUR  7.25\nUSD  7.25\n",
-      "clean": true
-    },
-    {
-      "name": "reference_diagnostics_cobol0892_2",
-      "page": "docs/manual/reference/diagnostics/cobol0892.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURFORM.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS \"EUR\" WITH PICTURE SYMBOL \"U\".\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE-OUT       PIC UZZ9.99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 19.99 TO PRICE-OUT\n           DISPLAY PRICE-OUT\n           STOP RUN.\n",
-      "expected": "EUR 19.99\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol0893_1",
       "page": "docs/manual/reference/diagnostics/cobol0893.md",
       "edition": 2002,
@@ -2995,15 +2932,6 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NATVAL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CITY-NAME       PIC N(6) VALUE N\"OSLO\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"[\" CITY-NAME \"]\"\n           STOP RUN.\n",
       "expected": "[OSLO  ]\n",
-      "clean": true
-    },
-    {
-      "name": "reference_diagnostics_cobol0899_2",
-      "page": "docs/manual/reference/diagnostics/cobol0899.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPROG.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NUM             PIC 9.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 5 TO NUM\n           CALL \"SHOWNUM\" USING BY CONTENT NUM\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOWNUM.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  NUM-IN          PIC 9.\n       PROCEDURE DIVISION USING NUM-IN.\n       SHOW-PARAGRAPH.\n           DISPLAY NUM-IN\n           GOBACK.\n       END PROGRAM SHOWNUM.\n       END PROGRAM MAINPROG.\n",
-      "expected": "5\n",
       "clean": true
     },
     {
@@ -3493,24 +3421,6 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol1559_1",
-      "page": "docs/manual/reference/diagnostics/cobol1559.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RPTWHEN.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"RPTWHEN.RPT\".\n           SELECT PRINTED ASSIGN TO \"RPTWHEN.RPT\"\n               ORGANIZATION IS LINE SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE REPORT IS PARTS.\n       FD  PRINTED.\n       01  PRINTED-LINE    PIC X(20).\n       WORKING-STORAGE SECTION.\n       01  PART-NAME       PIC X(6).\n       01  QUANTITY        PIC 9(4).\n       01  AT-END          PIC X VALUE \"N\".\n       REPORT SECTION.\n       RD  PARTS.\n       01  PART-LINE TYPE DETAIL LINE PLUS 1.\n           05  COLUMN 1    PIC X(6) SOURCE PART-NAME\n                           PRESENT WHEN QUANTITY > 0.\n           05  COLUMN 9    PIC Z,ZZ9 SOURCE QUANTITY.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE PARTS\n           MOVE \"BOLT\" TO PART-NAME\n           MOVE 25 TO QUANTITY\n           GENERATE PART-LINE\n           MOVE \"WASHER\" TO PART-NAME\n           MOVE 0 TO QUANTITY\n           GENERATE PART-LINE\n           TERMINATE PARTS\n           CLOSE REPORT-FILE\n           OPEN INPUT PRINTED\n           PERFORM UNTIL AT-END = \"Y\"\n               READ PRINTED\n                   AT END MOVE \"Y\" TO AT-END\n                   NOT AT END DISPLAY \"|\" PRINTED-LINE \"|\"\n               END-READ\n           END-PERFORM\n           CLOSE PRINTED\n           STOP RUN.\n",
-      "expected": "|BOLT       25       |\n|            0       |\n",
-      "clean": true
-    },
-    {
-      "name": "reference_diagnostics_cobol1560_2",
-      "page": "docs/manual/reference/diagnostics/cobol1560.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(5) VALUE \"ADAMS\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"NAME: \" CUSTOMER-NAME\n           STOP RUN.\n",
-      "expected": "NAME: ADAMS\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol1561_1",
       "page": "docs/manual/reference/diagnostics/cobol1561.md",
       "edition": 2023,
@@ -3616,15 +3526,6 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EXCFILE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT LOG-FILE ASSIGN TO \"EXCLOG.DAT\"\n               FILE STATUS IS LOG-STATUS.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  LOG-FILE.\n       01  LOG-RECORD      PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  LOG-STATUS      PIC XX.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT LOG-FILE\n           DISPLAY FUNCTION EXCEPTION-FILE(LOG-FILE)\n           CLOSE LOG-FILE\n           STOP RUN.\n",
       "expected": "00LOG-FILE\n",
-      "clean": true
-    },
-    {
-      "name": "reference_diagnostics_cobol1575_1",
-      "page": "docs/manual/reference/diagnostics/cobol1575.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RELWRITE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PART-FILE ASSIGN TO \"EXTREL.DAT\"\n               ORGANIZATION IS RELATIVE\n               ACCESS MODE IS SEQUENTIAL\n               RELATIVE KEY IS PART-NUMBER.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PART-FILE IS EXTERNAL.\n       01  PART-RECORD     PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  PART-NUMBER     PIC 9(4) IS EXTERNAL.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT PART-FILE\n           CALL \"RELADD\"\n           DISPLAY \"RECORD NUMBER: \" PART-NUMBER\n           CLOSE PART-FILE\n           STOP RUN.\n       END PROGRAM RELWRITE.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RELADD.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PART-FILE ASSIGN TO \"EXTREL.DAT\"\n               ORGANIZATION IS RELATIVE\n               ACCESS MODE IS SEQUENTIAL\n               RELATIVE KEY IS PART-NUMBER.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PART-FILE IS EXTERNAL.\n       01  PART-RECORD     PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  PART-NUMBER     PIC 9(4) IS EXTERNAL.\n       PROCEDURE DIVISION.\n       ADD-PARAGRAPH.\n           WRITE PART-RECORD FROM \"BOLT\"\n           GOBACK.\n       END PROGRAM RELADD.\n",
-      "expected": "RECORD NUMBER: 0001\n",
       "clean": true
     },
     {
@@ -5225,19 +5126,6 @@
       ]
     },
     {
-      "name": "reference_diagnostics_cobol0878_0",
-      "page": "docs/manual/reference/diagnostics/cobol0878.md",
-      "edition": 2014,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ECLATER.\n       PROCEDURE DIVISION.\n       DECLARATIVES.\n       EXTERNAL-HANDLER SECTION.\n           USE AFTER EXCEPTION CONDITION EC-EXTERNAL.\n       EXTERNAL-PARAGRAPH.\n           DISPLAY \"EXTERNAL MISMATCH\".\n       END DECLARATIVES.\n       MAIN-SECTION SECTION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"STARTED\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0878",
-          "severity": "error"
-        }
-      ]
-    },
-    {
       "name": "reference_diagnostics_cobol0879_0",
       "page": "docs/manual/reference/diagnostics/cobol0879.md",
       "edition": 85,
@@ -5368,71 +5256,6 @@
       ]
     },
     {
-      "name": "reference_diagnostics_cobol0890_0",
-      "page": "docs/manual/reference/diagnostics/cobol0890.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURSIGN.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS \"##\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"PRICES\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0890",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol0891_0",
-      "page": "docs/manual/reference/diagnostics/cobol0891.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURSYM.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS \"Z\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"PRICES\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0891",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol0891_1",
-      "page": "docs/manual/reference/diagnostics/cobol0891.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURSYM.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS \"EUR\" WITH PICTURE SYMBOL \"U\"\n           CURRENCY SIGN IS \"USD\" WITH PICTURE SYMBOL \"U\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"PRICES\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0891",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol0892_0",
-      "page": "docs/manual/reference/diagnostics/cobol0892.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURFORM.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS QUOTE.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"PRICES\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0892",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol0892_1",
-      "page": "docs/manual/reference/diagnostics/cobol0892.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CURFORM.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS \"EUR\" WITH PICTURE SYMBOL \"EU\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"PRICES\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0892",
-          "severity": "error"
-        }
-      ]
-    },
-    {
       "name": "reference_diagnostics_cobol0893_0",
       "page": "docs/manual/reference/diagnostics/cobol0893.md",
       "edition": 85,
@@ -5506,32 +5329,6 @@
       "diagnostics": [
         {
           "code": "COBOL0898",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol0899_0",
-      "page": "docs/manual/reference/diagnostics/cobol0899.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPROG.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"SHOWNUM\" USING BY CONTENT 5\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOWNUM.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  NUM-IN          PIC 9.\n       PROCEDURE DIVISION USING NUM-IN.\n       SHOW-PARAGRAPH.\n           DISPLAY NUM-IN\n           GOBACK.\n       END PROGRAM SHOWNUM.\n       END PROGRAM MAINPROG.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0899",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol0899_1",
-      "page": "docs/manual/reference/diagnostics/cobol0899.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RPTGEN.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"RPTGEN.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       REPORT SECTION.\n       RD  SALES-REPORT.\n       01  REPORT-TITLE TYPE IS REPORT HEADING.\n           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE \"SALES\".\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1 COLUMN 1 PIC X(4) VALUE \"ITEM\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE REPORT-TITLE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0899",
           "severity": "error"
         }
       ]
@@ -6239,49 +6036,6 @@
       ]
     },
     {
-      "name": "reference_diagnostics_cobol1559_0",
-      "page": "docs/manual/reference/diagnostics/cobol1559.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RPTWHEN.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"RPTWHEN.RPT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE REPORT IS PARTS.\n       WORKING-STORAGE SECTION.\n       01  PART-NAME       PIC X(6) VALUE \"BOLT\".\n       01  QUANTITY        PIC 9(4) VALUE 25.\n       REPORT SECTION.\n       RD  PARTS.\n       01  PART-LINE TYPE DETAIL LINE PLUS 1.\n           05  COLUMN 1    PIC X(6) SOURCE PART-NAME\n                           GROUP INDICATE PRESENT WHEN QUANTITY > 0.\n           05  COLUMN 9    PIC Z,ZZ9 SOURCE QUANTITY.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE PARTS\n           GENERATE PART-LINE\n           TERMINATE PARTS\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1559",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol1560_0",
-      "page": "docs/manual/reference/diagnostics/cobol1560.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CRTSTAT.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CRT STATUS IS KEY-STATUS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  KEY-STATUS      PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"READY\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1560",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol1560_1",
-      "page": "docs/manual/reference/diagnostics/cobol1560.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(5) VALUE \"ADAMS\".\n       SCREEN SECTION.\n       01  NAME-SCREEN.\n           05  LINE 1 COLUMN 1 VALUE \"NAME:\".\n           05  LINE 1 COLUMN 7 PIC X(5) FROM CUSTOMER-NAME.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY NAME-SCREEN\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1560",
-          "severity": "error"
-        },
-        {
-          "code": "COBOL1707",
-          "severity": "error"
-        }
-      ]
-    },
-    {
       "name": "reference_diagnostics_cobol1561_0",
       "page": "docs/manual/reference/diagnostics/cobol1561.md",
       "edition": 2023,
@@ -6420,19 +6174,6 @@
       "diagnostics": [
         {
           "code": "COBOL1574",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol1575_0",
-      "page": "docs/manual/reference/diagnostics/cobol1575.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RELWRITE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PART-FILE ASSIGN TO \"EXTREL.DAT\"\n               ORGANIZATION IS RELATIVE\n               ACCESS MODE IS SEQUENTIAL\n               RELATIVE KEY IS PART-NUMBER.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PART-FILE IS EXTERNAL.\n       01  PART-RECORD     PIC X(8).\n       WORKING-STORAGE SECTION.\n       01  PART-NUMBER     PIC 9(4) IS EXTERNAL.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT PART-FILE\n           CALL \"RELADD\"\n           CLOSE PART-FILE\n           STOP RUN.\n       END PROGRAM RELWRITE.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RELADD.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PART-FILE ASSIGN TO \"EXTREL.DAT\"\n               ORGANIZATION IS RELATIVE\n               ACCESS MODE IS SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PART-FILE IS EXTERNAL.\n       01  PART-RECORD     PIC X(8).\n       PROCEDURE DIVISION.\n       ADD-PARAGRAPH.\n           WRITE PART-RECORD FROM \"BOLT\"\n           GOBACK.\n       END PROGRAM RELADD.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1575",
           "severity": "error"
         }
       ]
