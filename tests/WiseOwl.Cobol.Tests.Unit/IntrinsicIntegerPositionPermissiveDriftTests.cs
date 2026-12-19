@@ -47,8 +47,8 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
         new(StringComparer.OrdinalIgnoreCase)
         {
             ["ANNUITY#2"] = ("FUNCTION ANNUITY(0.05 {A})", 3),                           // §2023:15.9.3 AR3
-            ["BASECONVERT#2"] = ("FUNCTION BASECONVERT(\"17\" {A} 16)", 10),             // §2023:15.12.3 AR1
-            ["BASECONVERT#3"] = ("FUNCTION BASECONVERT(\"17\" 10 {A})", 16),
+            ["BASECONVERT#2"] = ("FUNCTION BASECONVERT(17 {A} 16)", 10),                     // §2023:15.12.3 AR1
+            ["BASECONVERT#3"] = ("FUNCTION BASECONVERT(17 10 {A})", 16),
             ["BOOLEAN-OF-INTEGER#1"] = ("FUNCTION BOOLEAN-OF-INTEGER({A} 8)", 5),        // §2023:15.13.3 AR1/r2
             ["BOOLEAN-OF-INTEGER#2"] = ("FUNCTION BOOLEAN-OF-INTEGER(5 {A})", 8),
             ["CHAR#1"] = ("FUNCTION CHAR({A})", 66),                                     // §2023:15.15.3 AR1

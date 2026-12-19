@@ -1015,10 +1015,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool integerDateUnbounded = sig.Name is "DATE-OF-INTEGER" or "DAY-OF-INTEGER" or "INTEGER-OF-DATE" or "INTEGER-OF-DAY"
             && !DialectBehaviors.IsActive(DialectBehavior.IntegerDateFormBounded, ctx.Edition.Edition.Year);
 
+        // §2023:15.12.3 AR1's below-11 half under a base the binder cannot read: the run time asks it of the base's value.
+        bool baseConvertIntegerSource = sig.Name is "BASECONVERT" && args.Count > 0
+            && IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation(args[0], ctx.Edition.Edition) is null;
+
         return new BoundIntrinsicCall(sig, args, category, collate)
         {
             Arithmetic = ctx.Options.Arithmetic, CollateNat = collateNat, ComparesStrings = comparesStrings,
             ResultIsAlphabetic = alphabetic, IntegerDateFormUnbounded = integerDateUnbounded,
+            BaseConvertIntegerSource = baseConvertIntegerSource,
         };
     }
 
@@ -1648,8 +1653,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // NOTE ("distinct from simply requiring the string to be of class alphanumeric") cuts by representation,
             // not class — a numeric or edited DISPLAY item qualifies, a COMP or national item does not; r6 wants
             // national characters. The VALUE halves (r4's digit validity, r5/r6 membership of the coded set) are
-            // the runtime screens' territory (the hex-digit screen, the Annex A.1 item-33 total correspondence), so
-            // nothing further is screenable at bind; shapes with no static representation pass to runtime.
+            // the runtime screens' territory (the hex-digit screen, the Annex A.1 item-33 total correspondence), except
+            // r4 over a LITERAL, whose characters are known here (below); shapes with no static representation pass to runtime.
             if (IntrinsicArgumentRules.StaticUsageOf(operands[0]) is { } u)
             {
                 if (src == 1 && u is not Usage.Display)
@@ -1673,6 +1678,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + "be of usage index, message-tag, object reference, pointer, function-pointer or "
                         + "program-pointer (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR7") + ")");
             }
+
+            // §2023:15.19.3 AR4's value half over a literal HEX source (§2023:4.2.2: the violation is visible at compile time),
+            // by the one rule the run time applies. A zero-length literal is AR1's, reported above.
+            if (src == 2 && operands[0] is BoundStringLiteral { Value.Length: > 0 } hexLiteral
+                && CobolIntrinsics.ConvertHexSourceViolation(hexLiteral.Value) is { } badHex)
+                ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, $"FUNCTION CONVERT: the HEX source {badHex} ("
+                    + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4") + "; §2023:4.2.2 — a literal violation is flagged at compile time)");
 
             // §2023:15.19.3 AR7 — a source-format of ANY takes the operand's RAW storage bits regardless of usage. The
             // node carries the WRITTEN source; the RENDERER's storage channel (IntrinsicRenderer.StorageArg →
@@ -1797,34 +1809,41 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + $"({IntrinsicCitations.Rule(ctx.Edition.Edition, toNat ? "§2023:15.66.3 AR2" : "§2023:15.26.3 AR2")})");
     }
 
-    /// <summary>BASECONVERT argument rules (§2023:15.12.3 AR1 — AR-15.12.3-1 legs (b)–(f)), the
-    /// COMPILE-TIME halves; the runtime twins (the r2 digit screen, the dynamic base range and the equal-bases
-    /// EC) live in <c>CobolIntrinsics.BaseConvert</c>. Argument-1 "shall be a usage display or national data
-    /// item or literal" — the <see cref="IntrinsicArgumentRules.StaticUsageOf"/> axis (a COMP/PACKED item's
-    /// storage is not a digit string; the same shared reader the CONVERT r4–r7 screens ride). When the base in
-    /// argument-2 is a STATIC literal below 11, argument-1 "shall also be an unsigned integer data item or
-    /// literal" — which rejects a SIGNED or SCALED numeric argument-1 and a numeric-edited one (not an
-    /// unsigned integer data item). ⚠ An ALPHANUMERIC string under a sub-11 base is deliberately ADMITTED:
-    /// "unsigned integer … literal" is readable as the literal's KIND or its CONTENT, the corpus and GnuCOBOL
-    /// both accept string arguments at every base (BASECONVERT("1010", 2, 16) is a pinned-green golden), and
-    /// the runtime r2 digit screen owns the content — the narrower reading would reject pinned-legal source
-    /// (follow-GnuCOBOL-on-split-latitude). Argument-2/-3 "shall be positive nonzero numeric integer literals
-    /// or data items with unequal values in the range 2 to 16" — every STATIC-literal violation is flagged at
-    /// compile time per §2023:4.2.2 ¶3 (a non-integer literal base, a literal base outside 2..16, two EQUAL literal
-    /// bases). The CLASS half of that sentence — numeric, integer, "literals or data items" — is the row's
-    /// <c>Verified</c> schema (<see cref="IntrinsicArgumentRules.Verified"/>), screened by
-    /// <see cref="CheckArgumentClasses"/> before this method runs; a data-item base's VALUE (range, equality)
-    /// stays the runtime guards' territory.</summary>
+    /// <summary>BASECONVERT argument rules (§2023:15.12.3 AR1 and AR2), the COMPILE-TIME halves; the run-time twins (the
+    /// digit screen, a data-item base's range and equality, and the below-11 rule under a data-item base) live in
+    /// <c>CobolIntrinsics.BaseConvert</c>.
+    /// <list type="bullet">
+    ///   <item>Argument-1 "shall be a usage display or national data item or literal" — the
+    ///   <see cref="IntrinsicArgumentRules.StaticUsageOf"/> axis (a COMP or PACKED item's storage is not a digit string;
+    ///   the same reader the CONVERT usage screens ride).</item>
+    ///   <item>"if the base specified in argument-2 is less than 11, shall also be an unsigned integer data item or literal" —
+    ///   asked here when argument-2 is a literal, through <see cref="IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation"/>.
+    ///   The rule names a kind of operand: an alphanumeric or national literal or item is refused whatever its characters
+    ///   (an integer literal is a numeric literal, §2023:8.3.3.3.2), as are a signed, scaled, floating-point or
+    ///   numeric-edited item and a signed or non-integer literal.</item>
+    ///   <item>Argument-2 and argument-3 "shall be positive nonzero numeric integer literals or data items with unequal values
+    ///   in the range 2 to 16": every literal violation of the values is flagged at compile time per §2023:4.2.2 (a literal
+    ///   base outside 2..16, two equal literal bases). The class half of that sentence (numeric, integer, "integer literals or
+    ///   data items", a literal with a decimal point included) is the row's schema and its
+    ///   <see cref="ArgPredicateKind.IntegerDataItemOrLiteralOnly"/> predicate, screened by <see cref="CheckArgumentClasses"/>
+    ///   before this method runs.</item>
+    ///   <item>AR2: "The characters used in argument-1 shall be digits in the range appropriate to the base indicated by
+    ///   argument-2" — when both are literals the characters are known, and the one digit rule
+    ///   (<c>CobolIntrinsics.BaseConvertDigitViolation</c>, the screen the run time applies) flags them here.</item>
+    /// </list></summary>
     private void CheckBaseConvertArgs(List<BoundOperand> args)
     {
+        bool usageRefused = false;
         if (args.Count > 0 && IntrinsicArgumentRules.StaticUsageOf(args[0]) is { } u
             && u is not (Usage.Display or Usage.National))
+        {
+            usageRefused = true;
             ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-1 shall be a usage display or "
                 + $"national data item or literal, not usage {u} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + ")");
+        }
 
         var s2 = StaticIntLiteral(args, 1);
         var s3 = StaticIntLiteral(args, 2);
-        int? b2 = s2?.Value;
         if (s2 is { } r2 && r2.Value is < 2 or > 16)
             ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-2 shall be in the range 2 to 16, "
                 + $"not {r2.Text} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + "; §2023:4.2.2 — a literal violation is flagged at compile time)");
@@ -1835,41 +1854,27 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (s2 is { Beyond: false } e2 && s3 is { Beyond: false } e3 && e2.Value == e3.Value)
             ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: argument-2 and argument-3 shall have "
                 + $"unequal values — both are {e2.Value} (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + ")");
-        // An INTEGER literal has no decimal point (§2023:8.3.3.3.2), so '2.0' is not one although its VALUE is integral
-        // — the one half of "integer literal" the schema's value test (IntegerViolation, COBOL1627) cannot see.
-        for (int i = 1; i <= 2 && i < args.Count; i++)
-            if (args[i] is BoundNumericLiteral bl && !IntrinsicResultType.IsIntegerOperand(bl)
-                && IntrinsicArgumentRules.IntegerViolation(bl, ctx.Options.Arithmetic, ctx.Edition.Edition) is null)
-                ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, $"FUNCTION BASECONVERT: argument-{i + 1} shall be a positive "
-                    + $"nonzero numeric INTEGER literal or data item, not '{bl.Text}' (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + ")");
-
-        // r1's sub-11 half. OperandCategory is the totalized §2023:8.5.2.1 reader, so a ref-mod view (class
-        // alphanumeric, GR6c) correctly skips this arm and reads as a string.
-        if (b2 is >= 2 and < 11 && args.Count > 0
-            && OperandCategory(args[0]) is PicCategory.Numeric or PicCategory.NumericEdited)
+        // A base that is a data item or a function is the run time's: the call carries argument-1's kind
+        // (BoundIntrinsicCall.BaseConvertIntegerSource) and the run time asks the rule of the base's value.
+        if (usageRefused || args.Count == 0 || s2 is not { Beyond: false, Value: >= 2 and <= 16 } b2) return;
+        if (b2.Value < 11 && IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation(args[0], ctx.Edition.Edition) is { } why)
         {
-            bool bad = args[0] switch
-            {
-                // A nested NUMERIC function, in whichever tree it arrives: §2023:8.4.3.2.3 SR11/SR12 bar it, and
-                // every integer function but the integer form of ABS, from a position that requires an unsigned integer. FIRST, so a
-                // folded LENGTH is judged as the function it is, never as the plain literal its text looks like.
-                _ when IntrinsicArgumentRules.NumericFunctionResult(args[0]) is not null =>
-                    IntrinsicArgumentRules.UnsignedIntegerViolation(args[0], ctx.Edition.Edition) is not null,
-                BoundFieldOperand f0 => f0.Place.Item.Pic is { } p0
-                    && (p0.Category is PicCategory.NumericEdited || p0.Signed || p0.IsFloat
-                        || !NumericLanes.IsIntegerByValue(NumericLane.Scaled, p0.Scale)),   // an integer by value
-                // An unsigned literal is one written without a sign (§2023:8.3.3.3.2 SR2), so '+101' is refused as '-101' is
-                // (CONCAT's screen asks the same, for both signs).
-                BoundNumericLiteral nl0 => !NumericLiteral.IsIntegerLiteralForm(nl0.Text)
-                    || !NumericLiteral.IsUnsignedForm(nl0.Text),
-                _ => false,   // other computed results — the runtime digit screen owns their content
-            };
-            if (bad)
-                ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: when the base in argument-2 is below "
-                    + "11, argument-1 shall be an unsigned integer data item or literal (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1")
-                    + (IntrinsicArgumentRules.UnsignedIntegerViolation(args[0], ctx.Edition.Edition) is { } fnWhy
-                        ? $"; argument-1 {fnWhy}" : "") + ")");
+            ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: when the base in argument-2 is less than "
+                + $"11, argument-1 shall be an unsigned integer data item or literal; argument-1 {why} ("
+                + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1") + ")");
+            return;
         }
+        // AR2 over a literal argument-1: its characters are known at compile time. A numeric literal's characters are its
+        // digits as written (the string-argument visitor passes them so). ZERO is the digit 0, valid in every base.
+        string? characters = args[0] switch
+        {
+            BoundStringLiteral sl => sl.Value,
+            BoundNumericLiteral { FunctionValue: false } nl when NumericLiteral.IsIntegerLiteralForm(nl.Text) && NumericLiteral.IsUnsignedForm(nl.Text) => nl.Text,
+            _ => null,
+        };
+        if (characters is not null && CobolIntrinsics.BaseConvertDigitViolation(characters, b2.Value) is { } bad)
+            ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, $"FUNCTION BASECONVERT: argument-1 {bad} ("
+                + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR2") + "; §2023:4.2.2 — a literal violation is flagged at compile time)");
     }
 
     /// <summary>The statically known integer value of argument <paramref name="i"/> — a plain numeric literal

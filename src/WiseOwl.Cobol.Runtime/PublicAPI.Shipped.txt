@@ -2576,7 +2576,7 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.AnnuityDec(WiseOwl.Cobol.Runtime.Co
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Asin(WiseOwl.Cobol.Runtime.CobolDec? x) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Asin(double x) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Atan(double x) -> double
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.BaseConvert(string! value, long fromBase, long toBase) -> string!
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.BaseConvert(string! value, long fromBase, long toBase, bool integerSource) -> string!
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.BooleanOfInteger(System.Int128 value, long length) -> string!
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.ByteLength(string! storage) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.ByteLengthBoolean(string! image) -> long
