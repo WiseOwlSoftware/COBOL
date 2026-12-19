@@ -70,6 +70,7 @@
        01  CREC.
            05 CA PIC A(3).
            05 CN PIC 9(3).
+       01  G2RW03-N-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F.
@@ -111,5 +112,6 @@
        READ-BACK.
            OPEN INPUT F.
            READ F.
-           DISPLAY W-TAG " N=[" G2RW03-N "]".
+           MOVE G2RW03-N TO G2RW03-N-E
+           DISPLAY W-TAG " N=[" G2RW03-N-E "]".
            CLOSE F.

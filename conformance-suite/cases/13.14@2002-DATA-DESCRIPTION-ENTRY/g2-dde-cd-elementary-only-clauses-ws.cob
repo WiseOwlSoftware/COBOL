@@ -30,6 +30,7 @@
               10 B1 PIC X(4) JUSTIFIED RIGHT.
               10 B2 PIC 9(3) BLANK WHEN ZERO.
               10 B3 PIC S9(4) COMP SYNCHRONIZED.
+       01  W4-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE "AB" TO B1
            MOVE 0 TO B2
@@ -37,5 +38,6 @@
            MOVE 5 TO B2
            MOVE 7 TO B3
            MOVE B3 TO W4
-           DISPLAY "B2=[" B2 "] B3=" W4
+           MOVE W4 TO W4-E
+           DISPLAY "B2=[" B2 "] B3=" W4-E
            STOP RUN.

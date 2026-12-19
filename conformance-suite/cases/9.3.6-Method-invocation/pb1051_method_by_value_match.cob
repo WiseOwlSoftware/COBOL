@@ -61,11 +61,13 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 E PIC 9(3).
+       01  E-E PIC ZZ9.
        LINKAGE SECTION.
        01 T PIC 9(3).
        PROCEDURE DIVISION USING BY VALUE T.
            MOVE T TO E.
-           DISPLAY "T=" E.
+           MOVE E TO E-E
+           DISPLAY "T=" E-E.
        END METHOD TR.
        END OBJECT.
        END CLASS CBM.

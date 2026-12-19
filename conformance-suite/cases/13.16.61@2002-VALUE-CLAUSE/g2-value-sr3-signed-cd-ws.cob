@@ -35,8 +35,12 @@
        01  CREC.
            05 CS PIC S99 SIGN IS LEADING SEPARATE VALUE -7.
            05 CP PIC S99 SIGN IS LEADING SEPARATE VALUE +12.
+       01  CS-E PIC +99.
+       01  CP-E PIC +99.
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY "CS=" CS " CP=" CP.
+           MOVE CS TO CS-E
+           MOVE CP TO CP-E
+           DISPLAY "CS=" CS-E " CP=" CP-E.
            STOP RUN.
        END PROGRAM G2VS301W.

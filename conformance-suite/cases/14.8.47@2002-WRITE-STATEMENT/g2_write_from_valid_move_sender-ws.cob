@@ -42,6 +42,7 @@
        01 CREC.
           05 CA PIC A(3).
           05 CN PIC 9(3).
+       01  R1-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 456 TO CN
@@ -51,8 +52,10 @@
            CLOSE F
            OPEN INPUT F
            READ F
-           DISPLAY "ALL-7=" R1
+           MOVE R1 TO R1-E
+           DISPLAY "ALL-7=" R1-E
            READ F
-           DISPLAY "CD-CN=" R1
+           MOVE R1 TO R1-E
+           DISPLAY "CD-CN=" R1-E
            CLOSE F
            STOP RUN.

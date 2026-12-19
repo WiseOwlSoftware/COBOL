@@ -47,6 +47,8 @@
        WORKING-STORAGE SECTION.
        77 W-N PIC 9 VALUE 5.
        01 W-X PIC X(4) VALUE "WSOK".
+       01  W-N-E PIC X.
+       01  O-DC-E PIC ZZZ9.
        LOCAL-STORAGE SECTION.
        01 L-X PIC X(4) VALUE "LSOK".
        LINKAGE SECTION.
@@ -68,7 +70,9 @@
           05 COLUMN 1 PIC X(2) VALUE "AB".
        PROCEDURE DIVISION.
        P1.
-           DISPLAY FCON " " W-X " " W-N " " L-X " " KCD " " KRC.
+           MOVE W-N TO W-N-E
+           DISPLAY FCON " " W-X " " W-N-E " " L-X " " KCD " " KRC.
            MOVE 3 TO O-DC.
-           DISPLAY O-DC.
+           MOVE O-DC TO O-DC-E
+           DISPLAY O-DC-E.
            STOP RUN.

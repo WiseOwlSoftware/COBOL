@@ -80,6 +80,7 @@
        01 GB BASED.
           05 GB1 PIC X(2).
           05 GB2 PIC 9(2).
+       01  NB-E PIC ZZ9.
        LINKAGE SECTION.
        01 LN PIC 9(3).
        01 LC PIC S9(4) COMP.
@@ -91,7 +92,8 @@
            SET ADDRESS OF NB TO P
            SET ADDRESS OF CB TO ADDRESS OF LC
            SET ADDRESS OF GB TO ADDRESS OF G
-           DISPLAY "DE GB=" GB " NB=" NB
+           MOVE NB TO NB-E
+           DISPLAY "DE GB=" GB " NB=" NB-E
            ADD 100 TO NB CB
            MOVE "ZZ" TO GB1
            ADD 5 TO GB2.
@@ -119,15 +121,18 @@
        01 T PIC X(3) VALUE "NO ".
        01 D PIC 9(3).99.
        01 E PIC -9(4).
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            INVOKE PB1019BA "NEW" RETURNING B
            INVOKE B "BUMP" USING N C WG
            MOVE C TO E
-           DISPLAY "BA N=" N " C=" E " WG=" WG
+           MOVE N TO N-E
+           DISPLAY "BA N=" N-E " C=" E " WG=" WG
            INVOKE PB1019DE "NEW" RETURNING B
            INVOKE B "BUMP" USING N C WG
            MOVE C TO E
-           DISPLAY "DE N=" N " C=" E " WG=" WG
+           MOVE N TO N-E
+           DISPLAY "DE N=" N-E " C=" E " WG=" WG
            INVOKE B "DBL" USING V T RETURNING RV
            MOVE V TO D
            DISPLAY "V=" D " T=" T

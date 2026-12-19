@@ -33,14 +33,18 @@
            05 CB PIC 9(4).
            05 CN PIC 9(4).
            05 CG PIC 9(4).
+       01  CN-E PIC ZZZ9.
+       01  CG-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 10 TO CA
            MOVE 5 TO CB
            MOVE 3 TO CN
            ADD CA CB TO CN
-           DISPLAY "F1 " CN
+           MOVE CN TO CN-E
+           DISPLAY "F1 " CN-E
            ADD CA CN GIVING CG
-           DISPLAY "F2 " CG
+           MOVE CG TO CG-E
+           DISPLAY "F2 " CG-E
            STOP RUN.
        END PROGRAM G2ADS2KW.

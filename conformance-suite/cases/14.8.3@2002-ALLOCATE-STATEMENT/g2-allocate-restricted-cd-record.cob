@@ -33,6 +33,7 @@
           05 F PIC 9(4).
        01 PTR-T TYPEDEF USAGE POINTER TO TPT.
        01 V TYPE TPT BASED.
+       01  F-E1 PIC ZZZ9.
        COMMUNICATION SECTION.
        CD COUT FOR OUTPUT.
        01 CP TYPE PTR-T.
@@ -40,5 +41,6 @@
        MAIN.
            ALLOCATE V INITIALIZED RETURNING CP
            IF CP = NULL DISPLAY "CP NULL" ELSE DISPLAY "CP SET" END-IF
-           DISPLAY "F=" F OF V
+           MOVE F OF V TO F-E1
+           DISPLAY "F=" F-E1
            STOP RUN.

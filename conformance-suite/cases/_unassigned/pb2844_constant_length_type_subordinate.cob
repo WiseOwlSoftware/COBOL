@@ -43,14 +43,22 @@
        01 VL TYPE T.
        01 D1 PIC 9(2).
        01 D2 PIC 9(2).
+       01  D1-E PIC Z9.
+       01  D2-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE K1 TO D1
            MOVE K3 TO D2
-           DISPLAY D1 " " D2
+           MOVE D1 TO D1-E
+           MOVE D2 TO D2-E
+           DISPLAY D1-E " " D2-E
            MOVE KL TO D1
            MOVE KO TO D2
-           DISPLAY D1 " " D2
+           MOVE D1 TO D1-E
+           MOVE D2 TO D2-E
+           DISPLAY D1-E " " D2-E
            MOVE FUNCTION LENGTH(X) TO D1
            MOVE FUNCTION LENGTH(XL) TO D2
-           DISPLAY D1 " " D2
+           MOVE D1 TO D1-E
+           MOVE D2 TO D2-E
+           DISPLAY D1-E " " D2-E
            STOP RUN.

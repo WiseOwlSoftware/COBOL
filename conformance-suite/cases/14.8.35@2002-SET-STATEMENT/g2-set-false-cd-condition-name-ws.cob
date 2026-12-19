@@ -35,6 +35,7 @@
              88 C-ON VALUE "Y" WHEN SET TO FALSE "N".
           05 CNUM PIC 9.
              88 N-OK VALUE 1 2 WHEN SET TO FALSE 0.
+       01  CNUM-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "?" TO CFLAG
@@ -44,8 +45,10 @@
            SET C-ON TO FALSE
            DISPLAY "B=" CFLAG
            SET N-OK TO TRUE
-           DISPLAY "C=" CNUM
+           MOVE CNUM TO CNUM-E
+           DISPLAY "C=" CNUM-E
            SET N-OK TO FALSE
-           DISPLAY "D=" CNUM
+           MOVE CNUM TO CNUM-E
+           DISPLAY "D=" CNUM-E
            IF C-ON DISPLAY "E=ON" ELSE DISPLAY "E=OFF" END-IF
            STOP RUN.

@@ -66,9 +66,14 @@
            05 P2 PIC SVPP99.
            05 P3 PIC 99PPV.
            05 P4 PIC PP9.
+       01  WL1-E PIC Z9.
+       01  WL2-E PIC Z9.
+       01  WL3-E PIC Z9.
+       01  WL4-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH(GA) TO WL1
-           DISPLAY "SR1 LEN GA=" WL1
+           MOVE WL1 TO WL1-E
+           DISPLAY "SR1 LEN GA=" WL1-E
            MOVE 12 TO X1 X2
            MOVE "AB" TO X3 X4
            DISPLAY "SR5 GA=[" GA "]"
@@ -81,7 +86,12 @@
            MOVE FUNCTION LENGTH(P2) TO WL2
            MOVE FUNCTION LENGTH(P3) TO WL3
            MOVE FUNCTION LENGTH(P4) TO WL4
-           DISPLAY "LEN P1=" WL1 " P2=" WL2 " P3=" WL3 " P4=" WL4
+           MOVE WL1 TO WL1-E
+           MOVE WL2 TO WL2-E
+           MOVE WL3 TO WL3-E
+           MOVE WL4 TO WL4-E
+           DISPLAY "LEN P1=" WL1-E " P2=" WL2-E " P3=" WL3-E " P4="
+               WL4-E
            MOVE -1200 TO P1
            MOVE -0.0012 TO P2
            MOVE 4500 TO P3

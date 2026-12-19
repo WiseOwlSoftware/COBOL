@@ -42,6 +42,8 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9 VALUE 9.
        01 B PIC 9 VALUE 9.
+       01  A-E PIC X.
+       01  B-E PIC X.
        PROCEDURE DIVISION.
        M1.
            ADD 1 TO A
@@ -53,5 +55,7 @@
                    DISPLAY "P2 [" FUNCTION EXCEPTION-STATUS "]"
                END-ADD
            END-ADD.
-           DISPLAY "A=" A " B=" B.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "A=" A-E " B=" B-E.
            STOP RUN.

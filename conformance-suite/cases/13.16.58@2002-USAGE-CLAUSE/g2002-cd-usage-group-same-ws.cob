@@ -45,6 +45,7 @@
                    15  B3 PIC S9(4) USAGE BINARY.
            05  GD USAGE DISPLAY.
                10  D1 PIC X(2) USAGE DISPLAY.
+       01  W-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE -1234 TO B1
@@ -60,5 +61,6 @@
            DISPLAY "SUM=" W-SUM
            MOVE "XY" TO D1
            COMPUTE W-LEN = FUNCTION LENGTH(GD)
-           DISPLAY "D1=" D1 " LEN=" W-LEN
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "D1=" D1 " LEN=" W-LEN-E
            STOP RUN.

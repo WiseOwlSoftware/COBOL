@@ -46,6 +46,7 @@
        01 XU PIC X VALUE "A".
        01 NA PIC N VALUE N"a".
        01 NB PIC N VALUE N"B".
+       01  O-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "OUT-" TO R
@@ -57,9 +58,11 @@
            IF X0 < XU DISPLAY R "A2=T" ELSE DISPLAY R "A2=F" END-IF
            IF NA > NB DISPLAY R "N1=T" ELSE DISPLAY R "N1=F" END-IF
            MOVE FUNCTION ORD("A") TO O
-           DISPLAY R "ORD-A=" O
+           MOVE O TO O-E
+           DISPLAY R "ORD-A=" O-E
            MOVE FUNCTION ORD("a") TO O
-           DISPLAY R "ORD-a=" O
+           MOVE O TO O-E
+           DISPLAY R "ORD-a=" O-E
            DISPLAY R "MAX=" FUNCTION MAX("a" "B").
 
        IDENTIFICATION DIVISION.
@@ -74,15 +77,18 @@
        01 XU PIC X VALUE "A".
        01 NA PIC N VALUE N"a".
        01 NB PIC N VALUE N"B".
+       01  O-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE "IN-" TO R
            IF XA > XB DISPLAY R "A1=T" ELSE DISPLAY R "A1=F" END-IF
            IF X0 < XU DISPLAY R "A2=T" ELSE DISPLAY R "A2=F" END-IF
            IF NA > NB DISPLAY R "N1=T" ELSE DISPLAY R "N1=F" END-IF
            MOVE FUNCTION ORD("A") TO O
-           DISPLAY R "ORD-A=" O
+           MOVE O TO O-E
+           DISPLAY R "ORD-A=" O-E
            MOVE FUNCTION ORD("a") TO O
-           DISPLAY R "ORD-a=" O
+           MOVE O TO O-E
+           DISPLAY R "ORD-a=" O-E
            DISPLAY R "MAX=" FUNCTION MAX("a" "B")
            GOBACK.
        END PROGRAM L1C19Q.

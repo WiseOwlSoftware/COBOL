@@ -6,7 +6,6 @@
       *>    2002-GR-14.8.35.3-14]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> USAGE PROGRAM-POINTER (2002): a data item that may contain the
       *> address of a program (for a COBOL program, "the address is that

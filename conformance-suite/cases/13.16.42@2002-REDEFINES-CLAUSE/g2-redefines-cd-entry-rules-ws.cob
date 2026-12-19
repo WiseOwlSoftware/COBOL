@@ -72,6 +72,10 @@
            05 GB.
               10 A  PIC XX.
               10 BR REDEFINES A PIC 99.
+       01  T2-E1 PIC Z9.
+       01  T2-E2 PIC Z9.
+       01  AR-E PIC Z9.
+       01  BR-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "0012" TO C1
            ADD 1 TO C1R
@@ -82,8 +86,12 @@
            DISPLAY "QR=" QR
            MOVE "78" TO T1(1)
            MOVE "56" TO T1(2)
-           DISPLAY "T2=" T2(1) T2(2)
+           MOVE T2 (1) TO T2-E1
+           MOVE T2 (2) TO T2-E2
+           DISPLAY "T2=" T2-E1 T2-E2
            MOVE "12" TO A OF GA
            MOVE "34" TO A OF GB
-           DISPLAY "AR=" AR " BR=" BR
+           MOVE AR TO AR-E
+           MOVE BR TO BR-E
+           DISPLAY "AR=" AR-E " BR=" BR-E
            STOP RUN.

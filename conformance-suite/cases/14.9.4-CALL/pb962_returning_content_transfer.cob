@@ -35,6 +35,7 @@
        01 RP PIC 9(5) PACKED-DECIMAL VALUE 1.
        01 ED PIC -999.9.
        01 EP PIC 9(5).
+       01  EP-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            CALL "P962S" RETURNING RSP
            DISPLAY "D1 [" RSPX "]"
@@ -46,7 +47,8 @@
            DISPLAY "D3 [" ED "]"
            CALL "P962P" RETURNING RP
            MOVE RP TO EP
-           DISPLAY "D4 [" EP "]"
+           MOVE EP TO EP-E
+           DISPLAY "D4 [" EP-E "]"
            STOP RUN.
        END PROGRAM P962M.
 

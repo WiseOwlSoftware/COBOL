@@ -46,12 +46,16 @@
               88 C-LOW VALUE 1 THRU 3 WHEN SET TO FALSE 7.
            05 D PIC 9 VALUE 0.
               88 C-ONE VALUES 4 6 WHEN SET TO FALSE 5.
+       01  C-E PIC X.
+       01  D-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            SET C-LOW TO TRUE
-           DISPLAY "C=" C
+           MOVE C TO C-E
+           DISPLAY "C=" C-E
            SET C-LOW TO FALSE
-           DISPLAY "C=" C
+           MOVE C TO C-E
+           DISPLAY "C=" C-E
            MOVE 3 TO C
            IF C-LOW DISPLAY "3 LOW" ELSE DISPLAY "3 NOT LOW"
                END-IF
@@ -59,7 +63,8 @@
            IF C-LOW DISPLAY "7 LOW" ELSE DISPLAY "7 NOT LOW"
                END-IF
            SET C-ONE TO FALSE
-           DISPLAY "D=" D
+           MOVE D TO D-E
+           DISPLAY "D=" D-E
            IF C-ONE DISPLAY "5 ONE" ELSE DISPLAY "5 NOT ONE"
                END-IF
            MOVE 6 TO D
