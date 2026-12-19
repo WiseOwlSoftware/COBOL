@@ -17,6 +17,7 @@ internal sealed partial class PlaceTree
     /// stands.</summary>
     private EmitStmt WriteRenames(RenamesPlace alias, EmitExpr rhs)
     {
+        if (alias.BitWindow is { } window) return WriteRenamesBits(window, rhs);
         if (alias.Leaves.Count == 1) return Write(alias.Leaves[0], rhs);
         var text = new PrimitiveType(Primitive.String);
         var span = _b.NewLocal("__ren", text);
@@ -30,5 +31,26 @@ internal sealed partial class PlaceTree
             offset = RecordLayout.Advance(offset, width);
         }
         return _b.Block([.. statements]);
+    }
+
+    /// <summary>The value of an alias over bit storage (<see cref="RenamesPlace.BitWindow"/>): its window of the holding group's storage
+    /// image, the bits from its first bit packed into the window's bytes — §2002:13.16.43.3 GR2's alphanumeric group item.</summary>
+    private EmitExpr ReadRenamesBits(RenamesBitWindow window) =>
+        _b.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null,
+            _b.Call(RuntimeRefs.CobolBits.ReadWindow, null, GroupImage(window.Group, transfer: false, "RENAMES bit window of"),
+                _b.Constant(Int, window.StartBit), _b.Constant(Int, window.Bits)),
+            _b.Constant(Int, window.Bits));
+
+    /// <summary>The store of <paramref name="rhs"/> into an alias over bit storage: the value at the window's width in bytes, its
+    /// bits written over the window of the holding group's storage image, and the image stored back into the group, so every item the
+    /// window covers — the bit items, the implicit filler bits among them and any character item — takes the bits that lie in it.</summary>
+    private EmitStmt WriteRenamesBits(RenamesBitWindow window, EmitExpr rhs)
+    {
+        var store = RuntimeRefs.CobolString.Store;
+        var value = _b.Call(store, null, rhs, _b.Constant(Int, window.Bits / BitLayout.BitsPerCharacter), _b.Omitted(store, 2), _b.Omitted(store, 3));
+        var bits = _b.Call(RuntimeRefs.CobolBits.Unpack, null, value, _b.Constant(Int, window.Bits));
+        var image = _b.Call(RuntimeRefs.CobolBits.WriteWindow, null,
+            GroupImage(window.Group, transfer: false, "RENAMES bit window of"), _b.Constant(Int, window.StartBit), bits);
+        return WriteGroupImage(window.Group, image, "RENAMES bit window of");
     }
 }

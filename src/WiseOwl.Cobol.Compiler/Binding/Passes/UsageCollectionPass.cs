@@ -494,10 +494,13 @@ internal static class UsageCollectionPass
         /// <see cref="RenamesPlace.Leaves"/>, each the place of one spanned ELEMENTARY item, so the leaves are exactly
         /// what a group's recursion would have reached: they join the elementary character-channel set that
         /// <c>StorageFormPass</c> promotes through the one eligibility test, and the bind-time
-        /// <c>NumericImagePlace</c> wraps around them render as the identity over an image carrier.</summary>
+        /// <c>NumericImagePlace</c> wraps around them render as the identity over an image carrier.
+        /// <para>An alias over bit storage (<see cref="RenamesPlace.BitWindow"/>) reads and writes the whole image of the group holding its range, so that
+        /// group is a whole-group operand too.</para></summary>
         private void AliasImage(RenamesPlace alias)
         {
             foreach (var leaf in alias.Leaves) channels.Add(leaf.Item);
+            if (alias.BitWindow is { Group.Item: { IsGroup: true } group }) set.Add(group);
         }
     }
 }
