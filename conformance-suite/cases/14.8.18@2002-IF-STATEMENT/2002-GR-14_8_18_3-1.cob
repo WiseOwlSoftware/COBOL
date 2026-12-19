@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 A-VAL PIC 9 VALUE 1.
        01 B-VAL PIC 9 VALUE 0.
+       01  B-VAL-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF A-VAL = 1
@@ -26,5 +27,6 @@
                DISPLAY "ELSE"
                ADD 5 TO B-VAL
            END-IF
-           DISPLAY "B=" B-VAL
+           MOVE B-VAL TO B-VAL-E
+           DISPLAY "B=" B-VAL-E
            STOP RUN.

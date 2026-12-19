@@ -30,8 +30,10 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 21.
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLER(WS-N) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.
        END PROGRAM MAINPROG.

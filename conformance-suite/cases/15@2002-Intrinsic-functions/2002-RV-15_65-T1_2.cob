@@ -17,11 +17,13 @@
        01 WS-IN   PIC X(5) VALUE "ABCDE".
        01 WS-OUT  PIC X(5).
        01 WS-LEN  PIC 9(2).
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION REVERSE(WS-IN) TO WS-OUT
            DISPLAY WS-OUT
            MOVE FUNCTION LENGTH(FUNCTION REVERSE(WS-IN)) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            IF FUNCTION REVERSE(WS-IN) = "EDCBA"
                DISPLAY "ALPHANUMERIC"
            ELSE

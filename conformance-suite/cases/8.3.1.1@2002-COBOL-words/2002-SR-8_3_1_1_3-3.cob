@@ -18,10 +18,12 @@
        01 AB-SUM PIC 9(3) VALUE 0.
        01 C-TEXT PIC X(5) VALUE "HELLO".
        01 ZZ-END PIC X(3) VALUE "END".
+       01  AB-SUM-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            ADD X-VAL 30 GIVING AB-SUM
-           DISPLAY AB-SUM
+           MOVE AB-SUM TO AB-SUM-E
+           DISPLAY AB-SUM-E
            DISPLAY C-TEXT
            PERFORM Q-SUB
            DISPLAY ZZ-END

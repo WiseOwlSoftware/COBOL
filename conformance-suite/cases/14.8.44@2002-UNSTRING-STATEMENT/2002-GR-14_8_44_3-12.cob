@@ -19,6 +19,8 @@
        01  F2      PIC XX VALUE SPACES.
        01  PTR     PIC 99 VALUE 4.
        01  TLY     PIC 99 VALUE 10.
+       01  TLY-E PIC Z9.
+       01  PTR-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            UNSTRING SRC DELIMITED BY ","
@@ -28,6 +30,8 @@
            END-UNSTRING
            DISPLAY F1
            DISPLAY F2
-           DISPLAY TLY
-           DISPLAY PTR
+           MOVE TLY TO TLY-E
+           DISPLAY TLY-E
+           MOVE PTR TO PTR-E
+           DISPLAY PTR-E
            STOP RUN.

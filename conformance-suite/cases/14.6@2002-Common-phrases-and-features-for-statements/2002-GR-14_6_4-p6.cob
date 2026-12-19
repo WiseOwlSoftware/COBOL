@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 A PIC 99 VALUE 10.
        01 F PIC X VALUE "N".
+       01  A-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 5 TO A
@@ -23,7 +24,8 @@
                NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
                                  MOVE "Y" TO F
            END-ADD
-           DISPLAY "A=" A " F=" F
+           MOVE A TO A-E
+           DISPLAY "A=" A-E " F=" F
            ADD 1 TO A
                ON SIZE ERROR DISPLAY "SIZE ERROR 2"
                NOT ON SIZE ERROR GO TO P2
@@ -31,5 +33,6 @@
            DISPLAY "NOT REACHED"
            STOP RUN.
        P2.
-           DISPLAY "P2 A=" A
+           MOVE A TO A-E
+           DISPLAY "P2 A=" A-E
            STOP RUN.

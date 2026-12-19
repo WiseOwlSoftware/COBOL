@@ -31,10 +31,13 @@
        01 W5 PIC X(5) VALUE "HELLO".
        01 W12 PIC X(12) VALUE "ABC".
        01 N PIC 9(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION ARGLEN(W5) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            MOVE FUNCTION ARGLEN(W12) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.
        END PROGRAM MAINP.

@@ -18,13 +18,17 @@
        01  WS-A     PIC 9(3).
        01  WS-B     PIC 99.
        01  WS-E     PIC ZZ9.
+       01  WS-A-E PIC ZZ9.
+       01  WS-B-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-A = FUNCTION LENGTH (WS-STR)
                         + FUNCTION INTEGER (3.7)
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            MOVE FUNCTION MOD (17 5) TO WS-B
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            MOVE FUNCTION INTEGER-PART (42.9) TO WS-E
            DISPLAY WS-E
            STOP RUN.

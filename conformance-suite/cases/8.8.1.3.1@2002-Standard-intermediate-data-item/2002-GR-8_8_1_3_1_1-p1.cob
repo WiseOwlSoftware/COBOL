@@ -19,7 +19,9 @@
        01  A        PIC 9(16) VALUE 9999999999999999.
        01  B        PIC 9(16) VALUE 9999999999999998.
        01  R        PIC 9(16) VALUE ZERO.
+       01  R-E PIC ZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = A * A - A * B
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

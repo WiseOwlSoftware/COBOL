@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC 9 VALUE 9.
        01 WS-B PIC 9 VALUE 5.
+       01  WS-B-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 1 TO WS-A
@@ -30,5 +31,6 @@
                NOT ON SIZE ERROR
                    DISPLAY "NOT SIZE ERROR TAKEN"
            END-ADD
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            STOP RUN.

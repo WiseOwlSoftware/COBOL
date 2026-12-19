@@ -18,9 +18,11 @@
        01  B-NUM      PIC 9(3)V99  VALUE 3.50.
        01  E-EDIT     PIC ZZ9.99.
        01  N-INT      PIC 9(4).
+       01  N-INT-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD A-NUM TO B-NUM GIVING E-EDIT N-INT
            DISPLAY E-EDIT
-           DISPLAY N-INT
+           MOVE N-INT TO N-INT-E
+           DISPLAY N-INT-E
            STOP RUN.

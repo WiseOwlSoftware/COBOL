@@ -16,9 +16,12 @@
        WORKING-STORAGE SECTION.
        01 D PIC 9(8) VALUE 20021301.
        01 R PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION TEST-DATE-YYYYMMDD(20040229)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION TEST-DATE-YYYYMMDD(D)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

@@ -19,6 +19,7 @@
                    VARYING WS-VAR FROM 5 BY 2
                    VALUE 1.
        01  WS-I    PIC 9 VALUE 0.
+       01  WS-ENT-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY WS-TAB
@@ -28,5 +29,6 @@
                ADD WS-I TO WS-ENT (WS-I)
            END-PERFORM
            DISPLAY WS-TAB
-           DISPLAY WS-ENT (3)
+           MOVE WS-ENT (3) TO WS-ENT-E1
+           DISPLAY WS-ENT-E1
            STOP RUN.

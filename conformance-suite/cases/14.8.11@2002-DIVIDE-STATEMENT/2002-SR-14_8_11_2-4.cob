@@ -18,9 +18,13 @@
        01 B PIC 9V9(15) VALUE 2.5.
        01 Q PIC 9(4) VALUE 0.
        01 R PIC 9(17) VALUE 0.
+       01  Q-E PIC ZZZ9.
+       01  R-E PIC ZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DIVIDE A BY B GIVING Q REMAINDER R.
-           DISPLAY Q.
-           DISPLAY R.
+           MOVE Q TO Q-E
+           DISPLAY Q-E.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

@@ -18,9 +18,13 @@
           05 WS-A PIC 9(3) VALUE 123.
           05 WS-B PIC X(3) VALUE "ABC".
        66 WS-R RENAMES WS-A.
+       01  WS-A-E PIC ZZ9.
+       01  WS-R-E PIC ZZ9.
        PROCEDURE DIVISION.
            VALIDATE WS-REC
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            DISPLAY WS-B
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

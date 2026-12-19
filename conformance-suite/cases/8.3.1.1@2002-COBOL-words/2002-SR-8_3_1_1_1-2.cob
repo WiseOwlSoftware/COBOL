@@ -17,12 +17,14 @@
        01 WS-GRP.
           05 WS-X PIC X(3) VALUE "ABC".
        77 WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM 05
            PERFORM 77
            DISPLAY WS-X
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.
        05.
            DISPLAY "PARA 05"

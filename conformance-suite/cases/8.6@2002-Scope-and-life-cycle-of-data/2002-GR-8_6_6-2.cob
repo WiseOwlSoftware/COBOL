@@ -16,10 +16,12 @@
        WORKING-STORAGE SECTION.
        01 G-VAL PIC X(5) GLOBAL VALUE "HELLO".
        01 G-NUM PIC 9(3) GLOBAL VALUE 100.
+       01  G-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "MIDDLE"
            DISPLAY G-VAL
-           DISPLAY G-NUM
+           MOVE G-NUM TO G-NUM-E
+           DISPLAY G-NUM-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MIDDLE.
@@ -30,8 +32,12 @@
            EXIT PROGRAM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  G-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
-           DISPLAY G-NUM
+           MOVE G-NUM TO G-NUM-E
+           DISPLAY G-NUM-E
            MOVE "WORLD" TO G-VAL
            ADD 10 TO G-NUM
            EXIT PROGRAM.

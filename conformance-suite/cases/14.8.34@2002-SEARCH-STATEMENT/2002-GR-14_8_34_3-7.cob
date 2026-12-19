@@ -19,11 +19,13 @@
              10 K PIC 9.
              10 V PIC X.
        01 N PIC 9 VALUE 0.
+       01  K-E1 PIC X.
        PROCEDURE DIVISION.
            SEARCH ALL ENT
              AT END DISPLAY "NOT FOUND"
              WHEN K (IX) = 2
-               DISPLAY "FOUND " K (IX) V (IX)
+               MOVE K (IX) TO K-E1
+               DISPLAY "FOUND " K-E1 V (IX)
                SET N TO IX
                IF N = 2 OR N = 3
                  DISPLAY "INDEX OK"

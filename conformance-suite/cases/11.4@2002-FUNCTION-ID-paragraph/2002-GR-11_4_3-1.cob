@@ -30,8 +30,10 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 21.
        01 WS-OUT PIC 9(4).
+       01  WS-OUT-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLER(N) TO WS-OUT
-           DISPLAY WS-OUT
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E
            STOP RUN.
        END PROGRAM MAINPROG.

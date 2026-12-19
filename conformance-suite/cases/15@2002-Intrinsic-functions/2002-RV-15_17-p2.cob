@@ -16,11 +16,15 @@
        WORKING-STORAGE SECTION.
        01 WS-DATE PIC 9(8).
        01 WS-MD   PIC 9(4).
+       01  WS-DATE-E PIC ZZZZZZZ9.
+       01  WS-MD-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-DATE =
                FUNCTION DATE-TO-YYYYMMDD (851003 50 2002)
-           DISPLAY WS-DATE
+           MOVE WS-DATE TO WS-DATE-E
+           DISPLAY WS-DATE-E
            COMPUTE WS-MD = FUNCTION MOD
                (FUNCTION DATE-TO-YYYYMMDD (851003 50 2002) 10000)
-           DISPLAY WS-MD
+           MOVE WS-MD TO WS-MD-E
+           DISPLAY WS-MD-E
            STOP RUN.

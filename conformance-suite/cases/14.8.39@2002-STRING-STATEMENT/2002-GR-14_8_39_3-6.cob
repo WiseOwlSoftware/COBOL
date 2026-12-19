@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-DEST PIC X(10) VALUE ALL "*".
        01 WS-PTR  PIC 99 VALUE 3.
+       01  WS-PTR-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            STRING "ABC" DELIMITED BY SIZE
@@ -24,7 +25,8 @@
                NOT ON OVERFLOW DISPLAY "OK1"
            END-STRING
            DISPLAY WS-DEST
-           DISPLAY WS-PTR
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E
            MOVE 9 TO WS-PTR
            STRING "XYZ" DELIMITED BY SIZE
                INTO WS-DEST WITH POINTER WS-PTR
@@ -32,5 +34,6 @@
                NOT ON OVERFLOW DISPLAY "OK2"
            END-STRING
            DISPLAY WS-DEST
-           DISPLAY WS-PTR
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E
            STOP RUN.

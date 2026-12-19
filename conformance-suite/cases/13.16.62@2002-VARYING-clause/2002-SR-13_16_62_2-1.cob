@@ -16,10 +16,12 @@
        WORKING-STORAGE SECTION.
        01 TBL.
           05 ELEM PIC 9 OCCURS 3 VARYING VX FROM 1 BY 1.
+       01  ELEM-E1 PIC X.
        PROCEDURE DIVISION.
            MOVE 7 TO ELEM (1)
            MOVE 8 TO ELEM (2)
            MOVE 9 TO ELEM (3)
            DISPLAY TBL
-           DISPLAY ELEM (2)
+           MOVE ELEM (2) TO ELEM-E1
+           DISPLAY ELEM-E1
            STOP RUN.

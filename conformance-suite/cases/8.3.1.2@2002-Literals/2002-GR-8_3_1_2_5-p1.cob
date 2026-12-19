@@ -18,10 +18,12 @@
        01 WS-ALPHA PIC X(5) VALUE "ABCDE".
        01 WS-Q     PIC X(3) VALUE "abc".
        01 WS-ALL   PIC X(6) VALUE "xxxxxx".
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE ZERO TO WS-NUM
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            IF WS-NUM = ZEROS
                DISPLAY "ZERO-EQUAL"
            ELSE

@@ -18,13 +18,15 @@
            88  IS-FIVE      VALUE 5.
            88  IS-ODD-SMALL VALUE 1 3 5 7 9.
            88  IN-RANGE     VALUE 10 THRU 20.
+       01  WS-CODE-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM SHOW-STATUS
            MOVE 15 TO WS-CODE
            PERFORM SHOW-STATUS
            SET IS-FIVE TO TRUE
-           DISPLAY WS-CODE
+           MOVE WS-CODE TO WS-CODE-E
+           DISPLAY WS-CODE-E
            STOP RUN.
        SHOW-STATUS.
            IF IS-FIVE

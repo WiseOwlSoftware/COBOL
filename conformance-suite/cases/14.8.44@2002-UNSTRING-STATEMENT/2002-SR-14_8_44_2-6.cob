@@ -19,6 +19,7 @@
        01 WS-B   PIC XX.
        01 WS-C   PIC X(4).
        01 WS-PTR PIC 99.
+       01  WS-PTR-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 1 TO WS-PTR
@@ -28,11 +29,13 @@
            END-UNSTRING
            DISPLAY WS-A
            DISPLAY WS-B
-           DISPLAY WS-PTR
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E
            UNSTRING WS-SRC DELIMITED BY ","
                INTO WS-C
                WITH POINTER WS-PTR
            END-UNSTRING
            DISPLAY WS-C
-           DISPLAY WS-PTR
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E
            STOP RUN.

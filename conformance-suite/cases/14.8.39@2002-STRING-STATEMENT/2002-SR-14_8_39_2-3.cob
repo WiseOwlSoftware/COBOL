@@ -18,6 +18,7 @@
        01 WS-B PIC X(5) VALUE "WORLD".
        01 WS-OUT PIC X(12) VALUE ALL "*".
        01 WS-PTR PIC 99 VALUE 1.
+       01  WS-PTR-E PIC Z9.
        PROCEDURE DIVISION.
            STRING WS-A DELIMITED BY SIZE
                   " " DELIMITED BY SIZE
@@ -25,5 +26,6 @@
                   INTO WS-OUT WITH POINTER WS-PTR
            END-STRING
            DISPLAY WS-OUT
-           DISPLAY WS-PTR
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E
            STOP RUN.

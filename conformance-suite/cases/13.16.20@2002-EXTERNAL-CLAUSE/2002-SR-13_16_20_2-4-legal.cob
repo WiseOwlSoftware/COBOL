@@ -18,11 +18,13 @@
           05 EXT-A PIC X(5).
           05 EXT-N PIC 9(3).
        01 EXT-ITEM PIC X(4) EXTERNAL.
+       01  EXT-N-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE "HELLO" TO EXT-A
            MOVE 42 TO EXT-N
            MOVE "ABCD" TO EXT-ITEM
            DISPLAY EXT-A
-           DISPLAY EXT-N
+           MOVE EXT-N TO EXT-N-E
+           DISPLAY EXT-N-E
            DISPLAY EXT-ITEM
            STOP RUN.

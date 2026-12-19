@@ -17,9 +17,11 @@
        01 COUNTER PIC 9(3) VALUE 2.
        01 RESULT  PIC 9(3) VALUE ZEROES.
        01 TXT     PIC X(4) VALUE "AB" & "CD".
+       01  RESULT-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE RESULT = COUNTER ** 3 + 1
-           DISPLAY RESULT
+           MOVE RESULT TO RESULT-E
+           DISPLAY RESULT-E
            DISPLAY TXT
            IF RESULT >= 9 AND RESULT <= 9
                DISPLAY "EQ"

@@ -18,11 +18,13 @@
        01 NUMSRC  PIC 9(3) VALUE 123.
        01 BX      PIC X(5) BASED.
        77 BN      PIC 9(3) BASED.
+       01  BN-E PIC ZZ9.
        PROCEDURE DIVISION.
            SET ADDRESS OF BX TO ADDRESS OF SRC
            DISPLAY BX
            MOVE "WORLD" TO BX
            DISPLAY SRC
            SET ADDRESS OF BN TO ADDRESS OF NUMSRC
-           DISPLAY BN
+           MOVE BN TO BN-E
+           DISPLAY BN-E
            STOP RUN.

@@ -16,11 +16,15 @@
        WORKING-STORAGE SECTION.
        01 WS-D PIC 9(7).
        01 WS-N PIC 9(4) VALUE 366.
+       01  WS-D-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-D = FUNCTION DAY-OF-INTEGER ( 1 )
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            COMPUTE WS-D = FUNCTION DAY-OF-INTEGER ( 365 )
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            COMPUTE WS-D = FUNCTION DAY-OF-INTEGER ( WS-N )
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            STOP RUN.

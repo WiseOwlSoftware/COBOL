@@ -16,10 +16,12 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(6) VALUE "ABCDEF".
        01 WS-N PIC 9(3) VALUE 42.
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "SUBP" USING WS-A WS-N
            DISPLAY WS-A
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

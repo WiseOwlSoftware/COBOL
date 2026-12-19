@@ -19,11 +19,13 @@
              10 ELEM-KEY PIC 9.
              10 ELEM-VAL PIC X.
        01 I PIC 9.
+       01  ELEM-KEY-E1 PIC X.
        PROCEDURE DIVISION.
            MOVE "3C1A4D2B" TO TBL.
            SORT ELEM ASCENDING KEY ELEM-KEY.
            DISPLAY TBL.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 4
-              DISPLAY ELEM-KEY (I) ELEM-VAL (I)
+              MOVE ELEM-KEY (I) TO ELEM-KEY-E1
+              DISPLAY ELEM-KEY-E1 ELEM-VAL (I)
            END-PERFORM.
            STOP RUN.

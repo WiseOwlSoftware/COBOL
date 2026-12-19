@@ -18,12 +18,14 @@
           05 ELT PIC 9 OCCURS 3 TIMES.
        01 STR PIC XXXXXX VALUE "abcdef".
        01 N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 1 TO ELT (1)
            MOVE 2 TO ELT (2)
            MOVE 3 TO ELT (3)
            COMPUTE N = (ELT (1) + ELT (2)) * ELT (3)
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY STR (2:3)
            DISPLAY FUNCTION UPPER-CASE (STR (1:2))
            IF (N = 9) AND (ELT (2) = 2)

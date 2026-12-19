@@ -19,12 +19,18 @@
        01  R1         PIC 9(4).
        01  R2         PIC 9(4).
        01  R3         PIC 9(4).
+       01  R1-E PIC ZZZ9.
+       01  R2-E PIC ZZZ9.
+       01  R3-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R1 = FUNCTION MOD (FUNCTION SUM (W-A W-B) 4)
            COMPUTE R2 = FUNCTION FACTORIAL (FUNCTION MAX (2 3))
            COMPUTE R3 = FUNCTION MOD (FUNCTION MIN (W-B 11) 5)
-           DISPLAY R1
-           DISPLAY R2
-           DISPLAY R3
+           MOVE R1 TO R1-E
+           DISPLAY R1-E
+           MOVE R2 TO R2-E
+           DISPLAY R2-E
+           MOVE R3 TO R3-E
+           DISPLAY R3-E
            STOP RUN.

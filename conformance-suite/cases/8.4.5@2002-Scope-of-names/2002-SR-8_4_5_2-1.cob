@@ -15,10 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 1.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            DISPLAY "OUTER START"
            CALL "INNER" USING WS-N
-           DISPLAY "N=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E
            DISPLAY "OUTER END"
            STOP RUN.
        IDENTIFICATION DIVISION.

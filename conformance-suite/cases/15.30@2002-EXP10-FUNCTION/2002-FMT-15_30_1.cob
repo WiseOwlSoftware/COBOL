@@ -17,9 +17,11 @@
        01 N        PIC 9(4).
        01 F        PIC 9V99.
        01 FE       PIC 9.99.
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE N ROUNDED = FUNCTION EXP10 (3)
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE F ROUNDED = FUNCTION EXP10 (-1)
            MOVE F TO FE
            DISPLAY FE

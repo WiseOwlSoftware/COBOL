@@ -18,11 +18,17 @@
              SIGN LEADING SEPARATE VALUE -12.
        01 B PIC S9(3) USAGE DISPLAY
              SIGN TRAILING SEPARATE VALUE 5.
+       01  A-E PIC +999.
+       01  B-E PIC 999+.
        PROCEDURE DIVISION.
-           DISPLAY A
-           DISPLAY B
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
            ADD 20 TO A
-           DISPLAY A
+           MOVE A TO A-E
+           DISPLAY A-E
            SUBTRACT 9 FROM B
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.

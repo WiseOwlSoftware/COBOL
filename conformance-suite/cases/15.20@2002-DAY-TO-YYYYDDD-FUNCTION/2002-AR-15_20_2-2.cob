@@ -17,13 +17,17 @@
        01 W-ARG2 PIC S9(4) VALUE 50.
        01 W-R PIC 9(7).
        01 W-OUT PIC 9(5).
+       01  W-OUT-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE W-R = FUNCTION DAY-TO-YYYYDDD(95123, W-ARG2)
            COMPUTE W-OUT = FUNCTION MOD(W-R, 100000)
-           DISPLAY W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E
            COMPUTE W-OUT = FUNCTION MOD(W-R, 1000)
-           DISPLAY W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E
            COMPUTE W-R = FUNCTION DAY-TO-YYYYDDD(95123, 25 + 25)
            COMPUTE W-OUT = FUNCTION MOD(W-R, 100000)
-           DISPLAY W-OUT
+           MOVE W-OUT TO W-OUT-E
+           DISPLAY W-OUT-E
            STOP RUN.

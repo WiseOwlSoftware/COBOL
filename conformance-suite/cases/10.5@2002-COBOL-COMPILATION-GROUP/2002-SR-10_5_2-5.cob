@@ -34,10 +34,12 @@
        01 X PIC 9(3) VALUE 12.
        01 Y PIC 9(3) VALUE 30.
        01 Z PIC 9(4) VALUE 0.
+       01  Z-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL ADDTWO USING X Y Z
            END-CALL
-           DISPLAY Z
+           MOVE Z TO Z-E
+           DISPLAY Z-E
            STOP RUN.
        END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.

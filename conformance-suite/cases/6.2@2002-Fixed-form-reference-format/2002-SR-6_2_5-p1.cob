@@ -20,6 +20,7 @@
 
        01 X PIC 9 VALUE 1.
 
+       01  X-E PIC X.
        PROCEDURE DIVISION.
 
            DISPLAY
@@ -32,6 +33,7 @@
 
                TO X
 
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
 
            STOP RUN.

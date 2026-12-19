@@ -15,17 +15,23 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0 GLOBAL.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT
-           DISPLAY "OUTER " CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "OUTER " CNT-E
            IF CNT < 2
                CALL "INNER"
            END-IF
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY "INNER " CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "INNER " CNT-E
            CALL OUTER
            GOBACK.
        END PROGRAM INNER.

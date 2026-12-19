@@ -16,8 +16,10 @@
        WORKING-STORAGE SECTION.
        01 END--IF  PIC X(3) VALUE "ABC".
        01 MOVE--A  PIC 9 VALUE 7.
+       01  MOVE--A-E PIC X.
        PROCEDURE DIVISION.
            DISPLAY END--IF
            MOVE 5 TO MOVE--A
-           DISPLAY MOVE--A
+           MOVE MOVE--A TO MOVE--A-E
+           DISPLAY MOVE--A-E
            STOP RUN.

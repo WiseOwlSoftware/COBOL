@@ -18,10 +18,12 @@
            05  WS-A    PIC X(3) VALUE "ABC".
            05  WS-B    PIC 9(2) VALUE 42.
        77  WS-C        PIC X(4) VALUE "WXYZ".
+       01  WS-B-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY WS-A
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            DISPLAY WS-C
            DISPLAY WS-REC
            MOVE "XYZ" TO WS-A

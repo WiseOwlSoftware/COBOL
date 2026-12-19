@@ -15,13 +15,18 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9(7).
+       01  WS-R-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DAY-TO-YYYYDDD (10004, 20, 2002) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE FUNCTION DAY-TO-YYYYDDD (95005, -10, 2013) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE FUNCTION DAY-TO-YYYYDDD (22001, 20, 2002) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE FUNCTION DAY-TO-YYYYDDD (23001, 20, 2002) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

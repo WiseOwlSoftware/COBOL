@@ -22,8 +22,10 @@
        01  ANSWER-FLAG PIC X VALUE "Y".
            88  IS-YES VALUE "Y".
            88  IS-NO VALUE "N".
+       01  W-COUNT-E PIC Z9.
        PROCEDURE DIVISION.
-           DISPLAY W-COUNT
+           MOVE W-COUNT TO W-COUNT-E
+           DISPLAY W-COUNT-E
            DISPLAY BOTH-PARTS
            IF IS-YES
                DISPLAY "YES"

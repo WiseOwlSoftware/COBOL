@@ -18,7 +18,9 @@
        01 TBL VALUE "ABCD".
           05 X PIC X OCCURS 4 TIMES.
        01 WS-STR PIC X(6) VALUE "AAABBB".
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            INSPECT WS-STR TALLYING CNT FOR ALL X(CNT)
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            STOP RUN.

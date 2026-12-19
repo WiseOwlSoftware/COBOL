@@ -30,8 +30,10 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 1234.
        01 R PIC 9(5).
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DBLPLUS(N) TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.
        END PROGRAM MAINPROG.

@@ -15,9 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-X PIC 9 VALUE 0.
+       01  WS-X-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           MOVE 1 TO WS-X ADD 1 TO WS-X DISPLAY WS-X.
+           MOVE 1 TO WS-X ADD 1 TO WS-X
+           MOVE WS-X TO WS-X-E
+           DISPLAY WS-X-E.
            IF WS-X = 5
                DISPLAY "A"
                DISPLAY "B".

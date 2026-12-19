@@ -19,10 +19,16 @@
        01 C PIC 9(3) VALUE 100.
        01 D PIC 9(3) VALUE 50.
        01 E PIC 9(3) VALUE 0.
+       01  C-E PIC ZZ9.
+       01  D-E PIC ZZ9.
+       01  E-E PIC ZZ9.
        PROCEDURE DIVISION.
            SUBTRACT A B FROM C D.
-           DISPLAY C.
-           DISPLAY D.
+           MOVE C TO C-E
+           DISPLAY C-E.
+           MOVE D TO D-E
+           DISPLAY D-E.
            SUBTRACT B FROM A GIVING E.
-           DISPLAY E.
+           MOVE E TO E-E
+           DISPLAY E-E.
            STOP RUN.

@@ -17,10 +17,14 @@
        01  WS-A        PIC 9(3) VALUE 12.
        01  WS-B        PIC 9(3) VALUE 5.
        01  WS-C        PIC 9(4) VALUE 0.
+       01  WS-B-E PIC ZZ9.
+       01  WS-C-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MULTIPLY WS-A BY WS-B
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            MULTIPLY WS-A BY WS-B GIVING WS-C
-           DISPLAY WS-C
+           MOVE WS-C TO WS-C-E
+           DISPLAY WS-C-E
            STOP RUN.

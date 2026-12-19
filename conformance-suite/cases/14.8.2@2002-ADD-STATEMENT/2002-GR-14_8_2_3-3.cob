@@ -22,10 +22,18 @@
           05 A PIC 99 VALUE 10.
           05 B PIC 99 VALUE 7.
           05 D PIC 99 VALUE 1.
+       01  A-E1 PIC Z9.
+       01  B-E1 PIC Z9.
+       01  D-E1 PIC Z9.
+       01  C-E1 PIC Z9.
        PROCEDURE DIVISION.
            ADD CORRESPONDING SRC TO DST.
-           DISPLAY A OF DST.
-           DISPLAY B OF DST.
-           DISPLAY D OF DST.
-           DISPLAY C OF SRC.
+           MOVE A OF DST TO A-E1
+           DISPLAY A-E1.
+           MOVE B OF DST TO B-E1
+           DISPLAY B-E1.
+           MOVE D OF DST TO D-E1
+           DISPLAY D-E1.
+           MOVE C OF SRC TO C-E1
+           DISPLAY C-E1.
            STOP RUN.

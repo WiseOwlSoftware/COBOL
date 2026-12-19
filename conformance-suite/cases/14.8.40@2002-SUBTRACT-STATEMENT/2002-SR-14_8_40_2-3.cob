@@ -16,11 +16,14 @@
        WORKING-STORAGE SECTION.
        01 X PIC 99 VALUE 10.
        01 Z PIC 99.9.
+       01  X-E PIC Z9.
        PROCEDURE DIVISION.
            SUBTRACT 3 FROM X.
-           DISPLAY X.
+           MOVE X TO X-E
+           DISPLAY X-E.
            SUBTRACT -5 FROM X.
-           DISPLAY X.
+           MOVE X TO X-E
+           DISPLAY X-E.
            SUBTRACT 4 1.5 FROM 20 GIVING Z.
            DISPLAY Z.
            STOP RUN.

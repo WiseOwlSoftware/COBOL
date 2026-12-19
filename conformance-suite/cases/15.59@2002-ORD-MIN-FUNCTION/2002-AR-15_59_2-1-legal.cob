@@ -18,11 +18,15 @@
        01 W-B PIC 9 VALUE 4.
        01 W-C PIC 9 VALUE 1.
        01 W-R PIC 9.
+       01  W-R-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION ORD-MIN (5 3 9) TO W-R
-           DISPLAY W-R
+           MOVE W-R TO W-R-E
+           DISPLAY W-R-E
            MOVE FUNCTION ORD-MIN (W-A W-B W-C) TO W-R
-           DISPLAY W-R
+           MOVE W-R TO W-R-E
+           DISPLAY W-R-E
            MOVE FUNCTION ORD-MIN (W-B W-A) TO W-R
-           DISPLAY W-R
+           MOVE W-R TO W-R-E
+           DISPLAY W-R-E
            STOP RUN.

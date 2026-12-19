@@ -16,17 +16,21 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9 VALUE 9.
        01 B PIC 9 VALUE 3.
+       01  A-E PIC X.
+       01  B-E PIC X.
        PROCEDURE DIVISION.
        >>TURN EC-SIZE EC-BOUND-SUBSCRIPT CHECKING ON WITH LOCATION
            ADD 1 TO A
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO ERROR"
            END-ADD
-           DISPLAY A
+           MOVE A TO A-E
+           DISPLAY A-E
        >>TURN EC-SIZE CHECKING OFF
            ADD 2 TO B
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO ERROR"
            END-ADD
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.

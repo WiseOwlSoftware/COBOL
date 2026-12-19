@@ -17,10 +17,12 @@
        01  EXT-REC EXTERNAL.
            05  EXT-A PIC X(4).
            05  EXT-B REDEFINES EXT-A PIC 9(4).
+       01  EXT-B-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "1234" TO EXT-A
-           DISPLAY EXT-B
+           MOVE EXT-B TO EXT-B-E
+           DISPLAY EXT-B-E
            ADD 1 TO EXT-B
            DISPLAY EXT-A
            STOP RUN.

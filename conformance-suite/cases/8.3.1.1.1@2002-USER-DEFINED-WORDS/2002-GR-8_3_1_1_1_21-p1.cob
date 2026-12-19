@@ -26,9 +26,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(2) VALUE 41.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
            CALL ADDONE USING WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.
        END PROGRAM MAINP.
        IDENTIFICATION DIVISION.

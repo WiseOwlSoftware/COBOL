@@ -16,13 +16,17 @@
        WORKING-STORAGE SECTION.
        01 W PIC X(5) VALUE "ABCDE".
        01 N PIC 9(3).
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION ORD-MAX(3 9 4) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            MOVE FUNCTION ORD-MIN(3 9 1) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            COMPUTE N = FUNCTION SIGN(-5) + 2
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY W(FUNCTION ORD-MAX(1 5 2):FUNCTION SIGN(7))
            DISPLAY W(FUNCTION ORD-MIN(4 3 9):FUNCTION ORD-MAX(1 9))
            STOP RUN.

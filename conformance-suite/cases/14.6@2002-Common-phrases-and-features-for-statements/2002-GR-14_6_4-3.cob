@@ -15,26 +15,31 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 0.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE X = 9.9
                ON SIZE ERROR DISPLAY "A SIZE"
                NOT ON SIZE ERROR DISPLAY "A OK"
            END-COMPUTE
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X ROUNDED = 9.4
                ON SIZE ERROR DISPLAY "B SIZE"
                NOT ON SIZE ERROR DISPLAY "B OK"
            END-COMPUTE
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X ROUNDED = 9.5
                ON SIZE ERROR DISPLAY "C SIZE"
                NOT ON SIZE ERROR DISPLAY "C OK"
            END-COMPUTE
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            MOVE 5 TO X
            ADD 5 TO X
                ON SIZE ERROR DISPLAY "D SIZE"
                NOT ON SIZE ERROR DISPLAY "D OK"
            END-ADD
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.

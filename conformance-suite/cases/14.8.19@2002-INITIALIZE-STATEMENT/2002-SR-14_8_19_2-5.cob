@@ -17,11 +17,13 @@
        01 WREC.
           05 WA PIC X(3) VALUE "ZZZ".
           05 WN PIC 9(3) VALUE 999.
+       01  WN-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INITIALIZE WREC REPLACING ALPHANUMERIC DATA BY "ABC"
                                      NUMERIC DATA BY 7.
            DISPLAY WA.
-           DISPLAY WN.
+           MOVE WN TO WN-E
+           DISPLAY WN-E.
            DISPLAY WREC.
            STOP RUN.

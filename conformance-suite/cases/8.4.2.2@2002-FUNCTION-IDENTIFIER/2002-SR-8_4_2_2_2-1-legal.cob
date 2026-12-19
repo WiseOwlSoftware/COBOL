@@ -16,10 +16,12 @@
        WORKING-STORAGE SECTION.
        01 WS-TEXT PIC X(5).
        01 WS-NUM  PIC 9(3).
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION UPPER-CASE("hello") TO WS-TEXT
            DISPLAY WS-TEXT
            COMPUTE WS-NUM = FUNCTION MAX(3 17 9) + 1
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            DISPLAY FUNCTION LOWER-CASE("ABC")
            STOP RUN.

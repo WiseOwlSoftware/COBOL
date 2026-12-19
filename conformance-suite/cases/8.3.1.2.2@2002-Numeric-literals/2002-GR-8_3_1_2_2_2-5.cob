@@ -16,9 +16,11 @@
        WORKING-STORAGE SECTION.
        01 A PIC 999.
        01 B PIC 9.99.
+       01  A-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE 1.5E+2 TO A
-           DISPLAY A
+           MOVE A TO A-E
+           DISPLAY A-E
            MOVE 2.5E-1 TO B
            DISPLAY B
            STOP RUN.

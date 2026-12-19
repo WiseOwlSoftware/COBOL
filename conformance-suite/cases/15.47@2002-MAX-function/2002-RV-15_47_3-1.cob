@@ -20,14 +20,19 @@
        01  A         PIC S99 VALUE -40.
        01  B         PIC S99 VALUE 12.
        01  C         PIC S99 VALUE 9.
+       01  W-ONE-E PIC X.
+       01  W-INT-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION MAX(3 7 5) TO W-ONE
-           DISPLAY W-ONE
+           MOVE W-ONE TO W-ONE-E
+           DISPLAY W-ONE-E
            MOVE FUNCTION MAX(9 10) TO W-INT
-           DISPLAY W-INT
+           MOVE W-INT TO W-INT-E
+           DISPLAY W-INT-E
            MOVE FUNCTION MAX(-2.5 1.25 -10) TO W-DEC
            DISPLAY W-DEC
            MOVE FUNCTION MAX(A B C) TO W-INT
-           DISPLAY W-INT
+           MOVE W-INT TO W-INT-E
+           DISPLAY W-INT-E
            STOP RUN.

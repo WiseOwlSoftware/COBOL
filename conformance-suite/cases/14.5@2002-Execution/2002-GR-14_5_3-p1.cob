@@ -15,11 +15,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 1.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        PARA-1.
            DISPLAY "STEP 1"
            ADD 1 TO WS-N
-           DISPLAY "STEP 2 N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "STEP 2 N=" WS-N-E.
        PARA-2.
            DISPLAY "STEP 3"
            GO TO PARA-4.

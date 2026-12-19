@@ -18,7 +18,9 @@
           05 PIC X(3) VALUE "ABC".
           05 FILLER PIC X(2) VALUE "-+".
           05 F3 PIC 9(2) VALUE 42.
+       01  F3-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY REC
-           DISPLAY F3
+           MOVE F3 TO F3-E
+           DISPLAY F3-E
            STOP RUN.

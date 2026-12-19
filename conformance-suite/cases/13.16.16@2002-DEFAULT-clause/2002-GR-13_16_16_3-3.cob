@@ -19,6 +19,8 @@
            05  A-N   PIC 9(3) VALUE 5.
            05  B-X   PIC X(3) VALUE "DEF" DEFAULT NONE.
            05  B-N   PIC 9(3) VALUE 7 DEFAULT NONE.
+       01  A-N-E PIC ZZ9.
+       01  B-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "XYZ" TO A-X
@@ -27,7 +29,9 @@
            MOVE 456 TO B-N
            INITIALIZE GRP THEN TO DEFAULT
            DISPLAY "[" A-X "]"
-           DISPLAY A-N
+           MOVE A-N TO A-N-E
+           DISPLAY A-N-E
            DISPLAY "[" B-X "]"
-           DISPLAY B-N
+           MOVE B-N TO B-N-E
+           DISPLAY B-N-E
            STOP RUN.

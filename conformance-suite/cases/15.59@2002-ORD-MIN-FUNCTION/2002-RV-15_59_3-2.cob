@@ -17,13 +17,18 @@
        01 R PIC 9.
        01 A1 PIC X(3) VALUE "XY ".
        01 A2 PIC X(2) VALUE "XY".
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION ORD-MIN(5, 2.50, 2.5, 3) TO R
-           DISPLAY "N1=" R
+           MOVE R TO R-E
+           DISPLAY "N1=" R-E
            MOVE FUNCTION ORD-MIN(-1, 0, -1.5) TO R
-           DISPLAY "N2=" R
+           MOVE R TO R-E
+           DISPLAY "N2=" R-E
            MOVE FUNCTION ORD-MIN(A1, A2) TO R
-           DISPLAY "A1=" R
+           MOVE R TO R-E
+           DISPLAY "A1=" R-E
            MOVE FUNCTION ORD-MIN(A2, A1) TO R
-           DISPLAY "A2=" R
+           MOVE R TO R-E
+           DISPLAY "A2=" R-E
            STOP RUN.

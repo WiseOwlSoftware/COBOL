@@ -19,15 +19,21 @@
        01  R1       PIC 99  VALUE 0.
        01  R2       PIC 99  VALUE 0.
        01  C        PIC 9   VALUE 5.
+       01  R1-E PIC Z9.
+       01  R2-E PIC Z9.
+       01  C-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MULTIPLY A BY B GIVING R1 ROUNDED
-           DISPLAY R1
+           MOVE R1 TO R1-E
+           DISPLAY R1-E
            MULTIPLY A BY B GIVING R2
-           DISPLAY R2
+           MOVE R2 TO R2-E
+           DISPLAY R2-E
            MULTIPLY 3 BY C
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO ERROR"
            END-MULTIPLY
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            STOP RUN.

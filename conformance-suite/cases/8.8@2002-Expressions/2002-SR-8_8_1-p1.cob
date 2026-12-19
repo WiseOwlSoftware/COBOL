@@ -16,14 +16,19 @@
        WORKING-STORAGE SECTION.
        01  A        PIC 9(4) VALUE 7.
        01  R        PIC 9(4) VALUE 0.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = - (A - 10) * 2 + ZERO
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = (A + 3) * (A - ZEROS)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = + A + 5 * ZEROES
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = ((A))
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

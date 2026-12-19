@@ -21,17 +21,21 @@
        01 P PIC 9(3) PACKED-DECIMAL.
        01 D PIC 9(4).
        01 E PIC -9(4).
+       01  D-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE 1234 TO A
            COMPUTE B = A - 2000
            COMPUTE C = A + 3
            COMPUTE P = 125 + 200
            MOVE A TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            MOVE B TO E
            DISPLAY E
            MOVE C TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            MOVE P TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            STOP RUN.

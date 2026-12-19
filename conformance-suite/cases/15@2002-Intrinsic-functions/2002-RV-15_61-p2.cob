@@ -19,15 +19,25 @@
        01 R3 PIC 9(3).
        01 R4 PIC 9(3).
        01 R5 PIC 9(3).
+       01  R1-E PIC ZZ9.
+       01  R2-E PIC ZZ9.
+       01  R3-E PIC ZZ9.
+       01  R4-E PIC ZZ9.
+       01  R5-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE R1 = FUNCTION INTEGER (FUNCTION PI * 100)
            COMPUTE R2 = FUNCTION MEAN (1 2 6) + 10
            COMPUTE R3 = FUNCTION REM (11 4) * 2
            COMPUTE R4 = FUNCTION RANGE (2 9) + FUNCTION MEDIAN (5 1 3)
            COMPUTE R5 = FUNCTION MIDRANGE (4 10) * 3
-           DISPLAY R1
-           DISPLAY R2
-           DISPLAY R3
-           DISPLAY R4
-           DISPLAY R5
+           MOVE R1 TO R1-E
+           DISPLAY R1-E
+           MOVE R2 TO R2-E
+           DISPLAY R2-E
+           MOVE R3 TO R3-E
+           DISPLAY R3-E
+           MOVE R4 TO R4-E
+           DISPLAY R4-E
+           MOVE R5 TO R5-E
+           DISPLAY R5-E
            STOP RUN.

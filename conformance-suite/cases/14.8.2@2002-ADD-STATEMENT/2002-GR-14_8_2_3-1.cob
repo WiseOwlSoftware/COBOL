@@ -18,11 +18,17 @@
        01 B PIC 99 VALUE 2.
        01 C PIC 99 VALUE 10.
        01 D PIC 99 VALUE 7.
+       01  A-E PIC Z9.
+       01  C-E PIC Z9.
+       01  D-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD A B TO A C
-           DISPLAY A
-           DISPLAY C
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE C TO C-E
+           DISPLAY C-E
            ADD 5 TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            STOP RUN.

@@ -18,12 +18,14 @@
           05 SH-A PIC X(5).
           05 SH-B PIC 9(3).
        01 LOCAL-REC PIC X(5) VALUE "MAIN ".
+       01  SH-B-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE "AAAAA" TO SH-A
            MOVE 1 TO SH-B
            CALL "SUBP"
            DISPLAY SH-A
-           DISPLAY SH-B
+           MOVE SH-B TO SH-B-E
+           DISPLAY SH-B-E
            DISPLAY LOCAL-REC
            STOP RUN.
        END PROGRAM MAINP.

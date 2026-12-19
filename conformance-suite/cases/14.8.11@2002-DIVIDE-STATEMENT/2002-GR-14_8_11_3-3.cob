@@ -16,25 +16,32 @@
        WORKING-STORAGE SECTION.
        01 Q PIC 9 VALUE 0.
        01 X PIC 99 VALUE 50.
+       01  Q-E PIC X.
+       01  X-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DIVIDE 2 INTO 7 GIVING Q
-           DISPLAY Q
+           MOVE Q TO Q-E
+           DISPLAY Q-E
            DIVIDE 2 INTO 7 GIVING Q ROUNDED
-           DISPLAY Q
+           MOVE Q TO Q-E
+           DISPLAY Q-E
            DIVIDE 0 INTO X
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO ERROR"
            END-DIVIDE
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            DIVIDE 1 INTO 100 GIVING Q
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO ERROR"
            END-DIVIDE
-           DISPLAY Q
+           MOVE Q TO Q-E
+           DISPLAY Q-E
            DIVIDE 3 INTO X
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO ERROR"
            END-DIVIDE
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.

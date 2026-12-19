@@ -15,16 +15,22 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-NUM PIC 99.
+       01  W-NUM-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION MOD (11 3) TO W-NUM
-           DISPLAY W-NUM
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY W-NUM-E
            MOVE FUNCTION MOD (3 11) TO W-NUM
-           DISPLAY W-NUM
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY W-NUM-E
            MOVE FUNCTION ORD-MAX (3 9 4) TO W-NUM
-           DISPLAY W-NUM
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY W-NUM-E
            MOVE FUNCTION ORD-MAX (9 3 4 1) TO W-NUM
-           DISPLAY W-NUM
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY W-NUM-E
            MOVE FUNCTION MAX (3 9 4 7 2) TO W-NUM
-           DISPLAY W-NUM
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY W-NUM-E
            STOP RUN.

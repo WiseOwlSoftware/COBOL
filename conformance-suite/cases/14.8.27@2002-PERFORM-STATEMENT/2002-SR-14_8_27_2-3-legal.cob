@@ -17,15 +17,21 @@
        01 I    PIC 99 VALUE 0.
        01 S    PIC 99 VALUE 0.
        01 C    PIC 99 VALUE 0.
+       01  I-E PIC Z9.
+       01  S-E PIC Z9.
+       01  C-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM VARYING I FROM 1 BY 2 UNTIL I > 7
                ADD I TO S
            END-PERFORM
-           DISPLAY I
-           DISPLAY S
+           MOVE I TO I-E
+           DISPLAY I-E
+           MOVE S TO S-E
+           DISPLAY S-E
            PERFORM 3 TIMES
                ADD 1 TO C
            END-PERFORM
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            STOP RUN.

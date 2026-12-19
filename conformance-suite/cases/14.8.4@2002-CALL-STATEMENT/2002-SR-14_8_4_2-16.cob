@@ -16,20 +16,29 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9(2) VALUE 10.
        01 B PIC 9(2) VALUE 20.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
        PROCEDURE DIVISION.
            CALL "SUBPG" USING BY CONTENT A BY REFERENCE B
-           DISPLAY A
-           DISPLAY B
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPG.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X-E PIC Z9.
+       01  Y-E PIC Z9.
        LINKAGE SECTION.
        01 X PIC 9(2).
        01 Y PIC 9(2).
        PROCEDURE DIVISION USING BY REFERENCE X Y.
-           DISPLAY X
-           DISPLAY Y
+           MOVE X TO X-E
+           DISPLAY X-E
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            MOVE 11 TO X
            MOVE 22 TO Y
            EXIT PROGRAM.

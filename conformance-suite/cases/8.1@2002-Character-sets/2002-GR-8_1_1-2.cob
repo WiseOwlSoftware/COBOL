@@ -21,16 +21,22 @@
        01 BL PIC 9(4).
        01 Q PIC 9(4).
        01 R PIC 9(4).
+       01  Q-E PIC ZZZ9.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE B1 = FUNCTION BYTE-LENGTH(N1)
            COMPUTE B5 = FUNCTION BYTE-LENGTH(N5)
            DIVIDE B5 BY B1 GIVING Q REMAINDER R
-           DISPLAY Q
-           DISPLAY R
+           MOVE Q TO Q-E
+           DISPLAY Q-E
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE BL = FUNCTION BYTE-LENGTH(N"AZ09 ")
            DIVIDE BL BY B1 GIVING Q REMAINDER R
-           DISPLAY Q
-           DISPLAY R
+           MOVE Q TO Q-E
+           DISPLAY Q-E
+           MOVE R TO R-E
+           DISPLAY R-E
            IF BL = B5
               DISPLAY "SAME"
            ELSE

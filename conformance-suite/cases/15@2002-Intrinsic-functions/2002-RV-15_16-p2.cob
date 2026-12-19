@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-Y   PIC X(25) VALUE ALL "*".
        01 WS-LEN PIC 99.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION CURRENT-DATE TO WS-Y
            IF WS-Y (22:4) = SPACES
@@ -29,5 +30,6 @@
               DISPLAY "DIGITS BAD"
            END-IF
            MOVE FUNCTION LENGTH (FUNCTION CURRENT-DATE) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            STOP RUN.

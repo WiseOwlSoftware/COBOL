@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 PP USAGE PROGRAM-POINTER.
        01 WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            SET PP TO NULL
            SET PP TO ADDRESS OF PROGRAM "SUBP"
@@ -25,7 +26,8 @@
               DISPLAY "SET"
            END-IF
            CALL PP USING WS-N
-           DISPLAY "N=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E
            STOP RUN.
        END PROGRAM MAINP.
        IDENTIFICATION DIVISION.

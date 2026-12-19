@@ -22,12 +22,18 @@
           05 EP TYPE POINT-T.
        01 P1 TYPE POINT-T.
        01 S1 TYPE SEG-T.
+       01  PX-E1 PIC ZZ9.
+       01  PY-E1 PIC ZZ9.
+       01  PX-E2 PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE 12 TO PX OF P1
            MOVE 34 TO PY OF P1
            MOVE 7 TO PX OF EP OF S1
            ADD PX OF P1 TO PX OF EP OF S1
-           DISPLAY PX OF P1
-           DISPLAY PY OF P1
-           DISPLAY PX OF EP OF S1
+           MOVE PX OF P1 TO PX-E1
+           DISPLAY PX-E1
+           MOVE PY OF P1 TO PY-E1
+           DISPLAY PY-E1
+           MOVE PX OF EP OF S1 TO PX-E2
+           DISPLAY PX-E2
            STOP RUN.

@@ -18,11 +18,13 @@
           05 T-ENT OCCURS 3 TIMES ASCENDING KEY IS T-K.
              10 T-K PIC 9.
        01 I PIC 9.
+       01  T-K-E1 PIC X.
        PROCEDURE DIVISION.
            MOVE "213" TO T-TAB.
            SORT T-ENT DESCENDING KEY T-K.
            DISPLAY T-TAB.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
-              DISPLAY T-K (I)
+              MOVE T-K (I) TO T-K-E1
+              DISPLAY T-K-E1
            END-PERFORM.
            STOP RUN.

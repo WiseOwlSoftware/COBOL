@@ -16,14 +16,18 @@
        WORKING-STORAGE SECTION.
        01 WS-ARG    PIC 9(2) VALUE 0.
        01 WS-RES    PIC 9(3) VALUE 999.
+       01  WS-RES-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-RES = FUNCTION FACTORIAL(WS-ARG)
-           DISPLAY WS-RES
+           MOVE WS-RES TO WS-RES-E
+           DISPLAY WS-RES-E
            MOVE 1 TO WS-ARG
            COMPUTE WS-RES = FUNCTION FACTORIAL(WS-ARG)
-           DISPLAY WS-RES
+           MOVE WS-RES TO WS-RES-E
+           DISPLAY WS-RES-E
            MOVE 5 TO WS-ARG
            COMPUTE WS-RES = FUNCTION FACTORIAL(WS-ARG)
-           DISPLAY WS-RES
+           MOVE WS-RES TO WS-RES-E
+           DISPLAY WS-RES-E
            STOP RUN.

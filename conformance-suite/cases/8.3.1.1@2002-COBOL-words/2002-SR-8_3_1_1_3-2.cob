@@ -17,9 +17,13 @@
        01 A PIC 9 VALUE 3.
        01 B PIC 9 VALUE 4.
        01 X PIC 99.
+       01  A-E PIC X.
+       01  X-E PIC Z9.
        PROCEDURE DIVISION.
        P.
            COMPUTE X = A * B
-           DISPLAY "A=" A
-           DISPLAY "X=" X
+           MOVE A TO A-E
+           DISPLAY "A=" A-E
+           MOVE X TO X-E
+           DISPLAY "X=" X-E
            STOP RUN.

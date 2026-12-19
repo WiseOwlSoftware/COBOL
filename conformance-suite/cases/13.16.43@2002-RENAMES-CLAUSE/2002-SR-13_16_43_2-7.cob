@@ -21,10 +21,12 @@
        66 AB RENAMES A THRU B.
        66 BC RENAMES B THROUGH C.
        66 CC RENAMES C.
+       01  CC-E PIC ZZ9.
        PROCEDURE DIVISION.
            DISPLAY AB
            DISPLAY BC
-           DISPLAY CC
+           MOVE CC TO CC-E
+           DISPLAY CC-E
            MOVE "XY" TO B
            DISPLAY AB
            DISPLAY BC

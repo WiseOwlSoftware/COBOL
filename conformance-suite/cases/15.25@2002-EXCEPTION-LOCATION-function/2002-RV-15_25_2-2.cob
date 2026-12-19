@@ -19,11 +19,13 @@
        01 N   PIC 9 VALUE 9.
        01 L   PIC 9(4).
        01 LOC PIC X(80).
+       01  L-E PIC ZZZ9.
        PROCEDURE DIVISION.
        S1 SECTION.
        P1.
            MOVE FUNCTION LENGTH(FUNCTION EXCEPTION-LOCATION) TO L
-           DISPLAY L
+           MOVE L TO L-E
+           DISPLAY L-E
            ADD 5 TO N
                ON SIZE ERROR CONTINUE
            END-ADD

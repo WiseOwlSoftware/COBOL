@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM P1 THRU P2 2 TIMES
@@ -22,8 +23,10 @@
            STOP RUN.
        P1.
            ADD 1 TO N
-           DISPLAY "P1 " N.
+           MOVE N TO N-E
+           DISPLAY "P1 " N-E.
        P2.
-           DISPLAY "P2 " N.
+           MOVE N TO N-E
+           DISPLAY "P2 " N-E.
        P3.
            DISPLAY "P3".

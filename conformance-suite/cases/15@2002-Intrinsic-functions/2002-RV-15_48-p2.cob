@@ -19,17 +19,27 @@
        01 R3 PIC 99.
        01 R4 PIC 99.
        01 R5 PIC 99.
+       01  R1-E PIC Z9.
+       01  R2-E PIC Z9.
+       01  R3-E PIC Z9.
+       01  R4-E PIC Z9.
+       01  R5-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE R1 = FUNCTION MEAN(1 2 6) + 1
            COMPUTE R2 = FUNCTION MEDIAN(1 5 9) * 2
            COMPUTE R3 = FUNCTION MIDRANGE(2 10) - 1
            COMPUTE R4 = FUNCTION MOD(11 4) + 10
            COMPUTE R5 = FUNCTION NUMVAL("12") + 1
-           DISPLAY R1
-           DISPLAY R2
-           DISPLAY R3
-           DISPLAY R4
-           DISPLAY R5
+           MOVE R1 TO R1-E
+           DISPLAY R1-E
+           MOVE R2 TO R2-E
+           DISPLAY R2-E
+           MOVE R3 TO R3-E
+           DISPLAY R3-E
+           MOVE R4 TO R4-E
+           DISPLAY R4-E
+           MOVE R5 TO R5-E
+           DISPLAY R5-E
            IF FUNCTION MEAN(4 8) > 5
                DISPLAY "GT"
            ELSE

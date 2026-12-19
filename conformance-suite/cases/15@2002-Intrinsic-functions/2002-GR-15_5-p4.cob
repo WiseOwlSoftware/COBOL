@@ -18,12 +18,16 @@
        01 WS-B PIC 9 VALUE 7.
        01 WS-R PIC 9.
        01 WS-S PIC X(7) VALUE "ABCDEFG".
+       01  WS-R-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION MAX(WS-A WS-B) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE FUNCTION ABS(-4) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE FUNCTION INTEGER(WS-B) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            DISPLAY WS-S(FUNCTION MAX(WS-A WS-B):1)
            STOP RUN.

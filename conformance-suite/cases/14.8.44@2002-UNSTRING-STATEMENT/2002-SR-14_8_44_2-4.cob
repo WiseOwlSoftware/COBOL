@@ -18,12 +18,14 @@
        01 WS-ALPHA PIC A(5).
        01 WS-NUM   PIC 9(5).
        01 WS-AN    PIC X(4).
+       01  WS-NUM-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            UNSTRING WS-SRC DELIMITED BY ","
                INTO WS-ALPHA WS-NUM WS-AN
            END-UNSTRING
            DISPLAY "[" WS-ALPHA "]"
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            DISPLAY "[" WS-AN "]"
            STOP RUN.

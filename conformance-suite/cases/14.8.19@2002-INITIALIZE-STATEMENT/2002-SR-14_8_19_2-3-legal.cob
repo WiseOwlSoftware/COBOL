@@ -20,11 +20,13 @@
        01 SRC PIC X(2) VALUE "PQ".
        01 REC2.
           05 B PIC X(4) VALUE "WXYZ".
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
            INITIALIZE REC REPLACING ALPHANUMERIC DATA BY "XY"
                                     NUMERIC DATA BY 42.
            DISPLAY "[" A "]".
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            INITIALIZE REC2 REPLACING ALPHANUMERIC DATA BY SRC.
            DISPLAY "[" B "]".
            STOP RUN.

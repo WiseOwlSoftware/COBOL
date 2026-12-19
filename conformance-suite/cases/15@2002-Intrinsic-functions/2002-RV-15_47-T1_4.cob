@@ -18,13 +18,21 @@
        01 WS-B PIC 9.
        01 WS-C PIC 9.
        01 WS-D PIC 99.
+       01  WS-A-E PIC X.
+       01  WS-B-E PIC X.
+       01  WS-C-E PIC X.
+       01  WS-D-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION MOD(FUNCTION MAX(3 7 5) 4) TO WS-A
            MOVE FUNCTION MOD(FUNCTION RANGE(2 10 5) 3) TO WS-B
            MOVE FUNCTION MOD(FUNCTION MIN(9 4 6) 3) TO WS-C
            MOVE FUNCTION MAX(12 3 45) TO WS-D
-           DISPLAY WS-A
-           DISPLAY WS-B
-           DISPLAY WS-C
-           DISPLAY WS-D
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
+           MOVE WS-C TO WS-C-E
+           DISPLAY WS-C-E
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            STOP RUN.

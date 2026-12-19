@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-COUNT PIC 9 VALUE 0.
+       01  WS-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "BEFORE STOP"
@@ -22,7 +23,8 @@
            DISPLAY "AFTER PERFORM".
        DO-STOP.
            ADD 1 TO WS-COUNT
-           DISPLAY "IN DO-STOP " WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "IN DO-STOP " WS-COUNT-E
            STOP RUN.
        NEVER-PARA.
            DISPLAY "NEVER REACHED".

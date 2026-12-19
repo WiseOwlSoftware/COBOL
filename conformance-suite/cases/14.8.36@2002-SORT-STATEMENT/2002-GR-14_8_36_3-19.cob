@@ -18,6 +18,9 @@
        01 TBL.
           05 ELEM OCCURS 1 TO 5 TIMES DEPENDING ON WS-CNT.
              10 EKEY PIC 99.
+       01  EKEY-E1 PIC Z9.
+       01  EKEY-E2 PIC Z9.
+       01  EKEY-E3 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 5 TO WS-CNT
@@ -28,7 +31,10 @@
            MOVE 01 TO EKEY (5)
            MOVE 3 TO WS-CNT
            SORT ELEM ON ASCENDING KEY EKEY
-           DISPLAY EKEY (1)
-           DISPLAY EKEY (2)
-           DISPLAY EKEY (3)
+           MOVE EKEY (1) TO EKEY-E1
+           DISPLAY EKEY-E1
+           MOVE EKEY (2) TO EKEY-E2
+           DISPLAY EKEY-E2
+           MOVE EKEY (3) TO EKEY-E3
+           DISPLAY EKEY-E3
            STOP RUN.

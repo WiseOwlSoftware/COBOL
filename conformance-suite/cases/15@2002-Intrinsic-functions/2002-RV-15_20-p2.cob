@@ -19,19 +19,27 @@
        01  W-4     PIC 9(4).
        01  TBL.
            05  ELT PIC X OCCURS 9.
+       01  W-7-E PIC ZZZZZZ9.
+       01  W-8-E PIC ZZZZZZZ9.
+       01  W-4-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE "ABCDEFGHI" TO TBL
            COMPUTE W-7 = FUNCTION DAY-TO-YYYYDDD (85032 50 2000)
-           DISPLAY W-7
+           MOVE W-7 TO W-7-E
+           DISPLAY W-7-E
            COMPUTE W-8 = FUNCTION DATE-TO-YYYYMMDD (850315 50 2000)
-           DISPLAY W-8
+           MOVE W-8 TO W-8-E
+           DISPLAY W-8-E
            COMPUTE W-8 = FUNCTION DATE-OF-INTEGER (1)
-           DISPLAY W-8
+           MOVE W-8 TO W-8-E
+           DISPLAY W-8-E
            COMPUTE W-7 = FUNCTION DAY-OF-INTEGER (1)
-           DISPLAY W-7
+           MOVE W-7 TO W-7-E
+           DISPLAY W-7-E
            COMPUTE W-4 = FUNCTION MOD
                (FUNCTION DAY-TO-YYYYDDD (85032 50 2000) 1000)
-           DISPLAY W-4
+           MOVE W-4 TO W-4-E
+           DISPLAY W-4-E
            DISPLAY ELT (FUNCTION MOD
                (FUNCTION DAY-TO-YYYYDDD (85003 50 2000) 1000))
            STOP RUN.

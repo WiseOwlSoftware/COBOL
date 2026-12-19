@@ -19,6 +19,7 @@
        01  WS-ED1   PIC 99.9.
        01  WS-ED2   PIC -9.9.
        01  WS-NUM   PIC 99.
+       01  WS-NUM-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SUBTRACT WS-A FROM WS-B GIVING WS-ED1
@@ -26,5 +27,6 @@
            SUBTRACT 10 FROM 2.5 GIVING WS-ED2
            DISPLAY WS-ED2
            SUBTRACT 3 FROM WS-B GIVING WS-NUM
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            STOP RUN.

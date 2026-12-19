@@ -21,11 +21,13 @@
                10  Y2      PIC XX.
        01  A               PIC X(4) VALUE "1234".
        01  B REDEFINES A   PIC 9(4).
+       01  B-E PIC ZZZ9.
        PROCEDURE DIVISION.
            DISPLAY Y2
            MOVE "ZZ" TO Y1
            DISPLAY X
-           DISPLAY B
+           MOVE B TO B-E
+           DISPLAY B-E
            ADD 1 TO B
            DISPLAY A
            STOP RUN.

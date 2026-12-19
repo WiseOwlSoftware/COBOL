@@ -30,8 +30,10 @@
        WORKING-STORAGE SECTION.
        01 W-NUM PIC 9(4) VALUE 21.
        01 W-RES PIC 9(4).
+       01  W-RES-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLE-IT (W-NUM) TO W-RES
-           DISPLAY W-RES
+           MOVE W-RES TO W-RES-E
+           DISPLAY W-RES-E
            STOP RUN.
        END PROGRAM MAINPROG.

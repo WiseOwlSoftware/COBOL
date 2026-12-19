@@ -32,8 +32,10 @@
        WORKING-STORAGE SECTION.
        01 WN PIC 9(4) VALUE 21.
        01 WR PIC 9(4).
+       01  WR-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION TWICE(WN) TO WR
-           DISPLAY WR
+           MOVE WR TO WR-E
+           DISPLAY WR-E
            STOP RUN.
        END PROGRAM MAINP.

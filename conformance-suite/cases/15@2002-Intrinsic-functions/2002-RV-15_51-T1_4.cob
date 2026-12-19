@@ -16,11 +16,15 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4).
        01 WS-I PIC S9(4) VALUE 3.
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION MAX(WS-I 7 5) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE FUNCTION FACTORIAL(FUNCTION MAX(2 3 1)) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE FUNCTION MOD(FUNCTION MAX(WS-I 17) 5) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

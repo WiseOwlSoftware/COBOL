@@ -19,6 +19,7 @@
        01  Q          PIC 9V9  VALUE 0.
        01  R          PIC 99   VALUE 0.
        01  E          PIC Z9.9.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DIVIDE A INTO B GIVING Q
@@ -28,7 +29,9 @@
            MOVE Q TO E
            DISPLAY E
            DIVIDE 2 INTO 9 GIVING R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            DIVIDE 36 BY A GIVING R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

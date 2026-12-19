@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC 9 VALUE 1.
        01 WS-B PIC 9 VALUE 0.
+       01  WS-B-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF WS-A = 2 THEN
@@ -23,7 +24,8 @@
                MOVE 5 TO WS-B
            END-IF
            DISPLAY "AFTER IF"
-           DISPLAY WS-B
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
            IF WS-A = 1 THEN
                DISPLAY "TRUE BRANCH"
            END-IF

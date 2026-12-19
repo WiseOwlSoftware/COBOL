@@ -17,9 +17,12 @@
        01 A PIC 9(3) VALUE 12.
        01 B PIC 9(3) VALUE 30.
        01 C PIC 9(3) VALUE 0.
+       01  C-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE C = A + B
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            COMPUTE C = A + B + 7
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            STOP RUN.

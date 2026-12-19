@@ -16,10 +16,12 @@
        WORKING-STORAGE SECTION.
        01 WS-NUM PIC 9(4) VALUE 12.
        01 WS-TXT PIC X(5) VALUE "ABCDE".
+       01  WS-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "SUBP" USING BY REFERENCE WS-NUM
                              BY CONTENT WS-TXT
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            DISPLAY WS-TXT
            STOP RUN.
        IDENTIFICATION DIVISION.

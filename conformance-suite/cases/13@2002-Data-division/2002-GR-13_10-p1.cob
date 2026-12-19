@@ -18,9 +18,11 @@
          05 A-1 PIC X(3) VALUE "ABC".
          05 A-2 PIC 9(2) VALUE 42.
        01 REC-B PIC X(5).
+       01  A-2-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE REC-A TO REC-B
            DISPLAY REC-B
            DISPLAY A-1
-           DISPLAY A-2
+           MOVE A-2 TO A-2-E
+           DISPLAY A-2-E
            STOP RUN.

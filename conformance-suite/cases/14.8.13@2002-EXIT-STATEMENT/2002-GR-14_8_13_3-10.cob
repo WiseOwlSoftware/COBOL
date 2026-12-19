@@ -20,6 +20,10 @@
        01 WS-K     PIC 9(2) VALUE 0.
        01 WS-CNT   PIC 9(4) VALUE 0.
        01 WS-OCNT  PIC 9(4) VALUE 0.
+       01  WS-SUM-E PIC ZZZ9.
+       01  WS-I-E PIC Z9.
+       01  WS-CNT-E PIC ZZZ9.
+       01  WS-OCNT-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
@@ -28,8 +32,10 @@
                END-IF
                ADD WS-I TO WS-SUM
            END-PERFORM
-           DISPLAY WS-SUM
-           DISPLAY WS-I
+           MOVE WS-SUM TO WS-SUM-E
+           DISPLAY WS-SUM-E
+           MOVE WS-I TO WS-I-E
+           DISPLAY WS-I-E
            PERFORM VARYING WS-J FROM 1 BY 1 UNTIL WS-J > 2
                PERFORM VARYING WS-K FROM 1 BY 1 UNTIL WS-K > 3
                    IF WS-K = 2
@@ -39,6 +45,8 @@
                END-PERFORM
                ADD 1 TO WS-OCNT
            END-PERFORM
-           DISPLAY WS-CNT
-           DISPLAY WS-OCNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E
+           MOVE WS-OCNT TO WS-OCNT-E
+           DISPLAY WS-OCNT-E
            STOP RUN.

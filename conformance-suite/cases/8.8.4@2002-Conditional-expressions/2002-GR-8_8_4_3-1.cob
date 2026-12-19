@@ -34,6 +34,7 @@
        01 CNT PIC 9(4) EXTERNAL.
        01 W-ONE PIC 9 VALUE 1.
        01 W-TWO PIC 9 VALUE 2.
+       01  CNT-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE 0 TO CNT
            IF W-ONE = W-TWO AND COUNTIT (1) = 1
@@ -41,18 +42,21 @@
            ELSE
                DISPLAY "A FALSE"
            END-IF
-           DISPLAY "CNT=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "CNT=" CNT-E
            IF W-ONE = W-ONE OR COUNTIT (1) = 1
                DISPLAY "B TRUE"
            ELSE
                DISPLAY "B FALSE"
            END-IF
-           DISPLAY "CNT=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "CNT=" CNT-E
            IF W-ONE = W-ONE AND COUNTIT (1) = 1
                DISPLAY "C TRUE"
            ELSE
                DISPLAY "C FALSE"
            END-IF
-           DISPLAY "CNT=" CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "CNT=" CNT-E
            STOP RUN.
        END PROGRAM SHORTC.

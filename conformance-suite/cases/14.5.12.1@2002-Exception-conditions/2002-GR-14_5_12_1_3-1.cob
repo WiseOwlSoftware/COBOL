@@ -16,15 +16,19 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 9.
        01 Y PIC 9 VALUE 2.
+       01  X-E PIC X.
+       01  Y-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO X
                ON SIZE ERROR
                    DISPLAY "SIZE ERROR TAKEN"
            END-ADD
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            ADD 1 TO Y
                ON SIZE ERROR
                    DISPLAY "WRONG"
            END-ADD
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.

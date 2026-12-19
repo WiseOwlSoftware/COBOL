@@ -19,12 +19,16 @@
        01 A    PIC 9 VALUE 2.
        01 B    PIC 9 VALUE 3.
        01 R    PIC 9(4) VALUE 0.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = A ** B
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = B ** A
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = 2 ** 3 + 1
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

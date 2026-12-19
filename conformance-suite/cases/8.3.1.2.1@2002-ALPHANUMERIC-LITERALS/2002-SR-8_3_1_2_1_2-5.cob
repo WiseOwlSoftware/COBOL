@@ -17,6 +17,7 @@
        01 WS-A PIC X(2) VALUE X"0A1B".
        01 WS-B PIC X(2).
        01 WS-N PIC 9.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            MOVE X"0A1B" TO WS-B
            IF WS-A = WS-B
@@ -25,7 +26,8 @@
                DISPLAY "UNEQUAL"
            END-IF
            MOVE FUNCTION LENGTH(X"C1D2E3F49F") TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            IF WS-B = X"0A1C"
                DISPLAY "WRONG"
            ELSE

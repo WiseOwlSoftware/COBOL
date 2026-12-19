@@ -19,6 +19,7 @@
           88 IN-THRU VALUE 2 THRU 5.
        01 WS-A PIC X.
        01 WS-B PIC X.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 1 TO WS-N
@@ -41,4 +42,5 @@
            ELSE
                MOVE "N" TO WS-B
            END-IF
-           DISPLAY WS-N " " WS-A " " WS-B.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E " " WS-A " " WS-B.

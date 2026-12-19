@@ -30,8 +30,10 @@
        WORKING-STORAGE SECTION.
        01 W PIC 9(4) VALUE 21.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLEIT(W) TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.
        END PROGRAM MAINPROG.

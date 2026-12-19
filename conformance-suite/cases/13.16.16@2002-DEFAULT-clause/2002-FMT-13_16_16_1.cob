@@ -18,11 +18,16 @@
        01  WS-A       PIC 9(3) VALUE 5 DEFAULT IS 7.
        01  WS-B       PIC X(4) VALUE "ABCD" DEFAULT IS NONE.
        01  WS-C       PIC 9(3) VALUE 9 DEFAULT IS WS-SRC.
+       01  WS-A-E PIC ZZ9.
+       01  WS-C-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            DISPLAY WS-B
-           DISPLAY WS-C
+           MOVE WS-C TO WS-C-E
+           DISPLAY WS-C-E
            MOVE 123 TO WS-A
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            STOP RUN.

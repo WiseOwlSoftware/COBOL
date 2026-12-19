@@ -17,6 +17,7 @@
        01  WS-CODE PIC 9 VALUE 5.
            88  CODE-LOW VALUES ARE 1 THRU 3.
            88  CODE-MID VALUE IS 4 5 6.
+       01  WS-CODE-E PIC X.
        PROCEDURE DIVISION.
            IF CODE-LOW
                DISPLAY "LOW"
@@ -29,7 +30,8 @@
                DISPLAY "NOT MID"
            END-IF
            SET CODE-LOW TO TRUE
-           DISPLAY WS-CODE
+           MOVE WS-CODE TO WS-CODE-E
+           DISPLAY WS-CODE-E
            IF CODE-LOW
                DISPLAY "LOW"
            ELSE

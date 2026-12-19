@@ -23,12 +23,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 99.
+       01  N-E PIC Z9.
        LINKAGE SECTION.
        01 P PIC X ANY LENGTH.
        PROCEDURE DIVISION USING P.
            MOVE FUNCTION LENGTH(P) TO N
            DISPLAY P
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            EXIT PROGRAM.
        END PROGRAM INNER.
        END PROGRAM OUTER.

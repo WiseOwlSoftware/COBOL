@@ -29,16 +29,25 @@
           05 P PIC 99 VALUE 10.
           05 Q PIC 99 VALUE 20.
           05 R PIC 99 VALUE 30.
+       01  C-E PIC Z9.
+       01  D-E PIC Z9.
+       01  E-E PIC Z9.
+       01  P-E1 PIC Z9.
+       01  Q-E1 PIC Z9.
+       01  R-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SUBTRACT A B FROM C D
                ON SIZE ERROR DISPLAY "ERR1"
                NOT ON SIZE ERROR DISPLAY "OK1"
            END-SUBTRACT
-           DISPLAY C
-           DISPLAY D
+           MOVE C TO C-E
+           DISPLAY C-E
+           MOVE D TO D-E
+           DISPLAY D-E
            SUBTRACT 4 FROM 10 GIVING E
-           DISPLAY E
+           MOVE E TO E-E
+           DISPLAY E-E
            SUBTRACT 1.25 FROM 5 GIVING F ROUNDED
            DISPLAY F
            SUBTRACT 7 FROM G
@@ -48,7 +57,10 @@
            MOVE G TO GE
            DISPLAY GE
            SUBTRACT CORRESPONDING X FROM Y
-           DISPLAY P OF Y
-           DISPLAY Q OF Y
-           DISPLAY R OF Y
+           MOVE P OF Y TO P-E1
+           DISPLAY P-E1
+           MOVE Q OF Y TO Q-E1
+           DISPLAY Q-E1
+           MOVE R OF Y TO R-E1
+           DISPLAY R-E1
            STOP RUN.

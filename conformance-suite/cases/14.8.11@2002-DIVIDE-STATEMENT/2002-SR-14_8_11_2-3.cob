@@ -16,13 +16,19 @@
        WORKING-STORAGE SECTION.
        01 Q PIC 99.
        01 R PIC 99.
+       01  Q-E PIC Z9.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DIVIDE 4 INTO 20 GIVING Q
-           DISPLAY Q
+           MOVE Q TO Q-E
+           DISPLAY Q-E
            DIVIDE 36 BY 4 GIVING Q
-           DISPLAY Q
+           MOVE Q TO Q-E
+           DISPLAY Q-E
            DIVIDE 4 INTO 23 GIVING Q REMAINDER R
-           DISPLAY Q
-           DISPLAY R
+           MOVE Q TO Q-E
+           DISPLAY Q-E
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

@@ -19,11 +19,15 @@
           05 FLD-ALPHA PIC X(3) VALUE "ABC".
        01 REC-B.
           05 FLD-TWO   PIC 9(2) VALUE 45.
+       01  FLD-NUM-E PIC ZZ9.
+       01  FLD-TWO-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            VALIDATE REC-A REC-B
-           DISPLAY FLD-NUM
+           MOVE FLD-NUM TO FLD-NUM-E
+           DISPLAY FLD-NUM-E
            DISPLAY FLD-ALPHA
-           DISPLAY FLD-TWO
+           MOVE FLD-TWO TO FLD-TWO-E
+           DISPLAY FLD-TWO-E
            DISPLAY "DONE"
            STOP RUN.

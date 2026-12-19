@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A PIC 9 VALUE 1.
+       01  WS-A-E PIC X.
        PROCEDURE DIVISION.
            IF WS-A = 2 THEN
                DISPLAY "THEN"
@@ -24,6 +25,7 @@
                ADD 1 TO WS-A
                DISPLAY "ELSE-2"
            END-IF
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            DISPLAY "AFTER"
            STOP RUN.

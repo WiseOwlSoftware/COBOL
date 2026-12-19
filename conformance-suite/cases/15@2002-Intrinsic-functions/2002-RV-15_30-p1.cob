@@ -17,11 +17,14 @@
        01 W-INT    PIC 9(4).
        01 W-FRAC   PIC 9V99.
        01 W-EDIT   PIC 9.99.
+       01  W-INT-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE W-INT ROUNDED = FUNCTION EXP10(3)
-           DISPLAY W-INT
+           MOVE W-INT TO W-INT-E
+           DISPLAY W-INT-E
            COMPUTE W-INT ROUNDED = FUNCTION EXP10(0)
-           DISPLAY W-INT
+           MOVE W-INT TO W-INT-E
+           DISPLAY W-INT-E
            COMPUTE W-FRAC ROUNDED = FUNCTION EXP10(-2)
            MOVE W-FRAC TO W-EDIT
            DISPLAY W-EDIT

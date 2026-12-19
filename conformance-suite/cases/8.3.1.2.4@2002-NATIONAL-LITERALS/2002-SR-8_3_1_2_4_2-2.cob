@@ -16,13 +16,16 @@
        WORKING-STORAGE SECTION.
        01  WS-N    PIC N(3).
        01  WS-LEN  PIC 9.
+       01  WS-LEN-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE N'ABC' TO WS-N
            MOVE FUNCTION LENGTH(N'ABC') TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            MOVE FUNCTION LENGTH(WS-N) TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            IF WS-N = N'ABC'
                DISPLAY "EQUAL"
            ELSE

@@ -24,13 +24,15 @@
                 88 K1-IS-Z VALUE "Z".
              10 V1 PIC XX.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SEARCH ALL ENT
                AT END DISPLAY "NOT FOUND D"
                WHEN K1-IS-D (IX)
                    SET N TO IX
-                   DISPLAY "FOUND " V1 (IX) " AT " N
+                   MOVE N TO N-E
+                   DISPLAY "FOUND " V1 (IX) " AT " N-E
            END-SEARCH
            SEARCH ALL ENT
                AT END DISPLAY "NOT FOUND Z"

@@ -19,12 +19,16 @@
            05  WS-G1   PIC X(3).
            05  WS-G2   PIC X(4).
        01  WS-N        PIC 9(3).
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-N = FUNCTION LENGTH ( WS-A )
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            COMPUTE WS-N = FUNCTION LENGTH ( WS-G )
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            COMPUTE WS-N = FUNCTION LENGTH ( "ABC" )
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

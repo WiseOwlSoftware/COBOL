@@ -19,9 +19,13 @@
           05 PY PIC 99.
        01 P1 TYPE PT-T.
        01 P2 TYPE PT-T.
+       01  PX-E1 PIC Z9.
+       01  PY-E1 PIC Z9.
        PROCEDURE DIVISION.
            MOVE 12 TO PX OF P1
            MOVE 34 TO PY OF P1
            MOVE P1 TO P2
-           DISPLAY PX OF P2 " " PY OF P2
+           MOVE PX OF P2 TO PX-E1
+           MOVE PY OF P2 TO PY-E1
+           DISPLAY PX-E1 " " PY-E1
            STOP RUN.

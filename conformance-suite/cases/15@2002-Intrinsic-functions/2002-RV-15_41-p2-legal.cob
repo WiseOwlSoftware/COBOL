@@ -17,6 +17,7 @@
        01 WS-BUF   PIC X(30) VALUE ALL "*".
        01 WS-LEN   PIC 99.
        01 WS-PART  PIC X(25).
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION CURRENT-DATE TO WS-BUF
@@ -32,7 +33,8 @@
            END-IF
            COMPUTE WS-LEN =
                FUNCTION LENGTH (FUNCTION CURRENT-DATE)
-           DISPLAY "LENGTH " WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "LENGTH " WS-LEN-E
            MOVE SPACES TO WS-PART
            STRING "X" DELIMITED BY SIZE
                   FUNCTION CURRENT-DATE (1:4) DELIMITED BY SIZE

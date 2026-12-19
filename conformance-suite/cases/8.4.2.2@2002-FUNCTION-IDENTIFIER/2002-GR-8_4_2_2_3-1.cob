@@ -16,12 +16,15 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(3) VALUE "abc".
        01 WS-N PIC 99.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY FUNCTION UPPER-CASE(WS-A)
            MOVE "xyz" TO WS-A
            DISPLAY FUNCTION UPPER-CASE(WS-A)
            COMPUTE WS-N = FUNCTION MAX(3 17 9)
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            MOVE FUNCTION LENGTH(WS-A) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

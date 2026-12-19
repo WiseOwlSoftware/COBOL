@@ -20,9 +20,11 @@
        01 S1 PIC S9(3) VALUE -5.
        01 R PIC 9(3).
        01 RS PIC -9(3).
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION MIN(N1 N2 N3)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE RS = FUNCTION MIN(N1 S1 N2)
            DISPLAY RS
            STOP RUN.

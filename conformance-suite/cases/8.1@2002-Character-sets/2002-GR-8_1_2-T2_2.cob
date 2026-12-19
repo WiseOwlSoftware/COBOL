@@ -16,8 +16,12 @@
        WORKING-STORAGE SECTION.
        01 N1 PIC 9(10) VALUE 1234567890.
        01 M2 PIC 9(10).
+       01  N1-E PIC ZZZZZZZZZ9.
+       01  M2-E PIC ZZZZZZZZZ9.
        PROCEDURE DIVISION.
-           DISPLAY N1
+           MOVE N1 TO N1-E
+           DISPLAY N1-E
            COMPUTE M2 = N1 - 0987654321
-           DISPLAY M2
+           MOVE M2 TO M2-E
+           DISPLAY M2-E
            STOP RUN.

@@ -17,11 +17,15 @@
        01 X PIC 99 VALUE 4.
        01 Y PIC 99.9.
        01 Z PIC 999.
+       01  X-E PIC Z9.
+       01  Z-E PIC ZZ9.
        PROCEDURE DIVISION.
            MULTIPLY 3 BY X.
-           DISPLAY X.
+           MOVE X TO X-E
+           DISPLAY X-E.
            MULTIPLY 2.5 BY 4 GIVING Y.
            DISPLAY Y.
            MULTIPLY -6 BY -7 GIVING Z.
-           DISPLAY Z.
+           MOVE Z TO Z-E
+           DISPLAY Z-E.
            STOP RUN.

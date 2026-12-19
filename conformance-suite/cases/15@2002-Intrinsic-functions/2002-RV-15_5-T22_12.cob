@@ -15,12 +15,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-D PIC 9(8).
+       01  WS-D-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE WS-D = FUNCTION DATE-OF-INTEGER(1)
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            COMPUTE WS-D = FUNCTION DATE-OF-INTEGER(366)
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            COMPUTE WS-D = FUNCTION DATE-OF-INTEGER(
                FUNCTION INTEGER-OF-DATE(20000228) + 1)
-           DISPLAY WS-D
+           MOVE WS-D TO WS-D-E
+           DISPLAY WS-D-E
            STOP RUN.

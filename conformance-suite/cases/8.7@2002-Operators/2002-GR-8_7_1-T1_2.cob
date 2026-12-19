@@ -18,12 +18,16 @@
        01 B PIC 99 VALUE 3.
        01 D PIC 99 VALUE 2.
        01 C PIC 99 VALUE 0.
+       01  C-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE C = A - B
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            COMPUTE C = A - B - D
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            COMPUTE C = A - (B - D)
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            STOP RUN.

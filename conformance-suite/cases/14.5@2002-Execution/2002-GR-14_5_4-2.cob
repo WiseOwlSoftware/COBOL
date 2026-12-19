@@ -17,10 +17,12 @@
        01 I PIC 9.
        01 R PIC 9.
        01 W PIC X(3) VALUE "abc".
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
                COMPUTE R = FUNCTION MOD(I 2) + FUNCTION MAX(I 2)
-               DISPLAY R
+               MOVE R TO R-E
+               DISPLAY R-E
            END-PERFORM
            DISPLAY FUNCTION UPPER-CASE(W)
            MOVE "xyz" TO W

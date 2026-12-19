@@ -20,20 +20,24 @@
        01 R1 PIC X(3).
        01 R2 PIC X(3).
        01 PTR PIC 99.
+       01  PTR-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 1 TO PTR
            UNSTRING SRC1 DELIMITED BY "," INTO R1 R2
                WITH POINTER PTR
            END-UNSTRING
-           DISPLAY PTR
+           MOVE PTR TO PTR-E
+           DISPLAY PTR-E
            MOVE 1 TO PTR
            UNSTRING SRC2 DELIMITED BY "," INTO R1 R2
                WITH POINTER PTR
            END-UNSTRING
-           DISPLAY PTR
+           MOVE PTR TO PTR-E
+           DISPLAY PTR-E
            MOVE 3 TO PTR
            UNSTRING SRC3 DELIMITED BY "," INTO R1 R2
                WITH POINTER PTR
            END-UNSTRING
-           DISPLAY PTR
+           MOVE PTR TO PTR-E
+           DISPLAY PTR-E
            STOP RUN.

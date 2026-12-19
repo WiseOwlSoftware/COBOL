@@ -16,11 +16,15 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9(3).
        01 Y PIC 9(3).
+       01  X-E PIC ZZ9.
+       01  Y-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE X = (2 + 3) * 4
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE Y = ((1 + 2) * (3 + 4)) - (10 - (2 + 3))
-           DISPLAY Y
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            IF NOT (X = 20 AND Y = 0)
                DISPLAY "COND OK"
            ELSE

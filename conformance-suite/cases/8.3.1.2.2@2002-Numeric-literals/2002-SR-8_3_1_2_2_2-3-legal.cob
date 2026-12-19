@@ -17,9 +17,11 @@
        01 A        PIC 999.
        01 B        PIC 9.99.
        01 C        PIC -99.
+       01  A-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE 1.5E+002 TO A
-           DISPLAY A
+           MOVE A TO A-E
+           DISPLAY A-E
            MOVE 2.5E-1 TO B
            DISPLAY B
            MOVE -1.2E001 TO C

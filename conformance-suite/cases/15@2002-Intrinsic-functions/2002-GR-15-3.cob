@@ -18,14 +18,19 @@
        01 WS-R PIC 9(3) VALUE 0.
        01 WS-L PIC 9(3) VALUE 0.
        01 WS-S PIC X(5) VALUE "abcde".
+       01  WS-R-E PIC ZZ9.
+       01  WS-L-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-R = FUNCTION MAX (WS-A 7 30)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION MIN (WS-A, 7, 30)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            DISPLAY FUNCTION UPPER-CASE (WS-S)
            DISPLAY FUNCTION REVERSE (WS-S)
            COMPUTE WS-L = FUNCTION LENGTH (WS-S)
-           DISPLAY WS-L
+           MOVE WS-L TO WS-L-E
+           DISPLAY WS-L-E
            STOP RUN.

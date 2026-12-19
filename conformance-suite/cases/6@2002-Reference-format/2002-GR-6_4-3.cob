@@ -15,10 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 99 VALUE 0.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE N = 2 *> 30 + 1
                + 4
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            DISPLAY "A" *> DISPLAY "X"
            DISPLAY "B"
            STOP RUN.

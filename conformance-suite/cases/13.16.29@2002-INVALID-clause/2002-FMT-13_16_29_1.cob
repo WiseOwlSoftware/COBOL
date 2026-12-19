@@ -16,12 +16,16 @@
        WORKING-STORAGE SECTION.
        01  WS-AGE PIC 999 INVALID WHEN WS-AGE > 150.
        01  WS-NEXT PIC 999 VALUE 0.
+       01  WS-AGE-E PIC ZZ9.
+       01  WS-NEXT-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 42 TO WS-AGE
            ADD 1 TO WS-AGE GIVING WS-NEXT
-           DISPLAY WS-AGE
-           DISPLAY WS-NEXT
+           MOVE WS-AGE TO WS-AGE-E
+           DISPLAY WS-AGE-E
+           MOVE WS-NEXT TO WS-NEXT-E
+           DISPLAY WS-NEXT-E
            IF WS-AGE > 150
                DISPLAY "OVER"
            ELSE

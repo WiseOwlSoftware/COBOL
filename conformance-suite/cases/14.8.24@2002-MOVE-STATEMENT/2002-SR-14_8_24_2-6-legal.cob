@@ -17,12 +17,14 @@
        01 AN-ITEM  PIC X(3) VALUE "ABC".
        01 NUM-ITEM PIC 9(3) VALUE 123.
        01 ALP-ITEM PIC A(3) VALUE "XYZ".
+       01  NUM-ITEM-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE ZERO TO AN-ITEM
            MOVE ZERO TO NUM-ITEM
            MOVE SPACES TO ALP-ITEM
            DISPLAY "[" AN-ITEM "]"
-           DISPLAY "[" NUM-ITEM "]"
+           MOVE NUM-ITEM TO NUM-ITEM-E
+           DISPLAY "[" NUM-ITEM-E "]"
            DISPLAY "[" ALP-ITEM "]"
            STOP RUN.

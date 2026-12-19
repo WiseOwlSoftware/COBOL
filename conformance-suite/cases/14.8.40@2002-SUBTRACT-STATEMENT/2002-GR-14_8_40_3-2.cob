@@ -18,13 +18,20 @@
        01 B PIC 99 VALUE 4.
        01 C PIC 99 VALUE 20.
        01 R PIC 99 VALUE 0.
+       01  R-E PIC Z9.
+       01  C-E PIC Z9.
+       01  A-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SUBTRACT 3 A B FROM C GIVING R
-           DISPLAY R
-           DISPLAY C
+           MOVE R TO R-E
+           DISPLAY R-E
+           MOVE C TO C-E
+           DISPLAY C-E
            SUBTRACT A FROM 50 GIVING R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            SUBTRACT A B FROM C GIVING A
-           DISPLAY A
+           MOVE A TO A-E
+           DISPLAY A-E
            STOP RUN.

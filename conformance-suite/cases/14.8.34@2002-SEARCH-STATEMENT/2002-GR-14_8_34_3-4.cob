@@ -18,6 +18,7 @@
        01  TBL REDEFINES TBL-DATA.
            05  T  PIC X OCCURS 5 TIMES INDEXED BY IX.
        01  N  PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET IX TO 3
@@ -25,23 +26,27 @@
                AT END DISPLAY "END1"
                WHEN T (IX) = "A"
                    SET N TO IX
-                   DISPLAY "FOUND A AT " N
+                   MOVE N TO N-E
+                   DISPLAY "FOUND A AT " N-E
            END-SEARCH
            SET IX TO 2
            SEARCH T
                AT END DISPLAY "END2"
                WHEN T (IX) NOT = "Z"
                    SET N TO IX
-                   DISPLAY "FIRST " N
+                   MOVE N TO N-E
+                   DISPLAY "FIRST " N-E
                WHEN T (IX) = "B"
                    SET N TO IX
-                   DISPLAY "SECOND " N
+                   MOVE N TO N-E
+                   DISPLAY "SECOND " N-E
            END-SEARCH
            SET IX TO 5
            SEARCH T
                AT END DISPLAY "NOT FOUND C"
                WHEN T (IX) = "C"
                    SET N TO IX
-                   DISPLAY "FOUND C AT " N
+                   MOVE N TO N-E
+                   DISPLAY "FOUND C AT " N-E
            END-SEARCH
            STOP RUN.

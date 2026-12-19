@@ -22,10 +22,18 @@
            05 F-ONE PIC 9(3) VALUE 1.
            05 F-TWO PIC 9(3) VALUE 2.
            05 F-Y   PIC 9(3) VALUE 7.
+       01  F-ONE-E1 PIC ZZ9.
+       01  F-TWO-E1 PIC ZZ9.
+       01  F-Y-E1 PIC ZZ9.
+       01  F-X-E1 PIC ZZ9.
        PROCEDURE DIVISION.
            ADD CORRESPONDING GRP-A TO GRP-B
-           DISPLAY F-ONE OF GRP-B
-           DISPLAY F-TWO OF GRP-B
-           DISPLAY F-Y OF GRP-B
-           DISPLAY F-X OF GRP-A
+           MOVE F-ONE OF GRP-B TO F-ONE-E1
+           DISPLAY F-ONE-E1
+           MOVE F-TWO OF GRP-B TO F-TWO-E1
+           DISPLAY F-TWO-E1
+           MOVE F-Y OF GRP-B TO F-Y-E1
+           DISPLAY F-Y-E1
+           MOVE F-X OF GRP-A TO F-X-E1
+           DISPLAY F-X-E1
            STOP RUN.

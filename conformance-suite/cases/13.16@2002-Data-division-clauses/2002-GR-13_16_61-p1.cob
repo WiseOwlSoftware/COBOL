@@ -18,9 +18,11 @@
        01 WS-N PIC 9(2) VALUE 42.
        01 WS-F PIC 9 VALUE 1.
           88 IS-ONE VALUE 1.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY WS-A
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            IF IS-ONE
                DISPLAY "ONE"
            ELSE

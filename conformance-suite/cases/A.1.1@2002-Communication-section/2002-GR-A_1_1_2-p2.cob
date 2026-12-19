@@ -19,9 +19,11 @@
                10  A1      PIC X(3) VALUE "ABC".
                10  FILLER  PIC X    VALUE "-".
            05  PART-B      PIC 9(2) VALUE 42.
+       01  PART-B-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY REC
            DISPLAY PART-A
            DISPLAY A1
-           DISPLAY PART-B
+           MOVE PART-B TO PART-B-E
+           DISPLAY PART-B-E
            STOP RUN.

@@ -20,17 +20,20 @@
        01 F2 PIC X(2).
        01 F3 PIC X(2).
        01 CNT PIC 99 VALUE 5.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
            UNSTRING SRC1 DELIMITED BY ","
                INTO F1 F2 F3
                TALLYING IN CNT
            END-UNSTRING
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            MOVE 10 TO CNT
            MOVE SPACES TO F1 F2 F3
            UNSTRING SRC2 DELIMITED BY ","
                INTO F1 F2 F3
                TALLYING IN CNT
            END-UNSTRING
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            STOP RUN.

@@ -17,11 +17,13 @@
        01 WS-REC.
           05 WS-NUM PIC 9(3) VALUE 123.
           05 WS-TXT PIC X(3) VALUE "ABC".
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            VALIDATE WS-REC
            VALIDATE WS-NUM
            VALIDATE WS-TXT
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            DISPLAY WS-TXT
            DISPLAY "VALIDATE OK"
            STOP RUN.

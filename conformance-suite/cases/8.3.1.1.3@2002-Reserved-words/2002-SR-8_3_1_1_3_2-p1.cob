@@ -16,6 +16,8 @@
        WORKING-STORAGE SECTION.
        01 A PIC IS 9(3) VALUE IS 5.
        01 B PICTURE 9(3) VALUE 5.
+       01  A-E PIC ZZ9.
+       01  B-E PIC ZZ9.
        PROCEDURE DIVISION.
            IF A IS GREATER THAN 4 THEN
                DISPLAY "GT1"
@@ -39,6 +41,8 @@
            NOT SIZE ERROR
                DISPLAY "OK2"
            END-ADD
-           DISPLAY A
-           DISPLAY B
+           MOVE A TO A-E
+           DISPLAY A-E
+           MOVE B TO B-E
+           DISPLAY B-E
            STOP RUN.

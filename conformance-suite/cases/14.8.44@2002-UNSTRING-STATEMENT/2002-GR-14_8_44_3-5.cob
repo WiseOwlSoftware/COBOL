@@ -17,11 +17,13 @@
        01 SRC   PIC X(11) VALUE "ABC,DEF,GHI".
        01 RCV   PIC X(3)  VALUE SPACES.
        01 PTR   PIC 99    VALUE 5.
+       01  PTR-E PIC Z9.
        PROCEDURE DIVISION.
            UNSTRING SRC DELIMITED BY ","
                INTO RCV
                WITH POINTER PTR
            END-UNSTRING
            DISPLAY "A=" RCV
-           DISPLAY "P=" PTR
+           MOVE PTR TO PTR-E
+           DISPLAY "P=" PTR-E
            STOP RUN.

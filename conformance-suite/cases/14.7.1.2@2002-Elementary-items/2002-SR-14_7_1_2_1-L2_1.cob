@@ -16,20 +16,25 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC X(5) VALUE "HELLO".
        01 WS-N PIC 9(3) VALUE 123.
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "INNERP" USING WS-A WS-N
            DISPLAY WS-A
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNERP.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LK-N-E PIC ZZ9.
        LINKAGE SECTION.
        01 LK-A PIC X(5).
        01 LK-N PIC 9(3).
        PROCEDURE DIVISION USING LK-A LK-N.
            DISPLAY LK-A
-           DISPLAY LK-N
+           MOVE LK-N TO LK-N-E
+           DISPLAY LK-N-E
            MOVE "WORLD" TO LK-A
            ADD 1 TO LK-N
            GOBACK.

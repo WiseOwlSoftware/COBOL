@@ -18,9 +18,12 @@
        01 B PIC 9(3) VALUE 345.
        01 C PIC 9(3) VALUE 7.
        01 R PIC 9(3).
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION MAX(A B C)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION MAX(C A)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

@@ -18,6 +18,10 @@
        01 D2 PIC 9.
        01 D3 PIC 9(8).
        01 D4 PIC 9(8).
+       01  D1-E PIC X.
+       01  D2-E PIC X.
+       01  D3-E PIC ZZZZZZZ9.
+       01  D4-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE D1 = FUNCTION INTEGER-OF-DATE (20000301)
                       - FUNCTION INTEGER-OF-DATE (20000228)
@@ -27,8 +31,12 @@
                     (FUNCTION INTEGER-OF-DATE (20040228) + 1)
            COMPUTE D4 = FUNCTION DATE-OF-INTEGER
                     (FUNCTION INTEGER-OF-DATE (21000228) + 1)
-           DISPLAY D1
-           DISPLAY D2
-           DISPLAY D3
-           DISPLAY D4
+           MOVE D1 TO D1-E
+           DISPLAY D1-E
+           MOVE D2 TO D2-E
+           DISPLAY D2-E
+           MOVE D3 TO D3-E
+           DISPLAY D3-E
+           MOVE D4 TO D4-E
+           DISPLAY D4-E
            STOP RUN.

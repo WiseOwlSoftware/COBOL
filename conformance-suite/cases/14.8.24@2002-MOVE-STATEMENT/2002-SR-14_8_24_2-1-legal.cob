@@ -19,12 +19,14 @@
        01 N-SRC PIC 9(3) VALUE 42.
        01 N-DST PIC 9(5) VALUE ZERO.
        01 X-DST PIC X(3) VALUE SPACES.
+       01  N-DST-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE A-SRC TO A-DST
            DISPLAY A-DST
            MOVE N-SRC TO N-DST
-           DISPLAY N-DST
+           MOVE N-DST TO N-DST-E
+           DISPLAY N-DST-E
            MOVE N-SRC TO X-DST
            DISPLAY X-DST
            STOP RUN.

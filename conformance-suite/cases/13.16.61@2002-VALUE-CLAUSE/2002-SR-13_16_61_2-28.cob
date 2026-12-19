@@ -17,6 +17,7 @@
        01 N PIC 99 VALUE 5.
           88 N-LOW VALUE 1 THROUGH 10.
           88 N-HIGH VALUE 50 THRU 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            IF N-LOW
               DISPLAY "5 LOW"
@@ -41,7 +42,8 @@
               DISPLAY "11 NOT HIGH"
            END-IF
            SET N-HIGH TO TRUE
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            IF N-HIGH
               DISPLAY "HIGH SET"
            END-IF

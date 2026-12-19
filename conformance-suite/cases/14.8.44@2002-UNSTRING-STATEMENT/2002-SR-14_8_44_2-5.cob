@@ -22,6 +22,10 @@
        01 C2 PIC 9(2).
        01 C3 PIC 9(2).
        01 T PIC 9(2) VALUE 0.
+       01  C1-E PIC Z9.
+       01  C2-E PIC Z9.
+       01  C3-E PIC Z9.
+       01  T-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            UNSTRING SRC DELIMITED BY ","
@@ -30,7 +34,11 @@
                     F3 COUNT IN C3
                TALLYING IN T
            END-UNSTRING
-           DISPLAY C1 " " C2 " " C3
-           DISPLAY T
+           MOVE C1 TO C1-E
+           MOVE C2 TO C2-E
+           MOVE C3 TO C3-E
+           DISPLAY C1-E " " C2-E " " C3-E
+           MOVE T TO T-E
+           DISPLAY T-E
            DISPLAY "[" F2 "]"
            STOP RUN.

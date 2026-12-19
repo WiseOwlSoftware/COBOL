@@ -18,16 +18,23 @@
        01 WS-LEN    PIC 99.
        01 WS-ORD    PIC 9.
        01 WS-UP     PIC X(3).
+       01  WS-MAX-E PIC X.
+       01  WS-ORD-E PIC X.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION MAX(3 7 5) TO WS-MAX
-           DISPLAY WS-MAX
+           MOVE WS-MAX TO WS-MAX-E
+           DISPLAY WS-MAX-E
            MOVE FUNCTION MAX(3 2 1) TO WS-MAX
-           DISPLAY WS-MAX
+           MOVE WS-MAX TO WS-MAX-E
+           DISPLAY WS-MAX-E
            MOVE FUNCTION ORD-MAX(3 7 5) TO WS-ORD
-           DISPLAY WS-ORD
+           MOVE WS-ORD TO WS-ORD-E
+           DISPLAY WS-ORD-E
            MOVE FUNCTION LENGTH("HELLO") TO WS-LEN
-           DISPLAY WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E
            MOVE FUNCTION UPPER-CASE("abc") TO WS-UP
            DISPLAY WS-UP
            STOP RUN.

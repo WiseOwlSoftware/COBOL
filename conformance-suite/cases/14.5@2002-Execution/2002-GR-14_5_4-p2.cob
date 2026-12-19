@@ -17,6 +17,7 @@
        01  TBL.
            05  B PIC X(5) OCCURS 2 TIMES.
        01  I PIC 99.
+       01  I-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE ALL "*" TO B (1)
@@ -27,5 +28,6 @@
            END-STRING
            DISPLAY B (1)
            DISPLAY B (2)
-           DISPLAY I
+           MOVE I TO I-E
+           DISPLAY I-E
            STOP RUN.

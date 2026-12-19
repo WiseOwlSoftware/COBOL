@@ -16,13 +16,18 @@
        WORKING-STORAGE SECTION.
        01 WS-ARG PIC 9(7) VALUE 2000366.
        01 WS-R   PIC 9.
+       01  WS-R-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE WS-R = FUNCTION TEST-DAY-YYYYDDD (WS-ARG)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION TEST-DAY-YYYYDDD (2002000 + 1)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION TEST-DAY-YYYYDDD (2001366)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            COMPUTE WS-R = FUNCTION TEST-DAY-YYYYDDD (1600001)
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

@@ -18,11 +18,15 @@
           05 WS-A PIC X(3) VALUE "ABC".
           05 WS-B PIC 9(3) VALUE 7.
        01 WS-C PIC 9(3) VALUE 5.
+       01  WS-B-E PIC ZZ9.
+       01  WS-C-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "SUBPROG" USING BY REFERENCE WS-GRP WS-C
            DISPLAY WS-A
-           DISPLAY WS-B
-           DISPLAY WS-C
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E
+           MOVE WS-C TO WS-C-E
+           DISPLAY WS-C-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROG.

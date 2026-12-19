@@ -27,6 +27,7 @@
              10 ENT-VAL PIC XX.
        01 W-KEY PIC 99.
        01 W-POS PIC 9.
+       01  W-POS-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 5 TO W-KEY
@@ -34,7 +35,8 @@
                AT END DISPLAY "NOT FOUND"
                WHEN ENT-KEY (IX) = W-KEY
                    SET W-POS TO IX
-                   DISPLAY ENT-VAL (IX) " " W-POS
+                   MOVE W-POS TO W-POS-E
+                   DISPLAY ENT-VAL (IX) " " W-POS-E
            END-SEARCH
            MOVE 4 TO W-KEY
            SEARCH ALL ENT

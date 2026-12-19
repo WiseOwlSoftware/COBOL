@@ -17,16 +17,24 @@
        01 WS-INT  PIC 9(6).
        01 WS-DOW  PIC 9.
        01 WS-DATE PIC 9(8).
+       01  WS-INT-E PIC ZZZZZ9.
+       01  WS-DOW-E PIC X.
+       01  WS-DATE-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-INT = FUNCTION INTEGER-OF-DATE(16010101)
            COMPUTE WS-DOW = FUNCTION MOD(WS-INT - 1, 7) + 1
-           DISPLAY "INT " WS-INT
-           DISPLAY "DOW " WS-DOW
+           MOVE WS-INT TO WS-INT-E
+           DISPLAY "INT " WS-INT-E
+           MOVE WS-DOW TO WS-DOW-E
+           DISPLAY "DOW " WS-DOW-E
            COMPUTE WS-INT = FUNCTION INTEGER-OF-DATE(20000101)
            COMPUTE WS-DOW = FUNCTION MOD(WS-INT - 1, 7) + 1
-           DISPLAY "INT " WS-INT
-           DISPLAY "DOW " WS-DOW
+           MOVE WS-INT TO WS-INT-E
+           DISPLAY "INT " WS-INT-E
+           MOVE WS-DOW TO WS-DOW-E
+           DISPLAY "DOW " WS-DOW-E
            COMPUTE WS-DATE = FUNCTION DATE-OF-INTEGER(1)
-           DISPLAY "DATE " WS-DATE
+           MOVE WS-DATE TO WS-DATE-E
+           DISPLAY "DATE " WS-DATE-E
            STOP RUN.

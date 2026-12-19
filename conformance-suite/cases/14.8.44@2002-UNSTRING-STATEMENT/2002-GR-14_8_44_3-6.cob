@@ -21,18 +21,22 @@
        01 WS-C      PIC X(2).
        01 WS-T      PIC 99 VALUE 5.
        01 WS-U      PIC 99 VALUE 0.
+       01  WS-T-E PIC Z9.
+       01  WS-U-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            UNSTRING WS-SRC1 DELIMITED BY ","
                INTO WS-A WS-B WS-C
                TALLYING IN WS-T
            END-UNSTRING
-           DISPLAY WS-T
+           MOVE WS-T TO WS-T-E
+           DISPLAY WS-T-E
            MOVE "XX" TO WS-C
            UNSTRING WS-SRC2 DELIMITED BY ","
                INTO WS-A WS-B WS-C
                TALLYING IN WS-U
            END-UNSTRING
-           DISPLAY WS-U
+           MOVE WS-U TO WS-U-E
+           DISPLAY WS-U-E
            DISPLAY WS-C
            STOP RUN.

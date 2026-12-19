@@ -22,6 +22,7 @@
        01  WS-NUM  PIC 9 VALUE 3.
            88  NUM-LOW  VALUE 0 THRU 4.
            88  NUM-HIGH VALUE 5 THRU 9.
+       01  WS-NUM-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF CODE-A
@@ -40,7 +41,8 @@
            END-IF
            SET NUM-HIGH TO TRUE
            IF NUM-HIGH
-               DISPLAY "NUM-HIGH TRUE " WS-NUM
+               MOVE WS-NUM TO WS-NUM-E
+               DISPLAY "NUM-HIGH TRUE " WS-NUM-E
            END-IF
            SET WS-PTR TO NULL
            IF WS-PTR = NULL

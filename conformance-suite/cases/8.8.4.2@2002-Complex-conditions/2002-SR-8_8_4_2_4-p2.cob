@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC 99.
+       01  A-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 2 TO A
@@ -26,7 +27,9 @@
            STOP RUN.
        CHK.
            IF A = 1 OR 2 OR > 8
-               DISPLAY "A=" A " TRUE"
+               MOVE A TO A-E
+               DISPLAY "A=" A-E " TRUE"
            ELSE
-               DISPLAY "A=" A " FALSE"
+               MOVE A TO A-E
+               DISPLAY "A=" A-E " FALSE"
            END-IF.

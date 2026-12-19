@@ -18,16 +18,24 @@
        01 J PIC 99 VALUE 0.
        01 N PIC 9 VALUE 0.
        01 M PIC 9 VALUE 0.
+       01  I-E PIC Z9.
+       01  N-E PIC X.
+       01  J-E PIC Z9.
+       01  M-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM VARYING I FROM 1 BY 3 UNTIL I > 10
                ADD 1 TO N
            END-PERFORM
-           DISPLAY "I=" I
-           DISPLAY "N=" N
+           MOVE I TO I-E
+           DISPLAY "I=" I-E
+           MOVE N TO N-E
+           DISPLAY "N=" N-E
            PERFORM VARYING J FROM 9 BY -2 UNTIL J < 2
                ADD 1 TO M
            END-PERFORM
-           DISPLAY "J=" J
-           DISPLAY "M=" M
+           MOVE J TO J-E
+           DISPLAY "J=" J-E
+           MOVE M TO M-E
+           DISPLAY "M=" M-E
            STOP RUN.

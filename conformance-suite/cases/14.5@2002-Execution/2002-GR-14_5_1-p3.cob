@@ -17,11 +17,15 @@
        01 WS-A PIC 9(3) VALUE 12.
        01 WS-B PIC 9(3) VALUE 30.
        01 WS-R PIC 9(3) VALUE 0.
+       01  WS-R-E PIC ZZ9.
+       01  WS-A-E PIC ZZ9.
        PROCEDURE DIVISION.
            CALL "SUBP" USING BY CONTENT WS-A WS-B
                              BY REFERENCE WS-R
-           DISPLAY WS-R
-           DISPLAY WS-A
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

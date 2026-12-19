@@ -21,9 +21,11 @@
           05 G1-X PIC X(2) VALUE "AB".
           05 G1-Y PIC X(2) VALUE "CD".
        01 G2 REDEFINES G1 PIC X(4).
+       01  FLD-B-E PIC ZZZ9.
        PROCEDURE DIVISION.
            ADD 1 TO FLD-B
            DISPLAY FLD-A
-           DISPLAY FLD-B
+           MOVE FLD-B TO FLD-B-E
+           DISPLAY FLD-B-E
            DISPLAY G2
            STOP RUN.

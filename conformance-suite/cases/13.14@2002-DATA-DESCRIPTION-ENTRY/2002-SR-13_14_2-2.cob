@@ -16,8 +16,10 @@
        WORKING-STORAGE SECTION.
        77  WS-COUNT PIC 9(3) VALUE 5.
        77  WS-NAME PIC X(5) VALUE "HELLO".
+       01  WS-COUNT-E PIC ZZ9.
        PROCEDURE DIVISION.
            ADD 10 TO WS-COUNT
-           DISPLAY WS-COUNT
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY WS-COUNT-E
            DISPLAY WS-NAME
            STOP RUN.

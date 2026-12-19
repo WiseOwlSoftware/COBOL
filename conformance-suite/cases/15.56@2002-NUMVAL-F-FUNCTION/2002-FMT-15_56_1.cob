@@ -17,10 +17,12 @@
        01 WS-A    PIC 9(5).
        01 WS-B    PIC -9.99.
        01 WS-C    PIC 9(3).99.
+       01  WS-A-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-A = FUNCTION NUMVAL-F(" 1.5E+02 ")
-           DISPLAY WS-A
+           MOVE WS-A TO WS-A-E
+           DISPLAY WS-A-E
            COMPUTE WS-B = FUNCTION NUMVAL-F("-2.5E-01")
            DISPLAY WS-B
            COMPUTE WS-C = FUNCTION NUMVAL-F("+ 12.34")

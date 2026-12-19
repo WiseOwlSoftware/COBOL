@@ -17,6 +17,7 @@
        01  WS-CODE PIC 9 VALUE 3.
            88  LOW-CODE VALUES ARE 1 THRU 4
                    WHEN SET TO FALSE IS 9.
+       01  WS-CODE-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF LOW-CODE
@@ -25,12 +26,14 @@
                DISPLAY "NOT LOW"
            END-IF
            SET LOW-CODE TO FALSE
-           DISPLAY WS-CODE
+           MOVE WS-CODE TO WS-CODE-E
+           DISPLAY WS-CODE-E
            IF LOW-CODE
                DISPLAY "LOW"
            ELSE
                DISPLAY "NOT LOW"
            END-IF
            SET LOW-CODE TO TRUE
-           DISPLAY WS-CODE
+           MOVE WS-CODE TO WS-CODE-E
+           DISPLAY WS-CODE-E
            STOP RUN.

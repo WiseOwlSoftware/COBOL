@@ -17,10 +17,12 @@
        01  MOVE-ITEM     PIC 9(3) VALUE 5.
        01  ADD-ITEM      PIC 9(3) VALUE 7.
        01  DATA-TEXT     PIC X(4) VALUE "DONE".
+       01  MOVE-ITEM-E PIC ZZ9.
        PROCEDURE DIVISION.
        DISPLAY-PARA.
            ADD ADD-ITEM TO MOVE-ITEM
-           DISPLAY MOVE-ITEM
+           MOVE MOVE-ITEM TO MOVE-ITEM-E
+           DISPLAY MOVE-ITEM-E
            PERFORM STOP-PARA.
        STOP-PARA.
            DISPLAY DATA-TEXT

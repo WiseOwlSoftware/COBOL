@@ -17,6 +17,7 @@
        01 B-REC BASED.
           05 B-NUM PIC 9(3).
           05 B-TXT PIC X(5).
+       01  B-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            ALLOCATE B-REC INITIALIZED
            IF ADDRESS OF B-REC = NULL
@@ -24,9 +25,11 @@
            ELSE
               DISPLAY "ALLOCATED"
            END-IF
-           DISPLAY B-NUM
+           MOVE B-NUM TO B-NUM-E
+           DISPLAY B-NUM-E
            DISPLAY "[" B-TXT "]"
            MOVE 42 TO B-NUM
            MOVE "ABC" TO B-TXT
-           DISPLAY B-NUM "|" B-TXT "|"
+           MOVE B-NUM TO B-NUM-E
+           DISPLAY B-NUM-E "|" B-TXT "|"
            STOP RUN.

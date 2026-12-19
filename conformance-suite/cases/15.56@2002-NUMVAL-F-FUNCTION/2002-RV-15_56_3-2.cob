@@ -19,9 +19,11 @@
        01  W-A  PIC 9(4).
        01  W-B  PIC -9.99.
        01  W-C  PIC 9(3).9(3).
+       01  W-A-E PIC ZZZ9.
        PROCEDURE DIVISION.
            COMPUTE W-A = FUNCTION NUMVAL-F ("1.5E+2")
-           DISPLAY W-A
+           MOVE W-A TO W-A-E
+           DISPLAY W-A-E
            COMPUTE W-B = FUNCTION NUMVAL-F (" -2.5E-1")
            DISPLAY W-B
            COMPUTE W-C = FUNCTION NUMVAL-F ("12.345E+0")

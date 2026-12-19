@@ -18,12 +18,16 @@
        01  WS-SHORT   PIC X(3)  VALUE "XYZ".
        01  WS-N       PIC 9(3)  VALUE ZERO.
        01  WS-M       PIC 9(3)  VALUE ZERO.
+       01  WS-N-E PIC ZZ9.
+       01  WS-M-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION LENGTH (WS-TEXT) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            COMPUTE WS-M = FUNCTION LENGTH (WS-SHORT) * 2
-           DISPLAY WS-M
+           MOVE WS-M TO WS-M-E
+           DISPLAY WS-M-E
            DISPLAY WS-TEXT (1:FUNCTION LENGTH (WS-SHORT))
            IF FUNCTION LENGTH (WS-TEXT) = 10
                DISPLAY "INTEGER 10"

@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 1.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF WS-N = 1
@@ -22,11 +23,13 @@
            ELSE
                DISPLAY "ELSE BRANCH"
            END-IF
-           DISPLAY "N=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E
            CONTINUE
            ADD 1 TO WS-N
            CONTINUE
-           DISPLAY "N=" WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E
            PERFORM EMPTY-PARA
            DISPLAY "DONE"
            STOP RUN.

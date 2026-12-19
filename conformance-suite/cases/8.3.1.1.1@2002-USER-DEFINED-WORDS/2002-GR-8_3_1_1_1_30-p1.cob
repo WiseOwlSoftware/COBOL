@@ -41,10 +41,13 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 21.
        01 R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DOUBLER(N) TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            MOVE FUNCTION TRIPLER(N) TO R
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.
        END PROGRAM MAINPROG.

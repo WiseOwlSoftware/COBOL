@@ -23,12 +23,14 @@
        01  K VALUE "12XY".
            05  K1 PIC 9(2).
            05  K2 PIC X(2).
+       01  K1-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY G1
            DISPLAY G2
            DISPLAY H
            DISPLAY H2
-           DISPLAY K1
+           MOVE K1 TO K1-E
+           DISPLAY K1-E
            DISPLAY K2
            STOP RUN.
