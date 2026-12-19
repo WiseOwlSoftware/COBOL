@@ -1,5 +1,35 @@
 {
  "program": "NC110M",
  "edition": "85",
- "units": []
+ "units": [
+  {
+   "unit": "GO-TEST",
+   "lines": [
+    58
+   ],
+   "feature": "GO TO",
+   "ansi": null,
+   "disposition": "rows",
+   "basis": "adjudicated: NC110M, a program with no data division that names each test by its paragraph and DISPLAYs its report, tests that `GO TO PERFORM-TEST` transfers control past GO-FAIL, whose FAIL line appears only if it does not (§1985:VI.6.15.4 GR1, format 1) (PB7189)",
+   "rows": [
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1"
+   ]
+  },
+  {
+   "unit": "PERFORM-TEST",
+   "lines": [
+    65
+   ],
+   "feature": "PERFORM",
+   "ansi": null,
+   "disposition": "rows",
+   "basis": "adjudicated: NC110M's `PERFORM PASS` transfers control to the paragraph PASS, whose PASS line appears only if it does, and returns after its last statement to ENDER-PRINT (§1985:VI.6.21.4 GR7, GR10a, the basic PERFORM) (PB7189)",
+   "rows": [
+    "1985-FMT-VI.6.21.2",
+    "1985-GR-VI.6.21.4-7",
+    "1985-GR-VI.6.21.4-10"
+   ]
+  }
+ ]
 }
