@@ -226,51 +226,38 @@ public static partial class CobolIntrinsics
         return ReturnedValueOverMaximum("CONCAT", length) ?? string.Concat(parts);
     }
 
-    /// <summary>BASECONVERT (§2023:15.12.4, 2023): the unsigned integer whose digits are <paramref name="value"/> in
-    /// base <paramref name="fromBase"/>, re-expressed as a string of 0-9 / A-F digits in base
-    /// <paramref name="toBase"/> (both bases 2..16 — §2023:15.12.3). An out-of-range base, a digit invalid for the
-    /// source base, or a DIGITLESS argument sets EC-ARGUMENT-FUNCTION and returns the §2023:15.3 default (a
-    /// zero-length result when checking is off).</summary>
-    /// <remarks><para>⛔ ONLY the TRAILING fixed-width image pad is trimmed, and only the SPACE character
-    /// (as in the hexadecimal-source reader below): a leading space in a left-justified alphanumeric
-    /// item is CONTENT and reaches the digit screen — a symmetric <c>Trim()</c> would silently bless
-    /// <c>"  FF"</c> and turn an ALL-SPACES argument into a fabricated <c>"0"</c> (zero digits consumed, the
-    /// accumulator's 0 indistinguishable from the digit 0 — the guard counts DIGITS, not the value).</para>
-    /// <para>⛔ LOWERCASE <c>a</c>–<c>f</c> ARE NOT DIGITS: §2023:15.12.3 AR2 sanctions "the
-    /// basic-letters A to F", and §2023:8.1.3.1 Table 1 defines the basic letters as the Latin CAPITAL letters;
-    /// §2023:8.1.3.2 GR3a's case-insensitivity governs the compilation group's TEXT, not runtime data. A
-    /// lowercase arm would be an unadjudicated leniency with no vendor precedent (the GPL corpus has no BASECONVERT
-    /// case) — rejected loudly, never silently widened.</para>
-    /// <para>The returned-value length is capped by the documented §2023:15.4 maximum (<see cref="ReturnedValueMaximum"/>,
+    /// <summary>BASECONVERT (§2023:15.12.4 RV1, 2023): the unsigned integer whose digits are <paramref name="value"/> in
+    /// base <paramref name="fromBase"/>, re-expressed as a string of 0-9 / A-F digits in base <paramref name="toBase"/>.
+    /// Each §2023:15.12.3 rule the value breaks sets EC-ARGUMENT-FUNCTION (§2023:15.3 AR14) and returns the zero-length result
+    /// (CONFORMANCE.md row DOC-A.1-90): a base outside 2 to 16 or two equal bases (AR1), a base below 11 when argument-1
+    /// is not an unsigned integer data item or literal (AR1; <paramref name="integerSource"/> is the binder's answer for
+    /// argument-1), and a character that is not a digit of the source base, or no digit at all (AR2,
+    /// <see cref="BaseConvertDigitViolation"/>). A literal base is screened at compile time; this screens a data-item base.</summary>
+    /// <remarks><para>The returned-value length is capped by the documented §2023:15.4 maximum (<see cref="ReturnedValueMaximum"/>,
     /// CONFORMANCE.md row DOC-A.1-93): past it, EC-ARGUMENT-FUNCTION, which also bounds §2023:15.12.3 AR3's input side
     /// ("neither it nor the returned value would exceed that defined by the implementor for a data item": an input
     /// whose value needs more output digits than the maximum takes the same raise).</para></remarks>
     [GeneratedCodeCallable]
-    public static string BaseConvert(string value, long fromBase, long toBase)
+    public static string BaseConvert(string value, long fromBase, long toBase, bool integerSource)
     {
         if (fromBase is < 2 or > 16 || toBase is < 2 or > 16)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"BASECONVERT base(s) {fromBase}/{toBase} out of the range 2..16 (§2023:15.12.3 rule 1)");
-        // §2023:15.12.3 AR1 — "with UNEQUAL values": the runtime twin of the compile-time equal-literals screen
-        // (leg (b)); reachable only through data-item bases the binder cannot read.
+        // §2023:15.12.3 AR1 — "with UNEQUAL values": the runtime twin of the compile-time equal-literals screen;
+        // reachable only through data-item bases the binder cannot read.
         if (fromBase == toBase)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"BASECONVERT argument-2 and argument-3 shall have unequal values — both are {fromBase} (§2023:15.12.3 rule 1)");
-        System.Numerics.BigInteger acc = 0;
-        int digitsSeen = 0;
-        foreach (char ch in value.TrimEnd(' '))
-        {
-            int d = ch is >= '0' and <= '9' ? ch - '0'
-                  : ch is >= 'A' and <= 'F' ? ch - 'A' + 10 : -1;
-            if (d < 0 || d >= fromBase)
-                return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                    $"BASECONVERT: '{ch}' is not a base-{fromBase} digit (§2023:15.12.3 rule 2 — the basic-letters A to F, §2023:8.1.3.1 Table 1)");
-            acc = acc * fromBase + d;
-            digitsSeen++;
-        }
-        if (digitsSeen == 0)
+        // §2023:15.12.3 AR1 — "if the base specified in argument-2 is less than 11, [argument-1] shall also be an unsigned
+        // integer data item or literal": the runtime twin of the compile-time screen of a literal base.
+        if (fromBase < 11 && !integerSource)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                "BASECONVERT argument-1 contains no digits (§2023:15.12.3 rule 2; §2023:15.3)");
+                $"BASECONVERT argument-2 is {fromBase}, less than 11, and argument-1 is not an unsigned integer data item or literal (§2023:15.12.3 rule 1)");
+        if (BaseConvertDigitViolation(value, fromBase) is { } bad)
+            return Exceptions.ExceptionState.ArgumentErrorZeroLength($"BASECONVERT argument-1 {bad} (§2023:15.12.3 rule 2)");
+        System.Numerics.BigInteger acc = 0;
+        foreach (char ch in value)
+            acc = acc * fromBase + DigitValue(ch);
         if (acc == 0) return "0";
         const string digits = "0123456789ABCDEF";
         // The digits come out low-order first and are reversed once at the end: inserting each at the front made
@@ -284,6 +271,33 @@ public static partial class CobolIntrinsics
         lowFirst.Reverse();
         return new string(lowFirst.ToArray());
     }
+
+    /// <summary>⛔ THE ONE COPY OF §2023:15.12.3 AR2: "The characters used in argument-1 shall be digits in the range
+    /// appropriate to the base indicated by argument-2, where the basic-letters A to F are used in sequence to indicate the
+    /// corresponding decimal equivalents of the numbers 10 to 15". Null when <paramref name="value"/> obeys it for
+    /// <paramref name="fromBase"/>; otherwise what breaks it, phrased to follow "argument-1". The binder asks it of a literal
+    /// argument-1 under a literal base (<c>IntrinsicBinder.CheckBaseConvertArgs</c>, COBOL1642) and
+    /// <see cref="BaseConvert"/> of the value at run time.</summary>
+    /// <remarks><para>⛔ EVERY CHARACTER OF THE ARGUMENT IS ONE "USED IN ARGUMENT-1", the space fill of a fixed-width item
+    /// included: a PIC X(4) item holding "FF" holds "FF  ", whose spaces are no digits, and the rule makes no exception for
+    /// them (FUNCTION TRIM is the conforming way to pass the digits alone). A zero-length argument has no digit at all, and
+    /// breaks the rule rather than reading as 0.</para>
+    /// <para>⛔ LOWERCASE <c>a</c>–<c>f</c> ARE NOT DIGITS: §2023:8.1.3.1 Table 1 defines the basic letters as the Latin
+    /// CAPITAL letters; §2023:8.1.3.2 GR3a's case-insensitivity governs the compilation group's TEXT, not run-time data.</para></remarks>
+    public static string? BaseConvertDigitViolation(string value, long fromBase)
+    {
+        if (value.Length == 0) return "contains no digits";
+        foreach (char ch in value)
+        {
+            int d = DigitValue(ch);
+            if (d < 0 || d >= fromBase)
+                return $"holds '{ch}', which is not a digit of base {fromBase}";
+        }
+        return null;
+    }
+
+    /// <summary>The value of one BASECONVERT digit character (0-9, then the basic-letters A-F), or -1.</summary>
+    private static int DigitValue(char ch) => ch is >= '0' and <= '9' ? ch - '0' : ch is >= 'A' and <= 'F' ? ch - 'A' + 10 : -1;
 
     // ── CONVERT (§2023:15.19, 2023) — data-representation conversion ─────────────────────────────────────────────────
     // Source codes: 0 = ANY, 1 = ANUM, 2 = HEX, 3 = NAT.  Dest codes: 1 = ANUM, 3 = NAT, 4 = BYTE.
@@ -428,37 +442,40 @@ public static partial class CobolIntrinsics
 
     private static byte[] HexDigitsToBytes(string s)
     {
-        // ⛔ ONLY the TRAILING image pad, only SPACE: a LEADING space is
-        // content, not padding, and falls through HexVal to the non-digit raise below — a symmetric
-        // Trim() would silently convert "  41" as if it were "41". ⛔ LOWERCASE a–f ARE NOT HEXADECIMAL DIGITS
-        // IN DATA (§2023:8.3.3.1):
-        // "The hexadecimal digits are the basic digits '0' through '9' and the basic letters 'A' through
-        // 'F'" — §2023:8.1.3.1 Table 1 makes basic letters the CAPITALS, and §2023:8.1.3.2 GR3a's case-folding covers
-        // compilation-group TEXT (X"4a" in SOURCE is legal via CobolLiteral's decode), not runtime data.
-        string t = s.TrimEnd(' ');
-        // A malformed HEX source VIOLATES argument rule SR4 (§2023:15.19.3) — that is a FATAL EC-ARGUMENT-FUNCTION
-        // (the §2023:15.3 argument-rule default), NOT the nonfatal EC-DATA-CONVERSION (which is only for an untranslatable
-        // RESULT value, §2023:15.19.4 RV1/r3). ArgumentError throws when checking is on; else the implementor-defined
-        // pad/zero result stands.
-        // An all-space source has NO digits — §2023:15.19.3 AR4's "a valid string of hexadecimal digits" is violated
-        // (NOT r1: the ITEM is not zero length — citing the zero-length rule here would be a mis-citation).
-        if (t.Length == 0)
-        {
-            Exceptions.ExceptionState.ArgumentError("CONVERT: HEX source contains no hexadecimal digits (§2023:15.19.3 rule 4)");
-            return [];
-        }
-        if ((t.Length & 1) != 0)                                     // SR4 — complete bytes ⇒ an even digit count
-        { Exceptions.ExceptionState.ArgumentError("CONVERT: HEX source is not a whole number of bytes (§2023:15.19.3 AR4)"); t += "0"; }
+        // §2023:15.19.3 AR4: argument-1 "shall be a valid string of hexadecimal digits of display or national usage
+        // representing complete bytes". A violation is the FATAL EC-ARGUMENT-FUNCTION (§2023:15.3 AR14), NOT the nonfatal
+        // EC-DATA-CONVERSION (which is only for an untranslatable RESULT value, §2023:15.19.4 RV1/r3). ArgumentError throws
+        // when checking is on; else the documented result stands: a non-digit reads as 0 and an odd final digit is padded
+        // with 0. A zero-length source never reaches here (AR1's screen at the top of Convert).
+        if (ConvertHexSourceViolation(s) is { } bad)
+            Exceptions.ExceptionState.ArgumentError($"CONVERT: the HEX source {bad} (§2023:15.19.3 AR4)");
+        string t = (s.Length & 1) != 0 ? s + "0" : s;
         var b = new byte[t.Length / 2];
         for (int i = 0; i < b.Length; i++)
-        {
-            int hi = HexVal(t[2 * i]), lo = HexVal(t[2 * i + 1]);
-            if (hi < 0 || lo < 0)
-            { Exceptions.ExceptionState.ArgumentError("CONVERT: HEX source has a non-hex digit (§2023:15.19.3 AR4)"); hi = hi < 0 ? 0 : hi; lo = lo < 0 ? 0 : lo; }
-            b[i] = (byte)((hi << 4) | lo);
-        }
+            b[i] = (byte)((Math.Max(HexVal(t[2 * i]), 0) << 4) | Math.Max(HexVal(t[2 * i + 1]), 0));
         return b;
     }
+
+    /// <summary>⛔ THE ONE COPY OF §2023:15.19.3 AR4's VALUE HALF: "When the source-format is HEX, argument-1 shall be a valid
+    /// string of hexadecimal digits of display or national usage representing complete bytes." Null when
+    /// <paramref name="source"/> obeys it; otherwise what breaks it, phrased to follow "the HEX source". The binder asks it of a
+    /// literal argument-1 (<c>IntrinsicBinder.BindConvert</c>, COBOL1514) and <see cref="Convert"/> of the value at run
+    /// time.</summary>
+    /// <remarks><para>⛔ EVERY CHARACTER IS ONE OF THE STRING, the space fill of a fixed-width item included: a PIC X(4) item
+    /// holding "41" holds "41" and two spaces, which are no hexadecimal digits, and the rule makes no exception for them
+    /// (FUNCTION TRIM passes the digits alone). A leading space is no digit either.</para>
+    /// <para>⛔ LOWERCASE a–f ARE NOT HEXADECIMAL DIGITS IN DATA: "The hexadecimal digits are the basic digits '0' through '9'
+    /// and the basic letters 'A' through 'F'" (§2023:8.3.3.1), and §2023:8.1.3.1 Table 1 makes the basic letters the capitals;
+    /// §2023:8.1.3.2 GR3a's case-folding covers compilation-group TEXT (X"4a" in source is legal), not run-time data.</para>
+    /// <para>"Representing complete bytes": two digits to the byte, so an odd count breaks the rule.</para></remarks>
+    public static string? ConvertHexSourceViolation(string source)
+    {
+        foreach (char ch in source)
+            if (HexVal(ch) < 0)
+                return $"holds '{ch}', which is not a hexadecimal digit";
+        return (source.Length & 1) != 0 ? $"holds {source.Length} hexadecimal digits, which do not represent complete bytes" : null;
+    }
+
     private static int HexVal(char c) => c is >= '0' and <= '9' ? c - '0'
         : c is >= 'A' and <= 'F' ? c - 'A' + 10 : -1;   // capitals only — §2023:8.3.3.1's hexadecimal-digit definition
 
