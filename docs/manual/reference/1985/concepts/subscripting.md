@@ -11,19 +11,19 @@ Defined in Section IV ([§1985:IV.4.3.8.2](../../../../standard/1985/section-iv/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A subscript selects one element of a table. The elements of a table share one data description and one name, so a
+reference to an element follows the name with occurrence numbers in parentheses, one for each dimension:
+`MONTH-NAME (3)`, `CELL (ROW-NO, COL-NO)`. A subscript can be an integer literal, a data-name whose value is the
+occurrence number, or an index-name, and the last two can be adjusted by a constant (`ENTRY-ITEM (I + 1)`). A
+condition-name whose conditional variable is a table element is subscripted the same way.
+
+The 1989 amendment added the subscript ALL, which stands for every occurrence of a dimension when the table is an
+argument of an intrinsic function.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
                       ╭ <u>ALL</u>                               ╮
                       │                                   │
@@ -35,33 +35,50 @@ This general format is the transcription's. A writer has not yet checked it agai
                       │ index-name-1  │ ┤   ├ integer-3 │ │
                       ╰               └ ╰ - ╯           ┘ ╯
 </pre>
+
+The general format is Amendment 1's, which added ALL (printed on page A-11 of the amendment).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format ([§1985:IV.4.3.8.2.2](../../../../standard/1985/section-iv/#iv-4-3-8-2-2)) follows the name of a table
+element, or a condition-name, with a parenthesized list of subscripts.
 
-**General format**
+**What may be subscripted, and how many subscripts.** The entry that describes data-name-1, or the conditional variable
+of condition-name-1, must contain an OCCURS clause or be subordinate to an entry that does
+([§1985:IV.4.3.8.2.3 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr1)). A reference to a table element
+gives as many subscripts as there are OCCURS clauses in the element's description, written from the most inclusive
+dimension to the least ([§1985:IV.4.3.8.2.3 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr2)). Every
+reference to a table element is subscripted, except in a USE FOR DEBUGGING statement, as the subject of a SEARCH
+statement, in a REDEFINES clause and in the KEY IS phrase of an OCCURS clause
+([§1985:IV.4.3.8.2.3 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr4)).
 
-- `1985-FMT-IV.4.3.8.2.2` [§1985:IV.4.3.8.2.2](../../../../standard/1985/section-iv/#iv-4-3-8-2-2): the general format (see Syntax)
+**The forms of a subscript.**
 
-**Syntax rules**
+- An integer literal (integer-1) may be signed; if signed, it must be positive
+  ([§1985:IV.4.3.8.2.3 SR6](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr6)).
+- A data-name (data-name-2) may be qualified and must be a numeric elementary item that represents an integer
+  ([§1985:IV.4.3.8.2.3 SR5](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr5)).
+- An index-name (index-name-1) must be named by an INDEXED BY phrase of an entry in the hierarchy of the table
+  referenced ([§1985:IV.4.3.8.2.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr3)). The program must give
+  the index a value before it uses it as a subscript, by a SET statement, a PERFORM statement with the VARYING phrase
+  or a SEARCH statement with the ALL phrase, and only SET, SEARCH and PERFORM may change it
+  ([§1985:IV.4.3.8.2.4 GR3](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr3)). The value of an index corresponds
+  to an occurrence number in a way the implementor defines
+  ([§1985:IV.4.3.8.2.4 GR2](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr2)).
+- After a data-name or an index-name, `+ integer` or `- integer` adds the integer to, or subtracts it from, the value
+  of the data item or the occurrence number the index stands for
+  ([§1985:IV.4.3.8.2.4 GR4](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr4)). The data item and the index are
+  not changed.
+- ALL may be used only when the subscripted identifier is a function argument, and never with a condition-name
+  ([§1985:IV.4.3.8.2.3 SR7](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr7)). Its effect is as if every element
+  of that dimension had been written as a separate argument
+  ([§1989:A.2.2 p5](../../../../standard/1985/amendment-1/#a-2-2-p5)).
 
-- `1985-SR-IV.4.3.8.2.3-1` [§1985:IV.4.3.8.2.3 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr1): The data description entry containing data-name-1 or the data-name associated with condition-name-1 must contain an OCCURS clause or must be subordinate to a data description entry which contains an OCCURS clause.
-- `1985-SR-IV.4.3.8.2.3-2` [§1985:IV.4.3.8.2.3 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr2): Except as defined in syntax rule 4, when a reference is made to a table element, the number of subscripts must equal the number of OCCURS clauses in the description of the table element being referenced. When more than one subscript is required, the subscripts are written in the order of successively less inclusive dimensions of the table.
-- `1985-SR-IV.4.3.8.2.3-3` [§1985:IV.4.3.8.2.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr3): Index-name-1 must correspond to a data description entry in the hierarchy of the table being referenced which contains an INDEXED BY phrase specifying that index-name.
-- `1985-SR-IV.4.3.8.2.3-4` [§1985:IV.4.3.8.2.3 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr4): Each table element reference must be subscripted except when such reference appears: a. In a USE FOR DEBUGGING statement. b. As the subject of a SEARCH statement. c. In a REDEFINES clause. d. In the KEY IS phrase of an OCCURS clause.
-- `1985-SR-IV.4.3.8.2.3-5` [§1985:IV.4.3.8.2.3 SR5](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr5): Data-name-2 may be qualified and must be a numeric elementary item representing an integer.
-- `1985-SR-IV.4.3.8.2.3-6` [§1985:IV.4.3.8.2.3 SR6](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr6): Integer-1 may be signed and, if signed, it must be positive.
-- `1985-SR-IV.4.3.8.2.3-7` [§1985:IV.4.3.8.2.3 SR7](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr7): The subscript ALL may be used only when the subscripted identifier is used as a function argument and may not be used when condition-name-1 is specified. (See page A-28, Arguments.)
-
-**General rules**
-
-- `1985-GR-IV.4.3.8.2.4-1` [§1985:IV.4.3.8.2.4 GR1](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr1): The value of the subscript must be a positive integer. The lowest possible occurrence number represented by a subscript is 1. The first element of any given dimension of a table is referenced by an occurrence number of 1. Each successive element within that dimension of the table is referenced by occurrence numbers of 2, 3, ... . The highest permissible occurrence number for any given dimension of the table is the maximum number of occurrences of the item as specified in the associated OCCURS clause.
-- `1985-GR-IV.4.3.8.2.4-2` [§1985:IV.4.3.8.2.4 GR2](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr2): The value of the index referenced by index-name-1 corresponds to the occurrence number of an element in the associated table. This correspondence is defined by the implementor.
-- `1985-GR-IV.4.3.8.2.4-3` [§1985:IV.4.3.8.2.4 GR3](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr3): The value of the index referenced by index-name-1 must be initialized before it is used as a subscript. An index may be given an initial value by either a PERFORM statement with the VARYING phrase, a SEARCH statement with the ALL phrase, or a SET statement. An index may be modified only by the PERFORM, SEARCH, and SET statements.
-- `1985-GR-IV.4.3.8.2.4-4` [§1985:IV.4.3.8.2.4 GR4](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr4): If integer-2 or integer-3 is specified, the value of the subscript is determined by incrementing by the value of integer-2 or integer-3 (when the operator + is used) or by decrementing by the value of integer-2 or integer-3 (when the operator - is used) either the occurrence number represented by the value of the index referenced by index-name-1 or the value of the data item referenced by data-name-2.
+**The range of a subscript.** The value of a subscript must be a positive integer. Occurrence 1 is the first element of a
+dimension, 2 the next, and so on; the highest permissible occurrence number is the maximum number of occurrences the
+OCCURS clause specifies ([§1985:IV.4.3.8.2.4 GR1](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -84,7 +101,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL holds an index as the occurrence number itself, so `index-name-1` selects the occurrence equal to its
+value, and `index-name-1 + integer-3` and `index-name-1 - integer-3` select the occurrence that many places after or
+before it (DOC-A.1-194). An index-name of the table's hierarchy may stand in the position of another dimension, where
+it selects that occurrence number of that dimension (D-85-INDEX-IN-ANOTHER-DIMENSION).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -106,8 +126,56 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+LETTER (N + 2) is the element two places after the one N names, the fourth
+([§1985:IV.4.3.8.2.4 GR4](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr4)). The index LX is set before use
+([§1985:IV.4.3.8.2.4 GR3](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr3)), and LX - 3 names the second
+element. CELL takes two subscripts, row first
+([§1985:IV.4.3.8.2.3 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr2)). The condition-name FLAG-ON is
+subscripted like its conditional variable, and NUM (ALL) passes all four digits to MAX
+([§1985:IV.4.3.8.2.3 SR7](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr7)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBSCRDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LETTERS VALUE "ABCDE".
+           05  LETTER  PIC X OCCURS 5 TIMES INDEXED BY LX.
+       01  N           PIC 9 VALUE 2.
+       01  GRID VALUE "123456".
+           05  GRID-ROW OCCURS 2 TIMES.
+               10  CELL PIC X OCCURS 3 TIMES.
+       01  FLAGS VALUE "YNY".
+           05  FLAG    PIC X OCCURS 3 TIMES.
+               88  FLAG-ON VALUE "Y".
+       01  NUMBERS VALUE "3917".
+           05  NUM     PIC 9 OCCURS 4 TIMES.
+       01  BIGGEST     PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY LETTER (1) LETTER (N) LETTER (N + 2)
+           SET LX TO 5
+           DISPLAY LETTER (LX) LETTER (LX - 3)
+           DISPLAY CELL (2, 3) CELL (1, 2)
+           IF FLAG-ON (3)
+               DISPLAY "FLAG 3 ON"
+           END-IF
+           IF NOT FLAG-ON (2)
+               DISPLAY "FLAG 2 OFF"
+           END-IF
+           COMPUTE BIGGEST = FUNCTION MAX (NUM (ALL))
+           DISPLAY BIGGEST
+           STOP RUN.
+```
+
+```text
+ABD
+EB
+62
+FLAG 3 ON
+FLAG 2 OFF
+9
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

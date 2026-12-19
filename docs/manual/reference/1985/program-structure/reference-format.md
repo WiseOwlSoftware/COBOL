@@ -11,97 +11,96 @@ Defined in Section IV ([§1985:IV.7](../../../../standard/1985/section-iv/#iv-7)
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The reference format is the layout of a COBOL-85 source line: which character positions hold the sequence number,
+the indicator, area A and area B, and what each kind of line means. Every source program and every library text is
+written in it. Use this page to know where a division header, a paragraph-name or a level-01 entry must start, how to
+continue a word or a literal onto the next line, and how to write comment lines and blank lines.
+
+The layout, with the five margins the standard names:
+
+```text
+position  1 ... 6 | 7         | 8 ... 11 | 12 ...               |
+          sequence| indicator | area A   | area B               |
+          number  | area      |          |                      |
+        margin L  margin C    margin A   margin B        margin R
+```
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+This topic has no general format of its own.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What the reference format is.** The reference format is the standard way to write COBOL source programs and
+library text, described in terms of character positions in a line. The implementor defines what lines and character
+positions are, and within that each compiler accepts source in reference format and produces a listing of it in
+reference format ([§1985:IV.7.1 p1](../../../../standard/1985/section-iv/#iv-7-1-p1)). The spacing rules of the reference format take precedence over every other
+spacing rule ([§1985:IV.7.1 p2](../../../../standard/1985/section-iv/#iv-7-1-p2)). The divisions of a source program come in the order Identification, Environment,
+Data, Procedure, and each is written in reference format ([§1985:IV.7.1 p3](../../../../standard/1985/section-iv/#iv-7-1-p3)).
 
-### Section IV ([§1985:IV.7.1](../../../../standard/1985/section-iv/#iv-7-1))
+**Margins and areas.**
 
-**Syntax rules**
+- Margin L is immediately left of the leftmost character position ([§1985:IV.7.2 p2](../../../../standard/1985/section-iv/#iv-7-2-p2)); margin C is between positions
+  6 and 7 ([§1985:IV.7.2 p3](../../../../standard/1985/section-iv/#iv-7-2-p3)); margin A is between positions 7 and 8 ([§1985:IV.7.2 p4](../../../../standard/1985/section-iv/#iv-7-2-p4)); margin B is between
+  positions 11 and 12 ([§1985:IV.7.2 p5](../../../../standard/1985/section-iv/#iv-7-2-p5)); margin R is immediately right of the rightmost character position
+  ([§1985:IV.7.2 p6](../../../../standard/1985/section-iv/#iv-7-2-p6)).
+- The sequence number area is positions 1 to 6 ([§1985:IV.7.2 p7](../../../../standard/1985/section-iv/#iv-7-2-p7)). The indicator area is position 7
+  ([§1985:IV.7.2 p8](../../../../standard/1985/section-iv/#iv-7-2-p8)). Area A is positions 8 to 11 ([§1985:IV.7.2 p9](../../../../standard/1985/section-iv/#iv-7-2-p9)). Area B begins at position 12 and ends at
+  margin R; the implementor sets how many positions it has ([§1985:IV.7.2 p10](../../../../standard/1985/section-iv/#iv-7-2-p10)).
 
-- `1985-SR-IV.7.1-p2` [§1985:IV.7.1 p2](../../../../standard/1985/section-iv/#iv-7-1-p2): The rules for spacing given in the discussion of the reference format take precedence over all other rules for spacing.
-- `1985-SR-IV.7.1-p3` [§1985:IV.7.1 p3](../../../../standard/1985/section-iv/#iv-7-1-p3): The divisions of a COBOL source program must be ordered as follows: the Identification Division, then the Environment Division, then the Data Division, then the Procedure Division. Each division must be written according to the rules for the reference format.
+**The sequence number area.** You may use it to label a line. Its content is yours to choose, from any characters of
+the computer's character set, and it need be neither in sequence nor unique ([§1985:IV.7.2.1 p1](../../../../standard/1985/section-iv/#iv-7-2-1-p1)).
 
-**General rules**
+**Continuation lines.** Any sentence, entry, phrase or clause may continue on following lines that start in area B,
+and a word, a literal or a PICTURE character-string may be broken across lines ([§1985:IV.7.2.2 p1](../../../../standard/1985/section-iv/#iv-7-2-2-p1)). With no hyphen
+in its indicator area, a line's first nonblank character is taken to be preceded by a space
+([§1985:IV.7.2.2 p3](../../../../standard/1985/section-iv/#iv-7-2-2-p3)). A hyphen in the indicator area makes the first nonblank character in area B the successor of
+the last nonblank character of the preceding line, with no space between them; comment lines and blank lines in between
+are skipped. When the continued line holds a nonnumeric literal without its closing quotation mark, the first nonblank
+character in area B of the continuation line must be a quotation mark, and the literal continues with the character
+after it; all spaces at the end of the continued line are part of the literal. Area A of a continuation line must be
+blank ([§1985:IV.7.2.2 p2](../../../../standard/1985/section-iv/#iv-7-2-2-p2)). Both characters of the separator `==` must be on the same line
+([§1985:IV.7.2.2 p4](../../../../standard/1985/section-iv/#iv-7-2-2-p4)).
 
-- `1985-GR-IV.7.1-p1` [§1985:IV.7.1 p1](../../../../standard/1985/section-iv/#iv-7-1-p1): The reference format, which provides a standard method of describing COBOL source programs and COBOL library text, is described in terms of character positions in a line on an input-output medium. The meaning of lines and character positions is defined by the implementor. Within these definitions, each compiler accepts source programs written in reference format and produces an output listing of the source program in reference format.
+**Blank lines.** A blank line is blank from margin C to margin R, and it may appear anywhere in the source program
+([§1985:IV.7.2.3 p1](../../../../standard/1985/section-iv/#iv-7-2-3-p1)).
 
-### Section IV ([§1985:IV.7.2](../../../../standard/1985/section-iv/#iv-7-2))
+**Comment lines.** A line with an asterisk or a slant in the indicator area is a comment line. It can be any line of a
+source program after the Identification Division header, and any line of a library text. Areas A and B may hold any
+characters of the computer's character set; the line is printed in the listing but is documentation only, and the
+compiler does not check its syntax. A slant makes the listing start a new page before printing the line; an asterisk
+prints it on the next line ([§1985:IV.7.2.4 p1](../../../../standard/1985/section-iv/#iv-7-2-4-p1)).
 
-**Syntax rules**
+**Pseudo-text.** The text words and spaces of pseudo-text may start in area A or area B. If a line after the opening
+pseudo-text delimiter has a hyphen in its indicator area, its area A must be blank, and the normal continuation rules
+apply to the text words ([§1985:IV.7.2.5 p1](../../../../standard/1985/section-iv/#iv-7-2-5-p1)).
 
-- `1985-SR-IV.7.2-p2` [§1985:IV.7.2 p2](../../../../standard/1985/section-iv/#iv-7-2-p2): Margin L is immediately to the left of the leftmost character position of a line.
-- `1985-SR-IV.7.2-p3` [§1985:IV.7.2 p3](../../../../standard/1985/section-iv/#iv-7-2-p3): Margin C is between the 6th and 7th character positions of a line.
-- `1985-SR-IV.7.2-p4` [§1985:IV.7.2 p4](../../../../standard/1985/section-iv/#iv-7-2-p4): Margin A is between the 7th and 8th character positions of a line.
-- `1985-SR-IV.7.2-p5` [§1985:IV.7.2 p5](../../../../standard/1985/section-iv/#iv-7-2-p5): Margin B is between the 11th and 12th character positions of a line.
-- `1985-SR-IV.7.2-p6` [§1985:IV.7.2 p6](../../../../standard/1985/section-iv/#iv-7-2-p6): Margin R is immediately to the right of the rightmost character position of a line.
-- `1985-SR-IV.7.2-p7` [§1985:IV.7.2 p7](../../../../standard/1985/section-iv/#iv-7-2-p7): The sequence number occupies six character positions (1-6), and is between margin L and margin C.
-- `1985-SR-IV.7.2-p8` [§1985:IV.7.2 p8](../../../../standard/1985/section-iv/#iv-7-2-p8): The indicator area is the 7th character position of a line.
-- `1985-SR-IV.7.2-p9` [§1985:IV.7.2 p9](../../../../standard/1985/section-iv/#iv-7-2-p9): Area A occupies character positions 8, 9, 10, and 11, and is between margin A and margin B.
-- `1985-SR-IV.7.2-p10` [§1985:IV.7.2 p10](../../../../standard/1985/section-iv/#iv-7-2-p10): Area B occupies a finite number of character positions specified by the implementor; it begins immediately to the right of margin B and terminates immediately to the left of margin R.
-- `1985-SR-IV.7.2.1-p1` [§1985:IV.7.2.1 p1](../../../../standard/1985/section-iv/#iv-7-2-1-p1): The sequence number area may be used to label a source program line. The content of the sequence number area is defined by the user and may consist of any character in the computer's character set. There is no requirement that the content of the sequence number area appears in any particular sequence or be unique.
-- `1985-SR-IV.7.2.2-p1` [§1985:IV.7.2.2 p1](../../../../standard/1985/section-iv/#iv-7-2-2-p1): Any sentence, entry, phrase, or clause may be continued by starting subsequent line(s) in area B. These subsequent lines are called the continuation line(s). The line being continued is called the continued line. Any word, literal, or PICTURE character-string may be broken in such a way that part of it appears on a continuation line.
-- `1985-SR-IV.7.2.2-p2` [§1985:IV.7.2.2 p2](../../../../standard/1985/section-iv/#iv-7-2-2-p2): A hyphen in the indicator area of a line indicates that the first nonblank character in area B of the current line is the successor of the last nonblank character of the preceding line, excluding intervening comment lines or blank lines, without any intervening space. However, if the continued line contains a nonnumeric literal without closing quotation mark, the first nonblank character in area B of the continuation line must be a quotation mark, and the continuation starts with the character immediately after that quotation mark. All spaces at the end of the continued line are considered part of the literal. Area A of a continuation line must be blank.
-- `1985-SR-IV.7.2.2-p4` [§1985:IV.7.2.2 p4](../../../../standard/1985/section-iv/#iv-7-2-2-p4): Both characters composing the separator '==' must be on the same line.
+**Division, section and paragraph headers.** A division header starts in area A ([§1985:IV.7.3.1 p1](../../../../standard/1985/section-iv/#iv-7-3-1-p1)). A section
+header starts in area A ([§1985:IV.7.3.2 p1](../../../../standard/1985/section-iv/#iv-7-3-2-p1)). A section holds zero or more paragraphs in the Environment or
+Procedure Division, or zero or more entries in the Data Division ([§1985:IV.7.3.2 p2](../../../../standard/1985/section-iv/#iv-7-3-2-p2)). A paragraph is a
+paragraph-name, its separator period and zero or more sentences, or a paragraph header and one or more entries
+([§1985:IV.7.3.3 p1](../../../../standard/1985/section-iv/#iv-7-3-3-p1)). The paragraph header or paragraph-name starts in area A of any line after the first line of a
+division or section ([§1985:IV.7.3.3 p2](../../../../standard/1985/section-iv/#iv-7-3-3-p2)). The first sentence or entry of a paragraph begins on the same line as the
+paragraph-name or header, or in area B of the next line that is neither blank nor a comment line; each following
+sentence or entry begins in area B, on the same line as the one before or on the next such line
+([§1985:IV.7.3.3 p3](../../../../standard/1985/section-iv/#iv-7-3-3-p3)).
 
-**General rules**
+**Data Division entries.** Each Data Division entry is a level indicator or level-number, a space, the name of the
+subject of the entry if there is one, and its clauses; the last clause ends with a separator period
+([§1985:IV.7.4 p1](../../../../standard/1985/section-iv/#iv-7-4-p1)). The level indicators are FD, SD, CD and RD ([§1985:IV.7.4 p3](../../../../standard/1985/section-iv/#iv-7-4-p3)). An entry that begins with a level
+indicator starts it in area A, then at least one space, then the name and the rest of the entry
+([§1985:IV.7.4 p4](../../../../standard/1985/section-iv/#iv-7-4-p4)). Entries that begin with a level-number are data description entries ([§1985:IV.7.4 p5](../../../../standard/1985/section-iv/#iv-7-4-p5)). A
+level-number is one of 01 to 49, 66, 77 and 88; 01 to 09 may be written with one digit, and at least one space follows
+the level-number ([§1985:IV.7.4 p6](../../../../standard/1985/section-iv/#iv-7-4-p6)). Level-numbers 01 and 77 start in area A ([§1985:IV.7.4 p7](../../../../standard/1985/section-iv/#iv-7-4-p7)). Other data
+description entries may be indented any number of positions to the right of margin A; indentation does not change the
+meaning of a level-number, and the listing need indent an entry only if the source does ([§1985:IV.7.4 p8](../../../../standard/1985/section-iv/#iv-7-4-p8)).
 
-- `1985-GR-IV.7.2.2-p3` [§1985:IV.7.2.2 p3](../../../../standard/1985/section-iv/#iv-7-2-2-p3): If there is no hyphen in the indicator area of a line, it is assumed that the first nonblank character in the line is preceded by a space.
-
-**Syntax rules**
-
-- `1985-SR-IV.7.2.3-p1` [§1985:IV.7.2.3 p1](../../../../standard/1985/section-iv/#iv-7-2-3-p1): A blank line is one that is blank from margin C to margin R, inclusive. A blank line can appear anywhere in the source program. (See paragraph 7.2.2 above.)
-
-**General rules**
-
-- `1985-GR-IV.7.2.4-p1` [§1985:IV.7.2.4 p1](../../../../standard/1985/section-iv/#iv-7-2-4-p1): A comment line is any line with an asterisk or slant in the indicator area of the line. A comment line can appear as any line in a source program after the Identification Division header and as any line in library text of a COBOL library. Any combination of the characters from the computer's character set may be included in area A and area B of that line. The asterisk or slant and the characters in area A and area B will be produced on the listing but serve as documentation only and will not be checked syntactically. The slant in the indicator area causes page ejection prior to printing the comment line in the listing of the source program; an asterisk in the indicator area causes printing of the line at the next available line position in the listing.
-
-**Syntax rules**
-
-- `1985-SR-IV.7.2.5-p1` [§1985:IV.7.2.5 p1](../../../../standard/1985/section-iv/#iv-7-2-5-p1): The text words and the separator space comprising pseudo-text may start in either area A or area B. If, however, there is a hyphen in the indicator area of a line which follows the opening pseudo-text delimiter, area A of the line must be blank; and the normal rules for continuation of lines apply to the formation of text words. (See page IV-42, Continuation of Lines.)
-
-### Section IV ([§1985:IV.7.3](../../../../standard/1985/section-iv/#iv-7-3))
-
-**Syntax rules**
-
-- `1985-SR-IV.7.3.1-p1` [§1985:IV.7.3.1 p1](../../../../standard/1985/section-iv/#iv-7-3-1-p1): The division header must start in area A.
-- `1985-SR-IV.7.3.2-p1` [§1985:IV.7.3.2 p1](../../../../standard/1985/section-iv/#iv-7-3-2-p1): The section header must start in area A.
-- `1985-SR-IV.7.3.2-p2` [§1985:IV.7.3.2 p2](../../../../standard/1985/section-iv/#iv-7-3-2-p2): A section consists of zero, one, or more paragraphs in the Environment Division or Procedure Division or zero, one, or more entries in the Data Division.
-- `1985-SR-IV.7.3.3-p1` [§1985:IV.7.3.3 p1](../../../../standard/1985/section-iv/#iv-7-3-3-p1): A paragraph consists of a paragraph-name followed by the separator period and by zero, one, or more sentences, or a paragraph header followed by one or more entries.
-- `1985-SR-IV.7.3.3-p2` [§1985:IV.7.3.3 p2](../../../../standard/1985/section-iv/#iv-7-3-3-p2): The paragraph header or paragraph-name starts in area A of any line following the first line of a division or a section.
-- `1985-SR-IV.7.3.3-p3` [§1985:IV.7.3.3 p3](../../../../standard/1985/section-iv/#iv-7-3-3-p3): The first sentence or entry in a paragraph begins either on the same line as the paragraph header or paragraph-name or in area B of the next nonblank line that is not a comment line. Successive sentences or entries either begin in area B of the same line as the preceding sentence or entry or in area B of the next nonblank line that is not a comment line.
-
-### Section IV ([§1985:IV.7.4](../../../../standard/1985/section-iv/#iv-7-4))
-
-**Syntax rules**
-
-- `1985-SR-IV.7.4-p1` [§1985:IV.7.4 p1](../../../../standard/1985/section-iv/#iv-7-4-p1): Each Data Division entry begins with a level indicator or a level-number, followed by a space, followed by the name of the subject of entry, if specified, followed by a sequence of independent clauses describing the item. The last clause is always terminated by a separator period.
-- `1985-SR-IV.7.4-p4` [§1985:IV.7.4 p4](../../../../standard/1985/section-iv/#iv-7-4-p4): In those entries that begin with a level indicator, the level indicator begins in area A, followed by at least one space, and then followed with the name of the subject of entry and appropriate descriptive information.
-- `1985-SR-IV.7.4-p6` [§1985:IV.7.4 p6](../../../../standard/1985/section-iv/#iv-7-4-p6): A level-number has a value taken from the set of values 01, 02, ... , 49, 66, 77, 88. Level-numbers in the range 01, 02, ... , 09 may be written either as a single digit or as a zero followed by a significant digit. At least one space must separate a level-number from the word following the level-number.
-- `1985-SR-IV.7.4-p7` [§1985:IV.7.4 p7](../../../../standard/1985/section-iv/#iv-7-4-p7): In those data description entries that begin with a level-number 01 or 77, the level-number begins in area A, followed by at least one space, and then followed with its associated record-name or item-name, if specified, and appropriate descriptive information.
-- `1985-SR-IV.7.4-p8` [§1985:IV.7.4 p8](../../../../standard/1985/section-iv/#iv-7-4-p8): Data description entries may be indented. Any indentation is with respect to margin A. Each new data description entry may begin any number of positions to the right of margin A, except data description entries that begin with level-number 01 or 77 must begin in area A. The extent of indentation is determined only by the width of the physical medium. The entries on the output listing need be indented only if the input is indented. Indentation does not affect the magnitude of a level-number.
-
-**General rules**
-
-- `1985-GR-IV.7.4-p3` [§1985:IV.7.4 p3](../../../../standard/1985/section-iv/#iv-7-4-p3): In the Data Division, a level indicator is any of the following: FD, SD, CD, RD.
-- `1985-GR-IV.7.4-p5` [§1985:IV.7.4 p5](../../../../standard/1985/section-iv/#iv-7-4-p5): Those entries that begin with level-numbers are called data description entries.
-
-### Section IV ([§1985:IV.7.5](../../../../standard/1985/section-iv/#iv-7-5))
-
-**Syntax rules**
-
-- `1985-SR-IV.7.5-p1` [§1985:IV.7.5 p1](../../../../standard/1985/section-iv/#iv-7-5-p1): The key word DECLARATIVES and the pair of key words END DECLARATIVES that precede and follow, respectively, the declaratives portion of the Procedure Division must each appear on a line by itself. Each must begin in area A and be followed by the separator period.
+**Declaratives.** DECLARATIVES and END DECLARATIVES each stand on a line by themselves, begin in area A, and are
+followed by a separator period ([§1985:IV.7.5 p1](../../../../standard/1985/section-iv/#iv-7-5-p1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -114,7 +113,10 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL places margin R immediately to the right of position 72, so area B is positions 12 to 72 and anything
+after position 72 is not program text (conformance statement entry DOC-A.1-158). At `--std 85` the compiler writes the
+source listing by default, each line as the file holds it (**DOC-A.1-117** above); a line with a slant in the indicator
+area starts a new page of that listing.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -127,8 +129,39 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program shows each kind of line. The sequence numbers are labels of the programmer's choice, and RF0080 appears
+twice ([§1985:IV.7.2.1 p1](../../../../standard/1985/section-iv/#iv-7-2-1-p1)). The asterisk and slant lines are comment lines, never checked
+([§1985:IV.7.2.4 p1](../../../../standard/1985/section-iv/#iv-7-2-4-p1)). Line RF0070 ends at position 72 inside an open literal, so the continuation line starts with a
+quotation mark and the literal resumes after it ([§1985:IV.7.2.2 p2](../../../../standard/1985/section-iv/#iv-7-2-2-p2)). The blank line RF0080 may stand anywhere
+([§1985:IV.7.2.3 p1](../../../../standard/1985/section-iv/#iv-7-2-3-p1)). Line RF0130 continues the data-name LETTERS, broken after LET, with no space between the
+parts ([§1985:IV.7.2.2 p1](../../../../standard/1985/section-iv/#iv-7-2-2-p1), [§1985:IV.7.2.2 p2](../../../../standard/1985/section-iv/#iv-7-2-2-p2)). Line RF0150 has no hyphen, so its first character is preceded by
+a space and "SECOND" is a second operand of the DISPLAY statement ([§1985:IV.7.2.2 p3](../../../../standard/1985/section-iv/#iv-7-2-2-p3)); DISPLAY shows its operands
+one after the other.
+
+```cobol edition=85 format=fixed
+RF0010 IDENTIFICATION DIVISION.
+RF0020 PROGRAM-ID. REFFMT.
+RF0030*A COMMENT LINE: ANY CHARACTERS, NEVER CHECKED ~!@#
+RF0040 DATA DIVISION.
+RF0050 WORKING-STORAGE SECTION.
+RF0060 01  LETTERS     PIC X(26) VALUE
+RF0070                                                    "ABCDEFGHIJKLM
+RF0080-    "NOPQRSTUVWXYZ".
+RF0080
+RF0090 PROCEDURE DIVISION.
+RF0100/THIS COMMENT LINE STARTS A NEW PAGE OF THE LISTING
+RF0110 MAIN-PARAGRAPH.
+RF0120     DISPLAY LET
+RF0130-          TERS
+RF0140     DISPLAY "FIRST"
+RF0150         "SECOND"
+RF0160     STOP RUN.
+```
+
+```text
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+FIRSTSECOND
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

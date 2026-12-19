@@ -11,18 +11,20 @@ Defined in Nucleus module ([§1985:VI.3.4](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The DATE-COMPILED paragraph puts the date of compilation into the source listing. You write the paragraph header and,
+if you like, a comment-entry; the compiler replaces the whole paragraph with `DATE-COMPILED.` followed by the current
+date, so every listing records when it was made. The paragraph has no effect on what the program does when it runs.
+
+The paragraph is optional and comes after DATE-WRITTEN and before SECURITY in the
+[Identification Division](../identification-division-structure/). It is an obsolete element: the standard marks it for
+deletion from the next revision of Standard COBOL
+([§1985:VI.3.2 p2](../../../../standard/1985/section-vi-3/#vi-3-2-p2)).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+The printed standard boxes the whole paragraph: it belongs to level 2 of the Nucleus module.
 
 <pre style="line-height:1">
 ║ <u>DATE-COMPILED</u>. [ comment-entry ] … ║
@@ -32,19 +34,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Form.** The general format ([§1985:VI.3.4.2](../../../../standard/1985/section-vi-3/#vi-3-4-2)) is the paragraph header DATE-COMPILED, its separator period, and an
+optional comment-entry.
 
-**General format**
+**The comment-entry.** A comment-entry may hold any combination of characters from the computer's character set. It
+may run over one or more lines, but you must not continue it with a hyphen in the indicator area
+([§1985:VI.3.4.3 SR1](../../../../standard/1985/section-vi-3/#vi-3-4-3-sr1)). A line after the first is another line of the same comment-entry.
 
-- `1985-FMT-VI.3.4.2` [§1985:VI.3.4.2](../../../../standard/1985/section-vi-3/#vi-3-4-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.3.4.3-1` [§1985:VI.3.4.3 SR1](../../../../standard/1985/section-vi-3/#vi-3-4-3-sr1): The comment-entry may be any combination of the characters from the computer's character set. The continuation of the comment-entry by the use of the hyphen in the indicator area is not permitted; however, the comment-entry may be contained on one or more lines.
-
-**General rules**
-
-- `1985-GR-VI.3.4.4-1` [§1985:VI.3.4.4 GR1](../../../../standard/1985/section-vi-3/#vi-3-4-4-gr1): The paragraph-name DATE-COMPILED causes the current date to be inserted during program compilation. If a DATE-COMPILED paragraph is present, it is replaced during compilation with a paragraph of the form: &lt;pre style="line-height:1"&gt; DATE-COMPILED. current date. &lt;/pre&gt;
+**The replacement.** The paragraph-name DATE-COMPILED causes the current date to be inserted during compilation. A
+DATE-COMPILED paragraph that is present is replaced during compilation with a paragraph of the form
+`DATE-COMPILED. current date.` ([§1985:VI.3.4.4 GR1](../../../../standard/1985/section-vi-3/#vi-3-4-4-gr1)). Whatever you wrote as the comment-entry is therefore never
+what the listing shows.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -57,7 +57,9 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL writes a source listing by default at `--std 85` (**DOC-A.1-117** above), and the listing prints the
+paragraph as `DATE-COMPILED.` followed by the compilation timestamp, in place of the comment-entry you wrote. The
+compiler also gives warning COBOL0903 for the paragraph at `--std 85`, because the paragraph is an obsolete element.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -76,8 +78,24 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The comment-entry below runs over two lines without a hyphen in the indicator area, as
+[§1985:VI.3.4.3 SR1](../../../../standard/1985/section-vi-3/#vi-3-4-3-sr1) allows. The compiler replaces it in the listing
+([§1985:VI.3.4.4 GR1](../../../../standard/1985/section-vi-3/#vi-3-4-4-gr1)), and the program's own output does not depend on the date.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DATECOMP.
+       DATE-COMPILED. THIS TEXT IS REPLACED BY THE DATE
+           OF COMPILATION IN THE SOURCE LISTING.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DATECOMP RAN"
+           STOP RUN.
+```
+
+```text
+DATECOMP RAN
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

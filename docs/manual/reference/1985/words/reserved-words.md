@@ -11,8 +11,10 @@ Defined in Section IV ([§1985:IV.4.2.2.1.3](../../../../standard/1985/section-i
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A reserved word is a word the standard keeps for its own syntax: a verb such as MOVE, a clause word such as PICTURE,
+a connective such as OF. A program writes a reserved word only where a general format shows it, and never as the
+name of its own data, files, paragraphs or other items. This page says what the three types of reserved word do and
+lists every reserved word of COBOL-85. Check a name against the list before you use it as a user-defined word.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,41 +26,55 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What a reserved word is.** A reserved word is a COBOL word on a list the standard specifies. A program may write it
+only as the general formats specify, and must not use it as a user-defined word or a system-name
+([§1985:IV.4.2.2.1.3 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-p1)). A data item named COUNT or DATE is therefore an error. See
+[COBOL words](../cobol-words/) for how reserved words relate to the other kinds of word.
 
-### Section IV ([§1985:IV.4.2.2.1.3](../../../../standard/1985/section-iv/#iv-4-2-2-1-3))
+**Three types.** Reserved words are required words ([§1985:IV.4.2.2.1.3 GRL2.1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-grl2-1)), optional words
+([§1985:IV.4.2.2.1.3 GRL2.2](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-grl2-2)) and special purpose words ([§1985:IV.4.2.2.1.3 GRL2.3](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-grl2-3)).
 
-**Syntax rules**
+- *Required words* must be present whenever you use the format they appear in. They are of two kinds. Key words are
+  printed in uppercase and underlined in each format ([§1985:IV.4.2.2.1.3.1 SR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-1-sr1)). Special character words are
+  the arithmetic operators and the relation characters ([§1985:IV.4.2.2.1.3.1 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-1-sr2)).
+- *Optional words* are printed in uppercase but not underlined. You may write them or leave them out, and the meaning
+  of the format does not change ([§1985:IV.4.2.2.1.3.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-2-p1)). `IF A IS GREATER THAN B` and `IF A GREATER B` mean
+  the same.
+- *Special purpose words* are of two kinds: the names of the
+  [special registers](../../special-registers/special-registers/) ([§1985:IV.4.2.2.1.3.3 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-gr1)) and the
+  [figurative constants](../figurative-constants/) ([§1985:IV.4.2.2.1.3.3 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-gr2)).
 
-- `1985-SR-IV.4.2.2.1.3-p1` [§1985:IV.4.2.2.1.3 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-p1): A reserved word is a COBOL word that is one of a specified list of words which may be used in COBOL source programs, but which must not appear in the programs as user-defined words or system-names. Reserved words can only be used as specified in the general formats. (See page IV-45, COBOL Reserved Words.)
+**The list.** The standard lists the reserved words of the seven required modules and the five optional modules
+([§1985:IV.8 p1](../../../../standard/1985/section-iv/#iv-8-p1)). The list runs over two tables ([§1985:IV.8 Table 1](../../../../standard/1985/section-iv/#iv-8), [§1985:IV.8 Table 2](../../../../standard/1985/section-iv/#iv-8)); here
+it is in alphabetical order. The function-names LENGTH, RANDOM and SUM are on it; the other function-names are not
+reserved.
 
-**General rules**
+- **A**: ACCEPT, ACCESS, ADD, ADVANCING, AFTER, ALL, ALPHABET, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, ALPHANUMERIC, ALPHANUMERIC-EDITED, ALSO, ALTER, ALTERNATE, AND, ANY, ARE, AREA, AREAS, ASCENDING, ASSIGN, AT, AUTHOR
+- **B**: BEFORE, BINARY, BLANK, BLOCK, BOTTOM, BY
+- **C**: CALL, CANCEL, CD, CF, CH, CHARACTER, CHARACTERS, CLASS, CLOCK-UNITS, CLOSE, COBOL, CODE, CODE-SET, COLLATING, COLUMN, COMMA, COMMON, COMMUNICATION, COMP, COMPUTATIONAL, COMPUTE, CONFIGURATION, CONTAINS, CONTENT, CONTINUE, CONTROL, CONTROLS, CONVERTING, COPY, CORR, CORRESPONDING, COUNT, CURRENCY
+- **D**: DATA, DATE, DATE-COMPILED, DATE-WRITTEN, DAY, DAY-OF-WEEK, DE, DEBUG-CONTENTS, DEBUG-ITEM, DEBUG-LINE, DEBUG-NAME, DEBUG-SUB-1, DEBUG-SUB-2, DEBUG-SUB-3, DEBUGGING, DECIMAL-POINT, DECLARATIVES, DELETE, DELIMITED, DELIMITER, DEPENDING, DESCENDING, DESTINATION, DETAIL, DISABLE, DISPLAY, DIVIDE, DIVISION, DOWN, DUPLICATES, DYNAMIC
+- **E**: EGI, ELSE, EMI, ENABLE, END, END-ADD, END-CALL, END-COMPUTE, END-DELETE, END-DIVIDE, END-EVALUATE, END-IF, END-MULTIPLY, END-OF-PAGE, END-PERFORM, END-READ, END-RECEIVE, END-RETURN, END-REWRITE, END-SEARCH, END-START, END-STRING, END-SUBTRACT, END-UNSTRING, END-WRITE, ENTER, ENVIRONMENT, EOP, EQUAL, ERROR, ESI, EVALUATE, EVERY, EXCEPTION, EXIT, EXTEND, EXTERNAL
+- **F**: FALSE, FD, FILE, FILE-CONTROL, FILLER, FINAL, FIRST, FOOTING, FOR, FROM, FUNCTION
+- **G**: GENERATE, GIVING, GLOBAL, GO, GREATER, GROUP
+- **H**: HEADING, HIGH-VALUE, HIGH-VALUES
+- **I**: I-O, I-O-CONTROL, IDENTIFICATION, IF, IN, INDEX, INDEXED, INDICATE, INITIAL, INITIALIZE, INITIATE, INPUT, INPUT-OUTPUT, INSPECT, INSTALLATION, INTO, INVALID, IS
+- **J**: JUST, JUSTIFIED
+- **K**: KEY
+- **L**: LABEL, LAST, LEADING, LEFT, LENGTH, LESS, LIMIT, LIMITS, LINAGE, LINAGE-COUNTER, LINE, LINE-COUNTER, LINES, LINKAGE, LOCK, LOW-VALUE, LOW-VALUES
+- **M**: MEMORY, MERGE, MESSAGE, MODE, MODULES, MOVE, MULTIPLE, MULTIPLY
+- **N**: NATIVE, NEGATIVE, NEXT, NO, NOT, NUMBER, NUMERIC, NUMERIC-EDITED
+- **O**: OBJECT-COMPUTER, OCCURS, OF, OFF, OMITTED, ON, OPEN, OPTIONAL, OR, ORDER, ORGANIZATION, OTHER, OUTPUT, OVERFLOW
+- **P**: PACKED-DECIMAL, PADDING, PAGE, PAGE-COUNTER, PERFORM, PF, PH, PIC, PICTURE, PLUS, POINTER, POSITION, POSITIVE, PRINTING, PROCEDURE, PROCEDURES, PROCEED, PROGRAM, PROGRAM-ID, PURGE
+- **Q**: QUEUE, QUOTE, QUOTES
+- **R**: RANDOM, RD, READ, RECEIVE, RECORD, RECORDS, REDEFINES, REEL, REFERENCE, REFERENCES, RELATIVE, RELEASE, REMAINDER, REMOVAL, RENAMES, REPLACE, REPLACING, REPORT, REPORTING, REPORTS, RERUN, RESERVE, RESET, RETURN, REVERSED, REWIND, REWRITE, RF, RH, RIGHT, ROUNDED, RUN
+- **S**: SAME, SD, SEARCH, SECTION, SECURITY, SEGMENT, SEGMENT-LIMIT, SELECT, SEND, SENTENCE, SEPARATE, SEQUENCE, SEQUENTIAL, SET, SIGN, SIZE, SORT, SORT-MERGE, SOURCE, SOURCE-COMPUTER, SPACE, SPACES, SPECIAL-NAMES, STANDARD, STANDARD-1, STANDARD-2, START, STATUS, STOP, STRING, SUB-QUEUE-1, SUB-QUEUE-2, SUB-QUEUE-3, SUBTRACT, SUM, SUPPRESS, SYMBOLIC, SYNC, SYNCHRONIZED
+- **T**: TABLE, TALLYING, TAPE, TERMINAL, TERMINATE, TEST, TEXT, THAN, THEN, THROUGH, THRU, TIME, TIMES, TO, TOP, TRAILING, TRUE, TYPE
+- **U**: UNIT, UNSTRING, UNTIL, UP, UPON, USAGE, USE, USING
+- **V**: VALUE, VALUES, VARYING
+- **W**: WHEN, WITH, WORDS, WORKING-STORAGE, WRITE
+- **Z**: ZERO, ZEROES, ZEROS
 
-- `1985-GR-IV.4.2.2.1.3-L2.1` [§1985:IV.4.2.2.1.3 GRL2.1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-grl2-1): 1. required words
-- `1985-GR-IV.4.2.2.1.3-L2.2` [§1985:IV.4.2.2.1.3 GRL2.2](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-grl2-2): 2. optional words
-- `1985-GR-IV.4.2.2.1.3-L2.3` [§1985:IV.4.2.2.1.3 GRL2.3](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-grl2-3): 3. special purpose words
-
-**Syntax rules**
-
-- `1985-SR-IV.4.2.2.1.3.1-1` [§1985:IV.4.2.2.1.3.1 SR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-1-sr1): Key words. Within each format, such words are uppercase and underlined.
-- `1985-SR-IV.4.2.2.1.3.1-2` [§1985:IV.4.2.2.1.3.1 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-1-sr2): Special character words. These are the arithmetic operators and relation characters.
-
-**General rules**
-
-- `1985-GR-IV.4.2.2.1.3.2-p1` [§1985:IV.4.2.2.1.3.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-2-p1): Within each format, uppercase words that are not underlined are called optional words and may be specified at the user's option with no effect on the semantics of the format.
-- `1985-GR-IV.4.2.2.1.3.3-1` [§1985:IV.4.2.2.1.3.3 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-gr1): 1. special registers
-- `1985-GR-IV.4.2.2.1.3.3-2` [§1985:IV.4.2.2.1.3.3 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-gr2): 2. figurative constants
-
-### Section IV ([§1985:IV.8](../../../../standard/1985/section-iv/#iv-8))
-
-**Syntax rules**
-
-- `1985-SR-IV.8-T1` [§1985:IV.8 Table 1](../../../../standard/1985/section-iv/#iv-8): ACCEPT CONFIGURATION END-DELETE I-O-CONTROL ACCESS CONTAINS END-DIVIDE IDENTIFICATION ADD CONTENT END-EVALUATE IF ADVANCING CONTINUE END-IF IN AFTER CONTROL END-MULTIPLY INDEX ALL CONTROLS END-OF-PAGE INDEXED ALPHABET CONVERTING END-PERFORM INDICATE ALPHABETIC COPY END-READ INITIAL ALPHABETIC-LOWER CORR END-RECEIVE INITIALIZE ALPHABETIC-UPPER CORRESPONDING END-RETURN INITIATE ALPHANUMERIC COUNT END-REWRITE INPUT ALPHANUMERIC-EDITED CURRENCY END-SEARCH INPUT-OUTPUT ALSO END-START INSPECT ALTER DATA END-STRING INSTALLATION ALTERNATE DATE END-SUBTRACT INTO AND DATE-COMPILED END-UNSTRING INVALID ANY DATE-WRITTEN END-WRITE IS ARE DAY ENTER AREA DAY-OF-WEEK ENVIRONMENT JUST AREAS DE EOP JUSTIFIED ASCENDING DEBUG-CONTENTS EQUAL ASSIGN DEBUG-ITEM ERROR KEY AT DEBUG-LINE ESI AUTHOR DEBUG-NAME EVALUATE LABEL DEBUG-SUB-1 EVERY LAST BEFORE DEBUG-SUB-2 EXCEPTION LEADING BINARY DEBUG-SUB-3 EXIT LEFT BLANK DEBUGGING EXTEND LENGTH BLOCK DECIMAL-POINT EXTERNAL LESS BOTTOM DECLARATIVES LIMIT BY DELETE FALSE LIMITS DELIMITED FD LINAGE CALL DELIMITER FILE LINAGE-COUNTER CANCEL DEPENDING FILE-CONTROL LINE CD DESCENDING FILLER LINE-COUNTER CF DESTINATION FINAL LINES CH DETAIL FIRST LINKAGE CHARACTER DISABLE FOOTING LOCK CHARACTERS DISPLAY FOR LOW-VALUE CLASS DIVIDE FROM LOW-VALUES CLOCK-UNITS DIVISION FUNCTION CLOSE DOWN MEMORY COBOL DUPLICATES GENERATE MERGE CODE DYNAMIC GIVING MESSAGE CODE-SET GLOBAL MODE COLLATING EGI GO MODULES COLUMN ELSE GREATER MOVE COMMA EMI GROUP MULTIPLE COMMON ENABLE MULTIPLY COMMUNICATION END HEADING COMP END-ADD HIGH-VALUE NATIVE COMPUTATIONAL END-CALL HIGH-VALUES NEGATIVE COMPUTE END-COMPUTE NEXT I-O
-- `1985-SR-IV.8-T2` [§1985:IV.8 Table 2](../../../../standard/1985/section-iv/#iv-8): NO QUOTE SELECT THRU NOT QUOTES SEND TIME NUMBER SENTENCE TIMES NUMERIC RANDOM SEPARATE TO NUMERIC-EDITED RD SEQUENCE TOP READ SEQUENTIAL TRAILING OBJECT-COMPUTER RECEIVE SET TRUE OCCURS RECORD SIGN TYPE OF RECORDS SIZE OFF REDEFINES SORT UNIT OMITTED REEL SORT-MERGE UNSTRING ON REFERENCE SOURCE UNTIL OPEN REFERENCES SOURCE-COMPUTER UP OPTIONAL RELATIVE SPACE UPON OR RELEASE SPACES USAGE ORDER REMAINDER SPECIAL-NAMES USE ORGANIZATION REMOVAL STANDARD USING OTHER RENAMES STANDARD-1 OUTPUT REPLACE STANDARD-2 VALUE OVERFLOW REPLACING START VALUES REPORT STATUS VARYING PACKED-DECIMAL REPORTING STOP PADDING REPORTS STRING WHEN PAGE RERUN SUB-QUEUE-1 WITH PAGE-COUNTER RESERVE SUB-QUEUE-2 WORDS PERFORM RESET SUB-QUEUE-3 WORKING-STORAGE PF RETURN SUBTRACT WRITE PH REVERSED SUM PIC REWIND SUPPRESS ZERO PICTURE REWRITE SYMBOLIC ZEROES PLUS RF SYNC ZEROS POINTER RH SYNCHRONIZED POSITION RIGHT + POSITIVE ROUNDED TABLE - PRINTING RUN TALLYING \\* PROCEDURE TAPE / PROCEDURES SAME TERMINAL \\*\\* PROCEED SD TERMINATE &amp;gt; PROGRAM SEARCH TEST &amp;lt; PROGRAM-ID SECTION TEXT = PURGE SECURITY THAN &amp;gt;= SEGMENT THEN &amp;lt;= QUEUE SEGMENT-LIMIT THROUGH
-
-**General rules**
-
-- `1985-GR-IV.8-p1` [§1985:IV.8 p1](../../../../standard/1985/section-iv/#iv-8-p1): The following is a list of COBOL reserved words for the seven required modules and the five optional modules.
+The special character words on the list are `+` `-` `*` `/` `**` `>` `<` `=` `>=` `<=`.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -72,7 +88,10 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL takes the COBOL-85 reserved words from the standard's own list above (**D-RW3**). It reserves, at every
+edition including COBOL-85, a few further words that spell the nonstandard constructs it recognizes: COMP-1 to
+COMP-5, COMPUTATIONAL-1 to COMPUTATIONAL-5, END-JSON, END-XML, ENTRY, JSON and XML (**D-RW1**). A program that uses one
+of them as a user-defined word is refused. No other word is reserved.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -89,8 +108,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The three IF statements below test the same relation. The first writes the optional words IS and THAN, the second
+leaves them out, and the third writes the special character word `>` for the key word GREATER. Optional words do not
+change the meaning of a format ([§1985:IV.4.2.2.1.3.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-2-p1)), and `>` is a required word of its own kind
+([§1985:IV.4.2.2.1.3.1 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-1-sr2)), so all three conditions are true.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPTWORDS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE          PIC 9(3) VALUE 250.
+       01  LIMIT-AMOUNT     PIC 9(3) VALUE 200.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF BALANCE IS GREATER THAN LIMIT-AMOUNT
+               DISPLAY "OVER LIMIT (KEY WORDS AND OPTIONAL WORDS)"
+           END-IF
+           IF BALANCE GREATER LIMIT-AMOUNT
+               DISPLAY "OVER LIMIT (KEY WORD ONLY)"
+           END-IF
+           IF BALANCE > LIMIT-AMOUNT
+               DISPLAY "OVER LIMIT (SPECIAL CHARACTER WORD)"
+           END-IF
+           STOP RUN.
+```
+
+```text
+OVER LIMIT (KEY WORDS AND OPTIONAL WORDS)
+OVER LIMIT (KEY WORD ONLY)
+OVER LIMIT (SPECIAL CHARACTER WORD)
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

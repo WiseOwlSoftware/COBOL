@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.24](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The MEAN function returns the arithmetic mean (the average) of its numeric arguments. A program uses it to average a
+list of values or the elements of a table, which it names with the subscript ALL. MEAN is a numeric function, so it
+appears in an arithmetic expression.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>MEAN</u> ( { argument-1 } … )
 </pre>
@@ -32,24 +27,15 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+MEAN returns a numeric value that is the arithmetic mean (average) of its arguments, and the type of the function is
+numeric ([§1989:A.2.24.1 p1](../../../../standard/1985/amendment-1/#a-2-24-1-p1)). The general format ([§1989:A.2.24.2](../../../../standard/1985/amendment-1/#a-2-24-2)) takes one or more arguments. A table
+can supply them with the subscript ALL ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)).
 
-**General rules**
+**Arguments.** Each argument-1 must be of class numeric ([§1989:A.2.24.3 AR1](../../../../standard/1985/amendment-1/#a-2-24-3-ar1)).
 
-- `1989-GR-A.2.24.1-p1` [§1989:A.2.24.1 p1](../../../../standard/1985/amendment-1/#a-2-24-1-p1): The MEAN function returns a numeric value that is the arithmetic mean (average) of its arguments. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.24.2` [§1989:A.2.24.2](../../../../standard/1985/amendment-1/#a-2-24-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.24.3-1` [§1989:A.2.24.3 AR1](../../../../standard/1985/amendment-1/#a-2-24-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.24.4-1` [§1989:A.2.24.4 RV1](../../../../standard/1985/amendment-1/#a-2-24-4-rv1): The returned value is the arithmetic mean of the argument-1 series.
-- `1989-RV-A.2.24.4-2` [§1989:A.2.24.4 RV2](../../../../standard/1985/amendment-1/#a-2-24-4-rv2): The returned value is defined as the sum of the argument-1 series divided by the number of occurrences referenced by argument-1.
+**Returned value.** The value is the arithmetic mean of the argument-1 series ([§1989:A.2.24.4 RV1](../../../../standard/1985/amendment-1/#a-2-24-4-rv1)): the sum of
+the arguments divided by the number of occurrences that argument-1 references ([§1989:A.2.24.4 RV2](../../../../standard/1985/amendment-1/#a-2-24-4-rv2)). A table
+named with ALL counts each of its elements as one occurrence.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -72,8 +58,31 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The mean of 2, 4 and 9 is 15 / 3 = 5. The table holds 1 and 2, and its two elements are two occurrences, so the mean
+is 3 / 2 = 1.5 ([§1989:A.2.24.4 RV2](../../../../standard/1985/amendment-1/#a-2-24-4-rv2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MEANDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SCORES.
+           05  SCORE   PIC 9 OCCURS 2 TIMES.
+       01  RESULT      PIC -9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION MEAN (2 4 9)
+           DISPLAY RESULT
+           MOVE "12" TO SCORES
+           COMPUTE RESULT = FUNCTION MEAN (SCORE (ALL))
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+ 5.00
+ 1.50
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

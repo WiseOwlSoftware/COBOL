@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.38](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The REVERSE function returns its argument with the order of its characters reversed. It is an alphanumeric function,
+so a program can use it wherever an identifier of category alphanumeric may be referenced, other than as a receiving
+operand. Use it to process a value from its right end, for example to find the last nonspace character of a field by
+looking for the first nonspace character of its reverse.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>REVERSE</u> ( argument-1 )
 </pre>
@@ -32,23 +28,16 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+REVERSE returns a character string of exactly the length of argument-1, made of exactly the characters of argument-1 in
+reverse order, and the type of the function is alphanumeric ([§1989:A.2.38.1 p1](../../../../standard/1985/amendment-1/#a-2-38-1-p1)). The general format
+([§1989:A.2.38.2](../../../../standard/1985/amendment-1/#a-2-38-2)) takes exactly one argument.
 
-**Returned values**
+**Argument.** Argument-1 must be of class alphabetic or alphanumeric, and at least one character in length
+([§1989:A.2.38.3 AR1](../../../../standard/1985/amendment-1/#a-2-38-3-ar1)).
 
-- `1989-RV-A.2.38.1-p1` [§1989:A.2.38.1 p1](../../../../standard/1985/amendment-1/#a-2-38-1-p1): The REVERSE function returns a character string of exactly the same length as argument-1 and whose characters are exactly the same as those of argument-1, except that they are in reverse order. The type of this function is alphanumeric.
-
-**General format**
-
-- `1989-FMT-A.2.38.2` [§1989:A.2.38.2](../../../../standard/1985/amendment-1/#a-2-38-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.38.3-1` [§1989:A.2.38.3 AR1](../../../../standard/1985/amendment-1/#a-2-38-3-ar1): Argument-1 must be class alphabetic or alphanumeric and must be at least one character in length.
-
-**Returned values**
-
-- `1989-RV-A.2.38.4-1` [§1989:A.2.38.4 RV1](../../../../standard/1985/amendment-1/#a-2-38-4-rv1): If argument-1 is a character string of length n, the returned value is a character string of length n such that for 1 ≤ j ≤ n, the character in position j of the returned value is the character from position n-j+1 of argument-1.
+**Returned value.** If argument-1 is n characters long, the value is n characters long, and for each position j from 1
+through n its character is the character at position n - j + 1 of argument-1 ([§1989:A.2.38.4 RV1](../../../../standard/1985/amendment-1/#a-2-38-4-rv1)). Every
+character takes part, including trailing spaces, which become leading spaces of the result.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -77,8 +66,27 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first DISPLAY reverses a five-character literal. The second reverses a six-character item that holds AB followed by
+four spaces: the spaces are characters of the argument, so they lead the result ([§1989:A.2.38.4 RV1](../../../../standard/1985/amendment-1/#a-2-38-4-rv1)). The
+brackets show where the value starts and ends.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REVDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHORT-NAME      PIC X(6) VALUE "AB".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION REVERSE ("ABCDE")
+           DISPLAY "[" FUNCTION REVERSE (SHORT-NAME) "]"
+           STOP RUN.
+```
+
+```text
+EDCBA
+[    BA]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

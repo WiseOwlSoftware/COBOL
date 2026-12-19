@@ -11,8 +11,10 @@ Defined in Section IV ([§1985:IV.4.1](../../../../standard/1985/section-iv/#iv-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The character is the smallest unit of COBOL source text. The COBOL character set is the letters, the digits, the
+space and fifteen special characters, and every word, literal, PICTURE string and separator of a program is made of
+them. Inside a nonnumeric literal, a comment-entry or a comment line you may use any character the computer has. This
+page states those limits; the [glossary](../glossary/#cobol-character-set) lists the characters.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,16 +26,21 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**The character set.** The character is the basic, indivisible unit of the language. Character-strings and separators
+are formed from the characters of the COBOL character set: the letters, the digits and the special characters that
+the glossary lists. In nonnumeric literals, comment-entries and comment lines, the set widens to the computer's whole
+character set. The [language structure](../language-structure/) page gives the characters each kind of
+character-string and separator may contain
+([§1985:IV.4.1 p1](../../../../standard/1985/section-iv/#iv-4-1-p1)).
 
-**Syntax rules**
+**Substitute graphics.** Some characters of the COBOL character set have no graphic in a national or international
+character set standard. Where that happens, an implementation may specify a substitute graphic for the missing
+character ([§1985:IV.4.1 p2](../../../../standard/1985/section-iv/#iv-4-1-p2)).
 
-- `1985-SR-IV.4.1-p1` [§1985:IV.4.1 p1](../../../../standard/1985/section-iv/#iv-4-1-p1): The most basic and indivisible unit of the language is the character. The set of characters used to form COBOL character-strings and separators includes the letters of the alphabet, digits, and special characters. The character set consists of the characters as defined under COBOL Character Set in the glossary on page III-3. In the case of nonnumeric literals, comment-entries, and comment lines, the character set is expanded to include the computer's entire character set. The characters allowable in each type of character-string and as separators are defined in paragraph 4.2 below.
-- `1985-SR-IV.4.1-p3` [§1985:IV.4.1 p3](../../../../standard/1985/section-iv/#iv-4-1-p3): When a character set contains fewer than 52 characters (all characters of the COBOL character set except the lowercase letters), double characters must be substituted for the single characters. This double character substitution is an obsolete feature in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-
-**General rules**
-
-- `1985-GR-IV.4.1-p2` [§1985:IV.4.1 p2](../../../../standard/1985/section-iv/#iv-4-1-p2): Certain of the characters comprising the COBOL character set may not be graphically represented in definitions of national and international standard character sets. In these instances, a substitute graphic may be specified to replace the character(s) not represented.
+**Double characters (obsolete).** A computer whose character set has fewer than 52 characters (the COBOL character set
+without its lowercase letters) must substitute double characters for single ones. Double character substitution is an
+obsolete feature, to be deleted from the next revision of the standard
+([§1985:IV.4.1 p3](../../../../standard/1985/section-iv/#iv-4-1-p3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -47,7 +54,8 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL reads every character of the COBOL character set, lowercase letters included, with its usual graphic.
+It specifies no substitute graphic, and double character substitution never applies.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -60,8 +68,29 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes its Procedure Division words and a data-name in lowercase letters. Outside nonnumeric literals each
+lowercase letter is equivalent to its uppercase letter, so `greeting` names the item declared as `GREETING`
+([§1985:III.2 p331](../../../../standard/1985/section-iii/#iii-2-p331)). Inside a nonnumeric literal any character of
+the computer's character set may appear, and lowercase letters keep their case
+([§1985:IV.4.1 p1](../../../../standard/1985/section-iv/#iv-4-1-p1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHARSETDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING    PIC X(5) VALUE "Hello".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           display greeting
+           DISPLAY "lowercase {kept} ~ #1"
+           stop run.
+```
+
+```text
+Hello
+lowercase {kept} ~ #1
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

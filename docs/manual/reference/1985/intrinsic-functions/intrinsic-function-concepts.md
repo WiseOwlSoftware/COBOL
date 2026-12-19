@@ -11,8 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.1](../../../../standard/1985/ame
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+An intrinsic function is a value that the run time computes when a statement refers to it: the square root of a number,
+the length of an item, today's date, the largest element of a table. The Intrinsic Function module, added to COBOL-85
+by Amendment 1 (ANSI X3.23a-1989), defines 42 of them. A program refers to a function with a [function-identifier](../../concepts/function-identifier/): the word FUNCTION,
+the function's name and, for most functions, a list of arguments in parentheses.
+
+This page gives the rules every function shares: what an argument can be, how the subscript ALL passes a whole table,
+and the three types of function, which decide where a reference may appear. Each function's own page gives its
+arguments and its returned value.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,47 +30,100 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Functions and function-names.** A function is a temporary data item. Its value is determined, at the moment a
+statement refers to it during execution, by a mechanism the implementor provides. A function-name names that mechanism;
+it is one of a fixed list of COBOL words, the names in the table below ([§1989:A.1.2.1 p1](../../../../standard/1985/amendment-1/#a-1-2-1-p1)). A program refers to a
+function in the Procedure Division with a [function-identifier](../../concepts/function-identifier/) ([§1989:A.1.2.3 p1](../../../../standard/1985/amendment-1/#a-1-2-3-p1)).
 
-### Intrinsic Function module ([§1989:A.1](../../../../standard/1985/amendment-1/#a-1))
+**Arguments.** Arguments supply the values a function works on. They are written in the function-identifier, as
+identifiers, arithmetic expressions or literals. Each function's definition says how many arguments it takes (zero,
+one or more, and for some functions a variable number) and what each position means ([§1989:A.2.2 p1](../../../../standard/1985/amendment-1/#a-2-2-p1)). A
+function can require an argument of a certain class or a subset of it ([§1989:A.2.2 p2](../../../../standard/1985/amendment-1/#a-2-2-p2)). There are four types
+of argument:
 
-**General rules**
+- *Numeric*: an arithmetic expression, whose value, sign included, the function uses ([§1989:A.2.2 AR1](../../../../standard/1985/amendment-1/#a-2-2-ar1)).
+- *Alphabetic*: an elementary data item of class alphabetic, or a nonnumeric literal that contains only alphabetic
+  characters. The function can use the argument's size ([§1989:A.2.2 AR2](../../../../standard/1985/amendment-1/#a-2-2-ar2)).
+- *Alphanumeric*: a data item of class alphabetic or alphanumeric, or a nonnumeric literal. The function can use the
+  argument's size ([§1989:A.2.2 AR3](../../../../standard/1985/amendment-1/#a-2-2-ar3)).
+- *Integer*: an arithmetic expression that always results in an integer value, whose value, sign included, the
+  function uses ([§1989:A.2.2 AR4](../../../../standard/1985/amendment-1/#a-2-2-ar4)).
 
-- `1989-GR-A.1.2.1-p1` [§1989:A.1.2.1 p1](../../../../standard/1985/amendment-1/#a-1-2-1-p1): In the Intrinsic Function module, a function is a temporary data item whose value is determined by invoking a mechanism provided by the implementor at the time the function is referenced during the execution of a statement. A function-name names a mechanism provided by the implementor to determine the value of a function. A function-name is a COBOL word that is one of a specified list of COBOL words which may be used in COBOL source programs. (See page A-29, Definitions of Functions.)
-- `1989-GR-A.1.2.3-p1` [§1989:A.1.2.3 p1](../../../../standard/1985/amendment-1/#a-1-2-3-p1): A function-identifier is used by the programmer to reference a function within the Procedure Division of a COBOL source program. (See page IV-22, Function-Identifier.)
+A function's rules can restrict the values of its arguments, such as a divisor that must not be zero. When an argument
+does not have a value in the permissible range at the moment of the reference, the result of the reference is
+undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-### Intrinsic Function module ([§1989:A.2.2](../../../../standard/1985/amendment-1/#a-2-2))
+**The subscript ALL.** Where a function accepts an argument repeated a variable number of times, a table can supply the
+arguments: write the table's data-name, with any qualifiers, followed by subscripts of which one or more is the word
+ALL ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)). The effect is as if every element for that subscript position were written, in this
+order: first with each ALL replaced by 1, then with the rightmost ALL increased by one at a time through its range;
+when it has run through its range, the ALL to its left is increased by one and the rightmost starts again at 1, and so
+on to the leftmost. When the table has an OCCURS DEPENDING ON clause, its object gives the range. An ALL subscript must
+yield at least one argument; otherwise the result of the reference is undefined ([§1989:A.2.2 p5](../../../../standard/1985/amendment-1/#a-2-2-p5)).
 
-**Arguments**
+**Types of function.** Every function is a data item function: an elementary data item that returns an alphanumeric,
+numeric or integer value. A function is never a receiving operand ([§1989:A.2.3 p1](../../../../standard/1985/amendment-1/#a-2-3-p1)).
 
-- `1989-AR-A.2.2-p1` [§1989:A.2.2 p1](../../../../standard/1985/amendment-1/#a-2-2-p1): Arguments specify values used in the evaluation of a function. Arguments are specified in the function-identifier. These arguments can be specified as identifiers, as arithmetic expressions, or as literals. The definition of a function specifies the number of arguments required, which can be zero, one, or more. For some functions, the number of arguments which can be specified may be variable. The order in which arguments are specified in a function-identifier determines the interpretation given to each value in arriving at the function value.
-- `1989-AR-A.2.2-1` [§1989:A.2.2 AR1](../../../../standard/1985/amendment-1/#a-2-2-ar1): Numeric. An arithmetic expression must be specified. The value of the arithmetic expression, including operational sign, is used in determining the value of the function.
-- `1989-AR-A.2.2-p2` [§1989:A.2.2 p2](../../../../standard/1985/amendment-1/#a-2-2-p2): Arguments may be required to have a certain class or a subset of a certain class. The types of argument are:
-- `1989-AR-A.2.2-2` [§1989:A.2.2 AR2](../../../../standard/1985/amendment-1/#a-2-2-ar2): Alphabetic. An elementary data item of the class alphabetic or a nonnumeric literal containing only alphabetic characters must be specified. The size associated with the argument can be used in determining the value of the function.
-- `1989-AR-A.2.2-3` [§1989:A.2.2 AR3](../../../../standard/1985/amendment-1/#a-2-2-ar3): Alphanumeric. A data item of the class alphabetic or alphanumeric or a nonnumeric literal must be specified. The size associated with the argument can be used in determining the value of the function.
-- `1989-AR-A.2.2-p3` [§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3): The rules for a function may place constraints on the permissible values for arguments in order to permit meaningful determination of the function's value. If, at the time a function is referenced, the arguments specified for that reference do not have values within the permissible range, then the result of such a reference is undefined.
-- `1989-AR-A.2.2-4` [§1989:A.2.2 AR4](../../../../standard/1985/amendment-1/#a-2-2-ar4): Integer. An arithmetic expression which will always result in an integer value must be specified. The value of the arithmetic expression, including operational sign, is used in determining the value of the function.
-- `1989-AR-A.2.2-p4` [§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4): When the definition of a function permits an argument to be repeated a variable number of times, a table may be referenced by specifying the data-name and any qualifiers that identify the table, followed immediately by subscripting where one or more of the subscripts is the word ALL.
-- `1989-AR-A.2.2-p5` [§1989:A.2.2 p5](../../../../standard/1985/amendment-1/#a-2-2-p5): When ALL is specified as a subscript, the effect is as if each table element associated with that subscript position were specified. The order of the implicit specification of each occurrence is from left to right, with the first (or leftmost) specification being the identifier with each subscript specified by the word ALL replaced by one, the next specification being the same identifier with the rightmost subscript specified by the word ALL incremented by one. This process continues with the rightmost ALL subscript being incremented by one for each implicit specification until the rightmost ALL subscript has been incremented through its range of values. If there are any additional ALL subscripts, the ALL subscript immediately to the left of the rightmost ALL subscript is incremented by one, the rightmost ALL subscript is reset to one and the process of varying the rightmost ALL subscript is repeated. The ALL subscript to the left of the rightmost ALL subscript is incremented by one through its range of values. For each additional ALL subscript, this process is repeated in turn until the leftmost ALL subscript has been incremented by one through its range of values. If the ALL subscript is associated with an OCCURS DEPENDING ON clause, the range of values is determined by the object of the OCCURS DEPENDING ON clause. The evaluation of an ALL subscript must result in at least one argument, otherwise the result of the reference to the function-identifier is undefined.
+- An *alphanumeric function* is of class and category alphanumeric, with an implicit usage of DISPLAY. Its definition
+  states its number of character positions ([§1989:A.2.3 GR1](../../../../standard/1985/amendment-1/#a-2-3-gr1)). It can appear where an identifier of an
+  alphanumeric item can.
+- A *numeric function* is of class and category numeric and always has an operational sign. The characteristics of its
+  value that its definition does not state are the implementor's. It may be used only in an arithmetic expression, and
+  never where an integer operand is required, even when a particular value is an integer ([§1989:A.2.3 GR2](../../../../standard/1985/amendment-1/#a-2-3-gr2)).
+- An *integer function* is of class and category numeric and always has an operational sign. The characteristics of its
+  value that its definition does not state are the implementor's. It may be used only in an arithmetic expression, and
+  it can be used where an integer operand is required and a signed operand is allowed ([§1989:A.2.3 GR3](../../../../standard/1985/amendment-1/#a-2-3-gr3)).
 
-### Intrinsic Function module ([§1989:A.2.3](../../../../standard/1985/amendment-1/#a-2-3))
+**The functions.** The standard summarizes the functions in a table ([§1989:A.2.4 p1](../../../../standard/1985/amendment-1/#a-2-4-p1)). In its Arguments column
+([§1989:A.2.4 p2](../../../../standard/1985/amendment-1/#a-2-4-p2)), A means alphabetic, I integer, N numeric and X alphanumeric ([§1989:A.2.4 p3](../../../../standard/1985/amendment-1/#a-2-4-p3)); a digit
+numbers the argument, and `…` marks an argument that can be repeated. In its Type column, I means integer, N numeric
+and X alphanumeric ([§1989:A.2.4 p5](../../../../standard/1985/amendment-1/#a-2-4-p5)). A function marked \* that has only alphabetic arguments is of type
+alphanumeric ([§1989:A.2.4 p6](../../../../standard/1985/amendment-1/#a-2-4-p6)).
 
-**General rules**
-
-- `1989-GR-A.2.3-p1` [§1989:A.2.3 p1](../../../../standard/1985/amendment-1/#a-2-3-p1): Data item functions are elementary data items and return alphanumeric, numeric, or integer values. Data item functions are treated as elementary data items and can not be receiving operands. Types of data item functions are:
-- `1989-GR-A.2.3-1` [§1989:A.2.3 GR1](../../../../standard/1985/amendment-1/#a-2-3-gr1): Alphanumeric functions. These are of the class and category alphanumeric. The number of character positions in this data item is specified in the function definition. Alphanumeric functions have an implicit usage of DISPLAY.
-- `1989-GR-A.2.3-2` [§1989:A.2.3 GR2](../../../../standard/1985/amendment-1/#a-2-3-gr2): Numeric functions. These are of the class and category numeric. A numeric function is always considered to have an operational sign. Those characteristics of the returned value not otherwise specified for a given function are defined by the implementor. A numeric function may be used only in an arithmetic expression. A numeric function may not be referenced where an integer operand is required, even though a particular reference may yield an integer value.
-- `1989-GR-A.2.3-3` [§1989:A.2.3 GR3](../../../../standard/1985/amendment-1/#a-2-3-gr3): Integer functions. These are of the class and category numeric. An integer function is always considered to have an operational sign. Those characteristics of the returned value not otherwise specified for a given function are defined by the implementor. An integer function may be used only in an arithmetic expression. An integer function can be referenced where an integer operand is required and where a signed operand is allowed.
-
-### Intrinsic Function module ([§1989:A.2.4](../../../../standard/1985/amendment-1/#a-2-4))
-
-**General rules**
-
-- `1989-GR-A.2.4-p1` [§1989:A.2.4 p1](../../../../standard/1985/amendment-1/#a-2-4-p1): Table 1 on pages A-30 through A-32 summarizes the functions that are available.
-- `1989-GR-A.2.4-p2` [§1989:A.2.4 p2](../../../../standard/1985/amendment-1/#a-2-4-p2): The Arguments column defines the type and number of arguments as follows:
-- `1989-GR-A.2.4-p3` [§1989:A.2.4 p3](../../../../standard/1985/amendment-1/#a-2-4-p3): A means alphabetic I means integer N means numeric X means alphanumeric
-- `1989-GR-A.2.4-p5` [§1989:A.2.4 p5](../../../../standard/1985/amendment-1/#a-2-4-p5): I means integer N means numeric X means alphanumeric
-- `1989-GR-A.2.4-p6` [§1989:A.2.4 p6](../../../../standard/1985/amendment-1/#a-2-4-p6): \\*A function that has only alphabetic arguments is type alphanumeric.
+| Function | Arguments | Type | Value returned |
+|---|---|---|---|
+| [ACOS](../acos/) | N1 | N | Arccosine of N1 |
+| [ANNUITY](../annuity/) | N1, I2 | N | Ratio of annuity paid for I2 periods at interest of N1 to initial investment of one |
+| [ASIN](../asin/) | N1 | N | Arcsine of N1 |
+| [ATAN](../atan/) | N1 | N | Arctangent of N1 |
+| [CHAR](../char/) | I1 | X | Character in position I1 of program collating sequence |
+| [COS](../cos/) | N1 | N | Cosine of N1 |
+| [CURRENT-DATE](../current-date/) | None | X | Current date and time and difference from Greenwich Mean Time |
+| [DATE-OF-INTEGER](../date-of-integer/) | I1 | I | Standard date equivalent (YYYYMMDD) of integer date |
+| [DAY-OF-INTEGER](../day-of-integer/) | I1 | I | Julian date equivalent (YYYYDDD) of integer date |
+| [FACTORIAL](../factorial/) | I1 | I | Factorial of I1 |
+| [INTEGER](../integer/) | N1 | I | The greatest integer not greater than N1 |
+| [INTEGER-OF-DATE](../integer-of-date/) | I1 | I | Integer date equivalent of standard date (YYYYMMDD) |
+| [INTEGER-OF-DAY](../integer-of-day/) | I1 | I | Integer date equivalent of Julian date (YYYYDDD) |
+| [INTEGER-PART](../integer-part/) | N1 | I | Integer part of N1 |
+| [LENGTH](../length/) | A1 or N1 or X1 | I | Length of argument |
+| [LOG](../log/) | N1 | N | Natural logarithm of N1 |
+| [LOG10](../log10/) | N1 | N | Logarithm to base 10 of N1 |
+| [LOWER-CASE](../lower-case/) | A1 or X1 | X | All letters in the argument are set to lowercase |
+| [MAX](../max/) | A1 … or I1 … or N1 … or X1 … | Depends upon arguments\* | Value of maximum argument |
+| [MEAN](../mean/) | N1 … | N | Arithmetic mean of arguments |
+| [MEDIAN](../median/) | N1 … | N | Median of arguments |
+| [MIDRANGE](../midrange/) | N1 … | N | Mean of minimum and maximum arguments |
+| [MIN](../min/) | A1 … or I1 … or N1 … or X1 … | Depends upon arguments\* | Value of minimum argument |
+| [MOD](../mod/) | I1, I2 | I | I1 modulo I2 |
+| [NUMVAL](../numval/) | X1 | N | Numeric value of simple numeric string |
+| [NUMVAL-C](../numval-c/) | X1, X2 | N | Numeric value of numeric string with optional commas and currency sign |
+| [ORD](../ord/) | A1 or X1 | I | Ordinal position of the argument in collating sequence |
+| [ORD-MAX](../ord-max/) | A1 … or N1 … or X1 … | I | Ordinal position of maximum argument |
+| [ORD-MIN](../ord-min/) | A1 … or N1 … or X1 … | I | Ordinal position of minimum argument |
+| [PRESENT-VALUE](../present-value/) | N1, N2 … | N | Present value of a series of future period-end amounts, N2, at a discount rate of N1 |
+| [RANDOM](../random/) | I1 | N | Random number |
+| [RANGE](../range/) | I1 … or N1 … | Depends upon argument | Value of maximum argument minus value of minimum argument |
+| [REM](../rem/) | N1, N2 | N | Remainder of N1/N2 |
+| [REVERSE](../reverse/) | A1 or X1 | X | Reverse order of the characters of the argument |
+| [SIN](../sin/) | N1 | N | Sine of N1 |
+| [SQRT](../sqrt/) | N1 | N | Square root of N1 |
+| [STANDARD-DEVIATION](../standard-deviation/) | N1 … | N | Standard deviation of arguments |
+| [SUM](../sum/) | I1 … or N1 … | Depends upon arguments | Sum of arguments |
+| [TAN](../tan/) | N1 | N | Tangent of N1 |
+| [UPPER-CASE](../upper-case/) | A1 or X1 | X | All letters in the argument are set to uppercase |
+| [VARIANCE](../variance/) | N1 … | N | Variance of argument |
+| [WHEN-COMPILED](../when-compiled/) | None | X | Date and time program was compiled |
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -88,7 +147,14 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+At `--std 85`, an argument whose value breaks its function's rules (a zero divisor, a negative FACTORIAL argument, a
+string NUMVAL cannot read) terminates the run unit with a message that names the function, the argument, its value and
+the rule (determination D-85-ARGUMENT-BREACH). COBOL-85 has no exception conditions, and Amendment 2 allows an
+implementation to end processing in this case.
 
+For an integer argument, the compiler refuses an arithmetic expression that it can show takes a value that is not an
+integer, and names that value; it accepts an expression it can prove always yields an integer; and it checks at run
+time an expression it can do neither for (determination D-INTEGER-ARGUMENT-SCREEN).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -106,8 +172,35 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The table `CELL` has two rows of three elements, holding 1 2 3 and 9 4 5. With ALL in both subscripts, the arguments
+are taken row by row, the rightmost subscript varying fastest: 1, 2, 3, 9, 4, 5. The greatest value, 9, is the fourth
+argument, so ORD-MAX returns 4. With ALL in the first subscript only, `CELL (ALL 3)` stands for `CELL (1 3)` and
+`CELL (2 3)`, and MAX returns the greater of 3 and 5 ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4), [§1989:A.2.2 p5](../../../../standard/1985/amendment-1/#a-2-2-p5)). Both are integer
+functions here, so each appears in the arithmetic expression of a COMPUTE statement ([§1989:A.2.3 GR3](../../../../standard/1985/amendment-1/#a-2-3-gr3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALLDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRID.
+           05  GRID-ROW    OCCURS 2 TIMES.
+               10  CELL    PIC 9 OCCURS 3 TIMES.
+       01  RESULT          PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "123945" TO GRID
+           COMPUTE RESULT = FUNCTION ORD-MAX (CELL (ALL ALL))
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION MAX (CELL (ALL 3))
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+4
+5
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

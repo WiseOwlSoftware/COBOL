@@ -11,19 +11,16 @@ Defined in Intrinsic Function module ([§1989:A.2.41](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The STANDARD-DEVIATION function returns the standard deviation of its arguments: a measure of how far the values spread
+from their mean. It is a numeric function, so a program uses it in an arithmetic expression, often with a table passed
+through the subscript ALL. The function computes the population standard deviation: it divides by the number of
+values. The [VARIANCE function](../variance/) returns its square, and the [MEAN function](../mean/) the mean it is
+measured from.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>STANDARD-DEVIATION</u> ( { argument-1 } … )
 </pre>
@@ -32,25 +29,22 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+STANDARD-DEVIATION returns a numeric value that approximates the standard deviation of its arguments, and the type of
+the function is numeric ([§1989:A.2.41.1 p1](../../../../standard/1985/amendment-1/#a-2-41-1-p1)). The general format ([§1989:A.2.41.2](../../../../standard/1985/amendment-1/#a-2-41-2)) takes one or more
+arguments.
 
-**Returned values**
+**Arguments.** Each argument-1 must be of class numeric ([§1989:A.2.41.3 AR1](../../../../standard/1985/amendment-1/#a-2-41-3-ar1)). A table can be passed with the
+subscript ALL ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)).
 
-- `1989-RV-A.2.41.1-p1` [§1989:A.2.41.1 p1](../../../../standard/1985/amendment-1/#a-2-41-1-p1): The STANDARD-DEVIATION function returns a numeric value that approximates the standard deviation of its arguments. The type of this function is numeric.
+**Returned value.** The value approximates the standard deviation of the series of argument-1 values
+([§1989:A.2.41.4 RV1](../../../../standard/1985/amendment-1/#a-2-41-4-rv1)). It is calculated in three steps ([§1989:A.2.41.4 RV2](../../../../standard/1985/amendment-1/#a-2-41-4-rv2)):
 
-**General format**
+1. The difference between each value and the arithmetic mean of the series is calculated and squared.
+2. The squares are added together, and the sum is divided by the number of values in the series.
+3. The square root of that quotient is calculated. The returned value is its absolute value.
 
-- `1989-FMT-A.2.41.2` [§1989:A.2.41.2](../../../../standard/1985/amendment-1/#a-2-41-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.41.3-1` [§1989:A.2.41.3 AR1](../../../../standard/1985/amendment-1/#a-2-41-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.41.4-1` [§1989:A.2.41.4 RV1](../../../../standard/1985/amendment-1/#a-2-41-4-rv1): The returned value is the approximation of the standard deviation of the argument-1 series.
-- `1989-RV-A.2.41.4-2` [§1989:A.2.41.4 RV2](../../../../standard/1985/amendment-1/#a-2-41-4-rv2): The returned value is calculated as follows: a. The difference between each argument-1 value and the arithmetic mean of the argument-1 series is calculated and squared. b. The values obtained are then added together. This quantity is divided by the number of values in the argument-1 series. c. The square root of the quotient obtained is then calculated. The returned value is the absolute value of this square root.
-- `1989-RV-A.2.41.4-3` [§1989:A.2.41.4 RV3](../../../../standard/1985/amendment-1/#a-2-41-4-rv3): If the argument-1 series consists of only one value, or if the argument-1 series consists of all variable occurrence data items and the total number of occurrences for all of them is one, the returned value is zero.
+When the series has only one value, the value is zero. The same holds when every argument is a data item with a variable
+number of occurrences (an OCCURS DEPENDING ON table) and the occurrences add up to one ([§1989:A.2.41.4 RV3](../../../../standard/1985/amendment-1/#a-2-41-4-rv3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,8 +67,36 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+For the eight values 2, 4, 4, 4, 5, 5, 7 and 9, the mean is 5 and the squared differences are 9, 1, 1, 1, 0, 0, 4 and
+16. Their sum, 32, divided by 8 is 4, and the square root of 4 is 2 ([§1989:A.2.41.4 RV2](../../../../standard/1985/amendment-1/#a-2-41-4-rv2)). For 1 and 2 the mean
+is 1.5, each squared difference is 0.25, the quotient is 0.25 and its root is 0.5. A single value gives zero
+([§1989:A.2.41.4 RV3](../../../../standard/1985/amendment-1/#a-2-41-4-rv3)). The COMPUTE statement rounds the approximation to two decimal places ([§1985:VI.6.4.1 p1](../../../../standard/1985/section-vi-6/#vi-6-4-1-p1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STDDEVDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DEVIATION       PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE DEVIATION ROUNDED =
+               FUNCTION STANDARD-DEVIATION (2 4 4 4 5 5 7 9)
+           DISPLAY DEVIATION
+           COMPUTE DEVIATION ROUNDED =
+               FUNCTION STANDARD-DEVIATION (1 2)
+           DISPLAY DEVIATION
+           COMPUTE DEVIATION ROUNDED =
+               FUNCTION STANDARD-DEVIATION (42)
+           DISPLAY DEVIATION
+           STOP RUN.
+```
+
+```text
+2.00
+0.50
+0.00
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

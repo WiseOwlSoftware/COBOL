@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.15](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The INTEGER function returns the greatest integer that is less than or equal to its argument: it rounds down,
+toward negative infinity. A program uses it to take the whole part of a positive value, or to round a negative value
+down to the next lower integer. The [INTEGER-PART function](../integer-part/) truncates toward zero instead, and the two
+differ only for negative values that are not integers.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>INTEGER</u> ( argument-1 )
 </pre>
@@ -32,23 +28,13 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+INTEGER returns the greatest integer value that is less than or equal to the argument, and the type of the function
+is integer ([§1989:A.2.15.1 p1](../../../../standard/1985/amendment-1/#a-2-15-1-p1)). It is an integer function, so a program uses it only in an arithmetic expression, and it may appear where an integer operand is required ([§1989:A.2.3 GR3](../../../../standard/1985/amendment-1/#a-2-3-gr3)). The general format ([§1989:A.2.15.2](../../../../standard/1985/amendment-1/#a-2-15-2)) takes exactly one argument.
 
-**General rules**
+**Argument.** Argument-1 must be class numeric ([§1989:A.2.15.3 AR1](../../../../standard/1985/amendment-1/#a-2-15-3-ar1)): the argument is an arithmetic expression, and its value with its sign is the value the function uses ([§1989:A.2.2 AR1](../../../../standard/1985/amendment-1/#a-2-2-ar1)).
 
-- `1989-GR-A.2.15.1-p1` [§1989:A.2.15.1 p1](../../../../standard/1985/amendment-1/#a-2-15-1-p1): The INTEGER function returns the greatest integer value that is less than or equal to the argument. The type of this function is integer.
-
-**General format**
-
-- `1989-FMT-A.2.15.2` [§1989:A.2.15.2](../../../../standard/1985/amendment-1/#a-2-15-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.15.3-1` [§1989:A.2.15.3 AR1](../../../../standard/1985/amendment-1/#a-2-15-3-ar1): Argument-1 must be class numeric.
-
-**Returned values**
-
-- `1989-RV-A.2.15.4-1` [§1989:A.2.15.4 RV1](../../../../standard/1985/amendment-1/#a-2-15-4-rv1): The returned value is the greatest integer less than or equal to the value of argument-1. For example, if the value of argument-1 is -1.5, -2 is returned. If the value of argument-1 is +1.5, +1 is returned.
+**Returned value.** The value is the greatest integer less than or equal to the value of argument-1
+([§1989:A.2.15.4 RV1](../../../../standard/1985/amendment-1/#a-2-15-4-rv1)). The standard's examples: -1.5 returns -2, and +1.5 returns +1.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -74,8 +60,32 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program applies INTEGER to the standard's two examples and to an integer, which INTEGER returns
+unchanged ([§1989:A.2.15.4 RV1](../../../../standard/1985/amendment-1/#a-2-15-4-rv1)). The receiving item is numeric edited with a leading minus sign, so a positive
+value displays with a space in the sign position.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INTDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC -9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = FUNCTION INTEGER (-1.5)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION INTEGER (1.5)
+           DISPLAY RESULT
+           COMPUTE RESULT = FUNCTION INTEGER (-2)
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+-2
+ 1
+-2
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

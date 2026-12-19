@@ -11,62 +11,152 @@ Defined in Section IV ([§1985:IV.4.3.8](../../../../standard/1985/section-iv/#i
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+Every name a statement refers to must lead to exactly one resource. COBOL lets a program use one name for several data
+items, paragraphs or special registers, and gives three ways to make each reference unique: qualification (naming a
+higher level item that contains it, with IN or OF), subscripting (naming the occurrence of a table element) and
+reference modification (naming a part of an item). This entry covers the principle and qualification; the other two
+have their own entries, [subscripting](../subscripting/) and [reference modification](../reference-modification/).
+
+Qualification is what lets two records share field names (`CITY OF CUSTOMER`, `CITY OF SUPPLIER`), two sections share
+paragraph names, and a program with two reports or two LINAGE files name the counter it means.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+The general formats for qualification are:
+
+<u>Format 1</u>:
+
+<pre style="line-height:1">
+                     ╭ ╭ ╭ <u>IN</u> ╮ data-name-2  ╮ …   ┌ ╭ <u>IN</u> ╮ ╭ file-name-1 ╮ ┐ ╮
+                     │ ┤ ┤    ├              ├     │ ┤    ├ ┤             ├ │ │
+╭ data-name-1      ╮ ┤ ╰ ╰ <u>OF</u> ╯              ╯     └ ╰ <u>OF</u> ╯ ╰ cd-name-1   ╯ ┘ ├
+┤                  ├ │                                                        │
+╰ condition-name-1 ╯ │   ╭ <u>IN</u> ╮ ╭file-name-1 ╮                                │
+                     │   ┤    ├ ┤            ├                                │
+                     ╰   ╰ <u>OF</u> ╯ ╰cd-name-1   ╯                                ╯
+</pre>
+
+<u>Format 2</u>:
+
+<pre style="line-height:1">
+                 ╭ <u>IN</u> ╮
+                 ┤    ├
+paragraph-name-1 ╰ <u>OF</u> ╯ section-name-1
+</pre>
+
+<u>Format 3</u>:
+
+<pre style="line-height:1">
+            ╭ <u>IN</u> ╮
+text-name-1 ┤    ├ library-name-1
+            ╰ <u>OF</u> ╯
+</pre>
+
+<u>Format 4</u>:
+
+<pre style="line-height:1">
+               ╭ <u>IN</u> ╮
+<u>LINAGE-COUNTER</u> ┤    ├ file-name-2
+               ╰ <u>OF</u> ╯
+</pre>
+
+<u>Format 5</u>:
+
+<pre style="line-height:1">
+╭ <u>PAGE-COUNTER</u> ╮ ╭ <u>IN</u> ╮
+┤              ├ ┤    ├ report-name-1
+╰ <u>LINE-COUNTER</u> ╯ ╰ <u>OF</u> ╯
+</pre>
+
+<u>Format 6</u>:
+
+<pre style="line-height:1">
+            ╭ ╭ <u>IN</u> ╮             ┌ ╭ <u>IN</u> ╮               ┐ ╮
+            │ ┤    ├ data-name-4 │ ┤    ├ report-name-2 │ │
+            │ ╰ <u>OF</u> ╯             └ ╰ <u>OF</u> ╯               ┘ │
+data-name-3 ┤                                             ├
+            │ ╭ <u>IN</u> ╮                                      │
+            │ ┤    ├ report-name-2                        │
+            ╰ ╰ <u>OF</u> ╯                                      ╯
+</pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**The principle.** Every user-defined name names a resource, and a statement that uses a resource must refer to it
+uniquely. A name may be qualified, subscripted or reference-modified to make the reference unique
+([§1985:IV.4.3.8 p1](../../../../standard/1985/section-iv/#iv-4-3-8-p1)). When separate programs give one name to
+resources of the same kind and qualification alone cannot tell them apart, the scope of names conventions decide, so
+that the reference reaches the resource described in the program that contains the reference
+([§1985:IV.4.3.8 p2](../../../../standard/1985/section-iv/#iv-4-3-8-p2);
+[§1985:X.1.3.8](../../../../standard/1985/section-x/#x-1-3-8)). When the resource is a function, the reference supplies
+the arguments that determine its value for that reference
+([§1985:IV.4.3.8 p3](../../../../standard/1985/section-iv/#iv-4-3-8-p3)). Unless the rules of a statement say otherwise,
+subscripting and reference modification are evaluated once, as the first operation of the statement
+([§1985:IV.4.3.8 p4](../../../../standard/1985/section-iv/#iv-4-3-8-p4)).
 
-### Section IV ([§1985:IV.4.3.8](../../../../standard/1985/section-iv/#iv-4-3-8))
+**When a name is unique.** A user-defined name that a program refers to is unique because:
 
-**Syntax rules**
+- no other name has the identical spelling and hyphenation
+  ([§1985:IV.4.3.8.1 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr1));
+- it is unique within the context of a REDEFINES clause
+  ([§1985:IV.4.3.8.1 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr2));
+- it belongs to a hierarchy of names, and mentioning one or more of the higher level names, the qualifiers, makes the
+  reference unique ([§1985:IV.4.3.8.1 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr3)); or
+- the programs are nested, one contained in the other
+  ([§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)), and the scope of names rules apply.
 
-- `1985-SR-IV.4.3.8-p1` [§1985:IV.4.3.8 p1](../../../../standard/1985/section-iv/#iv-4-3-8-p1): Every user-defined name in a COBOL program is assigned, by the user, to name a resource which is to be used in solving a data processing problem. (See page IV-6, User-Defined Words.) In order to use a resource, a statement in a COBOL program must contain a reference which uniquely identifies that resource. In order to ensure uniqueness of reference, a user-defined name may be qualified, subscripted, or reference modified as described in the following paragraphs.
+Identical names may appear in a program, but each one the program refers to must then be made unique by qualification,
+except for redefinition. Not every available qualifier need be written, as long as the reference is unique. A special
+register that occurs more than once in a program must be qualified. A paragraph-name or section-name cannot be
+referred to from another program (all [§1985:IV.4.3.8.1 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr3)).
+Whatever qualification allows, a data-name must not name both an external record and any other external data item
+described in a program that contains, or is contained in, the program that describes the record; nor both an item with
+the global attribute and any other data item described in the program that describes that item
+([§1985:IV.4.3.8.1 p2](../../../../standard/1985/section-iv/#iv-4-3-8-1-p2)).
 
-**General rules**
+**Writing qualifiers.** The formats of qualification
+([§1985:IV.4.3.8.1 p3](../../../../standard/1985/section-iv/#iv-4-3-8-1-p3)) are shown under Syntax. A nonunique name
+that a program refers to is followed by a sequence of qualifiers that leaves no ambiguity
+([§1985:IV.4.3.8.1 SRL2.1](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-1)). A name may be qualified even when
+it does not need it, and when several combinations of qualifiers make it unique, any of them may be used
+([§1985:IV.4.3.8.1 SRL2.2](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-2)). IN and OF are logically equivalent
+([§1985:IV.4.3.8.1 SRL2.3](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-3)).
 
-- `1985-GR-IV.4.3.8-p2` [§1985:IV.4.3.8 p2](../../../../standard/1985/section-iv/#iv-4-3-8-p2): When the same name has been assigned in separate programs to two or more occurrences of a resource of a given type, and when qualification by itself does not allow the reference in one of those programs to differentiate between the two identically named resources, then certain conventions which limit the scope of names apply. These conventions ensure that the resource identified is that described in the program containing the reference. (See page X-4, Scope of Names.)
-- `1985-GR-IV.4.3.8-p3` [§1985:IV.4.3.8 p3](../../../../standard/1985/section-iv/#iv-4-3-8-p3): When the resource named is a function, the function definition may require the user to specify in the reference to the function a value or set of values for one or more parameters which determine the value of the function for that particular reference. This is accomplished through the specification of arguments as described in the following paragraphs.
-- `1985-GR-IV.4.3.8-p4` [§1985:IV.4.3.8 p4](../../../../standard/1985/section-iv/#iv-4-3-8-p4): Unless otherwise specified by the rules for a statement, any subscripting and reference modification are evaluated only once as the first operation of the execution of that statement.
+- *Data-names and condition-names (format 1).* Each qualifier is the name of a level indicator (a file, a
+  communication description), a group item that contains the item, or the conditional variable of the condition-name.
+  Qualifiers are written from the least inclusive level to the most inclusive
+  ([§1985:IV.4.3.8.1 SRL2.4](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-4)). Data-name-1 or data-name-2 may be
+  a record-name ([§1985:IV.4.3.8.1 SRL2.5](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-5)).
+- *Paragraph-names (format 2).* A paragraph-name that a program refers to must not be duplicated within a section. A
+  paragraph-name qualified by a section-name is written without the word SECTION, and needs no qualifier when referred
+  to from within its own section. A paragraph-name or section-name cannot be referred to from another program
+  ([§1985:IV.4.3.8.1 SRL2.6](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-6)).
+- *Text-names (format 3).* When more than one COBOL library is available to the compiler, a text-name in a COPY
+  statement is qualified by its library-name every time
+  ([§1985:IV.4.3.8.1 SRL2.7](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-7)).
+- *LINAGE-COUNTER (format 4).* It must be qualified by its file-name every time if more than one file description entry
+  in the source program has a LINAGE clause
+  ([§1985:IV.4.3.8.1 SRL2.8](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-8)).
+- *LINE-COUNTER and PAGE-COUNTER (format 5).* In the Procedure Division each must be qualified by a report-name every
+  time if the source program has more than one report description entry. In the Report Section an unqualified reference
+  means the counter of the report whose description contains it, and the counter of any other report must be qualified
+  by that report's name ([§1985:IV.4.3.8.1 SRL2.9](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-9),
+  [§1985:IV.4.3.8.1 SRL2.10](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-10)).
+- *Report Section data-names (format 6)* are qualified by a containing data-name and the report-name.
 
-### Section IV ([§1985:IV.4.3.8.1](../../../../standard/1985/section-iv/#iv-4-3-8-1))
-
-**Syntax rules**
-
-- `1985-SR-IV.4.3.8.1-1` [§1985:IV.4.3.8.1 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr1): No other name has the identical spelling and hyphenation.
-- `1985-SR-IV.4.3.8.1-2` [§1985:IV.4.3.8.1 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr2): It is unique within the context of a REDEFINES clause. (See page VI-38, The REDEFINES Clause.)
-- `1985-SR-IV.4.3.8.1-p2` [§1985:IV.4.3.8.1 p2](../../../../standard/1985/section-iv/#iv-4-3-8-1-p2): Regardless of the above, the same data-name must not be used as the name of an external record and as the name of any other external data item described in any program contained within or containing the program which describes that external data record. The same data-name must not be used as the name of an item possessing the global attribute and as the name of any other data item described in the program which describes that global data item.
-- `1985-SR-IV.4.3.8.1-3` [§1985:IV.4.3.8.1 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr3): The name exists within a hierarchy of names such that reference to the name can be made unique by mentioning one or more of the higher level names in the hierarchy. These higher level names are called qualifiers and this process that specifies uniqueness is called qualification. Identical user-defined names may appear in a source program; however, uniqueness must then be established through qualification for each user-defined name explicitly referenced, except in the case of redefinition. All available qualifiers need not be specified so long as uniqueness is established. Reserved words naming the special registers require qualification to provide uniqueness of reference whenever a source program would result in more than one occurrence of any of these special registers. A paragraph-name or section-name appearing in a program may not be referenced from any other program.
-- `1985-SR-IV.4.3.8.1-p3` [§1985:IV.4.3.8.1 p3](../../../../standard/1985/section-iv/#iv-4-3-8-1-p3): The general formats for qualification are:
-- `1985-SR-IV.4.3.8.1-4` [§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4): A program is contained within a program or contains another program. (See page X-4, Scope of Names.) &lt;u&gt;Format 1&lt;/u&gt;: &lt;pre style="line-height:1"&gt; ╭ ╭ ╭ &lt;u&gt;IN&lt;/u&gt; ╮ data-name-2 ╮ … ┌ ╭ &lt;u&gt;IN&lt;/u&gt; ╮ ╭ file-name-1 ╮ ┐ ╮ │ ┤ ┤ ├ ├ │ ┤ ├ ┤ ├ │ │ ╭ data-name-1 ╮ ┤ ╰ ╰ &lt;u&gt;OF&lt;/u&gt; ╯ ╯ └ ╰ &lt;u&gt;OF&lt;/u&gt; ╯ ╰ cd-name-1 ╯ ┘ ├ ┤ ├ │ │ ╰ condition-name-1 ╯ │ ╭ &lt;u&gt;IN&lt;/u&gt; ╮ ╭file-name-1 ╮ │ │ ┤ ├ ┤ ├ │ ╰ ╰ &lt;u&gt;OF&lt;/u&gt; ╯ ╰cd-name-1 ╯ ╯ &lt;/pre&gt; &lt;u&gt;Format 2&lt;/u&gt;: &lt;pre style="line-height:1"&gt; ╭ &lt;u&gt;IN&lt;/u&gt; ╮ ┤ ├ paragraph-name-1 ╰ &lt;u&gt;OF&lt;/u&gt; ╯ section-name-1 &lt;/pre&gt; &lt;u&gt;Format 3&lt;/u&gt;: &lt;pre style="line-height:1"&gt; ╭ &lt;u&gt;IN&lt;/u&gt; ╮ text-name-1 ┤ ├ library-name-1 ╰ &lt;u&gt;OF&lt;/u&gt; ╯ &lt;/pre&gt; &lt;u&gt;Format 4&lt;/u&gt;: &lt;pre style="line-height:1"&gt; ╭ &lt;u&gt;IN&lt;/u&gt; ╮ &lt;u&gt;LINAGE-COUNTER&lt;/u&gt; ┤ ├ file-name-2 ╰ &lt;u&gt;OF&lt;/u&gt; ╯ &lt;/pre&gt; &lt;u&gt;Format 5&lt;/u&gt;: &lt;pre style="line-height:1"&gt; ╭ &lt;u&gt;PAGE-COUNTER&lt;/u&gt; ╮ ╭ &lt;u&gt;IN&lt;/u&gt; ╮ ┤ ├ ┤ ├ report-name-1 ╰ &lt;u&gt;LINE-COUNTER&lt;/u&gt; ╯ ╰ &lt;u&gt;OF&lt;/u&gt; ╯ &lt;/pre&gt; &lt;u&gt;Format 6&lt;/u&gt;: &lt;pre style="line-height:1"&gt; ╭ ╭ &lt;u&gt;IN&lt;/u&gt; ╮ ┌ ╭ &lt;u&gt;IN&lt;/u&gt; ╮ ┐ ╮ │ ┤ ├ data-name-4 │ ┤ ├ report-name-2 │ │ │ ╰ &lt;u&gt;OF&lt;/u&gt; ╯ └ ╰ &lt;u&gt;OF&lt;/u&gt; ╯ ┘ │ data-name-3 ┤ ├ │ ╭ &lt;u&gt;IN&lt;/u&gt; ╮ │ │ ┤ ├ report-name-2 │ ╰ ╰ &lt;u&gt;OF&lt;/u&gt; ╯ ╯ &lt;/pre&gt;
-- `1985-SR-IV.4.3.8.1-L2.1` [§1985:IV.4.3.8.1 SRL2.1](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-1): For each nonunique user-defined name that is explicitly referenced, uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference.
-- `1985-SR-IV.4.3.8.1-L2.2` [§1985:IV.4.3.8.1 SRL2.2](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-2): A name can be qualified even though it does not need qualification; if there is more than one combination of qualifiers that ensures uniqueness, then any such set can be used.
-- `1985-SR-IV.4.3.8.1-L2.3` [§1985:IV.4.3.8.1 SRL2.3](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-3): IN and OF are logically equivalent.
-- `1985-SR-IV.4.3.8.1-L2.4` [§1985:IV.4.3.8.1 SRL2.4](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-4): In format 1, each qualifier must be the name associated with a level indicator, the name of a group item to which the item being qualified is subordinate, or the name of the conditional variable with which the condition-name being qualified is associated. Qualifiers are specified in the order of successively more inclusive levels in the hierarchy.
-- `1985-SR-IV.4.3.8.1-L2.5` [§1985:IV.4.3.8.1 SRL2.5](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-5): In format 1, data-name-1 or data-name-2 may be a record-name.
-- `1985-SR-IV.4.3.8.1-L2.6` [§1985:IV.4.3.8.1 SRL2.6](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-6): If explicitly referenced, a paragraph-name must not be duplicated within a section. When a paragraph-name is qualified by a section-name, the word SECTION must not appear. A paragraph-name need not be qualified when referred to from within the same section. A paragraph-name or section-name appearing in a program may not be referenced from any other program.
-- `1985-SR-IV.4.3.8.1-L2.7` [§1985:IV.4.3.8.1 SRL2.7](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-7): If more than one COBOL library is available to the compiler during compilation, text-name must be qualified each time it is referenced.
-- `1985-SR-IV.4.3.8.1-L2.8` [§1985:IV.4.3.8.1 SRL2.8](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-8): LINAGE-COUNTER must be qualified each time it is referenced if more than one file description entry containing a LINAGE clause has been specified in the source program.
-- `1985-SR-IV.4.3.8.1-L2.9` [§1985:IV.4.3.8.1 SRL2.9](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-9): LINE-COUNTER must be qualified each time it is referenced in the Procedure Division if more than one report description entry is specified in the source program. In the Report Section, an unqualified reference to LINE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made. Whenever the LINE-COUNTER of a different report is referenced, LINE-COUNTER must be qualified explicitly by the report-name associated with the different report.
-- `1985-SR-IV.4.3.8.1-L2.10` [§1985:IV.4.3.8.1 SRL2.10](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-10): PAGE-COUNTER must be qualified each time it is referenced in the Procedure Division if more than one report description entry is specified in the source program. In the Report Section, an unqualified reference to the PAGE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made. Whenever the PAGE-COUNTER of a different report is referenced, PAGE-COUNTER must be qualified explicitly by the report-name associated with the different report.
-
-### Section IV ([§1985:IV.4.3.8.6](../../../../standard/1985/section-iv/#iv-4-3-8-6))
-
-**Syntax rules**
-
-- `1985-SR-IV.4.3.8.6-p1` [§1985:IV.4.3.8.6 p1](../../../../standard/1985/section-iv/#iv-4-3-8-6-p1): If explicitly referenced, a condition-name must be unique or be made unique through qualification and/or subscripting except when the scope of names conventions by themselves ensure uniqueness of reference. (See page X-4, Scope of Names.)
-- `1985-SR-IV.4.3.8.6-p3` [§1985:IV.4.3.8.6 p3](../../../../standard/1985/section-iv/#iv-4-3-8-6-p3): If references to a conditional variable require subscripting, reference to any of its condition-names also requires the same combination of subscripting.
-- `1985-SR-IV.4.3.8.6-p4` [§1985:IV.4.3.8.6 p4](../../../../standard/1985/section-iv/#iv-4-3-8-6-p4): The format and restrictions on the combined use of qualification and subscripting of condition-names is exactly that of 'identifier' except that data-name-1 is replaced by condition-name-1.
-- `1985-SR-IV.4.3.8.6-p5` [§1985:IV.4.3.8.6 p5](../../../../standard/1985/section-iv/#iv-4-3-8-6-p5): In the general format of the chapters that follow, 'condition-name' refers to a condition-name qualified or subscripted, as necessary.
+**Condition-names.** A condition-name that a program refers to must be unique, or be made unique by qualification,
+subscripting or both, unless the scope of names conventions make it unique
+([§1985:IV.4.3.8.6 p1](../../../../standard/1985/section-iv/#iv-4-3-8-6-p1)). When references to its conditional
+variable need subscripts, references to its condition-names need the same subscripts
+([§1985:IV.4.3.8.6 p3](../../../../standard/1985/section-iv/#iv-4-3-8-6-p3)). Qualification and subscripting combine
+for a condition-name exactly as for an [identifier](../identifier/), with condition-name-1 in place of data-name-1
+([§1985:IV.4.3.8.6 p4](../../../../standard/1985/section-iv/#iv-4-3-8-6-p4)), and *condition-name* in a general format
+means a condition-name qualified or subscripted as necessary
+([§1985:IV.4.3.8.6 p5](../../../../standard/1985/section-iv/#iv-4-3-8-6-p5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -86,7 +176,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+When the 1985 text leaves open how many report descriptions make an unqualified LINE-COUNTER or PAGE-COUNTER
+ambiguous, WiseOwl COBOL counts the reports of the nearest program that describes one visible at the reference: the
+program itself or, when it describes none, the nearest containing program with a GLOBAL report. An unqualified counter
+refers to that program's report when it has exactly one (D-85-COUNTER-QUAL).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -108,8 +201,57 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+CITY is defined in two records, so each reference qualifies it
+([§1985:IV.4.3.8.1 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr3)); IN and OF mean the same
+([§1985:IV.4.3.8.1 SRL2.3](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-3)). The condition-name IS-LOCAL is
+defined under both records' AREA-CODE, so it is qualified by its conditional variable and then by the record
+([§1985:IV.4.3.8.1 SRL2.4](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-4)). Both sections contain a paragraph
+named SHOW-IT; the PERFORM statements qualify it by section-name, without the word SECTION
+([§1985:IV.4.3.8.1 SRL2.6](../../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-6)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. QUALDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER.
+           05  CITY        PIC X(6) VALUE "PARIS".
+           05  AREA-CODE   PIC 9 VALUE 1.
+               88  IS-LOCAL VALUE 1.
+       01  SUPPLIER.
+           05  CITY        PIC X(6) VALUE "OSLO".
+           05  AREA-CODE   PIC 9 VALUE 2.
+               88  IS-LOCAL VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-LINE SECTION.
+       START-UP.
+           DISPLAY CITY OF CUSTOMER
+           DISPLAY CITY IN SUPPLIER
+           IF IS-LOCAL OF AREA-CODE OF CUSTOMER
+               DISPLAY "CUSTOMER IS LOCAL"
+           END-IF
+           IF NOT IS-LOCAL IN SUPPLIER
+               DISPLAY "SUPPLIER IS NOT LOCAL"
+           END-IF
+           PERFORM SHOW-IT IN FIRST-PART
+           PERFORM SHOW-IT OF SECOND-PART
+           STOP RUN.
+       FIRST-PART SECTION.
+       SHOW-IT.
+           DISPLAY "FIRST".
+       SECOND-PART SECTION.
+       SHOW-IT.
+           DISPLAY "SECOND".
+```
+
+```text
+PARIS
+OSLO
+CUSTOMER IS LOCAL
+SUPPLIER IS NOT LOCAL
+FIRST
+SECOND
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

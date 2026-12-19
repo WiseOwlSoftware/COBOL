@@ -11,19 +11,15 @@ Defined in Intrinsic Function module ([§1989:A.2.20](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The LOG function returns the natural logarithm (to the base e) of a positive number. A program uses it in growth and
+decay calculations, such as the number of periods an investment takes to reach a target at a given rate. LOG is a
+numeric function, so it appears in an arithmetic expression. The [LOG10 function](../log10/) returns the logarithm to
+the base 10.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>LOG</u> ( argument-1 )
 </pre>
@@ -32,24 +28,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+LOG returns a numeric value that approximates the logarithm to the base e (the natural logarithm) of argument-1, and the
+type of the function is numeric ([§1989:A.2.20.1 p1](../../../../standard/1985/amendment-1/#a-2-20-1-p1)). The general format ([§1989:A.2.20.2](../../../../standard/1985/amendment-1/#a-2-20-2)) takes one
+argument.
 
-**General rules**
+**Argument.** Argument-1 must be of class numeric ([§1989:A.2.20.3 AR1](../../../../standard/1985/amendment-1/#a-2-20-3-ar1)), and its value must be greater than zero
+([§1989:A.2.20.3 AR2](../../../../standard/1985/amendment-1/#a-2-20-3-ar2)). A reference with a zero or negative argument has an undefined result
+([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)).
 
-- `1989-GR-A.2.20.1-p1` [§1989:A.2.20.1 p1](../../../../standard/1985/amendment-1/#a-2-20-1-p1): The LOG function returns a numeric value that approximates the logarithm to the base e (natural log) of argument-1. The type of this function is numeric.
-
-**General format**
-
-- `1989-FMT-A.2.20.2` [§1989:A.2.20.2](../../../../standard/1985/amendment-1/#a-2-20-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.20.3-1` [§1989:A.2.20.3 AR1](../../../../standard/1985/amendment-1/#a-2-20-3-ar1): Argument-1 must be class numeric.
-- `1989-AR-A.2.20.3-2` [§1989:A.2.20.3 AR2](../../../../standard/1985/amendment-1/#a-2-20-3-ar2): The value of argument-1 must be greater than zero.
-
-**Returned values**
-
-- `1989-RV-A.2.20.4-1` [§1989:A.2.20.4 RV1](../../../../standard/1985/amendment-1/#a-2-20-4-rv1): The returned value is the approximation of the logarithm to the base e of argument-1.
+**Returned value.** The value is the approximation of the natural logarithm of argument-1
+([§1989:A.2.20.4 RV1](../../../../standard/1985/amendment-1/#a-2-20-4-rv1)). How close the approximation is, and the other characteristics of a numeric function's
+value, are the implementor's ([§1989:A.2.3 GR2](../../../../standard/1985/amendment-1/#a-2-3-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -59,7 +48,8 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+A zero or negative argument-1 terminates the run unit at `--std 85` with a message that names the function, the rule
+and the value (determination D-85-ARGUMENT-BREACH); the program never receives a made-up value.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -72,8 +62,30 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The natural logarithm of 10 is 2.302585…; rounded to four decimal places it is 2.3026. The ratio of two natural
+logarithms is a logarithm to another base, so LOG (100) / LOG (10) is 2. Each result is rounded into a numeric edited
+item, so the output does not depend on the precision of the approximation ([§1989:A.2.20.4 RV1](../../../../standard/1985/amendment-1/#a-2-20-4-rv1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOGDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC -9.9999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT ROUNDED = FUNCTION LOG (10)
+           DISPLAY RESULT
+           COMPUTE RESULT ROUNDED =
+               FUNCTION LOG (100) / FUNCTION LOG (10)
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+ 2.3026
+ 2.0000
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

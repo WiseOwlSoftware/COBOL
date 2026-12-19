@@ -11,19 +11,14 @@ Defined in Intrinsic Function module ([§1989:A.2.33](../../../../standard/1985/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ORD-MIN function returns the position of the least of its arguments, counting the first argument as 1. A program
+uses it to find where a low value is, such as which entry of a table holds the smallest amount, so that it can reach
+the other fields of that entry. ORD-MIN is an integer function, so it appears in an arithmetic expression.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> <u>ORD-MIN</u> ( { argument-1 } … )
 </pre>
@@ -32,25 +27,20 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+ORD-MIN returns the ordinal number of the argument-1 that contains the minimum value, and the type of the function is
+integer ([§1989:A.2.33.1 p1](../../../../standard/1985/amendment-1/#a-2-33-1-p1)). The general format ([§1989:A.2.33.2](../../../../standard/1985/amendment-1/#a-2-33-2)) takes one or more arguments. A
+table can supply them with the subscript ALL, and its elements are then numbered in the order the subscript ALL
+specifies them ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4), [§1989:A.2.2 p5](../../../../standard/1985/amendment-1/#a-2-2-p5)).
 
-**General rules**
+**Arguments.** When more than one argument-1 is written, all must be of the same class, except that alphabetic and
+alphanumeric arguments may be mixed ([§1989:A.2.33.3 AR1](../../../../standard/1985/amendment-1/#a-2-33-3-ar1)).
 
-- `1989-GR-A.2.33.1-p1` [§1989:A.2.33.1 p1](../../../../standard/1985/amendment-1/#a-2-33-1-p1): The ORD-MIN function returns a value that is the ordinal number of the argument that contains the minimum value. The type of this function is integer.
-
-**General format**
-
-- `1989-FMT-A.2.33.2` [§1989:A.2.33.2](../../../../standard/1985/amendment-1/#a-2-33-2): the general format (see Syntax)
-
-**Arguments**
-
-- `1989-AR-A.2.33.3-1` [§1989:A.2.33.3 AR1](../../../../standard/1985/amendment-1/#a-2-33-3-ar1): If more than one argument-1 is specified, all arguments must be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed.
-
-**Returned values**
-
-- `1989-RV-A.2.33.4-1` [§1989:A.2.33.4 RV1](../../../../standard/1985/amendment-1/#a-2-33-4-rv1): The returned value is the ordinal number that corresponds to the position of the argument-1 having the least value in the argument-1 series.
-- `1989-RV-A.2.33.4-2` [§1989:A.2.33.4 RV2](../../../../standard/1985/amendment-1/#a-2-33-4-rv2): The comparisons used to determine the least valued argument-1 are made according to the rules for simple conditions. (See page VI-54, Simple Conditions.)
-- `1989-RV-A.2.33.4-3` [§1989:A.2.33.4 RV3](../../../../standard/1985/amendment-1/#a-2-33-4-rv3): If more than one argument-1 has the same least value, the number returned corresponds to the position of the leftmost argument-1 having that value.
+**Returned value.** The value is the ordinal number of the position, counted from 1 at the left, of the argument-1
+with the least value in the series ([§1989:A.2.33.4 RV1](../../../../standard/1985/amendment-1/#a-2-33-4-rv1)). The arguments compare by the rules of simple
+conditions: numeric arguments by algebraic value, nonnumeric arguments character by character in the program collating
+sequence ([§1989:A.2.33.4 RV2](../../../../standard/1985/amendment-1/#a-2-33-4-rv2)). When more than one argument-1 has that value, the result is the position of the
+leftmost of them ([§1989:A.2.33.4 RV3](../../../../standard/1985/amendment-1/#a-2-33-4-rv3)). The [MIN function](../min/) returns the content of
+that argument instead of its position.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -73,8 +63,30 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+In the series 3, 9, 2, 9, 2 the least value, 2, is in positions 3 and 5, and the leftmost of them is returned
+([§1989:A.2.33.4 RV3](../../../../standard/1985/amendment-1/#a-2-33-4-rv3)). Among the three nonnumeric arguments `APPLE` is the least, in position 2
+([§1989:A.2.33.4 RV1](../../../../standard/1985/amendment-1/#a-2-33-4-rv1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDMINDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  POSITION-NO PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE POSITION-NO = FUNCTION ORD-MIN (3 9 2 9 2)
+           DISPLAY POSITION-NO
+           COMPUTE POSITION-NO =
+               FUNCTION ORD-MIN ("PEAR" "APPLE" "PLUM")
+           DISPLAY POSITION-NO
+           STOP RUN.
+```
+
+```text
+3
+2
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

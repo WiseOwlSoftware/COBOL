@@ -9,8 +9,10 @@ sidebar:
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+LINE-COUNTER holds the line number of a report: the line on which the report writer control system last presented a
+print line, or the line it has reserved for the next one. The compiler creates one for each report description entry
+in the Report Section. The report writer control system uses it to decide where each report group goes and when to
+start a new page. A program may read it in a SOURCE clause or in a Procedure Division statement, but may not change it.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -22,7 +24,25 @@ A special register is a reserved word; it has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-This register has no clause of its own. The rules that name it are listed below.
+This register has no clause of its own. The rules that describe it belong to the report description entry, the report
+group presentation rules and the Report Writer statements, and the list after this section links each of them. In
+short:
+
+- **Where it exists.** One LINE-COUNTER is created for each report in the Report Section. Its implicit description is an
+  unsigned integer able to hold 0 through 999999, with a usage the implementor defines
+  ([§1985:XIII.1.2.3 p1](../../../../standard/1985/section-xiii/#xiii-1-2-3-p1), [§1985:XIII.3.5.6 GR1](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr1)).
+- **Who may use it.** A SOURCE clause of the Report Section and Procedure Division statements may reference it; only
+  the report writer control system may change it ([§1985:XIII.1.2.3 p1](../../../../standard/1985/section-xiii/#xiii-1-2-3-p1),
+  [§1985:XIII.3.5.6 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr2), [§1985:XIII.3.5.6 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr3)). It may not be used as a
+  subscript in the Report Section ([§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1-2-4-p1)). With more than one report, a reference
+  is qualified by the report-name ([§1985:XIII.3.5.3 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-3-sr3); the format is
+  [§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)).
+- **How it changes.** INITIATE sets it to zero, and every page advance resets it to zero
+  ([§1985:XIII.3.5.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr4), [§1985:XIII.4.4.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr1)). When a print line is
+  presented, LINE-COUNTER is the line number it is presented on; after a report group, the final LINE-COUNTER setting
+  rules give its value ([§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6),
+  [§1985:XIII.3.10.8 GR6](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr6)). Nonprintable groups, and groups that SUPPRESS keeps from printing,
+  leave it unchanged ([§1985:XIII.3.5.6 GR5](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr5)).
 <!-- /hand:rules -->
 
 <!-- generated:named-by -->
@@ -69,7 +89,9 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The standard leaves the usage of LINE-COUNTER to the implementor. WiseOwl COBOL describes it as an unsigned 32-bit
+binary integer, the shape of `BINARY-LONG UNSIGNED`, so its character image is 10 digits (conformance entry
+**D-COUNTER-REGISTERS**). Move it to a numeric or numeric edited item of your own before you display it.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -81,8 +103,62 @@ This entry has no rules of its own.
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The page has four lines, and the detail group is one line at LINE NUMBER PLUS 1. INITIATE sets LINE-COUNTER to zero
+([§1985:XIII.3.5.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr4)). The first detail of a page goes on the FIRST DETAIL line, 1, and each
+later one on the line after the last ([§1985:XIII.3.10.8 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr4) b), and LINE-COUNTER is the line
+just presented ([§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6)). The fifth detail does not fit above the LAST DETAIL
+line, 4, so the report writer control system advances the page, which resets LINE-COUNTER to zero, and presents the
+detail on line 1 ([§1985:XIII.3.10.8 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr3) b).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINECTR.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO LINELIST.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS LISTING.
+       WORKING-STORAGE SECTION.
+       01  SHOW-COUNTER    PIC Z9.
+       REPORT SECTION.
+       RD  LISTING
+           PAGE LIMIT IS 4 LINES
+           HEADING 1
+           FIRST DETAIL 1
+           LAST DETAIL 4.
+       01  LIST-LINE TYPE IS DETAIL LINE NUMBER IS PLUS 1.
+           05  COLUMN NUMBER IS 1 PIC X(4) VALUE "ITEM".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE.
+           INITIATE LISTING.
+           MOVE LINE-COUNTER TO SHOW-COUNTER.
+           DISPLAY "AFTER INITIATE " SHOW-COUNTER.
+           GENERATE LIST-LINE.
+           MOVE LINE-COUNTER TO SHOW-COUNTER.
+           DISPLAY "AFTER 1 DETAIL " SHOW-COUNTER.
+           GENERATE LIST-LINE.
+           GENERATE LIST-LINE.
+           GENERATE LIST-LINE.
+           MOVE LINE-COUNTER TO SHOW-COUNTER.
+           DISPLAY "AFTER 4 DETAIL " SHOW-COUNTER.
+           GENERATE LIST-LINE.
+           MOVE LINE-COUNTER TO SHOW-COUNTER.
+           DISPLAY "AFTER 5 DETAIL " SHOW-COUNTER.
+           TERMINATE LISTING.
+           CLOSE REPORT-FILE.
+           STOP RUN.
+```
+
+```text
+AFTER INITIATE  0
+AFTER 1 DETAIL  1
+AFTER 4 DETAIL  4
+AFTER 5 DETAIL  1
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

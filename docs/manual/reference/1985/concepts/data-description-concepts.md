@@ -11,105 +11,122 @@ Defined in Section IV ([§1985:IV.4.3](../../../../standard/1985/section-iv/#iv-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+These are the concepts the Data Division's clauses build on: how a file's records relate to the physical medium, how
+level-numbers organize a record into groups and elementary items, the classes and categories of data, the standard
+data format in which sizes are counted, operational and editing signs, the standard alignment rules that place a
+value in a receiving item, and the alignment of items on natural machine boundaries.
+
+Read this entry to understand what a level-number, a group, a category or a size means before reading the clauses
+that use them: the [data description entry](../../data-division/data-description-entry/), the
+[PICTURE clause](../../data-division/picture-clause/), the [USAGE clause](../../data-division/usage-clause/) and the
+[SYNCHRONIZED clause](../../data-division/synchronized-clause/).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+This topic has no general format of its own.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**The standard data format.** COBOL describes data in relation to a standard data format, not the format of a machine.
+The standard data format represents numbers in decimal, whatever radix the computer uses, and describes nonnumeric
+items in the characters of the COBOL character set
+([§1985:IV.4.3 p1](../../../../standard/1985/section-iv/#iv-4-3-p1)). The size of an elementary or group item is the
+number of standard data format characters in it; synchronization and usage may make the internal representation larger
+([§1985:IV.4.3.4 p4](../../../../standard/1985/section-iv/#iv-4-3-4-p4)).
 
-### Section IV ([§1985:IV.4.3](../../../../standard/1985/section-iv/#iv-4-3))
+**Files and records.** Separate clauses describe the logical characteristics of data and the physical characteristics
+of the medium that stores it ([§1985:IV.4.3.1 p1](../../../../standard/1985/section-iv/#iv-4-3-1-p1)). The physical
+aspects of a file are how its records appear on the medium: how logical records are grouped within the limits of the
+medium, and how the file is identified ([§1985:IV.4.3.1.1 p1](../../../../standard/1985/section-iv/#iv-4-3-1-1-p1)).
+The conceptual characteristics define each logical entity in the file, and input-output statements refer to one logical
+record at a time ([§1985:IV.4.3.1.2 p1](../../../../standard/1985/section-iv/#iv-4-3-1-2-p1)).
 
-**General rules**
+A logical record is a group of related information, uniquely identifiable and treated as a unit
+([§1985:IV.4.3.1.2 p2](../../../../standard/1985/section-iv/#iv-4-3-1-2-p2)). A physical record is a unit of information
+whose size and recording mode suit the computer and device; its size depends on the hardware and has no direct relation
+to the size of the file ([§1985:IV.4.3.1.2 p3](../../../../standard/1985/section-iv/#iv-4-3-1-2-p3)). One physical unit
+may hold one logical record, several, or part of one. The source program describes the relationship, and the object
+program and the implementor's system provide access to the logical records. In the standard, "record" means logical
+record unless it says "physical record" ([§1985:IV.4.3.1.2 p4](../../../../standard/1985/section-iv/#iv-4-3-1-2-p4)).
+Working storage is grouped into logical records too, described by record description entries
+([§1985:IV.4.3.1.2 p5](../../../../standard/1985/section-iv/#iv-4-3-1-2-p5)). When a logical record moves to or from a
+physical unit, any translation a CODE-SET clause requires takes place and padding characters are added or removed;
+none of the clauses that describe the data in the record affect that transfer
+([§1985:IV.4.3.1.2 p6](../../../../standard/1985/section-iv/#iv-4-3-1-2-p6)).
 
-- `1985-GR-IV.4.3-p1` [§1985:IV.4.3 p1](../../../../standard/1985/section-iv/#iv-4-3-p1): To make data as computer-independent as possible, the characteristics or properties of the data are described in relation to a standard data format rather than an equipment-oriented format. This standard data format is oriented to general data processing applications and uses the decimal system to represent numbers (regardless of the radix used by the computer) and all characters of the COBOL character set to describe nonnumeric data items.
+A record description is a set of data description entries, each a level-number, a data-name if one is needed, and
+the clauses that describe the item ([§1985:IV.4.3.1.3 p1](../../../../standard/1985/section-iv/#iv-4-3-1-3-p1)).
 
-### Section IV ([§1985:IV.4.3.1](../../../../standard/1985/section-iv/#iv-4-3-1))
+**Levels.** A record can be subdivided for reference, and each subdivision subdivided again
+([§1985:IV.4.3.2 p1](../../../../standard/1985/section-iv/#iv-4-3-2-p1)). The subdivisions not further subdivided are
+elementary items; a record is a sequence of elementary items, or may itself be one
+([§1985:IV.4.3.2 p2](../../../../standard/1985/section-iv/#iv-4-3-2-p2)). Elementary items combine into named groups,
+and groups into larger groups, so an elementary item may belong to more than one group
+([§1985:IV.4.3.2 p3](../../../../standard/1985/section-iv/#iv-4-3-2-p3)).
 
-**General rules**
+Level-numbers show this organization. A record is level 01; less inclusive items take higher numbers, not necessarily
+successive, up to 49. Each level-number used is a separate entry
+([§1985:IV.4.3.2.1 p1](../../../../standard/1985/section-iv/#iv-4-3-2-1-p1)). A group includes every item that follows
+it until a level-number less than or equal to its own; the items immediately subordinate to a group all have the same
+level-number, greater than the group's ([§1985:IV.4.3.2.1 p2](../../../../standard/1985/section-iv/#iv-4-3-2-1-p2)).
+Three kinds of entry have no true level, and take the special level-numbers 66, 77 and 88: entries that regroup items
+with a RENAMES clause ([§1985:IV.4.3.2.1 GR1](../../../../standard/1985/section-iv/#iv-4-3-2-1-gr1)), noncontiguous
+working-storage and linkage items ([§1985:IV.4.3.2.1 GR2](../../../../standard/1985/section-iv/#iv-4-3-2-1-gr2)), and
+condition-names ([§1985:IV.4.3.2.1 GR3](../../../../standard/1985/section-iv/#iv-4-3-2-1-gr3)). Level 77 is for
+noncontiguous items that are neither subdivisions of other items nor subdivided themselves
+([§1985:IV.4.3.2.1 p5](../../../../standard/1985/section-iv/#iv-4-3-2-1-p5)).
 
-- `1985-GR-IV.4.3.1-p1` [§1985:IV.4.3.1 p1](../../../../standard/1985/section-iv/#iv-4-3-1-p1): In order to separate the logical characteristics of data from the physical characteristics of the data storage media, separate clauses or phrases are used. The following paragraphs discuss the characteristics of files.
-- `1985-GR-IV.4.3.1.1-p1` [§1985:IV.4.3.1.1 p1](../../../../standard/1985/section-iv/#iv-4-3-1-1-p1): The physical aspects of a file describe the data as it appears on the input or output media and include such features as:
-- `1985-GR-IV.4.3.1.2-p1` [§1985:IV.4.3.1.2 p1](../../../../standard/1985/section-iv/#iv-4-3-1-2-p1): The conceptual characteristics of a file are the explicit definition of each logical entity within the file itself. In a COBOL program, the input or output statements refer to one logical record.
-- `1985-GR-IV.4.3.1.2-p2` [§1985:IV.4.3.1.2 p2](../../../../standard/1985/section-iv/#iv-4-3-1-2-p2): It is important to distinguish between a physical record and a logical record. A COBOL logical record is a group of related information, uniquely identifiable, and treated as a unit.
-- `1985-GR-IV.4.3.1.2-p3` [§1985:IV.4.3.1.2 p3](../../../../standard/1985/section-iv/#iv-4-3-1-2-p3): A physical record is a physical unit of information whose size and recording mode is convenient to a particular computer for the storage of data on an input or output device. The size of a physical record is hardware dependent and bears no direct relationship to the size of the file of information contained on a device.
-- `1985-GR-IV.4.3.1.2-p4` [§1985:IV.4.3.1.2 p4](../../../../standard/1985/section-iv/#iv-4-3-1-2-p4): A logical record may be contained within a single physical unit; or several logical records may be contained within a single physical unit; or a logical record may require more than one physical unit to contain it. There are several source language methods available for describing the relationship of logical records and physical units. When a permissible relationship has been established, control of the accessibility of logical records as related to the physical unit must be provided by the interaction of the object program on the implementor's hardware and/or software system. In this document, references to records means to logical records, unless the term 'physical record' is specifically used.
-- `1985-GR-IV.4.3.1.2-p5` [§1985:IV.4.3.1.2 p5](../../../../standard/1985/section-iv/#iv-4-3-1-2-p5): The concept of a logical record is not restricted to file data but is carried over into the definition of working storage. Thus, working storage is grouped into logical records and defined by a series of record description entries.
-- `1985-GR-IV.4.3.1.2-p6` [§1985:IV.4.3.1.2 p6](../../../../standard/1985/section-iv/#iv-4-3-1-2-p6): When a logical record is transferred to or from a physical unit, any translation required by the presence of a CODE-SET clause is accomplished. Padding characters are added or deleted as necessary. None of the clauses used to describe the data in the logical record have any effect on this transfer.
+**Classes and categories.** There are five categories of data item, grouped into three classes. Alphabetic and numeric
+are each both a class and a category. The alphanumeric class holds the categories alphanumeric, alphanumeric edited and
+numeric edited. Every elementary item belongs to one class and one category, and a group item is treated as
+alphanumeric at object time, whatever its elementary items are
+([§1985:IV.4.3.3 p1](../../../../standard/1985/section-iv/#iv-4-3-3-p1)). A function is an elementary item of the
+category alphanumeric or numeric, as its definition states
+([§1985:IV.4.3.3 p2](../../../../standard/1985/section-iv/#iv-4-3-3-p2)).
 
-**Syntax rules**
+**Representation.** A numeric item may be held in binary or in one of several binary-coded decimal forms, as the
+equipment and the USAGE clause decide; a binary-coded form also represents alphanumeric characters
+([§1985:IV.4.3.4 p1](../../../../standard/1985/section-iv/#iv-4-3-4-p1)). Where the computer offers more than one
+representation, items other than integer and numeric functions use the standard data format unless their description
+says otherwise. USAGE, PICTURE and the other clauses select the form, and the implementor explains the forms and how the
+selection is made ([§1985:IV.4.3.4 p2](../../../../standard/1985/section-iv/#iv-4-3-4-p2)). An alphanumeric function is
+always in the standard data format, with the size its definition gives. The implementor specifies how integer and
+numeric functions are represented; they may be used only in arithmetic expressions, and their value is not limited by
+the composite of operands or the receiving items
+([§1985:IV.4.3.4 p3](../../../../standard/1985/section-iv/#iv-4-3-4-p3)).
 
-- `1985-SR-IV.4.3.1.3-p1` [§1985:IV.4.3.1.3 p1](../../../../standard/1985/section-iv/#iv-4-3-1-3-p1): The record description consists of a set of data description entries which describe the characteristics of a particular record. Each data description entry consists of a level-number followed by a data-name, if required, followed by a series of independent clauses, as required.
+**Signs.** An operational sign belongs to a signed numeric item or signed numeric literal and gives its algebraic value.
+An editing sign appears in edited data, such as a report, to show the sign of the value
+([§1985:IV.4.3.5 p1](../../../../standard/1985/section-iv/#iv-4-3-5-p1)).
 
-### Section IV ([§1985:IV.4.3.2](../../../../standard/1985/section-iv/#iv-4-3-2))
+**The standard alignment rules.** Where a value goes into an elementary item depends on the receiving item's category
+([§1985:IV.4.3.6 p1](../../../../standard/1985/section-iv/#iv-4-3-6-p1)):
 
-**General rules**
+- *Numeric.* The value is aligned by decimal point and stored in the digit positions, zero-filled or truncated at
+  either end. An item with no explicit assumed decimal point is treated as if it had one after its rightmost digit
+  ([§1985:IV.4.3.6 GR1](../../../../standard/1985/section-iv/#iv-4-3-6-gr1)).
+- *Numeric edited.* The value is aligned by decimal point, zero-filled or truncated at either end, except where
+  editing replaces leading zeros ([§1985:IV.4.3.6 GR2](../../../../standard/1985/section-iv/#iv-4-3-6-gr2)).
+- *Alphanumeric, alphanumeric edited or alphabetic.* The value is placed from the leftmost character position, with
+  space fill or truncation on the right ([§1985:IV.4.3.6 GR3](../../../../standard/1985/section-iv/#iv-4-3-6-gr3)).
 
-- `1985-GR-IV.4.3.2-p1` [§1985:IV.4.3.2 p1](../../../../standard/1985/section-iv/#iv-4-3-2-p1): A level concept is inherent in the structure of a logical record. This concept arises from the need to specify subdivision of a record for the purpose of data reference. Once a subdivision has been specified, it may be further subdivided to permit more detailed data referral.
-- `1985-GR-IV.4.3.2-p2` [§1985:IV.4.3.2 p2](../../../../standard/1985/section-iv/#iv-4-3-2-p2): The most basic subdivisions of a record, that is, those not further subdivided, are called elementary items; consequently, a record is said to consist of a sequence of elementary items, or the record itself may be an elementary item.
-- `1985-GR-IV.4.3.2-p3` [§1985:IV.4.3.2 p3](../../../../standard/1985/section-iv/#iv-4-3-2-p3): In order to refer to a set of elementary items, the elementary items are combined into groups. Each group consists of a named sequence of one or more elementary items. Groups, in turn, may be combined into groups of two or more groups, etc. Thus, an elementary item may belong to more than one group.
+The JUSTIFIED clause and the editing rules of the PICTURE clause change these rules for the items they describe.
 
-**Syntax rules**
-
-- `1985-SR-IV.4.3.2.1-p1` [§1985:IV.4.3.2.1 p1](../../../../standard/1985/section-iv/#iv-4-3-2-1-p1): A system of level-numbers shows the organization of elementary items and group items. Since records are the most inclusive data items, level-numbers for records start at 01. Less inclusive data items are assigned higher (not necessarily successive) level-numbers not greater in value than 49. There are special level-numbers, 66, 77, and 88, which are exceptions to this rule (see below). Separate entries are written in the source program for each level-number used.
-- `1985-SR-IV.4.3.2.1-p2` [§1985:IV.4.3.2.1 p2](../../../../standard/1985/section-iv/#iv-4-3-2-1-p2): A group includes all group and elementary items following it until a level-number less than or equal to the level-number of that group is encountered. All items which are immediately subordinate to a given group item must be described using identical level-numbers greater than the level-number used to describe that group item.
-
-**General rules**
-
-- `1985-GR-IV.4.3.2.1-1` [§1985:IV.4.3.2.1 GR1](../../../../standard/1985/section-iv/#iv-4-3-2-1-gr1): Entries that specify elementary items or groups introduced by a RENAMES clause.
-- `1985-GR-IV.4.3.2.1-2` [§1985:IV.4.3.2.1 GR2](../../../../standard/1985/section-iv/#iv-4-3-2-1-gr2): Entries that specify noncontiguous working storage and linkage data items.
-- `1985-GR-IV.4.3.2.1-3` [§1985:IV.4.3.2.1 GR3](../../../../standard/1985/section-iv/#iv-4-3-2-1-gr3): Entries that specify condition-names.
-- `1985-GR-IV.4.3.2.1-p5` [§1985:IV.4.3.2.1 p5](../../../../standard/1985/section-iv/#iv-4-3-2-1-p5): Entries that specify noncontiguous data items, which are not subdivisions of other items, and are not themselves subdivided, have been assigned the special level-number 77.
-
-### Section IV ([§1985:IV.4.3.3](../../../../standard/1985/section-iv/#iv-4-3-3))
-
-**General rules**
-
-- `1985-GR-IV.4.3.3-p1` [§1985:IV.4.3.3 p1](../../../../standard/1985/section-iv/#iv-4-3-3-p1): There are five categories of data items. (See page VI-29, The PICTURE Clause.) These are grouped into three classes: alphabetic, numeric, and alphanumeric. For alphabetic and numeric, the classes and categories are synonymous. The alphanumeric class includes the categories of alphanumeric edited, numeric edited, and alphanumeric (without editing). Every elementary item belongs to one of the classes and further to one of the categories. The class of a group item is treated at object time as alphanumeric regardless of the class of elementary items subordinate to that group item.
-- `1985-GR-IV.4.3.3-p2` [§1985:IV.4.3.3 p2](../../../../standard/1985/section-iv/#iv-4-3-3-p2): Every data item which is a function is an elementary item, and belongs to one of the categories alphanumeric or numeric, and to the corresponding class; the category of each function is determined by the definition of the function. This definition is made in these specifications. (See page A-27, Intrinsic Function Module.)
-
-### Section IV ([§1985:IV.4.3.4](../../../../standard/1985/section-iv/#iv-4-3-4))
-
-**General rules**
-
-- `1985-GR-IV.4.3.4-p1` [§1985:IV.4.3.4 p1](../../../../standard/1985/section-iv/#iv-4-3-4-p1): The value of a numeric item may be represented in either binary or decimal form depending on the equipment. In addition there are several ways of expressing decimal. Since these representations are actually combinations of bits, they are commonly called binary-coded decimal forms. The selection of radix is generally dependent upon the arithmetic capability of the computer. If more than one arithmetic radix is provided, the selection is dependent upon the specification of the USAGE clause. The binary-coded decimal form is also used to represent characters and symbols that are alphanumeric items. The selection of the proper binary-coded alphanumeric or binary-coded decimal form is dependent upon the capability of the computer and its external media.
-- `1985-GR-IV.4.3.4-p2` [§1985:IV.4.3.4 p2](../../../../standard/1985/section-iv/#iv-4-3-4-p2): When a computer provides more than one means of representing data, the standard data format must be used for data items other than integer and numeric functions, if not otherwise specified by the data description. If both the external medium and the computer are capable of handling more than one form of data representation, or if there is no external medium associated with the data, the selection is dependent on factors included in USAGE, PICTURE, etc., clauses. Each implementor provides a complete explanation of the possible forms on the computer for which COBOL is implemented. The method used in selecting the proper data form is also provided to allow the programmer to anticipate and/or control the selection.
-- `1985-GR-IV.4.3.4-p3` [§1985:IV.4.3.4 p3](../../../../standard/1985/section-iv/#iv-4-3-4-p3): An alphanumeric function is always represented in the standard data format. The size of an alphanumeric function in standard data format characters is determined by the definition of the function. The implementor specifies the representation of integer and numeric functions, and this representation need not be the standard data format. Integer and numeric functions may be used only in arithmetic expressions. An integer or numeric function represents the value resulting from the evaluation of the function without the restriction on composite of operands and/or receiving data items. Each implementor will indicate the techniques used in evaluating integer and numeric functions.
-- `1985-GR-IV.4.3.4-p4` [§1985:IV.4.3.4 p4](../../../../standard/1985/section-iv/#iv-4-3-4-p4): The size of an elementary data item or a group item is the number of characters in standard data format of the item. Synchronization and usage may cause a difference between this size and that required for internal representation.
-
-### Section IV ([§1985:IV.4.3.5](../../../../standard/1985/section-iv/#iv-4-3-5))
-
-**General rules**
-
-- `1985-GR-IV.4.3.5-p1` [§1985:IV.4.3.5 p1](../../../../standard/1985/section-iv/#iv-4-3-5-p1): Algebraic signs fall into two categories: operational signs, which are associated with signed numeric data items and signed numeric literals to indicate their algebraic properties; and editing signs, which appear (e.g.) on edited reports to identify the sign of the item.
-
-### Section IV ([§1985:IV.4.3.6](../../../../standard/1985/section-iv/#iv-4-3-6))
-
-**General rules**
-
-- `1985-GR-IV.4.3.6-p1` [§1985:IV.4.3.6 p1](../../../../standard/1985/section-iv/#iv-4-3-6-p1): The standard rules for positioning data within an elementary item depend on the category of the receiving item. These rules are:
-- `1985-GR-IV.4.3.6-1` [§1985:IV.4.3.6 GR1](../../../../standard/1985/section-iv/#iv-4-3-6-gr1): If the receiving data item is described as numeric: a. The data is aligned by decimal point and is moved to the receiving digit positions with zero fill or truncation on either end as required. b. When an assumed decimal point is not explicitly specified, the data item is treated as if it has an assumed decimal point immediately following its rightmost digit and is aligned as in paragraph 1a.
-- `1985-GR-IV.4.3.6-2` [§1985:IV.4.3.6 GR2](../../../../standard/1985/section-iv/#iv-4-3-6-gr2): If the receiving data item is a numeric edited data item, the data moved to the edited data item is aligned by decimal point with zero fill or truncation at either end as required within the receiving character positions of the data item, except where editing requirements cause replacement of the leading zeros.
-- `1985-GR-IV.4.3.6-3` [§1985:IV.4.3.6 GR3](../../../../standard/1985/section-iv/#iv-4-3-6-gr3): If the receiving data item is alphanumeric (other than a numeric edited data item), alphanumeric edited, or alphabetic, the sending data is moved to the receiving character positions and aligned at the leftmost character position in the data item with space fill or truncation to the right, as required.
-
-### Section IV ([§1985:IV.4.3.7](../../../../standard/1985/section-iv/#iv-4-3-7))
-
-**General rules**
-
-- `1985-GR-IV.4.3.7-p1` [§1985:IV.4.3.7 p1](../../../../standard/1985/section-iv/#iv-4-3-7-p1): Some computer memories are organized in such a way that there are natural addressing boundaries in the computer memory (e.g., word boundaries, half-word boundaries, byte boundaries). The way in which data is stored is determined by the object program, and need not respect these natural boundaries.
-- `1985-GR-IV.4.3.7-1` [§1985:IV.4.3.7 GR1](../../../../standard/1985/section-iv/#iv-4-3-7-gr1): By use of the SYNCHRONIZED clause.
-- `1985-GR-IV.4.3.7-p2` [§1985:IV.4.3.7 p2](../../../../standard/1985/section-iv/#iv-4-3-7-p2): However, certain uses of data (e.g., in arithmetic operations or in subscripting) may be facilitated if the data is stored so as to be aligned on these natural boundaries. Specifically, additional machine operations in the object program may be required for the accessing and storage of data if portions of two or more data items appear between adjacent natural boundaries, or if certain natural boundaries bifurcate a single data item.
-- `1985-GR-IV.4.3.7-2` [§1985:IV.4.3.7 GR2](../../../../standard/1985/section-iv/#iv-4-3-7-gr2): By recognizing the appropriate natural boundaries and organizing the data suitably without the use of the SYNCHRONIZED clause.
-- `1985-GR-IV.4.3.7-p3` [§1985:IV.4.3.7 p3](../../../../standard/1985/section-iv/#iv-4-3-7-p3): Data items which are aligned on these natural boundaries in such a way as to avoid such additional machine operations are defined to be synchronized.
-- `1985-GR-IV.4.3.7-p5` [§1985:IV.4.3.7 p5](../../../../standard/1985/section-iv/#iv-4-3-7-p5): Each implementor who provides for special types of alignment will specify the precise interpretations which are to be made. The use of such items within a group may affect the results of statements in which the group is used as an operand. Each implementor who provides for these special types of alignment will describe the effect of the implicit FILLER and the semantics of any statement referencing these groups.
+**Alignment on natural boundaries.** Some memories have natural addressing boundaries (words, half-words, bytes), and
+the object program need not respect them ([§1985:IV.4.3.7 p1](../../../../standard/1985/section-iv/#iv-4-3-7-p1)).
+Arithmetic and subscripting may be faster when data is aligned on them, since an item that straddles a boundary may
+need extra machine operations ([§1985:IV.4.3.7 p2](../../../../standard/1985/section-iv/#iv-4-3-7-p2)). Items aligned
+to avoid those operations are synchronized
+([§1985:IV.4.3.7 p3](../../../../standard/1985/section-iv/#iv-4-3-7-p3)). A program synchronizes items with the
+SYNCHRONIZED clause ([§1985:IV.4.3.7 GR1](../../../../standard/1985/section-iv/#iv-4-3-7-gr1)), or by arranging its data
+on the boundaries itself ([§1985:IV.4.3.7 GR2](../../../../standard/1985/section-iv/#iv-4-3-7-gr2)). An implementor
+that provides special kinds of alignment specifies how they are interpreted, the implicit FILLER they add and their
+effect on statements that use the containing group
+([§1985:IV.4.3.7 p5](../../../../standard/1985/section-iv/#iv-4-3-7-p5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -136,7 +153,9 @@ These rules of the entry are documented as not supported (the traceability inven
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL provides no special type of alignment. It lays out a group with no implicit FILLER, so the rule for
+implementors that do ([§1985:IV.4.3.7 p5](../../../../standard/1985/section-iv/#iv-4-3-7-p5)) has no interpretation,
+FILLER or statement semantics to specify, and the conformance statement lists it above as a rule not supported.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -153,8 +172,49 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program moves values into a numeric, a numeric edited and an alphanumeric item. 12.3456 into PIC 999V99 is aligned
+by decimal point: a zero fills the high-order position and the digits past the second decimal place are truncated, so
+the item holds 012.34; 98765 has an implied decimal point after its last digit, so the high-order 98 are truncated and
+the item holds 765.00 ([§1985:IV.4.3.6 GR1](../../../../standard/1985/section-iv/#iv-4-3-6-gr1)). How DISPLAY converts
+a numeric item is the implementor's choice, so the program moves AMOUNT to SHOWN, a numeric edited item with an
+actual decimal point, before it displays it. 3.14159 into PIC ZZ9.99 is aligned the same way and the leading zeros are
+replaced by spaces ([§1985:IV.4.3.6 GR2](../../../../standard/1985/section-iv/#iv-4-3-6-gr2)). "AB" and "ABCDEFG"
+into PIC X(5) are placed from the left, with space fill and with truncation on the right
+([§1985:IV.4.3.6 GR3](../../../../standard/1985/section-iv/#iv-4-3-6-gr3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALIGNDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT      PIC 999V99.
+       01  SHOWN       PIC 999.99.
+       01  EDITED      PIC ZZ9.99.
+       01  LETTERS     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12.3456 TO AMOUNT
+           MOVE AMOUNT TO SHOWN
+           DISPLAY SHOWN
+           MOVE 98765 TO AMOUNT
+           MOVE AMOUNT TO SHOWN
+           DISPLAY SHOWN
+           MOVE 3.14159 TO EDITED
+           DISPLAY "[" EDITED "]"
+           MOVE "AB" TO LETTERS
+           DISPLAY "[" LETTERS "]"
+           MOVE "ABCDEFG" TO LETTERS
+           DISPLAY "[" LETTERS "]"
+           STOP RUN.
+```
+
+```text
+012.34
+765.00
+[  3.14]
+[AB   ]
+[ABCDE]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
