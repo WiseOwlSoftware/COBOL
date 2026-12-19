@@ -43,8 +43,8 @@ internal readonly record struct ImpliedPicture(LiteralClass Class, int Length)
 ///
 /// <para><b>It runs BEFORE <c>UsageInheritancePass</c>, and that placement is the whole design.</b> The implied
 /// clause is analyzed by the SAME <see cref="PictureAnalyzer.Analyze"/> call a written one takes, with the same
-/// arguments <c>BindEntry</c> passes (the entry's OWN usage; <c>explicitUsage</c> = "this entry wrote a USAGE
-/// clause"). From that moment the item is INDISTINGUISHABLE from one whose entry wrote the clause, so
+/// arguments <c>BindEntry</c> passes (the entry's OWN usage; <c>usageWritten</c> = the USAGE word this entry wrote, null for no USAGE
+/// clause). From that moment the item is INDISTINGUISHABLE from one whose entry wrote the clause, so
 /// §2023:13.18.60.4 GR1 group-usage inheritance, the §2023:13.18.60.3 SR3/SR5/SR12/SR20 screens, SIGN inheritance, REDEFINES
 /// classification, the VALUE initializer and the emitter all apply to it unchanged and UNTOUCHED — one screen, one
 /// diagnostic, no second copy of any rule. §2023:13.18.60.3 SR13a) and SR20 are written for exactly this ("if the
@@ -100,12 +100,12 @@ public sealed partial class DataBinder
     /// <para>The gate fires unconditionally here — a report group entry is never a TYPE clone, so the
     /// once-per-source-entry discipline the data-division pass gets from its <c>TypeAnchor</c> test is automatic.
     /// </para></summary>
-    private PicInfo ImpliedReportPicture(ImpliedPicture implied, Usage itemUsage, bool explicitUsage,
+    private PicInfo ImpliedReportPicture(ImpliedPicture implied, Usage itemUsage, string? usageWritten,
         SignSpec? ownSign, string where)
     {
         ConstructRegistry.Check(Edition.Edition, Edition.Sink, Constructs.ValueImpliedPicture2002, where);
         return PictureAnalyzer.Analyze(implied.Text, itemUsage, Edition, where, ownSign,
-            currencies: State.Configuration.CurrencySigns, explicitUsage: explicitUsage, decimalPointIsComma: State.Configuration.DecimalPointIsComma);
+            currencies: State.Configuration.CurrencySigns, usageWritten: usageWritten, decimalPointIsComma: State.Configuration.DecimalPointIsComma);
     }
 
     /// <summary>⛔ THE SR9 CLASSIFIER — which of §2023:13.16.3 SR9's three arms a VALUE operand selects, and the length
