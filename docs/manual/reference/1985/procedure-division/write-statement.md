@@ -11,18 +11,19 @@ Defined in Sequential I-O module ([§1985:VII.4.7](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The WRITE statement adds a record to a file. A program uses it to create a file, to extend one, and (for relative and
+indexed files) to insert a record by its key. For a sequential file that represents a printed page, the ADVANCING and
+END-OF-PAGE phrases also control the vertical position of each line.
+
+The Sequential I-O, Relative I-O and Indexed I-O modules each define the statement. The rules below say what the three
+share and then what each organization adds.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (VII-52, VIII-37 and IX-41). The parts between double bars are the boxed
+specifications that the high level of the standard alone provides ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 ### Sequential I-O module ([§1985:VII.4.7.2](../../../../standard/1985/section-vii/#vii-4-7-2))
 
@@ -61,126 +62,159 @@ This general format is the transcription's. A writer has not yet checked it agai
 ### Indexed I-O module ([§1985:IX.4.9.2](../../../../standard/1985/section-ix/#ix-4-9-2))
 
 <pre style="line-height:1">
-<u>WRITE</u> record-name-1  [<u>FROM</u> identifier-1]
-
-   [<u>INVALID</u> KEY imperative-statement-1]
-
-   [<u>NOT</u> <u>INVALID</u> KEY imperative-statement-2]
-
-   [<u>END-WRITE</u>]
+<u>WRITE</u> record-name-1 [ <u>FROM</u> identifier-1 ]
+[ <u>INVALID</u> KEY imperative-statement-1 ]
+[ <u>NOT</u> <u>INVALID</u> KEY imperative-statement-2 ]
+[ <u>END-WRITE</u> ]
 </pre>
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The WRITE statement releases a logical record for an output file, and can also position lines vertically on a
+logical page ([§1985:VII.4.7.1 p1](../../../../standard/1985/section-vii/#vii-4-7-1-p1)). The general formats are shown under Syntax ([§1985:VII.4.7.2](../../../../standard/1985/section-vii/#vii-4-7-2),
+[§1985:VIII.4.9.2](../../../../standard/1985/section-viii/#viii-4-9-2), [§1985:IX.4.9.2](../../../../standard/1985/section-ix/#ix-4-9-2)).
 
-### Sequential I-O module ([§1985:VII.4.7](../../../../standard/1985/section-vii/#vii-4-7))
+**The operands**
 
-**General rules**
+Record-name-1 is the name of a logical record in the File Section, and it may be qualified ([§1985:VII.4.7.3 SR2](../../../../standard/1985/section-vii/#vii-4-7-3-sr2),
+[§1985:VIII.4.9.3 SR2](../../../../standard/1985/section-viii/#viii-4-9-3-sr2), [§1985:IX.4.9.3 SR2](../../../../standard/1985/section-ix/#ix-4-9-3-sr2)). Record-name-1 and identifier-1 must not reference the same storage
+area, and an identifier-1 that is a function-identifier must reference an alphanumeric function
+([§1985:VII.4.7.3 SR1](../../../../standard/1985/section-vii/#vii-4-7-3-sr1), [§1985:VIII.4.9.3 SR1](../../../../standard/1985/section-viii/#viii-4-9-3-sr1), [§1985:IX.4.9.3 SR1](../../../../standard/1985/section-ix/#ix-4-9-3-sr1)).
 
-- `1985-GR-VII.4.7.1-p1` [§1985:VII.4.7.1 p1](../../../../standard/1985/section-vii/#vii-4-7-1-p1): The WRITE statement releases a logical record for an output file. It can also be used for vertical positioning of lines within a logical page.
+**When a WRITE may be executed**
 
-**General format**
+A sequential file must be open in the output or extend mode ([§1985:VII.4.7.4 GR1](../../../../standard/1985/section-vii/#vii-4-7-4-gr1)). A relative or indexed file must
+be open in the output, I-O or extend mode ([§1985:VIII.4.9.4 GR1](../../../../standard/1985/section-viii/#viii-4-9-4-gr1), [§1985:IX.4.9.4 GR1](../../../../standard/1985/section-ix/#ix-4-9-4-gr1)).
 
-- `1985-FMT-VII.4.7.2` [§1985:VII.4.7.2](../../../../standard/1985/section-vii/#vii-4-7-2): the general format (see Syntax)
+**The result**
 
-**Syntax rules**
+A WRITE releases a logical record to the operating system ([§1985:VII.4.7.4 GR7](../../../../standard/1985/section-vii/#vii-4-7-4-gr7), [§1985:VIII.4.9.4 GR7](../../../../standard/1985/section-viii/#viii-4-9-4-gr7),
+[§1985:IX.4.9.4 GR7](../../../../standard/1985/section-ix/#ix-4-9-4-gr7)) and updates the file's I-O status ([§1985:VII.4.7.4 GR6](../../../../standard/1985/section-vii/#vii-4-7-4-gr6), [§1985:VIII.4.9.4 GR6](../../../../standard/1985/section-viii/#viii-4-9-4-gr6),
+[§1985:IX.4.9.4 GR6](../../../../standard/1985/section-ix/#ix-4-9-4-gr6)). It does not move the file position indicator ([§1985:VII.4.7.4 GR5](../../../../standard/1985/section-vii/#vii-4-7-4-gr5),
+[§1985:VIII.4.9.4 GR5](../../../../standard/1985/section-viii/#viii-4-9-4-gr5), [§1985:IX.4.9.4 GR5](../../../../standard/1985/section-ix/#ix-4-9-4-gr5)).
 
-- `1985-SR-VII.4.7.3-1` [§1985:VII.4.7.3 SR1](../../../../standard/1985/section-vii/#vii-4-7-3-sr1): If identifier-1 is a function-identifier, it must reference an alphanumeric function. Record-name-1 and identifier-1 must not reference the same storage area.
-- `1985-SR-VII.4.7.3-2` [§1985:VII.4.7.3 SR2](../../../../standard/1985/section-vii/#vii-4-7-3-sr2): Record-name-1 is the name of a logical record in the File Section of the Data Division and may be qualified.
-- `1985-SR-VII.4.7.3-3` [§1985:VII.4.7.3 SR3](../../../../standard/1985/section-vii/#vii-4-7-3-sr3): The ADVANCING mnemonic-name-1 phrase cannot be specified when writing a record to a file which is associated with a file description entry containing a LINAGE clause.
-- `1985-SR-VII.4.7.3-4` [§1985:VII.4.7.3 SR4](../../../../standard/1985/section-vii/#vii-4-7-3-sr4): Identifier-2 must reference an integer data item.
-- `1985-SR-VII.4.7.3-5` [§1985:VII.4.7.3 SR5](../../../../standard/1985/section-vii/#vii-4-7-3-sr5): Integer-1 may be positive or zero, but must not be negative.
-- `1985-SR-VII.4.7.3-6` [§1985:VII.4.7.3 SR6](../../../../standard/1985/section-vii/#vii-4-7-3-sr6): When mnemonic-name-1 is specified, the name is associated with a particular feature specified by the implementor. Mnemonic-name-1 is defined in the SPECIAL-NAMES paragraph of the Environment Division.
-- `1985-SR-VII.4.7.3-7` [§1985:VII.4.7.3 SR7](../../../../standard/1985/section-vii/#vii-4-7-3-sr7): The phrases ADVANCING PAGE and END-OF-PAGE must not both be specified in a single WRITE statement.
-- `1985-SR-VII.4.7.3-8` [§1985:VII.4.7.3 SR8](../../../../standard/1985/section-vii/#vii-4-7-3-sr8): If the END-OF-PAGE or the NOT END-OF-PAGE phrase is specified, the LINAGE clause must be specified in the file description entry for the associated file.
-- `1985-SR-VII.4.7.3-9` [§1985:VII.4.7.3 SR9](../../../../standard/1985/section-vii/#vii-4-7-3-sr9): The words END-OF-PAGE and EOP are equivalent.
+After a successful WRITE the record is no longer available in the record area, unless the file is named in a SAME
+RECORD AREA clause; the clause makes it available as a record of every file it names ([§1985:VII.4.7.4 GR2](../../../../standard/1985/section-vii/#vii-4-7-4-gr2),
+[§1985:VIII.4.9.4 GR2](../../../../standard/1985/section-viii/#viii-4-9-4-gr2), [§1985:IX.4.9.4 GR2](../../../../standard/1985/section-ix/#ix-4-9-4-gr2)).
 
-**General rules**
+The record must be within the sizes the file's RECORD IS VARYING clause allows. A record that is larger or smaller
+makes the WRITE unsuccessful: nothing is written, the record area is unaffected, and the I-O status reports the cause
+([§1985:VII.4.7.4 GR8](../../../../standard/1985/section-vii/#vii-4-7-4-gr8), [§1985:VIII.4.9.4 GR8](../../../../standard/1985/section-viii/#viii-4-9-4-gr8), [§1985:IX.4.9.4 GR8](../../../../standard/1985/section-ix/#ix-4-9-4-gr8)).
 
-- `1985-GR-VII.4.7.4-1` [§1985:VII.4.7.4 GR1](../../../../standard/1985/section-vii/#vii-4-7-4-gr1): The file referenced by the file-name associated with record-name-1 must be open in the output or extend mode at the time of the execution of this statement. (See page VII-39, The OPEN Statement.)
-- `1985-GR-VII.4.7.4-2` [§1985:VII.4.7.4 GR2](../../../../standard/1985/section-vii/#vii-4-7-4-gr2): The logical record released by the successful execution of the WRITE statement is no longer available in the record area unless the file-name associated with record-name-1 is specified in a SAME RECORD AREA clause. The logical record is also available to the program as a record of other files referenced in the SAME RECORD AREA clause as the associated output file, as well as the file associated with record-name-1.
-- `1985-GR-VII.4.7.4-3` [§1985:VII.4.7.4 GR3](../../../../standard/1985/section-vii/#vii-4-7-4-gr3): The result of the execution of a WRITE statement with the FROM phrase is equivalent to the execution of the following statements in the order specified: a. The statement: MOVE identifier-1 TO record-name-1 according to the rules specified for the MOVE statement. b. The same WRITE statement without the FROM phrase.
-- `1985-GR-VII.4.7.4-4` [§1985:VII.4.7.4 GR4](../../../../standard/1985/section-vii/#vii-4-7-4-gr4): After the execution of the WRITE statement is complete, the information in the area referenced by identifier-1 is available, even though the information in the area referenced by record-name-1 is not available except as specified by the SAME RECORD AREA clause.
-- `1985-GR-VII.4.7.4-5` [§1985:VII.4.7.4 GR5](../../../../standard/1985/section-vii/#vii-4-7-4-gr5): The file position indicator is not affected by the execution of a WRITE statement.
-- `1985-GR-VII.4.7.4-6` [§1985:VII.4.7.4 GR6](../../../../standard/1985/section-vii/#vii-4-7-4-gr6): The execution of the WRITE statement causes the value of the I-O status of the file-name associated with record-name-1 to be updated. (See page VII-2, I-O Status.)
-- `1985-GR-VII.4.7.4-7` [§1985:VII.4.7.4 GR7](../../../../standard/1985/section-vii/#vii-4-7-4-gr7): The execution of the WRITE statement releases a logical record to the operating system.
-- `1985-GR-VII.4.7.4-8` [§1985:VII.4.7.4 GR8](../../../../standard/1985/section-vii/#vii-4-7-4-gr8): The number of character positions in the record referenced by record-name-1 must not be larger than the largest or smaller than the smallest number of character positions allowed by the RECORD IS VARYING clause associated with the file-name associated with record-name-1. In either of these cases the execution of the WRITE statement is unsuccessful, the WRITE operation does not take place, the content of the record area is unaffected and the I-O status of the file associated with record-name-1 is set to a value indicating the cause of the condition. (See page VII-2, I-O Status.)
-- `1985-GR-VII.4.7.4-9` [§1985:VII.4.7.4 GR9](../../../../standard/1985/section-vii/#vii-4-7-4-gr9): If, during the successful execution of a WRITE statement with the NOT END-OF-PAGE phrase, the end-of-page condition does not occur, control is transferred to imperative-statement-2 after execution of the input-output operation.
-- `1985-GR-VII.4.7.4-10` [§1985:VII.4.7.4 GR10](../../../../standard/1985/section-vii/#vii-4-7-4-gr10): If the execution of the WRITE statement is unsuccessful, the I-O status of the file-name associated with record-name-1 is updated and control is transferred according to the rules of the USE statement following the execution of any USE AFTER EXCEPTION procedure applicable to the file-name associated with record-name-1. (See page VII-50, The USE Statement).
-- `1985-GR-VII.4.7.4-11` [§1985:VII.4.7.4 GR11](../../../../standard/1985/section-vii/#vii-4-7-4-gr11): The END-WRITE phrase delimits the scope of the WRITE statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-VII.4.7.4-12` [§1985:VII.4.7.4 GR12](../../../../standard/1985/section-vii/#vii-4-7-4-gr12): The successor relationship of a sequential file is established by the order of execution of WRITE statements when the file is created. The relationship does not change except when records are added to the end of a file.
-- `1985-GR-VII.4.7.4-13` [§1985:VII.4.7.4 GR13](../../../../standard/1985/section-vii/#vii-4-7-4-gr13): When a sequential file is open in the extend mode, the execution of the WRITE statement will add records to the end of the file as though the file were open in the output mode. If there are records in the file, the first record written after the execution of the OPEN statement with the EXTEND phrase is the successor of the last record in the file.
-- `1985-GR-VII.4.7.4-14` [§1985:VII.4.7.4 GR14](../../../../standard/1985/section-vii/#vii-4-7-4-gr14): When an attempt is made to write beyond the externally defined boundaries of a sequential file, an exception condition exists and the contents of the record area are unaffected. The following actions take place: a. The value of the I-O status of the file-name associated with record-name-1 is set to a value indicating a boundary violation. (See page VII-2, I-O Status.) b. If a USE AFTER STANDARD EXCEPTION declarative is explicitly or implicitly specified for the file-name associated with record-name-1, that declarative procedure will then be executed. c. If a USE AFTER STANDARD EXCEPTION declarative is not explicitly or implicitly specified for the file-name associated with record-name-1, the result is undefined.
-- `1985-GR-VII.4.7.4-15` [§1985:VII.4.7.4 GR15](../../../../standard/1985/section-vii/#vii-4-7-4-gr15): If the end of reel/unit is recognized and the externally defined boundaries of the file have not been exceeded, the following operations are executed: a. The standard ending reel/unit label procedure. b. A reel/unit swap. The current volume pointer is updated to point to the next reel/unit existing for the file. c. The standard beginning reel/unit label procedure.
-- `1985-GR-VII.4.7.4-16` [§1985:VII.4.7.4 GR16](../../../../standard/1985/section-vii/#vii-4-7-4-gr16): Both the ADVANCING phrase and the END-OF-PAGE phrase allow control of the vertical positioning of each line on a representation of a printed page. If the ADVANCING phrase is not used, automatic advancing will be provided by the implementor to act as if the user had specified AFTER ADVANCING 1 LINE. If the ADVANCING phrase is used, advancing is provided as follows: a. If integer-1 or the value of the data item referenced by identifier-2 is positive, the representation of the printed page is advanced the number of lines equal to that value. b. If the value of the data item referenced by identifier-2 is negative, the results are undefined. c. If integer-1 or the value of the data item referenced by identifier-2 is zero, no repositioning of the representation of the printed page is performed. d. If mnemonic-name-1 is specified, the representation of the printed page is advanced according to the rules specified by the implementor for that hardware device. e. If the BEFORE phrase is used, the line is presented before the representation of the printed page is advanced according to rules a, b, c, and d above. f. If the AFTER phrase is used, the line is presented after the representation of the printed page is advanced according to rules a, b, c, and d above. g. If PAGE is specified and the LINAGE clause is specified in the associated file description entry, the record is presented on the logical page before or after (depending on the phrase used) the device is repositioned to the next logical page. The repositioning is to the first line that can be written on the next logical page as specified in the LINAGE clause. h. If PAGE is specified and the LINAGE clause is not specified in the associated file description entry, the record is presented on the physical page before or after (depending on the phrase used) the device is repositioned to the next physical page. The repositioning to the next physical page is accomplished in accordance with an implementor-defined technique. If physical page has no meaning in conjunction with a specific device, advancing will be provided by the implementor to act as if the user had specified BEFORE or AFTER (depending on the phrase used) ADVANCING 1 LINE.
-- `1985-GR-VII.4.7.4-17` [§1985:VII.4.7.4 GR17](../../../../standard/1985/section-vii/#vii-4-7-4-gr17): If the logical end of the representation of the printed page is reached during the execution of a WRITE statement with the END-OF-PAGE phrase, imperative-statement-1 specified in the END-OF-PAGE phrase is executed. The logical end is specified in the LINAGE clause associated with record-name-1.
-- `1985-GR-VII.4.7.4-18` [§1985:VII.4.7.4 GR18](../../../../standard/1985/section-vii/#vii-4-7-4-gr18): An end-of-page condition occurs when the execution of a given WRITE statement with the END-OF-PAGE phrase causes printing or spacing within the footing area of a page body. This occurs when the execution of such a WRITE statement causes the LINAGE-COUNTER to equal or exceed the value specified by integer-2 or the data item referenced by data-name-2 of the LINAGE clause if specified. In this case, the WRITE statement is executed and then imperative-statement-1 in the END-OF-PAGE phrase is executed. An automatic page overflow condition occurs when the execution of a given WRITE statement (with or without an END-OF-PAGE phrase) cannot be fully accommodated within the current page body. This occurs when a WRITE statement, if executed, would cause the LINAGE-COUNTER to exceed the value specified by integer-1 or the data item referenced by data-name-1 of the LINAGE clause. In this case, the record is presented on the logical page before or after (depending on the phrase used) the device is repositioned to the first line that can be written on the next logical page as specified in the LINAGE clause. Imperative-statement-1 in the END-OF-PAGE phrase, if specified, is executed after the record is written and the device has been repositioned. A page overflow condition occurs when the execution of a given WRITE statement would cause LINAGE-COUNTER to simultaneously exceed the value of both integer-2 or the data item referenced by data-name-2 of the LINAGE clause and integer-1 or the data item referenced by data-name-1 of the LINAGE clause.
+**The FROM phrase**
 
-### Relative I-O module ([§1985:VIII.4.9](../../../../standard/1985/section-viii/#viii-4-9))
+WRITE record-name-1 FROM identifier-1 works as `MOVE identifier-1 TO record-name-1`, by the rules of the MOVE
+statement, followed by the same WRITE without FROM ([§1985:VII.4.7.4 GR3](../../../../standard/1985/section-vii/#vii-4-7-4-gr3), [§1985:VIII.4.9.4 GR3](../../../../standard/1985/section-viii/#viii-4-9-4-gr3),
+[§1985:IX.4.9.4 GR3](../../../../standard/1985/section-ix/#ix-4-9-4-gr3)). Identifier-1 keeps its value afterward, even when record-name-1 does not
+([§1985:VII.4.7.4 GR4](../../../../standard/1985/section-vii/#vii-4-7-4-gr4), [§1985:VIII.4.9.4 GR4](../../../../standard/1985/section-viii/#viii-4-9-4-gr4), [§1985:IX.4.9.4 GR4](../../../../standard/1985/section-ix/#ix-4-9-4-gr4)).
 
-**General format**
+**Sequential files: the order of records**
 
-- `1985-FMT-VIII.4.9.2` [§1985:VIII.4.9.2](../../../../standard/1985/section-viii/#viii-4-9-2): the general format (see Syntax)
+The order of a sequential file's records is the order in which WRITE statements created them, and it changes only when
+records are added at the end ([§1985:VII.4.7.4 GR12](../../../../standard/1985/section-vii/#vii-4-7-4-gr12)). In the extend mode a WRITE adds records to the end of the
+file as if the file were open in the output mode; the first one follows the last record already in the file
+([§1985:VII.4.7.4 GR13](../../../../standard/1985/section-vii/#vii-4-7-4-gr13)).
 
-**Syntax rules**
+A WRITE beyond the externally defined boundaries of a sequential file is an exception condition. The record area is
+unaffected and the I-O status reports a boundary violation (status 34). The USE AFTER STANDARD EXCEPTION procedure for
+the file runs if there is one; if there is none, the result is undefined ([§1985:VII.4.7.4 GR14](../../../../standard/1985/section-vii/#vii-4-7-4-gr14)). Any other
+unsuccessful WRITE also updates the I-O status and continues by the rules of the USE statement, after the applicable
+USE AFTER EXCEPTION procedure runs ([§1985:VII.4.7.4 GR10](../../../../standard/1985/section-vii/#vii-4-7-4-gr10)).
 
-- `1985-SR-VIII.4.9.3-1` [§1985:VIII.4.9.3 SR1](../../../../standard/1985/section-viii/#viii-4-9-3-sr1): If identifier-1 is a function-identifier, it must reference an alphanumeric function. Record-name-1 and identifier-1 must not reference the same storage area.
-- `1985-SR-VIII.4.9.3-2` [§1985:VIII.4.9.3 SR2](../../../../standard/1985/section-viii/#viii-4-9-3-sr2): Record-name-1 is the name of a logical record in the File Section of the Data Division and may be qualified.
-- `1985-SR-VIII.4.9.3-3` [§1985:VIII.4.9.3 SR3](../../../../standard/1985/section-viii/#viii-4-9-3-sr3): The INVALID KEY phrase must be specified if an applicable USE AFTER STANDARD EXCEPTION procedure is not specified for the associated file-name.
+When a WRITE reaches the end of a reel or unit within the file's boundaries, the standard ending label procedure, a
+reel swap and the standard beginning label procedure take place ([§1985:VII.4.7.4 GR15](../../../../standard/1985/section-vii/#vii-4-7-4-gr15)).
 
-**General rules**
+**Sequential files: ADVANCING**
 
-- `1985-GR-VIII.4.9.4-1` [§1985:VIII.4.9.4 GR1](../../../../standard/1985/section-viii/#viii-4-9-4-gr1): The file referenced by the file-name associated with record-name-1 must be open in the output, I-O, or extend mode at the time of the execution of this statement. (See page VIII-21, The OPEN Statement.)
-- `1985-GR-VIII.4.9.4-2` [§1985:VIII.4.9.4 GR2](../../../../standard/1985/section-viii/#viii-4-9-4-gr2): The logical record released by the successful execution of the WRITE statement is no longer available in the record area unless the file-name associated with record-name-1 is specified in a SAME RECORD AREA clause. The logical record is also available to the program as a record of other files referenced in the same SAME RECORD AREA clause as the associated output file, as well as the file associated with record-name-1.
-- `1985-GR-VIII.4.9.4-3` [§1985:VIII.4.9.4 GR3](../../../../standard/1985/section-viii/#viii-4-9-4-gr3): The result of the execution of a WRITE statement with the FROM phrase is equivalent to the execution of the following statements in the order specified: a. The statement MOVE identifier-1 TO record-name-1 according to the rules specified for the MOVE statement. b. The same WRITE statement without the FROM phrase.
-- `1985-GR-VIII.4.9.4-4` [§1985:VIII.4.9.4 GR4](../../../../standard/1985/section-viii/#viii-4-9-4-gr4): After the execution of the WRITE statement is complete, the information in the area referenced by identifier-1 is available, even though the information in the area referenced by record-name-1 is not available except as specified by the SAME RECORD AREA clause.
-- `1985-GR-VIII.4.9.4-5` [§1985:VIII.4.9.4 GR5](../../../../standard/1985/section-viii/#viii-4-9-4-gr5): The file position indicator is not affected by the execution of a WRITE statement.
-- `1985-GR-VIII.4.9.4-6` [§1985:VIII.4.9.4 GR6](../../../../standard/1985/section-viii/#viii-4-9-4-gr6): The execution of the WRITE statement causes the value of the I-O status of the file-name associated with record-name-1 to be updated. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.9.4-7` [§1985:VIII.4.9.4 GR7](../../../../standard/1985/section-viii/#viii-4-9-4-gr7): The execution of the WRITE statement releases a logical record to the operating system.
-- `1985-GR-VIII.4.9.4-8` [§1985:VIII.4.9.4 GR8](../../../../standard/1985/section-viii/#viii-4-9-4-gr8): The number of character positions in the record referenced by record-name-1 must not be larger than the largest or smaller than the smallest number of character positions allowed by the RECORD IS VARYING clause associated with the file-name associated with record-name-1. In either of these cases the execution of the WRITE statement is unsuccessful, the WRITE operation does not take place, the content of the record area is unaffected and the I-O status of the file associated with record-name-1 is set to a value indicating the cause of the condition. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.9.4-9` [§1985:VIII.4.9.4 GR9](../../../../standard/1985/section-viii/#viii-4-9-4-gr9): Transfer of control following the successful or unsuccessful execution of the WRITE operation depends on the presence or absence of the INVALID KEY and NOT INVALID KEY phrases. (See page VIII-5, The Invalid Key Condition.)
-- `1985-GR-VIII.4.9.4-10` [§1985:VIII.4.9.4 GR10](../../../../standard/1985/section-viii/#viii-4-9-4-gr10): The END-WRITE phrase delimits the scope of the WRITE statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-VIII.4.9.4-11` [§1985:VIII.4.9.4 GR11](../../../../standard/1985/section-viii/#viii-4-9-4-gr11): When a relative file is opened in the output mode, records may be placed into the file by one of the following: a. If the access mode is sequential, the WRITE statement causes a record to be released to the mass storage control system (MSCS). The first record has a relative record number of one, and subsequent records released have relative record numbers of 2, 3, 4, ... . If the RELATIVE KEY phrase is specified for the file-name associated with record-name-1, the relative record number of the record being released is moved into the relative key data item by the mass storage control system (MSCS) during execution of the WRITE statement according to the rules for the MOVE statement. (See page VI-103, The MOVE Statement.) b. If the access mode is random or dynamic, prior to the execution of the WRITE statement the value of the relative key data item must be initialized by the program with the relative record number to be associated with the record in the record area. That record is then released to the mass storage control system (MSCS) by execution of the WRITE statement.
-- `1985-GR-VIII.4.9.4-12` [§1985:VIII.4.9.4 GR12](../../../../standard/1985/section-viii/#viii-4-9-4-gr12): When a relative file is open in the extend mode, records are inserted into the file. The first record released to the mass storage control system (MSCS) has a relative record number one greater than the highest relative record number existing in the file. Subsequent records released to the mass storage control system (MSCS) have consecutively higher relative record numbers. If the RELATIVE KEY phrase is specified for the file-name associated with record-name-1, the relative record number of the record being released is moved into the relative key data item by the mass storage control system (MSCS) during execution of the WRITE statement according to the rules for the MOVE statement. (See page VI-103, The MOVE Statement.)
-- `1985-GR-VIII.4.9.4-13` [§1985:VIII.4.9.4 GR13](../../../../standard/1985/section-viii/#viii-4-9-4-gr13): When a relative file is opened in the I-O mode and the access mode is random or dynamic, records are to be inserted in the associated file. The value of the relative key data item must be initialized by the program with the relative record number to be associated with the record in the record area. Execution of the WRITE statement then causes the content of the record area to be released to the mass storage control system (MSCS).
-- `1985-GR-VIII.4.9.4-14` [§1985:VIII.4.9.4 GR14](../../../../standard/1985/section-viii/#viii-4-9-4-gr14): The invalid key condition exists under the following circumstances: a. When the access mode is random or dynamic, and the relative key data item specifies a record which already exists in the file, or b. When an attempt is made to write beyond the externally defined boundaries of the file, or c. When the number of significant digits in the relative record number is larger than the size of the relative key data item described for the file.
-- `1985-GR-VIII.4.9.4-15` [§1985:VIII.4.9.4 GR15](../../../../standard/1985/section-viii/#viii-4-9-4-gr15): When the invalid key condition is recognized, the execution of the WRITE statement is unsuccessful, the content of the record area is unaffected, and the I-O status of the file-name associated with record-name-1 is set to a value indicating the cause of the condition. Execution of the program proceeds according to the rules for an invalid key condition. (See page VIII-2, I-O Status, and page VIII-5, The Invalid Key Condition.) &lt;!-- This page is blank in the printed standard. --&gt;
+Identifier-2 must reference an integer data item ([§1985:VII.4.7.3 SR4](../../../../standard/1985/section-vii/#vii-4-7-3-sr4)), and integer-1 may be zero or positive,
+never negative ([§1985:VII.4.7.3 SR5](../../../../standard/1985/section-vii/#vii-4-7-3-sr5)). Mnemonic-name-1 is defined in the SPECIAL-NAMES paragraph and names a
+feature the implementor specifies ([§1985:VII.4.7.3 SR6](../../../../standard/1985/section-vii/#vii-4-7-3-sr6)). ADVANCING mnemonic-name-1 may not be used for a file whose
+description has a LINAGE clause ([§1985:VII.4.7.3 SR3](../../../../standard/1985/section-vii/#vii-4-7-3-sr3)).
 
-### Indexed I-O module ([§1985:IX.4.9](../../../../standard/1985/section-ix/#ix-4-9))
+The ADVANCING and END-OF-PAGE phrases control where each line falls on a representation of a printed page. Without
+ADVANCING, the WRITE acts as if AFTER ADVANCING 1 LINE were written. With it ([§1985:VII.4.7.4 GR16](../../../../standard/1985/section-vii/#vii-4-7-4-gr16)):
 
-**General format**
+- A positive count advances the page that many lines; a count of zero does not reposition it; a negative value of
+  identifier-2 gives an undefined result.
+- With mnemonic-name-1, the page advances as the implementor specifies for the device.
+- BEFORE presents the line and then advances; AFTER advances and then presents the line.
+- PAGE with a LINAGE clause presents the record before or after the device moves to the first line that can be written
+  on the next logical page. PAGE without a LINAGE clause does the same with the next physical page, by an
+  implementor-defined technique; where a physical page means nothing for the device, PAGE acts as ADVANCING 1 LINE.
 
-- `1985-FMT-IX.4.9.2` [§1985:IX.4.9.2](../../../../standard/1985/section-ix/#ix-4-9-2): the general format (see Syntax)
+**Sequential files: END-OF-PAGE**
 
-**Syntax rules**
+ADVANCING PAGE and END-OF-PAGE may not both be written in one WRITE statement ([§1985:VII.4.7.3 SR7](../../../../standard/1985/section-vii/#vii-4-7-3-sr7)). END-OF-PAGE
+and NOT END-OF-PAGE require a LINAGE clause in the file's description ([§1985:VII.4.7.3 SR8](../../../../standard/1985/section-vii/#vii-4-7-3-sr8)). END-OF-PAGE and EOP
+are the same word ([§1985:VII.4.7.3 SR9](../../../../standard/1985/section-vii/#vii-4-7-3-sr9)).
 
-- `1985-SR-IX.4.9.3-1` [§1985:IX.4.9.3 SR1](../../../../standard/1985/section-ix/#ix-4-9-3-sr1): If identifier-1 is a function-identifier, it must reference an alphanumeric function. Record-name-1 and identifier-1 must not reference the same storage area.
-- `1985-SR-IX.4.9.3-2` [§1985:IX.4.9.3 SR2](../../../../standard/1985/section-ix/#ix-4-9-3-sr2): Record-name-1 is the name of a logical record in the File Section of the Data Division and may be qualified.
-- `1985-SR-IX.4.9.3-3` [§1985:IX.4.9.3 SR3](../../../../standard/1985/section-ix/#ix-4-9-3-sr3): The INVALID KEY phrase must be specified if an applicable USE AFTER STANDARD EXCEPTION procedure is not specified for the associated file-name.
+When a WRITE with the END-OF-PAGE phrase reaches the logical end of the page, which the LINAGE clause specifies,
+imperative-statement-1 runs ([§1985:VII.4.7.4 GR17](../../../../standard/1985/section-vii/#vii-4-7-4-gr17)). Three conditions are defined ([§1985:VII.4.7.4 GR18](../../../../standard/1985/section-vii/#vii-4-7-4-gr18)):
 
-**General rules**
+- The *end-of-page condition* occurs when such a WRITE prints or spaces within the footing area, so that LINAGE-COUNTER
+  equals or exceeds the FOOTING value. The WRITE is done, and then imperative-statement-1 runs.
+- *Automatic page overflow* occurs when a WRITE, with or without END-OF-PAGE, does not fit in the current page body,
+  so that LINAGE-COUNTER would exceed the LINAGE value. The record is presented before or after the device moves to the
+  first line that can be written on the next logical page, and then imperative-statement-1, if written, runs.
+- *Page overflow* occurs when a WRITE would make LINAGE-COUNTER exceed both the FOOTING value and the LINAGE value.
 
-- `1985-GR-IX.4.9.4-1` [§1985:IX.4.9.4 GR1](../../../../standard/1985/section-ix/#ix-4-9-4-gr1): The file referenced by the file-name associated with record-name-1 must be open in the output, I-O, or extend mode at the time of the execution of this statement. (See page IX-23, The OPEN Statement.)
-- `1985-GR-IX.4.9.4-2` [§1985:IX.4.9.4 GR2](../../../../standard/1985/section-ix/#ix-4-9-4-gr2): The logical record released by the successful execution of the WRITE statement is no longer available in the record area unless the file-name associated with record-name-1 is specified in a SAME RECORD AREA clause. The logical record is also available to the program as a record of other files referenced in the same SAME RECORD AREA clause as the associated output file, as well as the file associated with record-name-1.
-- `1985-GR-IX.4.9.4-3` [§1985:IX.4.9.4 GR3](../../../../standard/1985/section-ix/#ix-4-9-4-gr3): The result of the execution of a WRITE statement with the FROM phrase is equivalent to the execution of the following statements in the order specified: a. The statement: MOVE identifier-1 TO record-name-1 according to the rules specified for the MOVE statement. b. The same WRITE statement without the FROM phrase.
-- `1985-GR-IX.4.9.4-4` [§1985:IX.4.9.4 GR4](../../../../standard/1985/section-ix/#ix-4-9-4-gr4): After the execution of the WRITE statement is complete, the information in the area referenced by identifier-1 is available, even though the information in the area referenced by record-name-1 is not available except as specified by the SAME RECORD AREA clause.
-- `1985-GR-IX.4.9.4-5` [§1985:IX.4.9.4 GR5](../../../../standard/1985/section-ix/#ix-4-9-4-gr5): The file position indicator is not affected by the execution of a WRITE statement.
-- `1985-GR-IX.4.9.4-6` [§1985:IX.4.9.4 GR6](../../../../standard/1985/section-ix/#ix-4-9-4-gr6): The execution of the WRITE statement causes the value of the I-O status of the file-name associated with record-name-1 to be updated. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.9.4-7` [§1985:IX.4.9.4 GR7](../../../../standard/1985/section-ix/#ix-4-9-4-gr7): The execution of the WRITE statement releases a logical record to the operating system.
-- `1985-GR-IX.4.9.4-8` [§1985:IX.4.9.4 GR8](../../../../standard/1985/section-ix/#ix-4-9-4-gr8): The number of character positions in the record referenced by record-name-1 must not be larger than the largest or smaller than the smallest number of character positions allowed by the RECORD IS VARYING clause associated with the file-name associated with record-name-1. In either of these cases the execution of the WRITE statement is unsuccessful, the WRITE operation does not take place, the content of the record area is unaffected and the I-O status of the file associated with record-name-1 is set to a value indicating the cause of the condition. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.9.4-9` [§1985:IX.4.9.4 GR9](../../../../standard/1985/section-ix/#ix-4-9-4-gr9): Transfer of control following the successful or unsuccessful execution of the WRITE operation depends on the presence or absence of the INVALID KEY and NOT INVALID KEY phrases. (See page IX-6, The Invalid Key Condition.)
-- `1985-GR-IX.4.9.4-10` [§1985:IX.4.9.4 GR10](../../../../standard/1985/section-ix/#ix-4-9-4-gr10): The END-WRITE phrase delimits the scope of the WRITE statement. (See page IV-40, Scope of Statements.)
-- `1985-GR-IX.4.9.4-11` [§1985:IX.4.9.4 GR11](../../../../standard/1985/section-ix/#ix-4-9-4-gr11): Execution of a WRITE statement causes the content of the record area to be released. The mass storage control system (MSCS) utilizes the contents of the record keys in such a way that subsequent access of the record may be made based upon any of these specified record keys.
-- `1985-GR-IX.4.9.4-12` [§1985:IX.4.9.4 GR12](../../../../standard/1985/section-ix/#ix-4-9-4-gr12): The value of the prime record key must be unique within the records in the file.
-- `1985-GR-IX.4.9.4-13` [§1985:IX.4.9.4 GR13](../../../../standard/1985/section-ix/#ix-4-9-4-gr13): The data item specified as the prime record key must be set by the program to the desired value prior to the execution of the WRITE statement.
-- `1985-GR-IX.4.9.4-14` [§1985:IX.4.9.4 GR14](../../../../standard/1985/section-ix/#ix-4-9-4-gr14): If the file is open in the sequential access mode, records must be released to the mass storage control system (MSCS) in ascending order of prime record key values according to the collating sequence of the file. When the file is open in the extend mode, the first record released to the MSCS must have a prime record key whose value is greater than the highest prime record key value existing in the file.
-- `1985-GR-IX.4.9.4-15` [§1985:IX.4.9.4 GR15](../../../../standard/1985/section-ix/#ix-4-9-4-gr15): If the file is open in the random or dynamic access mode, records may be released to the mass storage control system (MSCS) in any program-specified order.
-- `1985-GR-IX.4.9.4-16` [§1985:IX.4.9.4 GR16](../../../../standard/1985/section-ix/#ix-4-9-4-gr16): When the ALTERNATE RECORD KEY clause is specified in the file control entry for an indexed file, the value of the alternate record key may be nonunique only if the DUPLICATES phrase is specified for that data item. In this case the mass storage control system (MSCS) provides storage of records such that when records are accessed sequentially, the order of retrieval of those records is the order in which they are released to the MSCS.
-- `1985-GR-IX.4.9.4-17` [§1985:IX.4.9.4 GR17](../../../../standard/1985/section-ix/#ix-4-9-4-gr17): The invalid key condition exists under the following circumstances: a. When the file is open in the sequential access mode, and the file also is open in the output or extend mode, and the value of the prime record key is not greater than the value of the prime record key of the previous record, or b. When the file is open in the output or I-O mode, and the value of the prime record key equals the value of the prime record key of a record already existing in the file, or c. When the file is open in the output, extend, or I-O mode, and the value of an alternate record key for which duplicates are not allowed equals the value of the corresponding data item of a record already existing in the file, or d. When an attempt is made to write beyond the externally defined boundaries of the file.
-- `1985-GR-IX.4.9.4-18` [§1985:IX.4.9.4 GR18](../../../../standard/1985/section-ix/#ix-4-9-4-gr18): When the invalid key condition is recognized, the execution of the WRITE statement is unsuccessful, the content of the record area is unaffected and the I-O status of the file-name associated with record-name-1 is set to a value indicating the cause of the condition. Execution of the program proceeds according to the rules for an invalid key condition. (See page IX-2, I-O Status, and page IX-6, The Invalid Key Condition.) &lt;!-- This page is blank in the printed standard; it has no text to transcribe. --&gt;
+When a successful WRITE with NOT END-OF-PAGE does not meet the end-of-page condition, control passes to
+imperative-statement-2 after the record is written ([§1985:VII.4.7.4 GR9](../../../../standard/1985/section-vii/#vii-4-7-4-gr9)).
+
+**Relative files**
+
+The INVALID KEY phrase is required unless an applicable USE AFTER STANDARD EXCEPTION procedure is specified for the
+file ([§1985:VIII.4.9.3 SR3](../../../../standard/1985/section-viii/#viii-4-9-3-sr3)). Which phrase receives control depends on which of INVALID KEY and NOT INVALID KEY are
+present, by the rules of the invalid key condition ([§1985:VIII.4.9.4 GR9](../../../../standard/1985/section-viii/#viii-4-9-4-gr9)).
+
+In the output mode with sequential access, each WRITE releases the next record: the first has relative record number
+1, the next 2, and so on. If the file has a RELATIVE KEY phrase, the WRITE moves the record's number into the relative
+key data item. With random or dynamic access, the program sets the relative key data item to the record's number
+before the WRITE ([§1985:VIII.4.9.4 GR11](../../../../standard/1985/section-viii/#viii-4-9-4-gr11)). In the extend mode, the first record written gets the number one greater
+than the highest in the file and later ones follow consecutively, each moved into the relative key data item when the
+phrase is present ([§1985:VIII.4.9.4 GR12](../../../../standard/1985/section-viii/#viii-4-9-4-gr12)). In the I-O mode with random or dynamic access, the WRITE inserts the
+record whose number the program placed in the relative key data item ([§1985:VIII.4.9.4 GR13](../../../../standard/1985/section-viii/#viii-4-9-4-gr13)).
+
+The invalid key condition exists when, with random or dynamic access, a record with that number already exists
+(status 22, [§1985:VIII.1.3.4 GRL2.3a](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-3)); when the WRITE would go beyond the file's externally defined boundaries; or
+when the relative record number has more significant digits than the relative key data item holds
+([§1985:VIII.4.9.4 GR14](../../../../standard/1985/section-viii/#viii-4-9-4-gr14)). The WRITE is then unsuccessful, the record area is unaffected, the I-O status reports the
+cause, and execution continues by the rules for an invalid key condition ([§1985:VIII.4.9.4 GR15](../../../../standard/1985/section-viii/#viii-4-9-4-gr15)).
+
+**Indexed files**
+
+The INVALID KEY phrase is required unless an applicable USE AFTER STANDARD EXCEPTION procedure is specified for the
+file ([§1985:IX.4.9.3 SR3](../../../../standard/1985/section-ix/#ix-4-9-3-sr3)), and control after the statement follows the rules of the invalid key condition
+([§1985:IX.4.9.4 GR9](../../../../standard/1985/section-ix/#ix-4-9-4-gr9)).
+
+A WRITE releases the record area. The mass storage control system uses the record keys so that the record can later be
+retrieved by any of them ([§1985:IX.4.9.4 GR11](../../../../standard/1985/section-ix/#ix-4-9-4-gr11)). The program sets the prime record key before the WRITE
+([§1985:IX.4.9.4 GR13](../../../../standard/1985/section-ix/#ix-4-9-4-gr13)), and its value must be unique in the file ([§1985:IX.4.9.4 GR12](../../../../standard/1985/section-ix/#ix-4-9-4-gr12)). In sequential access,
+records must be written in ascending order of the prime record key, in the file's collating sequence; in the extend
+mode the first must have a key greater than every key already in the file ([§1985:IX.4.9.4 GR14](../../../../standard/1985/section-ix/#ix-4-9-4-gr14)). In random or
+dynamic access, records may be written in any order ([§1985:IX.4.9.4 GR15](../../../../standard/1985/section-ix/#ix-4-9-4-gr15)). An alternate record key may repeat a
+value only if its DUPLICATES phrase is written; records with the same alternate key value are then retrieved in the
+order they were written ([§1985:IX.4.9.4 GR16](../../../../standard/1985/section-ix/#ix-4-9-4-gr16)).
+
+The invalid key condition exists when ([§1985:IX.4.9.4 GR17](../../../../standard/1985/section-ix/#ix-4-9-4-gr17)):
+
+- in sequential access, in the output or extend mode, the prime record key is not greater than that of the previous
+  record (status 21, [§1985:IX.1.3.4 GRL2.3a](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3));
+- in the output or I-O mode, the prime record key equals that of a record already in the file (status 22,
+  [§1985:IX.1.3.4 GRL2.3b](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3));
+- in the output, extend or I-O mode, an alternate record key that does not allow duplicates equals that of a record
+  already in the file (status 22);
+- the WRITE would go beyond the file's externally defined boundaries.
+
+The WRITE is then unsuccessful, the record area is unaffected, the I-O status reports the cause, and execution
+continues by the rules for an invalid key condition ([§1985:IX.4.9.4 GR18](../../../../standard/1985/section-ix/#ix-4-9-4-gr18)).
+
+**Scope**
+
+END-WRITE ends the scope of the statement ([§1985:VII.4.7.4 GR11](../../../../standard/1985/section-vii/#vii-4-7-4-gr11), [§1985:VIII.4.9.4 GR10](../../../../standard/1985/section-viii/#viii-4-9-4-gr10),
+[§1985:IX.4.9.4 GR10](../../../../standard/1985/section-ix/#ix-4-9-4-gr10)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -234,7 +268,26 @@ These rules of the entry are documented as not supported (the traceability inven
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**WRITE-WITHOUT-ADVANCING**: a WRITE without the ADVANCING phrase is exactly AFTER ADVANCING 1 LINE
+([§1985:VII.4.7.4 GR16](../../../../standard/1985/section-vii/#vii-4-7-4-gr16)), whatever WRITE came before it. A file supports vertical positioning when its description
+has a LINAGE clause or when the program writes it with an ADVANCING phrase.
 
+**D-85-ADVANCING-ZERO**: `WRITE ... ADVANCING ZERO LINES` is accepted and advances zero lines. The figurative constant
+ZERO stands for the value zero that [§1985:VII.4.7.3 SR5](../../../../standard/1985/section-vii/#vii-4-7-3-sr5) permits.
+
+**D-PRINT-CLOSE-ENDS-THE-LINE**: when a record sequential print file is closed after a WRITE with the AFTER ADVANCING
+phrase, the CLOSE ends the line that WRITE left open. A file opened EXTEND afterward starts on a new line.
+
+**NOT-EOP-FOOTING-1985**: a WRITE that carries only the NOT END-OF-PAGE phrase and prints into the footing area meets
+the end-of-page condition, so it does not transfer to imperative-statement-2 ([§1985:VII.4.7.4 GR9](../../../../standard/1985/section-vii/#vii-4-7-4-gr9)); the condition
+is a state of the page, whichever phrase the WRITE carries.
+
+**D-MEDIUM-85**: every file is on a non-reel/unit medium, so the reel swap of [§1985:VII.4.7.4 GR15](../../../../standard/1985/section-vii/#vii-4-7-4-gr15) never happens;
+that rule is documented as not supported.
+
+**D-WRT1**: when the record written is longer than record-name-1, the standard leaves the extra character positions
+undefined. WiseOwl COBOL writes the record area's content in those positions, and a space where no record description
+of the file reaches.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -272,8 +325,140 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+**A sequential file created and extended.** WRITE ... FROM moves WS-LINE to the record and writes it; WS-LINE keeps its
+value ([§1985:VII.4.7.4 GR3](../../../../standard/1985/section-vii/#vii-4-7-4-gr3), [§1985:VII.4.7.4 GR4](../../../../standard/1985/section-vii/#vii-4-7-4-gr4)), and the status is 00 ([§1985:VII.1.3.5 GRL2.1a](../../../../standard/1985/section-vii/#vii-1-3-5-grl2-1)). The
+WRITE in the extend mode adds BRAVO after ALPHA ([§1985:VII.4.7.4 GR13](../../../../standard/1985/section-vii/#vii-4-7-4-gr13)), and a READ of the file returns them in
+that order.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRITESEQ.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "WRITESEQ"
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-REC         PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  FS              PIC XX.
+       01  WS-LINE         PIC X(5).
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT LOG-FILE.
+           MOVE "ALPHA" TO WS-LINE.
+           WRITE LOG-REC FROM WS-LINE.
+           DISPLAY "WROTE " WS-LINE " STATUS " FS.
+           CLOSE LOG-FILE.
+           OPEN EXTEND LOG-FILE.
+           MOVE "BRAVO" TO WS-LINE.
+           WRITE LOG-REC FROM WS-LINE.
+           CLOSE LOG-FILE.
+           OPEN INPUT LOG-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ LOG-FILE
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY LOG-REC
+               END-READ
+           END-PERFORM.
+           CLOSE LOG-FILE.
+           STOP RUN.
+```
+
+```text
+WROTE ALPHA STATUS 00
+ALPHA
+BRAVO
+```
+
+**A duplicate prime record key.** The second WRITE uses the key 100 again. The invalid key condition exists
+([§1985:IX.4.9.4 GR17](../../../../standard/1985/section-ix/#ix-4-9-4-gr17)): the INVALID KEY phrase runs, the status is 22 ([§1985:IX.1.3.4 GRL2.3b](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3)), and the record
+area keeps the record that was not written ([§1985:IX.4.9.4 GR18](../../../../standard/1985/section-ix/#ix-4-9-4-gr18)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRITEIDX.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ITEM-FILE ASSIGN TO "WRITEIDX"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS RANDOM
+               RECORD KEY IS ITEM-KEY
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ITEM-FILE.
+       01  ITEM-REC.
+           05  ITEM-KEY    PIC X(3).
+           05  ITEM-NAME   PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  FS              PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT ITEM-FILE.
+           MOVE "100" TO ITEM-KEY.
+           MOVE "ALPHA" TO ITEM-NAME.
+           PERFORM WRITE-ITEM.
+           MOVE "BRAVO" TO ITEM-NAME.
+           PERFORM WRITE-ITEM.
+           CLOSE ITEM-FILE.
+           STOP RUN.
+       WRITE-ITEM.
+           WRITE ITEM-REC
+               INVALID KEY
+                   DISPLAY FS " DUPLICATE " ITEM-KEY " " ITEM-NAME
+               NOT INVALID KEY
+                   DISPLAY FS " WRITTEN " ITEM-KEY " " ITEM-NAME
+           END-WRITE.
+```
+
+```text
+00 WRITTEN 100 ALPHA
+22 DUPLICATE 100 BRAVO
+```
+
+**Relative record numbers in sequential output.** Each WRITE releases the next record and moves its relative record
+number into the relative key data item: 1, then 2 ([§1985:VIII.4.9.4 GR11](../../../../standard/1985/section-viii/#viii-4-9-4-gr11)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRITEREL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SLOT-FILE ASSIGN TO "WRITEREL"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL
+               RELATIVE KEY IS SLOT-NUM
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  SLOT-FILE.
+       01  SLOT-REC        PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  FS              PIC XX.
+       01  SLOT-NUM        PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT SLOT-FILE.
+           MOVE "ALPHA" TO SLOT-REC.
+           WRITE SLOT-REC INVALID KEY DISPLAY "FULL " FS.
+           DISPLAY "ALPHA IS RECORD " SLOT-NUM.
+           MOVE "BRAVO" TO SLOT-REC.
+           WRITE SLOT-REC INVALID KEY DISPLAY "FULL " FS.
+           DISPLAY "BRAVO IS RECORD " SLOT-NUM.
+           CLOSE SLOT-FILE.
+           STOP RUN.
+```
+
+```text
+ALPHA IS RECORD 0001
+BRAVO IS RECORD 0002
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
