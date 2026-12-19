@@ -3758,6 +3758,18 @@ public static class DiagnosticCatalog
         + "program after the OBJECT-COMPUTER paragraph.\" Move the line after the paragraph, or remove its indicator.",
         "§1985:VI.7.3");
 
+    /// <summary>COBOL9469 - a debugging line that begins before the end of the unit's SOURCE-COMPUTER paragraph (kb/Work PB7450).
+    /// §2002:6.2.7: "A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER paragraph"
+    /// (§2002:6.3.4, free form, the same). A COBOL 2002 rule, reported at --std 2002; COBOL 2014 removed debugging lines.</summary>
+    public static readonly DiagnosticDescriptor DebuggingLineBeforeSourceComputer = new(
+        "COBOL9469", "debugging-line-before-source-computer", DiagnosticSeverity.Error,
+        "A debugging line stands before the end of the SOURCE-COMPUTER paragraph, or in a source unit that has none before its "
+        + "Data Division. ISO §2002:6.2.7: \"A debugging line is permitted anywhere in a compilation unit after the "
+        + "SOURCE-COMPUTER paragraph.\" Move the line after the paragraph, or remove its indicator.",
+        "§2002:6.2.7",
+        No1985Rule: "COBOL-85's placement rule names a different paragraph, the OBJECT-COMPUTER paragraph (§1985:VI.7.3), "
+        + "and is COBOL7060; this diagnostic is reported only at --std 2002");
+
     /// <summary>COBOL7061 - a debugging line whose being a comment line leaves a program that is not syntactically correct.
     /// §1985:VI.7.3: "The content of a debugging line must be such that a syntactically correct program
     /// is formed with or without the debugging lines being considered as comment lines." The program parses one way (the line
@@ -10268,10 +10280,11 @@ public static class DiagnosticCatalog
     /// <summary>COBOL1642 — base convert argument rule.</summary>
     public static readonly DiagnosticDescriptor BaseConvertArgumentRule = new(
         "COBOL1642", "base-convert-argument-rule", DiagnosticSeverity.Error,
-        "An argument of FUNCTION BASECONVERT breaks §2023:15.12.3 rule 1: argument-1 \"shall be a usage display or national "
+        "An argument of FUNCTION BASECONVERT breaks §2023:15.12.3 rule 1 or 2: argument-1 \"shall be a usage display or national "
         + "data item or literal, and, if the base specified in argument-2 is less than 11, shall also be an unsigned "
-        + "integer data item or literal\"; the bases are positive nonzero integers in the range 2 to 16 and unequal.",
-        "ISO §2023:15.12.3 rule 1",
+        + "integer data item or literal\"; the bases are positive nonzero integers in the range 2 to 16 and unequal; and a "
+        + "literal argument-1 under a literal base holds only \"digits in the range appropriate to the base indicated by argument-2\".",
+        "ISO §2023:15.12.3 rules 1 and 2",
         No1985Rule: No1985LaterIntrinsic);
 
     // ── The report-then-refuse sites that would otherwise name their code as a bare literal ──

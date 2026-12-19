@@ -6,8 +6,11 @@ namespace WiseOwl.Cobol.Editions;
 /// <summary>What an edition flag says of the construct it names (DESIGN-listing.md section 6.11).</summary>
 public enum EditionFlagKind
 {
-    /// <summary>The construct is obsolete or archaic in the edition in force (COBOL0903; ISO §2023:4.2.12, §2023:4.2.13): still
-    /// conforming, flagged by a warning.</summary>
+    /// <summary>The construct is archaic in the edition in force (COBOL0903; ISO §2023:4.2.12, §2002:3.1.10): still conforming,
+    /// flagged by a warning, with no schedule for its removal.</summary>
+    Archaic,
+    /// <summary>The construct is obsolete in the edition in force (COBOL0903; ISO §2023:4.2.13): still conforming, flagged by a
+    /// warning, and to be removed.</summary>
     Obsolete,
     /// <summary>The edition in force removed the construct (COBOL0902, or the code its registry row pins): an error, or a
     /// warning that keeps the meaning the construct had under <c>--permissive</c>.</summary>
@@ -24,7 +27,7 @@ public enum EditionFlagKind
 /// groups the flags (the listing's table of flagged constructs by edition) reads this record, never the code or the message, so
 /// a construct added to either register is flagged and grouped by construction.
 /// </summary>
-/// <param name="Kind">Obsolete, removed or extension.</param>
+/// <param name="Kind">Archaic, obsolete, removed or extension.</param>
 /// <param name="Construct">The id of the register row that names the construct (<see cref="ConstructDialectStatus.Id"/> or
 /// <see cref="NonstandardExtension.Id"/>).</param>
 /// <param name="Description">The construct as a user would name it (the row's <c>Display</c>).</param>

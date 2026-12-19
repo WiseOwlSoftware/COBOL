@@ -737,6 +737,12 @@ public sealed record BoundIntrinsicCall(
     /// (<c>Table16Operand</c>, whose IsAlphabetic axis already exists; RV-15.18.4-3). False for every other function.</summary>
     public bool ResultIsAlphabetic { get; init; }
 
+    /// <summary>BASECONVERT (§2023:15.12.3 AR1): argument-1 is "an unsigned integer data item or literal"
+    /// (<c>IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation</c>), which the rule requires when the base in
+    /// argument-2 is less than 11. A literal base is screened at bind; under a data-item base the run time raises
+    /// EC-ARGUMENT-FUNCTION when this is false and the base's value is below 11. False for every other function.</summary>
+    public bool BaseConvertIntegerSource { get; init; }
+
     /// <summary>CONVERT (§2023:15.19.2) source-format: 0 = ANY, 1 = ANUM/ALPHANUMERIC, 2 = HEX, 3 = NAT/NATIONAL.
     /// Zero for every other function (== ANY, unused there).</summary>
     public int ConvertSource { get; init; }

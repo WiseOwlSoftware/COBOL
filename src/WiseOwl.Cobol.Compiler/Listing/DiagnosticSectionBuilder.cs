@@ -65,6 +65,7 @@ internal static class DiagnosticSectionBuilder
     internal static ListingFlag? FlagOf(EditionFlag? flag) => flag is null ? null : new ListingFlag(flag.Kind switch
     {
         EditionFlagKind.Obsolete => ListingFlagKind.Obsolete,
+        EditionFlagKind.Archaic => ListingFlagKind.Archaic,
         EditionFlagKind.Removed => ListingFlagKind.Removed,
         EditionFlagKind.Extension => ListingFlagKind.Extension,
         _ => throw new ArgumentOutOfRangeException(nameof(flag), flag.Kind, "an edition flag kind with no listing kind"),

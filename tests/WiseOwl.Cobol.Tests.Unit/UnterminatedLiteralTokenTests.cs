@@ -104,7 +104,7 @@ public sealed class UnterminatedLiteralTokenTests
         string text = string.Join("\n",
             "PROGRAM-ID. P.", paragraph, TextCarrier.DebugLine.Text + "DISPLAY \"OPEN", "STOP RUN.") + "\n";
         var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream(text)));
-        DebuggingLineRewriter.Rewrite(stream);
+        DebuggingLineRewriter.Rewrite(stream, DebuggingLinePlacement.AfterObjectComputer);
         int count = 0;
         LiteralScreen.ReportUnterminated(stream.GetTokens(), EditionInfo.Latest, _ => count++);
         Assert.Equal(expected, count);
