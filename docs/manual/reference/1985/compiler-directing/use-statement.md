@@ -11,18 +11,22 @@ Defined in Sequential I-O module ([§1985:VII.4.6](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The USE statement names the conditions under which a declarative procedure runs. A program writes its input-output
+error handling as sections in the DECLARATIVES portion of the Procedure Division; each section starts with a USE
+statement that says which files it serves, either by file-name or by open mode (INPUT, OUTPUT, I-O, EXTEND). When an
+input-output statement on such a file fails, the input-output control system runs the procedure after its own standard
+error handling, and then returns to the program.
+
+This page covers USE AFTER STANDARD EXCEPTION (or ERROR) PROCEDURE. USE BEFORE REPORTING and USE FOR DEBUGGING have
+their own pages.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (VII-50, VIII-35, IX-39, X-34 and XIII-76). The parts between double bars are boxed in
+the standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)). The whole Inter-Program Communication
+format, with its GLOBAL phrase, is high level.
 
 ### Sequential I-O module ([§1985:VII.4.6.2](../../../../standard/1985/section-vii/#vii-4-6-2))
 
@@ -76,125 +80,72 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What USE does, and its formats**
 
-### Sequential I-O module ([§1985:VII.4.6](../../../../standard/1985/section-vii/#vii-4-6))
+The USE statement specifies procedures for input-output error handling, in addition to the standard procedures of the
+input-output control system ([§1985:VII.4.6.1 p1](../../../../standard/1985/section-vii/#vii-4-6-1-p1)). Each module prints its own general format, shown under Syntax
+([§1985:VII.4.6.2](../../../../standard/1985/section-vii/#vii-4-6-2), [§1985:VIII.4.8.2](../../../../standard/1985/section-viii/#viii-4-8-2), [§1985:IX.4.8.2](../../../../standard/1985/section-ix/#ix-4-8-2), [§1985:X.5.5.2](../../../../standard/1985/section-x/#x-5-5-2), [§1985:XIII.4.8.2](../../../../standard/1985/section-xiii/#xiii-4-8-2)). Whether a
+program may name several files in one USE statement, and use the EXTEND phrase, depends on the level of the I-O
+module the implementation supports ([§1985:X.5.5.3 SR1](../../../../standard/1985/section-x/#x-5-5-3-sr1)).
 
-**General rules**
+**Where a USE statement is written**
 
-- `1985-GR-VII.4.6.1-p1` [§1985:VII.4.6.1 p1](../../../../standard/1985/section-vii/#vii-4-6-1-p1): The USE statement specifies procedures for input-output error handling that are in addition to the standard procedures provided by the input-output control system.
+A USE statement immediately follows a section header in the declaratives portion of the Procedure Division, in a
+sentence by itself. The rest of the section is zero or more paragraphs: the procedure the USE statement serves
+([§1985:VII.4.6.3 SR1](../../../../standard/1985/section-vii/#vii-4-6-3-sr1), [§1985:VIII.4.8.3 SR1](../../../../standard/1985/section-viii/#viii-4-8-3-sr1), [§1985:IX.4.8.3 SR1](../../../../standard/1985/section-ix/#ix-4-8-3-sr1), [§1985:XIII.4.8.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr1)). The USE
+statement itself is never executed; it only defines when its procedure runs ([§1985:VII.4.6.3 SR2](../../../../standard/1985/section-vii/#vii-4-6-3-sr2),
+[§1985:VIII.4.8.3 SR2](../../../../standard/1985/section-viii/#viii-4-8-3-sr2), [§1985:IX.4.8.3 SR2](../../../../standard/1985/section-ix/#ix-4-8-3-sr2), [§1985:XIII.4.8.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr2)). The words ERROR and EXCEPTION mean the
+same thing ([§1985:VII.4.6.3 SR4](../../../../standard/1985/section-vii/#vii-4-6-3-sr4), [§1985:VIII.4.8.3 SR4](../../../../standard/1985/section-viii/#viii-4-8-3-sr4), [§1985:IX.4.8.3 SR4](../../../../standard/1985/section-ix/#ix-4-8-3-sr4), [§1985:XIII.4.8.3 SR4](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr4)). The
+files a USE statement names, explicitly or by open mode, need not have the same organization or access mode
+([§1985:VII.4.6.3 SR5](../../../../standard/1985/section-vii/#vii-4-6-3-sr5), [§1985:VIII.4.8.3 SR5](../../../../standard/1985/section-viii/#viii-4-8-3-sr5), [§1985:IX.4.8.3 SR5](../../../../standard/1985/section-ix/#ix-4-8-3-sr5), [§1985:XIII.4.8.3 SR5](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr5)).
 
-**General format**
+**One procedure for each file and each mode**
 
-- `1985-FMT-VII.4.6.2` [§1985:VII.4.6.2](../../../../standard/1985/section-vii/#vii-4-6-2): the general format (see Syntax)
+A file-name may appear in only one USE AFTER EXCEPTION statement of a Procedure Division ([§1985:VII.4.6.3 SR3](../../../../standard/1985/section-vii/#vii-4-6-3-sr3),
+[§1985:VIII.4.8.3 SR3](../../../../standard/1985/section-viii/#viii-4-8-3-sr3), [§1985:IX.4.8.3 SR3](../../../../standard/1985/section-ix/#ix-4-8-3-sr3)). The Report Writer module states the same limit as: a file-name in a
+USE statement must not cause more than one USE procedure to be requested at the same time ([§1985:XIII.4.8.3 SR3](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr3)).
+Each of the phrases INPUT, OUTPUT, I-O and EXTEND may appear only once in the declaratives of a Procedure Division
+([§1985:VII.4.6.3 SR6](../../../../standard/1985/section-vii/#vii-4-6-3-sr6), [§1985:VIII.4.8.3 SR6](../../../../standard/1985/section-viii/#viii-4-8-3-sr6), [§1985:IX.4.8.3 SR6](../../../../standard/1985/section-ix/#ix-4-8-3-sr6)); for a report file, OUTPUT and EXTEND
+([§1985:XIII.4.8.3 SR6](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr6)).
 
-**Syntax rules**
+**Which declarative runs**
 
-- `1985-SR-VII.4.6.3-1` [§1985:VII.4.6.3 SR1](../../../../standard/1985/section-vii/#vii-4-6-3-sr1): A USE statement, when present, must immediately follow a section header in the declaratives portion of the Procedure Division and must appear in a sentence by itself. The remainder of the section must consist of zero, one, or more procedural paragraphs that define the procedures to be used.
-- `1985-SR-VII.4.6.3-2` [§1985:VII.4.6.3 SR2](../../../../standard/1985/section-vii/#vii-4-6-3-sr2): The USE statement is never executed; it merely defines the conditions calling for the execution of the USE procedures.
-- `1985-SR-VII.4.6.3-3` [§1985:VII.4.6.3 SR3](../../../../standard/1985/section-vii/#vii-4-6-3-sr3): The same file-name must not appear in more than one USE AFTER EXCEPTION statement within the same Procedure Division.
-- `1985-SR-VII.4.6.3-4` [§1985:VII.4.6.3 SR4](../../../../standard/1985/section-vii/#vii-4-6-3-sr4): The words ERROR and EXCEPTION are synonymous and may be used interchangeably.
-- `1985-SR-VII.4.6.3-5` [§1985:VII.4.6.3 SR5](../../../../standard/1985/section-vii/#vii-4-6-3-sr5): The files implicitly or explicitly referenced in the USE statement need not all have the same organization or access.
-- `1985-SR-VII.4.6.3-6` [§1985:VII.4.6.3 SR6](../../../../standard/1985/section-vii/#vii-4-6-3-sr6): The INPUT, OUTPUT, I-O, and EXTEND phrases may each be specified only once in the declaratives portion of a given Procedure Division.
+Any program may have declaratives, whether or not it contains or is contained in another program. A declarative runs
+when one of the conditions its USE statement describes occurs while the program runs. Only a declarative of the
+separately compiled program that holds the failing statement can run; if that program has no declarative for the
+condition, none runs ([§1985:VII.4.6.4 GR1](../../../../standard/1985/section-vii/#vii-4-6-4-gr1), [§1985:VIII.4.8.4 GR1](../../../../standard/1985/section-viii/#viii-4-8-4-gr1), [§1985:IX.4.8.4 GR1](../../../../standard/1985/section-ix/#ix-4-8-4-gr1),
+[§1985:XIII.4.8.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr1)).
 
-**General rules**
+When programs are nested, the first qualifying declarative is selected, searching outward: first the declarative of
+the program that holds the failing statement, then a declarative with the GLOBAL phrase in the program that directly
+contains it, and so on out to the outermost program. If none qualifies, none runs ([§1985:X.5.5.4 GR1](../../../../standard/1985/section-x/#x-5-5-4-gr1)).
 
-- `1985-GR-VII.4.6.4-1` [§1985:VII.4.6.4 GR1](../../../../standard/1985/section-vii/#vii-4-6-4-gr1): Declarative procedures may be included in any COBOL source program irrespective of whether the program contains or is contained within another program. A declarative is invoked when any of the conditions described in the USE statement which prefaces the declarative occurs while the program is being executed. Only a declarative within the separately compiled program that contains the statement which caused the qualifying condition is invoked when any of the conditions described in the USE statement which prefaces the declarative occurs while that separately compiled program is being executed. If no qualifying declarative exists in the separately compiled program, no declarative is executed.
-- `1985-GR-VII.4.6.4-2` [§1985:VII.4.6.4 GR2](../../../../standard/1985/section-vii/#vii-4-6-4-gr2): Within a declarative procedure, there must be no reference to any nondeclarative procedures.
-- `1985-GR-VII.4.6.4-3` [§1985:VII.4.6.4 GR3](../../../../standard/1985/section-vii/#vii-4-6-4-gr3): Procedure-names associated with a USE statement may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM statement.
-- `1985-GR-VII.4.6.4-4` [§1985:VII.4.6.4 GR4](../../../../standard/1985/section-vii/#vii-4-6-4-gr4): When file-name-1 is specified explicitly, no other USE statement applies to file-name-1.
-- `1985-GR-VII.4.6.4-5` [§1985:VII.4.6.4 GR5](../../../../standard/1985/section-vii/#vii-4-6-4-gr5): The procedures associated with a USE statement are executed by the input-output control system after completion of the standard input-output exception routine upon the unsuccessful execution of an input-output operation unless an AT END phrase takes precedence. The rules concerning when the procedures are executed are as follows: a. If file-name-1 is specified, the associated procedure is executed when the condition described in the USE statement occurs. b. If INPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the input mode or in the process of being opened in the input mode, except those files referenced by file-name-1 in another USE statement specifying the same condition. c. If OUTPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the output mode or in the process of being opened in the output mode, except those files referenced by file-name-1 in another USE statement specifying the same condition. d. If I-O is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the I-O mode or in the process of being opened in the I-O mode, except those files referenced by file-name-1 in another USE statement specifying the same condition. e. If EXTEND is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the extend mode or in the process of being opened in the extend mode, except those files referenced by file-name-1 in another USE statement specifying the same condition.
-- `1985-GR-VII.4.6.4-6` [§1985:VII.4.6.4 GR6](../../../../standard/1985/section-vii/#vii-4-6-4-gr6): After execution of the USE procedure, control is transferred to the invoking routine in the input-output control system. If the I-O status value does not indicate a critical input-output error, the input-output control system returns control to the next executable statement following the input-output statement whose execution caused the exception. If the I-O status value does indicate a critical error, the implementor determines what action is taken. (See page VII-2, I-O Status.)
-- `1985-GR-VII.4.6.4-7` [§1985:VII.4.6.4 GR7](../../../../standard/1985/section-vii/#vii-4-6-4-gr7): Within a USE procedure, there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked and had not yet returned control to the invoking routine.
+A USE statement that names a file is the only one that applies to that file ([§1985:VII.4.6.4 GR4](../../../../standard/1985/section-vii/#vii-4-6-4-gr4),
+[§1985:VIII.4.8.4 GR4](../../../../standard/1985/section-viii/#viii-4-8-4-gr4), [§1985:IX.4.8.4 GR4](../../../../standard/1985/section-ix/#ix-4-8-4-gr4), [§1985:XIII.4.8.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr4)). A USE statement with an open mode
+applies to every file open in that mode, or being opened in it, except a file another USE statement names for the same
+condition.
 
-### Relative I-O module ([§1985:VIII.4.8](../../../../standard/1985/section-viii/#viii-4-8))
+**When the procedure runs, and what follows**
 
-**General format**
+The input-output control system runs the procedure after its standard exception routine, when an input-output
+operation fails, unless an AT END phrase (for a relative or indexed file, an AT END or INVALID KEY phrase) of the
+statement takes precedence ([§1985:VII.4.6.4 GR5](../../../../standard/1985/section-vii/#vii-4-6-4-gr5), [§1985:VIII.4.8.4 GR5](../../../../standard/1985/section-viii/#viii-4-8-4-gr5), [§1985:IX.4.8.4 GR5](../../../../standard/1985/section-ix/#ix-4-8-4-gr5),
+[§1985:XIII.4.8.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr5)). An OPEN that fails sets the I-O status first and then runs the procedure; a statement
+that completes successfully runs no procedure ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
 
-- `1985-FMT-VIII.4.8.2` [§1985:VIII.4.8.2](../../../../standard/1985/section-viii/#viii-4-8-2): the general format (see Syntax)
+When the procedure ends, control returns to the input-output control system. If the I-O status does not show a
+critical error, control then passes to the next executable statement after the failing statement. After a critical
+error (a status that begins with 3 or 4, or a 9 the implementor calls critical), the implementor decides what happens
+([§1985:VII.4.6.4 GR6](../../../../standard/1985/section-vii/#vii-4-6-4-gr6), [§1985:VIII.4.8.4 GR6](../../../../standard/1985/section-viii/#viii-4-8-4-gr6), [§1985:IX.4.8.4 GR6](../../../../standard/1985/section-ix/#ix-4-8-4-gr6), [§1985:XIII.4.8.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr6)).
 
-**Syntax rules**
+**What a USE procedure may do**
 
-- `1985-SR-VIII.4.8.3-1` [§1985:VIII.4.8.3 SR1](../../../../standard/1985/section-viii/#viii-4-8-3-sr1): A USE statement, when present, must immediately follow a section header in the declaratives portion of the Procedure Division and must appear in a sentence by itself. The remainder of the section must consist of zero, one, or more procedural paragraphs that define the procedures to be used.
-- `1985-SR-VIII.4.8.3-2` [§1985:VIII.4.8.3 SR2](../../../../standard/1985/section-viii/#viii-4-8-3-sr2): The USE statement is never executed; it merely defines the conditions calling for the execution of the USE procedures.
-- `1985-SR-VIII.4.8.3-3` [§1985:VIII.4.8.3 SR3](../../../../standard/1985/section-viii/#viii-4-8-3-sr3): The same file-name must not appear in more than one USE AFTER EXCEPTION statement within the same Procedure Division.
-- `1985-SR-VIII.4.8.3-4` [§1985:VIII.4.8.3 SR4](../../../../standard/1985/section-viii/#viii-4-8-3-sr4): The words ERROR and EXCEPTION are synonymous and may be used interchangeably.
-- `1985-SR-VIII.4.8.3-5` [§1985:VIII.4.8.3 SR5](../../../../standard/1985/section-viii/#viii-4-8-3-sr5): The files implicitly or explicitly referenced in the USE statement need not all have the same organization or access.
-- `1985-SR-VIII.4.8.3-6` [§1985:VIII.4.8.3 SR6](../../../../standard/1985/section-viii/#viii-4-8-3-sr6): The INPUT, OUTPUT, I-O, and EXTEND phrases may each be specified only once in the declaratives portion of a given Procedure Division.
-
-**General rules**
-
-- `1985-GR-VIII.4.8.4-1` [§1985:VIII.4.8.4 GR1](../../../../standard/1985/section-viii/#viii-4-8-4-gr1): Declarative procedures may be included in any COBOL source program irrespective of whether the program contains or is contained within another program. A declarative is invoked when any of the conditions described in the USE statement which prefaces the declarative occurs while the program is being executed. Only a declarative within the separately compiled program that contains the statement which caused the qualifying condition is invoked when any of the conditions described in the USE statement which prefaces the declarative occurs while that separately compiled program is being executed. If no qualifying declarative exists in the separately compiled program, no declarative is executed.
-- `1985-GR-VIII.4.8.4-2` [§1985:VIII.4.8.4 GR2](../../../../standard/1985/section-viii/#viii-4-8-4-gr2): Within a declarative procedure, there must be no reference to any nondeclarative procedures.
-- `1985-GR-VIII.4.8.4-3` [§1985:VIII.4.8.4 GR3](../../../../standard/1985/section-viii/#viii-4-8-4-gr3): Procedure-names associated with a USE statement may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM statement.
-- `1985-GR-VIII.4.8.4-4` [§1985:VIII.4.8.4 GR4](../../../../standard/1985/section-viii/#viii-4-8-4-gr4): When file-name-1 is specified explicitly, no other USE statement applies to file-name-1.
-- `1985-GR-VIII.4.8.4-5` [§1985:VIII.4.8.4 GR5](../../../../standard/1985/section-viii/#viii-4-8-4-gr5): The procedures associated with a USE statement are executed by the input-output control system after completion of the standard input-output exception routine upon the unsuccessful execution of an input-output operation unless an AT END or INVALID KEY phrase takes precedence. The rules concerning when the procedures are executed are as follows: a. If file-name-1 is specified, the associated procedure is executed when the condition described in the USE statement occurs. b. If INPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the input mode or in the process of being opened in the input mode, except those files referenced by file-name-1 in another USE statement specifying the same condition. c. If OUTPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the output mode or in the process of being opened in the output mode, except those files referenced by file-name-1 in another USE statement specifying the same condition. d. If I-O is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the I-O mode or in the process of being opened in the I-O mode, except those files referenced by file-name-1 in another USE statement specifying the same condition. e. If EXTEND is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the extend mode or in the process of being opened in the extend mode, except those files referenced by file-name-1 in another USE statement specifying the same condition.
-- `1985-GR-VIII.4.8.4-6` [§1985:VIII.4.8.4 GR6](../../../../standard/1985/section-viii/#viii-4-8-4-gr6): After execution of the USE procedure, control is transferred to the invoking routine in the input-output control system. If the I-O status value does not indicate a critical input-output error, the input-output control system returns control to the next executable statement following the input-output statement whose execution caused the exception. If the I-O status value does indicate a critical error, the implementor determines what action is taken. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.8.4-7` [§1985:VIII.4.8.4 GR7](../../../../standard/1985/section-viii/#viii-4-8-4-gr7): Within a USE procedure, there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked and had not yet returned control to the invoking routine. &lt;pre style="line-height:1"&gt; Relative I-O - WRITE &lt;/pre&gt;
-
-### Indexed I-O module ([§1985:IX.4.8](../../../../standard/1985/section-ix/#ix-4-8))
-
-**General format**
-
-- `1985-FMT-IX.4.8.2` [§1985:IX.4.8.2](../../../../standard/1985/section-ix/#ix-4-8-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-IX.4.8.3-1` [§1985:IX.4.8.3 SR1](../../../../standard/1985/section-ix/#ix-4-8-3-sr1): A USE statement, when present, must immediately follow a section header in the declaratives portion of the Procedure Division and must appear in a sentence by itself. The remainder of the section must consist of zero, one, or more procedural paragraphs that define the procedures to be used.
-- `1985-SR-IX.4.8.3-2` [§1985:IX.4.8.3 SR2](../../../../standard/1985/section-ix/#ix-4-8-3-sr2): The USE statement is never executed; it merely defines the conditions calling for the execution of the USE procedures.
-- `1985-SR-IX.4.8.3-3` [§1985:IX.4.8.3 SR3](../../../../standard/1985/section-ix/#ix-4-8-3-sr3): The same file-name must not appear in more than one USE AFTER EXCEPTION statement within the same Procedure Division.
-- `1985-SR-IX.4.8.3-4` [§1985:IX.4.8.3 SR4](../../../../standard/1985/section-ix/#ix-4-8-3-sr4): The words ERROR and EXCEPTION are synonymous and may be used interchangeably.
-- `1985-SR-IX.4.8.3-5` [§1985:IX.4.8.3 SR5](../../../../standard/1985/section-ix/#ix-4-8-3-sr5): The files implicitly or explicitly referenced in the USE statement need not all have the same organization or access.
-- `1985-SR-IX.4.8.3-6` [§1985:IX.4.8.3 SR6](../../../../standard/1985/section-ix/#ix-4-8-3-sr6): The INPUT, OUTPUT, I-O, and EXTEND phrases may each be specified only once in the declaratives portion of a given Procedure Division.
-
-**General rules**
-
-- `1985-GR-IX.4.8.4-1` [§1985:IX.4.8.4 GR1](../../../../standard/1985/section-ix/#ix-4-8-4-gr1): Declarative procedures may be included in any COBOL source program irrespective of whether the program contains or is contained within another program. A declarative is invoked when any of the conditions described in the USE statement which prefaces the declarative occurs while the program is being executed. Only a declarative within the separately compiled program that contains the statement which caused the qualifying condition is invoked when any of the conditions described in the USE statement which prefaces the declarative occurs while that separately compiled program is being executed. If no qualifying declarative exists in the separately compiled program, no declarative is executed.
-- `1985-GR-IX.4.8.4-2` [§1985:IX.4.8.4 GR2](../../../../standard/1985/section-ix/#ix-4-8-4-gr2): Within a declarative procedure, there must be no reference to any nondeclarative procedures.
-- `1985-GR-IX.4.8.4-3` [§1985:IX.4.8.4 GR3](../../../../standard/1985/section-ix/#ix-4-8-4-gr3): Procedure-names associated with a USE statement may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM statement.
-- `1985-GR-IX.4.8.4-4` [§1985:IX.4.8.4 GR4](../../../../standard/1985/section-ix/#ix-4-8-4-gr4): When file-name-1 is specified explicitly, no other USE statement applies to file-name-1.
-- `1985-GR-IX.4.8.4-5` [§1985:IX.4.8.4 GR5](../../../../standard/1985/section-ix/#ix-4-8-4-gr5): The procedures associated with a USE statement are executed by the input-output control system after completion of the standard input-output exception routine upon the unsuccessful execution of an input-output operation unless an AT END or INVALID KEY phrase takes precedence. The rules concerning when the procedures are executed are as follows: a. If file-name-1 is specified, the associated procedure is executed when the condition described in the USE statement occurs. b. If INPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the input mode or in the process of being opened in the input mode, except those files referenced by file-name-1 in another USE statement specifying the same condition. c. If OUTPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the output mode or in the process of being opened in the output mode, except those files referenced by file-name-1 in another USE statement specifying the same condition. d. If I-O is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the I-O mode or in the process of being opened in the I-O mode, except those files referenced by file-name-1 in another USE statement specifying the same condition. e. If EXTEND is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the extend mode or in the process of being opened in the extend mode, except those files referenced by file-name-1 in another USE statement specifying the same condition.
-- `1985-GR-IX.4.8.4-6` [§1985:IX.4.8.4 GR6](../../../../standard/1985/section-ix/#ix-4-8-4-gr6): After execution of the USE procedure, control is transferred to the invoking routine in the input-output control system. If the I-O status value does not indicate a critical input-output error, the input-output control system returns control to the next executable statement following the input-output statement whose execution caused the exception. If the I-O status value does indicate a critical error, the implementor determines what action is taken. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.8.4-7` [§1985:IX.4.8.4 GR7](../../../../standard/1985/section-ix/#ix-4-8-4-gr7): Within a USE procedure, there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked and had not yet returned control to the invoking routine.
-
-### Inter-Program Communication module ([§1985:X.5.5](../../../../standard/1985/section-x/#x-5-5))
-
-**General format**
-
-- `1985-FMT-X.5.5.2` [§1985:X.5.5.2](../../../../standard/1985/section-x/#x-5-5-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-X.5.5.3-1` [§1985:X.5.5.3 SR1](../../../../standard/1985/section-x/#x-5-5-3-sr1): The availability of the multiple file-names and the EXTEND phrase is dependent on the level of Sequential I-O module, Relative I-O module, or Indexed I-O module supported by the implementation. (See page VII-50 in the Sequential I-O module, page VIII-35 in the Relative I-O module, and page IX-39 in the Indexed I-O module.)
-
-**General rules**
-
-- `1985-GR-X.5.5.4-1` [§1985:X.5.5.4 GR1](../../../../standard/1985/section-x/#x-5-5-4-gr1): Special precedence rules are followed when programs are contained within other programs. In applying these rules, only the first qualifying declarative will be selected for execution. The declarative which is selected for execution must satisfy the rules for execution of that declarative. The order of precedence for selecting a declarative is: a. The declarative within the program that contains the statement which caused the qualifying condition. b. The declarative in which the GLOBAL phrase is specified and which is within the program directly containing the program which was last examined for a qualifying declarative. c. Any declarative selected by applying rule 1b to each more inclusive containing program until rule 1b is applied to the outermost program. If no qualifying declarative is found, none is executed.
-
-### Report Writer module ([§1985:XIII.4.8](../../../../standard/1985/section-xiii/#xiii-4-8))
-
-**General format**
-
-- `1985-FMT-XIII.4.8.2` [§1985:XIII.4.8.2](../../../../standard/1985/section-xiii/#xiii-4-8-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-XIII.4.8.3-1` [§1985:XIII.4.8.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr1): A USE statement, when present, must immediately follow a section header in the declaratives portion of the Procedure Division and must appear in a sentence by itself. The remainder of the section must consist of zero, one, or more procedural paragraphs that define the procedures to be used.
-- `1985-SR-XIII.4.8.3-2` [§1985:XIII.4.8.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr2): The USE statement is never executed; it merely defines the conditions calling for the execution of the USE procedures.
-- `1985-SR-XIII.4.8.3-3` [§1985:XIII.4.8.3 SR3](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr3): Appearance of file-name-1 in a USE statement must not cause the simultaneous request for execution of more than one USE procedure.
-- `1985-SR-XIII.4.8.3-4` [§1985:XIII.4.8.3 SR4](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr4): The words ERROR and EXCEPTION are synonymous and may be used interchangeably.
-- `1985-SR-XIII.4.8.3-5` [§1985:XIII.4.8.3 SR5](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr5): The files implicitly or explicitly referenced in the USE statement need not all have the same organization or access.
-- `1985-SR-XIII.4.8.3-6` [§1985:XIII.4.8.3 SR6](../../../../standard/1985/section-xiii/#xiii-4-8-3-sr6): The OUTPUT and EXTEND phrases may each be specified only once in the declaratives portion of a given Procedure Division.
-
-**General rules**
-
-- `1985-GR-XIII.4.8.4-1` [§1985:XIII.4.8.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr1): Declarative procedures may be included in any COBOL source program irrespective of whether the program contains or is contained within another program. A declarative is invoked when any of the conditions described in the USE statement which prefaces the declarative occurs while the program is being executed. Only a declarative within the separately compiled program that contains the statement which caused the qualifying condition is invoked when any of the conditions described in the USE statement which prefaces the declarative occurs while that separately compiled program is being executed. If no qualifying declarative exists in the separately compiled program, no declarative is executed.
-- `1985-GR-XIII.4.8.4-2` [§1985:XIII.4.8.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr2): Within a declarative procedure, there must be no reference to any nondeclarative procedures.
-- `1985-GR-XIII.4.8.4-3` [§1985:XIII.4.8.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr3): Procedure-names associated with a USE statement may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM statement.
-- `1985-GR-XIII.4.8.4-4` [§1985:XIII.4.8.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr4): When file-name-1 is specified explicitly, no other USE statement applies to file-name-1.
-- `1985-GR-XIII.4.8.4-5` [§1985:XIII.4.8.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr5): The procedures associated with a USE statement are executed by the input-output control system after completion of the standard input-output exception routine upon the unsuccessful execution of an input-output operation unless an AT END phrase takes precedence. The rules concerning when the procedures are executed are as follows: a. If file-name-1 is specified, the associated procedure is executed when the condition described in the USE statement occurs. b. If OUTPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the output mode or in the process of being opened in the output mode, except those files referenced by file-name-1 in another USE statement specifying the same condition. c. If EXTEND is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the extend mode or in the process of being opened in the extend mode, except those files referenced by file-name-1 in another USE statement specifying the same condition.
-- `1985-GR-XIII.4.8.4-6` [§1985:XIII.4.8.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr6): After execution of the USE procedure, control is transferred to the invoking routine in the input-output control system. If the I-O status value does not indicate a critical input-output error, the input-output control system returns control to the next executable statement following the input-output statement whose execution caused the exception. If the I-O status value does indicate a critical error, the implementor determines what action is taken. (See page VII-2, I-O Status.)
-- `1985-GR-XIII.4.8.4-7` [§1985:XIII.4.8.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr7): Within a USE procedure, there must not be the execution of any statement that would cause the execution of a USE procedure that had previously been invoked and had not yet returned control to the invoking routine.
+A declarative procedure must not refer to a nondeclarative procedure ([§1985:VII.4.6.4 GR2](../../../../standard/1985/section-vii/#vii-4-6-4-gr2),
+[§1985:VIII.4.8.4 GR2](../../../../standard/1985/section-viii/#viii-4-8-4-gr2), [§1985:IX.4.8.4 GR2](../../../../standard/1985/section-ix/#ix-4-8-4-gr2), [§1985:XIII.4.8.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr2)). The procedure-names of a USE section may
+be referred to from another declarative section or from a nondeclarative procedure only by a PERFORM statement
+([§1985:VII.4.6.4 GR3](../../../../standard/1985/section-vii/#vii-4-6-4-gr3), [§1985:VIII.4.8.4 GR3](../../../../standard/1985/section-viii/#viii-4-8-4-gr3), [§1985:IX.4.8.4 GR3](../../../../standard/1985/section-ix/#ix-4-8-4-gr3), [§1985:XIII.4.8.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr3)). A USE
+procedure must not execute a statement that would invoke a USE procedure that has been invoked and has not yet
+returned ([§1985:VII.4.6.4 GR7](../../../../standard/1985/section-vii/#vii-4-6-4-gr7), [§1985:VIII.4.8.4 GR7](../../../../standard/1985/section-viii/#viii-4-8-4-gr7), [§1985:IX.4.8.4 GR7](../../../../standard/1985/section-ix/#ix-4-8-4-gr7), [§1985:XIII.4.8.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr7)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -221,7 +172,26 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**After a critical status**: the implementor decides what follows a USE procedure that ran for a critical error
+([§1985:VII.4.6.4 GR6](../../../../standard/1985/section-vii/#vii-4-6-4-gr6)). WiseOwl COBOL continues with the next executable statement, as after any other status
+(conformance statement, section 3.5, and DOC-A.1-103).
 
+**D-85-USE-FILE-NAME-SCOPE**: the 1985 text does not say whether a USE GLOBAL statement of a containing program that
+names a file shuts that file out of a contained program's own open-mode USE statement. WiseOwl COBOL scopes the
+exclusion of [§1985:VIII.4.8.4 GR4](../../../../standard/1985/section-viii/#viii-4-8-4-gr4) to one program: the contained program's own INPUT, OUTPUT, I-O or EXTEND
+procedure qualifies, and [§1985:X.5.5.4 GR1](../../../../standard/1985/section-x/#x-5-5-4-gr1) selects it first.
+
+**D-USE-OPEN-MODE-BOTH**: when an OPEN fails on a file that is already open in another mode, and the program has a USE
+procedure for each of the two modes, the procedure of the mode the file is open in runs. When only one of the two
+modes has a procedure, that one runs.
+
+**D-DECLREF**: a reference from a declarative procedure to a nondeclarative procedure breaks
+[§1985:VII.4.6.4 GR2](../../../../standard/1985/section-vii/#vii-4-6-4-gr2). At `--std 85` WiseOwl COBOL reports it as a warning,
+[COBOL2375](../../../../reference/diagnostics/cobol2375/), and compiles the program. A reference into a USE section
+from outside it other than by PERFORM breaks [§1985:VII.4.6.4 GR3](../../../../standard/1985/section-vii/#vii-4-6-4-gr3), and is an error,
+[COBOL2376](../../../../reference/diagnostics/cobol2376/).
+
+**D-DEBUG-FILE** concerns a USE FOR DEBUGGING section that names a file; the USE FOR DEBUGGING page describes it.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -255,8 +225,74 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program has two declaratives: one names DATA-FILE, and one serves every file opened INPUT. The OPEN INPUT of
+MISSING-FILE fails with status 35, and the INPUT procedure runs, since no USE statement names MISSING-FILE
+([§1985:VII.4.6.4 GR5](../../../../standard/1985/section-vii/#vii-4-6-4-gr5)). Control then returns to the next statement; WiseOwl COBOL continues after the critical
+status ([§1985:VII.4.6.4 GR6](../../../../standard/1985/section-vii/#vii-4-6-4-gr6)). The second READ of DATA-FILE reaches the end of the file; its AT END phrase takes
+precedence, so no procedure runs ([§1985:VII.4.6.4 GR5](../../../../standard/1985/section-vii/#vii-4-6-4-gr5)). The third READ has no AT END phrase and fails with status
+46, because the READ before it caused the at end condition ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). The procedure that names DATA-FILE
+runs, and the INPUT procedure does not ([§1985:VII.4.6.4 GR4](../../../../standard/1985/section-vii/#vii-4-6-4-gr4)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USEDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DATA-FILE ASSIGN TO "USEDATA"
+               FILE STATUS IS DATA-STATUS.
+           SELECT MISSING-FILE ASSIGN TO "NOTHERE"
+               FILE STATUS IS MISSING-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DATA-FILE.
+       01  DATA-REC        PIC X(5).
+       FD  MISSING-FILE.
+       01  MISSING-REC     PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  DATA-STATUS     PIC XX.
+       01  MISSING-STATUS  PIC XX.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       DATA-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON DATA-FILE.
+       DATA-ERROR-REPORT.
+           DISPLAY "DATA-FILE PROCEDURE: " DATA-STATUS.
+       INPUT-ERROR SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON INPUT.
+       INPUT-ERROR-REPORT.
+           DISPLAY "INPUT PROCEDURE: " MISSING-STATUS.
+       END DECLARATIVES.
+       MAIN-LINE SECTION.
+       MAIN-LOGIC.
+           OPEN INPUT MISSING-FILE.
+           DISPLAY "AFTER OPEN".
+           OPEN OUTPUT DATA-FILE.
+           MOVE "ALPHA" TO DATA-REC.
+           WRITE DATA-REC.
+           CLOSE DATA-FILE.
+           OPEN INPUT DATA-FILE.
+           READ DATA-FILE
+               AT END DISPLAY "UNEXPECTED END"
+               NOT AT END DISPLAY "RECORD: " DATA-REC
+           END-READ.
+           READ DATA-FILE
+               AT END DISPLAY "AT END: " DATA-STATUS
+           END-READ.
+           READ DATA-FILE.
+           CLOSE DATA-FILE.
+           DISPLAY "DONE".
+           STOP RUN.
+```
+
+```text
+INPUT PROCEDURE: 35
+AFTER OPEN
+RECORD: ALPHA
+AT END: 10
+DATA-FILE PROCEDURE: 46
+DONE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
