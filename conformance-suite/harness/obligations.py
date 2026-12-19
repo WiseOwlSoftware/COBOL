@@ -298,8 +298,20 @@ def continuation(edition: str, rows: list[dict[str, Any]], inputs: Any) -> Calla
                                if x not in altered})
 
 
-@functools.cache
+def suite_edition(edition: str) -> str:
+    """The suite's spelling of an edition, the one a header's `accept` writes: 85 for the 1985 standard (also read when
+    spelled 1985), the year for each later one."""
+    return edition[2:] if len(edition) == 4 and edition.startswith("19") else edition
+
+
 def facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any], Any]:
+    """`_facts_of_repository` of the edition in the suite's spelling (`suite_edition`): a test accepts at `85`, so a row of
+    the 1985 catalog asked for as `1985` is classified against the tests that accept it at 85."""
+    return _facts_of_repository(suite_edition(edition))
+
+
+@functools.cache
+def _facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any], Any]:
     """The facts of the repository's `edition` catalog, with the parsed tests and the generator's inputs; refuses (raises)
     when the generator refuses the tree, since a count over a refused tree is no measure. Read once per process: the status
     line's rows term and the crosswalk's NIST term (crosswalk.py `unmet`) share the one generator run, and no caller edits
@@ -326,17 +338,18 @@ def verdict_line(c: dict[str, int], edition: str) -> str:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--edition", default="85", help="the edition's spelling, as 85 or 2002")
+    ap.add_argument("--edition", default="85", help="the edition, as 85 (or 1985) or 2002")
     ap.add_argument("--repair-headers", action="store_true",
                     help="add every `header-omits` row to the header of each accepted-at-the-edition test its test-ref names")
     args = ap.parse_args(argv)
-    facts, cases, _ = facts_of_repository(args.edition)
+    edition = suite_edition(args.edition)
+    facts, cases, _ = facts_of_repository(edition)
     if args.repair_headers:
         todo = repairs(facts)
         changed = repair_headers(SUITE, cases, todo)
         print(f"  repaired {sum(len(v) for v in todo.values())} row name(s) in {changed} header(s)")
         return 0
-    print(verdict_line(counts(facts), args.edition))
+    print(verdict_line(counts(facts), edition))
     return 0
 
 
