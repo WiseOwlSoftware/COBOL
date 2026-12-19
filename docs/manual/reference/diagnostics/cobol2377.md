@@ -24,13 +24,75 @@ A USE statement appears somewhere other than immediately after a section header 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USE statement is written somewhere other than directly after a section header in the declaratives. A USE statement
+does not execute; it says when its section runs, so it belongs at the head of a declarative section.
+[§1985:VII.4.6.3 SR1](../../../standard/1985/section-vii/#vii-4-6-3-sr1): "A USE statement, when present, must immediately follow a section header in the declaratives
+portion of the Procedure Division and must appear in a sentence by itself." COBOL-2023 says the same
+([§2023:14.9.49.3 SR1](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr1)). The code is drawn by a USE statement among the
+statements of the main program, after a paragraph header, or in the same sentence as another statement.
+
+To fix it, open the procedure division with `DECLARATIVES.`, give the procedure a section header, write the USE statement
+as the first sentence of that section, and close with `END DECLARATIVES.` followed by a section header for the main
+program.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes its USE statement among the statements of the main program:
+
+```cobol edition=85 format=fixed expect=COBOL2377
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADUSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "MISSING.DAT"
+               FILE STATUS IS IN-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  IN-STATUS       PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+           OPEN INPUT IN-FILE
+           STOP RUN.
+```
+
+The corrected program puts the USE statement at the head of a declarative section. The OPEN of a file that does not
+exist fails with status 35, the procedure runs, and control returns after the OPEN:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODUSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "MISSING.DAT"
+               FILE STATUS IS IN-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  IN-STATUS       PIC XX.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IN-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       IN-ERROR-PARA.
+           DISPLAY "OPEN FAILED, STATUS " IN-STATUS.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE
+           STOP RUN.
+```
+
+```text
+OPEN FAILED, STATUS 35
+```
 <!-- /hand:example -->

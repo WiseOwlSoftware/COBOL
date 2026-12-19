@@ -24,13 +24,64 @@ A SEARCH or SEARCH ALL statement specifies both the END-SEARCH phrase and a WHEN
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SEARCH or SEARCH ALL statement has both the END-SEARCH phrase and a WHEN phrase whose action is NEXT SENTENCE.
+[§1985:VI.6.22.3 SR5](../../../standard/1985/section-vi-6/#vi-6-22-3-sr5): "If the END-SEARCH phrase is specified, the NEXT SENTENCE
+phrase must not be specified." COBOL-2023 keeps the rule
+([§2023:14.9.37.3 SR4](../../../standard/2023/clause-14-9-37/#14-9-37-3-sr4)). NEXT SENTENCE jumps past the next separator period, and
+END-SEARCH makes the statement end before that period, so the two together have no defined meaning.
+
+To fix it, write CONTINUE in the WHEN phrase: control then goes to the statement after END-SEARCH. Or drop END-SEARCH and
+end the sentence with a period after the SEARCH statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes NEXT SENTENCE in a SEARCH that ends with END-SEARCH:
+
+```cobol edition=85 format=fixed expect=COBOL2409
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADSRCH.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "XYZABCDEF".
+           05  CODE-ENTRY  PIC X(3) OCCURS 3 TIMES INDEXED BY CX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CX TO 1
+           SEARCH CODE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN CODE-ENTRY (CX) = "ABC"
+                   NEXT SENTENCE
+           END-SEARCH
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program writes CONTINUE. The search finds `ABC` in the second entry and goes on after END-SEARCH:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODSRCH.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "XYZABCDEF".
+           05  CODE-ENTRY  PIC X(3) OCCURS 3 TIMES INDEXED BY CX.
+       01  ENTRY-NUMBER    PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CX TO 1
+           SEARCH CODE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN CODE-ENTRY (CX) = "ABC"
+                   CONTINUE
+           END-SEARCH
+           SET ENTRY-NUMBER TO CX
+           DISPLAY "FOUND AT " ENTRY-NUMBER
+           STOP RUN.
+```
+
+```text
+FOUND AT 2
+```
 <!-- /hand:example -->

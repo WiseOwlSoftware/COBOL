@@ -24,13 +24,100 @@ A reference to a sum counter does not identify exactly one counter. [§2023:13.1
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement refers to a sum counter by a name that more than one SUM entry carries, and gives no qualifier that tells
+them apart. Each entry with a SUM clause sets up its own sum counter
+([§1985:XIII.3.19.4 GR1](../../../standard/1985/section-xiii/#xiii-3-19-4-gr1)), and the data-name written after the
+level number names that counter, not the printed item
+([§2023:13.18.54.4 GR5](../../../standard/2023/clause-13-18-54/#13-18-54-4-gr5)). Two SUM entries may carry the same
+data-name, which is common when a control footing and a final footing each total one field. A reference to that name
+must still identify one counter: where identical names appear, "uniqueness must then be established through
+qualification for each user-defined name explicitly referenced"
+([§1985:IV.4.3.8.1 SR3](../../../standard/1985/section-iv/#iv-4-3-8-1-sr3)).
+
+To fix it, qualify the reference by the name of the report group entry that contains the counter
+(`QTY-TOTAL OF REGION-FOOT`), going up to the report-name if needed, or give the two counters different data-names.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program has two sum counters named `QTY-TOTAL`, one in the region footing and one in the final footing, and moves
+`QTY-TOTAL` without saying which:
+
+```cobol edition=85 format=fixed expect=COBOL2145
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2145.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 3.
+       01  REGION          PIC X VALUE "A".
+       01  TOTAL-OUT       PIC ZZZ9.
+       REPORT SECTION.
+       RD  SALES-REPORT CONTROLS ARE FINAL REGION.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC ZZ9 SOURCE QTY.
+       01  REGION-FOOT TYPE CONTROL FOOTING REGION LINE PLUS 1.
+           05  QTY-TOTAL COLUMN 1 PIC ZZZ9 SUM QTY.
+       01  FINAL-FOOT TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  QTY-TOTAL COLUMN 1 PIC ZZZ9 SUM QTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           MOVE QTY-TOTAL TO TOTAL-OUT
+           DISPLAY "REGION TOTAL SO FAR: " TOTAL-OUT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program qualifies the reference by `REGION-FOOT`. Each GENERATE adds `QTY` into the counter, 3 and then
+4, so the region total is 7 before TERMINATE prints the footings:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2145G.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 3.
+       01  REGION          PIC X VALUE "A".
+       01  TOTAL-OUT       PIC ZZZ9.
+       REPORT SECTION.
+       RD  SALES-REPORT CONTROLS ARE FINAL REGION.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC ZZ9 SOURCE QTY.
+       01  REGION-FOOT TYPE CONTROL FOOTING REGION LINE PLUS 1.
+           05  QTY-TOTAL COLUMN 1 PIC ZZZ9 SUM QTY.
+       01  FINAL-FOOT TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05  QTY-TOTAL COLUMN 1 PIC ZZZ9 SUM QTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           MOVE 4 TO QTY
+           GENERATE DETAIL-LINE
+           MOVE QTY-TOTAL OF REGION-FOOT TO TOTAL-OUT
+           DISPLAY "REGION TOTAL SO FAR: " TOTAL-OUT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+REGION TOTAL SO FAR:    7
+```
 <!-- /hand:example -->

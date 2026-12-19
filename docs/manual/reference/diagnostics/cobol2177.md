@@ -24,13 +24,50 @@ ISO [§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2): For
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A VALUE clause pairs its key word with the wrong connective: `VALUE ARE` or `VALUES IS`. The data item format of the
+clause is `VALUE IS literal-1`, with no VALUES and no ARE
+([§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2),
+[§1985:VI.5.15.2](../../../standard/1985/section-vi-5/#vi-5-15-2) Format 1). The formats that allow a list of values
+offer a choice between `VALUE IS` and `VALUES ARE`, so VALUE goes with IS and VALUES goes with ARE. The equivalence of
+VALUE and VALUES ([§2023:13.18.63.3 SR17](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr17)) belongs to the
+table format and the formats that refer to it, not to the data item format.
+
+To fix it, write `VALUE IS "A"` or `VALUE "A"` for a data item, and `VALUES ARE` only where a list of values is allowed,
+such as a condition-name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `VALUE ARE` on a data item:
+
+```cobol edition=85 format=fixed expect=COBOL2177
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V2177.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRADE           PIC X VALUE ARE "A".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GRADE
+           STOP RUN.
+```
+
+The corrected program writes `VALUE IS`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V2177G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRADE           PIC X VALUE IS "A".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GRADE
+           STOP RUN.
+```
+
+```text
+A
+```
 <!-- /hand:example -->

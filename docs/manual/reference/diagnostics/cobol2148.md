@@ -24,13 +24,52 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE clause describes an elementary item of more than 134,217,728 character positions. The standard limits the
+character-string as written to 63 characters
+([§2023:13.18.40.3 SR4](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr4)) and a numeric item to 31 digits
+([§2023:13.18.40.3 SR14](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr14)), but it sets no maximum size for an
+alphanumeric, alphabetic, national or boolean item. The limit is WiseOwl COBOL's: 134,217,728 (2 to the 27th) character
+positions, the largest power of two whose image, two bytes per character position, fits in one .NET object. A group
+larger than the limit is reported as [COBOL7641](../cobol7641/).
+
+To fix it, describe a smaller item. A program that needs more storage than one item can hold divides the data into
+several items or a table and processes it in parts, or keeps it in a file.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes an alphanumeric item of 200,000,000 positions:
+
+```cobol edition=2023 format=fixed expect=COBOL2148
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P2148.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BIG-BUFFER      PIC X(200000000).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "START" TO BIG-BUFFER
+           DISPLAY BIG-BUFFER
+           STOP RUN.
+```
+
+The corrected program describes a buffer of 1,000,000 positions, within the limit:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P2148G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BIG-BUFFER      PIC X(1000000).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "START" TO BIG-BUFFER
+           DISPLAY BIG-BUFFER (1:5)
+           STOP RUN.
+```
+
+```text
+START
+```
 <!-- /hand:example -->

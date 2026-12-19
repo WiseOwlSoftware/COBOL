@@ -24,13 +24,127 @@ An interface's method prototype has the same method resolution signature as a me
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An interface declares a method prototype with the same method resolution signature as a prototype it already inherits.
+[§2023:11.7.3 SR4](../../../standard/2023/clause-11/#11-7-3-sr4) b): if the OVERRIDE phrase is not specified and the method definition "is contained in an
+interface definition, no inherited method prototype shall have the same method resolution signature as the method
+prototype declared by this method definition." And [§2023:11.7.3 SR2](../../../standard/2023/clause-11/#11-7-3-sr2): "The OVERRIDE phrase shall not be
+specified in a method prototype." So an interface cannot declare an inherited method again.
+
+To fix it, remove the repeated prototype: the inheriting interface already has the method. Declare in it only the
+methods it adds.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This interface declares `AREA-OF` again, though it inherits it from `SHAPE`:
+
+```cobol edition=2023 format=fixed expect=COBOL2761
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. AREA-OF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD AREA-OF.
+       END INTERFACE SHAPE.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. SQUARE INHERITS FROM SHAPE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. AREA-OF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD AREA-OF.
+       END INTERFACE SQUARE.
+```
+
+The corrected interface declares only the method it adds, `SIDE-OF`. A class implements both, and the program invokes
+them through the interface:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TILEDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS TILE
+           INTERFACE SQUARE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  T               USAGE OBJECT REFERENCE TILE.
+       01  S               USAGE OBJECT REFERENCE SQUARE.
+       01  N               PIC 9(4).
+       PROCEDURE DIVISION.
+           INVOKE TILE "NEW" RETURNING T
+           SET S TO T
+           INVOKE S "SIDE-OF" RETURNING N
+           DISPLAY "SIDE " N
+           INVOKE S "AREA-OF" RETURNING N
+           DISPLAY "AREA " N
+           STOP RUN.
+       END PROGRAM TILEDEMO.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. AREA-OF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD AREA-OF.
+       END INTERFACE SHAPE.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. SQUARE INHERITS FROM SHAPE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. SIDE-OF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD SIDE-OF.
+       END INTERFACE SQUARE.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. TILE INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE SQUARE.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS SQUARE.
+       PROCEDURE DIVISION.
+       METHOD-ID. SIDE-OF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION RETURNING R.
+           MOVE 4 TO R.
+       END METHOD SIDE-OF.
+       METHOD-ID. AREA-OF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION RETURNING R.
+           MOVE 16 TO R.
+       END METHOD AREA-OF.
+       END OBJECT.
+       END CLASS TILE.
+```
+
+```text
+SIDE 0004
+AREA 0016
+```
 <!-- /hand:example -->

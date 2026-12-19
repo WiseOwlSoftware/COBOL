@@ -24,13 +24,87 @@ A statement in a declarative procedure names a procedure in the nondeclarative p
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement in a declarative procedure names a procedure in the nondeclarative part of the procedure division, usually
+a GO TO or PERFORM from a USE procedure into the main program.
+[§1985:VII.4.6.4 GR2](../../../standard/1985/section-vii/#vii-4-6-4-gr2): "Within a declarative procedure, there must be no reference to
+any nondeclarative procedures." COBOL-2023 adds one exception, the RESUME statement
+([§2023:14.9.49.3 SR3](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr3)). WiseOwl COBOL compiles the program and runs the
+statement as written; the warning tells you that the source is outside the standard. A USE procedure runs in the middle
+of the statement that raised the condition, and control returns to the end of that statement when the procedure ends.
+A jump out of it leaves that statement unfinished.
+
+To fix it, let the declarative procedure record what happened (the file status is already set) and end. Test the status
+in the main program after the statement, and branch there.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program jumps from its error procedure to a paragraph of the main program. It compiles, with the warning:
+
+```cobol edition=85 format=fixed expect=COBOL2375
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECLGOTO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "MISSING.DAT"
+               FILE STATUS IS IN-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  IN-STATUS       PIC XX.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IN-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       IN-ERROR-PARA.
+           GO TO FINISH.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE.
+       FINISH.
+           DISPLAY "STATUS " IN-STATUS
+           STOP RUN.
+```
+
+The corrected program reports the error in the declarative procedure and returns. The OPEN of a file that does not
+exist fails with status 35 ([§1985:VII.1.3.5](../../../standard/1985/section-vii/#vii-1-3-5)), the USE procedure runs, and control returns to the statement after the
+OPEN:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECLOK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "MISSING.DAT"
+               FILE STATUS IS IN-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  IN-STATUS       PIC XX.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IN-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       IN-ERROR-PARA.
+           DISPLAY "OPEN FAILED, STATUS " IN-STATUS.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+OPEN FAILED, STATUS 35
+DONE
+```
 <!-- /hand:example -->

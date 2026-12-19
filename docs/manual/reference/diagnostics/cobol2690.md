@@ -24,13 +24,45 @@ The continued line or a continuation line of a literal holds no literal content.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+In the free-form reference format, a literal is continued and one of its lines holds no part of the literal's content:
+the continued line opens the literal and ends it at once with the floating indicator (`""-`), or a continuation line
+holds only the quotation symbol and the indicator. [§2023:6.4.2](../../../standard/2023/clause-6/#6-4-2): "At least one
+alphanumeric character, national character, or hexadecimal digit of the literal content shall be specified on the
+continued line and on each continuation line." The rule is free form's
+([§2023:6.4](../../../standard/2023/clause-6/#6-4)); free form begins in COBOL-2002.
+
+To fix it, start the literal on the line that holds its first characters, or drop the empty continuation line and end
+the literal on the line before it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This free-form program opens a literal and ends the first line with the floating indicator before any content:
+
+```cobol edition=2023 format=free expect=COBOL2690
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EMPTYPRT.
+PROCEDURE DIVISION.
+MAIN-PARAGRAPH.
+    DISPLAY ""-
+        "THE WHOLE MESSAGE"
+    STOP RUN.
+```
+
+The corrected program puts content on each line of the literal:
+
+```cobol edition=2023 format=free
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EMPTYPRT.
+PROCEDURE DIVISION.
+MAIN-PARAGRAPH.
+    DISPLAY "THE WHOLE "-
+        "MESSAGE"
+    STOP RUN.
+```
+
+```text
+THE WHOLE MESSAGE
+```
 <!-- /hand:example -->

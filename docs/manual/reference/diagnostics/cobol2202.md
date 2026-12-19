@@ -24,13 +24,63 @@ A class condition naming alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABET
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A class condition tests an operand whose usage is neither display nor national with an alphabet-name, a class-name or
+one of ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or BOOLEAN. These tests look at the characters of the item, and
+an item held in binary, packed-decimal or another computational usage has no characters to look at.
+[§2023:8.8.4.4.3 SR3](../../../standard/2023/clause-8-8/#8-8-4-4-3-sr3): "If the alphabet-name-1, ALPHABETIC,
+ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, or class-name-1 phrase is specified, identifier-1 shall reference a
+data-item whose usage is display or national."
+
+To fix it, test an item of usage display or national: the item that holds the text before it is converted, or a
+display copy of the binary value. The alphabet-name and BOOLEAN tests are COBOL-2002; at `--std 85` the same programs
+draw the edition gate [COBOL0900](../cobol0900/) instead.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tests a binary item against an alphabet:
+
+```cobol edition=2023 format=fixed expect=COBOL2202
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CLSUSE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET CODE-LETTERS IS "A" THRU "Z".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-VALUE      PIC 9(4) USAGE BINARY VALUE 12.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-VALUE IS CODE-LETTERS
+               DISPLAY "LETTERS"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program tests an item of usage display. Each of its four characters is a letter of the alphabet
+`CODE-LETTERS`, so the condition is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CLSUSE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET CODE-LETTERS IS "A" THRU "Z".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-VALUE      PIC X(4) VALUE "ABCD".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-VALUE IS CODE-LETTERS
+               DISPLAY "LETTERS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+LETTERS
+```
 <!-- /hand:example -->

@@ -24,13 +24,82 @@ INVOKE of the method New on a class that does not inherit from the standard clas
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement calls the method New on a class that does not inherit from the standard class BASE. New is not a
+method of every class: it belongs to the factory interface of BASE ([§2023:16.2](../../../standard/2023/clause-16/#16-2)), and a class
+gets it only by inheriting from BASE, directly or through its superclasses.
+[§2023:9.3.14.3](../../../standard/2023/clause-9/#9-3-14-3): "An instance object is created as the result of the NEW method being
+invoked on a factory object". [§2023:14.9.23.3 SR3](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr3): "The value of literal-1
+shall be the name of a method defined in the factory interface of object-class-name-1."
+
+To fix it, write `INHERITS FROM BASE` in the CLASS-ID paragraph and name BASE in the class's REPOSITORY paragraph, or
+inherit from a class that does. A class that should not be created by New can define a factory method of its own that
+creates its objects.
+
+Object orientation is COBOL-2002 and later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program creates an object of a class that does not inherit from BASE:
+
+```cobol edition=2023 format=fixed expect=COBOL2448
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAKECTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CTR             USAGE OBJECT REFERENCE COUNTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE COUNTER "NEW" RETURNING CTR
+           DISPLAY "MADE"
+           STOP RUN.
+       END PROGRAM MAKECTR.
+```
+
+The corrected class inherits from BASE, so New creates the object:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS COUNTER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAKECTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CTR             USAGE OBJECT REFERENCE COUNTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE COUNTER "NEW" RETURNING CTR
+           DISPLAY "MADE"
+           STOP RUN.
+       END PROGRAM MAKECTR.
+```
+
+```text
+MADE
+```
 <!-- /hand:example -->

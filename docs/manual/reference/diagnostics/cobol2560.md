@@ -24,13 +24,47 @@ ISO [§2023:13.18.5.3](../../../standard/2023/clause-13-18-5/#13-18-5-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry with the BASED clause describes a dynamic-length elementary item or a variable-length group. [§2023:13.18.5.3 SR2](../../../standard/2023/clause-13-18-5/#13-18-5-3-sr2): "The subject of the entry shall not be a dynamic-length elementary item or a variable-length group." A variable-length group has a dynamic-length elementary item or a dynamic-capacity table subordinate to it ([§2023:8.5.1.12.1](../../../standard/2023/clause-8-5/#8-5-1-12-1)). A group with an OCCURS DEPENDING ON table is not a variable-length group, and may be based.
+
+To fix it, give the based item a fixed length: describe its elementary items without DYNAMIC LENGTH and its tables without OCCURS DYNAMIC.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes a based group that holds a dynamic-length item:
+
+```cobol edition=2023 format=fixed expect=COBOL2560
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BASEDVL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOTE-REC        BASED.
+           05  NOTE-TEXT   PIC X DYNAMIC LENGTH.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+The corrected program gives the text item a fixed length, allocates the based group and stores a value in it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BASEDFX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOTE-REC        BASED.
+           05  NOTE-TEXT   PIC X(40).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ALLOCATE NOTE-REC
+           MOVE "HELLO" TO NOTE-TEXT
+           DISPLAY NOTE-TEXT
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

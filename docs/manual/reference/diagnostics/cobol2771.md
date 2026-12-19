@@ -24,13 +24,53 @@ A level-number is out of position in the record or report group hierarchy. A rec
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry has a level-number that does not fit the hierarchy of the entries before it. The usual
+cause is an entry numbered 02 to 49 under a level-77 item, or as the first entry of the working-storage section. A
+level-77 item stands alone: [§1985:IV.4.3.2.1](../../../standard/1985/section-iv/#iv-4-3-2-1) reads "Entries that specify noncontiguous data items, which are not
+subdivisions of other items, and are not themselves subdivided, have been assigned the special level-number 77.", and
+[§1985:VI.5.7.4 GR1](../../../standard/1985/section-vi-5/#vi-5-7-4-gr1) reads "The level-number 01 identifies the first entry in each record description." So an
+entry of level 02 to 49 has to follow a group it is part of. COBOL 2023 states the rules in [§2023:13.11.1](../../../standard/2023/clause-13-11/#13-11-1) and
+[§2023:8.5.1.3.2](../../../standard/2023/clause-8-5/#8-5-1-3-2), which also requires the items immediately subordinate to one group to have equal
+level-numbers, in a record and in a report group alike.
+
+To fix it, describe the item as a level-01 group when it has parts, with the parts at a higher level-number under it,
+or remove the subordinate entry from the level-77 item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a level-05 entry under a level-77 item:
+
+```cobol edition=85 format=fixed expect=COBOL2771
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEVELS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       77  COUNTER         PIC 9 VALUE 3.
+           05  COUNTER-PART PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+The corrected program makes the item a level-01 group with its part under it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEVELS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER-GROUP.
+           05  COUNTER     PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+```text
+3
+```
 <!-- /hand:example -->

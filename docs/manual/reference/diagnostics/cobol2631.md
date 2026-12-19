@@ -24,13 +24,45 @@ A comma or semicolon is not immediately followed by a space, so it is not a sepa
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A comma or a semicolon is followed by a character other than a space. [§1985:IV.4.2.1 SR2](../../../standard/1985/section-iv/#iv-4-2-1-sr2): "Except when the comma is used in a PICTURE character-string, the punctuation characters comma and semicolon, immediately followed by a space, are separators that may be used anywhere the separator space is used." Without the space the character is no separator, so `A;B` is not two operands. COBOL-2023 states it in [§2023:8.3.5](../../../standard/2023/clause-8-3/#8-3-5), rule 2. A comma that is the decimal point of a numeric literal under DECIMAL-POINT IS COMMA is not a separator, and does not draw the code.
+
+To fix it, write a space after the comma or semicolon, or leave the punctuation out: a space alone separates the operands.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a semicolon between two operands with no space after it:
+
+```cobol edition=85 format=fixed expect=COBOL2631
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COMMASP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A               PIC 9 VALUE 1.
+       01  B               PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY A;B
+           STOP RUN.
+```
+
+The corrected program writes a space after the semicolon. DISPLAY shows the two operands one after the other:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COMMASP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A               PIC 9 VALUE 1.
+       01  B               PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY A; B
+           STOP RUN.
+```
+
+```text
+12
+```
 <!-- /hand:example -->

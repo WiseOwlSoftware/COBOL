@@ -24,13 +24,67 @@ A source unit does not follow its [§2023:10.6.1](../../../standard/2023/clause-
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A source unit does not follow the format [§2023:10.6.1](../../../standard/2023/clause-10/#10-6-1) prints for its kind.
+The formats differ in three ways:
+
+- A function definition and a function prototype end with END FUNCTION; a program definition and a program prototype
+  end with END PROGRAM.
+- Only a program definition may contain other source units, which come after its procedure division and before its
+  end marker; and only a program definition may be contained.
+- Only a program definition may leave out its end marker. A function definition, a function prototype and a program
+  prototype always end with one.
+
+COBOL-85 has the program definition alone, and its rules for END PROGRAM headers are
+[§1985:X.2.5.4 GR1](../../../standard/1985/section-x/#x-2-5-4-gr1) and GR2.
+
+To fix it, end each source unit with the marker of its kind, and nest only programs in programs.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This function definition ends with END PROGRAM:
+
+```cobol edition=2023 format=fixed expect=COBOL2274
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+           COMPUTE RESULT = AMOUNT * 2
+           GOBACK.
+       END PROGRAM DOUBLE-IT.
+```
+
+The corrected definition ends with END FUNCTION, and a program activates it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 999.
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING AMOUNT RETURNING RESULT.
+           COMPUTE RESULT = AMOUNT * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLE-IT (21)
+           STOP RUN.
+       END PROGRAM CALLER.
+```
+
+```text
+0042
+```
 <!-- /hand:example -->

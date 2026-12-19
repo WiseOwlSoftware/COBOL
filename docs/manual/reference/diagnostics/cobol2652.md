@@ -24,13 +24,51 @@ A compiler directive is written where its syntax rules forbid it: LEAP-SECOND ([
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A compiler directive is written in a place its syntax rules forbid:
+
+- a LEAP-SECOND or a PROPAGATE directive inside a compilation unit.
+  [§2023:7.3.17.3 SR1](../../../standard/2023/clause-7/#7-3-17-3-sr1): "The LEAP-SECOND directive shall not be specified
+  within a compilation unit." [§2023:7.3.21.3 SR1](../../../standard/2023/clause-7/#7-3-21-3-sr1) says the same of
+  PROPAGATE;
+- a COBOL-WORDS directive after the first IDENTIFICATION DIVISION.
+  [§2023:7.3.10.3 SR1](../../../standard/2023/clause-7/#7-3-10-3-sr1): "The COBOL-WORDS directive may be specified only
+  before the first IDENTIFICATION DIVISION within a compilation group.";
+- a PUSH or POP directive that names a directive where that directive itself may not be written
+  ([§2023:7.3.20.3 SR2](../../../standard/2023/clause-7/#7-3-20-3-sr2),
+  [§2023:7.3.22.3 SR2](../../../standard/2023/clause-7/#7-3-22-3-sr2)).
+
+To fix it, move the directive out of the compilation unit: before its IDENTIFICATION DIVISION, or between two
+compilation units. Write a COBOL-WORDS directive before the first IDENTIFICATION DIVISION of the source file.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a LEAP-SECOND directive in its procedure division:
+
+```cobol edition=2023 format=fixed expect=COBOL2652
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEAPIN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>LEAP-SECOND ON
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program writes the directive before the compilation unit begins:
+
+```cobol edition=2023 format=fixed
+       >>LEAP-SECOND ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEAPOUT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

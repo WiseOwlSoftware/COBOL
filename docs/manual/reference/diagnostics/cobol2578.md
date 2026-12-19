@@ -24,13 +24,73 @@ A file description entry that specifies a REPORT clause has record description e
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The file description entry of a report file is followed by record description entries. [§1985:XIII.3.2.3 SR4](../../../standard/1985/section-xiii/#xiii-3-2-3-sr4): "No record description entries may follow the file description entry for a report file." The report writer builds each line of the file from the report description in the Report Section, so the file has no record area of its own.
+
+COBOL-2023 states it as [§2023:13.4.5.3 SR8](../../../standard/2023/clause-13-4/#13-4-5-3-sr8), and forbids constant entries there too.
+
+To fix it, remove the record description entries. If the program also writes records of its own, describe a separate file for them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes a record under a report file's FD:
+
+```cobol edition=85 format=fixed expect=COBOL2578
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTREC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTREC.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       01  REPORT-RECORD   PIC X(80).
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "EAST".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program has no record under the FD:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTGEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTGEN.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE "EAST".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

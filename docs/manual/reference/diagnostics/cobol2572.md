@@ -24,13 +24,52 @@ A REPLACING operand of a COPY or REPLACE statement breaks an operand syntax rule
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of the REPLACING phrase of a COPY statement, or of a REPLACE statement, breaks one of the operand rules:
+
+- pseudo-text-1 holds nothing but a separator comma or semicolon. [§1985:XII.3.3 SR7](../../../standard/1985/section-xii/#xii-3-3-sr7): "Pseudo-text-1 must not consist entirely of a separator comma or a separator semicolon." ([§1985:XII.2.3 SR9](../../../standard/1985/section-xii/#xii-2-3-sr9) says the same of COPY);
+- partial-word-1 of a LEADING or TRAILING phrase is not exactly one text-word, partial-word-2 is more than one ([§2023:7.2.3.3 SR11](../../../standard/2023/clause-7/#7-2-3-3-sr11), SR12), or a partial-word is a literal (SR13);
+- a compiler directive line is written inside an operand ([§2023:7.2.3.3 SR10](../../../standard/2023/clause-7/#7-2-3-3-sr10));
+- a text-word is longer than 65,535 characters ([§2023:7.2.3.3 SR9](../../../standard/2023/clause-7/#7-2-3-3-sr9)).
+
+The message names the rule. Pseudo-text-1 must hold a word to match, since separators alone match nothing.
+
+To fix it, write the text-words to be replaced in pseudo-text-1, and keep directives and over-long words out of the operands.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's REPLACE statement has a comma alone as pseudo-text-1:
+
+```cobol edition=85 format=fixed expect=COBOL2572
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPEMPTY.
+           REPLACE ==,== BY ==TOTAL==.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL           PIC 9(3) VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TOTAL
+           STOP RUN.
+```
+
+The corrected program replaces the word `AMT` with `TOTAL`, so the program declares and displays `TOTAL`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPWORD.
+           REPLACE ==AMT== BY ==TOTAL==.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMT             PIC 9(3) VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY AMT
+           STOP RUN.
+```
+
+```text
+007
+```
 <!-- /hand:example -->

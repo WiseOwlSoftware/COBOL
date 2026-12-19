@@ -24,13 +24,70 @@ The literal-1 of an ASSIGN clause is not admissible. ISO [§2023:12.4.5.2 SR4](.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The ASSIGN clause of a file control entry names the physical file with a literal that the rule does not admit: a
+figurative constant (`ASSIGN TO SPACES`), a zero-length literal, or a national or boolean literal.
+[§1985:VII.2.3.3 SR3](../../../standard/1985/section-vii/#vii-2-3-3-sr3): "Literal-1 must be a nonnumeric literal and
+must not be a figurative constant."
+[§2023:12.4.5.2 SR4](../../../standard/2023/clause-12/#12-4-5-2-sr4) keeps the rule: "Literal-1 shall be an
+alphanumeric literal and shall be neither a figurative constant nor a zero-length literal." From COBOL-2002 a
+hexadecimal alphanumeric literal and a concatenation of alphanumeric literals are alphanumeric literals, so they are
+admitted.
+
+To fix it, write the file's name as an alphanumeric literal: `ASSIGN TO "CUSTOMER.DAT"`. To choose the name at run time,
+name a data item in the USING phrase (`ASSIGN USING data-name`) from COBOL-2002 on, and move the name into it before the OPEN.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program assigns its file to the figurative constant SPACES:
+
+```cobol edition=85 format=fixed expect=COBOL2645
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ASGNLIT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO SPACES.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program names the file in an alphanumeric literal. It writes one record and reads it back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ASGNOK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "OUT2645.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT OUT-FILE
+           MOVE "WRITTEN" TO OUT-RECORD
+           WRITE OUT-RECORD
+           CLOSE OUT-FILE
+           OPEN INPUT OUT-FILE
+           READ OUT-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY OUT-RECORD
+           CLOSE OUT-FILE
+           STOP RUN.
+```
+
+```text
+WRITTEN
+```
 <!-- /hand:example -->

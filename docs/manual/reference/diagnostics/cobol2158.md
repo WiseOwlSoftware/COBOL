@@ -24,13 +24,26 @@ USAGE MESSAGE-TAG is specified with another USAGE clause in the same data descri
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry writes USAGE MESSAGE-TAG and another USAGE clause.
+[§2023:13.18.60.3 SR21](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr21): "If MESSAGE-TAG is specified, no
+other usage clauses shall be specified in the data description entry." A message-tag item is of class and category
+message-tag ([§2023:13.18.60.4 GR9](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr9)), which no other usage can
+also describe.
+
+A data description entry may write the USAGE clause only once, so a second USAGE clause also breaks the general format
+of the entry, and the compiler reports that as [COBOL2423](../cobol2423/). Every program that draws this code draws
+COBOL2423 with it.
+
+To fix it, describe the message-tag item and the other item in separate entries.
+
+USAGE MESSAGE-TAG is new in COBOL-2023.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: the page's "At --std 85" line says the facility begins in COBOL-2002; USAGE MESSAGE-TAG begins in COBOL-2023 (kb/Work PB7381) -->
+
+A data description entry that writes `USAGE MESSAGE-TAG` and a second USAGE clause, such as `USAGE INDEX`, draws the
+code at `--std 2023`, together with [COBOL2423](../cobol2423/) for the repeated clause.
 <!-- /hand:example -->

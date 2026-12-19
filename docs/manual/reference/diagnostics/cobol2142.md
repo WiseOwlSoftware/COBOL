@@ -24,13 +24,115 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SOURCE clause in a report group entry has more than one operand, at least one operand is an arithmetic expression,
+and the operands are not each enclosed in parentheses.
+[§2023:13.18.53.3 SR7](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr7): "If the SOURCE clause has more than
+one operand of which at least one is an arithmetic-expression, each operand shall be enclosed in parentheses." The
+operands are separated only by spaces, so without the parentheses `PRICE * QTY PRICE` can be read more than one way.
+The rule applies to every operand, the bare identifiers included, and the compiler reports each operand written
+without them.
+
+To fix it, enclose each operand in parentheses: `SOURCES ARE (PRICE * QTY) (PRICE)`.
+
+COBOL-85's SOURCE clause has one identifier and no arithmetic expression
+([§1985:XIII.3.18.3 SR1](../../../standard/1985/section-xiii/#xiii-3-18-3-sr1)), so this rule begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a two-column entry the operands `PRICE * QTY` and `PRICE` without parentheses. The compiler reports
+each of the two operands:
+
+```cobol edition=2023 format=fixed expect=COBOL2142
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2142.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3)V99 VALUE 12.25.
+       01  QTY             PIC 9(3) VALUE 3.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1, 10  PIC ZZZ9.99 SOURCES ARE PRICE * QTY PRICE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program encloses each operand in parentheses. The first value prints at column 1 and the second at
+column 10, each edited by `ZZZ9.99`; the program reads the report file back and displays the line in brackets:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2142G.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED CARRIAGE-RETURN ARE 11 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+           SELECT PRINTED ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       FD  PRINTED.
+       01  PRINTED-CHAR    PIC X.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3)V99 VALUE 12.25.
+       01  QTY             PIC 9(3) VALUE 3.
+       01  AT-END          PIC X VALUE "N".
+       01  LINE-SIZE       PIC 99 VALUE 0.
+       01  LINE-TEXT       PIC X(40).
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1, 10  PIC ZZZ9.99
+                   SOURCES ARE (PRICE * QTY) (PRICE).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           PERFORM SHOW-REPORT
+           STOP RUN.
+       SHOW-REPORT.
+           OPEN INPUT PRINTED
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM
+           CLOSE PRINTED.
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   DISPLAY "[" LINE-TEXT(1:LINE-SIZE) "]"
+                   MOVE 0 TO LINE-SIZE
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT(LINE-SIZE:1)
+           END-EVALUATE.
+```
+
+```text
+[  36.75    12.25]
+```
 <!-- /hand:example -->

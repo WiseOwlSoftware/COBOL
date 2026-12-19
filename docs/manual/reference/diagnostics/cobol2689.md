@@ -24,13 +24,44 @@ A line that contains a floating literal continuation indicator also holds an inl
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A line that ends a part of a literal with a floating literal continuation indicator (a quotation symbol followed by a
+hyphen) also holds an inline comment (`*>` and the text after it).
+[§2023:6.3.7.3](../../../standard/2023/clause-6/#6-3-7-3): "An inline comment may be written on any line of a
+compilation group except on a line that contains a floating literal continuation indicator." The free-form rule
+([§2023:6.4.4.3](../../../standard/2023/clause-6/#6-4-4-3)) is the same.
+
+To fix it, move the comment to a line of its own, before or after the literal.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes an inline comment after a floating continuation indicator:
+
+```cobol edition=2023 format=fixed expect=COBOL2689
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONTCMT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "THE FIRST PART OF THE MESSAGE "- *> FIRST
+               "AND THE SECOND"
+           STOP RUN.
+```
+
+The corrected program writes the comment on its own line:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONTCMT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           *> THE FIRST PART
+           DISPLAY "THE FIRST PART OF THE MESSAGE "-
+               "AND THE SECOND"
+           STOP RUN.
+```
+
+```text
+THE FIRST PART OF THE MESSAGE AND THE SECOND
+```
 <!-- /hand:example -->

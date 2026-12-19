@@ -24,13 +24,61 @@ A STRING, UNSTRING or INSPECT statement mixes operands of class national (or, fo
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A STRING, UNSTRING or INSPECT statement mixes operands of class national with operands of another class (for INSPECT,
+also class boolean with another class). National characters and alphanumeric characters have different sizes and
+encodings, so the statement cannot compare or copy them as one string.
+[§2023:14.9.43.3 SR1](../../../standard/2023/clause-14-9-43/#14-9-43-3-sr1): "If any one of literal-1, literal-2,
+identifier-1, identifier-2, or identifier-3 is of class national, then all shall be of class national."
+[§2023:14.9.48.3 SR3](../../../standard/2023/clause-14-9-48/#14-9-48-3-sr3) says the same for UNSTRING and
+[§2023:14.9.22.3 SR4](../../../standard/2023/clause-14-9-22/#14-9-22-3-sr4) for INSPECT. A figurative constant takes
+the class of the other operands and never mixes.
+
+To fix it, make every operand national (PIC N items and N"..." literals), or every operand alphanumeric. Convert one
+side first if needed, with FUNCTION NATIONAL-OF or FUNCTION DISPLAY-OF.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program strings a national item into an alphanumeric one:
+
+```cobol edition=2023 format=fixed expect=COBOL2306
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRMIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-NAME      PIC N(5) VALUE N"ANNA".
+       01  FULL-NAME       PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STRING FIRST-NAME DELIMITED BY SIZE
+               INTO FULL-NAME
+           END-STRING
+           DISPLAY FULL-NAME
+           STOP RUN.
+```
+
+The corrected program makes the receiving item and the literal national too. The first name is taken up to its first
+space:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRMIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-NAME      PIC N(5) VALUE N"ANNA".
+       01  FULL-NAME       PIC N(12).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STRING FIRST-NAME DELIMITED BY SPACE
+               N"-LEE" DELIMITED BY SIZE
+               INTO FULL-NAME
+           END-STRING
+           DISPLAY FULL-NAME
+           STOP RUN.
+```
+
+```text
+ANNA-LEE
+```
 <!-- /hand:example -->

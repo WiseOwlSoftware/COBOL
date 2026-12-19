@@ -24,13 +24,98 @@ The report groups of a report description break a rule on the set of groups. ISO
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The report groups of one report description do not form a valid set: the report has two report headings, two page
+headings, two report footings or two page footings, two control headings or two control footings for one control, or
+no body group at all. [§1985:XIII.3.20.3 SR2](../../../standard/1985/section-xiii/#xiii-3-20-3-sr2): "Report groups specified by REPORT HEADING, PAGE HEADING, CONTROL
+HEADING FINAL, CONTROL FOOTING FINAL, PAGE FOOTING, and REPORT FOOTING may each appear no more than once in the
+description of a report." COBOL 2023 states the rule in [§2023:13.18.57.3 SR13](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr13) and [§2023:13.18.57.3 SR14](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr14),
+and [§2023:13.18.57.3 SR15](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr15) requires at least one body group: a DETAIL, CONTROL HEADING or CONTROL FOOTING group.
+
+To fix it, merge the two groups of the same type into one, with all their lines, and give every report at least one
+body group.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes two report headings:
+
+```cobol edition=85 format=fixed expect=COBOL2749
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTTYPE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTTYPE.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  TYPE IS REPORT HEADING.
+           05  LINE 1 COLUMN 1 PIC X(5) VALUE "SALES".
+       01  TYPE IS REPORT HEADING.
+           05  LINE 2 COLUMN 1 PIC X(6) VALUE "REPORT".
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program puts both heading lines in one report heading group:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTTYPE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTTYPE.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  TYPE IS REPORT HEADING.
+           05  LINE 1 COLUMN 1 PIC X(5) VALUE "SALES".
+           05  LINE 2 COLUMN 1 PIC X(6) VALUE "REPORT".
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

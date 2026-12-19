@@ -24,13 +24,50 @@ A SIGN clause is written on an entry it may not be written on. ISO [§2023:13.18
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SIGN clause is written on an entry that cannot carry one.
+[§1985:VI.5.12.3 SR1](../../../standard/1985/section-vi-5/#vi-5-12-3-sr1): "The SIGN clause may be specified only for a numeric data
+description entry whose PICTURE contains the character 'S', or a group item containing at least one such numeric data
+description entry." [§1985:VI.5.12.3 SR2](../../../standard/1985/section-vi-5/#vi-5-12-3-sr2) requires the usage to be display.
+COBOL-2023 adds national usage and national and strongly-typed groups (§2023:13.18.52.3 SR1 and SR2). An unsigned
+numeric item, an alphanumeric or edited item, and a signed COMPUTATIONAL item each draw the code.
+
+To fix it, add S to the picture when the item holds a sign, or delete the SIGN clause. For a binary or packed item,
+delete the clause; the usage decides where the sign goes.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes SIGN on an item whose picture has no S:
+
+```cobol edition=85 format=fixed expect=COBOL2422
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) SIGN IS LEADING SEPARATE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "AMOUNT"
+           STOP RUN.
+```
+
+The corrected program adds S. The sign takes a character of its own in front of the digits:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC S9(3) SIGN IS LEADING SEPARATE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -42 TO AMOUNT
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+```text
+-042
+```
 <!-- /hand:example -->

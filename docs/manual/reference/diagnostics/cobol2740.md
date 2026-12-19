@@ -24,13 +24,55 @@ A RENAMES entry violates one of its entry-level syntax rules. All RENAMES entrie
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A level-66 RENAMES entry names an item it may not rename, or stands in the wrong place. A RENAMES entry gives a fixed
+range of a record a second name, so its range cannot depend on a subscript. [§1985:VI.5.11.3 SR3](../../../standard/1985/section-vi-5/#vi-5-11-3-sr3): "Neither
+data-name-2 nor data-name-3 may have an OCCURS clause in its data description entry nor be subordinate to an item that
+has an OCCURS clause in its data description entry." The other rules: the RENAMES entries of a record directly follow
+its last data description entry (SR2), they do not rename a level-01, 66, 77 or 88 entry (SR4), and data-name-3 does
+not start before data-name-2 or end inside it (SR8). COBOL 2023 states them in [§2023:13.18.45.3 SR3](../../../standard/2023/clause-13-18-45/#13-18-45-3-sr3) and SR2,
+SR5, SR6 and SR11, and adds that nothing in a CONSTANT RECORD is renamed.
+
+To fix it, rename items that are not in a table, or reference the table element with a subscript where it is used.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program renames `MONTH-NAME`, an element of a table:
+
+```cobol edition=85 format=fixed expect=COBOL2740
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RENOCC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONTH-TABLE.
+           05  MONTH-NAME      PIC X(3) OCCURS 12 TIMES.
+           05  YEAR-NUMBER     PIC 9(4) VALUE 2024.
+       66  FIRST-MONTHS RENAMES MONTH-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY YEAR-NUMBER
+           STOP RUN.
+```
+
+The corrected program renames `YEAR-NUMBER`, which is not in the table:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RENOCC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONTH-TABLE.
+           05  MONTH-NAME      PIC X(3) OCCURS 12 TIMES.
+           05  YEAR-NUMBER     PIC 9(4) VALUE 2024.
+       66  YEAR-TEXT RENAMES YEAR-NUMBER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY YEAR-TEXT
+           STOP RUN.
+```
+
+```text
+2024
+```
 <!-- /hand:example -->

@@ -24,13 +24,67 @@ A clause is written in a file description entry whose general format does not co
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file description entry (FD) holds a clause that its general format does not contain. The ORGANIZATION, ACCESS MODE, RECORD KEY, ALTERNATE RECORD KEY and FILE STATUS clauses belong to the file control entry, the SELECT entry of the FILE-CONTROL paragraph ([§1985:VII.2.3](../../../standard/1985/section-vii/#vii-2-3)), not to the FD ([§1985:VII.3.2.2](../../../standard/1985/section-vii/#vii-3-2-2)). The FD of a COBOL-85 sequential file admits the BLOCK CONTAINS, RECORD, LABEL RECORDS, VALUE OF, DATA RECORDS, LINAGE and CODE-SET clauses, and for a report file the REPORT clause.
+
+COBOL-2023 prints three formats in [§2023:13.4.5.2](../../../standard/2023/clause-13-4/#13-4-5-2) and binds each FD to one of them: sequential files ([§2023:13.4.5.3 SR5](../../../standard/2023/clause-13-4/#13-4-5-3-sr5)), relative and indexed files (SR7), and report files (SR8). A clause of another format draws the code too, such as LINAGE in the FD of an indexed file.
+
+To fix it, move the clause to the file's SELECT entry, or remove it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the ORGANIZATION clause in the FD:
+
+```cobol edition=85 format=fixed expect=COBOL2604
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FDCLAUSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST-FILE ASSIGN TO "FDCLAUSE.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST-FILE
+           ORGANIZATION IS SEQUENTIAL.
+       01  CUST-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUST-FILE
+           CLOSE CUST-FILE
+           STOP RUN.
+```
+
+The corrected program writes it in the SELECT entry, then writes a record and reads it back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FDCLAUSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST-FILE ASSIGN TO "FDCLAUSE.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST-FILE.
+       01  CUST-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUST-FILE
+           MOVE "ADAMS" TO CUST-RECORD
+           WRITE CUST-RECORD
+           CLOSE CUST-FILE
+           OPEN INPUT CUST-FILE
+           READ CUST-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY CUST-RECORD
+           CLOSE CUST-FILE
+           STOP RUN.
+```
+
+```text
+ADAMS
+```
 <!-- /hand:example -->

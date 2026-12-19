@@ -24,13 +24,35 @@ A period is not followed by a space, so it is not a separator period.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A period is followed by a character other than a space. A period ends a sentence or an entry only as a separator, and [§1985:IV.4.2.1 SR3](../../../standard/1985/section-iv/#iv-4-2-1-sr3) says: "The punctuation character period, when followed by a space is a separator." The end of a line counts as a space. COBOL-2023 states it in [§2023:8.3.5](../../../standard/2023/clause-8-3/#8-3-5), rule 3.
+
+To fix it, write a space after the period, or end the line there.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a second statement directly after the period:
+
+```cobol edition=85 format=fixed expect=COBOL2632
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERIODSP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO".STOP RUN.
+```
+
+The corrected program writes a space after the period:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERIODSP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO". STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

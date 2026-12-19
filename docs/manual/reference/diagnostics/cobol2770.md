@@ -24,13 +24,95 @@ A SOURCE clause identifier-1 violates one of its operand syntax rules. Without t
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The operand of a SOURCE clause cannot be moved to the printable item the entry describes. The report writer presents
+the item by an implicit MOVE from the SOURCE operand, so the pair has to be a valid MOVE.
+[§1985:XIII.3.18.3 SR2](../../../standard/1985/section-xiii/#xiii-3-18-3-sr2): "Identifier-1 must be defined such that it conforms to the rules for sending items in the
+MOVE statements." An alphabetic item, for example, cannot be moved to a numeric or numeric-edited item
+([§1985:VI.6.19.4 GR3](../../../standard/1985/section-vi-6/#vi-6-19-4-gr3)). COBOL 2023 states the rule in [§2023:13.18.53.3 SR2](../../../standard/2023/clause-13-18-53/#13-18-53-3-sr2), and SR8 forbids a SOURCE
+operand that is a variable-length group.
+
+To fix it, give the printable item a picture that can receive the operand (`PIC X(8)` or `PIC A(8)` for a name), or
+name the operand the line was meant to print.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program prints an alphabetic name through a numeric picture:
+
+```cobol edition=85 format=fixed expect=COBOL2770
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTSRC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTSRC.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       01  CUSTOMER-NAME   PIC A(8) VALUE "ADAMS".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+               10  COLUMN 6  PIC 9(8) SOURCE CUSTOMER-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program gives the printable item an alphanumeric picture:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTSRC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTSRC.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       01  CUSTOMER-NAME   PIC A(8) VALUE "ADAMS".
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+               10  COLUMN 6  PIC X(8) SOURCE CUSTOMER-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

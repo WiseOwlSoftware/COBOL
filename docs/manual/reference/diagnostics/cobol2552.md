@@ -24,13 +24,55 @@ A relation condition is written with its subject omitted where no subject can be
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A relation condition is abbreviated (its subject is omitted, as in `> 100`), but no relation precedes it to supply the subject. [§1985:VI.6.3.3](../../../standard/1985/section-vi-6/#vi-6-3-3) allows the abbreviation only "When simple or negated simple relation conditions are combined with logical connectives in a consecutive sequence", where "no parentheses are used within such a consecutive sequence". So an abbreviated relation that follows a class, sign or condition-name condition, or that opens a parenthesized group, has no subject.
+
+COBOL-2023 states it in [§2023:8.8.4.12.1](../../../standard/2023/clause-8-8/#8-8-4-12-1) and [§2023:8.8.4.12.4 GR1](../../../standard/2023/clause-8-8/#8-8-4-12-4-gr1): "The insertion of an omitted subject and/or relational operator terminates once a complete simple condition is encountered within a complex condition."
+
+To fix it, write the subject in the relation: `QTY > 100`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `> 100` after a class condition:
+
+```cobol edition=85 format=fixed expect=COBOL2552
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ABBREL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF QTY IS NUMERIC OR > 100
+               DISPLAY "CHECK"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program writes the subject. Its second IF abbreviates `< 10` after the relation `QTY > 100`, which supplies the subject `QTY`. `QTY` is 5, so it is valid and below 10:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ABBREL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF QTY IS NOT NUMERIC OR QTY > 100
+               DISPLAY "INVALID"
+           ELSE
+               DISPLAY "VALID"
+           END-IF
+           IF QTY > 100 OR < 10
+               DISPLAY "OUT OF RANGE"
+           END-IF
+           STOP RUN.
+```
+
+```text
+VALID
+OUT OF RANGE
+```
 <!-- /hand:example -->

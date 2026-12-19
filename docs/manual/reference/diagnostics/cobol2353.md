@@ -24,13 +24,67 @@ A data-name of an OCCURS clause's ASCENDING / DESCENDING KEY phrase does not ide
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OCCURS clause's ASCENDING KEY or DESCENDING KEY phrase names a data item that is not part of the table. The key of a
+table orders its occurrences, so it has to be the table's own element or an item inside that element.
+[§1985:VI.5.8.3 SR3](../../../standard/1985/section-vi-5/#vi-5-8-3-sr3): "The first specification of data-name-2 must be the name of
+either the entry containing the OCCURS clause or an entry subordinate to the entry containing the OCCURS clause." The
+rule is the same in COBOL-2023 ([§2023:13.18.38.3 SR3](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr3)). A
+common cause is a key that has the right name but belongs to a different record, or a key written in place of the
+element's own subordinate item.
+
+To fix it, name an item that the OCCURS entry contains, usually the elementary item the table is sorted on. Where the
+table holds more than one item of that name, qualify it (`ITEM-CODE OF PRICE-ENTRY`).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `SORT-KEY`, an item outside the table, as the table's key:
+
+```cobol edition=85 format=fixed expect=COBOL2353
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADKEY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SORT-KEY        PIC 9(3).
+       01  PRICE-TABLE.
+           05  PRICE-ENTRY OCCURS 3 TIMES
+                   ASCENDING KEY IS SORT-KEY
+                   INDEXED BY PX.
+               10  ITEM-CODE   PIC 9(3).
+               10  ITEM-PRICE  PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "LOADED"
+           STOP RUN.
+```
+
+The corrected program keys the table on `ITEM-CODE`, an item of each occurrence. SEARCH ALL finds the entry whose code is
+200 and displays its price:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODKEY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE.
+           05  PRICE-ENTRY OCCURS 3 TIMES
+                   ASCENDING KEY IS ITEM-CODE
+                   INDEXED BY PX.
+               10  ITEM-CODE   PIC 9(3).
+               10  ITEM-PRICE  PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "100010200020300030" TO PRICE-TABLE
+           SEARCH ALL PRICE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN ITEM-CODE (PX) = 200
+                   DISPLAY ITEM-PRICE (PX)
+           END-SEARCH
+           STOP RUN.
+```
+
+```text
+020
+```
 <!-- /hand:example -->

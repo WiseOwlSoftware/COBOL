@@ -24,13 +24,51 @@ A subscript or a reference modifier is written before a qualifier of the same id
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An identifier writes a subscript or a reference modifier before a qualifier, as in `PRICE (2) OF PRICE-TABLE`. The
+qualifiers belong to the data-name, and the subscripts and the reference modifier follow the whole qualified name. At
+COBOL-85 the format of a subscripted identifier is a qualified data-name followed by its subscripts
+([§1985:IV.4.3.8.2.2](../../../standard/1985/section-iv/#iv-4-3-8-2-2)), and a reference modifier follows the whole identifier ([§1985:IV.4.3.8.4.2](../../../standard/1985/section-iv/#iv-4-3-8-4-2)). COBOL
+2023 prints the same formats in [§2023:8.4.2.3.2](../../../standard/2023/clause-8-4/#8-4-2-3-2) and [§2023:8.4.3.1.2](../../../standard/2023/clause-8-4/#8-4-3-1-2).
+
+To fix it, write the qualifiers first: `PRICE OF PRICE-TABLE (2)`, and `S OF G (2:2)` for a reference modifier.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the subscript of `PRICE` before its qualifier:
+
+```cobol edition=85 format=fixed expect=COBOL2776
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBQUAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE.
+           05  PRICE           PIC 9(3) OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO PRICE (2) OF PRICE-TABLE
+           DISPLAY PRICE OF PRICE-TABLE (2)
+           STOP RUN.
+```
+
+The corrected program writes the qualifier before the subscript:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBQUAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE.
+           05  PRICE           PIC 9(3) OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 125 TO PRICE OF PRICE-TABLE (2)
+           DISPLAY PRICE OF PRICE-TABLE (2)
+           STOP RUN.
+```
+
+```text
+125
+```
 <!-- /hand:example -->

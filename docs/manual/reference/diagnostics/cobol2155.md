@@ -24,13 +24,51 @@ A numeric literal is written with its sign separated from its digits (by a space
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A numeric literal is written with a space or a line break between its sign and its digits (`- 5`), or with more than
+one sign (`+-5`). A literal is one character-string, and a space ends it, so `- 5` is a minus sign followed by the
+literal 5. [§1985:IV.4.2.2.2.2 SR2](../../../standard/1985/section-iv/#iv-4-2-2-2-2-sr2): "A literal must not contain
+more than one sign character. If a sign is used, it must appear as the leftmost character of the literal."
+[§2023:8.3.3.3.2](../../../standard/2023/clause-8-3/#8-3-3-3-2) keeps the rule. The compiler checks it where the
+general format admits a literal and no arithmetic expression, such as the VALUE clause.
+
+To fix it, write the sign directly before the first digit, with nothing between them, and write one sign at most:
+`VALUE -5`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a space between the sign and the digits of the VALUE literal:
+
+```cobol edition=85 format=fixed expect=COBOL2155
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S2155.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC S9(3) VALUE - 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY BALANCE
+           STOP RUN.
+```
+
+The corrected program writes `-5` as one literal. The edited item shows the minus sign, two suppressed zeros and the 5:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S2155g.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC S9(3) VALUE -5.
+       01  BALANCE-OUT     PIC -ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE BALANCE TO BALANCE-OUT
+           DISPLAY BALANCE-OUT
+           STOP RUN.
+```
+
+```text
+-  5
+```
 <!-- /hand:example -->

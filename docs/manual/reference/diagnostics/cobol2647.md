@@ -24,13 +24,58 @@ The FROM or TO value of an OCCURS DYNAMIC clause is above this implementation's 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OCCURS DYNAMIC clause gives a FROM or TO value larger than this implementation allows. The FROM integer is the
+table's minimum capacity and the TO integer its expected capacity.
+[§2023:13.18.38.3 SR29](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr29): "The implementor shall specify a
+maximum permissible value for integer-4 and integer-5. Their values shall not exceed this maximum value." WiseOwl COBOL's
+maximum is 1,073,741,823, the highest occurrence number a dynamic-capacity table can have (docs/CONFORMANCE.md
+DOC-A.1-60).
+
+To fix it, lower the value to the capacity the program needs. A dynamic-capacity table grows when the program stores
+into an occurrence past its current capacity, so the TO value does not have to cover the largest table the program
+may build.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a dynamic-capacity table an expected capacity of two billion:
+
+```cobol edition=2023 format=fixed expect=COBOL2647
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNMAX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  T.
+           05  ROW-ENTRY OCCURS DYNAMIC CAPACITY IN ROW-COUNT
+                         TO 2000000000 PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program gives a value within the maximum. Storing into occurrence 3 of the empty table creates it and
+raises the capacity to 3 (§2023:8.5.1.9.3):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  T.
+           05  ROW-ENTRY OCCURS DYNAMIC CAPACITY IN ROW-COUNT
+                         TO 1000000 PIC X.
+       01  ROWS-USED       PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "A" TO ROW-ENTRY (3)
+           MOVE ROW-COUNT TO ROWS-USED
+           DISPLAY "ROWS: " ROWS-USED
+           STOP RUN.
+```
+
+```text
+ROWS: 003
+```
 <!-- /hand:example -->

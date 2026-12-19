@@ -24,13 +24,58 @@ ISO [§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE character-string is longer than the edition allows. The count is over the character-string as written, not
+over the item it describes, so `PIC X(30000)` is eight characters long and legal, while 32 X's written out are 32
+characters. The limit depends on the edition:
+
+- COBOL-85: 30 characters. [§1985:VI.5.9.3 SR4](../../../standard/1985/section-vi-5/#vi-5-9-3-sr4): "The maximum number
+  of characters allowed in the character-string is 30."
+- COBOL-2002: 50 characters ([§2002:13.16.38.2 SR4](../../../standard/2002/clause-13-16-38/#13-16-38-2-sr4)).
+- COBOL-2014 and COBOL-2023: 63 characters.
+  [§2023:13.18.40.3 SR4](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr4): "The maximum number of characters
+  allowed in character-string-1 is 63."
+
+When a constant-name is the repetition factor, the digits of its integer are counted, not the letters of its name
+(SR6).
+
+To fix it, shorten the character-string with repetition factors: `PIC X(32)` in place of 32 X's, `PIC 9(5)V9(2)` in
+place of `PIC 99999V99`. Or compile at an edition with a higher limit.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes 32 X's in a PICTURE and is compiled at `--std 85`, where the limit is 30:
+
+```cobol edition=85 format=fixed expect=COBOL2146
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P2146.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      PIC XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+                           VALUE ALL "AB".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CODE-TABLE
+           STOP RUN.
+```
+
+The corrected program writes the same item as `X(32)`, a character-string of five characters. `ALL "AB"` fills the 32
+positions:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P2146G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      PIC X(32) VALUE ALL "AB".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CODE-TABLE
+           STOP RUN.
+```
+
+```text
+ABABABABABABABABABABABABABABABAB
+```
 <!-- /hand:example -->

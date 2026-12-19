@@ -24,13 +24,99 @@ A report group entry with a SUM clause has a PICTURE of a category that cannot r
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry with a SUM clause describes its printable item as alphabetic (or, from COBOL-2002, boolean). The report
+writer moves the sum counter, a number, to the printable item, and a number cannot be moved to an alphabetic item
+([§1985:VI.6.19.4 GR3](../../../standard/1985/section-vi-6/#vi-6-19-4-gr3)). [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1): "The data item that is the subject of the report group
+description entry in which the SUM clause appears must not be defined as alphabetic." COBOL 2023's
+[§2023:13.18.54.3 SR2](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr2): "The category of the subject of the entry shall be valid as the category of a receiving
+operand in a MOVE statement for a sending operand of the category numeric."
+
+To fix it, describe the entry as numeric, numeric-edited, alphanumeric or alphanumeric-edited; an edited numeric
+picture such as `ZZZ9` prints the total.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sums into a PICTURE of `A` symbols:
+
+```cobol edition=85 format=fixed expect=COBOL2750
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTSUM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTSUM.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE IS CONTROL FOOTING FINAL.
+           05  LINE PLUS 2.
+               10  COLUMN 1  PIC AAAA SUM AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program gives the total a numeric-edited picture:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTSUM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTSUM.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       01  TYPE IS CONTROL FOOTING FINAL.
+           05  LINE PLUS 2.
+               10  COLUMN 1  PIC ZZZ9 SUM AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

@@ -24,13 +24,81 @@ A GO TO, ALTER, or SORT/MERGE INPUT or OUTPUT PROCEDURE phrase names a procedure
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GO TO statement, an ALTER statement, or the INPUT or OUTPUT PROCEDURE phrase of a SORT or MERGE statement names a
+procedure of a declarative section from outside that section.
+[§1985:VII.4.6.4 GR3](../../../standard/1985/section-vii/#vii-4-6-4-gr3): "Procedure-names associated with a USE statement may be
+referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM statement."
+COBOL-2023 keeps the rule ([§2023:14.9.49.3 SR4](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr4)). A USE procedure runs when its
+condition arises, or when a PERFORM calls it and gets control back; a jump into it has nowhere to return.
+
+To fix it, PERFORM the declarative procedure, or move the shared code to a paragraph of the main program and PERFORM that
+paragraph from both places.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program jumps into a USE procedure with GO TO:
+
+```cobol edition=85 format=fixed expect=COBOL2376
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOTODECL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "MISSING.DAT"
+               FILE STATUS IS IN-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  IN-STATUS       PIC XX.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IN-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       IN-ERROR-PARA.
+           DISPLAY "STATUS " IN-STATUS.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           GO TO IN-ERROR-PARA.
+```
+
+The corrected program performs the procedure, which returns control to the main program:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFDECL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "MISSING.DAT"
+               FILE STATUS IS IN-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  IN-STATUS       PIC XX.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IN-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       IN-ERROR-PARA.
+           DISPLAY "STATUS " IN-STATUS.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           MOVE "99" TO IN-STATUS
+           PERFORM IN-ERROR-PARA
+           DISPLAY "BACK IN MAIN"
+           STOP RUN.
+```
+
+```text
+STATUS 99
+BACK IN MAIN
+```
 <!-- /hand:example -->

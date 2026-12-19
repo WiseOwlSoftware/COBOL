@@ -23,13 +23,72 @@ A BLANK WHEN ZERO, JUSTIFIED or (COBOL-85) SYNCHRONIZED clause was specified for
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A BLANK WHEN ZERO or JUSTIFIED clause (or, at COBOL-85, a SYNCHRONIZED clause) is written for an item whose category
+the clause does not fit:
+
+- BLANK WHEN ZERO on an item that is not numeric or numeric-edited.
+  [§1985:VI.5.4.3 SR1](../../../standard/1985/section-vi-5/#vi-5-4-3-sr1): "The BLANK WHEN ZERO clause can be specified only for an
+  elementary item whose PICTURE is specified as numeric or numeric edited". COBOL-2023 also refuses it on a numeric item
+  whose picture has the symbol S (§2023:13.18.8.3 SR1);
+- JUSTIFIED on a numeric or edited item.
+  [§1985:VI.5.6.3 SR3](../../../standard/1985/section-vi-5/#vi-5-6-3-sr3): "The JUSTIFIED clause cannot be specified for any data item
+  described as numeric or for which editing is specified." A numeric item is always aligned on its decimal point.
+
+To fix it, delete the clause, or change the item's PICTURE to the category the clause needs. For a blank field when an
+amount is zero, use a numeric-edited picture such as `ZZ9` with BLANK WHEN ZERO.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes BLANK WHEN ZERO on an alphanumeric item:
+
+```cobol edition=85 format=fixed expect=COBOL2405
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADBWZ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-ITEM       PIC X(3) BLANK WHEN ZERO.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "CODE"
+           STOP RUN.
+```
+
+This one writes JUSTIFIED on a numeric item:
+
+```cobol edition=85 format=fixed expect=COBOL2405
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADJUST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) JUSTIFIED RIGHT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "AMOUNT"
+           STOP RUN.
+```
+
+The corrected program gives BLANK WHEN ZERO to a numeric-edited item. A zero value shows as spaces, and a nonzero value
+is edited as the picture says:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODBWZ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC ZZ9 BLANK WHEN ZERO.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 0 TO AMOUNT-OUT
+           DISPLAY "[" AMOUNT-OUT "]"
+           MOVE 7 TO AMOUNT-OUT
+           DISPLAY "[" AMOUNT-OUT "]"
+           STOP RUN.
+```
+
+```text
+[   ]
+[  7]
+```
 <!-- /hand:example -->

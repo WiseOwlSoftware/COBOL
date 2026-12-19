@@ -24,13 +24,98 @@ A data description entry specifies the PROPERTY clause together with a BASED cla
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry has a PROPERTY clause together with a BASED clause or a TYPEDEF clause.
+[§2023:13.16.3 SR21](../../../standard/2023/clause-13-16/#13-16-3-sr21): "The PROPERTY clause shall not be specified in the same data
+description entry as: a) a BASED clause, b) a TYPEDEF clause." A property's GET and SET methods read and write the
+object's own storage for the item. A based item has no storage until the program sets its address, and a type
+declaration describes no data item at all, so neither can be a property.
+
+To fix it, write PROPERTY on an ordinary data item of the object's working-storage. Keep the BASED or TYPEDEF entry
+separate, and give the property an item of its own.
+
+Object orientation is COBOL-2002 and later; at `--std 85` the edition gate refuses the class definition.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This class writes PROPERTY on a based item:
+
+```cobol edition=2023 format=fixed expect=COBOL2333
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) BASED PROPERTY.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+This one writes PROPERTY on a type declaration:
+
+```cobol edition=2023 format=fixed expect=COBOL2333
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         TYPEDEF PIC 9(5) PROPERTY.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+The corrected class makes `BALANCE` an ordinary item with the PROPERTY clause. The program names the property in its
+REPOSITORY paragraph ([§2023:12.3.8](../../../standard/2023/clause-12/#12-3-8)), sets it through the object reference and
+displays it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) PROPERTY.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USEACCT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           PROPERTY BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCT            USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING ACCT
+           MOVE 250 TO BALANCE OF ACCT
+           DISPLAY BALANCE OF ACCT
+           STOP RUN.
+       END PROGRAM USEACCT.
+```
+
+```text
+00250
+```
 <!-- /hand:example -->

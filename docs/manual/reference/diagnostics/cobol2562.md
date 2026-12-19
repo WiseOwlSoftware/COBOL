@@ -24,13 +24,51 @@ ISO [§2023:13.18.45.3](../../../standard/2023/clause-13-18-45/#13-18-45-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RENAMES entry describes an area that is not a whole number of bytes. [§2023:13.18.45.3 SR10](../../../standard/2023/clause-13-18-45/#13-18-45-3-sr10): "The area described by data-name-2 THROUGH data-name-3 shall define an integral number of bytes." Adjacent bit items at one level share a byte ([§2023:8.5.1.6.3](../../../standard/2023/clause-8-5/#8-5-1-6-3)), so a range of bit items can end inside a byte.
+
+To fix it, choose the range so that it covers whole bytes: for USAGE BIT items, a multiple of eight bits.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program renames two one-bit items, two bits in all:
+
+```cobol edition=2023 format=fixed expect=COBOL2562
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RENBIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAG-REC.
+           05  FLAG-A      PIC 1 USAGE BIT.
+           05  FLAG-B      PIC 1 USAGE BIT.
+           05  FLAG-C      PIC 1 USAGE BIT.
+       66  FIRST-FLAGS RENAMES FLAG-A THRU FLAG-B.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+The corrected program renames two four-bit items, which fill one byte:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RENBIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAG-REC.
+           05  FLAG-A      PIC 1(4) USAGE BIT VALUE B"1010".
+           05  FLAG-B      PIC 1(4) USAGE BIT VALUE B"0101".
+           05  FLAG-C      PIC 1 USAGE BIT VALUE B"1".
+       66  FIRST-FLAGS RENAMES FLAG-A THRU FLAG-B.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FLAG-A FLAG-B
+           STOP RUN.
+```
+
+```text
+10100101
+```
 <!-- /hand:example -->

@@ -24,13 +24,48 @@ A compilation-variable-name is the same as a compiler-directive word. ISO [§202
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A DEFINE directive, or a defined condition in an IF directive, names a compilation variable with a compiler-directive
+word: a word such as `SOURCE`, `FORMAT`, `LISTING` or `DEFINED` that directives use. [§2023:7.3.11.3 SR1](../../../standard/2023/clause-7/#7-3-11-3-sr1):
+"Compilation-variable-name-1 shall not be the same as a compiler-directive word." The same holds for the name a
+defined condition tests ([§2023:7.3.8.4.3 SR1](../../../standard/2023/clause-7/#7-3-8-4-3-sr1)).
+[§2023:8.12](../../../standard/2023/clause-8-12/#8-12) lists the compiler-directive words, and every exception-name is
+one of them too. `IMP` is reserved for the implementor
+([§2023:7.3.3 SR9](../../../standard/2023/clause-7/#7-3-3-sr9)).
+
+To fix it, choose a name that is not a compiler-directive word, for example by adding a prefix or suffix:
+`SOURCE-LEVEL` in place of `SOURCE`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program defines a compilation variable named `SOURCE`:
+
+```cobol edition=2023 format=fixed expect=COBOL2650
+       >>DEFINE SOURCE AS 1
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRWORD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program names the variable `SOURCE-LEVEL` and tests it:
+
+```cobol edition=2023 format=fixed
+       >>DEFINE SOURCE-LEVEL AS 2
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIRWORD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>IF SOURCE-LEVEL = 2
+           DISPLAY "LEVEL 2"
+       >>END-IF
+           STOP RUN.
+```
+
+```text
+LEVEL 2
+```
 <!-- /hand:example -->

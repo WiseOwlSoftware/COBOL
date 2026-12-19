@@ -24,13 +24,82 @@ LINE-COUNTER shall not be referenced as a receiving operand.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement stores into LINE-COUNTER, such as `MOVE 5 TO LINE-COUNTER`. The report writer keeps LINE-COUNTER to track the
+line where the report stands, and the program may read it but not change it.
+[§1985:XIII.3.5.6 SR2](../../../standard/1985/section-xiii/#xiii-3-5-6-sr2): "However, only the report writer control
+system can change the content of LINE-COUNTER."
+[§2023:8.4.3.15.3 SR3](../../../standard/2023/clause-8-4/#8-4-3-15-3-sr3): "LINE-COUNTER shall not be referenced as a
+receiving operand."
+
+To fix it, position the report with the LINE and NEXT GROUP clauses of its report groups, and leave LINE-COUNTER to the
+report writer. Read LINE-COUNTER, as a sending operand, to find where the report stands.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program moves 5 to LINE-COUNTER:
+
+```cobol edition=85 format=fixed expect=COBOL2197
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2197.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 3.
+       REPORT SECTION.
+       RD  SALES-REPORT PAGE LIMIT IS 20 LINES.
+       01  DETAIL-LINE TYPE DETAIL LINE NUMBER IS 5.
+           05  COLUMN 1    PIC ZZ9 SOURCE QTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           MOVE 5 TO LINE-COUNTER
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program gives the detail line the absolute clause `LINE NUMBER IS 5` and reads LINE-COUNTER after
+GENERATE. The report writer has set it to the line it printed:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2197G.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 3.
+       01  LAST-LINE       PIC 99.
+       REPORT SECTION.
+       RD  SALES-REPORT PAGE LIMIT IS 20 LINES.
+       01  DETAIL-LINE TYPE DETAIL LINE NUMBER IS 5.
+           05  COLUMN 1    PIC ZZ9 SOURCE QTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           MOVE LINE-COUNTER TO LAST-LINE
+           DISPLAY "DETAIL PRINTED ON LINE " LAST-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+DETAIL PRINTED ON LINE 05
+```
 <!-- /hand:example -->

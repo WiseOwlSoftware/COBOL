@@ -24,13 +24,115 @@ A LINE clause in a report group description violates one of its syntax rules. IS
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A LINE clause in a report group description breaks one of the LINE clause's syntax rules. The most common is a LINE
+clause on an entry under another entry that already has one.
+[§1985:XIII.3.15.3 SR2](../../../standard/1985/section-xiii/#xiii-3-15-3-sr2): "Within a given report group description
+entry, an entry that contains a LINE NUMBER clause must not contain a subordinate entry that also contains a LINE
+NUMBER clause." [§2023:13.18.35.3 SR4](../../../standard/2023/clause-13-18-35/#13-18-35-3-sr4) keeps the rule. The
+same code reports the clause's other syntax rules: a line number beyond the page limit (SR3); an absolute LINE clause in
+a report with no PAGE clause, where all LINE clauses must be relative (SR5); absolute LINE clauses that follow relative
+ones; and, in a LINE clause with several operands, a NEXT PAGE phrase on any operand but the first, an absolute operand
+after a relative one, integers out of ascending order, or an OCCURS clause in the same entry (SR10).
+
+To fix it, give each print line one LINE clause: on the entry for the line, or on the report group entry when the group
+is a single line, and not on both. The message names the rule that applies.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `LINE PLUS 1` on the detail group and again on the entry under it:
+
+```cobol edition=85 format=fixed expect=COBOL2199
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2199.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 3.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.
+           05  LINE PLUS 1.
+               10  COLUMN 1    PIC ZZ9 SOURCE QTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program keeps the LINE clause only on the entry for the print line. Each GENERATE prints the detail one
+line below the last, and the program reads the report file back and displays each line in brackets:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R2199G.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS LINE-FEED CARRIAGE-RETURN ARE 11 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SALES.RPT".
+           SELECT PRINTED ASSIGN TO "SALES.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       FD  PRINTED.
+       01  PRINTED-CHAR    PIC X.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 3.
+       01  AT-END          PIC X VALUE "N".
+       01  LINE-SIZE       PIC 99 VALUE 0.
+       01  LINE-TEXT       PIC X(40).
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  DETAIL-LINE TYPE DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1    PIC ZZ9 SOURCE QTY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           PERFORM SHOW-REPORT
+           STOP RUN.
+       SHOW-REPORT.
+           OPEN INPUT PRINTED
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM
+           CLOSE PRINTED.
+       TAKE-CHARACTER.
+           EVALUATE PRINTED-CHAR
+               WHEN LINE-FEED
+                   DISPLAY "[" LINE-TEXT(1:LINE-SIZE) "]"
+                   MOVE 0 TO LINE-SIZE
+               WHEN CARRIAGE-RETURN
+                   CONTINUE
+               WHEN OTHER
+                   ADD 1 TO LINE-SIZE
+                   MOVE PRINTED-CHAR TO LINE-TEXT(LINE-SIZE:1)
+           END-EVALUATE.
+```
+
+```text
+[  3]
+[  3]
+```
 <!-- /hand:example -->

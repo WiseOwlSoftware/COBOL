@@ -25,13 +25,45 @@ The FLOAT-DECIMAL clause of the OPTIONS paragraph (ISO [§2023:11.9.9](../../../
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The OPTIONS paragraph has a FLOAT-DECIMAL clause ([§2023:11.9.9](../../../standard/2023/clause-11/#11-9-9)). The clause sets the default
+encoding and byte order of the standard decimal floating-point usages, FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34. These are
+processor-dependent elements ([§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6); Annex A.3 items 13 and 19), and WiseOwl COBOL
+does not provide them. The compiler accepts the clause and ignores it, since no data item it could apply to can be
+declared. The warning says that the clause has no effect.
+
+To fix it, delete the FLOAT-DECIMAL clause. For decimal arithmetic, use fixed-point items such as `PIC S9(15)V9(3)`.
+
+The OPTIONS paragraph is COBOL-2014 and later.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the FLOAT-DECIMAL clause. It compiles, with the warning:
+
+```cobol edition=2023 format=fixed expect=COBOL2424
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLOATDEC.
+       OPTIONS.
+           FLOAT-DECIMAL HIGH-ORDER-LEFT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+The corrected program leaves the clause out:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOFLOAT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+```text
+STARTED
+```
 <!-- /hand:example -->

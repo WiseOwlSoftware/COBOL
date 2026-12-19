@@ -24,13 +24,55 @@ EXCEPTION-OBJECT is specified as a receiving operand. ISO [§2023:8.4.3.6.3 SR1]
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement stores into EXCEPTION-OBJECT, for example `SET EXCEPTION-OBJECT TO SAVED-OBJ`.
+[§2023:8.4.3.6.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-6-3-sr1): "EXCEPTION-OBJECT shall not be specified as a
+receiving operand." EXCEPTION-OBJECT is the predefined object reference to the current exception object, which the run
+unit sets when an exception object is raised
+([§2023:8.4.3.6.4 GR1](../../../standard/2023/clause-8-4/#8-4-3-6-4-gr1)).
+
+To fix it, read EXCEPTION-OBJECT and store it into an object reference of your own: `SET SAVED-OBJ TO
+EXCEPTION-OBJECT`. To make an object the current exception object, raise it with the RAISE statement.
+
+EXCEPTION-OBJECT begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets EXCEPTION-OBJECT:
+
+```cobol edition=2023 format=fixed expect=COBOL2196
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. X2196.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SAVED-OBJ       USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET EXCEPTION-OBJECT TO SAVED-OBJ
+           DISPLAY "X"
+           STOP RUN.
+```
+
+The corrected program copies EXCEPTION-OBJECT into its own object reference. No exception object is current, so
+EXCEPTION-OBJECT is null (GR1) and the copy is null too:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. X2196G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SAVED-OBJ       USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET SAVED-OBJ TO EXCEPTION-OBJECT
+           IF SAVED-OBJ = NULL
+               DISPLAY "NO EXCEPTION OBJECT"
+           END-IF
+           STOP RUN.
+```
+
+```text
+NO EXCEPTION OBJECT
+```
 <!-- /hand:example -->

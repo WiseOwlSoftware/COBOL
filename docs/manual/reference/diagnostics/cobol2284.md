@@ -24,13 +24,97 @@ A NEXT GROUP clause violates one of its syntax rules: it may be specified only i
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A NEXT GROUP clause breaks one of its syntax rules. At COBOL-85 the rules are those of
+[§1985:XIII.3.16.3](../../../standard/1985/section-xiii/#xiii-3-16-3):
+
+- the clause is written only in a level 01 report group description entry;
+- its integer may not exceed the page limit;
+- [§1985:XIII.3.16.3 SR5](../../../standard/1985/section-xiii/#xiii-3-16-3-sr5): "The NEXT GROUP clause must not be
+  specified in a report footing report group or in a page heading report group.";
+- the NEXT PAGE phrase is not written in a page footing.
+
+COBOL-2023 states the same rules in [§2023:13.18.37.3 SR1](../../../standard/2023/clause-13-18-37/#13-18-37-3-sr1)
+through SR7 and [§2023:13.15.3 SR6](../../../standard/2023/clause-13-15/#13-15-3-sr6), and adds that a report with no
+PAGE clause takes only the relative form. A page heading is followed by the body of the page, which the FIRST DETAIL
+phrase of the RD already places, so the heading has no next group to position.
+
+To fix it, remove the clause from the page heading or report footing, or move it to a level 01 entry of another type;
+keep its integer within the page.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This report writes NEXT GROUP in its page heading:
+
+```cobol edition=85 format=fixed expect=COBOL2284
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTNEXT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "REPORT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3.
+       01  TYPE IS PAGE HEADING NEXT GROUP PLUS 1.
+           05  LINE NUMBER IS 1.
+               10  COLUMN 1 PIC X(5) VALUE "SALES".
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE NUMBER IS PLUS 1.
+               10  COLUMN 1 PIC X(4) VALUE "ITEM".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected report leaves the clause out of the page heading:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTNEXT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "REPORT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3.
+       01  TYPE IS PAGE HEADING.
+           05  LINE NUMBER IS 1.
+               10  COLUMN 1 PIC X(5) VALUE "SALES".
+       01  DETAIL-LINE TYPE IS DETAIL.
+           05  LINE NUMBER IS PLUS 1.
+               10  COLUMN 1 PIC X(4) VALUE "ITEM".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

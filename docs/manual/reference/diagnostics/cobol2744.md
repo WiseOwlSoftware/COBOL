@@ -24,13 +24,92 @@ A PAGE clause violates a syntax rule on its integers. ISO [§2023:13.18.39.3 SR5
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The integers of a PAGE clause are out of order, zero, or too large. The PAGE clause divides the page into regions, so
+its line numbers run down the page: the HEADING line, then FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL and
+FOOTING, and none of them past the page limit. At COBOL-85, [§1985:XIII.3.8.3 SR4](../../../standard/1985/section-xiii/#xiii-3-8-3-sr4) reads "Integer-3 must be
+greater than or equal to integer-2." (FIRST DETAIL against HEADING), SR3 to SR7 order the other phrases the same way,
+and [§1985:XIII.3.8.3 SR2](../../../standard/1985/section-xiii/#xiii-3-8-3-sr2) limits the page limit to three significant digits. COBOL 2023's
+[§2023:13.18.39.3 SR6](../../../standard/2023/clause-13-18-39/#13-18-39-3-sr6) requires the integers to be greater than zero and says: "Wherever specified, they shall be
+in ascending order, with equality allowed."; [§2023:13.18.39.3 SR5](../../../standard/2023/clause-13-18-39/#13-18-39-3-sr5) limits the page to 9999 lines.
+
+To fix it, renumber the phrases so that each line number is at least the one before it: HEADING at or above FIRST
+DETAIL, and so on down to the page limit.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program puts the HEADING line, 5, below the FIRST DETAIL line, 3:
+
+```cobol edition=85 format=fixed expect=COBOL2744
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTPAGE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTPAGE.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 5
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program writes the line numbers in ascending order:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTPAGE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTPAGE.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 125.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           PAGE LIMIT IS 20 LINES
+           HEADING 1
+           FIRST DETAIL 3
+           LAST DETAIL 18.
+       01  SALES-LINE TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1  PIC ZZ9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->
