@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.27.4-2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.27.4 GR2: "A statement in a program contained directly or indirectly within a program that describes a
       *> global name may reference that name without describing it again."  INDIRECTLY: the program that describes GLOBAL R

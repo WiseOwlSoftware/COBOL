@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.8.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> 8.4.3.8.4 GR3: "If SUPER is specified for a method invocation,
       *> the method resolution is based on the set of methods defined

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.50.4-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50.4 GR4: each stage is executed in order; an operand none of whose elements has a stage-one check
       *> (all alphanumeric) leaves every stage with nothing to do, so the statement compiles, raises nothing and execution

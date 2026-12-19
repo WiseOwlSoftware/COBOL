@@ -3,7 +3,6 @@
 *> rules: [2002-SR-7.2.10.2-14, 2002-GR-7.2.10.3-6, 2002-GR-7.2.10.3-4, 2002-GR-7.2.10.3-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:7.2.10.2 SR14 - "Arithmetic-expression-1, arithmetic-expression-2, and arithmetic-expression-3 shall be
 *>   formed in accordance with 7.2.5, Compile-time arithmetic expressions." 2002 7.2.5 admits any fixed-point numeric

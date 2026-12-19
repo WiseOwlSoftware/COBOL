@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.8.4-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> 8.4.3.8.4 GR4: "If object-class-name-1 is specified, the
       *> search for the method shall include only those methods

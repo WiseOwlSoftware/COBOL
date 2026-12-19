@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.60.3-16, GR-13.18.60.4-22, SR-14.9.39.3-14]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.60.3 SR16 — "The ACTIVE-CLASS phrase may be specified only in a factory
       *> definition, an instance definition, or the linkage or local-storage section of a

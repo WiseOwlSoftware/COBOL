@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.1.2-13]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.1.2 SR13 (Procedure division structure). An output
       *> test: the program must translate and run at 2002 and DISPLAY

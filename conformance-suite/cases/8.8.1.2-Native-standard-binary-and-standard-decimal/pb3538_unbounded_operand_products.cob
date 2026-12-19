@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2, GR-14.7.5-5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3538's sibling arms under native arithmetic: a value
       *> only bounded by its carrier (a function result) or by the

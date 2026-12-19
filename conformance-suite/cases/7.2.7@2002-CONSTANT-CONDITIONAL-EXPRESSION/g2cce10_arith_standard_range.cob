@@ -3,7 +3,6 @@
 *> rules: [2002-SR-7.2.7.1-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:7.2.7.1 SR2 - "An arithmetic expression in a constant conditional expression shall be formed in
 *>   accordance with 7.2.5", and §2002:7.2.5.1 SR1 bounds it by the standard intermediate data item

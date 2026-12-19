@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.60.3-14]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB3129 - where a pointer-class TYPE entry may stand, and the
       *> group that holds one crossing a CALL through a prototype pair.

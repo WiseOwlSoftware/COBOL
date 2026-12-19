@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [TMDATA.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1 p6 (Compiler directing facility). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

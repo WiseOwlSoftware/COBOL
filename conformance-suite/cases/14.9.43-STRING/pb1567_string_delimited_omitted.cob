@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.43.3-9, 2002-SR-14.8.39.2-8]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1567 - a STRING statement with its DELIMITED phrase omitted, at the provisional introducing
       *> edition COBOL-2002 (VCR row 7.31; constructs.json string-delimited-omitted-2002; below 2002 it is

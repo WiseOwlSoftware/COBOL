@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.7.1.2.2-L2.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.7.1.2.2 SRL2.1 (Elementary items). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

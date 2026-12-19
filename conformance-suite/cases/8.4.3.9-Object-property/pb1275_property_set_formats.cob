@@ -4,7 +4,6 @@
 *>    GR-13.18.42.4-1, GR-13.18.42.4-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1275 -- an object property of class object or pointer
       *> in the statements that store an object reference or a pointer.

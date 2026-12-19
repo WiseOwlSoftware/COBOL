@@ -4,7 +4,6 @@
 *>    2002-SR-14.8.35.2-11, 2002-GR-14.8.35.3-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 / §2023:14.9.39.4 — SET format 5 with object-class-name-1 as the SENDER.
       *> The sender is a class NAME, not identifier-4, and §2023:14.9.39.4 GR10 says what it sends:

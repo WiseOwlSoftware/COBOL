@@ -3,7 +3,6 @@
 *> rules: [SR-12.3.8.3-13]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1744 - ISO 12.3.8.3 SR13 (cite.py OK) prohibits only "the names of
       *> the intrinsic functions" as user-defined words in the scope of a REPOSITORY

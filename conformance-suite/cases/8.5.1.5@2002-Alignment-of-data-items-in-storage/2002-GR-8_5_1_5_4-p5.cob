@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.5.1.5.4-p5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.1.5.4 p5 (Alignment of data items in storage). An
       *> output test: the program must translate and run at 2002 and

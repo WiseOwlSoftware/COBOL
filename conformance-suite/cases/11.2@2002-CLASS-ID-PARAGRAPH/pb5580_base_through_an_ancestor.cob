@@ -3,7 +3,6 @@
       *> rules: [2002-GR-11.2.3-2, 2002-GR-11.2.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5580 - a class of two superclasses that reaches the
       *> standard class BASE through the second, whose own lineage

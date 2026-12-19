@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-26]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5175 - 13.18.40.3 SR26: the currency symbol is the leftmost symbol, optionally preceded by + or -,
       *> "or the rightmost symbol in character-string-1, optionally followed by one of the symbols '+', '-', 'CR', or

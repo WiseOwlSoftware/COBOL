@@ -6,7 +6,6 @@
       *>    GR-13.18.62.4-8, GR-14.9.50.4-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.62 VALIDATE-STATUS clause, applied at stage five
       *> of VALIDATE (§2023:14.9.50.4 GR6 e) in data-division order.

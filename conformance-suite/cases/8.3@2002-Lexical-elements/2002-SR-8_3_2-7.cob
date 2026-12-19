@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.3.2-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.2 SR7 (Lexical elements). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

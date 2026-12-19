@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-8.8.4.1.7.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.7.1 (Omitted-argument condition). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

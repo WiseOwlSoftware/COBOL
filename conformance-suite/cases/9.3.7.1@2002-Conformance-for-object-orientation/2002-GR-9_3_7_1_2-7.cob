@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [TREC.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.3.7.1.2 GR7 (Conformance for object orientation). An
       *> output test: the program must translate and run at 2002 and

@@ -5,7 +5,6 @@
 *>    2002-SR-14.8.35.2-12, 2002-GR-14.8.35.3-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.60.2 — the USAGE OBJECT REFERENCE general format is a TUPLE over four
       *> INDEPENDENT axes: kind (universal | interface-name-1 | [FACTORY OF] ACTIVE-CLASS |

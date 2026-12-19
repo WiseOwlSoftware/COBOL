@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.4.4-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB606 - ISO 14.9.4.4 GR3 i): "If an exception condition
       *> is propagated from the called program, execution continues as

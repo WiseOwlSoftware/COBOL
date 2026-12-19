@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.8.4.1.3.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.3.2 SR4 (Class condition). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

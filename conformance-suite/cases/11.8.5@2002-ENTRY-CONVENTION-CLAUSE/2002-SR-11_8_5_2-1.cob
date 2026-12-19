@@ -3,7 +3,6 @@
       *> rules: [2002-SR-11.8.5.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.8.5.2 SR1 (ENTRY-CONVENTION clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

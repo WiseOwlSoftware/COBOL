@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.8.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.2 SR4 (Expressions). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its

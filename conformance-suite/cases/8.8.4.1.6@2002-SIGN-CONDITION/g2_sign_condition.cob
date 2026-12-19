@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.8.4.1.6.2-1, 2002-FMT-8.8.4.1.6.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.6.2 GR1 (cite.py OK): "When used, NOT and the
       *> next keyword specify one sign condition that defines the

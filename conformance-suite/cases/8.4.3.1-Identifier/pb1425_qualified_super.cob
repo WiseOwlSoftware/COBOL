@@ -5,7 +5,6 @@
 *>    2002-SR-8.4.2.8.2-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1425 - the qualified predefined object reference `object-class-name-1 OF SUPER`.
       *>

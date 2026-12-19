@@ -3,7 +3,6 @@
 *> rules: [SR-8.4.3.1.3-9, GR-8.8.4.2.1-11, SR-14.9.13.3-7, 2002-SR-8.4.2.1.2-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> The ISO §2023:8.8.4.2.2 FORMAT 3 relation shapes that are LEGAL, pinned at every surface that lowers to
       *> a relation — so moving that band out of ConditionBinder's relation arm and into the ONE

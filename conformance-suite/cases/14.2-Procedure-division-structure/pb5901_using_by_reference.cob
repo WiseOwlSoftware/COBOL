@@ -3,7 +3,6 @@
       *> rules: [FMT-14.2.1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The control of pb5901-using-by-reference-at-85 (kb/Work
       *> PB5901). From 2002 the using-phrase prints [BY REFERENCE]

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.43.4-10, 2002-GR-14.8.39.3-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB1908 -- STRING overlap: a DELIMITED BY operand
       *> (identifier-2) shares storage with the receiving item

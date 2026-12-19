@@ -3,7 +3,6 @@
       *> rules: [2002-GR-9.3.7.1.2-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.3.7.1.2 GR8 (Conformance for object orientation). An
       *> output test: the program must translate and run at 2002 and

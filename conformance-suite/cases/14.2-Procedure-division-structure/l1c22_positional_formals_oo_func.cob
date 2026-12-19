@@ -4,7 +4,6 @@
       *>    2002-GR-14.1.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.2.3 GR2/GR5 — function reference, INVOKE USING, inline
       *> invocation and implicit SET property arguments bind by

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.14.2-21]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR21 (Data description entry). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

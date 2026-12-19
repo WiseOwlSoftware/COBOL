@@ -3,7 +3,6 @@
       *> rules: [GR-9.3.8.2.3-3, GR-9.3.8.2.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4442 - 9.3.8.2.3 rule 3 (cite.py --check 9.3.8.2.3
       *> -> OK 9.3.8.2.3 3)): the formal of the method in interface-1

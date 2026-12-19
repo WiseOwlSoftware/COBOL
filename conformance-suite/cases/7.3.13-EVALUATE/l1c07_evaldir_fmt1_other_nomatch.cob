@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.13.4-5, GR-7.3.13.4-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.13.4 GR5 GR6 — format 1 EVALUATE directive with no
       *> TRUE WHEN: WHEN OTHER text-2 included; with no WHEN OTHER,

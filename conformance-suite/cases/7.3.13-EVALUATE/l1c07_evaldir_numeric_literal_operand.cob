@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.13.4-2, 2002-GR-7.2.10.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.13.4 GR2 — a single numeric literal operand of the
       *> EVALUATE directive is a literal (keeps its fraction), not an

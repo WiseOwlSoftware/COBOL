@@ -3,7 +3,6 @@
       *> rules: [GR-6.5-5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 7.3.13.3 SR5/SR6: >>WHEN OTHER is the phrase whose
       *> selection object is the word OTHER, specified entirely on its

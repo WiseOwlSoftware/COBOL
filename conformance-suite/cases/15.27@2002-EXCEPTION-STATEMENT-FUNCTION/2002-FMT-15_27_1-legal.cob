@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-15.27.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.27.1 (EXCEPTION-STATEMENT function). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [CCONV.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7 Table 2 row 1 (Compiler directing facility). An output
       *> test: the program must translate and run at 2002 and DISPLAY

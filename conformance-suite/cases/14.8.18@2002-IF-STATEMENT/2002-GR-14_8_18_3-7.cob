@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.18.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.18.3 GR7 (IF statement). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

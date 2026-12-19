@@ -5,7 +5,6 @@
       *>    2002-GR-7.1.3.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1357 - the REPLACE statement's states (ISO 7.2.4.4
       *> GR4-GR7): an active statement, a last-in first-out queue of

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-11.2.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.2.3 GR1 - "Class-name-1 names the class declared by this
       *> class definition. However, literal-1, if specified, is the name of

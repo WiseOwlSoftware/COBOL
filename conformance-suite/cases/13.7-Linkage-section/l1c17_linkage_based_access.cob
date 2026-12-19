@@ -3,7 +3,6 @@
       *> rules: [GR-13.7.4-1, 2002-GR-13.6.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.7.4 GR1 — a BASED linkage item is accessed per 13.18.5
       *> "The access to a based data item is described in 13.18.5,

@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.1.3-3, FMT-8.4.2.2.2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1455 (+PB1426) - the subscripts of a qualified identifier follow the WHOLE qualified name.
       *>

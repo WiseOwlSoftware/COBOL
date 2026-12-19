@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.5.12.1-p7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.12.1 p7 (Condition handling). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

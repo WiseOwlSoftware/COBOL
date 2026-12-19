@@ -4,7 +4,6 @@
 *>    2002-SR-8.4.2.1.2-7, 2002-FMT-8.4.2.8.1, 2002-SR-8.4.2.8.2-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1425 - SELF and the object-view as identifiers in every SENDING position, not only as an INVOKE
       *> receiver, a SET Format-5 sender or a RAISE operand.

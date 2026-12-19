@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [l1c24ca.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.2.4.4 GR1 — REPLACE acts on the conditionally-processed
       *> compilation group (after >>IF selection and COPY REPLACING)

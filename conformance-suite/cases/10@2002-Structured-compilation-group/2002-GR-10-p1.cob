@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [SCGDATA.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:10 p1 (Structured compilation group). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

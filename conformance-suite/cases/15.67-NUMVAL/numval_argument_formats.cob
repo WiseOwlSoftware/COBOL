@@ -3,7 +3,6 @@
 *> rules: [FMT-15.67.2]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.67 NUMVAL — the general format (§2023:15.67.2): FUNCTION NUMVAL ( argument-1 ), across the
       *> §2023:15.67.3 AR1 argument shapes: the leading-sign form and the trailing-CR form.

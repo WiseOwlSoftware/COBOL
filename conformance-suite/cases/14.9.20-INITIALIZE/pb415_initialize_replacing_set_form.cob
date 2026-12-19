@@ -4,7 +4,6 @@
 *>    FMT-14.9.20.2, 2002-SR-14.8.19.2-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB415SETF.

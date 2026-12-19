@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.63.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - 13.18.63.4 GR3: "In the linkage section,
       *>   VALUE clauses take effect only during the execution of an

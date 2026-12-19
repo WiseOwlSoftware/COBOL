@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.5.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.5.2 GR2 (Compile-time arithmetic expressions). An
       *> output test: the program must translate and run at 2002 and

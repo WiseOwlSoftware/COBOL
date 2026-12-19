@@ -4,7 +4,6 @@
 *>    2002-SR-14.1.2-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB815 + PB814 -- the procedure-division-header RAISING phrase is a TUPLE, and the GOBACK
       *> identifier check compares tuples.  ISO 14.2.1 prints (PDF page 557, folio 527):

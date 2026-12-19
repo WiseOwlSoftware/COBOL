@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.5.4-p3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.5.4 p3 (Scope of names). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

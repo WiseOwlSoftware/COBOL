@@ -3,7 +3,6 @@
       *> rules: [GR-14.7.6-1, SR-14.9.25.3-12]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB966 - MOVE CORRESPONDING THROUGH A LEVEL-66 ALIAS.
       *>

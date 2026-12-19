@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.39.3-8, SR-14.9.39.3-17]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 14.9.39.2 Formats 5 and 7 - the COMPLEMENT of the sender tie-break (kb/Work PB456). A sender of
       *> class object or of category data-pointer identifies its general format only where the RECEIVING list

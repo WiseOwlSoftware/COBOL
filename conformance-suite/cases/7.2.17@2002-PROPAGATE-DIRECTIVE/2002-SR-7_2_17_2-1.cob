@@ -3,7 +3,6 @@
       *> rules: [2002-SR-7.2.17.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.17.2 SR1 (PROPAGATE directive). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

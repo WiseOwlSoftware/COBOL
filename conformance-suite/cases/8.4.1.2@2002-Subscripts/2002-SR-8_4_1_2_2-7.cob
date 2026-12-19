@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.1.2.2-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.1.2.2 SR7 (Subscripts). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

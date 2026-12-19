@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [MSG.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.5 p3 (References). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its

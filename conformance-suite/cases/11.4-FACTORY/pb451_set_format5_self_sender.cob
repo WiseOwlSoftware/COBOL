@@ -3,7 +3,6 @@
 *> rules: [GR-11.4.4-2, GR-11.8.4-2, SR-14.9.39.3-10, SR-14.9.39.3-12, 2002-SR-14.8.35.2-12]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 — SET format 5 with the predefined object reference SELF as the sender.
       *> The RECEIVER's §2023:13.18.60.2 description picks the rule: SR10 d) for an interface-name

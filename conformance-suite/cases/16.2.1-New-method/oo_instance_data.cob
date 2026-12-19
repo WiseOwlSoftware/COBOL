@@ -3,7 +3,6 @@
 *> rules: [GR-16.2.1.2-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:11.2/§2023:11.7 (OO COBOL) — typed-native object data is PER-INSTANCE (ADR §7): a class's
       *> OBJECT WORKING-STORAGE becomes per-instance .NET fields, so two objects hold INDEPENDENT state. BOX has

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.9.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.9.3 GR5 - "If the operand of the DEFINE directive
       *>   consists of a single numeric literal, that operand is treated

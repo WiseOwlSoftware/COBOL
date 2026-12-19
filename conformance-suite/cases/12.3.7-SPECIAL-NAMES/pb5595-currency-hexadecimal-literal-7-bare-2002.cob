@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.7.3-19, 2002-SR-12.2.6.2-18]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5595 - the CURRENCY SIGN clause without PICTURE SYMBOL, literal-7 written in hexadecimal format. The
       *> rule that such a literal-7 needs the PICTURE SYMBOL phrase first appears in the 2014 text (§2014:12.3.6.2 SR19:

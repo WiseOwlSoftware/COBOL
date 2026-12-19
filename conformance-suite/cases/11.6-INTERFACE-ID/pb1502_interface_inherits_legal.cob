@@ -3,7 +3,6 @@
 *> rules: [SR-11.6.3-5, SR-11.6.3-6, 2002-SR-11.5.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1502 -- the LEGAL side of interface multiple inheritance (ISO 11.6.3 SR5 / SR6; 9.3.10).
       *> (1) SR5 (cite.py --check 11.6.3 "If a given method-name is inherited from more than one interface, the method

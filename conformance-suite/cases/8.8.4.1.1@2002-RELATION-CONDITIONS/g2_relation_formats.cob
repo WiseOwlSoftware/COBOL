@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-8.8.4.1.1.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.1.1 - the three relation condition formats.
       *> Format 1: every operator the 2002 format prints, IS [NOT]

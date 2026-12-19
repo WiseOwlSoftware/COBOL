@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.2.2.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - 8.4.2.2.3 SR6: "The qualification of an
       *>   index-name may include the name of the table with which the

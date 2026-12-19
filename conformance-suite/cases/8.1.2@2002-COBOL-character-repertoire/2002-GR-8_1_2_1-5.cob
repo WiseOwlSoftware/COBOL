@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.1.2.1-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.1.2.1 GR5 (COBOL character repertoire). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

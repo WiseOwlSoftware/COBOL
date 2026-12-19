@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.6.4-p6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.6.4 p6 (Common phrases and features for statements).
       *> An output test: the program must translate and run at 2002 and

@@ -4,7 +4,6 @@
       *>    2002-GR-8.4.2.11.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.4.3.11 ADDRESS OF with qualified and subscripted
       *> operands (2002). GR1: the address-identifier references the

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.50.4-6, DOC-A.1-86, GR-13.18.60.4-3, GR-13.18.40.4-15]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.60.4 GR3: "Rules for compatibility are
       *> implementor-defined. Failure of this check results in the setting

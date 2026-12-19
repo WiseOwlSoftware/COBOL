@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.2.11.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5705. §2002:8.4.2.11.2 SR4: "If identifier-1 references a
       *> strongly-typed group item, identifier-1 shall be defined with a TYPE

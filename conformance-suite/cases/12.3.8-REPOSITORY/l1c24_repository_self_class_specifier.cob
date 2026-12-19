@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.8.3-5, 2002-SR-12.2.7.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.3.8.3 SR5 — a class-specifier naming its own class
       *> definition is ignored

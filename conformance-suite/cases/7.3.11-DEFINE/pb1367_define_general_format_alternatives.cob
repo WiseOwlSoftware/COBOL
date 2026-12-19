@@ -3,7 +3,6 @@
 *> rules: [FMT-7.3.11.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 7.3.11.2 general format (kb/Work PB1367):
       *>   >>DEFINE compilation-variable-name-1 [AS] { { literal | arithmetic-expression | boolean-expression |

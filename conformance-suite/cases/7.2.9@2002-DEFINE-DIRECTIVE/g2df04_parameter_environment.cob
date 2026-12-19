@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.9.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.9.3 GR4 - "If the PARAMETER phrase is specified, the
       *>   value referenced by compilation-variable-name-1 is obtained

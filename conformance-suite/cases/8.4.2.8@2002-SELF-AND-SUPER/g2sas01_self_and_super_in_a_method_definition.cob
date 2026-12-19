@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.2.8.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.8.2 SR1 - "This identifier format may be specified
       *> only in a method definition." The granted form: SELF and SUPER

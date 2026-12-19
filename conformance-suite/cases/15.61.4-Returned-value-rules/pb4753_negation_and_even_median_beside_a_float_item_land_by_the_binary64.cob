@@ -3,7 +3,6 @@
 *> rules: [RV-15.61.4-2, RV-15.59.4-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4753 (after PB4622, PB4730): a binary64 that is an engine's APPROXIMATION keeps the double it came from when it is
       *> SELECTED, and a binary64 receiver lands that double, not the truncation of its shortest decimal one binary64 below it.

@@ -4,7 +4,6 @@
 *>    2002-SR-14.8.3.2-2, 2002-GR-14.8.3.3-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.3 (ALLOCATE) / §2023:14.9.15 (FREE) — dynamic storage as managed ManagedPointers (COBOL-2002).
       *>   ALLOCATE based-item        — obtain storage sized for the BASED item; set its data-address pointer.

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.3.1.1.1-L5.2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.1.1 GRL5.2 (COBOL words). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

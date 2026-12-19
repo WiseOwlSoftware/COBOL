@@ -3,7 +3,6 @@
 *> rules: [SR-14.8.2.2-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 14.8.2.3.3 rule 2d: "Otherwise, the conformance rules are the same as for a MOVE
       *> statement with the argument as the sending operand and the corresponding formal parameter as the

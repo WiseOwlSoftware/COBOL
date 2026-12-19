@@ -3,7 +3,6 @@
 *> rules: [GR-11.4.4-1, FMT-11.4.2, FMT-11.8.2, 2002-FMT-11.3.1, 2002-FMT-11.7.1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB946 -- an interface-name written twice in an IMPLEMENTS clause is legal and changes nothing.
       *> ISO 11.8.2 / 11.4.2 print `IMPLEMENTS { interface-name-1 } ...` (a repetition), and 11.8.3 / 11.4.3

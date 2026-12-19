@@ -6,7 +6,6 @@
       *> accept: [2002]
       *> files: [pb1354cb.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1354 / PB1350 - the COPY statement is PARSED in its
       *> 7.2.3.2 general-format order over 7.2.2.5 text-words, and

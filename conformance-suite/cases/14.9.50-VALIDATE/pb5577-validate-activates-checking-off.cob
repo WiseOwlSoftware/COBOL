@@ -4,7 +4,6 @@
       *>    GR-13.18.63.4-27, GR-8.4.3.2.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46) with no
       *> exception-name of the facility enabled. The stages still

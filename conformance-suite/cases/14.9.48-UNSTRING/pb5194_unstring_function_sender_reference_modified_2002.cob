@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.48.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5194 - a reference-modified function-identifier as the UNSTRING sending operand. 14.9.48.3 SR2
       *> asks only the category of identifier-1 (2002 Annex F.2 item 139 lifted the COBOL-85 bar, §1985:VI.6.27.3

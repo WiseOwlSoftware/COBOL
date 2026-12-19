@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.8.4.2.4.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.2.4.2 SR3 (Abbreviated combined relation
       *> conditions). An output test: the program must translate and run

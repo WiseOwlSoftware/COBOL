@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.5.1.2.1-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.5.1.2.1 p1 (Levels). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its

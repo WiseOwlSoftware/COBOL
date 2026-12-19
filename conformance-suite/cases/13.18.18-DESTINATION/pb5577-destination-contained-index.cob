@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.18.4-6, GR-13.18.27.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The container's GLOBAL R writes DESTINATION G-OUT(IX), IX an
       *> index-name of a GLOBAL table (a global name, ISO

@@ -4,7 +4,6 @@
 *>    2002-GR-8.4.2.10.3-1, 2002-GR-8.4.2.10.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1630 - the predefined NULL written as an argument
       *> reaches a formal of class pointer or object reference as that

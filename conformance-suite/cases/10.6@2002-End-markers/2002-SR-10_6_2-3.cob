@@ -3,7 +3,6 @@
       *> rules: [2002-SR-10.6.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:10.6.2 SR3 (End markers). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

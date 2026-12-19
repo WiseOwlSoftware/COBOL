@@ -3,7 +3,6 @@
 *> rules: [GR-8.3.3.2.4-4, SR-14.9.48.3-1, FMT-8.3.3.2.2, 2002-SR-14.8.44.2-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1545 - the hexadecimal alphanumeric literal X"..." at its introducing edition, COBOL-2002
       *> (VCR row 7.29; constructs.json hex-alphanumeric-literal-2002; below 2002 it is COBOL0900, negative

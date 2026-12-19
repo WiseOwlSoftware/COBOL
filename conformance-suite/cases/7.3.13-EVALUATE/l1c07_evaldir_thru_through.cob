@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.13.3-13, 2002-SR-7.2.10.2-13]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.13.3 SR13 — EVALUATE directive: THRU and THROUGH are
       *> equivalent spellings of the range phrase.

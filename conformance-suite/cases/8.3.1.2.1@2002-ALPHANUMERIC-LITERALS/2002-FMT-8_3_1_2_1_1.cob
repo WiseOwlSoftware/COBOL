@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-8.3.1.2.1.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.2.1.1 (Alphanumeric literals). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

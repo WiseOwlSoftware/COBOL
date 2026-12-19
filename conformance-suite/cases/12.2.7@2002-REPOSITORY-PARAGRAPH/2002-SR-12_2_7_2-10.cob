@@ -3,7 +3,6 @@
       *> rules: [2002-SR-12.2.7.2-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.7.2 SR10 (REPOSITORY paragraph). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.9-T1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.9 Table 1 (Language fundamentals). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.11.4-2, 2002-GR-8.4.2.11.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1408 -- the TYPE OF identifier-1 in ADDRESS OF identifier-1.
       *> 8.4.3.11.4 GR2: "If identifier-1 is a strongly-typed group item or a

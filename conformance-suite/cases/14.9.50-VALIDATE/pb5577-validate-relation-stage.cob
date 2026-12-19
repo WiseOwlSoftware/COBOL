@@ -4,7 +4,6 @@
       *>    GR-13.18.31.4-2, GR-13.18.31.4-3, FMT-13.18.31.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46), its relation
       *> validation stage: the INVALID clause (§2023:13.18.31). TRACE4

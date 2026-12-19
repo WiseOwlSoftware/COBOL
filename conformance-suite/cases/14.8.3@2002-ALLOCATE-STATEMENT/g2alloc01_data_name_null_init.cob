@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.3.3-9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.3.3 GR9 - "If the INITIALIZED phrase is not
       *> specified and data-name-1 is specified, data items of class

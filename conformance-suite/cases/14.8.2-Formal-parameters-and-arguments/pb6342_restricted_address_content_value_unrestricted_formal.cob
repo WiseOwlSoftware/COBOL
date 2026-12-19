@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.39.3-22, GR-14.8.2.3.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6342 - a program-address-identifier naming a program-prototype (8.4.3.13.4 GR3) is a program-pointer
       *> RESTRICTED to it, and passing it BY CONTENT or BY VALUE is the SET the standard names, so only SR22's condition

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.8.3.2-3, 2002-SR-8.8.3.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.3.2 SR3 - "For operands of class boolean, the length
       *> of the value resulting from concatenation shall be less than or

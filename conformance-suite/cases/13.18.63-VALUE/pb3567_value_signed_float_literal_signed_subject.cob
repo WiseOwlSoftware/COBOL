@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.63.3-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3567, review round 1 (R1-1) - the over-rejection
       *> guard for pb3567-value-plus-float-literal-unsigned-subject.

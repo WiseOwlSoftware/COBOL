@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.13.3-6, GR-14.9.13.4-3, GR-14.9.13.4-4, 2002-SR-14.8.12.2-6]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.13.3 SR6 is a MIRRORED PAIR, and this exercises both arms plus the
       *> two identity arms beside them:

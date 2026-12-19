@@ -3,7 +3,6 @@
 *> rules: [GR-8.8.4.4.4-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4763 (review R2-1): a function-identifier written SOLE is an identifier (ISO 8.5.2.12 items 3-7 make a
       *> numeric function a category-numeric data item), so it is identifier-1 of a class condition (8.8.4.4.2). A function

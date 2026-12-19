@@ -4,7 +4,6 @@
       *>    GR-13.18.63.4-24, GR-8.4.3.2.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46), the ORDER of its
       *> content validation stage. §2002:14.8.46.3 GR6c: "If both a

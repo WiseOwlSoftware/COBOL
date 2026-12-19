@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.13.2-8, 2002-SR-14.8.13.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.2 SR8 - "An EXIT METHOD statement may be
       *>   specified only in a method procedure division." The granted

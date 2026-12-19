@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.27.4-3, 2002-GR-13.16.25.3-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.27.4 GR3 — GLOBAL on a REDEFINES entry makes only its subject a global name
       *> "If the GLOBAL clause is used in a data description entry that contains the REDEFINES clause, it

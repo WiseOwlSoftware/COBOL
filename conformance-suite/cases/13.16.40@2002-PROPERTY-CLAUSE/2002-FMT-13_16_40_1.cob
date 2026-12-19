@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-13.16.40.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.40.1 (PROPERTY clause). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

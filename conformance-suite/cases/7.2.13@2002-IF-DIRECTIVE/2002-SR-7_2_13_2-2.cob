@@ -3,7 +3,6 @@
       *> rules: [2002-SR-7.2.13.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.13.2 SR2 (IF directive). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

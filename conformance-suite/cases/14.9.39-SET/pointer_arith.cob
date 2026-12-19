@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.39.3-23, GR-14.9.39.4-20]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39 Format 10 (data-pointer-arithmetic) GR20: SET p UP|DOWN BY n increments/decrements the
       *> pointer's address by n BYTES. Here P is pointed at a 10-byte buffer; UP/DOWN BY moves it within the

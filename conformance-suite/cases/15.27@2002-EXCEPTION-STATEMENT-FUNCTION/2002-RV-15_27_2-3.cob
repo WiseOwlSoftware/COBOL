@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.27.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.27.2 RV3 (EXCEPTION-STATEMENT function). An output
       *> test: the program must translate and run at 2002 and DISPLAY

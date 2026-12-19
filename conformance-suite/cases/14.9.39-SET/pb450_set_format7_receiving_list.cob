@@ -4,7 +4,6 @@
 *>    FMT-14.9.39.2, 2002-SR-14.8.35.2-18, 2002-GR-14.8.35.3-11]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> !! SET FORMAT 7'S RECEIVING OPERAND IS A REPEATED BRACE, AND THE TWO SPELLINGS MIX. kb/Work PB450.
       *>

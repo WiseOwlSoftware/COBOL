@@ -3,7 +3,6 @@
       *> rules: [FMT-8.4.2.3.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - 8.4.2.3.2 prints arithmetic-expression-1 as a
       *>   subscript (2002 Annex F.2 item 133). I is 1, so E (I * 2) is

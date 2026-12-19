@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.39.3-10]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 syntax rule 10 — the closed list of senders (identifier-4) a SET format 5 admits into a
       *> receiver (identifier-3) described with an interface-name that identifies the interface int-1.  kb/Work PB929.

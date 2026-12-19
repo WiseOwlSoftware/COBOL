@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> libraries: {MYLIB: [GREET.cpy]}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.3 GR2 (COPY statement). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

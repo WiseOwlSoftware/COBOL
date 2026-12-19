@@ -3,7 +3,6 @@
 *> rules: [FMT-11.2.1, 2002-FMT-11.1.1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
        PROGRAM-ID. PB829IH.
       *> kb/Work PB829 - ISO 11.2.1 prints the identification division header in BRACKETS,

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [WSREC.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.1.1 p1 (Text manipulation elements). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

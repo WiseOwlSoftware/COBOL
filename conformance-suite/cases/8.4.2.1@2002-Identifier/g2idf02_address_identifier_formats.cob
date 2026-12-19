@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.2.1.2-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.1.2 SR10 - "Address-identifiers are defined by
       *> 8.4.2.11, Data-address-identifier and 8.4.2.12,

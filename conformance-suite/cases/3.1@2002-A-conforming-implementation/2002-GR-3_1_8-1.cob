@@ -3,7 +3,6 @@
       *> rules: [2002-GR-3.1.8-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:3.1.8 GR1 (A conforming implementation). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

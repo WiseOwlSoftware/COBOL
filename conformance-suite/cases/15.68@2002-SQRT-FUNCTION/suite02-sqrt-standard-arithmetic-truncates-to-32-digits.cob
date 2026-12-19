@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.68.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.68.3 RV2: "When standard arithmetic is in effect, the
       *> returned value is the absolute value of the exact square root

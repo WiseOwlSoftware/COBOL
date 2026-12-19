@@ -3,7 +3,6 @@
 *> rules: [GR-11.7.4-4, 2002-GR-11.6.3-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:11.2/§2023:11.7/§2023:14.9.23 (OO COBOL, COBOL-2002) — the minimal object-oriented program:
       *> a driver PROGRAM creates an instance of a CLASS with the built-in NEW factory (§2023:16.2.1), stores it in

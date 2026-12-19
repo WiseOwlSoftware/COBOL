@@ -3,7 +3,6 @@
 *> rules: [SR-14.2.2-2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 14.2.2 SR2 - a data-name in a BY VALUE phrase shall be defined as a data item of
       *> class numeric, message-tag, object, or pointer. The class of a formal described by a

@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.40.2-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.40.2 AR2 (LOCALE-COMPARE function). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

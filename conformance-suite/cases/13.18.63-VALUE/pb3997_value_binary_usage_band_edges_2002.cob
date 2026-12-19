@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3997 - the over-rejection guard for the USAGE half of the VALUE range screen
 *> (pb3997-value-binary-usage-above-band and pb3997-value-binary-usage-condition-above-band).

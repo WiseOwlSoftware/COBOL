@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.8.4-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLTEDT.

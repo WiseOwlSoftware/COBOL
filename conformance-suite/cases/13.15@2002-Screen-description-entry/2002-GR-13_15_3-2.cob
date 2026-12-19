@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.15.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.15.3 GR2 (Screen description entry). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

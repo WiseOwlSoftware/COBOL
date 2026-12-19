@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.60.2-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.60.2 SR8 (VALIDATE-STATUS clause). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

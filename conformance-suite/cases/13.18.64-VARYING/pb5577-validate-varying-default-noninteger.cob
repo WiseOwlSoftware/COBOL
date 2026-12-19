@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.64.4-4, GR-13.18.64.4-6, GR-13.18.18.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.64 VARYING clause (§2002:13.16.62) in a
       *> VALIDATE statement (§2023:14.9.50).

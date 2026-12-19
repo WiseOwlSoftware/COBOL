@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.36.3-19]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.36.3 GR19 (SORT statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -3,7 +3,6 @@
 *> rules: [SR-8.8.4.7.3-1, GR-8.8.4.7.4-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1471 (rewrites CA8). A sign condition on a bare IMPLEMENTOR-DEFINED float name
       *> (FLOAT-SHORT / FLOAT-LONG / FLOAT-EXTENDED) is ISO §2023:8.8.4.7 FORMAT 1, not Format 2:

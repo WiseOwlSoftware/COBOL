@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.43.4-10, 2002-GR-14.8.39.3-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB1908/PB4973 -- STRING with a FUNCTION operand whose
       *> argument shares storage with the receiving item

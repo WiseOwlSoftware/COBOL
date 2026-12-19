@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.37.4-7]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.37.4 GR7 — "If both conditions specified in General
       *> rule 5 are satisfied and there is more than one setting of the

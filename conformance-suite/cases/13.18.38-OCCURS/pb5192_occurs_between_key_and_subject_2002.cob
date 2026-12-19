@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.38.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5192 - from COBOL-2002 an entry with an OCCURS clause may stand
       *> between the subject and its key as long as it is not a group in the

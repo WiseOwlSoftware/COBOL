@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.48.3-8]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.10.3 SR2 and 14.9.48.3 SR8 (kb/Work PB1182): "Except in a compiler directive, constant-name-1 may be
       *> used anywhere that a format specifies a literal of the class and category of constant-name-1." STRING's

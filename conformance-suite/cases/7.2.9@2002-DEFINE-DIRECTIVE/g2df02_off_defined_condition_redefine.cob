@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.9.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.9.3 GR2 - "Following a DEFINE directive in which the
       *>   OFF phrase is specified, compilation-variable-name-1 shall not

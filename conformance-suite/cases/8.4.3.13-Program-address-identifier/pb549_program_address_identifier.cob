@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.13.4-1, GR-13.18.60.4-24, FMT-8.4.3.13.2, 2002-GR-8.4.2.12.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB989 - ISO 12.3.8.4 GR10 a): the details come from a program definition specified PREVIOUSLY in the
       *> compilation group; a definition that follows the REPOSITORY entry is not one. The callee below is therefore

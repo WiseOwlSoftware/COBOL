@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [MYTEXT.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.1.2 p2 (COBOL words). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

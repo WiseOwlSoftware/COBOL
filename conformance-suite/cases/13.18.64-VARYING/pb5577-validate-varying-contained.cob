@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.64.4-3, GR-13.18.18.4-5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.64 VARYING clause of a GLOBAL record validated
       *> by a contained program. The clause names STEP-W, a local item

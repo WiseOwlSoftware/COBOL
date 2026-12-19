@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.1.3-9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.1.3 GR9 (Procedure division structure). An output
       *> test: the program must translate and run at 2002 and DISPLAY

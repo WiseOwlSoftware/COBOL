@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.9.3-2, GR-8.3.2.2-L5.2, DOC-A.1-68, 2002-GR-7.2.8.2-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1383 -- ISO 7.3.9.3 GR2 a): "When COBOL is specified,
       *> that program-name or method-name is treated as a COBOL word that

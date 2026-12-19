@@ -3,7 +3,6 @@
 *> rules: [GR-8.3.2.2-L2.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1404 - 8.3.2.2: "Except for method-names and property-names, when two or more source elements
       *>   identify something with the same externalized name, they refer to the same instance." Two programs that

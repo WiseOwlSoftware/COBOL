@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.34.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.34.1 Format 1 allows NEXT SENTENCE in place of
       *>   the imperative statement of the AT END and WHEN phrases.

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.58.2-19]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.58.2 SR19 - "Only the NATIONAL phrase may be
       *> specified in a USAGE clause associated with an elementary data

@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.3-3, GR-14.9.18.4-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB3511 - the implicit GOBACK past the last paragraph of a CALLED
       *>   program returns to the CALL statement (14.9.18.4 GR2), even while

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-6.1.2.1-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.1.2.1 SR3 (Floating indicators). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

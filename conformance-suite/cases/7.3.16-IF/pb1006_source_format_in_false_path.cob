@@ -3,7 +3,6 @@
 *> rules: [GR-7.3.16.4-2, GR-7.3.16.4-3]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1006 (DISCHARGED) - a SOURCE FORMAT directive written in the
       *> FALSE path of an >>IF is still PROCESSED, and the IF directive includes

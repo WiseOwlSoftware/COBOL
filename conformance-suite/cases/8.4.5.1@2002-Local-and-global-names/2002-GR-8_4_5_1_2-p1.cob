@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.4.5.1.2-p1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.5.1.2 p1 (Local and global names). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.11.4-2, GR-13.18.11.4-3, GR-13.18.11.4-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.11.4 GR4 applies GR2 and GR3 to each subordinate
       *> elementary item of the group; GR3 checks "each character of the

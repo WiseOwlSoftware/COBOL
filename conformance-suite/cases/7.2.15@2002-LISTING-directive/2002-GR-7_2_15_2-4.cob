@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.15.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.15.2 GR4 (LISTING directive). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

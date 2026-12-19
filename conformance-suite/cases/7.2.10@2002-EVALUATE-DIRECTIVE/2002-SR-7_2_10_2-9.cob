@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [NESTCPY.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.10.2 SR9 (EVALUATE directive). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

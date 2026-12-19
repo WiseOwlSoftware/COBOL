@@ -3,7 +3,6 @@
       *> rules: [2002-AR-15.76.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.76.2 AR3 (TEST-NUMVAL-C function). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.14.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR6 - "The GLOBAL clause may be specified only in
       *> data description entries whose level-number is 1."

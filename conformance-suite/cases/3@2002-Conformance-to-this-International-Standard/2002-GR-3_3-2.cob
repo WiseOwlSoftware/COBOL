@@ -3,7 +3,6 @@
       *> rules: [2002-GR-3.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:3.3 GR2 (Conformance to this International Standard). An
       *> output test: the program must translate and run at 2002 and

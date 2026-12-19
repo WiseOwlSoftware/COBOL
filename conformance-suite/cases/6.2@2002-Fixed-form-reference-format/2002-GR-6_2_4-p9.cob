@@ -3,7 +3,6 @@
       *> rules: [2002-GR-6.2.4-p9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.2.4 p9 (Fixed-form reference format). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

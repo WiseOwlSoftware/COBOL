@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.13.3-3, SR-14.9.13.3-5, 2002-SR-14.8.12.2-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB843 - two EVALUATE selection-object shapes the GRAMMAR cannot decide, decided by the
       *> RESOLVED SYMBOL. ISO 8.3.2.2: "Within a source element, a given user-defined word may be used as only

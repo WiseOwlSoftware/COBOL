@@ -3,7 +3,6 @@
 *> rules: [GR-13.7.4-5, GR-13.18.63.4-4, GR-13.18.63.4-11]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB499 - WHEN a FORMAT 2 (table) VALUE takes effect, by section. ISO 13.18.63.4 GR11 imports
       *> "General rules 1, 2, 3, 4, 5, 6, 7, 8, and 10 above" into format 2, so the format-2 carrier is governed

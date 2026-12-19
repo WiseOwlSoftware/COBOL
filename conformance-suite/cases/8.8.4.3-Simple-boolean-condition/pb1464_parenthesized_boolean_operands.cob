@@ -4,7 +4,6 @@
 *>    2002-GR-8.8.4.1.2.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1464. ISO 1989:2023 8.8.2: "a boolean expression enclosed in parentheses" is a boolean
       *> expression, and 8.8.4.2.1 says "The inclusion in parentheses of simple conditions does not change the

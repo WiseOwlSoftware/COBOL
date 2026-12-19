@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> files: [INNER.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.13.2 SR7 (IF directive). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines

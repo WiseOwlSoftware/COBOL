@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.22.3-9]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - 14.9.22.3 SR9: literal-4 and literal-5 are
       *>   the same size "except when literal-5 is a figurative

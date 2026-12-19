@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.6-L3.4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1063 -- ISO 14.8.2.3.3 2): "If the formal parameter is
       *> of class pointer or an object reference described without the

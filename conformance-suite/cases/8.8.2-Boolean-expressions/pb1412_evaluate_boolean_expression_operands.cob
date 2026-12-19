@@ -4,7 +4,6 @@
 *>    FMT-14.9.13.2, 2002-SR-14.8.12.2-6, 2002-SR-14.8.12.2-9]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1412 - the boolean-expression forms of an EVALUATE selection subject and selection object.
       *> ISO 1989:2023 14.9.13.2 prints boolean-expression-1 as a selection subject and [ NOT ] boolean-expression-2 as a

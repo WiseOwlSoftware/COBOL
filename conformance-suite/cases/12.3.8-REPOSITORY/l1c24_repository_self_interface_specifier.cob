@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.8.3-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.3.8.3 SR8 — an interface-specifier naming its own
       *> interface definition is ignored

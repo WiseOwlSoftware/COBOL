@@ -3,7 +3,6 @@
       *> rules: [SR-7.3.19.3-1, 2002-SR-7.2.16.2-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.19.3 SR1 — PAGE comment-text-1 may hold any character
       *> "Comment-text-1 may contain any character in the compile-time

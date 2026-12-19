@@ -4,7 +4,6 @@
 *>    2002-FMT-8.4.2.6.1, 2002-SR-8.4.2.6.2-1, 2002-SR-8.4.2.6.2-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB922 - EXCEPTION-OBJECT IS A NAME THE STANDARD DECLARES, AND IT RESOLVES EVERYWHERE, NOT ONLY
       *> INSIDE SET. Every expected line below is derived from the rule text, never from a run.

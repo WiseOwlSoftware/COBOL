@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.17.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.17.4 GR1: a reference to an element of the
       *> operand reads the default value established for it; one outside

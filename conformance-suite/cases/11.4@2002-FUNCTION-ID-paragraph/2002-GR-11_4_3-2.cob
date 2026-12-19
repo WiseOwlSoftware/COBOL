@@ -3,7 +3,6 @@
       *> rules: [2002-GR-11.4.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.4.3 GR2 (FUNCTION-ID paragraph). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.2.6.3-13]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.6.3 GR13 - the CURRENCY SIGN clause gives a currency
       *> string "placed into numeric-edited data items when they are used

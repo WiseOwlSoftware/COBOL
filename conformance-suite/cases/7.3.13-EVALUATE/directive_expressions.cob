@@ -3,7 +3,6 @@
 *> rules: [SR-7.3.13.3-1, SR-7.3.13.3-10, GR-7.3.13.4-4, 2002-SR-7.2.10.2-1, 2002-SR-7.2.10.2-10]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:7.3.6 / §2023:7.3.7 / §2023:7.3.8 (ledger C2) — compile-time EXPRESSION evaluation in conditional-compilation
       *> directives. >>DEFINE now EVALUATES a MULTI-TOKEN arithmetic operand (was silently bound to its first

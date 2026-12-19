@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.13.4-2, DOC-A.1-217]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.4.3.13.4 GR2 — ADDRESS OF PROGRAM names the OUTERMOST program by its EXTERNALIZED name
       *> Rule: "For a COBOL program, the address is that of the outermost program identified by the

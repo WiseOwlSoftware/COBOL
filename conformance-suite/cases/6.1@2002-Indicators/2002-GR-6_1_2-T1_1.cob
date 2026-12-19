@@ -3,7 +3,6 @@
       *> rules: [2002-GR-6.1.2-T1.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.1.2 Table 1 row 1 (Indicators). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -4,7 +4,6 @@
       *>    GR-14.9.39.4-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5421 - the edition half of the 85 refusals. 14.9.39.2
       *>   prints arithmetic-expression-2 as the Format 2 amount, so an

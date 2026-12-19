@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.17.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.17.3 GR5 (DESTINATION clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -3,7 +3,6 @@
 *> rules: [SR-13.18.63.3-9, DOC-A.1-125]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB557 - the POSITIVE half of the SR9 family, and the reason its prohibition costs nothing.
       *> ISO 13.18.63.4 GR4: "When VALUE clauses take effect, data items with a VALUE clause are initialized to

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-A.1.2.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:A.1.2.3 GR7 (Communication description entry). An output
       *> test: the program must translate and run at 2002 and DISPLAY

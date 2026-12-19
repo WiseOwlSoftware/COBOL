@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.4.2.3.3-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.3.3 GR1 (Reference-modification). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

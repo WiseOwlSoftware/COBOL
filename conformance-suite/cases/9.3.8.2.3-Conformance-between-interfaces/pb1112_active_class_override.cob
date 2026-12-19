@@ -3,7 +3,6 @@
 *> rules: [GR-9.3.8.2.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1112 (override leg) -- an OVERRIDE of a method with an
       *> ACTIVE-CLASS formal, written in the subclass with the identical

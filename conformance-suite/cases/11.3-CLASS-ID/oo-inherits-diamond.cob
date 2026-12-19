@@ -4,7 +4,6 @@
       *>     FMT-11.3.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.3.4 GR4's OWN subject, the DIAMOND (kb/Work PB5580): "If the same class is inherited more than
       *> once, then only one copy of the data for that class is added to object-class-name-1." DIAMD INHERITS FROM

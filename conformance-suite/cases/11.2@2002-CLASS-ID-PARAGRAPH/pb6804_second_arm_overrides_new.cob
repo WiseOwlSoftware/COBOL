@@ -3,7 +3,6 @@
       *> rules: [2002-GR-11.2.3-2, 2002-GR-11.6.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6804 - the second arm of a diamond overrides the
       *> standard class BASE's NEW and FACTORYOBJECT and a method of a

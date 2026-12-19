@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.5.4-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1425 - an object-view with EC-OO-CONFORMANCE NOT enabled. 14.8.1 NOTE 3: the
       *> object-view's run-time rules "are checked at runtime if exception condition EC-OO-CONFORMANCE is
