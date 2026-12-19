@@ -11,18 +11,15 @@ Defined in Relative I-O module ([§1985:VIII.2.5](../../../../standard/1985/sect
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ORGANIZATION IS RELATIVE clause gives a file relative organization: each record occupies a numbered position, and
+the program reads or writes a record by its number. A relative file suits data whose records are naturally numbered,
+such as a table indexed by an account or slot number.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VIII-12).
 
 <pre style="line-height:1">
 [ <u>ORGANIZATION</u> IS ] <u>RELATIVE</u>
@@ -32,16 +29,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VIII.2.5.2](../../../../standard/1985/section-viii/#viii-2-5-2)). The words ORGANIZATION IS are optional. A relative file
+always writes the clause, because a file control entry without one describes a sequential file
+([§1985:VII.2.6.3 GR3](../../../../standard/1985/section-vii/#vii-2-6-3-gr3)).
 
-**General format**
+The clause specifies relative organization as the logical structure of the file. A file receives its organization when
+it is created, and the organization cannot change afterwards ([§1985:VIII.2.5.3 GR1](../../../../standard/1985/section-viii/#viii-2-5-3-gr1)).
 
-- `1985-FMT-VIII.2.5.2` [§1985:VIII.2.5.2](../../../../standard/1985/section-viii/#viii-2-5-2): the general format (see Syntax)
-
-**General rules**
-
-- `1985-GR-VIII.2.5.3-1` [§1985:VIII.2.5.3 GR1](../../../../standard/1985/section-viii/#viii-2-5-3-gr1): The ORGANIZATION IS RELATIVE clause specifies relative organization as the logical structure of a file. The file organization is established at the time a file is created and cannot subsequently be changed.
-- `1985-GR-VIII.2.5.3-2` [§1985:VIII.2.5.3 GR2](../../../../standard/1985/section-viii/#viii-2-5-3-gr2): Relative organization is a permanent logical file structure in which each record is uniquely identified by an integer value greater than zero, which specifies the record's logical ordinal position in the file.
+In a relative file each record is identified by an integer greater than zero, its relative record number, which is the
+record's logical ordinal position in the file ([§1985:VIII.2.5.3 GR2](../../../../standard/1985/section-viii/#viii-2-5-3-gr2)). A position may be empty: the file holds only
+the records that were written, and a sequential read skips the empty positions. The ACCESS MODE clause names the
+relative key data item that carries the number ([§1985:VIII.2.4.4 GR6](../../../../standard/1985/section-viii/#viii-2-4-4-gr6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -53,7 +51,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The conformance statement records no implementor choice for this clause. A WiseOwl COBOL relative file is one host file
+that holds a keyed store of its records; an empty position takes no space in it.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -66,8 +65,55 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes records at positions 3 and 1 by moving each number to the relative key, then reads the file
+sequentially. The records come back in ascending relative record number ([§1985:VIII.2.5.3 GR2](../../../../standard/1985/section-viii/#viii-2-5-3-gr2),
+[§1985:VIII.2.4.4 GR2](../../../../standard/1985/section-viii/#viii-2-4-4-gr2)), and each READ moves the record's number to the relative key
+([§1985:VIII.4.5.4 GR14](../../../../standard/1985/section-viii/#viii-4-5-4-gr14)). Position 2 was never written, so no record is read for it.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELORG.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SLOT-FILE ASSIGN TO "RELORG"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS DYNAMIC
+               RELATIVE KEY IS SLOT-NUM.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  SLOT-FILE.
+       01  SLOT-REC        PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  SLOT-NUM        PIC 99.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT SLOT-FILE.
+           MOVE 3 TO SLOT-NUM.
+           MOVE "THREE" TO SLOT-REC.
+           WRITE SLOT-REC
+               INVALID KEY DISPLAY "WRITE FAILED".
+           MOVE 1 TO SLOT-NUM.
+           MOVE "ONE" TO SLOT-REC.
+           WRITE SLOT-REC
+               INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE SLOT-FILE.
+           OPEN INPUT SLOT-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ SLOT-FILE NEXT RECORD
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY SLOT-NUM " " SLOT-REC
+               END-READ
+           END-PERFORM.
+           CLOSE SLOT-FILE.
+           STOP RUN.
+```
+
+```text
+01 ONE
+03 THREE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

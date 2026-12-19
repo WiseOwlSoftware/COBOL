@@ -11,18 +11,15 @@ Defined in Sequential I-O module ([§1985:VII.2.6](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ORGANIZATION IS SEQUENTIAL clause gives a file sequential organization: its records follow one another in the order
+in which they were written. Sequential organization is the default, so a program often omits the clause; writing it
+makes the choice explicit.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-11).
 
 <pre style="line-height:1">
 [ <u>ORGANIZATION</u> IS ] <u>SEQUENTIAL</u>
@@ -32,17 +29,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VII.2.6.2](../../../../standard/1985/section-vii/#vii-2-6-2)). The words ORGANIZATION IS are optional, so the clause
+may be written as the single word SEQUENTIAL.
 
-**General format**
+The clause specifies sequential organization as the logical structure of the file. A file receives its organization
+when it is created, and the organization cannot change afterwards ([§1985:VII.2.6.3 GR1](../../../../standard/1985/section-vii/#vii-2-6-3-gr1)). A program that opens an
+existing file must describe it with the organization it was created with.
 
-- `1985-FMT-VII.2.6.2` [§1985:VII.2.6.2](../../../../standard/1985/section-vii/#vii-2-6-2): the general format (see Syntax)
+In a sequential file each record has a predecessor and a successor, fixed when the record is placed into the file
+([§1985:VII.2.6.3 GR2](../../../../standard/1985/section-vii/#vii-2-6-3-gr2)). A READ therefore returns records in the order the WRITE statements created them.
 
-**General rules**
-
-- `1985-GR-VII.2.6.3-1` [§1985:VII.2.6.3 GR1](../../../../standard/1985/section-vii/#vii-2-6-3-gr1): The ORGANIZATION IS SEQUENTIAL clause specifies sequential organization as the logical structure of a file. The file organization is established at the time a file is created and cannot subsequently be changed.
-- `1985-GR-VII.2.6.3-2` [§1985:VII.2.6.3 GR2](../../../../standard/1985/section-vii/#vii-2-6-3-gr2): Sequential organization is a permanent logical file structure in which a record is identified by a predecessor-successor relationship established when the record is placed into the file.
-- `1985-GR-VII.2.6.3-3` [§1985:VII.2.6.3 GR3](../../../../standard/1985/section-vii/#vii-2-6-3-gr3): When the ORGANIZATION clause is not specified, sequential organization is implied.
+A file control entry without an ORGANIZATION clause describes a sequential file ([§1985:VII.2.6.3 GR3](../../../../standard/1985/section-vii/#vii-2-6-3-gr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -59,7 +56,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+**DOC-A.1-146**: a WiseOwl COBOL sequential file is a host file. A file of fixed-length records holds each record in
+exactly its record size, with no control information. A file of variable-length records holds each record after a
+4-byte length word, which the program never sees in the record area.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -76,8 +75,53 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes three records and reads them back. The second file control entry has no ORGANIZATION clause, so it
+also describes a sequential file ([§1985:VII.2.6.3 GR3](../../../../standard/1985/section-vii/#vii-2-6-3-gr3)); both entries name the same physical file. The reads return
+the records in the order they were written ([§1985:VII.2.6.3 GR2](../../../../standard/1985/section-vii/#vii-2-6-3-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEQDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "SEQDEMO"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT IN-FILE ASSIGN TO "SEQDEMO".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-REC         PIC X(6).
+       FD  IN-FILE.
+       01  IN-REC          PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT OUT-FILE.
+           MOVE "DELTA" TO OUT-REC.
+           WRITE OUT-REC.
+           MOVE "ALPHA" TO OUT-REC.
+           WRITE OUT-REC.
+           MOVE "OMEGA" TO OUT-REC.
+           WRITE OUT-REC.
+           CLOSE OUT-FILE.
+           OPEN INPUT IN-FILE.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ IN-FILE
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY IN-REC
+               END-READ
+           END-PERFORM.
+           CLOSE IN-FILE.
+           STOP RUN.
+```
+
+```text
+DELTA
+ALPHA
+OMEGA
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

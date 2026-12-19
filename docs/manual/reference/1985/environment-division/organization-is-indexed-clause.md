@@ -11,18 +11,15 @@ Defined in Indexed I-O module ([§1985:IX.2.6](../../../../standard/1985/section
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ORGANIZATION IS INDEXED clause gives a file indexed organization: each record carries one or more keys, and the
+program reads or writes a record by the value of a key. An indexed file suits data looked up by an identifier, such as
+customers by customer number, that the program also wants to process in key order.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page IX-13).
 
 <pre style="line-height:1">
 [ <u>ORGANIZATION</u> IS ] <u>INDEXED</u>
@@ -32,16 +29,16 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:IX.2.6.2](../../../../standard/1985/section-ix/#ix-2-6-2)). The words ORGANIZATION IS are optional. An indexed file
+always writes the clause, because a file control entry without one describes a sequential file
+([§1985:VII.2.6.3 GR3](../../../../standard/1985/section-vii/#vii-2-6-3-gr3)).
 
-**General format**
+The clause specifies indexed organization as the logical structure of the file. A file receives its organization when
+it is created, and the organization cannot change afterwards ([§1985:IX.2.6.3 GR1](../../../../standard/1985/section-ix/#ix-2-6-3-gr1)).
 
-- `1985-FMT-IX.2.6.2` [§1985:IX.2.6.2](../../../../standard/1985/section-ix/#ix-2-6-2): the general format (see Syntax)
-
-**General rules**
-
-- `1985-GR-IX.2.6.3-1` [§1985:IX.2.6.3 GR1](../../../../standard/1985/section-ix/#ix-2-6-3-gr1): The ORGANIZATION IS INDEXED clause specifies indexed organization as the logical structure of a file. The file organization is established at the time a file is created and cannot subsequently be changed.
-- `1985-GR-IX.2.6.3-2` [§1985:IX.2.6.3 GR2](../../../../standard/1985/section-ix/#ix-2-6-3-gr2): Indexed organization is a permanent logical file structure in which each record is identified by the value of one or more keys within that record.
+In an indexed file each record is identified by the value of one or more keys within the record
+([§1985:IX.2.6.3 GR2](../../../../standard/1985/section-ix/#ix-2-6-3-gr2)). The RECORD KEY clause names the prime record key, whose value is unique in the file; the
+ALTERNATE RECORD KEY clause names further keys.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -53,7 +50,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The conformance statement records no implementor choice for this clause. A WiseOwl COBOL indexed file is one host file
+that holds a keyed store of its records.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -66,8 +64,60 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program writes three records in an order that is not their key order, then reads one record directly by its key
+and the rest of the file in key order ([§1985:IX.2.6.3 GR2](../../../../standard/1985/section-ix/#ix-2-6-3-gr2);
+[§1985:IX.2.4.4 GR2](../../../../standard/1985/section-ix/#ix-2-4-4-gr2) gives the ascending order of sequential access).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IDXORG.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "IDXORG"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS PART-NO.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE.
+       01  PART-REC.
+           05  PART-NO     PIC X(4).
+           05  PART-NAME   PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT PART-FILE.
+           MOVE "P300BOLT" TO PART-REC.
+           WRITE PART-REC
+               INVALID KEY DISPLAY "WRITE FAILED".
+           MOVE "P100NUT" TO PART-REC.
+           WRITE PART-REC
+               INVALID KEY DISPLAY "WRITE FAILED".
+           MOVE "P200WASHER" TO PART-REC.
+           WRITE PART-REC
+               INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE PART-FILE.
+           OPEN INPUT PART-FILE.
+           MOVE "P200" TO PART-NO.
+           READ PART-FILE
+               INVALID KEY DISPLAY "NOT FOUND".
+           DISPLAY "BY KEY: " PART-NO " " PART-NAME.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ PART-FILE NEXT RECORD
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY "NEXT: " PART-NO " " PART-NAME
+               END-READ
+           END-PERFORM.
+           CLOSE PART-FILE.
+           STOP RUN.
+```
+
+```text
+BY KEY: P200 WASHER
+NEXT: P300 BOLT
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
