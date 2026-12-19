@@ -246,7 +246,12 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
             // "ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, or class-name-1 shall not be specified if the
             // category … is boolean, numeric, or numeric-edited" — does NOT, so sharing the class-name kind
             // would reject `IF NUM-ITEM IS SOME-ALPHABET`, which the standard admits.
-            CheckClassConditionOperand(opnd, ClassConditionModel.AlphabetName);
+            // ⛔ THE GATE FIRST AND ALONE. Where the gate's report is an error (below COBOL-2002, the test is no class condition of
+            // the edition: §1985:VI.6.3.1.2 prints NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name only),
+            // that error is the one report: the operand rules of the edition that introduced the test are not asked of it
+            // (ConstructRegistry.GateErrorCodeAt; kb/Work PB7384).
+            if (ConstructRegistry.GateErrorCodeAt(ctx.Edition.Edition, Constructs.ClassConditionAlphabetName2002) is null)
+                CheckClassConditionOperand(opnd, ClassConditionModel.AlphabetName);
             string setKind = set.Phrase switch
             {
                 "STANDARD-1" or "STANDARD-2" => "Ascii",

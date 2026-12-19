@@ -1713,6 +1713,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // A function-identifier whose definition fixes its returned value's length (IntrinsicSig.Length).
         BoundComputedOperand { Expr: BoundIntrinsicCall call } => ResultWidth(call),
         BoundFieldOperand { Place.Item: { IsAnyLength: true } or { IsDynamicLength: true } } => null,
+        // An item whose description (or a subordinate's) was refused has no width the program declared (kb/Work PB7383).
+        BoundFieldOperand { Place.Item: { } refused } when DataItem.HasRefusedDescription(refused) => null,
         // A group's width is static exactly when nothing beneath it varies at run time — the §2023:15.50.4 RV7
         // dynamic guards plus an ODO subordinate's varying current length (§2023:13.18.38.4 GR7/GR8).
         BoundFieldOperand { Place.Item: { IsGroup: true } g } => HasRuntimeLength(g) ? null : g.ImageWidth,

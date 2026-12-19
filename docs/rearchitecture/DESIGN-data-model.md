@@ -767,6 +767,16 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   (`ValueLiteralScreen.ValidateValueCategory`, the step every VALUE format takes) does not screen its literals, and its
   Table 16 position (`Table16Operand.IsRefused`) is no heading, so no MOVE is refused for it. One refused declaration
   draws one diagnostic, at its own entry.
+  **Nor is it read as a size** (kb/Work PB7383): its length is a storage placeholder (one position when the PICTURE gave
+  nothing usable), and a group that contains one has no declared size either. `DataItem.HasRefusedDescription` is the one
+  walk, and every size rule asks it: the reference-modification range (`RefModBinder.FixedPositionCount`,
+  `RefModPlace.StaticInnerPositions`), an operand's compile-time width (`IntrinsicBinder.KnownWidth`), a group VALUE's
+  size (`ValueSubject.ForGroup`), REDEFINES SR8, a STRING pointer's capacity and the external-record agreement. The
+  category screens that are not Table 2 readers stand down for it too (the INSPECT counter, the OCCURS DEPENDING object,
+  the PERFORM TIMES count), and an undecidable class is no class index to SET's SR3 (`OperandClassScreen.IsDecidable`).
+  **Below the edition of the construct a USAGE × PICTURE pair uses** (a national or boolean PICTURE, USAGE NATIONAL or
+  BIT at COBOL-85), the screen does not speak: the construct's introduction gate is the one report
+  (`ConstructRegistry.GateErrorCodeAt`), and the item binds with the category that gate keys on.
 - Rename `ResolveIndexItems` → fold into `UsageInheritancePass` (§2.5 step 2); it does USAGE-marker resolution, not
   index-only work.
 

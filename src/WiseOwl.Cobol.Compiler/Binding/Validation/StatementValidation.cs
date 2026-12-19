@@ -1283,6 +1283,9 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckInspectTallyCounter(Place counter)
     {
         if (ItemCategory.IsElementaryNumericReference(counter)) return true;
+        // A counter whose description was refused at its entry has no category to ask SR5 of: that refusal is the one
+        // diagnostic, and the statement is not bound (kb/Work PB7383).
+        if (counter.DenotedItem?.Pic is { IsRecovery: true }) return false;
         string why = counter is RefModPlace
             ? ": a reference-modified item is class and category alphanumeric ("
               + data.Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", "§2002:8.4.2.3.3 GR6", "§2014:8.4.2.3.3 GR6") + ")"
