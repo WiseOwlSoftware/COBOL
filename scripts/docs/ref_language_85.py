@@ -552,13 +552,21 @@ def rules_seed(page: Page, root: Path) -> str:
     for label, rules in by_source.items():
         if len(by_source) > 1:
             out += [f"### {label}", ""]
-        kind = None
+        kind, lead, prev = None, None, ""
         for r in rules:
             if r["kind"] != kind:
                 kind = r["kind"]
                 out += ["", f"**{KIND_NAMES[kind]}**", ""]
+            # A numbered list's lead-in ("... is in its last-used state when:", §1985:XVI.1.4.3) is no row of its own:
+            # the catalog carries it as each row's `lead`, and the seed prints it above the list it opens, unless the
+            # row just above holds it (a paragraph row whose text ends with it).
+            if (r.get("lead") or None) != lead:
+                lead = r.get("lead") or None
+                if lead and not prev.endswith(lead):
+                    out.append(f"- {ref_pages.md_escape(lead.replace('║', ''))}")
             shown = ("the general format (see Syntax)" if r["kind"] == "FMT" else _rule_text(r))
             out.append(f"- `{r['id']}` {ref_standard.link(r['citation'], page.url, root)}: {shown}")
+            prev = r["text"]
         out.append("")
     return "\n".join(out)
 
@@ -728,6 +736,9 @@ def top_index(m: Model) -> str:
             "it, as WiseOwl COBOL compiles it with `--std 85`. Each entry gives the element's syntax and rules, links each rule "
             "to the standard's own text in the appendix, says what WiseOwl COBOL decides where the standard leaves a choice "
             "to the implementor, and shows how the 2002, 2014 and 2023 editions change it.\n\n"
+            "A rule is cited by its block and number: SR3 is syntax rule (3), GR4 general rule (4). Where a block prints a "
+            "second numbered list whose numbers start again at (1), its rules are cited GRL2.1, GRL2.2: list 2, rules (1) "
+            "and (2). The L names the list, never a level of a module; a rule's level is shown by the standard's box.\n\n"
             + "\n".join(rows) + "\n")
 
 
