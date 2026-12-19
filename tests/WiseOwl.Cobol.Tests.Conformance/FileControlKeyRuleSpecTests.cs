@@ -266,6 +266,18 @@ public sealed class FileControlKeyRuleSpecTests
             string citation = edition == 2002 && name is "ix-record-key-occurs" or "ix-alternate-key-occurs"
                 ? "§2002:8.4.1.2.2 SR3, SR5"
                 : name is "ix-record-key-occurs" or "ix-alternate-key-occurs" ? OccursBanCitationAt(citation2023, edition) : CitationAt(citation2023, edition);
+            // Below COBOL-2014 a DYNAMIC LENGTH key is no key of the edition: the clause's gate is the entry's one report and
+            // no rule about a dynamic-length key is asked (the gate first and alone; kb/Work PB7430).
+            if (edition < 2014 && name.EndsWith("-dynamic-length", StringComparison.Ordinal))
+            {
+                foreach (string body in (string[])[EntryOnlyBody, WithKeyedVerbBody])
+                {
+                    var gated = Diagnostics(Indexed(p[0], p[1], p[2], body), edition);
+                    Assert.NotEmpty(gated);
+                    Assert.All(gated, e => Assert.Contains("COBOL0900", e));
+                }
+                continue;
+            }
             int entryOnly = Diagnostics(Indexed(p[0], p[1], p[2], EntryOnlyBody), edition)
                 .Count(e => e.Contains(citation, StringComparison.Ordinal));
             int withVerb = Diagnostics(Indexed(p[0], p[1], p[2], WithKeyedVerbBody), edition)

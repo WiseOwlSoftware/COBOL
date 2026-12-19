@@ -290,12 +290,16 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    shall be specified as floating-point, though the figurative constant ZERO or ZEROES and the integer
             //    and decimal forms of the literal zero may also be specified for either format" (D21). The rule
             //    reaches formats 1, 2 and 4 of the VALUE clause — this funnel serves the item VALUE and the level-88 set.
-            case PicCategory.NumericEdited when isFloatLit && !pic.IsFloatEdited:
+            //    Below COBOL-2023 a numeric literal in a numeric-edited item's VALUE is its gate's alone
+            //    (value-numeric-literal-numeric-edited-2023, ScreenNumericEditedNumericLiteral), so SR6 is not asked (kb/Work PB7430).
+            case PicCategory.NumericEdited when isFloatLit && !pic.IsFloatEdited
+                && !Edition.GateRefuses(Constructs.ValueNumericLiteralNumericEdited2023):
                 Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a floating-point "
                     + "numeric literal but the item is a fixed-point numeric-edited item — literals for fixed-point formats "
                     + "shall be specified as fixed-point (ISO §2023:13.18.63.3 SR6)");
                 return NumericLiteral.TryExpandFloatingPoint(raw, out string editedExpansion) ? editedExpansion : raw;
-            case PicCategory.NumericEdited when pic.IsFloatEdited && isNumeric && !isFloatLit && MagnitudeOfNumericLiteral(raw) is NumericLiteralMagnitude.NonZero:
+            case PicCategory.NumericEdited when pic.IsFloatEdited && isNumeric && !isFloatLit && MagnitudeOfNumericLiteral(raw) is NumericLiteralMagnitude.NonZero
+                && !Edition.GateRefuses(Constructs.ValueNumericLiteralNumericEdited2023):
                 Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a fixed-point "
                     + "numeric literal but the item is a floating-point numeric-edited item — its VALUE shall be a "
                     + "floating-point literal, ZERO, or the literal zero (ISO §2023:13.18.63.3 SR6)");
