@@ -65,11 +65,20 @@
   lexed and parsed again and put through the same token and operator screens source text gets, so an unterminated literal, a
   missing separator or an operator's spacing on a hidden debugging line is found too), and reported the same way, by one
   reporter for both directions. The rule reads "with or without" and refuses neither side's program, so each parse is asked, and
-  the 1985 text gives no reason to refuse one program form and accept the other). Both are 1985 rules and bind below COBOL-2002 only: the later editions carry the facility as
-  obsolete or removed (the edition windows above). Witnesses:
+  the 1985 text gives no reason to refuse one program form and accept the other). COBOL7061 is a 1985 rule and binds below
+  COBOL-2002 only. The placement rule is every edition's that has debugging lines, each naming its own paragraph
+  (`DebuggingLinePlacement`, kb/Work PB7450): COBOL 2002 permits a debugging line "anywhere in a compilation unit after the
+  SOURCE-COMPUTER paragraph" (§2002:6.2.7; free form §2002:6.3.4), so at `--std 2002` a line before the end of that paragraph,
+  or in a unit with none before its Data or Procedure Division, is COBOL9469, and a line between SOURCE-COMPUTER and
+  OBJECT-COMPUTER, which 85 refuses, is in its place. COBOL 2014 removed debugging lines (§2014:E.2 item 19), so from 2014 the
+  line itself is the removed construct (COBOL0902) and no placement is asked, under `--permissive` too. A debugging line holding
+  only spaces in the program-text area is a blank line at either edition and may stand anywhere. Witnesses:
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-no-mode`,
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-mode`,
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5212-debugging-line-before-object-computer`,
+  `conformance:cases/6.2.7@2002-DEBUGGING-LINES/pb7450-debugging-line-before-source-computer`,
+  `conformance:cases/6.2.7@2002-DEBUGGING-LINES/pb7450-debugging-line-between-source-and-object-computer` (accepted at 2002,
+  COBOL7060 at 85), `conformance:cases/6.3.4@2002-DEBUGGING-LINES/pb7450-floating-debugging-line-before-source-computer`,
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5212-debugging-line-syntax-both-ways`,
   `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-syntax-no-mode` (the converse; its control
   `pb5466-debugging-line-no-mode-parses-both-ways`).
