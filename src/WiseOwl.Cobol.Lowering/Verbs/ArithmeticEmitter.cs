@@ -11,23 +11,21 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE ARITHMETIC FAMILY AS EMIT-TREE NODES (ADD, SUBTRACT, MULTIPLY, DIVIDE with REMAINDER, COMPUTE, boolean COMPUTE and a position value; kb/Work PB6872;
+/// ⛔ THE ARITHMETIC FAMILY AS EMIT-TREE NODES (ADD, SUBTRACT, MULTIPLY, DIVIDE, COMPUTE, boolean COMPUTE and a position value; kb/Work PB6872;
 /// DESIGN-emit-tree.md section 4). Every statement is built through <see cref="EmitBuilder"/> over <see cref="NumericRenderer"/>'s nodes: the receivers' stores
-/// (<see cref="NumericStoreEmitter"/>), the two-phase ON SIZE ERROR shape (<see cref="SizeErrorScope"/>) and DIVIDE's subsidiary quotient
-/// (<c>ArithmeticEmitter.Remainder.cs</c>). Every member returns the statements it builds, in the order they execute (DESIGN-emit-tree.md section 4, "How a lowering
+/// (<see cref="NumericStoreEmitter"/>) and the two-phase ON SIZE ERROR shape (<see cref="SizeErrorScope"/>); DIVIDE ... REMAINDER is <see cref="DivideRemainderEmitter"/>'s,
+/// which asks this emitter's <see cref="FinalQuotient"/> and <see cref="Snapshot"/>. Every member returns the statements it builds, in the order they execute (DESIGN-emit-tree.md section 4, "How a lowering
 /// hands back its statements"), and a member that also answers a value gives it through an <c>out</c> parameter (<see cref="Snapshot"/>); the statements another emitter
 /// returns into a statement (a receiver's object-property accessors, the EC-SIZE handling, the imperative statements of a phrase) are lowered outside the two-phase shape
 /// being built (<see cref="SizeErrorScope.Isolated"/>) and placed where they stand.
 /// </summary>
-internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter store, SizeErrorScope scope)
+internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter store, SizeErrorScope scope)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Text = new(Primitive.String);
-    private static readonly PrimitiveType Wide = new(Primitive.Int128);
 
     /// <summary>The unit's builder, which the store and every other emitter of the unit build with.</summary>
     private EmitBuilder B => ctx.NodeBuilder;
-    private NumNodes K => new(B);
 
     /// <summary>A public entry's statements: <paramref name="build"/>'s, built in the arithmetic family's scope.</summary>
     private ImmutableArray<EmitStmt> Entry(Func<ImmutableArray<EmitStmt>> build)
@@ -43,7 +41,6 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
 
     private Local NewLocal(string name, EmitType type) => B.NewLocal(name, type);
     private EmitExpr Load(Local local) => B.Load(B.LocalAt(local));
-    private EmitExpr Mode(CobolRounding mode) => B.Constant(RuntimeRefs.Types.CobolRounding, (int)mode);
     private EmitExpr Int(int value) => B.Constant(new PrimitiveType(Primitive.Int32), value);
     private EmitExpr Str(string? value) => B.Constant(Text, value);
     private EmitExpr Flag(bool value) => B.Constant(Bool, value);
@@ -171,8 +168,8 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
     /// 6) b): "The quotient is then formed as specified in General rule 1 and stored in identifier-3 as specified in 14.7.7")
     /// - <c>DIVIDE ... GIVING</c> and <c>DIVIDE ... GIVING ... REMAINDER</c> store the SAME quotient, because both ask this
     /// method, so adding the REMAINDER phrase cannot change what identifier-3 holds. The subsidiary quotient of GR6 c) is derived
-    /// FROM this quotient and never the other way round (<see cref="CarriedSubsidiaryQuotient"/>).</summary>
-    private NumX FinalQuotient(NumX dividend, NumX divisor, ReceiverContext into) =>
+    /// FROM this quotient and never the other way round (<c>DivideRemainderEmitter.CarriedSubsidiaryQuotient</c>).</summary>
+    internal NumX FinalQuotient(NumX dividend, NumX divisor, ReceiverContext into) =>
         num.Combine(dividend, "/", divisor, into, outermost: true);
 
     /// <summary>COMPUTE Format 2 — boolean-compute (ISO §2023:14.9.8): render the boolean RHS ONCE at the §2023:14.9.8.4
@@ -323,7 +320,7 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
     /// <summary>Materialize a rendered sender/initial-evaluation into a local (ISO §2023:14.7.7 GR4 + NOTE 3 —
     /// ONE initial evaluation; results independent of sender/receiver storage overlap). Inlining the expression
     /// into each receiver's store would re-read its fields after earlier receivers stored. The answer is the local's declaration; <paramref name="snapshot"/> is its read.</summary>
-    private EmitStmt Snapshot(NumX v, out NumX snapshot)
+    internal EmitStmt Snapshot(NumX v, out NumX snapshot)
     {
         var name = ctx.Names.Next(NameStems.IntermediateEntry);
         // Total over the carriers: a float sender is a double, a scaled one an Int128 (the unsigned-wide one a UInt128).

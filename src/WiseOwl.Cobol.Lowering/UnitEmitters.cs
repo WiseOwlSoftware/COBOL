@@ -37,6 +37,8 @@ internal sealed class UnitEmitters
     /// <summary>The size-error scope of a statement that takes size error conditions: the arithmetic statements and ADD and SUBTRACT CORRESPONDING.</summary>
     public SizeErrorScope SizeErrorScope { get; }
     public ArithmeticEmitter Arith { get; }
+    /// <summary>DIVIDE ... REMAINDER and its subsidiary quotient.</summary>
+    public DivideRemainderEmitter DivideRemainder { get; }
     public AlterSwitchEmitter AlterSwitch { get; }
     public SetSwitchesEmitter SetSwitches { get; }
     public ExceptionPerformEmitter ExceptionPerform { get; }
@@ -91,6 +93,7 @@ internal sealed class UnitEmitters
         NumericStore = new NumericStoreEmitter(Ctx, Num, ecState);
         SizeErrorScope = new SizeErrorScope(Ctx, ecState, Ec, Brackets, Debug, Statements);
         Arith = new ArithmeticEmitter(Ctx, Num, NumericStore, SizeErrorScope);
+        DivideRemainder = new DivideRemainderEmitter(Ctx, Num, Arith, SizeErrorScope, NumericStore);
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState, Debug);
         SetSwitches = new SetSwitchesEmitter(Ctx);
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);

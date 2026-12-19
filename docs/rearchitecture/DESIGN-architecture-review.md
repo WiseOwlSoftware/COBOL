@@ -2018,9 +2018,9 @@ its snapshot and its store, so it asks the two halves of `GuardedStore` apart), 
 store as a delegate and naming neither the store nor the statements' emitter;
 `DivideRemainderEmitter.EmitDivideRemainder(BoundDivideRemainder)`, which asks `ArithmeticEmitter.FinalQuotient` and
 `Snapshot` as `CorrespondingEmitter` asks `StoreInPlace`: one former of a quotient, one materialization, and no reference
-from the statements' emitter back. `UnitEmitters` builds the store, then the scope, then the statements, then the two
-format emitters (the codegen seam below); `EmitFamilies` assigns files to the Arithmetic family, and each new file joins
-that row.
+from the statements' emitter back. ADD and SUBTRACT CORRESPONDING ask the scope for `EmitArith` and the statements' emitter for
+`StoreInPlace`. `UnitEmitters` builds the store, then the scope, then the statements, then the REMAINDER emitter; `EmitFamilies`
+assigns the bound statements to the Arithmetic family, and each entry of the four types opens that family's scope.
 *Order:* the store (a leaf: every other part calls it and it calls none), then the scope, then DIVIDE REMAINDER.
 *Not cut further.* `EmitComputeBoolean` shares no member with the numeric bodies, but it is one format of COMPUTE, two
 members with no state; a second statement that stores a boolean expression would be the reason to give them a type.

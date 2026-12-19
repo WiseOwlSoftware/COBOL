@@ -535,7 +535,7 @@ public enum DialectBehavior
     /// §1985:VI.6.11.4 GR6 forms the remainder from "an intermediate field ... which contains the same number of digits,
     /// the same decimal point location, and the same presence or absence of a sign as the quotient", so <c>DIVIDE -11 BY 3
     /// GIVING Q REMAINDER R</c> with an unsigned Q gives -20 at <c>--std 85</c>. The consumer is
-    /// <c>ArithmeticEmitter.UnsignedSubsidiary</c>.</summary>
+    /// <c>DivideRemainderEmitter.UnsignedSubsidiary</c>.</summary>
     DivideRemainderSignedSubsidiary = 54,
     /// <summary>§2002:13.16.41.3 GR14b — "If a RELEASE statement is being executed, the EC-SORT-MERGE-RELEASE exception
     /// condition is set to exist and the execution of the RELEASE statement is unsuccessful" (§2023:13.18.43.4 GR14b the
