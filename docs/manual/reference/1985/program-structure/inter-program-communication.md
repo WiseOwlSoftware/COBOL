@@ -11,117 +11,135 @@ Defined in Section II ([§1985:II.6](../../../../standard/1985/section-ii/#ii-6)
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+Inter-program communication is how the programs of a run unit work together: how one program calls another, which
+programs it may call, and how programs share data and files. This page gathers the concepts the standard defines for
+it: containment of programs, global and local names, external and internal objects, the common and initial
+attributes, and the scope of names when programs are nested. The statements and clauses that act on these concepts
+have their own pages: the [CALL statement](../../procedure-division/call-statement/), the
+[CANCEL statement](../../procedure-division/cancel-statement/), the
+[GLOBAL clause](../../data-division/global-clause/) and the [EXTERNAL clause](../../data-division/external-clause/).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+This topic has no general format of its own.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Transfer of control within a program.** Within one program, control passes from procedure to procedure in four
+ways: a GO TO statement ([§1985:II.6.5.1 GR1](../../../../standard/1985/section-ii/#ii-6-5-1-gr1)), a PERFORM statement ([§1985:II.6.5.1 GR2](../../../../standard/1985/section-ii/#ii-6-5-1-gr2)), an input procedure of a
+SORT statement or an output procedure of a SORT or MERGE statement ([§1985:II.6.5.1 GR3](../../../../standard/1985/section-ii/#ii-6-5-1-gr3)), and a declarative
+procedure, which runs when certain conditions, including errors and exceptions, occur ([§1985:II.6.5.1 GR4](../../../../standard/1985/section-ii/#ii-6-5-1-gr4)). An
+input-output procedure acts as an implicit PERFORM, so the restrictions on PERFORM apply to it, and declarative
+procedures have stricter restrictions still ([§1985:II.6.5.1 GR4](../../../../standard/1985/section-ii/#ii-6-5-1-gr4)).
 
-### Section II ([§1985:II.6](../../../../standard/1985/section-ii/#ii-6))
+**Which programs a program may call.** Whatever attributes the calling program has, and whether or not it is nested:
 
-**Syntax rules**
+- it may call any separately compiled program in the run unit ([§1985:II.6.4.1.2 SR1](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr1));
+- it may call any program directly contained within it ([§1985:II.6.4.1.2 SR2](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr2));
+- it may call a common program that is directly contained within a program that directly or indirectly contains the
+  caller, unless the caller is itself contained within that common program ([§1985:II.6.4.1.2 SR3](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr3));
+- it may call a program that is neither common nor separately compiled only if that program is directly contained
+  within the caller ([§1985:II.6.4.1.2 SR4](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr4)).
 
-- `1985-SR-II.6.4.1.2-1` [§1985:II.6.4.1.2 SR1](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr1): Any calling program may call any separately compiled program in the run unit.
-- `1985-SR-II.6.4.1.2-2` [§1985:II.6.4.1.2 SR2](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr2): A calling program may call any program which is directly contained within the calling program.
-- `1985-SR-II.6.4.1.2-3` [§1985:II.6.4.1.2 SR3](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr3): Any calling program may call any program possessing the common attribute which is directly contained within a program which itself directly or indirectly contains the calling program, unless the calling program is itself contained within the program possessing the common attribute.
-- `1985-SR-II.6.4.1.2-4` [§1985:II.6.4.1.2 SR4](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr4): A calling program may call a program which neither possesses the common attribute nor is separately compiled if, and only if, that program is directly contained within the calling program.
+**Containment.** A source program may contain other source programs, and a contained program may reference some of the
+resources of the programs that contain it ([§1985:X.1.3.1 p1](../../../../standard/1985/section-x/#x-1-3-1-p1)). When program A contains program B, B is directly
+contained in A if no program contained in A also contains B; otherwise B is indirectly contained in A
+([§1985:X.1.3.1 p2](../../../../standard/1985/section-x/#x-1-3-1-p2)).
 
-**General rules**
+**File connectors.** A file connector is the storage that holds information about a file. It links a file-name to a
+physical file and to the file's record area ([§1985:X.1.3.2 p1](../../../../standard/1985/section-x/#x-1-3-2-p1)).
 
-- `1985-GR-II.6.5.1-1` [§1985:II.6.5.1 GR1](../../../../standard/1985/section-ii/#ii-6-5-1-gr1): A GO TO statement.
-- `1985-GR-II.6.5.1-2` [§1985:II.6.5.1 GR2](../../../../standard/1985/section-ii/#ii-6-5-1-gr2): A PERFORM statement.
-- `1985-GR-II.6.5.1-3` [§1985:II.6.5.1 GR3](../../../../standard/1985/section-ii/#ii-6-5-1-gr3): An input procedure associated with a SORT statement, or an output procedure associated with either a SORT or a MERGE statement.
-- `1985-GR-II.6.5.1-4` [§1985:II.6.5.1 GR4](../../../../standard/1985/section-ii/#ii-6-5-1-gr4): A declarative procedure which is activated whenever certain conditions, including errors and exceptions, occur. An input-output procedure can be considered as an implicit PERFORM statement which is executed in conjunction with a SORT or MERGE statement; and, for this reason, the restrictions on the PERFORM statement apply equally to input-output procedures. Stricter restrictions, than those for the PERFORM statement, apply to declarative procedures.
+**Global and local names.** A data-name names a data item, and a file-name names a file connector; each such name is
+either global or local ([§1985:X.1.3.3 p1](../../../../standard/1985/section-x/#x-1-3-3-p1)). A local name can be used only from within the program that declares it.
+Some names are always global, some always local, and some are global or local depending on how the program declares
+them ([§1985:X.1.3.3 p3](../../../../standard/1985/section-x/#x-1-3-3-p3)). A record-name is global when the GLOBAL clause is in its record description entry or, in the
+File Section, in the file description entry of its file. A data-name is global when the GLOBAL clause is in its own
+entry or in an entry it is subordinate to, and a condition-name is global when its entry is subordinate to an entry
+with the GLOBAL clause. Specific rules forbid the GLOBAL clause in some entries ([§1985:X.1.3.3 p4](../../../../standard/1985/section-x/#x-1-3-3-p4)). A data-name,
+file-name or condition-name that is not global is local ([§1985:X.1.3.3 p6](../../../../standard/1985/section-x/#x-1-3-3-p6)).
 
-### Inter-Program Communication module ([§1985:X.1.3](../../../../standard/1985/section-x/#x-1-3))
+**External and internal objects.** Data items and file connectors need storage, and that storage is either external
+or internal to the program that declares the object ([§1985:X.1.3.4 p1](../../../../standard/1985/section-x/#x-1-3-4-p1)). An external object's storage belongs to the
+run unit. Any program that describes the object may reference it, every such reference is to the same object, and a run
+unit holds only one representation of it ([§1985:X.1.3.4 p2](../../../../standard/1985/section-x/#x-1-3-4-p2)). An internal object's storage belongs only to the
+program that describes it ([§1985:X.1.3.4 p3](../../../../standard/1985/section-x/#x-1-3-4-p3)). External and internal objects may have global or local names
+([§1985:X.1.3.4 p4](../../../../standard/1985/section-x/#x-1-3-4-p4)). In particular:
 
-**General rules**
+- A Working-Storage record is external when its data description entry has the EXTERNAL clause, and every item
+  subordinate to it is external too; data without the external attribute is internal to its program
+  ([§1985:X.1.3.4 p5](../../../../standard/1985/section-x/#x-1-3-4-p5)).
+- A file connector is external when its file description entry has the EXTERNAL clause; otherwise it is internal to
+  the program that describes the file-name ([§1985:X.1.3.4 p6](../../../../standard/1985/section-x/#x-1-3-4-p6)).
+- The records of a file description entry without the EXTERNAL clause, and of a sort-merge file description entry, and
+  the items subordinate to them, are always internal; with the EXTERNAL clause they are external
+  ([§1985:X.1.3.4 p7](../../../../standard/1985/section-x/#x-1-3-4-p7)).
+- Linkage, Communication and Report Section data is always internal to the program that describes it. A Linkage
+  Section record is associated with data that other programs can reach ([§1985:X.1.3.4 p8](../../../../standard/1985/section-x/#x-1-3-4-p8)).
 
-- `1985-GR-X.1.3.1-p1` [§1985:X.1.3.1 p1](../../../../standard/1985/section-x/#x-1-3-1-p1): A COBOL source program is a syntactically correct set of COBOL statements. A COBOL source program may contain other COBOL source programs and these contained programs may reference some of the resources of the program within which they are contained.
-- `1985-GR-X.1.3.1-p2` [§1985:X.1.3.1 p2](../../../../standard/1985/section-x/#x-1-3-1-p2): When a program, program B, is contained in another program, program A, it may be directly contained or indirectly contained. Program B is directly contained in program A if there is no program contained in program A that also contains program B. Program B is indirectly contained in program A if there exists a program contained in program A that also contains program B.
-- `1985-GR-X.1.3.2-p1` [§1985:X.1.3.2 p1](../../../../standard/1985/section-x/#x-1-3-2-p1): A file connector is a storage area which contains information about a file and is used as the linkage between a file-name and a physical file and between a file-name and its associated record area.
+**Program attributes.** A program in a run unit may have none, one or both of the attributes common and initial
+([§1985:X.1.3.5 p1](../../../../standard/1985/section-x/#x-1-3-5-p1)). The [PROGRAM-ID paragraph](../../identification-division/program-id-paragraph/) assigns them.
 
-**Syntax rules**
+**Sharing data.** Any program that describes an external data record may reference its content
+([§1985:X.1.3.6 GR1](../../../../standard/1985/section-x/#x-1-3-6-gr1)). A contained program and the program containing it may both refer to global data of the
+containing program or of any program that directly or indirectly contains it ([§1985:X.1.3.6 GR2](../../../../standard/1985/section-x/#x-1-3-6-gr2)). A parameter
+passed by reference makes a common data item: the called program may refer, under its own name, to a data item of the
+calling program ([§1985:X.1.3.6 GR3](../../../../standard/1985/section-x/#x-1-3-6-gr3)).
 
-- `1985-SR-X.1.3.3-p3` [§1985:X.1.3.3 p3](../../../../standard/1985/section-x/#x-1-3-3-p3): A local name, however, may be used only to refer to the object with which it is associated from within the program in which the local name is declared. Some names are always global; other names are always local; and some other names are either local or global depending upon specifications in the program in which the names are declared.
+**Sharing files.** Any program that describes an external file connector may reference it ([§1985:X.1.3.7 GR1](../../../../standard/1985/section-x/#x-1-3-7-gr1)). A
+contained program and the program containing it may both use a file connector through a global file-name of the
+containing program or of any program that directly or indirectly contains it ([§1985:X.1.3.7 GR2](../../../../standard/1985/section-x/#x-1-3-7-gr2)).
 
-**General rules**
+**Scope of names.** Each nested program may use the same user-defined words as other programs, for its own objects.
+When identically named objects exist, a program's reference to the name, even as a different type of user-defined
+word, is to the object that program describes ([§1985:X.1.3.8 p1](../../../../standard/1985/section-x/#x-1-3-8-p1)). Beyond that:
 
-- `1985-GR-X.1.3.3-p1` [§1985:X.1.3.3 p1](../../../../standard/1985/section-x/#x-1-3-3-p1): A data-name names a data item. A file-name names a file connector. These names are classified as either global or local.
-- `1985-GR-X.1.3.3-p4` [§1985:X.1.3.3 p4](../../../../standard/1985/section-x/#x-1-3-3-p4): A record-name is global if the GLOBAL clause is specified in the record description entry by which the record-name is declared or, in the case of record description entries in the File Section, if the GLOBAL clause is specified in the file description entry for the file-name associated with the record description entry. A data-name is global if the GLOBAL clause is specified either in the data description entry by which the data-name is declared or in another entry to which that data description entry is subordinate. A condition-name declared in a data description entry is global if that entry is subordinate to another entry in which the GLOBAL clause is specified. However, specific rules sometimes prohibit specification of the GLOBAL clause for certain data description, file description, or record description entries.
-- `1985-GR-X.1.3.3-p6` [§1985:X.1.3.3 p6](../../../../standard/1985/section-x/#x-1-3-3-p6): If a data-name, a file-name, or a condition-name declared in a data description entry is not global, the name is local.
-- `1985-GR-X.1.3.4-p1` [§1985:X.1.3.4 p1](../../../../standard/1985/section-x/#x-1-3-4-p1): Accessible data items usually require that certain representations of data be stored. File connectors usually require that certain information concerning files be stored. The storage associated with a data item or a file connector may be external or internal to the program in which the object is declared.
-- `1985-GR-X.1.3.4-p2` [§1985:X.1.3.4 p2](../../../../standard/1985/section-x/#x-1-3-4-p2): A data item or file connector is external if the storage associated with that object is associated with the run unit rather than with any particular program within the run unit. An external object may be referenced by any program in the run unit which describes the object. References to an external object from different programs using separate descriptions of the object are always to the same object. In a run unit, there is only one representation of an external object.
-- `1985-GR-X.1.3.4-p3` [§1985:X.1.3.4 p3](../../../../standard/1985/section-x/#x-1-3-4-p3): An object is internal if the storage associated with that object is associated only with the program which describes the object.
-- `1985-GR-X.1.3.4-p4` [§1985:X.1.3.4 p4](../../../../standard/1985/section-x/#x-1-3-4-p4): External and internal objects may have either global or local names.
-- `1985-GR-X.1.3.4-p5` [§1985:X.1.3.4 p5](../../../../standard/1985/section-x/#x-1-3-4-p5): A data record described in the Working-Storage Section is given the external attribute by the presence of the EXTERNAL clause in its data description entry. Any data item described by a data description entry subordinate to an entry describing an external record also attains the external attribute. If a record or data item does not have the external attribute, it is part of the internal data of the program in which it is described.
-- `1985-GR-X.1.3.4-p6` [§1985:X.1.3.4 p6](../../../../standard/1985/section-x/#x-1-3-4-p6): A file connector is given the external attribute by the presence of the EXTERNAL clause in the associated file description entry. If the file connector does not have the external attribute, it is internal to the program in which the associated file-name is described.
-- `1985-GR-X.1.3.4-p7` [§1985:X.1.3.4 p7](../../../../standard/1985/section-x/#x-1-3-4-p7): The data records described subordinate to a file description entry which does not contain the EXTERNAL clause or a sort-merge file description entry, as well as any data items described subordinate to the data description entries for such records, are always internal to the program describing the file-name. If the EXTERNAL clause is included in the file description entry, the data records and the data items attain the external attribute.
-- `1985-GR-X.1.3.4-p8` [§1985:X.1.3.4 p8](../../../../standard/1985/section-x/#x-1-3-4-p8): Data records, subordinate data items, and various associated control information described in the Linkage, Communication, and Report Sections of a program are always considered to be internal to the program describing that data. Special considerations apply to data described in the Linkage Section whereby an association is made between the data records described and other data items accessible to other programs.
-- `1985-GR-X.1.3.5-p1` [§1985:X.1.3.5 p1](../../../../standard/1985/section-x/#x-1-3-5-p1): All programs which form part of a run unit may possess none, one, or more of the following attributes: common and initial.
-- `1985-GR-X.1.3.6-1` [§1985:X.1.3.6 GR1](../../../../standard/1985/section-x/#x-1-3-6-gr1): The data content of an external data record may be referenced from any program provided that program has described that data record.
-- `1985-GR-X.1.3.6-2` [§1985:X.1.3.6 GR2](../../../../standard/1985/section-x/#x-1-3-6-gr2): If a program is contained within another program, both programs may refer to data possessing the global attribute either in the containing program or in any program which directly or indirectly contains the containing program.
-- `1985-GR-X.1.3.6-3` [§1985:X.1.3.6 GR3](../../../../standard/1985/section-x/#x-1-3-6-gr3): The mechanism whereby a parameter value is passed by reference from a calling program to a called program establishes a common data item; the called program, which may use a different identifier, may refer to a data item in the calling program.
-- `1985-GR-X.1.3.7-1` [§1985:X.1.3.7 GR1](../../../../standard/1985/section-x/#x-1-3-7-gr1): An external file connector may be referenced from any program which describes that file connector.
-- `1985-GR-X.1.3.7-2` [§1985:X.1.3.7 GR2](../../../../standard/1985/section-x/#x-1-3-7-gr2): If a program is contained within another program, both programs may refer to a common file connector by referring to an associated global file-name either in the containing program or in any program which directly or indirectly contains the containing program.
+- These words may be referenced only in the program that declares them ([§1985:X.1.3.8 p2](../../../../standard/1985/section-x/#x-1-3-8-p2)): cd-name
+  ([§1985:X.1.3.8 SR1](../../../../standard/1985/section-x/#x-1-3-8-sr1)), paragraph-name ([§1985:X.1.3.8 SR2](../../../../standard/1985/section-x/#x-1-3-8-sr2)) and section-name ([§1985:X.1.3.8 SR3](../../../../standard/1985/section-x/#x-1-3-8-sr3)).
+- These words may be referenced by any program, provided the compiling system supports the library or other system
+  they name and knows the entities ([§1985:X.1.3.8 p3](../../../../standard/1985/section-x/#x-1-3-8-p3)): library-name ([§1985:X.1.3.8 SRL2.1](../../../../standard/1985/section-x/#x-1-3-8-srl2-1)) and text-name
+  ([§1985:X.1.3.8 SRL2.2](../../../../standard/1985/section-x/#x-1-3-8-srl2-2)).
+- Declared in a Communication Section, these words may be referenced only in the program that contains that section
+  ([§1985:X.1.3.8 p4](../../../../standard/1985/section-x/#x-1-3-8-p4)): condition-name ([§1985:X.1.3.8 SRL3.1](../../../../standard/1985/section-x/#x-1-3-8-srl3-1)), data-name ([§1985:X.1.3.8 SRL3.2](../../../../standard/1985/section-x/#x-1-3-8-srl3-2)) and
+  record-name ([§1985:X.1.3.8 SRL3.3](../../../../standard/1985/section-x/#x-1-3-8-srl3-3)).
+- Declared in a Configuration Section, these names may be referenced only in the program that contains that section
+  or in a program contained within it ([§1985:X.1.3.8 p5](../../../../standard/1985/section-x/#x-1-3-8-p5)): alphabet-name ([§1985:X.1.3.8 SRL4.1](../../../../standard/1985/section-x/#x-1-3-8-srl4-1)), class-name
+  ([§1985:X.1.3.8 SRL4.2](../../../../standard/1985/section-x/#x-1-3-8-srl4-2)), condition-name ([§1985:X.1.3.8 SRL4.3](../../../../standard/1985/section-x/#x-1-3-8-srl4-3)), mnemonic-name ([§1985:X.1.3.8 SRL4.4](../../../../standard/1985/section-x/#x-1-3-8-srl4-4)) and
+  symbolic-character ([§1985:X.1.3.8 SRL4.5](../../../../standard/1985/section-x/#x-1-3-8-srl4-5)).
+- Otherwise, specific conventions govern ([§1985:X.1.3.8 p6](../../../../standard/1985/section-x/#x-1-3-8-p6)) these words: condition-name
+  ([§1985:X.1.3.8 GRL5.1](../../../../standard/1985/section-x/#x-1-3-8-grl5-1)), data-name ([§1985:X.1.3.8 GRL5.2](../../../../standard/1985/section-x/#x-1-3-8-grl5-2)), file-name ([§1985:X.1.3.8 GRL5.3](../../../../standard/1985/section-x/#x-1-3-8-grl5-3)), index-name
+  ([§1985:X.1.3.8 GRL5.4](../../../../standard/1985/section-x/#x-1-3-8-grl5-4)), program-name ([§1985:X.1.3.8 GRL5.5](../../../../standard/1985/section-x/#x-1-3-8-grl5-5)), record-name ([§1985:X.1.3.8 GRL5.6](../../../../standard/1985/section-x/#x-1-3-8-grl5-6)) and
+  report-name ([§1985:X.1.3.8 GRL5.7](../../../../standard/1985/section-x/#x-1-3-8-grl5-7)). The conventions follow.
 
-**Syntax rules**
+**Program-names.** A program-name is declared in the PROGRAM-ID paragraph and may be referenced only by the CALL
+statement, the CANCEL statement and the end program header. Two programs of a run unit may have the same name only if
+at least one of them is directly or indirectly contained within a separately compiled program that does not contain
+the other ([§1985:X.1.3.8.1 p1](../../../../standard/1985/section-x/#x-1-3-8-1-p1)). The name of a contained program that is not common may be referenced only by
+statements of the program that directly contains it ([§1985:X.1.3.8.1 SR1](../../../../standard/1985/section-x/#x-1-3-8-1-sr1)). The name of a contained common program
+may also be referenced by the programs directly or indirectly contained within that containing program, except the
+common program itself and the programs it contains ([§1985:X.1.3.8.1 SR2](../../../../standard/1985/section-x/#x-1-3-8-1-sr2)). The name of a separately compiled program
+may be referenced by any other program in the run unit, except the programs it directly or indirectly contains
+([§1985:X.1.3.8.1 SR3](../../../../standard/1985/section-x/#x-1-3-8-1-sr3)).
 
-- `1985-SR-X.1.3.8-1` [§1985:X.1.3.8 SR1](../../../../standard/1985/section-x/#x-1-3-8-sr1): 1. cd-name
-- `1985-SR-X.1.3.8-p2` [§1985:X.1.3.8 p2](../../../../standard/1985/section-x/#x-1-3-8-p2): The following types of user-defined words may be referenced only by statements and entries in that program in which the user-defined word is declared:
-- `1985-SR-X.1.3.8-2` [§1985:X.1.3.8 SR2](../../../../standard/1985/section-x/#x-1-3-8-sr2): 2. paragraph-name
-- `1985-SR-X.1.3.8-3` [§1985:X.1.3.8 SR3](../../../../standard/1985/section-x/#x-1-3-8-sr3): 3. section-name
-- `1985-SR-X.1.3.8-p3` [§1985:X.1.3.8 p3](../../../../standard/1985/section-x/#x-1-3-8-p3): The following types of user-defined words may be referenced by any COBOL program, provided that the compiling system supports the associated library or other system and the entities referenced are known to that system:
-- `1985-SR-X.1.3.8-p4` [§1985:X.1.3.8 p4](../../../../standard/1985/section-x/#x-1-3-8-p4): The following types of user-defined words when they are declared in a Communication Section may be referenced only by statements and entries in that program which contains that section:
-- `1985-SR-X.1.3.8-p5` [§1985:X.1.3.8 p5](../../../../standard/1985/section-x/#x-1-3-8-p5): The following types of names, when they are declared within a Configuration Section, may be referenced only by statements and entries either in that program which contains a Configuration Section or in any program contained within that program :
-- `1985-SR-X.1.3.8-L2.1` [§1985:X.1.3.8 SRL2.1](../../../../standard/1985/section-x/#x-1-3-8-srl2-1): 1. library-name
-- `1985-SR-X.1.3.8-L2.2` [§1985:X.1.3.8 SRL2.2](../../../../standard/1985/section-x/#x-1-3-8-srl2-2): 2. text-name
-- `1985-SR-X.1.3.8-L3.1` [§1985:X.1.3.8 SRL3.1](../../../../standard/1985/section-x/#x-1-3-8-srl3-1): 1. condition-name
-- `1985-SR-X.1.3.8-L3.2` [§1985:X.1.3.8 SRL3.2](../../../../standard/1985/section-x/#x-1-3-8-srl3-2): 2. data-name
-- `1985-SR-X.1.3.8-L3.3` [§1985:X.1.3.8 SRL3.3](../../../../standard/1985/section-x/#x-1-3-8-srl3-3): 3. record-name
-- `1985-SR-X.1.3.8-L4.1` [§1985:X.1.3.8 SRL4.1](../../../../standard/1985/section-x/#x-1-3-8-srl4-1): 1. alphabet-name
-- `1985-SR-X.1.3.8-L4.2` [§1985:X.1.3.8 SRL4.2](../../../../standard/1985/section-x/#x-1-3-8-srl4-2): 2. class-name
-- `1985-SR-X.1.3.8-L4.3` [§1985:X.1.3.8 SRL4.3](../../../../standard/1985/section-x/#x-1-3-8-srl4-3): 3. condition-name
-- `1985-SR-X.1.3.8-L4.4` [§1985:X.1.3.8 SRL4.4](../../../../standard/1985/section-x/#x-1-3-8-srl4-4): 4. mnemonic-name
-- `1985-SR-X.1.3.8-L4.5` [§1985:X.1.3.8 SRL4.5](../../../../standard/1985/section-x/#x-1-3-8-srl4-5): 5. symbolic-character
+**Condition-names, data-names, file-names, record-names and report-names.** These names may be referenced only by the
+program that declares them, unless a name is global and the program contains other programs
+([§1985:X.1.3.8.2 p1](../../../../standard/1985/section-x/#x-1-3-8-2-p1)). A program cannot reference any of these names declared in a program it contains
+([§1985:X.1.3.8.2 p3](../../../../standard/1985/section-x/#x-1-3-8-2-p3)). When program B is directly contained in program A, both may declare such a name with the same
+user-defined word ([§1985:X.1.3.8.2 p5](../../../../standard/1985/section-x/#x-1-3-8-2-p5)). A reference to the name in program B is resolved this way:
 
-**General rules**
+1. The candidates are all names defined in program B and all global names defined in program A and in the programs
+   that directly or indirectly contain A. The normal rules of qualification and uniqueness of reference are applied to
+   them until one or more objects are identified ([§1985:X.1.3.8.2 GR1](../../../../standard/1985/section-x/#x-1-3-8-2-gr1)).
+2. If one object is identified, it is the referenced object ([§1985:X.1.3.8.2 GR2](../../../../standard/1985/section-x/#x-1-3-8-2-gr2)).
+3. If more than one is identified, at most one of them may have a name local to program B. The object declared in B is
+   then the referenced one; failing that, the object in A; failing that, the object in the next containing program out,
+   and so on until one is found ([§1985:X.1.3.8.2 GR3](../../../../standard/1985/section-x/#x-1-3-8-2-gr3)).
 
-- `1985-GR-X.1.3.8-p1` [§1985:X.1.3.8 p1](../../../../standard/1985/section-x/#x-1-3-8-p1): When programs are directly or indirectly contained within other programs, each program may use identical user-defined words to name objects independent of the use of these user-defined words by other programs. (See page IV-6, User-Defined Words.) When identically named objects exist, a program's reference to such a name, even when it is a different type of user-defined word, is to the object which that program describes rather than to the object, possessing the same name, described in another program.
-- `1985-GR-X.1.3.8-p6` [§1985:X.1.3.8 p6](../../../../standard/1985/section-x/#x-1-3-8-p6): Specific conventions, for declarations and references, apply to the following types of user-defined words when the conditions listed above do not apply:
-- `1985-GR-X.1.3.8-L5.1` [§1985:X.1.3.8 GRL5.1](../../../../standard/1985/section-x/#x-1-3-8-grl5-1): 1. condition-name
-- `1985-GR-X.1.3.8-L5.2` [§1985:X.1.3.8 GRL5.2](../../../../standard/1985/section-x/#x-1-3-8-grl5-2): 2. data-name
-- `1985-GR-X.1.3.8-L5.3` [§1985:X.1.3.8 GRL5.3](../../../../standard/1985/section-x/#x-1-3-8-grl5-3): 3. file-name
-- `1985-GR-X.1.3.8-L5.4` [§1985:X.1.3.8 GRL5.4](../../../../standard/1985/section-x/#x-1-3-8-grl5-4): 4. index-name
-- `1985-GR-X.1.3.8-L5.5` [§1985:X.1.3.8 GRL5.5](../../../../standard/1985/section-x/#x-1-3-8-grl5-5): 5. program-name
-- `1985-GR-X.1.3.8-L5.6` [§1985:X.1.3.8 GRL5.6](../../../../standard/1985/section-x/#x-1-3-8-grl5-6): 6. record-name
-- `1985-GR-X.1.3.8-L5.7` [§1985:X.1.3.8 GRL5.7](../../../../standard/1985/section-x/#x-1-3-8-grl5-7): 7. report-name
-
-**Syntax rules**
-
-- `1985-SR-X.1.3.8.1-p1` [§1985:X.1.3.8.1 p1](../../../../standard/1985/section-x/#x-1-3-8-1-p1): The program-name of a program is declared in the PROGRAM-ID paragraph of the program's Identification Division. A program-name may be referenced only by the CALL statement, the CANCEL statement, and the end program header. The program-names allocated to programs constituting a run unit are not necessarily unique but, when two programs in a run unit are identically named, at least one of those two programs must be directly or indirectly contained within another separately compiled program which does not contain the other of those two programs.
-- `1985-SR-X.1.3.8.1-1` [§1985:X.1.3.8.1 SR1](../../../../standard/1985/section-x/#x-1-3-8-1-sr1): If the program-name is that of a program which does not possess the common attribute and which is directly contained within another program, that program-name may be referenced only by statements included in that containing program.
-- `1985-SR-X.1.3.8.1-2` [§1985:X.1.3.8.1 SR2](../../../../standard/1985/section-x/#x-1-3-8-1-sr2): If the program-name is that of a program which does possess the common attribute and which is directly contained within another program, that program-name may be referenced only by statements included in that containing program and any programs directly or indirectly contained within that containing program, except that program possessing the common attribute and any programs contained within it.
-- `1985-SR-X.1.3.8.1-3` [§1985:X.1.3.8.1 SR3](../../../../standard/1985/section-x/#x-1-3-8-1-sr3): If the program-name is that of a program which is separately compiled, that program-name may be referenced by statements included in any other program in the run unit, except programs it directly or indirectly contains.
-- `1985-SR-X.1.3.8.2-p1` [§1985:X.1.3.8.2 p1](../../../../standard/1985/section-x/#x-1-3-8-2-p1): When condition-names, data-names, file-names, record-names, and report-names are declared in a source program, these names may be referenced only by that program except when one or more of the names is global and the program contains other programs.
-- `1985-SR-X.1.3.8.2-p3` [§1985:X.1.3.8.2 p3](../../../../standard/1985/section-x/#x-1-3-8-2-p3): A program cannot reference any condition-name, data-name, file-name, record-name, or report-name declared in any program it contains.
-- `1985-SR-X.1.3.8.2-p5` [§1985:X.1.3.8.2 p5](../../../../standard/1985/section-x/#x-1-3-8-2-p5): When a program, program B, is directly contained within another program, program A, both programs may define a condition-name, a data-name, a file-name, a record-name, or a report-name using the same user-defined word. When such a duplicated name is referenced in program B, the following rules are used to determine the referenced object.
-
-**General rules**
-
-- `1985-GR-X.1.3.8.2-1` [§1985:X.1.3.8.2 GR1](../../../../standard/1985/section-x/#x-1-3-8-2-gr1): The set of names to be used for determination of a referenced object consists of all names which are defined in program B and all global names which are defined in program A and in any programs which directly or indirectly contain program A. Using this set of names, the normal rules for qualification and any other rules for uniqueness of reference are applied until one or more objects is identified.
-- `1985-GR-X.1.3.8.2-2` [§1985:X.1.3.8.2 GR2](../../../../standard/1985/section-x/#x-1-3-8-2-gr2): If only one object is identified, it is the referenced object.
-- `1985-GR-X.1.3.8.2-3` [§1985:X.1.3.8.2 GR3](../../../../standard/1985/section-x/#x-1-3-8-2-gr3): If more than one object is identified, no more than one of them can have a name local to program B. If zero or one of the objects has a name local to program B, the following rules apply: a. If the name is declared in program B, the object in program B is the referenced object. b. Otherwise, if program A is contained within another program, the referenced object is: 1\) The object in program A if the name is declared in program A. 2\) The object in the containing program if the name is not declared in program A and is declared in the program containing program A. This rule is applied to further containing programs until a single valid name has been found.
-- `1985-GR-X.1.3.8.3-p1` [§1985:X.1.3.8.3 p1](../../../../standard/1985/section-x/#x-1-3-8-3-p1): If a data item possessing the global attribute includes a table described with an index-name, that index-name also possesses the global attribute. Therefore, the scope of an index-name is identical to that of the data-name which names the table whose index is named by that index-name and the scope of name rules for data-names apply. Index-names cannot be qualified.
+**Index-names.** An index-name of a table in a global data item is global as well, so its scope is that of the
+data-name of its table. Index-names cannot be qualified ([§1985:X.1.3.8.3 p1](../../../../standard/1985/section-x/#x-1-3-8-3-p1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -167,8 +185,53 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+SCOPEDEMO declares SHARED-NAME as global and LOCAL-NAME as local. FIRST-PGM declares its own LOCAL-NAME, so its
+reference to that name is to its own item, while its reference to SHARED-NAME reaches the global item of the containing
+program ([§1985:X.1.3.8.2 GR1](../../../../standard/1985/section-x/#x-1-3-8-2-gr1), [§1985:X.1.3.8.2 GR3](../../../../standard/1985/section-x/#x-1-3-8-2-gr3)). HELPER is a common program directly contained in
+SCOPEDEMO, so FIRST-PGM, which SCOPEDEMO also contains, may call it ([§1985:II.6.4.1.2 SR3](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr3)). Each program that
+changes SHARED-NAME changes the one item that all three share ([§1985:X.1.3.6 GR2](../../../../standard/1985/section-x/#x-1-3-6-gr2)), while SCOPEDEMO's own
+LOCAL-NAME keeps its value. Both items are six characters long, so a shorter value is padded with spaces on the right.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCOPEDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-NAME    PIC X(6) VALUE "OUTER" GLOBAL.
+       01  LOCAL-NAME     PIC X(6) VALUE "OUTER".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "FIRST-PGM"
+           DISPLAY "SCOPEDEMO SEES " SHARED-NAME " " LOCAL-NAME
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FIRST-PGM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LOCAL-NAME     PIC X(6) VALUE "FIRST".
+       PROCEDURE DIVISION.
+       FIRST-PARAGRAPH.
+           DISPLAY "FIRST-PGM SEES " SHARED-NAME " " LOCAL-NAME
+           MOVE "FIRST" TO SHARED-NAME
+           CALL "HELPER"
+           EXIT PROGRAM.
+       END PROGRAM FIRST-PGM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELPER IS COMMON PROGRAM.
+       PROCEDURE DIVISION.
+       HELPER-PARAGRAPH.
+           DISPLAY "HELPER SEES " SHARED-NAME
+           MOVE "HELPER" TO SHARED-NAME
+           EXIT PROGRAM.
+       END PROGRAM HELPER.
+       END PROGRAM SCOPEDEMO.
+```
+
+```text
+FIRST-PGM SEES OUTER  FIRST
+HELPER SEES FIRST
+SCOPEDEMO SEES HELPER OUTER
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

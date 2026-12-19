@@ -11,18 +11,19 @@ Defined in Section IV ([§1985:IV.5](../../../../standard/1985/section-iv/#iv-5)
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A COBOL source program is the unit you write and compile: an Identification Division, then, as the program needs
+them, an Environment Division, a Data Division and a Procedure Division, in that order. This page gives that overall
+shape, where each division begins and ends, and how a program ends. A source file can hold a sequence of separately
+compiled programs; each of them except the last ends with an
+[end program header](../end-program-header/). Programs contained within other programs are described under
+[nested source programs](../nested-programs/).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+The standard prints the same general format twice, in Section IV and in the Nucleus module. The printed Nucleus format
+boxes the end-program-header, which is level 2 of that module.
 
 ### Section IV ([§1985:IV.5.3.1](../../../../standard/1985/section-iv/#iv-5-3-1))
 
@@ -48,53 +49,24 @@ identification-division
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Definition.** A COBOL source program is a syntactically correct set of COBOL statements
+([§1985:IV.5.1 p1](../../../../standard/1985/section-iv/#iv-5-1-p1), [§1985:VI.2.1 p1](../../../../standard/1985/section-vi-2/#vi-2-1-p1)).
 
-### Section IV ([§1985:IV.5](../../../../standard/1985/section-iv/#iv-5))
+**The four divisions.** Apart from COPY and REPLACE statements and the end program header, the statements, entries,
+paragraphs and sections of a source program are grouped into four divisions, in this order: the Identification
+Division, the Environment Division, the Data Division and the Procedure Division
+([§1985:IV.5.2 p1](../../../../standard/1985/section-iv/#iv-5-2-p1), [§1985:VI.2.2 p1](../../../../standard/1985/section-vi-2/#vi-2-2-p1)). The general format ([§1985:IV.5.3.1](../../../../standard/1985/section-iv/#iv-5-3-1), [§1985:VI.2.3.1](../../../../standard/1985/section-vi-2/#vi-2-3-1)) makes only the
+Identification Division required. Its generic terms identification-division, environment-division, data-division,
+procedure-division and end-program-header stand for a COBOL Identification Division, Environment Division, Data
+Division, Procedure Division and end program header ([§1985:VI.2.3.2 SR1](../../../../standard/1985/section-vi-2/#vi-2-3-2-sr1)).
 
-**Syntax rules**
+**Where a division begins and ends.** A division begins with its division header. It ends at the division header of
+the next division of the same program, at the end program header, or at the point after which no more source lines
+occur ([§1985:VI.2.3.3 GR1](../../../../standard/1985/section-vi-2/#vi-2-3-3-gr1)).
 
-- `1985-SR-IV.5.1-p1` [§1985:IV.5.1 p1](../../../../standard/1985/section-iv/#iv-5-1-p1): A COBOL source program is a syntactically correct set of COBOL statements.
-- `1985-SR-IV.5.2-p1` [§1985:IV.5.2 p1](../../../../standard/1985/section-iv/#iv-5-2-p1): With the exception of COPY and REPLACE statements and the end program header, the statements, entries, paragraphs, and sections of a COBOL source program are grouped into four divisions which are sequenced in the following order:
-
-**General rules**
-
-- `1985-GR-IV.5.2-p2` [§1985:IV.5.2 p2](../../../../standard/1985/section-iv/#iv-5-2-p2): The end of a COBOL source program is indicated by either the end program header, if specified, or by the absence of additional source program lines.
-
-**General format**
-
-- `1985-FMT-IV.5.3.1` [§1985:IV.5.3.1](../../../../standard/1985/section-iv/#iv-5-3-1): the general format (see Syntax)
-
-### Nucleus module ([§1985:VI.2.1](../../../../standard/1985/section-vi-2/#vi-2-1))
-
-**General rules**
-
-- `1985-GR-VI.2.1-p1` [§1985:VI.2.1 p1](../../../../standard/1985/section-vi-2/#vi-2-1-p1): A COBOL source program is a syntactically correct set of COBOL statements.
-
-### Nucleus module ([§1985:VI.2.2](../../../../standard/1985/section-vi-2/#vi-2-2))
-
-**Syntax rules**
-
-- `1985-SR-VI.2.2-p1` [§1985:VI.2.2 p1](../../../../standard/1985/section-vi-2/#vi-2-2-p1): With the exception of COPY and REPLACE statements and the end program header, the statements, entries, paragraphs, and sections of a COBOL source program are grouped into four divisions which are sequenced in the following order:
-
-**General rules**
-
-- `1985-GR-VI.2.2-p2` [§1985:VI.2.2 p2](../../../../standard/1985/section-vi-2/#vi-2-2-p2): The end of a COBOL source program is indicated by either the end program header, if specified, or by the absence of additional source program lines.
-
-### Nucleus module ([§1985:VI.2.3](../../../../standard/1985/section-vi-2/#vi-2-3))
-
-**General format**
-
-- `1985-FMT-VI.2.3.1` [§1985:VI.2.3.1](../../../../standard/1985/section-vi-2/#vi-2-3-1): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.2.3.2-1` [§1985:VI.2.3.2 SR1](../../../../standard/1985/section-vi-2/#vi-2-3-2-sr1): The generic terms identification-division, environment-division, data-division, procedure-division, and end-program-header represent a COBOL Identification Division, a COBOL Environment Division, a COBOL Data Division, a COBOL Procedure Division, and a COBOL end program header, respectively.
-
-**General rules**
-
-- `1985-GR-VI.2.3.3-1` [§1985:VI.2.3.3 GR1](../../../../standard/1985/section-vi-2/#vi-2-3-3-gr1): The beginning of a division in a program is indicated by the appropriate division header. The end of a division is indicated by one of the following: a. The division header of a succeeding division in that program. b. The end program header. c. That physical position after which no more source program lines occur.
-- `1985-GR-VI.2.3.3-2` [§1985:VI.2.3.3 GR2](../../../../standard/1985/section-vi-2/#vi-2-3-3-gr2): All separately compiled source programs in a sequence of programs must be terminated by an end program header except for the last program in the sequence.
+**Where the program ends.** A source program ends at its end program header, if it has one, or else where the source
+lines run out ([§1985:IV.5.2 p2](../../../../standard/1985/section-iv/#iv-5-2-p2), [§1985:VI.2.2 p2](../../../../standard/1985/section-vi-2/#vi-2-2-p2)). In a sequence of separately compiled programs, every program
+except the last must end with an end program header ([§1985:VI.2.3.3 GR2](../../../../standard/1985/section-vi-2/#vi-2-3-3-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -127,8 +99,30 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program has all four divisions, in the order the general format requires
+([§1985:VI.2.2 p1](../../../../standard/1985/section-vi-2/#vi-2-2-p1)). Each division header ends the division before it
+([§1985:VI.2.3.3 GR1](../../../../standard/1985/section-vi-2/#vi-2-3-3-gr1)), and the program ends where its source lines run out
+([§1985:VI.2.2 p2](../../../../standard/1985/section-vi-2/#vi-2-2-p2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FOURDIVS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. ANY-COMPUTER.
+       OBJECT-COMPUTER. ANY-COMPUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MESSAGE-TEXT   PIC X(14) VALUE "FOUR DIVISIONS".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY MESSAGE-TEXT
+           STOP RUN.
+```
+
+```text
+FOUR DIVISIONS
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

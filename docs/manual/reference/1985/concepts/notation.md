@@ -11,8 +11,10 @@ Defined in Section IV ([§1985:IV.1](../../../../standard/1985/section-iv/#iv-1)
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The standard describes each statement, clause and entry with a general format and a set of rules. This page explains
+how to read them: what an underline, a bracket, a brace or an ellipsis means in a general format, and what a syntax
+rule and a general rule each govern. The Syntax sections of this reference draw the general formats in the same
+notation.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,46 +26,63 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Scope of the language rules.** The rules of the standard's language concepts apply to the highest level of Standard
+COBOL; where a level of a module allows less, the description of the element says so. The standard encloses what is
+unique to the high level in boxes, and this reference marks the same text with a double bar (║). A restriction of one
+module can carry into others: qualification is not allowed in level 1 of the Nucleus, so no module combined with that
+level allows it either. The flowcharts of the standard show the logic of a statement; they do not dictate an
+implementation ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
-### Section IV ([§1985:IV.1](../../../../standard/1985/section-iv/#iv-1))
+**General formats.** A general format is the arrangement of the elements of a clause or statement. Where more than one
+arrangement is allowed, the general format is split into numbered formats. You write clauses in the order the format
+shows them, optional clauses included, unless the rules of that format allow another order. Applications,
+requirements and restrictions appear as rules
+([§1985:IV.2.1 p1](../../../../standard/1985/section-iv/#iv-2-1-p1)). The elements of a format are uppercase words,
+lowercase words, level-numbers, brackets, braces, connectives and special characters
+([§1985:IV.2.1.1 p1](../../../../standard/1985/section-iv/#iv-2-1-1-p1)).
 
-**General rules**
+**Words.** An underlined uppercase word is a key word: you must write it when you use the part of the format it
+belongs to. An uppercase word that is not underlined is optional, and you may leave it out. Either kind must be
+spelled correctly ([§1985:IV.2.1.2 p1](../../../../standard/1985/section-iv/#iv-2-1-2-p1)). A lowercase word is a
+generic term for something you supply: a COBOL word, a literal, a PICTURE character-string, a comment-entry or a whole
+syntactic entry. When a generic term appears more than once, a number or letter appended to it (identifier-1,
+identifier-2) tells the occurrences apart
+([§1985:IV.2.1.2 p2](../../../../standard/1985/section-iv/#iv-2-1-2-p2)). A specific level-number in a data
+description format must be written as shown; the form 01, 02, ... 09 stands for the level-numbers 1 to 9
+([§1985:IV.2.1.3 p1](../../../../standard/1985/section-iv/#iv-2-1-3-p1)).
 
-- `1985-GR-IV.1-p1` [§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1): The language considerations and rules specified in this section, apply to the highest level of Standard COBOL. When a particular level of a module does not allow all of these language concepts, the restrictions will be pointed out in the section describing that language element. Throughout this document, specifications unique to the high level are enclosed in boxes. It should also be noted that restrictions contained in one module might possibly affect other modules. For example, qualification is not allowed in level 1 of the Nucleus; therefore, any module which is combined with level 1 of the Nucleus would have the same restriction. The flowcharts in this document illustrate the logic of the statement under which they are contained and are not meant to dictate implementation.
+**Brackets, braces and choice indicators.** Options are shown by stacking alternatives vertically, by a series of
+brackets, braces or choice indicators, or by both. You choose an option by writing one of the stacked possibilities,
+or a unique combination from the series
+([§1985:IV.2.1.4 p4](../../../../standard/1985/section-iv/#iv-2-1-4-p4)).
 
-### Section IV ([§1985:IV.2](../../../../standard/1985/section-iv/#iv-2))
+- Brackets `[ ]` mark a part you may write or leave out; if you write it, you choose one of the options inside
+  ([§1985:IV.2.1.4 p1](../../../../standard/1985/section-iv/#iv-2-1-4-p1)).
+- Braces `{ }` mark a part where one option must be chosen, explicitly or implicitly. If one option consists only of
+  reserved words that are not key words, it is the default, and it applies unless you write another option
+  ([§1985:IV.2.1.4 p2](../../../../standard/1985/section-iv/#iv-2-1-4-p2)).
+- Choice indicators `{| |}` mark a part where you write one or more of the options, each at most once
+  ([§1985:IV.2.1.4 p3](../../../../standard/1985/section-iv/#iv-2-1-4-p3)).
 
-**Syntax rules**
+**The ellipsis.** In a general format, the ellipsis (...) marks where you may repeat part of the format
+([§1985:IV.2.1.5 p2](../../../../standard/1985/section-iv/#iv-2-1-5-p2)). To find the part that repeats, scan left
+from the ellipsis to the first right bracket or right brace, then on to its matching left bracket or left brace; the
+part between that pair repeats ([§1985:IV.2.1.5 p3](../../../../standard/1985/section-iv/#iv-2-1-5-p3)). In ordinary
+text, outside a general format, the ellipsis has its usual meaning: words left out where the sense is clear
+([§1985:IV.2.1.5 p1](../../../../standard/1985/section-iv/#iv-2-1-5-p1)).
 
-- `1985-SR-IV.2.1-p1` [§1985:IV.2.1 p1](../../../../standard/1985/section-iv/#iv-2-1-p1): A general format is the specific arrangement of the elements of a clause or a statement. A clause or a statement consists of elements as defined below. Throughout this document a format is shown adjacent to information defining the clause or statement. When more than one specific arrangement is permitted, the general format is separated into numbered formats. Clauses must be written in the sequence given in the general formats. (Clauses that are optional must appear in the sequence shown if they are used.) In certain cases, stated explicitly in the rules associated with a given format, the clauses may appear in sequences other than that shown. Applications, requirements, or restrictions are shown as rules.
-- `1985-SR-IV.2.1.1-p1` [§1985:IV.2.1.1 p1](../../../../standard/1985/section-iv/#iv-2-1-1-p1): Elements which make up a clause or a statement consist of uppercase words, lowercase words, level-numbers, brackets, braces, connectives, and special characters.
-- `1985-SR-IV.2.1.2-p1` [§1985:IV.2.1.2 p1](../../../../standard/1985/section-iv/#iv-2-1-2-p1): All underlined uppercase words are called key words and are required when the functions of which they are a part are used. Uppercase words which are not underlined are optional to the user and need not be written in the source program. Uppercase words, whether underlined or not, must be spelled correctly.
-- `1985-SR-IV.2.1.2-p2` [§1985:IV.2.1.2 p2](../../../../standard/1985/section-iv/#iv-2-1-2-p2): Lowercase words, in a general format, are generic terms used to represent COBOL words, literals, PICTURE character-strings, comment-entries, or a complete syntactical entry that must be supplied by the user. Where generic terms are repeated in a general format, a number or letter appended to the term serves to identify that term for explanation or discussion.
-- `1985-SR-IV.2.1.3-p1` [§1985:IV.2.1.3 p1](../../../../standard/1985/section-iv/#iv-2-1-3-p1): When specific level-numbers appear in data description entry formats, those specific level-numbers are required when such entries are used in a COBOL program. In this document, the form 01, 02, ... , 09 is used to indicate level-numbers 1 through 9.
-- `1985-SR-IV.2.1.4-p1` [§1985:IV.2.1.4 p1](../../../../standard/1985/section-iv/#iv-2-1-4-p1): When brackets, [ ] , enclose a portion of a general format, one of the options contained within the brackets may be explicitly specified or that portion of the general format may be omitted.
-- `1985-SR-IV.2.1.4-p2` [§1985:IV.2.1.4 p2](../../../../standard/1985/section-iv/#iv-2-1-4-p2): When braces, { } , enclose a portion of a general format, one of the options contained within the braces must be either explicitly specified or implicitly selected. If one of the options contains only reserved words which are not key words, that option is the default option and is implicitly selected unless one of the options is explicitly specified.
-- `1985-SR-IV.2.1.4-p3` [§1985:IV.2.1.4 p3](../../../../standard/1985/section-iv/#iv-2-1-4-p3): When choice indicators, {\| \|}, enclose a portion of a general format, one or more of the unique options contained within the choice indicators must be specified, but a single option may be specified only once.
-- `1985-SR-IV.2.1.4-p4` [§1985:IV.2.1.4 p4](../../../../standard/1985/section-iv/#iv-2-1-4-p4): Options are indicated in a general format or a portion of a general format by vertically stacking alternative possibilities, by a series of brackets, braces, or choice indicators or by a combination of both. An option is selected by specifying one of the possibilities from a stack of alternative possibilities or by specifying a unique combination of possibilities from a series of brackets, braces, or choice indicators.
-- `1985-SR-IV.2.1.5-p2` [§1985:IV.2.1.5 p2](../../../../standard/1985/section-iv/#iv-2-1-5-p2): In the general formats, the ellipsis (...) represents the position at which the user elects repetition of a portion of a format. The portion of the format that may be repeated is determined as follows:
-- `1985-SR-IV.2.1.5-p3` [§1985:IV.2.1.5 p3](../../../../standard/1985/section-iv/#iv-2-1-5-p3): Given ... (the ellipsis) in a format, scanning right to left, determine the ] (right bracket) or } (right brace) delimiter immediately to the left of the ... (ellipsis); continue scanning right to left and determine the logically matching [ (left bracket) or { (left brace) delimiter; the ... (ellipsis) applies to the portion of the format between the determined pair of delimiters.
+**Punctuation in formats.** You may use a comma or a semicolon anywhere a format uses a space as a separator, and in
+the source program the two are interchangeable
+([§1985:IV.2.1.6 p1](../../../../standard/1985/section-iv/#iv-2-1-6-p1)). A period shown in a format is required, like
+a key word ([§1985:IV.2.1.6 p2](../../../../standard/1985/section-iv/#iv-2-1-6-p2)). The special character words `+`,
+`-`, `>`, `<`, `=`, `>=` and `<=` are not underlined, but they are required wherever you use the part of the format
+that contains them ([§1985:IV.2.1.7 p1](../../../../standard/1985/section-iv/#iv-2-1-7-p1)).
 
-**General rules**
-
-- `1985-GR-IV.2.1.5-p1` [§1985:IV.2.1.5 p1](../../../../standard/1985/section-iv/#iv-2-1-5-p1): In text, other than general formats, the ellipsis (...) shows omission of a word or words when such omission does not impair comprehension. This is the conventional meaning of the ellipsis, and the use becomes apparent in context.
-
-**Syntax rules**
-
-- `1985-SR-IV.2.1.6-p1` [§1985:IV.2.1.6 p1](../../../../standard/1985/section-iv/#iv-2-1-6-p1): The separators comma and semicolon may be used anywhere the separator space is used in the formats (see page IV-4, Separators). In the source program, these separators are interchangeable.
-- `1985-SR-IV.2.1.6-p2` [§1985:IV.2.1.6 p2](../../../../standard/1985/section-iv/#iv-2-1-6-p2): The separator period, when used in the formats, has the status of a required word.
-- `1985-SR-IV.2.1.7-p1` [§1985:IV.2.1.7 p1](../../../../standard/1985/section-iv/#iv-2-1-7-p1): The special character words '+', '-', '&gt;', '&lt;', '=', '&gt;=', '&lt;=', when appearing in formats, although not underlined, are required when such portions of the formats are used.
-
-### Section IV ([§1985:IV.3](../../../../standard/1985/section-iv/#iv-3))
-
-**General rules**
-
-- `1985-GR-IV.3.1-p1` [§1985:IV.3.1 p1](../../../../standard/1985/section-iv/#iv-3-1-p1): Syntax rules are those rules that define or clarify the order in which words or elements are arranged to form larger elements such as phrases, clauses, or statements. Syntax rules may also either impose restrictions on individual words or elements or relax restrictions implied by words or elements.
-- `1985-GR-IV.3.2-p1` [§1985:IV.3.2 p1](../../../../standard/1985/section-iv/#iv-3-2-p1): A general rule is a rule that defines or clarifies the meaning or relationship of meanings of an element or set of elements. It is used to define or clarify the semantics of the statement and the effect that it has on either execution or compilation.
+**Syntax rules and general rules.** A syntax rule governs form: the order in which words and elements make up a
+phrase, clause or statement, and any restriction on, or relaxation of, an individual word or element
+([§1985:IV.3.1 p1](../../../../standard/1985/section-iv/#iv-3-1-p1)). A general rule governs meaning: what an element
+does at execution or compilation, and how elements relate
+([§1985:IV.3.2 p1](../../../../standard/1985/section-iv/#iv-3-2-p1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -94,8 +113,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The two IF statements are the same statement. IS and THAN are optional words, so the first writes them and the second
+leaves them out; GREATER and the special character word `>` are two choices of the same relational operator
+([§1985:IV.2.1.2 p1](../../../../standard/1985/section-iv/#iv-2-1-2-p1),
+[§1985:IV.2.1.7 p1](../../../../standard/1985/section-iv/#iv-2-1-7-p1)). The MOVE statement separates its receiving
+items with a comma and ends with a semicolon, where a space would do the same
+([§1985:IV.2.1.6 p1](../../../../standard/1985/section-iv/#iv-2-1-6-p1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOTATIONDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A           PIC 9 VALUE 5.
+       01  B           PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF A IS GREATER THAN B
+               DISPLAY "LONG FORM"
+           END-IF
+           IF A > B
+               DISPLAY "SHORT FORM"
+           END-IF
+           MOVE 1 TO A, B; DISPLAY A B
+           STOP RUN.
+```
+
+```text
+LONG FORM
+SHORT FORM
+11
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,18 +11,17 @@ Defined in Section IV ([§1985:IV.7.6](../../../../standard/1985/section-iv/#iv-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The end program header marks the end of a source program. You need it in two places: after each program of a
+sequence of separately compiled programs except the last, and after every program that contains another program or is
+contained within one. The name it gives must be the name of the program it ends, so the compiler can check that
+nested programs are closed in the right order.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+The standard prints the general format in the Nucleus module and again in the Inter-Program Communication module. The
+printed standard boxes the whole Nucleus entry, which is level 2 of that module.
 
 ### Nucleus module ([§1985:VI.2.4.2](../../../../standard/1985/section-vi-2/#vi-2-4-2))
 
@@ -40,48 +39,26 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Form and position.** The general format is [§1985:VI.2.4.2](../../../../standard/1985/section-vi-2/#vi-2-4-2) in the Nucleus module and [§1985:X.2.5.2](../../../../standard/1985/section-x/#x-2-5-2) in the
+Inter-Program Communication module. The end program header must start in area A ([§1985:IV.7.6 p1](../../../../standard/1985/section-iv/#iv-7-6-p1)).
 
-### Section IV ([§1985:IV.7.6](../../../../standard/1985/section-iv/#iv-7-6))
+**The name.** The program-name must follow the rules for forming a user-defined word
+([§1985:VI.2.4.3 SR1](../../../../standard/1985/section-vi-2/#vi-2-4-3-sr1), [§1985:X.2.5.3 SR1](../../../../standard/1985/section-x/#x-2-5-3-sr1)), and it must be identical to a program-name declared in a preceding
+PROGRAM-ID paragraph ([§1985:VI.2.4.3 SR2](../../../../standard/1985/section-vi-2/#vi-2-4-3-sr2), [§1985:X.2.5.3 SR2](../../../../standard/1985/section-x/#x-2-5-3-sr2)).
 
-**Syntax rules**
+**What it ends.** The end program header indicates the end of the program it names
+([§1985:VI.2.4.4 GR1](../../../../standard/1985/section-vi-2/#vi-2-4-4-gr1), [§1985:X.2.5.4 GR2](../../../../standard/1985/section-x/#x-2-5-4-gr2)).
 
-- `1985-SR-IV.7.6-p1` [§1985:IV.7.6 p1](../../../../standard/1985/section-iv/#iv-7-6-p1): The end program header must start in area A.
+**What may follow a separately compiled program.** When the program that the header ends is not contained within
+another program, the next source statement, if there is one, must be the Identification Division header of another
+program to be compiled separately ([§1985:VI.2.4.4 GR2](../../../../standard/1985/section-vi-2/#vi-2-4-4-gr2), [§1985:X.2.5.4 GR4](../../../../standard/1985/section-x/#x-2-5-4-gr4)).
 
-### Nucleus module ([§1985:VI.2.4](../../../../standard/1985/section-vi-2/#vi-2-4))
-
-**General format**
-
-- `1985-FMT-VI.2.4.2` [§1985:VI.2.4.2](../../../../standard/1985/section-vi-2/#vi-2-4-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.2.4.3-1` [§1985:VI.2.4.3 SR1](../../../../standard/1985/section-vi-2/#vi-2-4-3-sr1): The program-name must conform to the rules for forming a user-defined word.
-- `1985-SR-VI.2.4.3-2` [§1985:VI.2.4.3 SR2](../../../../standard/1985/section-vi-2/#vi-2-4-3-sr2): The program-name must be identical to a program-name declared in a preceding PROGRAM-ID paragraph. (See page VI-7, The PROGRAM-ID Paragraph.)
-
-**General rules**
-
-- `1985-GR-VI.2.4.4-1` [§1985:VI.2.4.4 GR1](../../../../standard/1985/section-vi-2/#vi-2-4-4-gr1): The end program header indicates the end of the specified COBOL source program.
-- `1985-GR-VI.2.4.4-2` [§1985:VI.2.4.4 GR2](../../../../standard/1985/section-vi-2/#vi-2-4-4-gr2): If the next source statement after the program terminated by the end program header is a COBOL statement, it must be the Identification Division header of a program to be compiled separately from that program terminated by the end program header.
-
-### Inter-Program Communication module ([§1985:X.2.5](../../../../standard/1985/section-x/#x-2-5))
-
-**General format**
-
-- `1985-FMT-X.2.5.2` [§1985:X.2.5.2](../../../../standard/1985/section-x/#x-2-5-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-X.2.5.3-1` [§1985:X.2.5.3 SR1](../../../../standard/1985/section-x/#x-2-5-3-sr1): The program-name must conform to the rules for forming a user-defined word.
-- `1985-SR-X.2.5.3-2` [§1985:X.2.5.3 SR2](../../../../standard/1985/section-x/#x-2-5-3-sr2): The program-name must be identical to a program-name declared in a preceding PROGRAM-ID paragraph. (See page X-12, The PROGRAM-ID Paragraph.)
-- `1985-SR-X.2.5.3-3` [§1985:X.2.5.3 SR3](../../../../standard/1985/section-x/#x-2-5-3-sr3): If a PROGRAM-ID paragraph declaring a specific program-name is stated between the PROGRAM-ID paragraph and the end program header declaring and referencing, respectively, another program-name, the end program header referencing the former program-name must precede that referencing the latter program-name.
-
-**General rules**
-
-- `1985-GR-X.2.5.4-1` [§1985:X.2.5.4 GR1](../../../../standard/1985/section-x/#x-2-5-4-gr1): The end program header must be present in every program which either contains or is contained within another program.
-- `1985-GR-X.2.5.4-2` [§1985:X.2.5.4 GR2](../../../../standard/1985/section-x/#x-2-5-4-gr2): The end program header indicates the end of the specified COBOL source program.
-- `1985-GR-X.2.5.4-3` [§1985:X.2.5.4 GR3](../../../../standard/1985/section-x/#x-2-5-4-gr3): If the program terminated by the end program header is contained within another program, the next statement must either be an Identification Division header or another end program header which terminates the containing program.
-- `1985-GR-X.2.5.4-4` [§1985:X.2.5.4 GR4](../../../../standard/1985/section-x/#x-2-5-4-gr4): If the program terminated by the end program header is not contained within another program and if the next source statement is a COBOL statement, it must be the Identification Division header of a program to be compiled separately from that program terminated by the end program header.
+**Nested programs.** Every program that contains another program, or is contained within one, must have an end program
+header ([§1985:X.2.5.4 GR1](../../../../standard/1985/section-x/#x-2-5-4-gr1)). After the header of a contained program, the next statement must be either an
+Identification Division header (of another program) or the end program header of the containing program
+([§1985:X.2.5.4 GR3](../../../../standard/1985/section-x/#x-2-5-4-gr3)). The headers nest like brackets: if the PROGRAM-ID paragraph of one program stands between the
+PROGRAM-ID paragraph and the end program header of another, the end program header of the first must come before that
+of the second ([§1985:X.2.5.3 SR3](../../../../standard/1985/section-x/#x-2-5-3-sr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -115,8 +92,38 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The source holds two separately compiled programs. MAINPGM ends with its end program header, so the next statement
+is the Identification Division header of SHOWIT ([§1985:VI.2.4.4 GR2](../../../../standard/1985/section-vi-2/#vi-2-4-4-gr2)). SHOWIT is the last program of the sequence,
+so it needs no end program header ([§1985:VI.2.3.3 GR2](../../../../standard/1985/section-vi-2/#vi-2-3-3-gr2)).
+MAINPGM calls SHOWIT, which displays the parameter it receives and returns.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING       PIC X(5) VALUE "HELLO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWIT" USING GREETING
+           DISPLAY "BACK IN MAINPGM"
+           STOP RUN.
+       END PROGRAM MAINPGM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWIT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TEXT-IN        PIC X(5).
+       PROCEDURE DIVISION USING TEXT-IN.
+       SHOW-PARAGRAPH.
+           DISPLAY "SHOWIT GOT " TEXT-IN
+           EXIT PROGRAM.
+```
+
+```text
+SHOWIT GOT HELLO
+BACK IN MAINPGM
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

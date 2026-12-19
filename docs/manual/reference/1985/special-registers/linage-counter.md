@@ -9,8 +9,11 @@ sidebar:
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+LINAGE-COUNTER holds the line number at which a file is positioned within the current page body. The compiler creates
+one for each file whose file description entry has a [LINAGE clause](../../data-division/linage-clause/). A program
+reads it to decide what to print next, for example to start a new page before a block of lines that would not fit.
+Only the input-output control system changes it: OPEN, WRITE and page overflow set it, and no statement of the program
+may store into it.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -22,7 +25,20 @@ A special register is a reserved word; it has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-This register has no clause of its own. The rules that name it are listed below.
+This register has no clause of its own. The rules that describe it belong to the LINAGE clause, the WRITE statement and
+the language concepts of files, and the list after this section links each of them. In short:
+
+- **Where it exists.** A LINAGE clause generates a LINAGE-COUNTER, one for each file with a LINAGE clause
+  ([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9) a). Its implicit description is an unsigned integer as large as integer-1 or
+  data-name-1 of the LINAGE clause ([§1985:VII.1.3.7 p1](../../../../standard/1985/section-vii/#vii-1-3-7-p1)).
+- **Who may use it.** Procedure Division statements may reference it, but only the input-output control system may
+  change it. When a program has more than one, a reference must be qualified by its file-name
+  ([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9) b; the format is [§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)).
+- **How it changes.** OPEN OUTPUT sets it to one. A WRITE with ADVANCING PAGE resets it to one; a WRITE with ADVANCING
+  integer or identifier LINES adds that number; a WRITE with no ADVANCING phrase adds one; and it is reset to one each
+  time the device moves to the first line of a new logical page ([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9) c and d).
+- **What it drives.** The WRITE statement compares it with the footing and page-body limits of the LINAGE clause to
+  detect the end-of-page and page overflow conditions ([§1985:VII.4.7.4 GR18](../../../../standard/1985/section-vii/#vii-4-7-4-gr18)).
 <!-- /hand:rules -->
 
 <!-- generated:named-by -->
@@ -45,7 +61,9 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The standard gives LINAGE-COUNTER a size in digits and no usage. WiseOwl COBOL describes it as an unsigned integer
+`PIC 9(d) USAGE DISPLAY`, where d is the number of digits of the LINAGE page size, so after `LINAGE IS 20 LINES` it is
+`PIC 9(2)` (conformance entry **D-COUNTER-REGISTERS**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -57,8 +75,52 @@ This entry has no rules of its own.
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The file's page body is five lines. OPEN OUTPUT sets the counter to one
+([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9) d). A WRITE with no ADVANCING phrase adds one, giving 2; a WRITE AFTER
+ADVANCING 2 LINES adds two, giving 4; and a WRITE AFTER ADVANCING PAGE resets it to one (GR9 c). The program moves
+the counter to a one-digit item before it displays it, so the output does not depend on the register's usage.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LINCOUNT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO PRINTOUT.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE
+           LINAGE IS 5 LINES.
+       01  PRINT-LINE      PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  SHOW-LINE       PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE.
+           MOVE LINAGE-COUNTER TO SHOW-LINE.
+           DISPLAY "AFTER OPEN    " SHOW-LINE.
+           MOVE "ONE" TO PRINT-LINE.
+           WRITE PRINT-LINE.
+           MOVE LINAGE-COUNTER TO SHOW-LINE.
+           DISPLAY "AFTER WRITE   " SHOW-LINE.
+           MOVE "TWO" TO PRINT-LINE.
+           WRITE PRINT-LINE AFTER ADVANCING 2 LINES.
+           MOVE LINAGE-COUNTER TO SHOW-LINE.
+           DISPLAY "AFTER 2 LINES " SHOW-LINE.
+           MOVE "THREE" TO PRINT-LINE.
+           WRITE PRINT-LINE AFTER ADVANCING PAGE.
+           MOVE LINAGE-COUNTER TO SHOW-LINE.
+           DISPLAY "AFTER PAGE    " SHOW-LINE.
+           CLOSE PRINT-FILE.
+           STOP RUN.
+```
+
+```text
+AFTER OPEN    1
+AFTER WRITE   2
+AFTER 2 LINES 4
+AFTER PAGE    1
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

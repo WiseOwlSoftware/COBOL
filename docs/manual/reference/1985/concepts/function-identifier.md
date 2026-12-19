@@ -11,48 +11,56 @@ Defined in Section IV ([§1985:IV.4.3.8.3](../../../../standard/1985/section-iv/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A function-identifier is how a Procedure Division statement refers to the value of an intrinsic function: the word
+FUNCTION, the function's name, its arguments in parentheses and, for an alphanumeric function, an optional reference
+modifier. Each time the statement refers to it, the function is evaluated with the current values of its arguments,
+and the result is a temporary data item that the statement reads.
+
+An alphanumeric function can stand wherever a statement reads an identifier. An integer or numeric function can
+stand only in an arithmetic expression. The functions themselves, their arguments and their results are described in
+the [intrinsic functions](../../intrinsic-functions/) chapter, which the 1989 amendment added to COBOL-85.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>FUNCTION</u> function-name-1 [ ( { argument-1 } … ) ] [ reference-modifier ]
 </pre>
+
+The general format is Amendment 1's (printed on page A-11 of the amendment).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+A function-identifier is a syntactically correct combination of character-strings and separators that uniquely
+references the data item that results from evaluating a function
+([§1985:IV.4.3.8.3.1 p1](../../../../standard/1985/section-iv/#iv-4-3-8-3-1-p1)). The general format
+([§1985:IV.4.3.8.3.2](../../../../standard/1985/section-iv/#iv-4-3-8-3-2)) is the reserved word FUNCTION, the
+function-name, the argument list when the function takes arguments, and an optional reference modifier.
 
-**General rules**
+**Arguments.** Each argument is an identifier, a literal or an arithmetic expression. The definition of each function
+states how many arguments it takes and their class and category
+([§1985:IV.4.3.8.3.3 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr1),
+[§1989:A.2.2 p1](../../../../standard/1985/amendment-1/#a-2-2-p1)). When the statement refers to the function, the
+arguments are evaluated one at a time, from left to right. An argument may itself be a function-identifier, or an
+expression that contains one, and that may be the same function
+([§1985:IV.4.3.8.3.4 GR2](../../../../standard/1985/section-iv/#iv-4-3-8-3-4-gr2)).
 
-- `1985-GR-IV.4.3.8.3.1-p1` [§1985:IV.4.3.8.3.1 p1](../../../../standard/1985/section-iv/#iv-4-3-8-3-1-p1): A function-identifier is a syntactically correct combination of character-strings and separators that uniquely references the data item resulting from the evaluation of a function.
+**What the result is.** The function's definition fixes the class and the other characteristics of the result
+([§1985:IV.4.3.8.3.4 GR1](../../../../standard/1985/section-iv/#iv-4-3-8-3-4-gr1)). A reference modifier may follow
+only a function of the category alphanumeric
+([§1985:IV.4.3.8.3.3 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr2)).
 
-**General format**
-
-- `1985-FMT-IV.4.3.8.3.2` [§1985:IV.4.3.8.3.2](../../../../standard/1985/section-iv/#iv-4-3-8-3-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-IV.4.3.8.3.3-1` [§1985:IV.4.3.8.3.3 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr1): Argument-1 must be an identifier, a literal, or an arithmetic expression. Specific rules governing the number, class, and category of argument-1 are given in the definition of each function. (See page A-27, Intrinsic Function Module.)
-- `1985-SR-IV.4.3.8.3.3-2` [§1985:IV.4.3.8.3.3 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr2): A reference-modifier may be specified only for functions of the category alphanumeric.
-- `1985-SR-IV.4.3.8.3.3-3` [§1985:IV.4.3.8.3.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3): A function-identifier which references an alphanumeric function may be specified anywhere in the general formats that an identifier is permitted and where the rules associated with the general formats do not specifically prohibit reference to functions, except as follows: a. As a receiving operand of any statement. b. Where the rules associated with the general formats require the data item being referenced to have particular characteristics (such as class and category, usage, size, sign, and permissible values) and the evaluation of the function according to its definition and the particular arguments specified would not have these characteristics.
-- `1985-SR-IV.4.3.8.3.3-4` [§1985:IV.4.3.8.3.3 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr4): A function-identifier which references an integer or numeric function may be used only in an arithmetic expression.
-
-**General rules**
-
-- `1985-GR-IV.4.3.8.3.4-1` [§1985:IV.4.3.8.3.4 GR1](../../../../standard/1985/section-iv/#iv-4-3-8-3-4-gr1): The class and other characteristics of the function being referenced are determined by the function definition. (See page A-27, Intrinsic Functions.)
-- `1985-GR-IV.4.3.8.3.4-2` [§1985:IV.4.3.8.3.4 GR2](../../../../standard/1985/section-iv/#iv-4-3-8-3-4-gr2): At the time reference is made to a function, its arguments are evaluated individually in the order specified in the list of arguments, from left to right. An argument being evaluated may itself be a function-identifier or may be an expression containing function-identifiers. There is no restriction preventing the function referenced in evaluating an argument from being the same function as that for which the argument is specified.
+**Where it may be written.** A function-identifier that references an alphanumeric function may be written anywhere a
+general format permits an identifier, unless the rules of that format prohibit a function, with two exceptions: it is
+never a receiving operand, and it may not stand where the format requires characteristics (class, category, usage,
+size, sign or permissible values) that the function's result, for the arguments given, would not have
+([§1985:IV.4.3.8.3.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3)). A function-identifier that
+references an integer or numeric function may be used only in an arithmetic expression
+([§1985:IV.4.3.8.3.3 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr4)), so a program reads such a value
+through COMPUTE or another statement that takes an arithmetic expression, never through MOVE or DISPLAY.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -90,8 +98,40 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program uses each kind of function-identifier. The first DISPLAY reads an alphanumeric function whose argument is
+another function-identifier: UPPER-CASE is evaluated first, then REVERSE
+([§1985:IV.4.3.8.3.4 GR2](../../../../standard/1985/section-iv/#iv-4-3-8-3-4-gr2)). The second takes characters 2 to 4
+of an alphanumeric function's result with a reference modifier
+([§1985:IV.4.3.8.3.3 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr2)). The MOVE sends an alphanumeric
+function's result to a longer item, which pads it with spaces on the right
+([§1985:IV.4.3.8.3.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3)). LENGTH is an integer function, so it
+appears in the arithmetic expression of a COMPUTE statement
+([§1985:IV.4.3.8.3.3 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr4)): five characters times two is 10.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FUNCIDDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WORD        PIC X(5).
+       01  RESULT      PIC Z9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION REVERSE (FUNCTION UPPER-CASE ("abc"))
+           DISPLAY FUNCTION UPPER-CASE ("cobol") (2:3)
+           MOVE FUNCTION REVERSE ("XYZ") TO WORD
+           DISPLAY "[" WORD "]"
+           COMPUTE RESULT = FUNCTION LENGTH ("ABCDE") * 2
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+CBA
+OBO
+[ZYX  ]
+10
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

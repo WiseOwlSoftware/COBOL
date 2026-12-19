@@ -11,8 +11,13 @@ Defined in Nucleus module ([§1985:VI.1](../../../../standard/1985/section-vi-1/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+COBOL-85 is organized as modules, and most modules as two levels. A module is a group of related facilities, such as
+the Nucleus, Sequential I-O or Report Writer. Level 1 of a module is a subset of level 2; level 2 is the full
+facility. In the printed standard, a specification that belongs only to level 2 is enclosed in a box. An
+implementation states which modules, and which level of each, it supports.
+
+This page summarizes what each module provides and what its levels contain. The detailed level restrictions are on
+the pages of the elements they restrict.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,122 +29,74 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Nucleus.** The Nucleus processes data within the four divisions of a program, defines tables of contiguous items and
+accesses an item by its position in a table, and provides a debugging capability made of a compile time switch and
+debugging lines ([§1985:VI.1.1 p1](../../../../standard/1985/section-vi-1/#vi-1-1-p1)). Level 1 gives limited SPECIAL-NAMES and data description entries, limited
+ACCEPT, ADD, ALTER, DISPLAY, DIVIDE, IF, MOVE, MULTIPLY, PERFORM and SUBTRACT, and full CONTINUE, ENTER, EXIT, GO TO and
+STOP; tables of up to three dimensions of fixed length; and debugging lines ([§1985:VI.1.2 p1](../../../../standard/1985/section-vi-1/#vi-1-2-p1)). Level 2 gives the
+full SPECIAL-NAMES paragraph, the full data description entry, full qualification, data-name formation and figurative
+constants, tables of up to seven dimensions, and the full ACCEPT, ADD, ALTER, COMPUTE, DISPLAY, DIVIDE, EVALUATE, IF,
+INITIALIZE, INSPECT, MOVE, MULTIPLY, PERFORM, SEARCH, SET, STRING, SUBTRACT and UNSTRING statements
+([§1985:VI.1.2 p2](../../../../standard/1985/section-vi-1/#vi-1-2-p2)). The Nucleus restricts level 1 in these points:
 
-### Nucleus module ([§1985:VI.1](../../../../standard/1985/section-vi-1/#vi-1))
+- the colon character is level 2 only ([§1985:VI.1.3.1 p1](../../../../standard/1985/section-vi-1/#vi-1-3-1-p1));
+- qualification is level 2 only: at level 1 every referenced user-defined word other than a level-number or
+  segment-number must be unique, while level 2 allows 50 qualifiers ([§1985:VI.1.3.2 p1](../../../../standard/1985/section-vi-1/#vi-1-3-2-p1));
+- level 1 has the figurative constants ZERO, SPACE, HIGH-VALUE, LOW-VALUE and QUOTE in their spellings; level 2 adds
+  symbolic-character and the ALL forms ([§1985:VI.1.3.3 p1](../../../../standard/1985/section-vi-1/#vi-1-3-3-p1));
+- level 1 allows one to three subscripts, level 2 one to seven ([§1985:VI.1.3.4 p1](../../../../standard/1985/section-vi-1/#vi-1-3-4-p1));
+- function-identifiers are available only where the implementation supports the Intrinsic Function module
+  ([§1985:VI.1.3.5 p1](../../../../standard/1985/section-vi-1/#vi-1-3-5-p1));
+- reference modification is level 2 only ([§1985:VI.1.3.6 p1](../../../../standard/1985/section-vi-1/#vi-1-3-6-p1));
+- at level 1 a word, numeric literal or PICTURE character-string cannot be split across a continuation line; at level 2
+  it can ([§1985:VI.1.3.7 p1](../../../../standard/1985/section-vi-1/#vi-1-3-7-p1)).
 
-**General rules**
+**Sequential I-O.** Level 1 gives limited file control entries, file description entries and I-O-CONTROL entries,
+limited CLOSE, OPEN, READ, USE and WRITE, and full REWRITE ([§1985:VII.1.2 p1](../../../../standard/1985/section-vii/#vii-1-2-p1)). Level 2 gives all of them in full
+([§1985:VII.1.2 p2](../../../../standard/1985/section-vii/#vii-1-2-p2)).
 
-- `1985-GR-VI.1.1-p1` [§1985:VI.1.1 p1](../../../../standard/1985/section-vi-1/#vi-1-1-p1): The Nucleus module provides a language capability for the internal processing of data within the structure of the four divisions of a program. The Nucleus also provides a capability for defining tables of contiguous data items and accessing an item relative to its position in a table. The Nucleus provides a debugging capability consisting of a compile time switch and debugging lines.
-- `1985-GR-VI.1.2-p1` [§1985:VI.1.2 p1](../../../../standard/1985/section-vi-1/#vi-1-2-p1): Nucleus level 1 provides limited capabilities for the SPECIAL-NAMES paragraph and the data description entry. Within the Procedure Division, the Nucleus level 1 provides limited capabilities for the ACCEPT, ADD, ALTER, DISPLAY, DIVIDE, IF, MOVE, MULTIPLY, PERFORM, and SUBTRACT statements and full capabilities for the CONTINUE, ENTER, EXIT, GO TO, and STOP statements. Nucleus level 1 does not provide full COBOL capabilities for qualification, data-name formation, and figurative constants. Nucleus level 1 provides a capability for accessing items in up to three-dimensional fixed length tables. Nucleus level 1 provides a debugging capability consisting of a compile time switch and debugging lines.
-- `1985-GR-VI.1.2-p2` [§1985:VI.1.2 p2](../../../../standard/1985/section-vi-1/#vi-1-2-p2): Nucleus level 2 provides full capabilities for the SPECIAL-NAMES paragraph and the data description entry. Within the Procedure Division, the Nucleus level 2 provides full capabilities for the ACCEPT, ADD, ALTER, COMPUTE, DISPLAY, DIVIDE, EVALUATE, IF, INITIALIZE, INSPECT, MOVE, MULTIPLY, PERFORM, SEARCH, SET, STRING, SUBTRACT, and UNSTRING statements. Nucleus level 2 provides full capabilities for qualification, data-name formation, and figurative constants. Nucleus level 2 provides a capability for accessing items in up to seven-dimensional tables.
+**Relative I-O.** The module accesses the records of a mass storage file randomly or sequentially; each record is
+identified by an integer greater than zero, its ordinal position in the file ([§1985:VIII.1.1 p1](../../../../standard/1985/section-viii/#viii-1-1-p1)). Level 1 gives
+limited entries and limited CLOSE, OPEN, READ, REWRITE, USE and WRITE, and full DELETE ([§1985:VIII.1.2 p1](../../../../standard/1985/section-viii/#viii-1-2-p1)).
+Level 2 gives the entries in full and full CLOSE, DELETE, OPEN, READ, REWRITE, START, USE and WRITE
+([§1985:VIII.1.2 p2](../../../../standard/1985/section-viii/#viii-1-2-p2)).
 
-**Syntax rules**
+**Indexed I-O.** The module accesses the records of a mass storage file randomly or sequentially; each record is
+identified by the value of one or more keys within it ([§1985:IX.1.1 p1](../../../../standard/1985/section-ix/#ix-1-1-p1)). Level 1 gives limited entries and
+limited CLOSE, OPEN, READ, REWRITE, USE and WRITE, and full DELETE ([§1985:IX.1.2 p1](../../../../standard/1985/section-ix/#ix-1-2-p1)). Level 2 gives the entries in
+full and full CLOSE, DELETE, OPEN, READ, REWRITE, START, USE and WRITE ([§1985:IX.1.2 p2](../../../../standard/1985/section-ix/#ix-1-2-p2)).
 
-- `1985-SR-VI.1.3.1-p1` [§1985:VI.1.3.1 p1](../../../../standard/1985/section-vi-1/#vi-1-3-1-p1): The COBOL character colon (:) is not included in level 1. The COBOL character colon (:) is permitted in level 2.
-- `1985-SR-VI.1.3.2-p1` [§1985:VI.1.3.2 p1](../../../../standard/1985/section-vi-1/#vi-1-3-2-p1): Qualification is not included in level 1. In level 1, all user-defined words except level-numbers and segment-numbers must be unique if referenced. 50 qualifiers are permitted in level 2. In level 2, user-defined words need not be unique.
-- `1985-SR-VI.1.3.3-p1` [§1985:VI.1.3.3 p1](../../../../standard/1985/section-vi-1/#vi-1-3-3-p1): The figurative constants that may be used in level 1 are: ZERO, ZEROS, ZEROES, SPACE, SPACES, HIGH-VALUE, HIGH-VALUES, LOW-VALUE, LOW-VALUES, QUOTE, and QUOTES. The figurative constants that may be used in level 2 are: ZERO, ZEROS, ZEROES, SPACE, SPACES, HIGH-VALUE, HIGH-VALUES, LOW-VALUE, LOW-VALUES, QUOTE, QUOTES, symbolic-character, ALL literal, ALL figurative constant, and ALL symbolic-character.
-- `1985-SR-VI.1.3.4-p1` [§1985:VI.1.3.4 p1](../../../../standard/1985/section-vi-1/#vi-1-3-4-p1): One, two or three subscripts are permitted in level 1. One through seven subscripts are permitted in level 2.
-- `1985-SR-VI.1.3.5-p1` [§1985:VI.1.3.5 p1](../../../../standard/1985/section-vi-1/#vi-1-3-5-p1): The availability of function-identifiers is dependent on whether the Intrinsic Function module is supported by the implementation.
-- `1985-SR-VI.1.3.6-p1` [§1985:VI.1.3.6 p1](../../../../standard/1985/section-vi-1/#vi-1-3-6-p1): Reference modification is permitted in level 2 only.
-- `1985-SR-VI.1.3.7-p1` [§1985:VI.1.3.7 p1](../../../../standard/1985/section-vi-1/#vi-1-3-7-p1): In level 1 a word, numeric literal, or PICTURE character-string cannot be broken in such a way that part of it appears in a continuation line. In level 2 a word, numeric literal, or PICTURE character-string can be broken in such a way that part of it appears on a continuation line.
+**Inter-Program Communication.** The module lets programs of a run unit transfer control to each other, pass parameters,
+and share data and files ([§1985:X.1.1 p1](../../../../standard/1985/section-x/#x-1-1-p1)). Level 1 calls programs whose names are known at compile time and
+shares data among them ([§1985:X.1.2 p1](../../../../standard/1985/section-x/#x-1-2-p1)). Level 2 adds calls to programs whose names are known only at run time,
+the ON OVERFLOW test of whether memory is available for the called program, external items, global names and nested
+programs ([§1985:X.1.2 p2](../../../../standard/1985/section-x/#x-1-2-p2)).
 
-### Sequential I-O module ([§1985:VII.1.2](../../../../standard/1985/section-vii/#vii-1-2))
+**Sort-Merge.** The module orders one or more files by keys in their records, or combines files already in the same
+order, optionally through input and output procedures that process each record before or after ([§1985:XI.1.1 p1](../../../../standard/1985/section-xi/#xi-1-1-p1)).
 
-**General rules**
+**Source Text Manipulation.** The module holds the COPY and REPLACE statements, which insert and replace source text
+during compilation, alone or together ([§1985:XII.1.1 p1](../../../../standard/1985/section-xii/#xii-1-1-p1)). Level 1 copies text from a single library without
+change ([§1985:XII.1.2 p1](../../../../standard/1985/section-xii/#xii-1-2-p1)). Level 2 adds the REPLACING phrase, more than one library, and the REPLACE statement
+([§1985:XII.1.2 p2](../../../../standard/1985/section-xii/#xii-1-2-p2)).
 
-- `1985-GR-VII.1.2-p1` [§1985:VII.1.2 p1](../../../../standard/1985/section-vii/#vii-1-2-p1): Sequential I-O level 1 provides limited capabilities for the file control entry, the file description entry, and the entries in the I-O-CONTROL paragraph. Within the Procedure Division, the Sequential I-O level 1 provides limited capabilities for the CLOSE, OPEN, READ, USE, and WRITE statements; full capabilities are provided for the REWRITE statement.
-- `1985-GR-VII.1.2-p2` [§1985:VII.1.2 p2](../../../../standard/1985/section-vii/#vii-1-2-p2): Sequential I-O level 2 provides full capabilities for the file control entry, the file description entry, and the entries in the I-O-CONTROL paragraph. Within the Procedure Division, the Sequential I-O level 2 provides full capabilities for the CLOSE, OPEN, READ, REWRITE, USE, and WRITE statements.
+**Report Writer.** The module produces a report from a description of its appearance rather than from the procedure
+that prints it ([§1985:XIII.1.1 p1](../../../../standard/1985/section-xiii/#xiii-1-1-p1)). A report is divided into report groups, and a report group into items
+presented on zero, one or more lines ([§1985:XIII.1.1 p2](../../../../standard/1985/section-xiii/#xiii-1-1-p2)).
 
-### Relative I-O module ([§1985:VIII.1.1](../../../../standard/1985/section-viii/#viii-1-1))
+**Communication.** The module accesses, processes and creates messages through a message control system that connects
+the program with communication devices ([§1985:XIV.1.1 p1](../../../../standard/1985/section-xiv/#xiv-1-1-p1)). Level 1 gives a limited communication description
+entry, limited RECEIVE and SEND, and full ACCEPT MESSAGE COUNT ([§1985:XIV.1.2 p1](../../../../standard/1985/section-xiv/#xiv-1-2-p1)). Level 2 gives the entry in
+full and full ACCEPT MESSAGE COUNT, DISABLE, ENABLE, PURGE, RECEIVE and SEND ([§1985:XIV.1.2 p2](../../../../standard/1985/section-xiv/#xiv-1-2-p2)).
 
-**General rules**
+**Debug.** The module lets the programmer describe which data items and procedures to monitor while the program runs
+([§1985:XV.1.1 p1](../../../../standard/1985/section-xv/#xv-1-1-p1)); what to monitor and what to display is the programmer's choice, and the facility only gives
+access to the information ([§1985:XV.1.1 p2](../../../../standard/1985/section-xv/#xv-1-1-p2)). Level 1 gives basic debugging with selective procedure monitoring
+([§1985:XV.1.2 p1](../../../../standard/1985/section-xv/#xv-1-2-p1)); level 2 gives the full facility ([§1985:XV.1.2 p2](../../../../standard/1985/section-xv/#xv-1-2-p2)). The Debug module is an obsolete
+element, to be deleted from the next standard ([§1985:XV.1.1 p3](../../../../standard/1985/section-xv/#xv-1-1-p3)).
 
-- `1985-GR-VIII.1.1-p1` [§1985:VIII.1.1 p1](../../../../standard/1985/section-viii/#viii-1-1-p1): The Relative I-O module provides a capability to access records of a mass storage file in either a random or sequential manner. Each record in a relative file is uniquely identified by an integer value greater than zero which specifies the record's logical ordinal position in the file.
-
-### Relative I-O module ([§1985:VIII.1.2](../../../../standard/1985/section-viii/#viii-1-2))
-
-**General rules**
-
-- `1985-GR-VIII.1.2-p1` [§1985:VIII.1.2 p1](../../../../standard/1985/section-viii/#viii-1-2-p1): Relative I-O level 1 provides limited capabilities for the file control entry, the file description entry, and the entries in the I-O CONTROL paragraph. Within the Procedure Division, the Relative I-O level 1 provides limited capabilities for the CLOSE, OPEN, READ, REWRITE, USE, and WRITE statements and full capabilities for the DELETE statement.
-- `1985-GR-VIII.1.2-p2` [§1985:VIII.1.2 p2](../../../../standard/1985/section-viii/#viii-1-2-p2): Relative I-O level 2 provides full capabilities for the file control entry, the file description entry, and the entries in the I-O CONTROL paragraph. Within the Procedure Division, the Relative I-O level 2 provides full capabilities for the CLOSE, DELETE, OPEN, READ, REWRITE, START, USE, and WRITE statements.
-
-### Indexed I-O module ([§1985:IX.1.1](../../../../standard/1985/section-ix/#ix-1-1))
-
-**General rules**
-
-- `1985-GR-IX.1.1-p1` [§1985:IX.1.1 p1](../../../../standard/1985/section-ix/#ix-1-1-p1): The Indexed I-O module provides a capability to access records of a mass storage file in either a random or sequential manner. Each record in an indexed file is uniquely identified by the value of one or more keys within that record.
-
-### Indexed I-O module ([§1985:IX.1.2](../../../../standard/1985/section-ix/#ix-1-2))
-
-**General rules**
-
-- `1985-GR-IX.1.2-p1` [§1985:IX.1.2 p1](../../../../standard/1985/section-ix/#ix-1-2-p1): Indexed I-O level 1 provides limited capabilities for the file control entry, the file description entry, and the entries in the I-O-CONTROL paragraph. Within the Procedure Division, the Indexed I-O level 1 provides limited capabilities for the CLOSE, OPEN, READ, REWRITE, USE, and WRITE statements and full capabilities for the DELETE statement.
-- `1985-GR-IX.1.2-p2` [§1985:IX.1.2 p2](../../../../standard/1985/section-ix/#ix-1-2-p2): Indexed I-O level 2 provides full capabilities for the file control entry, the file description entry, and the entries in the I-O-CONTROL paragraph. Within the Procedure Division, the Indexed I-O level 2 provides full capabilities for the CLOSE, DELETE, OPEN, READ, REWRITE, START, USE, and WRITE statements.
-
-### Inter-Program Communication module ([§1985:X.1.1](../../../../standard/1985/section-x/#x-1-1))
-
-**General rules**
-
-- `1985-GR-X.1.1-p1` [§1985:X.1.1 p1](../../../../standard/1985/section-x/#x-1-1-p1): The Inter-Program Communication module provides a facility by which a program can communicate with one or more programs. This communication is provided by: (a) the ability to transfer control from one program to another within a run unit and (b) the ability to pass parameters between programs to make certain data values available to a called program. The Inter-Program Communication module also permits communication between two programs by the sharing of data and the sharing of files.
-
-### Inter-Program Communication module ([§1985:X.1.2](../../../../standard/1985/section-x/#x-1-2))
-
-**General rules**
-
-- `1985-GR-X.1.2-p1` [§1985:X.1.2 p1](../../../../standard/1985/section-x/#x-1-2-p1): Inter-Program Communication level 1 provides a capability to transfer control to one or more programs whose names are known at compile time and for the sharing of data among such programs.
-- `1985-GR-X.1.2-p2` [§1985:X.1.2 p2](../../../../standard/1985/section-x/#x-1-2-p2): Inter-Program Communication level 2 provides the capability to transfer control to one or more programs whose names are not known at compile time as well as the ability to determine the availability of object time memory for the program to which control is being passed. Inter-Program Communication level 2 also provides external attributes, global names, and nesting of source programs.
-
-### Sort-Merge module ([§1985:XI.1.1](../../../../standard/1985/section-xi/#xi-1-1))
-
-**General rules**
-
-- `1985-GR-XI.1.1-p1` [§1985:XI.1.1 p1](../../../../standard/1985/section-xi/#xi-1-1-p1): The Sort-Merge module provides the capability to order one or more files of records, or to combine two or more identically ordered files of records, according to a set of user-specified keys contained within each record. Optionally, a user may apply some special processing to each of the individual records by input or output procedures. This special processing may be applied before and/or after the records are ordered by the SORT or after the records have been combined by the MERGE.
-
-### Source Text Manipulation module ([§1985:XII.1](../../../../standard/1985/section-xii/#xii-1))
-
-**General rules**
-
-- `1985-GR-XII.1.1-p1` [§1985:XII.1.1 p1](../../../../standard/1985/section-xii/#xii-1-1-p1): The Source Text Manipulation module contains the COPY statement and the REPLACE statement. Each of these statements can function either independent of the other or in conjunction with the other to provide an extensive capability to insert and replace source program text as part of the compilation of the source program.
-- `1985-GR-XII.1.2-p1` [§1985:XII.1.2 p1](../../../../standard/1985/section-xii/#xii-1-2-p1): Source Text Manipulation level 1 provides the facility for copying text from a single library into the source program. Text is copied from the library without change.
-- `1985-GR-XII.1.2-p2` [§1985:XII.1.2 p2](../../../../standard/1985/section-xii/#xii-1-2-p2): Source Text Manipulation level 2 provides the additional capability of replacing all occurrences of a given literal, identifier, word, or group of words in the library text, with alternate text, during the copying process. Level 2 also provides for the availability of more than one COBOL library at compile time and the substitution of new text for text appearing in the source program.
-
-### Report Writer module ([§1985:XIII.1.1](../../../../standard/1985/section-xiii/#xiii-1-1))
-
-**General rules**
-
-- `1985-GR-XIII.1.1-p1` [§1985:XIII.1.1 p1](../../../../standard/1985/section-xiii/#xiii-1-1-p1): The Report Writer module provides a facility for producing reports by specifying the physical appearance of a report rather than requiring specification of the detailed procedure necessary to produce that report.
-- `1985-GR-XIII.1.1-p2` [§1985:XIII.1.1 p2](../../../../standard/1985/section-xiii/#xiii-1-1-p2): A hierarchy of levels is used in defining the logical organization of a report. Each report is divided into report groups, which in turn are divided into sequences of items. Such a hierarchical structure permits explicit reference to a report group with implicit reference to other levels in the hierarchy. A report group contains one or more items to be presented on zero, one, or more lines.
-
-### Communication module ([§1985:XIV.1](../../../../standard/1985/section-xiv/#xiv-1))
-
-**General rules**
-
-- `1985-GR-XIV.1.1-p1` [§1985:XIV.1.1 p1](../../../../standard/1985/section-xiv/#xiv-1-1-p1): The Communication module provides the ability to access, process, and create messages or portions thereof. It provides the ability to communicate through a message control system (MCS) with communication devices.
-- `1985-GR-XIV.1.2-p1` [§1985:XIV.1.2 p1](../../../../standard/1985/section-xiv/#xiv-1-2-p1): Communication level 1 provides limited capabilities for the communication description entry. Within the Procedure Division, Communication level 1 provides limited capabilities for the RECEIVE and SEND statements and full capabilities for the ACCEPT MESSAGE COUNT statement.
-- `1985-GR-XIV.1.2-p2` [§1985:XIV.1.2 p2](../../../../standard/1985/section-xiv/#xiv-1-2-p2): Communication level 2 provides full capabilities for the communication description entry. Within the Procedure Division, Communication level 2 provides full capabilities for the ACCEPT MESSAGE COUNT, DISABLE, ENABLE, PURGE, RECEIVE, and SEND statements.
-
-### Debug module ([§1985:XV.1.1](../../../../standard/1985/section-xv/#xv-1-1))
-
-**General rules**
-
-- `1985-GR-XV.1.1-p1` [§1985:XV.1.1 p1](../../../../standard/1985/section-xv/#xv-1-1-p1): The Debug module provides a means by which the user can describe his debugging algorithm including the conditions under which data items or procedures are to be monitored during the execution of the object program.
-- `1985-GR-XV.1.1-p2` [§1985:XV.1.1 p2](../../../../standard/1985/section-xv/#xv-1-1-p2): The decisions of what to monitor and what information to display on the output device are explicitly in the domain of the user. The COBOL facility simply provides a convenient access to pertinent information.
-- `1985-GR-XV.1.1-p3` [§1985:XV.1.1 p3](../../../../standard/1985/section-xv/#xv-1-1-p3): The Debug module is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-
-### Debug module ([§1985:XV.1.2](../../../../standard/1985/section-xv/#xv-1-2))
-
-**General rules**
-
-- `1985-GR-XV.1.2-p1` [§1985:XV.1.2 p1](../../../../standard/1985/section-xv/#xv-1-2-p1): Debug level 1 provides a basic debugging capability including the ability to specify selective procedure monitoring.
-- `1985-GR-XV.1.2-p2` [§1985:XV.1.2 p2](../../../../standard/1985/section-xv/#xv-1-2-p2): Debug level 2 provides the full COBOL debugging facility.
-
-### Segmentation module ([§1985:XVI.1.1](../../../../standard/1985/section-xvi/#xvi-1-1))
-
-**General rules**
-
-- `1985-GR-XVI.1.1-p1` [§1985:XVI.1.1 p1](../../../../standard/1985/section-xvi/#xvi-1-1-p1): The Segmentation module provides a means by which the user may communicate with the compiler to specify object program overlay requirements.
-- `1985-GR-XVI.1.1-p2` [§1985:XVI.1.1 p2](../../../../standard/1985/section-xvi/#xvi-1-1-p2): The Segmentation module is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+**Segmentation.** The module lets the programmer tell the compiler how the object program may be overlaid in memory
+([§1985:XVI.1.1 p1](../../../../standard/1985/section-xvi/#xvi-1-1-p1)). It is an obsolete element, to be deleted from the next standard ([§1985:XVI.1.1 p2](../../../../standard/1985/section-xvi/#xvi-1-1-p2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -151,7 +108,12 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+At `--std 85` WiseOwl COBOL claims the high subset of COBOL-85, all language elements of the highest level of every
+required module, with the highest level of every optional module: Report Writer, Communication, Debug, Segmentation and
+Intrinsic Function. No option selects a lower subset or level, so the compiler enforces none of the level 1
+restrictions. The conformance statement's COBOL-85 section computes the claim from every rule of the standard and names
+each rule the claim does not support. A program that uses an obsolete element (the Debug and Segmentation modules among
+them) draws warning COBOL0903.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -164,8 +126,33 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program uses three Nucleus facilities that level 2 adds to level 1: qualification of a name defined twice
+([§1985:VI.1.3.2 p1](../../../../standard/1985/section-vi-1/#vi-1-3-2-p1)), reference modification with the colon character ([§1985:VI.1.3.6 p1](../../../../standard/1985/section-vi-1/#vi-1-3-6-p1),
+[§1985:VI.1.3.1 p1](../../../../standard/1985/section-vi-1/#vi-1-3-1-p1)) and the figurative constant ALL literal ([§1985:VI.1.3.3 p1](../../../../standard/1985/section-vi-1/#vi-1-3-3-p1)). ALL "*-" fills the
+five-character item by repeating the literal ([§1985:IV.4.2.2.2.3 GR6](../../../../standard/1985/section-iv/#iv-4-2-2-2-3-gr6)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEVELTWO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER.
+           05  CITY        PIC X(10) VALUE "SEATTLE".
+       01  SUPPLIER.
+           05  CITY        PIC X(10) VALUE "PORTLAND".
+       01  RULER           PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CITY OF CUSTOMER (1:3) " " CITY IN SUPPLIER (1:4).
+           MOVE ALL "*-" TO RULER.
+           DISPLAY RULER.
+           STOP RUN.
+```
+
+```text
+SEA PORT
+*-*-*
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

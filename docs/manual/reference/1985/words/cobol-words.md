@@ -11,8 +11,13 @@ Defined in Section IV ([§1985:IV.4.2.2.1](../../../../standard/1985/section-iv/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+COBOL words are the names a COBOL program is written in. Some you make up to name your data, files, paragraphs and
+other items: these are user-defined words. Some name things in the operating environment: these are system-names.
+The standard reserves a fixed list for its own syntax: these are [reserved words](../reserved-words/). And the names
+of the [intrinsic functions](../../intrinsic-functions/intrinsic-function-concepts/) are function-names.
+
+This page gives the rules every COBOL word follows, the types of user-defined word and system-name, and the sets of
+names that must not collide within a program. Read it when you choose names, or when the compiler refuses one.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,96 +29,80 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Forming a COBOL word.** A COBOL word is a character-string of at most 30 characters. It forms a user-defined word,
+a system-name, a reserved word or a function-name. Each character that is not a special character word is a letter,
+a digit or the hyphen, and the hyphen may not be the first or last character. A lowercase letter is equivalent to its
+uppercase letter, so `net-pay` and `NET-PAY` are the same word ([§1985:IV.4.2.2.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-p1)).
 
-### Section IV ([§1985:IV.4.2.2.1](../../../../standard/1985/section-iv/#iv-4-2-2-1))
+**How the kinds of word overlap.** Within a source program the following apply ([§1985:IV.4.2.2.1 p2](../../../../standard/1985/section-iv/#iv-4-2-2-1-p2)):
 
-**Syntax rules**
+- For every word except LENGTH, RANDOM and SUM, a reserved word is never also a user-defined word, a system-name or a
+  function-name. Function-names, system-names and user-defined words do overlap: one word may serve as all three,
+  and the clause or phrase around each occurrence decides which it is ([§1985:IV.4.2.2.1 SR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-sr1)). A data item may
+  therefore be named UPPER-CASE or MAX.
+- LENGTH, RANDOM and SUM are both reserved words and function-names, the context deciding which. They can never be a
+  system-name or a user-defined word, whatever the context ([§1985:IV.4.2.2.1 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-sr2)).
 
-- `1985-SR-IV.4.2.2.1-p1` [§1985:IV.4.2.2.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-p1): A COBOL word is a character-string of not more than 30 characters which forms a user-defined word, a system-name, a reserved word, or a function-name. Each character of a COBOL word that is not a special character word is selected from the set of letters, digits, and the hyphen; the hyphen may not appear as the first or last character in such words. Each lowercase letter is considered to be equivalent to its corresponding uppercase letter.
-- `1985-SR-IV.4.2.2.1-1` [§1985:IV.4.2.2.1 SR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-sr1): For all COBOL words excluding the words LENGTH, RANDOM, and SUM: a. Reserved words form disjoint sets with user-defined words, system-names, and function-names. b. Function-names, system-names, and user-defined words form intersecting sets. The same COBOL word may be used as a function-name, as a system-name, and as a user-defined word. The classification of a specific occurrence of such COBOL words is determined by the context of the clause or phrase in which it occurs.
-- `1985-SR-IV.4.2.2.1-p2` [§1985:IV.4.2.2.1 p2](../../../../standard/1985/section-iv/#iv-4-2-2-1-p2): Within a source program the following apply:
-- `1985-SR-IV.4.2.2.1-2` [§1985:IV.4.2.2.1 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-sr2): For the COBOL words LENGTH, RANDOM, and SUM: a. The reserved words LENGTH, RANDOM, and SUM form an identical set with the function-names LENGTH, RANDOM, and SUM. The same COBOL word LENGTH, RANDOM, or SUM may be used as a function-name and as a reserved word. The classification of a specific occurrence of such COBOL words is determined by the context in which it occurs. b. The COBOL words LENGTH, RANDOM, and SUM form disjoint sets with user-defined words and system-names. The COBOL words LENGTH, RANDOM, and SUM may not be used as a system-name or as a user-defined word regardless of context.
+**User-defined words.** You supply a user-defined word to satisfy the format of a clause or statement. Its characters
+are the letters A to Z, the digits 0 to 9 and the hyphen, and the hyphen may not be the first or last character
+([§1985:IV.4.2.2.1.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-p1)). Every user-defined word must contain at least one letter, except a section-name, a paragraph-name,
+a segment-number or a level-number. Segment-numbers and level-numbers need not be unique: any one may repeat any
+other ([§1985:IV.4.2.2.1.1 p5](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-p5)).
 
-### Section IV ([§1985:IV.4.2.2.1.1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1))
+There are nineteen types of user-defined word. Within a source program, but not counting any program contained in it,
+they fall into fifteen disjoint sets ([§1985:IV.4.2.2.1.1 p3](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-p3)):
 
-**Syntax rules**
+| Type | Rule | Disjoint set |
+|---|---|---|
+| alphabet-name | [§1985:IV.4.2.2.1.1 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr1) | alphabet-names ([§1985:IV.4.2.2.1.1 SRL2.1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-1)) |
+| cd-name | [§1985:IV.4.2.2.1.1 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr2) | cd-names ([§1985:IV.4.2.2.1.1 SRL2.2](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-2)) |
+| class-name | [§1985:IV.4.2.2.1.1 GR3](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr3) | class-names ([§1985:IV.4.2.2.1.1 SRL2.3](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-3)) |
+| condition-name | [§1985:IV.4.2.2.1.1 GR4](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr4) | condition-names, data-names and record-names ([§1985:IV.4.2.2.1.1 SRL2.4](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-4)) |
+| data-name | [§1985:IV.4.2.2.1.1 GR5](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr5) | condition-names, data-names and record-names ([§1985:IV.4.2.2.1.1 SRL2.4](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-4)) |
+| file-name | [§1985:IV.4.2.2.1.1 GR6](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr6) | file-names ([§1985:IV.4.2.2.1.1 SRL2.5](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-5)) |
+| index-name | [§1985:IV.4.2.2.1.1 GR7](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr7) | index-names ([§1985:IV.4.2.2.1.1 SRL2.6](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-6)) |
+| level-number | [§1985:IV.4.2.2.1.1 GR8](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr8) | none: need not be unique |
+| library-name | [§1985:IV.4.2.2.1.1 GR9](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr9) | library-names ([§1985:IV.4.2.2.1.1 SRL2.7](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-7)) |
+| mnemonic-name | [§1985:IV.4.2.2.1.1 GR10](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr10) | mnemonic-names ([§1985:IV.4.2.2.1.1 SRL2.8](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-8)) |
+| paragraph-name | [§1985:IV.4.2.2.1.1 GR11](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr11) | paragraph-names ([§1985:IV.4.2.2.1.1 SRL2.9](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-9)) |
+| program-name | [§1985:IV.4.2.2.1.1 GR12](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr12) | program-names ([§1985:IV.4.2.2.1.1 SRL2.10](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-10)) |
+| record-name | [§1985:IV.4.2.2.1.1 GR13](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr13) | condition-names, data-names and record-names ([§1985:IV.4.2.2.1.1 SRL2.4](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-4)) |
+| report-name | [§1985:IV.4.2.2.1.1 GR14](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr14) | report-names ([§1985:IV.4.2.2.1.1 SRL2.11](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-11)) |
+| routine-name | [§1985:IV.4.2.2.1.1 GR15](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr15) | routine-names ([§1985:IV.4.2.2.1.1 SRL2.12](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-12)) |
+| section-name | [§1985:IV.4.2.2.1.1 GR16](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr16) | section-names ([§1985:IV.4.2.2.1.1 SRL2.13](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-13)) |
+| segment-number | [§1985:IV.4.2.2.1.1 GR17](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr17) | none: need not be unique |
+| symbolic-character | [§1985:IV.4.2.2.1.1 GR18](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr18) | symbolic-characters ([§1985:IV.4.2.2.1.1 SRL2.14](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-14)) |
+| text-name | [§1985:IV.4.2.2.1.1 GR19](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr19) | text-names ([§1985:IV.4.2.2.1.1 SRL2.15](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-15)) |
 
-- `1985-SR-IV.4.2.2.1.1-p1` [§1985:IV.4.2.2.1.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-p1): A user-defined word is a COBOL word that must be supplied by the user to satisfy the format of a clause or statement. Each character of a user-defined word is selected from the set of characters 'A', 'B', 'C', ... , 'Z', '0', ... , '9', and '-', except that the '-' may not appear as the first or last character.
-- `1985-SR-IV.4.2.2.1.1-p3` [§1985:IV.4.2.2.1.1 p3](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-p3): Within a given source program, but excluding any contained program, the user-defined words are grouped into the following disjoint sets:
-- `1985-SR-IV.4.2.2.1.1-p4` [§1985:IV.4.2.2.1.1 p4](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-p4): All user-defined words, except segment-numbers and level-numbers, can belong to one and only one of these disjoint sets. Further, all user-defined words within a given disjoint set must be unique, except as specified in the rules for uniqueness of reference (see page IV-17, Uniqueness of Reference).
-- `1985-SR-IV.4.2.2.1.1-p5` [§1985:IV.4.2.2.1.1 p5](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-p5): With the exception of section-names, paragraph-names, segment-numbers, and level-numbers, all user-defined words must contain at least one alphabetic character. Segment-numbers and level-numbers need not be unique; a given specification of a segment-number or level-number may be identical to any other segment-number or level-number.
-- `1985-SR-IV.4.2.2.1.1-L2.1` [§1985:IV.4.2.2.1.1 SRL2.1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-1): 1. alphabet-names
-- `1985-SR-IV.4.2.2.1.1-L2.2` [§1985:IV.4.2.2.1.1 SRL2.2](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-2): 2. cd-names
-- `1985-SR-IV.4.2.2.1.1-L2.3` [§1985:IV.4.2.2.1.1 SRL2.3](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-3): 3. class-names
-- `1985-SR-IV.4.2.2.1.1-L2.4` [§1985:IV.4.2.2.1.1 SRL2.4](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-4): 4. condition-names, data-names, and record-names
-- `1985-SR-IV.4.2.2.1.1-L2.5` [§1985:IV.4.2.2.1.1 SRL2.5](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-5): 5. file-names
-- `1985-SR-IV.4.2.2.1.1-L2.6` [§1985:IV.4.2.2.1.1 SRL2.6](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-6): 6. index-names
-- `1985-SR-IV.4.2.2.1.1-L2.7` [§1985:IV.4.2.2.1.1 SRL2.7](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-7): 7. library-names
-- `1985-SR-IV.4.2.2.1.1-L2.8` [§1985:IV.4.2.2.1.1 SRL2.8](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-8): 8. mnemonic-names
-- `1985-SR-IV.4.2.2.1.1-L2.9` [§1985:IV.4.2.2.1.1 SRL2.9](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-9): 9. paragraph-names
-- `1985-SR-IV.4.2.2.1.1-L2.10` [§1985:IV.4.2.2.1.1 SRL2.10](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-10): 10. program-names
-- `1985-SR-IV.4.2.2.1.1-L2.11` [§1985:IV.4.2.2.1.1 SRL2.11](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-11): 11. report-names
-- `1985-SR-IV.4.2.2.1.1-L2.12` [§1985:IV.4.2.2.1.1 SRL2.12](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-12): 12. routine-names
-- `1985-SR-IV.4.2.2.1.1-L2.13` [§1985:IV.4.2.2.1.1 SRL2.13](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-13): 13. section-names
-- `1985-SR-IV.4.2.2.1.1-L2.14` [§1985:IV.4.2.2.1.1 SRL2.14](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-14): 14. symbolic-characters
-- `1985-SR-IV.4.2.2.1.1-L2.15` [§1985:IV.4.2.2.1.1 SRL2.15](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-srl2-15): 15. text-names
+Every user-defined word except a segment-number or a level-number belongs to one, and only one, of these sets: a
+program cannot spell a data-name and a paragraph-name the same way. Within a set the words must be unique, except as
+the rules for [uniqueness of reference](../../concepts/uniqueness-of-reference/) allow ([§1985:IV.4.2.2.1.1 p4](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-p4)).
 
-**General rules**
+**Condition-names.** A condition-name names one value, a set of values or a range of values that a data item may
+take. That data item is the conditional variable ([§1985:IV.4.2.2.1.1.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-1-p1)). You define a condition-name in
+the Data Division, or in the SPECIAL-NAMES paragraph, where it names the on status or the off status (or both) of an
+implementor-defined switch ([§1985:IV.4.2.2.1.1.1 p2](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-1-p2)). In a condition, a condition-name abbreviates the relation
+condition that the conditional variable equals one of the condition-name's values; in a SET statement it moves its
+value to the conditional variable ([§1985:IV.4.2.2.1.1.1 p3](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-1-p3)).
 
-- `1985-GR-IV.4.2.2.1.1-1` [§1985:IV.4.2.2.1.1 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr1): 1. alphabet-name
-- `1985-GR-IV.4.2.2.1.1-2` [§1985:IV.4.2.2.1.1 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr2): 2. cd-name
-- `1985-GR-IV.4.2.2.1.1-3` [§1985:IV.4.2.2.1.1 GR3](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr3): 3. class-name
-- `1985-GR-IV.4.2.2.1.1-4` [§1985:IV.4.2.2.1.1 GR4](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr4): 4. condition-name
-- `1985-GR-IV.4.2.2.1.1-5` [§1985:IV.4.2.2.1.1 GR5](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr5): 5. data-name
-- `1985-GR-IV.4.2.2.1.1-6` [§1985:IV.4.2.2.1.1 GR6](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr6): 6. file-name
-- `1985-GR-IV.4.2.2.1.1-7` [§1985:IV.4.2.2.1.1 GR7](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr7): 7. index-name
-- `1985-GR-IV.4.2.2.1.1-8` [§1985:IV.4.2.2.1.1 GR8](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr8): 8. level-number
-- `1985-GR-IV.4.2.2.1.1-9` [§1985:IV.4.2.2.1.1 GR9](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr9): 9. library-name
-- `1985-GR-IV.4.2.2.1.1-10` [§1985:IV.4.2.2.1.1 GR10](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr10): 10. mnemonic-name
-- `1985-GR-IV.4.2.2.1.1-11` [§1985:IV.4.2.2.1.1 GR11](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr11): 11. paragraph-name
-- `1985-GR-IV.4.2.2.1.1-12` [§1985:IV.4.2.2.1.1 GR12](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr12): 12. program-name
-- `1985-GR-IV.4.2.2.1.1-13` [§1985:IV.4.2.2.1.1 GR13](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr13): 13. record-name
-- `1985-GR-IV.4.2.2.1.1-14` [§1985:IV.4.2.2.1.1 GR14](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr14): 14. report-name
-- `1985-GR-IV.4.2.2.1.1-15` [§1985:IV.4.2.2.1.1 GR15](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr15): 15. routine-name
-- `1985-GR-IV.4.2.2.1.1-16` [§1985:IV.4.2.2.1.1 GR16](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr16): 16. section-name
-- `1985-GR-IV.4.2.2.1.1-17` [§1985:IV.4.2.2.1.1 GR17](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr17): 17. segment-number
-- `1985-GR-IV.4.2.2.1.1-18` [§1985:IV.4.2.2.1.1 GR18](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr18): 18. symbolic-character
-- `1985-GR-IV.4.2.2.1.1-19` [§1985:IV.4.2.2.1.1 GR19](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-gr19): 19. text-name
+**Mnemonic-names.** A mnemonic-name is a user-defined word that stands for an implementor-name. The SPECIAL-NAMES
+paragraph makes the association ([§1985:IV.4.2.2.1.1.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-2-p1)).
 
-**Syntax rules**
+**Paragraph-names and section-names.** A paragraph-name names a paragraph, and a section-name a section, of the
+Procedure Division. Two such names are equivalent only when they are the same sequence of the same number of
+characters, so `100` and `0100` are different names ([§1985:IV.4.2.2.1.1.3 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-3-p1),
+[§1985:IV.4.2.2.1.1.4 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-4-p1)).
 
-- `1985-SR-IV.4.2.2.1.1.1-p2` [§1985:IV.4.2.2.1.1.1 p2](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-1-p2): Condition-names may be defined in the Data Division or in the SPECIAL-NAMES paragraph within the Environment Division where a condition-name must be assigned to the on status or off status, or both, of implementor-defined switches.
+**System-names.** A system-name communicates with the operating environment. The implementor defines how a
+system-name is formed, except that its characters are the letters A to Z, the digits 0 to 9 and the hyphen, and the
+hyphen may not be the first or last character ([§1985:IV.4.2.2.1.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-2-p1)). There are three types: the
+computer-name ([§1985:IV.4.2.2.1.2 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-2-gr1)), the implementor-name ([§1985:IV.4.2.2.1.2 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-2-gr2)) and the
+language-name ([§1985:IV.4.2.2.1.2 GR3](../../../../standard/1985/section-iv/#iv-4-2-2-1-2-gr3)). Within an implementation the three types are disjoint: a system-name
+belongs to only one of them ([§1985:IV.4.2.2.1.2 p3](../../../../standard/1985/section-iv/#iv-4-2-2-1-2-p3)).
 
-**General rules**
-
-- `1985-GR-IV.4.2.2.1.1.1-p1` [§1985:IV.4.2.2.1.1.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-1-p1): A condition-name is a name which is assigned to a specific value, set of values, or range of values, within a complete set of values that a data item may assume. The data item itself is called a conditional variable.
-- `1985-GR-IV.4.2.2.1.1.1-p3` [§1985:IV.4.2.2.1.1.1 p3](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-1-p3): A condition-name is used in conditions as an abbreviation for the relation condition; this relation condition posits that the associated conditional variable is equal to one of the set of values to which that condition-name is assigned. A condition-name is also used in a SET statement, indicating that the associated value is to be moved to the conditional variable.
-- `1985-GR-IV.4.2.2.1.1.2-p1` [§1985:IV.4.2.2.1.1.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-2-p1): A mnemonic-name assigns a user-defined word to an implementor-name. These associations are established in the SPECIAL-NAMES paragraph of the Environment Division (see VI-13, The SPECIAL-NAMES Paragraph).
-
-**Syntax rules**
-
-- `1985-SR-IV.4.2.2.1.1.3-p1` [§1985:IV.4.2.2.1.1.3 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-3-p1): A paragraph-name is a word which names a paragraph in the Procedure Division. Paragraph-names are equivalent if, and only if, they are composed of the same sequence of the same number of digits and/or characters.
-- `1985-SR-IV.4.2.2.1.1.4-p1` [§1985:IV.4.2.2.1.1.4 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-4-p1): A section-name is a word which names a section in the Procedure Division. Section-names are equivalent if, and only if, they are composed of the same sequence of the same number of digits and/or characters.
-
-### Section IV ([§1985:IV.4.2.2.1.2](../../../../standard/1985/section-iv/#iv-4-2-2-1-2))
-
-**Syntax rules**
-
-- `1985-SR-IV.4.2.2.1.2-p1` [§1985:IV.4.2.2.1.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-2-p1): A system-name is a COBOL word which is used to communicate with the operating environment. Rules for the formation of a system-name are defined by the implementor, except that each character used in the formation of a system-name must be selected from the set of characters 'A', 'B', 'C', ... , 'Z', '0', ... , '9', and '-', except that the '-' may not appear as the first or last character.
-- `1985-SR-IV.4.2.2.1.2-p3` [§1985:IV.4.2.2.1.2 p3](../../../../standard/1985/section-iv/#iv-4-2-2-1-2-p3): Within a given implementation these three types of system-names form disjoint sets; a given system-name may belong to one and only one of them. The system-names listed above are individually defined in the glossary beginning on page III-1.
-
-**General rules**
-
-- `1985-GR-IV.4.2.2.1.2-1` [§1985:IV.4.2.2.1.2 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-2-gr1): 1. computer-name
-- `1985-GR-IV.4.2.2.1.2-2` [§1985:IV.4.2.2.1.2 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-2-gr2): 2. implementor-name
-- `1985-GR-IV.4.2.2.1.2-3` [§1985:IV.4.2.2.1.2 GR3](../../../../standard/1985/section-iv/#iv-4-2-2-1-2-gr3): 3. language-name
-
-### Section IV ([§1985:IV.4.2.2.1.4](../../../../standard/1985/section-iv/#iv-4-2-2-1-4))
-
-**Syntax rules**
-
-- `1985-SR-IV.4.2.2.1.4-p1` [§1985:IV.4.2.2.1.4 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-4-p1): A function-name is a word that is one of a specified list of words which may be used in COBOL source programs. With the exception of the words LENGTH, RANDOM, and SUM, a word that is a function-name may appear in different contexts in a program as either a system-name or as a user-defined word. (See page A-29, Definitions of Functions.)
+**Function-names.** A function-name is one of the listed names of the intrinsic functions. Except for LENGTH, RANDOM
+and SUM, a word that is a function-name may also appear, in another context, as a system-name or a user-defined word
+([§1985:IV.4.2.2.1.4 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-4-p1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -136,7 +125,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL forms a system-name as any COBOL word, with one added restriction: a system-name may not consist of
+digits only, because the compiler always reads such a string as an integer literal (**DOC-A.1-198**). Because the
+three types of system-name are disjoint at COBOL-85, a computer-name in the SOURCE-COMPUTER or OBJECT-COMPUTER
+paragraph is refused when it is also one of the implementor-names WiseOwl COBOL defines, such as `CONSOLE` or `DISK`.
+WiseOwl COBOL defines no language-name, because it does not provide the ENTER statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -153,8 +146,34 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The data item UPPER-CASE has the same name as the UPPER-CASE function. The context of each occurrence decides which
+one it is: after the word FUNCTION it is the function-name, elsewhere it is the data-name
+([§1985:IV.4.2.2.1 SR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-sr1)). Lowercase letters are equivalent to uppercase letters, so `upper-case` and `UPPER-CASE`
+name one data item, and `result` and `RESULT` another ([§1985:IV.4.2.2.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-p1)). The paragraph-names `0100` and
+`100` contain no letter, which a paragraph-name may do ([§1985:IV.4.2.2.1.1 p5](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-p5)), and they are different names
+([§1985:IV.4.2.2.1.1.3 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-1-3-p1)), so `PERFORM 100` runs the second paragraph.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WORDDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  upper-case       PIC X(5) VALUE "cobol".
+       01  RESULT           PIC X(5).
+       PROCEDURE DIVISION.
+       0100.
+           MOVE FUNCTION UPPER-CASE (UPPER-CASE) TO result
+           DISPLAY RESULT
+           PERFORM 100
+           STOP RUN.
+       100.
+           DISPLAY "PARAGRAPH 100".
+```
+
+```text
+COBOL
+PARAGRAPH 100
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
