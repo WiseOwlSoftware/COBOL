@@ -1842,6 +1842,8 @@ dispatch is `StatementBinder`'s, in `compiler.bound`, and a new collaborator the
 `StatementBinder` composes `PerformBinder` and `TerminationStatusBinder`, its PERFORM arm calls the first, and `CallBinder` asks
 the second directly. Every moved member keeps its name. The inventory code-locations that name a moved member are
 re-pointed with it. The termination-status members read only `ctx`, `host` and each other.
+*Extracted:* `PerformVaryingBinder` (step 1, kb/Work PB7052), composed by `ControlFlowBinder`; the partial is gone and
+`CheckInlineHeadCardinality` and `PhraseName` are in `ControlFlowBinder.cs` until the statement leaves.
 
 **(15) `WiseOwl.Cobol.Listing.Html.HtmlListingRenderer`** (one file, a static class with two nested types).
 *Responsibilities, from the members* (`DESIGN-listing.md` section 7.2 describes the page). Five: the page frame (`Write`,

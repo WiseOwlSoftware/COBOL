@@ -12,8 +12,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The PERFORM statement's FORMAT half: the inline head's cardinality (§2023:14.9.28.2 Formats 2 and 3) and the
-/// varying-phrase's operand brace group (§2023:14.9.28.2 varying-phrase + §2023:14.9.28.3 SR3/SR4/SR5/SR6).
+/// The VARYING phrase of the PERFORM statement (§2023:14.9.28.2 varying-phrase; §2023:14.9.28.4 GR12/GR13): its induction
+/// levels, the operand positions (<see cref="VaryingSlot"/>) with the brace group and evaluation window of each, and the
+/// §2023:14.9.28.3 SR3/SR4/SR5/SR6 operand rules. Its one asker is the PERFORM statement's control-phrase resolver.
 ///
 /// <para>⛔ THE OPERAND'S KIND IS DECIDED EXACTLY ONCE, HERE. Every rule about a varying-phrase operand keys on
 /// the same three-way question the printed format asks — is this slot holding a LITERAL, an INDEX-NAME or an
@@ -22,71 +23,13 @@ using Core = CobolParserCore;
 /// §2023:14.9.28.4 GR3 guard re-derived the kind in the EMITTER from a bound-node C# type, which is one identifier
 /// SHAPE and not the rule's question.</para>
 /// </summary>
-internal sealed partial class ControlFlowBinder
+internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder host)
 {
-    // ── The inline head's cardinality ───────────────────────────────────────────────────────
-
-    /// <summary>§2023:14.9.28.2 Formats 2 and 3, rendered from the printed page 683 / PDF 712: Format 2 is
-    /// <c>PERFORM [ times-phrase | until-phrase | varying-phrase ] imperative-statement-1 END-PERFORM</c> — ONE
-    /// pair of square brackets over three STACKED alternatives, so at most ONE loop-control phrase — and Format 3
-    /// prints <b>no</b> loop-control phrase at all (its head is <c>[ WITH LOCATION ]</c>).
-    /// <para>The grammar keeps the head a LIST on the project's superset posture, so both violations arrive here
-    /// as something the binder can NAME. Before this screen, a second phrase was silently deleted by
-    /// <c>BindPerformControl</c>'s <c>FirstOrDefault()</c> and a Format-3 head's phrases by the Format-3 binder
-    /// never asking for one: <c>PERFORM 3 TIMES UNTIL X &gt; 100</c> ran three times, <c>PERFORM UNTIL X &gt; 4
-    /// 3 TIMES</c> ran five (the FIRST phrase always won), and <c>PERFORM 3 TIMES … WHEN EC-ALL …</c> ran its
-    /// body ONCE — every one of them with no diagnostic at any <c>--std</c>.</para>
-    /// <para>⛔ WHY AN ERROR AND NOT THE §2023:4.2.2 WARNING — the COBOL1970 reading, which this follows: §2023:4.2.2's
-    /// second paragraph obliges an implementation to be ABLE to "indicate violations of the general formats",
-    /// which is the floor; its FIRST paragraph fixes what may be ACCEPTED — "An implementation shall accept the
-    /// syntax and provide the functionality for all standard language elements required by this Working Draft
-    /// International Standard and the optional or processor-dependent language elements for which support is
-    /// claimed" — and a second loop-control phrase is neither. Refused at every edition and every strictness:
-    /// nothing in the format changed across 1985/2002/2014/2023 (Format 3 is 2023-only and gated separately by
-    /// COBOL0900).</para></summary>
-    private void CheckInlineHeadCardinality(Core.PerformStatementContext p)
-    {
-        if (p.performInlineHead() is not { } head) return;
-        var options = head.performOptions();
-        if (options.Length == 0) return;   // a [WITH] LOCATION head — Format 3's own, screened by COBOL1597
-
-        if (PerformFormat.IsFormat3(p))
-        {
-            ctx.Edition.Error(DiagnosticCatalog.PerformFormat3LoopControlPhrase,
-                $"an exception-checking (Format-3) PERFORM carries the loop-control phrase "
-                + $"'{PhraseName(options[0])}', and ISO §2023:14.9.28.2 Format 3 prints none — its head is "
-                + "[ WITH LOCATION ] and nothing else. Write the loop as an ordinary inline PERFORM and put the "
-                + "exception-checking PERFORM inside it, or the other way round");
-            return;
-        }
-        if (options.Length > 1)
-            ctx.Edition.Error(DiagnosticCatalog.PerformInlineHeadMultipleControlPhrases,
-                $"an inline PERFORM carries {options.Length} loop-control phrases "
-                + $"({string.Join(", ", options.Select(PhraseName))}), and "
-                + ctx.Edition.Edition.Cite(
-                    "§1985:VI.6.21.2 prints the TIMES, UNTIL and VARYING phrases in three formats of their own (Formats 2, 3 and 4), so "
-                    + "at most one may be specified. A VARYING phrase already carries its own UNTIL",
-                    "ISO §2023:14.9.28.2 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / "
-                    + "varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL",
-                    y2002: "ISO §2002:14.8.27.1 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / "
-                    + "varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL",
-                    y2014: "ISO §2014:14.9.27.1 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / "
-                    + "varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL"));
-    }
-
-    /// <summary>The phrase's own name as the general format prints it, for the cardinality diagnostic.</summary>
-    private static string PhraseName(Core.PerformOptionsContext o) =>
-        o.performTimes() is not null ? "times-phrase"
-        : o.performUntil() is not null ? "until-phrase"
-        : "varying-phrase";
-
-    // ── The varying phrase ────────────────────────────────────────────────────
-
     /// <summary>Bind a VARYING phrase (ISO §2023:14.9.28, the VARYING phrase of Formats 1 and 2 — §2023:14.9.28.4
     /// GR12/GR13; §2023:14.9.28.2 prints three formats and none of them is "VARYING") into its ordered induction
     /// levels — the VARYING level first, then each AFTER level left-to-right. TEST AFTER is the phrase's own
     /// <c>TEST AFTER</c> (the AFTER tokens of the after-levels live in their sub-contexts, not here).</summary>
-    private BoundPerformControl BindVarying(Core.PerformVaryingContext v)
+    internal BoundPerformControl BindVarying(Core.PerformVaryingContext v)
     {
         var levels = new List<VaryingLevel>();
         if (BindVaryingLevel(v.receivingIdentifier(), v.valueOperand(), v.performUntilTarget(), firstLevel: true) is not { } head)
@@ -107,6 +50,9 @@ internal sealed partial class ControlFlowBinder
         bool augmentOuterFirst = !DialectBehaviors.IsActive(DialectBehavior.PerformVaryingInitInnerBeforeAugmentOuter, ctx.Edition.Edition.Year);
         return new PerformVarying(levels, v.TEST() is not null && v.AFTER() is not null, augmentOuterFirst, checkIndexRange);
     }
+
+    /// <summary>The refusal node of an induction level that does not bind.</summary>
+    private BoundPerformControl Unsupported(string feature) => new PerformTimes(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, feature));
 
     /// <summary>A varying-phrase operand POSITION. It is an enum and not a bool because the position IS the rule:
     /// the §2023:14.9.28.3 operand rules and the §2023:14.9.28.4 GR12 evaluation WINDOW are both functions of it, so a new
