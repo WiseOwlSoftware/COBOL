@@ -18,13 +18,13 @@
       *> may differ. Which names an environment finds is left to
       *> implementor and environment; ZZ_NOSUCH_LOCALE may exist; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> No LOCALE clause: its allowable literal content is the
+      *> implementor's (§2002:12.2.6.3 GR5). A user default locale
+      *> always exists (§2002:8.2 p6), so SET LOCALE ... USER-DEFAULT
+      *> finds its locale and EC-LOCALE-MISSING is not raised.
        >>TURN EC-LOCALE-MISSING CHECKING ON
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. LOCMISS.
-000300 ENVIRONMENT DIVISION.
-000400 CONFIGURATION SECTION.
-000500 SPECIAL-NAMES.
-000600     LOCALE NOLOC IS "ZZ_NOSUCH_LOCALE".
 000700 PROCEDURE DIVISION.
 000800 DECLARATIVES.
 000900 LOC-ERR SECTION.

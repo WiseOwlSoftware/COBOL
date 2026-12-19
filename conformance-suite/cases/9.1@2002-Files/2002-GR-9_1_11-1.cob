@@ -3,7 +3,6 @@
       *> rules: [2002-GR-9.1.11-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.1.11 GR1 (Files). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
@@ -19,6 +18,10 @@
       *> either continue or terminate the run unit'. So the DISPLAY
       *> after the 46 READ may never run; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The declarative ends with STOP RUN: it runs only for the READ
+      *> that gets 46 (§2002:9.1.12.6 GR6), a fatal status after whose
+      *> USE procedure the implementor may either continue or terminate
+      *> the run unit (§2002:9.1.12 p3).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NOPOS.
        ENVIRONMENT DIVISION.
@@ -38,7 +41,8 @@
        ERR-SEC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON SEQ-FILE.
        ERR-PARA.
-           DISPLAY WS-STAT.
+           DISPLAY WS-STAT
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.

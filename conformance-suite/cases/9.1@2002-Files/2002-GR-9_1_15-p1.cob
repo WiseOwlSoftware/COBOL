@@ -9,6 +9,9 @@
       *> .out holds, the outcome the rule requires. Placed from the
       *> confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> UNLOCK after the first READ: a file connector's maximum of
+      *> record locks is the implementor's and need be only one
+      *> (§2002:12.3.4.8.3 GR7), so the test never holds two at once.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. LOCKTST.
 000300 ENVIRONMENT DIVISION.
@@ -41,6 +44,7 @@
 003000     MOVE 1 TO WS-KEY
 003100     READ LF RECORD WITH LOCK
 003200     DISPLAY LF-REC
+003250     UNLOCK LF RECORDS
 003300     MOVE 2 TO WS-KEY
 003400     READ LF RECORD WITH LOCK
 003500     DISPLAY LF-REC

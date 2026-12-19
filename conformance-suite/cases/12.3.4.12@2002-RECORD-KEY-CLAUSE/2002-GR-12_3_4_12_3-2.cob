@@ -2,6 +2,7 @@
       *> id: 2002-GR-12_3_4_12_3-2
       *> rules: [2002-GR-12.3.4.12.3-2]
       *> accept: [2002]
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.12.3 GR2 (RECORD KEY clause). An output test: the
@@ -20,12 +21,17 @@
       *> native sequence (WiseOwl COBOL's determination:
       *> docs/CONFORMANCE.md row 2002-DOC-B.3-26); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> COLLATING SEQUENCE IS STD1 in the file control entry: with
+      *> none the native alphanumeric collating sequence, which is the
+      *> implementor's, orders the key (§2002:12.3.4.6.3 GR4);
+      *> STANDARD-1 orders it A < B < C (GR2). The PROGRAM COLLATING SEQUENCE does
+      *> not govern record keys. SOURCE is a processor-dependent claim
+      *> (§2002:B.3 item 26), hence requires A.3-40.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SPLITKEY.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. SUITE-COMPUTER
-           PROGRAM COLLATING SEQUENCE IS STD1.
+       OBJECT-COMPUTER. SUITE-COMPUTER.
        SPECIAL-NAMES.
            ALPHABET STD1 IS STANDARD-1.
        INPUT-OUTPUT SECTION.
@@ -33,6 +39,7 @@
            SELECT IXF ASSIGN TO "SPLITKEY.DAT"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
+               COLLATING SEQUENCE IS STD1
                RECORD KEY IS SKEY SOURCE IS KB KA
                FILE STATUS IS WS-STAT.
        DATA DIVISION.

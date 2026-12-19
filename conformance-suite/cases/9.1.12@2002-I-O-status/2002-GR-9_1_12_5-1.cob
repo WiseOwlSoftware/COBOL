@@ -3,7 +3,6 @@
       *> rules: [2002-GR-9.1.12.5-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.1.12.5 GR1 (I-O status). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
@@ -14,6 +13,10 @@
       *> permanent-error condition to the implementor? Placed from the
       *> audit's draft, its confirmation UNDECIDED by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The status is shown in the declarative, which ends with STOP
+      *> RUN: after the USE procedure for a fatal status (38,
+      *> §2002:9.1.12.5 GR6) the implementor may either continue or
+      *> terminate the run unit (§2002:9.1.12 p3).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. IOST30.
 000300 ENVIRONMENT DIVISION.
@@ -34,7 +37,13 @@
 001800 ERR-SECT SECTION.
 001900     USE AFTER STANDARD ERROR PROCEDURE ON TFILE.
 002000 ERR-PARA.
-002100     CONTINUE.
+002100     DISPLAY WS-STAT
+002110     IF STAT-PERM-NOINFO
+002120         DISPLAY "STATUS 30"
+002130     ELSE
+002140         DISPLAY "NOT 30"
+002150     END-IF
+002160     STOP RUN.
 002200 END DECLARATIVES.
 002300 MAIN-SECT SECTION.
 002400 MAIN-PARA.
@@ -45,10 +54,4 @@
 002900     CLOSE TFILE WITH LOCK
 003000     DISPLAY WS-STAT
 003100     OPEN INPUT TFILE
-003200     DISPLAY WS-STAT
-003300     IF STAT-PERM-NOINFO
-003400         DISPLAY "STATUS 30"
-003500     ELSE
-003600         DISPLAY "NOT 30"
-003700     END-IF
-003800     STOP RUN.
+003200     STOP RUN.
