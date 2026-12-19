@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -23,7 +24,7 @@ public sealed class RelationalOperatorFoldTests
     /// one compile-time fragment parser (which parses at the newest edition, so <c>&lt;&gt;</c> is admitted).</summary>
     private static CobolParserCore.ComparisonOperatorContext Operator(string op)
     {
-        var frag = DirectiveExpressionFragment.ParseCce("1 " + op + " 2");
+        var frag = DirectiveExpressionFragment.ParseCce("1 " + op + " 2", EditionInfo.Latest);
         Assert.True(frag is not null, $"'1 {op} 2' is not a constant-conditional-expression the fragment parser admits");
         return Find(frag) ?? throw new Xunit.Sdk.XunitException($"'1 {op} 2' parsed with no comparisonOperator node");
     }

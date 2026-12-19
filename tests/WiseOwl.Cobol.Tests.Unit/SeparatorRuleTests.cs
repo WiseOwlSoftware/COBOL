@@ -101,7 +101,7 @@ public sealed class SeparatorRuleTests
     /// operand (the SAME expression grammar the unit uses), so the tree says which operator is binary, unary or none.</summary>
     private static List<string> Spacing(string expression)
     {
-        var tree = DirectiveExpressionFragment.ParseOperand(expression);
+        var tree = DirectiveExpressionFragment.ParseOperand(expression, EditionInfo.Latest);
         Assert.NotNull(tree);
         return [.. SeparatorRule.ArithmeticOperatorViolations(expression, tree, EditionInfo.Of(2023, false)).Select(v => v.Token.Text)];
     }
@@ -153,7 +153,7 @@ public sealed class SeparatorRuleTests
     [InlineData("(-(A))", 1, "-")]
     public void UnaryOperatorTouchingAParenthesis_IsRefusedAt85Only(string expression, int reportedAt85, string op)
     {
-        var tree = DirectiveExpressionFragment.ParseOperand(expression);
+        var tree = DirectiveExpressionFragment.ParseOperand(expression, EditionInfo.Latest);
         Assert.NotNull(tree);
         var at85 = SeparatorRule.ArithmeticOperatorViolations(expression, tree, EditionInfo.Of(85, false));
         Assert.Equal(reportedAt85, at85.Count);
@@ -177,7 +177,7 @@ public sealed class SeparatorRuleTests
     [InlineData("-A", "unary arithmetic operator '-'", "write a space after it")]
     public void ArithmeticOperatorSpacing_NamesTheClauseTheKindAndTheSide(string expression, string what, string fix)
     {
-        var tree = DirectiveExpressionFragment.ParseOperand(expression);
+        var tree = DirectiveExpressionFragment.ParseOperand(expression, EditionInfo.Latest);
         var v = Assert.Single(SeparatorRule.ArithmeticOperatorViolations(expression, tree!, EditionInfo.Of(2023, false)));
         Assert.Equal("COBOL2993", v.Descriptor.Code);
         Assert.Contains("§2023:8.7.1", v.Message);

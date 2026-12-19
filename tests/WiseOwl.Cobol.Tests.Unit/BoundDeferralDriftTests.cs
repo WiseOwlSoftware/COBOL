@@ -144,38 +144,9 @@ PROCEDURE DIVISION.
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
     }
 
-    /// <summary>And the other half, which a compiler that refused everything would fail: legal source the
-    /// compiler has not built still COMPILES and still announces itself (INSPECT … FOR ALL LINAGE-COUNTER, a special
-    /// register in a position the resolver routes none to — <c>StatementDeferralAnnounceDriftTests</c> keeps the
-    /// account of the exemplars this fixture draws on).</summary>
-    [Fact]
-    public void GenuineDeferral_StillCompiles_AndAnnounces()
-    {
-        const string src = """
-IDENTIFICATION DIVISION.
-PROGRAM-ID. PB909DEF.
-ENVIRONMENT DIVISION.
-INPUT-OUTPUT SECTION.
-FILE-CONTROL.
-    SELECT LF1 ASSIGN TO "pb909.lst".
-DATA DIVISION.
-FILE SECTION.
-FD LF1 LINAGE IS 10 LINES.
-01 LR PIC X(5).
-WORKING-STORAGE SECTION.
-01 S PIC X(8).
-01 N PIC 9(4).
-PROCEDURE DIVISION.
-MAIN.
-    GO TO SKIPPER.
-    INSPECT S TALLYING N FOR ALL LINAGE-COUNTER OF LF1.
-SKIPPER.
-    STOP RUN.
-""";
-        var (ok, errors, warnings) = Compile(src);
-        Assert.True(ok, string.Join("\n", errors));
-        Assert.Contains(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
-    }
+    // The other half — legal source the compiler has not built still compiles and announces itself — has no legal exemplar
+    // left: its last one, INSPECT … FOR ALL LINAGE-COUNTER, is built (kb/Work PB7370), and
+    // StatementDeferralAnnounceDriftTests keeps the account of that sweep.
 
     private static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) Compile(string source)
     {
