@@ -39,13 +39,120 @@ USE AFTER EXCEPTION OBJECT
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program uses one of three statements of the exception-handling model that COBOL-2002 introduced, and the
+compilation targets COBOL-85:
+
+- the RAISE statement ([§2023:14.9.29](../../../standard/2023/clause-14-9-29/#14-9-29)), which raises an exception condition or an
+  exception object;
+- the RESUME statement ([§2023:14.9.33](../../../standard/2023/clause-14-9-33/#14-9-33)), which leaves a declarative at a chosen point;
+- the USE AFTER EXCEPTION OBJECT statement ([§2023:14.9.49.2 Format 4](../../../standard/2023/clause-14-9-49/#14-9-49-2)), which
+  declares a handler for exception objects.
+
+COBOL-85 has none of them. Its declaratives are USE AFTER STANDARD ERROR procedures for input-output errors, and when
+one ends, control returns to the statement after the one that caused the error.
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or rewrite in COBOL-85: let the declarative end without RESUME, and test a condition in place of RAISE.
+
+USE AFTER EXCEPTION CONDITION has its own code, [COBOL0877](../cobol0877/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program ends an input-output declarative with RESUME, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0876
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESUMEOLD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOFILE76.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       NOTE-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON NOTE-FILE.
+       NOTE-ERROR-PARAGRAPH.
+           DISPLAY "FILE ERROR"
+           RESUME NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT NOTE-FILE
+           DISPLAY "AFTER OPEN"
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002`. The file does not exist, so the OPEN fails, the declarative runs, and
+RESUME NEXT STATEMENT continues after the OPEN:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESUMEOLD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOFILE76.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       NOTE-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON NOTE-FILE.
+       NOTE-ERROR-PARAGRAPH.
+           DISPLAY "FILE ERROR"
+           RESUME NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT NOTE-FILE
+           DISPLAY "AFTER OPEN"
+           STOP RUN.
+```
+
+```text
+FILE ERROR
+AFTER OPEN
+```
+
+At COBOL-85 the declarative ends without RESUME. Control returns to the statement after the OPEN in the same way:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NORESUME.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOFILE76.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       NOTE-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON NOTE-FILE.
+       NOTE-ERROR-PARAGRAPH.
+           DISPLAY "FILE ERROR".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT NOTE-FILE
+           DISPLAY "AFTER OPEN"
+           STOP RUN.
+```
+
+```text
+FILE ERROR
+AFTER OPEN
+```
 <!-- /hand:example -->

@@ -24,13 +24,107 @@ A currency symbol is invalid or is bound twice. [§2023:12.3.7.3 SR21](../../../
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The CURRENCY SIGN clause names a currency symbol the clause excludes, or binds one symbol twice.
+
+- The symbol is a character that already has a meaning in a PICTURE character-string. At COBOL-85,
+  [§1985:VI.4.5.4 GR11](../../../standard/1985/section-vi-4/#vi-4-5-4-gr11) excludes the digits 0 through 9, the
+  uppercase letters A, B, C, D, P, R, S, V, X, Z, the lowercase letters a through z, the space, and the characters
+  `* + - , . ; ( ) " = /`. COBOL-2023 excludes the digits, the letters A, B, C, D, E, N, P, R, S, V, X, Z in either
+  case, the space and the same punctuation, for the literal written without PICTURE SYMBOL
+  ([§2023:12.3.7.3 SR22](../../../standard/2023/clause-12/#12-3-7-3-sr22)) and for the PICTURE SYMBOL literal
+  (SR27).
+- From COBOL-2002 a source unit may write several CURRENCY SIGN clauses, and two of them bind the same symbol to
+  different strings. [§2023:12.3.7.3 SR21](../../../standard/2023/clause-12/#12-3-7-3-sr21): "No two CURRENCY SIGN
+  clauses within a single source unit shall specify equivalent currency symbols unless they specify identical
+  currency strings."
+
+A literal of the wrong form (more than one character without PICTURE SYMBOL) is reported as
+[COBOL0890](../cobol0890/).
+
+To fix it, choose a character outside the excluded set, such as `#`, or give each currency string its own symbol.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program chooses `Z`, a PICTURE symbol, as its currency sign:
+
+```cobol edition=85 format=fixed expect=COBOL0891
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSYM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "Z".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "PRICES"
+           STOP RUN.
+```
+
+This one binds the symbol `U` to two currency strings:
+
+```cobol edition=2023 format=fixed expect=COBOL0891
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSYM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U"
+           CURRENCY SIGN IS "USD" WITH PICTURE SYMBOL "U".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "PRICES"
+           STOP RUN.
+```
+
+The corrected COBOL-85 program uses `#`. It is inserted in the leftmost position of the edited item:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSYM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "#".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-OUT       PIC #ZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 7.25 TO PRICE-OUT
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+```text
+#  7.25
+```
+
+The corrected COBOL-2023 program gives each string its own symbol:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSYM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U"
+           CURRENCY SIGN IS "USD" WITH PICTURE SYMBOL "Y".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  EURO-OUT        PIC UZZ9.99.
+       01  DOLLAR-OUT      PIC YZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 7.25 TO EURO-OUT DOLLAR-OUT
+           DISPLAY EURO-OUT
+           DISPLAY DOLLAR-OUT
+           STOP RUN.
+```
+
+```text
+EUR  7.25
+USD  7.25
+```
 <!-- /hand:example -->

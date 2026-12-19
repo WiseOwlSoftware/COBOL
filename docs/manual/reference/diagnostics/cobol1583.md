@@ -24,13 +24,99 @@ A file-control COLLATING SEQUENCE clause names an alphabet that is not declared 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The COLLATING SEQUENCE clause of a file control entry names an alphabet of the wrong class for the keys it orders,
+or a name that is not an alphabet-name of the SPECIAL-NAMES paragraph.
+[§2023:12.4.5.7.3 SR1](../../../standard/2023/clause-12/#12-4-5-7-3-sr1): "Alphabet-name-1 shall reference an alphabet that defines an
+alphanumeric collating sequence." SR2 requires a national alphabet for alphabet-name-2, and SR7 requires the
+alphabet of a key-level clause to match the class of each key it names.
+
+To fix it, declare the alphabet in SPECIAL-NAMES with the class the keys need: `ALPHABET name IS ...` (alphanumeric,
+the default) for alphanumeric keys, `ALPHABET name FOR NATIONAL IS ...` for national keys. In the file-level clause,
+write the alphanumeric alphabet first, or use the `FOR ALPHANUMERIC` and `FOR NATIONAL` phrases.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a national alphabet as the file's alphanumeric collating sequence:
+
+```cobol edition=2023 format=fixed expect=COBOL1583
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. F1583.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET NAT-ORDER FOR NATIONAL IS NATIVE.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST-FILE ASSIGN TO "F1583.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS CUST-ID
+               COLLATING SEQUENCE IS NAT-ORDER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST-FILE.
+       01  CUST-RECORD.
+           05  CUST-ID     PIC X(5).
+           05  CUST-NAME   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUST-FILE
+           CLOSE CUST-FILE
+           STOP RUN.
+```
+
+The corrected program names an alphanumeric alphabet. It applies to every alphanumeric key of the file
+(§2023:12.4.5.7.4 GR2), so the file returns `ABCDE` before `12345`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FOK83.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET LETTERS-FIRST IS "A" THRU "Z" "0" THRU "9".
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST-FILE ASSIGN TO "FOK83.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS CUST-ID
+               COLLATING SEQUENCE IS LETTERS-FIRST.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST-FILE.
+       01  CUST-RECORD.
+           05  CUST-ID     PIC X(5).
+           05  CUST-NAME   PIC X(7).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUST-FILE
+           MOVE "12345" TO CUST-ID
+           MOVE "NUMBERS" TO CUST-NAME
+           WRITE CUST-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           MOVE "ABCDE" TO CUST-ID
+           MOVE "LETTERS" TO CUST-NAME
+           WRITE CUST-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE CUST-FILE
+           OPEN INPUT CUST-FILE
+           PERFORM 2 TIMES
+               READ CUST-FILE NEXT RECORD
+                   AT END DISPLAY "NO MORE RECORDS"
+                   NOT AT END DISPLAY CUST-ID " " CUST-NAME
+               END-READ
+           END-PERFORM
+           CLOSE CUST-FILE
+           STOP RUN.
+```
+
+```text
+ABCDE LETTERS
+12345 NUMBERS
+```
 <!-- /hand:example -->

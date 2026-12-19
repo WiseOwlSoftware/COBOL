@@ -24,13 +24,117 @@ An INHERITS clause of an INTERFACE-ID paragraph, or an IMPLEMENTS clause of a FA
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INHERITS clause of an INTERFACE-ID paragraph, or an IMPLEMENTS clause of a FACTORY or OBJECT paragraph, names an
+interface that the definition cannot reference: the REPOSITORY paragraph does not declare it. An interface defined
+elsewhere in the same source file still has to be declared in the REPOSITORY paragraph of each definition that names
+it.
+
+- For IMPLEMENTS, [§2023:11.8.3 SR1](../../../standard/2023/clause-11/#11-8-3-sr1) (OBJECT paragraph) and
+  [§2023:11.4.3 SR1](../../../standard/2023/clause-11/#11-4-3-sr1) (FACTORY paragraph): "Interface-name-1 shall be the
+  name of an interface specified in the REPOSITORY paragraph of the containing class definition."
+- For INHERITS in an interface definition, [§2023:11.6.3 SR2](../../../standard/2023/clause-11/#11-6-3-sr2):
+  "Interface-name-2 shall be the name of an interface specified in the REPOSITORY paragraph of this source element."
+
+To fix it, add an `INTERFACE interface-name` entry to the REPOSITORY paragraph of the class definition (for IMPLEMENTS)
+or of the interface definition (for INHERITS). Check the spelling of the name as well.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program implements the interface SHAPE in class SQUARE, whose REPOSITORY paragraph does not declare SHAPE:
+
+```cobol edition=2023 format=fixed expect=COBOL0840
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHAPES.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS SQUARE
+           INTERFACE SHAPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIGURE          USAGE OBJECT REFERENCE SQUARE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE SQUARE "NEW" RETURNING FIGURE
+           INVOKE FIGURE "DRAW"
+           STOP RUN.
+       END PROGRAM SHAPES.
+
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. DRAW.
+       PROCEDURE DIVISION.
+       END METHOD DRAW.
+       END INTERFACE SHAPE.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. SQUARE INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. DRAW.
+       PROCEDURE DIVISION.
+           DISPLAY "SQUARE".
+       END METHOD DRAW.
+       END OBJECT.
+       END CLASS SQUARE.
+```
+
+The corrected program declares SHAPE in the REPOSITORY paragraph of SQUARE. A reference described with the interface
+can then hold a square, and invoking DRAW through it runs the method of SQUARE:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHAPES.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS SQUARE
+           INTERFACE SHAPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIGURE          USAGE OBJECT REFERENCE SHAPE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE SQUARE "NEW" RETURNING FIGURE
+           INVOKE FIGURE "DRAW"
+           STOP RUN.
+       END PROGRAM SHAPES.
+
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. DRAW.
+       PROCEDURE DIVISION.
+       END METHOD DRAW.
+       END INTERFACE SHAPE.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. SQUARE INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE SHAPE.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. DRAW.
+       PROCEDURE DIVISION.
+           DISPLAY "SQUARE".
+       END METHOD DRAW.
+       END OBJECT.
+       END CLASS SQUARE.
+```
+
+```text
+SQUARE
+```
 <!-- /hand:example -->

@@ -23,13 +23,82 @@ ARITHMETIC IS STANDARD
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The OPTIONS paragraph writes `ARITHMETIC IS STANDARD`, and the compilation targets COBOL-2023. Standard arithmetic is
+the COBOL-2002 mode of the ARITHMETIC clause ([§2002:11.8.4.2 GR2](../../../standard/2002/clause-11/#11-8-4-2-gr2)).
+COBOL-2014 made it obsolete and COBOL-2023 removed it ([§2023:E.2 item 21](../../../standard/2023/annex-e/#e-2)): the
+COBOL-2023 clause ([§2023:11.9.5](../../../standard/2023/clause-11/#11-9-5)) offers NATIVE, STANDARD-BINARY and
+STANDARD-DECIMAL. At `--std 2014` the phrase compiles with the [COBOL0903](../cobol0903/) warning; with `--permissive`
+this code is a warning at `--std 2023` as well.
+
+To fix it, write `ARITHMETIC IS STANDARD-DECIMAL`, the COBOL-2014 replacement, or `ARITHMETIC IS NATIVE`. Or compile
+at `--std 2002`, where the phrase is current.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program selects standard arithmetic, and is compiled at `--std 2023`:
+
+```cobol edition=2023 format=fixed expect=COBOL0807
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARITH.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 9V99.
+       01  RESULT-OUT      PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = 7 / 4
+           MOVE RESULT TO RESULT-OUT
+           DISPLAY RESULT-OUT
+           STOP RUN.
+```
+
+The corrected program selects standard-decimal arithmetic. 7 divided by 4 is exactly 1.75:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARITH.
+       OPTIONS.
+           ARITHMETIC IS STANDARD-DECIMAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 9V99.
+       01  RESULT-OUT      PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = 7 / 4
+           MOVE RESULT TO RESULT-OUT
+           DISPLAY RESULT-OUT
+           STOP RUN.
+```
+
+```text
+1.75
+```
+
+The original program compiles unchanged at `--std 2002`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARITH.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 9V99.
+       01  RESULT-OUT      PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = 7 / 4
+           MOVE RESULT TO RESULT-OUT
+           DISPLAY RESULT-OUT
+           STOP RUN.
+```
+
+```text
+1.75
+```
 <!-- /hand:example -->

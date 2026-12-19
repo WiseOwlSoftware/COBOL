@@ -24,13 +24,120 @@ A file control entry's key clause — RECORD KEY (ISO [§2023:12.4.5.12.3](../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file control entry's RECORD KEY, ALTERNATE RECORD KEY or RELATIVE KEY clause is missing where the file needs it, is
+written on a file whose organization has no such key, or names a data item the clause does not allow. The message
+names the rule. The common cases:
+
+- A RECORD KEY or ALTERNATE RECORD KEY that names an item outside the file's records.
+  [§1985:IX.2.7.3 SR2](../../../standard/1985/section-ix/#ix-2-7-3-sr2): "Data-name-1 must reference a data item of the category
+  alphanumeric within a record description entry associated with the file-name to which the RECORD KEY clause is
+  subordinate." The key is part of each record: the file finds a record by the value at that position.
+- A relative file in random or dynamic access with no RELATIVE KEY clause. The general format of the ACCESS MODE clause
+  ([§1985:VIII.2.4.2](../../../standard/1985/section-viii/#viii-2-4-2)) writes RELATIVE KEY with RANDOM and DYNAMIC: the program
+  names each record by the number in that item.
+- A RELATIVE KEY that is not an unsigned integer item, or lies in a record of the file itself; a key item subject to an
+  OCCURS clause; an alternate key that starts where the prime key or another alternate key starts
+  ([§2023:12.4.5.6.3 SR4](../../../standard/2023/clause-12/#12-4-5-6-3-sr4)).
+- A RECORD KEY on a file that is not indexed, or a RELATIVE KEY on a file that is not relative
+  ([§2023:12.4.5.2 SR8](../../../standard/2023/clause-12/#12-4-5-2-sr8)).
+
+To fix it, follow the rule the message names: declare the record key as a field of the file's record, give a relative
+file in random or dynamic access a RELATIVE KEY item in working storage (an unsigned integer), and write each key
+clause only on the organization that has it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a working-storage item as the record key of an indexed file:
+
+```cobol edition=85 format=fixed expect=COBOL0863
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. KEYOUTSIDE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO "CUSTIDX.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS RANDOM
+               RECORD KEY IS CUSTOMER-ID.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE.
+       01  CUSTOMER-RECORD.
+           05  CUSTOMER-CODE   PIC X(4).
+           05  CUSTOMER-NAME   PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-ID         PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           STOP RUN.
+```
+
+This one reads a relative file at random without a RELATIVE KEY item:
+
+```cobol edition=85 format=fixed expect=COBOL0863
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NORELKEY.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO "CUSTREL.DAT"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS RANDOM.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE.
+       01  CUSTOMER-RECORD     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           STOP RUN.
+```
+
+The corrected program uses the record's own `CUSTOMER-CODE` field as the record key. It writes two records, moves
+`C002` to the key and reads that record:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. KEYINSIDE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO "CUSTIDX.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS RANDOM
+               RECORD KEY IS CUSTOMER-CODE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE.
+       01  CUSTOMER-RECORD.
+           05  CUSTOMER-CODE   PIC X(4).
+           05  CUSTOMER-NAME   PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUSTOMER-FILE
+           MOVE "C001ADAMS" TO CUSTOMER-RECORD
+           WRITE CUSTOMER-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           MOVE "C002BAKER" TO CUSTOMER-RECORD
+           WRITE CUSTOMER-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE CUSTOMER-FILE
+           OPEN INPUT CUSTOMER-FILE
+           MOVE "C002" TO CUSTOMER-CODE
+           READ CUSTOMER-FILE
+               INVALID KEY DISPLAY "NOT FOUND"
+           END-READ
+           DISPLAY CUSTOMER-CODE " " CUSTOMER-NAME
+           CLOSE CUSTOMER-FILE
+           STOP RUN.
+```
+
+```text
+C002 BAKER
+```
 <!-- /hand:example -->

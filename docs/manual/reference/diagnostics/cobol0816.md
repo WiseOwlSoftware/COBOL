@@ -31,13 +31,74 @@ the END-DISPLAY scope terminator
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ACCEPT statement ends with END-ACCEPT, or a DISPLAY statement with END-DISPLAY, and the compilation targets
+COBOL-85. COBOL-2002 added these explicit scope terminators
+([§2002:14.8.1.1](../../../standard/2002/clause-14-8-1/#14-8-1-1),
+[§2002:14.8.10.1](../../../standard/2002/clause-14-8-10/#14-8-10-1)). A COBOL-85 ACCEPT or DISPLAY has no conditional
+phrase, so it needs no terminator: the next statement or the period ends it.
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or delete END-ACCEPT and END-DISPLAY.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program ends a DISPLAY with END-DISPLAY, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0816
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENDDISP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO" END-DISPLAY
+           STOP RUN.
+```
+
+This one ends an ACCEPT with END-ACCEPT:
+
+```cobol edition=85 format=fixed expect=COBOL0816
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENDACC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TODAYS-DATE     PIC 9(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ACCEPT TODAYS-DATE FROM DATE END-ACCEPT
+           DISPLAY "DATE ACCEPTED"
+           STOP RUN.
+```
+
+The first program compiles at `--std 2002`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENDDISP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO" END-DISPLAY
+           STOP RUN.
+```
+
+```text
+HELLO
+```
+
+At COBOL-85 the DISPLAY statement stands without a terminator:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENDDISP.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

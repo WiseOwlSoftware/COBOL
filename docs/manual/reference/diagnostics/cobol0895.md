@@ -24,13 +24,78 @@ A numeric literal's decimal separator does not match the DECIMAL-POINT mode: und
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A numeric literal is written with the decimal separator that the program's DECIMAL-POINT mode does not use:
+
+- the SPECIAL-NAMES paragraph says `DECIMAL-POINT IS COMMA`, and a literal is written with a period, such as `1.25`;
+- or the clause is absent, and a literal is written with a comma, such as `1,25`.
+
+[§1985:VI.4.5.4 GR12](../../../standard/1985/section-vi-4/#vi-4-5-4-gr12): "The clause DECIMAL-POINT IS COMMA means
+that the functions of comma and period are exchanged in the character-string of the PICTURE clause and in numeric
+literals." Under the clause the comma is the decimal point; without it only the period is
+([§2023:12.3.7.4 GR14a](../../../standard/2023/clause-12/#12-3-7-4-gr14) keeps the rule).
+
+To fix it, write every numeric literal with the separator of the program's mode: `1,25` under
+`DECIMAL-POINT IS COMMA`, `1.25` without it. Or add or remove the clause so that the mode matches the literals.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program exchanges comma and period, then writes a literal with a period:
+
+```cobol edition=85 format=fixed expect=COBOL0895
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECLIT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-OUT        PIC 9,99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1.25 TO RATE-OUT
+           DISPLAY RATE-OUT
+           STOP RUN.
+```
+
+This one writes a comma in a literal without the clause:
+
+```cobol edition=85 format=fixed expect=COBOL0895
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-OUT        PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1,25 TO RATE-OUT
+           DISPLAY RATE-OUT
+           STOP RUN.
+```
+
+The corrected program writes the literal with a comma under `DECIMAL-POINT IS COMMA`. The edited item shows the comma
+as its decimal point:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECLIT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-OUT        PIC 9,99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1,25 TO RATE-OUT
+           DISPLAY RATE-OUT
+           STOP RUN.
+```
+
+```text
+1,25
+```
 <!-- /hand:example -->

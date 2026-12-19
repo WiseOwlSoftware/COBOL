@@ -24,13 +24,52 @@ FUNCTION MODULE-NAME specifies NESTED outside a nested program. [§2023:15.65.3]
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A program that no other program contains writes `FUNCTION MODULE-NAME(NESTED)`. The NESTED keyword asks for the name
+of the nested program that is running, so it has a meaning only inside one.
+[§2023:15.65.3 AR1](../../../standard/2023/clause-15/#15-65-3-ar1): "The NESTED keyword shall be specified only if the
+function is specified within a nested program."
+
+To fix it, move the reference into the nested program whose name you want, or choose the keyword that fits where the
+reference stands: `CURRENT` for the outermost program of the running compilation unit, `TOP-LEVEL` for the program
+that started the run unit, `ACTIVATING` for the caller, or `STACK` for the whole chain.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This outermost program asks for the nested program's name:
+
+```cobol edition=2023 format=fixed expect=COBOL1515
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION MODULE-NAME(NESTED)
+           STOP RUN.
+```
+
+The corrected program moves the reference into the nested program `INNER`, which the outer program calls.
+The function returns "the name, as specified in the PROGRAM-ID, of the currently running, most recently nested
+program" ([§2023:15.65.4 RV8](../../../standard/2023/clause-15/#15-65-4-rv8)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWNAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "INNER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNER.
+       PROCEDURE DIVISION.
+       INNER-PARAGRAPH.
+           DISPLAY FUNCTION MODULE-NAME(NESTED)
+           GOBACK.
+       END PROGRAM INNER.
+       END PROGRAM SHOWNAME.
+```
+
+```text
+INNER
+```
 <!-- /hand:example -->

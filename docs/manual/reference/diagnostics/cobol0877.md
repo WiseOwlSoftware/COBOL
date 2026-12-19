@@ -23,13 +23,26 @@ USE AFTER EXCEPTION CONDITION
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The declaratives hold a USE AFTER EXCEPTION CONDITION statement (or its short form, `USE AFTER EC`), and the
+compilation targets COBOL-85. The statement declares a procedure for an exception condition such as
+`EC-SIZE-OVERFLOW` or an `EC-USER-` condition of your own. Exception conditions and their declaratives are
+COBOL-2002 ([§2023:14.9.49.2 Format 3](../../../standard/2023/clause-14-9-49/#14-9-49-2) in the current text, and
+[§2023:14.9.49.4 GR13](../../../standard/2023/clause-14-9-49/#14-9-49-4-gr13) for when the procedure runs). COBOL-85 declares
+procedures only for input-output errors (USE AFTER STANDARD ERROR) and for debugging.
+
+There are two fixes:
+
+- compile at `--std 2002` or later, and enable checking for the condition with a `>>TURN` directive;
+- or rewrite in COBOL-85 with the conditional phrase of the statement itself: ON SIZE ERROR on an arithmetic
+  statement, ON OVERFLOW on STRING and UNSTRING, INVALID KEY or AT END on input-output statements.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: blocked by PB7363: at --std 85 the exception-name of the USE statement draws COBOL0878 beside COBOL0877 -->
+
+At `--std 85` any USE AFTER EXCEPTION CONDITION statement draws this code, for example
+`USE AFTER EXCEPTION CONDITION EC-SIZE-OVERFLOW.` in a declarative section. The page shows no program until the
+compiler reports the statement once.
 <!-- /hand:example -->

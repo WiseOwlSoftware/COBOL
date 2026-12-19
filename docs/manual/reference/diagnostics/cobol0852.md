@@ -24,13 +24,60 @@ The data-name-1 of an OCCURS DEPENDING ON phrase does not describe an integer. [
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The DEPENDING ON phrase of an OCCURS clause names a data item that is not an integer: an item with decimal places
+(`PIC 9V9`), an alphanumeric item, or an index data item. The item holds a count of table entries.
+[§1985:VI.5.8.3 SR6](../../../standard/1985/section-vi-5/#vi-5-8-3-sr6): "Data-name-1 must describe an integer."
+[§2023:13.18.38.3 SR17](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr17) states the same rule. A numeric item
+whose PICTURE ends in the symbol P, such as `PIC 9P`, is an integer and is accepted.
+
+To fix it, describe the counter as an unsigned integer large enough for the maximum, such as `PIC 9` for up to 9
+entries or `PIC 9(3)` for up to 999.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes the counter with a decimal place:
+
+```cobol edition=85 format=fixed expect=COBOL0852
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9V9.
+       01  ORDER-TABLE.
+           05  ORDER-ITEM      PIC X(4)
+               OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 2 TO ITEM-COUNT
+           MOVE "PENS" TO ORDER-ITEM (1)
+           MOVE "INK" TO ORDER-ITEM (2)
+           DISPLAY "[" ORDER-TABLE "]"
+           STOP RUN.
+```
+
+The corrected program describes the counter as an integer. With `ITEM-COUNT` at 2 the table holds two entries:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9.
+       01  ORDER-TABLE.
+           05  ORDER-ITEM      PIC X(4)
+               OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 2 TO ITEM-COUNT
+           MOVE "PENS" TO ORDER-ITEM (1)
+           MOVE "INK" TO ORDER-ITEM (2)
+           DISPLAY "[" ORDER-TABLE "]"
+           STOP RUN.
+```
+
+```text
+[PENSINK ]
+```
 <!-- /hand:example -->

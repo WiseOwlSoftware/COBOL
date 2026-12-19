@@ -24,13 +24,66 @@ The data-name-1 of an OCCURS DEPENDING ON phrase is subscripted, or is or lies w
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The DEPENDING ON phrase of an OCCURS clause names a data item that is an entry of a table, or lies within one, so a
+reference to it would need a subscript. The count of a variable table is one item and is named without subscripts.
+[§2023:13.18.38.3 SR2](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr2): "Data-name-1 and data-name-2 shall not
+be subscripted." At COBOL-85, [§1985:VI.5.8.3 SR2](../../../standard/1985/section-vi-5/#vi-5-8-3-sr2) permits only
+qualification of data-name-1, and [§1985:III.2](../../../standard/1985/section-iii/#iii-2) says that a data-name in a
+general format "must not be reference-modified, subscripted, or qualified unless specifically permitted".
+
+To fix it, declare the counter as an item of its own outside every table, and move the table entry to it before the
+program uses the variable table.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program takes the count from an entry of another table:
+
+```cobol edition=85 format=fixed expect=COBOL0853
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNT-TABLE.
+           05  ITEM-COUNT      PIC 9 OCCURS 3 TIMES.
+       01  ORDER-TABLE.
+           05  ORDER-ITEM      PIC X(4)
+               OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 2 TO ITEM-COUNT (1)
+           MOVE "PENS" TO ORDER-ITEM (1)
+           MOVE "INK" TO ORDER-ITEM (2)
+           DISPLAY "[" ORDER-TABLE "]"
+           STOP RUN.
+```
+
+The corrected program keeps the count in an item of its own and copies the table entry to it. The variable table
+then holds two entries:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNT-TABLE.
+           05  ITEM-COUNTS     PIC 9 OCCURS 3 TIMES.
+       01  ITEM-COUNT          PIC 9.
+       01  ORDER-TABLE.
+           05  ORDER-ITEM      PIC X(4)
+               OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 2 TO ITEM-COUNTS (1)
+           MOVE ITEM-COUNTS (1) TO ITEM-COUNT
+           MOVE "PENS" TO ORDER-ITEM (1)
+           MOVE "INK" TO ORDER-ITEM (2)
+           DISPLAY "[" ORDER-TABLE "]"
+           STOP RUN.
+```
+
+```text
+[PENSINK ]
+```
 <!-- /hand:example -->

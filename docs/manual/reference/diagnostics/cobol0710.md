@@ -24,13 +24,60 @@ The exception-name of a RAISE, GOBACK, EXIT or STOP statement is not a level-3 e
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RAISE statement, or the RAISING phrase of a GOBACK, EXIT or STOP statement, names an exception-name that is not a
+level-3 name: EC-ALL (level 1) or a level-2 name such as EC-SIZE or EC-I-O. Exception-names form a hierarchy of three
+levels ([§2023:14.6.13.1.1](../../../standard/2023/clause-14-6/#14-6-13-1-1)): "The lowest level, level-3,
+consists of the level-2 names suffixed by a hyphen and additional characters." A level-1 or level-2 name stands for a
+group of conditions, so it can enable checking or select a handler, but a statement can raise only one condition.
+[§2023:14.9.29.3 SR1](../../../standard/2023/clause-14-9-29/#14-9-29-3-sr1): "Exception-name-1 shall be a level-3
+exception-name as specified in 14.6.13.1, Exception conditions."
+
+To fix it, raise the specific condition: EC-SIZE-OVERFLOW in place of EC-SIZE, or an EC-USER- name of your own. A
+WHEN phrase or a USE statement may still name the level-2 group to catch every condition in it.
+
+Exception checking is not in COBOL-85; at `--std 85` the statement is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program raises the level-2 name EC-SIZE:
+
+```cobol edition=2023 format=fixed expect=COBOL0710
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RAISELVL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               RAISE EXCEPTION EC-SIZE
+           WHEN EC-SIZE
+               DISPLAY "SIZE CONDITION"
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program raises the level-3 condition EC-SIZE-OVERFLOW, which the WHEN phrase for EC-SIZE catches. The
+WHEN phrase enables checking for the conditions it names in the PERFORM's imperative statement. EC-SIZE-OVERFLOW is a
+fatal condition, so the handler ends with RESUME NEXT STATEMENT; without it the run unit would end abnormally after the
+handler ([§2023:14.6.13.1.3](../../../standard/2023/clause-14-6/#14-6-13-1-3)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RAISELVL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               RAISE EXCEPTION EC-SIZE-OVERFLOW
+           WHEN EC-SIZE
+               DISPLAY "SIZE CONDITION"
+               RESUME NEXT STATEMENT
+           END-PERFORM
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+SIZE CONDITION
+DONE
+```
 <!-- /hand:example -->

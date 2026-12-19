@@ -24,13 +24,135 @@ A file-control COLLATING SEQUENCE clause is malformed: at most one file-level cl
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The COLLATING SEQUENCE clause of a file control entry is written wrongly. Three mistakes draw it:
+
+- the key-level form, `COLLATING SEQUENCE OF name IS alphabet-name`, names an item that is not a key of the file.
+  §2023:12.4.5.7.3 SR4: "Data-name-1 shall be a name specified as the data-name in an
+  ALTERNATE RECORD KEY clause or in a RECORD KEY clause in the file control entry." SR5 says the same of a
+  record-key-name, and SR8 lets each key appear in one such clause only;
+- the entry has two file-level clauses. [§2023:12.4.5.7.3 SR3](../../../standard/2023/clause-12/#12-4-5-7-3-sr3): "Only one file-level
+  format COLLATING SEQUENCE clause may be specified in one file control entry.";
+- the file is not indexed. The clause orders record keys, so it belongs to the indexed form of the file control entry
+  alone ([§2023:12.4.5.2 SR8](../../../standard/2023/clause-12/#12-4-5-2-sr8)).
+
+To fix it, name in a key-level clause only the RECORD KEY or an ALTERNATE RECORD KEY, each in one clause; merge two
+file-level clauses into one (`FOR ALPHANUMERIC IS ... FOR NATIONAL IS ...` names both alphabets); and remove the
+clause from a file that is not indexed. For the order of a SORT or MERGE, use the COLLATING SEQUENCE phrase of that
+statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a data field, not a key, in the key-level clause:
+
+```cobol edition=2023 format=fixed expect=COBOL1582
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. F1582.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-ORDER IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST-FILE ASSIGN TO "F1582.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS CUST-ID
+               COLLATING SEQUENCE OF CUST-NAME IS ASCII-ORDER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST-FILE.
+       01  CUST-RECORD.
+           05  CUST-ID     PIC X(5).
+           05  CUST-NAME   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUST-FILE
+           CLOSE CUST-FILE
+           STOP RUN.
+```
+
+This one writes the file-level clause twice:
+
+```cobol edition=2023 format=fixed expect=COBOL1582
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. F1582B.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-ORDER IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST-FILE ASSIGN TO "F1582B.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS CUST-ID
+               COLLATING SEQUENCE IS ASCII-ORDER
+               COLLATING SEQUENCE IS ASCII-ORDER.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST-FILE.
+       01  CUST-RECORD.
+           05  CUST-ID     PIC X(5).
+           05  CUST-NAME   PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUST-FILE
+           CLOSE CUST-FILE
+           STOP RUN.
+```
+
+The corrected program applies an alphabet that puts letters before digits to the record key. Reading the file in key
+order returns `ABCDE` before `12345`, the reverse of the native order (§2023:12.4.5.7.4 GR6):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FOK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET LETTERS-FIRST IS "A" THRU "Z" "0" THRU "9".
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST-FILE ASSIGN TO "FOK.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS CUST-ID
+               COLLATING SEQUENCE OF CUST-ID IS LETTERS-FIRST.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST-FILE.
+       01  CUST-RECORD.
+           05  CUST-ID     PIC X(5).
+           05  CUST-NAME   PIC X(7).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUST-FILE
+           MOVE "12345" TO CUST-ID
+           MOVE "NUMBERS" TO CUST-NAME
+           WRITE CUST-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           MOVE "ABCDE" TO CUST-ID
+           MOVE "LETTERS" TO CUST-NAME
+           WRITE CUST-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE CUST-FILE
+           OPEN INPUT CUST-FILE
+           PERFORM 2 TIMES
+               READ CUST-FILE NEXT RECORD
+                   AT END DISPLAY "NO MORE RECORDS"
+                   NOT AT END DISPLAY CUST-ID " " CUST-NAME
+               END-READ
+           END-PERFORM
+           CLOSE CUST-FILE
+           STOP RUN.
+```
+
+```text
+ABCDE LETTERS
+12345 NUMBERS
+```
 <!-- /hand:example -->

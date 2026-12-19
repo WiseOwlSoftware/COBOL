@@ -24,13 +24,56 @@ An entry with a DYNAMIC LENGTH clause specifies a clause the combination does no
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry with the DYNAMIC LENGTH clause carries a clause that cannot go with it.
+[§2023:13.16.3 SR18](../../../standard/2023/clause-13-16/#13-16-3-sr18): "If a DYNAMIC LENGTH clause is specified,
+the only other clauses permitted are level-number, entry-name, PICTURE, USAGE, and VALUE." OCCURS, JUSTIFIED,
+REDEFINES, BLANK WHEN ZERO, SYNCHRONIZED and the other clauses draw it. A clause that fixes a position or a size, such as
+JUSTIFIED or SYNCHRONIZED, has no meaning for an item whose length changes.
+
+To fix it, remove the clause. For a table of dynamic-length items, write the OCCURS clause on a group and declare the
+dynamic-length item under it: each occurrence of the group holds one item. For a dynamic-length item that redefines
+another, use a separate item and move the value.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes OCCURS on a dynamic-length item:
+
+```cobol edition=2023 format=fixed expect=COBOL1563
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNCLS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOTE-LIST.
+           05  NOTE-TEXT   PIC X DYNAMIC LENGTH OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "SHIPPED" TO NOTE-TEXT(1)
+           DISPLAY NOTE-TEXT(1) "|"
+           STOP RUN.
+```
+
+The corrected program puts the OCCURS clause on the group `NOTE-ENTRY`. Each note takes the length of the value moved
+to it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNCLS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOTE-LIST.
+           05  NOTE-ENTRY  OCCURS 3 TIMES.
+               10  NOTE-TEXT PIC X DYNAMIC LENGTH.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "SHIPPED" TO NOTE-TEXT(1)
+           MOVE "PAID" TO NOTE-TEXT(2)
+           DISPLAY NOTE-TEXT(1) "|" NOTE-TEXT(2) "|"
+           STOP RUN.
+```
+
+```text
+SHIPPED|PAID|
+```
 <!-- /hand:example -->

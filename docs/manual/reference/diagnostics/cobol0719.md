@@ -24,13 +24,66 @@ A &gt;&gt;TURN file-name may follow only an exception-name beginning 'EC-I-O' (I
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A >>TURN directive writes a file-name after an exception-name that is not an input-output condition. A file-name
+narrows checking to one file, and only the EC-I-O conditions belong to a file.
+[§2023:7.3.25.3 SR4](../../../standard/2023/clause-7/#7-3-25-3-sr4) allows a file-name only after an exception-name
+that begins with EC-I-O.
+
+To fix it, remove the file-name to turn the condition on for the whole program, or name an EC-I-O condition before
+the file-name.
+
+The >>TURN directive is not in COBOL-85; at `--std 85` it is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `IN-FILE` after EC-SIZE-OVERFLOW:
+
+```cobol edition=2023 format=fixed expect=COBOL0719
+       >>TURN EC-SIZE-OVERFLOW IN-FILE CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TURNFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "EMPTY.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT IN-FILE
+           CLOSE IN-FILE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected directive turns on the EC-I-O conditions for `IN-FILE`. The OPEN and CLOSE statements succeed, so no
+condition is raised:
+
+```cobol edition=2023 format=fixed
+       >>TURN EC-I-O IN-FILE CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TURNFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "EMPTY.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT IN-FILE
+           CLOSE IN-FILE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

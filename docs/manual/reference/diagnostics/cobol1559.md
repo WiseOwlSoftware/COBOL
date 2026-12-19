@@ -24,13 +24,120 @@ A report group description entry violates a PRESENT WHEN / VARYING syntax rule: 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry of a report group description combines report writer clauses in a way the standard forbids. The cases are:
+
+- a PRESENT WHEN entry that also has GROUP INDICATE.
+  [§2023:13.15.3 SR17](../../../standard/2023/clause-13-15/#13-15-3-sr17): "The GROUP INDICATE clause shall not be
+  specified in an entry in which the PRESENT WHEN clause is specified."
+- a PRESENT WHEN condition that tests report data.
+  [§2023:13.15.3 SR16](../../../standard/2023/clause-13-15/#13-15-3-sr16): "Condition-1 shall not reference any sum
+  counter, LINE-COUNTER, PAGE-COUNTER, or other report section data item."
+- a VARYING clause in an entry with no OCCURS clause and no multiple LINE or COLUMN clause
+  ([§2023:13.18.64.3 SR1](../../../standard/2023/clause-13-18-64/#13-18-64-3-sr1)), or a VARYING data-name that is
+  declared elsewhere in the source element or used in its own FROM or BY expression
+  ([§2023:13.18.64.3 SR2](../../../standard/2023/clause-13-18-64/#13-18-64-3-sr2), SR3).
+- a SUM clause written in pieces, with a RESET or ROUNDED phrase or another clause between two `SUM ... UPON` groups.
+  The general format ([§2023:13.18.54.2](../../../standard/2023/clause-13-18-54/#13-18-54-2);
+  [§1985:XIII.3.19.2](../../../standard/1985/section-xiii/#xiii-3-19-2) at COBOL-85) writes the repeated `SUM` groups
+  first and the RESET phrase once after them. COBOL-85 has no PRESENT WHEN or VARYING clause, so at `--std 85` this
+  is the case that applies.
+
+To fix it, take the conflicting clause out. PRESENT WHEN already decides, line by line, whether the item prints, so
+GROUP INDICATE is not needed beside it. Test working-storage data in a PRESENT WHEN condition, not report data. Give a
+VARYING entry the OCCURS clause it steps through, with a counter that is declared nowhere else. Write the SUM groups
+together and put RESET after them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes GROUP INDICATE and PRESENT WHEN in one entry:
+
+```cobol edition=2023 format=fixed expect=COBOL1559
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTWHEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTWHEN.RPT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS PARTS.
+       WORKING-STORAGE SECTION.
+       01  PART-NAME       PIC X(6) VALUE "BOLT".
+       01  QUANTITY        PIC 9(4) VALUE 25.
+       REPORT SECTION.
+       RD  PARTS.
+       01  PART-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(6) SOURCE PART-NAME
+                           GROUP INDICATE PRESENT WHEN QUANTITY > 0.
+           05  COLUMN 9    PIC Z,ZZ9 SOURCE QUANTITY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE PARTS
+           GENERATE PART-LINE
+           TERMINATE PARTS
+           CLOSE REPORT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+The corrected program keeps only PRESENT WHEN, so the part name prints only on a line whose quantity is not zero. It
+generates two lines and reads the report back as a line sequential file. When the condition is false the item is
+absent, "as though the entry were omitted"
+([§2023:13.18.41.4 GR2b](../../../standard/2023/clause-13-18-41/#13-18-41-4-gr2)), so the second line shows only the
+quantity:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RPTWHEN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RPTWHEN.RPT".
+           SELECT PRINTED ASSIGN TO "RPTWHEN.RPT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS PARTS.
+       FD  PRINTED.
+       01  PRINTED-LINE    PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  PART-NAME       PIC X(6).
+       01  QUANTITY        PIC 9(4).
+       01  AT-END          PIC X VALUE "N".
+       REPORT SECTION.
+       RD  PARTS.
+       01  PART-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(6) SOURCE PART-NAME
+                           PRESENT WHEN QUANTITY > 0.
+           05  COLUMN 9    PIC Z,ZZ9 SOURCE QUANTITY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE PARTS
+           MOVE "BOLT" TO PART-NAME
+           MOVE 25 TO QUANTITY
+           GENERATE PART-LINE
+           MOVE "WASHER" TO PART-NAME
+           MOVE 0 TO QUANTITY
+           GENERATE PART-LINE
+           TERMINATE PARTS
+           CLOSE REPORT-FILE
+           OPEN INPUT PRINTED
+           PERFORM UNTIL AT-END = "Y"
+               READ PRINTED
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END DISPLAY "|" PRINTED-LINE "|"
+               END-READ
+           END-PERFORM
+           CLOSE PRINTED
+           STOP RUN.
+```
+
+```text
+|BOLT       25       |
+|            0       |
+```
 <!-- /hand:example -->

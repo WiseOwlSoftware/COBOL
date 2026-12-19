@@ -23,13 +23,65 @@ CALL ON OVERFLOW
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement has an ON OVERFLOW phrase, and the compilation targets COBOL-2023. COBOL-85 runs the ON OVERFLOW
+phrase when the called program cannot be made available
+([§1985:X.5.2.4 GR3](../../../standard/1985/section-x/#x-5-2-4-gr3)), and COBOL-2002 added ON EXCEPTION for the same case.
+COBOL-2023 removed ON OVERFLOW from the CALL statement: Annex E.2 lists the "On Overflow phrase of the CALL statement"
+among the removed items (§2023:E.2 item 1). With `--permissive`, COBOL0882 is a warning and the program compiles.
+
+There are two fixes:
+
+- write ON EXCEPTION in place of ON OVERFLOW (and NOT ON EXCEPTION for NOT ON OVERFLOW): it runs in the same case;
+- or compile at `--std 2014` or earlier.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program calls a program that does not exist, with an ON OVERFLOW phrase, and is compiled at `--std 2023`:
+
+```cobol edition=2023 format=fixed expect=COBOL0882
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLOVER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "NOSUCHPROGRAM"
+               ON OVERFLOW DISPLAY "PROGRAM NOT AVAILABLE"
+           END-CALL
+           STOP RUN.
+```
+
+The corrected program writes ON EXCEPTION. The program cannot be found, so the phrase runs:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLEXCEPT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "NOSUCHPROGRAM"
+               ON EXCEPTION DISPLAY "PROGRAM NOT AVAILABLE"
+           END-CALL
+           STOP RUN.
+```
+
+```text
+PROGRAM NOT AVAILABLE
+```
+
+The original program compiles unchanged at `--std 85`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLOVER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "NOSUCHPROGRAM"
+               ON OVERFLOW DISPLAY "PROGRAM NOT AVAILABLE"
+           END-CALL
+           STOP RUN.
+```
+
+```text
+PROGRAM NOT AVAILABLE
+```
 <!-- /hand:example -->

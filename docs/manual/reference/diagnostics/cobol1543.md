@@ -24,13 +24,59 @@ A function reference breaks a rule of [§2023:8.4.3.2.3](../../../standard/2023/
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A function reference is written in a form the rules for function-identifiers do not allow. The common cases are
+these:
+
+- the word FUNCTION is left out before an intrinsic function the REPOSITORY paragraph does not name.
+  [§2023:8.4.3.2.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr2): "If intrinsic-function-name-1 or the ALL
+  phrase is specified in the REPOSITORY paragraph or if function-prototype-name-1 or function-pointer-name-1 is
+  specified, the word FUNCTION may be omitted from the function-identifier; otherwise the word FUNCTION is required."
+  COBOL-85 prints FUNCTION in every function-identifier
+  ([§1985:IV.4.3.8.3.2](../../../standard/1985/section-iv/#iv-4-3-8-3-2)) and has no REPOSITORY paragraph;
+- a left parenthesis after the name of a function that takes arguments is read as its argument list, even when you
+  meant a reference modification (`UPPER-CASE (1:4)`)
+  ([§2023:8.4.3.2.3 SR6](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr6));
+- an argument is not an identifier, a literal, a boolean expression or an arithmetic expression
+  ([§2023:8.4.3.2.3 SR8](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr8)).
+
+To fix it, write the word FUNCTION before the function name, or name the function in the REPOSITORY paragraph
+(`FUNCTION UPPER-CASE INTRINSIC`, or `FUNCTION ALL INTRINSIC` for all of them). To reference-modify a function's
+result, write the argument list first and the reference modifier after it: `FUNCTION UPPER-CASE(NAME-IN)(1:4)`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program calls UPPER-CASE without the word FUNCTION and without a REPOSITORY entry for it:
+
+```cobol edition=2023 format=fixed expect=COBOL1543
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOKEYWD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY UPPER-CASE("wise owl")
+           STOP RUN.
+```
+
+The corrected program names UPPER-CASE in the REPOSITORY paragraph, so the word FUNCTION may be left out;
+LOWER-CASE, which the paragraph does not name, keeps the word:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. KEYWD.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION UPPER-CASE INTRINSIC.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY UPPER-CASE("wise owl")
+           DISPLAY FUNCTION LOWER-CASE("WISE OWL")
+           STOP RUN.
+```
+
+```text
+WISE OWL
+wise owl
+```
 <!-- /hand:example -->

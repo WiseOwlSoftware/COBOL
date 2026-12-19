@@ -24,13 +24,55 @@ With a FOR (extended editing sign control) EDITING phrase the PICTURE character-
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE clause has an EDITING phrase with FOR (an extended editing sign control symbol), and its character-string
+also holds a symbol that such a picture does not allow, such as a comma, `B`, `0`, `/` or another sign symbol.
+[§2023:13.18.40.3 SR12](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr12) b): "Character-string-1 shall contain character-1 and only the
+symbols '9', '.', the currency symbol, 'P', 'V', or 'Z'."
+
+To fix it, remove the other symbols from the character-string, or use a fixed sign symbol (`+`, `-`, `CR` or `DB`)
+without the FOR phrase when the picture needs insertion characters such as the comma.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a comma in a picture whose `K` has a FOR phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL1596
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ED1596.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9,999.99K
+               EDITING K FOR NEGATIVE IS "CR" POSITIVE IS "  ".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -12.5 TO AMOUNT
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+The corrected program drops the comma and suppresses leading zeros with `Z`. A negative value shows `CR`, a positive
+value two spaces:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ED5OK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC ZZ9.99K
+               EDITING K FOR NEGATIVE IS "CR" POSITIVE IS "  ".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -12.5 TO AMOUNT
+           DISPLAY "[" AMOUNT "]"
+           MOVE 7 TO AMOUNT
+           DISPLAY "[" AMOUNT "]"
+           STOP RUN.
+```
+
+```text
+[ 12.50CR]
+[  7.00  ]
+```
 <!-- /hand:example -->

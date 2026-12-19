@@ -24,13 +24,88 @@ An argument passed to a BY VALUE formal parameter of a user-defined function is 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A function activation passes an argument to a user-defined function whose formal parameter is declared BY VALUE, and
+the argument is not numeric, an object reference or a pointer.
+[§2023:8.4.3.2.3 SR10](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr10): "If function-prototype-name-1 or
+function-pointer-name-1 is specified and the formal parameter corresponding to argument-1 is specified with a BY VALUE
+phrase, argument-1 shall be of class numeric, object, or pointer." A by-value parameter receives a value, and only
+those classes have one the function can take; the formal parameter itself is held to the same classes by
+[§2023:14.2.2 SR2](../../../standard/2023/clause-14-2/#14-2-2-sr2) (see [COBOL1553](../cobol1553/)).
+
+The usual cause is a number held in an alphanumeric item, such as a quantity read from a text field.
+
+To fix it, pass a numeric item, a numeric literal or an arithmetic expression. If the value is in an alphanumeric item,
+move it to a numeric item first, or convert it with FUNCTION NUMVAL.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes an alphanumeric item to the BY VALUE parameter of `DOUBLE-IT`:
+
+```cobol edition=2023 format=fixed expect=COBOL1554
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(3).
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING BY VALUE N RETURNING RESULT.
+       DOUBLE-PARAGRAPH.
+           COMPUTE RESULT = N * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FNCALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QTY-TEXT        PIC X(3) VALUE "021".
+       01  TOTAL           PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE DOUBLE-IT(QTY-TEXT) TO TOTAL
+           DISPLAY TOTAL
+           STOP RUN.
+       END PROGRAM FNCALLER.
+```
+
+The corrected program passes a numeric item. `DOUBLE-IT` returns 42, which `TOTAL` displays in four digits:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(3).
+       01  RESULT          PIC 9(4).
+       PROCEDURE DIVISION USING BY VALUE N RETURNING RESULT.
+       DOUBLE-PARAGRAPH.
+           COMPUTE RESULT = N * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FNCALLER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  QTY             PIC 9(3) VALUE 21.
+       01  TOTAL           PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE DOUBLE-IT(QTY) TO TOTAL
+           DISPLAY TOTAL
+           STOP RUN.
+       END PROGRAM FNCALLER.
+```
+
+```text
+0042
+```
 <!-- /hand:example -->

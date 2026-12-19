@@ -24,13 +24,111 @@ A method data item's REDEFINES target shall be a preceding item in the SAME meth
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data item described in a method redefines a data item that the method does not describe: an item of the object
+or factory data, or of the program that holds the class. A redefinition gives a second description to the storage of
+the entry just above it. [§2023:13.18.44.3 SR10](../../../standard/2023/clause-13-18-44/#13-18-44-3): "The entries giving the new
+descriptions of the storage area shall follow the entries defining the area of data-name-2, without intervening entries
+that define new storage areas." The object's data lives outside the method, so no entry of the method can follow it.
+
+To fix it, describe in the method an item of the same size, MOVE the object's item to it, and redefine that item
+there. Or put the REDEFINES entry in the object's own data division, right after the item it redefines.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program redefines the object item `BALANCE` in the local storage of a method:
+
+```cobol edition=2023 format=fixed expect=COBOL1577
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 125.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  BALANCE-TEXT    REDEFINES BALANCE PIC X(5).
+       PROCEDURE DIVISION.
+           DISPLAY BALANCE-TEXT
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. M1577.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT "SHOW-BALANCE"
+           STOP RUN.
+       END PROGRAM M1577.
+```
+
+The corrected method copies the balance into an item of its own and redefines that item. The text view shows the
+five digits of the unsigned numeric item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 125.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  BALANCE-COPY    PIC 9(5).
+       01  BALANCE-TEXT    REDEFINES BALANCE-COPY PIC X(5).
+       PROCEDURE DIVISION.
+           MOVE BALANCE TO BALANCE-COPY
+           DISPLAY "BALANCE: " BALANCE-TEXT
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. M77OK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT "SHOW-BALANCE"
+           STOP RUN.
+       END PROGRAM M77OK.
+```
+
+```text
+BALANCE: 00125
+```
 <!-- /hand:example -->

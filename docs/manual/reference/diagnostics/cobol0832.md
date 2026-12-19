@@ -23,13 +23,87 @@ INITIALIZE TO DEFAULT
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INITIALIZE statement carries the DEFAULT phrase (`THEN TO DEFAULT`), and the compilation targets COBOL-85.
+COBOL-2002 added the phrase ([§2002:14.8.19.1](../../../standard/2002/clause-14-8-19/#14-8-19-1)). With a REPLACING
+phrase, INITIALIZE changes only the items of the categories it names; the DEFAULT phrase makes it set every other
+selected item to the default for its category as well: spaces for alphanumeric items, zeros for numeric ones
+([§2002:14.8.19.3 GR5](../../../standard/2002/clause-14-8-19/#14-8-19-3-gr5)).
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, write two statements: a plain INITIALIZE, which sets every item to its default, followed by the
+  INITIALIZE with the REPLACING phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program replaces the numeric items of a group and sets the rest to their defaults, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0832
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITDFLT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-LINE.
+           05  ORDER-QTY   PIC 99.
+           05  ORDER-NOTE  PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO ORDER-QTY
+           MOVE "OLD" TO ORDER-NOTE
+           INITIALIZE ORDER-LINE REPLACING NUMERIC DATA BY 99
+               THEN TO DEFAULT
+           DISPLAY ORDER-QTY " [" ORDER-NOTE "]"
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002`. The quantity becomes 99 and the note becomes spaces:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITDFLT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-LINE.
+           05  ORDER-QTY   PIC 99.
+           05  ORDER-NOTE  PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO ORDER-QTY
+           MOVE "OLD" TO ORDER-NOTE
+           INITIALIZE ORDER-LINE REPLACING NUMERIC DATA BY 99
+               THEN TO DEFAULT
+           DISPLAY ORDER-QTY " [" ORDER-NOTE "]"
+           STOP RUN.
+```
+
+```text
+99 [    ]
+```
+
+At COBOL-85 a plain INITIALIZE sets the defaults first, so the program displays the same:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITDFLT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-LINE.
+           05  ORDER-QTY   PIC 99.
+           05  ORDER-NOTE  PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO ORDER-QTY
+           MOVE "OLD" TO ORDER-NOTE
+           INITIALIZE ORDER-LINE
+           INITIALIZE ORDER-LINE REPLACING NUMERIC DATA BY 99
+           DISPLAY ORDER-QTY " [" ORDER-NOTE "]"
+           STOP RUN.
+```
+
+```text
+99 [    ]
+```
 <!-- /hand:example -->

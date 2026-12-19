@@ -23,13 +23,111 @@ FROM literal-1
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A WRITE, REWRITE or RELEASE statement names a literal in its FROM phrase, and the compilation targets COBOL-85.
+COBOL-85 allows only an identifier after FROM; COBOL-2002 added `FROM literal-1`
+([§2002:14.8.47.2 SR6](../../../standard/2002/clause-14-8-47/#14-8-47-2-sr6) for WRITE,
+[§2002:14.8.33.2 SR6](../../../standard/2002/clause-14-8-33/#14-8-33-2-sr6) for REWRITE,
+[§2002:14.8.30.2 SR3](../../../standard/2002/clause-14-8-30/#14-8-30-2-sr3) for RELEASE, and
+[§2002:F.2 item 148](../../../standard/2002/annex-f/#f-2) in the list of new features).
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, give the value a data item with a VALUE clause and write FROM that item, or MOVE the literal to the
+  record and write the record.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a record from a literal, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0871
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FROMLIT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           WRITE NOTE-RECORD FROM "FIRST NOTE"
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002`. It writes the record, reads it back and displays it:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FROMLIT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           WRITE NOTE-RECORD FROM "FIRST NOTE"
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+FIRST NOTE
+```
+
+At COBOL-85 the value goes into a working-storage item, and the WRITE sends that item:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FROMITEM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD     PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  FIRST-NOTE      PIC X(10) VALUE "FIRST NOTE".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           WRITE NOTE-RECORD FROM FIRST-NOTE
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+FIRST NOTE
+```
 <!-- /hand:example -->

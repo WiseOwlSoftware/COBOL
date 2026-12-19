@@ -22,13 +22,19 @@ ASCENDING/DESCENDING KEY is out of place: in an OCCURS clause the KEY phrases ar
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OCCURS clause writes its ASCENDING KEY or DESCENDING KEY phrase after its INDEXED BY phrase. The general format of
+the OCCURS clause ([§2023:13.18.38.2](../../../standard/2023/clause-13-18-38/#13-18-38-2);
+[§1985:VI.5.8.2](../../../standard/1985/section-vi-5/#vi-5-8-2)) prints the KEY phrases first and the INDEXED BY
+phrase last, and the phrases of a clause are written in the order the format shows.
+
+To fix it, move the KEY phrase before INDEXED BY: `OCCURS 3 TIMES ASCENDING KEY IS PRICE-CODE INDEXED BY PX`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: blocked by PB7361: the compiler reports this fault as COBOL1941, with this code's sentence appended, and never as COBOL0100 -->
+
+A KEY phrase written after INDEXED BY in an OCCURS clause is the fault this code describes. The compiler reports it
+today as [COBOL1941](../cobol1941/), whose message ends with this code's sentence.
 <!-- /hand:example -->

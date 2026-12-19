@@ -24,13 +24,82 @@ A USE AFTER EXCEPTION OBJECT operand does not name a class or interface in scope
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USE AFTER EXCEPTION OBJECT statement names the class or interface of the exception objects its declarative handles.
+You wrote a name that the REPOSITORY paragraph of the program does not specify.
+[§2023:14.9.49.3 SR16](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr16): "Object-class-name-1 shall be the name of a class specified in
+the REPOSITORY paragraph." SR17 says the same of an interface. A class defined elsewhere in the source file is not in
+scope until the REPOSITORY paragraph names it.
+
+To fix it, add a `CLASS` (or `INTERFACE`) entry for the name to the REPOSITORY paragraph of the program that holds
+the declarative, and make sure the class itself is defined in the compilation group or the external repository.
+
+Exception checking is not in COBOL-85; at `--std 85` the USE AFTER EXCEPTION statement is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program defines the class `ORDER-ERROR`, but the program that handles it does not name it in a REPOSITORY
+paragraph:
+
+```cobol edition=2023 format=fixed expect=COBOL0859
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ORDER-ERROR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ORDER-ERROR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USEOBJOK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       ORDER-ERROR-HANDLER SECTION.
+           USE AFTER EXCEPTION OBJECT ORDER-ERROR.
+       ORDER-ERROR-PARAGRAPH.
+           DISPLAY "ORDER ERROR".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           GOBACK.
+       END PROGRAM USEOBJOK.
+```
+
+The corrected program specifies the class in its REPOSITORY paragraph. No exception object is raised, so the
+declarative does not run:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ORDER-ERROR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ORDER-ERROR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USEOBJOK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ORDER-ERROR.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       ORDER-ERROR-HANDLER SECTION.
+           USE AFTER EXCEPTION OBJECT ORDER-ERROR.
+       ORDER-ERROR-PARAGRAPH.
+           DISPLAY "ORDER ERROR".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           GOBACK.
+       END PROGRAM USEOBJOK.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

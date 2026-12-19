@@ -24,13 +24,56 @@ An occurs-depending table lies within a REDEFINES area. [§2023:13.18.44.3 SR5](
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An item with a REDEFINES clause, or the item it redefines, contains a table with an OCCURS DEPENDING ON phrase. A
+redefinition shares storage of a fixed size, and a variable table has no fixed size.
+[§1985:VI.5.10.3 SR5](../../../standard/1985/section-vi-5/#vi-5-10-3-sr5): "Neither the original definition nor the
+redefinition can include a variable occurrence data item."
+[§2023:13.18.44.3 SR5](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr5) states the same rule.
+
+To fix it, give the table in the redefinition a fixed number of entries, the number that fills the redefined item. Keep
+the count of entries in use in a separate item if the program needs it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program redefines a text item as a variable table of characters:
+
+```cobol edition=85 format=fixed expect=COBOL0855
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDEFTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHAR-COUNT          PIC 9 VALUE 6.
+       01  BUFFER-AREA.
+           05  RAW-TEXT        PIC X(6) VALUE "ABCDEF".
+           05  TEXT-CHARS      REDEFINES RAW-TEXT.
+               10  TEXT-CHAR   PIC X
+                   OCCURS 1 TO 6 TIMES DEPENDING ON CHAR-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TEXT-CHAR (3)
+           STOP RUN.
+```
+
+The corrected program redefines the text as a fixed table of six characters. The third is `C`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDEFTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BUFFER-AREA.
+           05  RAW-TEXT        PIC X(6) VALUE "ABCDEF".
+           05  TEXT-CHARS      REDEFINES RAW-TEXT.
+               10  TEXT-CHAR   PIC X OCCURS 6 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TEXT-CHAR (3)
+           STOP RUN.
+```
+
+```text
+C
+```
 <!-- /hand:example -->

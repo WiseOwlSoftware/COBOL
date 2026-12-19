@@ -24,13 +24,77 @@ A Format 1 VALUE clause lists more than one literal; a list of literals needs th
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The VALUE clause of a data item lists two or more literals, usually to give each occurrence of a table its own
+starting value. A data item's VALUE clause takes one literal
+([§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2), Format 1). A list of literals belongs to a
+condition-name, or, from COBOL-2002, to the table format, which says with `FROM (subscript)` where the values start.
+At `--std 85` there is no table format: [§1985:VI.5.15.5 GR2](../../../standard/1985/section-vi-5/#vi-5-15-5-gr2) says
+"Format 2 can be used only in connection with condition-names".
+
+To fix it:
+
+- at `--std 2002` and later, add `FROM (1)` after the literals, so that they fill the table from its first
+  occurrence;
+- at `--std 85`, put one VALUE on the group that holds the table, a literal that spells all the occurrences in order;
+- if you meant a set of values to test against, write them on a level-88 condition-name instead.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a table three literals with no FROM phrase. It draws the code at every edition; here at
+`--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL1585
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V1585.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE.
+           05  RATE        PIC 99 OCCURS 3 TIMES VALUE 10 20 30.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE (2)
+           STOP RUN.
+```
+
+At `--std 2002` and later the table format starts the values at the occurrence `FROM` names, and fills the
+following occurrences in turn (§2023:13.18.63.4 GR12):
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V86OK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE.
+           05  RATE        PIC 99 OCCURS 3 TIMES
+                           VALUE 10 20 30 FROM (1).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE (1) " " RATE (2) " " RATE (3)
+           STOP RUN.
+```
+
+```text
+10 20 30
+```
+
+At `--std 85` the group carries one literal, and each two-digit occurrence takes its part of it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V85OK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE      VALUE "102030".
+           05  RATE        PIC 99 OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE (1) " " RATE (2) " " RATE (3)
+           STOP RUN.
+```
+
+```text
+10 20 30
+```
 <!-- /hand:example -->

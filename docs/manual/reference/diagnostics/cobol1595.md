@@ -24,13 +24,56 @@ The POSITIVE and NEGATIVE literals of a FOR EDITING phrase differ in size. [§20
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A FOR phrase of a PICTURE EDITING clause gives NEGATIVE and POSITIVE literals of different lengths. Character-1 then
+stands for a different number of positions depending on the sign, and the item would have no fixed size.
+[§2023:13.18.40.3 SR12a](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr12): "Literal-2 and literal-3 shall occupy the same number of
+character positions."
+
+To fix it, pad the shorter literal with spaces so that both have the same length: `"CR"` with `"  "`, not `" "`.
+You may also write only one of the two phrases; the other then defaults to spaces of the same length
+([§2023:13.18.40.3 SR12](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr12) c).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program pairs the two-character literal `"CR"` with a one-character POSITIVE literal:
+
+```cobol edition=2023 format=fixed expect=COBOL1595
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ED1595.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 999.99K
+               EDITING K FOR NEGATIVE IS "CR" POSITIVE IS " ".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -12.5 TO AMOUNT
+           DISPLAY AMOUNT
+           STOP RUN.
+```
+
+The corrected program pads the POSITIVE literal to two spaces. A negative value shows `CR` in the last two positions,
+a positive value shows the spaces (Table 8 of §2023:13.18.40.5):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ED5OK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC ZZ9.99K
+               EDITING K FOR NEGATIVE IS "CR" POSITIVE IS "  ".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE -12.5 TO AMOUNT
+           DISPLAY "[" AMOUNT "]"
+           MOVE 7 TO AMOUNT
+           DISPLAY "[" AMOUNT "]"
+           STOP RUN.
+```
+
+```text
+[ 12.50CR]
+[  7.00  ]
+```
 <!-- /hand:example -->

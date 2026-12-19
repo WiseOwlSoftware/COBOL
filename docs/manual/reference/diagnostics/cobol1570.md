@@ -24,13 +24,58 @@ An alphanumeric edited-image literal in the VALUE clause of a numeric-edited ite
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The VALUE clause of a numeric-edited item gives an alphanumeric literal, the edited image the item starts with, and the
+literal is longer than the item. A numeric-edited item of usage display holds characters, so its literal is checked
+like any other: [§1985:VI.5.15.3 SR3](../../../standard/1985/section-vi-5/#vi-5-15-3-sr3): "Nonnumeric literals in a
+VALUE clause of an item must not exceed the size indicated by the PICTURE clause." At COBOL-2023,
+[§2023:13.18.63.3 SR4](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr4): "Alphanumeric literals in the VALUE
+clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause". The size of an edited
+item counts every character of its picture, the editing symbols and the decimal point included: `ZZ9.99` is six
+characters.
+
+The usual cause is an extra digit or space in the literal, or a picture changed without its VALUE clause.
+
+To fix it, write the literal with exactly as many characters as the edited picture, laid out as the picture would edit
+the value. A national or national-edited item whose VALUE is not a national literal is a different mistake,
+reported as [COBOL0898](../cobol0898/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives the six-character item `AMOUNT-OUT` a seven-character literal:
+
+```cobol edition=85 format=fixed expect=COBOL1570
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EDVALUE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC ZZ9.99 VALUE "  0.000".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "[" AMOUNT-OUT "]"
+           STOP RUN.
+```
+
+The corrected program writes the image of zero as `ZZ9.99` edits it, six characters. The item shows that image until
+the MOVE edits 12.5 into it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EDVALUE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT-OUT      PIC ZZ9.99 VALUE "  0.00".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "[" AMOUNT-OUT "]"
+           MOVE 12.5 TO AMOUNT-OUT
+           DISPLAY "[" AMOUNT-OUT "]"
+           STOP RUN.
+```
+
+```text
+[  0.00]
+[ 12.50]
+```
 <!-- /hand:example -->

@@ -24,13 +24,77 @@ A WHEN phrase pairs an exception-name with FILE file-name-2 but the exception-na
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A WHEN phrase of an exception-checking PERFORM pairs an exception-name with `FILE file-name`, and the exception-name
+is not an input-output exception. [§2023:14.9.28.3 SR16](../../../standard/2023/clause-14-9-28/#14-9-28-3-sr16): "If file-name-2 is
+specified, exception-name-2 shall begin with the COBOL characters 'EC-I-O'." Only an I-O exception is raised for a
+file, so only an `EC-I-O` name can be tied to one.
+
+To fix it, use the `EC-I-O` exception you mean (`EC-I-O-AT-END` for the end of the file, `EC-I-O` for any of them),
+or drop `FILE file-name` and name the other exception alone.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program ties a user exception to a file:
+
+```cobol edition=2023 format=fixed expect=COBOL1601
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP1601.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "XPIN.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT IN-FILE
+           CLOSE IN-FILE
+           OPEN INPUT IN-FILE
+           PERFORM
+               READ IN-FILE
+               DISPLAY "AFTER READ"
+           WHEN EC-USER-NO-DATA FILE IN-FILE
+               DISPLAY "END OF FILE"
+           END-PERFORM
+           CLOSE IN-FILE
+           STOP RUN.
+```
+
+The corrected program names `EC-I-O-AT-END`. The file is empty, so the READ raises it; the exception is nonfatal, so
+execution continues after the READ:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP01OK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "XPIN.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT IN-FILE
+           CLOSE IN-FILE
+           OPEN INPUT IN-FILE
+           PERFORM
+               READ IN-FILE
+               DISPLAY "AFTER READ"
+           WHEN EC-I-O-AT-END FILE IN-FILE
+               DISPLAY "END OF FILE"
+           END-PERFORM
+           CLOSE IN-FILE
+           STOP RUN.
+```
+
+```text
+END OF FILE
+AFTER READ
+```
 <!-- /hand:example -->

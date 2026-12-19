@@ -24,13 +24,60 @@ A Format 2 VALUE clause without the TO phrase is specified in, or subordinate to
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A table VALUE clause (Format 2) without a TO phrase stands on a dynamic-capacity table, or under one, whose OCCURS
+DYNAMIC clause has no TO phrase either. Without either TO, nothing says how far the values run or what capacity the
+table starts with. [§2023:13.18.63.3 SR22](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr22): "A VALUE clause without the TO phrase
+shall not be specified in the same entry as an OCCURS clause with a DYNAMIC phrase but no TO phrase, or in any entry
+subordinate to such an OCCURS clause."
+
+There are two fixes:
+
+- add a TO phrase to the VALUE clause; the table's initial capacity grows to the element it names
+  (§2023:13.18.63.4 GR16a);
+- or give the OCCURS DYNAMIC clause an expected capacity with `TO integer`; the VALUE clause then fills the table to
+  that capacity.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a VALUE clause with no TO phrase on an OCCURS DYNAMIC table that has none:
+
+```cobol edition=2023 format=fixed expect=COBOL1588
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V1588.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE.
+           05  RATE        PIC 99 OCCURS DYNAMIC CAPACITY IN RATE-COUNT
+                           VALUE 10 20 30 FROM (1).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RATE (1) " " RATE (2) " " RATE (3)
+           STOP RUN.
+```
+
+The corrected program fills elements 1 to 3, so the table starts with a capacity of 3:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V88OK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RATE-TABLE.
+           05  RATE        PIC 99 OCCURS DYNAMIC CAPACITY IN RATE-COUNT
+                           VALUE 10 20 30 FROM (1) TO (3).
+       01  COUNT-OUT       PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE RATE-COUNT TO COUNT-OUT
+           DISPLAY "CAPACITY " COUNT-OUT
+           DISPLAY RATE (1) " " RATE (2) " " RATE (3)
+           STOP RUN.
+```
+
+```text
+CAPACITY 3
+10 20 30
+```
 <!-- /hand:example -->

@@ -24,13 +24,86 @@ The literal of a CURRENCY SIGN clause breaks a rule of [§2023:12.3.7.3](../../.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The literal of the CURRENCY SIGN clause has a form the clause does not allow:
+
+- without the PICTURE SYMBOL phrase, it is longer than one character. The currency symbol stands for itself in a
+  PICTURE character-string, so it is one character. [§1985:VI.4.5.4 GR11](../../../standard/1985/section-vi-4/#vi-4-5-4-gr11):
+  "The literal must be nonnumeric and is limited to a single character."
+  [§2023:12.3.7.3 SR22](../../../standard/2023/clause-12/#12-3-7-3-sr22) keeps the rule;
+- from COBOL-2002, it is a hexadecimal literal without the PICTURE SYMBOL phrase
+  ([§2023:12.3.7.3 SR19](../../../standard/2023/clause-12/#12-3-7-3-sr19));
+- with the PICTURE SYMBOL phrase, the currency string is all spaces, or contains a digit or one of `+ - , . *`
+  ([§2023:12.3.7.3 SR23](../../../standard/2023/clause-12/#12-3-7-3-sr23)).
+
+A literal of the right form whose character is excluded (a digit, a picture letter, the space or an excluded
+punctuation character) is reported as [COBOL0891](../cobol0891/).
+
+To fix it, write one character as the currency sign. From COBOL-2002 a longer currency string, such as `"EUR"`, is
+written with the PICTURE SYMBOL phrase, which names the one character that stands for it in a PICTURE.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a two-character currency sign at COBOL-85:
+
+```cobol edition=85 format=fixed expect=COBOL0890
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSIGN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "##".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "PRICES"
+           STOP RUN.
+```
+
+The corrected program uses one character. The `#` is inserted in the leftmost position, and the leading zero of 012
+is replaced by a space:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSIGN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "#".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-OUT       PIC #ZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12.5 TO PRICE-OUT
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+```text
+# 12.50
+```
+
+From COBOL-2002 the PICTURE SYMBOL phrase makes `U` stand for the three-character string `EUR`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSIGN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "EUR" WITH PICTURE SYMBOL "U".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-OUT       PIC UZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12.5 TO PRICE-OUT
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+```text
+EUR 12.50
+```
 <!-- /hand:example -->

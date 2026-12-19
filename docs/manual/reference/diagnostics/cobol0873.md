@@ -23,13 +23,79 @@ the DATA RECORDS clause (FD/SD)
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file description (FD) or sort-merge file description (SD) entry has a DATA RECORDS (or DATA RECORD) clause, and the
+compilation targets COBOL-2002 or later. In COBOL-85 the clause
+([§1985:VII.3.5.2](../../../standard/1985/section-vii/#vii-3-5-2)) only documents the names of the file's records; the record
+description entries that follow the FD say the same. COBOL-85 listed it as obsolete
+([§1985:p.XVII-84](../../../standard/1985/appendix-c/#p-xvii-84), item 9), and COBOL-2002 removed it: the file description entry of
+the current standard ([§2023:13.4.6](../../../standard/2023/clause-13-4/#13-4-6)) has no DATA RECORDS clause. At `--std 85` the clause
+compiles with the obsolete-element warning [COBOL0903](../cobol0903/). With `--permissive`, COBOL0873 is a warning
+and the program compiles.
+
+To fix it, delete the clause. The 01 entries under the FD already name the records.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names its record in a DATA RECORD clause, and is compiled at `--std 2002`:
+
+```cobol edition=2002 format=fixed expect=COBOL0873
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DATAREC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE
+           DATA RECORD IS NOTE-RECORD.
+       01  NOTE-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The corrected program leaves the clause out. It writes the record, reads it back and displays it:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NODATAREC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-RECORD     PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-RECORD
+           WRITE NOTE-RECORD
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO RECORDS"
+           END-READ
+           DISPLAY NOTE-RECORD
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+FIRST NOTE
+```
 <!-- /hand:example -->

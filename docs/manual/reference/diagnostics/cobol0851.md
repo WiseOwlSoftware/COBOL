@@ -24,13 +24,61 @@ The data-name-1 of an OCCURS DEPENDING ON phrase names no data item that the ref
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The DEPENDING ON phrase of an OCCURS clause names a data item that the program does not declare (usually a
+misspelling), that several declarations share without the qualifiers to tell them apart, or that is not a data item at
+all. [§1985:IV.4.3.8](../../../standard/1985/section-iv/#iv-4-3-8) requires that "a statement in a COBOL program must
+contain a reference which uniquely identifies that resource", and the general format of the OCCURS clause
+([§1985:VI.5.8](../../../standard/1985/section-vi-5/#vi-5-8)) names a data item, data-name-1, as the object of
+DEPENDING ON. COBOL-2023 states the same in [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1).
+
+To fix it, correct the spelling or declare the counter as an integer data item outside the table. If the name is
+shared, qualify it with `OF` or `IN` and a group that contains it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program misspells the counter of a variable table:
+
+```cobol edition=85 format=fixed expect=COBOL0851
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9.
+       01  ORDER-TABLE.
+           05  ORDER-ITEM      PIC X(4)
+               OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-CNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 2 TO ITEM-COUNT
+           MOVE "PENS" TO ORDER-ITEM (1)
+           MOVE "INK" TO ORDER-ITEM (2)
+           DISPLAY "[" ORDER-TABLE "]"
+           STOP RUN.
+```
+
+The corrected program names the counter as declared. With `ITEM-COUNT` at 2 the table holds two entries:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDTAB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9.
+       01  ORDER-TABLE.
+           05  ORDER-ITEM      PIC X(4)
+               OCCURS 1 TO 5 TIMES DEPENDING ON ITEM-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 2 TO ITEM-COUNT
+           MOVE "PENS" TO ORDER-ITEM (1)
+           MOVE "INK" TO ORDER-ITEM (2)
+           DISPLAY "[" ORDER-TABLE "]"
+           STOP RUN.
+```
+
+```text
+[PENSINK ]
+```
 <!-- /hand:example -->

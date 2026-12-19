@@ -24,13 +24,62 @@ A data description entry that specifies a TYPE clause is followed immediately by
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry with a TYPE clause is followed directly by an entry subordinate to it: a data description entry with a higher
+level number, or a level 88 condition-name entry. The type supplies the whole description of the typed item, its
+subordinate items included, so the typed item takes no entries of its own.
+[§2023:13.18.57.3 SR2](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr2): "A data description entry in which a
+TYPE clause is specified shall not be followed immediately by a subordinate data description entry or a level 88
+entry."
+
+To fix it, move the subordinate entries into the type declaration. "Subordinate data description entries,
+condition-name entries, and RENAMES clauses are part of the type declaration of that type"
+([§2023:13.18.58.4 GR1](../../../standard/2023/clause-13-18-58/#13-18-58-4-gr1)), so every item of the type has them,
+and you reference one through the typed item (`IS-OPEN OF ORDER-STATUS`). If only this item needs the extra entries,
+describe it without the TYPE clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a typed item a condition-name of its own:
+
+```cobol edition=2023 format=fixed expect=COBOL1537
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPE88.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLAG-T          TYPEDEF PIC X.
+       01  ORDER-STATUS    TYPE FLAG-T.
+           88  ORDER-OPEN  VALUE "O".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "O" TO ORDER-STATUS
+           IF ORDER-OPEN
+               DISPLAY "ORDER IS OPEN"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program writes the condition-name in the type declaration and qualifies it by the typed item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPE88OK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  STATUS-T        TYPEDEF PIC X.
+           88  IS-OPEN     VALUE "O".
+       01  ORDER-STATUS    TYPE STATUS-T.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "O" TO ORDER-STATUS
+           IF IS-OPEN OF ORDER-STATUS
+               DISPLAY "ORDER IS OPEN"
+           END-IF
+           STOP RUN.
+```
+
+```text
+ORDER IS OPEN
+```
 <!-- /hand:example -->

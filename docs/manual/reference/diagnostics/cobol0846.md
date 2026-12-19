@@ -23,13 +23,74 @@ An INSPECT literal is of the wrong size: [§2023:14.9.22.3 SR7](../../../standar
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INSPECT statement pairs literals of different sizes, or replaces CHARACTERS by more than one character:
+
+- in a CONVERTING phrase, the TO literal is not the size of the CONVERTING literal. Each character of the first literal
+  converts to the character at the same position in the second, so the two need the same length:
+  [§2023:14.9.22.3 SR9](../../../standard/2023/clause-14-9-22/#14-9-22-3-sr9), "When both literal-4 and literal-5 are
+  specified they shall be the same size except when literal-5 is a figurative constant";
+- `REPLACING CHARACTERS BY` names a literal of more than one character. CHARACTERS replaces one character at a time:
+  [§2023:14.9.22.3 SR7](../../../standard/2023/clause-14-9-22/#14-9-22-3-sr7), "When the CHARACTERS phrase is
+  specified, literal-3 shall be one character in length."
+
+At `--std 85` the same rules ([§1985:VI.6.18.3 SR7](../../../standard/1985/section-vi-6/#vi-6-18-3-sr7), SR8 and SR9)
+cover the data items as well as the literals, so a mis-sized identifier in those places draws the code too. From
+COBOL-2002 a mis-sized identifier is detected when the statement runs, as the EC-RANGE-INSPECT-SIZE exception condition.
+
+To fix it, make the literals the same size, or write one character after `CHARACTERS BY`. To convert a character into
+several, use the STRING statement or a REPLACING phrase whose literals are the same size.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program converts one character to two:
+
+```cobol edition=85 format=fixed expect=COBOL0846
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPSIZE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PHONE-NUMBER    PIC X(12) VALUE "555-123-4567".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT PHONE-NUMBER CONVERTING "-" TO "./"
+           DISPLAY PHONE-NUMBER
+           STOP RUN.
+```
+
+This one replaces each character by two asterisks:
+
+```cobol edition=85 format=fixed expect=COBOL0846
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPCHAR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT-ID      PIC X(8) VALUE "AB123456".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT ACCOUNT-ID REPLACING CHARACTERS BY "**"
+               AFTER INITIAL "AB"
+           DISPLAY ACCOUNT-ID
+           STOP RUN.
+```
+
+The corrected program converts each hyphen to one period:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSPSIZE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PHONE-NUMBER    PIC X(12) VALUE "555-123-4567".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INSPECT PHONE-NUMBER CONVERTING "-" TO "."
+           DISPLAY PHONE-NUMBER
+           STOP RUN.
+```
+
+```text
+555.123.4567
+```
 <!-- /hand:example -->

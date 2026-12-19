@@ -24,13 +24,122 @@ At COBOL-2023 a MERGE statement is prohibited in the output procedure of another
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A MERGE statement is written in the input or output procedure of a SORT statement, or in the output procedure of
+another MERGE statement. A sort or merge already in progress owns its work file, and starting a merge inside it is
+not allowed. COBOL-2023 states the prohibition in the MERGE statement
+([§2023:14.9.24](../../../standard/2023/clause-14-9-24/#14-9-24)) and lists the change in Annex E.2 item 20, so the
+compiler checks the procedure ranges at `--std 2023` and refuses the statement.
+
+COBOL-85 already forbids it, as a general rule about what the procedure executes: "The range of the output procedure
+must not cause the execution of any MERGE, RELEASE, or SORT statement"
+([§1985:XI.4.1.4 GR8](../../../standard/1985/section-xi/#xi-4-1-4-gr8); the SORT statement's
+[§1985:XI.4.4.4 GR7](../../../standard/1985/section-xi/#xi-4-4-4-gr7) and
+[GR10](../../../standard/1985/section-xi/#xi-4-4-4-gr10) say the same of its input and output procedures). Below
+COBOL-2023 the compiler does not report it, and the program is still wrong.
+
+To fix it, finish the sort before the merge starts: have the SORT write its result with GIVING, then name that file in
+the USING phrase of the MERGE.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program merges files in the output procedure of a SORT:
+
+```cobol edition=2023 format=fixed expect=COBOL1572
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SORTMRG.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NEW-FILE ASSIGN TO "SMNEW.DAT".
+           SELECT OLD-FILE ASSIGN TO "SMOLD.DAT".
+           SELECT ARC-FILE ASSIGN TO "SMARC.DAT".
+           SELECT ALL-FILE ASSIGN TO "SMALL.DAT".
+           SELECT SORT-WORK ASSIGN TO "SMSORT.TMP".
+           SELECT MERGE-WORK ASSIGN TO "SMMERGE.TMP".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NEW-FILE.
+       01  NEW-RECORD      PIC X(4).
+       FD  OLD-FILE.
+       01  OLD-RECORD      PIC X(4).
+       FD  ARC-FILE.
+       01  ARC-RECORD      PIC X(4).
+       FD  ALL-FILE.
+       01  ALL-RECORD      PIC X(4).
+       SD  SORT-WORK.
+       01  SORT-RECORD     PIC X(4).
+       SD  MERGE-WORK.
+       01  MERGE-RECORD    PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-WORK ON ASCENDING KEY SORT-RECORD
+               USING NEW-FILE
+               OUTPUT PROCEDURE IS MERGE-OLD
+           STOP RUN.
+       MERGE-OLD.
+           MERGE MERGE-WORK ON ASCENDING KEY MERGE-RECORD
+               USING OLD-FILE ARC-FILE
+               GIVING ALL-FILE.
+```
+
+The corrected program sorts the new records into `SORTED-FILE` first, and then merges that file with `OLD-FILE`. The
+output procedure of the MERGE returns the records in ascending order:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SORTMRG.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NEW-FILE ASSIGN TO "SMNEW.DAT".
+           SELECT OLD-FILE ASSIGN TO "SMOLD.DAT".
+           SELECT SORTED-FILE ASSIGN TO "SMSORTED.DAT".
+           SELECT SORT-WORK ASSIGN TO "SMSORT.TMP".
+           SELECT MERGE-WORK ASSIGN TO "SMMERGE.TMP".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NEW-FILE.
+       01  NEW-RECORD      PIC X(4).
+       FD  OLD-FILE.
+       01  OLD-RECORD      PIC X(4).
+       FD  SORTED-FILE.
+       01  SORTED-RECORD   PIC X(4).
+       SD  SORT-WORK.
+       01  SORT-RECORD     PIC X(4).
+       SD  MERGE-WORK.
+       01  MERGE-RECORD    PIC X(4).
+       WORKING-STORAGE SECTION.
+       01  AT-END          PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NEW-FILE
+           WRITE NEW-RECORD FROM "PEAR"
+           WRITE NEW-RECORD FROM "FIG"
+           CLOSE NEW-FILE
+           OPEN OUTPUT OLD-FILE
+           WRITE OLD-RECORD FROM "KIWI"
+           CLOSE OLD-FILE
+           SORT SORT-WORK ON ASCENDING KEY SORT-RECORD
+               USING NEW-FILE
+               GIVING SORTED-FILE
+           MERGE MERGE-WORK ON ASCENDING KEY MERGE-RECORD
+               USING SORTED-FILE OLD-FILE
+               OUTPUT PROCEDURE IS SHOW-MERGED
+           STOP RUN.
+       SHOW-MERGED.
+           PERFORM UNTIL AT-END = "Y"
+               RETURN MERGE-WORK
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END DISPLAY MERGE-RECORD
+               END-RETURN
+           END-PERFORM.
+```
+
+```text
+FIG
+KIWI
+PEAR
+```
 <!-- /hand:example -->

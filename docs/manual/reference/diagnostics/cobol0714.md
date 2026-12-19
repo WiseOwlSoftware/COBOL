@@ -24,13 +24,86 @@ The procedure-name of a RESUME AT phrase is not in the nondeclarative portion of
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The AT phrase of a RESUME statement names a procedure in the declaratives: often the declarative's own paragraph.
+Resuming means leaving the handler for the program's ordinary flow, so the target must be there.
+[§2023:14.9.33.3 SR3](../../../standard/2023/clause-14-9-33/#14-9-33-3-sr3): "Procedure-name-1 shall be a
+procedure-name in the nondeclarative portion of the function, method, or program."
+
+To fix it, name a paragraph or section after END DECLARATIVES, or write RESUME NEXT STATEMENT to continue after the
+statement that raised the exception. A WHEN phrase of an exception-checking PERFORM allows only RESUME NEXT STATEMENT.
+
+Exception checking is not in COBOL-85; at `--std 85` the statement is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program resumes at the declarative's own paragraph:
+
+```cobol edition=2023 format=fixed expect=COBOL0714
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESUMEAT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "NOFILE.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FILE-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       FILE-ERROR-PARAGRAPH.
+           DISPLAY "FILE ERROR"
+           RESUME AT FILE-ERROR-PARAGRAPH.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE
+           DISPLAY "OPENED"
+           STOP RUN.
+       RECOVERY-PARAGRAPH.
+           DISPLAY "RECOVERED"
+           STOP RUN.
+```
+
+The corrected program resumes at `RECOVERY-PARAGRAPH`, in the nondeclarative portion. The file does not exist, so the
+OPEN statement fails, the declarative runs, and control goes to `RECOVERY-PARAGRAPH` as a GO TO would
+([§2023:14.9.33.4 GR3](../../../standard/2023/clause-14-9-33/#14-9-33-4-gr3)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESUMEAT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "NOFILE.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FILE-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON IN-FILE.
+       FILE-ERROR-PARAGRAPH.
+           DISPLAY "FILE ERROR"
+           RESUME AT RECOVERY-PARAGRAPH.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT IN-FILE
+           DISPLAY "OPENED"
+           STOP RUN.
+       RECOVERY-PARAGRAPH.
+           DISPLAY "RECOVERED"
+           STOP RUN.
+```
+
+```text
+FILE ERROR
+RECOVERED
+```
 <!-- /hand:example -->

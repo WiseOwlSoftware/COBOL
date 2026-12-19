@@ -24,13 +24,51 @@ An obsolete/archaic element is used (still conforming; flagged).
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program uses a language element that the targeted edition marks obsolete (to be removed by the next edition) or
+archaic (better programming practices exist). The program conforms and compiles; the warning says that the element
+should not be used in new code. [§1985:I.1.5.2.3](../../../standard/1985/section-i/#i-1-5-2-3): "Obsolete language
+elements are identified as language elements in Standard COBOL which will be deleted from the next revision of
+Standard COBOL", and a conforming implementation provides a warning for them. COBOL-2023 defines archaic and obsolete
+elements in [§2023:4.2.12](../../../standard/2023/clause-4/#4-2-12) and
+[§2023:4.2.13](../../../standard/2023/clause-4/#4-2-13).
+
+COBOL-85's obsolete elements include the debugging line (`D` in the indicator area), the ALTER statement, the ENTER
+statement and the LABEL RECORDS clause. When the next edition removes an element, using it there is the error
+[COBOL0902](../cobol0902/).
+
+To fix it, rewrite the code without the element: delete a debugging line or make it a comment line, and replace ALTER
+and the GO TO it changes with a condition that selects the path.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program has a debugging line. It compiles at `--std 85`, with the warning. Without WITH DEBUGGING MODE in the
+SOURCE-COMPUTER paragraph, the line is treated as a comment, so the program displays DONE only:
+
+```cobol edition=85 format=fixed expect=COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGLN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+      D    DISPLAY "TRACE"
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program writes the line as a comment line:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGLN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+      *    DISPLAY "TRACE"
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

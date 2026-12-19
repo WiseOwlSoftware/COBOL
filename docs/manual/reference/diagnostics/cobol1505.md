@@ -24,13 +24,25 @@ A user-defined function is declared in the REPOSITORY paragraph but the compilat
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The REPOSITORY paragraph declares a user-defined function, and the program activates it, but the compilation group
+holds neither a function prototype for it nor its FUNCTION-ID definition ahead of the program. A function activation
+takes its parameters and its returned item from the function's prototype or from a definition specified before the
+activating source element ([§2023:12.3.8.4 GR11](../../../standard/2023/clause-12/#12-3-8-4-gr11)); a definition
+that comes after the program does not count. The REPOSITORY entry itself is then outside
+[§2023:12.3.8.3 SR10](../../../standard/2023/clause-12/#12-3-8-3-sr10), which is reported as
+[COBOL5962](../cobol5962/).
+
+To fix it, place the FUNCTION-ID definition before the program that activates it, or write a function prototype
+(`FUNCTION-ID. name IS PROTOTYPE.`) ahead of the program when the function is compiled separately. Check that the
+REPOSITORY entry spells the name as the definition does.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: blocked by PB7362: every program that draws COBOL1505 also draws COBOL5962 for the same REPOSITORY entry -->
+
+A program that declares `FUNCTION DOUBLE-IT` in its REPOSITORY paragraph and activates it, with no FUNCTION-ID
+definition or prototype before it, draws this code at the activation. The program is corrected by placing the
+`FUNCTION-ID. DOUBLE-IT.` definition, ended by `END FUNCTION DOUBLE-IT.`, ahead of the program.
 <!-- /hand:example -->

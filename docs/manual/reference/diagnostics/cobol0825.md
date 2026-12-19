@@ -24,13 +24,95 @@ The literal-1 of an INVOKE statement names no method of the class or interface t
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement names a method, in its literal, that the class or interface of the receiver does not have. When
+the receiver is a class-name, the method is a factory method of that class; when it is an object reference declared
+with a class or an interface, the method is one of that class (or a class it inherits from) or of that interface.
+[§2023:14.9.23.3 SR3](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr3): "The value of literal-1 shall be the name of a
+method defined in the factory interface of object-class-name-1." SR4 applies the same test to an object reference. The
+usual cause is a misspelled method-name.
+
+To fix it, spell the literal as the METHOD-ID of the method; or define the method in the class; or invoke it on a
+receiver of the class that has it. Method-names compare without regard to case.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program invokes SHOW-BALANCES, but the class defines SHOW-BALANCE:
+
+```cobol edition=2023 format=fixed expect=COBOL0825
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           DISPLAY "BALANCE 100"
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT "SHOW-BALANCES"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program spells the method as its METHOD-ID does:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           DISPLAY "BALANCE 100"
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT "SHOW-BALANCE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+BALANCE 100
+```
 <!-- /hand:example -->

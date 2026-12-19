@@ -23,13 +23,75 @@ An intrinsic function, or a form of one, is used below the edition that introduc
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program calls an intrinsic function, or writes a form of one, that a later edition introduced than the one the
+compilation targets. Each edition's clause 15 lists the functions it defines, and a function that a later edition
+added is not a word of an earlier one. The message names the function and the edition that introduced it. For example,
+TRIM is COBOL-2014; COBOL-85 with its 1989 amendment has UPPER-CASE, REVERSE and the other functions of the
+amendment, but not TRIM.
+
+There are two fixes:
+
+- compile at the edition that introduced the function, or a later one;
+- or write the operation with the statements and functions of the edition you target.
+
+A name that no edition defines is reported as [COBOL1501](../cobol1501/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program trims the trailing spaces of an item with TRIM, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL1502
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TRIMDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(10) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "[" FUNCTION TRIM(CITY) "]"
+           STOP RUN.
+```
+
+The same program compiles at `--std 2014`. TRIM drops the four trailing spaces:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TRIMDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(10) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "[" FUNCTION TRIM(CITY) "]"
+           STOP RUN.
+```
+
+```text
+[BOSTON]
+```
+
+At COBOL-85 the program counts the trailing spaces by reversing the item and counting its leading spaces, then
+displays the item without them by reference modification:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TRIMDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(10) VALUE "BOSTON".
+       01  CITY-BACKWARD   PIC X(10).
+       01  SPACE-COUNT     PIC 99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION REVERSE(CITY) TO CITY-BACKWARD
+           INSPECT CITY-BACKWARD TALLYING SPACE-COUNT FOR LEADING SPACES
+           DISPLAY "[" CITY(1:10 - SPACE-COUNT) "]"
+           STOP RUN.
+```
+
+```text
+[BOSTON]
+```
 <!-- /hand:example -->

@@ -24,13 +24,100 @@ A constant-name, a symbolic-character or a data item of a CONSTANT RECORD shall 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement stores a value into a name that cannot change: a constant-name, a symbolic-character, or a data item of
+a record described with CONSTANT RECORD. A MOVE, ADD, SET, ACCEPT or other statement names it as its receiving
+operand.
+
+- A constant-name stands for a literal. [§2023:13.10.3 SR2](../../../standard/2023/clause-13-10/#13-10-3-sr2) lets
+  it be written only "anywhere that a format specifies a literal", and no format takes a literal as a receiver.
+- A symbolic-character, declared in the SYMBOLIC CHARACTERS clause of SPECIAL-NAMES, is a figurative constant
+  ([§2023:12.3.7.4 GR11a](../../../standard/2023/clause-12/#12-3-7-4-gr11);
+  [§1985:IV.4.2.2.2.3](../../../standard/1985/section-iv/#iv-4-2-2-2-3) lists it among the figurative constants).
+- [§2023:13.18.15.3 SR2](../../../standard/2023/clause-13-18-15/#13-18-15-3-sr2): "Neither the data item described by
+  the subject of the entry nor any data item subordinate to the subject of the entry shall be specified as a receiving
+  data item."
+
+To fix it, declare a data item with a VALUE clause for a value the program changes, and store into that item. Keep the
+constant or symbolic-character as a sending operand only.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program moves a value to a constant-name:
+
+```cobol edition=2023 format=fixed expect=COBOL1548
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTRCV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MAX-ITEMS       CONSTANT AS 10.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 20 TO MAX-ITEMS
+           DISPLAY MAX-ITEMS
+           STOP RUN.
+```
+
+The corrected program declares `MAX-ITEMS` as a data item with an initial value, which the MOVE replaces:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTRCV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MAX-ITEMS       PIC 99 VALUE 10.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 20 TO MAX-ITEMS
+           DISPLAY MAX-ITEMS
+           STOP RUN.
+```
+
+```text
+20
+```
+
+This COBOL-85 program moves a data item to a symbolic-character:
+
+```cobol edition=85 format=fixed expect=COBOL1548
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SYMRCV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS STAR IS 43.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MARK-CHAR       PIC X VALUE "-".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE MARK-CHAR TO STAR
+           DISPLAY STAR
+           STOP RUN.
+```
+
+The corrected program sends the symbolic-character to the data item. `STAR` is the 43rd character of the native
+character set, the asterisk:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SYMRCV.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS STAR IS 43.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MARK-CHAR       PIC X VALUE "-".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE STAR TO MARK-CHAR
+           DISPLAY MARK-CHAR
+           STOP RUN.
+```
+
+```text
+*
+```
 <!-- /hand:example -->

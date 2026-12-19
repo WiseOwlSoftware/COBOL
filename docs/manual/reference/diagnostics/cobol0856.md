@@ -24,13 +24,63 @@ The subject of an OCCURS DEPENDING ON entry is followed, within its record, by a
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A record description puts an entry after a table whose OCCURS clause has the DEPENDING ON phrase, and that entry is
+not part of the table. The number of occurrences of such a table changes at run time, so the table must end its
+record: anything after it would move each time the count changes.
+[§1985:VI.5.8.3 SR10](../../../standard/1985/section-vi-5/#vi-5-8-3-sr10): "A data description entry that contains format 2 of the
+OCCURS clause may only be followed, within that record description, by data description entries which are subordinate
+to it." [§2023:13.18.38.3 SR22](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr22) states the same rule.
+
+To fix it, move the items that follow the table in front of it, so the variable-occurrence table is the last entry of
+its record. Or give them a record of their own.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program puts `ORDER-TOTAL` after the variable table `ORDER-LINE`:
+
+```cobol edition=85 format=fixed expect=COBOL0856
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ODONOTLAST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  LINE-COUNT      PIC 9.
+           05  ORDER-LINE      PIC X(4)
+                   OCCURS 1 TO 5 TIMES DEPENDING ON LINE-COUNT.
+           05  ORDER-TOTAL     PIC 9(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 2 TO LINE-COUNT
+           DISPLAY LINE-COUNT
+           STOP RUN.
+```
+
+The corrected program moves `ORDER-TOTAL` in front of the table. With `LINE-COUNT` at 2 the record holds two
+occurrences, and DISPLAY shows the count, the total and both lines:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ODOLAST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  LINE-COUNT      PIC 9.
+           05  ORDER-TOTAL     PIC 9(5).
+           05  ORDER-LINE      PIC X(4)
+                   OCCURS 1 TO 5 TIMES DEPENDING ON LINE-COUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 2 TO LINE-COUNT
+           MOVE 150 TO ORDER-TOTAL
+           MOVE "PENS" TO ORDER-LINE (1)
+           MOVE "INKS" TO ORDER-LINE (2)
+           DISPLAY ORDER-REC
+           STOP RUN.
+```
+
+```text
+200150PENSINKS
+```
 <!-- /hand:example -->

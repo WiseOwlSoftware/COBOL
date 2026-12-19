@@ -24,13 +24,83 @@ A data description entry combines a USAGE with a clause its syntax rules exclude
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry combines a USAGE clause with a clause that usage excludes, or leaves out a clause it needs.
+The message names the rule. The common cases at COBOL-85:
+
+- a PICTURE (or VALUE, BLANK WHEN ZERO, JUSTIFIED or SYNCHRONIZED) clause on an index data item.
+  [§1985:VI.5.14.3 SR6](../../../standard/1985/section-vi-5/#vi-5-14-3-sr6): "The BLANK WHEN ZERO, JUSTIFIED, PICTURE, SYNCHRONIZED,
+  and VALUE clauses must not be specified for data items whose usage is INDEX." An index data item holds an occurrence
+  number in a form the implementation chooses, so it has no picture.
+- USAGE BINARY, COMPUTATIONAL or PACKED-DECIMAL on an item whose PICTURE is not numeric.
+  [§1985:VI.5.14.3 SR3](../../../standard/1985/section-vi-5/#vi-5-14-3-sr3) requires "a PICTURE character-string that describes a
+  numeric item": only the symbols 9, S, V and P.
+
+From COBOL-2002 the same code covers the clause exclusions of the newer usages
+([§2023:13.18.60.3](../../../standard/2023/clause-13-18-60/#13-18-60-3)), such as a VALUE clause on a usage that takes none, or a
+restricted `USAGE POINTER TO type-name` whose type has no TYPEDEF clause.
+
+To fix it, remove the clause the usage excludes: describe an index data item as `USAGE INDEX` alone, and give a
+binary or packed item a numeric PICTURE such as `9(4)`. Keep alphanumeric data in a DISPLAY item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives an index data item a PICTURE:
+
+```cobol edition=85 format=fixed expect=COBOL0881
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INDEXPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SAVED-POSITION  PIC 9(4) USAGE INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+This one declares a binary item with an alphanumeric PICTURE:
+
+```cobol edition=85 format=fixed expect=COBOL0881
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BINALPHA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-CODE      PIC X(4) USAGE BINARY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program describes the index data item by its usage alone and gives the binary item a numeric PICTURE.
+It saves the index at occurrence 3, restores it, and shows the occurrence number and the binary item:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INDEXOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE-TABLE.
+           05  PRICE       PIC 9(3) OCCURS 3 TIMES
+                   INDEXED BY PRICE-INDEX.
+       01  SAVED-POSITION  USAGE INDEX.
+       01  ORDER-COUNT     PIC 9(4) USAGE BINARY.
+       01  POSITION-NUMBER PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET PRICE-INDEX TO 3
+           SET SAVED-POSITION TO PRICE-INDEX
+           SET PRICE-INDEX TO 1
+           SET PRICE-INDEX TO SAVED-POSITION
+           SET POSITION-NUMBER TO PRICE-INDEX
+           MOVE 42 TO ORDER-COUNT
+           DISPLAY POSITION-NUMBER " " ORDER-COUNT
+           STOP RUN.
+```
+
+```text
+3 0042
+```
 <!-- /hand:example -->

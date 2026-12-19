@@ -24,13 +24,81 @@ A literal shall be at most 8,191 character positions of its class (160 below COB
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A literal is longer than the edition allows: more than 160 characters below COBOL-2014, or more than 8,191 character
+positions from COBOL-2014 on. The delimiting quotation marks do not count; every character between them does,
+including the spaces up to column 72 on a line that a continuation line continues.
+[§1985:IV.4.2.2.2.1](../../../standard/1985/section-iv/#iv-4-2-2-2-1): "The implementor must allow for nonnumeric literals of 1
+through 160 characters in length." [§2023:8.3.3.2.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-2-3-sr1): "The length of
+an alphanumeric literal, excluding the separators that delimit the literal, shall be less than or equal to 8,191
+alphanumeric character positions." Boolean and national literals have the same limit in their own character positions
+([§2023:8.3.3.4.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-4-3-sr1),
+[§2023:8.3.3.5.3 SR1](../../../standard/2023/clause-8-3/#8-3-3-5-3-sr1)); each digit of a `BX"..."` literal counts as four
+boolean positions.
+
+To fix it, split the value into shorter literals: give a group item one subordinate item per piece, each with its own
+VALUE clause. Or compile at `--std 2014` or later, where the limit is 8,191. When a literal is continued, check that
+the continued line runs to column 72 with the characters you mean.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a 161-character item a 161-character literal over three lines, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0814
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LONGLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LONG-TEXT       PIC X(161)
+           VALUE "012345678901234567890123456789012345678901234567890123
+      -    "456789012345678901234567890123456789012345678901234567890123
+      -    "4567890123456789012345678901234567890123456789A".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY LONG-TEXT(151:11)
+           STOP RUN.
+```
+
+The same program compiles at `--std 2014`. It displays the last 11 characters of the item:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LONGLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LONG-TEXT       PIC X(161)
+           VALUE "012345678901234567890123456789012345678901234567890123
+      -    "456789012345678901234567890123456789012345678901234567890123
+      -    "4567890123456789012345678901234567890123456789A".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY LONG-TEXT(151:11)
+           STOP RUN.
+```
+
+```text
+0123456789A
+```
+
+At COBOL-85 the literal stays within 160 characters:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LONGLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LONG-TEXT       PIC X(160)
+           VALUE "012345678901234567890123456789012345678901234567890123
+      -    "456789012345678901234567890123456789012345678901234567890123
+      -    "4567890123456789012345678901234567890123456789".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY LONG-TEXT(151:10)
+           STOP RUN.
+```
+
+```text
+0123456789
+```
 <!-- /hand:example -->

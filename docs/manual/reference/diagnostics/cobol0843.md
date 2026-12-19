@@ -24,13 +24,135 @@ An object-property reference breaks a rule of [§2023:8.4.3.9.3](../../../standa
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A reference of the form `property-name OF object-reference` (an object property) breaks one of the rules of
+[§2023:8.4.3.9.3](../../../standard/2023/clause-8-4/#8-4-3-9-3):
+
+- the REPOSITORY paragraph of the program does not declare the property. SR1: "Property-name-1 shall be an object
+  property specified in the REPOSITORY paragraph";
+- the property is read (a sending item) and the class has no get property method for it (SR3), for example because
+  its PROPERTY clause says WITH NO GET;
+- the property is written (a receiving item, as in `MOVE 250 TO BALANCE OF CHECKING`) and the class has no set
+  property method for it (SR4): "If the object property is used as a receiving item, a set property method shall exist
+  for property-name-1".
+
+To fix it, add `PROPERTY property-name` to the REPOSITORY paragraph of the program that uses the property. If the
+class withholds the get or set method (`WITH NO GET`, `WITH NO SET`, or only one of the two methods defined), either
+provide that method in the class or invoke a method of the class that does the work.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program uses the property BALANCE without declaring it in its REPOSITORY paragraph. Each of the two references
+draws the code:
+
+```cobol edition=2023 format=fixed expect=COBOL0843
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BANK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING CHECKING
+           MOVE 250 TO BALANCE OF CHECKING
+           DISPLAY BALANCE OF CHECKING
+           STOP RUN.
+       END PROGRAM BANK.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+This one assigns to a property whose class generates no set method:
+
+```cobol edition=2023 format=fixed expect=COBOL0843
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BANK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           PROPERTY BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING CHECKING
+           MOVE 250 TO BALANCE OF CHECKING
+           DISPLAY BALANCE OF CHECKING
+           STOP RUN.
+       END PROGRAM BANK.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY WITH NO SET.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+The corrected program declares the property, and the class generates both methods. The program sets the balance
+and reads it back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BANK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           PROPERTY BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING CHECKING
+           MOVE 250 TO BALANCE OF CHECKING
+           DISPLAY BALANCE OF CHECKING
+           STOP RUN.
+       END PROGRAM BANK.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+```text
+00250
+```
 <!-- /hand:example -->

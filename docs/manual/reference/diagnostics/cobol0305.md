@@ -22,13 +22,61 @@ Unexpected token in SPECIAL-NAMES. Check implementor-name or mnemonic-name synta
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SPECIAL-NAMES paragraph holds a token that no clause of the paragraph allows at that position. The usual cause is an
+equal sign written in place of the optional word IS (`DECIMAL-POINT = COMMA`), or punctuation other than the
+separators a clause may contain. The general format of the paragraph
+([§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2)) writes each clause with words and operands only:
+`DECIMAL-POINT IS COMMA`, `CURRENCY SIGN IS literal`, `implementor-name IS mnemonic-name`.
+
+To fix it, write the clause as its general format prints it: replace the equal sign with IS, or leave it out, since
+IS is optional.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes an equal sign in the DECIMAL-POINT clause:
+
+```cobol edition=85 format=fixed expect=COBOL0305
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECPOINT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT = COMMA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3)V99 VALUE 12,50.
+       01  PRICE-OUT       PIC ZZ9,99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE PRICE TO PRICE-OUT
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+The corrected program writes `DECIMAL-POINT IS COMMA`. The comma is then the decimal point in the literal and in the
+edited PICTURE, and the leading zero of the value is replaced by a space:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECPOINT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC 9(3)V99 VALUE 12,50.
+       01  PRICE-OUT       PIC ZZ9,99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE PRICE TO PRICE-OUT
+           DISPLAY PRICE-OUT
+           STOP RUN.
+```
+
+```text
+ 12,50
+```
 <!-- /hand:example -->

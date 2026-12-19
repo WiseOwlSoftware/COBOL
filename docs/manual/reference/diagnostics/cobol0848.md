@@ -24,13 +24,133 @@ The operand of a RAISE statement is not an object reference, or is the predefine
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RAISE statement names an identifier that is not an object reference, such as an alphanumeric item holding an error
+message, or it names the predefined object reference NULL or SUPER. The identifier form of RAISE raises an exception
+object, an instance of a class. [§2023:14.9.29.3 SR2](../../../standard/2023/clause-14-9-29/#14-9-29-3-sr2):
+"Identifier-1 shall be an object reference; the predefined object references NULL and SUPER shall not be specified."
+SELF used outside a method breaks a rule of its own, [COBOL6002](../cobol6002/).
+
+To fix it, create an object of an exception class and raise the object reference that holds it. A declarative with
+`USE AFTER EXCEPTION OBJECT class-name` handles it. To signal a condition without an object, raise an exception-name
+instead: `RAISE EXCEPTION EC-USER-...`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program raises an alphanumeric item:
+
+```cobol edition=2023 format=fixed expect=COBOL0848
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDERS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ORDER-ERROR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PROBLEM         USAGE OBJECT REFERENCE ORDER-ERROR.
+       01  PROBLEM-TEXT    PIC X(20) VALUE "QUANTITY MISSING".
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       ORDER-ERROR-HANDLING SECTION.
+           USE AFTER EXCEPTION OBJECT ORDER-ERROR.
+       REPORT-PROBLEM.
+           DISPLAY "ORDER ERROR HANDLED".
+       END DECLARATIVES.
+       MAIN-LINE SECTION.
+       MAIN-PARAGRAPH.
+           INVOKE ORDER-ERROR "NEW" RETURNING PROBLEM
+           RAISE PROBLEM-TEXT
+           DISPLAY "PROCESSING CONTINUES"
+           STOP RUN.
+       END PROGRAM ORDERS.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ORDER-ERROR INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ORDER-ERROR.
+```
+
+This one raises NULL:
+
+```cobol edition=2023 format=fixed expect=COBOL0848
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDERS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ORDER-ERROR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PROBLEM         USAGE OBJECT REFERENCE ORDER-ERROR.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       ORDER-ERROR-HANDLING SECTION.
+           USE AFTER EXCEPTION OBJECT ORDER-ERROR.
+       REPORT-PROBLEM.
+           DISPLAY "ORDER ERROR HANDLED".
+       END DECLARATIVES.
+       MAIN-LINE SECTION.
+       MAIN-PARAGRAPH.
+           INVOKE ORDER-ERROR "NEW" RETURNING PROBLEM
+           RAISE NULL
+           DISPLAY "PROCESSING CONTINUES"
+           STOP RUN.
+       END PROGRAM ORDERS.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ORDER-ERROR INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ORDER-ERROR.
+```
+
+The corrected program raises an object of the class ORDER-ERROR. The declarative for that class runs, and when it
+completes, execution continues with the statement after the RAISE statement
+([§2023:14.6.13.1.5](../../../standard/2023/clause-14-6/#14-6-13-1-5)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDERS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ORDER-ERROR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PROBLEM         USAGE OBJECT REFERENCE ORDER-ERROR.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       ORDER-ERROR-HANDLING SECTION.
+           USE AFTER EXCEPTION OBJECT ORDER-ERROR.
+       REPORT-PROBLEM.
+           DISPLAY "ORDER ERROR HANDLED".
+       END DECLARATIVES.
+       MAIN-LINE SECTION.
+       MAIN-PARAGRAPH.
+           INVOKE ORDER-ERROR "NEW" RETURNING PROBLEM
+           RAISE PROBLEM
+           DISPLAY "PROCESSING CONTINUES"
+           STOP RUN.
+       END PROGRAM ORDERS.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ORDER-ERROR INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS ORDER-ERROR.
+```
+
+```text
+ORDER ERROR HANDLED
+PROCESSING CONTINUES
+```
 <!-- /hand:example -->

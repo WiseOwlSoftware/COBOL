@@ -24,13 +24,94 @@ A PROPERTY clause is specified for a data description entry that has no data-nam
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry with a PROPERTY clause has no data-name: it is a FILLER entry, or the name is left out. The
+PROPERTY clause makes the compiler generate get and set property methods, and the property takes its name from the
+data-name of the entry. [§2023:13.18.42.3 SR3](../../../standard/2023/clause-13-18-42/#13-18-42-3-sr3): "The PROPERTY
+clause may be specified only for an elementary item whose name does not require qualification for uniqueness of
+reference." An entry with no name has nothing to name the property by.
+
+To fix it, give the entry a data-name that is unique in the object's working-storage section, or remove the PROPERTY
+clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the PROPERTY clause on a FILLER entry of the object data:
+
+```cobol edition=2023 format=fixed expect=COBOL0842
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BANK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           PROPERTY BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING CHECKING
+           MOVE 250 TO BALANCE OF CHECKING
+           DISPLAY BALANCE OF CHECKING
+           STOP RUN.
+       END PROGRAM BANK.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY.
+       01  FILLER          PIC 9(5) VALUE 0 PROPERTY.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+The corrected program keeps the PROPERTY clause only on the named item `BALANCE`. The program sets the property
+through its set method and reads it back through its get method:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BANK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           PROPERTY BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING CHECKING
+           MOVE 250 TO BALANCE OF CHECKING
+           DISPLAY BALANCE OF CHECKING
+           STOP RUN.
+       END PROGRAM BANK.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+```text
+00250
+```
 <!-- /hand:example -->

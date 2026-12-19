@@ -25,13 +25,134 @@ Parametric polymorphism — two methods of one name in a factory or instance def
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A factory or instance definition defines two methods with the same method-name, or an interface declares two method
+prototypes with the same name, so that only their parameters tell them apart. The standard calls this parametric
+polymorphism. [§2023:9.3.5.3](../../../standard/2023/clause-9/#9-3-5-3): "Parametric polymorphism, sometimes called method
+overloading, allows methods within a class to have the same method name, differing in the number and type of
+parameters." It is an optional element of COBOL-2023
+([§2023:4.2.7](../../../standard/2023/clause-4/#4-2-7); Annex A.4.10 item 3), and WiseOwl COBOL does not support it: a
+method is identified by its name alone, so each name is defined once in a factory or instance definition.
+
+To fix it, give each method a name of its own, and invoke each by that name. If the two methods differ only in an
+optional argument, keep one method and pass the argument every time.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The instance definition of ACCOUNT defines DEPOSIT twice, with one and with two parameters:
+
+```cobol edition=2023 format=fixed expect=COBOL0822
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 0.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DEPOSIT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 9(5).
+       PROCEDURE DIVISION USING AMOUNT.
+           ADD AMOUNT TO BALANCE
+           GOBACK.
+       END METHOD DEPOSIT.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DEPOSIT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 9(5).
+       01  TIMES-COUNT     PIC 9(2).
+       PROCEDURE DIVISION USING AMOUNT TIMES-COUNT.
+           COMPUTE BALANCE = BALANCE + AMOUNT * TIMES-COUNT
+           GOBACK.
+       END METHOD DEPOSIT.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+The corrected class names the second method DEPOSIT-REPEATED. The program deposits 100, then 25 four times, and the
+balance is 200:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE         PIC 9(5) VALUE 0.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DEPOSIT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 9(5).
+       PROCEDURE DIVISION USING AMOUNT.
+           ADD AMOUNT TO BALANCE
+           GOBACK.
+       END METHOD DEPOSIT.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. DEPOSIT-REPEATED.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT          PIC 9(5).
+       01  TIMES-COUNT     PIC 9(2).
+       PROCEDURE DIVISION USING AMOUNT TIMES-COUNT.
+           COMPUTE BALANCE = BALANCE + AMOUNT * TIMES-COUNT
+           GOBACK.
+       END METHOD DEPOSIT-REPEATED.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           DISPLAY "BALANCE " BALANCE
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       01  AMOUNT          PIC 9(5).
+       01  TIMES-COUNT     PIC 9(2).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           MOVE 100 TO AMOUNT
+           INVOKE AN-ACCOUNT "DEPOSIT" USING AMOUNT
+           MOVE 25 TO AMOUNT
+           MOVE 4 TO TIMES-COUNT
+           INVOKE AN-ACCOUNT "DEPOSIT-REPEATED" USING AMOUNT TIMES-COUNT
+           INVOKE AN-ACCOUNT "SHOW-BALANCE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+BALANCE 00200
+```
 <!-- /hand:example -->

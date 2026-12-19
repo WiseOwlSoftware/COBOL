@@ -24,13 +24,68 @@ A word reserved in the targeted edition is used as a user-defined word.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data-name, paragraph-name or other user-defined word is spelled as a reserved word of the edition the compilation
+targets. [§1985:IV.4.2.2.1.3](../../../standard/1985/section-iv/#iv-4-2-2-1-3) defines a reserved word as one "which
+must not appear in the programs as user-defined words or system-names"; each edition prints its own list
+([§2023:8.9](../../../standard/2023/clause-8-9/#8-9) for COBOL-2023).
+
+The lists grow with the editions. A COBOL-85 program that names an item `RESUME`, `TYPEDEF`, `FACTORY` or another
+word that COBOL-2002 reserved compiles at `--std 85` and draws this code at `--std 2002` and later.
+
+To fix it, rename the item: add a prefix or suffix, such as `RESUME-CODE`, so that the word is not on the edition's
+list. Or compile at the edition the program was written for.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This COBOL-85 program names a data item `RESUME`, which COBOL-2002 reserves, and is compiled at `--std 2002`:
+
+```cobol edition=2002 format=fixed expect=COBOL0901
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESWORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESUME          PIC X(3) VALUE "ABC".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RESUME
+           STOP RUN.
+```
+
+The corrected program renames the item, so it compiles at every edition:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESWORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESUME-CODE     PIC X(3) VALUE "ABC".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RESUME-CODE
+           STOP RUN.
+```
+
+```text
+ABC
+```
+
+The original program compiles unchanged at `--std 85`, where `RESUME` is not reserved:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESWORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESUME          PIC X(3) VALUE "ABC".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY RESUME
+           STOP RUN.
+```
+
+```text
+ABC
+```
 <!-- /hand:example -->

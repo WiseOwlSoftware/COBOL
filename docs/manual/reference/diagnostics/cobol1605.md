@@ -24,13 +24,94 @@ An INITIATE statement that names more than one report-name is specified within a
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INITIATE statement that names two or more reports stands inside an exception-checking PERFORM.
+[§2023:14.9.21.3 SR3](../../../standard/2023/clause-14-9-21/#14-9-21-3-sr3): "An INITIATE statement that specifies more than one
+report-name-1 shall not be specified in an exception checking PERFORM statement."
+
+To fix it, write one INITIATE statement for each report inside the exception-checking PERFORM. TERMINATE has the same
+rule, [COBOL1606](../cobol1606/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program starts two reports with one INITIATE inside an exception-checking PERFORM:
+
+```cobol edition=2023 format=fixed expect=COBOL1605
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP1605.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "XPRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORTS ARE SALES-REPORT AUDIT-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) VALUE "SALES".
+       RD  AUDIT-REPORT.
+       01  AUDIT-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) VALUE "AUDIT".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           PERFORM
+               INITIATE SALES-REPORT AUDIT-REPORT
+           WHEN EC-REPORT-FILE-MODE
+               DISPLAY "REPORT FILE IS NOT OPEN"
+           END-PERFORM
+           TERMINATE SALES-REPORT AUDIT-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program starts and ends each report with a statement of its own. The file is open in output mode, so
+no exception is raised and the program reaches its last DISPLAY:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. XP05OK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "XPRPT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORTS ARE SALES-REPORT AUDIT-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) VALUE "SALES".
+       RD  AUDIT-REPORT.
+       01  AUDIT-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) VALUE "AUDIT".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           PERFORM
+               INITIATE SALES-REPORT
+               INITIATE AUDIT-REPORT
+           WHEN EC-REPORT-FILE-MODE
+               DISPLAY "REPORT FILE IS NOT OPEN"
+           END-PERFORM
+           GENERATE SALES-LINE
+           GENERATE AUDIT-LINE
+           PERFORM
+               TERMINATE SALES-REPORT
+               TERMINATE AUDIT-REPORT
+           WHEN EC-REPORT-INACTIVE
+               DISPLAY "REPORT IS NOT ACTIVE"
+           END-PERFORM
+           CLOSE REPORT-FILE
+           DISPLAY "BOTH REPORTS WRITTEN"
+           STOP RUN.
+```
+
+```text
+BOTH REPORTS WRITTEN
+```
 <!-- /hand:example -->

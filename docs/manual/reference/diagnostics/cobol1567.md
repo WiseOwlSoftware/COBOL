@@ -24,13 +24,73 @@ A COBOL word exceeds the edition's length ceiling: 63 characters at COBOL-2023 (
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A user-defined word, such as a data-name, paragraph-name or program-name, is longer than the targeted edition allows.
+The ceiling depends on the edition:
+
+- COBOL-85: [§1985:IV.4.2.2.1](../../../standard/1985/section-iv/#iv-4-2-2-1): "A COBOL word is a character-string of
+  not more than 30 characters".
+- COBOL-2002 and COBOL-2014: 31 characters
+  ([§2002:8.3.1.1](../../../standard/2002/clause-8/#8-3-1-1)).
+- COBOL-2023: [§2023:8.3.2.1](../../../standard/2023/clause-8-3/#8-3-2-1): "A COBOL word is a character-string of not
+  more than 63 characters". Annex E.3.3 item 11 records the change.
+
+A name written for a later edition, or carried over from a compiler that allows longer names, draws it.
+
+To fix it, shorten the word to fit the edition, at every place the program writes it. Or compile at an edition whose
+ceiling the word fits: a 31-character word compiles at `--std 2002` and later, a word of 32 to 63 characters at
+`--std 2023`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares a data-name of 31 characters, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL1567
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LONGWORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-ACCOUNT-BALANCE-AMOUNT PIC 9(5) VALUE 125.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CUSTOMER-ACCOUNT-BALANCE-AMOUNT
+           STOP RUN.
+```
+
+The corrected program shortens the name:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LONGWORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-BALANCE PIC 9(5) VALUE 125.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CUSTOMER-BALANCE
+           STOP RUN.
+```
+
+```text
+00125
+```
+
+The original program compiles unchanged at `--std 2002`, whose ceiling is 31 characters:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LONGWORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-ACCOUNT-BALANCE-AMOUNT PIC 9(5) VALUE 125.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CUSTOMER-ACCOUNT-BALANCE-AMOUNT
+           STOP RUN.
+```
+
+```text
+00125
+```
 <!-- /hand:example -->

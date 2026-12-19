@@ -24,13 +24,81 @@ A USE statement's FILE phrase names an exception-name that does not begin with E
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USE AFTER EXCEPTION CONDITION statement pairs an exception-name with a FILE phrase, and the exception-name is not
+an input-output condition. Only the EC-I-O conditions belong to a file, so only they can be narrowed to one.
+[§2023:14.9.49.3 SR13](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr13): "Exception-name-2 shall be an
+exception-name beginning with 'EC-I-O'."
+
+To fix it, name an EC-I-O condition with the FILE phrase (EC-I-O, EC-I-O-AT-END, EC-I-O-PERMANENT-ERROR and the
+others), or remove the FILE phrase to handle the other condition wherever it is raised.
+
+Exception checking is not in COBOL-85; at `--std 85` the statement is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program handles EC-SIZE for a file:
+
+```cobol edition=2023 format=fixed expect=COBOL0715
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USEFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "INFILE.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FILE-ERROR SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SIZE FILE IN-FILE.
+       FILE-ERROR-PARAGRAPH.
+           DISPLAY "ERROR".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           STOP RUN.
+```
+
+The corrected program handles EC-I-O-AT-END for the file, with checking turned on by a >>TURN directive. It creates
+an empty file and reads it: the read finds the end of the file, the declarative runs, and the program continues after
+the READ statement:
+
+```cobol edition=2023 format=fixed
+       >>TURN EC-I-O-AT-END CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USEFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "EMPTY.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-RECORD       PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FILE-END SECTION.
+           USE AFTER EXCEPTION CONDITION EC-I-O-AT-END FILE IN-FILE.
+       FILE-END-PARAGRAPH.
+           DISPLAY "END OF FILE".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT IN-FILE
+           CLOSE IN-FILE
+           OPEN INPUT IN-FILE
+           READ IN-FILE
+           CLOSE IN-FILE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+END OF FILE
+DONE
+```
 <!-- /hand:example -->

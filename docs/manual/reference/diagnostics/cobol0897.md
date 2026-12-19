@@ -24,13 +24,96 @@ A declarative section's USE statement breaks a rule of [§2023:14.9.49.3](../../
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USE statement in the declaratives breaks one of the rules on where it stands and what it names:
+
+- it does not follow a section header directly, or it shares its sentence with other statements.
+  [§1985:VII.4.6.3 SR1](../../../standard/1985/section-vii/#vii-4-6-3-sr1): "A USE statement, when present, must
+  immediately follow a section header in the declaratives portion of the Procedure Division and must appear in a
+  sentence by itself.";
+- two USE AFTER EXCEPTION statements name the same file.
+  [§1985:VII.4.6.3 SR3](../../../standard/1985/section-vii/#vii-4-6-3-sr3): "The same file-name must not appear in
+  more than one USE AFTER EXCEPTION statement within the same Procedure Division.";
+- two USE statements name the same open mode (INPUT, OUTPUT, I-O or EXTEND)
+  ([§1985:VII.4.6.3 SR6](../../../standard/1985/section-vii/#vii-4-6-3-sr6));
+- a USE AFTER EXCEPTION statement names a sort or merge file, or a USE BEFORE REPORTING statement names something
+  other than a report group ([§2023:14.9.49.3 SR2](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr2), SR9).
+
+Each rule keeps the choice of declarative unambiguous: when an I-O condition arises, at most one USE procedure
+applies to it.
+
+To fix it, give each file, and each open mode, one USE procedure. Begin each declarative section with its header,
+then the USE statement alone in its sentence, then the paragraphs of the procedure.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names the same file in two USE statements:
+
+```cobol edition=85 format=fixed expect=COBOL0897
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOUSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RATE-FILE ASSIGN TO "NORATES.DAT"
+               FILE STATUS IS RATE-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RATE-FILE.
+       01  RATE-RECORD     PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  RATE-STATUS     PIC XX.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       OPEN-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON RATE-FILE.
+       OPEN-ERROR-PARAGRAPH.
+           DISPLAY "OPEN FAILED: " RATE-STATUS.
+       READ-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON RATE-FILE.
+       READ-ERROR-PARAGRAPH.
+           DISPLAY "READ FAILED: " RATE-STATUS.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT RATE-FILE
+           STOP RUN.
+```
+
+The corrected program has one USE procedure for the file. The file does not exist, so the OPEN fails with status 35
+and the procedure runs before control returns to the statement after the OPEN:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ONEUSE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RATE-FILE ASSIGN TO "NORATES.DAT"
+               FILE STATUS IS RATE-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RATE-FILE.
+       01  RATE-RECORD     PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  RATE-STATUS     PIC XX.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       RATE-ERROR SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON RATE-FILE.
+       RATE-ERROR-PARAGRAPH.
+           DISPLAY "RATE FILE ERROR: " RATE-STATUS.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-PARAGRAPH.
+           OPEN INPUT RATE-FILE
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+RATE FILE ERROR: 35
+DONE
+```
 <!-- /hand:example -->

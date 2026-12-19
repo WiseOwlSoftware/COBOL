@@ -24,13 +24,50 @@ A literal of a PICTURE EDITING phrase exceeds 50 characters. [§2023:13.18.40.3 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A literal of a PICTURE EDITING phrase is longer than 50 characters.
+[§2023:13.18.40.3 SR9](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr9): "The total number of characters in literal-1, literal-2, or
+literal-3 shall not exceed 50." The limit applies to each of the three literals: the one after `IS`, and the NEGATIVE
+and POSITIVE literals of a FOR phrase.
+
+To fix it, shorten the literal to 50 characters or fewer. Text longer than that belongs in a separate data item that
+the program displays or moves beside the edited item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives `K` a literal of 52 hyphens:
+
+```cobol edition=2023 format=fixed expect=COBOL1594
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ED1594.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-NO         PIC 99K999 EDITING K IS
+               "----------------------------------------------------".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12345 TO PART-NO
+           DISPLAY PART-NO
+           STOP RUN.
+```
+
+The corrected program uses a literal of one character:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EDOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-NO         PIC 99K999 EDITING K IS "-".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12345 TO PART-NO
+           DISPLAY PART-NO
+           STOP RUN.
+```
+
+```text
+12-345
+```
 <!-- /hand:example -->

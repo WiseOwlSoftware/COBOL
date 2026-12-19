@@ -24,13 +24,66 @@ A pointer, address, object-reference or message-tag OPERAND is not of a shape it
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of a SET, ALLOCATE or relation statement that works with pointers, addresses, object references or message
+tags is of the wrong kind. The message names the rule. The common case is a SET statement that stores into a
+`USAGE POINTER` item from something that is not an address: a number, an alphanumeric item, a literal or an
+index-name. §2023:14.9.39.3 SR17: "Identifier-5 shall reference a data item of category data-pointer. Identifier-6
+shall be of category data-pointer." A pointer holds an address, and COBOL gives no conversion between a number and an
+address. Other cases are an operand of `SET ADDRESS OF` that is not a based item (SR18: "Data-name-1 shall be a based
+data item."), an ADDRESS OF or LENGTH OF special register written on an operand it does not take, and a restricted
+data-pointer given an address of another type.
+
+To fix it, assign a pointer from `ADDRESS OF` an item, from another pointer or from `NULL`. Describe an item you
+reach through a pointer with the BASED clause. Keep numbers in numeric items and index values in index-names, and use
+SET Format 1 for those.
+
+Data pointers are COBOL-2002; COBOL-85 has no pointer usage, so its SET statement
+([§1985:VI.6.23.2](../../../standard/1985/section-vi-6/#vi-6-23-2)) has no pointer format.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets a pointer from a numeric item:
+
+```cobol edition=2002 format=fixed expect=COBOL0869
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRNUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(5) VALUE "ADAMS".
+       01  NAME-POINTER    USAGE POINTER.
+       01  NAME-NUMBER     PIC 9(9) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET NAME-POINTER TO NAME-NUMBER
+           GOBACK.
+```
+
+The corrected program sets the pointer to the address of `CUSTOMER-NAME` and reaches the name through a based item.
+A pointer with no VALUE clause starts as NULL:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRADDR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(5) VALUE "ADAMS".
+       01  NAME-POINTER    USAGE POINTER.
+       01  NAME-VIEW       PIC X(5) BASED.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF NAME-POINTER = NULL
+               DISPLAY "POINTER IS NULL"
+           END-IF
+           SET NAME-POINTER TO ADDRESS OF CUSTOMER-NAME
+           SET ADDRESS OF NAME-VIEW TO NAME-POINTER
+           DISPLAY NAME-VIEW
+           GOBACK.
+```
+
+```text
+POINTER IS NULL
+ADAMS
+```
 <!-- /hand:example -->
