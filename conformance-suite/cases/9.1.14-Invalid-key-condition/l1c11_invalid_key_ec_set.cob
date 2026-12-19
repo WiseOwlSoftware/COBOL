@@ -3,7 +3,6 @@
       *> rules: [GR-9.1.14-1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.1.14 1) — invalid key: I-O status set and, if enabled,
       *>   EC-I-O-INVALID-KEY set to exist

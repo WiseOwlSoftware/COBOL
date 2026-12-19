@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.9.3-1, SR-14.9.9.3-2, GR-14.9.37.4-4, GR-14.9.37.4-9]
 *> accept: [2002, 2023]
 *> source-format: free
-*> portable: unverified
 *>---
       *> EC-RANGE-SEARCH-INDEX / EC-RANGE-SEARCH-NO-MATCH (ISO §2023:14.9.37.4 GR4 and GR9; §2023:14.6.13.1.6 Nonfatal). A serial
       *> SEARCH whose INITIAL index is < 1 or > the highest permissible occurrence sets SEARCH-INDEX (GR4 — this also

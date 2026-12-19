@@ -349,14 +349,127 @@ def case_currency_symbol_is_no_national_picture_symbol(expect):
 
 
 def case_function_results_are_judged_by_their_standard_type(expect):
-    data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X(3).", "       01 N PIC 99."]
+    data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X(3).", "       01 N PIC 99.", "       01 NN PIC N(3).",
+            "       01 E PIC ZZ9."]
     shown = ['FUNCTION UPPER-CASE (W)', 'FUNCTION UPPER-CASE ("abc")', "FUNCTION REVERSE (W)", "FUNCTION MAX (W W)",
              "FUNCTION CHAR (67)", "FUNCTION UPPER-CASE (W) (2:2)", "FUNCTION UPPER-CASE (FUNCTION REVERSE (W))",
              "FUNCTION MAX (N N)", "FUNCTION LENGTH (W)", "FUNCTION UPPER-CASE (N)", "FUNCTION MIN (W 4)"]
     expect.equal("an alphanumeric result passes (§2023:15.97.1), CHAR's and MAX's of alphanumeric arguments with it "
-                 "(which character they choose is collating_issues'); a numeric result, an unlisted function and a "
-                 "mixed argument list are refused", _issues(data, *shown),
+                 "(which character they choose is collating_issues'); a numeric result and a mixed argument list are "
+                 "refused", _issues(data, *shown),
                  ["FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE", "FUNCTION MIN"])
+    # PB7273: the type column of the table of functions (§2002:15.5 Table 22) types every function, not only the few the
+    # lint once listed.
+    expect.equal("an alphanumeric function of no arguments passes: EXCEPTION-STATUS, EXCEPTION-STATEMENT, EXCEPTION-FILE,"
+                 " CURRENT-DATE, WHEN-COMPILED, STANDARD-COMPARE", _issues(
+                     data, "FUNCTION EXCEPTION-STATUS", "FUNCTION EXCEPTION-STATEMENT", "FUNCTION EXCEPTION-FILE",
+                     "FUNCTION CURRENT-DATE (1:8)", "FUNCTION WHEN-COMPILED", "FUNCTION STANDARD-COMPARE (W W)"), [])
+    expect.equal("a national function is refused: EXCEPTION-FILE-N, CHAR-NATIONAL, NATIONAL-OF, and an argument-typed "
+                 "one of a national argument-1", _issues(
+                     data, "FUNCTION EXCEPTION-FILE-N", "FUNCTION CHAR-NATIONAL (66)", "FUNCTION NATIONAL-OF (W)",
+                     "FUNCTION UPPER-CASE (NN)", 'FUNCTION TRIM (N"ab" LEADING)', "FUNCTION REVERSE (NN (1:2))"),
+                 ["FUNCTION EXCEPTION-FILE-N", "FUNCTION CHAR-NATIONAL", "FUNCTION NATIONAL-OF", "FUNCTION UPPER-CASE",
+                  "FUNCTION TRIM", "FUNCTION REVERSE"])
+    expect.equal("a numeric or integer function is refused whatever its arguments: ABS, SUM, BYTE-LENGTH, ORD, "
+                 "NUMVAL, SQRT, MEDIAN, RANDOM", _issues(
+                     data, "FUNCTION ABS (N)", "FUNCTION SUM (N 1)", "FUNCTION BYTE-LENGTH (W)", "FUNCTION ORD (W)",
+                     "FUNCTION NUMVAL (W)", "FUNCTION SQRT (N)", "FUNCTION MEDIAN (N 2 3)", "FUNCTION RANDOM"),
+                 ["FUNCTION ABS", "FUNCTION SUM", "FUNCTION BYTE-LENGTH", "FUNCTION ORD", "FUNCTION NUMVAL",
+                  "FUNCTION SQRT", "FUNCTION MEDIAN", "FUNCTION RANDOM"])
+    expect.equal("a boolean function is refused", _issues(data, "FUNCTION BOOLEAN-OF-INTEGER (5 3)"),
+                 ["FUNCTION BOOLEAN-OF-INTEGER"])
+    expect.equal("an argument-typed function follows argument-1 alone, past its keywords and later arguments: TRIM, "
+                 "LOWER-CASE, FORMATTED-DATE, SUBSTITUTE, CONCAT, a numeric-edited argument-1 among them", _issues(
+                     data, "FUNCTION TRIM (W TRAILING)", "FUNCTION LOWER-CASE (W)", 'FUNCTION FORMATTED-DATE ("YYYYMMDD" N)',
+                     'FUNCTION SUBSTITUTE (W "a" "b")', 'FUNCTION CONCAT (W N"x")', "FUNCTION UPPER-CASE (E)"), [])
+    expect.equal("CONVERT follows its destination format and shows a representation, the implementor's", [
+        T.function_class("CONVERT", cobol_text.tokenize(cobol_text.read_lines(f"       W {formats}", "fixed")),
+                         lambda *_: {T.ALPHANUMERIC_CLASS}) for formats in ("ANUM NAT", "NAT ANUM HEX", "HEX BYTE")],
+                 [T.NATIONAL_CLASS, T.ALPHANUMERIC_CLASS, T.ALPHANUMERIC_CLASS])
+    why = {i.operand: i.why for i in T.display_issues(_toks(
+        "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", *data,
+        "       PROCEDURE DIVISION.", "           DISPLAY FUNCTION EXCEPTION-LOCATION FUNCTION DISPLAY-OF (NN)",
+        "               FUNCTION LOCALE-DATE ('20240101') FUNCTION MYFN (W)",
+        "               FUNCTION MAX (W NN) FUNCTION LENGTH (W).",
+        "           STOP RUN."))}
+    expect("an alphanumeric function whose characters the standard leaves to the implementor is refused, with the rule: "
+           "EXCEPTION-LOCATION, DISPLAY-OF, LOCALE-DATE",
+           "§2002:15.25.2 RV2b.3" in why.get("FUNCTION EXCEPTION-LOCATION", "")
+           and "§2002:15.21.3 RV1" in why.get("FUNCTION DISPLAY-OF", "") and "§2002:8.2 p5" in why.get(
+               "FUNCTION LOCALE-DATE", ""))
+    expect.equal("a user-defined function, an argument list that settles no type and a numeric result each say why", (
+        why.get("FUNCTION MYFN"), why.get("FUNCTION MAX"), why.get("FUNCTION LENGTH")), (
+        "the result of a user-defined function, whose type is its RETURNING item's",
+        "a function result of type Anum or Ind or Int or Num or Nat, which its arguments do not settle",
+        "a function result: numeric"))
+
+
+def case_an_alphanumeric_function_result_in_an_ordering_relation_reads_the_sequence(expect):
+    # §1985:VI.6.3.1.1.2 p1: a nonnumeric comparison is made "with respect to a specified collating sequence"; an
+    # alphanumeric function result makes the comparison nonnumeric as an alphanumeric item does (§2002:15.5 Table 22).
+    got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+                "       WORKING-STORAGE SECTION.", "       01 N PIC 99.", "       PROCEDURE DIVISION.",
+                "           IF FUNCTION EXCEPTION-STATUS < 'EC' DISPLAY 'A'.",
+                "           IF FUNCTION BYTE-LENGTH (N) < 3 DISPLAY 'A'.", "           STOP RUN.")
+    expect.equal("the alphanumeric result is refused, the integer one is not", [i.line for i in T.ordering_issues(got)],
+                 [7])
+
+
+_TABLES = {  # each edition's table of functions: the transcription, and the text that opens and the text that ends it
+    "85": ("ANSI_COBOL_1985.md", "Table 1 on pages A-30 through A-32", "### 2.5 THE ACOS FUNCTION"),
+    "2002": ("ISO_COBOL_2002.md", "Table 22 — Table of functions", "#### 15.6 ABS function"),
+    "2014": ("ISO_COBOL_2014.md", "Table 22 — Table of functions", "#### 15.7 ABS function"),
+    "2023": ("ISO_COBOL_2023.md", '<a id="table-21"></a>', "### 15.7 ABS function"),
+}
+#: The 2014 table prints LOCALE-TIME-FROM-SECONDS as LOCAL-TIME-FROM-SECONDS; its clause, §2014:15.50, is the former
+#: (the 2023 transcription corrects the same misprint in place).
+_MISPRINTS = {"LOCAL-TIME-FROM-SECONDS": "LOCALE-TIME-FROM-SECONDS"}
+
+
+def _function_table(edition):
+    """{function-name: Type column} of one edition's table of functions, read from its transcription."""
+    import re
+    from pathlib import Path
+    name, opens, ends = _TABLES[edition]
+    text = (Path(T.__file__).resolve().parents[2] / "specs" / name).read_text(encoding="utf-8")
+    start = text.index(opens)
+    rows = {}
+    for line in text[start:text.index(ends, start)].splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
+        if len(cells) < 3:
+            continue
+        function = cells[0].replace("<br>", "").replace("*", "").strip()
+        if re.fullmatch(r"[A-Z][A-Z0-9-]*", function) and function != "FUNCTION-NAME":
+            rows[_MISPRINTS.get(function, function)] = re.sub(r"\s+", " ", cells[2].replace("<br>", " ")).strip()
+    return rows
+
+
+def case_every_function_of_every_edition_has_its_tables_type(expect):
+    # PB7273: INTRINSIC_FUNCTIONS is held to the Type column of §1989:A.2.4 Table 1, §2002:15.5 Table 22, §2014:15.6
+    # Table 22 and §2023:15.6 Table 21: each edition's functions are exactly the ones the lint lists at that edition,
+    # each with that edition's type.
+    order = ["85", "2002", "2014", "2023"]
+    plain = {"N": "Num", "I": "Int", "X": "Anum", "Int Num": "Int or Num"}
+    for edition in order:
+        table = _function_table(edition)
+        listed = {n for n, f in T.INTRINSIC_FUNCTIONS.items() if order.index(f.since) <= order.index(edition)}
+        expect.equal(f"{edition}: the lint lists the table's functions, no more and no fewer", sorted(listed),
+                     sorted(table))
+        wrong = []
+        for function, printed in table.items():
+            fn = T.INTRINSIC_FUNCTIONS.get(function)
+            if fn is None:
+                continue
+            printed = plain.get(printed, printed)
+            if printed.startswith("Depends upon"):  # 2002, 2014, and 85's MAX, MIN, RANGE and SUM: more than one type
+                ok = " or " in fn.type
+            elif printed == "Anum" and edition == "85":  # 85's X: UPPER-CASE, LOWER-CASE, REVERSE of A or X arguments
+                ok = fn.type == "Anum" or (fn.follows == T.ARGUMENT_1 and "Anum" in fn.type.split(" or "))
+            else:
+                ok = fn.type == printed
+            if not ok:
+                wrong.append((function, printed, fn.type))
+        expect.equal(f"{edition}: each function has the table's type", wrong, [])
 
 
 def case_index_name_spelled_object_is_no_object_reference(expect):

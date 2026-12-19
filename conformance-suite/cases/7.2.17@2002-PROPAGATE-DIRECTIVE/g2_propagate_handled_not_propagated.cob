@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.17.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.17.3 GR2 - under PROPAGATE ON, "any exception
       *>   condition raised and not handled by either an exception

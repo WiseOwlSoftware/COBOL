@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.29.4-1, GR-14.6.13.1.3-8]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6298 (review R1-1) - the RAISE arm of
       *> pb6298_unchecked_abort_raises_no_condition: a RAISE of a FATAL

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-7.2.19.3-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.19.3 GR5 - "If the LOCATION phrase is specified, all
       *>   information necessary to identify a source statement for the

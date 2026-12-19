@@ -3,7 +3,6 @@
 *> rules: [GR-14.7.8-1, GR-14.7.8-2, GR-14.9.13.4-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> EC-RANGE-INVALID IS KEYED ON A THROUGH RANGE'S CLASS, NOT ON ITS OPERANDS' WRITTEN FORM.
       *> ISO 14.7.8 THROUGH phrase opens "This specification applies to THROUGH phrases specified in the VALUE

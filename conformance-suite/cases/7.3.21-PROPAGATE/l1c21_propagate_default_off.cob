@@ -3,7 +3,6 @@
       *> rules: [GR-7.3.21.4-4, 2002-GR-7.2.17.3-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.3.21.4 GR4 — no PROPAGATE directive: nothing propagates
       *> "The default for a compilation group is PROPAGATE OFF."

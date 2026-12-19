@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.13.1.5-L2.1, GR-14.6.13.1.5-L2.4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1121 - the two checks on the exception-OBJECT
       *> propagation boundary.

@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.5.4-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1216 - a data pointer into storage whose life has
       *> ENDED is not a valid address: a LOCAL-STORAGE item after its

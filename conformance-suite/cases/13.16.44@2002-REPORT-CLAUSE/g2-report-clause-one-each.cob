@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.44.2-2, 2002-GR-13.16.44.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.44.2 SR2 - "Each report-name-1 may appear in only one
       *> REPORT clause." The granted form: R-A and R-B appear in the

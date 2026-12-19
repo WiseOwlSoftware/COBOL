@@ -3,7 +3,6 @@
 *> rules: [GR-8.4.3.3.4-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6298 - a violation whose checking is NOT enabled raises no exception condition,
       *> so an ENCLOSING or ACTIVATING element that has checking enabled never sees one.

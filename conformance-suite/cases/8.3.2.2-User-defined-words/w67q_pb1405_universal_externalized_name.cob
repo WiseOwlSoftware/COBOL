@@ -3,7 +3,6 @@
 *> rules: [GR-8.3.2.2-L4.1, GR-8.3.2.2-L4.2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1405 - ISO §2023:8.3.2.2 1): when an INVOKE statement
       *> references a method-name using a universal object reference and

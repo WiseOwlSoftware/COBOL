@@ -5,7 +5,6 @@
 *>    GR-8.4.3.5.4-7, FMT-8.4.3.1.2, FMT-8.4.3.5.2, FMT-14.9.29.2, 2002-FMT-8.4.2.5.1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1425 - the object-view, ISO 8.4.3.1.2 identifier Format 5 (8.4.3.5):
       *>   identifier-1 AS { [FACTORY OF] object-class-name-1 [ONLY] | interface-name-1 | UNIVERSAL }

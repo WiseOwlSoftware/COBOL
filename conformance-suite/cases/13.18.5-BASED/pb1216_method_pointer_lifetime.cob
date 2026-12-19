@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.5.4-4]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1216 - pointer lifetime for a METHOD: a method is a
       *> runtime element, so its LOCAL-STORAGE ends with the activation

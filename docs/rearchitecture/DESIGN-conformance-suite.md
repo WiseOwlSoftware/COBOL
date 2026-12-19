@@ -325,9 +325,15 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
 - **The portability lint.** A portable test DISPLAYs only alphanumeric literals, alphanumeric items and numeric-edited
   items (a numeric item with a BLANK WHEN ZERO clause among them: "the category of the item is considered to be numeric
   edited", §1985:VI.5.4.4 GR2; in 2023 the clause "defines the item as numeric-edited", §2023:13.18.8.4 GR2) and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
-  national operand (a function whose standard type is alphanumeric, or follows alphanumeric arguments, returns an alphanumeric item:
-  CURRENT-DATE, WHEN-COMPILED and CHAR always, UPPER-CASE, LOWER-CASE, REVERSE, MAX and MIN by their arguments,
-  §2023:15.97.1; WiseOwl prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming).
+  national operand (WiseOwl prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming). A function's type
+  is the Type column of its edition's table of functions (§1989:A.2.4 Table 1, §2002:15.5 Table 22, §2014:15.6 Table
+  22, §2023:15.6 Table 21), held in one table, `cobol_source.INTRINSIC_FUNCTIONS`, that a self-test holds to the four
+  transcriptions: every function of every edition is typed, and one of more than one type is settled by argument-1
+  (UPPER-CASE, TRIM, FORMATTED-DATE, CONCAT, ...), by all its arguments (MAX, MIN) or by its destination format
+  (CONVERT). An alphanumeric function whose characters the standard leaves to the implementor is refused with the rule
+  that does so: EXCEPTION-LOCATION (§2002:15.25.2 RV2b.3), DISPLAY-OF (§2002:15.21.3 RV1), the LOCALE- functions (a
+  locale, §2002:8.2 p5) and CONVERT (a coded character set, §2023:3.10). A user-defined function's result is refused:
+  its type is its RETURNING item's (kb/Work PB7273).
 - **The lint judges only what a run can execute** (`cobol_source.reachable_procedure`, used by `display_issues`,
   `collating_issues` and `ordering_issues`). A paragraph or section is not judged when no other token of the procedure
   division names it and control cannot fall into it: the procedure before it is itself unjudged, or its last sentence

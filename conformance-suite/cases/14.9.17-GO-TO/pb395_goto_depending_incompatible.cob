@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.17.4-2, 2002-GR-14.8.16.3-2]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.17.4 GR2 (GO TO, Format 2), whole: "If the value of identifier-1 is 1, 2, …, or n, control is
       *> transferred to the first statement of the procedure named by procedure-name-1, procedure-name-2, …, or

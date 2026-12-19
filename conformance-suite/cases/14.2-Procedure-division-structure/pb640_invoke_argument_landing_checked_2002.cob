@@ -3,7 +3,6 @@
 *> rules: [GR-14.2.3-10]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB640 - the INVOKE lane of the SAME rule. ISO 14.2.3 GR9's second branch names
       *> "a method" alongside the prototyped/NESTED program, so a BY CONTENT / BY VALUE argument

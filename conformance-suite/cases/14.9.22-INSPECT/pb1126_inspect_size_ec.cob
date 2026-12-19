@@ -4,7 +4,6 @@
 *>    2002-GR-14.8.21.3-14, 2002-GR-14.8.21.3-21]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1126 - ISO 14.9.22.4 GR14, GR15 and GR22 SET EC-RANGE-INSPECT-SIZE.
       *> The exception-condition mechanism (and with it >>TURN, 7.3.25) arrives in 2002, so this is the

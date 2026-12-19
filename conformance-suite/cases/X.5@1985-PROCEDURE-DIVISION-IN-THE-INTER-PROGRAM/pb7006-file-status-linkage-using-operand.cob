@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.1-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The control of pb7006-file-status-linkage-not-referenceable:
       *> LFS is an operand of the USING phrase (§1985:X.5.1 GR4 leg a),

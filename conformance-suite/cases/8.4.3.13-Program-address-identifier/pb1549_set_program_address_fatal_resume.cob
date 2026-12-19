@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.13.4-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1549 - a failed SET ... TO ADDRESS OF PROGRAM raises
       *> the FATAL EC-PROGRAM-NOT-FOUND, and only a RESUME lets the run

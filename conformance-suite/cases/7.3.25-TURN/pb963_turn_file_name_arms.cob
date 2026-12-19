@@ -4,7 +4,6 @@
       *>    GR-7.3.25.4-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB963 - >>TURN file-name-1, both arms (ISO 7.3.25.4)
       *> GR6: "if file-name-1 is specified, checking is enabled only for
