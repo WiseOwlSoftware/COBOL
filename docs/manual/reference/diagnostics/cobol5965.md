@@ -24,13 +24,25 @@ A repository entry's record is malformed or exceeds the reader's limits: an attr
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REPOSITORY paragraph names a program or function, and the assembly the compiler finds for it in the external
+repository carries a repository record that is damaged or not of the form WiseOwl COBOL writes: an attribute of a type
+the record does not use, a row that refers to no row, data descriptions that do not form a tree, lists that should be
+of equal length and are not, or an index of more than 65,536 units. The compiler trusts nothing in an entry: it refuses
+the whole record, names the file and the fault, and does not check the unit against it. The information is the unit's
+signature, which [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) requires the external repository to hold
+"for activating programs, functions, or methods and for checking conformance".
+
+The usual cause is an assembly altered after it was compiled, or one that another tool wrote.
+
+To fix it, compile the unit again with WiseOwl COBOL into the repository directory, and do not edit or rewrite the
+assembly afterward. See [Separately compiled units and the repository](../../../separately-compiled-units/).
+
+No single source file draws the code: it needs a second file, an assembly in the external repository whose
+repository record is malformed.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs an assembly in the repository whose repository record is damaged -->
 <!-- /hand:example -->

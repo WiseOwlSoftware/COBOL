@@ -24,13 +24,62 @@ A condition-name entry's VALUE clause is written in the table format. [§2023:13
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A level-88 condition-name entry writes its VALUE clause in the table format, with a `FROM (subscript)` phrase and
+perhaps a `TO (subscript)` phrase. The table format gives initial values to the elements of a table; it associates no
+value with a condition. A condition-name entry takes only the condition-name format of the VALUE clause: one or more
+literals, or ranges written with THROUGH. [§2023:13.16.2](../../../standard/2023/clause-13-16/#13-16-2) defines the
+entry as "88 condition-name-1 value-clause", "where value-clause is described in 13.18.63, VALUE clause (condition-name
+format)". COBOL-2002 and COBOL-2014 state it as a syntax rule
+([§2002:13.16.61.2 SR9](../../../standard/2002/clause-13-16-61/#13-16-61-2-sr9),
+[§2014:13.18.63.2 SR10](../../../standard/2014/clause-13-18-63/#13-18-63-2-sr10)): "Formats 1 and 2 shall not be
+specified in a condition-name entry."
+
+A condition-name subordinate to a table element already applies to every element: you test it with a subscript,
+`PASSING-GRADE (2)`. To fix it, drop the FROM and TO phrases and write the values alone. If you meant to give the table
+elements initial values, write the table-format VALUE clause on the table's own entry, not on the level-88 entry.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `FROM (1)` in the VALUE clause of a condition-name:
+
+```cobol edition=2023 format=fixed expect=COBOL7987
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TBLCOND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRADE-TABLE.
+           05  GRADE           PIC X OCCURS 3 TIMES.
+               88  PASSING-GRADE VALUE "A" "B" FROM (1).
+       PROCEDURE DIVISION.
+           MOVE "B" TO GRADE (2)
+           IF PASSING-GRADE (2)
+               DISPLAY "PASS"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program writes the values alone. `GRADE (2)` holds `"B"`, one of the condition's values, so the
+condition is true:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TBLCOND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRADE-TABLE.
+           05  GRADE           PIC X OCCURS 3 TIMES.
+               88  PASSING-GRADE VALUE "A" "B".
+       PROCEDURE DIVISION.
+           MOVE "B" TO GRADE (2)
+           IF PASSING-GRADE (2)
+               DISPLAY "PASS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+PASS
+```
 <!-- /hand:example -->

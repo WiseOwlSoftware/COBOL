@@ -24,13 +24,90 @@ A file-name operand is written qualified (OF / IN), subscripted, reference-modif
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A statement names a file with something attached to the file-name: a qualifier (`OF` or `IN` and a name), a subscript,
+a reference modifier, or a special register in its place. A file-name is a user-defined word that names a file
+connector, and a statement writes it alone, as the SELECT clause spells it.
+[§1985:IV.4.3.8.1](../../../standard/1985/section-iv/#iv-4-3-8-1) gives a file-name no qualified format of its own; it
+appears there only as the qualifier of a data-name or condition-name. Subscripting
+([§1985:IV.4.3.8.2.1](../../../standard/1985/section-iv/#iv-4-3-8-2-1)) and reference modification
+([§1985:IV.4.3.8.4.1](../../../standard/1985/section-iv/#iv-4-3-8-4-1)) apply to data items, not to files.
+[§2023:8.4.2.2.2](../../../standard/2023/clause-8-4/#8-4-2-2-2) keeps the rule.
+
+To fix it, write the file-name alone. A file-name is unique in its source element, so it needs no qualifier. To work
+with several files in turn, write a statement for each file-name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a subscript after the file-name in its OPEN statement:
+
+```cobol edition=85 format=fixed expect=COBOL2972
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FILEOP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "FILEOP.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE.
+       01  REPORT-LINE     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE(1)
+           MOVE "FIRST LINE" TO REPORT-LINE
+           WRITE REPORT-LINE
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+This one qualifies the file-name by its record:
+
+```cobol edition=85 format=fixed expect=COBOL2972
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FILEOP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "FILEOP.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE.
+       01  REPORT-LINE     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE OF REPORT-LINE
+           MOVE "FIRST LINE" TO REPORT-LINE
+           WRITE REPORT-LINE
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program writes the file-name alone:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FILEOP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "FILEOP.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE.
+       01  REPORT-LINE     PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           MOVE "FIRST LINE" TO REPORT-LINE
+           WRITE REPORT-LINE
+           CLOSE REPORT-FILE
+           DISPLAY "WRITTEN"
+           STOP RUN.
+```
+
+```text
+WRITTEN
+```
 <!-- /hand:example -->

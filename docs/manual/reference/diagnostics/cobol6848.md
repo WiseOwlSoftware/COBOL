@@ -23,13 +23,81 @@ The operand of the PADDING CHARACTER clause is not one character. [§1985:VII.2.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The PADDING CHARACTER clause of a file control entry names something other than one character. The clause gives the
+character that fills out a block of a sequential file, so its operand must be exactly one alphanumeric character:
+
+- [§1985:VII.2.7.3 SR1](../../../standard/1985/section-vii/#vii-2-7-3-sr1): "Literal-1 must be a one-character
+  nonnumeric literal."
+- [§1985:VII.2.7.3 SR3](../../../standard/1985/section-vii/#vii-2-7-3-sr3): "Data-name-1 must be defined in the Data
+  Division as a one-character data item of the category alphanumeric and must not be defined in the Communication
+  Section, the File Section, or the Report Section."
+
+A literal of two or more characters, a numeric literal, or a data item that is longer than one character, numeric, or
+described in one of those sections draws the code. COBOL-2002 states the same rules
+([§2002:12.3.4.10.2 SR1](../../../standard/2002/clause-12/#12-3-4-10-2-sr1)).
+
+To fix it, write a one-character nonnumeric literal such as `"*"`, or name a one-character alphanumeric item of the
+Working-Storage Section. The PADDING CHARACTER clause is an obsolete element of COBOL-2002, so at `--std 2002` the clause
+also draws the warning [COBOL0903](../cobol0903/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a two-character literal as the padding character:
+
+```cobol edition=85 format=fixed expect=COBOL6848
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PADCHAR.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "PADCHAR.DAT"
+               PADDING CHARACTER IS "**".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program gives one character. The clause affects only how blocks are padded on the medium, so the record
+reads back as written:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PADCHAR.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "PADCHAR.DAT"
+               PADDING CHARACTER IS "*".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+ENTRY 1
+```
 <!-- /hand:example -->

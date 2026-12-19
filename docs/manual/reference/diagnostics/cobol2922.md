@@ -24,13 +24,90 @@ The data item named by the DEPENDING phrase of a RECORD IS VARYING clause is not
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The DEPENDING ON phrase of a RECORD IS VARYING clause names a data item that cannot hold a record length: a signed or
+non-integer item, a group item, or an item described in the file section (the file's own record included).
+[§1985:VII.3.8.3 SR4](../../../standard/1985/section-vii/#vii-3-8-3-sr4) says: "Data-name-1 must describe an
+elementary unsigned integer in the Working-Storage or Linkage Section." COBOL-2023 adds the local-storage section
+([§2023:13.18.43.3 SR6](../../../standard/2023/clause-13-18-43/#13-18-43-3-sr6)). The item carries the length of each
+record: the program sets it before a WRITE, and a successful READ sets it to the length of the record read.
+
+To fix it, describe the length item in working-storage (or linkage) as an elementary unsigned integer, for example
+`PIC 99` or `PIC 9(4)`, and name that item in the DEPENDING ON phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program describes the length item with a sign:
+
+```cobol edition=85 format=fixed expect=COBOL2922
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECDEP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT MSG-FILE ASSIGN TO "MSGS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  MSG-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+               DEPENDING ON MSG-LENGTH.
+       01  MSG-RECORD      PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  MSG-LENGTH      PIC S99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT MSG-FILE
+           MOVE "HELLO" TO MSG-RECORD
+           MOVE 5 TO MSG-LENGTH
+           WRITE MSG-RECORD
+           CLOSE MSG-FILE
+           OPEN INPUT MSG-FILE
+           READ MSG-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY MSG-LENGTH
+           CLOSE MSG-FILE
+           STOP RUN.
+```
+
+The corrected program describes `MSG-LENGTH` as `PIC 99`, with no sign. The WRITE writes a record of five characters.
+The program clears `MSG-LENGTH` before the READ, and the READ sets it to the length of the record it reads
+([§1985:VII.3.8.4 GR11](../../../standard/1985/section-vii/#vii-3-8-4-gr11)):
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECDEP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT MSG-FILE ASSIGN TO "MSGS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  MSG-FILE
+           RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
+               DEPENDING ON MSG-LENGTH.
+       01  MSG-RECORD      PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  MSG-LENGTH      PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT MSG-FILE
+           MOVE "HELLO" TO MSG-RECORD
+           MOVE 5 TO MSG-LENGTH
+           WRITE MSG-RECORD
+           CLOSE MSG-FILE
+           MOVE 0 TO MSG-LENGTH
+           OPEN INPUT MSG-FILE
+           READ MSG-FILE
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY MSG-LENGTH " " MSG-RECORD (1:MSG-LENGTH)
+           CLOSE MSG-FILE
+           STOP RUN.
+```
+
+```text
+05 HELLO
+```
 <!-- /hand:example -->

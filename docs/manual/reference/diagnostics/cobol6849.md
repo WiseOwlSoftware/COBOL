@@ -23,13 +23,81 @@ An operand of the DATA RECORDS or VALUE OF clause breaks the clause's syntax rul
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of the DATA RECORDS clause or of the VALUE OF clause of a file description entry breaks the clause's rules.
+
+- The DATA RECORDS clause names a data-name that is not the name of an 01 record description of the file, usually a
+  misspelling or a record of another file.
+  [§1985:VII.3.5.3 SR1](../../../standard/1985/section-vii/#vii-3-5-3-sr1): "Data-name-1 is the name of a data record
+  and must have an 01 level-number record description, with the same name, associated with it."
+- The VALUE OF clause names a data item that is subscripted, an index data item, or an item outside the
+  Working-Storage Section. [§1985:VII.3.9.3 SR1](../../../standard/1985/section-vii/#vii-3-9-3-sr1): "Data-name-1
+  should be qualified when necessary, but cannot be subscripted, nor can data-name-1 be an item described with the
+  USAGE IS INDEX clause." [§1985:VII.3.9.3 SR2](../../../standard/1985/section-vii/#vii-3-9-3-sr2): "Data-name-1 must
+  be in the Working-Storage Section."
+
+Both clauses are obsolete elements of COBOL-85, deleted by COBOL-2002, so each also draws the warning
+[COBOL0903](../cobol0903/).
+
+To fix it, name in the DATA RECORDS clause the 01 records written under the file description, or in the VALUE OF clause
+an unsubscripted Working-Storage item that is not an index data item. The better fix is to delete the clause: the
+01 entries under the file description already name the file's records, so the DATA RECORDS clause adds nothing.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's DATA RECORDS clause names a record the file does not have:
+
+```cobol edition=85 format=fixed expect=COBOL6849,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DATAREC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "DATAREC.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE
+           DATA RECORD IS LOG-LINE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+The corrected program deletes the DATA RECORDS clause. It writes the record and reads it back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DATAREC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT LOG-FILE ASSIGN TO "DATAREC.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  LOG-FILE.
+       01  LOG-RECORD      PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT LOG-FILE
+           MOVE "ENTRY 1" TO LOG-RECORD
+           WRITE LOG-RECORD
+           CLOSE LOG-FILE
+           OPEN INPUT LOG-FILE
+           READ LOG-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY LOG-RECORD
+           CLOSE LOG-FILE
+           STOP RUN.
+```
+
+```text
+ENTRY 1
+```
 <!-- /hand:example -->

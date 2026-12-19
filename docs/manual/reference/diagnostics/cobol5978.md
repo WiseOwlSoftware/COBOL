@@ -24,13 +24,70 @@ An entry with an ANY LENGTH clause specifies a clause the combination does not a
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry that carries the ANY LENGTH clause also carries a clause other than its level-number, its name, PICTURE, USAGE
+and VALUE: JUSTIFIED, GLOBAL, EXTERNAL, BLANK WHEN ZERO, SYNCHRONIZED, OCCURS and the like.
+[§2023:13.16.3 SR17](../../../standard/2023/clause-13-16/#13-16-3-sr17): "If the ANY LENGTH clause is specified, the only
+other clauses permitted are level-number, entry-name, PICTURE, USAGE, and VALUE." The length of the item comes from the
+argument at run time, so no clause that depends on a fixed size or position may describe it.
+
+To fix it, delete the other clause. If the program needs what that clause gives (right justification, for example),
+move the parameter into a working-storage item of a fixed size that carries the clause, and work with that item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This contained program adds JUSTIFIED RIGHT to its ANY LENGTH parameter:
+
+```cobol edition=2023 format=fixed expect=COBOL5978
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           CALL "SHOW-TEXT" USING CITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-TEXT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X ANY LENGTH JUSTIFIED RIGHT.
+       PROCEDURE DIVISION USING BY REFERENCE TEXT-IN.
+           DISPLAY TEXT-IN
+           GOBACK.
+       END PROGRAM SHOW-TEXT.
+       END PROGRAM OUTER.
+```
+
+The corrected program moves the parameter to a fixed-size item that is justified right. A MOVE to a right-justified
+item aligns the six characters at the right of its ten positions:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           CALL "SHOW-TEXT" USING CITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-TEXT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TEXT-RIGHT      PIC X(10) JUSTIFIED RIGHT.
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING BY REFERENCE TEXT-IN.
+           MOVE TEXT-IN TO TEXT-RIGHT
+           DISPLAY "[" TEXT-RIGHT "]"
+           GOBACK.
+       END PROGRAM SHOW-TEXT.
+       END PROGRAM OUTER.
+```
+
+```text
+[    BOSTON]
+```
 <!-- /hand:example -->

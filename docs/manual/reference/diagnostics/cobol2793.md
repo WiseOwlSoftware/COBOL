@@ -24,13 +24,55 @@ An end marker breaks a syntax rule: SR1 — an end marker shall be present in ev
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An end marker (END PROGRAM, and from COBOL-2002 also END CLASS, END FACTORY, END OBJECT, END METHOD, END INTERFACE and
+END FUNCTION) is wrong in one of three ways:
+
+- it names a different program, class, interface, method or function from the one it ends, often a misspelling;
+- it is missing where one is required: a program that contains another program, or is contained in one, must end with
+  an end marker;
+- in nested programs, the end markers close the programs in the wrong order.
+
+At COBOL-85, [§1985:X.2.5.3 SR2](../../../standard/1985/section-x/#x-2-5-3-sr2) says: "The program-name must be
+identical to a program-name declared in a preceding PROGRAM-ID paragraph."
+[§1985:X.2.5.4 GR1](../../../standard/1985/section-x/#x-2-5-4-gr1) says: "The end program header must be present in
+every program which either contains or is contained within another program." and
+[§1985:X.2.5.3 SR3](../../../standard/1985/section-x/#x-2-5-3-sr3) requires a contained program's end marker to come
+before its container's. COBOL-2023 states the rules for every kind of end marker in
+[§2023:10.7.3 SR1](../../../standard/2023/clause-10/#10-7-3-sr1) to SR9; there the end marker of a GET or SET property
+method writes no method-name.
+
+To fix it, spell the name in the end marker exactly as the PROGRAM-ID (or CLASS-ID, METHOD-ID and so on) declares it,
+add the missing end markers, and close each contained program before the program that contains it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program misspells its own name in END PROGRAM:
+
+```cobol edition=85 format=fixed expect=COBOL2793
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYROLL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "PAYROLL RUN"
+           STOP RUN.
+       END PROGRAM PAYROL.
+```
+
+The corrected program names the program as its PROGRAM-ID paragraph declares it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYROLL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "PAYROLL RUN"
+           STOP RUN.
+       END PROGRAM PAYROLL.
+```
+
+```text
+PAYROLL RUN
+```
 <!-- /hand:example -->

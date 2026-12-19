@@ -24,13 +24,83 @@ A currency symbol defined by an alphanumeric literal-7 defines a numeric-edited 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A numeric-edited item uses a currency symbol whose CURRENCY SIGN clause defines it with a literal of the other class:
+an alphanumeric literal such as `"L"` for an item with USAGE NATIONAL, or a national literal such as `N"L"` for an
+item with usage display. [§2023:12.3.7.3 SR28](../../../standard/2023/clause-12/#12-3-7-3-sr28) says: "If literal-7 is
+of class alphanumeric, the associated currency symbol may be used only to define a numeric-edited item with usage
+display. If literal-7 is of class national, the associated currency symbol may be used only to define a
+numeric-edited item with usage national." From COBOL-2014 the clause `CURRENCY SIGN '$'` is implied when no clause
+names `$`, so `$` in a national numeric-edited item draws the code too, unless the program writes its own clause
+with a national literal.
+
+To fix it, make the two agree. Write the currency literal as a national literal (`CURRENCY SIGN IS N"L"`) for a
+national item, or describe the item with usage display. A program that needs both kinds of item declares one CURRENCY
+SIGN clause for each, with different symbols.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program defines the currency symbol `L` with an alphanumeric literal and uses it in a national item:
+
+```cobol edition=2023 format=fixed expect=COBOL2883
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURRNAT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "L".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC L999.99 USAGE NATIONAL.
+       PROCEDURE DIVISION.
+           MOVE 12.5 TO PRICE
+           DISPLAY PRICE
+           STOP RUN.
+```
+
+The first corrected program defines the symbol with a national literal and keeps the item national. The MOVE edits
+12.5 into the picture, with the currency symbol in front:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURRNAT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS N"L".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC L999.99 USAGE NATIONAL.
+       PROCEDURE DIVISION.
+           MOVE 12.5 TO PRICE
+           DISPLAY PRICE
+           STOP RUN.
+```
+
+```text
+L012.50
+```
+
+The second keeps the alphanumeric literal and describes the item with usage display:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURRNAT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "L".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PRICE           PIC L999.99.
+       PROCEDURE DIVISION.
+           MOVE 12.5 TO PRICE
+           DISPLAY PRICE
+           STOP RUN.
+```
+
+```text
+L012.50
+```
 <!-- /hand:example -->

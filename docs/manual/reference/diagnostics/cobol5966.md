@@ -24,13 +24,24 @@ A repository entry describes a formal parameter, returning item, type declaratio
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REPOSITORY paragraph names a program or function, and the repository entry the compiler finds for it describes a
+formal parameter, the returning item, a type declaration or a referenced prototype in a form that cannot be rebuilt into
+a data description entry: an index names no row of its table, a REDEFINES or OCCURS DEPENDING ON names no entry of the
+record, or the link between two entries is one the data description rules forbid. The external repository holds "the
+description of the parameters of the source unit" and "the description of the returning item of the source unit"
+([§2023:8.13](../../../standard/2023/clause-8-13/#8-13)), and the compiler checks every CALL or function reference
+against them. A description that cannot be rebuilt gives nothing to check against.
+
+The usual cause is an assembly altered after it was compiled, or one that another tool wrote.
+
+To fix it, compile the unit again with WiseOwl COBOL into the repository directory. See [Separately compiled units and the repository](../../../separately-compiled-units/).
+
+No single source file draws the code: it needs a second file, an assembly in the external repository whose record
+describes an item the compiler cannot rebuild.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs an assembly in the repository whose record holds a description the compiler cannot rebuild -->
 <!-- /hand:example -->

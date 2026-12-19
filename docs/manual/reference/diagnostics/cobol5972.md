@@ -24,13 +24,26 @@ The previous build of this compilation's output was written for another reposito
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The output assembly of this compilation already exists from a previous build, and that build was produced for another
+version of the repository record's schema, another major version of the WiseOwl COBOL runtime, or another call ABI. So
+`--repository-check` cannot compare this group's signatures against it: the mechanism to "flag differences in
+prototypes and definitions in the compilation group from the information in the external repository"
+([§2023:8.13](../../../standard/2023/clause-8-13/#8-13)) has nothing it can read. The compilation succeeds and replaces
+the old build.
+
+The same code reports the assembly of an expansion of a parameterized class or interface that is replaced because
+another version of the compiler produced it.
+
+To fix it, compile again every program that was compiled against the old build: it was produced for another runtime or
+call ABI, so its callers must be rebuilt with this compiler in any case. See [Separately compiled units and the repository](../../../separately-compiled-units/). The warning does not come back once
+the output has been rebuilt.
+
+No single source file draws the code: it needs a previous build of the same output, produced by another version of the
+compiler.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs a previous build of the output that another version of the compiler produced -->
 <!-- /hand:example -->

@@ -23,13 +23,64 @@ This implementation does not provide the ENTER statement. [§1985:I.1.5.2.5.5](.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program uses the ENTER statement, which COBOL-85 provides to run text written in another language.
+[§1985:I.1.5.2.5.5](../../../standard/1985/section-i/#i-1-5-2-5-5): "An implementation of Standard COBOL may include the
+ENTER statement or not, at the option of the implementor." The language-name that follows ENTER is one the implementor
+specifies ([§1985:VI.6.12.3 SR1](../../../standard/1985/section-vi-6/#vi-6-12-3-sr1)). WiseOwl COBOL specifies none, so
+every ENTER statement draws this error, `ENTER COBOL` included. COBOL-2002 deletes the statement.
+
+To fix it, call the routine with the CALL statement, and remove the `ENTER COBOL` that returns to COBOL text.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program enters a FORTRAN routine:
+
+```cobol edition=85 format=fixed expect=COBOL7240
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENTERST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ENTER FORTRAN SQROOT.
+           STOP RUN.
+```
+
+The corrected program calls the routine with the CALL statement. Here the routine is a COBOL program contained in the
+caller. `ROOT-OUT` suppresses the leading zero of 012:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ENTERST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SQUARE-VALUE    PIC 9(3) VALUE 144.
+       01  ROOT-VALUE      PIC 9(3).
+       01  ROOT-OUT        PIC ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SQROOT" USING SQUARE-VALUE ROOT-VALUE
+           MOVE ROOT-VALUE TO ROOT-OUT
+           DISPLAY "ROOT IS " ROOT-OUT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SQROOT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  SQUARE-IN       PIC 9(3).
+       01  ROOT-OUT-ARG    PIC 9(3).
+       PROCEDURE DIVISION USING SQUARE-IN ROOT-OUT-ARG.
+       ROOT-PARAGRAPH.
+           MOVE 0 TO ROOT-OUT-ARG
+           PERFORM UNTIL ROOT-OUT-ARG * ROOT-OUT-ARG >= SQUARE-IN
+               ADD 1 TO ROOT-OUT-ARG
+           END-PERFORM
+           EXIT PROGRAM.
+       END PROGRAM SQROOT.
+       END PROGRAM ENTERST.
+```
+
+```text
+ROOT IS  12
+```
 <!-- /hand:example -->

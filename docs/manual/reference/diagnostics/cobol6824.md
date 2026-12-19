@@ -23,13 +23,108 @@ A RESET ON operand is at a control level the SUM clause's control footing may no
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The RESET phrase of a SUM clause in a control footing names a control that is below the footing's own control in the
+control hierarchy. The CONTROL clause lists the controls from the most major to the most minor, and a sum counter of
+a control footing is reset at the footing's own level unless RESET names a more major one. A counter cannot be reset at
+a more minor level than the footing that prints it.
+[§1985:XIII.3.19.3 SR4](../../../standard/1985/section-xiii/#xiii-3-19-3-sr4): "Data-name-2 must not be a lower level
+control than the associated control for the report group in which the RESET phrase appears." COBOL-2002 and later are
+stricter: [§2023:13.18.54.3 SR8](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr8): "If the current report group
+is a control footing, its level of control shall be a lower level than that of data-name-3." So from COBOL-2002,
+RESET ON the footing's own control draws the code too.
+
+To fix it, name in the RESET phrase a control more major than the footing's own, or FINAL, so that the counter keeps a
+running total across control breaks. If the counter is to start again at each break of the footing's own control,
+leave the RESET phrase out.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+In this program the control footing for `REGION` resets its counter on `BRANCH`, a more minor control:
+
+```cobol edition=85 format=fixed expect=COBOL6824
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESETLV.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RESETLV.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X.
+       01  BRANCH          PIC X.
+       01  SALE-AMOUNT     PIC 9(3).
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROLS ARE FINAL REGION BRANCH.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZ9 SOURCE SALE-AMOUNT.
+       01  TYPE CONTROL FOOTING REGION LINE PLUS 1.
+           05  COLUMN 1 PIC ZZZ9 SUM SALE-AMOUNT RESET ON BRANCH.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE "N" TO REGION
+           MOVE "A" TO BRANCH
+           MOVE 25 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program resets the counter on FINAL, so the counter is set to zero only when the final level is
+processed ([§1985:XIII.3.19.4 GR12](../../../standard/1985/section-xiii/#xiii-3-19-4-gr12)). The break from region
+`N` to region `S` prints the footing but keeps the 25, and the second detail adds 10:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESETLV.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "RESETLV.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC X.
+       01  BRANCH          PIC X.
+       01  SALE-AMOUNT     PIC 9(3).
+       01  TOTAL-OUT       PIC ZZZ9.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROLS ARE FINAL REGION BRANCH.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC ZZ9 SOURCE SALE-AMOUNT.
+       01  TYPE CONTROL FOOTING REGION LINE PLUS 1.
+           05  RUNNING-TOTAL COLUMN 1 PIC ZZZ9
+                   SUM SALE-AMOUNT RESET ON FINAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE "N" TO REGION
+           MOVE "A" TO BRANCH
+           MOVE 25 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           MOVE "S" TO REGION
+           MOVE 10 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           MOVE RUNNING-TOTAL TO TOTAL-OUT
+           DISPLAY "RUNNING TOTAL: " TOTAL-OUT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+RUNNING TOTAL:   35
+```
 <!-- /hand:example -->

@@ -24,13 +24,25 @@ A file the external repository search reads for a REPOSITORY specifier is not a 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REPOSITORY paragraph names a program or function that this compilation group does not define, and the file the
+compiler reads for it in the external repository is not a .NET assembly it can open. In WiseOwl COBOL the external
+repository is the set of assemblies earlier compilations produced (see [Separately compiled units and the repository](../../../separately-compiled-units/)). In each `--repository` directory the
+compiler reads first the file named after the unit, `PAY.dll` for `PROGRAM PAY`. If that file is not a portable
+executable with metadata (a text file, a native DLL, a truncated copy) or cannot be opened, the entry cannot give the
+information [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) requires: "The external repository contains all
+information required for activating programs, functions, or methods and for checking conformance." The code is also
+reported when another build replaces the assembly while the compilation reads it.
+
+To fix it, remove or replace the stray file, and compile the unit into that directory again (`cobol pay.cob -o
+PAY.dll`). Or point `--repository` at the directory that holds the real assembly.
+
+No single source file draws the code: it needs a second file, the unreadable `.dll`, in a repository directory. For
+example, a text file named `PAY.dll` in the directory that `--repository` names draws it when a program whose
+REPOSITORY paragraph names `PROGRAM PAY` is compiled.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs a second file, an unreadable assembly in a repository directory -->
 <!-- /hand:example -->

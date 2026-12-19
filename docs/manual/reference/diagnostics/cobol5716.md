@@ -24,13 +24,65 @@ A paragraph header or section header names its procedure with a qualifier (OF / 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A paragraph header or a section header writes its name with a qualifier, as in `SHOW-IT OF TOTALS.` The header defines
+the name, and the general format of the procedure division body
+([§1985:IV.6.4.1.4.2](../../../standard/1985/section-iv/#iv-6-4-1-4-2)) prints a header as `section-name SECTION.` or
+`paragraph-name.`, a bare word. The section a paragraph belongs to is the one whose header comes before it.
+
+Qualification belongs to references. A paragraph-name may repeat in different sections, and a reference from outside
+its section tells the copies apart with `OF` or `IN` and the section-name
+([§1985:IV.4.3.8.1 SRL2.6](../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-6): "When a paragraph-name is qualified
+by a section-name, the word SECTION must not appear."). COBOL-2023 prints the same headers in
+[§2023:14.2.1](../../../standard/2023/clause-14-2/#14-2-1).
+
+To fix it, write the bare name in the header, place the paragraph after the header of the section it belongs to, and
+keep the qualifier in the PERFORM, GO TO and other statements that refer to it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program has a paragraph `SHOW-IT` in each of two sections, and qualifies the name in the headers:
+
+```cobol edition=85 format=fixed expect=COBOL5716
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. QUALHDR.
+       PROCEDURE DIVISION.
+       MAIN-LINE SECTION.
+       MAIN-PARAGRAPH.
+           PERFORM SHOW-IT OF HEADINGS
+           PERFORM SHOW-IT OF TOTALS
+           STOP RUN.
+       HEADINGS SECTION.
+       SHOW-IT OF HEADINGS.
+           DISPLAY "HEADINGS".
+       TOTALS SECTION.
+       SHOW-IT OF TOTALS.
+           DISPLAY "TOTALS".
+```
+
+The corrected program writes the bare name in each header. Each paragraph belongs to the section above it, and the
+qualified PERFORM statements select one copy each:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. QUALHDR.
+       PROCEDURE DIVISION.
+       MAIN-LINE SECTION.
+       MAIN-PARAGRAPH.
+           PERFORM SHOW-IT OF HEADINGS
+           PERFORM SHOW-IT OF TOTALS
+           STOP RUN.
+       HEADINGS SECTION.
+       SHOW-IT.
+           DISPLAY "HEADINGS".
+       TOTALS SECTION.
+       SHOW-IT.
+           DISPLAY "TOTALS".
+```
+
+```text
+HEADINGS
+TOTALS
+```
 <!-- /hand:example -->

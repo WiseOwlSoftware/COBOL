@@ -24,13 +24,80 @@ A file control entry writes a clause that only ISO [§2023:12.4.5.1](../../../st
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The file control entry of a relative or indexed file writes a RECORD DELIMITER clause. The RECORD DELIMITER clause
+says how variable-length records are told apart on a sequential medium, and it belongs to the sequential file
+control entry alone. At COBOL-85 the general format of the sequential entry
+([§1985:VII.2.3.2](../../../standard/1985/section-vii/#vii-2-3-2)) prints it, and the relative and indexed entries
+([§1985:VIII.2.3.2](../../../standard/1985/section-viii/#viii-2-3-2),
+[§1985:IX.2.3.2](../../../standard/1985/section-ix/#ix-2-3-2)) do not. COBOL-2023 makes it a clause of Format 3 of
+the file control entry, and [§2023:12.4.5.2 SR11](../../../standard/2023/clause-12/#12-4-5-2-sr11) says: "Format 3
+shall be specified only for a sequential file or a report file."
+
+The ORGANIZATION clause decides which entry applies. To fix it, remove the RECORD DELIMITER clause, or, if the file is
+meant to be sequential, change its organization to sequential.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a RECORD DELIMITER clause for a relative file:
+
+```cobol edition=85 format=fixed expect=COBOL2912
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECDELIM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "PARTS.DAT"
+               ORGANIZATION IS RELATIVE
+               RECORD DELIMITER IS LINE-SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE.
+       01  PART-RECORD     PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PART-FILE
+           MOVE "WIDGET" TO PART-RECORD
+           WRITE PART-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE PART-FILE
+           STOP RUN.
+```
+
+The corrected program removes the clause. It writes one record to the relative file, then reads it back:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RECDELIM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PART-FILE ASSIGN TO "PARTS.DAT"
+               ORGANIZATION IS RELATIVE.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PART-FILE.
+       01  PART-RECORD     PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PART-FILE
+           MOVE "WIDGET" TO PART-RECORD
+           WRITE PART-RECORD
+               INVALID KEY DISPLAY "WRITE FAILED"
+           END-WRITE
+           CLOSE PART-FILE
+           OPEN INPUT PART-FILE
+           READ PART-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY PART-RECORD
+           CLOSE PART-FILE
+           STOP RUN.
+```
+
+```text
+WIDGET
+```
 <!-- /hand:example -->

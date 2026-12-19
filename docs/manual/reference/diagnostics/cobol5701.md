@@ -24,13 +24,84 @@ A file control entry omits a clause that the general format of its kind prints w
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file control entry (a SELECT entry of the FILE-CONTROL paragraph) leaves out a clause that its general format prints
+with no brackets around it, so the entry must contain it:
+
+- every SELECT entry needs an ASSIGN clause, which ties the file-name to a file outside the program. The general formats
+  print `ASSIGN TO { implementor-name-1 | literal-1 } ...` unbracketed for sequential files
+  ([§1985:VII.2.3.2](../../../standard/1985/section-vii/#vii-2-3-2)), relative files
+  ([§1985:VIII.2.3.2](../../../standard/1985/section-viii/#viii-2-3-2)), indexed files
+  ([§1985:IX.2.3.2](../../../standard/1985/section-ix/#ix-2-3-2)) and sort-merge files
+  ([§1985:XI.2.3.2](../../../standard/1985/section-xi/#xi-2-3-2));
+- an indexed file also needs a RECORD KEY clause, which names its prime record key
+  ([§1985:IX.2.3.2](../../../standard/1985/section-ix/#ix-2-3-2)).
+
+WiseOwl COBOL does not bind a file to a name the program did not write. COBOL-2023 prints the same clauses unbracketed
+in Formats 1 to 4 of [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1), where ASSIGN may also take the form
+`ASSIGN USING data-name-1`.
+
+To fix it, add the clause. Write `ASSIGN TO` and the name of the external file as a literal (`"NOTES.DAT"`), or a
+device or implementor-name. For an indexed file, add `RECORD KEY IS` and a data item of the file's record.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares a sequential file with no ASSIGN clause:
+
+```cobol edition=85 format=fixed expect=COBOL5701
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOASSIGN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-REC        PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-REC
+           WRITE NOTE-REC
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE AT END DISPLAY "EMPTY" END-READ
+           DISPLAY NOTE-REC
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The corrected program assigns the file to `NOTES.DAT`. It writes one record, reads it back and displays it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOASSIGN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-REC        PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-REC
+           WRITE NOTE-REC
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE AT END DISPLAY "EMPTY" END-READ
+           DISPLAY NOTE-REC
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+FIRST NOTE
+```
 <!-- /hand:example -->

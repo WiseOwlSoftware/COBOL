@@ -24,13 +24,67 @@ An alphanumeric, boolean or national literal has no closing delimiter: its line 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An alphanumeric, boolean or national literal opens with a quotation mark and has no closing one: the line ends inside
+the literal, and the next line is not a continuation line that carries it on. The usual causes are a forgotten closing
+quotation mark, and a long literal that runs past column 72, where margin R cuts the program text, with no continuation
+line after it.
+
+A literal can cross a line only through continuation.
+[§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2) says: "However, if the continued line contains a
+nonnumeric literal without closing quotation mark, the first nonblank character in area B of the continuation line must
+be a quotation mark, and the continuation starts with the character immediately after that quotation mark." It adds:
+"All spaces at the end of the continued line are considered part of the literal." COBOL-2023 states the rule in
+[§2023:6.4.2](../../../standard/2023/clause-6/#6-4-2) and [§2023:8.3.3.2.2](../../../standard/2023/clause-8-3/#8-3-3-2-2).
+
+To fix it, close the literal on its line. If the literal is too long for one line, either split it into two literals
+(for a DISPLAY, two operands), or continue it: run the literal to column 72, and on the next line write a hyphen in
+column 7 and a quotation mark as the first nonblank character in area B, followed by the rest of the literal and its
+closing quotation mark.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program leaves the literal open at the end of its line:
+
+```cobol edition=85 format=fixed expect=COBOL5563
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LITEND.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "THE QUICK BROWN FOX
+           STOP RUN.
+```
+
+The corrected program closes the literal:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LITEND.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "THE QUICK BROWN FOX"
+           STOP RUN.
+```
+
+```text
+THE QUICK BROWN FOX
+```
+
+A literal too long for its line continues on a continuation line. The first line runs the literal to column 72; the
+continuation line has a hyphen in column 7, and the literal resumes after the quotation mark that opens its area B text:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LITEND.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "ORDER TOTALS FOR THE NORTH, SOUTH, EAST AND WEST REG
+      -    "IONS"
+           STOP RUN.
+```
+
+```text
+ORDER TOTALS FOR THE NORTH, SOUTH, EAST AND WEST REGIONS
+```
 <!-- /hand:example -->

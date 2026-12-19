@@ -24,13 +24,96 @@ ISO [§2023:14.9.23.3](../../../standard/2023/clause-14-9-23/#14-9-23-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement passes a literal that is not numeric BY VALUE. The BY VALUE phrase can come from the argument
+itself (`USING BY VALUE "7"`) or from the method's formal parameter, when the argument is written without a BY phrase.
+[§2023:14.9.23.3 SR16](../../../standard/2023/clause-14-9-23/#14-9-23-3-sr16) says: "If literal-2 or its corresponding
+formal parameter is specified with the BY VALUE phrase, literal-2 shall be a numeric literal." A constant-name or a
+symbolic-character that stands for an alphanumeric or national literal counts as that literal.
+
+To fix it, write a numeric literal, such as `7` in place of `"7"`. If the method needs the text, declare its formal
+parameter BY REFERENCE and pass the literal BY CONTENT, or move the value to a data item of the parameter's
+description and pass that item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes the alphanumeric literal `"7"` BY VALUE to a method whose formal parameter is BY VALUE:
+
+```cobol edition=2023 format=fixed expect=COBOL4268
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BYVAL1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  C               USAGE OBJECT REFERENCE COUNTER.
+       PROCEDURE DIVISION.
+           INVOKE COUNTER "NEW" RETURNING C
+           INVOKE C "SHOW" USING BY VALUE "7"
+           STOP RUN.
+       END PROGRAM BYVAL1.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SHOW.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-N            PIC 9(4) BINARY.
+       PROCEDURE DIVISION USING BY VALUE LK-N.
+           DISPLAY "N=" LK-N.
+       END METHOD SHOW.
+       END OBJECT.
+       END CLASS COUNTER.
+```
+
+The corrected program passes the numeric literal `7`. The method receives the value and displays it as its four
+digits:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BYVAL1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  C               USAGE OBJECT REFERENCE COUNTER.
+       PROCEDURE DIVISION.
+           INVOKE COUNTER "NEW" RETURNING C
+           INVOKE C "SHOW" USING BY VALUE 7
+           STOP RUN.
+       END PROGRAM BYVAL1.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. COUNTER INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SHOW.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-N            PIC 9(4) BINARY.
+       PROCEDURE DIVISION USING BY VALUE LK-N.
+           DISPLAY "N=" LK-N.
+       END METHOD SHOW.
+       END OBJECT.
+       END CLASS COUNTER.
+```
+
+```text
+N=0007
+```
 <!-- /hand:example -->

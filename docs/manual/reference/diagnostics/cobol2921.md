@@ -24,13 +24,75 @@ A file control entry whose ORGANIZATION clause specifies LINE SEQUENTIAL also sp
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The file control entry of a line sequential file, one whose ORGANIZATION clause says LINE SEQUENTIAL (COBOL-2023),
+also writes a RESERVE clause. [§2023:12.4.5.2 SR12](../../../standard/2023/clause-12/#12-4-5-2-sr12) says: "If the
+LINE SEQUENTIAL phrase of the ORGANIZATION clause is specified, the RESERVE clause shall not be specified."
+
+To fix it, remove the RESERVE clause. If the program needs to reserve input-output areas, describe the file as
+ORGANIZATION IS SEQUENTIAL (record sequential), which may keep the clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for two input-output areas for a line sequential file:
+
+```cobol edition=2023 format=fixed expect=COBOL2921
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESLINE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL
+               RESERVE 2 AREAS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-LINE       PIC X(12).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-LINE
+           WRITE NOTE-LINE
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO NOTE"
+           END-READ
+           DISPLAY NOTE-LINE
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+The corrected program removes the RESERVE clause. It writes one line and reads it back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RESLINE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT NOTE-FILE ASSIGN TO "NOTES.TXT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  NOTE-FILE.
+       01  NOTE-LINE       PIC X(12).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT NOTE-FILE
+           MOVE "FIRST NOTE" TO NOTE-LINE
+           WRITE NOTE-LINE
+           CLOSE NOTE-FILE
+           OPEN INPUT NOTE-FILE
+           READ NOTE-FILE
+               AT END DISPLAY "NO NOTE"
+           END-READ
+           DISPLAY NOTE-LINE
+           CLOSE NOTE-FILE
+           STOP RUN.
+```
+
+```text
+FIRST NOTE
+```
 <!-- /hand:example -->

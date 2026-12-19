@@ -24,13 +24,71 @@ SELF or SUPER stands where it has no object to reference: outside a method defin
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program writes the predefined object reference SELF or SUPER where there is no current object for it to reference.
+Two mistakes draw it:
+
+- SELF or SUPER outside a method definition, for example in the Procedure Division of a program. SELF and SUPER stand
+  for the object on which a method runs ([§2023:8.4.3.8.1](../../../standard/2023/clause-8-4/#8-4-3-8-1)), and
+  [§2023:8.4.3.8.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-8-3-sr1) says: "This identifier format may be
+  specified only in a method definition."
+- SUPER in a method of a class whose CLASS-ID paragraph has no INHERITS phrase. SUPER calls a method of an inherited
+  class, and such a class has none.
+
+To fix it, move the code that uses SELF into a method of the class, and invoke that method from the program through
+the class or an object reference. Write SUPER only in a class that inherits from another class, or invoke the method
+through SELF. A SET statement that assigns SELF outside a method is reported as [COBOL0867](../cobol0867/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program invokes a method on SELF from a program's Procedure Division:
+
+```cobol edition=2023 format=fixed expect=COBOL6002
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SELFPROG.
+       PROCEDURE DIVISION.
+           INVOKE SELF "SHOW"
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected source moves the call into a factory method of a class. The program invokes `GREET` on the class, and
+`GREET` invokes `SHOW` on SELF, which is the factory object:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. GREETER.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GREET.
+       PROCEDURE DIVISION.
+           INVOKE SELF "SHOW"
+           GOBACK.
+       END METHOD GREET.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW.
+       PROCEDURE DIVISION.
+           DISPLAY "HELLO FROM SHOW"
+           GOBACK.
+       END METHOD SHOW.
+       END FACTORY.
+       END CLASS GREETER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SELFDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS GREETER.
+       PROCEDURE DIVISION.
+           INVOKE GREETER "GREET"
+           STOP RUN.
+       END PROGRAM SELFDEMO.
+```
+
+```text
+HELLO FROM SHOW
+```
 <!-- /hand:example -->

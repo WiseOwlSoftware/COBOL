@@ -24,13 +24,67 @@ A name that cannot be qualified — an alphabet-name, class-name, locale-name, o
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A source element declares the same name twice, and the name is of a kind that cannot be qualified: an alphabet-name,
+class-name, locale-name, ordering-name, dynamic-length-structure-name, mnemonic-name, the condition-name of a switch, a
+cd-name or a report-name. Two FD or SD entries for one file-name draw the same code. A data-name can share its spelling
+with another and be told apart by `OF` or `IN`; these names have no qualifier, so a reference to one could never say
+which declaration it means. [§1985:IV.4.3.8](../../../standard/1985/section-iv/#iv-4-3-8) requires that "a statement
+in a COBOL program must contain a reference which uniquely identifies that resource", and
+[§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) keeps the rule: "In order to use a resource, a statement
+shall contain a reference that uniquely identifies that resource".
+
+To fix it, give each declaration its own name, and change the references to the name you mean. If the two
+declarations were meant to be one, delete the second. For a file described twice, keep one FD or SD entry and put all
+the file's record description entries under it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares the class-name `VALID-CODE` twice in its SPECIAL-NAMES paragraph:
+
+```cobol edition=85 format=fixed expect=COBOL4250
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWICE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CLASS VALID-CODE IS "A" THRU "F"
+           CLASS VALID-CODE IS "0" THRU "9".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC X VALUE "7".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-IN IS VALID-CODE
+               DISPLAY "DIGIT"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program names the second class `VALID-DIGIT` and tests that class. `7` is in the range `"0"` through
+`"9"`, so the condition is true:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWICE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CLASS VALID-CODE IS "A" THRU "F"
+           CLASS VALID-DIGIT IS "0" THRU "9".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC X VALUE "7".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF CODE-IN IS VALID-DIGIT
+               DISPLAY "DIGIT"
+           END-IF
+           STOP RUN.
+```
+
+```text
+DIGIT
+```
 <!-- /hand:example -->

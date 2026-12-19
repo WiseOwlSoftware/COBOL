@@ -24,13 +24,108 @@ The data item a VALIDATE statement references contains or overlaps a data item t
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A VALIDATE statement names a data item, and an entry within that item writes a DESTINATION or DEFAULT clause that names
+a data item inside the same operand. The standard keeps the items that VALIDATE checks apart from the items it moves
+values into and takes default values from.
+
+- [§2002:14.8.46.3 GR9](../../../standard/2002/clause-14-8-46/#14-8-46-3-gr9): "The data item referenced by
+  identifier-1 shall not contain or overlap any data item specified in a DESTINATION clause contained in or subordinate
+  to the description of identifier-1."
+- GR10 says the same of a DEFAULT clause that names a data item, with one exception: "unless that DEFAULT clause
+  follows, within the subordinate items of identifier-1, the description of the data item that the DEFAULT clause
+  references."
+
+To fix a DESTINATION, move the destination item out of the record that VALIDATE names, into a record of its own. To
+fix a DEFAULT, describe the item that holds the default value before the entry whose DEFAULT clause names it, or move
+it out of the record.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program distributes a field of the record to another field of the same record:
+
+```cobol edition=2002 format=fixed expect=COBOL9098
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALOVER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  IN-QTY          PIC 9(3) DESTINATION IS SAVED-QTY.
+           05  SAVED-QTY       PIC 9(3).
+       PROCEDURE DIVISION.
+           MOVE 42 TO IN-QTY
+           VALIDATE ORDER-REC
+           DISPLAY SAVED-QTY
+           STOP RUN.
+```
+
+This one takes the default value of `IN-QTY` from `STD-QTY`, which the record describes after it:
+
+```cobol edition=2002 format=fixed expect=COBOL9098
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALDEF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  IN-QTY          PIC 9(3) DEFAULT IS STD-QTY
+                                   DESTINATION IS SAVED-QTY.
+           05  STD-QTY         PIC 9(3).
+       01  SAVED-QTY           PIC 9(3).
+       PROCEDURE DIVISION.
+           MOVE SPACES TO ORDER-REC
+           MOVE 12 TO STD-QTY
+           VALIDATE ORDER-REC
+           DISPLAY SAVED-QTY
+           STOP RUN.
+```
+
+The first corrected program moves `SAVED-QTY` out of the record. `IN-QTY` holds a valid value, and the DESTINATION
+clause moves it to `SAVED-QTY` ([§2002:13.16.17.3 GR2](../../../standard/2002/clause-13-16-17/#13-16-17-3-gr2)):
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALOVER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  IN-QTY          PIC 9(3) DESTINATION IS SAVED-QTY.
+       01  SAVED-QTY           PIC 9(3).
+       PROCEDURE DIVISION.
+           MOVE 42 TO IN-QTY
+           VALIDATE ORDER-REC
+           DISPLAY SAVED-QTY
+           STOP RUN.
+```
+
+```text
+042
+```
+
+The second corrected program describes `STD-QTY` before `IN-QTY`, as GR10 allows. `IN-QTY` contains all spaces, so the
+VALIDATE statement takes the default value from `STD-QTY`
+([§2002:13.16.16.3 GR1](../../../standard/2002/clause-13-16-16/#13-16-16-3-gr1)) and the DESTINATION clause moves it to
+`SAVED-QTY` ([§2002:13.16.17.3 GR3](../../../standard/2002/clause-13-16-17/#13-16-17-3-gr3)):
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALDEF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-REC.
+           05  STD-QTY         PIC 9(3).
+           05  IN-QTY          PIC 9(3) DEFAULT IS STD-QTY
+                                   DESTINATION IS SAVED-QTY.
+       01  SAVED-QTY           PIC 9(3).
+       PROCEDURE DIVISION.
+           MOVE SPACES TO ORDER-REC
+           MOVE 12 TO STD-QTY
+           VALIDATE ORDER-REC
+           DISPLAY SAVED-QTY
+           STOP RUN.
+```
+
+```text
+012
+```
 <!-- /hand:example -->

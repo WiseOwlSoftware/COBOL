@@ -24,13 +24,58 @@ A condition-name is written with a reference modifier. A condition-name referenc
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A condition-name is written with a reference modifier, `(leftmost-character-position:length)`. A condition-name names
+a value, or a set of values, of its conditional variable; it is not a data item, so it has no characters to select.
+The reference format of a condition-name ([§1985:IV.4.3.8.6](../../../standard/1985/section-iv/#iv-4-3-8-6);
+[§2023:8.4.4.2](../../../standard/2023/clause-8-4/#8-4-4-2)) allows qualifiers and subscripts, and no reference
+modifier. [§1985:IV.4.3.8.4.3 SR3](../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr3) allows reference modification
+"anywhere an identifier referencing a data item of the class alphanumeric is permitted", and
+[§2023:8.4.3.3.3 SR5](../../../standard/2023/clause-8-4/#8-4-3-3-3-sr5) keeps that limit.
+
+To fix it, delete the reference modifier and test the condition-name as written. To test part of the conditional
+variable, reference-modify the conditional variable itself in a relation condition, such as
+`STATUS-CODE (1:1) = "A"`, or declare a level-88 entry under a data item that describes that part.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a reference modifier after the condition-name `ACTIVE`:
+
+```cobol edition=85 format=fixed expect=COBOL3317
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONDREF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  STATUS-CODE     PIC XX VALUE "AX".
+           88  ACTIVE      VALUE "AX" "AY".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ACTIVE (1:1)
+               DISPLAY "ACTIVE"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program reference-modifies the conditional variable and compares its first character in a relation
+condition. `STATUS-CODE` holds `AX`, so the condition is true:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONDREF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  STATUS-CODE     PIC XX VALUE "AX".
+           88  ACTIVE      VALUE "AX" "AY".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF STATUS-CODE (1:1) = "A"
+               DISPLAY "ACTIVE"
+           END-IF
+           STOP RUN.
+```
+
+```text
+ACTIVE
+```
 <!-- /hand:example -->

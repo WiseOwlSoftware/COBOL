@@ -23,13 +23,52 @@ A literal or a number is written where the computer-name of the SOURCE-COMPUTER 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The SOURCE-COMPUTER or OBJECT-COMPUTER paragraph names the computer with a literal, such as `"OFFICE-PC"` in quotation
+marks, or with a number. "Computer-name is a system-name."
+([§1985:VI.4.3.3 SR1](../../../standard/1985/section-vi-4/#vi-4-3-3-sr1),
+[§1985:VI.4.4.3 SR1](../../../standard/1985/section-vi-4/#vi-4-4-3-sr1)), and
+[§1985:IV.4.2.2.1.2](../../../standard/1985/section-iv/#iv-4-2-2-1-2) says: "A system-name is a COBOL word which is used
+to communicate with the operating environment." Later editions keep the rule:
+[§2023:8.3.2.3.1](../../../standard/2023/clause-8-3/#8-3-2-3-1) lets the implementor "add restrictions to the rules for
+formation of a COBOL word", and never allows a literal. The code is reported at every edition.
+
+To fix it, write the computer-name as a word, without quotation marks: `SOURCE-COMPUTER. OFFICE-PC.` Or leave the
+computer-name out; without it the source computer is the computer that compiles the program
+([§1985:VI.4.3.4 GR3](../../../standard/1985/section-vi-4/#vi-4-3-4-gr3)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the computer-name as an alphanumeric literal:
+
+```cobol edition=85 format=fixed expect=COBOL7654
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COMPLIT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. "OFFICE-PC".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+The corrected program writes it as a word:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COMPLIT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. OFFICE-PC.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

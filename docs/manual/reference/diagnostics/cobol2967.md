@@ -24,13 +24,52 @@ A Format 1 GO TO statement is followed by an imperative statement in the same co
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GO TO statement that names one procedure (Format 1) is followed by another imperative statement in the same
+sentence, with no conditional statement between them. Control leaves at the GO TO, so the statement after it can never
+execute. [§1985:VI.6.15.3 SR4](../../../standard/1985/section-vi-6/#vi-6-15-3-sr4): "If a GO TO statement represented
+by format 1 appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last
+statement in that sequence." [§2023:14.9.17.3 SR2](../../../standard/2023/clause-14-9-17/#14-9-17-3-sr2) keeps the
+rule. A conditional statement, such as an IF written without END-IF, ends the sequence, so a GO TO may come before one.
+
+To fix it, make the GO TO the last statement of its sequence: move the statements after it ahead of it, or end the
+sentence with a period after the GO TO and start the next statement in a new sentence or paragraph. If the statements
+after the GO TO are dead code, delete them. A GO TO with the DEPENDING phrase (Format 2) may be followed by a
+statement, because control falls through it when the identifier is out of range.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a DISPLAY statement after the GO TO in the same sentence:
+
+```cobol edition=85 format=fixed expect=COBOL2967
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOTOLAST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           GO TO FINISH
+           DISPLAY "NEVER SHOWN".
+       FINISH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program moves the DISPLAY ahead of the GO TO, which now ends the sentence:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOTOLAST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTING"
+           GO TO FINISH.
+       FINISH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+STARTING
+DONE
+```
 <!-- /hand:example -->

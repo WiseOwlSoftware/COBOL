@@ -24,13 +24,68 @@ A SEND statement is written with phrases of both of its general formats. ISO [§
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SEND statement mixes the phrases of its two general formats
+([§2023:14.9.38.2](../../../standard/2023/clause-14-9-38/#14-9-38-2)):
+
+- Format 1 (to-message-server) sends a request to a message server. Its operand is literal-1 or a
+  message-server-name, and it requires `RETURNING data-name-1`, which receives the message tag.
+- Format 2 (message-server-response) answers a requestor. Its operand is data-name-2, the message tag of a request
+  received earlier, and it may carry a RAISING phrase.
+
+So RETURNING, a literal or a message-server-name belongs to Format 1, and RAISING or a message-tag operand belongs to
+Format 2 ([§2023:14.9.38.3 SR2](../../../standard/2023/clause-14-9-38/#14-9-38-3-sr2),
+[SR4](../../../standard/2023/clause-14-9-38/#14-9-38-3-sr4)). A statement is written in one general format:
+[§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1) says "The words, phrases, clauses, punctuation, and operands in
+each general format shall be written in the compilation group in the sequence given in the general format". A SEND with
+a phrase of each format is in neither.
+
+To fix it, decide which job the statement does. A client sending to a server writes Format 1 and drops RAISING:
+`SEND TO literal-1 FROM identifier-1 RETURNING data-name-1`. A server answering a request writes Format 2 and drops
+RETURNING: `SEND TO data-name-2 FROM identifier-1 [RAISING ...]`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This client sends to a server by name, with RETURNING, and adds the server-side RAISING phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL5488
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SENDMIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REQUEST-MSG     PIC X(20) VALUE "ORDER 42".
+       01  REPLY-TAG       USAGE MESSAGE-TAG.
+       PROCEDURE DIVISION.
+           SEND TO "ORDER-SERVER" FROM REQUEST-MSG
+               RETURNING REPLY-TAG
+               RAISING LAST EXCEPTION
+               ON EXCEPTION DISPLAY "NO SERVER"
+               NOT ON EXCEPTION DISPLAY "SENT"
+           END-SEND
+           STOP RUN.
+```
+
+The corrected program writes Format 1 alone. No message server named `ORDER-SERVER` runs, so the SEND is unsuccessful
+([§2023:14.9.38.4 GR5](../../../standard/2023/clause-14-9-38/#14-9-38-4-gr5)) and the ON EXCEPTION phrase runs:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SENDMIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REQUEST-MSG     PIC X(20) VALUE "ORDER 42".
+       01  REPLY-TAG       USAGE MESSAGE-TAG.
+       PROCEDURE DIVISION.
+           SEND TO "ORDER-SERVER" FROM REQUEST-MSG
+               RETURNING REPLY-TAG
+               ON EXCEPTION DISPLAY "NO SERVER"
+               NOT ON EXCEPTION DISPLAY "SENT"
+           END-SEND
+           STOP RUN.
+```
+
+```text
+NO SERVER
+```
 <!-- /hand:example -->

@@ -24,13 +24,85 @@ An I-O-CONTROL APPLY COMMIT clause breaks one of its syntax rules (ISO [§2023:1
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The APPLY COMMIT clause of the I-O-CONTROL paragraph lists the files and data items that the COMMIT and ROLLBACK
+statements cover, and [§2023:12.4.6.3.3](../../../standard/2023/clause-12/#12-4-6-3-3) restricts what it may list and
+where it may stand. One of these draws the code:
+
+- a file-name that this source element's FILE-CONTROL paragraph does not declare
+  ([SR1](../../../standard/2023/clause-12/#12-4-6-3-3-sr1)), or a sort-merge file or report file (SR2);
+- a data item that is not an 01 or 77 item of the linkage, working-storage or local-storage section, an item named
+  twice or overlapping another, or a reference-modified item
+  ([SR3](../../../standard/2023/clause-12/#12-4-6-3-3-sr3));
+- no file and no data item at all (SR4);
+- the clause in a recursive source element, such as a function (SR5), or in a class, factory or interface definition
+  (SR6);
+- a data item that contains an object reference (SR7), or a BASED item (SR10);
+- only one of two 01 or 77 items where one depends on the other (SR8), or a FILE STATUS, LINAGE or RECORD DEPENDING
+  item outside the permitted sections (SR9);
+- a GLOBAL file or record area named in a source element other than the one that declares it (SR11).
+
+The most common case is a subordinate item. SR3 says: "Multiple instances of Identifier-1 shall represent different
+non-overlapping 01 or 77 level data-items in the linkage, working-storage and local-storage sections."
+
+To fix it, name the 01 or 77 item that contains the data item, and keep each listed item distinct. For a file, declare
+it in this source element's FILE-CONTROL paragraph. Move the clause out of a recursive source element or class
+definition, into a program that is not recursive.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `ACCT-BALANCE`, a level-05 item, in its APPLY COMMIT clause:
+
+```cobol edition=2023 format=fixed expect=COBOL4709
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APPLY1.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       I-O-CONTROL.
+           APPLY COMMIT ON ACCT-BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT.
+           05  ACCT-ID         PIC X(4) VALUE "A001".
+           05  ACCT-BALANCE    PIC 9(5) VALUE 100.
+       PROCEDURE DIVISION.
+           ADD 50 TO ACCT-BALANCE
+           COMMIT
+           ADD 25 TO ACCT-BALANCE
+           DISPLAY ACCT-ID " " ACCT-BALANCE
+           ROLLBACK
+           DISPLAY ACCT-ID " " ACCT-BALANCE
+           STOP RUN.
+```
+
+The corrected program names the 01 item `ACCOUNT`. ROLLBACK restores the record to its value at the last COMMIT
+([§2023:14.9.36.4 GR3](../../../standard/2023/clause-14-9-36/#14-9-36-4-gr3)), so the balance returns from 175 to 150:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APPLY1.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       I-O-CONTROL.
+           APPLY COMMIT ON ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ACCOUNT.
+           05  ACCT-ID         PIC X(4) VALUE "A001".
+           05  ACCT-BALANCE    PIC 9(5) VALUE 100.
+       PROCEDURE DIVISION.
+           ADD 50 TO ACCT-BALANCE
+           COMMIT
+           ADD 25 TO ACCT-BALANCE
+           DISPLAY ACCT-ID " " ACCT-BALANCE
+           ROLLBACK
+           DISPLAY ACCT-ID " " ACCT-BALANCE
+           STOP RUN.
+```
+
+```text
+A001 00175
+A001 00150
+```
 <!-- /hand:example -->

@@ -24,13 +24,64 @@ A conditional statement is written where the general format requires an imperati
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A phrase whose general format calls for an imperative statement, such as ON SIZE ERROR, AT END, INVALID KEY or a
+WHEN phrase of EVALUATE, holds a conditional statement instead. An IF, EVALUATE or SEARCH statement, or a statement
+written with a conditional phrase such as ON SIZE ERROR, is a conditional statement
+([§1985:IV.6.4.2.1.1](../../../standard/1985/section-iv/#iv-6-4-2-1-1)) until its explicit scope terminator closes it.
+[§1985:IV.6.4.2.3.1](../../../standard/1985/section-iv/#iv-6-4-2-3-1) defines an imperative statement as one that
+"specifies an unconditional action to be taken by the object program or is a conditional statement that is delimited
+by its explicit scope terminator". COBOL-2023 states the same in Table 12
+([§2023:14.5.1](../../../standard/2023/clause-14-5/#14-5-1)).
+
+A related trap: a NOT phrase belongs to the most recent unterminated statement that can take it, so a NOT ON SIZE
+ERROR written after a nested ADD with its own ON SIZE ERROR is the nested ADD's phrase, not the outer one's.
+
+To fix it, close the inner statement with its scope terminator: END-IF, END-EVALUATE, END-SEARCH, END-READ, END-ADD
+and so on.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes an IF statement without END-IF inside the ON SIZE ERROR phrase of an ADD statement:
+
+```cobol edition=85 format=fixed expect=COBOL2796
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONDIMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 99 VALUE 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 1 TO COUNTER
+               ON SIZE ERROR
+                   IF COUNTER = 99
+                       DISPLAY "COUNTER FULL"
+           END-ADD
+           STOP RUN.
+```
+
+The corrected program closes the IF statement with END-IF, which makes it an imperative statement. Adding 1 to 99
+does not fit in two digits, so the size error phrase runs and `COUNTER` keeps its value:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONDIMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 99 VALUE 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 1 TO COUNTER
+               ON SIZE ERROR
+                   IF COUNTER = 99
+                       DISPLAY "COUNTER FULL"
+                   END-IF
+           END-ADD
+           STOP RUN.
+```
+
+```text
+COUNTER FULL
+```
 <!-- /hand:example -->

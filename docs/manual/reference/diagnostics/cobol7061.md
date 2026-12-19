@@ -23,13 +23,61 @@ The program is syntactically correct with its debugging lines taken one way but 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A debugging line holds only part of a statement or entry, so the program parses one way and not the other: with
+debugging lines read as source (WITH DEBUGGING MODE in the SOURCE-COMPUTER paragraph), or with them read as comment lines
+(no WITH DEBUGGING MODE). [§1985:VI.7.3](../../../standard/1985/section-vi-7/#vi-7-3): "The content of a debugging line
+must be such that a syntactically correct program is formed with or without the debugging lines being considered as
+comment lines." In the example, the debugging line starts a MOVE statement and an ordinary line finishes it. With the
+debugging line read as a comment, `TRACE-VALUE` stands alone in the Procedure Division.
+
+To fix it, put the whole statement on debugging lines, or the whole statement on ordinary lines. Debugging lines and the
+WITH DEBUGGING MODE clause are obsolete in COBOL-85 and draw the warning [COBOL0903](../cobol0903/); a program that is to
+compile with no diagnostic at all writes its statements on ordinary lines.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program begins a MOVE statement on a debugging line and ends it on an ordinary line. It draws the obsolete-element
+warnings as well:
+
+```cobol edition=85 format=fixed expect=COBOL7061,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGSYN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WISEOWL WITH DEBUGGING MODE.
+       OBJECT-COMPUTER. WISEOWL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 9 VALUE 7.
+       01  TRACE-VALUE     PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+      D    MOVE COUNTER TO
+               TRACE-VALUE
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+The corrected program writes the MOVE statement on ordinary lines and displays the value it moved:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGSYN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 9 VALUE 7.
+       01  TRACE-VALUE     PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE COUNTER TO
+               TRACE-VALUE
+           DISPLAY TRACE-VALUE
+           STOP RUN.
+```
+
+```text
+7
+```
 <!-- /hand:example -->

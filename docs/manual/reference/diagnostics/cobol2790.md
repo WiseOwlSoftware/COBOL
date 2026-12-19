@@ -24,13 +24,102 @@ A GET or SET PROPERTY method breaks a syntax rule of the METHOD-ID paragraph: SR
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GET PROPERTY or SET PROPERTY method breaks one of the rules of the METHOD-ID paragraph for property methods (from
+COBOL-2002):
+
+- a GET PROPERTY method takes parameters in a USING phrase, or has no RETURNING phrase. Its RETURNING item delivers the
+  property's value, so [§2023:11.7.3 SR6](../../../standard/2023/clause-11/#11-7-3-sr6) says: "If the GET phrase is
+  specified, then the method shall have no USING phrase parameters specified in the procedure division header and
+  shall have a single RETURNING phrase."
+- a SET PROPERTY method has no USING parameter, more than one, or a RETURNING phrase. SR7 requires "a single USING
+  parameter specified in the procedure division header and no RETURNING phrase".
+- the returning item of a GET method, or the parameter of a SET method, is an object reference described with
+  ACTIVE-CLASS, which SR6 and SR7 forbid.
+- the object definition's working-storage describes the property-name as a data item with the PROPERTY clause, which
+  already supplies the GET and SET methods, and the class writes an explicit property method of the same name as well
+  (SR5).
+
+The message names the rule the method breaks. To fix it, give a GET method a RETURNING item and no USING phrase, and a
+SET method one USING parameter and no RETURNING phrase. Where the data item carries the PROPERTY clause, remove either
+the clause or the explicit method.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This class receives the balance of its GET PROPERTY method through a USING phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL2790
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE-VALUE   PIC 9(4) VALUE 250.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GET PROPERTY BALANCE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LS-BALANCE      PIC 9(4).
+       PROCEDURE DIVISION USING LS-BALANCE.
+           MOVE BALANCE-VALUE TO LS-BALANCE
+           GOBACK.
+       END METHOD.
+       END OBJECT.
+       END CLASS ACCOUNT.
+```
+
+The corrected program returns the balance in a RETURNING item. The program creates an object and reads the property,
+which invokes the GET method:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BALANCE-VALUE   PIC 9(4) VALUE 250.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GET PROPERTY BALANCE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LS-BALANCE      PIC 9(4).
+       PROCEDURE DIVISION RETURNING LS-BALANCE.
+           MOVE BALANCE-VALUE TO LS-BALANCE
+           GOBACK.
+       END METHOD.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWBAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT
+           PROPERTY BALANCE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           DISPLAY BALANCE OF AN-ACCOUNT
+           STOP RUN.
+       END PROGRAM SHOWBAL.
+```
+
+```text
+0250
+```
 <!-- /hand:example -->

@@ -24,13 +24,88 @@ An operand of a statement of the communication facility is not of the class or c
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of a SEND, RECEIVE, ENABLE or DISABLE statement is not of the class or category its syntax rule requires.
+The operands of SEND draw it most often:
+
+- the identifier of `AFTER ADVANCING identifier-3 LINES` is not an integer data item.
+  [§1985:XIV.3.6.3 SR3](../../../standard/1985/section-xiv/#xiv-3-6-3-sr3): "Identifier-3 must reference an integer
+  data item."
+- the identifier of `WITH identifier-2`, the end indicator, is not a one-character unsigned integer.
+  [§1985:XIV.3.6.3 SR2](../../../standard/1985/section-xiv/#xiv-3-6-3-sr2): "Identifier-2 must reference a
+  one-character integer without an operational sign."
+- the mnemonic-name of `ADVANCING mnemonic-name-1` is not the name of a feature defined in the SPECIAL-NAMES paragraph
+  ([§1985:XIV.3.6.3 SR4](../../../standard/1985/section-xiv/#xiv-3-6-3-sr4)).
+- identifier-1, the message area, is a function-identifier that is not an alphanumeric function
+  ([§1985:XIV.3.6.3 SR6](../../../standard/1985/section-xiv/#xiv-3-6-3-sr6)).
+
+The password operand of the KEY phrase of ENABLE and DISABLE is also checked
+([§1985:XIV.3.2.3 SR4](../../../standard/1985/section-xiv/#xiv-3-2-3-sr4),
+[§1985:XIV.3.3.3 SR4](../../../standard/1985/section-xiv/#xiv-3-3-3-sr4)). COBOL-2002 keeps these rules in its Annex A
+(A.2.5.2 and A.2.6.2), where RECEIVE's identifier-1 shall also be of category alphanumeric.
+
+To fix it, give the operand the description its rule asks for: an integer item such as `PIC 99` for the line count,
+`PIC 9` for the end indicator, and an alphanumeric item for the message area.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program advances by a line count that has a digit after the decimal point:
+
+```cobol edition=85 format=fixed expect=COBOL6171
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SENDADV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TEXT          PIC X(20) VALUE "ORDER 1".
+       01  LINE-COUNT          PIC 9V9 VALUE 1.5.
+       COMMUNICATION SECTION.
+       CD  ORDER-OUT FOR OUTPUT
+           DESTINATION COUNT IS OUT-COUNT
+           TEXT LENGTH IS OUT-LENGTH
+           STATUS KEY IS OUT-STATUS
+           ERROR KEY IS OUT-ERROR
+           SYMBOLIC DESTINATION IS OUT-DEST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1 TO OUT-COUNT
+           MOVE 20 TO OUT-LENGTH
+           MOVE "PRINTER" TO OUT-DEST
+           SEND ORDER-OUT FROM ORDER-TEXT WITH EMI
+               AFTER ADVANCING LINE-COUNT LINES
+           DISPLAY "STATUS " OUT-STATUS
+           STOP RUN.
+```
+
+The corrected program describes the line count as an integer. The message control system of this run knows no
+destination named `PRINTER`, so the SEND stores status key value 20 (one or more destinations unknown):
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SENDADV.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TEXT          PIC X(20) VALUE "ORDER 1".
+       01  LINE-COUNT          PIC 9 VALUE 1.
+       COMMUNICATION SECTION.
+       CD  ORDER-OUT FOR OUTPUT
+           DESTINATION COUNT IS OUT-COUNT
+           TEXT LENGTH IS OUT-LENGTH
+           STATUS KEY IS OUT-STATUS
+           ERROR KEY IS OUT-ERROR
+           SYMBOLIC DESTINATION IS OUT-DEST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1 TO OUT-COUNT
+           MOVE 20 TO OUT-LENGTH
+           MOVE "PRINTER" TO OUT-DEST
+           SEND ORDER-OUT FROM ORDER-TEXT WITH EMI
+               AFTER ADVANCING LINE-COUNT LINES
+           DISPLAY "STATUS " OUT-STATUS
+           STOP RUN.
+```
+
+```text
+STATUS 20
+```
 <!-- /hand:example -->

@@ -24,13 +24,60 @@ The program-text area of a fixed-form line ends at margin R, and a syntax error 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A fixed-form line has text past position 72, and the compiler meets a syntax error right after that line. In fixed form
+the program text of a line ends at margin R. COBOL-85 lets the implementor place margin R
+([§1985:IV.7.2](../../../standard/1985/section-iv/#iv-7-2): area B "terminates immediately to the left of margin R"),
+and COBOL-2023 records it as an implementor choice ([§2023:6.3.1](../../../standard/2023/clause-6/#6-3-1), Annex A.1
+item 158). WiseOwl COBOL places margin R after position 72. What lies past it is not program text and is ignored, which
+is what lets columns 73 to 80 carry an identification or a sequence number.
+
+When the ignored text was meant to be part of a statement, the statement ends early, and the next line draws a syntax
+error. The warning names the cut text and points to that error, so you can see that the two belong together. It appears
+only with that error: text past position 72 on a line that is complete draws nothing. When the cut falls inside a word,
+the code is [COBOL6688](../cobol6688/) instead.
+
+To fix it, shorten the line so that it ends by position 72, or move the rest of the statement to the next line. A word
+or a literal that must cross the margin continues on a continuation line, with a hyphen in column 7.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The receiving operand of this MOVE begins in position 73, past margin R, so the MOVE has no receiving operand and the
+next line draws the syntax error COBOL5506 as well:
+
+```cobol edition=85 format=fixed expect=COBOL5788,COBOL5506
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MARGINR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TOTAL-AMOUNT PIC 9(3) VALUE 125.
+       01  SAVED-AMOUNT       PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE ORDER-TOTAL-AMOUNT TO                                   SAVED-AMOUNT
+           DISPLAY SAVED-AMOUNT
+           STOP RUN.
+```
+
+The corrected program moves the receiving operand to the next line, inside area B:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MARGINR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-TOTAL-AMOUNT PIC 9(3) VALUE 125.
+       01  SAVED-AMOUNT       PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE ORDER-TOTAL-AMOUNT TO
+               SAVED-AMOUNT
+           DISPLAY SAVED-AMOUNT
+           STOP RUN.
+```
+
+```text
+125
+```
 <!-- /hand:example -->

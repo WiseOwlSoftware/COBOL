@@ -24,13 +24,22 @@ A repository entry describes an object reference to a class or an interface, by 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REPOSITORY paragraph names a program or function, and the repository entry for it describes a formal parameter or a
+returning item as an object reference to a class or interface (`USAGE OBJECT REFERENCE` with a class-name) that this
+compilation group neither defines nor can find. The entry names the class by its externalized name.
+[§2023:12.3.8.4 GR6](../../../standard/2023/clause-12/#12-3-8-4-gr6): "The compiler shall use the information
+specified for object-class-name-1 together with the external repository to determine the details of the class that is
+to be used". A program cannot check or pass an argument of a class it does not know.
+
+To fix it, make the class known to this compilation: define it in the compilation group, or make the assembly that
+publishes it part of the external repository, in a `--repository` directory or named by `--reference`. See [Separately compiled units and the repository](../../../separately-compiled-units/).
+
+No single source file draws the code: it needs a second compilation, a unit whose parameter is an object reference to
+a class that the program compiled afterward does not have.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: it needs a repository entry compiled apart whose parameter names a class this group lacks -->
 <!-- /hand:example -->

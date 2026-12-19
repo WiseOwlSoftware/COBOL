@@ -24,13 +24,67 @@ The subject of an ANY LENGTH clause has no PICTURE clause, or its PICTURE is not
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A linkage section entry carries the ANY LENGTH clause, and its PICTURE clause is missing or is not a single picture
+symbol. An ANY LENGTH item takes its length from the argument at run time, so its PICTURE names only the kind of
+character it holds. [§2023:13.18.2.3 SR1](../../../standard/2023/clause-13-18-2/#13-18-2-3-sr1): "A PICTURE clause
+shall be specified for the subject of the entry. The character-string specified in that PICTURE clause shall be one
+instance of the picture symbol 'N', 'X', or '1'." A PICTURE such as `X(10)`, `XX` or `9` breaks the rule.
+
+To fix it, write the PICTURE as the one symbol: `PIC X` for alphanumeric text, `PIC N` for national text, `PIC 1` for
+boolean data. If the item has a fixed length, drop the ANY LENGTH clause and keep the full PICTURE.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This contained program describes its ANY LENGTH parameter with `PIC X(10)`:
+
+```cobol edition=2023 format=fixed expect=COBOL5977
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           CALL "SHOW-TEXT" USING CITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-TEXT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X(10) ANY LENGTH.
+       PROCEDURE DIVISION USING BY REFERENCE TEXT-IN.
+           DISPLAY TEXT-IN
+           GOBACK.
+       END PROGRAM SHOW-TEXT.
+       END PROGRAM OUTER.
+```
+
+The corrected program writes `PIC X`. `TEXT-IN` takes the six characters of `CITY`
+([§2023:13.18.2.4 GR1](../../../standard/2023/clause-13-18-2/#13-18-2-4-gr1)), and the DISPLAY shows them:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY            PIC X(6) VALUE "BOSTON".
+       PROCEDURE DIVISION.
+           CALL "SHOW-TEXT" USING CITY
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOW-TEXT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TEXT-IN         PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING BY REFERENCE TEXT-IN.
+           DISPLAY TEXT-IN
+           GOBACK.
+       END PROGRAM SHOW-TEXT.
+       END PROGRAM OUTER.
+```
+
+```text
+BOSTON
+```
 <!-- /hand:example -->

@@ -24,13 +24,55 @@ A bare EXIT statement shares its sentence with another statement, is written ins
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An EXIT statement shares its sentence with another statement, sits inside another statement, or is one of several
+sentences in its paragraph. The EXIT statement does nothing at run time; it only gives a procedure-name a place to
+point to, typically the last paragraph of a PERFORM ... THRU range.
+[§1985:VI.6.14.3 SR1](../../../standard/1985/section-vi-6/#vi-6-14-3-sr1) says: "The EXIT statement must appear only in a
+sentence by itself and comprise the only sentence in the paragraph." COBOL-2023 keeps the rule and adds a section
+without paragraphs ([§2023:14.9.14.3 SR1](../../../standard/2023/clause-14-9-14/#14-9-14-3-sr1)).
+
+To fix it, move the other statements out of the paragraph, so that `EXIT.` stands alone in its own paragraph. Where you
+want a statement that does nothing inside other code, write CONTINUE instead.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program puts a DISPLAY statement in the same sentence as EXIT:
+
+```cobol edition=85 format=fixed expect=COBOL2966
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXITALON.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM WORK-PARAGRAPH THRU WORK-EXIT
+           STOP RUN.
+       WORK-PARAGRAPH.
+           DISPLAY "WORKING".
+       WORK-EXIT.
+           DISPLAY "DONE"
+           EXIT.
+```
+
+The corrected program moves the DISPLAY into the paragraph before, so `WORK-EXIT` holds `EXIT.` alone. The PERFORM
+runs both paragraphs:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXITALON.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM WORK-PARAGRAPH THRU WORK-EXIT
+           STOP RUN.
+       WORK-PARAGRAPH.
+           DISPLAY "WORKING"
+           DISPLAY "DONE".
+       WORK-EXIT.
+           EXIT.
+```
+
+```text
+WORKING
+DONE
+```
 <!-- /hand:example -->

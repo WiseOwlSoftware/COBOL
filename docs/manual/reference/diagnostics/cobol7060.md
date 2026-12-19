@@ -23,13 +23,50 @@ A debugging line (indicator D) stands before the end of the OBJECT-COMPUTER para
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A debugging line (a `D` in the indicator area) stands in the Identification Division or in the Environment Division
+before the end of the OBJECT-COMPUTER paragraph. In a program with no OBJECT-COMPUTER paragraph, a debugging line before
+the Data Division draws it too. [§1985:VI.7.3](../../../standard/1985/section-vi-7/#vi-7-3): "A debugging line is only
+permitted in the separately compiled program after the OBJECT-COMPUTER paragraph."
+
+To fix it, remove the `D` so the line is an ordinary source line, or move the debugging line to the Data Division or the
+Procedure Division. Debugging lines are obsolete in COBOL-85 and draw the warning [COBOL0903](../cobol0903/) wherever
+they stand.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program marks its SOURCE-COMPUTER paragraph as a debugging line. It draws the obsolete-element warning as well:
+
+```cobol edition=85 format=fixed expect=COBOL7060,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGPOS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      D SOURCE-COMPUTER. WISEOWL.
+       OBJECT-COMPUTER. WISEOWL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program writes the paragraph as an ordinary line:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGPOS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. WISEOWL.
+       OBJECT-COMPUTER. WISEOWL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

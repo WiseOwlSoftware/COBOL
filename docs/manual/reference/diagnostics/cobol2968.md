@@ -24,13 +24,48 @@ A STOP statement is followed by an imperative statement in the same block of cod
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A STOP RUN statement is followed by another imperative statement in the same sentence, with no conditional statement
+between them. STOP RUN ends the run unit, so the statement after it can never execute.
+[§1985:VI.6.24.3 SR2](../../../standard/1985/section-vi-6/#vi-6-24-3-sr2): "If a STOP RUN statement appears in a
+consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that
+sequence." [§2023:14.9.42.3 SR1](../../../standard/2023/clause-14-9-42/#14-9-42-3-sr1) states the rule as "The STOP
+statement shall be specified only as the last statement in any discreet block of code." The standard does not define
+that block; WiseOwl COBOL reads it as the consecutive sequence of imperative statements that the GO TO rule uses (see
+[COBOL2967](../cobol2967/)), so a conditional statement such as an IF without END-IF ends it.
+
+To fix it, make STOP RUN the last statement of its sequence: move the statements after it ahead of it, or end the
+sentence with a period after STOP RUN. If the statements after it are dead code, delete them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a DISPLAY statement after STOP RUN in the same sentence:
+
+```cobol edition=85 format=fixed expect=COBOL2968
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPLAST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "WORKING"
+           STOP RUN
+           DISPLAY "FINISHED".
+```
+
+The corrected program moves the DISPLAY ahead of STOP RUN:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOPLAST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "WORKING"
+           DISPLAY "FINISHED"
+           STOP RUN.
+```
+
+```text
+WORKING
+FINISHED
+```
 <!-- /hand:example -->

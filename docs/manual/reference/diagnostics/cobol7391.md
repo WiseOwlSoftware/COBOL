@@ -24,13 +24,61 @@ An arithmetic operation uses native arithmetic although standard arithmetic is i
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program specifies standard arithmetic (`ARITHMETIC IS STANDARD` in the OPTIONS paragraph), turns on the
+`>>FLAG-NATIVE-ARITHMETIC` directive, and then performs an arithmetic operation that uses native arithmetic. Under
+standard arithmetic an operation still uses native arithmetic when an operand is of usage BINARY-CHAR, BINARY-SHORT,
+BINARY-LONG, BINARY-DOUBLE, FLOAT-SHORT, FLOAT-LONG or FLOAT-EXTENDED.
+[§2002:7.2.12.3 GR1](../../../standard/2002/clause-7/#7-2-12-3-gr1): "The implementor shall provide a warning mechanism
+that flags the use of native arithmetic when standard arithmetic has been specified or implied for the source unit." The
+program compiles, and the operation gives the result of native arithmetic.
+
+To fix it, describe the operands as decimal items (`PIC 9(4)` in place of `USAGE BINARY-LONG`) so that standard
+arithmetic applies to the whole operation. If native arithmetic is what the operation needs, turn the flag off with
+`>>FLAG-NATIVE-ARITHMETIC OFF` around it. Under native arithmetic nothing is flagged
+([§2002:7.2.12.3 GR4](../../../standard/2002/clause-7/#7-2-12-3-gr4): "If native arithmetic is in effect, no flagging of
+native arithmetic occurs.").
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program adds to a BINARY-LONG counter under standard arithmetic, with the flag on. It compiles, with the warning:
+
+```cobol edition=2002 format=fixed expect=COBOL7391
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAGNAT.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         USAGE BINARY-LONG VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>FLAG-NATIVE-ARITHMETIC ON
+           ADD 1 TO COUNTER
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+The corrected program gives the counter a decimal PICTURE, so the ADD uses standard arithmetic and nothing is flagged:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAGNAT.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 9(4) VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+       >>FLAG-NATIVE-ARITHMETIC ON
+           ADD 1 TO COUNTER
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+```text
+0001
+```
 <!-- /hand:example -->

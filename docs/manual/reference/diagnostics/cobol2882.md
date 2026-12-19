@@ -24,13 +24,54 @@ A numeric or fixed-point numeric-edited PICTURE describes no digit position (SR1
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The PICTURE character-string of a numeric or numeric-edited item describes no digit position: every symbol in it is
+an insertion or sign symbol, so the item has nowhere to hold a digit of the value.
+[§2023:13.18.40.3 SR14](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr14) says: "For data items of category
+numeric, and for fixed-point data items of category numeric-edited, the number of digit positions described by
+character-string-1 shall range from 1 through 31." COBOL-85 sets the same lower bound, with 18 as the upper one
+([§1985:VI.5.9.4 GR3a](../../../standard/1985/section-vi-5/#vi-5-9-4-gr3) and
+[§1985:VI.5.9.4 GR6a.1](../../../standard/1985/section-vi-5/#vi-5-9-4-gr6)).
+
+You meet this code most often with a symbol that the EDITING phrase defines (COBOL-2023): `PIC TT EDITING T IS ":"`
+makes both `T`s insertion characters and leaves no digit. A character-string with no digit position and no character
+position at all, such as `PIC S` or `PIC +`, is reported as [COBOL1934](../cobol1934/) instead.
+
+To fix it, write a `9`, `Z` or `*` for each digit the item holds, and keep the insertion symbols between them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program defines `T` as an insertion character, but writes no digit position for the hours and minutes:
+
+```cobol edition=2023 format=fixed expect=COBOL2882
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIGCAP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CLOCK-TIME      PIC TT EDITING T IS ":".
+       PROCEDURE DIVISION.
+           MOVE 1230 TO CLOCK-TIME
+           DISPLAY CLOCK-TIME
+           STOP RUN.
+```
+
+The corrected program writes two digit positions on each side of `T`. The MOVE places the four digits, and the edit
+inserts the colon between them:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIGCAP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CLOCK-TIME      PIC 99T99 EDITING T IS ":".
+       PROCEDURE DIVISION.
+           MOVE 1230 TO CLOCK-TIME
+           DISPLAY CLOCK-TIME
+           STOP RUN.
+```
+
+```text
+12:30
+```
 <!-- /hand:example -->

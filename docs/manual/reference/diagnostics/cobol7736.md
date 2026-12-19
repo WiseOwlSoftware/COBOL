@@ -24,13 +24,52 @@ The literal that names the program of a CALL or CANCEL statement is not a litera
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL or CANCEL statement names the program with a literal that cannot be a program-name: a numeric literal such as
+`123`, a figurative constant such as `SPACE`, a boolean literal, or the zero-length literal `""`.
+[§1985:X.5.2.3 SR1](../../../standard/1985/section-x/#x-5-2-3-sr1) (CALL) and
+[§1985:X.5.3.3 SR1](../../../standard/1985/section-x/#x-5-3-3-sr1) (CANCEL): "Literal-1 must be a nonnumeric literal."
+[§2023:14.9.4.3 SR2](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr2) and
+[§2023:14.9.5.3 SR2](../../../standard/2023/clause-14-9-5/#14-9-5-3-sr2) say: "Literal-1 shall be an alphanumeric or
+national literal and shall not be a zero-length literal."
+
+To fix it, write the program-name in quotation marks, as the PROGRAM-ID paragraph of the called program spells it:
+`CALL "SUBPROG"`. When the name is known only at run time, put it in a data item and write `CALL identifier`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a numeric literal as the name of the program it calls:
+
+```cobol edition=85 format=fixed expect=COBOL7736
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLNUM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL 123
+           STOP RUN.
+```
+
+The corrected program names the called program with an alphanumeric literal, and the called program displays a line:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLNAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SUBPROG"
+           STOP RUN.
+       END PROGRAM CALLNAME.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "IN SUBPROG"
+           EXIT PROGRAM.
+       END PROGRAM SUBPROG.
+```
+
+```text
+IN SUBPROG
+```
 <!-- /hand:example -->

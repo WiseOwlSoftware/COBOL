@@ -24,13 +24,64 @@ The element written is not of a kind expected at its position. ISO [§2023:5.2.1
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A word, literal or separator period stands where the general format of the statement or clause does not admit it.
+[§1985:IV.2.1](../../../standard/1985/section-iv/#iv-2-1) says: "Clauses must be written in the sequence given in the
+general formats." and [§1985:IV.2.1.2](../../../standard/1985/section-iv/#iv-2-1-2) adds "Uppercase words, whether
+underlined or not, must be spelled correctly." COBOL-2023 states the same in
+[§2023:5.2.1](../../../standard/2023/clause-5/#5-2-1). The usual causes are:
+
+- a misspelled or wrong keyword, such as `MOVE A INTO B` for `MOVE A TO B`;
+- a literal of the wrong category, such as an alphanumeric literal where the format prints an integer
+  (`SET W-IX TO "A"`);
+- a period that ends the sentence in the middle of a statement;
+- a keyword of a later edition, written at an edition that does not reserve it. At that edition the word is a
+  user-defined word ([§2023:8.3.2.1](../../../standard/2023/clause-8-3/#8-3-2-1)), so the compiler does not expect it.
+
+The message names what you wrote and what the format admits at that position: the keywords, or the categories of
+literal. The list is what the compiler's parse accepts, which can be wider than the general format where a later check
+names the fault more precisely.
+
+To fix it, write one of the elements the message names, in the order the general format gives. For a keyword of a later
+edition, compile at that edition.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes INTO where the MOVE statement's general format
+([§1985:VI.6.19.2](../../../standard/1985/section-vi-6/#vi-6-19-2)) prints TO:
+
+```cobol edition=85 format=fixed expect=COBOL5506
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. KINDERR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A               PIC 9 VALUE 1.
+       01  B               PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE A INTO B
+           DISPLAY B
+           STOP RUN.
+```
+
+The corrected program writes TO, and `B` receives the value of `A`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. KINDERR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A               PIC 9 VALUE 1.
+       01  B               PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE A TO B
+           DISPLAY B
+           STOP RUN.
+```
+
+```text
+1
+```
 <!-- /hand:example -->

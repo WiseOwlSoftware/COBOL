@@ -23,13 +23,65 @@ The ALL PROCEDURES phrase of a USE FOR DEBUGGING statement is written a second t
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A program's USE FOR DEBUGGING statements write the ALL PROCEDURES phrase twice, or write ALL PROCEDURES in one statement
+and name a procedure in another. ALL PROCEDURES already makes every procedure outside the debugging sections a subject
+of its debugging section ([§1985:XV.3.2.4 GR4](../../../standard/1985/section-xv/#xv-3-2-4-gr4)), so a second ALL
+PROCEDURES, or a named procedure, would give one procedure two debugging sections:
+
+- [§1985:XV.3.2.3 SR7](../../../standard/1985/section-xv/#xv-3-2-3-sr7): "The ALL PROCEDURES phrase can appear only
+  once in a program."
+- [§1985:XV.3.2.3 SR8](../../../standard/1985/section-xv/#xv-3-2-3-sr8): "When the ALL PROCEDURES phrase is specified,
+  procedure-name-1 must not be specified in any USE FOR DEBUGGING statement."
+
+To fix it, keep one USE FOR DEBUGGING ON ALL PROCEDURES and delete the others, and test DEBUG-NAME in that debugging
+section when one procedure needs its own handling. Or drop ALL PROCEDURES and name each procedure to trace. The
+debugging facility is an obsolete element of COBOL-85, deleted by COBOL-2002, and the WITH DEBUGGING MODE clause and
+each USE FOR DEBUGGING statement draw the warning [COBOL0903](../cobol0903/); to leave those behind, write the trace
+with DISPLAY statements in the procedures themselves.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program traces all procedures and names `MAIN-PARAGRAPH` in a second USE FOR DEBUGGING statement:
+
+```cobol edition=85 format=fixed expect=COBOL6947,COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       TRACE-ALL SECTION.
+           USE FOR DEBUGGING ON ALL PROCEDURES.
+       TRACE-ALL-PARAGRAPH.
+           DISPLAY "TRACE: " DEBUG-NAME.
+       TRACE-MAIN SECTION.
+           USE FOR DEBUGGING ON MAIN-PARAGRAPH.
+       TRACE-MAIN-PARAGRAPH.
+           DISPLAY "MAIN ENTERED".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "RUNNING"
+           STOP RUN.
+```
+
+The corrected program writes the trace with a DISPLAY statement and needs no debugging facility:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUGALL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "MAIN ENTERED"
+           DISPLAY "RUNNING"
+           STOP RUN.
+```
+
+```text
+MAIN ENTERED
+RUNNING
+```
 <!-- /hand:example -->
