@@ -5,8 +5,13 @@
 *> source-format: free
 *> portable: unverified
 *>---
-*> NOT PORTABLE: it needs a subscripted LENGTH OF operand, which 2002
-*>   does not allow (§2002:13.9.2 SR3).
+*> NOT PORTABLE: N is USAGE COMP-5, which is no usage of the 2002 text,
+*>   and KB, the BYTE-LENGTH of a binary item, is the implementor's. The
+*>   subscripted LENGTH OF operand is 2002 COBOL (kb/Work PB5709): a
+*>   table element reference is subscripted (§2002:8.4.1.2.2 SR5), and
+*>   in 2002 "wherever data-name-n appears in a general format, it may
+*>   be subscripted, qualified, or both" (§2014:E.2 item 25, which
+*>   states the 2002 rule its own restrictions narrow).
       *> kb/Work PB2867 - a constant's LENGTH OF / BYTE-LENGTH OF operand may be a subordinate that the TYPE or
       *> SAME AS clause of the very entry whose OCCURS clause demands the constant supplies (ISO 13.10, 2002).
       *> 13.18.57.4 GR1: "The effect of the TYPE clause is as though the data description identified by
