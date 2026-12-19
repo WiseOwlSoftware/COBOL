@@ -24,13 +24,84 @@ The number of arguments of a user-defined function activation differs from the n
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A user-defined function is activated with more or fewer arguments than it has formal parameters. The arguments are
+matched with the formal parameters of the function's PROCEDURE DIVISION USING phrase by position.
+[§2023:14.8.2.1](../../../standard/2023/clause-14-8/#14-8-2-1): "The number of arguments in the activating element
+shall be equal to the number of formal parameters in the activated element, with the exception of trailing formal
+parameters that are specified with an OPTIONAL phrase in the procedure division header of the activated element and
+omitted from the list of arguments of the activating element."
+
+User-defined functions are COBOL-2002 and later.
+
+To fix it, pass one argument for each formal parameter, in the order of the USING phrase. Leave out only trailing
+parameters that the function declares OPTIONAL. If the function needs another input, add a formal parameter to its
+definition.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes two arguments to a function that takes one:
+
+```cobol edition=2023 format=fixed expect=COBOL1506
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N-IN            PIC 9(3).
+       01  N-OUT           PIC 9(4).
+       PROCEDURE DIVISION USING N-IN RETURNING N-OUT.
+       MAIN-PARAGRAPH.
+           COMPUTE N-OUT = N-IN * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 21.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLE-IT(AMOUNT AMOUNT)
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program passes one argument. The function returns twice 21 in its four-digit returning item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N-IN            PIC 9(3).
+       01  N-OUT           PIC 9(4).
+       PROCEDURE DIVISION USING N-IN RETURNING N-OUT.
+       MAIN-PARAGRAPH.
+           COMPUTE N-OUT = N-IN * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 21.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLE-IT(AMOUNT)
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+0042
+```
 <!-- /hand:example -->

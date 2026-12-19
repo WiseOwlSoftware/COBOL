@@ -24,13 +24,61 @@ A &gt;&gt;TURN directive is malformed: the format is '&gt;&gt;TURN {exception-na
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A >>TURN directive does not follow its format
+([§2023:7.3.25.2](../../../standard/2023/clause-7/#7-3-25-2)):
+
+```cobol
+>>TURN { exception-name-1 [ file-name-1 ] … } … CHECKING { ON [ WITH LOCATION ] | OFF }
+```
+
+The usual mistakes are leaving out the word CHECKING (`>>TURN EC-SIZE-OVERFLOW ON`), writing a word the format does
+not have, and naming the same exception-name and file twice in one directive
+([§2023:7.3.25.3 SR3](../../../standard/2023/clause-7/#7-3-25-3-sr3)). Without CHECKING, the ON that follows the
+exception-name cannot be a file-name: "Any user-defined word that duplicates a compiler-directive word is interpreted
+as a compiler-directive word rather than as file-name-1"
+([§2023:7.3.25.3 SR1](../../../standard/2023/clause-7/#7-3-25-3-sr1)), so the directive matches no format.
+
+To fix it, write CHECKING before ON or OFF, and name each exception-name and file once.
+
+The >>TURN directive is not in COBOL-85; at `--std 85` it is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program leaves CHECKING out of the directive:
+
+```cobol edition=2023 format=fixed expect=COBOL0718
+       >>TURN EC-SIZE-OVERFLOW ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TURNBAD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 9(3) VALUE 41.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 1 TO COUNTER
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+The corrected directive writes `CHECKING ON`. The ADD statement does not overflow, so the program displays the sum:
+
+```cobol edition=2023 format=fixed
+       >>TURN EC-SIZE-OVERFLOW CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TURNBAD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC 9(3) VALUE 41.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 1 TO COUNTER
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+```text
+042
+```
 <!-- /hand:example -->

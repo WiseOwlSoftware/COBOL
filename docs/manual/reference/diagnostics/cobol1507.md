@@ -24,13 +24,67 @@ A function definition or prototype specifies no RETURNING phrase in its procedur
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The procedure division header of a function definition (FUNCTION-ID) or of a function prototype has no RETURNING
+phrase. A function delivers its value through its returning item: the activation `FUNCTION name(...)` stands for that
+item's content. [§2023:14.2.2 SR3](../../../standard/2023/clause-14-2/#14-2-2-sr3): "The RETURNING phrase shall be
+specified in a function definition and in a function prototype definition."
+
+User-defined functions are COBOL-2002 and later.
+
+To fix it, declare the result as a level 01 or level 77 item of the function's Linkage Section, name it in a
+RETURNING phrase after the USING phrase, and store the result in it before GOBACK. A routine that returns no value is
+a program: write it with PROGRAM-ID and activate it with CALL.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This function definition has no RETURNING phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL1507
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N-IN            PIC 9(3).
+       PROCEDURE DIVISION USING N-IN.
+       MAIN-PARAGRAPH.
+           DISPLAY N-IN
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+```
+
+The corrected function returns its result in `N-OUT`, and the program that activates it displays the result:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N-IN            PIC 9(3).
+       01  N-OUT           PIC 9(4).
+       PROCEDURE DIVISION USING N-IN RETURNING N-OUT.
+       MAIN-PARAGRAPH.
+           COMPUTE N-OUT = N-IN * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9(3) VALUE 21.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION DOUBLE-IT(AMOUNT)
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+0042
+```
 <!-- /hand:example -->

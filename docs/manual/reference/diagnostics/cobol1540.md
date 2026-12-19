@@ -24,13 +24,51 @@ Both operands of a concatenation expression shall be of the same class — alpha
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A concatenation expression joins two literals of different classes with the `&` operator: an alphanumeric literal
+and a national one, or either of them and a boolean literal.
+[§2023:8.8.3.2 SR1](../../../standard/2023/clause-8-8/#8-8-3-2-sr1): "Both operands shall be of the same class, either
+alphanumeric, boolean, or national, except that a figurative constant may be specified as one or both operands." A
+figurative constant such as SPACE takes the class of the other operand
+([§2023:8.8.3.3 GR1](../../../standard/2023/clause-8-8/#8-8-3-3-gr1)).
+
+To fix it, write both literals in one class: `"HELLO " & "WORLD"` for an alphanumeric item, `N"HELLO " & N"WORLD"` for
+a national one. A numeric literal is no operand of `&` at all: write its digits as an alphanumeric literal,
+`"ITEM " & "12"`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program joins an alphanumeric literal and a national literal:
+
+```cobol edition=2023 format=fixed expect=COBOL1540
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CATMIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING        PIC X(11) VALUE "HELLO " & N"WORLD".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+The corrected program writes both as alphanumeric literals. The expression is equivalent to the literal
+`"HELLO WORLD"`:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CATSAME.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING        PIC X(11) VALUE "HELLO " & "WORLD".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+```text
+HELLO WORLD
+```
 <!-- /hand:example -->

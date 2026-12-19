@@ -23,13 +23,70 @@ the ALTER statement
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program has an ALTER statement, and the compilation targets COBOL-2002 or later. ALTER changes the target of the
+GO TO statement in another paragraph while the program runs, so the source no longer shows where control goes.
+COBOL-85 lists it as obsolete ([§1985:p.XVII-84](../../../standard/1985/appendix-c/#p-xvii-84), item 10) and COBOL-2002
+deleted it: the GO TO statement of the later editions
+([§2023:14.9.17](../../../standard/2023/clause-14-9-17/#14-9-17)) has no altered form. At `--std 85` the statement
+compiles with the [COBOL0903](../cobol0903/) warning. With `--permissive` this code is a warning, not an error.
+
+To fix it, keep the choice in a data item and test it: set the item where the program ran ALTER, and replace the
+altered paragraph with an IF or EVALUATE on the item (or a `GO TO ... DEPENDING ON` the item). Remove the ALTER
+statement, and give every GO TO its procedure-name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program alters the GO TO in SWITCH-PARAGRAPH between two performs, and is compiled at `--std 2002`:
+
+```cobol edition=2002 format=fixed expect=COBOL0810
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALTERED.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM GREETING
+           ALTER SWITCH-PARAGRAPH TO PROCEED TO SECOND-GREETING
+           PERFORM GREETING
+           STOP RUN.
+       GREETING.
+           PERFORM SWITCH-PARAGRAPH THRU GREETING-EXIT.
+       SWITCH-PARAGRAPH.
+           GO TO FIRST-GREETING.
+       FIRST-GREETING.
+           DISPLAY "FIRST"
+           GO TO GREETING-EXIT.
+       SECOND-GREETING.
+           DISPLAY "SECOND".
+       GREETING-EXIT.
+           EXIT.
+```
+
+The corrected program holds the choice in a data item. The first perform takes the first branch and the second, after
+the MOVE, takes the other:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SWITCHED.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GREETING-SWITCH PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM GREETING
+           MOVE 2 TO GREETING-SWITCH
+           PERFORM GREETING
+           STOP RUN.
+       GREETING.
+           IF GREETING-SWITCH = 1
+               DISPLAY "FIRST"
+           ELSE
+               DISPLAY "SECOND"
+           END-IF.
+```
+
+```text
+FIRST
+SECOND
+```
 <!-- /hand:example -->

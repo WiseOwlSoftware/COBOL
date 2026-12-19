@@ -24,13 +24,116 @@ A class does not implement an interface it names in an IMPLEMENTS clause: the im
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A FACTORY or OBJECT paragraph says that the class implements an interface (IMPLEMENTS interface-name), and the class
+does not define or inherit a method for every method the interface specifies, or it defines one whose procedure
+division header does not conform to the interface's prototype.
+[§2023:9.3.11](../../../standard/2023/clause-9/#9-3-11): "The implementing class shall implement all the method
+specifications defined for the implemented interface definition or definitions, including any method specifications
+that the implemented definition or definitions inherited." Each implementing method's parameters and returning item
+follow the conformance rules of [§2023:9.3.8.2.3](../../../standard/2023/clause-9/#9-3-8-2-3)
+([§2023:11.7.3 SR9](../../../standard/2023/clause-11/#11-7-3-sr9)).
+
+To fix it, define each method the interface lists, with the same name and with parameters and a returning item
+described as the interface describes them. Check the method names for misspellings. If the class is not meant to
+provide the interface, remove the IMPLEMENTS clause.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names its method PAINT where the interface SHAPE specifies DRAW:
+
+```cobol edition=2023 format=fixed expect=COBOL0841
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHAPES.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS SQUARE
+           INTERFACE SHAPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIGURE          USAGE OBJECT REFERENCE SHAPE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE SQUARE "NEW" RETURNING FIGURE
+           INVOKE FIGURE "DRAW"
+           STOP RUN.
+       END PROGRAM SHAPES.
+
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. DRAW.
+       PROCEDURE DIVISION.
+       END METHOD DRAW.
+       END INTERFACE SHAPE.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. SQUARE INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE SHAPE.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. PAINT.
+       PROCEDURE DIVISION.
+           DISPLAY "SQUARE".
+       END METHOD PAINT.
+       END OBJECT.
+       END CLASS SQUARE.
+```
+
+The corrected program defines DRAW in SQUARE. Invoking DRAW through the interface reference runs it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHAPES.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS SQUARE
+           INTERFACE SHAPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIGURE          USAGE OBJECT REFERENCE SHAPE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE SQUARE "NEW" RETURNING FIGURE
+           INVOKE FIGURE "DRAW"
+           STOP RUN.
+       END PROGRAM SHAPES.
+
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. DRAW.
+       PROCEDURE DIVISION.
+       END METHOD DRAW.
+       END INTERFACE SHAPE.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. SQUARE INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE SHAPE.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS SHAPE.
+       PROCEDURE DIVISION.
+       METHOD-ID. DRAW.
+       PROCEDURE DIVISION.
+           DISPLAY "SQUARE".
+       END METHOD DRAW.
+       END OBJECT.
+       END CLASS SQUARE.
+```
+
+```text
+SQUARE
+```
 <!-- /hand:example -->

@@ -24,13 +24,58 @@ An INITIALIZE statement names an item whose data description entry contains a RE
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INITIALIZE statement names a level 66 item, an item whose data description entry has a RENAMES clause.
+[§1985:VI.6.17.3 SR6](../../../standard/1985/section-vi-6/#vi-6-17-3-sr6): "The data description entry for the data
+item referenced by identifier-1 must not contain a RENAMES clause."
+[§2023:14.9.20.3 SR5](../../../standard/2023/clause-14-9-20/#14-9-20-3-sr5) states the same rule.
+
+To fix it, name the items the RENAMES clause covers, or a group that contains them, in the INITIALIZE statement. Other
+statements, such as MOVE, may still reference the renamed item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program initializes a renamed item:
+
+```cobol edition=85 format=fixed expect=COBOL0835
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITREN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-RECORD.
+           05  CUSTOMER-NAME   PIC X(6) VALUE "ADAMS".
+           05  CUSTOMER-CITY   PIC X(6) VALUE "BOSTON".
+           05  CUSTOMER-NUMBER PIC 9(3) VALUE 42.
+       66  CUSTOMER-ADDRESS RENAMES CUSTOMER-NAME THRU CUSTOMER-CITY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE CUSTOMER-ADDRESS
+           DISPLAY "[" CUSTOMER-RECORD "]"
+           STOP RUN.
+```
+
+The corrected program names the two items that `CUSTOMER-ADDRESS` renames. They become spaces, and the customer number
+keeps its value:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITREN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-RECORD.
+           05  CUSTOMER-NAME   PIC X(6) VALUE "ADAMS".
+           05  CUSTOMER-CITY   PIC X(6) VALUE "BOSTON".
+           05  CUSTOMER-NUMBER PIC 9(3) VALUE 42.
+       66  CUSTOMER-ADDRESS RENAMES CUSTOMER-NAME THRU CUSTOMER-CITY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INITIALIZE CUSTOMER-NAME CUSTOMER-CITY
+           DISPLAY "[" CUSTOMER-RECORD "]"
+           STOP RUN.
+```
+
+```text
+[            042]
+```
 <!-- /hand:example -->

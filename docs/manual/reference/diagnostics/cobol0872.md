@@ -23,13 +23,152 @@ COLLATING SEQUENCE alphabet-name-2 / FOR forms
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SORT or MERGE statement writes its COLLATING SEQUENCE phrase in a COBOL-2002 form, and the compilation targets
+COBOL-85. COBOL-85 has one form, `COLLATING SEQUENCE IS alphabet-name-1`, which orders every key. COBOL-2002 added
+national data, and with it a second alphabet for national keys (`COLLATING SEQUENCE IS alphabet-name-1
+alphabet-name-2`) and the `FOR ALPHANUMERIC` and `FOR NATIONAL` forms that name each one. In the current standard,
+[§2023:14.9.40.3 SR2](../../../standard/2023/clause-14-9-40/#14-9-40-3-sr2): "Alphabet-name-2 shall reference an alphabet that
+defines a national collating sequence."
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, write `COLLATING SEQUENCE IS alphabet-name` with one alphabet. COBOL-85 has no national keys, so
+  one alphabet orders them all.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names the alphanumeric alphabet with the FOR form, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0872
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SORTFOR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-ORDER IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWORK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               COLLATING SEQUENCE FOR ALPHANUMERIC IS ASCII-ORDER
+               INPUT PROCEDURE IS LOAD-RECORDS
+               OUTPUT PROCEDURE IS SHOW-RECORDS
+           STOP RUN.
+       LOAD-RECORDS.
+           MOVE "BETA" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           MOVE "ALFA" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           MOVE "1234" TO SORT-RECORD
+           RELEASE SORT-RECORD.
+       SHOW-RECORDS.
+           RETURN SORT-FILE
+               AT END GO TO SHOW-EXIT
+           END-RETURN
+           DISPLAY SORT-RECORD
+           GO TO SHOW-RECORDS.
+       SHOW-EXIT.
+           EXIT.
+```
+
+The same program compiles at `--std 2002`. In the STANDARD-1 (ASCII) sequence digits come before letters:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SORTFOR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-ORDER IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWORK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               COLLATING SEQUENCE FOR ALPHANUMERIC IS ASCII-ORDER
+               INPUT PROCEDURE IS LOAD-RECORDS
+               OUTPUT PROCEDURE IS SHOW-RECORDS
+           STOP RUN.
+       LOAD-RECORDS.
+           MOVE "BETA" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           MOVE "ALFA" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           MOVE "1234" TO SORT-RECORD
+           RELEASE SORT-RECORD.
+       SHOW-RECORDS.
+           RETURN SORT-FILE
+               AT END GO TO SHOW-EXIT
+           END-RETURN
+           DISPLAY SORT-RECORD
+           GO TO SHOW-RECORDS.
+       SHOW-EXIT.
+           EXIT.
+```
+
+```text
+1234
+ALFA
+BETA
+```
+
+At COBOL-85 the phrase names the one alphabet without FOR, and the program sorts the same:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SORTSEQ.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ASCII-ORDER IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "SORTWORK".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SORT-FILE.
+       01  SORT-RECORD     PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SORT SORT-FILE ON ASCENDING KEY SORT-RECORD
+               COLLATING SEQUENCE IS ASCII-ORDER
+               INPUT PROCEDURE IS LOAD-RECORDS
+               OUTPUT PROCEDURE IS SHOW-RECORDS
+           STOP RUN.
+       LOAD-RECORDS.
+           MOVE "BETA" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           MOVE "ALFA" TO SORT-RECORD
+           RELEASE SORT-RECORD
+           MOVE "1234" TO SORT-RECORD
+           RELEASE SORT-RECORD.
+       SHOW-RECORDS.
+           RETURN SORT-FILE
+               AT END GO TO SHOW-EXIT
+           END-RETURN
+           DISPLAY SORT-RECORD
+           GO TO SHOW-RECORDS.
+       SHOW-EXIT.
+           EXIT.
+```
+
+```text
+1234
+ALFA
+BETA
+```
 <!-- /hand:example -->

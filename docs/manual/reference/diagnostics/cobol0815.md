@@ -23,13 +23,86 @@ ACCEPT FROM DATE YYYYMMDD / DAY YYYYDDD
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ACCEPT statement writes `FROM DATE YYYYMMDD` or `FROM DAY YYYYDDD`, and the compilation targets COBOL-85. These
+forms return the year with all four digits; COBOL-2002 added them
+([§2002:14.8.1.3 GR8](../../../standard/2002/clause-14-8-1/#14-8-1-3-gr8) and
+[GR10](../../../standard/2002/clause-14-8-1/#14-8-1-3-gr10)). COBOL-85 has only `FROM DATE`, which returns six digits
+YYMMDD, and `FROM DAY`, which returns five digits YYDDD.
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or accept the two-digit year with `FROM DATE` or `FROM DAY`, and describe the receiving item to match.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program accepts the date with a four-digit year, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0815
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TODAY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TODAYS-DATE.
+           05  TODAY-YEAR  PIC 9(4).
+           05  TODAY-MONTH PIC 99.
+           05  TODAY-DAY   PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ACCEPT TODAYS-DATE FROM DATE YYYYMMDD
+           IF TODAY-YEAR > 1999
+               DISPLAY "THE YEAR HAS FOUR DIGITS"
+           END-IF
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002`. The year it receives is above 1999:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TODAY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TODAYS-DATE.
+           05  TODAY-YEAR  PIC 9(4).
+           05  TODAY-MONTH PIC 99.
+           05  TODAY-DAY   PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ACCEPT TODAYS-DATE FROM DATE YYYYMMDD
+           IF TODAY-YEAR > 1999
+               DISPLAY "THE YEAR HAS FOUR DIGITS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+THE YEAR HAS FOUR DIGITS
+```
+
+At COBOL-85 the program accepts the six-digit date, and its month lies between 1 and 12:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TODAY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TODAYS-DATE.
+           05  TODAY-YEAR  PIC 99.
+           05  TODAY-MONTH PIC 99.
+           05  TODAY-DAY   PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ACCEPT TODAYS-DATE FROM DATE
+           IF TODAY-MONTH > 0 AND TODAY-MONTH < 13
+               DISPLAY "THE DATE HAS SIX DIGITS"
+           END-IF
+           STOP RUN.
+```
+
+```text
+THE DATE HAS SIX DIGITS
+```
 <!-- /hand:example -->

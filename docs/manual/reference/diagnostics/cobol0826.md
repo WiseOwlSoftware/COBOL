@@ -24,13 +24,134 @@ An INVOKE of a method of the standard class BASE passes arguments the method doe
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement calls a method of the standard class BASE, such as NEW, with arguments that do not match the
+method's formal interface. [§2023:16.2](../../../standard/2023/clause-16/#16-2) gives those interfaces: NEW takes no
+argument and returns a reference to the object it creates. Two mistakes draw the code:
+
+- a USING phrase on a method that has no parameters, such as `INVOKE ACCOUNT "NEW" USING 100`;
+- no RETURNING phrase, or a RETURNING item that is not an object reference, on a method that returns an object
+  reference. [§2023:14.9.23.4 GR8](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr8): "If a RETURNING phrase is
+  specified, the result of the activated method is placed into identifier-4." Without it the new object is lost.
+
+To fix it, call NEW with no arguments and receive its result in an object reference, then pass the starting values to
+a method of your own, for example an instance method that sets them.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes an argument to NEW:
+
+```cobol edition=2023 format=fixed expect=COBOL0826
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           DISPLAY "BALANCE 100"
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" USING 100 RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT "SHOW-BALANCE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+This one calls NEW without receiving the object it returns:
+
+```cobol edition=2023 format=fixed expect=COBOL0826
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           DISPLAY "BALANCE 100"
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW"
+           INVOKE AN-ACCOUNT "SHOW-BALANCE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program calls NEW with no arguments and receives the object in AN-ACCOUNT:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ACCOUNT INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOW-BALANCE.
+       PROCEDURE DIVISION.
+           DISPLAY "BALANCE 100"
+           GOBACK.
+       END METHOD SHOW-BALANCE.
+       END OBJECT.
+       END CLASS ACCOUNT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ACCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AN-ACCOUNT      USAGE OBJECT REFERENCE ACCOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ACCOUNT "NEW" RETURNING AN-ACCOUNT
+           INVOKE AN-ACCOUNT "SHOW-BALANCE"
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+BALANCE 100
+```
 <!-- /hand:example -->

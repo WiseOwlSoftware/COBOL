@@ -23,13 +23,82 @@ INITIALIZE THEN REPLACING
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INITIALIZE statement writes the word THEN before its REPLACING phrase, and the compilation targets COBOL-85.
+COBOL-85 has the REPLACING phrase but not the THEN that joins it to the other phrases; COBOL-2002 added THEN with the
+VALUE and DEFAULT phrases ([§2002:14.8.19.1](../../../standard/2002/clause-14-8-19/#14-8-19-1)).
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, delete the word THEN: `INITIALIZE group REPLACING NUMERIC DATA BY 99` means the same.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes THEN REPLACING, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0833
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITREPL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-LINE.
+           05  ORDER-QTY   PIC 99.
+           05  ORDER-NOTE  PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO ORDER-QTY
+           MOVE "KEEP" TO ORDER-NOTE
+           INITIALIZE ORDER-LINE THEN REPLACING NUMERIC DATA BY 99
+           DISPLAY ORDER-QTY " " ORDER-NOTE
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002`. The REPLACING phrase changes the numeric item only, and the note keeps its
+value:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITREPL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-LINE.
+           05  ORDER-QTY   PIC 99.
+           05  ORDER-NOTE  PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO ORDER-QTY
+           MOVE "KEEP" TO ORDER-NOTE
+           INITIALIZE ORDER-LINE THEN REPLACING NUMERIC DATA BY 99
+           DISPLAY ORDER-QTY " " ORDER-NOTE
+           STOP RUN.
+```
+
+```text
+99 KEEP
+```
+
+At COBOL-85 the program drops the word THEN and displays the same:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITREPL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-LINE.
+           05  ORDER-QTY   PIC 99.
+           05  ORDER-NOTE  PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 5 TO ORDER-QTY
+           MOVE "KEEP" TO ORDER-NOTE
+           INITIALIZE ORDER-LINE REPLACING NUMERIC DATA BY 99
+           DISPLAY ORDER-QTY " " ORDER-NOTE
+           STOP RUN.
+```
+
+```text
+99 KEEP
+```
 <!-- /hand:example -->

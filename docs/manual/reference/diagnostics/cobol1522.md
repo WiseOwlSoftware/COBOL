@@ -24,13 +24,65 @@ The FROM and TO capacities of an OCCURS DYNAMIC phrase are out of order. [§2023
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An OCCURS DYNAMIC phrase gives a TO capacity that is not greater than its FROM capacity, or a negative FROM capacity.
+FROM integer-4 is the capacity the table starts with, and TO integer-5 is the expected capacity, the most occurrences
+the program expects it to need. [§2023:13.18.38.3 SR28](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr28):
+"Integer-4 shall be nonnegative and integer-5, if both are present, shall be greater than integer-4." The usual cause
+is the two numbers written the wrong way round.
+
+To fix it, write the starting capacity after FROM and the larger expected capacity after TO. Either phrase may be
+left out: with no FROM the table starts empty, and with no TO it has no expected capacity.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This table starts with 10 occurrences and expects at most 5:
+
+```cobol edition=2023 format=fixed expect=COBOL1522
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNBAD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-LIST.
+           05  ORDER-LINE  PIC X(6)
+                           OCCURS DYNAMIC CAPACITY IN LINE-COUNT
+                           FROM 10 TO 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "WIDGET" TO ORDER-LINE(3)
+           DISPLAY LINE-COUNT
+           STOP RUN.
+```
+
+The corrected table starts with one occurrence and expects up to 10. Storing into occurrence 3 creates
+occurrences 2 and 3, so the capacity rises to 3
+([§2023:8.5.1.9.3](../../../standard/2023/clause-8-5/#8-5-1-9-3)):
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNGOOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-LIST.
+           05  ORDER-LINE  PIC X(6)
+                           OCCURS DYNAMIC CAPACITY IN LINE-COUNT
+                           FROM 1 TO 10.
+       01  COUNT-OUT       PIC Z9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE LINE-COUNT TO COUNT-OUT
+           DISPLAY "LINES: " COUNT-OUT
+           MOVE "WIDGET" TO ORDER-LINE(3)
+           MOVE LINE-COUNT TO COUNT-OUT
+           DISPLAY "LINES: " COUNT-OUT
+           DISPLAY ORDER-LINE(3)
+           STOP RUN.
+```
+
+```text
+LINES:  1
+LINES:  3
+WIDGET
+```
 <!-- /hand:example -->

@@ -24,13 +24,53 @@ ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) gene
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A USAGE clause writes the WITH NO SIGN phrase after a usage other than PACKED-DECIMAL. The general format of the
+USAGE clause ([§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2)) prints the phrase on one line
+only, `PACKED-DECIMAL [ WITH NO SIGN ]`, and
+[§2023:13.18.60.4 GR11](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr11) gives it its meaning there: "If the
+WITH NO SIGN phrase is specified the representation of the data item in the storage of the computer reserves no
+storage for representing any sign value." `BINARY WITH NO SIGN` or `DISPLAY WITH NO SIGN` draws it.
+
+To fix it, remove the phrase: an unsigned PICTURE (one with no `S`) already makes a BINARY or DISPLAY item unsigned.
+Or, if the item is meant to be packed decimal with no sign half-byte, write `USAGE PACKED-DECIMAL WITH NO SIGN`. The
+phrase is COBOL-2023's; at an earlier edition it draws [COBOL0900](../cobol0900/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes WITH NO SIGN after USAGE BINARY:
+
+```cobol edition=2023 format=fixed expect=COBOL1565
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-COUNT     PIC 9(4) USAGE BINARY WITH NO SIGN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234 TO ORDER-COUNT
+           DISPLAY ORDER-COUNT
+           STOP RUN.
+```
+
+The corrected program writes the phrase on a packed-decimal item, where it belongs. The item holds the four digits with
+no sign:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-COUNT     PIC 9(4) USAGE PACKED-DECIMAL WITH NO SIGN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234 TO ORDER-COUNT
+           DISPLAY ORDER-COUNT
+           STOP RUN.
+```
+
+```text
+1234
+```
 <!-- /hand:example -->

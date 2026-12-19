@@ -24,13 +24,57 @@ A PICTURE containing S is specified with PACKED-DECIMAL WITH NO SIGN. [§2023:13
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry describes a packed-decimal item WITH NO SIGN and gives it a PICTURE with the operational
+sign `S`. The two contradict each other: `S` says the item holds a sign, and WITH NO SIGN says its storage has no room
+for one. [§2023:13.18.40.3 SR31](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr31): "The symbol 'S' shall not be
+specified in character-string-1 when the NO SIGN phrase of the USAGE Clause is specified for the subject of the
+entry."
+
+To fix it, decide whether the item can be negative. If it cannot, remove the `S`. If it can, remove WITH NO SIGN and
+keep a signed packed-decimal item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a packed-decimal item WITH NO SIGN a signed picture:
+
+```cobol edition=2023 format=fixed expect=COBOL1566
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSIGNS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-COUNT     PIC S9(4) USAGE PACKED-DECIMAL WITH NO SIGN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234 TO ORDER-COUNT
+           DISPLAY ORDER-COUNT
+           STOP RUN.
+```
+
+The corrected program shows both fixes: the count, which is never negative, loses the `S`, and the balance, which can
+be negative, keeps the `S` and drops WITH NO SIGN:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSIGNS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-COUNT     PIC 9(4) USAGE PACKED-DECIMAL WITH NO SIGN.
+       01  BALANCE         PIC S9(4) USAGE PACKED-DECIMAL.
+       01  BALANCE-OUT     PIC -9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234 TO ORDER-COUNT
+           DISPLAY ORDER-COUNT
+           MOVE -42 TO BALANCE
+           MOVE BALANCE TO BALANCE-OUT
+           DISPLAY BALANCE-OUT
+           STOP RUN.
+```
+
+```text
+1234
+-0042
+```
 <!-- /hand:example -->

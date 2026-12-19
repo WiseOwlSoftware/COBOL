@@ -24,13 +24,49 @@ The character-1 of an EDITING phrase does not appear in the PICTURE character-st
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A PICTURE clause has an EDITING phrase whose character-1 does not occur in the character-string, so the literal has
+no position to go to. [§2023:13.18.40.3 SR10](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr10): "If the EDITING phrase is specified, the
+character identified by character-1 shall appear at least once in character-string-1." It is often a typing slip:
+the character-string uses one letter and the EDITING phrase names another.
+
+To fix it, write character-1 in the character-string where the literal goes, or name in the EDITING phrase the letter
+the character-string uses. If the item needs no such literal, delete the EDITING phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes `B` in the character-string but names `K` in the EDITING phrase:
+
+```cobol edition=2023 format=fixed expect=COBOL1593
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ED1593.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-NO         PIC 99B999 EDITING K IS "-".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12345 TO PART-NO
+           DISPLAY PART-NO
+           STOP RUN.
+```
+
+The corrected program writes `K` where the hyphen goes:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EDOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-NO         PIC 99K999 EDITING K IS "-".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12345 TO PART-NO
+           DISPLAY PART-NO
+           STOP RUN.
+```
+
+```text
+12-345
+```
 <!-- /hand:example -->

@@ -24,13 +24,129 @@ An object-reference relation condition is not of a shape ISO [§2023:8.8.4.2.2 F
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A relation condition compares object references (or other message-tag, object or pointer items) in a way the format
+for such comparisons does not allow. Object references have no order: two references either identify the same object
+or they do not. [§2023:8.8.4.2.2 Format 3](../../../standard/2023/clause-8-8/#8-8-4-2-2) writes only the operators `EQUAL`,
+`NOT EQUAL`, `=` and `<>` (and `NOT =`), so `>`, `<`, `>=` and `<=` draw this code. The two operands must
+also be of the same kind. [§2023:8.8.4.2.3 SR5](../../../standard/2023/clause-8-8/#8-8-4-2-3-sr5): "Identifier-3 and identifier-4 shall
+reference data items of class message-tag, object, or pointer, and shall be of the same category." Comparing an object
+reference with a numeric item, or with a pointer, breaks that rule; the predefined `NULL` may stand for either
+operand.
+
+To fix it, test for equality or inequality only, and compare a reference with another reference or with `NULL`. If
+you need to order objects, give the class a method that returns a value you can compare.
+
+Object orientation is not in COBOL-85; at `--std 85` the edition gate refuses object references.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks whether one object reference is greater than another:
+
+```cobol edition=2023 format=fixed expect=COBOL0868
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ANIMAL INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SPEAK.
+       PROCEDURE DIVISION.
+           DISPLAY "ANIMAL SPEAKS"
+           GOBACK.
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS ANIMAL.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. DOG INHERITS ANIMAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL.
+       END CLASS DOG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OBJORDER.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-ANIMAL    USAGE OBJECT REFERENCE ANIMAL.
+       01  SECOND-ANIMAL   USAGE OBJECT REFERENCE ANIMAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ANIMAL "NEW" RETURNING FIRST-ANIMAL
+           SET SECOND-ANIMAL TO FIRST-ANIMAL
+           IF FIRST-ANIMAL > SECOND-ANIMAL
+               DISPLAY "GREATER"
+           END-IF
+           GOBACK.
+       END PROGRAM OBJORDER.
+```
+
+The corrected program tests for equality. Two references to one object are equal; a reference to a second object
+created by NEW is not equal to the first; and a reference that holds an object is not NULL:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ANIMAL INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SPEAK.
+       PROCEDURE DIVISION.
+           DISPLAY "ANIMAL SPEAKS"
+           GOBACK.
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS ANIMAL.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. DOG INHERITS ANIMAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL.
+       END CLASS DOG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OBJEQUAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-ANIMAL    USAGE OBJECT REFERENCE ANIMAL.
+       01  SECOND-ANIMAL   USAGE OBJECT REFERENCE ANIMAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE ANIMAL "NEW" RETURNING FIRST-ANIMAL
+           SET SECOND-ANIMAL TO FIRST-ANIMAL
+           IF FIRST-ANIMAL = SECOND-ANIMAL
+               DISPLAY "SAME OBJECT"
+           END-IF
+           INVOKE ANIMAL "NEW" RETURNING SECOND-ANIMAL
+           IF FIRST-ANIMAL NOT = SECOND-ANIMAL
+               DISPLAY "DIFFERENT OBJECTS"
+           END-IF
+           IF FIRST-ANIMAL NOT = NULL
+               DISPLAY "NOT NULL"
+           END-IF
+           GOBACK.
+       END PROGRAM OBJEQUAL.
+```
+
+```text
+SAME OBJECT
+DIFFERENT OBJECTS
+NOT NULL
+```
 <!-- /hand:example -->

@@ -24,13 +24,58 @@ A level-3 EC-USER exception-name used by a GOBACK, RAISE, EXIT or STOP statement
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A GOBACK, EXIT, RAISE or STOP statement raises a user-defined condition (an EC-USER- name) that the procedure
+division header does not list in its RAISING phrase. A program declares in its header the user conditions it can pass
+to its caller. [§2023:14.9.18.3 SR2](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr2): "If exception-name-1 is
+a level-3 exception-name for EC-USER, exception-name-1 shall be specified in the RAISING phrase of the procedure
+division header of the source element in which this GOBACK statement is contained." EXIT, RAISE and STOP carry the
+same rule in their own syntax rules.
+
+To fix it, add the name to the header: `PROCEDURE DIVISION RAISING EC-USER-NO-DATA.`
+
+Exception checking is not in COBOL-85; at `--std 85` the statement is refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program raises EC-USER-NO-DATA on GOBACK without declaring it:
+
+```cobol edition=2023 format=fixed expect=COBOL0717
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOBACKRS.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           GOBACK RAISING EXCEPTION EC-USER-NO-DATA.
+```
+
+In the corrected program the contained program `LOOKUP` lists the condition in its RAISING phrase and raises it on
+GOBACK. The condition is raised in the caller at the CALL statement, where the WHEN phrase of the exception-checking
+PERFORM handles it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               CALL "LOOKUP"
+           WHEN EC-USER-NO-DATA
+               DISPLAY "NO DATA"
+           END-PERFORM
+           DISPLAY "DONE"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOOKUP.
+       PROCEDURE DIVISION RAISING EC-USER-NO-DATA.
+       LOOKUP-PARAGRAPH.
+           GOBACK RAISING EXCEPTION EC-USER-NO-DATA.
+       END PROGRAM LOOKUP.
+       END PROGRAM MAINPROG.
+```
+
+```text
+NO DATA
+DONE
+```
 <!-- /hand:example -->

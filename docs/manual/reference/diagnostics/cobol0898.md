@@ -24,13 +24,52 @@ The VALUE of a national or national-edited item is not a national literal, the l
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The VALUE clause of a national or national-edited item gives a literal that does not fit the item: an alphanumeric
+literal such as `"ABC"` where a national literal is required, or a national literal longer than the item. A national
+item holds national characters, so its initial value is written as a national literal, `N"..."`, of at most the size
+its PICTURE gives. [§2023:13.18.63.3 SR5](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr5): "If the item is of
+category national or national-edited, literals in the VALUE clause shall be national literals. National literals in
+the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause."
+
+National data is COBOL-2002 and later; COBOL-85 has no national items.
+
+To fix it, write the value as a national literal, with an `N` before the opening quotation mark, and no longer than the
+item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a national item an alphanumeric literal:
+
+```cobol edition=2023 format=fixed expect=COBOL0898
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NATVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY-NAME       PIC N(6) VALUE "OSLO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CITY-NAME
+           STOP RUN.
+```
+
+The corrected program writes a national literal. The four characters are padded with national spaces to the six
+positions of the item:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NATVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CITY-NAME       PIC N(6) VALUE N"OSLO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "[" CITY-NAME "]"
+           STOP RUN.
+```
+
+```text
+[OSLO  ]
+```
 <!-- /hand:example -->

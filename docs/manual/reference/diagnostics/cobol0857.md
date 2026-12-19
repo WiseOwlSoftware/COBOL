@@ -24,13 +24,79 @@ The data item of an OCCURS DEPENDING ON phrase occupies a byte position within i
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The OCCURS DEPENDING ON phrase names a data item that shares storage with the variable part of the record it controls.
+In the file section every record description of a file describes the same record area, so an item of a second record
+can lie over the bytes of the table. [§1985:VI.5.8.3 SR7](../../../standard/1985/section-vi-5/#vi-5-8-3-sr7) forbids it: the item
+"must not occupy a character position within the range of the first character position defined by the data description
+entry containing the OCCURS clause and the last character position defined by the record description entry containing
+that OCCURS clause." [§2023:13.18.38.3 SR20](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr20) says the same in bytes. A count stored
+inside the table it sizes would change the table's size whenever the table is written.
+
+To fix it, keep the count outside that range: in the working-storage section, or in the record in front of the table.
+A count that lies inside the table itself draws [COBOL0853](../cobol0853/) as well.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program reads the count from a second record of the same file, at the bytes where the first record's table
+starts:
+
+```cobol edition=85 format=fixed expect=COBOL0857
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ODOINRANGE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-REC.
+           05  ORDER-ID        PIC X(4).
+           05  ORDER-LINE      PIC X(4)
+                   OCCURS 1 TO 5 TIMES DEPENDING ON LINE-COUNT.
+       01  COUNT-REC.
+           05  FILLER          PIC X(4).
+           05  LINE-COUNT      PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           STOP RUN.
+```
+
+The corrected program keeps the count in working storage. DISPLAY shows the record with its two occurrences:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ODOOUTSIDE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ORDER-FILE ASSIGN TO "ORDERS.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ORDER-FILE.
+       01  ORDER-REC.
+           05  ORDER-ID        PIC X(4).
+           05  ORDER-LINE      PIC X(4)
+                   OCCURS 1 TO 5 TIMES DEPENDING ON LINE-COUNT.
+       WORKING-STORAGE SECTION.
+       01  LINE-COUNT          PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT ORDER-FILE
+           MOVE 2 TO LINE-COUNT
+           MOVE "A001" TO ORDER-ID
+           MOVE "PENS" TO ORDER-LINE (1)
+           MOVE "INKS" TO ORDER-LINE (2)
+           DISPLAY ORDER-REC
+           WRITE ORDER-REC
+           CLOSE ORDER-FILE
+           STOP RUN.
+```
+
+```text
+A001PENSINKS
+```
 <!-- /hand:example -->

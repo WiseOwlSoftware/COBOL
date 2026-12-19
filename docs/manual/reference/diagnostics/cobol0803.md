@@ -23,13 +23,72 @@ ROUNDED MODE IS
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An arithmetic statement writes `ROUNDED MODE IS` after a receiving item, and the compilation targets an edition before
+COBOL-2014. The MODE phrase of ROUNDED, which picks a rounding mode such as `NEAREST-EVEN` or `TRUNCATION`, is
+COBOL-2014's ([§2023:14.7.4](../../../standard/2023/clause-14-7/#14-7-4) defines it today). COBOL-85 and COBOL-2002
+have only the bare ROUNDED phrase, which rounds half away from zero.
+
+There are two fixes:
+
+- compile at `--std 2014` or later;
+- or write the bare `ROUNDED` phrase, if rounding half away from zero gives the result you need. It differs from
+  `NEAREST-EVEN` when the dropped part is exactly one half of the last kept digit.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program rounds with the NEAREST-EVEN mode, and is compiled at `--std 2002`:
+
+```cobol edition=2002 format=fixed expect=COBOL0803
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RNDMODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT ROUNDED MODE IS NEAREST-EVEN = 5 / 2
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+The same program compiles at `--std 2014`. The quotient 2.5 lies halfway between 2 and 3, and NEAREST-EVEN picks the
+even one:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RNDMODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT ROUNDED MODE IS NEAREST-EVEN = 5 / 2
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+2
+```
+
+At COBOL-2002 the bare ROUNDED phrase rounds 2.5 away from zero, so the result is 3:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RNDMODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT ROUNDED = 5 / 2
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+3
+```
 <!-- /hand:example -->

@@ -23,13 +23,83 @@ INITIALIZE TO VALUE
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INITIALIZE statement carries a VALUE phrase (`ALL TO VALUE` or `category-name TO VALUE`), and the compilation
+targets COBOL-85. COBOL-2002 added the phrase ([§2002:14.8.19.1](../../../standard/2002/clause-14-8-19/#14-8-19-1)).
+It sets each selected item that has a VALUE clause back to the value that clause gives it, and leaves the items with no
+VALUE clause unchanged ([§2002:14.8.19.3 GR5](../../../standard/2002/clause-14-8-19/#14-8-19-3-gr5)).
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, restore each item with a MOVE of its initial value.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program resets a group to its initial values with `ALL TO VALUE`, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0831
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTERS.
+           05  RETRY-LIMIT PIC 99 VALUE 10.
+           05  RETRY-USED  PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 50 TO RETRY-LIMIT
+           MOVE 7 TO RETRY-USED
+           INITIALIZE COUNTERS ALL TO VALUE
+           DISPLAY RETRY-LIMIT " " RETRY-USED
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002`. `RETRY-LIMIT` has a VALUE clause and returns to 10; `RETRY-USED` has none
+and keeps 7:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTERS.
+           05  RETRY-LIMIT PIC 99 VALUE 10.
+           05  RETRY-USED  PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 50 TO RETRY-LIMIT
+           MOVE 7 TO RETRY-USED
+           INITIALIZE COUNTERS ALL TO VALUE
+           DISPLAY RETRY-LIMIT " " RETRY-USED
+           STOP RUN.
+```
+
+```text
+10 07
+```
+
+At COBOL-85 a MOVE restores the item that has an initial value, so the program displays the same:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTERS.
+           05  RETRY-LIMIT PIC 99 VALUE 10.
+           05  RETRY-USED  PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 50 TO RETRY-LIMIT
+           MOVE 7 TO RETRY-USED
+           MOVE 10 TO RETRY-LIMIT
+           DISPLAY RETRY-LIMIT " " RETRY-USED
+           STOP RUN.
+```
+
+```text
+10 07
+```
 <!-- /hand:example -->

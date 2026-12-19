@@ -22,13 +22,20 @@ STATUS is a reserved word here. For file status, use 'FILE STATUS IS &lt;data-na
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The word STATUS stands where the program needs a user-defined word: as a data-name, a mnemonic-name or the operand
+of a statement. STATUS is a reserved word ([§1985:IV.4.2.2.1.3](../../../standard/1985/section-iv/#iv-4-2-2-1-3)),
+and a reserved word cannot be a user-defined word. A program that wanted the file status clause writes
+`FILE STATUS IS data-name` in the file control entry.
+
+To fix it, rename the item (`FILE-STATUS`, `WS-STATUS`) and every reference to it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: blocked by PB7361: the compiler reports STATUS used as a name as COBOL0901 or COBOL5506, never as COBOL0200 -->
+
+STATUS written as a data-name or operand is the fault this code describes. The compiler reports it today as
+[COBOL0901](../cobol0901/) (a reserved word declared as a name) or [COBOL5506](../cobol5506/) (a reserved word
+where a name is due), whose message ends with this code's sentence.
 <!-- /hand:example -->

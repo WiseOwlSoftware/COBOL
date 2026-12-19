@@ -31,13 +31,53 @@ the GOBACK / EXIT ... RAISING phrase
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program uses one of two exception-handling forms that COBOL-2002 introduced, and the compilation targets COBOL-85:
+
+- the SET LAST EXCEPTION TO OFF statement
+  ([§2023:14.9.39 Format 13](../../../standard/2023/clause-14-9-39/#14-9-39), with
+  [§2023:14.9.39.4 GR28](../../../standard/2023/clause-14-9-39/#14-9-39-4-gr28)), which clears the record of the last exception
+  so that the EXCEPTION-* functions report none;
+- the RAISING phrase of a GOBACK or EXIT PROGRAM statement
+  ([§2023:14.9.18.2](../../../standard/2023/clause-14-9-18/#14-9-18-2),
+  [§2023:14.9.14.2 Format 2](../../../standard/2023/clause-14-9-14/#14-9-14-2)), which returns to the caller and raises an
+  exception there.
+
+COBOL-85 has no exception conditions, so it has neither form.
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or, at COBOL-85, remove the statement, and report a failure to the caller through a parameter of the CALL.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program clears the last exception, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0879
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETLAST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET LAST EXCEPTION TO OFF
+           DISPLAY "EXCEPTION CLEARED"
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETLAST.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET LAST EXCEPTION TO OFF
+           DISPLAY "EXCEPTION CLEARED"
+           STOP RUN.
+```
+
+```text
+EXCEPTION CLEARED
+```
 <!-- /hand:example -->

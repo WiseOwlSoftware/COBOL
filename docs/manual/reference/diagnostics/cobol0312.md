@@ -22,13 +22,68 @@ Unexpected token in FILE-CONTROL paragraph. Check SELECT/ASSIGN TO syntax.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A file control entry in the FILE-CONTROL paragraph holds a token that no clause of the entry allows at that position.
+The usual cause is an equal sign written in place of a keyword (`ASSIGN = "REPORT.TXT"`), or stray punctuation. The
+general format of the file control entry ([§1985:VII.2.3.2](../../../standard/1985/section-vii/#vii-2-3-2)) writes
+`SELECT file-name-1 ASSIGN TO implementor-name-1` followed by clauses of words and operands, with TO optional.
+
+To fix it, write the clause as its general format prints it: `ASSIGN TO "REPORT.TXT"` or `ASSIGN "REPORT.TXT"`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes an equal sign in the ASSIGN clause:
+
+```cobol edition=85 format=fixed expect=COBOL0312
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ASSIGNEQ.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN = "REPORT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE.
+       01  REPORT-LINE     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           MOVE "HELLO" TO REPORT-LINE
+           WRITE REPORT-LINE
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program writes `ASSIGN TO`. It writes one record, reads it back and displays it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ASSIGNTO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "REPORT.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE.
+       01  REPORT-LINE     PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           MOVE "HELLO" TO REPORT-LINE
+           WRITE REPORT-LINE
+           CLOSE REPORT-FILE
+           OPEN INPUT REPORT-FILE
+           READ REPORT-FILE
+               AT END DISPLAY "NO RECORD"
+           END-READ
+           DISPLAY REPORT-LINE
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

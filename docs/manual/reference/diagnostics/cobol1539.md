@@ -24,13 +24,63 @@ The storage area of a REDEFINES subject is larger than that of the redefined ite
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REDEFINES entry describes more storage than the item it redefines, and the redefined item is not a level-1 item
+without the EXTERNAL clause. A redefinition reuses the bytes of the redefined item; below level 1 the bytes after
+that item belong to the next one, so the redefinition may not reach past them.
+[§1985:VI.5.10.3 SR6](../../../standard/1985/section-vi-5/#vi-5-10-3-sr6): "If the data item referenced by data-name-2
+is either declared to be an external data record or is specified with a level-number other than 01, the number of
+character positions it contains must be greater than or equal to the number of character positions in the data item
+referenced by the subject of this entry." The 2023 rule is
+[§2023:13.18.44.3 SR8](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr8), in the same terms.
+
+To fix it, make the redefined item at least as large as the redefinition, or shrink the redefinition to fit. A level-1
+record that is not EXTERNAL may be redefined by a larger record.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program redefines a 6-character item by an 8-character group:
+
+```cobol edition=85 format=fixed expect=COBOL1539
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDBIG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-AREA.
+           05  DATE-TEXT       PIC X(6) VALUE "261219".
+           05  DATE-PARTS      REDEFINES DATE-TEXT.
+               10  DATE-CC     PIC XX.
+               10  DATE-YY     PIC XX.
+               10  DATE-MM     PIC XX.
+               10  DATE-DD     PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY DATE-MM
+           STOP RUN.
+```
+
+The corrected program makes the redefined item 8 characters long, so the four 2-character parts fit in it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDFIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATE-AREA.
+           05  DATE-TEXT       PIC X(8) VALUE "20261219".
+           05  DATE-PARTS      REDEFINES DATE-TEXT.
+               10  DATE-CC     PIC XX.
+               10  DATE-YY     PIC XX.
+               10  DATE-MM     PIC XX.
+               10  DATE-DD     PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY DATE-MM "/" DATE-DD
+           STOP RUN.
+```
+
+```text
+12/19
+```
 <!-- /hand:example -->

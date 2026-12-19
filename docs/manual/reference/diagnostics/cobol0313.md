@@ -22,13 +22,51 @@ The parser's message, composed where the syntax error is found.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program uses `JSON`, `XML` or another word that WiseOwl COBOL reserves for a nonstandard extension as a
+user-defined word: a data-name, a paragraph-name or a synonym. The message names the word. The standard lets an
+implementation add reserved words: [§2023:4.2.10](../../../standard/2023/clause-4/#4-2-10) says "An implementation
+that introduces additional reserved words as nonstandard extensions conforms to this Working Draft International
+Standard, even though the additional reserved words may prevent translation of some conforming compilation groups."
+WiseOwl COBOL reserves JSON and XML at every edition. The vendor JSON and XML statements (JSON GENERATE, XML PARSE and
+their kin) are not ISO/IEC 1989 constructs, and WiseOwl COBOL does not provide them; a program that uses one draws
+this code at the statement.
+
+To fix it, rename the item, for example with a suffix (`JSON-TEXT`). A program written for a dialect with JSON or XML
+statements needs those statements rewritten.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a data item `JSON`:
+
+```cobol edition=85 format=fixed expect=COBOL0313
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. JSONWORD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  JSON            PIC X(5) VALUE "HELLO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program names it `JSON-TEXT`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. JSONTEXT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  JSON-TEXT       PIC X(5) VALUE "HELLO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY JSON-TEXT
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

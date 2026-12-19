@@ -24,13 +24,97 @@ A SUPPRESS statement may appear only in a USE BEFORE REPORTING procedure.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SUPPRESS statement stands outside a USE BEFORE REPORTING declarative, for example in the main procedure before a
+GENERATE statement. SUPPRESS stops the printing of the report group that is about to be presented, and only a USE
+BEFORE REPORTING procedure runs at that moment.
+[§1985:XIII.4.6.3 SR1](../../../standard/1985/section-xiii/#xiii-4-6-3-sr1): "The SUPPRESS statement may only appear in a USE BEFORE
+REPORTING procedure." [§2023:14.9.45.3 SR1](../../../standard/2023/clause-14-9-45/#14-9-45-3-sr1) keeps the rule.
+
+To fix it, write a declarative section with `USE BEFORE REPORTING` for the report group, and put the SUPPRESS
+statement there, under the condition that decides whether the group prints.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes SUPPRESS PRINTING in the main procedure:
+
+```cobol edition=85 format=fixed expect=COBOL1581
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R1581.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "R1581.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) VALUE "SALES".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           SUPPRESS PRINTING
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program moves the test into a USE BEFORE REPORTING procedure for the detail line. The procedure runs
+before each GENERATE of the line, and suppresses the line whose amount is zero:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R81OK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "R81OK.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC 9 VALUE 0.
+       REPORT SECTION.
+       RD  SALES-REPORT.
+       01  SALES-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC 9 SOURCE AMOUNT.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       SKIP-ZERO SECTION.
+           USE BEFORE REPORTING SALES-LINE.
+       SKIP-ZERO-PARAGRAPH.
+           IF AMOUNT = 0
+               DISPLAY "LINE SUPPRESSED"
+               SUPPRESS PRINTING
+           ELSE
+               DISPLAY "LINE PRINTED: " AMOUNT
+           END-IF.
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE 5 TO AMOUNT
+           GENERATE SALES-LINE
+           MOVE 0 TO AMOUNT
+           GENERATE SALES-LINE
+           MOVE 7 TO AMOUNT
+           GENERATE SALES-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+LINE PRINTED: 5
+LINE SUPPRESSED
+LINE PRINTED: 7
+```
 <!-- /hand:example -->

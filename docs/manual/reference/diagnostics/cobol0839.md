@@ -24,13 +24,126 @@ A METHOD-ID specifies OVERRIDE of a superclass method that is defined with the F
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A METHOD-ID paragraph carries the OVERRIDE phrase, and the superclass method it overrides is defined with the FINAL
+clause. A FINAL method cannot be replaced: [§2023:11.7.4 GR3](../../../standard/2023/clause-11/#11-7-4-gr3), "The FINAL
+clause indicates that this method shall not be overridden in any subclasses", and
+[§2023:11.7.3 SR3](../../../standard/2023/clause-11/#11-7-3-sr3): "The method in the superclass shall not be defined
+with the FINAL clause."
+
+To fix it, remove the FINAL clause from the superclass method if subclasses are to replace it, or give the subclass
+method another name, without the OVERRIDE phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program overrides SPEAK, which ANIMAL defines as FINAL:
+
+```cobol edition=2023 format=fixed expect=COBOL0839
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ZOO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL
+           CLASS DOG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PET             USAGE OBJECT REFERENCE ANIMAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE DOG "NEW" RETURNING PET
+           INVOKE PET "SPEAK"
+           STOP RUN.
+       END PROGRAM ZOO.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ANIMAL INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK FINAL.
+       PROCEDURE DIVISION.
+           DISPLAY "...".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS ANIMAL.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. DOG INHERITS FROM ANIMAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK OVERRIDE.
+       PROCEDURE DIVISION.
+           DISPLAY "WOOF".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS DOG.
+```
+
+The corrected program removes FINAL from the ANIMAL method, so DOG can override it:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ZOO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL
+           CLASS DOG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PET             USAGE OBJECT REFERENCE ANIMAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE DOG "NEW" RETURNING PET
+           INVOKE PET "SPEAK"
+           STOP RUN.
+       END PROGRAM ZOO.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ANIMAL INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK.
+       PROCEDURE DIVISION.
+           DISPLAY "...".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS ANIMAL.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. DOG INHERITS FROM ANIMAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK OVERRIDE.
+       PROCEDURE DIVISION.
+           DISPLAY "WOOF".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS DOG.
+```
+
+```text
+WOOF
+```
 <!-- /hand:example -->

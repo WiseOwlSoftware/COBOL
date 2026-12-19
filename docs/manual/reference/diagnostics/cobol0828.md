@@ -24,13 +24,143 @@ An argument of an INVOKE statement does not conform to the formal parameter of t
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An INVOKE statement passes an argument that does not conform to the formal parameter of the method it invokes. The
+method's procedure division header declares each parameter, and the argument in the same position shall conform to
+it as [§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2) requires. For an elementary item passed by reference, the
+argument and the parameter have the same class and category and the same PICTURE, USAGE and related clauses: a `PIC X`
+argument does not conform to a `PIC 9` parameter, and neither does `PIC 99`. The rules for the INVOKE statement are in
+[§2023:14.9.23](../../../standard/2023/clause-14-9-23/#14-9-23). A missing argument is also a mismatch, unless the
+parameter is OPTIONAL.
+
+To fix it, describe the argument as the method describes its parameter. When the value you have is in an item of
+another description, move it to an item described like the parameter and pass that item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes a one-character alphanumeric item to a method whose parameter is `PIC 9`:
+
+```cobol edition=2023 format=fixed expect=COBOL0828
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ZOO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL
+           CLASS DOG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PET             USAGE OBJECT REFERENCE ANIMAL.
+       01  BARK-TIMES      PIC X VALUE "2".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE DOG "NEW" RETURNING PET
+           INVOKE PET "SPEAK" USING BARK-TIMES
+           STOP RUN.
+       END PROGRAM ZOO.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ANIMAL INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  BARK-COUNT      PIC 9.
+       PROCEDURE DIVISION USING BARK-COUNT.
+           DISPLAY "...".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS ANIMAL.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. DOG INHERITS FROM ANIMAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK OVERRIDE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  BARK-COUNT      PIC 9.    
+       PROCEDURE DIVISION USING BARK-COUNT.
+           DISPLAY "WOOF " BARK-COUNT.
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS DOG.
+```
+
+The corrected program describes the argument as `PIC 9`, like the parameter. The dog object runs its own SPEAK
+method:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ZOO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL
+           CLASS DOG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PET             USAGE OBJECT REFERENCE ANIMAL.
+       01  BARK-TIMES      PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           INVOKE DOG "NEW" RETURNING PET
+           INVOKE PET "SPEAK" USING BARK-TIMES
+           STOP RUN.
+       END PROGRAM ZOO.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ANIMAL INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  BARK-COUNT      PIC 9.
+       PROCEDURE DIVISION USING BARK-COUNT.
+           DISPLAY "...".
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS ANIMAL.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. DOG INHERITS FROM ANIMAL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ANIMAL.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. SPEAK OVERRIDE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  BARK-COUNT      PIC 9.    
+       PROCEDURE DIVISION USING BARK-COUNT.
+           DISPLAY "WOOF " BARK-COUNT.
+       END METHOD SPEAK.
+       END OBJECT.
+       END CLASS DOG.
+```
+
+```text
+WOOF 2
+```
 <!-- /hand:example -->

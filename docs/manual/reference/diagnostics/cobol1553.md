@@ -24,13 +24,71 @@ A BY VALUE formal parameter is not of class numeric, message-tag, object or poin
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The USING phrase of a procedure division header passes a formal parameter BY VALUE, and the parameter is not of a
+class that can be passed by value. [§2023:14.2.2 SR2](../../../standard/2023/clause-14-2/#14-2-2-sr2): "Each
+data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, object, or
+pointer." An alphanumeric, alphabetic, national or boolean item, or a group, draws it.
+
+To fix it, declare the parameter with a numeric, pointer, object reference or message-tag usage, and pass a matching
+argument. To pass a character string, pass it BY REFERENCE (the default) and declare it in the linkage section with
+the size the caller sends; the caller can write BY CONTENT to protect its own copy.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The nested program in this example declares an alphanumeric parameter BY VALUE:
+
+```cobol edition=2023 format=fixed expect=COBOL1553
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9(3) VALUE 42.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWCNT" AS NESTED USING BY VALUE ITEM-COUNT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWCNT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  COUNT-TEXT      PIC X(3).
+       PROCEDURE DIVISION USING BY VALUE COUNT-TEXT.
+       SHOW-PARAGRAPH.
+           DISPLAY COUNT-TEXT
+           GOBACK.
+       END PROGRAM SHOWCNT.
+       END PROGRAM CALLER.
+```
+
+The corrected program declares the parameter numeric, like the argument. The nested program receives the value 42 and
+displays it in the three digits of its picture:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9(3) VALUE 42.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "SHOWCNT" AS NESTED USING BY VALUE ITEM-COUNT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWCNT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  COUNT-VALUE     PIC 9(3).
+       PROCEDURE DIVISION USING BY VALUE COUNT-VALUE.
+       SHOW-PARAGRAPH.
+           DISPLAY COUNT-VALUE
+           GOBACK.
+       END PROGRAM SHOWCNT.
+       END PROGRAM CALLER.
+```
+
+```text
+042
+```
 <!-- /hand:example -->

@@ -24,13 +24,61 @@ A strongly-typed item is specified at a level other than 1 outside a STRONG type
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An entry below level 1 has a TYPE clause that names a type declared with the STRONG phrase, and the entry is not part
+of another strong type declaration. A strongly-typed group is protected from being changed except as a whole of its
+type; an ordinary group that contains one could be moved to or overwritten as plain characters, which would defeat
+that protection. [§2023:13.18.57.3 SR6](../../../standard/2023/clause-13-18-57/#13-18-57-3-sr6): "If type-name-1 is
+described with the STRONG phrase, the subject of the entry shall be specified only with level number 1 or be
+subordinate to a type declaration that includes the STRONG phrase."
+
+To fix it, declare the typed item at level 1. If it has to sit inside a larger structure, make that structure a strong
+type declaration too (`01 ACCOUNT-T TYPEDEF STRONG.` with `05 BALANCE TYPE MONEY-T.` under it) and declare the
+structure with its type at level 1. Or, if the protection is not wanted, drop STRONG from the type.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program puts a strongly-typed item at level 5 of an ordinary record:
+
+```cobol edition=2023 format=fixed expect=COBOL1532
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRLVL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONEY-T         TYPEDEF STRONG.
+           05  AMOUNT      PIC 9(5).
+           05  CURRENCY-CODE PIC X(3).
+       01  ACCOUNT.
+           05  BALANCE     TYPE MONEY-T.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 250 TO AMOUNT OF BALANCE
+           MOVE "USD" TO CURRENCY-CODE OF BALANCE
+           DISPLAY ACCOUNT
+           STOP RUN.
+```
+
+The corrected program declares `BALANCE` at level 1. It displays the amount and the currency code:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRTOP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONEY-T         TYPEDEF STRONG.
+           05  AMOUNT      PIC 9(5).
+           05  CURRENCY-CODE PIC X(3).
+       01  BALANCE         TYPE MONEY-T.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 250 TO AMOUNT OF BALANCE
+           MOVE "USD" TO CURRENCY-CODE OF BALANCE
+           DISPLAY BALANCE
+           STOP RUN.
+```
+
+```text
+00250USD
+```
 <!-- /hand:example -->

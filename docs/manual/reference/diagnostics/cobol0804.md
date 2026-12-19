@@ -23,13 +23,74 @@ the OPTIONS paragraph
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The Identification Division has an OPTIONS paragraph, and the compilation targets COBOL-85. The OPTIONS paragraph,
+which follows PROGRAM-ID and holds clauses such as ARITHMETIC that set defaults for the whole source element, is
+COBOL-2002's ([§2002:11.8.1](../../../standard/2002/clause-11/#11-8-1)). COBOL-85 has no such paragraph.
+
+There are two fixes:
+
+- compile at `--std 2002` or later;
+- or remove the paragraph. At COBOL-85 every program uses the implementor's arithmetic, which is what
+  `ARITHMETIC IS NATIVE` selects at the later editions.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program selects native arithmetic in an OPTIONS paragraph, and is compiled at `--std 85`:
+
+```cobol edition=85 format=fixed expect=COBOL0804
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPTPARA.
+       OPTIONS.
+           ARITHMETIC IS NATIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = 7 * 6
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+The same program compiles at `--std 2002`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPTPARA.
+       OPTIONS.
+           ARITHMETIC IS NATIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = 7 * 6
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+42
+```
+
+At COBOL-85 the program leaves the paragraph out:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPTPARA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT          PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = 7 * 6
+           DISPLAY RESULT
+           STOP RUN.
+```
+
+```text
+42
+```
 <!-- /hand:example -->
