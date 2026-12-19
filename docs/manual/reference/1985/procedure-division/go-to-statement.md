@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.6.15](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The GO TO statement transfers control from one place in the Procedure Division to a named paragraph or section,
+with no return. Format 1 names one procedure. Format 2 names a list of procedures and picks one by the value of an
+integer data item, which makes it a multiway branch.
+
+A program uses GO TO to leave a paragraph early, to branch to the exit paragraph of a PERFORM ... THROUGH range, or to
+dispatch on a code. Format 1 written without a procedure-name is a GO TO that an ALTER statement sets before it runs;
+that form is obsolete in COBOL-85 (see the [ALTER statement](../alter-statement/)).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -35,33 +34,33 @@ This general format is the transcription's. A writer has not yet checked it agai
 <pre style="line-height:1">
 <u>GO</u> TO { procedure-name-1 } … <u>DEPENDING</u> ON identifier-1
 </pre>
+
+The boxed parts (║) are the standard's high level ([notation](../../concepts/notation/)): here, the brackets that make
+procedure-name-1 optional in format 1. WiseOwl COBOL implements the high level, so the boxed parts are available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Function and format.** GO TO transfers control from one part of the Procedure Division to another
+([§1985:VI.6.15.1 p1](../../../../standard/1985/section-vi-6/#vi-6-15-1-p1)). The general format, shown under Syntax, has two formats
+([§1985:VI.6.15.2](../../../../standard/1985/section-vi-6/#vi-6-15-2)). The same paragraph marks the optional procedure-name of format 1 as an obsolete element,
+to be deleted from the next revision of the standard.
 
-**General rules**
+**Format 1.** When the statement runs, control goes to procedure-name-1
+([§1985:VI.6.15.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr1)). If a format 1 GO TO stands in a run of imperative statements within a sentence, it
+must be the last statement of that run ([§1985:VI.6.15.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr4)): a statement after it could never execute.
 
-- `1985-GR-VI.6.15.1-p1` [§1985:VI.6.15.1 p1](../../../../standard/1985/section-vi-6/#vi-6-15-1-p1): The GO TO statement causes control to be transferred from one part of the Procedure Division to another. The optionality of procedure-name-1 in format 1 of the GO TO statement is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+**Format 1 without a procedure-name.** A GO TO with no procedure-name may appear only in a paragraph that holds that one
+statement ([§1985:VI.6.15.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr3)), and an ALTER statement that refers to it must run before it does
+([§1985:VI.6.15.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr2)). More generally, a paragraph that an ALTER statement names may hold only the paragraph
+header and a format 1 GO TO statement ([§1985:VI.6.15.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr2)).
 
-**General format**
-
-- `1985-FMT-VI.6.15.2` [§1985:VI.6.15.2](../../../../standard/1985/section-vi-6/#vi-6-15-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.6.15.3-1` [§1985:VI.6.15.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr1): Identifier-1 must reference a numeric elementary data item which is an integer.
-- `1985-SR-VI.6.15.3-2` [§1985:VI.6.15.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr2): When a paragraph is referenced by an ALTER statement, that paragraph can consist only of a paragraph header followed by a format 1 GO TO statement.
-- `1985-SR-VI.6.15.3-3` [§1985:VI.6.15.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr3): A format 1 GO TO statement, without procedure-name-1, can only appear in a single statement paragraph.
-- `1985-SR-VI.6.15.3-4` [§1985:VI.6.15.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr4): If a GO TO statement represented by format 1 appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence.
-
-**General rules**
-
-- `1985-GR-VI.6.15.4-1` [§1985:VI.6.15.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr1): When a GO TO statement represented by format 1 is executed, control is transferred to procedure-name-1.
-- `1985-GR-VI.6.15.4-2` [§1985:VI.6.15.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr2): If procedure-name-1 is not specified in format 1, an ALTER statement, referring to this GO TO statement, must be executed prior to the execution of this GO TO statement.
-- `1985-GR-VI.6.15.4-3` [§1985:VI.6.15.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr3): When a GO TO statement represented by format 2 is executed, control is transferred to procedure-name-1, etc., depending on the value of identifier-1 being 1, 2, ... , n. If the value of identifier-1 is anything other than the positive or unsigned integers 1, 2, ... , n, then no transfer occurs and control passes to the next statement in the normal sequence for execution.
+**Format 2.** Identifier-1 must reference a numeric elementary item that is an integer
+([§1985:VI.6.15.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr1)). When the statement runs, control goes to the first procedure-name if identifier-1 is
+1, to the second if it is 2, and so on. If the value is anything other than one of the positive or unsigned integers
+1 to n, where n is the number of procedure-names, no transfer takes place and control passes to the next statement
+([§1985:VI.6.15.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -74,7 +73,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL enforces the placement rule of [§1985:VI.6.15.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr4)
+at compile time, as entry **D-SEQ** describes: a statement written after a format 1 GO TO in the same run of
+imperative statements is an error. A conditional statement ends the run, so `GO TO P IF A DISPLAY "Y".` is accepted.
+Format 2 is not constrained, because control falls through it when no procedure-name is selected.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -98,8 +100,41 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program dispatches on CHOICE with a format 2 GO TO. Values 1 and 2 select the first and second procedure-names.
+The value 3 selects none, so control passes to the next statement ([§1985:VI.6.15.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr3)). Each branch ends
+with a format 1 GO TO to the exit paragraph ([§1985:VI.6.15.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr1)), which closes the PERFORM ... THROUGH
+range so that control returns to the PERFORM
+([§1985:VI.6.21.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr8)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOTODEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CHOICE  PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-LINE.
+           PERFORM PICK THRU PICK-EXIT
+               VARYING CHOICE FROM 1 BY 1 UNTIL CHOICE > 3.
+           STOP RUN.
+       PICK.
+           GO TO FIRST-WAY SECOND-WAY DEPENDING ON CHOICE.
+           DISPLAY "CHOICE " CHOICE ": NO TRANSFER".
+           GO TO PICK-EXIT.
+       FIRST-WAY.
+           DISPLAY "CHOICE " CHOICE ": FIRST-WAY".
+           GO TO PICK-EXIT.
+       SECOND-WAY.
+           DISPLAY "CHOICE " CHOICE ": SECOND-WAY".
+       PICK-EXIT.
+           EXIT.
+```
+
+```text
+CHOICE 1: FIRST-WAY
+CHOICE 2: SECOND-WAY
+CHOICE 3: NO TRANSFER
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
