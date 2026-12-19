@@ -11,18 +11,18 @@ Defined in Sequential I-O module ([§1985:VII.4.3](../../../../standard/1985/sec
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The OPEN statement starts the processing of a file. It makes the file available to the program, places it in an open
+mode (input, output, I-O or extend), and makes its record area available. A program must open a file before it reads,
+writes, rewrites, starts or deletes records in it; the open mode decides which of those statements the program may use.
+OPEN OUTPUT creates a file with no records, OPEN EXTEND adds records after the last one, and OPEN I-O lets the program
+read records and write them back.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed pages (VII-39, VIII-21, IX-23 and XIII-70). The parts between double bars are boxed in the
+standard: they belong to the high level of the module ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)).
 
 ### Sequential I-O module ([§1985:VII.4.3.2](../../../../standard/1985/section-vii/#vii-4-3-2))
 
@@ -65,155 +65,173 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What OPEN does, and its formats**
 
-### Sequential I-O module ([§1985:VII.4.3](../../../../standard/1985/section-vii/#vii-4-3))
+The OPEN statement initiates the processing of files ([§1985:VII.4.3.1 p1](../../../../standard/1985/section-vii/#vii-4-3-1-p1), [§1985:VIII.4.4.1 p1](../../../../standard/1985/section-viii/#viii-4-4-1-p1)). The REVERSED
+phrase is an obsolete element: it is to be deleted from the next revision of the standard ([§1985:VII.4.3.1 p1](../../../../standard/1985/section-vii/#vii-4-3-1-p1)).
+Each module prints its own general format, shown under Syntax ([§1985:VII.4.3.2](../../../../standard/1985/section-vii/#vii-4-3-2), [§1985:VIII.4.4.2](../../../../standard/1985/section-viii/#viii-4-4-2),
+[§1985:IX.4.4.2](../../../../standard/1985/section-ix/#ix-4-4-2), [§1985:XIII.4.5.2](../../../../standard/1985/section-xiii/#xiii-4-5-2)). One OPEN statement may name files of different organizations and access
+modes ([§1985:VII.4.3.3 SR4](../../../../standard/1985/section-vii/#vii-4-3-3-sr4), [§1985:VIII.4.4.3 SR2](../../../../standard/1985/section-viii/#viii-4-4-3-sr2), [§1985:IX.4.4.3 SR2](../../../../standard/1985/section-ix/#ix-4-4-3-sr2)).
 
-**General rules**
+**Which phrases a file may use**
 
-- `1985-GR-VII.4.3.1-p1` [§1985:VII.4.3.1 p1](../../../../standard/1985/section-vii/#vii-4-3-1-p1): The OPEN statement initiates the processing of files. The REVERSED phrase is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
+- REVERSED may be written only for a sequential file ([§1985:VII.4.3.3 SR1](../../../../standard/1985/section-vii/#vii-4-3-3-sr1)).
+- EXTEND must not be written for a file of a multiple file reel ([§1985:VII.4.3.3 SR2](../../../../standard/1985/section-vii/#vii-4-3-3-sr2)), nor for a file whose file
+  description has a LINAGE clause ([§1985:VII.4.3.3 SR3](../../../../standard/1985/section-vii/#vii-4-3-3-sr3)).
+- For a relative or indexed file, EXTEND may be written only when the file is in the sequential access mode
+  ([§1985:VIII.4.4.3 SR1](../../../../standard/1985/section-viii/#viii-4-4-3-sr1), [§1985:IX.4.4.3 SR1](../../../../standard/1985/section-ix/#ix-4-4-3-sr1)).
+- A report file may be opened only OUTPUT or EXTEND ([§1985:XIII.4.5.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-5-3-sr1)), and the phrases available are those
+  of the level of the Sequential I-O module the implementation supports ([§1985:XIII.4.5.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-5-3-sr2)).
+- NO REWIND and REVERSED belong to a sequential file wholly on one reel or unit, or wholly on one reel of a multiple
+  file tape ([§1985:VII.4.3.4 GR9](../../../../standard/1985/section-vii/#vii-4-3-4-gr9); for a report file, NO REWIND, [§1985:XIII.4.5.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr7)). They are ignored when
+  they do not apply to the storage medium of the file ([§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10), [§1985:XIII.4.5.4 GR8](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr8)).
 
-**General format**
+**A successful OPEN**
 
-- `1985-FMT-VII.4.3.2` [§1985:VII.4.3.2](../../../../standard/1985/section-vii/#vii-4-3-2): the general format (see Syntax)
+A successful OPEN determines that the file is available, puts the file in an open mode, and associates the file with
+its file-name through the file connector. A file is available when it is physically present and the input-output
+control system recognizes it ([§1985:VII.4.3.4 GR1](../../../../standard/1985/section-vii/#vii-4-3-4-gr1), [§1985:VIII.4.4.4 GR1](../../../../standard/1985/section-viii/#viii-4-4-4-gr1), [§1985:IX.4.4.4 GR1](../../../../standard/1985/section-ix/#ix-4-4-4-gr1),
+[§1985:XIII.4.5.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr1)). Table 1 of each module gives the result of each open mode:
 
-**Syntax rules**
+| Open mode | File available | File unavailable |
+|---|---|---|
+| INPUT | Normal open | Open is unsuccessful |
+| INPUT, optional file | Normal open | Normal open; the first read causes the at end condition (for a relative or indexed file, the at end or the invalid key condition) |
+| I-O | Normal open | Open is unsuccessful |
+| I-O, optional file | Normal open | The file is created |
+| OUTPUT | Normal open; the file contains no records | The file is created |
+| EXTEND | Normal open | Open is unsuccessful |
+| EXTEND, optional file | Normal open | The file is created |
 
-- `1985-SR-VII.4.3.3-1` [§1985:VII.4.3.3 SR1](../../../../standard/1985/section-vii/#vii-4-3-3-sr1): The REVERSED phrase can only be used with sequential files.
-- `1985-SR-VII.4.3.3-2` [§1985:VII.4.3.3 SR2](../../../../standard/1985/section-vii/#vii-4-3-3-sr2): The EXTEND phrase must not be specified for a multiple file reel.
-- `1985-SR-VII.4.3.3-3` [§1985:VII.4.3.3 SR3](../../../../standard/1985/section-vii/#vii-4-3-3-sr3): The EXTEND phrase must only be used for files for which the LINAGE clause has not been specified.
-- `1985-SR-VII.4.3.3-4` [§1985:VII.4.3.3 SR4](../../../../standard/1985/section-vii/#vii-4-3-3-sr4): The files referenced in the OPEN statement need not all have the same organization or access.
+A report file has only the OUTPUT and EXTEND rows.
 
-**General rules**
+The OPEN makes the record area of the file available to the program. A file connector that is external has one
+record area for the whole run unit ([§1985:VII.4.3.4 GR2](../../../../standard/1985/section-vii/#vii-4-3-4-gr2), [§1985:VIII.4.4.4 GR2](../../../../standard/1985/section-viii/#viii-4-4-4-gr2), [§1985:IX.4.4.4 GR2](../../../../standard/1985/section-ix/#ix-4-4-4-gr2)). The
+OPEN does not read or release the first data record ([§1985:VII.4.3.4 GR6](../../../../standard/1985/section-vii/#vii-4-3-4-gr6), [§1985:VIII.4.4.4 GR6](../../../../standard/1985/section-viii/#viii-4-4-4-gr6),
+[§1985:IX.4.4.4 GR6](../../../../standard/1985/section-ix/#ix-4-4-4-gr6)).
 
-- `1985-GR-VII.4.3.4-1` [§1985:VII.4.3.4 GR1](../../../../standard/1985/section-vii/#vii-4-3-4-gr1): The successful execution of an OPEN statement determines the availability of the file and results in the file being in an open mode. The successful execution of an OPEN statement associates the file with the file-name through the file connector. A file is available if it is physically present and is recognized by the input-output control system. Table 1 on page VII-40 shows the results of opening available and unavailable files. \| \| File is Available \| File is Unavailable \| \|---\|---\|---\| \| INPUT \| Normal open \| Open is unsuccessful \| \| INPUT (optional file) \| Normal open \| Normal open; the first read causes the at end condition \| \| I-O \| Normal open \| Open is unsuccessful \| \| I-O (optional file) \| Normal open \| Open causes the file to be created \| \| OUTPUT \| Normal open; the file contains no records \| Open causes the file to be created \| \| EXTEND \| Normal open \| Open is unsuccessful \| \| EXTEND (optional file) \| Normal open \| Open causes the file to be created \| Table 1. Availability of a File
-- `1985-GR-VII.4.3.4-2` [§1985:VII.4.3.4 GR2](../../../../standard/1985/section-vii/#vii-4-3-4-gr2): The successful execution of an OPEN statement makes the associated record area available to the program. If the file connector associated with file-name is an external file connector, there is only one record area associated with the file connector for the run unit.
-- `1985-GR-VII.4.3.4-3` [§1985:VII.4.3.4 GR3](../../../../standard/1985/section-vii/#vii-4-3-4-gr3): When a file is not in an open mode, no statement may be executed which references the file, either explicitly or implicitly, except for a MERGE statement with the USING or GIVING phrase, an OPEN statement, or a SORT statement with the USING or GIVING phrase.
-- `1985-GR-VII.4.3.4-4` [§1985:VII.4.3.4 GR4](../../../../standard/1985/section-vii/#vii-4-3-4-gr4): An OPEN statement must be successfully executed prior to the execution of any of the permissible input-output statements. In table 2, Permissible Statements, 'X' at an intersection indicates that the specified statement may be used with the open mode given at the top of the column. &lt;table&gt; &lt;tr&gt;&lt;th rowspan="2"&gt;Statement&lt;/th&gt;&lt;th colspan="4"&gt;Open Mode&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;th&gt;Input&lt;/th&gt;&lt;th&gt;Output&lt;/th&gt;&lt;th&gt;I-O&lt;/th&gt;&lt;th&gt;Extend&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;READ&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;WRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;REWRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;/table&gt; Table 2: Permissible Statements
-- `1985-GR-VII.4.3.4-5` [§1985:VII.4.3.4 GR5](../../../../standard/1985/section-vii/#vii-4-3-4-gr5): A file may be opened with the INPUT, OUTPUT, EXTEND, and I-O phrases in the same run unit. Following the initial execution of an OPEN statement for a file, each subsequent OPEN statement execution for that same file must be preceded by the execution of a CLOSE statement, without the REEL, UNIT, or LOCK phrase, for that file.
-- `1985-GR-VII.4.3.4-6` [§1985:VII.4.3.4 GR6](../../../../standard/1985/section-vii/#vii-4-3-4-gr6): Execution of the OPEN statement does not obtain or release the first data record.
-- `1985-GR-VII.4.3.4-7` [§1985:VII.4.3.4 GR7](../../../../standard/1985/section-vii/#vii-4-3-4-gr7): If label records are specified for the file, the beginning labels are processed as follows: a. When the INPUT phrase is specified, the execution of the OPEN statement causes the labels to be checked in accordance with the implementor's specified conventions for input label checking. b. When the OUTPUT phrase is specified, the execution of the OPEN statement causes the labels to be written in accordance with the implementor's specified conventions for output label writing. The behavior of the OPEN statement when label records are specified but not present, or when label records are not specified but are present, is undefined.
-- `1985-GR-VII.4.3.4-8` [§1985:VII.4.3.4 GR8](../../../../standard/1985/section-vii/#vii-4-3-4-gr8): If during the execution of an OPEN statement a file attribute conflict condition occurs, the execution of the OPEN statement is unsuccessful. The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement. The validation of fixed file attributes may vary depending on the organization and/or storage medium of the file. (See page II-1, File Attributes.)
-- `1985-GR-VII.4.3.4-9` [§1985:VII.4.3.4 GR9](../../../../standard/1985/section-vii/#vii-4-3-4-gr9): The NO REWIND and REVERSED phrases must only be used with: a. Sequential single reel/unit files. (See page VII-35, The CLOSE Statement.) b. Sequential files wholly contained within a single reel of tape within a multiple file tape environment. (See page VII-16, The MULTIPLE FILE TAPE Clause.)
-- `1985-GR-VII.4.3.4-10` [§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10): The NO REWIND and REVERSED phrases will be ignored if they do not apply to the storage medium on which the file resides.
-- `1985-GR-VII.4.3.4-11` [§1985:VII.4.3.4 GR11](../../../../standard/1985/section-vii/#vii-4-3-4-gr11): If the storage medium for the file permits rewinding, the following rules apply: a. When neither the REVERSED, the EXTEND, nor the NO REWIND phrase is specified, execution of the OPEN statement causes the file to be positioned at its beginning. b. When the NO REWIND phrase is specified, execution of the OPEN statement does not cause the file to be repositioned; the file must be already positioned at its beginning prior to execution of the OPEN statement. c. When the REVERSED phrase is specified, the file is positioned at its end by execution of the OPEN statement.
-- `1985-GR-VII.4.3.4-12` [§1985:VII.4.3.4 GR12](../../../../standard/1985/section-vii/#vii-4-3-4-gr12): When the REVERSED phrase is specified, the subsequent READ statements for the file make the data records of the file available in reversed order; that is, starting with the last record.
-- `1985-GR-VII.4.3.4-13` [§1985:VII.4.3.4 GR13](../../../../standard/1985/section-vii/#vii-4-3-4-gr13): If a file opened with the INPUT phrase is an optional file which is not present, the OPEN statement sets the file position indicator to indicate that an optional input file is not present.
-- `1985-GR-VII.4.3.4-14` [§1985:VII.4.3.4 GR14](../../../../standard/1985/section-vii/#vii-4-3-4-gr14): When files are opened with the INPUT or I-O phrase, the file position indicator is set to 1.
-- `1985-GR-VII.4.3.4-15` [§1985:VII.4.3.4 GR15](../../../../standard/1985/section-vii/#vii-4-3-4-gr15): When the EXTEND phrase is specified, the OPEN statement positions the file immediately after the last logical record for that file. The last logical record for a sequential file is the last record written in the file.
-- `1985-GR-VII.4.3.4-16` [§1985:VII.4.3.4 GR16](../../../../standard/1985/section-vii/#vii-4-3-4-gr16): When the EXTEND phrase is specified and the LABEL RECORDS clause indicates label records are present, the execution of the OPEN statement includes the following steps: a. The beginning file labels are processed only in the case of a single reel/unit file. b. The beginning reel/unit labels on the last existing reel/unit are processed as though the file was being opened with the INPUT phrase. c. The existing ending file labels are processed as though the file is being opened with the INPUT phrase. These labels are then deleted. d. Processing then proceeds as though the file has been opened with the OUTPUT phrase.
-- `1985-GR-VII.4.3.4-17` [§1985:VII.4.3.4 GR17](../../../../standard/1985/section-vii/#vii-4-3-4-gr17): The OPEN statement with the I-O phrase must reference a file that supports the input and output operations that are permitted for a sequential file when opened in the I-O mode. The execution of the OPEN statement with the I-O phrase places the referenced file in the open mode for both input and output operations.
-- `1985-GR-VII.4.3.4-18` [§1985:VII.4.3.4 GR18](../../../../standard/1985/section-vii/#vii-4-3-4-gr18): When the I-O phrase is specified and the LABEL RECORDS clause indicates label records are present, the execution of the OPEN statement includes the following steps: a. The labels are checked in accordance with the implementor's specified conventions for input-output label checking. b. The new labels are written in accordance with the implementor's specified conventions for input-output label writing.
-- `1985-GR-VII.4.3.4-19` [§1985:VII.4.3.4 GR19](../../../../standard/1985/section-vii/#vii-4-3-4-gr19): Treatment of a file contained in a multiple file tape environment is logically equivalent to the treatment of a sequential file contained in a single file tape environment.
-- `1985-GR-VII.4.3.4-20` [§1985:VII.4.3.4 GR20](../../../../standard/1985/section-vii/#vii-4-3-4-gr20): Whenever a set of files resides on a multiple file reel, and one of this set of files is referenced in an OPEN statement, the following rules apply: a. Not more than one of the files may be in the open mode at one time. b. There is no constraint on the order in which files may be opened in the input mode. c. When one of the files referenced by a file-name is the subject of an OPEN statement with the OUTPUT phrase, all files on the associated multiple file reel whose position numbers are less than the position number of that file must already exist on the reel at the time the OPEN statement is executed. Further, no file on that multiple file reel whose position number is greater than the position number of that file can exist at that time on the reel. d. Each of the files must be a sequential file.
-- `1985-GR-VII.4.3.4-21` [§1985:VII.4.3.4 GR21](../../../../standard/1985/section-vii/#vii-4-3-4-gr21): For an optional file that is unavailable, the successful execution of an OPEN statement with an EXTEND or I-O phrase creates the file. This creation takes place as if the following statements were executed in the order shown: ``` OPEN OUTPUT file-name. CLOSE file-name. ``` These statements are followed by execution of the OPEN statement specified in the source program. The successful execution of an OPEN statement with the OUTPUT phrase creates the file. After the successful creation of a file, that file contains no data records.
-- `1985-GR-VII.4.3.4-22` [§1985:VII.4.3.4 GR22](../../../../standard/1985/section-vii/#vii-4-3-4-gr22): Upon successful execution of the OPEN statement, the current volume pointer is set: a. To point to the first or only reel/unit for an available input or I-O file. b. To point to the reel/unit containing the last logical record for an extend file. c. To point to the new reel/unit for an unavailable output, I-O, or extend file.
-- `1985-GR-VII.4.3.4-23` [§1985:VII.4.3.4 GR23](../../../../standard/1985/section-vii/#vii-4-3-4-gr23): The execution of the OPEN statement causes the value of the I-O status associated with file-name to be updated. (See page VII-2, I-O Status.)
-- `1985-GR-VII.4.3.4-24` [§1985:VII.4.3.4 GR24](../../../../standard/1985/section-vii/#vii-4-3-4-gr24): If more than one file-name is specified in an OPEN statement, the result of executing this OPEN statement is the same as if a separate OPEN statement had been written for each file-name in the same order as specified in the OPEN statement.
-- `1985-GR-VII.4.3.4-25` [§1985:VII.4.3.4 GR25](../../../../standard/1985/section-vii/#vii-4-3-4-gr25): The minimum and maximum record sizes for a file are established at the time the file is created and must not subsequently be changed.
-- `1985-GR-VII.4.3.4-26` [§1985:VII.4.3.4 GR26](../../../../standard/1985/section-vii/#vii-4-3-4-gr26): If the execution of the OPEN statement is unsuccessful, the physical file is not affected and the following actions take place in the following order: a. A value is placed in the I-O status associated with file-name to indicate the condition that caused the OPEN statement to be unsuccessful. b. Any applicable USE AFTER EXCEPTION procedure is executed. (See page VII-50, The USE Statement.)
+**Statements that need an open file**
 
-### Relative I-O module ([§1985:VIII.4.4](../../../../standard/1985/section-viii/#viii-4-4))
+While a file is not open, no statement may refer to it, explicitly or implicitly, except an OPEN statement and a SORT
+or MERGE statement with the USING or GIVING phrase ([§1985:VII.4.3.4 GR3](../../../../standard/1985/section-vii/#vii-4-3-4-gr3), [§1985:VIII.4.4.4 GR3](../../../../standard/1985/section-viii/#viii-4-4-4-gr3),
+[§1985:IX.4.4.4 GR3](../../../../standard/1985/section-ix/#ix-4-4-4-gr3)); for a report file, only an OPEN statement ([§1985:XIII.4.5.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr2)). A report file must be
+opened before an INITIATE statement for any report in it ([§1985:XIII.4.5.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr3)).
 
-**General rules**
+A file must be opened successfully before any input-output statement is executed for it, and the open mode decides
+which statements are permitted ([§1985:VII.4.3.4 GR4](../../../../standard/1985/section-vii/#vii-4-3-4-gr4), [§1985:VIII.4.4.4 GR4](../../../../standard/1985/section-viii/#viii-4-4-4-gr4), [§1985:IX.4.4.4 GR4](../../../../standard/1985/section-ix/#ix-4-4-4-gr4)). For a
+sequential file:
 
-- `1985-GR-VIII.4.4.1-p1` [§1985:VIII.4.4.1 p1](../../../../standard/1985/section-viii/#viii-4-4-1-p1): The OPEN statement initiates the processing of files.
+| Statement | Input | Output | I-O | Extend |
+|---|---|---|---|---|
+| READ | X | | X | |
+| WRITE | | X | | X |
+| REWRITE | | | X | |
 
-**General format**
+For a relative or an indexed file, the access mode matters too:
 
-- `1985-FMT-VIII.4.4.2` [§1985:VIII.4.4.2](../../../../standard/1985/section-viii/#viii-4-4-2): the general format (see Syntax)
+| Access mode | Statement | Input | Output | I-O | Extend |
+|---|---|---|---|---|---|
+| Sequential | READ | X | | X | |
+| | WRITE | | X | | X |
+| | REWRITE | | | X | |
+| | START | X | | X | |
+| | DELETE | | | X | |
+| Random | READ | X | | X | |
+| | WRITE | | X | X | |
+| | REWRITE | | | X | |
+| | START | | | | |
+| | DELETE | | | X | |
+| Dynamic | READ | X | | X | |
+| | WRITE | | X | X | |
+| | REWRITE | | | X | |
+| | START | X | | X | |
+| | DELETE | | | X | |
 
-**Syntax rules**
+**Opening a file more than once**
 
-- `1985-SR-VIII.4.4.3-1` [§1985:VIII.4.4.3 SR1](../../../../standard/1985/section-viii/#viii-4-4-3-sr1): The EXTEND phrase must only be used for files in the sequential access mode.
-- `1985-SR-VIII.4.4.3-2` [§1985:VIII.4.4.3 SR2](../../../../standard/1985/section-viii/#viii-4-4-3-sr2): The files referenced in the OPEN statement need not all have the same organization or access.
+A program may open one file in different modes in the same run unit. After the first OPEN, each later OPEN of the same
+file must follow a CLOSE of that file; the CLOSE must not have the LOCK phrase, nor, for a sequential or report file,
+the REEL or UNIT phrase ([§1985:VII.4.3.4 GR5](../../../../standard/1985/section-vii/#vii-4-3-4-gr5), [§1985:VIII.4.4.4 GR5](../../../../standard/1985/section-viii/#viii-4-4-4-gr5), [§1985:IX.4.4.4 GR5](../../../../standard/1985/section-ix/#ix-4-4-4-gr5),
+[§1985:XIII.4.5.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr4)). An OPEN of a file that is already open fails with I-O status 41, and an OPEN of a file
+closed with lock fails with status 38 ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
 
-**General rules**
+**Labels**
 
-- `1985-GR-VIII.4.4.4-1` [§1985:VIII.4.4.4 GR1](../../../../standard/1985/section-viii/#viii-4-4-4-gr1): The successful execution of an OPEN statement determines the availability of the file and results in the file being in an open mode. The successful execution of an OPEN statement associates the file with the file-name through the file connector. A file is available if it is physically present and is recognized by the input-output control system. Table 1 on page VIII-22 shows the results of opening available and unavailable files. \| \| File is Available \| File is Unavailable \| \|---\|---\|---\| \| INPUT \| Normal open \| Open is unsuccessful \| \| INPUT (optional file) \| Normal open \| Normal open; the first read causes the at end condition or the invalid key condition \| \| I-O \| Normal open \| Open is unsuccessful \| \| I-O (optional file) \| Normal open \| Open causes the file to be created \| \| OUTPUT \| Normal open; the file contains no records \| Open causes the file to be created \| \| EXTEND \| Normal open \| Open is unsuccessful \| \| EXTEND (optional file) \| Normal open \| Open causes the file to be created \| Table 1. Availability of a File
-- `1985-GR-VIII.4.4.4-2` [§1985:VIII.4.4.4 GR2](../../../../standard/1985/section-viii/#viii-4-4-4-gr2): The successful execution of an OPEN statement makes the associated record area available to the program. If the file connector associated with file-name is an external file connector, there is only one record area associated with the file connector for the run unit.
-- `1985-GR-VIII.4.4.4-3` [§1985:VIII.4.4.4 GR3](../../../../standard/1985/section-viii/#viii-4-4-4-gr3): When a file is not in an open mode, no statement may be executed which references the file, either explicitly or implicitly, except for a MERGE statement with the USING or GIVING phrase, an OPEN statement, or a SORT statement with the USING or GIVING phrase.
-- `1985-GR-VIII.4.4.4-4` [§1985:VIII.4.4.4 GR4](../../../../standard/1985/section-viii/#viii-4-4-4-gr4): An OPEN statement must be successfully executed prior to the execution of any of the permissible input-output statements. In table 2 on page VIII-23, Permissible Statements, 'X' at an intersection indicates that the specified statement, used in the access mode given for that row, may be used with the open mode given at the top of the column. &lt;table&gt; &lt;thead&gt; &lt;tr&gt;&lt;th rowspan="2"&gt;File Access Mode&lt;/th&gt;&lt;th rowspan="2"&gt;Statement&lt;/th&gt;&lt;th colspan="4"&gt;Open Mode&lt;/th&gt;&lt;/tr&gt; &lt;tr&gt;&lt;th&gt;Input&lt;/th&gt;&lt;th&gt;Output&lt;/th&gt;&lt;th&gt;I-O&lt;/th&gt;&lt;th&gt;Extend&lt;/th&gt;&lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt;&lt;td rowspan="5"&gt;Sequential&lt;/td&gt;&lt;td&gt;READ&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;WRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;REWRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;START&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;DELETE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td rowspan="5"&gt;Random&lt;/td&gt;&lt;td&gt;READ&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;WRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;REWRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;START&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;DELETE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td rowspan="5"&gt;Dynamic&lt;/td&gt;&lt;td&gt;READ&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;WRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;REWRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;START&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;DELETE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; Table 2: Permissible Statements
-- `1985-GR-VIII.4.4.4-5` [§1985:VIII.4.4.4 GR5](../../../../standard/1985/section-viii/#viii-4-4-4-gr5): A file may be opened with the INPUT, OUTPUT, EXTEND, and I-O phrases in the same run unit. Following the initial execution of an OPEN statement for a file, each subsequent OPEN statement execution for that same file must be preceded by the execution of a CLOSE statement, without the LOCK phrase, for that file.
-- `1985-GR-VIII.4.4.4-6` [§1985:VIII.4.4.4 GR6](../../../../standard/1985/section-viii/#viii-4-4-4-gr6): Execution of the OPEN statement does not obtain or release the first data record.
-- `1985-GR-VIII.4.4.4-7` [§1985:VIII.4.4.4 GR7](../../../../standard/1985/section-viii/#viii-4-4-4-gr7): If label records are specified for the file, the beginning labels are processed as follows: a. When the INPUT phrase is specified, the execution of the OPEN statement causes the labels to be checked in accordance with the implementor's specified conventions for input label checking. b. When the OUTPUT phrase is specified, the execution of the OPEN statement causes the labels to be written in accordance with the implementor's specified conventions for output label writing. The behavior of the OPEN statement when label records are specified but not present, or when label records are not specified but are present, is undefined.
-- `1985-GR-VIII.4.4.4-8` [§1985:VIII.4.4.4 GR8](../../../../standard/1985/section-viii/#viii-4-4-4-gr8): If during the execution of an OPEN statement a file attribute conflict condition occurs, the execution of the OPEN statement is unsuccessful. The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement. The validation of the fixed file attributes may vary depending on the organization and/or storage medium of the file. (See page II-1, File Attributes.)
-- `1985-GR-VIII.4.4.4-9` [§1985:VIII.4.4.4 GR9](../../../../standard/1985/section-viii/#viii-4-4-4-gr9): If a file opened with the INPUT phrase is an optional file which is not present, the OPEN statement sets the file position indicator to indicate that an optional input file is not present.
-- `1985-GR-VIII.4.4.4-10` [§1985:VIII.4.4.4 GR10](../../../../standard/1985/section-viii/#viii-4-4-4-gr10): When files are opened with the INPUT or I-O phrase, the file position indicator is set to 1.
-- `1985-GR-VIII.4.4.4-11` [§1985:VIII.4.4.4 GR11](../../../../standard/1985/section-viii/#viii-4-4-4-gr11): When the EXTEND phrase is specified, the OPEN statement positions the file immediately after the last logical record for that file. The last logical record for a relative file is the currently existing record with the highest relative record number.
-- `1985-GR-VIII.4.4.4-12` [§1985:VIII.4.4.4 GR12](../../../../standard/1985/section-viii/#viii-4-4-4-gr12): When the EXTEND phrase is specified and the LABEL RECORDS clause indicates label records are present, the execution of the OPEN statement includes the following steps. a. The beginning file labels are processed only in the case of a single reel/unit file. b. The beginning reel/unit labels on the last existing reel/unit are processed as though the file was being opened with the INPUT phrase. c. The existing ending file labels are processed as though the file is being opened with the INPUT phrase. These labels are then deleted. d. Processing then proceeds as though the file had been opened with the OUTPUT phrase.
-- `1985-GR-VIII.4.4.4-13` [§1985:VIII.4.4.4 GR13](../../../../standard/1985/section-viii/#viii-4-4-4-gr13): The OPEN statement with the I-O phrase must reference a file that supports the input and output operations that are permitted for a relative file when opened in the I-O mode. The execution of the OPEN statement with the I-O phrase places the referenced file in the open mode for both input and output operations.
-- `1985-GR-VIII.4.4.4-14` [§1985:VIII.4.4.4 GR14](../../../../standard/1985/section-viii/#viii-4-4-4-gr14): When the I-O phrase is specified and the LABEL RECORDS clause indicates label records are present, the execution of the OPEN statement includes the following steps. a. The labels are checked in accordance with the implementor's specific conventions for input-output label checking. b. The new labels are written in accordance with the implementor's specified conventions for input-output label writing.
-- `1985-GR-VIII.4.4.4-15` [§1985:VIII.4.4.4 GR15](../../../../standard/1985/section-viii/#viii-4-4-4-gr15): For an optional file that is unavailable, the successful execution of an OPEN statement with an EXTEND or I-O phrase creates the file. This creation takes place as if the following statements were executed in the order shown: ``` OPEN OUTPUT file-name. CLOSE file-name. ``` These statements are followed by execution of the OPEN statement specified in the source program. The successful execution of an OPEN statement with the OUTPUT phrase creates the file. After the successful creation of a file, that file contains no data records.
-- `1985-GR-VIII.4.4.4-16` [§1985:VIII.4.4.4 GR16](../../../../standard/1985/section-viii/#viii-4-4-4-gr16): The execution of the OPEN statement causes the value of the I-O status associated with file-name to be updated. (See page VIII-2, I-O Status.)
-- `1985-GR-VIII.4.4.4-17` [§1985:VIII.4.4.4 GR17](../../../../standard/1985/section-viii/#viii-4-4-4-gr17): If more than one file-name is specified in an OPEN statement, the result of executing this OPEN statement is the same as if a separate OPEN statement had been written for each file-name in the same order as specified in the OPEN statement.
-- `1985-GR-VIII.4.4.4-18` [§1985:VIII.4.4.4 GR18](../../../../standard/1985/section-viii/#viii-4-4-4-gr18): The minimum and maximum record sizes for a file are established at the time the file is created and must not subsequently be changed.
-- `1985-GR-VIII.4.4.4-19` [§1985:VIII.4.4.4 GR19](../../../../standard/1985/section-viii/#viii-4-4-4-gr19): If the execution of the OPEN statement is unsuccessful, the physical file is not affected and the following actions take place in the following order: a. A value is placed in the I-O status associated with file-name to indicate the condition that caused the OPEN statement to be unsuccessful. b. Any applicable USE AFTER EXCEPTION procedure is executed. (See page VIII-35, The USE Statement.)
+If label records are specified for the file, OPEN INPUT checks the beginning labels and OPEN OUTPUT writes them, by
+the implementor's conventions. What the OPEN does when label records are specified but not present, or present but
+not specified, is undefined ([§1985:VII.4.3.4 GR7](../../../../standard/1985/section-vii/#vii-4-3-4-gr7), [§1985:VIII.4.4.4 GR7](../../../../standard/1985/section-viii/#viii-4-4-4-gr7), [§1985:IX.4.4.4 GR7](../../../../standard/1985/section-ix/#ix-4-4-4-gr7),
+[§1985:XIII.4.5.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr5)). OPEN EXTEND with label records processes the beginning labels of the last existing reel
+as for input, processes and then deletes the existing ending labels, and then proceeds as for output
+([§1985:VII.4.3.4 GR16](../../../../standard/1985/section-vii/#vii-4-3-4-gr16), [§1985:VIII.4.4.4 GR12](../../../../standard/1985/section-viii/#viii-4-4-4-gr12), [§1985:IX.4.4.4 GR12](../../../../standard/1985/section-ix/#ix-4-4-4-gr12), [§1985:XIII.4.5.4 GR11](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr11)). OPEN I-O
+with label records checks the labels and writes new ones ([§1985:VII.4.3.4 GR18](../../../../standard/1985/section-vii/#vii-4-3-4-gr18), [§1985:VIII.4.4.4 GR14](../../../../standard/1985/section-viii/#viii-4-4-4-gr14),
+[§1985:IX.4.4.4 GR14](../../../../standard/1985/section-ix/#ix-4-4-4-gr14)).
 
-### Indexed I-O module ([§1985:IX.4.4](../../../../standard/1985/section-ix/#ix-4-4))
+**Fixed file attributes**
 
-**General format**
+If a file attribute conflict condition occurs during the OPEN, the OPEN is unsuccessful. The implementor defines which
+fixed file attributes the OPEN validates, and the validation may differ by organization and storage medium
+([§1985:VII.4.3.4 GR8](../../../../standard/1985/section-vii/#vii-4-3-4-gr8), [§1985:VIII.4.4.4 GR8](../../../../standard/1985/section-viii/#viii-4-4-4-gr8), [§1985:IX.4.4.4 GR8](../../../../standard/1985/section-ix/#ix-4-4-4-gr8), [§1985:XIII.4.5.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr6)). The
+conflict gives I-O status 39 ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). The minimum and maximum record sizes of a file are fixed when the
+file is created and must not change afterwards ([§1985:VII.4.3.4 GR25](../../../../standard/1985/section-vii/#vii-4-3-4-gr25), [§1985:VIII.4.4.4 GR18](../../../../standard/1985/section-viii/#viii-4-4-4-gr18),
+[§1985:IX.4.4.4 GR18](../../../../standard/1985/section-ix/#ix-4-4-4-gr18), [§1985:XIII.4.5.4 GR18](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr18)).
 
-- `1985-FMT-IX.4.4.2` [§1985:IX.4.4.2](../../../../standard/1985/section-ix/#ix-4-4-2): the general format (see Syntax)
+**Where the file is positioned**
 
-**Syntax rules**
+- On a medium that can be rewound, an OPEN without REVERSED, EXTEND or NO REWIND positions the file at its beginning.
+  With NO REWIND the file is not repositioned, and it must already be at its beginning. With REVERSED it is positioned
+  at its end ([§1985:VII.4.3.4 GR11](../../../../standard/1985/section-vii/#vii-4-3-4-gr11), [§1985:XIII.4.5.4 GR9](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr9)).
+- After OPEN ... REVERSED, the READ statements deliver the records in reverse order, last record first
+  ([§1985:VII.4.3.4 GR12](../../../../standard/1985/section-vii/#vii-4-3-4-gr12)).
+- OPEN INPUT or OPEN I-O sets the file position indicator to 1 for a sequential or relative file
+  ([§1985:VII.4.3.4 GR14](../../../../standard/1985/section-vii/#vii-4-3-4-gr14), [§1985:VIII.4.4.4 GR10](../../../../standard/1985/section-viii/#viii-4-4-4-gr10)). For an indexed file it sets the indicator to the lowest
+  characters of the file's collating sequence and makes the prime record key the key of reference
+  ([§1985:IX.4.4.4 GR10](../../../../standard/1985/section-ix/#ix-4-4-4-gr10)). So the first sequential READ delivers the first record.
+- OPEN INPUT of an optional file that is not present sets the file position indicator to show that the file is not
+  present ([§1985:VII.4.3.4 GR13](../../../../standard/1985/section-vii/#vii-4-3-4-gr13), [§1985:VIII.4.4.4 GR9](../../../../standard/1985/section-viii/#viii-4-4-4-gr9), [§1985:IX.4.4.4 GR9](../../../../standard/1985/section-ix/#ix-4-4-4-gr9)).
+- OPEN EXTEND positions the file just after its last logical record: for a sequential file the last record written
+  ([§1985:VII.4.3.4 GR15](../../../../standard/1985/section-vii/#vii-4-3-4-gr15), [§1985:XIII.4.5.4 GR10](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr10)), for a relative file the existing record with the highest
+  relative record number ([§1985:VIII.4.4.4 GR11](../../../../standard/1985/section-viii/#viii-4-4-4-gr11)), for an indexed file the existing record with the highest prime
+  key value ([§1985:IX.4.4.4 GR11](../../../../standard/1985/section-ix/#ix-4-4-4-gr11)).
 
-- `1985-SR-IX.4.4.3-1` [§1985:IX.4.4.3 SR1](../../../../standard/1985/section-ix/#ix-4-4-3-sr1): The EXTEND phrase must only be used for files in the sequential access mode.
-- `1985-SR-IX.4.4.3-2` [§1985:IX.4.4.3 SR2](../../../../standard/1985/section-ix/#ix-4-4-3-sr2): The files referenced in the OPEN statement need not all have the same organization or access.
+**Open modes**
 
-**General rules**
+OPEN I-O must name a file that supports the input and output operations its organization permits in the I-O mode, and
+it opens the file for both input and output ([§1985:VII.4.3.4 GR17](../../../../standard/1985/section-vii/#vii-4-3-4-gr17), [§1985:VIII.4.4.4 GR13](../../../../standard/1985/section-viii/#viii-4-4-4-gr13),
+[§1985:IX.4.4.4 GR13](../../../../standard/1985/section-ix/#ix-4-4-4-gr13)).
 
-- `1985-GR-IX.4.4.4-1` [§1985:IX.4.4.4 GR1](../../../../standard/1985/section-ix/#ix-4-4-4-gr1): The successful execution of an OPEN statement determines the availability of the file and results in the file being in an open mode. The successful execution of an OPEN statement associates the file with the file-name through the file connector. A file is available if it is physically present and is recognized by the input-output control system. Table 1 on page IX-24 shows the results of opening available and unavailable files. \| \| File is Available \| File is Unavailable \| \|---\|---\|---\| \| INPUT \| Normal open \| Open is unsuccessful \| \| INPUT (optional file) \| Normal open \| Normal open; the first read causes the at end condition or invalid key condition \| \| I-O \| Normal open \| Open is unsuccessful \| \| I-O (optional file) \| Normal open \| Open causes the file to be created \| \| OUTPUT \| Normal open; the file contains no records \| Open causes the file to be created \| \| EXTEND \| Normal open \| Open is unsuccessful \| \| EXTEND (optional file) \| Normal open \| Open causes the file to be created \| Table 1: Availability of a File
-- `1985-GR-IX.4.4.4-2` [§1985:IX.4.4.4 GR2](../../../../standard/1985/section-ix/#ix-4-4-4-gr2): The successful execution of an OPEN statement makes the associated record area available to the program. If the file connector associated with file-name is an external file connector, there is only one record area associated with the file connector for the run unit.
-- `1985-GR-IX.4.4.4-3` [§1985:IX.4.4.4 GR3](../../../../standard/1985/section-ix/#ix-4-4-4-gr3): When a file is not in an open mode, no statement may be executed which references the file, either explicitly or implicitly, except for a MERGE statement with the USING or GIVING phrase, an OPEN statement, or a SORT statement with the USING or GIVING phrase.
-- `1985-GR-IX.4.4.4-4` [§1985:IX.4.4.4 GR4](../../../../standard/1985/section-ix/#ix-4-4-4-gr4): An OPEN statement must be successfully executed prior to the execution of any of the permissible input-output statements. In table 2 on page IX-25, Permissible Statements, 'X' at an intersection indicates that the specified statement, used in the access mode given for that row, may be used with the open mode given at the top of the column. &lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th rowspan="2"&gt;File Access Mode&lt;/th&gt; &lt;th rowspan="2"&gt;Statement&lt;/th&gt; &lt;th colspan="4"&gt;Open Mode&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Input&lt;/th&gt; &lt;th&gt;Output&lt;/th&gt; &lt;th&gt;I-O&lt;/th&gt; &lt;th&gt;Extend&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt;&lt;td rowspan="5"&gt;Sequential&lt;/td&gt;&lt;td&gt;READ&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;WRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;REWRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;START&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;DELETE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td rowspan="5"&gt;Random&lt;/td&gt;&lt;td&gt;READ&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;WRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;REWRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;START&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;DELETE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td rowspan="5"&gt;Dynamic&lt;/td&gt;&lt;td&gt;READ&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;WRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;REWRITE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;START&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;tr&gt;&lt;td&gt;DELETE&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;X&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; Table 2: Permissible Statements
-- `1985-GR-IX.4.4.4-5` [§1985:IX.4.4.4 GR5](../../../../standard/1985/section-ix/#ix-4-4-4-gr5): A file may be opened with the INPUT, OUTPUT, EXTEND, and I-O phrases in the same run unit. Following the initial execution of an OPEN statement for a file, each subsequent OPEN statement execution for that same file must be preceded by the execution of a CLOSE statement, without the LOCK phrase, for that file.
-- `1985-GR-IX.4.4.4-6` [§1985:IX.4.4.4 GR6](../../../../standard/1985/section-ix/#ix-4-4-4-gr6): Execution of the OPEN statement does not obtain or release the first data record.
-- `1985-GR-IX.4.4.4-7` [§1985:IX.4.4.4 GR7](../../../../standard/1985/section-ix/#ix-4-4-4-gr7): If label records are specified for the file, the beginning labels are processed as follows: a. When the INPUT phrase is specified, the execution of the OPEN statement causes the labels to be checked in accordance with the implementor's specified conventions for input label checking. b. When the OUTPUT phrase is specified, the execution of the OPEN statement causes the labels to be written in accordance with the implementor's specified conventions for output label writing. The behavior of the OPEN statement when label records are specified but not present, or when label records are not specified but are present, is undefined.
-- `1985-GR-IX.4.4.4-8` [§1985:IX.4.4.4 GR8](../../../../standard/1985/section-ix/#ix-4-4-4-gr8): If during the execution of the OPEN statement a file attribute conflict condition occurs, the execution of the OPEN statement is unsuccessful. The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement. The validation of the fixed file attributes may vary depending on the organization and/or storage medium of the file. (See page II-1, File Attributes.)
-- `1985-GR-IX.4.4.4-9` [§1985:IX.4.4.4 GR9](../../../../standard/1985/section-ix/#ix-4-4-4-gr9): If a file opened with the INPUT phrase is an optional file which is not present, the OPEN statement sets the file position indicator to indicate that an optional input file is not present.
-- `1985-GR-IX.4.4.4-10` [§1985:IX.4.4.4 GR10](../../../../standard/1985/section-ix/#ix-4-4-4-gr10): When files are opened with the INPUT or I-O phrase, the file position indicator is set to the characters that have the lowest ordinal position in the collating sequence associated with the file, and the prime record key is established as the key of reference.
-- `1985-GR-IX.4.4.4-11` [§1985:IX.4.4.4 GR11](../../../../standard/1985/section-ix/#ix-4-4-4-gr11): When the EXTEND phrase is specified, the OPEN statement positions the file immediately after the last logical record for that file. The last logical record for an indexed file is the currently existing record with the highest prime key value.
-- `1985-GR-IX.4.4.4-12` [§1985:IX.4.4.4 GR12](../../../../standard/1985/section-ix/#ix-4-4-4-gr12): When the EXTEND phrase is specified and the LABEL RECORDS clause indicates label records are present, the execution of the OPEN statement includes the following steps: a. The beginning file labels are processed only in the case of a single reel/unit file. b. The beginning reel/unit labels on the last existing reel/unit are processed as though the file was being opened with the INPUT phrase. c. The existing ending file labels are processed as though the file is being opened with the INPUT phrase. These labels are then deleted. d. Processing then proceeds as though the file had been opened with the OUTPUT phrase.
-- `1985-GR-IX.4.4.4-13` [§1985:IX.4.4.4 GR13](../../../../standard/1985/section-ix/#ix-4-4-4-gr13): The OPEN statement with the I-O phrase must reference a file that supports the input and output operations that are permitted for an indexed file when opened in the I-O mode. The execution of the OPEN statement with the I-O phrase places the referenced file in the open mode for both input and output operations.
-- `1985-GR-IX.4.4.4-14` [§1985:IX.4.4.4 GR14](../../../../standard/1985/section-ix/#ix-4-4-4-gr14): When the I-O phrase is specified and the LABEL RECORDS clause indicates label records are present, the execution of the OPEN statement includes the following steps: a. The labels are checked in accordance with the implementor's specified conventions for input-output label checking. b. The new labels are written in accordance with the implementor's specified conventions for input-output label writing.
-- `1985-GR-IX.4.4.4-15` [§1985:IX.4.4.4 GR15](../../../../standard/1985/section-ix/#ix-4-4-4-gr15): For an optional file that is unavailable, the successful execution of an OPEN statement with an EXTEND or I-O phrase creates the file. This creation takes place as if the following statements were executed in the order shown: OPEN OUTPUT file-name. CLOSE file-name. These statements are followed by execution of the OPEN statement specified in the source program. The successful execution of an OPEN statement with the OUTPUT phrase creates the file. After the successful creation of a file, that file contains no data records.
-- `1985-GR-IX.4.4.4-16` [§1985:IX.4.4.4 GR16](../../../../standard/1985/section-ix/#ix-4-4-4-gr16): The execution of the OPEN statement causes the value of the I-O status associated with file-name to be updated. (See page IX-2, I-O Status.)
-- `1985-GR-IX.4.4.4-17` [§1985:IX.4.4.4 GR17](../../../../standard/1985/section-ix/#ix-4-4-4-gr17): If more than one file-name is specified in an OPEN statement, the result of executing this OPEN statement is the same as if a separate OPEN statement had been written for each file-name in the same order as specified in the OPEN statement.
-- `1985-GR-IX.4.4.4-18` [§1985:IX.4.4.4 GR18](../../../../standard/1985/section-ix/#ix-4-4-4-gr18): The minimum and maximum record sizes for a file are established at the time the file is created and must not subsequently be changed.
-- `1985-GR-IX.4.4.4-19` [§1985:IX.4.4.4 GR19](../../../../standard/1985/section-ix/#ix-4-4-4-gr19): If the execution of the OPEN statement is unsuccessful, the physical file is not affected and the following actions take place in the following order: a. A value is placed in the I-O status associated with file-name to indicate the condition that caused the OPEN statement to be unsuccessful. b. Any applicable USE AFTER EXCEPTION procedure is executed. (See page IX-39, The USE Statement.)
+**Creating a file**
 
-### Report Writer module ([§1985:XIII.4.5](../../../../standard/1985/section-xiii/#xiii-4-5))
+OPEN OUTPUT creates the file, and the new file contains no records. An OPEN I-O or OPEN EXTEND of an optional file that
+is unavailable also creates it, as if the program executed `OPEN OUTPUT file-name` and `CLOSE file-name` before the
+OPEN it wrote ([§1985:VII.4.3.4 GR21](../../../../standard/1985/section-vii/#vii-4-3-4-gr21), [§1985:VIII.4.4.4 GR15](../../../../standard/1985/section-viii/#viii-4-4-4-gr15), [§1985:IX.4.4.4 GR15](../../../../standard/1985/section-ix/#ix-4-4-4-gr15)). For a report file the
+rule covers OPEN EXTEND ([§1985:XIII.4.5.4 GR14](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr14)). Such an OPEN succeeds with I-O status 05, and so does an OPEN
+INPUT of an optional file that is not present ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
 
-**General format**
+**Multiple file tapes**
 
-- `1985-FMT-XIII.4.5.2` [§1985:XIII.4.5.2](../../../../standard/1985/section-xiii/#xiii-4-5-2): the general format (see Syntax)
+A file of a multiple file tape is treated as a sequential file of a single file tape ([§1985:VII.4.3.4 GR19](../../../../standard/1985/section-vii/#vii-4-3-4-gr19),
+[§1985:XIII.4.5.4 GR12](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr12)). Of the files on one multiple file reel, only one may be open at a time; each must be a
+sequential file; input files may be opened in any order; and a file opened OUTPUT needs every file before it on the
+reel to exist already and no file after it to exist yet ([§1985:VII.4.3.4 GR20](../../../../standard/1985/section-vii/#vii-4-3-4-gr20), [§1985:XIII.4.5.4 GR13](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr13)).
 
-**Syntax rules**
+**The current volume pointer**
 
-- `1985-SR-XIII.4.5.3-1` [§1985:XIII.4.5.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-5-3-sr1): The OPEN statement for a report file must contain only the OUTPUT phrase or the EXTEND phrase.
-- `1985-SR-XIII.4.5.3-2` [§1985:XIII.4.5.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-5-3-sr2): The availability of the phrases within the OPEN statement is dependent on the level of the Sequential I-O module supported by the implementation. (See page VII-39 in the Sequential I-O module.)
+A successful OPEN sets the current volume pointer to the first reel of an available input or I-O file, to the reel
+holding the last record of an extend file, and to the new reel of an unavailable output, I-O or extend file
+([§1985:VII.4.3.4 GR22](../../../../standard/1985/section-vii/#vii-4-3-4-gr22), [§1985:XIII.4.5.4 GR15](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr15)).
 
-**General rules**
+**The I-O status, and an unsuccessful OPEN**
 
-- `1985-GR-XIII.4.5.4-1` [§1985:XIII.4.5.4 GR1](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr1): The successful execution of an OPEN statement determines the availability of the file and results in the file being in an open mode. The successful execution of an OPEN statement associates the file with the file-name through the file connector. A file is available if it is physically present and is recognized by the input-output control system. Table 1 shows the results of opening available and unavailable files. \| \| File is Available \| File is Unavailable \| \|---\|---\|---\| \| OUTPUT \| Normal open; the file contains no records \| Open causes the file to be created \| \| EXTEND \| Normal open \| Open is unsuccessful \| \| EXTEND (optional file) \| Normal open \| Open causes the file to be created \| Table 1. Availability of a File
-- `1985-GR-XIII.4.5.4-2` [§1985:XIII.4.5.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr2): When a file is not in an open mode, no statement may be executed which references the file, either explicitly or implicitly, except for an OPEN statement.
-- `1985-GR-XIII.4.5.4-3` [§1985:XIII.4.5.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr3): The OPEN statement for a report file must be executed prior to the execution of an INITIATE statement for any reports contained in the file.
-- `1985-GR-XIII.4.5.4-4` [§1985:XIII.4.5.4 GR4](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr4): A report file may be opened with the OUTPUT and EXTEND phrases in the same run unit. Following the initial execution of an OPEN statement for a report file, each subsequent OPEN statement execution for that same report file must be preceded by the execution of a CLOSE statement, without the REEL, UNIT, or LOCK phrase, for that file.
-- `1985-GR-XIII.4.5.4-5` [§1985:XIII.4.5.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr5): If label records are specified for the file, the beginning labels are processed as follows: a. When the OUTPUT phrase is specified, the execution of the OPEN statement causes the labels to be written in accordance with the implementor's specified conventions for output label writing. The behavior of the OPEN statement when label records are specified but not present, or when label records are not specified but are present, is undefined.
-- `1985-GR-XIII.4.5.4-6` [§1985:XIII.4.5.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr6): If during the execution of an OPEN statement a file attribute conflict condition occurs, the execution of the OPEN statement is unsuccessful. The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement. The validation of fixed file attributes may vary depending on the organization and/or storage medium of the file. (See page II-1, File Attributes.)
-- `1985-GR-XIII.4.5.4-7` [§1985:XIII.4.5.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr7): The NO REWIND phrase must only be used with: a. Sequential single reel/unit files. (See page XIII-63, The CLOSE Statement.) b. Sequential files wholly contained within a single reel of tape within a multiple file tape environment. (See page VII-16, The MULTIPLE FILE TAPE Clause.)
-- `1985-GR-XIII.4.5.4-8` [§1985:XIII.4.5.4 GR8](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr8): The NO REWIND phrase will be ignored if it does not apply to the storage medium on which the file resides.
-- `1985-GR-XIII.4.5.4-9` [§1985:XIII.4.5.4 GR9](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr9): If the storage medium for the file permits rewinding, the following rules apply: a. When neither the EXTEND nor the NO REWIND phrase is specified, execution of the OPEN statement causes the file to be positioned at its beginning. b. When the NO REWIND phrase is specified, execution of the OPEN statement does not cause the file to be repositioned; the file must be already positioned at its beginning prior to execution of the OPEN statement.
-- `1985-GR-XIII.4.5.4-10` [§1985:XIII.4.5.4 GR10](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr10): When the EXTEND phrase is specified, the OPEN statement positions the file immediately after the last logical record for that file. The last logical record for a sequential file is the last record written in the file.
-- `1985-GR-XIII.4.5.4-11` [§1985:XIII.4.5.4 GR11](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr11): When the EXTEND phrase is specified and the LABEL RECORDS clause indicates label records are present, the execution of the OPEN statement includes the following steps: a. The beginning file labels are processed only in the case of a single reel/unit file. b. The beginning reel/unit labels on the last existing reel/unit are processed as though the file was being opened with the INPUT phrase. c. The existing ending file labels are processed as though the file is being opened with the INPUT phrase. These labels are then deleted. d. Processing then proceeds as though the file had been opened with the OUTPUT phrase.
-- `1985-GR-XIII.4.5.4-12` [§1985:XIII.4.5.4 GR12](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr12): Treatment of a file contained in a multiple file tape environment is logically equivalent to the treatment of a sequential file contained in a single file tape environment.
-- `1985-GR-XIII.4.5.4-13` [§1985:XIII.4.5.4 GR13](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr13): Whenever a set of files resides on a multiple file reel, and one of this set of files is referenced in an OPEN statement, the following rules apply: a. Not more than one of the files may be in the open mode at one time. b. When one of the files referenced by a file-name is the subject of an OPEN statement with the OUTPUT phrase, all files on the associated multiple file reel whose position numbers are less than the position number of that file must already exist on the reel at the time the OPEN statement is executed. Further, no file on that multiple file reel whose position number is greater than the position number of that file can exist at that time on the reel. c. Each of the files must be a sequential file.
-- `1985-GR-XIII.4.5.4-14` [§1985:XIII.4.5.4 GR14](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr14): For an optional file that is unavailable, the successful execution of an OPEN statement with an EXTEND phrase creates the file. This creation takes place as if the following statements were executed in the order shown: ``` OPEN OUTPUT file-name. CLOSE file-name. ``` These statements are followed by execution of the OPEN statement specified in the source program. The successful execution of an OPEN statement with the OUTPUT phrase creates the file. After the successful creation of a file, that file contains no data records.
-- `1985-GR-XIII.4.5.4-15` [§1985:XIII.4.5.4 GR15](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr15): Upon successful execution of the OPEN statement, the current volume pointer is set: a. To point to the reel/unit containing the last logical record for an extend file. b. To point to the new reel/unit for an unavailable output or extend file.
-- `1985-GR-XIII.4.5.4-16` [§1985:XIII.4.5.4 GR16](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr16): The execution of the OPEN statement causes the value of the I-O status associated with file-name to be updated. (See page VII-2, I-O Status.)
-- `1985-GR-XIII.4.5.4-17` [§1985:XIII.4.5.4 GR17](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr17): If more than one file-name is specified in an OPEN statement, the result of executing this OPEN statement is the same as if a separate OPEN statement had been written for each file-name in the same order as specified in the OPEN statement.
-- `1985-GR-XIII.4.5.4-18` [§1985:XIII.4.5.4 GR18](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr18): The minimum and maximum record sizes for a file are established at the time the file is created and must not subsequently be changed.
+Every OPEN updates the I-O status of the file ([§1985:VII.4.3.4 GR23](../../../../standard/1985/section-vii/#vii-4-3-4-gr23), [§1985:VIII.4.4.4 GR16](../../../../standard/1985/section-viii/#viii-4-4-4-gr16),
+[§1985:IX.4.4.4 GR16](../../../../standard/1985/section-ix/#ix-4-4-4-gr16), [§1985:XIII.4.5.4 GR16](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr16)). When an OPEN fails, the physical file is not affected. The OPEN
+first places the status that describes the failure in the I-O status, and then executes any applicable USE AFTER
+EXCEPTION procedure ([§1985:VII.4.3.4 GR26](../../../../standard/1985/section-vii/#vii-4-3-4-gr26), [§1985:VIII.4.4.4 GR19](../../../../standard/1985/section-viii/#viii-4-4-4-gr19), [§1985:IX.4.4.4 GR19](../../../../standard/1985/section-ix/#ix-4-4-4-gr19)). An OPEN INPUT,
+I-O or EXTEND of a file that is not present and not optional fails with status 35 ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
+
+**Several files in one OPEN**
+
+An OPEN that names several files has the same effect as a separate OPEN for each, in the order the files are written
+([§1985:VII.4.3.4 GR24](../../../../standard/1985/section-vii/#vii-4-3-4-gr24), [§1985:VIII.4.4.4 GR17](../../../../standard/1985/section-viii/#viii-4-4-4-gr17), [§1985:IX.4.4.4 GR17](../../../../standard/1985/section-ix/#ix-4-4-4-gr17), [§1985:XIII.4.5.4 GR17](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr17)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -258,7 +276,36 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**D-MEDIUM-85** and **33-34**: every file WiseOwl COBOL supports at `--std 85` is on a non-reel/unit medium. OPEN ...
+WITH NO REWIND is accepted and ignored ([§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10)): the file is opened as if the phrase were not
+written, and the OPEN completes with I-O status 07, the status the table gives for that phrase on a non-reel/unit
+medium ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). OPEN ... REVERSED is honored on a record sequential file: the READ statements deliver
+the last record first. On a medium that cannot be positioned (a pipe), the phrase is ignored.
 
+**D-REVERSED-LINE-DELIMITED-85**: a sequential file whose RECORD DELIMITER clause names LINE-SEQUENTIAL is a
+sequential file, so OPEN ... REVERSED is accepted for it ([§1985:VII.4.3.3 SR1](../../../../standard/1985/section-vii/#vii-4-3-3-sr1)). Its line-delimited medium cannot
+deliver records in reverse order, so the phrase is ignored ([§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10)) and the READ statements deliver
+the records in the order they were written.
+
+**D-85-OPEN-OF-AN-OPEN-FILE**: two SELECT entries may name the same physical file. At `--std 85`, while one file
+connector holds the file open, an OPEN through any other connector fails with I-O status 41, in every pair of open
+modes, and leaves the file as it was. A CLOSE through the refused connector answers 42.
+
+**DOC-A.1-129**: the fixed file attributes an OPEN validates are those the file's own bytes record; WiseOwl COBOL
+writes nothing beside a data file. A record sequential file of fixed-length records, and a line-delimited file, record
+no attributes, so nothing is validated. A variable-length record sequential file must start with a record-length
+header that parses. A relative or indexed file records its organization, record type, minimum and maximum record size
+and key table, and an OPEN whose description disagrees fails with status 39.
+
+**DOC-A.1-146**: a record sequential file of fixed-length records holds the records with no control information; a
+variable-length record carries a 4-byte length prefix.
+
+**DOC-A.1-150**: the RECORD DELIMITER clause accepts BINARY-SEQUENTIAL (the length-prefix method every sequential
+file has without the clause) and LINE-SEQUENTIAL (each record ends with a line delimiter).
+
+**DOC-A.1-103**: after a critical I-O status (one that begins with 3 or 4), WiseOwl COBOL continues with the next
+statement when the file has a FILE STATUS clause or a USE procedure applies; otherwise it ends the run unit
+abnormally with a message that names the status, the file and the statement.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -316,8 +363,82 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first OPEN names a file that is not present and not optional, so it is unsuccessful with I-O status 35. The second
+names an optional file that is not present: the OPEN succeeds with status 05, and the first READ meets the at end
+condition, status 10 (Table 1 of [§1985:VII.4.3.4 GR1](../../../../standard/1985/section-vii/#vii-4-3-4-gr1); [§1985:VII.4.3.4 GR13](../../../../standard/1985/section-vii/#vii-4-3-4-gr13); [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). OPEN OUTPUT
+creates OPENMAST with two records ([§1985:VII.4.3.4 GR21](../../../../standard/1985/section-vii/#vii-4-3-4-gr21)). OPEN EXTEND positions the file after its last record,
+so the next WRITE adds a third ([§1985:VII.4.3.4 GR15](../../../../standard/1985/section-vii/#vii-4-3-4-gr15)). An OPEN of the file while it is still open fails with
+status 41 and leaves the file as it was ([§1985:VII.4.3.4 GR5](../../../../standard/1985/section-vii/#vii-4-3-4-gr5), [§1985:VII.4.3.4 GR26](../../../../standard/1985/section-vii/#vii-4-3-4-gr26)). The files have FILE
+STATUS clauses, so WiseOwl COBOL goes on after each failure (DOC-A.1-103). The last OPEN INPUT sets the file position
+indicator to 1, and the READ statements deliver the three records in order ([§1985:VII.4.3.4 GR14](../../../../standard/1985/section-vii/#vii-4-3-4-gr14)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPENDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT MASTER ASSIGN TO "OPENMAST"
+               FILE STATUS IS MASTER-STATUS.
+           SELECT MISSING ASSIGN TO "NOTHERE"
+               FILE STATUS IS MISSING-STATUS.
+           SELECT OPTIONAL EXTRA ASSIGN TO "NOTHERE"
+               FILE STATUS IS EXTRA-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  MASTER.
+       01  MASTER-REC      PIC X(5).
+       FD  MISSING.
+       01  MISSING-REC     PIC X(5).
+       FD  EXTRA.
+       01  EXTRA-REC       PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  MASTER-STATUS   PIC XX.
+       01  MISSING-STATUS  PIC XX.
+       01  EXTRA-STATUS    PIC XX.
+       01  END-FLAG        PIC X VALUE "N".
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN INPUT MISSING.
+           DISPLAY "MISSING:  " MISSING-STATUS.
+           OPEN INPUT EXTRA.
+           DISPLAY "OPTIONAL: " EXTRA-STATUS.
+           READ EXTRA
+               AT END DISPLAY "READ:     " EXTRA-STATUS
+           END-READ.
+           CLOSE EXTRA.
+           OPEN OUTPUT MASTER.
+           MOVE "ONE" TO MASTER-REC.
+           WRITE MASTER-REC.
+           MOVE "TWO" TO MASTER-REC.
+           WRITE MASTER-REC.
+           CLOSE MASTER.
+           OPEN EXTEND MASTER.
+           MOVE "THREE" TO MASTER-REC.
+           WRITE MASTER-REC.
+           OPEN INPUT MASTER.
+           DISPLAY "AGAIN:    " MASTER-STATUS.
+           CLOSE MASTER.
+           OPEN INPUT MASTER.
+           PERFORM UNTIL END-FLAG = "Y"
+               READ MASTER
+                   AT END MOVE "Y" TO END-FLAG
+                   NOT AT END DISPLAY MASTER-REC
+               END-READ
+           END-PERFORM.
+           CLOSE MASTER.
+           STOP RUN.
+```
+
+```text
+MISSING:  35
+OPTIONAL: 05
+READ:     10
+AGAIN:    41
+ONE
+TWO
+THREE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
