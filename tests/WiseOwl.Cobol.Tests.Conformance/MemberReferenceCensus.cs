@@ -24,21 +24,42 @@ internal static class MemberReferenceCensus
     public static ImmutableHashSet<string> Catalogued() =>
         [.. RuntimeMembers.AllMembers.Select(m => CanonicalSignatures.Normalize(m.Signature))];
 
-    /// <summary>The normalized key of each member reference of the assembly at <paramref name="dll"/>; a reference whose parent is
-    /// not a named type is keyed <c>(parent: kind) name</c>, which no catalogue entry equals.</summary>
-    public static IReadOnlyList<string> KeysOf(string dll)
+    /// <summary>The normalized key of each member reference of the assemblies <paramref name="dlls"/> one compilation wrote that is
+    /// the catalogue's to hold: a reference into one of those same assemblies (a program's call into the expansion assembly its
+    /// REPOSITORY's EXPANDS wrote, DESIGN-external-repository §10.5) names the user's own code, not the runtime or the base library,
+    /// and is left out. A reference whose parent is not a named type is keyed <c>(parent: kind) name</c>, which no catalogue entry equals.</summary>
+    public static IReadOnlyList<string> KeysOf(IReadOnlyList<string> dlls)
     {
-        using var pe = new PEReader(ImmutableArray.Create(File.ReadAllBytes(dll)));
-        MetadataReader md = pe.GetMetadataReader();
-        var keys = new List<string>();
-        foreach (MemberReferenceHandle handle in md.MemberReferences)
+        var own = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string dll in dlls)
         {
-            string? key;
-            try { key = CanonicalSignatures.MemberRef(md, handle); }
-            catch (InvalidOperationException why) { key = $"(a shape the catalogue states no entry for: {why.Message}) {ParentName(md, md.GetMemberReference(handle))}::{md.GetString(md.GetMemberReference(handle).Name)}"; }
-            keys.Add(key is null ? $"(parent: {md.GetMemberReference(handle).Parent.Kind}) {md.GetString(md.GetMemberReference(handle).Name)}" : CanonicalSignatures.Normalize(key));
+            using var pe = new PEReader(ImmutableArray.Create(File.ReadAllBytes(dll)));
+            MetadataReader md = pe.GetMetadataReader();
+            own.Add(md.GetString(md.GetAssemblyDefinition().Name));
+        }
+        var keys = new List<string>();
+        foreach (string dll in dlls)
+        {
+            using var pe = new PEReader(ImmutableArray.Create(File.ReadAllBytes(dll)));
+            MetadataReader md = pe.GetMetadataReader();
+            foreach (MemberReferenceHandle handle in md.MemberReferences)
+            {
+                string? key;
+                try { key = CanonicalSignatures.MemberRef(md, handle); }
+                catch (InvalidOperationException why) { key = $"(a shape the catalogue states no entry for: {why.Message}) {ParentName(md, md.GetMemberReference(handle))}::{md.GetString(md.GetMemberReference(handle).Name)}"; }
+                if (key is null) keys.Add($"(parent: {md.GetMemberReference(handle).Parent.Kind}) {md.GetString(md.GetMemberReference(handle).Name)}");
+                else if (DeclaringAssembly(key) is not { } assembly || !own.Contains(assembly)) keys.Add(CanonicalSignatures.Normalize(key));
+            }
         }
         return keys;
+    }
+
+    /// <summary>The assembly a member key's declaring type is in: the bracketed name that opens the type
+    /// (<c>instance [Asm]Ns.Type::M()void</c>, <c>field [Asm]Ns.Type::F:int32</c>).</summary>
+    private static string? DeclaringAssembly(string key)
+    {
+        int open = key.IndexOf(" [", StringComparison.Ordinal), close = open < 0 ? -1 : key.IndexOf(']', open);
+        return close < 0 ? null : key[(open + 2)..close];
     }
 
     private static string ParentName(MetadataReader md, MemberReference reference) =>
@@ -79,10 +100,10 @@ internal static class MemberReferenceCensus
         int count = 0;
         Parallel.ForEach(cases, new ParallelOptions { MaxDegreeOfParallelism = jobs }, c =>
         {
-            ArchOracle.AssemblySink.Value = dll =>
+            ArchOracle.AssemblySink.Value = dlls =>
             {
-                Interlocked.Increment(ref count);
-                foreach (string key in KeysOf(dll))
+                Interlocked.Add(ref count, dlls.Count);
+                foreach (string key in KeysOf(dlls))
                     if (!catalogued.Contains(key)) found.AddOrUpdate(key, c.Id, (_, first) => string.CompareOrdinal(c.Id, first) < 0 ? c.Id : first);
             };
             try { c.Observe(); }
