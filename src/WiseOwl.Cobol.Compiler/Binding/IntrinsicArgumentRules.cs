@@ -1537,7 +1537,7 @@ internal static partial class IntrinsicArgumentRules
         if (category is not PicCategory.Numeric)
             return op switch
             {
-                BoundStringLiteral => $"is {(category is PicCategory.National ? "a national" : "an alphanumeric")} literal, not a numeric one",
+                BoundStringLiteral => $"is a literal of category {ItemCategory.CategoryName(category.Value)}, not a numeric literal",
                 BoundFieldOperand { Place: RefModPlace } => $"is a reference-modified data item, which is of category {ItemCategory.CategoryName(category.Value)} (§2023:8.4.3.3.4 GR6c)",
                 _ => $"is of category {ItemCategory.CategoryName(category.Value)}, not numeric",
             };
