@@ -106,4 +106,35 @@ public sealed class RecoveryCategoryCascadeTests
         Assert.Single(diags, d => d.Contains("'W-BAD'"));
         Assert.Single(diags, d => d.Contains("'W-BAD-T'"));
     }
+
+    /// <summary>⛔ THE EDITION GATE BEFORE THE USAGE SCREEN. COBOL-85 has no PICTURE symbol 'N' or '1' (§1985:VI.5.9.3 SR2)
+    /// and no USAGE NATIONAL or BIT, so at <c>--std 85</c> each of these entries is one fault, national or boolean data
+    /// before COBOL-2002, and the introduction gate COBOL0900 is its one diagnostic. The usage × picture rules
+    /// (§2023:13.18.60.3 SR5, SR12, SR20) are a later edition's and stay silent; at COBOL-2002 they refuse the same entries
+    /// with COBOL0881 and the gate is silent.</summary>
+    [Theory]
+    [InlineData("PIC N(3) USAGE DISPLAY", "national data")]
+    [InlineData("PIC 1(4) USAGE COMP", "boolean data")]
+    [InlineData("PIC X(4) USAGE BIT", "boolean data")]
+    [InlineData("PIC X(4) USAGE NATIONAL", "national data")]
+    public void NationalOrBooleanDataAt85_IsTheEditionGateAlone_AndTheUsageRuleAt2002(string description, string what)
+    {
+        string source = $"""
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PB7360N.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 W-BAD {description}.
+               PROCEDURE DIVISION.
+               MAIN.
+                   STOP RUN.
+        """;
+        var at85 = EditionHarness.GetDiagnostics(source, 85);
+        Assert.Single(at85);
+        Assert.Contains("COBOL0900", at85[0]);
+        Assert.Contains(what, at85[0]);
+        var at2002 = EditionHarness.GetDiagnostics(source, 2002);
+        Assert.Single(at2002);
+        Assert.Contains("COBOL0881", at2002[0]);
+    }
 }

@@ -6,7 +6,8 @@
  "citation": "§2023:14.9.25.3 SR5 + its NOTE; Annex F.2 item 2; VCR rows 92/128 — the sole surviving figurative→numeric MOVE, obsolete-flagged at 2023; archaic 2002 and 2014 (§2002:G.1 item 2; §2014:F.1 item 2)",
  "introducedIn": 85,
  "removedIn": null,
- "obsoleteIn": 2002,
+ "obsoleteIn": 2023,
+ "archaicIn": 2002,
  "expectDiagnostic": "COBOL0903",
  "vcr": "VCR rows 92/128 (F.2 item 2; 14.9.25.3 SR5 + NOTE)",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. MVALLD.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W-INT PIC 9(3).\nPROCEDURE DIVISION.\nMAIN.\n    MOVE ALL \"5\" TO W-INT.\n    DISPLAY W-INT.\n    STOP RUN.\n"

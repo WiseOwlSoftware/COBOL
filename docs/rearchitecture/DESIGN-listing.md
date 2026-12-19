@@ -2195,7 +2195,7 @@ diagnostics and print inline; the summary adds a table of flagged constructs by 
   carries the code its registry row pins (`ConstructDialectStatus.DiagnosticCode`, a pre-band code for some rows), and four front-end
   stages spelled the codes themselves (the reference-format stage's column-7 continuation and word continuation, COPY REPLACING's
   non-pseudo-text operand, the directive-word rule). So the flag is a record, `EditionFlag(Kind, Construct, Description, Edition)`
-  (`WiseOwl.Cobol.Editions`, `EditionFlagKind` Obsolete, Removed, Extension), and `Diagnostic.Flag` carries it. It is made in two
+  (`WiseOwl.Cobol.Editions`, `EditionFlagKind` Archaic, Obsolete, Removed, Extension), and `Diagnostic.Flag` carries it. It is made in two
   places only: `ConstructRegistry.VerdictAt`, the one verdict of a registry row at an edition (severity, code and flag; `Check` and
   `GateErrorCodeAt` read it, and the four front-end stages report through it, `DiagnosticBag.Report(EditionVerdict, ...)`, in their
   own words), and `EditionContext.Extension`, the §2023:4.2.10 seam. `EditionDiagnostic.Flag` carries it through either sink
@@ -2207,10 +2207,12 @@ diagnostics and print inline; the summary adds a table of flagged constructs by 
   severity and flag, and is in the table (`ListingFlaggedConstructsTests.ARemovalWithAPinnedCode_IsInTheTable`). The reserved-word code COBOL0901 is the exception: the user-word rows pin it, but the reserved-word list
   reports it for every reserved word, so a word a later edition reserved, used as a user word under `--permissive`, is a
   removal that carries no flag.
-- **"By edition" is the edition of the rule that flags it.** Obsolete: the row's `ObsoleteIn`; removed: its `RemovedIn` (so a
-  debugging line at `--std 2023` is a 2014 removal); an extension: the edition compiled to, whose standard does not define it
-  (§2023:4.2.10, "to indicate use of a nonstandard extension in a compilation group"). Archaic (§2023:4.2.12) and obsolete
-  (§2023:4.2.13) share the kind Obsolete, as they share COBOL0903. A removed construct is counted whatever its severity: strict, it is
+- **"By edition" is the edition of the rule that flags it.** Archaic: the row's `ArchaicIn`; obsolete: its `ObsoleteIn`; removed:
+  its `RemovedIn` (so a debugging line at `--std 2023` is a 2014 removal); an extension: the edition compiled to, whose standard
+  does not define it (§2023:4.2.10, "to indicate use of a nonstandard extension in a compilation group"). Archaic (§2023:4.2.12)
+  and obsolete (§2023:4.2.13) share COBOL0903 but are kinds of their own, each named by the list of the edition compiled to: the
+  MOVE of QUOTE to a numeric item is archaic at 2002 and obsolete at 2014 (kb/Work PB7362). The table orders the kinds archaic,
+  obsolete, removed, extension. A removed construct is counted whatever its severity: strict, it is
   an error and still names the edition that removed it.
 - **What is not a flagged construct (decision).** A rule a later edition ADDED that `--permissive` relaxes (`EditionContext.Removed`'s
   documented-dialect-leniency callers, the 2023 EXTERNAL file-connector rules that take the removed-construct severity) reports under

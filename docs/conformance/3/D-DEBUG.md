@@ -5,8 +5,8 @@
   and a COMMENT line otherwise. The clause is a SOURCE-COMPUTER clause, so it applies to the source unit that specifies
   it and to every source unit contained in it (§2023:12.3.5.4 GR1, `cite.py --check 12.3.5.4` → OK 1), and to nothing else: a
   separate program in the same source does not inherit it. **Edition windows (R61, GnuCOBOL's per-standard dialect
-  files, medium confidence on the 2002/2014 edge — derived before the ISO 2002 and 2014 texts were in the repository, not yet checked against them):** accepted at
-  85; OBSOLETE at 2002 (COBOL0903 on the clause and on the first line); removed from 2014 (COBOL0902, an error
+  files, since checked against the edition texts, kb/Work PB7315):** accepted at
+  85, where debugging lines and their switch are the Nucleus's (§1985:VI.7.1 p1) and not obsolete; OBSOLETE at 2002 (§2002:G.2 item 2) (COBOL0903 on the clause and on the first line); removed from 2014 (COBOL0902, an error
   under strict, a warning under `--permissive`, where the pre-removal behavior above is kept). **Mechanism (R56, the
   pre-parse token rewriter):** the §2023:6.5 logical conversion cannot decide, because the clause is further down the text
   than the line, so it writes the line as `TextCarrier.DebugLine.Text` plus its program text; COPY
