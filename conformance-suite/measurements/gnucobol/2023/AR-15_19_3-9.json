@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is not defined, but is a reserved word in another dialect", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: 'N' is not defined, but is a reserved word in another dialect", "cause": "gnucobol-nonconformance", "citation": "§2023:15.19.3 AR9"}

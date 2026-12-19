@@ -19,8 +19,8 @@ reads the tests an edition accepts whose annex is the 2023 one, so `--edition` t
 test accepted there shares through its 2023 acceptance). Each element is found by its syntax: a reserved word or a phrase
 that belongs to the element alone, read in the statement or the division that gives it the element's meaning (LOCK in a
 CLOSE statement is the core CLOSE ... WITH LOCK phrase, not record locking; DYNAMIC after ACCESS MODE is the access mode).
-An element no syntax shows (A.3-1, -5, -11, -24, -38, -41, -42, -44 to -46: a literal's length, an I-O status a program
-receives, a device's behaviour) is not read; the test's author names it.
+An element no syntax shows (A.3-5, -11, -24, -38, -42, -44 to -46: an I-O status a program receives, a device's
+behaviour) is not read; the test's author names it.
 
 By default the tool reads the tests an edition accepts that are not yet cleared (`portable: unverified`, clear.py's
 candidates), and with `--all` every test of `cases/` it accepts. It prints each test whose header omits an element its text
@@ -234,10 +234,60 @@ def needs(stream: str) -> list[str]:
             found.add("A.3-6")                                    # the commit and rollback facility (A.3 item 6)
     if "A.4.3" in found:
         found.add("A.3-6")
+    if _long_float(words):
+        found.add("A.3-1")                                        # A.3 item 1: >31 significand or >3 exponent digits
+    if _key_collating_by_literals(words, env):
+        found.add("A.3-41")                                       # A.3 item 41: a key collating sequence by literals or LOCALE
     if re.search(r"(?<![^ ])RECORD (?:IS )?VARYING (?:IN )?(?:SIZE )?(?:FROM )?<#:0>(?![^ ])", padded) or re.search(
             r"(?<![^ ])RECORD (?:CONTAINS )?<#:0> TO(?![^ ])", padded):
         found.add("A.3-43")                                       # a zero-length record (A.3 item 43)
     return sorted(found, key=annex_order)
+
+
+def _expand(picture: str) -> str:
+    """A PICTURE character-string with each `c(n)` written out as n of `c`."""
+    return re.sub(r"(.)\((\d+)\)", lambda m: m.group(1) * int(m.group(2)), picture)
+
+
+def _long_float(words: list[str]) -> bool:
+    """A floating-point literal or floating-point numeric-edited PICTURE whose significand is longer than 31 digits or whose
+    exponent is longer than 3 (A.3 item 1 a-d)."""
+    for w in words:
+        if m := re.fullmatch(r"<#:[+-]?([0-9.,]+)E[+-]?([0-9]+)>", w):
+            if sum(ch.isdigit() for ch in m.group(1)) > 31 or len(m.group(2)) > 3:
+                return True
+        elif w.startswith("<P:") and "E" in w:
+            significand, _, exponent = _expand(w[3:-1]).partition("E")
+            if significand.count("9") > 31 or exponent.count("9") > 3:
+                return True
+    return False
+
+
+def _key_collating_by_literals(words: list[str], env: tuple[int, int]) -> bool:
+    """A file-control COLLATING SEQUENCE clause (12.4.5.7) naming an alphabet the SPECIAL-NAMES paragraph defines with
+    literals or with the LOCALE phrase (A.3 item 41)."""
+    by_literals: set[str] = set()
+    for i in range(env[0], env[1] - 2):
+        if words[i] == "ALPHABET":
+            j = i + 2
+            while j < env[1] and words[j] in ("FOR", "ALPHANUMERIC", "NATIONAL", "IS"):
+                j += 1
+            if j < env[1] and (words[j].startswith("<A:") or words[j].startswith("<#:") or words[j] in ("<N>", "LOCALE")):
+                by_literals.add(words[i + 1])
+    if not by_literals:
+        return False
+    control = next((i for i in range(env[0], env[1]) if words[i] == "FILE-CONTROL"), None)
+    if control is None:
+        return False
+    for i in range(control, env[1] - 1):
+        if words[i] == "COLLATING" and words[i + 1] == "SEQUENCE":
+            for w in words[i + 2:]:
+                if w == "." or w in ("SELECT", "RECORD", "ALTERNATE", "ACCESS", "ORGANIZATION", "FILE", "STATUS",
+                                     "LOCK", "SHARING", "RESERVE", "ASSIGN", "COLLATING"):
+                    break
+                if w in by_literals:
+                    return True
+    return False
 
 
 def _in_fd(words: list[str], i: int) -> bool:

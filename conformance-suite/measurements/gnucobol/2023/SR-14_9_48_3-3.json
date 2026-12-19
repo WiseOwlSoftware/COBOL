@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.48-UNSTRING", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.9.48-UNSTRING", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.48.4 GR4"}

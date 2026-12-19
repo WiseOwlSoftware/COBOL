@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.3.3.5-National-literals", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.3.3.5-National-literals", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.8.5 p1"}

@@ -10,6 +10,9 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> Without AS the prototype's externalized name is DOUBLER-PROTO
+      *> (§2023:12.3.8.4 GR11 NOTE 2), which GR11 a) and b) do not
+      *> find; AS "DOUBLER" activates DOUBLER by GR11 a).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. DOUBLER-PROTO AS "DOUBLER" IS PROTOTYPE.
        DATA DIVISION.
@@ -33,7 +36,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           FUNCTION DOUBLER-PROTO.
+           FUNCTION DOUBLER-PROTO AS "DOUBLER".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 21.

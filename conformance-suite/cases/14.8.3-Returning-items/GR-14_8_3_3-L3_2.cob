@@ -5,6 +5,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: the expected 1010 and 0101 are DISPLAYs of USAGE
+      *> BIT items, whose conversion to the device is the implementor's
+      *> (§2023:14.9.11.4 GR1); comparing each item with a boolean
+      *> literal and DISPLAYing a literal would be portable.
       *> §2023:14.8.3.3 GRL3.2 (Returning items). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

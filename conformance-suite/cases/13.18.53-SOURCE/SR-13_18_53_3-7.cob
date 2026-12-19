@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: the expected line is read back from the report
+      *> file through a second FD, and the report file's logical record
+      *> structure is the implementor's (§2023:13.4.5.4 GR4).
       *> §2023:13.18.53.3 SR7 (SOURCE clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

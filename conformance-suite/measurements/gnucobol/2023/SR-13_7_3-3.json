@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.7-Linkage-section", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 13.7-Linkage-section", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.4.4 GR4"}

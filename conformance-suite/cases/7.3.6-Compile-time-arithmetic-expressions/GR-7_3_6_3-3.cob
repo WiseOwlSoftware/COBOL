@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: CONSTANT AS ( 7 / 2 ) * 2 is 7 only if the
+      *> intermediate 3.5 is kept; the precision of intermediate results
+      *> is the implementor's (§2023:7.3.6.2 SR2).
       *> §2023:7.3.6.3 GR3 (Compile-time arithmetic expressions). An
       *> output test: the program must translate and run at 2023 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule

@@ -10,6 +10,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Below base 11 argument-1 shall be an unsigned integer item or
+      *> literal (§2023:15.12.3 AR1): 17 meets every reading of it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BCONV.
        DATA DIVISION.
@@ -24,7 +26,7 @@
            COMPUTE N2 = FUNCTION NUMVAL(
                FUNCTION BASECONVERT("1A" 16 2))
            COMPUTE N3 = FUNCTION NUMVAL(
-               FUNCTION BASECONVERT("17" 8 10))
+               FUNCTION BASECONVERT(17 8 10))
            COMPUTE N4 = FUNCTION NUMVAL(
                FUNCTION BASECONVERT("C" 16 8))
            DISPLAY N1

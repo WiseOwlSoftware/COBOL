@@ -5,6 +5,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: ADD 1 TO 999 GIVING a PIC 999 item sets the fatal
+      *> EC-SIZE-OVERFLOW with checking off, and then 'the implementor
+      *> defines whether or not execution will continue'
+      *> (§2023:14.6.13.1.3 GR8), so the DISPLAYs after it rest on an
+      *> implementor choice.
       *> §2023:7.3.25.4 GR1 (TURN directive). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

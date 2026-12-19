@@ -2,6 +2,7 @@
       *> id: FMT-12_4_5_7_2
       *> rules: [FMT-12.4.5.7.2]
       *> accept: {from: 2023}
+      *> requires: [A.3-41]
       *> source-format: fixed
       *> portable: unverified
       *>---

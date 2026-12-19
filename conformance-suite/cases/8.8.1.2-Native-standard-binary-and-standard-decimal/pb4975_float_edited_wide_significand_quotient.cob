@@ -2,6 +2,7 @@
       *> id: pb4975_float_edited_wide_significand_quotient
       *> rules: [DOC-A.1-123, GR-8.8.1.2-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

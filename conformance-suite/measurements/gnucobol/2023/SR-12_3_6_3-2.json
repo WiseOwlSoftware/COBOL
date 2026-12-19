@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.3.6-OBJECT-COMPUTER", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 12.3.6-OBJECT-COMPUTER", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.6.4 GR11"}
