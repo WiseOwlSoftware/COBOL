@@ -98,111 +98,128 @@ internal sealed class ResolveRedefinesPass : IBindPass
             RenamesWindowTiler? tiler = null;   // the record's one offset walk, taken once its first THROUGH alias is tiled
             foreach (var ren in root.Renames66)
             {
-                var info = ren.Renames!;
-                // SR4 confines both operands to THIS record, so the candidate set is the record's; it is COUNTED
-                // — two same-named items there are §2023:8.4.2.2.3 SR1's ambiguity, not the first found.
-                // An operand the capture REFUSED (§2023:13.18.45.3 SR7 / §2023:8.4.2.2.2) was reported there — one fault, one verdict.
-                if (binder.State.Clauses.RefusedClauseOperands.Contains(info.FromOperand.Name)
-                    || (info.ThruOperand?.Name is { } rt && binder.State.Clauses.RefusedClauseOperands.Contains(rt))) continue;
-                using var __q = binder.Edition.At(ren);
-                string face = $"'{ren.DisplayName}' RENAMES";
-                info.From = binder.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, info.FromOperand), face,
-                    info.FromOperand.Written, out bool fromAmbiguous);
-                bool thruAmbiguous = false;
-                info.Thru = info.ThruOperand is { } t
-                    ? binder.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, t), face, t.Written, out thruAmbiguous)
-                    : null;
-                // Below 2002 the candidates are the whole scope's: a unique name outside this record is no operand.
-                if (info.From is { } from0 && !DataBinder.IsWithinRegion(from0, root)) info.From = null;
-                if (info.Thru is { } thru0 && !DataBinder.IsWithinRegion(thru0, root)) info.Thru = null;
-                if (fromAmbiguous || thruAmbiguous) continue;
-                if (info.From is null || (info.ThruOperand?.Name is not null && info.Thru is null))
-                {
-                    // An operand naming nothing in the record is reported, never skipped silently: the alias would then have
-                    // no picture and no span, and every reference to it would fail downstream with an unrelated message.
-                    using var __r = binder.Edition.At(ren);
-                    string missing = info.From is null ? info.FromOperand.SpelledName : info.ThruOperand!.Value.SpelledName;
-                    binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
-                        $"'{ren.DisplayName}' RENAMES {info.FromOperand.SpelledName}{(info.ThruOperand is { } tn ? " THRU " + tn.SpelledName : "")}: "
-                        + $"'{missing}' does not name an item of the record ({binder.Edition.Edition.CiteRule("§1985:VI.5.11.3 SR4", "§2023:13.18.45.3 SR4",
-                            y2002: "§2002:13.16.43.2 SR4", y2014: "§2014:13.18.45.2 SR4")}; "
-                        + $"{binder.Edition.Edition.Citation()})");
-                    continue;
-                }
-                // §2023:13.18.45.3 SR5 / SR3 / SR6 — WHAT THE OPERANDS MAY BE (DataBinder.RenamesEntry.cs): the
-                // candidate set includes the record itself, so an operand is asked its level, its OCCURS and its record.
-                bool operandsOk = ScreenRenamesOperand(binder, root, ren, info.From, "data-name-2");
-                if (info.Thru is { } thruOperand) operandsOk &= ScreenRenamesOperand(binder, root, ren, thruOperand, "data-name-3");
-                if (!operandsOk) continue;
-                // §2023:13.18.45.3 SR8 — WHAT THE RANGE MAY HOLD, asked before either form binds: a
-                // refused range never reaches the no-THRU forwarding or the tiler, which would otherwise model the
-                // alias as a fixed window over storage that has no fixed extent.
-                if (RenamesRangeFault(root, info.From, info.Thru) is { } rangeFault)
-                {
-                    using var __s = binder.Edition.At(ren);
-                    binder.Edition.Error(DiagnosticCatalog.RenamesRangeContent,
-                        $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name}{(info.ThruOperand?.Name is { } tn8 ? " THRU " + tn8 : "")}: "
-                        + $"{rangeFault}; none of the items within the range, including data-name-2 and data-name-3, "
-                        + binder.Edition.Edition.Cite("if specified, can be variable occurrence data items",
-                            "shall be of class object, message-tag, or pointer, a strongly-typed group item, an item subordinate to a "
-                            + "strongly-typed group item, a variable-length data item, or an occurs-depending table",
-                            y2002: "shall be of class object or pointer, a strongly-typed group item, an item subordinate to a "
-                            + "strongly-typed group item, or a variable-occurrence data item",
-                            y2014: "shall be of class object or pointer, a strongly-typed group item, an item subordinate to a "
-                            + "strongly-typed group item, a variable-length data item, or an occurs-depending table")
-                        + $" ({binder.Edition.Edition.CiteRule("§1985:VI.5.11.3 SR6", "§2023:13.18.45.3 SR8",
-                            y2002: "§2002:13.16.43.2 SR7", y2014: "§2014:13.18.45.2 SR8")})");
-                    continue;
-                }
-                // The no-THRU alias inherits the renamed item's description (§2023:13.18.45.4 GR1) — the resolver
-                // forwards to the FROM item's place; no span, no synthetic alphanumeric picture.
-                if (info.Thru is null) { ren.Pic = info.From.Pic; continue; }
-
-                // The alias is the record's STORAGE WINDOW from data-name-2's first byte to data-name-3's last
-                // (§2023:13.18.45.4 GR2 — a re-grouping of the record's storage; the alias reads/writes as one elementary
-                // ALPHANUMERIC item of the window's width), measured and tiled on the record's ONE offset walk
-                // (RenamesWindowTiler over RecordLayout.OffsetsInRootWithEveryIndexOne).
-                tiler ??= new RenamesWindowTiler(root);
-                int startOff = tiler.WindowStart(info.From);
-                int endOff = tiler.WindowEnd(info.Thru);
-                // §2023:13.18.45.3 SR11 — data-name-3 neither begins before data-name-2 nor ends at or before its end.
-                if (!ScreenRenamesWindowOrder(binder, ren, info, tiler.ExtentOf)) continue;
-                // §2023:13.18.45.3 SR10 — "The area described by data-name-2 THROUGH data-name-3 shall define an integral
-                // number of bytes". Only a USAGE BIT item can make it fractional: §2023:8.5.1.6.3 packs
-                // same-level bit items into shared bytes, so `A PIC 1(3) USAGE BIT` THRU `B PIC 1(2) USAGE BIT` is a
-                // 5-bit area the character offsets above cannot even see. Measured on THE ONE bit layout
-                // (BitLayout), and only for a record that holds a bit leaf — without one every extent is whole
-                // characters by construction.
-                if (root.HasBitDescendant
-                    && BitLayout.StartBitOf(root, info.From) is var fromBit and >= 0
-                    && BitLayout.StartBitOf(root, info.Thru) is var thruBit and >= 0
-                    && (thruBit + BitLayout.RunBits(info.Thru) - fromBit) is var areaBits
-                    && areaBits % BitLayout.BitsPerCharacter != 0)
-                {
-                    using var __b = binder.Edition.At(ren);
-                    binder.Edition.Error(DiagnosticCatalog.RenamesAreaNotWholeBytes,
-                        $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the area is "
-                        + $"{areaBits} bits, which is not a whole number of bytes; the area described by data-name-2 "
-                        + "THROUGH data-name-3 shall define an integral number of bytes ("
-                        // A fractional byte count needs a bit item, which begins at COBOL-2002; the COBOL-85 text has no such
-                        // rule and no bit item reaches this arm there, so its slot names the first edition that states it.
-                        + binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.43.2 SR9", "§2023:13.18.45.3 SR10", y2014: "§2014:13.18.45.2 SR10") + ")");
-                    continue;
-                }
-                // The record's leaves tile the window (RenamesWindowTiler.Tile: REDEFINES views and table cells included).
-                if (!tiler.Tile(startOff, endOff, info.Span))
-                {
-                    using var __u = binder.Edition.At(ren);
-                    binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
-                        $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the record's leaves do "
-                        + "not tile the alias's storage window (kb/Work PB96)");
-                    info.Span.Clear();
-                    continue;
-                }
-                ren.Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display,
-                    Length: endOff - startOff + 1, Digits: 0, Scale: 0, Signed: false);
+                // An alias this walk refuses reports why while it is decided, and goes on the refusal ledger then, so a
+                // reference to it is that report's consequence (ReferenceResolver.ItemFailure; kb/Work PB7440).
+                int decided = binder.Edition.ErrorsRecorded;
+                ResolveAlias(binder, root, ren, ref tiler);
+                if (binder.Edition.ErrorsRecorded != decided) binder.Edition.NoteEntryRefusalReported(ren);
             }
         }
+    }
+
+    /// <summary>Resolve one level-66 alias <paramref name="ren"/> of <paramref name="root"/>: its operands, the §2023:13.18.45.3
+    /// screens of what they and the range may be, and the THROUGH form's storage window on the record's one offset walk
+    /// (<paramref name="tiler"/>, taken at the record's first THROUGH alias). Every refusal reports here, or was reported where its
+    /// operand was captured (§2023:13.18.45.3 SR7).</summary>
+    private static void ResolveAlias(DataBinder binder, DataItem root, DataItem ren, ref RenamesWindowTiler? tiler)
+    {
+        var info = ren.Renames!;
+        // SR4 confines both operands to THIS record, so the candidate set is the record's; it is COUNTED
+        // — two same-named items there are §2023:8.4.2.2.3 SR1's ambiguity, not the first found.
+        // An operand the capture REFUSED (§2023:13.18.45.3 SR7 / §2023:8.4.2.2.2) was reported there — one fault, one verdict.
+        if (binder.State.Clauses.RefusedClauseOperands.Contains(info.FromOperand.Name)
+            || (info.ThruOperand?.Name is { } rt && binder.State.Clauses.RefusedClauseOperands.Contains(rt)))
+        {
+            binder.Edition.NoteEntryRefusalReported(ren);
+            return;
+        }
+        using var __q = binder.Edition.At(ren);
+        string face = $"'{ren.DisplayName}' RENAMES";
+        info.From = binder.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, info.FromOperand), face,
+            info.FromOperand.Written, out bool fromAmbiguous);
+        bool thruAmbiguous = false;
+        info.Thru = info.ThruOperand is { } t
+            ? binder.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, t), face, t.Written, out thruAmbiguous)
+            : null;
+        // Below 2002 the candidates are the whole scope's: a unique name outside this record is no operand.
+        if (info.From is { } from0 && !DataBinder.IsWithinRegion(from0, root)) info.From = null;
+        if (info.Thru is { } thru0 && !DataBinder.IsWithinRegion(thru0, root)) info.Thru = null;
+        if (fromAmbiguous || thruAmbiguous) return;
+        if (info.From is null || (info.ThruOperand?.Name is not null && info.Thru is null))
+        {
+            // An operand naming nothing in the record is reported, never skipped silently: the alias would then have
+            // no picture and no span, and every reference to it would fail downstream with an unrelated message.
+            using var __r = binder.Edition.At(ren);
+            string missing = info.From is null ? info.FromOperand.SpelledName : info.ThruOperand!.Value.SpelledName;
+            binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
+                $"'{ren.DisplayName}' RENAMES {info.FromOperand.SpelledName}{(info.ThruOperand is { } tn ? " THRU " + tn.SpelledName : "")}: "
+                + $"'{missing}' does not name an item of the record ({binder.Edition.Edition.CiteRule("§1985:VI.5.11.3 SR4", "§2023:13.18.45.3 SR4",
+                    y2002: "§2002:13.16.43.2 SR4", y2014: "§2014:13.18.45.2 SR4")}; "
+                + $"{binder.Edition.Edition.Citation()})");
+            return;
+        }
+        // §2023:13.18.45.3 SR5 / SR3 / SR6 — WHAT THE OPERANDS MAY BE (DataBinder.RenamesEntry.cs): the
+        // candidate set includes the record itself, so an operand is asked its level, its OCCURS and its record.
+        bool operandsOk = ScreenRenamesOperand(binder, root, ren, info.From, "data-name-2");
+        if (info.Thru is { } thruOperand) operandsOk &= ScreenRenamesOperand(binder, root, ren, thruOperand, "data-name-3");
+        if (!operandsOk) return;
+        // §2023:13.18.45.3 SR8 — WHAT THE RANGE MAY HOLD, asked before either form binds: a
+        // refused range never reaches the no-THRU forwarding or the tiler, which would otherwise model the
+        // alias as a fixed window over storage that has no fixed extent.
+        if (RenamesRangeFault(root, info.From, info.Thru) is { } rangeFault)
+        {
+            using var __s = binder.Edition.At(ren);
+            binder.Edition.Error(DiagnosticCatalog.RenamesRangeContent,
+                $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name}{(info.ThruOperand?.Name is { } tn8 ? " THRU " + tn8 : "")}: "
+                + $"{rangeFault}; none of the items within the range, including data-name-2 and data-name-3, "
+                + binder.Edition.Edition.Cite("if specified, can be variable occurrence data items",
+                    "shall be of class object, message-tag, or pointer, a strongly-typed group item, an item subordinate to a "
+                    + "strongly-typed group item, a variable-length data item, or an occurs-depending table",
+                    y2002: "shall be of class object or pointer, a strongly-typed group item, an item subordinate to a "
+                    + "strongly-typed group item, or a variable-occurrence data item",
+                    y2014: "shall be of class object or pointer, a strongly-typed group item, an item subordinate to a "
+                    + "strongly-typed group item, a variable-length data item, or an occurs-depending table")
+                + $" ({binder.Edition.Edition.CiteRule("§1985:VI.5.11.3 SR6", "§2023:13.18.45.3 SR8",
+                    y2002: "§2002:13.16.43.2 SR7", y2014: "§2014:13.18.45.2 SR8")})");
+            return;
+        }
+        // The no-THRU alias inherits the renamed item's description (§2023:13.18.45.4 GR1) — the resolver
+        // forwards to the FROM item's place; no span, no synthetic alphanumeric picture.
+        if (info.Thru is null) { ren.Pic = info.From.Pic; return; }
+
+        // The alias is the record's STORAGE WINDOW from data-name-2's first byte to data-name-3's last
+        // (§2023:13.18.45.4 GR2 — a re-grouping of the record's storage; the alias reads/writes as one elementary
+        // ALPHANUMERIC item of the window's width), measured and tiled on the record's ONE offset walk
+        // (RenamesWindowTiler over RecordLayout.OffsetsInRootWithEveryIndexOne).
+        tiler ??= new RenamesWindowTiler(root);
+        int startOff = tiler.WindowStart(info.From);
+        int endOff = tiler.WindowEnd(info.Thru);
+        // §2023:13.18.45.3 SR11 — data-name-3 neither begins before data-name-2 nor ends at or before its end.
+        if (!ScreenRenamesWindowOrder(binder, ren, info, tiler.ExtentOf)) return;
+        // §2023:13.18.45.3 SR10 — "The area described by data-name-2 THROUGH data-name-3 shall define an integral
+        // number of bytes". Only a USAGE BIT item can make it fractional: §2023:8.5.1.6.3 packs
+        // same-level bit items into shared bytes, so `A PIC 1(3) USAGE BIT` THRU `B PIC 1(2) USAGE BIT` is a
+        // 5-bit area the character offsets above cannot even see. Measured on THE ONE bit layout
+        // (BitLayout), and only for a record that holds a bit leaf — without one every extent is whole
+        // characters by construction.
+        if (root.HasBitDescendant
+            && BitLayout.StartBitOf(root, info.From) is var fromBit and >= 0
+            && BitLayout.StartBitOf(root, info.Thru) is var thruBit and >= 0
+            && (thruBit + BitLayout.RunBits(info.Thru) - fromBit) is var areaBits
+            && areaBits % BitLayout.BitsPerCharacter != 0)
+        {
+            using var __b = binder.Edition.At(ren);
+            binder.Edition.Error(DiagnosticCatalog.RenamesAreaNotWholeBytes,
+                $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the area is "
+                + $"{areaBits} bits, which is not a whole number of bytes; the area described by data-name-2 "
+                + "THROUGH data-name-3 shall define an integral number of bytes ("
+                // A fractional byte count needs a bit item, which begins at COBOL-2002; the COBOL-85 text has no such
+                // rule and no bit item reaches this arm there, so its slot names the first edition that states it.
+                + binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.43.2 SR9", "§2023:13.18.45.3 SR10", y2014: "§2014:13.18.45.2 SR10") + ")");
+            return;
+        }
+        // The record's leaves tile the window (RenamesWindowTiler.Tile: REDEFINES views and table cells included).
+        if (!tiler.Tile(startOff, endOff, info.Span))
+        {
+            using var __u = binder.Edition.At(ren);
+            binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
+                $"'{ren.DisplayName}' RENAMES {info.FromOperand.Name} THRU {info.ThruOperand?.Name}: the record's leaves do "
+                + "not tile the alias's storage window (kb/Work PB96)");
+            info.Span.Clear();
+            return;
+        }
+        ren.Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display,
+            Length: endOff - startOff + 1, Digits: 0, Scale: 0, Signed: false);
     }
 
     /// <summary>The first §2023:13.18.45.3 SR8 violation among the items WITHIN a RENAMES range, as the clause of the

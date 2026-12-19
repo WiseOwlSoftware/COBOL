@@ -7601,16 +7601,12 @@ public static class DiagnosticCatalog
         + "§2023:8.4.3.3.3 SR4: \"Leftmost-position and length shall be arithmetic expressions.\"",
         "ISO §2023:8.4.2.3.2 · §2023:8.4.2.3.3 SR6 · §2023:8.4.3.3.3 SR4",
         Rule1985: "§1985:IV.4.3.8.4.3 SR2 / §1985:IV.4.3.8.2.3 SR7 / §1985:IV.4.3.8.2.2");
-    // A reference to a name whose own declaration was refused: the resolver reports it, because answering null
-    // without a word would announce the statement as a WiseOwl COBOL gap ("not implemented").
-    public static readonly DiagnosticDescriptor ReferenceToRefusedDeclaration = new(
-        "COBOL2364", "reference-to-refused-declaration", DiagnosticSeverity.Error,
-        "A statement references a name whose declaration the compiler refused — a REDEFINES entry its syntax rules "
-        + "reject (Tier D), a RENAMES entry whose operands did not resolve, or a SCREEN SECTION entry (the section is "
-        + "declined, COBOL1560). The declaration's own error names the rule; this one names the statement the "
-        + "refusal reaches, so the reference is neither reported as undefined nor announced as a WiseOwl COBOL gap.",
-        "ISO §2023:8.4.2.1 (the reference identifies no bindable resource)",
-        Rule1985: "§1985:IV.4.3.8");
+    // ⛔ COBOL2364 (`reference-to-refused-declaration`) LIVED HERE AND IS GONE, and this comment stands where it did so it is
+    //    not re-added. It reported each reference to a name whose declaration was refused (a Tier-D REDEFINES view, a RENAMES
+    //    entry whose operands did not resolve, a constant entry that yielded no value, a SCREEN SECTION entry) beside the
+    //    declaration's own error, so one mistake drew a diagnostic per reference. The reference now answers for its statement
+    //    through the refusal ledger (EditionContext.NoteCauseReportedAtEntry; kb/Work PB7440). The id is retired, never
+    //    reallocated.
 
     /// <summary>§2023:14.9.49.3 SR3 — a statement in a declarative procedure references a nondeclarative procedure, and
     /// the statement is not RESUME. A WARNING by determination (docs/CONFORMANCE.md §3): §2023:4.2.2 asks
