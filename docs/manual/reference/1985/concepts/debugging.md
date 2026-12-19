@@ -11,8 +11,17 @@ Defined in Nucleus module ([§1985:VI.7](../../../../standard/1985/section-vi-7/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+COBOL-85 gives a programmer two ways to add debugging code to a program and to switch it off without removing it.
+The Nucleus provides debugging lines: source lines with a `D` in the indicator area, which are compiled only when the
+SOURCE-COMPUTER paragraph says [WITH DEBUGGING MODE](../../environment-division/with-debugging-mode-clause/) and are
+comment lines otherwise. The Debug module adds debugging sections: declarative sections introduced by a
+[USE FOR DEBUGGING](../../compiler-directing/use-for-debugging-statement/) statement, which run automatically when a
+named file, data item or procedure is used, with the [DEBUG-ITEM](../../special-registers/debug-item/) special register
+describing why. Debugging sections are compiled only in debugging mode, and at run time an object time switch outside
+the program turns them on or off.
+
+The Debug module is an obsolete element of COBOL-85 ([§1985:XV.1.1 p3](../../../../standard/1985/section-xv/#xv-1-1-p3)).
+Debugging lines and their compile time switch belong to the Nucleus and are not obsolete.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,31 +33,27 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Debugging lines.** A debugging line is any line with a `D` in the indicator area. A debugging line that holds only
+spaces from margin A to margin R counts as a blank line ([§1985:VI.7.3 p1](../../../../standard/1985/section-vi-7/#vi-7-3-p1)). Successive debugging lines
+are allowed ([§1985:VI.7.3 p4](../../../../standard/1985/section-vi-7/#vi-7-3-p4)). A debugging line may appear only after the OBJECT-COMPUTER paragraph
+of a separately compiled program ([§1985:VI.7.3 p5](../../../../standard/1985/section-vi-7/#vi-7-3-p5)). Write each debugging line so that the program is
+syntactically correct both with the debugging lines and with them treated as comment lines
+([§1985:VI.7.3 p2](../../../../standard/1985/section-vi-7/#vi-7-3-p2)).
 
-### Nucleus module ([§1985:VI.7](../../../../standard/1985/section-vi-7/#vi-7))
+**The compile time switch.** The WITH DEBUGGING MODE clause of the SOURCE-COMPUTER paragraph is the compile time
+switch: with it, debugging lines are compiled as source; without it, they are comment lines. Whether the clause is
+present is decided after all COPY and REPLACE statements are processed, so a COPY statement can supply it
+([§1985:VI.7.2 p3](../../../../standard/1985/section-vi-7/#vi-7-2-p3)).
 
-**General rules**
+**DEBUG-ITEM.** The implementor's debugging support generates the special register DEBUG-ITEM, one per program, and
+the names of its members are reserved words ([§1985:XV.1.3.2 p1](../../../../standard/1985/section-xv/#xv-1-3-2-p1)). The
+[DEBUG-ITEM](../../special-registers/debug-item/) page describes it.
 
-- `1985-GR-VI.7.2-p3` [§1985:VI.7.2 p3](../../../../standard/1985/section-vi-7/#vi-7-2-p3): The presence or absence of the WITH DEBUGGING MODE clause is logically determined after all COPY and REPLACE statements are processed.
-
-**Syntax rules**
-
-- `1985-SR-VI.7.3-p2` [§1985:VI.7.3 p2](../../../../standard/1985/section-vi-7/#vi-7-3-p2): The content of a debugging line must be such that a syntactically correct program is formed with or without the debugging lines being considered as comment lines.
-- `1985-SR-VI.7.3-p4` [§1985:VI.7.3 p4](../../../../standard/1985/section-vi-7/#vi-7-3-p4): Successive debugging lines are allowed.
-- `1985-SR-VI.7.3-p5` [§1985:VI.7.3 p5](../../../../standard/1985/section-vi-7/#vi-7-3-p5): A debugging line is only permitted in the separately compiled program after the OBJECT-COMPUTER paragraph.
-
-**General rules**
-
-- `1985-GR-VI.7.3-p1` [§1985:VI.7.3 p1](../../../../standard/1985/section-vi-7/#vi-7-3-p1): A debugging line is any line with a 'D' in the indicator area of the line. Any debugging line that consists solely of spaces from margin A to margin R is considered the same as a blank line.
-
-### Debug module ([§1985:XV.1.3](../../../../standard/1985/section-xv/#xv-1-3))
-
-**General rules**
-
-- `1985-GR-XV.1.3.2-p1` [§1985:XV.1.3.2 p1](../../../../standard/1985/section-xv/#xv-1-3-2-p1): The reserved word DEBUG-ITEM is the name for a special register generated automatically by the implementor's code that supports the debugging facility. Only one DEBUG-ITEM is allocated per program. The names of the subordinate data items in DEBUG-ITEM are also reserved words.
-- `1985-GR-XV.1.3.4-p1` [§1985:XV.1.3.4 p1](../../../../standard/1985/section-xv/#xv-1-3-4-p1): An object time switch dynamically activates the debugging code inserted by the compiler. This switch cannot be addressed in the program; it is controlled outside the COBOL environment. If the switch is on, all the effects of the debugging language written in the source program are permitted. If the switch is off, all the effects described in the USE FOR DEBUGGING statement on page XV-5 are inhibited. Recompilation of the source program is not required to provide or take away this facility.
-- `1985-GR-XV.1.3.4-p2` [§1985:XV.1.3.4 p2](../../../../standard/1985/section-xv/#xv-1-3-4-p2): The object time switch has no effect on the execution of the object program if the WITH DEBUGGING MODE clause was not specified in the source program at compile time.
+**The object time switch.** An object time switch, which the program cannot address and which is controlled outside
+the COBOL environment, turns the debugging code on and off at run time. When it is on, every effect of the debugging
+language in the program happens; when it is off, the debugging sections described by USE FOR DEBUGGING do not run.
+Turning the facility on or off needs no recompilation ([§1985:XV.1.3.4 p1](../../../../standard/1985/section-xv/#xv-1-3-4-p1)). The switch has no
+effect on a program compiled without WITH DEBUGGING MODE ([§1985:XV.1.3.4 p2](../../../../standard/1985/section-xv/#xv-1-3-4-p2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -62,7 +67,21 @@ The conformance statement (`docs/CONFORMANCE.md`, shipped in every package) reco
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+WiseOwl COBOL's object time switch is the environment variable `WISEOWL_COBOL_DEBUG`, read when the run unit first
+needs it, or the same setting made by a host that embeds the runtime. `OFF` takes the facility away; `ON`, an empty
+value or no variable at all gives it (compared without regard to case); any other value stops the run with a message
+that names the variable. So a program compiled WITH DEBUGGING MODE runs its debugging sections by default, and the
+same program run with `WISEOWL_COBOL_DEBUG=OFF` runs none of them (conformance entry **D-DEBUG-SWITCH-85**). Debugging
+lines do not depend on the switch: the compile time switch alone decides them.
 
+The WITH DEBUGGING MODE clause applies to the program that contains it and to the programs nested in it, not to a
+separate program in the same source file. A debugging line before the end of the OBJECT-COMPUTER paragraph draws
+COBOL7060 (conformance entry **D-DEBUG**). A debugging line written in the replacement text of a REPLACE statement
+stays a debugging line (conformance entry **D-85-REPLACE-DEBUGGING-LINES**).
+
+A USE FOR DEBUGGING statement draws warning COBOL0903, because the Debug module is an obsolete element. WiseOwl COBOL
+also draws COBOL0903 for a debugging line and for the WITH DEBUGGING MODE clause, which COBOL-85 does not make obsolete:
+they belong to the Nucleus module. That warning is defect PB7315 in the repository's register.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -75,8 +94,54 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The same program twice. In the first, the SOURCE-COMPUTER paragraph has WITH DEBUGGING MODE, so the debugging line,
+with `D` in column 7, is compiled and its DISPLAY runs ([§1985:VI.7.3 p1](../../../../standard/1985/section-vi-7/#vi-7-3-p1)). The program is still
+correct if that line is a comment ([§1985:VI.7.3 p2](../../../../standard/1985/section-vi-7/#vi-7-3-p2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DLINEON.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. ANY-COMPUTER WITH DEBUGGING MODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL           PIC 999 VALUE 40.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 2 TO TOTAL.
+      D    DISPLAY "TRACE: TOTAL IS " TOTAL.
+           DISPLAY "DONE".
+           STOP RUN.
+```
+
+```text
+TRACE: TOTAL IS 042
+DONE
+```
+
+Without the clause, the debugging line is a comment line and only the second DISPLAY runs.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DLINEOFF.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. ANY-COMPUTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL           PIC 999 VALUE 40.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 2 TO TOTAL.
+      D    DISPLAY "TRACE: TOTAL IS " TOTAL.
+           DISPLAY "DONE".
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

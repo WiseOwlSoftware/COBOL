@@ -11,48 +11,107 @@ Defined in Section IV ([§1985:IV.4.4](../../../../standard/1985/section-iv/#iv-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+COBOL distinguishes what a program writes from what the language supplies when the program writes nothing. This entry
+defines four such pairs: explicit and implicit references to data, explicit and implicit transfers of control,
+explicit and implicit attributes, and explicit and implicit scope terminators.
+
+The definitions matter wherever another rule depends on them. The flow of control rules decide where execution goes
+after the last statement of a performed paragraph or a declarative, and what the *next executable statement* is. The
+scope terminator rules decide which statement an ELSE or an END-IF belongs to. The implicit reference rules decide when
+a USE FOR DEBUGGING procedure sees a reference to an item.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+This topic has no general format of its own.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**References to data.** A Procedure Division statement refers to a data item explicitly when the item's name is written
+in the statement, or copied into the Procedure Division by a COPY statement. It refers to the item implicitly when the
+statement uses the item without naming it. A PERFORM statement also refers implicitly to the index or data item of its
+VARYING, AFTER or UNTIL phrase each time its control mechanism initializes, changes or evaluates it, but only when the
+item contributes to the execution of the statement
+([§1985:IV.4.4.1 p1](../../../../standard/1985/section-iv/#iv-4-4-1-p1)).
 
-**General rules**
+**Implicit transfers of control.** Control passes from statement to statement in the order they are written, unless an
+explicit transfer of control overrides that order or there is no next executable statement. Passing to the next
+statement needs no statement of its own, so it is an implicit transfer of control
+([§1985:IV.4.4.2 p1](../../../../standard/1985/section-iv/#iv-4-4-2-p1)). Three more implicit transfers override the
+statement-to-statement order:
 
-- `1985-GR-IV.4.4.1-p1` [§1985:IV.4.4.1 p1](../../../../standard/1985/section-iv/#iv-4-4-1-p1): A COBOL source program can reference data items either explicitly or implicitly in Procedure Division statements. An explicit reference occurs when the name of the referenced item is written in a Procedure Division statement or when the name of the referenced item is copied into the Procedure Division by the processing of a COPY statement. An implicit reference occurs when the item is referenced by a Procedure Division statement without the name of the referenced item being written in the source statement. An implicit reference also occurs, during the execution of a PERFORM statement, when the index or data item referenced by the index-name or identifier specified in the VARYING, AFTER, or UNTIL phrase is initialized, modified, or evaluated by the control mechanism associated with that PERFORM statement. Such an implicit reference occurs if and only if the data item contributes to the execution of the statement.
-- `1985-GR-IV.4.4.2-p1` [§1985:IV.4.4.2 p1](../../../../standard/1985/section-iv/#iv-4-4-2-p1): The mechanism that controls program flow transfers control from statement to statement in the sequence in which they were written in the source program unless an explicit transfer of control overrides this sequence or there is no next executable statement to which control can be passed. The transfer of control from statement to statement occurs without the writing of an explicit Procedure Division statement, and, therefore, is an implicit transfer of control.
-- `1985-GR-IV.4.4.2-1` [§1985:IV.4.4.2 GR1](../../../../standard/1985/section-iv/#iv-4-4-2-gr1): If a paragraph is being executed under control of another COBOL statement (for example, PERFORM, USE, SORT, and MERGE) and the paragraph is the last paragraph in the range of the controlling statement, then an implied transfer of control occurs from the last statement in the paragraph to the control mechanism of the last executed controlling statement. Further, if a paragraph is being executed under the control of a PERFORM statement which causes iterative execution, and that paragraph is the first paragraph in the range of that PERFORM statement, an implicit transfer of control occurs between the control mechanism associated with that PERFORM statement and the first statement in that paragraph for each iterative execution of the paragraph.
-- `1985-GR-IV.4.4.2-2` [§1985:IV.4.4.2 GR2](../../../../standard/1985/section-iv/#iv-4-4-2-gr2): When a SORT or MERGE statement is executed, an implicit transfer of control occurs to any associated input or output procedures.
-- `1985-GR-IV.4.4.2-3` [§1985:IV.4.4.2 GR3](../../../../standard/1985/section-iv/#iv-4-4-2-gr3): When any COBOL statement is executed which results in the execution of a declarative section, an implicit transfer of control to the declarative section occurs. Note that another implicit transfer of control occurs after execution of the declarative section, as described in paragraph 1 above.
-- `1985-GR-IV.4.4.2-p4` [§1985:IV.4.4.2 p4](../../../../standard/1985/section-iv/#iv-4-4-2-p4): An explicit transfer of control consists of an alteration of the implicit control transfer mechanism by the execution of a procedure branching or conditional statement. An explicit transfer of control can be caused only by the execution of a procedure branching or conditional statement. The execution of the procedure branching statement ALTER does not in itself constitute an explicit transfer of control, but affects the explicit transfer of control that occurs when the associated GO TO statement is executed. The procedure branching statement EXIT PROGRAM causes an explicit transfer of control only when the statement is executed in a called program.
-- `1985-GR-IV.4.4.2-p5` [§1985:IV.4.4.2 p5](../../../../standard/1985/section-iv/#iv-4-4-2-p5): In this document, the term 'next executable statement' is used to refer to the next COBOL statement to which control is transferred according to the rules above and the rules associated with each language element.
-- `1985-GR-IV.4.4.2-p6` [§1985:IV.4.4.2 p6](../../../../standard/1985/section-iv/#iv-4-4-2-p6): There is no next executable statement when the program contains no Procedure Division or following:
-- `1985-GR-IV.4.4.2-p7` [§1985:IV.4.4.2 p7](../../../../standard/1985/section-iv/#iv-4-4-2-p7): When there is no next executable statement and control is not transferred outside the COBOL program, the program flow of control is undefined unless the program execution is in the nondeclarative procedures portion of a program under control of a CALL statement, in which case an implicit EXIT PROGRAM statement is executed.
-- `1985-GR-IV.4.4.2-L2.1` [§1985:IV.4.4.2 GRL2.1](../../../../standard/1985/section-iv/#iv-4-4-2-grl2-1): The last statement in a declarative section when the paragraph in which it appears is not being executed under the control of some other COBOL statement.
-- `1985-GR-IV.4.4.2-L2.2` [§1985:IV.4.4.2 GRL2.2](../../../../standard/1985/section-iv/#iv-4-4-2-grl2-2): The last statement in a declarative section when the statement is in the range of an active PERFORM statement executed in a different section and this last statement of the declarative section is not also the last statement of the procedure that is the exit of the active PERFORM statement.
-- `1985-GR-IV.4.4.2-L2.3` [§1985:IV.4.4.2 GRL2.3](../../../../standard/1985/section-iv/#iv-4-4-2-grl2-3): The last statement in a program when the paragraph in which it appears is not being executed under the control of some other COBOL statement in that program.
-- `1985-GR-IV.4.4.2-L2.4` [§1985:IV.4.4.2 GRL2.4](../../../../standard/1985/section-iv/#iv-4-4-2-grl2-4): A STOP RUN statement or EXIT PROGRAM statement that transfers control outside the COBOL program.
-- `1985-GR-IV.4.4.2-L2.5` [§1985:IV.4.4.2 GRL2.5](../../../../standard/1985/section-iv/#iv-4-4-2-grl2-5): The end program header.
-- `1985-GR-IV.4.4.3-p1` [§1985:IV.4.4.3 p1](../../../../standard/1985/section-iv/#iv-4-4-3-p1): Attributes may be implicitly or explicitly specified. Any attribute which has been explicitly specified is called an explicit attribute. If an attribute has not been specified explicitly, then the attribute takes on the default specification. Such an attribute is known as an implicit attribute.
-- `1985-GR-IV.4.4.4-p1` [§1985:IV.4.4.4 p1](../../../../standard/1985/section-iv/#iv-4-4-4-p1): Scope terminators serve to delimit the scope of certain Procedure Division statements. (See page IV-39, Delimited Scope Statements.) Scope terminators are of two types: explicit and implicit.
-- `1985-GR-IV.4.4.4-T1.1` [§1985:IV.4.4.4 Table 1 row 1](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-1): END-ADD \| END-MULTIPLY \| END-SEARCH
-- `1985-GR-IV.4.4.4-1` [§1985:IV.4.4.4 GR1](../../../../standard/1985/section-iv/#iv-4-4-4-gr1): At the end of any sentence, the separator period which terminates the scope of all previous statements not yet terminated.
-- `1985-GR-IV.4.4.4-T1.2` [§1985:IV.4.4.4 Table 1 row 2](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-2): END-CALL \| END-PERFORM \| END-START
-- `1985-GR-IV.4.4.4-2` [§1985:IV.4.4.4 GR2](../../../../standard/1985/section-iv/#iv-4-4-4-gr2): Within any statement containing another statement, the next phrase of the containing statement following the contained statement terminates the scope of any unterminated contained statement.
-- `1985-GR-IV.4.4.4-T1.3` [§1985:IV.4.4.4 Table 1 row 3](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-3): END-COMPUTE \| END-READ \| END-STRING
-- `1985-GR-IV.4.4.4-T1.4` [§1985:IV.4.4.4 Table 1 row 4](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-4): END-DELETE \| END-RECEIVE \| END-SUBTRACT
-- `1985-GR-IV.4.4.4-T1.5` [§1985:IV.4.4.4 Table 1 row 5](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-5): END-DIVIDE \| END-RETURN \| END-UNSTRING
-- `1985-GR-IV.4.4.4-T1.6` [§1985:IV.4.4.4 Table 1 row 6](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-6): END-EVALUATE \| END-REWRITE \| END-WRITE
-- `1985-GR-IV.4.4.4-T1.7` [§1985:IV.4.4.4 Table 1 row 7](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-7): END-IF \| \|
+- When a paragraph runs under the control of another statement (PERFORM, USE, SORT or MERGE) and is the last
+  paragraph of that statement's range, control passes from its last statement back to the control mechanism of the
+  last controlling statement executed. Under a PERFORM that iterates, control also passes from the PERFORM's mechanism
+  to the first statement of the range's first paragraph for each iteration
+  ([§1985:IV.4.4.2 GR1](../../../../standard/1985/section-iv/#iv-4-4-2-gr1)).
+- A SORT or MERGE statement passes control to its input or output procedures
+  ([§1985:IV.4.4.2 GR2](../../../../standard/1985/section-iv/#iv-4-4-2-gr2)).
+- A statement whose execution invokes a declarative section passes control to it, and control returns afterwards by
+  the first rule ([§1985:IV.4.4.2 GR3](../../../../standard/1985/section-iv/#iv-4-4-2-gr3)).
+
+**Explicit transfers of control.** Only a procedure branching statement or a conditional statement transfers control
+explicitly. ALTER transfers nothing itself; it changes where its GO TO statement goes. EXIT PROGRAM transfers control
+explicitly only when it is executed in a called program
+([§1985:IV.4.4.2 p4](../../../../standard/1985/section-iv/#iv-4-4-2-p4)).
+
+**The next executable statement** is the statement to which these rules, and the rules of each language element,
+transfer control ([§1985:IV.4.4.2 p5](../../../../standard/1985/section-iv/#iv-4-4-2-p5)). There is none when the
+program has no Procedure Division, or after any of the following
+([§1985:IV.4.4.2 p6](../../../../standard/1985/section-iv/#iv-4-4-2-p6)):
+
+1. The last statement of a declarative section, when its paragraph is not running under the control of another
+   statement ([§1985:IV.4.4.2 GRL2.1](../../../../standard/1985/section-iv/#iv-4-4-2-grl2-1)).
+2. The last statement of a declarative section that is in the range of an active PERFORM executed in a different
+   section, when it is not also the last statement of the procedure that ends that PERFORM's range
+   ([§1985:IV.4.4.2 GRL2.2](../../../../standard/1985/section-iv/#iv-4-4-2-grl2-2)).
+3. The last statement of a program, when its paragraph is not running under the control of another statement of that
+   program ([§1985:IV.4.4.2 GRL2.3](../../../../standard/1985/section-iv/#iv-4-4-2-grl2-3)).
+4. A STOP RUN or EXIT PROGRAM statement that transfers control out of the program
+   ([§1985:IV.4.4.2 GRL2.4](../../../../standard/1985/section-iv/#iv-4-4-2-grl2-4)).
+5. The end program header ([§1985:IV.4.4.2 GRL2.5](../../../../standard/1985/section-iv/#iv-4-4-2-grl2-5)).
+
+When there is no next executable statement and control does not leave the program, the flow of control is undefined,
+except in the nondeclarative procedures of a program running under the control of a CALL statement: there an implicit
+EXIT PROGRAM statement is executed ([§1985:IV.4.4.2 p7](../../../../standard/1985/section-iv/#iv-4-4-2-p7)). End a main
+program with STOP RUN, so that control never runs off its last statement.
+
+**Attributes.** An attribute the program specifies is explicit. An attribute it does not specify takes its default and
+is implicit ([§1985:IV.4.4.3 p1](../../../../standard/1985/section-iv/#iv-4-4-3-p1)): a data item with no USAGE clause,
+for example, has usage DISPLAY.
+
+**Scope terminators** delimit the scope of certain Procedure Division statements, and are explicit or implicit
+([§1985:IV.4.4.4 p1](../../../../standard/1985/section-iv/#iv-4-4-4-p1)). The explicit scope terminators are these
+reserved words:
+
+| | | |
+|---|---|---|
+| END-ADD | END-MULTIPLY | END-SEARCH |
+| END-CALL | END-PERFORM | END-START |
+| END-COMPUTE | END-READ | END-STRING |
+| END-DELETE | END-RECEIVE | END-SUBTRACT |
+| END-DIVIDE | END-RETURN | END-UNSTRING |
+| END-EVALUATE | END-REWRITE | END-WRITE |
+| END-IF | | |
+
+(the seven rows of the standard's table:
+[§1985:IV.4.4.4 Table 1 row 1](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-1),
+[§1985:IV.4.4.4 Table 1 row 2](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-2),
+[§1985:IV.4.4.4 Table 1 row 3](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-3),
+[§1985:IV.4.4.4 Table 1 row 4](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-4),
+[§1985:IV.4.4.4 Table 1 row 5](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-5),
+[§1985:IV.4.4.4 Table 1 row 6](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-6),
+[§1985:IV.4.4.4 Table 1 row 7](../../../../standard/1985/section-iv/#iv-4-4-4-table-1-row-7)).
+
+There are two implicit scope terminators. The separator period at the end of a sentence terminates every statement not
+yet terminated ([§1985:IV.4.4.4 GR1](../../../../standard/1985/section-iv/#iv-4-4-4-gr1)). Within a statement that
+contains another statement, the next phrase of the containing statement after the contained statement terminates the
+contained statement if it is not yet terminated
+([§1985:IV.4.4.4 GR2](../../../../standard/1985/section-iv/#iv-4-4-4-gr2)). So in `IF A = 1 IF B = 2 ... ELSE ...`
+the ELSE belongs to the inner IF; an END-IF before the ELSE ends the inner IF and gives the ELSE to the outer one.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -84,8 +143,53 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The two IF sentences differ in how the inner IF is terminated. In the first, ELSE is written under the outer IF, but
+indentation means nothing: no END-IF ends the inner IF before ELSE, so ELSE is the inner IF's next phrase and belongs to
+it ([§1985:IV.4.4.4 GR2](../../../../standard/1985/section-iv/#iv-4-4-4-gr2)). A is 1 and B is not 2, so the program
+displays "1: ELSE TAKEN", and the period ends both IF statements
+([§1985:IV.4.4.4 GR1](../../../../standard/1985/section-iv/#iv-4-4-4-gr1)). In the second, END-IF ends the inner IF
+explicitly, so ELSE belongs to the outer IF and, because A is 1, the statement displays nothing. The PERFORM runs
+SHOW-COUNT, the last paragraph of its range, three times; after each pass control returns implicitly to the PERFORM,
+and after the last it goes on to the next statement
+([§1985:IV.4.4.2 GR1](../../../../standard/1985/section-iv/#iv-4-4-2-gr1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCOPEDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A           PIC 9 VALUE 1.
+       01  B           PIC 9 VALUE 3.
+       01  N           PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF A = 1
+               IF B = 2
+                   DISPLAY "1: B IS 2"
+           ELSE
+               DISPLAY "1: ELSE TAKEN".
+           IF A = 1
+               IF B = 2
+                   DISPLAY "2: B IS 2"
+               END-IF
+           ELSE
+               DISPLAY "2: ELSE TAKEN"
+           END-IF
+           PERFORM SHOW-COUNT 3 TIMES
+           DISPLAY "DONE"
+           STOP RUN.
+       SHOW-COUNT.
+           ADD 1 TO N
+           DISPLAY "PASS " N.
+```
+
+```text
+1: ELSE TAKEN
+PASS 1
+PASS 2
+PASS 3
+DONE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,8 +11,11 @@ Defined in Section B ([§1985:B](../../../../standard/1985/appendix-b/#b)).
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+Appendix B of the standard lists how third Standard COBOL (1985) differs from second Standard COBOL (1974): new
+features, and changes that can make a 1974 program behave differently. Read it when you carry a COBOL-74 program to
+COBOL-85. The appendix is informative; the rules of each element are on its own page. This page carries the items of
+the list the rule catalog records as language rules, and the [appendix](../../../../standard/1985/appendix-b/#b) has
+the whole list.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,20 +27,23 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**New features that do not affect existing programs.** The appendix lists the changes of substance in third Standard
+COBOL that are new features, such as a new verb or a new capability of an existing verb, and that leave existing
+programs as they were ([§1985:B.2.1 p1](../../../../standard/1985/appendix-b/#b-2-1-p1)). It continues the list with
+the new features of the Intrinsic Function Amendment
+([§1985:B.2.1 p2](../../../../standard/1985/appendix-b/#b-2-1-p2)) and of the Correction Amendment
+([§1985:B.2.1 p3](../../../../standard/1985/appendix-b/#b-2-1-p3)). These items of the list state language rules:
 
-**Syntax rules**
-
-- `1985-SR-B.2.1-29` [§1985:B.2.1 SR29](../../../../standard/1985/appendix-b/#b-2-1-sr29): (29) &lt;u&gt;I-O-CONTROL paragraph (1 SEQ, 1 REL, 1 INX, 1 RPW)&lt;/u&gt;. The order of clauses is immaterial in the I-O-CONTROL paragraph.
-- `1985-SR-B.2.1-97` [§1985:B.2.1 SR97](../../../../standard/1985/appendix-b/#b-2-1-sr97): (97) &lt;u&gt;SORT and MERGE statements (1 SRT)&lt;/u&gt;. The input and output procedures of a SORT or MERGE statement may contain explicit transfers of control to points outside the input or output procedure. The remainder of the Procedure Division may contain transfers of control to points inside the input or output procedure. A paragraph-name may be specified in the INPUT PROCEDURE phrase or the OUTPUT PROCEDURE phrase.
-- `1985-SR-B.2.1-99` [§1985:B.2.1 SR99](../../../../standard/1985/appendix-b/#b-2-1-sr99): (99) &lt;u&gt;STRING statement (2 NUC)&lt;/u&gt;. The identifier in the INTO phrase of the STRING statement may be a group item.
-
-**General rules**
-
-- `1985-GR-B.2.1-p1` [§1985:B.2.1 p1](../../../../standard/1985/appendix-b/#b-2-1-p1): The following is a list of the changes of substance included in third Standard COBOL that are new features not impacting existing programs; for example, a new verb or an additional capability for an old verb.
-- `1985-GR-B.2.1-p2` [§1985:B.2.1 p2](../../../../standard/1985/appendix-b/#b-2-1-p2): The following is a list of the changes of substance introduced by the Intrinsic Function Amendment that are new features not impacting existing programs.
-- `1985-GR-B.2.1-p3` [§1985:B.2.1 p3](../../../../standard/1985/appendix-b/#b-2-1-p3): The following is a list of the changes of substance introduced by the Correction Amendment that are new features not impacting existing programs.
-- `1985-GR-B.2.1-48` [§1985:B.2.1 GR48](../../../../standard/1985/appendix-b/#b-2-1-gr48): (48) &lt;u&gt;FOR I-O phrase in communication description entry (1 COM)&lt;/u&gt;. The FOR I-O phrase in a communication description entry provides for both input and output functions by one CD entry.
+- The clauses of the I-O-CONTROL paragraph may be written in any order
+  ([§1985:B.2.1 SR29](../../../../standard/1985/appendix-b/#b-2-1-sr29)).
+- A FOR I-O phrase in a communication description entry lets one CD entry provide both input and output functions
+  ([§1985:B.2.1 GR48](../../../../standard/1985/appendix-b/#b-2-1-gr48)).
+- The input and output procedures of a SORT or MERGE statement may transfer control explicitly to points outside them,
+  and the rest of the Procedure Division may transfer control to points inside them. The INPUT PROCEDURE and OUTPUT
+  PROCEDURE phrases may name a paragraph-name
+  ([§1985:B.2.1 SR97](../../../../standard/1985/appendix-b/#b-2-1-sr97)).
+- The receiving identifier of a STRING statement's INTO phrase may be a group item
+  ([§1985:B.2.1 SR99](../../../../standard/1985/appendix-b/#b-2-1-sr99)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -66,8 +72,35 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The STRING statement's INTO identifier is a group item, which COBOL-85 allows
+([§1985:B.2.1 SR99](../../../../standard/1985/appendix-b/#b-2-1-sr99)). The three sending literals are delimited by
+size, so all their characters are transferred, in order, and fill the ten character positions of the group; the
+subordinate items then hold the two halves.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRINGGROUPDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FULL-NAME.
+           05  FIRST-PART  PIC X(5).
+           05  LAST-PART   PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE SPACES TO FULL-NAME
+           STRING "JOHN" DELIMITED BY SIZE
+                  " " DELIMITED BY SIZE
+                  "SMITH" DELIMITED BY SIZE
+               INTO FULL-NAME
+           DISPLAY "[" FULL-NAME "]"
+           DISPLAY "[" LAST-PART "]"
+           STOP RUN.
+```
+
+```text
+[JOHN SMITH]
+[SMITH]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

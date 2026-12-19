@@ -11,18 +11,21 @@ Defined in Inter-Program Communication module ([§1985:X.2](../../../../standard
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A COBOL-85 source program can contain other source programs. A contained program is written after the Procedure
+Division of the program that contains it and before that program's end program header. It is a program in its own
+right, with its own divisions and its own names, but it is compiled with its containing program and can use the
+resources the containing program declares as global. Contained programs let you split a program into separately
+callable parts whose names and data stay private to the program that holds them.
+
+This page gives the structure of nested programs and the initial state of a program. Which programs may call which,
+and how names are shared, is set out under [inter-program communication](../inter-program-communication/).
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+The printed standard boxes the whole chapter on nested source programs, which is level 2 of the Inter-Program
+Communication module.
 
 <pre style="line-height:1">
 ╔ identification-division  ╗
@@ -37,56 +40,49 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Programs within programs.** A COBOL source program is a syntactically correct set of COBOL statements. It may
+contain other source programs, and a contained program may reference some of the resources of the programs within
+which it is contained ([§1985:X.2.1 p1](../../../../standard/1985/section-x/#x-2-1-p1)).
 
-### Inter-Program Communication module ([§1985:X.2.1](../../../../standard/1985/section-x/#x-2-1))
+**Organization.** Apart from COPY and REPLACE statements and the end program header, a source program is grouped into
+the Identification, Environment, Data and Procedure Divisions, in that order ([§1985:X.2.2 p1](../../../../standard/1985/section-x/#x-2-2-p1)). A program ends at
+its end program header, if specified, or where the source lines run out ([§1985:X.2.2 p2](../../../../standard/1985/section-x/#x-2-2-p2)).
 
-**General rules**
+**The general format.** The general format ([§1985:X.2.3.1](../../../../standard/1985/section-x/#x-2-3-1)) adds source-program to the format of a single program:
+any number of contained source programs follow the Procedure Division and precede the end program header. Its generic
+terms stand for a COBOL Identification Division, Environment Division, Data Division, Procedure Division, source
+program and end program header ([§1985:X.2.3 p1](../../../../standard/1985/section-x/#x-2-3-p1)). The end program header must be present when the program contains
+one or more other programs, and when the program is contained within another program
+([§1985:X.2.3.2 SR1](../../../../standard/1985/section-x/#x-2-3-2-sr1)).
 
-- `1985-GR-X.2.1-p1` [§1985:X.2.1 p1](../../../../standard/1985/section-x/#x-2-1-p1): A COBOL source program is a syntactically correct set of COBOL statements. A COBOL source program may contain other COBOL source programs and these contained programs may reference some of the resources of the programs within which they are contained.
+**Where a division ends.** A division begins with its division header. It ends at the next division header of the same
+program, at an Identification Division header that starts another source program, at the end program header, or
+where the source lines run out ([§1985:X.2.3.3 GR1](../../../../standard/1985/section-x/#x-2-3-3-gr1)).
 
-### Inter-Program Communication module ([§1985:X.2.2](../../../../standard/1985/section-x/#x-2-2))
+**A contained program is a separate program.** A program directly or indirectly contained within another is a
+separate program that may also reference certain resources defined in the containing program
+([§1985:X.2.3.3 GR2](../../../../standard/1985/section-x/#x-2-3-3-gr2)). Its object code cannot be separated from the object code of the containing program
+([§1985:X.2.3.3 GR3](../../../../standard/1985/section-x/#x-2-3-3-gr3)).
 
-**Syntax rules**
+**The initial state.** A program in its initial state has these properties:
 
-- `1985-SR-X.2.2-p1` [§1985:X.2.2 p1](../../../../standard/1985/section-x/#x-2-2-p1): With the exception of COPY and REPLACE statements and the end program header, the statements, entries, paragraphs, and sections of a COBOL source program are grouped into four divisions which are sequenced in the following order:
+- Its Working-Storage and Communication Section data are initialized. An item with a VALUE clause takes the value it
+  defines; an item without one has an undefined initial value ([§1985:X.2.4.1 GR1](../../../../standard/1985/section-x/#x-2-4-1-gr1)).
+- Its files with internal file connectors are not open ([§1985:X.2.4.1 GR2](../../../../standard/1985/section-x/#x-2-4-1-gr2)).
+- The control mechanisms of all its PERFORM statements are in their initial states ([§1985:X.2.4.1 GR3](../../../../standard/1985/section-x/#x-2-4-1-gr3)).
+- Each GO TO statement that an ALTER statement of the same program refers to is in its initial state
+  ([§1985:X.2.4.1 GR4](../../../../standard/1985/section-x/#x-2-4-1-gr4)).
 
-**General rules**
+**When a program is in its initial state.** A program is placed in its initial state:
 
-- `1985-GR-X.2.2-p2` [§1985:X.2.2 p2](../../../../standard/1985/section-x/#x-2-2-p2): The end of a COBOL source program is indicated by either the end program header, if specified, or by the absence of additional source program lines.
+- the first time it is called in a run unit ([§1985:X.2.4.2 GR1](../../../../standard/1985/section-x/#x-2-4-2-gr1));
+- the first time it is called after a CANCEL statement that references it, or that references a program that directly
+  or indirectly contains it ([§1985:X.2.4.2 GR2](../../../../standard/1985/section-x/#x-2-4-2-gr2));
+- every time it is called, if it has the initial attribute ([§1985:X.2.4.2 GR3](../../../../standard/1985/section-x/#x-2-4-2-gr3));
+- the first time it is called after a CALL statement that references a program with the initial attribute that
+  directly or indirectly contains it ([§1985:X.2.4.2 GR4](../../../../standard/1985/section-x/#x-2-4-2-gr4)).
 
-### Inter-Program Communication module ([§1985:X.2.3](../../../../standard/1985/section-x/#x-2-3))
-
-**Syntax rules**
-
-- `1985-SR-X.2.3-p1` [§1985:X.2.3 p1](../../../../standard/1985/section-x/#x-2-3-p1): The following gives the general format and order of presentation of the entries and statements which constitute a COBOL source program. The generic terms identification-division, environment-division, data-division, procedure-division, source-program, and end-program-header represent a COBOL Identification Division, a COBOL Environment Division, a COBOL Data Division, a COBOL Procedure Division, a COBOL source program, and a COBOL end program header, respectively.
-
-**General format**
-
-- `1985-FMT-X.2.3.1` [§1985:X.2.3.1](../../../../standard/1985/section-x/#x-2-3-1): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-X.2.3.2-1` [§1985:X.2.3.2 SR1](../../../../standard/1985/section-x/#x-2-3-2-sr1): End-program-header must be present if: a. The COBOL source program contains one or more other COBOL source programs; or b. The COBOL source program is contained within another COBOL source program.
-
-**General rules**
-
-- `1985-GR-X.2.3.3-1` [§1985:X.2.3.3 GR1](../../../../standard/1985/section-x/#x-2-3-3-gr1): The beginning of a division in a program is indicated by the appropriate division header. The end of a division is indicated by one of the following: a. The division header of a succeeding division in that program. b. An Identification Division header which indicates the start of another source program. c. The end program header. d. That physical position after which no more source program lines occur.
-- `1985-GR-X.2.3.3-2` [§1985:X.2.3.3 GR2](../../../../standard/1985/section-x/#x-2-3-3-gr2): A COBOL source program which is directly or indirectly contained within another program is considered in these specifications as a separate program that may additionally reference certain resources defined in the containing program.
-- `1985-GR-X.2.3.3-3` [§1985:X.2.3.3 GR3](../../../../standard/1985/section-x/#x-2-3-3-gr3): The object code, resulting from compiling a source program contained within another program, is considered in these specifications to be inseparable from the object code resulting from compiling the containing program.
-
-### Inter-Program Communication module ([§1985:X.2.4](../../../../standard/1985/section-x/#x-2-4))
-
-**General rules**
-
-- `1985-GR-X.2.4.1-1` [§1985:X.2.4.1 GR1](../../../../standard/1985/section-x/#x-2-4-1-gr1): The program's internal data contained in the Working-Storage Section and the Communication Section are initialized. If a VALUE clause is used in the description of the data item, the data item is initialized to the defined value. If a VALUE clause is not associated with a data item, the initial value of the data item is undefined.
-- `1985-GR-X.2.4.1-2` [§1985:X.2.4.1 GR2](../../../../standard/1985/section-x/#x-2-4-1-gr2): Files with internal file connectors associated with the program are not in the open mode.
-- `1985-GR-X.2.4.1-3` [§1985:X.2.4.1 GR3](../../../../standard/1985/section-x/#x-2-4-1-gr3): The control mechanisms for all PERFORM statements contained in the program are set to their initial states.
-- `1985-GR-X.2.4.1-4` [§1985:X.2.4.1 GR4](../../../../standard/1985/section-x/#x-2-4-1-gr4): A GO TO statement referred to by an ALTER statement contained in the same program is set to its initial state.
-- `1985-GR-X.2.4.2-1` [§1985:X.2.4.2 GR1](../../../../standard/1985/section-x/#x-2-4-2-gr1): The first time the program is called in a run unit.
-- `1985-GR-X.2.4.2-2` [§1985:X.2.4.2 GR2](../../../../standard/1985/section-x/#x-2-4-2-gr2): The first time the program is called after the execution of a CANCEL statement referencing the program or a CANCEL statement referencing a program that directly or indirectly contains the program.
-- `1985-GR-X.2.4.2-3` [§1985:X.2.4.2 GR3](../../../../standard/1985/section-x/#x-2-4-2-gr3): Every time the program is called, if it possesses the initial attribute.
-- `1985-GR-X.2.4.2-4` [§1985:X.2.4.2 GR4](../../../../standard/1985/section-x/#x-2-4-2-gr4): The first time the program is called after the execution of a CALL statement referencing a program that possesses the initial attribute, and that directly or indirectly contains the program.
+Between those calls a program keeps its state: a second call finds its data as the first call left it.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -130,8 +126,41 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+OUTERPGM contains COUNTER, so both programs end with an end program header, the contained one first
+([§1985:X.2.3.2 SR1](../../../../standard/1985/section-x/#x-2-3-2-sr1)). The first call places COUNTER in its initial state
+([§1985:X.2.4.2 GR1](../../../../standard/1985/section-x/#x-2-4-2-gr1)), so TALLY-COUNT starts at the value of its VALUE clause
+([§1985:X.2.4.1 GR1](../../../../standard/1985/section-x/#x-2-4-1-gr1)). The second call finds the data the first call left. After the CANCEL statement, the next call
+places COUNTER in its initial state again ([§1985:X.2.4.2 GR2](../../../../standard/1985/section-x/#x-2-4-2-gr2)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTERPGM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "COUNTER"
+           CALL "COUNTER"
+           CANCEL "COUNTER"
+           CALL "COUNTER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TALLY-COUNT    PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       COUNT-PARAGRAPH.
+           ADD 1 TO TALLY-COUNT
+           DISPLAY "COUNTER CALL " TALLY-COUNT
+           EXIT PROGRAM.
+       END PROGRAM COUNTER.
+       END PROGRAM OUTERPGM.
+```
+
+```text
+COUNTER CALL 1
+COUNTER CALL 2
+COUNTER CALL 1
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

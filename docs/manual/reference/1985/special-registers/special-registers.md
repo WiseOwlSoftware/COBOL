@@ -11,8 +11,13 @@ Defined in Section IV ([§1985:IV.4.2.2.1.3.3.1](../../../../standard/1985/secti
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A special register is a storage area that the compiler creates for a program, not one the program describes in its
+Data Division. Each register holds information that a particular COBOL feature produces: the line a printer file is
+positioned at, the page and line of a report, or the reason a debugging section was entered. A program names a
+register by its reserved word and reads it like any other data item of its category.
+
+COBOL-85 has four special registers: [DEBUG-ITEM](../debug-item/), [LINAGE-COUNTER](../linage-counter/),
+[LINE-COUNTER](../line-counter/) and [PAGE-COUNTER](../page-counter/).
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,18 +29,29 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What a special register is.** Certain reserved words name special registers: storage areas that the compiler
+generates, whose primary use is to store information produced in conjunction with specific COBOL features
+([§1985:IV.4.2.2.1.3.3.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-1-p1)). Unless a rule says otherwise, a program has one register
+of each type. A general format that allows a data-name or an identifier also allows a special register of the same
+category, unless a rule restricts it. Where qualification is allowed, a register may be qualified to make the reference
+unique; the qualifier formats for the counters are on the
+[qualification](../../concepts/uniqueness-of-reference/) page
+([§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)).
 
-**Syntax rules**
+**The four registers.** The standard lists them as follows:
 
-- `1985-SR-IV.4.2.2.1.3.3.1-p1` [§1985:IV.4.2.2.1.3.3.1 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-1-p1): Certain reserved words are used to name and reference special registers. Special registers are certain compiler-generated storage areas whose primary use is to store information produced in conjunction with the use of specific COBOL features. Unless specified otherwise in these specifications, one special register of each type is allocated for each program. In the general formats of this specification, a special register may be used, unless otherwise restricted, wherever data-name or identifier is specified provided that the special register is the same category as the data-name or identifier. If qualification is allowed special registers may be qualified as necessary to provide uniqueness. (See page IV-18, Qualification.)
+- DEBUG-ITEM ([§1985:IV.4.2.2.1.3.3.1 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-1-gr1)): what caused a debugging section to run.
+  One per program. See [DEBUG-ITEM](../debug-item/).
+- LINAGE-COUNTER ([§1985:IV.4.2.2.1.3.3.1 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-1-gr2)): the line within the page body of a
+  file whose file description entry has a LINAGE clause. One per such file. See [LINAGE-COUNTER](../linage-counter/).
+- LINE-COUNTER ([§1985:IV.4.2.2.1.3.3.1 GR3](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-1-gr3)): the line of a report. One per report.
+  See [LINE-COUNTER](../line-counter/).
+- PAGE-COUNTER ([§1985:IV.4.2.2.1.3.3.1 GR4](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-1-gr4)): the page number of a report. One per
+  report. See [PAGE-COUNTER](../page-counter/).
 
-**General rules**
-
-- `1985-GR-IV.4.2.2.1.3.3.1-1` [§1985:IV.4.2.2.1.3.3.1 GR1](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-1-gr1): 1. DEBUG-ITEM (see page XV-1)
-- `1985-GR-IV.4.2.2.1.3.3.1-2` [§1985:IV.4.2.2.1.3.3.1 GR2](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-1-gr2): 2. LINAGE-COUNTER (see page VII-5)
-- `1985-GR-IV.4.2.2.1.3.3.1-3` [§1985:IV.4.2.2.1.3.3.1 GR3](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-1-gr3): 3. LINE-COUNTER (see page XIII-1)
-- `1985-GR-IV.4.2.2.1.3.3.1-4` [§1985:IV.4.2.2.1.3.3.1 GR4](../../../../standard/1985/section-iv/#iv-4-2-2-1-3-3-1-gr4): 4. PAGE-COUNTER (see page XIII-1)
+Because a program can have several LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER registers, a reference to one of them
+must be qualified by its file-name or report-name when more than one exists
+([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -60,8 +76,50 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+A program with two files that each have a LINAGE clause has two LINAGE-COUNTER registers, so each reference is
+qualified by its file-name ([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9) a and b). OPEN OUTPUT sets each counter to one
+(GR9 d). A WRITE without an ADVANCING phrase adds one, and a WRITE with ADVANCING 3 LINES adds three (GR9 c), so
+REPORT-A ends at line 5 and REPORT-B at line 2. Both qualifier words, OF and IN, are allowed.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REGQUAL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-A ASSIGN TO REPORTA.
+           SELECT REPORT-B ASSIGN TO REPORTB.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-A
+           LINAGE IS 20 LINES.
+       01  LINE-A          PIC X(20).
+       FD  REPORT-B
+           LINAGE IS 20 LINES.
+       01  LINE-B          PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  SHOW-COUNTER    PIC Z9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-A REPORT-B.
+           MOVE "FIRST" TO LINE-A.
+           WRITE LINE-A.
+           MOVE "SECOND" TO LINE-A.
+           WRITE LINE-A AFTER ADVANCING 3 LINES.
+           MOVE "ONLY" TO LINE-B.
+           WRITE LINE-B.
+           MOVE LINAGE-COUNTER OF REPORT-A TO SHOW-COUNTER.
+           DISPLAY "REPORT-A LINE " SHOW-COUNTER.
+           MOVE LINAGE-COUNTER IN REPORT-B TO SHOW-COUNTER.
+           DISPLAY "REPORT-B LINE " SHOW-COUNTER.
+           CLOSE REPORT-A REPORT-B.
+           STOP RUN.
+```
+
+```text
+REPORT-A LINE  5
+REPORT-B LINE  2
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

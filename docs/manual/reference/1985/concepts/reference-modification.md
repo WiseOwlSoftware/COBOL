@@ -11,19 +11,19 @@ Defined in Section IV ([§1985:IV.4.3.8.4](../../../../standard/1985/section-iv/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+Reference modification names a part of a data item by character position: the leftmost character wanted and,
+optionally, how many characters. `CUSTOMER-NAME (1:10)` is the first ten characters of CUSTOMER-NAME; `CODE-FIELD (4:)`
+is everything from the fourth character to the end. A program uses it to read or change a substring without defining
+a subordinate item for it, with positions that arithmetic expressions compute at run time.
+
+The reference modifier may follow a data-name, after any qualifiers and subscripts, or a function-identifier that
+references an alphanumeric function. Whatever the category of the data item, the part it names is treated as
+characters.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 ╭ data-name-1                                    ╮
 ┤                                                ├ (leftmost-character-position:[length])
@@ -31,32 +31,54 @@ This general format is the transcription's. A writer has not yet checked it agai
 </pre>
 
 NOTE: Data-name-1 and FUNCTION function-name-1 (argument-1) are shown in the above format to provide context and are not part of the reference-modifier.
+
+The general format is Amendment 1's, which added the FUNCTION form (printed on page A-12 of the amendment).
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format ([§1985:IV.4.3.8.4.2](../../../../standard/1985/section-iv/#iv-4-3-8-4-2)) is a leftmost character
+position and an optional length, separated by a colon and enclosed in parentheses, after the data-name or function
+reference it modifies.
 
-**General format**
+**What may be modified.** Data-name-1 must reference a data item whose usage is DISPLAY
+([§1985:IV.4.3.8.4.3 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr1)), and it may be qualified or
+subscripted ([§1985:IV.4.3.8.4.3 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr4)). A function must be an
+alphanumeric function ([§1985:IV.4.3.8.4.3 SR5](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr5)). Unless a
+statement's rules say otherwise, reference modification is allowed anywhere an identifier that references a data item
+of the class alphanumeric is permitted
+([§1985:IV.4.3.8.4.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr3)), as a receiving operand as well as a
+sending one.
 
-- `1985-FMT-IV.4.3.8.4.2` [§1985:IV.4.3.8.4.2](../../../../standard/1985/section-iv/#iv-4-3-8-4-2): the general format (see Syntax)
+**The positions.** Leftmost-character-position and length are arithmetic expressions
+([§1985:IV.4.3.8.4.3 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr2)). The characters of the item are
+numbered from 1 at the left, one by one to the right. A separate sign (SIGN IS SEPARATE) has an ordinal number like any
+other character ([§1985:IV.4.3.8.4.4 GR1](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr1)). A numeric, numeric
+edited, alphabetic or alphanumeric edited item is operated on as if it were redefined as an alphanumeric item of the
+same size ([§1985:IV.4.3.8.4.4 GR2](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr2)).
 
-**Syntax rules**
+**The data item it creates.** Reference modification creates a unique data item that is a subset of the item modified
+([§1985:IV.4.3.8.4.4 GR4](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr4)):
 
-- `1985-SR-IV.4.3.8.4.3-1` [§1985:IV.4.3.8.4.3 SR1](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr1): Data-name-1 must reference a data item whose usage is DISPLAY.
-- `1985-SR-IV.4.3.8.4.3-2` [§1985:IV.4.3.8.4.3 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr2): Leftmost-character-position and length must be arithmetic expressions.
-- `1985-SR-IV.4.3.8.4.3-3` [§1985:IV.4.3.8.4.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr3): Unless otherwise specified, reference modification is allowed anywhere an identifier referencing a data item of the class alphanumeric is permitted.
-- `1985-SR-IV.4.3.8.4.3-4` [§1985:IV.4.3.8.4.3 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr4): Data-name-1 may be qualified or subscripted.
-- `1985-SR-IV.4.3.8.4.3-5` [§1985:IV.4.3.8.4.3 SR5](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr5): The function referenced by function-name-1 and its arguments, if any, must be an alphanumeric function.
+- Its leftmost character is the one at leftmost-character-position, which must evaluate to a positive nonzero integer
+  no greater than the number of characters in the item.
+- Its size is the value of length, which must evaluate to a positive nonzero integer, and leftmost-character-position
+  plus length minus one must not exceed the number of characters in the item.
+- Without length, it runs from leftmost-character-position to the rightmost character of the item.
 
-**General rules**
+The unique data item is an elementary item without the JUSTIFIED clause. A modified function result has the class and
+category alphanumeric. A modified data-name keeps the class and category of the item, except that numeric, numeric
+edited and alphanumeric edited items become alphanumeric
+([§1985:IV.4.3.8.4.4 GR5](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr5)).
 
-- `1985-GR-IV.4.3.8.4.4-1` [§1985:IV.4.3.8.4.4 GR1](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr1): Each character of a data item referenced by data-name-1 or by function-name-1 and its arguments, if any, is assigned an ordinal number incrementing by one from the leftmost position to the rightmost position. The leftmost position is assigned the ordinal number one. If the data description entry for data-name-1 contains a SIGN IS SEPARATE clause, the sign position is assigned an ordinal number within that data item.
-- `1985-GR-IV.4.3.8.4.4-2` [§1985:IV.4.3.8.4.4 GR2](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr2): If the data item referenced by data-name-1 is described as numeric, numeric edited, alphabetic, or alphanumeric edited, it is operated upon for purposes of reference modification as if it were redefined as an alphanumeric data item of the same size as the data item referenced by data-name-1.
-- `1985-GR-IV.4.3.8.4.4-3` [§1985:IV.4.3.8.4.4 GR3](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr3): Reference modification for an operand is evaluated as follows: a. If subscripting is specified for the operand, the reference modification is evaluated immediately after evaluation of the subscripts. If an ALL subscript is specified for an operand, the reference-modifier is applied to each of the implicitly specified elements of the table. b. If the subscripting is not specified for the operand, the reference modification is evaluated at the time subscripting would be evaluated if subscripts had been specified. c. If reference modification is specified in a function reference, the reference modification is evaluated immediately after evaluation of the function.
-- `1985-GR-IV.4.3.8.4.4-4` [§1985:IV.4.3.8.4.4 GR4](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr4): Reference modification creates a unique data item that is a subset of the data item referenced by data-name-1 or by function-name-1 and its arguments, if any. This unique data item is defined as follows: a. The evaluation of leftmost-character-position specifies the ordinal position of the leftmost character of the unique data item in relation to the leftmost character of the data item referenced by data-name-1 or function-name-1 and its arguments, if any. Evaluation of leftmost-character-position must result in a positive nonzero integer less than or equal to the number of characters in the data item referenced by data-name-1 or function-name-1 and its arguments, if any. b. The evaluation of length specifies the size of the data item to be used in the operation. The evaluation of length must result in a positive nonzero integer. The sum of leftmost-character-position and length minus the value one must be less than or equal to the number of characters in the data item referenced by data-name-1 or function-name-1 and its arguments, if any. If length is not specified, the unique data item extends from and includes the character identified by leftmost-character-position up to and including the rightmost character of the data item referenced by data-name-1 or function-name-1 and its arguments, if any.
-- `1985-GR-IV.4.3.8.4.4-5` [§1985:IV.4.3.8.4.4 GR5](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr5): The unique data item is considered an elementary data item without the JUSTIFIED clause. When a function is referenced, the unique data item has the class and category of alphanumeric. When data-name-1 is specified, the unique data item has the same class and category as that defined for the data item referenced by data-name-1 except that the categories numeric, numeric edited, and alphanumeric edited are considered class and category alphanumeric.
+**When the positions are evaluated.** For a subscripted operand, the reference modifier is evaluated immediately after
+the subscripts. An ALL subscript in a function argument applies the reference modifier to each table element it
+stands for. Without subscripts, the reference modifier is evaluated when subscripts would have been. In a function
+reference, it is evaluated immediately after the function
+([§1985:IV.4.3.8.4.4 GR3](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr3)). Unless a statement's rules say
+otherwise, that happens once, as the first operation of the statement
+([§1985:IV.4.3.8 p4](../../../../standard/1985/section-iv/#iv-4-3-8-p4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -85,7 +107,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+[§1985:IV.4.3.8.4.4 GR4](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr4) says the positions *must* lie within
+the item but names no outcome when they do not. WiseOwl COBOL refuses a literal position outside a fixed-size item at
+compile time ([COBOL2670](../../../../reference/diagnostics/cobol2670/)), and when a computed position or length falls outside the item at run time it ends the run
+unit with a run-time error that names the reference and the item's size. It never pads or clamps the part named. The
+**REFMOD-UNCHECKED** entry above records the determination.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -106,8 +132,57 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+TEXT-ITEM (3:4) starts at the third character and is four characters long; TEXT-ITEM (8:) runs from the eighth
+character to the end; the third reference computes both positions from POS
+([§1985:IV.4.3.8.4.4 GR4](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr4)). A numeric item is read as
+characters ([§1985:IV.4.3.8.4.4 GR2](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr2)), and a leading separate
+sign is its character 1 ([§1985:IV.4.3.8.4.4 GR1](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr1)). A table
+element is subscripted, then modified, and a function result is modified after the function is evaluated
+([§1985:IV.4.3.8.4.4 GR3](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr3)). Last, a MOVE to the first three
+characters of a JUSTIFIED RIGHT item: the modified item has no JUSTIFIED clause, so "A" is placed at its left and
+space-filled ([§1985:IV.4.3.8.4.4 GR5](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr5)), while the same MOVE to
+the whole item right-justifies it.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFMODDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TEXT-ITEM   PIC X(10) VALUE "ABCDEFGHIJ".
+       01  POS         PIC 9 VALUE 2.
+       01  DIGITS      PIC 9(6) VALUE 123456.
+       01  SIGNED-NUM  PIC S999 SIGN LEADING SEPARATE VALUE -42.
+       01  CODE-TABLE.
+           05  CODE-ENTRY PIC X(4) OCCURS 2 TIMES VALUE "WXYZ".
+       01  RIGHT-ITEM  PIC X(5) JUSTIFIED RIGHT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TEXT-ITEM (3:4)
+           DISPLAY TEXT-ITEM (8:)
+           DISPLAY TEXT-ITEM (POS + 1:POS)
+           DISPLAY DIGITS (2:3)
+           DISPLAY SIGNED-NUM (1:1)
+           DISPLAY CODE-ENTRY (2) (2:2)
+           DISPLAY FUNCTION REVERSE (TEXT-ITEM) (1:3)
+           MOVE SPACES TO RIGHT-ITEM
+           MOVE "A" TO RIGHT-ITEM (1:3)
+           DISPLAY "[" RIGHT-ITEM "]"
+           MOVE "A" TO RIGHT-ITEM
+           DISPLAY "[" RIGHT-ITEM "]"
+           STOP RUN.
+```
+
+```text
+CDEF
+HIJ
+CD
+234
+-
+XY
+JIH
+[A    ]
+[    A]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

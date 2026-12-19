@@ -11,8 +11,11 @@ Defined in Section IV ([§1985:IV.4.2.2.2](../../../../standard/1985/section-iv/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A literal is a value written directly in the program text, such as `100`, `-0.5` or `"TOTAL"`. COBOL has two types of
+literal: numeric literals, made of digits with an optional sign and decimal point, and nonnumeric literals, enclosed in
+quotation marks. A figurative constant such as ZERO or SPACE is a literal too, written as a reserved word. This page
+gives the rules for numeric literals; [nonnumeric literals](../nonnumeric-literals/) and
+[figurative constants](../../words/figurative-constants/) have pages of their own.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,26 +27,25 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Literals.** A literal is a character-string whose value is given by the characters that compose it, or by a reserved
+word that references a figurative constant. Every literal is either nonnumeric or numeric
+([§1985:IV.4.2.2.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-2-p1)).
 
-### Section IV ([§1985:IV.4.2.2.2](../../../../standard/1985/section-iv/#iv-4-2-2-2))
+**Forming a numeric literal.** A numeric literal is made of the digits 0 to 9, the plus sign, the minus sign and the
+decimal point. Every implementation accepts numeric literals of 1 to 18 digits
+([§1985:IV.4.2.2.2.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-p1)). The rules are:
 
-**General rules**
+- It contains at least one digit ([§1985:IV.4.2.2.2.2 SR1](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-sr1)).
+- It contains at most one sign, and the sign is its leftmost character. A literal without a sign is not negative
+  ([§1985:IV.4.2.2.2.2 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-sr2)).
+- It contains at most one decimal point, which may be anywhere except the rightmost character. The decimal point is an
+  assumed decimal point. A literal without a decimal point is an integer. Characters that would form a numeric literal
+  but are enclosed in quotation marks form a nonnumeric literal, and the compiler treats them as one
+  ([§1985:IV.4.2.2.2.2 SR3](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-sr3)).
 
-- `1985-GR-IV.4.2.2.2-p1` [§1985:IV.4.2.2.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-2-p1): A literal is a character-string whose value is implied by an ordered set of characters of which the literal is composed or by specification of a reserved word which references a figurative constant. Every literal belongs to one of two types: nonnumeric or numeric.
-
-### Section IV ([§1985:IV.4.2.2.2.2](../../../../standard/1985/section-iv/#iv-4-2-2-2-2))
-
-**Syntax rules**
-
-- `1985-SR-IV.4.2.2.2.2-p1` [§1985:IV.4.2.2.2.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-p1): A numeric literal is a character-string whose characters are selected from the digits '0' through '9', the plus sign, the minus sign, and the decimal point. The implementor must allow for numeric literals of 1 through 18 digits in length. The rules for the formation of numeric literals are as follows:
-- `1985-SR-IV.4.2.2.2.2-1` [§1985:IV.4.2.2.2.2 SR1](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-sr1): A literal must contain at least one digit.
-- `1985-SR-IV.4.2.2.2.2-2` [§1985:IV.4.2.2.2.2 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-sr2): A literal must not contain more than one sign character. If a sign is used, it must appear as the leftmost character of the literal. If the literal is unsigned, the literal is nonnegative.
-- `1985-SR-IV.4.2.2.2.2-3` [§1985:IV.4.2.2.2.2 SR3](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-sr3): A literal must not contain more than one decimal point. The decimal point is treated as an assumed decimal point, and may appear anywhere within the literal except as the rightmost character. If the literal contains no decimal point, the literal is an integer. If a literal conforms to the rules for the formation of numeric literals, but is enclosed in quotation marks, it is a nonnumeric literal and it is treated as such by the compiler.
-
-**General rules**
-
-- `1985-GR-IV.4.2.2.2.2-4` [§1985:IV.4.2.2.2.2 GR4](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-gr4): The value of a numeric literal is the algebraic quantity represented by the characters in the numeric literal. Every numeric literal is category numeric. (See page VI-29, The PICTURE Clause.) The size of a numeric literal in standard data format characters is equal to the number of digits in the string of characters as specified by the user.
+**Value and size.** The value of a numeric literal is the algebraic quantity its characters represent. Every numeric
+literal is of category numeric. Its size, in standard data format characters, is the number of digits written
+([§1985:IV.4.2.2.2.2 GR4](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-gr4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -70,8 +72,42 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+`-12.5` and `.75` are numeric literals with a sign and with a leading decimal point; their sum is -11.75
+([§1985:IV.4.2.2.2.2 SR2](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-sr2),
+[§1985:IV.4.2.2.2.2 GR4](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-gr4)). The receiving item's picture
+`-999.99` prints a minus sign for a negative value and a space for a positive one, with no zero suppression. An
+18-digit literal is within the size every implementation accepts
+([§1985:IV.4.2.2.2.2 p1](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-p1)). `"123"` is a nonnumeric literal,
+so it moves to the alphanumeric item as characters, aligned at the left and padded with spaces
+([§1985:IV.4.2.2.2.2 SR3](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-sr3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LITERALSDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RESULT      PIC -999.99.
+       01  BIG         PIC 9(18).
+       01  TEXT-ITEM   PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE RESULT = -12.5 + .75
+           DISPLAY RESULT
+           COMPUTE RESULT = +3
+           DISPLAY RESULT
+           MOVE 123456789012345678 TO BIG
+           DISPLAY BIG
+           MOVE "123" TO TEXT-ITEM
+           DISPLAY "[" TEXT-ITEM "]"
+           STOP RUN.
+```
+
+```text
+-011.75
+ 003.00
+123456789012345678
+[123  ]
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

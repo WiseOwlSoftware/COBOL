@@ -11,8 +11,10 @@ Defined in Section IV ([§1985:IV.4.2](../../../../standard/1985/section-iv/#iv-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The text of a COBOL program is a sequence of character-strings (words, literals, PICTURE strings, comment-entries)
+and the separators between them. This page gives the rules for the separators: the space, the comma and semicolon,
+the period, the parentheses, the quotation mark, the pseudo-text delimiter and the colon. They decide where one word
+ends and the next begins, so a missing space or an extra period changes what the compiler reads.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,30 +26,53 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Character-strings and separators.** The characters of the language are concatenated into character-strings and
+separators. A separator may stand next to another separator or to a character-string; a character-string may stand
+only next to a separator. Together they form the text of a source program
+([§1985:IV.4.2 p1](../../../../standard/1985/section-iv/#iv-4-2-p1)). A separator is one character, or two contiguous
+characters, formed by the rules below ([§1985:IV.4.2.1 p1](../../../../standard/1985/section-iv/#iv-4-2-1-p1)).
 
-### Section IV ([§1985:IV.4.2](../../../../standard/1985/section-iv/#iv-4-2))
+**Space.** The space is a separator, and wherever a space separates you may write more than one. Spaces that follow a
+comma, semicolon or period belong to that separator; they are not a separate space separator
+([§1985:IV.4.2.1 SR1](../../../../standard/1985/section-iv/#iv-4-2-1-sr1)).
 
-**Syntax rules**
+**Comma and semicolon.** A comma or semicolon followed by a space is a separator, and you may use one anywhere a space
+separates, to make the program easier to read. A comma inside a PICTURE character-string is not a separator
+([§1985:IV.4.2.1 SR2](../../../../standard/1985/section-iv/#iv-4-2-1-sr2)).
 
-- `1985-SR-IV.4.2-p1` [§1985:IV.4.2 p1](../../../../standard/1985/section-iv/#iv-4-2-p1): The individual characters of the language are concatenated to form character-strings and separators. A separator may be concatenated with another separator or with a character-string. A character-string may only be concatenated with a separator. The concatenation of character-strings and separators forms the text of a source program.
+**Period.** A period followed by a space is a separator. Use it only to end a sentence or where a format shows it
+([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-2-1-sr3)).
 
-### Section IV ([§1985:IV.4.2.1](../../../../standard/1985/section-iv/#iv-4-2-1))
+**Punctuation inside PICTURE strings and numeric literals.** A punctuation character that is part of a PICTURE
+character-string or a numeric literal is a symbol of that string or literal, not punctuation. A PICTURE
+character-string ends only at a space, comma, semicolon or period
+([§1985:IV.4.2.1 p2](../../../../standard/1985/section-iv/#iv-4-2-1-p2)). The separator rules do not apply inside
+nonnumeric literals, comment-entries or comment lines
+([§1985:IV.4.2.1 p3](../../../../standard/1985/section-iv/#iv-4-2-1-p3)).
 
-**Syntax rules**
+**Parentheses.** The left and right parentheses are separators. Outside pseudo-text they appear only in balanced pairs,
+around subscripts, function arguments, reference modifiers, arithmetic expressions and conditions
+([§1985:IV.4.2.1 SR4](../../../../standard/1985/section-iv/#iv-4-2-1-sr4)).
 
-- `1985-SR-IV.4.2.1-p1` [§1985:IV.4.2.1 p1](../../../../standard/1985/section-iv/#iv-4-2-1-p1): A separator is a character or two contiguous characters formed according to the following rules:
-- `1985-SR-IV.4.2.1-1` [§1985:IV.4.2.1 SR1](../../../../standard/1985/section-iv/#iv-4-2-1-sr1): The punctuation character space is a separator. Anywhere a space is used as a separator or as part of a separator, more than one space may be used. All spaces immediately following the separators comma, semicolon, or period are considered part of that separator and are not considered to be the separator space.
-- `1985-SR-IV.4.2.1-2` [§1985:IV.4.2.1 SR2](../../../../standard/1985/section-iv/#iv-4-2-1-sr2): Except when the comma is used in a PICTURE character-string, the punctuation characters comma and semicolon, immediately followed by a space, are separators that may be used anywhere the separator space is used. They may be used to improve program readability.
-- `1985-SR-IV.4.2.1-p2` [§1985:IV.4.2.1 p2](../../../../standard/1985/section-iv/#iv-4-2-1-p2): Any punctuation character which appears as part of the specification of a PICTURE character-string or numeric literal is not considered as a punctuation character, but rather as a symbol used in the specification of that PICTURE character-string or numeric literal. PICTURE character-strings are delimited only by the separators space, comma, semicolon, or period.
-- `1985-SR-IV.4.2.1-3` [§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-2-1-sr3): The punctuation character period, when followed by a space is a separator. It must be used only to indicate the end of a sentence, or as shown in formats.
-- `1985-SR-IV.4.2.1-p3` [§1985:IV.4.2.1 p3](../../../../standard/1985/section-iv/#iv-4-2-1-p3): The rules established for the formation of separators do not apply to the characters which comprise the contents of nonnumeric literals, comment-entries, or comment lines.
-- `1985-SR-IV.4.2.1-4` [§1985:IV.4.2.1 SR4](../../../../standard/1985/section-iv/#iv-4-2-1-sr4): The punctuation characters right and left parentheses are separators. Except in pseudo-text, parentheses may appear only in balanced pairs of left and right parentheses delimiting subscripts, a list of function arguments, reference modifiers, arithmetic expressions, or conditions.
-- `1985-SR-IV.4.2.1-5` [§1985:IV.4.2.1 SR5](../../../../standard/1985/section-iv/#iv-4-2-1-sr5): The punctuation character quotation mark is a separator. An opening quotation mark must be immediately preceded by a space, left parenthesis, or opening pseudo-text delimiter. A closing quotation mark, when paired with an opening quotation mark, must be immediately followed by one of the separators space, comma, semicolon, period, right parenthesis, or closing pseudo-text delimiter. Separators immediately preceding the opening quotation mark are not part of the opening separator quotation mark. Separators immediately following the closing quotation mark are not part of the closing separator quotation mark.
-- `1985-SR-IV.4.2.1-6` [§1985:IV.4.2.1 SR6](../../../../standard/1985/section-iv/#iv-4-2-1-sr6): Pseudo-text delimiters are separators. An opening pseudo-text delimiter must be immediately preceded by a space; a closing pseudo-text delimiter must be immediately followed by one of the separators space, comma, semicolon, or period. Pseudo-text delimiters may appear only in balanced pairs delimiting pseudo-text.
-- `1985-SR-IV.4.2.1-7` [§1985:IV.4.2.1 SR7](../../../../standard/1985/section-iv/#iv-4-2-1-sr7): The punctuation character colon is a separator and is required when shown in the general formats.
-- `1985-SR-IV.4.2.1-8` [§1985:IV.4.2.1 SR8](../../../../standard/1985/section-iv/#iv-4-2-1-sr8): The separator space may optionally immediately precede all separators except: a. As specified by reference format rules (see page IV-41, Reference Format.) b. The separator closing quotation mark. In this case, a preceding space is considered as part of the nonnumeric literal and not as a separator. c. The opening pseudo-text delimiter, where the preceding space is required.
-- `1985-SR-IV.4.2.1-9` [§1985:IV.4.2.1 SR9](../../../../standard/1985/section-iv/#iv-4-2-1-sr9): The separator space may optionally immediately follow any separator except the opening quotation mark. In this case, a following space is considered as part of the nonnumeric literal and not as a separator.
+**Quotation mark.** The quotation mark is a separator. An opening quotation mark must follow a space, a left
+parenthesis or an opening pseudo-text delimiter immediately. A closing quotation mark must be followed immediately by a
+space, comma, semicolon, period, right parenthesis or closing pseudo-text delimiter. The separators around the
+quotation marks are not part of them ([§1985:IV.4.2.1 SR5](../../../../standard/1985/section-iv/#iv-4-2-1-sr5)).
+
+**Pseudo-text delimiter.** The pseudo-text delimiter `==` is a separator. An opening delimiter must follow a space
+immediately; a closing delimiter must be followed immediately by a space, comma, semicolon or period. Delimiters appear
+only in balanced pairs around pseudo-text
+([§1985:IV.4.2.1 SR6](../../../../standard/1985/section-iv/#iv-4-2-1-sr6)).
+
+**Colon.** The colon is a separator, required where a general format shows it, as in a reference modifier
+([§1985:IV.4.2.1 SR7](../../../../standard/1985/section-iv/#iv-4-2-1-sr7)).
+
+**Optional spaces around separators.** You may write a space immediately before any separator except where the
+reference format rules forbid it, before a closing quotation mark (where the space is part of the literal), and before
+an opening pseudo-text delimiter (where the space is required)
+([§1985:IV.4.2.1 SR8](../../../../standard/1985/section-iv/#iv-4-2-1-sr8)). You may write a space immediately after any
+separator except an opening quotation mark, where the space is part of the literal
+([§1985:IV.4.2.1 SR9](../../../../standard/1985/section-iv/#iv-4-2-1-sr9)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -64,7 +89,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The arithmetic, relational and logical operators of COBOL-85 need a space on each side. The conformance entry
+D-85-OPERATOR-SPACING decides the one position where the text reads two ways: at `--std 85` a left parenthesis may
+stand directly before a unary operator or NOT, as in `(-M)` and `(NOT (M = 1))`. Everywhere else an operator touching
+a parenthesis is refused, so `-(M)`, `NOT(A = 1)` and `(A = 1)AND(B = 2)` draw a diagnostic ([COBOL2993](../../../../reference/diagnostics/cobol2993/), [COBOL7672](../../../../reference/diagnostics/cobol7672/)).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -82,8 +110,33 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The comma in the picture `9,999.99` is an insertion symbol of the PICTURE string, and the period in the literal
+`1234.5` is its decimal point; neither is a separator
+([§1985:IV.4.2.1 p2](../../../../standard/1985/section-iv/#iv-4-2-1-p2)). The parentheses delimit an arithmetic
+expression ([§1985:IV.4.2.1 SR4](../../../../standard/1985/section-iv/#iv-4-2-1-sr4)). A semicolon followed by a space
+separates two statements on one line
+([§1985:IV.4.2.1 SR2](../../../../standard/1985/section-iv/#iv-4-2-1-sr2)), and the period followed by a space ends
+each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-2-1-sr3)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEPARATORDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT      PIC 9,999.99.
+       01  N           PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 1234.5 TO AMOUNT.
+           COMPUTE N = (2 + 3) * 4.
+           DISPLAY AMOUNT; DISPLAY N.
+           STOP RUN.
+```
+
+```text
+1,234.50
+20
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,16 @@ Defined in Source Text Manipulation module ([§1985:XII.2](../../../../standard/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The COPY statement brings text from a COBOL library into the source program. A program uses it to share one
+description among many programs: a record layout, a set of condition-names, a common paragraph. The compiler
+replaces the whole COPY statement with the library text before it compiles the program. The REPLACING phrase changes
+words or phrases of the library text as it is copied, so one library text can serve several programs that use
+different names.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
                  ╔ ┌ ╭ <u>OF</u> ╮                ┐ ╗
 <u>COPY</u> text-name-1 ║ │ ┤    ├ library-name-1 │ ║
@@ -34,44 +31,93 @@ This general format is the transcription's. A writer has not yet checked it agai
     ║ │           │ │ literal-1         │    │ literal-2         │ │   │ ║
     ╚ └           ╰ ╰ word-1            ╯    ╰ word-2            ╯ ╯   ┘ ╝
 </pre>
+
+The parts in double-lined boxes, the library-name phrase and the REPLACING phrase, belong to level 2 of the Source
+Text Manipulation module.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What COPY does.** Compiling a program that contains COPY statements is logically the same as processing every COPY
+statement first and then compiling the resultant program ([§1985:XII.2.4 GR1](../../../../standard/1985/section-xii/#xii-2-4-gr1)). Processing a COPY statement copies the
+library text that text-name-1 names into the source program, where it replaces the whole COPY statement, from the
+word COPY through its closing period ([§1985:XII.2.4 GR2](../../../../standard/1985/section-xii/#xii-2-4-gr2)). The general format is shown under Syntax
+([§1985:XII.2.2](../../../../standard/1985/section-xii/#xii-2-2)).
 
-**General format**
+**Naming the library text.** When more than one COBOL library is available during compilation, text-name-1 must be
+qualified by library-name-1, which names the library that holds the text. Within one library each text-name must be
+unique ([§1985:XII.2.3 SR1](../../../../standard/1985/section-xii/#xii-2-3-sr1)).
 
-- `1985-FMT-XII.2.2` [§1985:XII.2.2](../../../../standard/1985/section-xii/#xii-2-2): the general format (see Syntax)
+**Where COPY may appear.** A COPY statement must be preceded by a space and ended by a separator period
+([§1985:XII.2.3 SR2](../../../../standard/1985/section-xii/#xii-2-3-sr2)). It may appear anywhere in the source program that a character-string or a separator may appear,
+except the closing quotation mark of a literal, and never inside another COPY statement ([§1985:XII.2.3 SR7](../../../../standard/1985/section-xii/#xii-2-3-sr7)). The text
+that the complete processing of a COPY statement produces must not contain a COPY statement
+([§1985:XII.2.4 GR12](../../../../standard/1985/section-xii/#xii-2-4-gr12)), so library text cannot copy further text. The word COPY in a comment-entry, or where a
+comment-entry may appear, is part of the comment-entry ([§1985:XII.2.3 SR10](../../../../standard/1985/section-xii/#xii-2-3-sr10)).
 
-**Syntax rules**
+**The REPLACING phrase.** Without REPLACING, the library text is copied unchanged. With it, each properly matched
+occurrence of pseudo-text-1, identifier-1, word-1 or literal-1 in the library text is replaced by the corresponding
+pseudo-text-2, identifier-2, word-2 or literal-2 ([§1985:XII.2.4 GR3](../../../../standard/1985/section-xii/#xii-2-4-gr3)). For matching, identifier-1, word-1 and literal-1
+are treated as pseudo-text that contains only that operand ([§1985:XII.2.4 GR4](../../../../standard/1985/section-xii/#xii-2-4-gr4)). The operands follow these rules:
 
-- `1985-SR-XII.2.3-1` [§1985:XII.2.3 SR1](../../../../standard/1985/section-xii/#xii-2-3-sr1): If more than one COBOL library is available during compilation, text-name-1 must be qualified by library-name-1 identifying the COBOL library in which the text associated with text-name-1 resides. Within one COBOL library, each text-name must be unique.
-- `1985-SR-XII.2.3-2` [§1985:XII.2.3 SR2](../../../../standard/1985/section-xii/#xii-2-3-sr2): The COPY statement must be preceded by a space and terminated by the separator period.
-- `1985-SR-XII.2.3-3` [§1985:XII.2.3 SR3](../../../../standard/1985/section-xii/#xii-2-3-sr3): Pseudo-text-1 must contain one or more text words.
-- `1985-SR-XII.2.3-4` [§1985:XII.2.3 SR4](../../../../standard/1985/section-xii/#xii-2-3-sr4): Pseudo-text-2 may contain zero, one, or more text words.
-- `1985-SR-XII.2.3-5` [§1985:XII.2.3 SR5](../../../../standard/1985/section-xii/#xii-2-3-sr5): Character-strings within pseudo-text-1 and pseudo-text-2 may be continued. (See page IV-43, Pseudo-Text.)
-- `1985-SR-XII.2.3-6` [§1985:XII.2.3 SR6](../../../../standard/1985/section-xii/#xii-2-3-sr6): Word-1 or word-2 may be any single COBOL word except 'COPY'.
-- `1985-SR-XII.2.3-7` [§1985:XII.2.3 SR7](../../../../standard/1985/section-xii/#xii-2-3-sr7): A COPY statement may be specified in the source program anywhere a character-string or a separator, other than the closing quotation mark, may occur except that a COPY statement must not occur within a COPY statement.
-- `1985-SR-XII.2.3-8` [§1985:XII.2.3 SR8](../../../../standard/1985/section-xii/#xii-2-3-sr8): The implementor must allow a length from 1 through 322 characters for a text word within pseudo-text and within library text.
-- `1985-SR-XII.2.3-9` [§1985:XII.2.3 SR9](../../../../standard/1985/section-xii/#xii-2-3-sr9): Pseudo-text-1 must not consist entirely of a separator comma or a separator semicolon.
-- `1985-SR-XII.2.3-10` [§1985:XII.2.3 SR10](../../../../standard/1985/section-xii/#xii-2-3-sr10): If the word COPY appears in a comment-entry or in the place where a comment-entry may appear, it is considered part of the comment-entry.
+- Pseudo-text-1 must contain one or more text words ([§1985:XII.2.3 SR3](../../../../standard/1985/section-xii/#xii-2-3-sr3)), and must not consist only of a separator
+  comma or a separator semicolon ([§1985:XII.2.3 SR9](../../../../standard/1985/section-xii/#xii-2-3-sr9)).
+- Pseudo-text-2 may contain no text word, one or more; `==X== BY ====` deletes each X ([§1985:XII.2.3 SR4](../../../../standard/1985/section-xii/#xii-2-3-sr4)).
+- Character-strings within pseudo-text may be continued ([§1985:XII.2.3 SR5](../../../../standard/1985/section-xii/#xii-2-3-sr5)).
+- Word-1 and word-2 may be any single COBOL word except COPY ([§1985:XII.2.3 SR6](../../../../standard/1985/section-xii/#xii-2-3-sr6)).
+- An implementation must accept text words of 1 to 322 characters within pseudo-text and within library text
+  ([§1985:XII.2.3 SR8](../../../../standard/1985/section-xii/#xii-2-3-sr8)).
 
-**General rules**
+**How matching works** ([§1985:XII.2.4 GR5](../../../../standard/1985/section-xii/#xii-2-4-gr5)):
 
-- `1985-GR-XII.2.4-1` [§1985:XII.2.4 GR1](../../../../standard/1985/section-xii/#xii-2-4-gr1): The compilation of a source program containing COPY statements is logically equivalent to processing all COPY statements prior to the processing of the resultant source program.
-- `1985-GR-XII.2.4-2` [§1985:XII.2.4 GR2](../../../../standard/1985/section-xii/#xii-2-4-gr2): The effect of processing a COPY statement is that the library text associated with text-name-1 is copied into the source program, logically replacing the entire COPY statement, beginning with the reserved word COPY and ending with the punctuation character period, inclusive.
-- `1985-GR-XII.2.4-3` [§1985:XII.2.4 GR3](../../../../standard/1985/section-xii/#xii-2-4-gr3): If the REPLACING phrase is not specified, the library text is copied unchanged. If the REPLACING phrase is specified the library text is copied and each properly matched occurrence of pseudo-text-1, identifier-1, word-1, and literal-1 in the library text is replaced by the corresponding pseudo-text-2, identifier-2, word-2, or literal-2.
-- `1985-GR-XII.2.4-4` [§1985:XII.2.4 GR4](../../../../standard/1985/section-xii/#xii-2-4-gr4): For purposes of matching, identifier-1, word-1, and literal-1 are treated as pseudo-text containing only identifier-1, word-1, or literal-1, respectively.
-- `1985-GR-XII.2.4-5` [§1985:XII.2.4 GR5](../../../../standard/1985/section-xii/#xii-2-4-gr5): The comparison operation to determine text replacement occurs in the following manner: a. The leftmost library text word which is not a separator comma or a separator semicolon is the first text word used for comparison. Any text word or space preceding this text word is copied into the source program. Starting with the first text word for comparison and first pseudo-text-1, identifier-1, word-1, or literal-1 that was specified in the REPLACING phrase, the entire REPLACING phrase operand that precedes the reserved word BY is compared to an equivalent number of contiguous library text words. b. Pseudo-text-1, identifier-1, word-1, or literal-1 match the library text if, and only if, the ordered sequence of text words that forms pseudo-text-1, identifier-1, word-1, or literal-1 is equal, character for character, to the ordered sequence of library text words. For purposes of matching, each occurrence of a separator comma, semicolon, or space in pseudo-text-1 or in the library text is considered to be a single space. Each sequence of one or more space separators is considered to be a single space. Each lowercase letter is equivalent to the corresponding uppercase letter as specified for the COBOL character set. (See page III-3, Definition of COBOL Character Set.) c. If no match occurs, the comparison is repeated with each next successive pseudo-text-1, identifier-1, word-1, or literal-1, if any, in the REPLACING phrase until either a match is found or there is no next successive REPLACING operand. d. When all the REPLACING phrase operands have been compared and no match has occurred, the leftmost library text word is copied into the source program. The next successive library text word is then considered as the leftmost library text word, and the comparison cycle starts again with the first pseudo-text-1, identifier-1, word-1, or literal-1 specified in the REPLACING phrase. e. Whenever a match occurs between pseudo-text-1, identifier-1, word-1, or literal-1 and the library text, the corresponding pseudo-text-2, identifier-2, word-2, or literal-2 is placed into the source program. The library text word immediately following the rightmost text word that participated in the match is then considered as the leftmost text word. The comparison cycle starts again with the first pseudo-text-1, identifier-1, word-1, or literal-1 specified in the REPLACING phrase. f. The comparison operation continues until the rightmost text word in the library text has either participated in a match or been considered as a leftmost library text word and participated in a complete comparison cycle.
-- `1985-GR-XII.2.4-6` [§1985:XII.2.4 GR6](../../../../standard/1985/section-xii/#xii-2-4-gr6): Comment lines or blank lines occurring in the library text and in pseudo-text-1 are ignored for purposes of matching; and the sequence of text words in the library text, if any, and in pseudo-text-1 is determined by the rules for reference format. (See page IV-41, Reference Format Representation.) Comment lines or blank lines appearing in pseudo-text-2 are copied into the resultant program unchanged whenever pseudo-text-2 is placed into the source program as a result of text replacement. Comment lines or blank lines appearing in library text are copied into the resultant source program unchanged with the following exception: a comment line or blank line in library text is not copied if that comment line or blank line appears within the sequence of text words that match pseudo-text-1.
-- `1985-GR-XII.2.4-7` [§1985:XII.2.4 GR7](../../../../standard/1985/section-xii/#xii-2-4-gr7): Debugging lines are permitted within library text and pseudo-text. Text words within a debugging line participate in the matching rules as if the 'D' did not appear in the indicator area. A debugging line is specified within pseudo-text if the debugging line begins in the source program after the opening pseudo-text delimiter but before the matching closing pseudo-text delimiter.
-- `1985-GR-XII.2.4-8` [§1985:XII.2.4 GR8](../../../../standard/1985/section-xii/#xii-2-4-gr8): The syntactic correctness of the library text cannot be independently determined. Except for COPY and REPLACE statements, the syntactic correctness of the entire COBOL source program cannot be determined until all COPY and REPLACE statements have been completely processed.
-- `1985-GR-XII.2.4-9` [§1985:XII.2.4 GR9](../../../../standard/1985/section-xii/#xii-2-4-gr9): Each text word copied from the library but not replaced is copied so as to start in the same area of the line in the resultant program as it begins in the line within the library. However, if a text word copied from the library begins in area A but follows another text word, which also begins in area A of the same line, and if replacement of a preceding text word in the line by replacement text of greater length occurs, the following text word begins in area B if it cannot begin in area A. Each text word in pseudo-text-2 that is to be placed into the resultant program begins in the same area of the resultant program as it appears in pseudo-text-2. Each identifier-2, literal-2, and word-2 that is to be placed into the resultant program begins in the same area of the resultant program as the leftmost library text word that participated in the match would appear if it had not been replaced. Library text must conform to the rules for COBOL reference format. If additional lines are introduced into the source program as a result of a COPY statement, each text word introduced appears on a debugging line if the COPY statement begins on a debugging line or if the text word being introduced appears on a debugging line in library text. When a text word specified in the BY phrase is introduced, it appears on a debugging line if the first library text word being replaced is specified on a debugging line. Except in the preceding cases, only those text words that are specified on debugging lines where the debugging line is within pseudo-text-2 appear on debugging lines in the resultant program. If any literal specified as literal-2 or within pseudo-text-2 or library text is of too great length to be accommodated on a single line without continuation to another line in the resultant program and the literal is not being placed on a debugging line, additional continuation lines are introduced which contain the remainder of the literal. If replacement requires that the continued literal be continued on a debugging line, the program is in error.
-- `1985-GR-XII.2.4-10` [§1985:XII.2.4 GR10](../../../../standard/1985/section-xii/#xii-2-4-gr10): For purposes of compilation, text words after replacement are placed in the source program according to the rules for reference format. (See page IV-41, Reference Format.) When copying text words of pseudo-text-2 into the source program, additional spaces may be introduced only between text words where there already exists a space (including the assumed space between source lines).
-- `1985-GR-XII.2.4-11` [§1985:XII.2.4 GR11](../../../../standard/1985/section-xii/#xii-2-4-gr11): If additional lines are introduced into the source program as a result of the processing of COPY statements, the indicator area of the introduced line contains the same character as the line on which the text being replaced begins, unless that line contains a hyphen, in which case the introduced line contains a space. In the case where a literal is continued onto an introduced line which is not a debugging line, a hyphen is placed in the indicator area.
-- `1985-GR-XII.2.4-12` [§1985:XII.2.4 GR12](../../../../standard/1985/section-xii/#xii-2-4-gr12): The text produced as a result of the complete processing of a COPY statement must not contain a COPY statement.
+1. Comparison starts at the leftmost library text word that is not a separator comma or a separator semicolon. Any
+   text word or space before it is copied as it is. The first REPLACING operand (the one before the first BY) is
+   compared with the same number of contiguous library text words.
+2. An operand matches only when its sequence of text words equals the library text words, character for character.
+   Each separator comma, semicolon or space counts as one space, a run of spaces counts as one space, and a lowercase
+   letter equals its uppercase letter.
+3. If the operand does not match, the next operand is tried, until one matches or none is left.
+4. If none matches, the leftmost library text word is copied unchanged. The next word becomes the leftmost, and the
+   cycle starts again with the first operand.
+5. When an operand matches, its replacement is placed into the source program. The library text word after the
+   matched words becomes the leftmost, and the cycle starts again with the first operand.
+6. Matching ends when every library text word has either taken part in a match or been the leftmost word of a
+   complete cycle.
+
+Matching compares whole text words, so the operand `CUSTOMER-RECORD` does not change the word `CUSTOMER-NAME`, and
+replacement text is never matched again.
+
+Comment lines and blank lines in the library text and in pseudo-text-1 are ignored for matching, and the order of the
+text words follows the rules of reference format. Comment lines and blank lines in pseudo-text-2 are copied with it,
+unchanged. Those in the library text are copied unchanged, except one that lies among the words that matched
+pseudo-text-1 ([§1985:XII.2.4 GR6](../../../../standard/1985/section-xii/#xii-2-4-gr6)). Debugging lines may appear in library text and in pseudo-text. Their text words take
+part in matching as if the `D` were not in the indicator area. A debugging line is within pseudo-text when it begins
+after the opening pseudo-text delimiter and before the closing one ([§1985:XII.2.4 GR7](../../../../standard/1985/section-xii/#xii-2-4-gr7)).
+
+**The resultant text.** Library text alone cannot be checked for syntax. Apart from COPY and REPLACE statements
+themselves, the compiler can check a program's syntax only after it has processed every COPY and REPLACE statement
+([§1985:XII.2.4 GR8](../../../../standard/1985/section-xii/#xii-2-4-gr8)).
+
+Text words go into the resultant program as follows ([§1985:XII.2.4 GR9](../../../../standard/1985/section-xii/#xii-2-4-gr9)):
+
+- A library text word that is not replaced starts in the same area, A or B, as in the library. If a longer
+  replacement earlier on the line leaves no room for a following word that began in area A, that word moves to area B.
+- A word of pseudo-text-2 starts in the same area as in pseudo-text-2. An identifier-2, literal-2 or word-2 starts in
+  the area where the leftmost replaced library word would have been.
+- Library text must follow the rules of reference format.
+- When COPY introduces lines, a text word appears on a debugging line if the COPY statement begins on a debugging
+  line or if the word is on a debugging line in the library text. A word from the BY phrase appears on a debugging
+  line if the first library text word it replaces is on one. Otherwise only the words on debugging lines within
+  pseudo-text-2 appear on debugging lines.
+- A literal too long for one line in the resultant program, and not placed on a debugging line, gets continuation
+  lines for the rest of it. A replacement that would continue a literal onto a debugging line is an error.
+
+After replacement the text words are placed according to the rules of reference format. When the words of
+pseudo-text-2 are copied, spaces may be added only between text words where a space already exists, counting the
+assumed space between source lines ([§1985:XII.2.4 GR10](../../../../standard/1985/section-xii/#xii-2-4-gr10)). A line that COPY introduces has in its indicator area the
+character of the line on which the replaced text begins, or a space if that line holds a hyphen. A literal continued
+onto an introduced line that is not a debugging line gets a hyphen in the indicator area ([§1985:XII.2.4 GR11](../../../../standard/1985/section-xii/#xii-2-4-gr11)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -91,7 +137,14 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL finds library text as follows (**DOC-A.1-40**). The default library is a list of places, searched in
+order: the current directory of the compiler process, then each `--copy` directory in the order the command line
+gives them. In each place the compiler tries text-name-1 as written, then with the suffixes `.CPY`, `.CBL`, `.COB`,
+`.cpy`, `.cbl` and `.cob` in that order, and the first file that exists is the library text. `OF` or `IN`
+library-name-1 names a subdirectory: the first place that holds a subdirectory of that name is the library, and the
+text is looked for there alone. The libraries available during a compilation are the default library and each library
+a COPY statement of the compilation names, so at `--std 85` an unqualified COPY statement is refused when another COPY
+statement of the same compilation names a library.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -126,8 +179,46 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+A COPY statement needs a library text, which an example on this page cannot supply, so this example is not run by the
+reference's tests. Suppose the library holds a text named CUSTREC:
+
+```cobol
+       01  CUSTOMER-RECORD.
+           05  CUSTOMER-NAME     PIC X(20).
+           05  CUSTOMER-NUMBER   PIC 9(6).
+```
+
+The program copies it twice. The first COPY statement copies it unchanged ([§1985:XII.2.4 GR3](../../../../standard/1985/section-xii/#xii-2-4-gr3)). The second replaces
+the word CUSTOMER-RECORD by SUPPLIER-RECORD and the text word `9(6)` by `9(8)`, so the program has a second record,
+SUPPLIER-RECORD, with an eight-digit number. CUSTOMER-NAME and CUSTOMER-NUMBER are not changed, because matching
+compares whole text words ([§1985:XII.2.4 GR5](../../../../standard/1985/section-xii/#xii-2-4-gr5)).
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COPYDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY CUSTREC.
+       COPY CUSTREC REPLACING CUSTOMER-RECORD BY SUPPLIER-RECORD
+                              ==9(6)== BY ==9(8)==.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12345678 TO CUSTOMER-NUMBER OF SUPPLIER-RECORD
+           MOVE 12345678 TO CUSTOMER-NUMBER OF CUSTOMER-RECORD
+           DISPLAY CUSTOMER-NUMBER OF SUPPLIER-RECORD
+           DISPLAY CUSTOMER-NUMBER OF CUSTOMER-RECORD
+           STOP RUN.
+```
+
+The eight-digit item holds the whole value. The six-digit item keeps the low-order six digits, because a numeric
+receiving item is aligned by its decimal point and truncated on the left
+([§1985:VI.6.19.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4),
+[§1985:IV.4.3.6 GR1](../../../../standard/1985/section-iv/#iv-4-3-6-gr1)). The program displays:
+
+```text
+12345678
+345678
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,18 +11,21 @@ Defined in Nucleus module ([§1985:VI.3.3](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The PROGRAM-ID paragraph names a program. It is the first paragraph of every
+[Identification Division](../identification-division-structure/), and the name it declares is the one that CALL and
+CANCEL statements use and that the [end program header](../../program-structure/end-program-header/) repeats. In the
+Inter-Program Communication module the paragraph can also give the program the common attribute, the initial
+attribute, or both: a common program can be called by programs other than the one that contains it, and an initial
+program starts from its initial state every time it is called.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+The Nucleus module gives the paragraph with the program-name alone. The Inter-Program Communication module adds the
+optional COMMON and INITIAL attributes; the printed standard boxes that format, which is level 2 of that module. The
+braces with vertical bars mean that you choose one or both of COMMON and INITIAL, each at most once, in either order.
+IS and PROGRAM are optional words.
 
 ### Nucleus module ([§1985:VI.3.3.2](../../../../standard/1985/section-vi-3/#vi-3-3-2))
 
@@ -42,39 +45,25 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**The name.** The general format is [§1985:VI.3.3.2](../../../../standard/1985/section-vi-3/#vi-3-3-2) in the Nucleus module and [§1985:X.3.1.2](../../../../standard/1985/section-x/#x-3-1-2) in the
+Inter-Program Communication module. The program-name must follow the rules for forming a user-defined word
+([§1985:VI.3.3.3 SR1](../../../../standard/1985/section-vi-3/#vi-3-3-3-sr1), [§1985:X.3.1.3 SR1](../../../../standard/1985/section-x/#x-3-1-3-sr1)): it is not a literal, and it contains at least one letter. The
+program-name identifies the source program, the object program, and all listings that belong to the program
+([§1985:VI.3.3.4 GR1](../../../../standard/1985/section-vi-3/#vi-3-3-4-gr1), [§1985:X.3.1.4 GR1](../../../../standard/1985/section-x/#x-3-1-4-gr1)).
 
-### Nucleus module ([§1985:VI.3.3](../../../../standard/1985/section-vi-3/#vi-3-3))
+**Names of contained programs.** A program contained within another program must not have the same name as any other
+program contained within the same separately compiled program ([§1985:X.3.1.3 SR2](../../../../standard/1985/section-x/#x-3-1-3-sr2)). Which program a CALL with a
+duplicated name reaches is set out under [inter-program communication](../../program-structure/inter-program-communication/).
 
-**General format**
+**COMMON.** You may write COMMON only for a program that is contained within another program
+([§1985:X.3.1.3 SR3](../../../../standard/1985/section-x/#x-3-1-3-sr3)). It makes the program common: a common program is contained within another program but may
+be called from programs other than the one that contains it ([§1985:X.3.1.4 GR2](../../../../standard/1985/section-x/#x-3-1-4-gr2)). The programs that may call it
+are those the scope rules of the CALL statement allow ([§1985:II.6.4.1.2 SR3](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr3)).
 
-- `1985-FMT-VI.3.3.2` [§1985:VI.3.3.2](../../../../standard/1985/section-vi-3/#vi-3-3-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.3.3.3-1` [§1985:VI.3.3.3 SR1](../../../../standard/1985/section-vi-3/#vi-3-3-3-sr1): The program-name must conform to the rules for formation of a user-defined word.
-
-**General rules**
-
-- `1985-GR-VI.3.3.4-1` [§1985:VI.3.3.4 GR1](../../../../standard/1985/section-vi-3/#vi-3-3-4-gr1): The program-name identifies the source program, the object program, and all listings pertaining to a particular program.
-
-### Inter-Program Communication module ([§1985:X.3.1](../../../../standard/1985/section-x/#x-3-1))
-
-**General format**
-
-- `1985-FMT-X.3.1.2` [§1985:X.3.1.2](../../../../standard/1985/section-x/#x-3-1-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-X.3.1.3-1` [§1985:X.3.1.3 SR1](../../../../standard/1985/section-x/#x-3-1-3-sr1): The program-name must conform to the rules for formation of a user-defined word.
-- `1985-SR-X.3.1.3-2` [§1985:X.3.1.3 SR2](../../../../standard/1985/section-x/#x-3-1-3-sr2): A program contained within another program must not be assigned the same name as that of any other program contained within the separately compiled program which contains this program.
-- `1985-SR-X.3.1.3-3` [§1985:X.3.1.3 SR3](../../../../standard/1985/section-x/#x-3-1-3-sr3): The optional COMMON clause may be used only if the program is contained within another program.
-
-**General rules**
-
-- `1985-GR-X.3.1.4-1` [§1985:X.3.1.4 GR1](../../../../standard/1985/section-x/#x-3-1-4-gr1): The program-name identifies the source program, the object program, and all listings pertaining to a particular program.
-- `1985-GR-X.3.1.4-2` [§1985:X.3.1.4 GR2](../../../../standard/1985/section-x/#x-3-1-4-gr2): The COMMON clause specifies that the program is common. A common program is contained within another program but may be called from programs other than that containing it. (See page X-4, Scope of Names.)
-- `1985-GR-X.3.1.4-3` [§1985:X.3.1.4 GR3](../../../../standard/1985/section-x/#x-3-1-4-gr3): The INITIAL clause specifies that the program is initial. When an initial program is called, it and any programs contained within it are placed in their initial state. (See page X-10, Initial State of a Program.)
+**INITIAL.** INITIAL makes the program initial. Each time an initial program is called, it and every program it
+contains are placed in their initial state ([§1985:X.3.1.4 GR3](../../../../standard/1985/section-x/#x-3-1-4-gr3)): its Working-Storage items take their VALUE
+clauses again, its files are not open, and its PERFORM and ALTER mechanisms are reset
+([§1985:X.2.4.1](../../../../standard/1985/section-x/#x-2-4-1), [§1985:X.2.4.2 GR3](../../../../standard/1985/section-x/#x-2-4-2-gr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -109,8 +98,53 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+Two contained programs each count their calls in a Working-Storage item whose VALUE clause is 0. KEEPS has no
+attribute, so it keeps its data from one call to the next. STARTS is initial, so each call places it in its initial
+state and its count starts from the VALUE clause again ([§1985:X.3.1.4 GR3](../../../../standard/1985/section-x/#x-3-1-4-gr3),
+[§1985:X.2.4.1 GR1](../../../../standard/1985/section-x/#x-2-4-1-gr1)). The words IS and PROGRAM are optional, and the
+example writes them.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INITDEMO.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "KEEPS"
+           CALL "KEEPS"
+           CALL "STARTS"
+           CALL "STARTS"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. KEEPS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CALLS          PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       KEEPS-PARAGRAPH.
+           ADD 1 TO CALLS
+           DISPLAY "KEEPS  " CALLS
+           EXIT PROGRAM.
+       END PROGRAM KEEPS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STARTS IS INITIAL PROGRAM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CALLS          PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       STARTS-PARAGRAPH.
+           ADD 1 TO CALLS
+           DISPLAY "STARTS " CALLS
+           EXIT PROGRAM.
+       END PROGRAM STARTS.
+       END PROGRAM INITDEMO.
+```
+
+```text
+KEEPS  1
+KEEPS  2
+STARTS 1
+STARTS 1
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

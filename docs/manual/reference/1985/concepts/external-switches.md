@@ -11,8 +11,10 @@ Defined in Section IV ([§1985:IV.4.5](../../../../standard/1985/section-iv/#iv-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+An external switch is an on/off setting that lives outside the program, defined and named by the implementor. A
+program names a switch in the SPECIAL-NAMES paragraph, attaches condition-names to its on and off status, tests those
+condition-names to choose what to do, and changes the status with a SET statement. Switches let an operator or a job
+choose a program's behavior at run time without recompiling it.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -24,12 +26,20 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What a switch is.** An external switch is a hardware or software device, defined and named by the implementor, that
+indicates one of two states: the on status or the off status
+([§1985:IV.4.5 p1](../../../../standard/1985/section-iv/#iv-4-5-p1)).
 
-**General rules**
+**Scope and setting.** The implementor defines the scope of each switch (the program, the run unit, or another) and
+any facility outside COBOL that changes its status. If a switch's scope is the run unit, for example, each
+implementor-name of such a switch refers to exactly one switch, and every program of the run unit sees its status
+([§1985:IV.4.5 p3](../../../../standard/1985/section-iv/#iv-4-5-p3)).
 
-- `1985-GR-IV.4.5-p1` [§1985:IV.4.5 p1](../../../../standard/1985/section-iv/#iv-4-5-p1): An external switch is a hardware or software device, defined and named by the implementor, which is used to indicate that one of two alternate states exists. These alternate states are referred to as the on status and the off status of the associated external switch.
-- `1985-GR-IV.4.5-p3` [§1985:IV.4.5 p3](../../../../standard/1985/section-iv/#iv-4-5-p3): The implementor defines the scope (program, run unit, etc.) of each external switch and any facility external to COBOL which may be used to modify the status of an external switch. For example, if the scope of an external switch is the run unit, each implementor-name that names such an external switch refers to one and only one such switch, the status of which is available to each object program functioning within that run unit
+**Using a switch.** The SPECIAL-NAMES paragraph associates the switch's implementor-name with a mnemonic-name and its
+on and off status with condition-names ([§1985:VI.4.5.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr2)).
+The mnemonic-name may appear only in a SET statement
+([§1985:VI.4.5.3 SR1](../../../../standard/1985/section-vi-4/#vi-4-5-3-sr1)), which sets the switch on or off
+([§1985:VI.6.23.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -39,7 +49,11 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The switch-names are `SWITCH-0` to `SWITCH-36` and `UPSI-0` to `UPSI-7`. Each switch's scope is the run unit. A
+switch's initial status comes from an environment variable named for the switch, with hyphens turned into underscores
+and the prefix `COBOL_`: `SWITCH-1` reads `COBOL_SWITCH_1`. The value `ON`, `1` or `TRUE`, in any case, sets the switch
+on; any other value, an empty value or no variable leaves it off. The runtime reads the variable once, at the first
+test of the switch in the run unit, and from then on only a SET statement changes the status.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -52,8 +66,37 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program names `SWITCH-1` with an on and an off condition-name. Each SET statement changes the switch's status, so
+the condition-name tested after it is true ([§1985:VI.4.5.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr2),
+[§1985:VI.6.23.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr6)). The output does not depend on the
+switch's initial status, which the implementor defines.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SWITCHDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SWITCH-1 IS JOB-SWITCH
+               ON STATUS IS JOB-SWITCH-ON
+               OFF STATUS IS JOB-SWITCH-OFF.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET JOB-SWITCH TO ON
+           IF JOB-SWITCH-ON
+               DISPLAY "SWITCH IS ON"
+           END-IF
+           SET JOB-SWITCH TO OFF
+           IF JOB-SWITCH-OFF
+               DISPLAY "SWITCH IS OFF"
+           END-IF
+           STOP RUN.
+```
+
+```text
+SWITCH IS ON
+SWITCH IS OFF
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

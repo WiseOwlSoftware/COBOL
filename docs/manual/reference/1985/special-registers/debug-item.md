@@ -9,8 +9,11 @@ sidebar:
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+DEBUG-ITEM tells a debugging section why it is running. Each time a USE FOR DEBUGGING section is entered, the debug
+facility fills DEBUG-ITEM with the statement that caused it, the name of the monitored item or procedure, the
+occurrence numbers of a subscripted reference and the item's contents. The compiler creates one DEBUG-ITEM per
+program, and only a debugging section may reference it. DEBUG-ITEM belongs to the Debug module, an obsolete element of
+COBOL-85.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -22,7 +25,20 @@ A special register is a reserved word; it has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-This register has no clause of its own. The rules that name it are listed below.
+This register has no clause of its own. The rules that describe it belong to the [Debug module](../../concepts/debugging/)
+and the [USE FOR DEBUGGING statement](../../compiler-directing/use-for-debugging-statement/), and the list after this
+section links each of them. In short:
+
+- **Where it exists.** The implementor's debugging support generates DEBUG-ITEM, one per program, and the names of its
+  members are reserved words ([§1985:XV.1.3.2 p1](../../../../standard/1985/section-xv/#xv-1-3-2-p1)).
+- **Who may use it.** Only statements within a debugging section may reference it
+  ([§1985:XV.3.2.3 SR11](../../../../standard/1985/section-xv/#xv-3-2-3-sr11)).
+- **What it holds.** It is a group item: DEBUG-LINE `X(6)`, DEBUG-NAME `X(30)`, DEBUG-SUB-1 to DEBUG-SUB-3, each
+  `S9999 SIGN IS LEADING SEPARATE CHARACTER`, and DEBUG-CONTENTS `X(n)`, with a one-space FILLER between each pair
+  ([§1985:XV.3.2.4 GR10](../../../../standard/1985/section-xv/#xv-3-2-4-gr10)). Before each execution of a debugging section, the whole item is filled
+  with spaces and then the members that apply are set by the rules of the MOVE statement
+  ([§1985:XV.3.2.4 GR11](../../../../standard/1985/section-xv/#xv-3-2-4-gr11)). Which members are set, and to what, depends on the cause; the USE FOR
+  DEBUGGING page gives each case.
 <!-- /hand:rules -->
 
 <!-- generated:named-by -->
@@ -43,7 +59,13 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+DEBUG-LINE identifies a source statement in an implementor-defined way
+([§1985:XV.3.2.4 GR12](../../../../standard/1985/section-xv/#xv-3-2-4-gr12)); do not depend on its contents.
+WiseOwl COBOL treats DEBUG-ITEM as the group item the standard describes, so a store into the whole item reaches the
+FILLER entries too, and a program may store into DEBUG-ITEM and its members (conformance entry **D-DEBUG-STORE**).
+DEBUG-SUB-1 to DEBUG-SUB-3 are numeric items whose character image is a sign and four digits, such as `+0002`; a
+member that the reference does not set is spaces (conformance entry **D-DEBUG-SUB**). The debugging sections run only
+while the object time switch is on; see [Debugging](../../concepts/debugging/).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -55,8 +77,42 @@ This entry has no rules of its own.
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The debugging section monitors the table element CODE-ENTRY, named without a subscript
+([§1985:XV.3.2.3 SR10](../../../../standard/1985/section-xv/#xv-3-2-3-sr10)). Each MOVE changes an occurrence, so the section runs after it
+([§1985:XV.3.2.4 GR6](../../../../standard/1985/section-xv/#xv-3-2-4-gr6) c). DEBUG-NAME holds the item's name, DEBUG-SUB-1 the occurrence number and
+DEBUG-CONTENTS the item's new contents ([§1985:XV.3.2.4 GR13](../../../../standard/1985/section-xv/#xv-3-2-4-gr13),
+[§1985:XV.3.2.4 GR14](../../../../standard/1985/section-xv/#xv-3-2-4-gr14), [§1985:XV.3.2.4 GR24](../../../../standard/1985/section-xv/#xv-3-2-4-gr24)). DEBUG-SUB-1 has a leading
+separate sign, so it displays as a plus sign and four digits.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBGITEM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. ANY-COMPUTER WITH DEBUGGING MODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE.
+           05  CODE-ENTRY  PIC X OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       WATCH-ENTRY SECTION.
+           USE FOR DEBUGGING ON CODE-ENTRY.
+       WATCH-ENTRY-1.
+           DISPLAY DEBUG-NAME (1:10) "(" DEBUG-SUB-1 ") = "
+               DEBUG-CONTENTS (1:1).
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-PARAGRAPH.
+           MOVE "B" TO CODE-ENTRY (2).
+           MOVE "C" TO CODE-ENTRY (3).
+           STOP RUN.
+```
+
+```text
+CODE-ENTRY(+0002) = B
+CODE-ENTRY(+0003) = C
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

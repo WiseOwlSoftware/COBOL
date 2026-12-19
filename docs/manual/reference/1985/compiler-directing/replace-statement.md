@@ -11,19 +11,15 @@ Defined in Source Text Manipulation module ([§1985:XII.3](../../../../standard/
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The REPLACE statement replaces text of the source program while the program is compiled. Each occurrence of
+pseudo-text-1 that follows the statement is replaced by pseudo-text-2, until another REPLACE statement or the end of
+the separately compiled program. A program uses it to give a constant a name, to change a word or phrase throughout a
+part of the program, or to adjust text that COPY statements bring in. REPLACE OFF ends the replacement in effect.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 ║<u>Format 1:</u>║
 
 <pre style="line-height:1">
@@ -35,41 +31,70 @@ This general format is the transcription's. A writer has not yet checked it agai
 <pre style="line-height:1">
 ║ <u>REPLACE</u> <u>OFF</u> ║
 </pre>
+
+The REPLACE statement, both formats, is boxed in the standard: it belongs to level 2 of the Source Text Manipulation
+module.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**What REPLACE does.** A format 1 REPLACE statement names text of the source program and the text that replaces it:
+each matched occurrence of pseudo-text-1 is replaced by the corresponding pseudo-text-2 ([§1985:XII.3.4 GR1](../../../../standard/1985/section-xii/#xii-3-4-gr1)). A format 2
+statement, REPLACE OFF, ends any replacement in effect ([§1985:XII.3.4 GR2](../../../../standard/1985/section-xii/#xii-3-4-gr2)). A REPLACE statement is in effect from where
+it appears until the next REPLACE statement or the end of the separately compiled program ([§1985:XII.3.4 GR3](../../../../standard/1985/section-xii/#xii-3-4-gr3)), so a
+new format 1 statement replaces the one before it rather than adding to it. The general format is shown under Syntax
+([§1985:XII.3.2](../../../../standard/1985/section-xii/#xii-3-2)).
 
-**General format**
+**Where REPLACE may appear.** A REPLACE statement may appear anywhere in the source program that a character-string
+may appear. It must be preceded by a separator period, unless it is the first statement of a separately compiled
+program ([§1985:XII.3.3 SR1](../../../../standard/1985/section-xii/#xii-3-3-sr1)), and it must be ended by a separator period ([§1985:XII.3.3 SR2](../../../../standard/1985/section-xii/#xii-3-3-sr2)). The word REPLACE in a
+comment-entry, or where a comment-entry may appear, is part of the comment-entry ([§1985:XII.3.3 SR8](../../../../standard/1985/section-xii/#xii-3-3-sr8)).
 
-- `1985-FMT-XII.3.2` [§1985:XII.3.2](../../../../standard/1985/section-xii/#xii-3-2): the general format (see Syntax)
+**The pseudo-text.**
 
-**Syntax rules**
+- Pseudo-text-1 must contain one or more text words ([§1985:XII.3.3 SR3](../../../../standard/1985/section-xii/#xii-3-3-sr3)), and must not consist only of a separator
+  comma or a separator semicolon ([§1985:XII.3.3 SR7](../../../../standard/1985/section-xii/#xii-3-3-sr7)).
+- Pseudo-text-2 may contain no text word, one or more; `==X== BY ====` deletes each X ([§1985:XII.3.3 SR4](../../../../standard/1985/section-xii/#xii-3-3-sr4)).
+- Character-strings within pseudo-text may be continued ([§1985:XII.3.3 SR5](../../../../standard/1985/section-xii/#xii-3-3-sr5)).
+- An implementation must accept text words of 1 to 322 characters within pseudo-text ([§1985:XII.3.3 SR6](../../../../standard/1985/section-xii/#xii-3-3-sr6)).
 
-- `1985-SR-XII.3.3-1` [§1985:XII.3.3 SR1](../../../../standard/1985/section-xii/#xii-3-3-sr1): A REPLACE statement may occur anywhere in the source program where a character-string may occur. It must be preceded by a separator period except when it is the first statement in a separately compiled program.
-- `1985-SR-XII.3.3-2` [§1985:XII.3.3 SR2](../../../../standard/1985/section-xii/#xii-3-3-sr2): A REPLACE statement must be terminated by a separator period.
-- `1985-SR-XII.3.3-3` [§1985:XII.3.3 SR3](../../../../standard/1985/section-xii/#xii-3-3-sr3): Pseudo-text-1 must contain one or more text words.
-- `1985-SR-XII.3.3-4` [§1985:XII.3.3 SR4](../../../../standard/1985/section-xii/#xii-3-3-sr4): Pseudo-text-2 may contain zero, one, or more text words.
-- `1985-SR-XII.3.3-5` [§1985:XII.3.3 SR5](../../../../standard/1985/section-xii/#xii-3-3-sr5): Character-strings within pseudo-text-1 and pseudo-text-2 may be continued. (See page IV-43, Pseudo-Text.)
-- `1985-SR-XII.3.3-6` [§1985:XII.3.3 SR6](../../../../standard/1985/section-xii/#xii-3-3-sr6): The implementor must allow a length from 1 through 322 characters for a text word within pseudo-text.
-- `1985-SR-XII.3.3-7` [§1985:XII.3.3 SR7](../../../../standard/1985/section-xii/#xii-3-3-sr7): Pseudo-text-1 must not consist entirely of a separator comma or a separator semicolon.
-- `1985-SR-XII.3.3-8` [§1985:XII.3.3 SR8](../../../../standard/1985/section-xii/#xii-3-3-sr8): If the word REPLACE appears in a comment-entry or in the place where a comment-entry may appear, it is considered part of the comment-entry.
+**COPY first, then REPLACE.** The compiler processes the COPY statements of a source program before its REPLACE
+statements ([§1985:XII.3.4 GR4](../../../../standard/1985/section-xii/#xii-3-4-gr4)), so a REPLACE statement also acts on library text that a COPY statement has brought in.
+The text a REPLACE statement produces must contain neither a COPY statement nor a REPLACE statement
+([§1985:XII.3.4 GR5](../../../../standard/1985/section-xii/#xii-3-4-gr5)). Apart from COPY and REPLACE statements themselves, the compiler can check a program's syntax only
+after it has processed every COPY and REPLACE statement ([§1985:XII.3.4 GR9](../../../../standard/1985/section-xii/#xii-3-4-gr9)).
 
-**General rules**
+**How matching works** ([§1985:XII.3.4 GR6](../../../../standard/1985/section-xii/#xii-3-4-gr6)):
 
-- `1985-GR-XII.3.4-1` [§1985:XII.3.4 GR1](../../../../standard/1985/section-xii/#xii-3-4-gr1): The format 1 REPLACE statement specifies the text of the source program to be replaced by the corresponding text. Each matched occurrence of pseudo-text-1 in the source program is replaced by the corresponding pseudo-text-2.
-- `1985-GR-XII.3.4-2` [§1985:XII.3.4 GR2](../../../../standard/1985/section-xii/#xii-3-4-gr2): The format 2 REPLACE statement specifies that any text replacement currently in effect is discontinued.
-- `1985-GR-XII.3.4-3` [§1985:XII.3.4 GR3](../../../../standard/1985/section-xii/#xii-3-4-gr3): A given occurrence of the REPLACE statement is in effect from the point at which it is specified until the next occurrence of the statement or the end of the separately compiled program, respectively.
-- `1985-GR-XII.3.4-4` [§1985:XII.3.4 GR4](../../../../standard/1985/section-xii/#xii-3-4-gr4): Any REPLACE statements contained in a source program are processed after the processing of any COPY statements contained in a source program.
-- `1985-GR-XII.3.4-5` [§1985:XII.3.4 GR5](../../../../standard/1985/section-xii/#xii-3-4-gr5): The text produced as a result of the processing of a REPLACE statement must contain neither a COPY statement nor a REPLACE statement.
-- `1985-GR-XII.3.4-6` [§1985:XII.3.4 GR6](../../../../standard/1985/section-xii/#xii-3-4-gr6): The comparison operation to determine text replacement occurs in the following manner: a. Starting with the leftmost source program text word and the first pseudo-text-1, pseudo-text-1 is compared to an equivalent number of contiguous source program text words. b. Pseudo-text-1 matches the source program text if, and only if, the ordered sequence of text words that forms pseudo-text-1 is equal, character for character, to the ordered sequence of source program text words. For purposes of matching, each occurrence of a separator comma, semicolon, or space in pseudo-text-1 or in the source program text is considered to be a single space. Each sequence of one or more space separators is considered to be a single space. Each lowercase letter is equivalent to the corresponding uppercase letter as specified for the COBOL character set. (See page III-3, Definition of COBOL Character Set.) c. If no match occurs, the comparison is repeated with each next successive occurrence of pseudo-text-1, until either a match is found or there is no next successive occurrence of pseudo-text-1. d. When all occurrences of pseudo-text-1 have been compared and no match has occurred, the next successive source program text word is then considered as the leftmost source program text word, and the comparison cycle starts again with the first occurrence of pseudo-text-1. e. Whenever a match occurs between pseudo-text-1 and the source program text, the corresponding pseudo-text-2 replaces the matched text in the source program. The source program text word immediately following the rightmost text word that participated in the match is then considered as the leftmost source program text word. The comparison cycle starts again with the first occurrence of pseudo-text-1. f. The comparison operation continues until the rightmost text word in the source program text which is within the scope of the REPLACE statement has either participated in a match or been considered as a leftmost source program text word and participated in a complete comparison cycle.
-- `1985-GR-XII.3.4-7` [§1985:XII.3.4 GR7](../../../../standard/1985/section-xii/#xii-3-4-gr7): Comment lines or blank lines occurring in the source program text and in pseudo-text-1 are ignored for purposes of matching; and the sequence of text words in the source program text and in pseudo-text-1 is determined by the rules for reference format. (See page IV-41, Reference Format Representation.) Comment lines or blank lines in pseudo-text-2 are placed into the resultant program unchanged whenever pseudo-text-2 is placed into the source program as a result of text replacement. A comment line or blank line in source program text is not placed into the resultant program if that comment line or blank line appears within the sequence of text words that match pseudo-text-1.
-- `1985-GR-XII.3.4-8` [§1985:XII.3.4 GR8](../../../../standard/1985/section-xii/#xii-3-4-gr8): Debugging lines are permitted in pseudo-text. Text words within a debugging line participate in the matching rules as if the 'D' did not appear in the indicator area.
-- `1985-GR-XII.3.4-9` [§1985:XII.3.4 GR9](../../../../standard/1985/section-xii/#xii-3-4-gr9): Except for COPY and REPLACE statements, the syntactic correctness of the source program text cannot be determined until after all COPY and REPLACE statements have been completely processed.
-- `1985-GR-XII.3.4-10` [§1985:XII.3.4 GR10](../../../../standard/1985/section-xii/#xii-3-4-gr10): Text words inserted into the source program as a result of processing a REPLACE statement are placed in the source program according to the rules for reference format. (See page IV-41, Reference Format.) When inserting text words of pseudo-text-2 into the source program, additional spaces may be introduced only between text words where there already exists a space (including the assumed space between source lines).
-- `1985-GR-XII.3.4-11` [§1985:XII.3.4 GR11](../../../../standard/1985/section-xii/#xii-3-4-gr11): If additional lines are introduced into the source program as a result of the processing of REPLACE statements, the indicator area of the introduced lines contains the same character as the line on which the text being replaced begins, unless that line contains a hyphen, in which case the introduced line contains a space. If any literal within pseudo-text-2 is of a length too great to be accommodated on a single line without continuation to another line in the resultant program and the literal is not being placed on a debugging line, additional continuation lines are introduced which contain the remainder of the literal. If replacement requires the continued literal to be continued on a debugging line, the program is in error.
+1. Comparison starts with the leftmost source program text word and the first pseudo-text-1, which is compared with
+   the same number of contiguous source program text words.
+2. Pseudo-text-1 matches only when its sequence of text words equals the source program text words, character for
+   character. Each separator comma, semicolon or space counts as one space, a run of spaces counts as one space, and a
+   lowercase letter equals its uppercase letter.
+3. If it does not match, the next pseudo-text-1 of the statement is tried, until one matches or none is left.
+4. If none matches, the next source program text word becomes the leftmost, and the cycle starts again with the first
+   pseudo-text-1.
+5. When one matches, the corresponding pseudo-text-2 replaces the matched text. The source program text word after
+   the matched words becomes the leftmost, and the cycle starts again with the first pseudo-text-1.
+6. Matching ends when every text word within the scope of the REPLACE statement has either taken part in a match or
+   been the leftmost word of a complete cycle.
+
+Matching compares whole text words, and replacement text is never matched again.
+
+Comment lines and blank lines in the source program text and in pseudo-text-1 are ignored for matching, and the order
+of the text words follows the rules of reference format. Comment lines and blank lines in pseudo-text-2 are placed
+into the resultant program with it, unchanged. A comment line or blank line of the source program that lies among the
+words that matched pseudo-text-1 is not placed into the resultant program ([§1985:XII.3.4 GR7](../../../../standard/1985/section-xii/#xii-3-4-gr7)). Debugging lines may
+appear in pseudo-text, and their text words take part in matching as if the `D` were not in the indicator area
+([§1985:XII.3.4 GR8](../../../../standard/1985/section-xii/#xii-3-4-gr8)).
+
+**The resultant text.** The text words that REPLACE inserts are placed according to the rules of reference format.
+When the words of pseudo-text-2 are inserted, spaces may be added only between text words where a space already
+exists, counting the assumed space between source lines ([§1985:XII.3.4 GR10](../../../../standard/1985/section-xii/#xii-3-4-gr10)). A line that REPLACE introduces has in its
+indicator area the character of the line on which the replaced text begins, or a space if that line holds a hyphen.
+A literal of pseudo-text-2 too long for one line, and not placed on a debugging line, gets continuation lines for the
+rest of it; a replacement that would continue a literal onto a debugging line is an error ([§1985:XII.3.4 GR11](../../../../standard/1985/section-xii/#xii-3-4-gr11)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -88,7 +113,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+The 1985 text does not say whether a debugging line written in pseudo-text-2 stays a debugging line. In WiseOwl COBOL
+it does: without WITH DEBUGGING MODE it is then a comment line, as it is in a COPY statement's pseudo-text-2
+(**D-85-REPLACE-DEBUGGING-LINES**). A replacement whose replaced text begins on a debugging line puts every line it
+introduces on a debugging line.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -119,8 +147,35 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The REPLACE statement in the Working-Storage Section names the constant `table-size` and changes the phrase
+`ADD 1 TO` to `ADD 2 TO`. Lowercase letters match uppercase letters, so `table-size` matches TABLE-SIZE, and the
+three words of `ADD 1 TO` match the three words of the statement ([§1985:XII.3.4 GR6](../../../../standard/1985/section-xii/#xii-3-4-gr6)). The loop therefore adds 2 three
+times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../../../standard/1985/section-xii/#xii-3-4-gr2)), so the last ADD statement adds 1, giving 7.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPLDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       REPLACE ==table-size== BY ==3==
+               ==ADD 1 TO== BY ==ADD 2 TO==.
+       01  COUNTER          PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM TABLE-SIZE TIMES
+               ADD 1 TO COUNTER
+           END-PERFORM
+           DISPLAY COUNTER.
+           REPLACE OFF.
+           ADD 1 TO COUNTER
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+```text
+6
+7
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

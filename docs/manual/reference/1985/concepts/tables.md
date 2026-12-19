@@ -11,26 +11,43 @@ Defined in Section II ([§1985:II.4](../../../../standard/1985/section-ii/#ii-4)
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+A table is a set of logically consecutive data items that share one data description. The OCCURS clause defines it,
+and a program refers to one element of it by subscripting or indexing the element's name. Tables hold lists of like
+values: the names of the months, the cells of a grid, a count per category.
+
+This entry covers the ways a COBOL-85 program gives the elements of a table their initial values in the
+Working-Storage Section. The [OCCURS clause](../../data-division/occurs-clause/) defines the table itself, and
+[subscripting](../subscripting/) says how a statement refers to an element.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+This topic has no general format of its own. The [OCCURS clause](../../data-division/occurs-clause/),
+the [REDEFINES clause](../../data-division/redefines-clause/) and the
+[VALUE clause](../../data-division/value-clause/) give the formats a table description uses.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+A program sets the initial values of a table's elements in the Working-Storage Section in one of three ways.
 
-**Syntax rules**
+**Separate entries, then a redefinition.** Describe the values as a series of separate data description entries, all
+subordinate to one group item, each giving the value of an element or part of an element. Any data description clause
+(USAGE, PICTURE and the rest) may complete those entries. A REDEFINES entry that follows then shows the table's
+hierarchical structure, and the entries under it that the OCCURS clause repeats must not contain VALUE clauses
+([§1985:II.4.2 SR1](../../../../standard/1985/section-ii/#ii-4-2-sr1)).
 
-- `1985-SR-II.4.2-1` [§1985:II.4.2 SR1](../../../../standard/1985/section-ii/#ii-4-2-sr1): The table may be described as a series of separate data description entries all subordinate to the same group item, each of which specifies the value of an element, or part of an element, of the table. In defining the record and its elements, any data description clause (USAGE, PICTURE, etc.) may be used to complete the definition, where required. The hierarchical structure of the table is then shown by use of the REDEFINES entry and its associated subordinate entries. The subordinate entries, following the REDEFINES entry, which are repeated due to OCCURS clauses, must not contain VALUE clauses.
-- `1985-SR-II.4.2-2` [§1985:II.4.2 SR2](../../../../standard/1985/section-ii/#ii-4-2-sr2): All the dimensions of a table may be initialized by associating the VALUE clause with the description of the entry defining the entire table. The lower level entries will show the hierarchical structure of the table; lower level entries must not contain VALUE clauses.
-- `1985-SR-II.4.2-3` [§1985:II.4.2 SR3](../../../../standard/1985/section-ii/#ii-4-2-sr3): Every occurrence of an element in a table can be assigned the same initial value using the VALUE clause.
+**One value for the whole table.** A VALUE clause on the entry that defines the entire table initializes all of its
+dimensions at once. The lower level entries show the table's structure and must not contain VALUE clauses
+([§1985:II.4.2 SR2](../../../../standard/1985/section-ii/#ii-4-2-sr2)).
+
+**The same value in every occurrence.** A VALUE clause on the element itself assigns the same initial value to every
+occurrence of that element ([§1985:II.4.2 SR3](../../../../standard/1985/section-ii/#ii-4-2-sr3)). The VALUE clause's own
+rule says the same: a VALUE clause in an entry that contains an OCCURS clause, or is subordinate to one, assigns the
+value to every occurrence ([§1985:VI.5.15.6 GR6](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr6)). COBOL-85 has no
+way to give different occurrences different values with this method; use one of the first two.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -59,8 +76,40 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The program initializes three tables, one by each method of
+[§1985:II.4.2](../../../../standard/1985/section-ii/#ii-4-2). MONTH-NAME redefines three separate entries, so its
+occurrences are "JAN", "FEB" and "MAR" (SR1). GRID's one VALUE fills both dimensions in the order of the elements:
+row 1 holds A, B, C and row 2 holds D, E, F (SR2). Every occurrence of TALLY holds 7 (SR3).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TABLEINIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MONTH-VALUES.
+           05  FILLER  PIC X(3) VALUE "JAN".
+           05  FILLER  PIC X(3) VALUE "FEB".
+           05  FILLER  PIC X(3) VALUE "MAR".
+       01  MONTH-TABLE REDEFINES MONTH-VALUES.
+           05  MONTH-NAME PIC X(3) OCCURS 3 TIMES.
+       01  GRID VALUE "ABCDEF".
+           05  GRID-ROW OCCURS 2 TIMES.
+               10  GRID-CELL PIC X OCCURS 3 TIMES.
+       01  TALLIES.
+           05  TALLY-COUNT PIC 99 OCCURS 4 TIMES VALUE 7.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY MONTH-NAME (2)
+           DISPLAY GRID-CELL (2, 1) GRID-CELL (1, 3)
+           DISPLAY TALLY-COUNT (1) " " TALLY-COUNT (4)
+           STOP RUN.
+```
+
+```text
+FEB
+DC
+07 07
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
