@@ -2455,7 +2455,7 @@ public static class DiagnosticCatalog
         "COBOL9503", "report-control-type-operand", DiagnosticSeverity.Error,
         "A TYPE CH/CF operand is not the same as one of the operands of the CONTROL clause, or its reference "
         + "modification is not written with integer literals.", "ISO §2023:13.18.57.3 SR10/SR11",
-        Rule1985: "§1985:XIII.3.20.3 SR4");
+        Rule1985: "§1985:XIII.3.20.3 SR4 / §1985:XIII.3.7.3 SR1");
     // ⛔ `ReportSourceOperandUnresolved` (`report-source-operand-unresolved`) LIVED HERE AND IS GONE. A
     // SOURCE identifier-1 that names nothing is the ordinary unresolved-name diagnostic of the one operand binder now,
     // and one that names a report section item which is no counter is `ReportExpressionOperandSection` (§2023:13.18.53.3 SR4).
@@ -2470,7 +2470,7 @@ public static class DiagnosticCatalog
         "COBOL9505", "report-reset-not-control-operand", DiagnosticSeverity.Error,
         "A RESET ON operand is not an operand of the CONTROL clause, or its reference modification is not "
         + "written with integer literals.", "ISO §2023:13.18.54.3 SR8",
-        Rule1985: "§1985:XIII.3.19.3 SR4");
+        Rule1985: "§1985:XIII.3.19.3 SR4 / §1985:XIII.3.7.3 SR1");
     // ⛔ ITS OWN CODE, NOT THE 0899 BAND. §2023:8.4.3.15.3 SR3 is a RULE the program broke, and a
     // rule-rejection wearing the "recognized but not implemented" code tells the reader their legal program is
     // unsupported by this compiler when in fact their program is illegal by the standard — indistinguishable,

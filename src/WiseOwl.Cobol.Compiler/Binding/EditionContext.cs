@@ -553,7 +553,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         Warning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
             + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989")} does not define it "
             + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10")}). Standard form: {row.Standard} "
-            + "(docs/CONFORMANCE.md §3.2)", EditionFlag.Of(row, DialectLevel));
+            + "(WiseOwl COBOL's conformance statement, section 3.2)", EditionFlag.Of(row, DialectLevel));
     }
 
     /// <summary>THE severity seam for removed-construct gating (P2.1): a construct the targeted edition REMOVED

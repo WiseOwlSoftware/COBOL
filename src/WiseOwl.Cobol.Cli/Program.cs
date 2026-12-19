@@ -261,7 +261,7 @@ internal static class Program
         var flagExtensionsOption = new Option<bool>("--flag-extensions")
         {
             Description = "Warn (COBOL2894) at every use of a nonstandard extension this compiler accepts — a "
-                + "construct ISO/IEC 1989 does not define (ISO 4.2.10). The register is docs/CONFORMANCE.md 3.2.",
+                + "construct ISO/IEC 1989 does not define (ISO 4.2.10). WiseOwl COBOL's conformance statement, section 3.2, lists them.",
         };
 
         // ISO §2023:4.2.2's warning mechanism is one "that optionally may be invoked by the user
@@ -270,7 +270,7 @@ internal static class Program
         var suppressOption = new Option<string[]>("--suppress")
         {
             Description = "Do not report a warning (repeatable): NAME is a diagnostic code (COBOL2187), a diagnostic id or a suppress "
-                + "key (recognized-not-implemented), as docs/DIAGNOSTICS.md lists them. An error is never suppressed.",
+                + "key (recognized-not-implemented), as the diagnostics reference lists them. An error is never suppressed.",
             Arity = ArgumentArity.OneOrMore,
             AllowMultipleArgumentsPerToken = false,   // `--suppress A --suppress B`, never grabbing the source positional
             HelpName = "NAME",

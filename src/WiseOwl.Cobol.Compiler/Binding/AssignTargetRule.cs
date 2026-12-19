@@ -67,7 +67,7 @@ internal static class AssignTargetRule
                 + "allowable specification of device-name-1 and literal-1 to the implementor, and this "
                 + "implementation allows ONE operand naming the file, or a device class ("
                 + string.Join(" or ", DeviceClasses.Order(StringComparer.Ordinal)) + ") followed by ONE operand "
-                + "naming the file (docs/CONFORMANCE.md §7 DOC-A.1-71)"
+                + "naming the file (WiseOwl COBOL's conformance statement, section 7, DOC-A.1-71)"
                 + (targets.Length == 2 ? (IsLiteral(first)
                     ? " — here the first operand is a literal, not a device class"
                     : $" — here '{WrittenSource.Of(first)}' is not a device class this implementation provides") : "")));

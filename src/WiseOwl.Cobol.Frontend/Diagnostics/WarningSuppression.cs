@@ -53,7 +53,7 @@ public sealed class WarningSuppression
     /// rather than ignored: a misspelled name that muted nothing would look like a warning the compiler failed to mute.</summary>
     public static string? Problem(string name) =>
         KnownNames.Set.Contains(name) ? null
-            : $"'{name}' is not a diagnostic code, id or suppress key of this compiler (docs/DIAGNOSTICS.md lists them)";
+            : $"'{name}' is not a diagnostic code, id or suppress key of this compiler (the diagnostics reference lists them)";
 
     /// <summary>Every name a diagnostic of this compiler answers to: the catalog's codes, ids and family keys, the construct
     /// register's codes (the edition flags), and the front end's own descriptors' codes. ⛔ HELD IN ITS OWN CLASS SO IT IS BUILT ON

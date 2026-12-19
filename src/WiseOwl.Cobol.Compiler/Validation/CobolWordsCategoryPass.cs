@@ -44,7 +44,7 @@ internal static class CobolWordsCategoryPass
     private static string NewWordRefusal(string word) =>
         !IsOnTheStandardsLists(word) && NonstandardExtensionRegister.ReservesWord(word)
             ? $"the new word '{word}' is a word this implementation reserves for a nonstandard extension "
-              + "(ISO §2023:4.2.10; docs/CONFORMANCE.md D-RW1) and cannot be a user-defined word (ISO §2023:7.3.10.3 SR4)"
+              + "(ISO §2023:4.2.10; WiseOwl COBOL's conformance statement, D-RW1) and cannot be a user-defined word (ISO §2023:7.3.10.3 SR4)"
             : $"the new word '{word}' is a reserved / context-sensitive / "
               + "intrinsic-function word and cannot be a user-defined word (ISO §2023:7.3.10.3 SR4)";
 
