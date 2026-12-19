@@ -757,9 +757,16 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   is not called), and the group-vs-elementary verdict is unknowable until the forest completes — the state is
   DataItem state encoded as Pic reference-identity. It is `DataItem.Pending : PicPending {None, NationalUsage,
   BitUsage}` (MakeItem writes; CloneItem carries; `ResolveIndexItems` adjudicates + clears), and `Recover` is the
-  `PicInfo.Recovery(int)` factory — a plain value shared by the analyzer's five inline recovery paths and the 0881
-  elementary arm. `ParseUsage` lives in `PictureAnalyzer` too, its constant-false `out bool skeleton` overload
-  deleted.)*
+  `PicInfo.Recovery(int)` factory — a plain value shared by the analyzer's inline recovery paths, the 0881
+  elementary arm, every refused USAGE × PICTURE pair (`ScreenUsageAgainstPicture` returns null and its callers, the
+  inherited-usage one included, bind the recovery profile) and a digit-position count SR14 refuses
+  (`ScreenPictureDigitCapacity`). `ParseUsage` lives in `PictureAnalyzer` too, its constant-false `out bool skeleton`
+  overload deleted.)*
+  **A recovery profile is never read as a description** (kb/Work PB7360): its category is a storage placeholder, so the
+  §2023:8.5.2.1 category readers ask `PicInfo.AnalyzedCategory` (null for it), the VALUE screen
+  (`ValueLiteralScreen.ValidateValueCategory`, the step every VALUE format takes) does not screen its literals, and its
+  Table 16 position (`Table16Operand.IsRefused`) is no heading, so no MOVE is refused for it. One refused declaration
+  draws one diagnostic, at its own entry.
 - Rename `ResolveIndexItems` → fold into `UsageInheritancePass` (§2.5 step 2); it does USAGE-marker resolution, not
   index-only work.
 

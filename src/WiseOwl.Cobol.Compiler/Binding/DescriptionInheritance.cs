@@ -387,8 +387,14 @@ internal sealed class DescriptionInheritance(DataBinder data)
     internal void ApplyEffectiveUsage(DataItem item, Usage effective)
     {
         if (item.Pic is not { } pic || pic.IsRecovery || pic.Usage == effective) return;
-        var screened = PictureAnalyzer.ScreenUsageAgainstPicture(pic.Category, effective, explicitUsage: true,
-            item.PictureText ?? "", data.Edition, $"data item '{item.DisplayName}'", pic.CurrencyClass);
+        if (PictureAnalyzer.ScreenUsageAgainstPicture(pic.Category, effective, explicitUsage: true,
+                item.PictureText ?? "", data.Edition, $"data item '{item.DisplayName}'", pic.CurrencyClass) is not { } screened)
+        {
+            // The inherited usage was refused against the item's PICTURE: the item binds as a recovery profile, as the
+            // written-clause path binds it (PictureAnalyzer.ScreenUsageAgainstPicture; kb/Work PB7360).
+            item.Pic = PicInfo.Recovery(pic.Length);
+            return;
+        }
         if (screened != pic.Usage)
             item.Pic = pic with
             {

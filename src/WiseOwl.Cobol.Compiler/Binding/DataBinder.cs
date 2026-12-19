@@ -3041,8 +3041,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // Digits check let slip past. DigitPositions == Digits for pure-numeric-without-P, so no regression. (CA33.)
         // §2023:13.18.40.3 SR14 reaches category numeric and FIXED-POINT numeric-edited items; the floating-point form's
         // capacity is SR15's 1..36 significand digits, checked by the analyzer (DigitPositions is 0 there).
-        if (pictureText is not null && pic is not null)
-            ValueLiterals.ScreenPictureDigitCapacity(pic, $"data item '{entryName}' (PICTURE {pictureText})");
+        // A refused count leaves the entry a recovery profile, so no later rule refuses the same mistake again (kb/Work PB7360).
+        if (pictureText is not null && pic is not null
+            && ValueLiterals.ScreenPictureDigitCapacity(pic, $"data item '{entryName}' (PICTURE {pictureText})"))
+            pic = PicInfo.Recovery(pic.Length);
         // (§2023:13.18.52.3 SR1/SR2 — the SIGN clause's subject — is CheckSignClauses, post-forest: the float-edited
         // special case is its numeric-edited arm.)
         // §2023:13.16.3 SR19 — the SIGN clause shall not be specified with a format-2 (LOCALE) PICTURE: the sign

@@ -60,12 +60,13 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// for SR14 to speak of) is out of the domain by construction. The screen is not gated on
     /// <c>DigitPositions &gt; 0</c>, which would let the very count SR14's lower bound forbids skip the
     /// check.</para></summary>
-    internal void ScreenPictureDigitCapacity(PicInfo pic, string what)
-    {
-        if (pic is { IsFloat: false, IsFloatEdited: false }
-            && pic.AnalyzedCategory is PicCategory.Numeric or PicCategory.NumericEdited)
-            Edition.CheckDigitCapacity(pic.DigitPositions, what);
-    }
+    /// <returns><see langword="true"/> when SR14 refused the count: the entry has no description a later rule may read
+    /// (the composite-of-operands and VALUE range rules would each refuse the same mistake again), so the caller binds it
+    /// as <see cref="PicInfo.Recovery"/> (kb/Work PB7360).</returns>
+    internal bool ScreenPictureDigitCapacity(PicInfo pic, string what) =>
+        pic is { IsFloat: false, IsFloatEdited: false }
+            && pic.AnalyzedCategory is PicCategory.Numeric or PicCategory.NumericEdited
+            && Edition.CheckDigitCapacity(pic.DigitPositions, what);
 
     /// <summary>⛔ THE ONE VALUE-CLAUSE LITERAL SCREEN — every literal of every VALUE format passes through here,
     /// and the raw text it returns is what gets STORED (unchanged, or the --permissive rewrite of a class-mismatched
@@ -89,9 +90,17 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// condition-name its conditional variable's characteristics). The funnel's one SIZE rule below stays dark
     /// for it, because <see cref="ValueSubject.ForConditionName"/> carries no size. The report
     /// section's format 4 printable-item literals were the fourth arm, reached by NO part of this funnel but SR6's
-    /// edition gate: `03 COLUMN 1 PIC 9(2) VALUE 12345.` printed `45`. They take it too (ReportSectionBinder).</para></summary>
+    /// edition gate: `03 COLUMN 1 PIC 9(2) VALUE 12345.` printed `45`. They take it too (ReportSectionBinder).</para>
+    /// <para>⛔ <b>A subject whose description was already refused is not screened</b> (<see cref="PicInfo.IsRecovery"/>,
+    /// asked in <see cref="ValidateValueCategory"/>, the step every format takes). Every sentence of §2023:13.18.63.3 SR2-SR16
+    /// is worded by the subject's category, size or usage, and a recovery profile has none the program declared: its
+    /// alphanumeric category is a storage placeholder. Asking SR2's class rule of it turned the one refused
+    /// <c>PIC 9V(1)99 VALUE 1.5</c> at COBOL-85 into COBOL7078 and then COBOL1657 "the item is alphanumeric"
+    /// (kb/Work PB7360). The literal's own rules (its form and digit count, §2023:8.3.3) are the literal screen's and still
+    /// apply.</para></summary>
     internal string ScreenValueLiteral(PicInfo pic, string raw, string where, ValueSubject subject)
     {
+        if (pic.IsRecovery) return raw;
         // VALUE-clause literal/category conformance for the string-stored 2002 categories (ISO §2023:13.18.63
         // SR5 national / SR10 boolean — the 0898 band, both directions) and SR2's CLASS half.
         // ONE FAULT, ONE VERDICT: a fixed-point literal written in more digits than this compiler allows at the
@@ -214,6 +223,9 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// <see cref="ValueSubject.ForConditionName"/>, each of which states its size rule with its citation.</param>
     internal string ValidateValueCategory(PicInfo pic, string raw, string where, ValueSubject subject)
     {
+        // A subject whose description was already refused has no category, size or usage to measure the literal against
+        // (see ScreenValueLiteral; kb/Work PB7360): one mistake, one diagnostic.
+        if (pic.IsRecovery) return raw;
         // ⛔ THE LITERAL'S CLASS COMES FROM THE ONE CLASSIFIER (CobolLiteral.ClassOf): raw-text
         // tests (`raw[1] is '"'`) would refuse the Format-2 hexadecimal spellings NX"…" / BX"…" (§2023:8.3.3.5.2 /
         // §2023:8.3.3.4.2 — the SAME class as N"…" / B"…") and every `ALL literal` figurative, whose class is
