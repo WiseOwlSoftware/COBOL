@@ -717,9 +717,9 @@ through `RoundingRule.Bumps`; so `Rescale`, `Store`, `RescaleStoreCap`, `Divide`
 unchecked entries, `CobolEdit.FormatFloatStore`). A Try form (`TryStore`, `TryStoreU`, `FloatResultant.TryFrom*`,
 `TryFormatFloat`) answers false instead. So one mechanism serves every receiver category, carrier and statement:
 under a SIZE ERROR phrase or EC-SIZE checking the statement's own catch takes the raise and sets the flag; with
-neither, `ArithmeticEmitter.KeepsOnProhibitedInexact` wraps a PROHIBITED receiver's compute-and-store in a try that
+neither, `SizeErrorScope.KeepsOnProhibitedInexact` wraps a PROHIBITED receiver's compute-and-store in a try that
 catches THAT condition alone, so the receiver is unchanged and the statement goes on (CONFORMANCE.md DOC-A.1-70). The
-try is ONE emitted shape, `ArithmeticEmitter.ProhibitedInexactKeep`, and its other caller is the report's implicit
+try is ONE emitted shape, `SizeErrorScope.ProhibitedInexactKeep`, and its other caller is the report's implicit
 COMPUTE (§2023:13.18.53.4 GR2 / §2023:13.18.54.4 GR4): `ReportSectionEmitter.FieldImage` forms a PROHIBITED printable item's image
 inside it over a local holding the item's unchanged content, SPACES, because the compose runs outside every
 statement's EC-SIZE checking (uncaught, the raise would end the run unit).
@@ -931,7 +931,7 @@ For a typed numeric field the value is always a valid number, so IS NUMERIC is t
 
 ### ON SIZE ERROR semantics across multiple receivers and the initial-evaluation step (ISO rule 4, p595).
 
-Two-phase per the spec: (a) evaluate the expression into the intermediate CobolInt — if SIZE ERROR here (Int128 overflow / exponentiation EC), NO receiver changes and the ON SIZE ERROR imperative runs. (b) store left-to-right into each receiver via TryStore — if a single receiver overflows, only THAT receiver is left unchanged and processing continues to the next receiver; ON SIZE ERROR runs if ANY store failed. Generated C# accumulates a `bool __sizeErr` across the per-receiver TryStore calls and branches once at the end. A COBOL-85 statement without the phrase declares no flag unless a store reads it (`ArithmeticEmitter.EmitArith`).
+Two-phase per the spec: (a) evaluate the expression into the intermediate CobolInt — if SIZE ERROR here (Int128 overflow / exponentiation EC), NO receiver changes and the ON SIZE ERROR imperative runs. (b) store left-to-right into each receiver via TryStore — if a single receiver overflows, only THAT receiver is left unchanged and processing continues to the next receiver; ON SIZE ERROR runs if ANY store failed. Generated C# accumulates a `bool __sizeErr` across the per-receiver TryStore calls and branches once at the end. A COBOL-85 statement without the phrase declares no flag unless a store reads it (`SizeErrorScope.EmitArith`).
 
 ## Edge cases
 
@@ -945,7 +945,7 @@ Two-phase per the spec: (a) evaluate the expression into the intermediate CobolI
 - COMP-5 signed negative extreme (−2^(width−1), e.g. −32768 for 2 bytes) is IN range — a naive magnitude check mis-flags it; bound the signed two's-complement value, not the magnitude (legacy clean ExceedsBinaryCapacity).
 - COMP-5 unsigned 8-byte range (long.Max, ulong.Max] requires `Int128` storage — a signed-long codec cannot hold it; the monomorphic wide engine carries the full 0..2^64−1 range.
 - Exponentiation: 0**0 → EC-SIZE-EXPONENTIATION; negative base with non-integer exponent → EC-SIZE-EXPONENTIATION; negative base with integer exponent → defined (real) result; a base whose both-roots are returned uses the positive root (§2023:8.8.1.2 GR6).
-- Divide by zero → EC-SIZE-ZERO-DIVIDE in every lane (`CobolSizeError.ZeroDivide()`, never a .NET DivideByZeroException, a 0 or an Infinity): under SIZE ERROR the receiver is unchanged and the phrase runs; with checking off and no phrase the run unit terminates abnormally (CONFORMANCE.md DOC-A.1-70) from 2002, while at COBOL-85 the arithmetic statement ends, its resultant unchanged, and the program continues (§1985:VI.6.4.2 p3; `ArithmeticEmitter.EmitArith`'s two-phase shape with no condition checked and every raise caught); a size error in a COBOL-85 CONDITION's expression likewise continues, the relation or sign condition being false (`ConditionRenderer.SizeErrorGuarded`).
+- Divide by zero → EC-SIZE-ZERO-DIVIDE in every lane (`CobolSizeError.ZeroDivide()`, never a .NET DivideByZeroException, a 0 or an Infinity): under SIZE ERROR the receiver is unchanged and the phrase runs; with checking off and no phrase the run unit terminates abnormally (CONFORMANCE.md DOC-A.1-70) from 2002, while at COBOL-85 the arithmetic statement ends, its resultant unchanged, and the program continues (§1985:VI.6.4.2 p3; `SizeErrorScope.EmitArith`'s two-phase shape with no condition checked and every raise caught); a size error in a COBOL-85 CONDITION's expression likewise continues, the relation or sign condition being false (`ConditionRenderer.SizeErrorGuarded`).
 - ROUNDED MODE PROHIBITED: an inexact result at the receiver scale raises SIZE ERROR and leaves the receiver UNCHANGED even though no overflow occurred (ISO §2023:14.7.4.3 GR7) — TryStore checks inexactness before the capacity check.
 - Trailing-P rounding grid: PIC 9(3)P value 1234 is stored as 1230 (multiple of 10^1) and capacity counts only the 3 nines; ScaleAndRound must round to the 10^P grid, not to scale 0.
 - Composite-of-operands limit is a COMPILE-time diagnostic for ADD/SUBTRACT/MULTIPLY/DIVIDE (not COMPUTE); exceeding it is a compile error, not a runtime SIZE ERROR. The threshold is 18 digits at 85 (§1985:VI.6.4.4 SR2) and 31 from 2002 (§2023:14.7.7 SR2 — see the Edition gating section).

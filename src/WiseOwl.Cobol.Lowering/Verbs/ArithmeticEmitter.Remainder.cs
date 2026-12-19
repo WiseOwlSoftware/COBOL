@@ -27,14 +27,14 @@ internal sealed partial class ArithmeticEmitter
     /// A FLOATING-POINT identifier-3 (a float item, a floating-point numeric-edited item) has no fixed
     /// scale for that kernel to truncate at, so in EVERY mode it takes <see cref="CarriedSubsidiaryQuotient"/>.</para></summary>
     public ImmutableArray<EmitStmt> EmitDivideRemainder(BoundDivideRemainder d)
-        => EmitArith(d.SizeError, ise =>
+        => scope.EmitArith(d.SizeError, ise =>
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
             var shape = SubsidiaryShapeOf(d.Quotient.Place);
             // The senders render FOR the quotient receiver (its scale governs the intermediate, GR6c/GR7) - by the ONE
             // context rule, ReceiverContext.Of, so a floating-point numeric-edited identifier-3 is flagged as such and
             // a nested quotient in an operand is not cut at its mask's working-scale hint.
-            var rcv = ReceiverContext.Of(d.Quotient.Place.Item.Pic, CobolRounding.Truncation, rounded: false, TakenBy(ise));
+            var rcv = ReceiverContext.Of(d.Quotient.Place.Item.Pic, CobolRounding.Truncation, rounded: false, scope.TakenBy(ise));
             Quotients quotients;
             if (num.StandardDecimal || shape.Form != SubsidiaryForm.FixedPoint)
             {
@@ -52,28 +52,12 @@ internal sealed partial class ArithmeticEmitter
                 num.Combine(subsidiary, "*", divisor, rcv, keepWide: true), rcv);   // GR7: dividend − subsidiaryQuotient × divisor
             // The quotient STORE sees the whole quotient, so an over-wide one meets ITS size error (§2023:14.7.5) and takes the
             // statement's disposition there.
-            run.AddRange(GuardedStore(ise, d.Quotient.Place, d.Quotient.Rounding, at => store.StoreNodes(at, quotientFor(d.Quotient.Rounding), d.Quotient.Rounding)));
-            // GR6c stores identifier-4 only "if the size error condition is not raised": under a SIZE ERROR phrase (ON, NOT
-            // or both, kb/Work PB3989's one disposition for every [NOT] SIZE ERROR statement) or EC-SIZE checking the store
-            // is gated on the statement's flag, so the quotient's size error leaves the remainder untouched. With checking
-            // NOT enabled and no phrase, the size error condition is §2023:14.6.13.1.3 GR8's, whose receivers are the
-            // implementor's: docs/CONFORMANCE.md DOC-A.1-70 follows GnuCOBOL 3.2 (libcob cob_div_quotient /
-            // cob_div_remainder), which stores the remainder whatever the quotient met, formed from the quotient truncated
-            // at identifier-3's scale with every integer digit (SubsidiaryShape). A zero divisor raises
-            // before either store and leaves both.
-            if (ise)
-            {
-                var flag = ecState.SizeScope?.Flag ?? throw new InvalidOperationException("DIVIDE REMAINDER reads the statement's size error flag, which a flagless statement does not declare");
-                var gated = GuardedStore(true, d.Remainder, CobolRounding.Truncation, at => store.StoreNodes(at, remainder, CobolRounding.Truncation));
-                run.Add(B.If(Not(Load(flag)), B.Block(gated)));
-                // The remainder the quotient's size error left unstored is unchanged (§1985:VI.6.11.4 GR8a), so the debugging section for the item
-                // alone does not follow it (§1985:XV.3.2.4 GR6 c: the statement "causes the content of the data item … to be changed"), unless an
-                // earlier store of the same item succeeded (the quotient's).
-                if (debug.StoreFlagFor(d.Remainder) is { } stored)
-                    run.Add(B.If(B.Logical(LogicalOp.AndAlso, Load(flag), Not(Load(stored.Ok))), B.Block(Assign(stored.Stored, Flag(false)))));
-            }
-            else
-                run.AddRange(Bracketed(d.Remainder, null, () => store.StoreNodes(debug.IdentifiedAtStore(d.Remainder), remainder, CobolRounding.Truncation)));   // REMAINDER has no ROUNDED phrase
+            run.AddRange(scope.GuardedStore(ise, d.Quotient.Place, d.Quotient.Rounding, at => store.StoreNodes(at, quotientFor(d.Quotient.Rounding), d.Quotient.Rounding)));
+            // GR6c stores identifier-4 only "if the size error condition is not raised" (SizeErrorScope.GatedStore). With checking NOT enabled and
+            // no phrase, docs/CONFORMANCE.md DOC-A.1-70 follows GnuCOBOL 3.2 (libcob cob_div_quotient / cob_div_remainder), which stores the remainder
+            // whatever the quotient met, formed from the quotient truncated at identifier-3's scale with every integer digit (SubsidiaryShape). A zero
+            // divisor raises before either store and leaves both. REMAINDER has no ROUNDED phrase.
+            run.AddRange(scope.GatedStore(ise, d.Remainder, at => store.StoreNodes(at, remainder, CobolRounding.Truncation)));
             return run.ToImmutable();
         }, readsFlag: true);
 
@@ -198,7 +182,7 @@ internal sealed partial class ArithmeticEmitter
     private ImmutableArray<EmitStmt> CarriedSubsidiaryQuotient(BoundDivideRemainder d, NumX dividend, NumX divisor, bool ise, SubsidiaryShape shape, out Quotients quotients)
     {
         var pic = d.Quotient.Place.Item.Pic;
-        NumX QuotientAt(CobolRounding mode) => FinalQuotient(dividend, divisor, ReceiverContext.Of(pic, mode, d.Quotient.Rounded, TakenBy(ise)));
+        NumX QuotientAt(CobolRounding mode) => FinalQuotient(dividend, divisor, ReceiverContext.Of(pic, mode, d.Quotient.Rounded, scope.TakenBy(ise)));
         var run = ImmutableArray.CreateBuilder<EmitStmt>();
         run.Add(Snapshot(QuotientAt(CobolRounding.Truncation), out var truncated));
         // ⛔ THE SUBSIDIARY QUOTIENT OF AN EXACT WIDE SENDER IS FORMED FROM THE EXACT OPERANDS (GR6 c) and GR7). The final
@@ -257,7 +241,7 @@ internal sealed partial class ArithmeticEmitter
         // is already there.
         if (truncated.Real)
             return [Snapshot(new NumX(K.FloatToScaled(truncated.Node, truncated.Approximate, qs, CobolRounding.Truncation,
-                (TakenBy(ise) & SizeChecks.Truncation) != 0), qs), out subsidiary)];
+                (scope.TakenBy(ise) & SizeChecks.Truncation) != 0), qs), out subsidiary)];
         subsidiary = truncated.Scale == qs ? truncated
             : throw new InvalidOperationException(
                 $"DIVIDE REMAINDER: a final-transfer quotient at scale {truncated.Scale}, not identifier-3's {qs}");
