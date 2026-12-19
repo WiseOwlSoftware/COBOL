@@ -11,19 +11,18 @@ Defined in Nucleus module ([§1985:VI.6.12](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ENTER statement lets a program switch to statements written in another programming language and back to COBOL.
+The standard leaves the languages, and how their statements are written, to the implementor.
+
+ENTER is an obsolete element of the 1985 standard: it is to be deleted from the next revision. An implementation may
+include the ENTER statement or not, at the option of the implementor
+([§1985:I.1.5.2.5.5](../../../../standard/1985/section-i/#i-1-5-2-5-5)). WiseOwl COBOL does not include it; see
+WiseOwl COBOL specifics below.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
 <u>ENTER</u> language-name-1 [ routine-name-1 ] .
 </pre>
@@ -32,27 +31,23 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Status.** ENTER allows more than one language in the same program. It is obsolete in the 1985 standard because it is
+to be deleted from the next revision ([§1985:VI.6.12.1 p1](../../../../standard/1985/section-vi-6/#vi-6-12-1-p1)).
 
-**General rules**
+**Writing it.** The general format is shown under Syntax
+([§1985:VI.6.12.2](../../../../standard/1985/section-vi-6/#vi-6-12-2)). The implementor specifies which languages
+language-name-1 may name ([§1985:VI.6.12.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr1)).
+Routine-name-1 is a COBOL word, and only an ENTER sentence may refer to it
+([§1985:VI.6.12.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr2)). The sentence ENTER COBOL must follow
+the last statement in the other language, to show where COBOL resumes
+([§1985:VI.6.12.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr3)).
 
-- `1985-GR-VI.6.12.1-p1` [§1985:VI.6.12.1 p1](../../../../standard/1985/section-vi-6/#vi-6-12-1-p1): The ENTER statement provides a means of allowing the use of more than one language in the same program. The ENTER statement is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-
-**General format**
-
-- `1985-FMT-VI.6.12.2` [§1985:VI.6.12.2](../../../../standard/1985/section-vi-6/#vi-6-12-2): the general format (see Syntax)
-
-**Syntax rules**
-
-- `1985-SR-VI.6.12.3-1` [§1985:VI.6.12.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr1): Language-name-1 may refer to any programming language which the implementor specifies may be entered through COBOL. Language-name-1 is specified by the implementor.
-- `1985-SR-VI.6.12.3-2` [§1985:VI.6.12.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr2): Routine-name-1 is a COBOL word and it may be referred to only in an ENTER sentence.
-- `1985-SR-VI.6.12.3-3` [§1985:VI.6.12.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr3): The sentence ENTER COBOL must follow the last other-language statement in order to indicate to the compiler where a return to COBOL source language takes place.
-
-**General rules**
-
-- `1985-GR-VI.6.12.4-1` [§1985:VI.6.12.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr1): The other language statements are executed in the object program as if they had been compiled into the object program following the ENTER statement.
-- `1985-GR-VI.6.12.4-2` [§1985:VI.6.12.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr2): Implementors will specify, for their compilers, all details on how the other language(s) are to be written.
-- `1985-GR-VI.6.12.4-3` [§1985:VI.6.12.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr3): If the statements in the entered language cannot be written in-line, routine-name-1 is given to identify the portion of the other language coding to be executed at this point in the procedure sequence. If the other language statements can be written in-line, routine-name-1 is not used.
+**What it does.** The other language's statements run as if they had been compiled into the object program after the
+ENTER statement ([§1985:VI.6.12.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr1)). The implementor
+specifies how they are written ([§1985:VI.6.12.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr2)). When
+they cannot be written in line, routine-name-1 identifies the code in the other language to run at this point; when
+they can, routine-name-1 is not used
+([§1985:VI.6.12.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -79,7 +74,12 @@ These rules of the entry are documented as not supported (the traceability inven
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL takes the option the standard gives and does not provide the ENTER statement
+([§1985:I.1.5.2.5.5](../../../../standard/1985/section-i/#i-1-5-2-5-5)). It defines no language-name, so the rules
+listed above as not supported have nothing to apply to. The compiler parses an ENTER statement of the general format
+and refuses it with [COBOL7240](../../../../reference/diagnostics/cobol7240/). A program that used ENTER to reach
+another language must call a separately compiled COBOL program instead; COBOL cannot call code written in another
+language (see the [CALL statement](../call-statement/)).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -102,8 +102,14 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+WiseOwl COBOL does not provide the ENTER statement, so this page has no program that runs. The fragment below shows
+the shape of the statement; the compiler refuses it with
+[COBOL7240](../../../../reference/diagnostics/cobol7240/).
+
+```cobol
+           ENTER FORTRAN SUB1.
+           ENTER COBOL.
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

@@ -11,19 +11,17 @@ Defined in Nucleus module ([§1985:VI.6.5](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The ACCEPT statement brings a small amount of data into a data item. Format 1 reads it from a hardware device: the
+implementor's standard input device, or the device a mnemonic-name of the SPECIAL-NAMES paragraph names. Format 2
+reads the current date, the day of the year, the day of the week or the time of day.
+
+A program uses ACCEPT for low-volume input, such as a reply typed at a terminal or a parameter card, and to learn the
+date and time. Files are for large volumes of data.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <u>Format 1</u>:
 
 <pre style="line-height:1">
@@ -41,33 +39,55 @@ This general format is the transcription's. A writer has not yet checked it agai
 ║                          │             │ ║
 ╚                          ╰ <u>TIME</u>        ╯ ╝
 </pre>
+
+The parts drawn in double-line boxes (║) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The general format is shown under Syntax ([§1985:VI.6.5.2](../../../../standard/1985/section-vi-6/#vi-6-5-2)).
 
-**General format**
+### Format 1: data from a device
 
-- `1985-FMT-VI.6.5.2` [§1985:VI.6.5.2](../../../../standard/1985/section-vi-6/#vi-6-5-2): the general format (see Syntax)
+**The device.** Mnemonic-name-1 must be defined in the SPECIAL-NAMES paragraph of the Environment Division and must be
+associated with a hardware device ([§1985:VI.6.5.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-5-3-sr1)).
+Without the FROM phrase, ACCEPT uses the device the implementor specifies as standard
+([§1985:VI.6.5.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr5)).
 
-**Syntax rules**
+**The transfer.** ACCEPT transfers data from the device and replaces the content of identifier-1 with it. The
+implementor defines any conversion between the device and the data item
+([§1985:VI.6.5.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr1)), and the size of one transfer for each
+device ([§1985:VI.6.5.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr2)). When one transfer is the size
+of the receiving item, the data is stored in the item
+([§1985:VI.6.5.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr3)). When the sizes differ
+([§1985:VI.6.5.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr4)):
 
-- `1985-SR-VI.6.5.3-1` [§1985:VI.6.5.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-5-3-sr1): Mnemonic-name-1 in format 1 must also be specified in the SPECIAL-NAMES paragraph of the Environment Division and must be associated with a hardware device.
+- If the receiving item, or the part of it not yet filled, is larger than the transfer, the data is stored at the
+  left of the unfilled part and more data is requested. In level 1 there is only one transfer; WiseOwl COBOL
+  implements the high level.
+- If the transfer is larger than the receiving item, or than the part not yet filled, only its leftmost characters
+  are stored. The rest of the transfer is ignored.
 
-**General rules**
+### Format 2: the date and time
 
-- `1985-GR-VI.6.5.4-1` [§1985:VI.6.5.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr1): The ACCEPT statement causes the transfer of data from the hardware device. This data replaces the content of the data item referenced by identifier-1. Any conversion of data required between the hardware device and the data item referenced by identifier-1 is defined by the implementor.
-- `1985-GR-VI.6.5.4-2` [§1985:VI.6.5.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr2): The implementor will define, for each hardware device, the size of a data transfer.
-- `1985-GR-VI.6.5.4-3` [§1985:VI.6.5.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr3): If a hardware device is capable of transferring data of the same size as the receiving data item, the transferred data is stored in the receiving data item.
-- `1985-GR-VI.6.5.4-4` [§1985:VI.6.5.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr4): If a hardware device is not capable of transferring data of the same size as the receiving data item, then: a. If the size of the receiving data item (or of the portion of the receiving data item not yet currently occupied by transferred data) exceeds the size of the transferred data, the transferred data is stored aligned to the left in the receiving data item (or the portion of the receiving data item not yet occupied), and additional data is requested. In level 1, only one transfer of data is provided. b. If the size of the transferred data exceeds the size of the receiving data item (or the portion of the receiving data item not yet occupied by transferred data), only the leftmost characters of the transferred data are stored in the receiving data item (or in the portion remaining). The remaining characters of the transferred data which do not fit into the receiving data item are ignored.
-- `1985-GR-VI.6.5.4-5` [§1985:VI.6.5.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr5): If the FROM option is not given, the device that the implementor specifies as standard is used. &lt;u&gt;FORMAT 2&lt;/u&gt;:
-- `1985-GR-VI.6.5.4-6` [§1985:VI.6.5.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr6): The ACCEPT statement causes the information requested to be transferred to the data item specified by identifier-2 according to the rules for the MOVE statement. (See page VI-103, The MOVE Statement.) DATE, DAY, DAY-OF-WEEK, and TIME are conceptual data items and, therefore, are not described in the COBOL program.
-- `1985-GR-VI.6.5.4-7` [§1985:VI.6.5.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr7): DATE is composed of the data elements year of century, month of year, and day of month. The sequence of the data element codes is from high order to low order (left to right), year of century, month of year, and day of month. Therefore, December 25, 1986, would be expressed as 861225. DATE, when accessed by a COBOL program, behaves as if it had been described in a COBOL program as an unsigned elementary numeric integer data item six digits in length.
-- `1985-GR-VI.6.5.4-8` [§1985:VI.6.5.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr8): DAY is composed of the data elements year of century and day of year. The sequence of the data element codes is from high order to low order (left to right) year of century, day of year. Therefore, December 25, 1986, would be expressed as 86359. DAY, when accessed by a COBOL program, behaves as if it had been described in a COBOL program as an unsigned elementary numeric integer data item five digits in length.
-- `1985-GR-VI.6.5.4-9` [§1985:VI.6.5.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr9): TIME is composed of the data elements hours, minutes, seconds, and hundredths of a second. TIME is based on elapsed time after midnight on a 24-hour clock basis - thus, 2:41 p. m. would be expressed as 14410000. TIME when accessed by a COBOL program behaves as if it had been described in a COBOL program as an unsigned elementary numeric integer data item eight digits in length. The minimum value of TIME is 00000000; the maximum value of TIME is 23595999. If the system does not have the facility to provide fractional parts of a second, the value zero is returned for those parts which cannot be determined.
-- `1985-GR-VI.6.5.4-10` [§1985:VI.6.5.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr10): DAY-OF-WEEK is composed of a single data element whose content represents the day of the week. DAY-OF-WEEK, when accessed by a COBOL program, behaves as if it had been described in a COBOL program as an unsigned elementary numeric integer data item one digit in length. In DAY-OF-WEEK, the value 1 represents Monday, 2 represents Tuesday, ... , 7 represents Sunday.
+**How the value is stored.** ACCEPT moves the value to identifier-2 by the rules of the
+[MOVE statement](../move-statement/). DATE, DAY, DAY-OF-WEEK and TIME are conceptual data items, so the program does
+not describe them ([§1985:VI.6.5.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr6)). Each behaves as an
+unsigned elementary numeric integer item, so a receiver of another size gets the value aligned and truncated as a
+MOVE aligns it.
+
+**The four values.**
+
+- DATE is six digits: year of century, month and day of month, in that order from left to right. December 25, 1986
+  is 861225 ([§1985:VI.6.5.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr7)).
+- DAY is five digits: year of century and day of year. December 25, 1986 is 86359
+  ([§1985:VI.6.5.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr8)).
+- TIME is eight digits: hours, minutes, seconds and hundredths of a second since midnight on a 24-hour clock, so
+  2:41 p.m. is 14410000. It runs from 00000000 to 23595999. A system that cannot measure fractions of a second
+  returns zero for them ([§1985:VI.6.5.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr9)).
+- DAY-OF-WEEK is one digit: 1 is Monday, 2 is Tuesday, and so on to 7 for Sunday
+  ([§1985:VI.6.5.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr10)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -89,7 +109,17 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides as follows:
 
+- **The standard device** (DOC-A.1-2): without FROM, ACCEPT reads the process's standard input. The device-names
+  `CONSOLE` and `SYSIN` also name standard input; write, for example, `SYSIN IS CARD-READER` in SPECIAL-NAMES and
+  `ACCEPT X FROM CARD-READER` (DOC-A.1-189). A mnemonic-name bound to an output-only device, such as `SYSOUT`, is
+  refused.
+- **The size of a transfer** (DOC-A.1-5): one transfer is one line of input, padded with spaces to a whole number of
+  80-character records. A line of up to 80 characters is one record. Every ACCEPT starts at a new line. When the input
+  ends, the part of the receiver not yet filled is set to spaces.
+- **Conversion** (DOC-A.1-1): the device delivers characters. Input that is redirected from a file or a pipe is read
+  as UTF-8.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -108,8 +138,42 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The date and time change from run to run, so this program checks only what the rules fix. DATE fills the six-digit
+group TODAY with year, month and day, so TODAY-MM holds the month
+([§1985:VI.6.5.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr7)). DAY-OF-WEEK is a digit from 1 to 7
+([§1985:VI.6.5.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr10)), and TIME is never greater than
+23595999 ([§1985:VI.6.5.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr9)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACCDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TODAY.
+           05  TODAY-YY      PIC 99.
+           05  TODAY-MM      PIC 99.
+           05  TODAY-DD      PIC 99.
+       01  WEEKDAY           PIC 9.
+       01  CLOCK             PIC 9(8).
+       PROCEDURE DIVISION.
+       CHECK-PARA.
+           ACCEPT TODAY FROM DATE.
+           ACCEPT WEEKDAY FROM DAY-OF-WEEK.
+           ACCEPT CLOCK FROM TIME.
+           IF TODAY-MM NOT < 1 AND TODAY-MM NOT > 12
+               DISPLAY "MONTH OK".
+           IF WEEKDAY NOT < 1 AND WEEKDAY NOT > 7
+               DISPLAY "WEEKDAY OK".
+           IF CLOCK NOT > 23595999
+               DISPLAY "TIME OK".
+           STOP RUN.
+```
+
+```text
+MONTH OK
+WEEKDAY OK
+TIME OK
+```
 <!-- /hand:examples -->
 
 ## Diagnostics

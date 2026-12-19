@@ -11,52 +11,64 @@ Defined in Nucleus module ([§1985:VI.6.10](../../../../standard/1985/section-vi
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The DISPLAY statement sends a small amount of data to a hardware device: the implementor's standard display device,
+or the device a mnemonic-name of the SPECIAL-NAMES paragraph names. It writes its operands one after another and then,
+unless WITH NO ADVANCING is written, moves the device to the next line.
+
+A program uses DISPLAY for messages, short reports and tracing. Files are for large volumes of data.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
-
 <pre style="line-height:1">
         ╭ identifier-1 ╮
 <u>DISPLAY</u> ┤              ├ … ║ [ <u>UPON</u> mnemonic-name-1 ] [ WITH <u>NO</u> <u>ADVANCING</u> ] ║
         ╰ literal-1    ╯
 </pre>
+
+The parts drawn in double-line boxes (║) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+**Operands and device.** The general format is shown under Syntax
+([§1985:VI.6.10.2](../../../../standard/1985/section-vi-6/#vi-6-10-2)). A numeric literal operand must be an unsigned
+integer ([§1985:VI.6.10.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-10-3-sr2)). Mnemonic-name-1 is associated
+with a hardware device in the SPECIAL-NAMES paragraph of the Environment Division
+([§1985:VI.6.10.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-10-3-sr1)). Without the UPON phrase, DISPLAY uses
+the implementor's standard display device
+([§1985:VI.6.10.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr7)).
 
-**General format**
+**What is sent.** DISPLAY transfers the content of each operand to the device, in the order the operands are written.
+The implementor defines any conversion between an operand and the device
+([§1985:VI.6.10.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr1)). A figurative constant operand is
+displayed once: `DISPLAY ALL "-"` shows one hyphen
+([§1985:VI.6.10.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr3)). With more than one operand, the size
+of the data sent is the sum of the operands' sizes, and the operands follow one another with no change of position on
+the device between them ([§1985:VI.6.10.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr6)). To separate
+them, write a literal or SPACE between them.
 
-- `1985-FMT-VI.6.10.2` [§1985:VI.6.10.2](../../../../standard/1985/section-vi-6/#vi-6-10-2): the general format (see Syntax)
+**The size of a transfer.** The implementor defines, for each device, the size of one transfer
+([§1985:VI.6.10.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr2)). When the device can take data of the
+size sent, the data is transferred whole
+([§1985:VI.6.10.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr4)). Otherwise
+([§1985:VI.6.10.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr5)):
 
-**Syntax rules**
+- If the data is larger than one transfer, the device receives it from the leftmost character, aligned to the left,
+  and the rest follows in further transfers until all of it is sent. In level 1 there is only one transfer; WiseOwl
+  COBOL implements the high level.
+- If one transfer is larger than the data, the data is stored at the left of it.
 
-- `1985-SR-VI.6.10.3-1` [§1985:VI.6.10.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-10-3-sr1): Mnemonic-name-1 is associated with a hardware device in the SPECIAL-NAMES paragraph in the Environment Division.
-- `1985-SR-VI.6.10.3-2` [§1985:VI.6.10.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-10-3-sr2): If literal-1 is numeric, then it must be an unsigned integer.
-
-**General rules**
-
-- `1985-GR-VI.6.10.4-1` [§1985:VI.6.10.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr1): The DISPLAY statement causes the content of each operand to be transferred to the hardware device in the order listed. Any conversion of data required between literal-1 or the data item referenced by identifier-1 and the hardware device is defined by the implementor.
-- `1985-GR-VI.6.10.4-2` [§1985:VI.6.10.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr2): The implementor will define, for each hardware device, the size of a data transfer.
-- `1985-GR-VI.6.10.4-3` [§1985:VI.6.10.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr3): If a figurative constant is specified as one of the operands, only a single occurrence of the figurative constant is displayed.
-- `1985-GR-VI.6.10.4-4` [§1985:VI.6.10.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr4): If the hardware device is capable of receiving data of the same size as the data item being transferred, then the data item is transferred.
-- `1985-GR-VI.6.10.4-5` [§1985:VI.6.10.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr5): If a hardware device is not capable of receiving data of the same size as the data item being transferred, then one of the following applies: a. If the size of the data item being transferred exceeds the size of the data that the hardware device is capable of receiving in a single transfer, the data beginning with the leftmost character is stored aligned to the left in the receiving hardware device, and the remaining data is then transferred according to general rules 4 and 5 until all the data has been transferred. In level 1, only one transfer of data is provided. b. If the size of the data item that the hardware device is capable of receiving exceeds the size of the data being transferred, the transferred data is stored aligned to the left in the receiving hardware device.
-- `1985-GR-VI.6.10.4-6` [§1985:VI.6.10.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr6): When a DISPLAY statement contains more than one operand, the size of the sending item is the sum of the sizes associated with the operands, and the values of the operands are transferred in the sequence in which the operands are encountered without modifying the positioning of the hardware device between the successive operands.
-- `1985-GR-VI.6.10.4-7` [§1985:VI.6.10.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr7): If the UPON phrase is not specified, the implementor's standard display device is used.
-- `1985-GR-VI.6.10.4-8` [§1985:VI.6.10.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr8): If the WITH NO ADVANCING phrase is specified, then the positioning of the hardware device will not be reset to the next line or changed in any other way following the display of the last operand. If the hardware device is capable of positioning to a specific character position, it will remain positioned at the character position immediately following the last character of the last operand displayed. If the hardware device is not capable of positioning to a specific character position, only the vertical position, if applicable, is affected. This may cause overprinting if the hardware device supports overprinting.
-- `1985-GR-VI.6.10.4-9` [§1985:VI.6.10.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr9): If the WITH NO ADVANCING phrase is not specified, then after the last operand has been transferred to the hardware device, the positioning of the hardware device will be reset to the leftmost position of the next line of the device.
-- `1985-GR-VI.6.10.4-10` [§1985:VI.6.10.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr10): If vertical positioning is not applicable on the hardware device, the operating system will ignore the vertical positioning specified or implied. &lt;pre style="line-height:1"&gt; Nucleus - DIVIDE &lt;/pre&gt;
+**Positioning after the last operand.** With WITH NO ADVANCING, the device's position is not reset to the next line or
+changed in any other way. A device that can position to a character stays at the character after the last one
+displayed; on a device that cannot, only the vertical position, if any, is affected, which may cause overprinting
+([§1985:VI.6.10.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr8)). Without the phrase, the device moves
+to the leftmost position of the next line after the last operand
+([§1985:VI.6.10.4 GR9](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr9)). On a device where vertical positioning
+does not apply, the operating system ignores the vertical positioning, whether specified or implied
+([§1985:VI.6.10.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr10)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -76,7 +88,21 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides as follows:
 
+- **The standard display device** (DOC-A.1-59): without UPON, DISPLAY writes to the process's standard output. The
+  device-names `CONSOLE` and `SYSOUT` also name standard output, and `SYSERR` names standard error; write, for
+  example, `SYSERR IS ERROR-LOG` in SPECIAL-NAMES and `DISPLAY "FAILED" UPON ERROR-LOG` (DOC-A.1-189). Output is
+  UTF-8 when it is redirected to a file or a pipe.
+- **The size of a transfer** (DOC-A.1-58): no device limits it. Each DISPLAY statement sends all its operands in one
+  write, so a long line is never split.
+- **Vertical positioning** (DRV-1985-GR-VI.6.10.4-10): every display device is a line stream on which vertical
+  positioning applies, so GR10 never comes into play.
+- **Conversion of numeric items** (DOC-A.1-56): an alphanumeric item displays as stored. A numeric item displays its
+  digit positions, zero-padded to the PICTURE's count, with a decimal point at the place of an assumed decimal point
+  (`PIC 9(3)V99` holding 12.5 shows `012.50`). A signed item shows a leading `+` or `-` (`PIC S9(3)` holding -5 shows
+  `-005`), or a trailing sign when its SIGN clause is TRAILING SEPARATE. The compiler option `--numeric-display digits`
+  selects the digit image instead.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -98,8 +124,46 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The first DISPLAY joins three operands on one line with nothing between them
+([§1985:VI.6.10.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr6)); the unsigned integer ITEM-COUNT shows
+its three digit positions. SPACE and ALL "-" are figurative constants, so each is displayed once
+([§1985:VI.6.10.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr3)). The numeric literal 42 is an unsigned
+integer ([§1985:VI.6.10.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-10-3-sr2)). WITH NO ADVANCING keeps the
+position after "AB", so the next DISPLAY continues the same line
+([§1985:VI.6.10.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr8)). The last DISPLAY goes to the device
+the mnemonic-name REPORT-DEVICE names, standard output
+([§1985:VI.6.10.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-10-3-sr1)).
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DISPDEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYSOUT IS REPORT-DEVICE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT  PIC 9(3) VALUE 7.
+       PROCEDURE DIVISION.
+       SHOW-PARA.
+           DISPLAY "TOTAL: " ITEM-COUNT " ITEMS".
+           DISPLAY "A" SPACE "B".
+           DISPLAY ALL "-".
+           DISPLAY 42.
+           DISPLAY "AB" WITH NO ADVANCING.
+           DISPLAY "CD".
+           DISPLAY "SENT UPON SYSOUT" UPON REPORT-DEVICE.
+           STOP RUN.
+```
+
+```text
+TOTAL: 007 ITEMS
+A B
+-
+42
+ABCD
+SENT UPON SYSOUT
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
