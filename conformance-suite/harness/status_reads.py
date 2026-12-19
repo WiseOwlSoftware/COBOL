@@ -56,8 +56,10 @@ def observe(run: Any, edition: str, entry: dict[str, Any], keep: bool = False) -
         if step.returncode != 0:
             return reads.UNRUN, f"it did not translate (exit {step.returncode}): {runner.first_lines(step.text())}"
         ran = run.operation("run", edition, entry, work, source, program)
-        if ran.timed_out or ran.overflowed or ran.error is not None:
-            return reads.UNRUN, "the program did not finish: " + ("the hang guard" if ran.timed_out else "its output ran away" if ran.overflowed else str(ran.error))
+        if ran.timed_out or ran.overflowed or ran.filled or ran.error is not None:
+            return reads.UNRUN, "the program did not finish: " + (
+                "the hang guard" if ran.timed_out else "its output ran away" if ran.overflowed
+                else "its files ran away" if ran.filled else str(ran.error))
         trace = work / TRACE_FILE
         try:
             text = trace.read_text(encoding="utf-8")

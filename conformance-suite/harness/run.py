@@ -33,7 +33,9 @@ THE VERDICTS (§5):
                   profile reserves beyond the standard (ISO 4.2.10); or the flagged test's control did not compile,
                   so the compiler lacks what the test needs and a diagnostic would prove nothing.
   NO VERDICT      the compiler crashed (a signal, or an exit code the adapter declares a crash), a process exceeded
-                  the hang guard (a generous limit, never a time expectation), or the harness could not run the test.
+                  the hang guard (a generous limit, never a time expectation) or a size guard (OUTPUT_LIMIT on each
+                  output stream, FILE_LIMIT on the files under the test's working directory), or the harness could
+                  not run the test.
 
 RESULTS go to `--out` (default `conformance-suite/results/<compiler>/`, git-ignored): `results.json` (every verdict
 with its reason; totals per edition and per clause; the CHANGES) and `junit.xml` (FAIL a failure, NO VERDICT an
@@ -89,6 +91,17 @@ VERDICT = "=== CONFORMANCE RUN: "
 HANG_GUARD = 600
 #: The most standard output (and, apart, standard error) of one process the harness keeps: a runaway program is ended there.
 OUTPUT_LIMIT = 64 * 1024 * 1024
+#: The most file data the files under one test's working directory may hold while a process of it runs: a process that
+#: writes more (a compiler whose preprocessor runs away, a program that writes without end) is ended there, so a runaway
+#: never fills a disk. Its temporary files count: the process's temporary directory is one inside the working directory
+#: (`TEMPORARY_VARIABLES`). Generous: no test of the suite comes within a hundredth of it.
+FILE_LIMIT = 1024 * 1024 * 1024
+#: How often the file guard measures the working directory, in seconds.
+FILE_WATCH_INTERVAL = 0.25
+#: The variables that name a process's directory for temporary files (POSIX TMPDIR; Windows TMP and TEMP): every process
+#: of a test, a compile worker's request among them, gets `.tmp` inside the test's working directory
+#: (`temporary_environment`), which the file guard measures and the run removes with the working directory.
+TEMPORARY_VARIABLES = ("TMPDIR", "TMP", "TEMP")
 #: The verdicts a test must not newly reach (with no recorded verdict, or a different one).
 BAD = (FAIL, NO_VERDICT)
 
@@ -110,6 +123,59 @@ def _drain(stream, into: bytearray, cap: int, over: threading.Event, kill) -> No
             kill()
             return
         into += chunk
+
+
+def _tree_size(root: Path) -> int:
+    """The bytes the regular files under `root` hold (a file that goes while it is read counts as empty). Each file is
+    asked its size itself (os.stat): a directory listing's size of a file still being written is stale on Windows, where
+    NTFS updates it only when the file is closed."""
+    total = 0
+    stack = [root]
+    while stack:
+        try:
+            with os.scandir(stack.pop()) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(Path(entry.path))
+                        elif entry.is_file(follow_symlinks=False):
+                            total += os.stat(entry.path, follow_symlinks=False).st_size
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+    return total
+
+
+def temporary_environment(work: Path) -> dict[str, str]:
+    """The variables that put a process's temporary files in `.tmp` inside its test's working directory `work` (created
+    here), where the file guard measures them: a compiler that writes a runaway temporary file is ended before it fills
+    a disk, and the run's removal of `work` takes the file with it."""
+    temporary = work / ".tmp"
+    temporary.mkdir(parents=True, exist_ok=True)
+    return {name: str(temporary) for name in TEMPORARY_VARIABLES}
+
+
+def _watch_files(proc: subprocess.Popen, work: Path, cap: int, over: threading.Event, kill) -> None:
+    """While `proc` runs, end it (`kill`) once the files under `work` hold more than `cap` bytes, and say so (`over`)."""
+    while proc.poll() is None:
+        if _tree_size(work) > cap:
+            over.set()
+            kill()
+            return
+        time.sleep(FILE_WATCH_INTERVAL)
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    """End `proc` and, on POSIX, every process it started (it leads a session of its own, `execute`): a compiler driver's
+    preprocessor or C compiler child is ended with it."""
+    try:
+        if os.name == "posix":
+            os.killpg(proc.pid, 9)
+        else:
+            proc.kill()
+    except OSError:
+        pass
 
 
 def _feed(stream, data: bytes) -> None:
@@ -142,6 +208,10 @@ def execute(argv: tuple[str, ...], work: Path, environment: dict[str, str], time
     or, with none, standard input closed (end of file). Each of its two output streams is kept up to OUTPUT_LIMIT
     bytes: a program that prints without end (a runaway loop of the compiler under test) is ended there and reported
     as `overflowed`, because its output would otherwise fill this process's memory long before the hang guard fires.
+    The files under `work`, its temporary directory among them (`temporary_environment`, which the caller puts in
+    `environment`), may hold FILE_LIMIT bytes: a process that writes more is ended there and reported as `filled`,
+    because a runaway writes a disk full long before the hang guard fires (a GnuCOBOL preprocessor loop wrote about
+    100 GB in its 600 s).
 
     ⛔ The process holds ONE slot of the host-wide child budget for its life (`child_slots`, kb/Work PB6807), and its hang guard
     starts when it holds the slot: a wait for a slot is never charged to the program, so one program's hang costs another
@@ -154,12 +224,18 @@ def _execute_holding_slot(argv: tuple[str, ...], work: Path, environment: dict[s
                           stdin: bytes | None) -> Step:
     try:
         proc = subprocess.Popen(list(argv), cwd=work, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE)
+                                stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+                                start_new_session=os.name == "posix")
     except OSError as e:
         return Step(None, error=f"{argv[0]}: {e.strerror or e}")
-    out, err, over = bytearray(), bytearray(), threading.Event()
-    pumps = [threading.Thread(target=_drain, args=(proc.stdout, out, OUTPUT_LIMIT, over, proc.kill), daemon=True),
-             threading.Thread(target=_drain, args=(proc.stderr, err, OUTPUT_LIMIT, over, proc.kill), daemon=True)]
+    out, err, over, filled = bytearray(), bytearray(), threading.Event(), threading.Event()
+
+    def kill() -> None:
+        _kill_tree(proc)
+
+    pumps = [threading.Thread(target=_drain, args=(proc.stdout, out, OUTPUT_LIMIT, over, kill), daemon=True),
+             threading.Thread(target=_drain, args=(proc.stderr, err, OUTPUT_LIMIT, over, kill), daemon=True),
+             threading.Thread(target=_watch_files, args=(proc, work, FILE_LIMIT, filled, kill), daemon=True)]
     if stdin is not None:
         # Fed from a thread of its own, as the output is drained: a program that never reads an input larger than the
         # pipe's buffer would block a write on this thread before the hang guard below is reached (kb/Work PB6562 R1-2).
@@ -171,10 +247,12 @@ def _execute_holding_slot(argv: tuple[str, ...], work: Path, environment: dict[s
         proc.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         timed_out = True
-        proc.kill()
+        kill()
         proc.wait()
     for r in pumps:
         r.join()
+    if filled.is_set():
+        return Step(None, bytes(out), bytes(err), filled=True)
     if over.is_set():
         return Step(None, bytes(out), bytes(err), overflowed=True)
     if timed_out:
@@ -191,7 +269,9 @@ class CompileWorker:
     ISOLATION: a request carries its own arguments, working directory and whole environment, and the worker restores
     its own after it, so no request sees another's. THE CRASH AND HANG RULE: a worker that ends before it answers, or
     does not answer within the hang guard, ends THAT request only: the request's Step says so (`died`, or `timed_out`),
-    the worker is killed, and the next request starts a fresh one. A program is never run in a worker."""
+    the worker is killed, and the next request starts a fresh one. The file guard is `execute`'s: while the worker
+    compiles a request, the files under the request's working directory may hold FILE_LIMIT bytes, and a request that
+    makes them hold more ends the worker and is `filled`. A program is never run in a worker."""
 
     def __init__(self, command: tuple[str, ...]):
         self.command = command
@@ -251,11 +331,18 @@ class CompileWorker:
             if self.proc is None:
                 return Step(None, error=f"{self.command[0]}: {e.strerror or e}")
             return Step(None, died=self._died())
-        try:
-            answer = self.answers.get(timeout=timeout)
-        except queue.Empty:
-            self.stop(kill=True)
-            return Step(None, timed_out=True)
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                answer = self.answers.get(timeout=min(FILE_WATCH_INTERVAL, max(0.0, deadline - time.monotonic())))
+                break
+            except queue.Empty:
+                if _tree_size(cwd) > FILE_LIMIT:
+                    self.stop(kill=True)
+                    return Step(None, filled=True)
+                if time.monotonic() >= deadline:
+                    self.stop(kill=True)
+                    return Step(None, timed_out=True)
         if answer is None:
             return Step(None, died=self._died())
         try:
@@ -407,7 +494,7 @@ class Run:
         argv = tuple(fill(a, values) for a in template) if template is not None else None
         # Only the program's run reads the test's declared input (§3.1 `stdin`); a compile always sees it closed.
         stdin = (self.root / entry["stdin"]).read_bytes() if op == "run" and "stdin" in entry else None
-        environment = self.environment_for(entry, work, values)
+        environment = self.environment_for(entry, work, values) | temporary_environment(work)
         # The variables a test sets in its program's process (§3.1 `environment`): the run's alone, never a compile's, and this
         # test's alone, since each process gets its own copy.
         if op == "run":
@@ -438,6 +525,8 @@ class Run:
             return f"{what} exceeded the hang guard ({self.timeout:g} s)"
         if step.overflowed:
             return f"{what} wrote more than {OUTPUT_LIMIT >> 20} MiB (a runaway)"
+        if step.filled:
+            return f"{what} wrote more than {FILE_LIMIT >> 20} MiB of files (a runaway)"
         if step.error is not None:
             return f"{what} did not start: {step.error}"
         if step.died is not None:
@@ -506,6 +595,8 @@ class Run:
             return NO_VERDICT, f"the program exceeded the hang guard ({self.timeout:g} s)"
         if ran.overflowed:
             return NO_VERDICT, f"the program wrote more than {OUTPUT_LIMIT >> 20} MiB (a runaway)"
+        if ran.filled:
+            return NO_VERDICT, f"the program wrote more than {FILE_LIMIT >> 20} MiB of files (a runaway)"
         if ran.error is not None:
             return FAIL, f"it did not run: {ran.error}"
         key = ".".join(f"{item}={self.profile.implementor_defined[item]}" for item in sorted(entry["implementor-defined"]))
@@ -911,6 +1002,17 @@ if op == "run":
         elif word == "run-flood":
             while True:
                 sys.stdout.buffer.write(b"x" * 65536)
+        elif word == "run-fill":
+            if not Path(os.environ["TMPDIR"]).resolve().is_relative_to(Path.cwd().resolve()):
+                print("run-fill: TMPDIR is outside the working directory", file=sys.stderr)   # never outside the guard
+                sys.exit(3)
+            with open(os.path.join(os.environ["TMPDIR"], "fill"), "wb") as f:
+                while True:
+                    f.write(b"x" * 1048576)
+                    f.flush()
+        elif word == "tmpdir":
+            inside = Path(os.environ["TMPDIR"]).resolve().parent == Path.cwd().resolve()
+            out.append("TMP=" + ("INSIDE" if inside else os.environ["TMPDIR"]))
         elif word == "leave":
             Path(rest).write_text("x")
         elif word == "write":
@@ -938,6 +1040,14 @@ for d in directives:
         sys.exit(77)
     elif word == "hang" and op == "compile":
         time.sleep(60)
+    elif word == "fill" and op == "compile":
+        if not Path(os.environ["TMPDIR"]).resolve().is_relative_to(Path.cwd().resolve()):
+            print("fill: TMPDIR is outside the working directory", file=sys.stderr)   # never write outside the guard
+            sys.exit(3)
+        with open(os.path.join(os.environ["TMPDIR"], "fill"), "wb") as f:
+            while True:
+                f.write(b"x" * 1048576)
+                f.flush()
     elif word == "refuse" and op == "compile":
         print(source + ":2: error: refused", file=sys.stderr)
         sys.exit(1)
@@ -1048,7 +1158,16 @@ def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, 
 
 
 def self_test() -> int:
+    global FILE_LIMIT
     rc = 0
+    file_limit, FILE_LIMIT = FILE_LIMIT, 8 * 1024 * 1024   # the file guard's arms write megabytes, not a gigabyte
+    try:
+        return _self_test(rc)
+    finally:
+        FILE_LIMIT = file_limit
+
+
+def _self_test(rc: int) -> int:
 
     def check(name: str, ok: bool, got: object = None) -> None:
         nonlocal rc
@@ -1165,6 +1284,12 @@ def self_test() -> int:
         # A run that prints without end is ended at OUTPUT_LIMIT, NO VERDICT: under the default guard, so the verdict
         # never depends on how fast the host pushes 64 MiB through the pipe (kb/Work PB6562 review R1-1).
         "run-floods": (["run run-flood"], "x\n", _entry("run-floods", c)),
+        # A compile or a run that writes files without end (in its temporary directory, where a runaway preprocessor
+        # writes) is ended at FILE_LIMIT, NO VERDICT; the self-test lowers the limit so the arm writes megabytes, not a
+        # gigabyte. Its temporary directory is inside its working directory, where the guard measures.
+        "compile-fills": (["fill"], "x\n", _entry("compile-fills", c)),
+        "run-fills": (["run run-fill"], "x\n", _entry("run-fills", c)),
+        "tmp-inside": (["run tmpdir"], "TMP=INSIDE\n", _entry("tmp-inside", c)),
     }
     # The hang arms run as a suite of their own, under a short hang guard: a stub that sleeps far beyond the guard is
     # NO VERDICT however loaded the host is. Every other arm runs under the default guard (HANG_GUARD), so no verdict
@@ -1183,7 +1308,8 @@ def self_test() -> int:
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
         "reserved-word": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
         "flag-elsewhere": FAIL, "flag-copybook": FAIL, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
-        "weak-control": FAIL, "flag-na": NOT_APPLICABLE, "run-floods": NO_VERDICT,
+        "weak-control": FAIL, "flag-na": NOT_APPLICABLE, "run-floods": NO_VERDICT, "compile-fills": NO_VERDICT,
+        "run-fills": NO_VERDICT, "tmp-inside": PASS,
     }
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
@@ -1254,6 +1380,11 @@ def self_test() -> int:
               in reasons.get("differs", ""), reasons.get("differs"))
         check("arm: a run that floods its output is ended at the limit, the reason naming it",
               "wrote more than 64 MiB (a runaway)" in reasons.get("run-floods", ""), reasons.get("run-floods"))
+        check("arm: a compile that writes files without end is ended at the file limit, NO VERDICT naming it",
+              "wrote more than 8 MiB of files (a runaway)" in reasons.get("compile-fills", ""), reasons.get("compile-fills"))
+        check("arm: a run that writes files without end is ended at the file limit, NO VERDICT naming it",
+              "the program wrote more than 8 MiB of files (a runaway)" in reasons.get("run-fills", ""),
+              reasons.get("run-fills"))
         check("arm: a declared output file that differs FAILs naming the file and the line",
               "the output file R.DAT differs from cases/1.1.1-Rule/of-pass.exp at line 2: expected 'B', got 'C'"
               in reasons.get("of-differs", ""), reasons.get("of-differs"))

@@ -1120,6 +1120,13 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   NO VERDICT (`its compile worker ended (exit N)`, or the hang guard's reason), and the next request starts a fresh worker. A flagged
   test's control is compiled once per edition and run, however many flagged tests name it: only whether it translated is read of it.
   The WiseOwl adapter's worker is `cobol serve`.
+- **No process of a test can fill a disk or the harness's memory.** Each compile, run or worker request gets a temporary
+  directory (`TMPDIR`, `TMP`, `TEMP`) inside the test's working directory, so its temporary files are the test's files. While it
+  runs, `run.py` keeps each output stream to `OUTPUT_LIMIT` (64 MiB) and the files under the working directory to `FILE_LIMIT`
+  (1 GiB); a process past either is ended (on POSIX with every process it started, since it leads its own session) and the test
+  is NO VERDICT, the reason naming the limit (`wrote more than 1024 MiB of files (a runaway)`). The working directory goes with
+  the test. The case is a GnuCOBOL preprocessor loop on a REPLACE test, which wrote about 100 GB of temporary file in the
+  600 s of the hang guard.
 - **A case file runs in three steps** (17d, 17g), so one failing test never hides another or fails the file. (1) Compile
   the profile's grouped program (§4), which holds only tests the profile can apply; if it does not translate, compile
   each of them solo, since "Translation may be unsuccessful due to factors other than lack of conformance of a

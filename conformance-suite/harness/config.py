@@ -157,6 +157,9 @@ class Step:
     timed_out: bool = False
     #: it wrote more standard output or error than the harness keeps (run.py OUTPUT_LIMIT) and was ended.
     overflowed: bool = False
+    #: the files under its test's working directory came to hold more than the harness allows (run.py FILE_LIMIT), and
+    #: it was ended.
+    filled: bool = False
     #: why it could not start, when it could not.
     error: str | None = None
     #: how a compile worker ended before it answered (its exit status), when it did: the compile crashed it (run.py:
