@@ -24,13 +24,53 @@ ISO [§2023:13.18.22.3](../../../standard/2023/clause-13-18-22/#13-18-22-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The EXTERNAL clause is written on a data item of class pointer (USAGE POINTER or PROGRAM-POINTER) or of class object
+(USAGE OBJECT REFERENCE). [§2023:13.18.22.3 SR4](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr4): "The EXTERNAL
+clause shall not be specified for a data item of class object or pointer." The rule looks at the item's own class, so a
+strongly-typed external group that has a pointer among its members is not barred by it.
+
+Pointers and object references start with COBOL-2002.
+
+To fix it, remove the EXTERNAL clause from the pointer or object reference. Share ordinary data between programs
+through external items of other classes, or pass the pointer as a CALL argument.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares an external pointer:
+
+```cobol edition=2023 format=fixed expect=COBOL1796
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTPTR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-LINK         USAGE POINTER EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET SHARED-LINK TO NULL
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program keeps the pointer local and shares a numeric item through EXTERNAL:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXTPTR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SHARED-LINK         USAGE POINTER.
+       01  SHARED-COUNT        PIC 9(3) EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET SHARED-LINK TO NULL
+           MOVE 7 TO SHARED-COUNT
+           DISPLAY SHARED-COUNT
+           STOP RUN.
+```
+
+```text
+007
+```
 <!-- /hand:example -->

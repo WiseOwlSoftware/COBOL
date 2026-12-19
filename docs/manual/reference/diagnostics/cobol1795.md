@@ -24,13 +24,59 @@ ISO [§2023:11.10.3](../../../standard/2023/clause-11/#11-10-3) syntax rule 2 (P
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A program contained within another program writes the AS phrase in its PROGRAM-ID paragraph.
+[§2023:11.10.3 SR2](../../../standard/2023/clause-11/#11-10-3-sr2): "Literal-1 shall not be specified in a program that
+is contained within another program." Only the program-names of outermost programs are externalized
+([§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2)), and a contained program's name is known only inside the
+program that contains it ([§2023:8.4.6.3](../../../standard/2023/clause-8-4/#8-4-6-3)), so it has no external name for
+the AS phrase to give.
+
+To fix it, remove the AS phrase from the contained program and call it by its program-name. If other run units must
+call it by an external name, make it a separate outermost program with the AS phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives its contained program `HELPER` an externalized name:
+
+```cobol edition=2023 format=fixed expect=COBOL1795
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "HELPER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELPER AS "Helper".
+       PROCEDURE DIVISION.
+       HELP-PARAGRAPH.
+           DISPLAY "HELPER CALLED"
+           GOBACK.
+       END PROGRAM HELPER.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program removes the AS phrase and calls `HELPER` by its program-name:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "HELPER"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELPER.
+       PROCEDURE DIVISION.
+       HELP-PARAGRAPH.
+           DISPLAY "HELPER CALLED"
+           GOBACK.
+       END PROGRAM HELPER.
+       END PROGRAM MAINPROG.
+```
+
+```text
+HELPER CALLED
+```
 <!-- /hand:example -->

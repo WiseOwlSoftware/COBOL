@@ -24,13 +24,41 @@ An alternative of a general format's choice-indicator group is specified more th
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A phrase that a general format encloses in choice indicators, the bars `|` just inside a brace or bracket, is written
+twice. [§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4) lets the alternatives inside choice indicators be
+written in any order, "but any single alternative may be specified only once". The PROGRAM-ID paragraph's COMMON,
+INITIAL and RECURSIVE attributes (§2023:11.10.2) and the RAISING and status phrases of the GOBACK statement are
+written this way.
+
+To fix it, delete the repeated phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes the RECURSIVE attribute twice:
+
+```cobol edition=2023 format=fixed expect=COBOL2104
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOBTWICE IS RECURSIVE RECURSIVE PROGRAM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           GOBACK.
+```
+
+The corrected program writes it once:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOBONCE IS RECURSIVE PROGRAM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "RECURSIVE ONCE"
+           GOBACK.
+```
+
+```text
+RECURSIVE ONCE
+```
 <!-- /hand:example -->

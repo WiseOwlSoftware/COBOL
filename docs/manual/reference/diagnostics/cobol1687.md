@@ -24,13 +24,72 @@ The argument's passing mode does not match its corresponding formal parameter's.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement passes an argument in a mode that its formal parameter does not accept, and the compiler knows the
+called program's header: the call is written AS NESTED, or through a program prototype. Two rules pair the modes:
+
+- [§2023:14.9.4.3 SR19](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr19): "If the BY CONTENT or BY REFERENCE phrase
+  is specified or implied for an argument, the BY REFERENCE phrase shall be specified or implied for the corresponding
+  formal parameter in the procedure division header."
+- [§2023:14.9.4.3 SR21](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr21): "If the BY VALUE phrase is specified for
+  an argument, the BY VALUE phrase shall be specified for the corresponding formal parameter in the procedure division
+  header."
+
+A BY VALUE argument passes a value, and a BY REFERENCE parameter expects an address; the two cannot meet.
+
+To fix it, make the two sides agree: write `BY VALUE` on the formal parameter in the called program's USING phrase, or
+pass the argument BY REFERENCE or BY CONTENT.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes `ORDER-COUNT` BY VALUE to a parameter that is BY REFERENCE by default:
+
+```cobol edition=2002 format=fixed expect=COBOL1687
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLMODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-COUNT     PIC 9(4) BINARY VALUE 12.
+       PROCEDURE DIVISION.
+           CALL "SHOWCNT" AS NESTED USING BY VALUE ORDER-COUNT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWCNT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  COUNT-IN        PIC 9(4) BINARY.
+       PROCEDURE DIVISION USING COUNT-IN.
+           DISPLAY "COUNT " COUNT-IN
+           GOBACK.
+       END PROGRAM SHOWCNT.
+       END PROGRAM CALLMODE.
+```
+
+The corrected program declares the parameter BY VALUE. The count displays as its four digits:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLMODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-COUNT     PIC 9(4) BINARY VALUE 12.
+       PROCEDURE DIVISION.
+           CALL "SHOWCNT" AS NESTED USING BY VALUE ORDER-COUNT
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWCNT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  COUNT-IN        PIC 9(4) BINARY.
+       PROCEDURE DIVISION USING BY VALUE COUNT-IN.
+           DISPLAY "COUNT " COUNT-IN
+           GOBACK.
+       END PROGRAM SHOWCNT.
+       END PROGRAM CALLMODE.
+```
+
+```text
+COUNT 0012
+```
 <!-- /hand:example -->

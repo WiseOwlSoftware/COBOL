@@ -24,13 +24,43 @@ A hexadecimal literal's digits do not form whole characters. ISO [§2023:8.3.3.2
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A hexadecimal literal has a number of digits that does not make whole characters. In an alphanumeric hexadecimal
+literal, `X"..."`, every character takes two hexadecimal digits;
+[§2023:8.3.3.2.3 SR6](../../../standard/2023/clause-8-3/#8-3-3-2-3-sr6) requires each hexadecimal character sequence to consist of the
+number of digits that map to one alphanumeric character. In a national hexadecimal literal, `NX"..."`, every character
+takes four digits ([§2023:8.3.3.5.3 SR5](../../../standard/2023/clause-8-3/#8-3-3-5-3-sr5)). A boolean hexadecimal literal, `BX"..."`, has no
+such rule.
+
+To fix it, write the missing digit, usually a leading zero (`X"0A"`, not `X"A"`), or remove the extra one.
+Hexadecimal literals are COBOL-2002; COBOL-85 has none.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes three hexadecimal digits:
+
+```cobol edition=2002 format=fixed expect=COBOL1635
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HEXODD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY X"414"
+           STOP RUN.
+```
+
+The corrected program writes four digits, two characters. Hexadecimal 41 and 42 are the codes of `A` and `B`:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HEXODD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY X"4142"
+           STOP RUN.
+```
+
+```text
+AB
+```
 <!-- /hand:example -->

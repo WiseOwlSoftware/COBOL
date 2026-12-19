@@ -24,13 +24,49 @@ A word in a data description entry is not a clause of ISO [§2023:13.16.2 Format
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data description entry contains a word that is not one of its clauses: a misspelled clause name, a usage that does
+not exist such as `COMP-9`, or a vendor clause this compiler does not define. The general format of a data
+description entry ([§1985:VI.5.3.2](../../../standard/1985/section-vi-5/#vi-5-3-2),
+[§2023:13.16.2](../../../standard/2023/clause-13-16/#13-16-2)) is a closed list of clauses, and nothing else may be
+written in the entry. The compiler refuses the word at every edition rather than skip it, because a skipped clause
+would leave a data item that is not the one the program describes.
+
+To fix it, correct the spelling, or write the clause the standard defines for what you need, such as
+`USAGE COMPUTATIONAL` or `USAGE PACKED-DECIMAL` in place of a vendor usage.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a usage that does not exist:
+
+```cobol edition=85 format=fixed expect=COBOL1941
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BADCOMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9(3) COMP-9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ITEM-COUNT
+           STOP RUN.
+```
+
+The corrected program writes a VALUE clause, spelled as the standard spells it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GOODCLAU.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ITEM-COUNT
+           STOP RUN.
+```
+
+```text
+005
+```
 <!-- /hand:example -->

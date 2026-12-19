@@ -24,13 +24,47 @@ The first operand of SET LOCALE (ISO [§2023:14.9.39.2](../../../standard/2023/c
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The list of locale categories after SET LOCALE is wrong: a category is written twice, a word that is not a category is
+in the list, or USER-DEFAULT is written together with a category. In the general format of SET LOCALE
+([§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2) format 11) the categories are choice indicators inside braces, and [§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4) says: "When
+enclosed by braces, one or more of the alternatives contained within the choice indicators shall be specified, but any
+single alternative shall be specified only once." USER-DEFAULT is the other side of a plain choice: either categories
+or USER-DEFAULT.
+
+To fix it, write each category once, from LC_ALL, LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, LC_NUMERIC and LC_TIME.
+To set the user default, write USER-DEFAULT alone.
+
+Locales are COBOL-2002 and later; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names LC_TIME twice:
+
+```cobol edition=2023 format=fixed expect=COBOL1666
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCCAT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET LOCALE LC_TIME LC_TIME TO SYSTEM-DEFAULT
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program names two different categories:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCCAT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET LOCALE LC_TIME LC_NUMERIC TO SYSTEM-DEFAULT
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text
+DONE
+```
 <!-- /hand:example -->

@@ -24,13 +24,60 @@ A data description entry and a group item it is subordinate to both write a USAG
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A group item writes a USAGE clause, and an item subordinate to it writes a USAGE clause that names a different
+usage. A USAGE clause on a group applies to every item in the group, so the subordinate entry contradicts it.
+[§1985:VI.5.14.3 SR2](../../../standard/1985/section-vi-5/#vi-5-14-3-sr2): "If the USAGE clause is written in the data
+description entry for a group item, it may also be written in the data description entry for any subordinate
+elementary item or group item, but the same usage must be specified in both entries." The compiler compares usages,
+not words: COMP and COMPUTATIONAL are one usage, as are COMP-3 and PACKED-DECIMAL. From COBOL-2002 the rule is
+[§2023:13.18.60.3 SR2](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr2).
+
+To fix it, take the USAGE clause off the group and write it on each elementary item that needs it, or make the
+subordinate entry name the group's usage.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program makes a group COMPUTATIONAL and one of its items DISPLAY:
+
+```cobol edition=85 format=fixed expect=COBOL1927
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USGMIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTALS          USAGE COMPUTATIONAL.
+           05  ITEM-COUNT  PIC 9(4).
+           05  ITEM-CODE   PIC X(4) USAGE DISPLAY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12 TO ITEM-COUNT
+           DISPLAY ITEM-COUNT
+           STOP RUN.
+```
+
+The corrected program writes each usage on its own elementary item. DISPLAY shows the binary count as its four
+digits:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USGSAME.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTALS.
+           05  ITEM-COUNT  PIC 9(4) USAGE COMPUTATIONAL.
+           05  ITEM-CODE   PIC X(4) USAGE DISPLAY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE 12 TO ITEM-COUNT
+           MOVE "AB12" TO ITEM-CODE
+           DISPLAY ITEM-COUNT
+           DISPLAY ITEM-CODE
+           STOP RUN.
+```
+
+```text
+0012
+AB12
+```
 <!-- /hand:example -->

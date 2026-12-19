@@ -24,13 +24,57 @@ ISO [§2023:13.18.44.3](../../../standard/2023/clause-13-18-44/#13-18-44-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A REDEFINES clause names, as the item it redefines, an entry that itself carries an OCCURS clause. The redefinition
+must start at an item whose own entry describes one occurrence of storage, not a table.
+[§1985:VI.5.10.3 SR5](../../../standard/1985/section-vi-5/#vi-5-10-3-sr5): "The data description entry for data-name-2
+cannot contain an OCCURS clause." The same rule allows data-name-2 to be subordinate to an item that has an OCCURS
+clause; it is only the entry of data-name-2 itself that may not carry one.
+[§2023:13.18.44.3 SR5](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr5) states the rule in every later edition.
+
+To fix it, put the table under a group item and redefine the group. The group occupies the same storage as the whole
+table, so the redefinition covers the same characters.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program redefines the table entry `CODE-CHAR`:
+
+```cobol edition=85 format=fixed expect=COBOL1701
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDOCC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODES.
+           05  CODE-CHAR       PIC X OCCURS 3 TIMES.
+           05  CODE-TEXT       REDEFINES CODE-CHAR PIC X(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ABC" TO CODES
+           DISPLAY CODE-CHAR (2)
+           STOP RUN.
+```
+
+The corrected program puts the table in the group `CODE-TABLE` and redefines that. Moving `ABC` to the redefinition
+fills the three occurrences, and the second one is `B`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REDOCC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODES.
+           05  CODE-TABLE.
+               10  CODE-CHAR   PIC X OCCURS 3 TIMES.
+           05  CODE-TEXT       REDEFINES CODE-TABLE PIC X(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "ABC" TO CODE-TEXT
+           DISPLAY CODE-CHAR (2)
+           STOP RUN.
+```
+
+```text
+B
+```
 <!-- /hand:example -->

@@ -24,13 +24,78 @@ An imperative-statement operand that the general format leaves unbracketed was w
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A phrase that the general format says carries an imperative statement is written with no statement after it. A
+bracketed phrase such as WHEN OTHER may be left out as a whole, but once you write it, the statement inside the bracket
+is required: brackets make the whole phrase optional, not its parts
+([§1985:IV.2.1.4](../../../standard/1985/section-iv/#iv-2-1-4),
+[§2023:5.2.6.2](../../../standard/2023/clause-5/#5-2-6-2)). The same holds for a statement the format prints outside
+any bracket, such as the imperative statement after a WHEN phrase of the SEARCH statement. The EVALUATE statement's
+format is [§1985:VI.6.13.2](../../../standard/1985/section-vi-6/#vi-6-13-2).
+
+To fix it, write the statement the phrase needs. Where the phrase has nothing to do, write CONTINUE, or leave out the
+whole phrase if it is optional.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a WHEN OTHER phrase with no statement:
+
+```cobol edition=85 format=fixed expect=COBOL2072
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EMPTYWH.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE CODE-IN
+               WHEN 1
+                   DISPLAY "ONE"
+               WHEN OTHER
+           END-EVALUATE
+           STOP RUN.
+```
+
+This one writes a WHEN phrase of a SEARCH statement with no statement:
+
+```cobol edition=85 format=fixed expect=COBOL2072
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EMPTYAT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COLOR-TABLE.
+           05  COLOR-NAME  PIC X(5) OCCURS 3 TIMES INDEXED BY CX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CX TO 1
+           SEARCH COLOR-NAME
+               WHEN COLOR-NAME (CX) = "RED"
+           END-SEARCH
+           STOP RUN.
+```
+
+The corrected EVALUATE gives the WHEN OTHER phrase the CONTINUE statement. `CODE-IN` is 1, so the first phrase is
+selected:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONTWH.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-IN         PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE CODE-IN
+               WHEN 1
+                   DISPLAY "ONE"
+               WHEN OTHER
+                   CONTINUE
+           END-EVALUATE
+           STOP RUN.
+```
+
+```text
+ONE
+```
 <!-- /hand:example -->

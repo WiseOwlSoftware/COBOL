@@ -24,13 +24,60 @@ An ALPHABET clause names a code-name-1 (alphanumeric) or code-name-2 (national) 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ALPHABET clause names a code set this implementation does not know. The clause takes STANDARD-1, STANDARD-2 or
+NATIVE, or an implementor-name. The implementor defines what an implementor-name means:
+[§1985:VI.4.5.4 GR4c](../../../standard/1985/section-vi-4/#vi-4-5-4-gr4): "If the implementor-name-2 phrase is
+specified, the character code set or collating sequence identified is that defined by the implementor." WiseOwl COBOL
+defines ASCII and EBCDIC, and any other name draws the code; the message lists the names it accepts. From COBOL-2002
+the rule is [§2023:12.3.7.3 SR15](../../../standard/2023/clause-12/#12-3-7-3-sr15).
+
+To fix it, correct the spelling, or use one of the names the message lists, or one of the standard code sets. A clause
+that lists characters as literals instead is checked under [COBOL1906](../cobol1906/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names a code set that does not exist:
+
+```cobol edition=85 format=fixed expect=COBOL1907
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHCODE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET HOST-CODE IS KLINGON.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program names STANDARD-1, the ASCII code set, and makes it the program collating sequence. In ASCII
+the uppercase letters come before the lowercase ones:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALPHSTD.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. ANY-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS HOST-CODE.
+       SPECIAL-NAMES.
+           ALPHABET HOST-CODE IS STANDARD-1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-CODE      PIC X VALUE "A".
+       01  SECOND-CODE     PIC X VALUE "b".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF FIRST-CODE < SECOND-CODE
+               DISPLAY "A PRECEDES b"
+           END-IF
+           STOP RUN.
+```
+
+```text
+A PRECEDES b
+```
 <!-- /hand:example -->

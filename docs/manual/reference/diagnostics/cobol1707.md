@@ -24,13 +24,56 @@ A screen-handling STATEMENT or exception-name — ACCEPT format 3 ([§2023:14.9.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program uses a statement of the screen handling facility: an ACCEPT or DISPLAY with the AT, LINE or COLUMN phrase
+or naming a screen item (ACCEPT format 3, [§2023:14.9.1](../../../standard/2023/clause-14-9-1/#14-9-1); DISPLAY format 2,
+[§2023:14.9.11](../../../standard/2023/clause-14-9-11/#14-9-11)), a SET ... ATTRIBUTE statement
+([§2023:14.9.39](../../../standard/2023/clause-14-9-39/#14-9-39)), or an EC-SCREEN exception-name. Screen handling is
+an optional module of the standard ([§2023:4.2.7](../../../standard/2023/clause-4/#4-2-7); Annex A.4.2), and WiseOwl
+COBOL does not claim support for it. The compiler refuses these statements. It does not read a screen ACCEPT or
+DISPLAY as the device format that shares its spelling, because that would transfer the wrong data. A SCREEN SECTION
+entry is refused with [COBOL1560](../cobol1560/).
+
+To fix it, write the device formats: `DISPLAY` and `ACCEPT` without positioning phrases, which write to and read from
+the console line by line. Remove EC-SCREEN names from RAISE statements, USE statements and PERFORM WHEN phrases.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program positions a DISPLAY at line 1, column 1 of the screen:
+
+```cobol edition=2023 format=fixed expect=COBOL1707
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCRN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO" LINE 1 COLUMN 1
+           STOP RUN.
+```
+
+This one raises a screen exception condition:
+
+```cobol edition=2023 format=fixed expect=COBOL1707
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCRN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           RAISE EXCEPTION EC-SCREEN-ITEM-TRUNCATED
+           STOP RUN.
+```
+
+The corrected program uses the device DISPLAY, which writes the line to the console:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCRN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

@@ -24,13 +24,48 @@ A reference modification is applied to something that is already reference-modif
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An identifier carries two reference modifiers in a row, as in `PART-NUMBER (4:4) (2:2)`. The general format of
+reference modification (§1985:IV.4.3.8.4.2) puts one modifier after a data-name or a function; the result of a
+reference modification cannot be modified again. [§2023:8.4.3.3.3 SR3](../../../standard/2023/clause-8-4/#8-4-3-3-3-sr3)
+states it directly: "Identifier-1 shall not be a reference-modification format identifier." A subscript followed by
+one reference modifier, as in `TABLE-ENTRY (3) (2:4)`, is a different form and is allowed.
+
+To fix it, compose the two modifiers into one. The second modifier's start counts from the first one's start, so
+`(4:4) (2:2)` is `(5:2)`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program applies a second reference modifier to a reference-modified item:
+
+```cobol edition=85 format=fixed expect=COBOL1630
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFREF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-NUMBER     PIC X(10) VALUE "AB-1234-XY".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY PART-NUMBER (4:4) (2:2)
+           STOP RUN.
+```
+
+The corrected program writes one modifier. Positions 5 and 6 of `AB-1234-XY` are `23`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFREF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PART-NUMBER     PIC X(10) VALUE "AB-1234-XY".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY PART-NUMBER (5:2)
+           STOP RUN.
+```
+
+```text
+23
+```
 <!-- /hand:example -->

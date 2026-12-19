@@ -24,13 +24,45 @@ A &gt;&gt;COBOL-WORDS directive is malformed or violates a syntax rule — a mis
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A >>COBOL-WORDS directive breaks one of its rules, and the message names which. Most often the two words are the
+wrong way round. EQUATE, UNDEFINE and SUBSTITUTE take an existing reserved word, context-sensitive word or intrinsic
+function name first (§2023:7.3.10.3 SR3). The new word, after WITH or BY, or after RESERVE, must be a word you could
+use as a data-name: [§2023:7.3.10.3 SR4](../../../standard/2023/clause-7/#7-3-10-3): "The content of literal-2, literal-5, and literal-6
+shall not be a reserved word, a context-sensitive word, nor an intrinsic function-name." Each word is written as an
+alphanumeric literal with no spaces (SR2), and one word may appear in only one >>COBOL-WORDS directive (SR5).
+
+To fix it, put the existing reserved word first and the new user-defined word second, and choose a new word that is not
+already reserved. At `--std 85` there are no compiler directives.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program tries to make the reserved word WRITE a synonym for DISPLAY:
+
+```cobol edition=2023 format=fixed expect=COBOL1623
+       >>COBOL-WORDS EQUATE "DISPLAY" WITH "WRITE"
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WORDSBAD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "HELLO"
+           STOP RUN.
+```
+
+The corrected program makes `SHOW`, which is not reserved, a synonym for DISPLAY and uses it:
+
+```cobol edition=2023 format=fixed
+       >>COBOL-WORDS EQUATE "DISPLAY" WITH "SHOW"
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WORDSOK.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SHOW "HELLO"
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

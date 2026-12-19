@@ -24,13 +24,97 @@ A REPOSITORY specifier's declaration rules (ISO [§2023:12.3.8.3](../../../stand
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A specifier of the REPOSITORY paragraph breaks one of the rules that apply to all specifiers
+([§2023:12.3.8.3](../../../standard/2023/clause-12/#12-3-8-3)). Two mistakes draw it:
+
+- the same class, interface, program, function or property name is specified twice, and the two specifiers differ. SR1:
+  "If any object-class-name-1, interface-name-2, program-prototype-name-1, function-prototype-name-1,
+  intrinsic-function-name-1 or property-name-1 is specified more than once in the REPOSITORY paragraph, all the
+  specifications for that name shall be identical."
+- the literal of an AS phrase is a figurative constant, a zero-length literal, or not alphanumeric or national. SR2:
+  "Literal-1, literal-2, literal-3, literal-4, and literal-5 shall be alphanumeric literals or national literals and
+  shall be neither figurative constants nor zero-length literals."
+
+The REPOSITORY paragraph starts with COBOL-2002.
+
+To fix it, specify each name once, or make every specifier of it identical. Write the AS literal as the externalized
+name, in quotation marks.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program specifies `GREETER` twice, once with an AS phrase and once without:
+
+```cobol edition=2023 format=fixed expect=COBOL1761
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       PROCEDURE DIVISION.
+       GREET-PARAGRAPH.
+           DISPLAY "HELLO FROM GREETER"
+           GOBACK.
+       END PROGRAM GREETER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM GREETER AS "GREETER"
+           PROGRAM GREETER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GREETER" AS GREETER
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+This one gives SPACES as the externalized name:
+
+```cobol edition=2023 format=fixed expect=COBOL1761
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       PROCEDURE DIVISION.
+       GREET-PARAGRAPH.
+           DISPLAY "HELLO FROM GREETER"
+           GOBACK.
+       END PROGRAM GREETER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM GREETER AS SPACES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GREETER" AS GREETER
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+The corrected program specifies `GREETER` once, with its externalized name:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       PROCEDURE DIVISION.
+       GREET-PARAGRAPH.
+           DISPLAY "HELLO FROM GREETER"
+           GOBACK.
+       END PROGRAM GREETER.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM GREETER AS "GREETER".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "GREETER" AS GREETER
+           STOP RUN.
+       END PROGRAM MAINPROG.
+```
+
+```text
+HELLO FROM GREETER
+```
 <!-- /hand:example -->

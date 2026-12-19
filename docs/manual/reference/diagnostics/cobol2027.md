@@ -24,13 +24,50 @@ ISO [§2023:8.5.1.10.1](../../../standard/2023/clause-8-5/#8-5-1-10-1): "The max
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The LIMIT phrase of a DYNAMIC LENGTH clause asks for a maximum size larger than WiseOwl COBOL allows a dynamic-length
+item to grow. [§2023:8.5.1.10.1](../../../standard/2023/clause-8-5/#8-5-1-10-1) makes the maximum size the smallest of
+three values: the LIMIT value, the largest integer the PREFIXED usage can hold, and "the maximum permitted by the
+implementor". WiseOwl COBOL's maximum is 1,073,741,791 characters, so a larger LIMIT cannot raise it. The entry is legal
+and the program compiles; the warning tells you that the item stops growing at the smaller size. A SET SIZE statement
+that asks for more is clamped at run time.
+
+To fix it, write a LIMIT value no larger than 1,073,741,791, or leave the phrase out to take the implementor maximum.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for a limit of two thousand million characters. It compiles, with the warning:
+
+```cobol edition=2023 format=fixed expect=COBOL2027
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNLIM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOTE-TEXT       PIC X DYNAMIC LENGTH LIMIT 2000000000.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "HELLO" TO NOTE-TEXT
+           DISPLAY NOTE-TEXT
+           STOP RUN.
+```
+
+The corrected program writes a limit within the maximum. The MOVE gives the item the length of the sending value:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNGOOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NOTE-TEXT       PIC X DYNAMIC LENGTH LIMIT 1000.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE "HELLO" TO NOTE-TEXT
+           DISPLAY NOTE-TEXT
+           STOP RUN.
+```
+
+```text
+HELLO
+```
 <!-- /hand:example -->

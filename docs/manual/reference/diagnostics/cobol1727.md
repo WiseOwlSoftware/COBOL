@@ -24,13 +24,54 @@ ISO [§2023:11.9.10.3](../../../standard/2023/clause-11/#11-9-10-3) syntax rule 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The INITIALIZE clause of the OPTIONS paragraph gives its fill character as a literal that is not one byte written in
+hexadecimal. [§2023:11.9.10.3 SR1](../../../standard/2023/clause-11/#11-9-10-3-sr1): "Literal-1 shall specify a one-byte
+hexadecimal-alphanumeric literal." A hexadecimal-alphanumeric literal is written `X"..."`, and one byte is exactly two
+hexadecimal digits, so `"*"`, `X"2"` and `X"2A2A"` all draw the code.
+
+To fix it, write the fill character as two hexadecimal digits: `X"2A"` for an asterisk, `X"40"` for an at sign. For a
+space, zero bytes, high values or low values, use the words SPACES, BINARY ZEROES, HIGH-VALUES or LOW-VALUES that the
+clause also accepts.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives the fill character as an alphanumeric literal:
+
+```cobol edition=2023 format=fixed expect=COBOL1727
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FILLCH.
+       OPTIONS.
+           INITIALIZE WORKING-STORAGE SECTION TO "*".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BANNER              PIC X(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY BANNER
+           STOP RUN.
+```
+
+The corrected program writes the asterisk as `X"2A"`. `BANNER` has no VALUE clause, so it starts filled with the
+character, by
+[§2023:11.9.10.4 GR4](../../../standard/2023/clause-11/#11-9-10-4-gr4) and GR5c:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FILLCH.
+       OPTIONS.
+           INITIALIZE WORKING-STORAGE SECTION TO X"2A".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BANNER              PIC X(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY BANNER
+           STOP RUN.
+```
+
+```text
+***
+```
 <!-- /hand:example -->

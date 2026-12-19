@@ -24,13 +24,51 @@ ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The alphanumeric literal of a VALUE clause has more characters than the item's PICTURE clause gives it, or than an
+alphanumeric group item holds. [§1985:VI.5.15.3 SR3](../../../standard/1985/section-vi-5/#vi-5-15-3-sr3):
+"Nonnumeric literals in a VALUE clause of an item must not exceed the size indicated by the PICTURE clause."
+[§2023:13.18.63.3 SR4](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr4) states the same for later editions, and
+adds the group case: "Alphanumeric literals in the VALUE clause of an alphanumeric group item shall not exceed the size of
+the group item."
+
+To fix it, shorten the literal to fit, or make the item large enough to hold it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a four-character value to a two-character item:
+
+```cobol edition=85 format=fixed expect=COBOL1740
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALBIG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  STATE-CODE          PIC X(2) VALUE "OHIO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY STATE-CODE
+           STOP RUN.
+```
+
+The corrected program keeps the two-character code and gives the full name its own four-character item:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALBIG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  STATE-CODE          PIC X(2) VALUE "OH".
+       01  STATE-NAME          PIC X(4) VALUE "OHIO".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY STATE-CODE
+           DISPLAY STATE-NAME
+           STOP RUN.
+```
+
+```text
+OH
+OHIO
+```
 <!-- /hand:example -->

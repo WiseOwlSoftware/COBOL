@@ -24,13 +24,54 @@ An intrinsic-function argument is not of the class its argument rule requires. I
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An argument of an intrinsic function is not of the class the function's argument rule requires. A numeric argument
+must be an arithmetic expression or a numeric item: §1989:A.2.2 AR1 says of a numeric argument, "An arithmetic
+expression must be specified." The rule is about class, not appearance. A numeric-edited item such as `PIC ZZ9` is of
+class alphanumeric when its usage is display
+([§2023:8.5.2.1 Table 2](../../../standard/2023/clause-8-5/#8-5-2-1)), so it is not a numeric argument even though it
+shows digits. The same applies the other way: a function whose argument must be alphanumeric or national refuses a
+numeric item.
+
+To fix it, pass an item of the class the function needs. Keep the numeric value in a numeric item and edit it only for
+display, or convert an alphanumeric value first with FUNCTION NUMVAL.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program takes the square root of a numeric-edited item:
+
+```cobol edition=85 format=fixed expect=COBOL1627
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARGCLASS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLOOR-AREA      PIC ZZ9 VALUE "144".
+       01  SIDE-LENGTH     PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE SIDE-LENGTH = FUNCTION SQRT (FLOOR-AREA)
+           DISPLAY SIDE-LENGTH
+           STOP RUN.
+```
+
+The corrected program keeps the area in a numeric item. The square root of 144 is 12:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARGCLASS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FLOOR-AREA      PIC 999 VALUE 144.
+       01  SIDE-LENGTH     PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE SIDE-LENGTH = FUNCTION SQRT (FLOOR-AREA)
+           DISPLAY SIDE-LENGTH
+           STOP RUN.
+```
+
+```text
+12
+```
 <!-- /hand:example -->

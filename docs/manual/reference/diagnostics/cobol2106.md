@@ -24,13 +24,61 @@ A WHEN phrase writes the wrong number of selection objects. ISO [§2023:14.9.13.
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A WHEN phrase of an EVALUATE statement writes a different number of selection objects than the statement has selection
+subjects. The subjects are the operands after EVALUATE, joined by ALSO; the objects are the operands of one WHEN phrase,
+joined by ALSO. [§1985:VI.6.13.3 SR5](../../../standard/1985/section-vi-6/#vi-6-13-3-sr5): "The number of selection
+objects within each set of selection objects must be equal to the number of selection subjects." COBOL-2023 states it
+in [§2023:14.9.13.3 SR2](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr2). Each WHEN phrase is counted on its
+own, even when several share one statement.
+
+To fix it, write one object for each subject. Write ANY in a position the phrase does not test.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program evaluates two subjects but writes one object:
+
+```cobol edition=85 format=fixed expect=COBOL2106
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVCOUNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC 9 VALUE 1.
+       01  GRADE           PIC X VALUE "A".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE REGION ALSO GRADE
+               WHEN 1
+                   DISPLAY "REGION 1"
+               WHEN OTHER
+                   DISPLAY "OTHER"
+           END-EVALUATE
+           STOP RUN.
+```
+
+The corrected program writes ANY for the second subject. `REGION` is 1, so the first phrase is selected whatever
+`GRADE` holds:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVANY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  REGION          PIC 9 VALUE 1.
+       01  GRADE           PIC X VALUE "A".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE REGION ALSO GRADE
+               WHEN 1 ALSO ANY
+                   DISPLAY "REGION 1"
+               WHEN OTHER
+                   DISPLAY "OTHER"
+           END-EVALUATE
+           STOP RUN.
+```
+
+```text
+REGION 1
+```
 <!-- /hand:example -->

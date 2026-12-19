@@ -24,13 +24,48 @@ Reference modification is applied to an item ISO [§2023:8.4.3.3.3 SR1](../../..
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A reference modification `(offset:length)` is written on a data item that reference modification does not apply to.
+In COBOL-85 the item must be of usage DISPLAY: [§1985:IV.4.3.8.4.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr1) says: "Data-name-1 must reference a data item
+whose usage is DISPLAY." A binary (`COMP`), packed or index item has no character positions to select. Later editions
+widen the list to national and boolean items ([§2023:8.4.3.3.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-3-3-sr1)), but a binary or floating-point numeric item
+is still excluded.
+
+To fix it, reference-modify an item of usage DISPLAY. If the value is held in a binary item, move it to a numeric
+DISPLAY item first, or redefine the storage with an alphanumeric item when you mean its bytes.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program reference-modifies a binary item:
+
+```cobol edition=85 format=fixed expect=COBOL1647
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFMODCOMP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-NUMBER    PIC 9(4) COMP VALUE 1234.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ORDER-NUMBER(1:2)
+           STOP RUN.
+```
+
+The corrected program holds the order number in a DISPLAY item, whose first two character positions are `12`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REFMODDISP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-NUMBER    PIC 9(4) VALUE 1234.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ORDER-NUMBER(1:2)
+           STOP RUN.
+```
+
+```text
+12
+```
 <!-- /hand:example -->

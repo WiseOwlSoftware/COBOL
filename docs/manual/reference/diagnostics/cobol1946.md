@@ -24,13 +24,58 @@ ISO [§2023:13.18.63.3](../../../standard/2023/clause-13-18-63/#13-18-63-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A table VALUE clause with a TO phrase spans a range of occurrences, and the entry or an entry above it has an
+`OCCURS DYNAMIC` clause without a TO phrase. A dynamic-capacity table has no fixed upper bound, so a range cannot run
+from one instance of it into the next: the subscripts for every level above the dynamic table must be the same in the
+FROM and TO phrases. [§2023:13.18.63.3 SR23](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr23): "If the TO phrase is specified
+and an OCCURS clause with a DYNAMIC phrase but no TO phrase is specified in the same entry or in any superordinate
+entry, the values of subscript-1 and subscript-2 corresponding to all levels higher than that of the OCCURS clause, if
+applicable, shall be equal".
+
+To fix it, split the range so that each FROM and TO pair stays inside one instance of the dynamic table: one range for
+row 1, another for row 2. Or give the OCCURS DYNAMIC clause a TO phrase that bounds its capacity. OCCURS DYNAMIC begins
+in COBOL-2014.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program's range starts in row 1 and ends in row 2 of a table whose rows hold a dynamic-capacity table:
+
+```cobol edition=2014 format=fixed expect=COBOL1946
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRID.
+           05  GRID-ROW    OCCURS 2 TIMES.
+               10  CELL    PIC 9 OCCURS DYNAMIC
+                           VALUE 7 FROM (1 1) TO (2 3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CELL (1 1)
+           STOP RUN.
+```
+
+The corrected program writes one range per row. Elements 1 to 3 of row 1 take 7 and those of row 2 take 8:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  GRID.
+           05  GRID-ROW    OCCURS 2 TIMES.
+               10  CELL    PIC 9 OCCURS DYNAMIC
+                           VALUE 7 FROM (1 1) TO (1 3)
+                                 8 FROM (2 1) TO (2 3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY CELL (1 3) " " CELL (2 3)
+           STOP RUN.
+```
+
+```text
+7 8
+```
 <!-- /hand:example -->

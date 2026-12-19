@@ -24,13 +24,21 @@ A statement this compiler has not implemented was accepted and staged to a loud 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The program contains a statement that WiseOwl COBOL accepts but has not implemented. The source is not wrong: the gap
+is the compiler's. The compiler reports it as a warning, the compilation succeeds and every other statement runs, but
+reaching this statement ends the run unit with a `NotImplementedCobolFeatureException`. The message names the
+statement, or the operand the compiler cannot yet handle, such as a special register in a position that does not read
+it. The warning is never given for a statement that has already drawn an error.
+
+To fix it, write the statement another way that does the same work. For example, move a special register to an
+ordinary data item first and use that item. Or keep the statement on a path the program does not take. Once you have
+checked that the statement is never reached, `--suppress statement-not-implemented` silences the warning.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+<!-- example: none: compiler defect PB7370; see kb/Work -->
+The statement this warning names today, an INSPECT that searches for `LINAGE-COUNTER OF file`, crashes the compiler when
+the statement can be reached (PB7370), so the page shows no example until that is fixed.
 <!-- /hand:example -->

@@ -24,13 +24,66 @@ ISO [§2023:14.9.37.3](../../../standard/2023/clause-14-9-37/#14-9-37-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SEARCH ALL statement names a table whose OCCURS clause has no KEY phrase. SEARCH ALL is a binary search: it relies
+on the table being in order on the keys that the ASCENDING KEY or DESCENDING KEY phrase declares, and without them it
+has nothing to compare. [§1985:VI.6.22.3 SR1](../../../standard/1985/section-vi-6/#vi-6-22-3-sr1): "The description of identifier-1 in
+format 2 must also contain the KEY IS phrase in its OCCURS clause." The 2023 text keeps the rule as
+[§2023:14.9.37.3 SR7](../../../standard/2023/clause-14-9-37/#14-9-37-3-sr7).
+
+To fix it, add `ASCENDING KEY IS data-name` (or DESCENDING) to the OCCURS clause, naming the item the table is
+ordered on, and keep the table in that order. If the table is not ordered, use the serial SEARCH (without ALL), whose
+WHEN phrase may test any condition ([§1985:VI.6.22.3 SR3](../../../standard/1985/section-vi-6/#vi-6-22-3-sr3)).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program searches a table that declares no key:
+
+```cobol edition=85 format=fixed expect=COBOL1964
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOKEY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "AXBYCZ".
+           05  CODE-ENTRY  OCCURS 3 TIMES INDEXED BY C-IDX.
+               10  CODE-KEY    PIC X.
+               10  CODE-VALUE  PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SEARCH ALL CODE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN CODE-KEY (C-IDX) = "B"
+                   DISPLAY CODE-VALUE (C-IDX)
+           END-SEARCH
+           STOP RUN.
+```
+
+The corrected program declares `CODE-KEY` as the ascending key. The entries are in order on it, and the search finds
+the entry whose key is `B`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WITHKEY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CODE-TABLE      VALUE "AXBYCZ".
+           05  CODE-ENTRY  OCCURS 3 TIMES
+                           ASCENDING KEY IS CODE-KEY
+                           INDEXED BY C-IDX.
+               10  CODE-KEY    PIC X.
+               10  CODE-VALUE  PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SEARCH ALL CODE-ENTRY
+               AT END DISPLAY "NOT FOUND"
+               WHEN CODE-KEY (C-IDX) = "B"
+                   DISPLAY CODE-VALUE (C-IDX)
+           END-SEARCH
+           STOP RUN.
+```
+
+```text
+Y
+```
 <!-- /hand:example -->

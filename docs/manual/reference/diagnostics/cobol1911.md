@@ -24,13 +24,41 @@ A compiler directive's operand is not one the directive's own general format adm
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A compiler directive writes an operand its general format does not list, such as `>>SOURCE FORMAT IS WIDE`.
+[§2023:7.3.3 SR6](../../../standard/2023/clause-7/#7-3-3-sr6): "Compiler-instruction is composed of compiler-directive
+words, system-names, and user-defined words as specified in the syntax of each directive." The message names the
+directive, the word written and the words the directive accepts.
+
+To fix it, write one of the operands the message lists. `>>SOURCE FORMAT` takes FIXED or FREE. COBOL-85 has no
+directives written with `>>`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program asks for a source format that does not exist:
+
+```cobol edition=2023 format=fixed expect=COBOL1911
+       >>SOURCE FORMAT IS WIDE
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRCFMT.
+       PROCEDURE DIVISION.
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program switches to free form, so the lines after the directive may start in any column:
+
+```cobol edition=2023 format=fixed
+       >>SOURCE FORMAT IS FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SRCFMT.
+PROCEDURE DIVISION.
+    DISPLAY "FREE FORM"
+    STOP RUN.
+```
+
+```text
+FREE FORM
+```
 <!-- /hand:example -->

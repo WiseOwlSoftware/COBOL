@@ -24,13 +24,100 @@ sidebar:
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A SUM clause adds an item that is not numeric: an alphanumeric or alphabetic item, a group, or a reference-modified
+item. [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1): "Identifier-1 must reference a
+numeric data item." Each GENERATE adds the addend into the sum counter, and only a number can be added. A
+reference-modified item is never numeric: reference modification makes an alphanumeric item
+([§2023:8.4.3.3.4 GR6c](../../../standard/2023/clause-8-4/#8-4-3-3-4-gr6)). COBOL-2023 states the rule in
+[§2023:13.18.54.3 SR5](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr5), and adds that the addend shall not be
+defined in the report section.
+
+To fix it, sum the numeric item that holds the amount. A subscripted numeric item is a legal addend.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sums the name of each sale in place of its amount:
+
+```cobol edition=85 format=fixed expect=COBOL2045
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUMBAD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SUMBAD.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  SALE-NAME       PIC X(5).
+       01  SALE-AMOUNT     PIC 9(3).
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL.
+       01  SALE-LINE TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) SOURCE SALE-NAME.
+           05  COLUMN 8    PIC ZZ9 SOURCE SALE-AMOUNT.
+       01  TYPE IS CONTROL FOOTING FINAL LINE PLUS 2.
+           05  COLUMN 8    PIC ZZZ9 SUM SALE-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE "PENS" TO SALE-NAME
+           MOVE 120 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program sums `SALE-AMOUNT`. The name `TOTAL-SALES` on the SUM entry names the sum counter, which holds
+120 + 30 after the two GENERATE statements; the program moves it to an edited item to display it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUMGOOD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "SUMGOOD.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE
+           REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  SALE-NAME       PIC X(5).
+       01  SALE-AMOUNT     PIC 9(3).
+       01  TOTAL-OUT       PIC ZZZ9.
+       REPORT SECTION.
+       RD  SALES-REPORT
+           CONTROL IS FINAL.
+       01  SALE-LINE TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN 1    PIC X(5) SOURCE SALE-NAME.
+           05  COLUMN 8    PIC ZZ9 SOURCE SALE-AMOUNT.
+       01  TYPE IS CONTROL FOOTING FINAL LINE PLUS 2.
+           05  TOTAL-SALES COLUMN 8 PIC ZZZ9 SUM SALE-AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE "PENS" TO SALE-NAME
+           MOVE 120 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           MOVE "INKS" TO SALE-NAME
+           MOVE 30 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           MOVE TOTAL-SALES TO TOTAL-OUT
+           DISPLAY "TOTAL: " TOTAL-OUT
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+```text
+TOTAL:  150
+```
 <!-- /hand:example -->

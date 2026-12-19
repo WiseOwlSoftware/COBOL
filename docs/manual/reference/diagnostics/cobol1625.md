@@ -24,13 +24,71 @@ A fixed-point numeric VALUE literal is not a permissible value in the range the 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A VALUE clause gives a numeric item a numeric literal the item's PICTURE cannot hold. There are two cases:
+
+- the literal has more digits than the PICTURE allows on either side of the decimal point, so storing it would drop a
+  nonzero digit. [§1985:VI.5.15.3 SR3](../../../standard/1985/section-vi-5/#vi-5-15-3-sr3): numeric literals "must not
+  have a value which would require truncation of nonzero digits";
+- the literal has a sign and the PICTURE has none.
+  [§1985:VI.5.15.3 SR2](../../../standard/1985/section-vi-5/#vi-5-15-3-sr2): "A signed numeric literal must have
+  associated with it a signed numeric PICTURE character-string."
+
+To fix it, widen the PICTURE to fit the value, add `S` to the PICTURE of an item that holds negative values, or correct
+the literal.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a two-digit item the value 125:
+
+```cobol edition=85 format=fixed expect=COBOL1625
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALRANGE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 99 VALUE 125.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ITEM-COUNT
+           STOP RUN.
+```
+
+This one gives an unsigned item a negative value:
+
+```cobol edition=85 format=fixed expect=COBOL1625
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ADJUSTMENT      PIC 999 VALUE -5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ADJUSTMENT
+           STOP RUN.
+```
+
+The corrected program gives the count three digits and the adjustment a sign. The edited item shows the minus sign and
+the value with its leading zeros suppressed:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VALOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 999 VALUE 125.
+       01  ADJUSTMENT      PIC S999 VALUE -5.
+       01  ADJUSTMENT-OUT  PIC -ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY ITEM-COUNT
+           MOVE ADJUSTMENT TO ADJUSTMENT-OUT
+           DISPLAY ADJUSTMENT-OUT
+           STOP RUN.
+```
+
+```text
+125
+-  5
+```
 <!-- /hand:example -->

@@ -24,13 +24,64 @@ The IN phrase of a THROUGH range (ISO [§2023:14.9.13.2](../../../standard/2023/
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A THROUGH range ends with `IN alphabet-name`, and the name is not an alphabet that the SPECIAL-NAMES paragraph declares.
+The IN phrase appears in a WHEN phrase of an EVALUATE statement
+([§2023:14.9.13.2](../../../standard/2023/clause-14-9-13/#14-9-13-2)) and in the value list of a condition-name
+([§2023:13.18.63.2](../../../standard/2023/clause-13-18-63/#13-18-63-2)). It names the collating sequence that decides which
+values lie inside the range ([§2023:14.7.8 GR2](../../../standard/2023/clause-14-7/#14-7-8-gr2)), and an alphabet-name is declared
+only by an ALPHABET clause ([§2023:12.3.7](../../../standard/2023/clause-12/#12-3-7)). A misspelled or undeclared name gives the
+range no order to test against.
+
+To fix it, declare the alphabet in the SPECIAL-NAMES paragraph, or correct the spelling, or drop the IN phrase to test
+the range in the program's own collating sequence. The IN phrase begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names `DICTIONARY-ORDER`, which nothing declares:
+
+```cobol edition=2002 format=fixed expect=COBOL1997
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RNGALPHA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INITIAL-LETTER  PIC X VALUE "K".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE INITIAL-LETTER
+               WHEN "A" THROUGH "M" IN DICTIONARY-ORDER
+                   DISPLAY "FIRST HALF"
+               WHEN OTHER
+                   DISPLAY "SECOND HALF"
+           END-EVALUATE
+           STOP RUN.
+```
+
+The corrected program declares the alphabet. `K` lies between `A` and `M` in that order:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RNGALPHA.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET DICTIONARY-ORDER IS NATIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  INITIAL-LETTER  PIC X VALUE "K".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE INITIAL-LETTER
+               WHEN "A" THROUGH "M" IN DICTIONARY-ORDER
+                   DISPLAY "FIRST HALF"
+               WHEN OTHER
+                   DISPLAY "SECOND HALF"
+           END-EVALUATE
+           STOP RUN.
+```
+
+```text
+FIRST HALF
+```
 <!-- /hand:example -->

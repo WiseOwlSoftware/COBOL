@@ -24,13 +24,55 @@ ISO [§2023:14.9.39.3](../../../standard/2023/clause-14-9-39/#14-9-39-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A `SET CONTENT OF ... TO FARTHEST-FROM-ZERO` (or `TO NEAREST-TO-ZERO`) statement names a signed item whose largest
+positive and negative values differ in magnitude, and writes no SIGN phrase. A binary item that uses its whole
+two's-complement container is such an item: `PIC S9(4) COMP-5` holds -32768 to 32767, so "farthest from zero" could
+mean either end. [§2023:14.9.39.3 SR31a](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr31) requires that in
+this case "the SIGN phrase shall be specified", and SR31 b) says the same of NEAREST-TO-ZERO. A `PIC S9(4)` DISPLAY
+item holds -9999 to 9999, and needs no SIGN phrase.
+
+To fix it, write `SIGN NEGATIVE` or `SIGN POSITIVE` to say which end you want. SET CONTENT is COBOL-2014.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets a COMP-5 item to its value farthest from zero without saying which sign:
+
+```cobol edition=2014 format=fixed expect=COBOL1939
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC S9(4) USAGE COMP-5.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CONTENT OF COUNTER TO FARTHEST-FROM-ZERO
+           STOP RUN.
+```
+
+The corrected program writes the SIGN phrase, once for each end of the range:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER         PIC S9(4) USAGE COMP-5.
+       01  COUNTER-OUT     PIC -(6)9.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET CONTENT OF COUNTER TO FARTHEST-FROM-ZERO SIGN NEGATIVE
+           MOVE COUNTER TO COUNTER-OUT
+           DISPLAY COUNTER-OUT
+           SET CONTENT OF COUNTER TO FARTHEST-FROM-ZERO SIGN POSITIVE
+           MOVE COUNTER TO COUNTER-OUT
+           DISPLAY COUNTER-OUT
+           STOP RUN.
+```
+
+```text
+ -32768
+  32767
+```
 <!-- /hand:example -->

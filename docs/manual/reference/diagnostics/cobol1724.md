@@ -24,13 +24,56 @@ ISO [§2023:13.18.60.3](../../../standard/2023/clause-13-18-60/#13-18-60-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data item described with USAGE POINTER, FUNCTION-POINTER, PROGRAM-POINTER, OBJECT REFERENCE or MESSAGE-TAG is
+written under an ordinary group item. [§2023:13.18.60.3 SR14](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr14):
+"A USAGE clause with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or PROGRAM-POINTER phrase may be
+specified only for an elementary data item at level 1 or an elementary data item subordinate to a type declaration that
+includes the STRONG phrase." A level-77 item counts as level 1.
+
+To fix it, declare the item at level 01 or 77. If it must travel with other items as one record, declare a type with
+`TYPEDEF STRONG` and declare the record with that type.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program declares a pointer under the group `LINKS`:
+
+```cobol edition=2023 format=fixed expect=COBOL1724
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRGRP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LINKS.
+           05  NEXT-LINK       USAGE POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET NEXT-LINK TO NULL
+           IF NEXT-LINK = NULL
+               DISPLAY "END OF CHAIN"
+           END-IF
+           STOP RUN.
+```
+
+The corrected program declares the pointer at level 01. SET makes it the null pointer, and the relation condition finds
+it equal to NULL:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRGRP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NEXT-LINK           USAGE POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET NEXT-LINK TO NULL
+           IF NEXT-LINK = NULL
+               DISPLAY "END OF CHAIN"
+           END-IF
+           STOP RUN.
+```
+
+```text
+END OF CHAIN
+```
 <!-- /hand:example -->

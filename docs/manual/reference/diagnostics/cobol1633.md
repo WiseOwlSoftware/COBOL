@@ -24,13 +24,47 @@ An offset-from-UTC argument is supplied for a format whose time portion is a LOC
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+FUNCTION FORMATTED-TIME or FORMATTED-DATETIME is given an offset from UTC, but its format has a local time, with no
+`Z` and no `+hhmm` part to show the offset in.
+[§2023:15.41.3 AR5](../../../standard/2023/clause-15/#15-41-3-ar5): "Argument-3 shall not be specified if the time portion of the format
+in argument-1 is neither a UTC format nor an offset format"; [§2023:15.40.3 AR6](../../../standard/2023/clause-15/#15-40-3-ar6) says the
+same of FORMATTED-DATETIME's argument-4. Leaving the offset out of a UTC or offset format is allowed; it counts as an
+offset of 0.
+
+To fix it, use an offset format such as `hhmmss+hhmm` (or a UTC format, ending in `Z`) when the result should carry
+the offset, or drop the offset argument when the time is local. The function is COBOL-2014; at an earlier edition the
+function itself is refused.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program passes an offset with a local time format:
+
+```cobol edition=2014 format=fixed expect=COBOL1633
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TIMEOFF.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION FORMATTED-TIME ("hhmmss", 3600, -300)
+           STOP RUN.
+```
+
+The corrected program uses an offset format for the first call and drops the offset for the second. 3600 seconds past
+midnight is 01:00:00, and an offset of -300 minutes is shown as `-0500`:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TIMEOFF.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY FUNCTION FORMATTED-TIME ("hhmmss+hhmm", 3600, -300)
+           DISPLAY FUNCTION FORMATTED-TIME ("hhmmss", 3600)
+           STOP RUN.
+```
+
+```text
+010000-0500
+010000
+```
 <!-- /hand:example -->

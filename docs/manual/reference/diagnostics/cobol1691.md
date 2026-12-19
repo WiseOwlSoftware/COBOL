@@ -24,13 +24,51 @@ An ACCEPT receiver references a variable-length group: a group with a DYNAMIC LE
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ACCEPT statement receives into a variable-length group: a group with a DYNAMIC LENGTH item or a dynamic-capacity
+table under it, at any depth ([§2023:8.5.1.12](../../../standard/2023/clause-8-5/#8-5-1-12)).
+[§2023:14.9.1.3 SR6](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr6) says: "Neither identifier-1 nor identifier-2
+shall reference a variable-length group." The rule covers both ACCEPT from a device and ACCEPT FROM DATE, TIME and the
+other date and time sources.
+
+To fix it, accept into a fixed-length item and MOVE the value to the dynamic-length item afterwards, or accept directly
+into the dynamic-length elementary item rather than the group that holds it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program accepts the date into a group that holds a DYNAMIC LENGTH item:
+
+```cobol edition=2023 format=fixed expect=COBOL1691
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACCDYN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TODAY-GROUP.
+           05  TODAY-TEXT      PIC X DYNAMIC LENGTH.
+       PROCEDURE DIVISION.
+           ACCEPT TODAY-GROUP FROM DATE
+           STOP RUN.
+```
+
+The corrected program gives the item a fixed length of eight. `FROM DATE YYYYMMDD` fills it with eight digits:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACCDYN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TODAY-GROUP.
+           05  TODAY-TEXT      PIC X(8).
+       PROCEDURE DIVISION.
+           ACCEPT TODAY-GROUP FROM DATE YYYYMMDD
+           IF TODAY-TEXT IS NUMERIC
+               DISPLAY "DATE ACCEPTED"
+           END-IF
+           STOP RUN.
+```
+
+```text
+DATE ACCEPTED
+```
 <!-- /hand:example -->

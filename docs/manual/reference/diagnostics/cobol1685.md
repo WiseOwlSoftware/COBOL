@@ -24,13 +24,64 @@ ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rul
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A CALL statement writes OMITTED for an argument whose formal parameter in the called program is not declared OPTIONAL.
+[§2023:14.9.4.3 SR24](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr24) says: "If the OMITTED phrase is specified,
+the OPTIONAL phrase shall be specified for the corresponding formal parameter in the procedure division header." The
+compiler checks this when it knows the called program's header: for a call AS NESTED or through a program prototype.
+
+To fix it, pass an argument, or declare the formal parameter `OPTIONAL` in the called program and test it with the
+omitted-argument condition (`IF name IS OMITTED`) before using it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program omits the argument of a parameter that is not optional:
+
+```cobol edition=2002 format=fixed expect=COBOL1685
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLOMIT.
+       PROCEDURE DIVISION.
+           CALL "GREETER" AS NESTED USING OMITTED
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NAME-IN         PIC X(5).
+       PROCEDURE DIVISION USING NAME-IN.
+           DISPLAY "HELLO"
+           GOBACK.
+       END PROGRAM GREETER.
+       END PROGRAM CALLOMIT.
+```
+
+The corrected program declares the parameter OPTIONAL and tests for it. The argument is omitted, so the condition is
+true:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLOMIT.
+       PROCEDURE DIVISION.
+           CALL "GREETER" AS NESTED USING OMITTED
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GREETER.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  NAME-IN         PIC X(5).
+       PROCEDURE DIVISION USING OPTIONAL NAME-IN.
+           IF NAME-IN IS OMITTED
+               DISPLAY "HELLO, STRANGER"
+           ELSE
+               DISPLAY "HELLO " NAME-IN
+           END-IF
+           GOBACK.
+       END PROGRAM GREETER.
+       END PROGRAM CALLOMIT.
+```
+
+```text
+HELLO, STRANGER
+```
 <!-- /hand:example -->

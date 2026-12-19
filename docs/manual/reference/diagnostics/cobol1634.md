@@ -24,13 +24,70 @@ This EVALUATE selection subject and selection object may not be paired. ISO [§2
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A WHEN phrase of an EVALUATE statement pairs a selection object with a selection subject it cannot be compared with.
+The most common case is a value, such as a literal, under `EVALUATE TRUE` or `EVALUATE FALSE`: those subjects take
+only a condition, TRUE, FALSE or ANY. [§1985:VI.6.13.3 SR6](../../../standard/1985/section-vi-6/#vi-6-13-3-sr6) requires
+each object to correspond to its subject: an identifier, literal or arithmetic expression must be a valid operand for
+comparison with the subject (SR6a), and a condition, TRUE or FALSE must correspond to a conditional expression, TRUE or
+FALSE (SR6b). From COBOL-2002 the permitted pairs are listed in
+[§2023:14.9.13.3 SR10](../../../standard/2023/clause-14-9-13/#14-9-13-3-sr10), Table 15.
+
+To fix it, write a condition in the WHEN phrase (`WHEN ITEM-COUNT = 0`), or make the data item the subject and keep
+the values as objects (`EVALUATE ITEM-COUNT WHEN 0`).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a literal under `EVALUATE TRUE`:
+
+```cobol edition=85 format=fixed expect=COBOL1634
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVALCOMB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 99 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE TRUE
+               WHEN 0
+                   DISPLAY "EMPTY"
+               WHEN OTHER
+                   DISPLAY "NOT EMPTY"
+           END-EVALUATE
+           STOP RUN.
+```
+
+The corrected program shows both fixes: a condition under `EVALUATE TRUE`, and the item as the subject with values as
+objects. `ITEM-COUNT` is 3:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVALCOMB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-COUNT      PIC 99 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           EVALUATE TRUE
+               WHEN ITEM-COUNT = 0
+                   DISPLAY "EMPTY"
+               WHEN OTHER
+                   DISPLAY "NOT EMPTY"
+           END-EVALUATE
+           EVALUATE ITEM-COUNT
+               WHEN 0
+                   DISPLAY "EMPTY"
+               WHEN 1 THRU 5
+                   DISPLAY "FEW"
+               WHEN OTHER
+                   DISPLAY "MANY"
+           END-EVALUATE
+           STOP RUN.
+```
+
+```text
+NOT EMPTY
+FEW
+```
 <!-- /hand:example -->

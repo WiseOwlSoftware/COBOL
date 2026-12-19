@@ -24,13 +24,58 @@ ISO [§2023:14.9.39.3](../../../standard/2023/clause-14-9-39/#14-9-39-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A `SET condition-name TO FALSE` statement names a condition-name whose VALUE clause has no WHEN SET TO FALSE phrase.
+[§2023:14.9.39.3 SR7](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr7): "If the FALSE phrase is specified, the
+FALSE phrase shall be specified in the VALUE clause of the data description entry for condition-name-1." The SET moves
+the FALSE literal into the conditional variable
+([§2023:14.9.39.4 GR7](../../../standard/2023/clause-14-9-39/#14-9-39-4-gr7)); a condition is false for many values,
+and without the phrase nothing says which one to store.
+
+To fix it, add `WHEN SET TO FALSE IS literal` to the condition-name's VALUE clause, with a literal outside its VALUE
+set. Or move the value you want into the conditional variable. The phrase and SET TO FALSE begin in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program sets a condition-name false, but its VALUE clause names no FALSE value:
+
+```cobol edition=2002 format=fixed expect=COBOL2049
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETFALSE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-STATUS    PIC X.
+           88  ORDER-OPEN  VALUE "O".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET ORDER-OPEN TO FALSE
+           DISPLAY ORDER-STATUS
+           STOP RUN.
+```
+
+The corrected program adds the FALSE value. SET TO TRUE stores the VALUE literal and SET TO FALSE stores the FALSE
+literal:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETFOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ORDER-STATUS    PIC X.
+           88  ORDER-OPEN  VALUE "O"
+                           WHEN SET TO FALSE IS "C".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET ORDER-OPEN TO TRUE
+           DISPLAY ORDER-STATUS
+           SET ORDER-OPEN TO FALSE
+           DISPLAY ORDER-STATUS
+           STOP RUN.
+```
+
+```text
+O
+C
+```
 <!-- /hand:example -->

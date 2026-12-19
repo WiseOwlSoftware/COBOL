@@ -24,13 +24,50 @@ A &gt;&gt;FLAG-02 / &gt;&gt;FLAG-14 / &gt;&gt;FLAG-85 / &gt;&gt;FLAG-NATIVE-ARIT
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A >>FLAG-02, >>FLAG-14, >>FLAG-85 or >>FLAG-NATIVE-ARITHMETIC directive is not written as its general format allows.
+The message names the fault: an option word the directive does not have, an option or ALL written twice, ALL together
+with single options, ON or OFF anywhere but last, or (for FLAG-NATIVE-ARITHMETIC) a word other than ON or OFF. The
+option words of >>FLAG-02 (§2023:7.3.14.2) and >>FLAG-14 (§2023:7.3.15.2) sit between choice indicators, and
+§2023:5.2.6.4 lets each alternative be specified at most once.
+
+To fix it, write each option once, spelled as the general format prints it, followed by at most one ON or OFF. At
+`--std 85` there are no compiler directives.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names the READ-PREVIOUS option twice:
+
+```cobol edition=2023 format=fixed expect=COBOL1622
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAGBAD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       >>FLAG-14 READ-PREVIOUS READ-PREVIOUS
+       01  COUNTER         PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+The corrected program names it once:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAGBAD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       >>FLAG-14 READ-PREVIOUS
+       01  COUNTER         PIC 9 VALUE 3.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY COUNTER
+           STOP RUN.
+```
+
+```text
+3
+```
 <!-- /hand:example -->

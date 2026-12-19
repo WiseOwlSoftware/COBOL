@@ -24,13 +24,52 @@ A construct is flagged by an active &gt;&gt;FLAG-14 option — a 2014-to-2023 in
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A >>FLAG-14 directive turned on an option, and the source then uses a construct that the option marks: one whose
+behavior can differ between COBOL-2014 and COBOL-2023. [§2023:7.3.15.4 GR1](../../../standard/2023/clause-7/#7-3-15-4) requires "a warning
+mechanism that flags the incompatibilities potentially affecting existing programs for the selected option". The
+message names the option. In the example, VALUE-ZERO flags "A numeric-edited data item that has a VALUE clause that
+specifies the figurative constant ZERO" (§2023:7.3.15.4 GR4l). The warning does not stop the compilation.
+
+To fix it, check that the construct gives the result you need at the edition you compile for, then rewrite it, or turn
+the option off with `>>FLAG-14 VALUE-ZERO OFF`. For VALUE-ZERO, a numeric literal states the initial value without the
+figurative constant. The 2002-to-2014 counterpart is [COBOL1620](../cobol1620/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program gives a numeric-edited item the initial value ZERO with the VALUE-ZERO option on. It compiles, with the
+warning:
+
+```cobol edition=2023 format=fixed expect=COBOL1621
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAG14.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       >>FLAG-14 VALUE-ZERO
+       01  TOTAL-OUT       PIC ZZ9.99 VALUE ZERO.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "[" TOTAL-OUT "]"
+           STOP RUN.
+```
+
+The corrected program writes the numeric literal 0. The item holds zero, edited by its PICTURE:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAG14.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       >>FLAG-14 VALUE-ZERO
+       01  TOTAL-OUT       PIC ZZ9.99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "[" TOTAL-OUT "]"
+           STOP RUN.
+```
+
+```text
+[  0.00]
+```
 <!-- /hand:example -->

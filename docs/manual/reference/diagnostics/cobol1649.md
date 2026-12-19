@@ -24,13 +24,61 @@ A user-defined word (a data-name, condition-name, index-name, file-name, paragra
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A data-name, condition-name, file-name, paragraph-name or other user-defined word is spelled like an intrinsic function
+that the REPOSITORY paragraph names, either one by one (`FUNCTION MAX INTRINSIC`) or as `FUNCTION ALL INTRINSIC`.
+Naming a function in the REPOSITORY paragraph lets the program write it without the word FUNCTION, so the same word
+cannot also name an item. [§2023:8.3.2.1 SR5](../../../standard/2023/clause-8-3/#8-3-2-1-sr5) says: "Intrinsic-function-names may be used as user-defined words and
+system-names, except for — intrinsic function names LENGTH, RANDOM, SIGN, and SUM; and — intrinsic function names
+identified in a function-specifier in the REPOSITORY paragraph."
+
+To fix it, rename the item. Or take the function out of the REPOSITORY paragraph (replace `FUNCTION ALL INTRINSIC` by
+the functions you call) and write `FUNCTION MAX(…)` where you call it.
+
+The REPOSITORY paragraph is COBOL-2002 and later; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names every intrinsic function in its REPOSITORY paragraph and declares a data item named `MAX`:
+
+```cobol edition=2023 format=fixed expect=COBOL1649
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPOWORD.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION ALL INTRINSIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MAX             PIC 9(3) VALUE 100.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY MAX
+           STOP RUN.
+```
+
+The corrected program renames the item, and calls MAX without the word FUNCTION:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPOWORD.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION ALL INTRINSIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MAX-COUNT       PIC 9(3) VALUE 100.
+       01  LARGEST         PIC 9(3).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE LARGEST = MAX(3 7 5)
+           DISPLAY MAX-COUNT " " LARGEST
+           STOP RUN.
+```
+
+```text
+100 007
+```
 <!-- /hand:example -->

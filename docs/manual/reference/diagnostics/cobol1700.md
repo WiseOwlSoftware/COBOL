@@ -24,13 +24,97 @@ ISO [§2023:13.18.60.3](../../../standard/2023/clause-13-18-60/#13-18-60-3) synt
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The CONTROL clause of a report description entry names a data item described with `USAGE INDEX`. Naming an item in a
+CONTROL clause is an explicit reference to it ([§2023:8.4.5](../../../standard/2023/clause-8-4/#8-4-5)), and
+[§2023:13.18.60.3 SR10](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr10) lists the only places an index data
+item may be referenced explicitly: "An index data item may be referenced explicitly only in a SEARCH or SET statement, a
+relation condition, an intrinsic function argument, an inline method invocation argument, the USING phrase of a
+procedure division header, or the USING phrase of a CALL or INVOKE statement." A CONTROL clause is not in the list.
+
+The rule starts with COBOL-2002. COBOL-85 states no such restriction on a control data item and defines the control
+break test for one, so the same CONTROL clause compiles at `--std 85`.
+
+To fix it, make the control data item an ordinary numeric or alphanumeric item that holds the same value, and use that
+item wherever the report needs the control value.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This report names an index data item as its control:
+
+```cobol edition=2023 format=fixed expect=COBOL1700
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CTLIDX.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "CTLIDX.LST".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       WORKING-STORAGE SECTION.
+       01  REGION-INDEX        USAGE INDEX.
+       01  SALE-AMOUNT         PIC 9(4).
+       REPORT SECTION.
+       RD  SALES-REPORT CONTROL IS REGION-INDEX.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1        PIC 9(4) SOURCE SALE-AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE 125 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           STOP RUN.
+```
+
+The corrected program controls the report on a one-digit numeric item. It writes one detail line, with the region
+number in column 1 and the amount in columns 3 to 6, then reads the line back:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CTLIDX.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT REPORT-FILE ASSIGN TO "CTLIDX.LST".
+           SELECT LISTING-FILE ASSIGN TO "CTLIDX.LST"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  REPORT-FILE REPORT IS SALES-REPORT.
+       FD  LISTING-FILE.
+       01  LISTING-LINE        PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  REGION-NUMBER       PIC 9.
+       01  SALE-AMOUNT         PIC 9(4).
+       REPORT SECTION.
+       RD  SALES-REPORT CONTROL IS REGION-NUMBER.
+       01  SALE-LINE TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1        PIC 9 SOURCE REGION-NUMBER.
+           05  COLUMN 3        PIC 9(4) SOURCE SALE-AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT REPORT-FILE
+           INITIATE SALES-REPORT
+           MOVE 1 TO REGION-NUMBER
+           MOVE 125 TO SALE-AMOUNT
+           GENERATE SALE-LINE
+           TERMINATE SALES-REPORT
+           CLOSE REPORT-FILE
+           OPEN INPUT LISTING-FILE
+           READ LISTING-FILE
+               AT END DISPLAY "NO LINES"
+           END-READ
+           DISPLAY LISTING-LINE (1:6)
+           CLOSE LISTING-FILE
+           STOP RUN.
+```
+
+```text
+1 0125
+```
 <!-- /hand:example -->

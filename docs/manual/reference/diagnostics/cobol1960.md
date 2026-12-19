@@ -24,13 +24,85 @@ The operand of ADDRESS OF FUNCTION shall be a function-prototype-name declared i
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The operand of `ADDRESS OF FUNCTION` is neither a function prototype declared in the REPOSITORY paragraph nor a data
+item that holds a function's name. The function-address-identifier has two forms, and each takes one kind of operand
+([§2023:8.4.3.12.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-12-3-sr1) and SR2): "Identifier-1 shall be of category
+alphanumeric or national." and "Function-prototype-name-1 shall be a function prototype specified in the REPOSITORY
+paragraph." A numeric item, or a name the REPOSITORY paragraph does not declare as a function, is neither.
+
+To fix it, name the function: declare it in the REPOSITORY paragraph with `FUNCTION name` and write
+`ADDRESS OF FUNCTION name`. To choose the function at run time, keep its name in an alphanumeric or national item and
+write that item. ADDRESS OF FUNCTION begins in COBOL-2014.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes a numeric item as the operand:
+
+```cobol edition=2014 format=fixed expect=COBOL1960
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. HALF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(4).
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION USING N RETURNING R.
+           COMPUTE R = N / 2.
+       END FUNCTION HALF.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FUNCADDR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION HALF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  HALF-PTR        USAGE FUNCTION-POINTER TO HALF.
+       01  FUNCTION-NUMBER PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET HALF-PTR TO ADDRESS OF FUNCTION FUNCTION-NUMBER
+           IF HALF-PTR NOT = NULL
+               DISPLAY "FUNCTION FOUND"
+           END-IF
+           STOP RUN.
+       END PROGRAM FUNCADDR.
+```
+
+The corrected program names the function `HALF`, which the REPOSITORY paragraph declares. The pointer then holds its
+address, so it is not NULL:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. HALF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N               PIC 9(4).
+       01  R               PIC 9(4).
+       PROCEDURE DIVISION USING N RETURNING R.
+           COMPUTE R = N / 2.
+       END FUNCTION HALF.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FUNCADDR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION HALF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  HALF-PTR        USAGE FUNCTION-POINTER TO HALF.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET HALF-PTR TO ADDRESS OF FUNCTION HALF
+           IF HALF-PTR NOT = NULL
+               DISPLAY "FUNCTION FOUND"
+           END-IF
+           STOP RUN.
+       END PROGRAM FUNCADDR.
+```
+
+```text
+FUNCTION FOUND
+```
 <!-- /hand:example -->

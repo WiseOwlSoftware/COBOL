@@ -24,13 +24,69 @@ ISO [§2023:14.9.51.3](../../../standard/2023/clause-14-9-51/#14-9-51-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A WRITE statement writes both BEFORE and AFTER with the PAGE phrase. COBOL-2023 lets one ADVANCING phrase carry both
+words, as in `WRITE PRINT-LINE BEFORE AFTER ADVANCING 2 LINES`, and
+[§2023:14.9.51.4 GR25](../../../standard/2023/clause-14-9-51/#14-9-51-4-gr25) f) then presents the record and advances
+the page after it. With PAGE the rules place the record before or after the page break "depending on the phrase
+used", and with both words written there is no one phrase to depend on. [§2023:14.9.51.3 SR17](../../../standard/2023/clause-14-9-51/#14-9-51-3-sr17): "The BEFORE and AFTER
+phrases shall not both be specified if the PAGE phrase is specified."
+
+To fix it, choose one: `AFTER ADVANCING PAGE` to start the record on a new page, or `BEFORE ADVANCING PAGE` to end
+the page after it. Writing both BEFORE and AFTER is COBOL-2023; at an earlier edition the pair draws
+[COBOL0900](../cobol0900/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program writes BEFORE AFTER ADVANCING PAGE:
+
+```cobol edition=2023 format=fixed expect=COBOL1910
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADVPAGE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "PRINT1910.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE.
+       01  PRINT-LINE      PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           MOVE "TITLE" TO PRINT-LINE
+           WRITE PRINT-LINE BEFORE AFTER ADVANCING PAGE
+           CLOSE PRINT-FILE
+           STOP RUN.
+```
+
+The corrected program writes the title after a page break, and uses both words with a line count, which is legal:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADVPAGE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRINT-FILE ASSIGN TO "PRINT1910.TXT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRINT-FILE.
+       01  PRINT-LINE      PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT PRINT-FILE
+           MOVE "TITLE" TO PRINT-LINE
+           WRITE PRINT-LINE AFTER ADVANCING PAGE
+           MOVE "FIRST LINE" TO PRINT-LINE
+           WRITE PRINT-LINE BEFORE AFTER ADVANCING 1 LINE
+           CLOSE PRINT-FILE
+           DISPLAY "REPORT WRITTEN"
+           STOP RUN.
+```
+
+```text
+REPORT WRITTEN
+```
 <!-- /hand:example -->

@@ -24,13 +24,55 @@ A level-3 exception-name is longer than the 31-character value FUNCTION EXCEPTIO
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A level-3 exception-name, such as a name of the EC-USER family, is longer than 31 characters. FUNCTION
+EXCEPTION-STATUS returns "A 31-character, left-justified, alphanumeric character string that is the exception-name"
+([§2023:15.33.3](../../../standard/2023/clause-15/#15-33-3) rule 1), while a COBOL-2023 word may have up to 63 characters
+([§2023:8.3.2.1](../../../standard/2023/clause-8-3/#8-3-2-1)). The function therefore returns only the first 31 characters, and two names
+that share them look the same through it. Exception checking, declarative selection and WHEN phrases use the whole
+name, so the program still compiles and runs; the warning concerns only what EXCEPTION-STATUS reports.
+
+To fix it, shorten the exception-name to 31 characters or fewer, or keep the long name if the program never reads it
+through FUNCTION EXCEPTION-STATUS. At `--std 85` exception-names are refused by the edition gate.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program raises and catches an exception-name of 34 characters. It compiles, with the warning:
+
+```cobol edition=2023 format=fixed expect=COBOL1636
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LONGEC.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               RAISE EXCEPTION EC-USER-CUSTOMER-ACCOUNT-NOT-FOUND
+           WHEN EC-USER-CUSTOMER-ACCOUNT-NOT-FOUND
+               DISPLAY "ACCOUNT NOT FOUND"
+               RESUME NEXT STATEMENT
+           END-PERFORM
+           STOP RUN.
+```
+
+The corrected program uses a shorter name, which FUNCTION EXCEPTION-STATUS returns whole:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHORTEC.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM
+               RAISE EXCEPTION EC-USER-NO-ACCOUNT
+           WHEN EC-USER-NO-ACCOUNT
+               DISPLAY "ACCOUNT NOT FOUND"
+               DISPLAY FUNCTION TRIM (FUNCTION EXCEPTION-STATUS)
+               RESUME NEXT STATEMENT
+           END-PERFORM
+           STOP RUN.
+```
+
+```text
+ACCOUNT NOT FOUND
+EC-USER-NO-ACCOUNT
+```
 <!-- /hand:example -->

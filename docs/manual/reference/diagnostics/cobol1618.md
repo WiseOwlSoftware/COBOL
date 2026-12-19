@@ -24,13 +24,51 @@ A &gt;&gt;DEFINE directive redefines a compilation variable to a different value
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A >>DEFINE directive gives a compilation variable a new value, and the variable already has a different value from an
+earlier >>DEFINE. [§2023:7.3.11.3 SR2](../../../standard/2023/clause-7/#7-3-11-3-sr2) allows a >>DEFINE without the OFF or OVERRIDE phrase
+only when the variable has not been declared before in the compilation group, when its last >>DEFINE specified OFF,
+or when its last >>DEFINE specified the same value. The rule keeps a second definition from silently replacing the
+first.
+
+To fix it, add `OVERRIDE` to the later directive when the new value is intended, or remove one of the two definitions.
+`>>DEFINE name OFF` between them also works. At `--std 85` there is no >>DEFINE directive.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program defines `BRANCH-COUNT` twice with different values:
+
+```cobol edition=2023 format=fixed expect=COBOL1618
+       >>DEFINE BRANCH-COUNT AS 4
+       >>DEFINE BRANCH-COUNT AS 5
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEFTWICE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           >>IF BRANCH-COUNT > 4
+           DISPLAY "MANY BRANCHES"
+           >>END-IF
+           STOP RUN.
+```
+
+The corrected program states that the second value replaces the first. `BRANCH-COUNT` is 5, so the >>IF text is
+compiled:
+
+```cobol edition=2023 format=fixed
+       >>DEFINE BRANCH-COUNT AS 4
+       >>DEFINE BRANCH-COUNT AS 5 OVERRIDE
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEFTWICE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           >>IF BRANCH-COUNT > 4
+           DISPLAY "MANY BRANCHES"
+           >>END-IF
+           STOP RUN.
+```
+
+```text
+MANY BRANCHES
+```
 <!-- /hand:example -->

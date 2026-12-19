@@ -24,13 +24,52 @@ A RENAMES clause's data-name-2 or data-name-3 does not name an elementary item o
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A RENAMES clause names an item that is not in the record the level-66 entry follows: a misspelled name, an item of
+another record, or a level-01, level-77 or level-88 entry. [§1985:VI.5.11.3 SR4](../../../standard/1985/section-vi-5/#vi-5-11-3-sr4) says: "Data-name-2 and data-name-3
+must be names of elementary items or groups of elementary items in the same logical record, and cannot be the same
+data-name."
+
+To fix it, name items of the record that directly precedes the level-66 entry, spelled as declared.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program names an item that the record does not have:
+
+```cobol edition=85 format=fixed expect=COBOL1655
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RENUNK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-RECORD.
+           05  FIRST-NAME  PIC X(5) VALUE "GRACE".
+           05  LAST-NAME   PIC X(6) VALUE "HOPPER".
+       66  WHOLE-NAME RENAMES FIRST-NAME THRU SURNAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY WHOLE-NAME
+           STOP RUN.
+```
+
+The corrected program renames the range from `FIRST-NAME` through `LAST-NAME`:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RENOK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-RECORD.
+           05  FIRST-NAME  PIC X(5) VALUE "GRACE".
+           05  LAST-NAME   PIC X(6) VALUE "HOPPER".
+       66  WHOLE-NAME RENAMES FIRST-NAME THRU LAST-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY WHOLE-NAME
+           STOP RUN.
+```
+
+```text
+GRACEHOPPER
+```
 <!-- /hand:example -->

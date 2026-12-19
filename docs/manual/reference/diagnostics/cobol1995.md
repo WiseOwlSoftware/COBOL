@@ -24,13 +24,96 @@ ISO [§2023:14.9.30.3](../../../standard/2023/clause-14-9-30/#14-9-30-3) syntax 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A READ or RETURN statement reads into a strongly-typed group item, and the file's description has more than one record
+description. A strongly-typed group accepts a MOVE only from a group of its own type, and several record descriptions
+sharing one record area leave the type of what was read undecided.
+[§2023:14.9.30.3 SR2](../../../standard/2023/clause-14-9-30/#14-9-30-3-sr2): "If identifier-1 is a strongly-typed group item, there
+shall be at most one record area subordinate to the FD for file-name-1." The rule's second sentence requires that record
+to be "a strongly-typed group item of the same type as identifier-1".
+[§2023:14.9.34.3 SR3](../../../standard/2023/clause-14-9-34/#14-9-34-3-sr3) says the same of RETURN, with exactly one record.
+
+To fix it, give the file one record description, of the same type as the receiving item (`01 record-name TYPE
+type-name`). A program that also needs to see the record another way can move the record to an item of the other
+layout after the READ. Strong typing begins in COBOL-2002.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program reads a file with two record descriptions into a strongly-typed group. Neither record is of the group's
+type, so the implicit MOVE is also refused, as [COBOL1533](../cobol1533/):
+
+```cobol edition=2002 format=fixed expect=COBOL1995,COBOL1533
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRONGIN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO "CUST.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE.
+       01  CUSTOMER-RECORD.
+           05  REC-ID      PIC 9(4).
+           05  REC-NAME    PIC X(6).
+       01  CUSTOMER-TEXT   PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-TYPE   TYPEDEF STRONG.
+           05  CUST-ID     PIC 9(4).
+           05  CUST-NAME   PIC X(6).
+       01  WS-CUSTOMER     TYPE CUSTOMER-TYPE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUSTOMER-FILE
+           MOVE "0042ADAMS " TO CUSTOMER-TEXT
+           WRITE CUSTOMER-TEXT
+           CLOSE CUSTOMER-FILE
+           OPEN INPUT CUSTOMER-FILE
+           READ CUSTOMER-FILE INTO WS-CUSTOMER
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY CUST-NAME OF WS-CUSTOMER
+           CLOSE CUSTOMER-FILE
+           STOP RUN.
+```
+
+Typing one of the two records does not help: a strongly-typed record may not share its area with another record
+([COBOL5991](../cobol5991/)). The corrected program gives the file one record description, of the same
+type as the receiving item:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRONGIN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO "CUST.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE.
+       01  CUSTOMER-RECORD TYPE CUSTOMER-TYPE.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-TYPE   TYPEDEF STRONG.
+           05  CUST-ID     PIC 9(4).
+           05  CUST-NAME   PIC X(6).
+       01  WS-CUSTOMER     TYPE CUSTOMER-TYPE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           OPEN OUTPUT CUSTOMER-FILE
+           MOVE 42 TO CUST-ID OF CUSTOMER-RECORD
+           MOVE "ADAMS" TO CUST-NAME OF CUSTOMER-RECORD
+           WRITE CUSTOMER-RECORD
+           CLOSE CUSTOMER-FILE
+           OPEN INPUT CUSTOMER-FILE
+           READ CUSTOMER-FILE INTO WS-CUSTOMER
+               AT END DISPLAY "EMPTY"
+           END-READ
+           DISPLAY CUST-ID OF WS-CUSTOMER " " CUST-NAME OF WS-CUSTOMER
+           CLOSE CUSTOMER-FILE
+           STOP RUN.
+```
+
+```text
+0042 ADAMS
+```
 <!-- /hand:example -->

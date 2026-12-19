@@ -24,13 +24,55 @@ A STRING or UNSTRING operand violates one of the statement's syntax rules: STRIN
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An operand of a STRING or UNSTRING statement breaks one of the statement's syntax rules. In COBOL-85 the receiving item
+of STRING must not be reference-modified ([§1985:VI.6.25.3 SR3](../../../standard/1985/section-vi-6/#vi-6-25-3-sr3): "Identifier-3 must not be reference modified."),
+nor edited nor described with the JUSTIFIED clause (SR4), and the POINTER item must be an elementary numeric integer
+without the symbol `P` (SR5). UNSTRING has rules of the same kind for its sending item, its DELIMITER IN and COUNT IN
+items and its counters ([§1985:VI.6.27.3 SR1](../../../standard/1985/section-vi-6/#vi-6-27-3-sr1) to SR6). The message names the rule and the operand.
+
+To fix it, give the statement an operand of the kind its rule asks for: a whole alphanumeric item as the STRING
+receiver (declare one of the length you want, rather than reference-modifying a longer one), and integer items for
+pointers and counters.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program limits the STRING receiver with reference modification:
+
+```cobol edition=85 format=fixed expect=COBOL1651
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRREFMOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FULL-NAME       PIC X(20) VALUE SPACES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STRING "ADA" " " "LOVELACE" DELIMITED BY SIZE
+               INTO FULL-NAME(1:12)
+           END-STRING
+           DISPLAY FULL-NAME
+           STOP RUN.
+```
+
+The corrected program declares a receiving item of the length it needs:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRINTO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FULL-NAME       PIC X(12) VALUE SPACES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STRING "ADA" " " "LOVELACE" DELIMITED BY SIZE
+               INTO FULL-NAME
+           END-STRING
+           DISPLAY FULL-NAME
+           STOP RUN.
+```
+
+```text
+ADA LOVELACE
+```
 <!-- /hand:example -->
