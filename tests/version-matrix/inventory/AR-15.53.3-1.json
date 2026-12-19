@@ -3,7 +3,7 @@
  "rule-digest": "6284b5adf8de",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
- "test-ref": "conformance-test:LocaleDispositionTests.LocaleDateTime_IntegerArgument_IsAClassViolation",
+ "test-ref": "conformance-test:LocaleDispositionTests.LocaleDateTime_IntegerArgument_IsAClassViolation; conformance:cases/15.53-LOCALE-TIME-function/AR-15_53_3-1",
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB64 T4: class alphanumeric/national AND exactly 6 positions (ArgPredicate.ExactWidth(6)).",
  "sets-exception": "yes",

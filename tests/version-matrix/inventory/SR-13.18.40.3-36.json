@@ -3,7 +3,7 @@
  "rule-digest": "d08e2d136a7f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
- "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6-picture-locale-syntax",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6-picture-locale-syntax; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-36",
  "editions": "2002,2014,2023",
  "notes": "Subsumed by the Table 11 position checks (a cs or '+' past position 0/1 is rejected there, dot or no dot); the message names Table 11.",
  "restricts": "yes",
