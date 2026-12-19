@@ -18,14 +18,14 @@ public static class EditionSeverityPolicy
     /// axes — the edition has no semantics for a construct newer than itself.</item>
     /// <item><see cref="ConstructAvailability.Removed"/> ⇒ error when strict, warning when
     /// <see cref="EditionInfo.Permissive"/> (the migration mode preserves the pre-removal semantics).</item>
-    /// <item><see cref="ConstructAvailability.Obsolete"/> ⇒ <see cref="DiagnosticSeverity.Warning"/> always — the
-    /// element is still conforming.</item>
+    /// <item><see cref="ConstructAvailability.Obsolete"/> and <see cref="ConstructAvailability.Archaic"/> ⇒
+    /// <see cref="DiagnosticSeverity.Warning"/> always — the element is still conforming.</item>
     /// </list></summary>
     public static DiagnosticSeverity For(ConstructAvailability verdict, EditionInfo edition) => verdict switch
     {
         ConstructAvailability.NotYetIntroduced => DiagnosticSeverity.Error,
         ConstructAvailability.Removed => edition.Permissive ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
-        ConstructAvailability.Obsolete => DiagnosticSeverity.Warning,
+        ConstructAvailability.Obsolete or ConstructAvailability.Archaic => DiagnosticSeverity.Warning,
         _ => DiagnosticSeverity.Warning,
     };
 }

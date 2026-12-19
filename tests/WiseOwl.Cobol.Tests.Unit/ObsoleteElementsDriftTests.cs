@@ -60,6 +60,36 @@ public sealed class ObsoleteElementsDriftTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    [Theory]
+    [InlineData(85, 0)]
+    [InlineData(2002, 2)]
+    public void NucleusDebuggingLinesAndTheirSwitch_AreObsoleteFrom2002_NotAt85(int edition, int warnings)
+    {
+        // kb/Work PB7315. §1985:VI.7.1 p1: "Debugging within the Nucleus module provides the user with debugging lines and a compile
+        // time switch for debugging lines"; the obsolete list's item 18 (§1985:p.XVII-86) names the Debug module, and Appendix B
+        // marks the clause obsolete only "for debugging sections" (§1985:p.XVII-21). With no debugging section the program holds no
+        // obsolete element at 85. COBOL-2002 lists "Debugging lines and the DEBUGGING MODE phrase" as obsolete (§2002:G.2 item 2):
+        // one warning for the clause and one for the line.
+        string source = string.Join('\n',
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. DLINEON.", "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.", "       SOURCE-COMPUTER. ANY-COMPUTER WITH DEBUGGING MODE.",
+            "       OBJECT-COMPUTER. ANY-COMPUTER.", "       DATA DIVISION.", "       WORKING-STORAGE SECTION.",
+            "       01  TOTAL           PIC 999 VALUE 40.", "       PROCEDURE DIVISION.", "       MAIN-PARAGRAPH.",
+            "           ADD 2 TO TOTAL.", "      D    DISPLAY \"TRACE: TOTAL IS \" TOTAL.", "           DISPLAY \"DONE\".",
+            "           STOP RUN.") + "\n";
+        string dir = ScratchDirectory.Create("obs85dl");
+        try
+        {
+            string src = Path.Combine(dir, "dlineon.cob");
+            File.WriteAllText(src, source);
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition),
+                SourceFormat: WiseOwl.Cobol.Frontend.Preprocessor.InitialReferenceFormat.Fixed, CheckOnly: true), new RoslynBackend());
+            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.Equal(warnings, r.Warnings.Count(w => w.Contains("COBOL0903", StringComparison.Ordinal)));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     [Fact]
     public void AnObsoleteElementStaysInForce_WhereTheStandardRequiresItsSupport()
     {

@@ -51,8 +51,12 @@ public static class DebuggingLineRewriter
     /// <c>WITH DEBUGGING MODE</c> clause. Byte-identical (no token touched) when the text holds no debugging line.
     /// Must run before every other rewriter and every reader of the token list, and after
     /// <see cref="CommonTokenStream.Fill"/>.
-    /// <para>Returns what this pass read of THIS stream, built fresh per call (<see cref="DebuggingLineReading"/>), so a caller that lexes again replaces one reading with the next and no marker of a discarded lex survives.</para></summary>
-    public static DebuggingLineReading Rewrite(CommonTokenStream tokenStream, bool debuggingSectionsAreComments = false)
+    /// <para>Returns what this pass read of THIS stream, built fresh per call (<see cref="DebuggingLineReading"/>), so a caller that lexes again replaces one reading with the next and no marker of a discarded lex survives.</para>
+    /// <para><paramref name="placement"/>: the paragraph a debugging line must follow (<see cref="DebuggingLinePlacements.At"/>),
+    /// which decides <see cref="DebuggingLineReading.MisplacedLines"/>; null at an edition that has no debugging lines, where no
+    /// line is misplaced (the line itself is the removed construct).</para></summary>
+    public static DebuggingLineReading Rewrite(CommonTokenStream tokenStream, DebuggingLinePlacement? placement,
+        bool debuggingSectionsAreComments = false)
     {
         tokenStream.Fill();
         var tokens = tokenStream.GetTokens();
@@ -85,7 +89,7 @@ public static class DebuggingLineRewriter
                 case CobolLexer.PROGRAM_ID or CobolLexer.FUNCTION_ID or CobolLexer.CLASS_ID
                     or CobolLexer.INTERFACE_ID or CobolLexer.METHOD_ID:
                     units.Push(units.Count > 0
-                        ? new UnitFrame(units.Peek().Mode, tokens[at].StartIndex) { PermittedFrom = units.Peek().PermittedFrom }   // a contained program is in the same separately compiled program (§1985:VI.7.3): the container's OBJECT-COMPUTER already precedes it
+                        ? new UnitFrame(units.Peek().Mode, tokens[at].StartIndex) { PermittedFrom = units.Peek().PermittedFrom }   // a contained program is in the same separately compiled program (§1985:VI.7.3) and compilation unit (§2002:6.2.7): the container's paragraph already precedes it
                         : new UnitFrame(inheritedMode: false, tokens[at].StartIndex));
                     break;
                 case CobolLexer.END when v + 1 < visible.Count && IsUnitKind(tokens[visible[v + 1]].Type):
@@ -96,16 +100,19 @@ public static class DebuggingLineRewriter
                     && (v == 0 || tokens[visible[v - 1]].Type != CobolLexer.END):
                     units.Peek().DebuggingSections.AddRange(DebuggingSections(tokens, visible, v));
                     break;
-                case CobolLexer.SOURCE_COMPUTER when units.Count > 0 && DeclaresMode(tokens, visible, v):
-                    units.Peek().DeclaresMode = true;
+                case CobolLexer.SOURCE_COMPUTER when units.Count > 0:
+                    if (DeclaresMode(tokens, visible, v)) units.Peek().DeclaresMode = true;
+                    if (placement == DebuggingLinePlacement.AfterSourceComputer && units.Peek().PermittedFrom < 0)
+                        units.Peek().PermittedFrom = visible[ParagraphEnd(tokens, visible, v)];
                     break;
-                case CobolLexer.OBJECT_COMPUTER when units.Count > 0 && units.Peek().PermittedFrom < 0:
+                case CobolLexer.OBJECT_COMPUTER
+                    when placement == DebuggingLinePlacement.AfterObjectComputer && units.Count > 0 && units.Peek().PermittedFrom < 0:
                     units.Peek().PermittedFrom = visible[ParagraphEnd(tokens, visible, v)];
                     break;
                 case CobolLexer.DATA or CobolLexer.PROCEDURE
                     when units.Count > 0 && units.Peek().PermittedFrom < 0 && v + 1 < visible.Count
                         && tokens[visible[v + 1]].Type == CobolLexer.DIVISION:
-                    units.Peek().PermittedFrom = at - 1;   // no OBJECT-COMPUTER paragraph in the Environment Division: the Data Division is the first place left
+                    units.Peek().PermittedFrom = at - 1;   // no such paragraph in the Environment Division: the Data Division is the first place left
                     break;
             }
         }
@@ -116,7 +123,7 @@ public static class DebuggingLineRewriter
         return new DebuggingLineReading(
             kept.Count == 0 ? null : tokens[kept.Min()],
             [.. keptSource.Select(i => tokens[i])],
-            [.. misplaced.Order().Select(i => tokens[i])],
+            placement is null ? [] : [.. misplaced.Order().Select(i => tokens[i])],
             comment,
             [.. hidden.Order().Select(i => tokens[i])],
             hiddenSections,
@@ -221,8 +228,7 @@ public static class DebuggingLineRewriter
         for (i++; i < visible.Count; i++)
         {
             int type = tokens[visible[i]].Type;
-            if (type is CobolLexer.DOT or CobolLexer.OBJECT_COMPUTER or CobolLexer.SPECIAL_NAMES or CobolLexer.REPOSITORY
-                or CobolLexer.PROCEDURE or CobolLexer.DATA or CobolLexer.PROGRAM_ID or CobolLexer.END)
+            if (type == CobolLexer.DOT || EndsAnEmptyParagraph(type))
                 return false;
             if (type == CobolLexer.DEBUGGING && i + 1 < visible.Count && tokens[visible[i + 1]].Type == CobolLexer.MODE)
                 return true;
@@ -232,7 +238,8 @@ public static class DebuggingLineRewriter
 
     /// <summary>The index in <paramref name="visible"/> of the last token of the paragraph whose header word is
     /// <paramref name="visible"/>[<paramref name="at"/>]: its period (the paragraph's own, after the header's), or, in the empty
-    /// form <c>OBJECT-COMPUTER. SPECIAL-NAMES. …</c>, the header's period (the stops <see cref="DeclaresMode"/> uses).</summary>
+    /// form <c>OBJECT-COMPUTER. SPECIAL-NAMES. …</c>, the header's period (<see cref="EndsAnEmptyParagraph"/>, the stops
+    /// <see cref="DeclaresMode"/> uses).</summary>
     private static int ParagraphEnd(IList<IToken> tokens, List<int> visible, int at)
     {
         int i = at + 1;
@@ -241,12 +248,19 @@ public static class DebuggingLineRewriter
         {
             int type = tokens[visible[j]].Type;
             if (type == CobolLexer.DOT) return j;
-            if (type is CobolLexer.OBJECT_COMPUTER or CobolLexer.SPECIAL_NAMES or CobolLexer.REPOSITORY
-                or CobolLexer.PROCEDURE or CobolLexer.DATA or CobolLexer.PROGRAM_ID or CobolLexer.END)
+            if (EndsAnEmptyParagraph(type))
                 return j - 1;
         }
         return visible.Count - 1;
     }
+
+    /// <summary>Whether a token of type <paramref name="type"/> after a CONFIGURATION SECTION paragraph's header period begins
+    /// what follows the paragraph, so the paragraph had no entry (the empty form <c>SOURCE-COMPUTER. OBJECT-COMPUTER. …</c>, whose
+    /// second period §2023:12.3.5.3 SR1 lets go): the next paragraph's header word, the INPUT-OUTPUT SECTION, or the next
+    /// division or unit.</summary>
+    private static bool EndsAnEmptyParagraph(int type) =>
+        type is CobolLexer.SOURCE_COMPUTER or CobolLexer.OBJECT_COMPUTER or CobolLexer.SPECIAL_NAMES or CobolLexer.REPOSITORY
+            or CobolLexer.INPUT_OUTPUT or CobolLexer.PROCEDURE or CobolLexer.DATA or CobolLexer.PROGRAM_ID or CobolLexer.END;
 
     /// <summary>The token extents (first and last token index, hidden-channel text between them included) of the USE FOR DEBUGGING sections of the DECLARATIVES
     /// portion whose header word is <paramref name="visible"/>[<paramref name="at"/>]: a section runs from its header (<c>name SECTION [n] .</c>;
@@ -298,8 +312,9 @@ public static class DebuggingLineRewriter
                 for (int line = tokens[first].Line; line <= lastLine; line++) commentLines.Add(line);
             }
         // §1985:VI.7.3: "A debugging line is only permitted in the separately compiled program after the OBJECT-COMPUTER
-        // paragraph." Mode or no mode, a line that begins before that paragraph's end is misplaced; the caller diagnoses it
-        // where the edition has the rule. A line of spaces from margin A to margin R "is considered the same as a blank line"
+        // paragraph"; §2002:6.2.7: "A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER
+        // paragraph" (DebuggingLinePlacement). Mode or no mode, a line that begins before that paragraph's end is misplaced;
+        // the caller diagnoses it. A line of spaces from margin A to margin R "is considered the same as a blank line"
         // (the same clause), and a blank line may stand anywhere (§1985:IV.7.2.3), so it is never misplaced.
         foreach (var line in unit.Lines)
             if (!line.Blank && (line.Start <= unit.PermittedFrom || unit.PermittedFrom < 0)) misplacedLines.Add(line.Start);
@@ -350,8 +365,9 @@ public static class DebuggingLineRewriter
         public bool DeclaresMode { get; set; }
         /// <summary>The offset of the unit's header token (<see cref="DebuggingModeUnits"/>); -1 for the text before any unit.</summary>
         public int HeaderOffset => headerOffset;
-        /// <summary>The token index at or before which a debugging line is misplaced: where the unit's OBJECT-COMPUTER paragraph ends
-        /// or, with none, where its Data or Procedure Division begins (§1985:VI.7.3); -1 while neither has been met.</summary>
+        /// <summary>The token index at or before which a debugging line is misplaced: where the unit's paragraph of the edition's
+        /// <see cref="DebuggingLinePlacement"/> ends (OBJECT-COMPUTER, §1985:VI.7.3; SOURCE-COMPUTER, §2002:6.2.7) or, with none,
+        /// where its Data or Procedure Division begins; -1 while neither has been met.</summary>
         public int PermittedFrom { get; set; } = -1;
         public bool Mode => inheritedMode || DeclaresMode;
         public List<Extent> Lines { get; } = [];
@@ -369,7 +385,8 @@ public static class DebuggingLineRewriter
 /// <para><paramref name="SourceLines"/>: the marker of every other debugging line the stream keeps as SOURCE: the
 /// lines the caller may still have to diagnose, because a source line is not a comment line and the logical conversion passed it
 /// over as one. They are THIS stream's — the final one's are complete apart from the region lines the caller blanked on the way.</para>
-/// <para><paramref name="MisplacedLines"/>: the lines that stand where no debugging line may (§1985:VI.7.3), in source order.</para>
+/// <para><paramref name="MisplacedLines"/>: the lines that stand where no debugging line may, before the paragraph of the edition's
+/// <see cref="DebuggingLinePlacement"/> (§1985:VI.7.3, §2002:6.2.7), in source order; none at an edition without debugging lines.</para>
 /// <para><paramref name="CommentLines"/>: the line of the text (the lexer's, 1-based) of every line this pass makes comment:
 /// each hidden debugging line, and each line of a hidden debugging section, "compiled as if they were comment lines"
 /// (§1985:VI.4.3.4 GR5, §1985:XV.2.1.3 GR2). The lexer skips a floating comment, so no token says what a comment line held; a
