@@ -59,6 +59,8 @@ internal sealed class UnitEmitters
     public ControlFlowEmitter ControlFlow { get; }
     public CallEmitter Call { get; }
     public StatementEmitter Statements { get; }
+    /// <summary>The references into the program class that every emitter calling the dispatcher builds nodes with (the <c>__Dispatch</c> signature, its bounded call).</summary>
+    public ProgramClassRefs ClassRefs { get; }
     public DispatchEmitter Dispatch { get; }
 
     public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
@@ -109,7 +111,8 @@ internal sealed class UnitEmitters
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
-        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
+        ClassRefs = new ProgramClassRefs(dispatchState);
+        Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, ecState, ReportSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
     }
 
     /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="OoEmitter.CellProperties"/>) and the by-value bridges over a
