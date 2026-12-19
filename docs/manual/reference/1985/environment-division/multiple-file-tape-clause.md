@@ -11,18 +11,16 @@ Defined in Sequential I-O module ([§1985:VII.2.11](../../../../standard/1985/se
 ## Purpose
 
 <!-- hand:purpose -->
-<!-- TODO(writer): purpose -->
-*This section is not yet written.*
+The MULTIPLE FILE TAPE clause of the I-O-CONTROL paragraph tells the system that several files of the program share
+one physical reel of tape, and where each file lies on the reel. The clause is an obsolete element of COBOL-85: the
+standard says it is to be deleted from the next revision.
 <!-- /hand:purpose -->
 
 ## Syntax
 
 <!-- hand:syntax -->
-<!-- TODO(writer): check the general format against the printed page -->
-
-:::caution[Transcription, not yet checked against the printed page]
-This general format is the transcription's. A writer has not yet checked it against the printed page of the standard.
-:::
+Checked against the printed page (page VII-16). The whole clause is a high-level specification: the standard prints it
+in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), shown here between double bars.
 
 <pre style="line-height:1">
 ║ <u>MULTIPLE</u> <u>FILE</u> TAPE CONTAINS { file-name-1 [ <u>POSITION</u> integer-1 ] } … ║
@@ -32,19 +30,17 @@ This general format is the transcription's. A writer has not yet checked it agai
 ## Rules
 
 <!-- hand:rules -->
-<!-- TODO(writer): rewrite the rules as plain prose; keep every rule's id or citation -->
+The clause specifies the location of files on a multiple file reel, and it is an obsolete element
+([§1985:VII.2.11.1 p1](../../../../standard/1985/section-vii/#vii-2-11-1-p1)). The general format is shown under Syntax ([§1985:VII.2.11.2](../../../../standard/1985/section-vii/#vii-2-11-2)).
 
-**General rules**
+A program needs the clause when more than one file shares the same physical reel. It names only the files the program
+uses, however many files the reel holds. When the files are listed in consecutive order from the beginning of the
+reel, the POSITION phrase may be left out; when a file of the sequence is not listed, the files after it give their
+position relative to the beginning of the tape. Only one file on a reel may be open at a time
+([§1985:VII.2.11.3 GR1](../../../../standard/1985/section-vii/#vii-2-11-3-gr1)).
 
-- `1985-GR-VII.2.11.1-p1` [§1985:VII.2.11.1 p1](../../../../standard/1985/section-vii/#vii-2-11-1-p1): The MULTIPLE FILE TAPE clause specifies the location of files on a multiple file reel. The MULTIPLE FILE TAPE clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.
-
-**General format**
-
-- `1985-FMT-VII.2.11.2` [§1985:VII.2.11.2](../../../../standard/1985/section-vii/#vii-2-11-2): the general format (see Syntax)
-
-**General rules**
-
-- `1985-GR-VII.2.11.3-1` [§1985:VII.2.11.3 GR1](../../../../standard/1985/section-vii/#vii-2-11-3-gr1): The MULTIPLE FILE TAPE clause is required when more than one file shares the same physical reel of tape. Regardless of the number of files on a single reel, only those files that are used in the object program need be specified. If all file-names have been listed in consecutive order, the POSITION phrase need not be given. If any file in the sequence is not listed, the position relative to the beginning of the tape must be given. Not more than one file on the same tape reel may be open at one time.
+The OPEN statement adds two rules for these files: the EXTEND phrase must not name a file on a multiple file reel
+([§1985:VII.4.3.3 SR2](../../../../standard/1985/section-vii/#vii-4-3-3-sr2)), and every file of the reel must be a sequential file ([§1985:VII.4.3.4 GR20](../../../../standard/1985/section-vii/#vii-4-3-4-gr20)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -54,7 +50,12 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+WiseOwl COBOL claims no tape device, so the placement of files on a reel is a null facility: the files are ordinary
+disk files, and opening a second file of the clause while the first is open succeeds with I-O status '00'. The rules
+other statements state about these files are enforced. An OPEN EXTEND of a file in the clause is refused
+([COBOL6814](../../../../reference/diagnostics/cobol6814/)), and so is an OPEN of a file in the clause when a file the
+clause names is not sequential ([COBOL6816](../../../../reference/diagnostics/cobol6816/)). The conformance statement
+records this in its section on the MULTIPLE FILE TAPE clause at COBOL-85.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -72,8 +73,46 @@ The traceability inventory records each 1985 rule's successor in the 2023 standa
 ## Examples
 
 <!-- hand:examples -->
-<!-- TODO(writer): examples -->
-*No example yet.*
+The clause names two files that would share a reel, in order and with their positions. The program opens one file at
+a time, as [§1985:VII.2.11.3 GR1](../../../../standard/1985/section-vii/#vii-2-11-3-gr1) requires, writes a record to each and reads back the second.
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MFTDEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT FIRST-FILE ASSIGN TO "REEL1.DAT".
+           SELECT SECOND-FILE ASSIGN TO "REEL2.DAT".
+       I-O-CONTROL.
+           MULTIPLE FILE TAPE CONTAINS FIRST-FILE POSITION 1
+                                       SECOND-FILE POSITION 2.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  FIRST-FILE.
+       01  FIRST-REC       PIC X(12).
+       FD  SECOND-FILE.
+       01  SECOND-REC      PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           OPEN OUTPUT FIRST-FILE.
+           MOVE "FIRST FILE" TO FIRST-REC.
+           WRITE FIRST-REC.
+           CLOSE FIRST-FILE.
+           OPEN OUTPUT SECOND-FILE.
+           MOVE "SECOND FILE" TO SECOND-REC.
+           WRITE SECOND-REC.
+           CLOSE SECOND-FILE.
+           OPEN INPUT SECOND-FILE.
+           READ SECOND-FILE AT END DISPLAY "NO RECORD".
+           DISPLAY SECOND-REC.
+           CLOSE SECOND-FILE.
+           STOP RUN.
+```
+
+```text
+SECOND FILE
+```
 <!-- /hand:examples -->
 
 ## Diagnostics
