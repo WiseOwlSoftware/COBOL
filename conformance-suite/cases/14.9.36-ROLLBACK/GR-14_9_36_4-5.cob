@@ -1,0 +1,40 @@
+      *>--- conformance-case
+      *> id: GR-14_9_36_4-5
+      *> rules: [GR-14.9.36.4-5]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.36.4 GR5 (ROLLBACK statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the 2023 hand audit of the WEAK drafts
+      *> (checked against the 2023 text, §2023:14.9.36.4 GR5) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       I-O-CONTROL.
+           APPLY COMMIT ON EXT-A.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 EXT-A PIC 9 EXTERNAL.
+       PROCEDURE DIVISION.
+           MOVE 1 TO EXT-A
+           COMMIT
+           CALL "SUBPROG"
+           DISPLAY "B " EXT-A
+           ROLLBACK
+           DISPLAY "A " EXT-A
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBPROG IS INITIAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 EXT-A PIC 9 EXTERNAL.
+       PROCEDURE DIVISION.
+           MOVE 5 TO EXT-A
+           GOBACK.
+       END PROGRAM SUBPROG.
+       END PROGRAM MAINPROG.

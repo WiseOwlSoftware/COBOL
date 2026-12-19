@@ -1,0 +1,26 @@
+      *>--- conformance-case
+      *> id: FMT-15_64_2
+      *> rules: [FMT-15.64.2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:15.64.2 (MOD function). An output test: the program must
+      *> translate and run at 2023 and DISPLAY exactly the lines its
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by the 2023 hand audit of the WEAK drafts (checked
+      *> against the 2023 text, §2023:15.64.4 RV1) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MODFMT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A PIC 99 VALUE 11.
+       01 B PIC 9 VALUE 5.
+       01 R PIC 9.
+       PROCEDURE DIVISION.
+           COMPUTE R = FUNCTION MOD ( A B )
+           DISPLAY R
+           COMPUTE R = FUNCTION MOD (17 5)
+           DISPLAY R
+           STOP RUN.

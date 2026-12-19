@@ -1,0 +1,2 @@
+       01  AAA  PIC X(5) VALUE "HELLO".
+       01  CCC  PIC X(5) VALUE "PLAIN".
