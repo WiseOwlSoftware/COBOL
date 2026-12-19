@@ -297,8 +297,18 @@ class Catalog:
                 + len(self.dispositions) + len(self.margin_levels) + len(self.misattributed))
 
 
+#: What a text outside its box spans may hold and still be wholly boxed: no printed word, only the transcription's markup
+#: (a table's header separator row, its cell bars, an HTML tag: a boxed table's bars stand outside the box,
+#: `| ║+ | Addition║ |`) and spacing or closing punctuation.
+TABLE_SEPARATOR = re.compile(r"^\s*\|[\s|:-]*$", re.M)
+MARKUP = re.compile(r"\||<[^>]+>")
+
+
 def box_of(text: str, kind: str) -> str:
-    """How much of the rule the level-2 box covers: none, part or whole."""
+    """THE ONE READING OF HOW MUCH OF A TEXT THE LEVEL-2 BOX COVERS (none, part, whole), for a numbered rule's text
+    (`add_row`) and a unit's printed lines (`_box`) alike: whole when nothing printed stands outside a box span (BOX_SPAN;
+    MARKUP and punctuation are nothing printed), part when something does, none with no span. A general format (FMT)
+    is read by its double-line box drawing."""
     if kind == "FMT":
         lines = [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("<")]
         if not any(BOX_GLYPHS.search(ln) for ln in lines):
@@ -306,7 +316,7 @@ def box_of(text: str, kind: str) -> str:
         return "whole" if all(re.match(r"\s*[╔║╚]", ln) for ln in lines) else "part"
     if not BOX_SPAN.search(text):
         return "none"
-    rest = BOX_SPAN.sub("", text)
+    rest = MARKUP.sub("", TABLE_SEPARATOR.sub("", BOX_SPAN.sub("", text)))
     return "whole" if not re.sub(r"[\s.,;:]", "", rest) else "part"
 
 
@@ -1233,10 +1243,10 @@ def carved_lines(lines: list[str], cat: Catalog, units: dict[str, list], blocks:
 
 
 def _box(lines: list[str], span: tuple[int, ...], furn: list[str | None]) -> str:
-    """How much of a unit the level-2 box covers (none, part, whole), read on its printed lines (`_spans`)."""
-    printed = [lines[i - 1] for i in span if lines[i - 1].strip() and furn[i - 1] is None]
-    boxed = sum(BOX_SIDE in ln for ln in printed)
-    return "none" if not boxed else "whole" if boxed == len(printed) else "part"
+    """How much of a unit the level-2 box covers (none, part, whole), read on its printed lines (`_spans`) by `box_of`, the
+    reading a numbered rule's text gets: a line that boxes only some of its words leaves the unit part-boxed (kb/Work
+    PB7350: "║either a fixed overlayable segment or║" does not box §1985:XVI.1.4.3's first paragraph)."""
+    return box_of("\n".join(lines[i - 1] for i in span if lines[i - 1].strip() and furn[i - 1] is None), "unit")
 
 
 def mint(cat: Catalog, lines: list[str], units: dict[str, list], blocks: dict[str, dict],
@@ -1723,6 +1733,21 @@ def self_test() -> int:
               ("ALL FORMATS", "A rule of every format.", "none"), ("FORMAT 1", "</pre>", "none"),
               ("FORMAT 4", "║A rule of format 4.║", "whole")]
           and "<u>Format 1</u>:" in banded[1]["text"])
+    units_at = ["An independent segment can overlay ║either a fixed overlayable segment or║ another one.",
+                "║The WITH ESI phrase indicates to the MCS that the message segment is complete.║",
+                "| ║Binary Arithmetic Operator | Meaning║ |", "|---|---|", "| ║+ | Addition║ |",
+                "<pre style=\"line-height:1\">", "║ DATE-COMPILED. current date. ║", "</pre>",
+                "Not boxed at all.", "## Page 700", "", "Segmentation - Introduction", "", "║Boxed on both pages.║"]
+    furn = furniture(units_at)
+    check("a unit's box is the one reading a numbered rule's is (`box_of`): a line boxing some of its words is part, "
+          "a line boxing all of them whole, a boxed table's bars and separator row and a display's tags are no printed "
+          "text, an unboxed unit none, and the page furniture between a unit's lines is not read (kb/Work PB7350)",
+          [_box(units_at, span, furn) for span in ((1,), (2,), (3, 4, 5), (6, 7, 8), (9,), (2, 10, 11, 12, 13, 14),
+                                                   (1, 2))]
+          == ["part", "whole", "whole", "whole", "none", "whole", "part"])
+    check("a numbered rule holding a boxed table is wholly boxed when every word is (§1985:XIV.3.6.4 GR9)",
+          box_of("║The content of identifier-2 indicates:║\n| ║0 | no indicator║ |\n|---|---|\n║Any other is 0.║", "GR")
+          == "whole" and box_of("║Boxed.║ Not boxed.", "GR") == "part")
     check("a printed band scopes the rules after it and is not rule text",
           by["1985-GR-VI.5.7.4-2"]["band"] == "FORMAT 2" and "FORMAT 2" not in by["1985-GR-VI.5.7.4-1"]["text"])
     check("the page and folio a rule starts on", r2["page"] == 257 and r2["folio"] == "VI-25"
