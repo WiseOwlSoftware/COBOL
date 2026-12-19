@@ -33,6 +33,7 @@
        01 G-IN.
           05 GI-N PIC 9(3) VALUE 2.
           05 GI-T PIC X(2) OCCURS 1 TO 5 TIMES DEPENDING ON GI-N.
+       01  GI-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ZZ" TO GO-T (1).
@@ -48,7 +49,8 @@
            INITIALIZE G-OUT.
            DISPLAY "A=[" GO-T (1) "][" GO-T (2) "][" GO-T (3) "]".
            INITIALIZE G-IN.
-           DISPLAY "N=[" GI-N "]".
+           MOVE GI-N TO GI-N-E
+           DISPLAY "N=[" GI-N-E "]".
            MOVE 5 TO GI-N.
            DISPLAY "B=[" GI-T (1) "][" GI-T (4) "][" GI-T (5) "]".
            STOP RUN.

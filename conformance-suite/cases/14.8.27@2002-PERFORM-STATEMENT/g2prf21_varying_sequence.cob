@@ -72,30 +72,49 @@
        01 N   PIC 9.
        01 BVT VALUE "0105".
           05 BV PIC 99 OCCURS 2.
+       01  C-E PIC X.
+       01  J-E PIC X.
+       01  A-E PIC X.
+       01  B-E PIC X.
+       01  I-E PIC Z9.
+       01  G-E PIC Z9.
+       01  X-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN SECTION.
        MAIN-P.
            PERFORM RST
            PERFORM PJ VARYING J FROM 1 UNTIL J > 2
-           DISPLAY "D1 [" T(1:P - 1) "] C=" C " J=" J
+           MOVE C TO C-E
+           MOVE J TO J-E
+           DISPLAY "D1 [" T(1:P - 1) "] C=" C-E " J=" J-E
            PERFORM RST
            PERFORM PJ VARYING J FROM 5 UNTIL J > 2
-           DISPLAY "D0 [] C=" C " J=" J
+           MOVE C TO C-E
+           MOVE J TO J-E
+           DISPLAY "D0 [] C=" C-E " J=" J-E
            PERFORM RST
            PERFORM PJ WITH TEST AFTER VARYING J FROM 1 UNTIL J > 2
-           DISPLAY "B1 [" T(1:P - 1) "] C=" C " J=" J
+           MOVE C TO C-E
+           MOVE J TO J-E
+           DISPLAY "B1 [" T(1:P - 1) "] C=" C-E " J=" J-E
            PERFORM RST
            PERFORM PJ WITH TEST AFTER VARYING J FROM 5 UNTIL J > 2
-           DISPLAY "B0 [" T(1:P - 1) "] C=" C " J=" J
+           MOVE C TO C-E
+           MOVE J TO J-E
+           DISPLAY "B0 [" T(1:P - 1) "] C=" C-E " J=" J-E
            PERFORM RST
            PERFORM PAB VARYING A FROM 1 UNTIL A > 2
                          AFTER B FROM 1 UNTIL B > 3
-           DISPLAY "E [" T(1:P - 1) "] A=" A " B=" B
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "E [" T(1:P - 1) "] A=" A-E " B=" B-E
            PERFORM RST
            PERFORM PAB WITH TEST AFTER
                    VARYING A FROM 1 UNTIL A >= 2
                      AFTER B FROM 1 UNTIL B >= 3
-           DISPLAY "CA [" T(1:P - 1) "] A=" A " B=" B
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "CA [" T(1:P - 1) "] A=" A-E " B=" B-E
            PERFORM RST
            PERFORM VARYING S FROM 5 BY -2 UNTIL S < 1
                MOVE S TO J
@@ -103,7 +122,8 @@
                ADD 1 TO C
            END-PERFORM
            MOVE S TO SE
-           DISPLAY "N [" T(1:P - 1) "] C=" C " S=" SE
+           MOVE C TO C-E
+           DISPLAY "N [" T(1:P - 1) "] C=" C-E " S=" SE
            PERFORM RST
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 9
                MOVE I TO J
@@ -111,7 +131,9 @@
                ADD 1 TO C
                ADD 2 TO I
            END-PERFORM
-           DISPLAY "I [" T(1:P - 1) "] C=" C " I=" I
+           MOVE C TO C-E
+           MOVE I TO I-E
+           DISPLAY "I [" T(1:P - 1) "] C=" C-E " I=" I-E
            PERFORM RST
            MOVE 1 TO STP
            PERFORM VARYING G FROM 1 BY STP UNTIL G > 20
@@ -119,14 +141,16 @@
                MULTIPLY 2 BY STP
            END-PERFORM
            STRING G DELIMITED BY SIZE INTO T WITH POINTER P
-           DISPLAY "G [" T(1:P - 1) "] G=" G
+           MOVE G TO G-E
+           DISPLAY "G [" T(1:P - 1) "] G=" G-E
            PERFORM RST
            MOVE 1 TO N
            PERFORM VARYING X FROM 1 BY BV(N) UNTIL X > 10
                STRING X DELIMITED BY SIZE INTO T WITH POINTER P
                MOVE 2 TO N
            END-PERFORM
-           DISPLAY "X [" T(1:P - 1) "] X=" X
+           MOVE X TO X-E
+           DISPLAY "X [" T(1:P - 1) "] X=" X-E
            STOP RUN.
        RST.
            MOVE SPACES TO T

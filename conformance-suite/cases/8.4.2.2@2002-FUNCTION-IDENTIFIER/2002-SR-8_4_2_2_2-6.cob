@@ -16,9 +16,12 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9(2) VALUE 5.
        01 R PIC 9(3).
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION MAX(A, 7, A + 10)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION INTEGER(A * 3 / 2)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

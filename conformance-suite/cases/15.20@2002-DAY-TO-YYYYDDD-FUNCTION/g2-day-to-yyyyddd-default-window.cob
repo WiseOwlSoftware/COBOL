@@ -47,6 +47,7 @@
        01  DIFF    PIC +9(7).
        01  OFS     PIC +99.
        01  DDD     PIC 999.
+       01  DDD-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE FUNCTION CURRENT-DATE(1:4) TO Y
@@ -63,7 +64,8 @@
            END-IF
            COMPUTE OFS = FUNCTION INTEGER(R / 1000) - Y
            COMPUTE DDD = FUNCTION MOD(R, 1000)
-           DISPLAY "OFFA=" OFS " DDDA=" DDD
+           MOVE DDD TO DDD-E
+           DISPLAY "OFFA=" OFS " DDDA=" DDD-E
            COMPUTE DIFF = R - FUNCTION DAY-TO-YYYYDDD(A0, 49, Y)
            DISPLAY "D49=" DIFF
            MOVE FUNCTION DAY-TO-YYYYDDD(A1) TO R
@@ -72,7 +74,8 @@
            END-IF
            COMPUTE OFS = FUNCTION INTEGER(R / 1000) - Y
            COMPUTE DDD = FUNCTION MOD(R, 1000)
-           DISPLAY "OFFB=" OFS " DDDB=" DDD
+           MOVE DDD TO DDD-E
+           DISPLAY "OFFB=" OFS " DDDB=" DDD-E
            COMPUTE DIFF = FUNCTION DAY-TO-YYYYDDD(A1, 51, Y) - R
            DISPLAY "D51=" DIFF
            STOP RUN.

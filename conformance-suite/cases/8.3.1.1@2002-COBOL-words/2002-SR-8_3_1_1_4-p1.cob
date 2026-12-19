@@ -15,7 +15,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CYCLE PIC 9 VALUE 3.
+       01  CYCLE-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CYCLE
-           DISPLAY CYCLE
+           MOVE CYCLE TO CYCLE-E
+           DISPLAY CYCLE-E
            STOP RUN.

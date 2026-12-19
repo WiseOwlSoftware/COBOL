@@ -37,13 +37,15 @@
        WORKING-STORAGE SECTION.
        01 OD USAGE OBJECT REFERENCE L1P5ID.
        01 N  PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE L1P5K "NEW" RETURNING OD.
            INVOKE OD "SPEAK".
            MOVE 0 TO N.
            INVOKE OD "STEPS" RETURNING N.
-           DISPLAY "STEPS=" N.
+           MOVE N TO N-E
+           DISPLAY "STEPS=" N-E.
            INVOKE OD "JUMP".
            STOP RUN.
        END PROGRAM L1P5IFM.

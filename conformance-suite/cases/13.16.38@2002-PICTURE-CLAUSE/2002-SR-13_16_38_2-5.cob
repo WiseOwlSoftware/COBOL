@@ -17,11 +17,16 @@
        01 WS-A PIC X(3) VALUE "ABC".
        01 WS-B PIC 9(2) VALUE 42.
        01 WS-C PICTURE 9(2) VALUE 42.
+       01  WS-B-E PIC Z9.
+       01  WS-C-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY WS-A.
-           DISPLAY WS-B.
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E.
            MOVE 123 TO WS-B.
            MOVE 123 TO WS-C.
-           DISPLAY WS-B.
-           DISPLAY WS-C.
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E.
+           MOVE WS-C TO WS-C-E
+           DISPLAY WS-C-E.
            STOP RUN.

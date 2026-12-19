@@ -47,11 +47,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  OUT-VAL PIC 9(4).
+       01  OUT-VAL-E PIC ZZZ9.
        PROCEDURE DIVISION.
        SHOW.
            ADD 100 TO TOT.
            MOVE TOT TO OUT-VAL.
-           DISPLAY OUT-VAL.
+           MOVE OUT-VAL TO OUT-VAL-E
+           DISPLAY OUT-VAL-E.
            GENERATE DET-1.
            EXIT PROGRAM.
        END PROGRAM INNER.

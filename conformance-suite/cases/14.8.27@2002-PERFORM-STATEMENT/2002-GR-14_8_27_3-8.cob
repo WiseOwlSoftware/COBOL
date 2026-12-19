@@ -19,22 +19,29 @@
        01 I PIC 9 VALUE 1.
        01 T VALUE "00700".
           05 E PIC 9 OCCURS 5 TIMES.
+       01  C-E PIC X.
+       01  N-E PIC X.
+       01  I-E PIC X.
        PROCEDURE DIVISION.
            PERFORM UNTIL N = 5
                ADD 1 TO C
            END-PERFORM
-           DISPLAY "BEFORE " C
+           MOVE C TO C-E
+           DISPLAY "BEFORE " C-E
            PERFORM WITH TEST AFTER UNTIL N = 5
                ADD 1 TO C
            END-PERFORM
-           DISPLAY "AFTER " C
+           MOVE C TO C-E
+           DISPLAY "AFTER " C-E
            MOVE 0 TO N
            PERFORM WITH TEST BEFORE UNTIL N = 3
                ADD 1 TO N
            END-PERFORM
-           DISPLAY "LOOP " N
+           MOVE N TO N-E
+           DISPLAY "LOOP " N-E
            PERFORM UNTIL E (I) = 7
                ADD 1 TO I
            END-PERFORM
-           DISPLAY "INDEX " I
+           MOVE I TO I-E
+           DISPLAY "INDEX " I-E
            STOP RUN.

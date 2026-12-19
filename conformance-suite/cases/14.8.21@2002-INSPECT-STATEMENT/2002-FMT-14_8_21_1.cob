@@ -17,9 +17,12 @@
        01 WS-S PIC X(10) VALUE "AABACADAAE".
        01 WS-N PIC 99 VALUE 0.
        01 WS-M PIC 99 VALUE 0.
+       01  WS-N-E PIC Z9.
+       01  WS-M-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT WS-S TALLYING WS-N FOR ALL "A".
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            INSPECT WS-S REPLACING FIRST "A" BY "X"
                AFTER INITIAL "B".
            DISPLAY WS-S.
@@ -27,5 +30,6 @@
                BEFORE INITIAL "D".
            DISPLAY WS-S.
            INSPECT WS-S TALLYING WS-M FOR LEADING "1".
-           DISPLAY WS-M.
+           MOVE WS-M TO WS-M-E
+           DISPLAY WS-M-E.
            STOP RUN.

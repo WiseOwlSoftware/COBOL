@@ -23,12 +23,14 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
        01  WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SORT SORT-FILE ON ASCENDING KEY SORT-REC
                INPUT PROCEDURE IS IN-PROC
                OUTPUT PROCEDURE IS OUT-PROC
-           DISPLAY WS-CNT
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E
            STOP RUN.
        IN-PROC.
            MOVE "AAA" TO SORT-REC

@@ -32,13 +32,15 @@
            05  SR-B PIC 9(4).
        01  ALT-R REDEFINES G2-SHR.
            05  ALT-ALL PIC X(8).
+       01  SR-B-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE "WXYZ" TO SR-A.
            MOVE 1234 TO SR-B.
            DISPLAY "P1 ALT " ALT-ALL.
            CALL "G2EXR2".
-           DISPLAY "P1 AFTER " SR-A " " SR-B " " ALT-ALL.
+           MOVE SR-B TO SR-B-E
+           DISPLAY "P1 AFTER " SR-A " " SR-B-E " " ALT-ALL.
            STOP RUN.
        END PROGRAM G2EXR1.
        IDENTIFICATION DIVISION.

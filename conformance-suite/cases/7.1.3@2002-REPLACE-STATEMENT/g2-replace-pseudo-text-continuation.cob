@@ -32,6 +32,7 @@
        01  W2         PIC X(4) VALUE "ORG2".
        01  OUT2       PIC X(40).
        01  N          PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            REPLACE ==DISPLAY WOR
       -    KAREA== BY ==DISPLAY "REPLACED"==
@@ -42,5 +43,6 @@
            MOVE 0 TO N.
            INSPECT OUT2 TALLYING N FOR CHARACTERS BEFORE "ACED".
            ADD 4 TO N.
-           DISPLAY "[" OUT2(1:N) "] " N.
+           MOVE N TO N-E
+           DISPLAY "[" OUT2(1:N) "] " N-E.
            STOP RUN.

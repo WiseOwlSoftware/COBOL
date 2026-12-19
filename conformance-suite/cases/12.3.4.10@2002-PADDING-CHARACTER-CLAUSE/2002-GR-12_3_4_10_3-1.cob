@@ -40,6 +40,7 @@
        01  WS-EOF              PIC X VALUE "N".
        01  WS-COUNT            PIC 9 VALUE 0.
        01  WS-COUNT-ED         PIC 9.
+       01  WS-COUNT-ED-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PAD-FILE
@@ -60,5 +61,6 @@
            END-PERFORM
            CLOSE PAD-FILE
            MOVE WS-COUNT TO WS-COUNT-ED
-           DISPLAY "COUNT " WS-COUNT-ED
+           MOVE WS-COUNT-ED TO WS-COUNT-ED-E
+           DISPLAY "COUNT " WS-COUNT-ED-E
            STOP RUN.

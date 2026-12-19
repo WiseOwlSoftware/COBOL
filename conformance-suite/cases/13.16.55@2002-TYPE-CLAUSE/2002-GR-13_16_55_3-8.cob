@@ -22,6 +22,7 @@
            REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  WS-PAGES PIC 99.
+       01  WS-PAGES-E PIC Z9.
        REPORT SECTION.
        RD  R1
            PAGE LIMIT IS 10 LINES
@@ -38,10 +39,12 @@
            GENERATE DL
            GENERATE DL
            MOVE PAGE-COUNTER TO WS-PAGES
-           DISPLAY WS-PAGES
+           MOVE WS-PAGES TO WS-PAGES-E
+           DISPLAY WS-PAGES-E
            GENERATE DL
            MOVE PAGE-COUNTER TO WS-PAGES
-           DISPLAY WS-PAGES
+           MOVE WS-PAGES TO WS-PAGES-E
+           DISPLAY WS-PAGES-E
            TERMINATE R1
            CLOSE REPFILE
            STOP RUN.

@@ -16,11 +16,15 @@
        WORKING-STORAGE SECTION.
        01 D PIC 9(8).
        01 N PIC 9(8).
+       01  D-E PIC ZZZZZZZ9.
+       01  N-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION DATE-OF-INTEGER
                 (FUNCTION INTEGER-OF-DATE (20000229)) TO D
-           DISPLAY D
+           MOVE D TO D-E
+           DISPLAY D-E
            MOVE FUNCTION MOD
                 (FUNCTION INTEGER-OF-DATE (16010108) 7) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

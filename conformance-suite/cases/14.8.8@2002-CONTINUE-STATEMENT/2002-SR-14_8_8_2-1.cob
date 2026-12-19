@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 1.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF X = 1
@@ -28,7 +29,9 @@
            END-EVALUATE
            ADD X TO X
                ON SIZE ERROR CONTINUE
-               NOT ON SIZE ERROR DISPLAY "SUM " X
+               NOT ON SIZE ERROR
+               MOVE X TO X-E
+               DISPLAY "SUM " X-E
            END-ADD
            CONTINUE.
            DISPLAY "OK"

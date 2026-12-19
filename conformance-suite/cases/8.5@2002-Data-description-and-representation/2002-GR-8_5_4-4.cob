@@ -27,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01  WS-LEN PIC 99.
        01  WS-N   PIC 99.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT ZF
@@ -41,9 +42,11 @@
            OPEN INPUT ZF
            MOVE 99 TO WS-LEN
            READ ZF
-           DISPLAY "LEN1=" WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "LEN1=" WS-LEN-E
            READ ZF
            MOVE WS-LEN TO WS-N
-           DISPLAY "LEN2=" WS-LEN " DATA=" ZREC
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "LEN2=" WS-LEN-E " DATA=" ZREC
            CLOSE ZF
            STOP RUN.

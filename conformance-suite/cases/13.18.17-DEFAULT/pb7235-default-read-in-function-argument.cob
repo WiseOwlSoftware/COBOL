@@ -37,10 +37,14 @@
            05  S      PIC 9 DEFAULT 3.
            05  F      PIC X INVALID WHEN FUNCTION TWICE(S) = 6.
            05  G      PIC X INVALID WHEN FUNCTION TWICE(S) = 0.
+       01  ST-F-E PIC X.
+       01  ST-G-E PIC X.
        PROCEDURE DIVISION.
            MOVE "xfg" TO REC
            MOVE 0 TO ST-F ST-G
            VALIDATE REC
-           DISPLAY "ST-F=" ST-F " ST-G=" ST-G
+           MOVE ST-F TO ST-F-E
+           MOVE ST-G TO ST-G-E
+           DISPLAY "ST-F=" ST-F-E " ST-G=" ST-G-E
            STOP RUN.
        END PROGRAM PDF.

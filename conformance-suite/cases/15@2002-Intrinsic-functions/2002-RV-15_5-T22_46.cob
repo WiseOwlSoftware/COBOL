@@ -15,8 +15,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION MIN(5 3 9) TO WS-N
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            DISPLAY FUNCTION MIN("B" "A" "C")
            STOP RUN.

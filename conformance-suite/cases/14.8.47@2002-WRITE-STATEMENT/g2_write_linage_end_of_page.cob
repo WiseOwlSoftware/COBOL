@@ -83,80 +83,92 @@
        WORKING-STORAGE SECTION.
        01 LC PIC 9(3).
        01 EV PIC X(3).
+       01  LC-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT FA FB FC
            MOVE LINAGE-COUNTER OF FA TO LC
-           DISPLAY "FA OPEN LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "FA OPEN LC=" LC-E
            MOVE "A1A1" TO A-REC
            WRITE A-REC AFTER ADVANCING 1 LINE
                AT END-OF-PAGE MOVE "EOP" TO EV
                NOT AT END-OF-PAGE MOVE "NOT" TO EV
            END-WRITE
            MOVE LINAGE-COUNTER OF FA TO LC
-           DISPLAY "A1 " EV " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "A1 " EV " LC=" LC-E
            MOVE "A2A2" TO A-REC
            WRITE A-REC AFTER ADVANCING 5 LINES
                AT END-OF-PAGE MOVE "EOP" TO EV
                NOT AT END-OF-PAGE MOVE "NOT" TO EV
            END-WRITE
            MOVE LINAGE-COUNTER OF FA TO LC
-           DISPLAY "A2 " EV " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "A2 " EV " LC=" LC-E
            MOVE "A3A3" TO A-REC
            WRITE A-REC
                AT END-OF-PAGE MOVE "EOP" TO EV
                NOT AT END-OF-PAGE MOVE "NOT" TO EV
            END-WRITE
            MOVE LINAGE-COUNTER OF FA TO LC
-           DISPLAY "A3 " EV " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "A3 " EV " LC=" LC-E
            MOVE "A4A4" TO A-REC
            WRITE A-REC BEFORE ADVANCING 4 LINES
                AT END-OF-PAGE MOVE "EOP" TO EV
                NOT AT END-OF-PAGE MOVE "NOT" TO EV
            END-WRITE
            MOVE LINAGE-COUNTER OF FA TO LC
-           DISPLAY "A4 " EV " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "A4 " EV " LC=" LC-E
            MOVE "C1C1" TO C-REC
            WRITE C-REC
                AT END-OF-PAGE MOVE "EOP" TO EV
                NOT AT END-OF-PAGE MOVE "NOT" TO EV
            END-WRITE
            MOVE LINAGE-COUNTER OF FC TO LC
-           DISPLAY "C1 " EV " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "C1 " EV " LC=" LC-E
            MOVE "B1B1" TO B-REC
            WRITE B-REC AFTER ADVANCING 1 LINE
                AT END-OF-PAGE MOVE "EOP" TO EV
                NOT AT END-OF-PAGE MOVE "NOT" TO EV
            END-WRITE
            MOVE LINAGE-COUNTER OF FB TO LC
-           DISPLAY "B1 " EV " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "B1 " EV " LC=" LC-E
            MOVE "B2B2" TO B-REC
            WRITE B-REC AFTER ADVANCING 1 LINE
                AT END-OF-PAGE MOVE "EOP" TO EV
                NOT AT END-OF-PAGE MOVE "NOT" TO EV
            END-WRITE
            MOVE LINAGE-COUNTER OF FB TO LC
-           DISPLAY "B2 " EV " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "B2 " EV " LC=" LC-E
            MOVE "B3B3" TO B-REC
            WRITE B-REC AFTER ADVANCING 1 LINE
                AT END-OF-PAGE MOVE "EOP" TO EV
                NOT AT END-OF-PAGE MOVE "NOT" TO EV
            END-WRITE
            MOVE LINAGE-COUNTER OF FB TO LC
-           DISPLAY "B3 " EV " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "B3 " EV " LC=" LC-E
            MOVE "B4B4" TO B-REC
            WRITE B-REC AFTER ADVANCING 3 LINES
                AT END-OF-PAGE MOVE "EOP" TO EV
                NOT AT END-OF-PAGE MOVE "NOT" TO EV
            END-WRITE
            MOVE LINAGE-COUNTER OF FB TO LC
-           DISPLAY "B4 " EV " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "B4 " EV " LC=" LC-E
            MOVE "B5B5" TO B-REC
            WRITE B-REC BEFORE ADVANCING 2 LINES
                AT END-OF-PAGE MOVE "EOP" TO EV
                NOT AT END-OF-PAGE MOVE "NOT" TO EV
            END-WRITE
            MOVE LINAGE-COUNTER OF FB TO LC
-           DISPLAY "B5 " EV " LC=" LC
+           MOVE LC TO LC-E
+           DISPLAY "B5 " EV " LC=" LC-E
            CLOSE FA FB FC
            STOP RUN.

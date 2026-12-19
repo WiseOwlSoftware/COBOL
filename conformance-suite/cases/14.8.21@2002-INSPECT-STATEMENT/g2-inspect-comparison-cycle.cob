@@ -79,6 +79,15 @@
        01  ZN  PIC 9 VALUE 0.
        01  ZG.
            05  ZE  PIC X OCCURS 0 TO 3 TIMES DEPENDING ON ZN.
+       01  C1-E PIC Z9.
+       01  C2-E PIC Z9.
+       01  C3-E PIC Z9.
+       01  C4-E PIC Z9.
+       01  C5-E PIC Z9.
+       01  C6-E PIC Z9.
+       01  C7-E PIC Z9.
+       01  C8-E PIC Z9.
+       01  C9-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            INSPECT S TALLYING C1 FOR ALL "A".
@@ -95,8 +104,18 @@
            INSPECT U REPLACING CHARACTERS BY "*"
                AFTER INITIAL "X" BEFORE INITIAL "C".
            INSPECT V REPLACING ALL "B" BY "X" BEFORE INITIAL "X".
-           DISPLAY "C1=" C1 " C2=" C2 " C3=" C3 " C4=" C4.
-           DISPLAY "C5=" C5 " C6=" C6 " C7=" C7 " C8=" C8 " C9=" C9.
+           MOVE C1 TO C1-E
+           MOVE C2 TO C2-E
+           MOVE C3 TO C3-E
+           MOVE C4 TO C4-E
+           DISPLAY "C1=" C1-E " C2=" C2-E " C3=" C3-E " C4=" C4-E.
+           MOVE C5 TO C5-E
+           MOVE C6 TO C6-E
+           MOVE C7 TO C7-E
+           MOVE C8 TO C8-E
+           MOVE C9 TO C9-E
+           DISPLAY "C5=" C5-E " C6=" C6-E " C7=" C7-E " C8=" C8-E " C9="
+               C9-E.
            DISPLAY "T=" T.
            DISPLAY "U=" U.
            DISPLAY "V=" V.
@@ -109,6 +128,9 @@
        01  CZ  PIC 99 VALUE 0.
        01  CY  PIC 99 VALUE 0.
        01  PL  PIC 9.
+       01  CZ-E PIC Z9.
+       01  CY-E PIC Z9.
+       01  PL-E PIC X.
        LINKAGE SECTION.
        01  P   PIC X ANY LENGTH.
        PROCEDURE DIVISION USING P.
@@ -116,7 +138,10 @@
            INSPECT S TALLYING CZ FOR ALL "A" AFTER INITIAL P.
            INSPECT S TALLYING CY FOR CHARACTERS BEFORE INITIAL P.
            MOVE FUNCTION LENGTH(P) TO PL.
-           DISPLAY "Z CZ=" CZ " CY=" CY " L=" PL.
+           MOVE CZ TO CZ-E
+           MOVE CY TO CY-E
+           MOVE PL TO PL-E
+           DISPLAY "Z CZ=" CZ-E " CY=" CY-E " L=" PL-E.
            EXIT PROGRAM.
        END PROGRAM G2INS01Z.
        END PROGRAM G2INS01.

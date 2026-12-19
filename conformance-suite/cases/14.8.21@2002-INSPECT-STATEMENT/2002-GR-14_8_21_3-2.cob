@@ -19,13 +19,17 @@
        01 WS-T PIC X(4) VALUE "CACA".
        01 WS-N PIC 9(4) VALUE 1212.
        01 WS-R PIC X(5) VALUE "AAAAA".
+       01  WS-CNT-E PIC Z9.
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
            INSPECT WS-STR TALLYING WS-CNT FOR ALL "AA".
-           DISPLAY WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E.
            INSPECT WS-T REPLACING FIRST "A" BY "B".
            DISPLAY WS-T.
            INSPECT WS-N REPLACING FIRST "1" BY "9".
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            INSPECT WS-R REPLACING ALL "AA" BY "XX".
            DISPLAY WS-R.
            STOP RUN.

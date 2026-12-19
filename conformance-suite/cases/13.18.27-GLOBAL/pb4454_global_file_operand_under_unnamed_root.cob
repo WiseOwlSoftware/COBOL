@@ -75,6 +75,7 @@
            05 FS PIC XX.
        01 FILLER.
            05 SFS PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RFL
@@ -82,7 +83,8 @@
            OPEN I-O RFL
            MOVE 2 TO RK
            CALL "INNERG"
-           DISPLAY "RK=" RK " FS=" FS
+           MOVE RK TO RK-E
+           DISPLAY "RK=" RK-E " FS=" FS
            CLOSE RFL
            OPEN OUTPUT SFL
            CALL "INNERS"

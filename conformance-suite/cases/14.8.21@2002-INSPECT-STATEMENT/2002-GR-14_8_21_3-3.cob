@@ -18,9 +18,11 @@
        01 WS-CNT PIC 9(2) VALUE 0.
        01 WS-S   PIC S9(4) VALUE -1201.
        01 WS-E   PIC -9(4).
+       01  WS-CNT-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT WS-NUM TALLYING WS-CNT FOR ALL "2".
-           DISPLAY WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY WS-CNT-E.
            INSPECT WS-S REPLACING ALL "1" BY "3".
            MOVE WS-S TO WS-E.
            DISPLAY WS-E.

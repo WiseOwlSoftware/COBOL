@@ -47,6 +47,16 @@
        01 VI      PIC 9     VALUE 0.
        01 VJ      PIC 9     VALUE 0.
        01 C-AF    PIC 99    VALUE 0.
+       01  A-E PIC X.
+       01  A2-E PIC X.
+       01  A3-E PIC X.
+       01  C-CN-E PIC X.
+       01  C-SGN1-E PIC X.
+       01  C-SGN2-E PIC X.
+       01  C-CLS-E PIC X.
+       01  EA-E PIC X.
+       01  NA-E PIC X.
+       01  C-AF-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
       *> (a) §2023:8.8.4.11 complex combined condition with parentheses.
@@ -55,7 +65,8 @@
            PERFORM UNTIL (A > 2 AND B = 0) OR A > 5
                ADD 1 TO A
            END-PERFORM.
-           DISPLAY "SR7-COMPLEX=" A.
+           MOVE A TO A-E
+           DISPLAY "SR7-COMPLEX=" A-E.
       *> (b) §2023:8.8.4.12 abbreviated combined relation condition.
       *> §2023:8.8.4.12.4 GR1: "the last preceding stated subject were
       *> inserted in place of the omitted subject", so A2 = 1 OR 2 OR 3
@@ -63,7 +74,8 @@
            PERFORM UNTIL A2 = 1 OR 2 OR 3
                ADD 1 TO A2
            END-PERFORM.
-           DISPLAY "SR7-ABBREV=" A2.
+           MOVE A2 TO A2-E
+           DISPLAY "SR7-ABBREV=" A2-E.
       *> (c) the same abbreviation carrying NOT — the form §2023:8.8.4.12.4's
       *> own NOTE table expands as "a > b AND NOT < c" ->
       *> "((a > b) AND (a NOT < c))". So A3 NOT < 2 AND NOT > 9 is
@@ -73,14 +85,16 @@
            PERFORM UNTIL A3 NOT < 2 AND NOT > 9
                ADD 1 TO A3
            END-PERFORM.
-           DISPLAY "SR7-ABBNOT=" A3.
+           MOVE A3 TO A3-E
+           DISPLAY "SR7-ABBNOT=" A3-E.
       *> (d) §2023:8.8.4.5 simple condition-name condition. ST-DONE is true
       *> when ST holds 1, so exactly one pass.
            PERFORM UNTIL ST-DONE
                ADD 1 TO C-CN
                ADD 1 TO ST
            END-PERFORM.
-           DISPLAY "SR7-CONDNM=" C-CN.
+           MOVE C-CN TO C-CN-E
+           DISPLAY "SR7-CONDNM=" C-CN-E.
       *> (e) §2023:8.8.4.7 simple sign condition, TRUE at entry. §2023:8.8.4.7.4
       *> GR1 b): NEGATIVE "is true if the value is less than zero", and
       *> SNEG holds -3, so §2023:14.9.28.4 GR10 passes control straight to
@@ -88,14 +102,16 @@
            PERFORM UNTIL SNEG IS NEGATIVE
                ADD 1 TO C-SGN1
            END-PERFORM.
-           DISPLAY "SR7-SIGN-T=" C-SGN1.
+           MOVE C-SGN1 TO C-SGN1-E
+           DISPLAY "SR7-SIGN-T=" C-SGN1-E.
       *> (f) the same sign condition under NOT, FALSE at entry: -3, -2
       *> and -1 are each less than zero, 0 is not, so three passes.
            PERFORM UNTIL SPOS IS NOT NEGATIVE
                ADD 1 TO C-SGN2
                ADD 1 TO SPOS
            END-PERFORM.
-           DISPLAY "SR7-SIGN-F=" C-SGN2.
+           MOVE C-SGN2 TO C-SGN2-E
+           DISPLAY "SR7-SIGN-F=" C-SGN2-E.
       *> (g) §2023:8.8.4.4 class condition inside a §2023:8.8.4.10 complex
       *> negated condition. §2023:8.8.4.4.4 GR3n 2.: for an item whose
       *> category is NOT numeric the NUMERIC test "is true if the
@@ -105,20 +121,23 @@
                ADD 1 TO C-CLS
                MOVE "12A" TO CX
            END-PERFORM.
-           DISPLAY "SR7-CLASS =" C-CLS.
+           MOVE C-CLS TO C-CLS-E
+           DISPLAY "SR7-CLASS =" C-CLS-E.
       *> (h) §2023:8.8.4.2 relation condition with an ARITHMETIC EXPRESSION
       *> on both sides. EB is 5, so EA + 1 > EB - 1 is EA + 1 > 4,
       *> first true when EA reaches 4.
            PERFORM UNTIL EA + 1 > EB - 1
                ADD 1 TO EA
            END-PERFORM.
-           DISPLAY "SR7-ARITH =" EA.
+           MOVE EA TO EA-E
+           DISPLAY "SR7-ARITH =" EA-E.
       *> (i) nested parentheses (§2023:8.8.4.11.3). ((NA > 1) AND ((NA = 2)
       *> OR (NA = 4))) first holds at 2.
            PERFORM UNTIL ((NA > 1) AND ((NA = 2) OR (NA = 4)))
                ADD 1 TO NA
            END-PERFORM.
-           DISPLAY "SR7-NESTED=" NA.
+           MOVE NA TO NA-E
+           DISPLAY "SR7-NESTED=" NA-E.
       *> (j) CONDITION-2 — SR7 names it, so the AFTER slot is measured
       *> too, with an abbreviated combined relation in it. VJ = 2 OR 3
       *> is (VJ = 2) OR (VJ = 3), so the inner level admits VJ = 1
@@ -128,5 +147,6 @@
                    AFTER VJ FROM 1 BY 1 UNTIL VJ = 2 OR 3
                ADD 1 TO C-AF
            END-PERFORM.
-           DISPLAY "SR7-COND-2=" C-AF.
+           MOVE C-AF TO C-AF-E
+           DISPLAY "SR7-COND-2=" C-AF-E.
            STOP RUN.

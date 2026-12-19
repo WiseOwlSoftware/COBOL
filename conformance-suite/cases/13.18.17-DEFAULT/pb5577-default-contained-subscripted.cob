@@ -46,10 +46,14 @@
        WORKING-STORAGE SECTION.
        01 T PIC 9 VALUE 9.
        01 D PIC 9 VALUE 7.
+       01  D-E PIC X.
+       01  T-E PIC X.
        PROCEDURE DIVISION.
            MOVE SPACES TO R
            VALIDATE R
-           DISPLAY "INNER " D T
+           MOVE D TO D-E
+           MOVE T TO T-E
+           DISPLAY "INNER " D-E T-E
            GOBACK.
        END PROGRAM PB5577SI.
        END PROGRAM PB5577SM.

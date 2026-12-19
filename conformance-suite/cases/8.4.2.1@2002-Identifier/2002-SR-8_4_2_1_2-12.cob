@@ -22,6 +22,8 @@
        WORKING-STORAGE SECTION.
        01  WS-PC PIC 9.
        01  WS-LC PIC 9.
+       01  WS-PC-E PIC X.
+       01  WS-LC-E PIC X.
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 60 LINES.
        01  RPT-DTL TYPE IS DETAIL LINE NUMBER IS 1.
@@ -32,8 +34,10 @@
            INITIATE RPT.
            MOVE PAGE-COUNTER OF RPT TO WS-PC.
            MOVE LINE-COUNTER OF RPT TO WS-LC.
-           DISPLAY WS-PC.
-           DISPLAY WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY WS-PC-E.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E.
            TERMINATE RPT.
            CLOSE RPT-FILE.
            STOP RUN.

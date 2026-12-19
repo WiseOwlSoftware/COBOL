@@ -36,6 +36,8 @@
            05 CB REDEFINES CA.
               10 CB-1 PIC X(2).
               10 CB-2 PIC X(2).
+       WORKING-STORAGE SECTION.
+       01  RG-1-E PIC Z9.
        PROCEDURE DIVISION.
        P0.
            OPEN OUTPUT F.
@@ -44,7 +46,8 @@
            CLOSE F.
            OPEN INPUT F.
            READ F AT END DISPLAY "EOF".
-           DISPLAY "RG-1=" RG-1 " RG-1X=" RG-1X " RG-2=" RG-2.
+           MOVE RG-1 TO RG-1-E
+           DISPLAY "RG-1=" RG-1-E " RG-1X=" RG-1X " RG-2=" RG-2.
            DISPLAY "CA=" CA " CR=" CR " CB=" CB-1 "/" CB-2.
            CLOSE F.
            STOP RUN.

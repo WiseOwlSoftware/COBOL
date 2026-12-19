@@ -15,9 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE WS-N = FUNCTION ORD-MIN(5 3 9 3)
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            COMPUTE WS-N = FUNCTION ORD-MIN(7 7 7)
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

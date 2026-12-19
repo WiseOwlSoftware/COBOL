@@ -19,7 +19,9 @@
                10  A  PIC 1 USAGE BIT.
            05  C  PIC 1 USAGE BIT.
        01  N  PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION BYTE-LENGTH(G) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

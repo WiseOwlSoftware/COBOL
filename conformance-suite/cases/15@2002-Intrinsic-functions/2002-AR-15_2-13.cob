@@ -16,7 +16,9 @@
        WORKING-STORAGE SECTION.
        01 T-NAME TYPEDEF PIC X(5).
        01 N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE FUNCTION LENGTH (T-NAME) TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

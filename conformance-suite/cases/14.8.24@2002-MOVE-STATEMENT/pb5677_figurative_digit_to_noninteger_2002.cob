@@ -51,11 +51,13 @@
        01 NP   PIC 9(3)V99 PACKED-DECIMAL.
        01 NB   PIC 9(3)V99 COMP.
        01 NPE  PIC 999.99.
+       01  NI-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE LOW-VALUE TO NV NE NEB NS NI NP NB.
            DISPLAY "NV=" X5 " NE=[" NE "] NEB=[" NEB "]".
-           DISPLAY "NS=" XS " NI=" NI WITH NO ADVANCING.
+           MOVE NI TO NI-E
+           DISPLAY "NS=" XS " NI=" NI-E WITH NO ADVANCING.
            MOVE NP TO NPE.
            DISPLAY " NP=" NPE WITH NO ADVANCING.
            MOVE NB TO NPE.

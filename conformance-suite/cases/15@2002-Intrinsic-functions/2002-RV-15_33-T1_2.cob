@@ -17,10 +17,14 @@
        01 W-X PIC S999 VALUE 0.
        01 W-H PIC 999.
        01 W-R PIC 9.
+       01  W-H-E PIC ZZ9.
+       01  W-R-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE W-H = FUNCTION HIGHEST-ALGEBRAIC(W-X)
            COMPUTE W-R =
                FUNCTION MOD(FUNCTION HIGHEST-ALGEBRAIC(W-X) 10)
-           DISPLAY W-H
-           DISPLAY W-R
+           MOVE W-H TO W-H-E
+           DISPLAY W-H-E
+           MOVE W-R TO W-R-E
+           DISPLAY W-R-E
            STOP RUN.

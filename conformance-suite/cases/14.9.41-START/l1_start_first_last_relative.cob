@@ -70,6 +70,7 @@
        01 EK   PIC 9(4).
        01 ST-R PIC XX.
        01 ST-E PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT FR
@@ -96,7 +97,8 @@
            END-START
            DISPLAY "F1=" ST-R
            READ FR NEXT AT END CONTINUE END-READ
-           DISPLAY "FK=" RK " FV=" R-VAL
+           MOVE RK TO RK-E
+           DISPLAY "FK=" RK-E " FV=" R-VAL
       *> ---- LAST on a sparse file (GR12) ------------------------
            MOVE "XXXX" TO R-VAL
            START FR LAST
@@ -105,7 +107,8 @@
            END-START
            DISPLAY "L1=" ST-R
            READ FR NEXT AT END CONTINUE END-READ
-           DISPLAY "LK=" RK " LV=" R-VAL
+           MOVE RK TO RK-E
+           DISPLAY "LK=" RK-E " LV=" R-VAL
            CLOSE FR
       *> ---- both phrases on a file with no records --------------
            OPEN INPUT FE

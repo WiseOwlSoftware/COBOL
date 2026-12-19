@@ -76,16 +76,19 @@
        01 X PIC X.
        01 TBL.
           05 E PIC X(4) OCCURS 3 TIMES.
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 0 TO K.
            MOVE FUNCTION L1C09G (FUNCTION L1C09F : 1) TO X.
-           DISPLAY "F X=" X " K=" K.
+           MOVE K TO K-E
+           DISPLAY "F X=" X " K=" K-E.
            MOVE "abcd" TO E (1).
            MOVE "efgh" TO E (2).
            MOVE "ijkl" TO E (3).
            MOVE 0 TO K.
            MOVE E (FUNCTION L1C09F) (FUNCTION L1C09F : 1) TO X.
-           DISPLAY "S X=" X " K=" K.
+           MOVE K TO K-E
+           DISPLAY "S X=" X " K=" K-E.
            STOP RUN.
        END PROGRAM L1C09H.

@@ -18,7 +18,9 @@
           05 PIC X(3) VALUE "ABC".
           05 FILLER PIC X VALUE "-".
           05 WS-NUM PIC 9(2) VALUE 42.
+       01  WS-NUM-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY WS-REC
-           DISPLAY WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E
            STOP RUN.

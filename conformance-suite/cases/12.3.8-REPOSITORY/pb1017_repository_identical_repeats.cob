@@ -45,8 +45,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE N = MAX(3 5).
-           DISPLAY "MAX " N.
+           MOVE N TO N-E
+           DISPLAY "MAX " N-E.
            STOP RUN.
        END PROGRAM PB1017OK.

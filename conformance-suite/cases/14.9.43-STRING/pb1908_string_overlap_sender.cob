@@ -53,6 +53,8 @@
           05 WS-GB PIC X(4) VALUE "BBBB".
        01 WS-R5  PIC X(12) VALUE "ABCDEFGHIJKL".
        01 WS-P   PIC 99 VALUE 3.
+       01  WS-N-E PIC ZZZZZ9.
+       01  WS-P-E PIC Z9.
        PROCEDURE DIVISION.
            STRING "XY" DELIMITED BY SIZE
                   WS-R1(1:2) DELIMITED BY SIZE
@@ -71,7 +73,8 @@
                INTO WS-N
                ON OVERFLOW DISPLAY "S3 OVERFLOW"
            END-STRING
-           DISPLAY "S3 [" WS-N "]"
+           MOVE WS-N TO WS-N-E
+           DISPLAY "S3 [" WS-N-E "]"
            STRING "ab" DELIMITED BY SIZE
                   WS-G DELIMITED BY SIZE
                INTO WS-GA
@@ -81,5 +84,6 @@
            STRING WS-R5(1:6) DELIMITED BY SIZE
                INTO WS-R5 WITH POINTER WS-P
            END-STRING
-           DISPLAY "S5 [" WS-R5 "] P=" WS-P
+           MOVE WS-P TO WS-P-E
+           DISPLAY "S5 [" WS-R5 "] P=" WS-P-E
            STOP RUN.

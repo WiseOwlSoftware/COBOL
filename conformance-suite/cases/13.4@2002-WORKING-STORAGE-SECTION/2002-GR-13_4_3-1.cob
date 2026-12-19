@@ -21,9 +21,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO CNT
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            EXIT PROGRAM.
        END PROGRAM SUBPROG.
        END PROGRAM MAINPROG.

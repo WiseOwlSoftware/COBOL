@@ -18,9 +18,11 @@
        01 R GLOBAL.
           05 A PIC 9 DESTINATION B.
        01 B PIC 9 VALUE 0 GLOBAL.
+       01  B-E PIC X.
        PROCEDURE DIVISION.
            CALL "PB5577CI"
-           DISPLAY "OUTER B=" B
+           MOVE B TO B-E
+           DISPLAY "OUTER B=" B-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5577CI.

@@ -18,6 +18,7 @@
        01 WS-B PIC A(5) VALUE "WORLD".
        01 WS-T PIC X(11) VALUE SPACES.
        01 WS-N PIC 9(2) VALUE ZERO.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
            STRING WS-A DELIMITED BY SIZE
                   " " DELIMITED BY SIZE
@@ -26,5 +27,6 @@
            END-STRING
            DISPLAY WS-T
            INSPECT WS-A TALLYING WS-N FOR ALL "L"
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E
            STOP RUN.

@@ -18,10 +18,12 @@
           05 A PIC X(3).
           05 N PIC 9(4) COMP.
        01 CNT PIC 9(2).
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "AAA" TO A
            MOVE 0 TO N
            MOVE 0 TO CNT
            INSPECT G TALLYING CNT FOR ALL "A"
-           DISPLAY CNT
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E
            STOP RUN.

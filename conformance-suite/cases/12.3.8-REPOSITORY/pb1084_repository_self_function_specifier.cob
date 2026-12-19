@@ -78,11 +78,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9(4).
+       01  WS-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            COMPUTE WS-R = FUNCTION PB1084F(5)
-           DISPLAY "FACT5=" WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY "FACT5=" WS-R-E
            COMPUTE WS-R = FUNCTION PB1084A(1, 2)
-           DISPLAY "ALIAS=" WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY "ALIAS=" WS-R-E
            STOP RUN.
        END PROGRAM PB1084P.

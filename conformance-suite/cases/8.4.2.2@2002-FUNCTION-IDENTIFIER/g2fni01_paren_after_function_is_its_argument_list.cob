@@ -31,14 +31,19 @@
        01  A   PIC 9 VALUE 9.
        01  B   PIC 9 VALUE 5.
        01  N   PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION MAX (FUNCTION RANDOM (A) B) TO N.
-           DISPLAY "L1 " N.
+           MOVE N TO N-E
+           DISPLAY "L1 " N-E.
            MOVE FUNCTION MAX ( (FUNCTION RANDOM) (A) B) TO N.
-           DISPLAY "L2 " N.
+           MOVE N TO N-E
+           DISPLAY "L2 " N-E.
            MOVE FUNCTION MAX (FUNCTION RANDOM () A B) TO N.
-           DISPLAY "L3 " N.
+           MOVE N TO N-E
+           DISPLAY "L3 " N-E.
            MOVE FUNCTION MAX (FUNCTION RANDOM A B) TO N.
-           DISPLAY "L4 " N.
+           MOVE N TO N-E
+           DISPLAY "L4 " N-E.
            STOP RUN.

@@ -18,12 +18,16 @@
        01 DIVISOR PIC 9 VALUE 0.
        01 RES-B PIC 9(3) VALUE 7.
        01 RES-C PIC 9(3) VALUE 8.
+       01  RES-B-E PIC ZZ9.
+       01  RES-C-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DIVIDE DIVISOR INTO NUM GIVING RES-B RES-C
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO ERROR"
            END-DIVIDE
-           DISPLAY RES-B
-           DISPLAY RES-C
+           MOVE RES-B TO RES-B-E
+           DISPLAY RES-B-E
+           MOVE RES-C TO RES-C-E
+           DISPLAY RES-C-E
            STOP RUN.

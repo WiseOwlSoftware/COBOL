@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 0.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
            PERFORM CHK
            MOVE 1 TO X
@@ -27,7 +28,9 @@
        CHK.
            EVALUATE X
              WHEN 1 THRU 5
-               DISPLAY "IN " X
+               MOVE X TO X-E
+               DISPLAY "IN " X-E
              WHEN OTHER
-               DISPLAY "OUT " X
+               MOVE X TO X-E
+               DISPLAY "OUT " X-E
            END-EVALUATE.

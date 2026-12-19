@@ -49,8 +49,10 @@
        WORKING-STORAGE SECTION.
        01 W-X PIC 9(2) VALUE 14.
        01 W-R PIC 9(4).
+       01  W-R-E PIC ZZZ9.
        PROCEDURE DIVISION.
            MOVE FUNCTION G2FN01 (W-X) TO W-R.
-           DISPLAY "R=" W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY "R=" W-R-E.
            STOP RUN.
        END PROGRAM G2CG01.

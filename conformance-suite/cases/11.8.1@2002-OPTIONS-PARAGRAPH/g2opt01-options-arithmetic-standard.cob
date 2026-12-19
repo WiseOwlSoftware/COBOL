@@ -34,10 +34,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W PIC 99.
+       01  W-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE W = 100 / 4.
-           DISPLAY "S=" W.
+           MOVE W TO W-E
+           DISPLAY "S=" W-E.
            CALL "G2OPT01N".
            CALL "G2OPT01E".
            STOP RUN.
@@ -49,10 +51,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W PIC 99.
+       01  W-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE W = 7 * 3 / 3.
-           DISPLAY "N=" W.
+           MOVE W TO W-E
+           DISPLAY "N=" W-E.
            GOBACK.
        END PROGRAM G2OPT01N.
 
@@ -62,10 +66,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W PIC 9.
+       01  W-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE W = 9 / 3.
-           DISPLAY "E=" W.
+           MOVE W TO W-E
+           DISPLAY "E=" W-E.
            GOBACK.
        END PROGRAM G2OPT01E.
        END PROGRAM G2OPT02.

@@ -15,10 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 99 VALUE 99.
+       01  X-E PIC Z9.
        PROCEDURE DIVISION.
            ADD 1 TO X
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO ERROR"
            END-ADD
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.

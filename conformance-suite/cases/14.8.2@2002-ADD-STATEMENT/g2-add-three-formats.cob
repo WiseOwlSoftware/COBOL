@@ -41,26 +41,39 @@
        01 G2.
           05 F1 PIC 99 VALUE 10.
           05 F2 PIC 99 VALUE 10.
+       01  C-E PIC Z9.
+       01  D-E PIC Z9.
+       01  S-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            ADD A 1 TO C ROUNDED D
                ON SIZE ERROR DISPLAY "F1 SE"
-               NOT ON SIZE ERROR DISPLAY "F1 NSE " C " " D
+               NOT ON SIZE ERROR
+               MOVE C TO C-E
+               MOVE D TO D-E
+               DISPLAY "F1 NSE " C-E " " D-E
            END-ADD
            ADD 1 TO S
                NOT ON SIZE ERROR DISPLAY "F1-SE NSE"
-               ON SIZE ERROR DISPLAY "F1-SE SE " S
+               ON SIZE ERROR
+               MOVE S TO S-E
+               DISPLAY "F1-SE SE " S-E
            END-ADD
            ADD A B TO 3 GIVING C ROUNDED D
                ON SIZE ERROR DISPLAY "F2 SE"
-               NOT ON SIZE ERROR DISPLAY "F2 NSE " C " " D
+               NOT ON SIZE ERROR
+               MOVE C TO C-E
+               MOVE D TO D-E
+               DISPLAY "F2 NSE " C-E " " D-E
            END-ADD
            ADD A TO B GIVING C
-           DISPLAY "F2-TO " C
+           MOVE C TO C-E
+           DISPLAY "F2-TO " C-E
            MOVE 0 TO C
            MOVE 1 TO A
            ADD A B GIVING C
-           DISPLAY "F2-NO " C
+           MOVE C TO C-E
+           DISPLAY "F2-NO " C-E
            MOVE 1.5 TO A
            ADD CORRESPONDING G1 TO G2 ROUNDED
                ON SIZE ERROR DISPLAY "F3 SE"

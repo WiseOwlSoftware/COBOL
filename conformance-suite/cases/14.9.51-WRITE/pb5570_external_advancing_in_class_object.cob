@@ -44,6 +44,7 @@
        01  WS-LINE PIC X(4) VALUE SPACES.
        01  WS-PTR PIC 99 VALUE 1.
        01  WS-LINE-NO PIC 99 VALUE 1.
+       01  WS-LINE-NO-E PIC Z9.
        PROCEDURE DIVISION.
        P-PRINT.
            OPEN OUTPUT P-FILE.
@@ -75,7 +76,8 @@
                        STRING RD-REC DELIMITED BY SIZE INTO WS-LINE
                            WITH POINTER WS-PTR.
        P-SHOW-LINE.
-           DISPLAY "PRINT LINE " WS-LINE-NO " [" WS-LINE "]".
+           MOVE WS-LINE-NO TO WS-LINE-NO-E
+           DISPLAY "PRINT LINE " WS-LINE-NO-E " [" WS-LINE "]".
            ADD 1 TO WS-LINE-NO.
            MOVE SPACES TO WS-LINE.
            MOVE 1 TO WS-PTR.

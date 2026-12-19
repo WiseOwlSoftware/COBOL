@@ -15,6 +15,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 STEP PIC 9 VALUE 7.
+       01  STEP-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY STEP
+           MOVE STEP TO STEP-E
+           DISPLAY STEP-E
            STOP RUN.

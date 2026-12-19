@@ -15,9 +15,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION TEST-DATE-YYYYMMDD(20000229)
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = FUNCTION TEST-DATE-YYYYMMDD(20020229)
            IF R = 0
                DISPLAY "ZERO"

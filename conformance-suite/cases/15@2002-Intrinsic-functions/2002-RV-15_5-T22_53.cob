@@ -15,9 +15,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-R PIC 9.
+       01  WS-R-E PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION ORD-MAX(3 7 5) TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            MOVE FUNCTION ORD-MAX("C" "A" "B") TO WS-R
-           DISPLAY WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
            STOP RUN.

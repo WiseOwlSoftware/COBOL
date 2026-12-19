@@ -59,12 +59,15 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2RCRA IS RECURSIVE PROGRAM.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LK-D-E PIC X.
        LOCAL-STORAGE SECTION.
        01 LS-N PIC 9.
        LINKAGE SECTION.
        01 LK-D PIC 9.
        PROCEDURE DIVISION USING LK-D.
-           DISPLAY "RA ENTER " LK-D
+           MOVE LK-D TO LK-D-E
+           DISPLAY "RA ENTER " LK-D-E
            IF LK-D < 3
                COMPUTE LS-N = LK-D + 1
                CALL "G2RCRA" USING LS-N
@@ -72,22 +75,27 @@
                MOVE 1 TO LS-N
                CALL "G2RCRC" USING LS-N
            END-IF
-           DISPLAY "RA LEAVE " LK-D
+           MOVE LK-D TO LK-D-E
+           DISPLAY "RA LEAVE " LK-D-E
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2RCRC.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LK-C-E PIC X.
        LOCAL-STORAGE SECTION.
        01 LS-M PIC 9.
        LINKAGE SECTION.
        01 LK-C PIC 9.
        PROCEDURE DIVISION USING LK-C.
-           DISPLAY "RC ENTER " LK-C
+           MOVE LK-C TO LK-C-E
+           DISPLAY "RC ENTER " LK-C-E
            IF LK-C < 2
                COMPUTE LS-M = LK-C + 1
                CALL "G2RCRC" USING LS-M
            END-IF
-           DISPLAY "RC LEAVE " LK-C
+           MOVE LK-C TO LK-C-E
+           DISPLAY "RC LEAVE " LK-C-E
            GOBACK.
        END PROGRAM G2RCRC.
        END PROGRAM G2RCRA.

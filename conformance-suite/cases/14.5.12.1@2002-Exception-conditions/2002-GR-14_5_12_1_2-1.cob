@@ -16,10 +16,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            ADD 1 TO N
                ON SIZE ERROR DISPLAY "SIZE ERROR"
            END-ADD
-           DISPLAY "N=" N
+           MOVE N TO N-E
+           DISPLAY "N=" N-E
            DISPLAY "CONTINUED"
            STOP RUN.

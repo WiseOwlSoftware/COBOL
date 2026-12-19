@@ -21,8 +21,10 @@
        01 G.
           05 T  PIC X OCCURS 1 TO 9 TIMES DEPENDING ON N.
        01 R     PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION BYTE-LENGTH(G).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

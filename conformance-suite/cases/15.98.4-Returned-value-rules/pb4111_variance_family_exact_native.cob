@@ -52,30 +52,40 @@
        01 K3  PIC 999 VALUE 999.
        01 A   PIC 9(31) VALUE 1000000000000000000000000000000.
        01 RV  PIC S9(9)V9(22).
+       01  RV-E PIC +999999999.9999999999999999999999.
        PROCEDURE DIVISION.
            COMPUTE RV = FUNCTION VARIANCE (BIG * BIG * K3,
                                            BIG * BIG * K3 - 1)
-           DISPLAY "W-VAR " RV
+           MOVE RV TO RV-E
+           DISPLAY "W-VAR " RV-E
            COMPUTE RV = FUNCTION STANDARD-DEVIATION (BIG * BIG * K3,
                                            BIG * BIG * K3 - 1)
-           DISPLAY "W-SD  " RV
+           MOVE RV TO RV-E
+           DISPLAY "W-SD  " RV-E
            COMPUTE RV = FUNCTION PRESENT-VALUE (0, BIG * BIG * K3,
                                            1 - BIG * BIG * K3)
-           DISPLAY "W-PV  " RV
+           MOVE RV TO RV-E
+           DISPLAY "W-PV  " RV-E
            COMPUTE RV = FUNCTION VARIANCE (BIG * BIG, BIG * BIG - 1)
-           DISPLAY "I-VAR " RV
+           MOVE RV TO RV-E
+           DISPLAY "I-VAR " RV-E
            COMPUTE RV = FUNCTION STANDARD-DEVIATION (BIG * BIG,
                                                      BIG * BIG - 1)
-           DISPLAY "I-SD  " RV
+           MOVE RV TO RV-E
+           DISPLAY "I-SD  " RV-E
            COMPUTE RV = FUNCTION PRESENT-VALUE (0, BIG * BIG,
                                                 1 - BIG * BIG)
-           DISPLAY "I-PV  " RV
+           MOVE RV TO RV-E
+           DISPLAY "I-PV  " RV-E
            COMPUTE RV = FUNCTION VARIANCE (A * 1000, A * 1000 + 1)
-           DISPLAY "T-VAR " RV
+           MOVE RV TO RV-E
+           DISPLAY "T-VAR " RV-E
            COMPUTE RV = FUNCTION STANDARD-DEVIATION (A * 1000,
                                                      A * 1000 + 1)
-           DISPLAY "T-SD  " RV
+           MOVE RV TO RV-E
+           DISPLAY "T-SD  " RV-E
            COMPUTE RV = FUNCTION PRESENT-VALUE (3, A * 1000 + 1,
                                                 -4 * A * 1000)
-           DISPLAY "T-PV  " RV
+           MOVE RV TO RV-E
+           DISPLAY "T-PV  " RV-E
            STOP RUN.

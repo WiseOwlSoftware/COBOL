@@ -75,6 +75,12 @@
        01 T3  PIC X(21) VALUE SPACES.
        01 T5  PIC X(20) VALUE SPACES.
        01 P   PIC 99 VALUE 1.
+       01  N-E PIC Z9.
+       01  A-E PIC X.
+       01  B-E PIC X.
+       01  C-E PIC X.
+       01  WI-E PIC X.
+       01  WJ-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
       *> --- GR13 e), two levels, OUT-OF-LINE ---
@@ -83,7 +89,10 @@
            MOVE 0 TO N
            PERFORM REC-AB VARYING A FROM 1 BY 1 UNTIL A > 3
                             AFTER B FROM A BY 1 UNTIL B > 3
-           DISPLAY "OUTLINE-N=" N " A=" A " B=" B
+           MOVE N TO N-E
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "OUTLINE-N=" N-E " A=" A-E " B=" B-E
            DISPLAY "OUTLINE-T=" T2
       *> --- GR13 e), two levels, INLINE (GR4: identical) ---
            MOVE SPACES TO T2
@@ -94,7 +103,10 @@
                ADD 1 TO N
                STRING A B DELIMITED BY SIZE INTO T2 WITH POINTER P
            END-PERFORM
-           DISPLAY "INLINE -N=" N " A=" A " B=" B
+           MOVE N TO N-E
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "INLINE -N=" N-E " A=" A-E " B=" B-E
            DISPLAY "INLINE -T=" T2
       *> --- GR13 e), three levels, each FROM the level to its left ---
            MOVE SPACES TO T3
@@ -106,7 +118,11 @@
                ADD 1 TO N
                STRING A B C DELIMITED BY SIZE INTO T3 WITH POINTER P
            END-PERFORM
-           DISPLAY "LEVEL3 -N=" N " A=" A " B=" B " C=" C
+           MOVE N TO N-E
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE C TO C-E
+           DISPLAY "LEVEL3 -N=" N-E " A=" A-E " B=" B-E " C=" C-E
            DISPLAY "LEVEL3 -T=" T3
       *> --- GR13 e), two INDEX-NAME levels (GR12: indexes are induction variables too) ---
            MOVE SPACES TO T2
@@ -121,7 +137,10 @@
            END-PERFORM
            SET WI TO IX
            SET WJ TO JX
-           DISPLAY "INDEXN -N=" N " I=" WI " J=" WJ
+           MOVE N TO N-E
+           MOVE WI TO WI-E
+           MOVE WJ TO WJ-E
+           DISPLAY "INDEXN -N=" N-E " I=" WI-E " J=" WJ-E
            DISPLAY "INDEXN -T=" T2
       *> --- GR13 c) 4, the CONTRAST arm: TEST AFTER increments BEFORE it resets ---
            MOVE SPACES TO T5
@@ -133,7 +152,10 @@
                ADD 1 TO N
                STRING WI WJ DELIMITED BY SIZE INTO T5 WITH POINTER P
            END-PERFORM
-           DISPLAY "TSTAFT -N=" N " I=" WI " J=" WJ
+           MOVE N TO N-E
+           MOVE WI TO WI-E
+           MOVE WJ TO WJ-E
+           DISPLAY "TSTAFT -N=" N-E " I=" WI-E " J=" WJ-E
            DISPLAY "TSTAFT -T=" T5
            STOP RUN.
        REC-AB.

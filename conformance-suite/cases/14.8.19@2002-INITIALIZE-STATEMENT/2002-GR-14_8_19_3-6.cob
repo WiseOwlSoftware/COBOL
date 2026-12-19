@@ -20,13 +20,17 @@
        01 G2.
           05 B PIC X(3).
           05 M PIC 9(3).
+       01  N-E PIC ZZ9.
+       01  M-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE "XYZ" TO A
            MOVE 999 TO N
            INITIALIZE G1 ALL TO VALUE
-           DISPLAY A "|" N
+           MOVE N TO N-E
+           DISPLAY A "|" N-E
            MOVE "QQQ" TO B
            MOVE 777 TO M
            INITIALIZE G2
-           DISPLAY "[" B "]" M
+           MOVE M TO M-E
+           DISPLAY "[" B "]" M-E
            STOP RUN.

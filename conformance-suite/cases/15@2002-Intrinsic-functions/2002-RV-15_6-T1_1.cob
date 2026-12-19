@@ -15,7 +15,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE X = FUNCTION FACTORIAL(FUNCTION MAX(3 2))
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.

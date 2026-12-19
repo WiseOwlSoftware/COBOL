@@ -34,6 +34,7 @@
        01 WS-EOF PIC X VALUE "N".
        01 WS-COUNT PIC 9 VALUE 0.
        01 WS-COUNT-ED PIC 9.
+       01  WS-COUNT-ED-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IN-FILE
@@ -48,7 +49,8 @@
                USING IN-FILE
                OUTPUT PROCEDURE IS OUT-PROC
            MOVE WS-COUNT TO WS-COUNT-ED
-           DISPLAY "COUNT " WS-COUNT-ED
+           MOVE WS-COUNT-ED TO WS-COUNT-ED-E
+           DISPLAY "COUNT " WS-COUNT-ED-E
            OPEN INPUT IN-FILE
            READ IN-FILE
                AT END DISPLAY "EMPTY"

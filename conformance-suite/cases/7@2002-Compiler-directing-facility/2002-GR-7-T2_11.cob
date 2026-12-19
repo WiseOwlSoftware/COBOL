@@ -21,6 +21,7 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 5.
        01 X-ED PIC 9.
+       01  X-ED-E PIC X.
        PROCEDURE DIVISION.
        COPY TURNC.
            ADD 3 TO X
@@ -28,5 +29,6 @@
                NOT ON SIZE ERROR DISPLAY "OK"
            END-ADD
            MOVE X TO X-ED
-           DISPLAY X-ED
+           MOVE X-ED TO X-ED-E
+           DISPLAY X-ED-E
            STOP RUN.

@@ -44,11 +44,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 L2 PIC 99.
+       01  L2-E PIC Z9.
        LINKAGE SECTION.
        01 AL PIC X ANY LENGTH.
        PROCEDURE DIVISION USING AL.
            MOVE FUNCTION LENGTH(AL) TO L2
-           DISPLAY "ARGLEN=" L2 " [" AL "]".
+           MOVE L2 TO L2-E
+           DISPLAY "ARGLEN=" L2-E " [" AL "]".
            GOBACK.
        END PROGRAM G2ANY01S.
        END PROGRAM G2ANY01.

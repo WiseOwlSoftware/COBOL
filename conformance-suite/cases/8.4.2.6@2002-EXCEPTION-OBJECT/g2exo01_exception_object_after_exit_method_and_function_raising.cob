@@ -62,6 +62,7 @@
        01  E USAGE OBJECT REFERENCE G2EXOX.
        01  F USAGE OBJECT REFERENCE G2EXOX.
        01  V PIC 9.
+       01  V-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        EO-SEC SECTION.
@@ -94,7 +95,8 @@
                DISPLAY "AFTER-NOT-E"
            END-IF
            MOVE FUNCTION G2EXOF (F) TO V
-           DISPLAY "V=" V
+           MOVE V TO V-E
+           DISPLAY "V=" V-E
            IF EXCEPTION-OBJECT = F
                DISPLAY "AFTER-F"
            ELSE

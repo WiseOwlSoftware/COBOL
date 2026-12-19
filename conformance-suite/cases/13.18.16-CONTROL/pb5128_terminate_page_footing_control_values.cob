@@ -36,6 +36,7 @@
        FD  RPT-FILE REPORT IS TRM-RPT.
        WORKING-STORAGE SECTION.
        01  WS-KEY    PIC 9 VALUE 0.
+       01  WS-KEY-E PIC X.
        REPORT SECTION.
        RD  TRM-RPT CONTROLS ARE WS-KEY
            PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 2
@@ -55,15 +56,18 @@
        U-CF SECTION.
            USE BEFORE REPORTING CF-K.
        U-CF-1.
-           DISPLAY "CF-K " WS-KEY.
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "CF-K " WS-KEY-E.
        U-PF SECTION.
            USE BEFORE REPORTING PF-GRP.
        U-PF-1.
-           DISPLAY "PF " WS-KEY.
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "PF " WS-KEY-E.
        U-RF SECTION.
            USE BEFORE REPORTING RF-GRP.
        U-RF-1.
-           DISPLAY "RF " WS-KEY.
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "RF " WS-KEY-E.
        END DECLARATIVES.
        MAIN-PROC SECTION.
        MAIN-1.

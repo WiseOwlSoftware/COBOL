@@ -59,10 +59,14 @@
        01  A5  PIC 9(2) VALUE 5.
        01  W   PIC 9(4).
        01  W6  PIC 9(6).
+       01  W-E PIC ZZZ9.
+       01  W6-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE W = FUNCTION G2DBL (A).
-           DISPLAY "P1 " W.
+           MOVE W TO W-E
+           DISPLAY "P1 " W-E.
            COMPUTE W6 = FUNCTION G2FACT (A5).
-           DISPLAY "P2 " W6.
+           MOVE W6 TO W6-E
+           DISPLAY "P2 " W6-E.
            STOP RUN.
        END PROGRAM G2MAIN.

@@ -48,6 +48,7 @@
        01 LNT.
           05 LN PIC 99 OCCURS 3.
        01 LCV PIC 9.
+       01  LCV-E PIC X.
        PROCEDURE DIVISION.
            MOVE 1 TO LN (1) MOVE 5 TO LN (2) MOVE 4 TO LN (3)
            OPEN OUTPUT LIN-F
@@ -55,11 +56,13 @@
              AT END-OF-PAGE DISPLAY "EOP-1"
            END-WRITE
            MOVE LINAGE-COUNTER TO LCV
-           DISPLAY "LC=" LCV
+           MOVE LCV TO LCV-E
+           DISPLAY "LC=" LCV-E
            WRITE LIN-REC FROM "B" AFTER ADVANCING 1 LINE
              AT END-OF-PAGE DISPLAY "EOP-2"
            END-WRITE
            MOVE LINAGE-COUNTER TO LCV
-           DISPLAY "LC=" LCV
+           MOVE LCV TO LCV-E
+           DISPLAY "LC=" LCV-E
            CLOSE LIN-F
            STOP RUN.

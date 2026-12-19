@@ -63,12 +63,15 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9(4) VALUE 0007.
        01 WS-R PIC 9(6).
+       01  WS-R-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE WS-R = FUNCTION L1C10SQ(WS-N).
-           DISPLAY "SQ=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "SQ=" WS-R-E.
            COMPUTE WS-R = FUNCTION L1C10CU(WS-N).
-           DISPLAY "CU=" WS-R.
+           MOVE WS-R TO WS-R-E
+           DISPLAY "CU=" WS-R-E.
            STOP RUN.
        END PROGRAM L1C10F.
        IDENTIFICATION DIVISION.

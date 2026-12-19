@@ -35,13 +35,17 @@
                10  D OCCURS 1 TO 5 DEPENDING ON M-IN PIC 9
                      DESTINATION OUT-D.
        01  OUT-D         PIC 9 VALUE 0.
+       01  N-IN-E PIC X.
+       01  OUT-D-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "41234" TO REC
            MOVE ZEROS TO OUT-G
            VALIDATE REC
-           DISPLAY "N-IN " N-IN " OUT-G " OUT-G
+           MOVE N-IN TO N-IN-E
+           DISPLAY "N-IN " N-IN-E " OUT-G " OUT-G
            >>TURN EC-BOUND-ODO CHECKING ON
            VALIDATE REC2
-           DISPLAY "OUT-D " OUT-D
+           MOVE OUT-D TO OUT-D-E
+           DISPLAY "OUT-D " OUT-D-E
            STOP RUN.

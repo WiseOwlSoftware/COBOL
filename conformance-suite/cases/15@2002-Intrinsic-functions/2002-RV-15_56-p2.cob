@@ -15,7 +15,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE N = FUNCTION NUMVAL-F("2.5E+01") + 1
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

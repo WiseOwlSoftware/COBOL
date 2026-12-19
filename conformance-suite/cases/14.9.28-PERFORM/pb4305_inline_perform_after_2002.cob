@@ -16,10 +16,14 @@
        WORKING-STORAGE SECTION.
        01 I PIC 9.
        01 J PIC 9.
+       01  I-E PIC X.
+       01  J-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2
                    AFTER J FROM 1 BY 1 UNTIL J > 2
-               DISPLAY I J
+               MOVE I TO I-E
+               MOVE J TO J-E
+               DISPLAY I-E J-E
            END-PERFORM
            STOP RUN.

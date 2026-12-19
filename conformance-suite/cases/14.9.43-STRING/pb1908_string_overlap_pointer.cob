@@ -42,19 +42,25 @@
        01 WS-G3.
           05 WS-P3 PIC 99 VALUE 1.
           05 WS-F5 PIC X(6) VALUE "cdefgh".
+       01  WS-P1-E PIC Z9.
+       01  WS-P2-E PIC Z9.
+       01  WS-P3-E PIC Z9.
        PROCEDURE DIVISION.
            STRING "WXYZ" DELIMITED BY SIZE
                INTO WS-G1 WITH POINTER WS-P1
            END-STRING
-           DISPLAY "P1 [" WS-G1 "] P=" WS-P1
+           MOVE WS-P1 TO WS-P1-E
+           DISPLAY "P1 [" WS-G1 "] P=" WS-P1-E
            STRING "ab" DELIMITED BY SIZE
                   "cd" DELIMITED BY SIZE
                INTO WS-G2 WITH POINTER WS-P2
            END-STRING
-           DISPLAY "P2 [" WS-G2 "] P=" WS-P2
+           MOVE WS-P2 TO WS-P2-E
+           DISPLAY "P2 [" WS-G2 "] P=" WS-P2-E
            STRING "AB" DELIMITED BY SIZE
                   WS-P3 DELIMITED BY SIZE
                INTO WS-G3 WITH POINTER WS-P3
            END-STRING
-           DISPLAY "P3 [" WS-G3 "] P=" WS-P3
+           MOVE WS-P3 TO WS-P3-E
+           DISPLAY "P3 [" WS-G3 "] P=" WS-P3-E
            STOP RUN.

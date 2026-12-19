@@ -16,11 +16,15 @@
        WORKING-STORAGE SECTION.
        01 A PIC X(3) VALUE "ABC".
        01 N PIC 99 VALUE 42.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
-           DISPLAY A " " N.
+           MOVE N TO N-E
+           DISPLAY A " " N-E.
            MOVE "XYZ" TO A.
            MOVE 7 TO N.
-           DISPLAY A " " N.
+           MOVE N TO N-E
+           DISPLAY A " " N-E.
            INITIALIZE A N ALL TO VALUE.
-           DISPLAY A " " N.
+           MOVE N TO N-E
+           DISPLAY A " " N-E.
            STOP RUN.

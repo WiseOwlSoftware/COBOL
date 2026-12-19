@@ -19,9 +19,11 @@
           05 NB PIC N(3) VALUE N"ABC".
        01 X PIC N(6) VALUE N"ABCABC".
        01 C1 PIC 99 VALUE 0.
+       01  C1-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT X TALLYING C1 FOR ALL NA.
            INSPECT X TALLYING C1 FOR ALL NG.
-           DISPLAY C1.
+           MOVE C1 TO C1-E
+           DISPLAY C1-E.
            STOP RUN.

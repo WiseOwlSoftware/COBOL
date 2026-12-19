@@ -52,10 +52,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MB.
            ADD 1 TO N.
-           DISPLAY "B=" N.
+           MOVE N TO N-E
+           DISPLAY "B=" N-E.
            GOBACK.
        END PROGRAM G2CN2B.
        IDENTIFICATION DIVISION.
@@ -73,10 +75,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MD.
            ADD 1 TO N.
-           DISPLAY "D=" N.
+           MOVE N TO N-E
+           DISPLAY "D=" N-E.
            GOBACK.
        END PROGRAM G2CN2D.
        END PROGRAM G2CAN02.
@@ -85,10 +89,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MH.
            ADD 1 TO N.
-           DISPLAY "H=" N.
+           MOVE N TO N-E
+           DISPLAY "H=" N-E.
            GOBACK.
        END PROGRAM G2CN2H.
        IDENTIFICATION DIVISION.
@@ -102,10 +108,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 5.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MXD.
            ADD 1 TO N.
-           DISPLAY "XD=" N.
+           MOVE N TO N-E
+           DISPLAY "XD=" N-E.
            GOBACK.
        END PROGRAM G2CN2D.
        END PROGRAM G2CN2X.

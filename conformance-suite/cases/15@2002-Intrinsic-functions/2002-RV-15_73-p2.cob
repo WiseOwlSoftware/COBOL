@@ -15,7 +15,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE N = FUNCTION MOD(FUNCTION SIGN(5) + 6, 4)
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

@@ -37,6 +37,16 @@
        01 TB.
           05 EB PIC 9(2) OCCURS 4 INDEXED BY IX JX.
        01 W  PIC 9(2).
+       01  EA-E1 PIC Z9.
+       01  EA-E2 PIC Z9.
+       01  EA-E3 PIC Z9.
+       01  EB-E1 PIC Z9.
+       01  EB-E2 PIC Z9.
+       01  EB-E3 PIC Z9.
+       01  EB-E4 PIC Z9.
+       01  EA-E4 PIC Z9.
+       01  EB-E5 PIC Z9.
+       01  EB-E6 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM VARYING IX OF TA FROM 1 BY 1 UNTIL IX OF TA > 3
@@ -46,20 +56,33 @@
                SET W TO IX OF EB
                COMPUTE EB (IX OF EB) = W * 10
            END-PERFORM
-           DISPLAY "EA=" EA (1) " " EA (2) " " EA (3)
-           DISPLAY "EB=" EB (1) " " EB (2) " " EB (3) " " EB (4)
+           MOVE EA (1) TO EA-E1
+           MOVE EA (2) TO EA-E2
+           MOVE EA (3) TO EA-E3
+           DISPLAY "EA=" EA-E1 " " EA-E2 " " EA-E3
+           MOVE EB (1) TO EB-E1
+           MOVE EB (2) TO EB-E2
+           MOVE EB (3) TO EB-E3
+           MOVE EB (4) TO EB-E4
+           DISPLAY "EB=" EB-E1 " " EB-E2 " " EB-E3 " " EB-E4
            SET IX OF EA TO 2
            SET IX OF EB TO 4
            SET JX TO 1
-           DISPLAY "PICK=" EA (IX OF EA) " " EB (IX OF EB) " " EB (JX)
+           MOVE EA (IX OF EA) TO EA-E4
+           MOVE EB (IX OF EB) TO EB-E5
+           MOVE EB (JX) TO EB-E6
+           DISPLAY "PICK=" EA-E4 " " EB-E5 " " EB-E6
            IF IX OF EA = 2 AND IX IN TB = 4
                DISPLAY "DISTINCT"
            END-IF
            SET IX OF EB TO 1
            SEARCH EB VARYING IX OF EB
                AT END DISPLAY "NONE"
-               WHEN EB (IX OF EB) = 30 DISPLAY "FOUND=" EB (IX OF EB)
+               WHEN EB (IX OF EB) = 30
+               MOVE EB (IX OF EB) TO EB-E5
+               DISPLAY "FOUND=" EB-E5
            END-SEARCH
            SET IX OF TA UP BY 1
-           DISPLAY "UP=" EA (IX OF EA)
+           MOVE EA (IX OF EA) TO EA-E4
+           DISPLAY "UP=" EA-E4
            STOP RUN.

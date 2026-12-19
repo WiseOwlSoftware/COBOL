@@ -25,6 +25,7 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY   PIC 9    VALUE 1.
        01  WS-HITS  PIC 9    VALUE 0.
+       01  WS-HITS-E PIC X.
        REPORT SECTION.
        RD  R2 CONTROLS ARE WS-KEY.
        01  D2-A TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -43,9 +44,11 @@
            OPEN OUTPUT PRT.
            INITIATE R2.
            GENERATE R2.
-           DISPLAY "AFTER GEN R2 HITS=" WS-HITS.
+           MOVE WS-HITS TO WS-HITS-E
+           DISPLAY "AFTER GEN R2 HITS=" WS-HITS-E.
            GENERATE D2-A.
-           DISPLAY "AFTER GEN D2A HITS=" WS-HITS.
+           MOVE WS-HITS TO WS-HITS-E
+           DISPLAY "AFTER GEN D2A HITS=" WS-HITS-E.
            TERMINATE R2.
            CLOSE PRT.
            STOP RUN.

@@ -44,6 +44,7 @@
        01  RREC PIC X(4).
        WORKING-STORAGE SECTION.
        01  RKEY PIC 9(4).
+       01  RKEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IFILE.
@@ -74,6 +75,8 @@
            READ RFILE INVALID KEY DISPLAY "NOREL".
            DISPLAY RREC.
            READ RFILE RECORD
-               NOT AT END DISPLAY "NEXT " RREC " " RKEY.
+               NOT AT END
+               MOVE RKEY TO RKEY-E
+               DISPLAY "NEXT " RREC " " RKEY-E.
            CLOSE RFILE.
            STOP RUN.

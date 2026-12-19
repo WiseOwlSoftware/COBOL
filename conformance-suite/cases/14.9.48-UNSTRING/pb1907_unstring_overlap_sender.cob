@@ -49,12 +49,15 @@
        01 WS-B3  PIC X(7) VALUE "zzzzzzz".
        01 WS-C3  PIC X(3) VALUE "zzz".
        01 WS-T3  PIC 99   VALUE 0.
+       01  WS-T-E PIC Z9.
+       01  WS-T3-E PIC Z9.
        PROCEDURE DIVISION.
            UNSTRING WS-REC DELIMITED BY ","
                INTO WS-F2 WS-B WS-C TALLYING IN WS-T
            END-UNSTRING
+           MOVE WS-T TO WS-T-E
            DISPLAY "A1 REC=[" WS-REC "] B=[" WS-B "] C=[" WS-C
-               "] T=" WS-T
+               "] T=" WS-T-E
            UNSTRING WS-G DELIMITED BY ","
                INTO WS-P1 COUNT IN WS-CNT WS-P2 WS-P3
            END-UNSTRING
@@ -63,6 +66,7 @@
            UNSTRING WS-A DELIMITED BY ","
                INTO WS-V2 WS-B3 WS-C3 TALLYING IN WS-T3
            END-UNSTRING
+           MOVE WS-T3 TO WS-T3-E
            DISPLAY "A3 A=[" WS-A "] B=[" WS-B3 "] C=[" WS-C3
-               "] T=" WS-T3
+               "] T=" WS-T3-E
            STOP RUN.

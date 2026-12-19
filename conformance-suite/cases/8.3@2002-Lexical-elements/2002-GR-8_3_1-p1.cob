@@ -19,9 +19,13 @@
        01 A-B PIC 9 VALUE 7.
        01 X PIC 9.
        01 Y PIC 9.
+       01  X-E PIC X.
+       01  Y-E PIC X.
        PROCEDURE DIVISION.
            COMPUTE X = A-B
            COMPUTE Y = A - B
-           DISPLAY X
-           DISPLAY Y
+           MOVE X TO X-E
+           DISPLAY X-E
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.

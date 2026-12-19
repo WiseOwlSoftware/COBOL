@@ -76,6 +76,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        RSELF-P.
            ADD 1 TO N
@@ -84,7 +85,8 @@
            ELSE
                CALL "RINNER"
            END-IF
-           DISPLAY "N=" N
+           MOVE N TO N-E
+           DISPLAY "N=" N-E
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RINNER.

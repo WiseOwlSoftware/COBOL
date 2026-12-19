@@ -39,12 +39,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 DNW PIC 9 VALUE 0.
+       01  DNW-E PIC X.
        PROCEDURE DIVISION.
            MOVE 0 TO DNW
            COPY G2CDW REPLACING CVW BY DNW
                                 ==ALL ON== BY ==BOGUS==
                                 ==ON== BY ==BOGUS==.
-           DISPLAY "W1-TEXT-" DNW
+           MOVE DNW TO DNW-E
+           DISPLAY "W1-TEXT-" DNW-E
        >>IF CVW IS DEFINED
            DISPLAY "W1-DIR-KEPT"
        >>ELSE

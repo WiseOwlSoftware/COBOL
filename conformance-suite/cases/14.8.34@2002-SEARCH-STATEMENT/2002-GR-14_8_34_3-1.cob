@@ -19,6 +19,7 @@
              10 TCELL PIC X OCCURS 3 TIMES INDEXED BY CX.
        01 RSUB PIC 9 VALUE 2.
        01 CX-NUM PIC 9 VALUE 0.
+       01  CX-NUM-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABCDEF" TO TBL
@@ -28,7 +29,8 @@
                    DISPLAY "NOT FOUND"
                WHEN TCELL (RSUB, CX) = "E"
                    SET CX-NUM TO CX
-                   DISPLAY "FOUND " CX-NUM
+                   MOVE CX-NUM TO CX-NUM-E
+                   DISPLAY "FOUND " CX-NUM-E
            END-SEARCH
            SET CX TO 1
            SEARCH TCELL

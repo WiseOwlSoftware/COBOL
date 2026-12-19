@@ -15,6 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  L-E PIC X.
        LOCAL-STORAGE SECTION.
        01 L PIC 9 VALUE 0.
        PROCEDURE DIVISION.
@@ -23,5 +24,6 @@
            IF N < 3
                CALL "RECUR"
            END-IF
-           DISPLAY L
+           MOVE L TO L-E
+           DISPLAY L-E
            GOBACK.

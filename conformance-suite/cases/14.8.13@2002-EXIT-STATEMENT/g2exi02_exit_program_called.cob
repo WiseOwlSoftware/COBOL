@@ -43,6 +43,9 @@
        01 K  PIC 9 VALUE 7.
        01 M0 PIC 9 VALUE 0.
        01 M1 PIC 9 VALUE 1.
+       01  R-E PIC Z9.
+       01  S-E PIC X.
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -54,10 +57,14 @@
        MAIN-PARA.
            CALL "G2EXI02S" USING BY CONTENT M0 BY REFERENCE S
                RETURNING R
-           DISPLAY "R=" R " S=" S " K=" K
+           MOVE R TO R-E
+           MOVE S TO S-E
+           MOVE K TO K-E
+           DISPLAY "R=" R-E " S=" S-E " K=" K-E
            CALL "G2EXI02S" USING BY CONTENT M1 BY REFERENCE S
                RETURNING R
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            DISPLAY "DONE"
            STOP RUN.
        END PROGRAM G2EXI02.
@@ -67,6 +74,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 C PIC 9 VALUE 0.
+       01  C-E PIC X.
        LINKAGE SECTION.
        01 MODE-X PIC 9.
        01 SH     PIC 9.
@@ -75,7 +83,8 @@
            RAISING EC-USER-IX.
        P1.
            ADD 1 TO C
-           DISPLAY "C=" C
+           MOVE C TO C-E
+           DISPLAY "C=" C-E
            MOVE 5 TO SH
            IF MODE-X = 0
                MOVE 11 TO RES

@@ -128,6 +128,7 @@
        01 RX4 PIC X(4).
        01 RA4 PIC A(4).
        01 RN4 PIC 9(4) VALUE 7.
+       01  RN4-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "P165Q4" USING BY REFERENCE A4
                ON EXCEPTION DISPLAY "01 X4->94 REF EXC"
@@ -193,17 +194,22 @@
            END-CALL
            CALL "P165QRN" RETURNING RN4
                ON EXCEPTION DISPLAY "18 RET 94->94 EXC"
-               NOT ON EXCEPTION DISPLAY "18 RET 94->94 OK " RN4
+               NOT ON EXCEPTION
+               MOVE RN4 TO RN4-E
+               DISPLAY "18 RET 94->94 OK " RN4-E
            END-CALL
            STOP RUN.
        END PROGRAM P165QM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P165Q4.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L PIC 9(4).
        PROCEDURE DIVISION USING L.
-           DISPLAY "   Q4 GOT " L
+           MOVE L TO L-E
+           DISPLAY "   Q4 GOT " L-E
            GOBACK.
        END PROGRAM P165Q4.
        IDENTIFICATION DIVISION.

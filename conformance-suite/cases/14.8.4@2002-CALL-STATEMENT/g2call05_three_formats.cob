@@ -84,24 +84,31 @@
        01 NM1 PIC X(8) VALUE "G2CFS1".
        01 NM2 PIC X(8) VALUE "G2CFS2".
        01 NMP PIC X(8) VALUE "G2CFP".
+       01  N-E PIC ZZZ9.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "G2CFS1" USING BY REFERENCE B BY CONTENT N
                RETURNING R
                ON OVERFLOW DISPLAY "1 OVF"
            END-CALL
-           DISPLAY "1 " B " " N " " R
+           MOVE N TO N-E
+           MOVE R TO R-E
+           DISPLAY "1 " B " " N-E " " R-E
            MOVE "ABC" TO B
            MOVE 1 TO N
            CALL NM2 USING B N ON OVERFLOW DISPLAY "2 OVF".
-           DISPLAY "2 " B " " N
+           MOVE N TO N-E
+           DISPLAY "2 " B " " N-E
            CALL "G2NOSUCH" ON OVERFLOW DISPLAY "3 OVERFLOW TAKEN"
            END-CALL
            MOVE "ABC" TO B
            MOVE 1 TO N
            MOVE 0 TO R
            CALL NM1 USING B BY CONTENT N RETURNING R
-               NOT ON EXCEPTION DISPLAY "4 NOT-EXC " R
+               NOT ON EXCEPTION
+               MOVE R TO R-E
+               DISPLAY "4 NOT-EXC " R-E
                ON EXCEPTION DISPLAY "4 EXC"
            END-CALL
            CALL "G2NOSUCH" ON EXCEPTION DISPLAY "5 EXC TAKEN"
@@ -113,23 +120,28 @@
                BY CONTENT C B-AND B"0110"
                RETURNING R
                ON EXCEPTION DISPLAY "6 EXC"
-               NOT ON EXCEPTION DISPLAY "6 R=" R
+               NOT ON EXCEPTION
+               MOVE R TO R-E
+               DISPLAY "6 R=" R-E
            END-CALL
            MOVE 0 TO R
            CALL "G2CFP" AS G2CFP USING BY VALUE 7 OMITTED
                BY CONTENT B"1111" RETURNING R
-           DISPLAY "7 R=" R
+           MOVE R TO R-E
+           DISPLAY "7 R=" R-E
            MOVE 0 TO R
            CALL NMP AS G2CFP USING BY VALUE 2 BY REFERENCE B
                BY CONTENT C RETURNING R
            END-CALL
-           DISPLAY "8 R=" R
+           MOVE R TO R-E
+           DISPLAY "8 R=" R-E
            CALL "G2CFN" AS NESTED USING B END-CALL
            MOVE 0 TO R
            CALL G2CFP USING BY VALUE A BY REFERENCE B BY CONTENT C
                RETURNING R
            END-CALL
-           DISPLAY "10 R=" R
+           MOVE R TO R-E
+           DISPLAY "10 R=" R-E
            CALL G2CFQ USING BY CONTENT A + 4 END-CALL
            STOP RUN.
        IDENTIFICATION DIVISION.
@@ -146,13 +158,16 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CFS1.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-N-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-B PIC X(3).
        01 L-N PIC 9(4).
        01 L-R PIC 9(4).
        PROCEDURE DIVISION USING L-B L-N RETURNING L-R.
        S1.
-           DISPLAY "S1 " L-B " " L-N
+           MOVE L-N TO L-N-E
+           DISPLAY "S1 " L-B " " L-N-E
            MOVE "XYZ" TO L-B
            MOVE 9 TO L-N
            MOVE 5 TO L-R
@@ -161,12 +176,15 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CFS2.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-N-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-B PIC X(3).
        01 L-N PIC 9(4).
        PROCEDURE DIVISION USING L-B L-N.
        S2.
-           DISPLAY "S2 " L-B " " L-N
+           MOVE L-N TO L-N-E
+           DISPLAY "S2 " L-B " " L-N-E
            MOVE "XYZ" TO L-B
            MOVE 9 TO L-N
            GOBACK.
@@ -177,6 +195,7 @@
        WORKING-STORAGE SECTION.
        01 DA PIC 9(4).
        01 DC PIC X(4).
+       01  DA-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-A PIC S9(4) BINARY.
        01 L-B PIC X(3).
@@ -195,7 +214,8 @@
            IF L-C = B"0010" MOVE "0010" TO DC END-IF
            IF L-C = B"1010" MOVE "1010" TO DC END-IF
            IF L-C = B"1111" MOVE "1111" TO DC END-IF
-           DISPLAY "P A=" DA " C=" DC
+           MOVE DA TO DA-E
+           DISPLAY "P A=" DA-E " C=" DC
            COMPUTE L-R = L-A * 10
            GOBACK.
        END PROGRAM G2CFP.
@@ -204,11 +224,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 DN PIC 9(4).
+       01  DN-E PIC ZZZ9.
        LINKAGE SECTION.
        01 L-N PIC S9(4) BINARY.
        PROCEDURE DIVISION USING L-N.
        Q1.
            MOVE L-N TO DN
-           DISPLAY "Q N=" DN
+           MOVE DN TO DN-E
+           DISPLAY "Q N=" DN-E
            GOBACK.
        END PROGRAM G2CFQ.

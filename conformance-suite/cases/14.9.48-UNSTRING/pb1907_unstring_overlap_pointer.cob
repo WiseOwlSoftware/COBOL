@@ -41,26 +41,31 @@
           05 WS-KT  PIC 9    VALUE 1.
           05 WS-K2  PIC X(5) VALUE ",a,bc".
        01 WS-T   PIC 9    VALUE 0.
+       01  WS-PT-E PIC Z9.
+       01  WS-T-E PIC X.
        PROCEDURE DIVISION.
            MOVE 1 TO WS-PT
            UNSTRING WS-S2 DELIMITED BY ","
                INTO WS-PT WS-P2
                WITH POINTER WS-PT
            END-UNSTRING
-           DISPLAY "P1 P2=[" WS-P2 "] PT=" WS-PT
+           MOVE WS-PT TO WS-PT-E
+           DISPLAY "P1 P2=[" WS-P2 "] PT=" WS-PT-E
            MOVE 1 TO WS-PT
            UNSTRING WS-S DELIMITED BY ","
                INTO WS-P1 COUNT IN WS-PT WS-P2
                WITH POINTER WS-PT
            END-UNSTRING
-           DISPLAY "P2 P1=[" WS-P1 "] P2=[" WS-P2 "] PT=" WS-PT
+           MOVE WS-PT TO WS-PT-E
+           DISPLAY "P2 P1=[" WS-P1 "] P2=[" WS-P2 "] PT=" WS-PT-E
            UNSTRING WS-G DELIMITED BY ","
                INTO WS-P1 WS-P2
                WITH POINTER WS-GP
                TALLYING IN WS-T
            END-UNSTRING
+           MOVE WS-T TO WS-T-E
            DISPLAY "E1 G=[" WS-G "] P1=[" WS-P1 "] P2=[" WS-P2
-               "] T=" WS-T
+               "] T=" WS-T-E
            UNSTRING WS-K DELIMITED BY ","
                INTO WS-P1 WS-P2 WS-P3
                TALLYING IN WS-KT

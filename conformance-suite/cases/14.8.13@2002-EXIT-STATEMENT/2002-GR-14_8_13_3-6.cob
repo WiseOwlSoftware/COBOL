@@ -15,22 +15,27 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-X PIC 9 VALUE 1.
+       01  WS-X-E PIC X.
        PROCEDURE DIVISION.
            CALL "SUBP" USING WS-X
-           DISPLAY "BACK " WS-X
+           MOVE WS-X TO WS-X-E
+           DISPLAY "BACK " WS-X-E
            CALL "SUBP" USING WS-X
-           DISPLAY "BACK " WS-X
+           MOVE WS-X TO WS-X-E
+           DISPLAY "BACK " WS-X-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP IS INITIAL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        LINKAGE SECTION.
        01 LX PIC 9.
        PROCEDURE DIVISION USING LX.
            ADD 1 TO CNT
-           DISPLAY "CNT " CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "CNT " CNT-E
            ADD 1 TO LX
            EXIT PROGRAM.
            DISPLAY "NOT REACHED".

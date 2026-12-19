@@ -85,6 +85,8 @@
        01 ST-D PIC XX.
        01 ST-S PIC XX.
        01 ST-X PIC XX.
+       01  RKS-E PIC ZZZ9.
+       01  RKD-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> ---- sequential ------------------------------------------
@@ -123,15 +125,19 @@
            DISPLAY "REXT=" ST-S
            MOVE "REL005" TO S-VAL
            WRITE S-REC
-           DISPLAY "RW=" ST-S " RK=" RKS
+           MOVE RKS TO RKS-E
+           DISPLAY "RW=" ST-S " RK=" RKS-E
            CLOSE FRS
            OPEN INPUT FRD
            READ FRD NEXT AT END CONTINUE END-READ
-           DISPLAY "D1=" RKD " " D-VAL
+           MOVE RKD TO RKD-E
+           DISPLAY "D1=" RKD-E " " D-VAL
            READ FRD NEXT AT END CONTINUE END-READ
-           DISPLAY "D2=" RKD " " D-VAL
+           MOVE RKD TO RKD-E
+           DISPLAY "D2=" RKD-E " " D-VAL
            READ FRD NEXT AT END CONTINUE END-READ
-           DISPLAY "D3=" RKD " " D-VAL
+           MOVE RKD TO RKD-E
+           DISPLAY "D3=" RKD-E " " D-VAL
            CLOSE FRD
       *> ---- indexed ---------------------------------------------
            OPEN OUTPUT FXS

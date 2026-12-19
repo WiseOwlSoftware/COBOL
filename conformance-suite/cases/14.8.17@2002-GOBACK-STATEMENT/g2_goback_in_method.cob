@@ -42,6 +42,7 @@
        01 O USAGE OBJECT REFERENCE G2GBK01C.
        01 R PIC 9(3) VALUE 0.
        01 WS-EC PIC X(16).
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HU SECTION.
@@ -57,7 +58,8 @@
            INVOKE O "M1".
            DISPLAY "AFTER-M1".
            INVOKE O "M3" RETURNING R.
-           DISPLAY "AFTER-M3 R=" R.
+           MOVE R TO R-E
+           DISPLAY "AFTER-M3 R=" R-E.
            INVOKE O "M2".
            DISPLAY "AFTER-M2".
            STOP RUN.

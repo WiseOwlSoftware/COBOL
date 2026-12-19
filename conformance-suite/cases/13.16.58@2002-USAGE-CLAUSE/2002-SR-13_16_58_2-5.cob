@@ -17,11 +17,13 @@
        01 A PIC S9(4) COMP VALUE 1234.
        01 B PIC S9(4) COMPUTATIONAL VALUE 1234.
        01 C PIC 9(4).
+       01  C-E PIC ZZZ9.
        PROCEDURE DIVISION.
            ADD 1 TO A
            ADD 1 TO B
            MOVE A TO C
-           DISPLAY C
+           MOVE C TO C-E
+           DISPLAY C-E
            IF A = B
               AND FUNCTION BYTE-LENGTH(A) =
                   FUNCTION BYTE-LENGTH(B)

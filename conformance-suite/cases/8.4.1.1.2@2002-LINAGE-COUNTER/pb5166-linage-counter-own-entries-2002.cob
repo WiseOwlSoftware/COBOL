@@ -44,11 +44,13 @@
        01  P2-REC PIC X(20).
        WORKING-STORAGE SECTION.
        01  N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        IN-PARA.
            OPEN OUTPUT PFILE2.
            MOVE LINAGE-COUNTER TO N.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            CLOSE PFILE2.
            EXIT PROGRAM.
        END PROGRAM PB5166B.

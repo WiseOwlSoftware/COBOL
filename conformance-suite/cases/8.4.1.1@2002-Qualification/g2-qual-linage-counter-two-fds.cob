@@ -42,6 +42,9 @@
        01  N PIC 99.
        01  N1 PIC 99.
        01  N2 PIC 99.
+       01  N1-E PIC Z9.
+       01  N2-E PIC Z9.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
            OPEN OUTPUT F1 F2.
            WRITE R1 FROM "A".
@@ -49,14 +52,19 @@
            WRITE R2 FROM "C" AFTER ADVANCING 4 LINES.
            MOVE LINAGE-COUNTER OF F1 TO N1.
            MOVE LINAGE-COUNTER IN F1 TO N2.
-           DISPLAY "L1 " N1 " " N2.
+           MOVE N1 TO N1-E
+           MOVE N2 TO N2-E
+           DISPLAY "L1 " N1-E " " N2-E.
            MOVE LINAGE-COUNTER IN F2 TO N1.
-           DISPLAY "L2 " N1.
+           MOVE N1 TO N1-E
+           DISPLAY "L2 " N1-E.
            MOVE LINAGE-COUNTER OF F2 TO N.
            IF LINAGE-COUNTER IN F2 > LINAGE-COUNTER OF F1
-               DISPLAY "L3 " N " F2-AHEAD"
+               MOVE N TO N-E
+               DISPLAY "L3 " N-E " F2-AHEAD"
            ELSE
-               DISPLAY "L3 " N " F1-AHEAD"
+               MOVE N TO N-E
+               DISPLAY "L3 " N-E " F1-AHEAD"
            END-IF.
            CLOSE F1 F2.
            STOP RUN.

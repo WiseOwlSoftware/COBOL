@@ -22,6 +22,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-DEPTH PIC 9 VALUE 0.
+       01  LS-MY-E PIC X.
        LOCAL-STORAGE SECTION.
        01 LS-MY PIC 9.
        PROCEDURE DIVISION.
@@ -30,6 +31,7 @@
            IF WS-DEPTH < 3
                CALL "RECSUB"
            END-IF
-           DISPLAY "LEVEL " LS-MY
+           MOVE LS-MY TO LS-MY-E
+           DISPLAY "LEVEL " LS-MY-E
            GOBACK.
        END PROGRAM RECSUB.

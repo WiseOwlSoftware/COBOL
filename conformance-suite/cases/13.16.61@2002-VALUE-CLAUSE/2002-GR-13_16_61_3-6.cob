@@ -18,8 +18,10 @@
           05 N PIC 9 VALUE 2.
           05 T OCCURS 1 TO 5 DEPENDING ON N.
              10 E PIC X VALUE "A".
+       01  N-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            MOVE 5 TO N.
            DISPLAY G.
            STOP RUN.

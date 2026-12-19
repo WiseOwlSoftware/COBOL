@@ -44,6 +44,8 @@
        01  WS-N   PIC 9 VALUE 0.
        01  WS-SUP PIC X VALUE "N".
        01  WS-LC  PIC 9.
+       01  WS-N-E PIC X.
+       01  WS-LC-E PIC X.
        REPORT SECTION.
        RD  R-1.
        01  DET TYPE DE LINE PLUS 1.
@@ -53,7 +55,8 @@
        SUP SECTION.
            USE BEFORE REPORTING DET.
        SUP-P.
-           DISPLAY "USE " WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "USE " WS-N-E.
            IF WS-SUP = "Y"
                SUPPRESS PRINTING
            END-IF.
@@ -77,4 +80,5 @@
            STOP RUN.
        SHOW-LC.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E.

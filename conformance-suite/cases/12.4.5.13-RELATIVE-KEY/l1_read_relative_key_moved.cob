@@ -38,6 +38,7 @@
        WORKING-STORAGE SECTION.
        01 F-ST PIC XX.
        01 WS-K PIC 9(4).
+       01  WS-K-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F.
@@ -54,16 +55,20 @@
            OPEN INPUT F.
            MOVE 9999 TO WS-K.
            READ F NEXT AT END DISPLAY "K1-ATEND" END-READ.
-           DISPLAY "K1=" F-ST " " WS-K " " F-REC.
+           MOVE WS-K TO WS-K-E
+           DISPLAY "K1=" F-ST " " WS-K-E " " F-REC.
            MOVE 9999 TO WS-K.
            READ F NEXT AT END DISPLAY "K2-ATEND" END-READ.
-           DISPLAY "K2=" F-ST " " WS-K " " F-REC.
+           MOVE WS-K TO WS-K-E
+           DISPLAY "K2=" F-ST " " WS-K-E " " F-REC.
            MOVE 9999 TO WS-K.
            READ F NEXT AT END DISPLAY "K3-ATEND" END-READ.
-           DISPLAY "K3=" F-ST " " WS-K " " F-REC.
+           MOVE WS-K TO WS-K-E
+           DISPLAY "K3=" F-ST " " WS-K-E " " F-REC.
       *> The at end read makes no record available: no store is owed.
            MOVE 9999 TO WS-K.
            READ F NEXT AT END DISPLAY "K4-ATEND=" F-ST END-READ.
-           DISPLAY "K4=" F-ST " " WS-K.
+           MOVE WS-K TO WS-K-E
+           DISPLAY "K4=" F-ST " " WS-K-E.
            CLOSE F.
            STOP RUN.

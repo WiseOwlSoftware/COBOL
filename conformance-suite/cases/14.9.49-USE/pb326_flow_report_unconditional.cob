@@ -51,6 +51,7 @@
        FD RPT REPORT IS R-F85.
        WORKING-STORAGE SECTION.
        01 WS-N   PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        REPORT SECTION.
        RD R-F85 PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
@@ -78,5 +79,6 @@
            GENERATE DET-1.
            TERMINATE R-F85.
            CLOSE RPT.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
            STOP RUN.

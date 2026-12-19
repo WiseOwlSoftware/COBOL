@@ -41,6 +41,7 @@
        01 A  USAGE OBJECT REFERENCE P58GA.
        01 B  USAGE OBJECT REFERENCE P58GB.
        01 N  PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            INVOKE P58GC "NEW" RETURNING O.
            INVOKE P58GC "NEW" RETURNING O2.
@@ -56,11 +57,14 @@
            SET B TO O.
            INVOKE B "SHOWB".
            INVOKE P58GC "BUMP" RETURNING N.
-           DISPLAY "P58GC BUMP " N.
+           MOVE N TO N-E
+           DISPLAY "P58GC BUMP " N-E.
            INVOKE P58GC "BUMP" RETURNING N.
-           DISPLAY "P58GC BUMP " N.
+           MOVE N TO N-E
+           DISPLAY "P58GC BUMP " N-E.
            INVOKE P58GA "BUMP" RETURNING N.
-           DISPLAY "P58GA BUMP " N.
+           MOVE N TO N-E
+           DISPLAY "P58GA BUMP " N-E.
            STOP RUN.
        END PROGRAM PB5580G.
 

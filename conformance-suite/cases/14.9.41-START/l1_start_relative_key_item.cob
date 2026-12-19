@@ -53,6 +53,7 @@
        WORKING-STORAGE SECTION.
        01 RK   PIC 9(4).
        01 ST-R PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT FR
@@ -76,7 +77,8 @@
            END-START
            DISPLAY "S1=" ST-R
            READ FR NEXT AT END CONTINUE END-READ
-           DISPLAY "K1=" RK " V1=" R-VAL
+           MOVE RK TO RK-E
+           DISPLAY "K1=" RK-E " V1=" R-VAL
       *> ---- KEY phrase omitted (GR8 defaults to the same item) --
            MOVE "XXXX" TO R-VAL
            MOVE 7 TO RK
@@ -86,7 +88,8 @@
            END-START
            DISPLAY "S2=" ST-R
            READ FR NEXT AT END CONTINUE END-READ
-           DISPLAY "K2=" RK " V2=" R-VAL
+           MOVE RK TO RK-E
+           DISPLAY "K2=" RK-E " V2=" R-VAL
       *> ---- the same relation, a different RELATIVE KEY value ---
            MOVE 9 TO RK
            START FR KEY IS > RK

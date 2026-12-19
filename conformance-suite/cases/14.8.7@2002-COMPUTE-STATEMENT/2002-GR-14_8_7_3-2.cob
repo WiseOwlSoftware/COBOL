@@ -16,9 +16,13 @@
        WORKING-STORAGE SECTION.
        01 X PIC 99.
        01 Y PIC 99.
+       01  X-E PIC Z9.
+       01  Y-E PIC Z9.
        PROCEDURE DIVISION.
            COMPUTE X = (2 + 3) * 4
            COMPUTE Y = 2 + 3 * 4
-           DISPLAY X
-           DISPLAY Y
+           MOVE X TO X-E
+           DISPLAY X-E
+           MOVE Y TO Y-E
+           DISPLAY Y-E
            STOP RUN.

@@ -44,24 +44,34 @@
        01  TRIM                    PIC X(4) VALUE "TRIM".
        01  SECONDS-PAST-MIDNIGHT   PIC 9(3) VALUE 123.
        01  N                       PIC 9(5).
+       01  N-E PIC ZZZZ9.
+       01  SECONDS-PAST-MIDNIGHT-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE N = ABS(-7).
-           DISPLAY "ABS:" N.
+           MOVE N TO N-E
+           DISPLAY "ABS:" N-E.
            COMPUTE N = FACTORIAL(5).
-           DISPLAY "FACTORIAL:" N.
+           MOVE N TO N-E
+           DISPLAY "FACTORIAL:" N-E.
            COMPUTE N = INTEGER-OF-DATE(16010101).
-           DISPLAY "INTEGER-OF-DATE:" N.
+           MOVE N TO N-E
+           DISPLAY "INTEGER-OF-DATE:" N-E.
            COMPUTE N = MAX(3 7 5).
-           DISPLAY "MAX:" N.
+           MOVE N TO N-E
+           DISPLAY "MAX:" N-E.
            COMPUTE N = ORD-MAX(3 9 1).
-           DISPLAY "ORD-MAX:" N.
+           MOVE N TO N-E
+           DISPLAY "ORD-MAX:" N-E.
            DISPLAY "REVERSE:" REVERSE("ABC").
            COMPUTE N = SQRT(16).
-           DISPLAY "SQRT:" N.
+           MOVE N TO N-E
+           DISPLAY "SQRT:" N-E.
            COMPUTE N = TEST-NUMVAL("12").
-           DISPLAY "TEST-NUMVAL:" N.
+           MOVE N TO N-E
+           DISPLAY "TEST-NUMVAL:" N-E.
            DISPLAY "UPPER-CASE:" UPPER-CASE("abc").
            DISPLAY "TRIM:" TRIM.
-           DISPLAY "SECONDS-PAST-MIDNIGHT:" SECONDS-PAST-MIDNIGHT.
+           MOVE SECONDS-PAST-MIDNIGHT TO SECONDS-PAST-MIDNIGHT-E
+           DISPLAY "SECONDS-PAST-MIDNIGHT:" SECONDS-PAST-MIDNIGHT-E.
            STOP RUN.

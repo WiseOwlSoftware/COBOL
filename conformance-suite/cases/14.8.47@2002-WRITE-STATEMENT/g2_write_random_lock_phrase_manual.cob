@@ -29,6 +29,7 @@
        01 FS PIC XX.
        01 RK PIC 9(4).
        01 N  PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RLF
@@ -45,7 +46,8 @@
                INVALID KEY DISPLAY "W2 INVALID"
                NOT INVALID KEY ADD 1 TO N
            END-WRITE
-           DISPLAY "W2 " FS " N=" N
+           MOVE N TO N-E
+           DISPLAY "W2 " FS " N=" N-E
            CLOSE RLF
            OPEN INPUT RLF
            MOVE 1 TO RK

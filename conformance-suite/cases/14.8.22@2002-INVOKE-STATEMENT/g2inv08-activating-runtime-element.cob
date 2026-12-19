@@ -51,6 +51,7 @@
        01 O1 USAGE OBJECT REFERENCE G2INV08C.
        01 O2 USAGE OBJECT REFERENCE G2INV08C.
        01 R  PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "P1".
@@ -61,7 +62,8 @@
            INVOKE O1 "MA" USING O2.
            DISPLAY "P2".
            MOVE FUNCTION G2INV08F () TO R.
-           DISPLAY "R=" R.
+           MOVE R TO R-E
+           DISPLAY "R=" R-E.
            DISPLAY "P3".
            STOP RUN.
        END PROGRAM G2INV08.

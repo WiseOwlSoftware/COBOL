@@ -57,16 +57,26 @@
        01 G2.
           02 X PIC 99  VALUE 20.
           02 Y PIC 99  VALUE 20.
+       01  C-E PIC Z9.
+       01  C2-E PIC Z9.
+       01  G-E PIC Z9.
+       01  X-E1 PIC Z9.
+       01  Y-E1 PIC Z9.
        PROCEDURE DIVISION.
        P1.
            SUBTRACT A B FROM C.
-           DISPLAY "F1 " C.
+           MOVE C TO C-E
+           DISPLAY "F1 " C-E.
            SUBTRACT D E FROM C2 ROUNDED.
-           DISPLAY "F1R " C2.
+           MOVE C2 TO C2-E
+           DISPLAY "F1R " C2-E.
            SUBTRACT A B FROM 20 GIVING G.
-           DISPLAY "F2 " G.
+           MOVE G TO G-E
+           DISPLAY "F2 " G-E.
            SUBTRACT D E FROM 99 GIVING GE.
            DISPLAY "F2E " GE.
            SUBTRACT CORRESPONDING G1 FROM G2 ROUNDED.
-           DISPLAY "F3 " X OF G2 " " Y OF G2.
+           MOVE X OF G2 TO X-E1
+           MOVE Y OF G2 TO Y-E1
+           DISPLAY "F3 " X-E1 " " Y-E1.
            STOP RUN.

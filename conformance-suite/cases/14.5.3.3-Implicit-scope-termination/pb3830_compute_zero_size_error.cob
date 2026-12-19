@@ -30,6 +30,7 @@
        01  F    PIC X VALUE "-".
        01  N    PIC 9 VALUE 9.
        01  X    PIC 9(4) VALUE 7.
+       01  X-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
       *> Leg 1: both phrases, in the standard's order.
@@ -37,14 +38,16 @@
                ON SIZE ERROR MOVE "S" TO F
                NOT ON SIZE ERROR MOVE "N" TO F
            END-COMPUTE
-           DISPLAY "1 F=" F " X=" X.
+           MOVE X TO X-E
+           DISPLAY "1 F=" F " X=" X-E.
       *> Leg 2: NOT ON SIZE ERROR alone, spelled ZEROES.
            MOVE "-" TO F
            MOVE 7 TO X
            COMPUTE X = ZEROES
                NOT ON SIZE ERROR MOVE "N" TO F
            END-COMPUTE
-           DISPLAY "2 F=" F " X=" X.
+           MOVE X TO X-E
+           DISPLAY "2 F=" F " X=" X-E.
       *> Leg 3: the two phrases reversed, spelled ZEROS.
            MOVE "-" TO F
            MOVE 7 TO X
@@ -52,7 +55,8 @@
                NOT ON SIZE ERROR MOVE "N" TO F
                ON SIZE ERROR MOVE "S" TO F
            END-COMPUTE
-           DISPLAY "3 F=" F " X=" X.
+           MOVE X TO X-E
+           DISPLAY "3 F=" F " X=" X-E.
       *> Leg 4: nested in the ADD's ON SIZE ERROR, closed by END-COMPUTE.
            MOVE "-" TO F
            MOVE 7 TO X
@@ -64,5 +68,6 @@
                    END-COMPUTE
                NOT ON SIZE ERROR MOVE "N" TO F
            END-ADD
-           DISPLAY "4 F=" F " X=" X.
+           MOVE X TO X-E
+           DISPLAY "4 F=" F " X=" X-E.
            STOP RUN.

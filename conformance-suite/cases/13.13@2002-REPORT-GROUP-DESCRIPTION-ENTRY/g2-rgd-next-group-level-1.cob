@@ -42,6 +42,7 @@
        FD  PRT REPORT IS R.
        WORKING-STORAGE SECTION.
        01  WS-LC   PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  R PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 2
            LAST DETAIL 15 FOOTING 18.
@@ -58,13 +59,16 @@
            INITIATE R.
            GENERATE D1.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            GENERATE D2.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            GENERATE D3.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            TERMINATE R.
            CLOSE PRT.
            STOP RUN.

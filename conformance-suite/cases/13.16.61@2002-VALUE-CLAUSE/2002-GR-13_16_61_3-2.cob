@@ -23,11 +23,14 @@
        01  OUT-REC.
            05 F-ALPHA PIC X(3) VALUE "ABC".
            05 F-NUM   PIC 99   VALUE 42.
+       WORKING-STORAGE SECTION.
+       01  F-NUM-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT OUT-FILE
            INITIALIZE OUT-REC ALL TO VALUE
            DISPLAY F-ALPHA
-           DISPLAY F-NUM
+           MOVE F-NUM TO F-NUM-E
+           DISPLAY F-NUM-E
            CLOSE OUT-FILE
            STOP RUN.

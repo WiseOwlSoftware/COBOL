@@ -19,6 +19,7 @@
        01 N PIC 9 VALUE 0.
        01 FLAG PIC X VALUE "N".
           88 FLAG-ON VALUE "Y".
+       01  N-E PIC X.
        PROCEDURE DIVISION.
            SET IX TO 2
            SET IX UP BY 1
@@ -26,7 +27,8 @@
            SET IX DOWN BY 2
            DISPLAY ELT (IX)
            SET N TO IX
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            SET FLAG-ON TO TRUE
            DISPLAY FLAG
            STOP RUN.

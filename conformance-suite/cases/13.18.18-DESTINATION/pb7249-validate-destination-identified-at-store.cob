@@ -39,12 +39,14 @@
            05  T      OCCURS 3 VARYING K.
                10  E  PIC 9 DEFAULT DEF-T(K / 1)
                       DESTINATION OUT2-T(K / 1).
+       01  IX-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "275" TO REC
            MOVE ALL "0" TO OUT-G
            VALIDATE REC
-           DISPLAY "1 OUT-T=[" OUT-G "] IX=" IX
+           MOVE IX TO IX-E
+           DISPLAY "1 OUT-T=[" OUT-G "] IX=" IX-E
            MOVE "x2x" TO REC2
            MOVE ALL "0" TO OUT2-G
            VALIDATE REC2

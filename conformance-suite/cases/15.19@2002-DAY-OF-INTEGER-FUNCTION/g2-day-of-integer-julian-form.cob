@@ -36,29 +36,43 @@
        01  YYYY    PIC 9(4).
        01  DDD     PIC 9(3).
        01  W-I     PIC 9(7) VALUE 146097.
+       01  R-E PIC ZZZZZZ9.
+       01  YYYY-E PIC ZZZ9.
+       01  DDD-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE FUNCTION DAY-OF-INTEGER(1) TO R
-           DISPLAY "I1=" R
+           MOVE R TO R-E
+           DISPLAY "I1=" R-E
            MOVE FUNCTION DAY-OF-INTEGER(59) TO R
-           DISPLAY "I2=" R
+           MOVE R TO R-E
+           DISPLAY "I2=" R-E
            MOVE FUNCTION DAY-OF-INTEGER(60) TO R
-           DISPLAY "I3=" R
+           MOVE R TO R-E
+           DISPLAY "I3=" R-E
            MOVE FUNCTION DAY-OF-INTEGER(36219) TO R
-           DISPLAY "I4=" R
+           MOVE R TO R-E
+           DISPLAY "I4=" R-E
            MOVE FUNCTION DAY-OF-INTEGER(36524) TO R
-           DISPLAY "I5=" R
+           MOVE R TO R-E
+           DISPLAY "I5=" R-E
            MOVE FUNCTION DAY-OF-INTEGER(145791) TO R
-           DISPLAY "I6=" R
+           MOVE R TO R-E
+           DISPLAY "I6=" R-E
            MOVE FUNCTION DAY-OF-INTEGER(W-I) TO R
-           DISPLAY "I7=" R
+           MOVE R TO R-E
+           DISPLAY "I7=" R-E
            MOVE FUNCTION DAY-OF-INTEGER(W-I + 425) TO R
-           DISPLAY "I8=" R
+           MOVE R TO R-E
+           DISPLAY "I8=" R-E
            MOVE FUNCTION DAY-OF-INTEGER(3067671) TO R
-           DISPLAY "I9=" R
+           MOVE R TO R-E
+           DISPLAY "I9=" R-E
            COMPUTE YYYY = FUNCTION INTEGER(
                FUNCTION DAY-OF-INTEGER(145791) / 1000)
            COMPUTE DDD = FUNCTION MOD(FUNCTION DAY-OF-INTEGER(145791),
                1000)
-           DISPLAY "SPLIT=" YYYY "/" DDD
+           MOVE YYYY TO YYYY-E
+           MOVE DDD TO DDD-E
+           DISPLAY "SPLIT=" YYYY-E "/" DDD-E
            STOP RUN.

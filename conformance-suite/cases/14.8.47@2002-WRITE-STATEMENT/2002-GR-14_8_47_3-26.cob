@@ -25,6 +25,7 @@
        01  RREC PIC X(10).
        WORKING-STORAGE SECTION.
        01  WS-KEY PIC 9(4).
+       01  WS-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RFILE
@@ -37,9 +38,11 @@
            MOVE 0 TO WS-KEY
            MOVE "SECOND" TO RREC
            WRITE RREC
-           DISPLAY WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY WS-KEY-E
            MOVE "THIRD" TO RREC
            WRITE RREC
-           DISPLAY WS-KEY
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY WS-KEY-E
            CLOSE RFILE
            STOP RUN.

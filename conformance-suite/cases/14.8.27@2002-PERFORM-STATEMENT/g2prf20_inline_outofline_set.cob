@@ -40,6 +40,7 @@
        01 T PIC X(12).
        01 P PIC 99.
        01 K PIC 9.
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        MAIN SECTION.
        MAIN-P.
@@ -65,13 +66,15 @@
            DISPLAY "SECT [" T(1:P - 1) "]"
            MOVE SPACES TO T MOVE 1 TO P
            PERFORM PV VARYING K FROM 1 BY 1 UNTIL K > 3
-           DISPLAY "OOLV [" T(1:P - 1) "] K=" K
+           MOVE K TO K-E
+           DISPLAY "OOLV [" T(1:P - 1) "] K=" K-E
            MOVE SPACES TO T MOVE 1 TO P
            PERFORM VARYING K FROM 1 BY 1 UNTIL K > 3
                MOVE K TO T(P:1)
                ADD 1 TO P
            END-PERFORM
-           DISPLAY "INLV [" T(1:P - 1) "] K=" K
+           MOVE K TO K-E
+           DISPLAY "INLV [" T(1:P - 1) "] K=" K-E
            STOP RUN.
        PV.
            MOVE K TO T(P:1)

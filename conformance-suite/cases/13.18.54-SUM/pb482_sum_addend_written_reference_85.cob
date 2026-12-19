@@ -65,6 +65,7 @@
        01 EOF-SW    PIC 9    VALUE 0.
        01 NDIG      PIC 99   VALUE 0.
        01 DIGIT-BUF PIC X(20) VALUE SPACES.
+       01  NDIG-E PIC Z9.
        REPORT SECTION.
        RD R-1 CONTROL IS FINAL
            PAGE LIMIT IS 30 LINES HEADING 1 FIRST DETAIL 3
@@ -106,5 +107,6 @@
            END-PERFORM.
            CLOSE RDR.
            DISPLAY "DIGITS=" DIGIT-BUF.
-           DISPLAY "NDIG=" NDIG.
+           MOVE NDIG TO NDIG-E
+           DISPLAY "NDIG=" NDIG-E.
            STOP RUN.

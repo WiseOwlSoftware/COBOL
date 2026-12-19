@@ -49,6 +49,8 @@
        WORKING-STORAGE SECTION.
        01 LENS.
           05 R-LEN PIC 9(2) OCCURS 2.
+       01  R-LEN-E1 PIC Z9.
+       01  R-LEN-E2 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 9 TO R-LEN (1)
@@ -62,6 +64,8 @@
            READ V-F
                AT END DISPLAY "NO RECORD"
            END-READ
-           DISPLAY R-LEN (2) " " R-LEN (1) " " V-R (1:R-LEN (2))
+           MOVE R-LEN (2) TO R-LEN-E1
+           MOVE R-LEN (1) TO R-LEN-E2
+           DISPLAY R-LEN-E1 " " R-LEN-E2 " " V-R (1:R-LEN (2))
            CLOSE V-F
            STOP RUN.

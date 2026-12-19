@@ -36,6 +36,7 @@
        FD  PRTF REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  W-LC PIC 9(3).
+       01  W-LC-E PIC ZZ9.
        REPORT SECTION.
        RD  R1.
        01  RH1 TYPE REPORT HEADING.
@@ -55,10 +56,12 @@
            INITIATE R1.
            GENERATE D1.
            MOVE LINE-COUNTER TO W-LC.
-           DISPLAY "LC1 " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC1 " W-LC-E.
            GENERATE D2.
            MOVE LINE-COUNTER TO W-LC.
-           DISPLAY "LC2 " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC2 " W-LC-E.
            TERMINATE R1.
            CLOSE PRTF.
            STOP RUN.

@@ -47,9 +47,12 @@
        01 WB BASED.
           05 WBX PIC X(3) VALUE "BSV".
           05 WBN PIC 9(2) VALUE 5.
+       01  W2-E PIC ZZ9.
+       01  WBN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY "W1=" W1 " W2=" W2 " WG=" WG
+           MOVE W2 TO W2-E
+           DISPLAY "W1=" W1 " W2=" W2-E " WG=" WG
            IF WP = NULL DISPLAY "WP NULL" ELSE DISPLAY "WP NOT NULL"
            END-IF
            IF WO = NULL DISPLAY "WO NULL" ELSE DISPLAY "WO NOT NULL"
@@ -57,12 +60,14 @@
            MOVE "QQQQ" TO W1
            MOVE 999 TO W2
            INITIALIZE W1 W2 ALL TO VALUE
-           DISPLAY "INIT W1=" W1 " W2=" W2
+           MOVE W2 TO W2-E
+           DISPLAY "INIT W1=" W1 " W2=" W2-E
            MOVE "ZZZ" TO WEX
            INITIALIZE WE ALL TO VALUE
            DISPLAY "WE=" WEX
            ALLOCATE WB INITIALIZED
-           DISPLAY "WB=" WBX " WBN=" WBN
+           MOVE WBN TO WBN-E
+           DISPLAY "WB=" WBX " WBN=" WBN-E
            CALL "G2WS01S"
            CALL "G2WS01S"
            CANCEL "G2WS01S"

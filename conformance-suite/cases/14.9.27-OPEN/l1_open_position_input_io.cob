@@ -73,6 +73,7 @@
        01 ST-Q PIC XX.
        01 ST-R PIC XX.
        01 ST-X PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> ---- sequential organization -----------------------------
@@ -112,13 +113,16 @@
            CLOSE FR
            OPEN INPUT FR
            READ FR NEXT AT END CONTINUE END-READ
-           DISPLAY "R1=" RK " " R-VAL
+           MOVE RK TO RK-E
+           DISPLAY "R1=" RK-E " " R-VAL
            READ FR NEXT AT END CONTINUE END-READ
-           DISPLAY "R2=" RK " " R-VAL
+           MOVE RK TO RK-E
+           DISPLAY "R2=" RK-E " " R-VAL
            CLOSE FR
            OPEN I-O FR
            READ FR NEXT AT END CONTINUE END-READ
-           DISPLAY "R3=" RK " " R-VAL
+           MOVE RK TO RK-E
+           DISPLAY "R3=" RK-E " " R-VAL
            CLOSE FR
       *> ---- indexed organization --------------------------------
            OPEN OUTPUT FX
