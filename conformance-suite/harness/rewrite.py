@@ -29,7 +29,7 @@ rewrite makes pass column 72 is broken between words, and a unit with no WORKING
 with a BLANK WHEN ZERO clause is numeric edited already (§1985:VI.5.4.4 GR2) and is DISPLAYed as written; moving it to
 another numeric-edited item is a move §1985:VI.6.19.4 GR3d forbids. Only a DISPLAY the rewrite changes is moved to a line
 of its own; the test's other text keeps its layout, and pseudo-text (`== ... ==`) is never read as statements.
-It NEVER GUESSES: a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
+It NEVER GUESSES: a free-form test (it reads and writes fixed form only), a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
 lines, a subscript that spans lines, a name declared in two forms, a name too long for its edited
 item, an edited name the program already uses and a line that cannot be broken are SKIPped with the reason (a DISPLAY with
 UPON is left as it is); a signed item whose sign is not separate and any other item it does not recognise is left for the
@@ -582,6 +582,9 @@ def verdict(path: Path, work: Path, run) -> tuple[str, str | None, dict[Path, st
     `run(program path, std, files beside it, standard input file or None)` returns the program's standard output, or
     raises ProbeFailed with the reason when it could not be run."""
     text = path.read_bytes().decode("utf-8")
+    if re.search(r"^(?:      )?\*> source-format: free\b", text, re.M):
+        # the rewrite reads and writes fixed form (columns 8 to 72, `fit`), and the probe runner compiles fixed form
+        return f"SKIP {path.name}: free-form source, which the rewrite does not read", None, None
     try:
         new = rewrite(text)
         expected = expected_outputs(path, text)

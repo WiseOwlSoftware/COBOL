@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier", "cause": "wiseowl-expectation-defect"}
+{"verdict": "FAIL", "bucket": "output: 14.9.25-MOVE", "cause": "gnucobol-nonconformance", "citation": "\u00a72002:13.16.43.3 GR2"}

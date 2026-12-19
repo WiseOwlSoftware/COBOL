@@ -158,6 +158,10 @@ def case_09_a_proven_rewrite_is_written_and_a_differing_one_is_not(expect):
     case.write_text("*> build: [{self}]\n" + src, encoding="utf-8", newline="")
     line4, _, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "x")
     expect("a test that declares a build is skipped", line4.startswith("SKIP") and "build" in line4, line4)
+    case.write_text("*> source-format: free\n" + src, encoding="utf-8", newline="")
+    line5, new5, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "  7\n")
+    expect("a free-form test is skipped, never run as fixed form", line5.startswith("SKIP") and "free-form" in line5
+           and new5 is None, line5)
 
 
 def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
