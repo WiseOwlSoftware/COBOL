@@ -3,7 +3,6 @@
 *> rules: [SR-13.4.5.3-4]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> A LINE SEQUENTIAL FILE KEEPS THE VARIABLE-LENGTH RECORD CLAUSE (kb/Work PB1238).
       *> ISO/IEC 1989:2023 §2023:13.4.5.3 SR4 bars only "the BLOCK CONTAINS clause" and "the

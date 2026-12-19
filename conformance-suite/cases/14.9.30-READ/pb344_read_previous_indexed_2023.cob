@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-39]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB344 — the ISO edition the compilation targets reaches the file connectors and the
       *> generated USE-declarative selector.  Until PB344 no edition reached either, so the 2023 rules

@@ -3,7 +3,6 @@
       *> rules: [FMT-12.4.5.8.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.4.5.8.2 (FILE STATUS clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

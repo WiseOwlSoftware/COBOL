@@ -3,7 +3,6 @@
       *> rules: [AR-15.46.3-1, AR-15.22.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5130 - from COBOL-2002 the integer date form ends
       *> at 9999-12-31.

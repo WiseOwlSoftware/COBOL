@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4599 review finding R1-5 (docs/CONFORMANCE.md
       *> DOC-A.1-82 and DOC-A.1-123): a native statement that carries

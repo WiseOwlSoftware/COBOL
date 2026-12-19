@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB204 - A VARIABLE-LENGTH GROUP ACROSS AN INVOKE BOUNDARY, both directions.
       *>

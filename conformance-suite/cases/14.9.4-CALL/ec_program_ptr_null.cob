@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.4.4 GR3b names TWO DISTINCT conditions for a CALL that cannot proceed: "If the data item
       *> referenced by identifier-1 contains the predefined address NULL, the EC-PROGRAM-PTR-NULL exception

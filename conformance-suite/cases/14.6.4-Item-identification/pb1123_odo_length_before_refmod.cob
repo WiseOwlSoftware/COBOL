@@ -3,7 +3,6 @@
 *> rules: [GR-14.6.4-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1123 (reference-modified ODO group arm) - ISO 14.6.4: item identification is the ordered list
       *>   "6) length evaluation for an occurs-depending group item  7) reference modification", and the

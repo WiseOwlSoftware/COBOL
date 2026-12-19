@@ -7,7 +7,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:8.4.3.12.4 GR1a — the ADDRESS OF FUNCTION *identifier-1* form, whose operand's
       *> CONTENT names the function at RUN time — with both run-time screens the compile-time SR20 compare

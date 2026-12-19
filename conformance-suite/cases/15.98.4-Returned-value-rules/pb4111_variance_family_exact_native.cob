@@ -3,7 +3,6 @@
       *> rules: [RV-15.98.4-1, RV-15.86.4-1, RV-15.74.4-1, DOC-A.1-123]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4111 (docs/CONFORMANCE.md DOC-A.1-123): under NATIVE
       *> arithmetic VARIANCE, STANDARD-DEVIATION and PRESENT-VALUE

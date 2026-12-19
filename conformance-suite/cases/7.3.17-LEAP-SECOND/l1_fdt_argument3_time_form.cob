@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.40.3 AR4 - "Argument-3 shall be a value in standard numeric
       *> time form." §2023:15.5.5 IS that form: "A value in standard numeric time

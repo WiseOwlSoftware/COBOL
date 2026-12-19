@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.3 AR8 (Intrinsic functions). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

@@ -5,7 +5,6 @@
 *>    AR-15.41.3-6, AR-15.48.3-2, AR-15.79.3-2, FMT-15.41.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB11 - the ISO 15.3.1-15.3.4 date/time FORMAT grammar is now RECOGNISED, not merely spot-checked.
       *> 15.39.3 r2 requires a DATE format, 15.41.3 r2 a TIME format and 15.40.3 r2 a COMBINED one. Nothing

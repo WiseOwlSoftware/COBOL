@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A GLOBAL record's DEFAULT clause names D, a local item of the
       *> program that declares the record: legal, since the DEFAULT clause

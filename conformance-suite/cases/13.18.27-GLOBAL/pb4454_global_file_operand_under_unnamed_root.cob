@@ -5,7 +5,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4454, review round 1 R1-1. The file clause operands of
       *> a GLOBAL file sit under a level-01 entry that has no data-name:

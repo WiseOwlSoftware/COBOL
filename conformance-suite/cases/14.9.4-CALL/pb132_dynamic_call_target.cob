@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB132 - ISO 14.9.4.3 SR1's LEGAL side + 14.9.4.4 GR3b: identifier-1 is an alphanumeric
       *> data item and the activated program is the one whose name is its VALUE at execution time. The

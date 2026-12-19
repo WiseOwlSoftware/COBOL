@@ -3,7 +3,6 @@
       *> rules: [SR-8.8.4.2.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.4.2.3 SR4 (Simple relation conditions). An output
       *> test: the program must translate and run at 2023 and DISPLAY

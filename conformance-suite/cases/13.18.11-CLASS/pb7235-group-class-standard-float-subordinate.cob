@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-17, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.11.4 GR4 applies GR2 and GR3 to each subordinate
       *> elementary item of the group. A FLOAT-BINARY-64 item holds no

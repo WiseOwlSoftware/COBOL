@@ -3,7 +3,6 @@
       *> rules: [GR-14.5.3.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3830, branch review R2-1. ISO 8.8.1.1: "An arithmetic
       *> expression may be ... the figurative constant ZERO (ZEROS, ZEROES)"

@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-25]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.85.3 AR5 (STANDARD-COMPARE function). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

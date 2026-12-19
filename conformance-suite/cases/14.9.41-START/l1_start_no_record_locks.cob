@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.41.4 GR3 — "The execution of the START statement
       *> does not detect, acquire, or release record locks."

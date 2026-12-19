@@ -3,7 +3,6 @@
       *> rules: [FMT-7.3.12.2, DOC-A.1-53]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB807 + PB1538 - ISO 7.3.12.2: the operands of the
       *> DISPLAY directive repeat - an arithmetic expression, a boolean

@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.18.4 GR1 and GR6: each DESTINATION clause is an
       *> implicit MOVE, "according to the rules for the MOVE statement",

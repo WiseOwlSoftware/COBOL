@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB346RTY.

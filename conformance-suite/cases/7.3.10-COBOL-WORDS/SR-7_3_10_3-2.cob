@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.10.3 SR2 (COBOL-WORDS directive). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

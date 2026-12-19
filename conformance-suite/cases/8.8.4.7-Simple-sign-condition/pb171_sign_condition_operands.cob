@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB171 - ISO 8.8.4.7.3 SR1 admits "any single numeric data item
       *> described with a usage other than a standard floating-point usage, or any

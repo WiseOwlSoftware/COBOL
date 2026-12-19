@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:11.9.5.1 (ARITHMETIC clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

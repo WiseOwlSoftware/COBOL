@@ -3,7 +3,6 @@
       *> rules: [SR-8.8.4.12.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.4.12.3 SR1 (Abbreviated combined relation
       *> conditions). An output test: the program must translate and run

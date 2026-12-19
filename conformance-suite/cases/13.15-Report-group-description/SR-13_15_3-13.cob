@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.15.3 SR13 (Report group description entry). An output
       *> test: the program must translate and run at 2023 and DISPLAY

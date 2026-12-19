@@ -3,7 +3,6 @@
 *> rules: [GR-12.4.5.3-3, GR-14.9.27.4-26]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:12.4.5.3 GR3b - THE ASSIGN ... USING SOURCE IS THE EXECUTING RUNTIME ELEMENT'S.
       *> "When the USING phrase of the ASSIGN clause is specified, the file connector referenced by file-name-1

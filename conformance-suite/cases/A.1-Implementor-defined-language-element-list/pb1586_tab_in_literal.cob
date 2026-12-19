@@ -3,7 +3,6 @@
 *> rules: [DOC-A.1-157]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 6.1 1) c) leaves the meaning of lines and character positions to the
 *> implementor; DOC-A.1-157 makes a TAB (U+0009) advance to the next tab stop (positions 1,

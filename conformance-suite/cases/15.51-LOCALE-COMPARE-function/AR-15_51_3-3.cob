@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.51.3 AR3 (LOCALE-COMPARE function). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

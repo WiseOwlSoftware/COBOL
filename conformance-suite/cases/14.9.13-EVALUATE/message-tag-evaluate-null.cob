@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 review R1-5 - 14.9.13.3 SR7 a): "Identifiers, literals, or expressions appearing within a selection
       *> object shall be valid operands for comparison to the corresponding operand in the set of selection subjects in

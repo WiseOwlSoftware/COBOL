@@ -3,7 +3,6 @@
       *> rules: [FMT-15.78.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.78.2 (REVERSE function). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

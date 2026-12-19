@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1143 (rows GR-14.9.26.4-1, -2, -4) - 14.9.26.4 GR1/GR2: "The product of the multiplier and
       *>   the multiplicand is stored as the new value".  14.7.7 r2 a) limits the COMPOSITE of operands (their

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.28.3-9, GR-14.9.28.4-13]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.28.3 SR9 — "At least six AFTER phrases shall be
       *> permitted in varying-phrase."

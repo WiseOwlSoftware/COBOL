@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-16]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.7.7 SR2 (Common phrases and features for statements).
       *> An output test: the program must translate and run at 2023 and

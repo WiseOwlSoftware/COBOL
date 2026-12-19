@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:15.83.3 AR2 (SMALLEST-ALGEBRAIC function). An output
       *> test: the program must translate and run at 2023 and DISPLAY

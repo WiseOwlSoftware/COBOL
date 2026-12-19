@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The container's GLOBAL R writes DEFAULT D(J), over its local
       *> table T and local subscript J, and DESTINATION G-OUT(K), over

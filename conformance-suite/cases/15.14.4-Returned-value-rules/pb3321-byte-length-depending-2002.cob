@@ -3,7 +3,6 @@
       *> rules: [RV-15.14.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3321. BYTE-LENGTH's rule for a DEPENDING ON item is
       *> in the 2002 text word for word (§2002:15.12.3 RV2, and in

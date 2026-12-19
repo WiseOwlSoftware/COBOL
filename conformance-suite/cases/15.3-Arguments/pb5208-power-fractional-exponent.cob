@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5208 refused N ** 0.5.
       *>

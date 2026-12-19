@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB137 - the COMMIT/ROLLBACK identity. The two words leave the user-word space at the
       *> editions where 8.9 reserves them (ONE cobolWord predicate), so no operand list absorbs a

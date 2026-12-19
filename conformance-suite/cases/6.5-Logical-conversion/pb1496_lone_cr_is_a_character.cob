@@ -3,7 +3,6 @@
 *> rules: [GR-6.5-9, DOC-A.1-156]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 6.1 3) b): the implementor specifies the control characters that
 *> terminate a free-form line and whether they may appear in comments and literals.

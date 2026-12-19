@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The container's A names its own GLOBAL B in its DESTINATION
       *> clause; the contained program validates R and declares a B of

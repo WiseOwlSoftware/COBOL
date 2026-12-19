@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.35.3 SR6 (REWRITE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

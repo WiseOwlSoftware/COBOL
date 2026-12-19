@@ -3,7 +3,6 @@
       *> rules: [FMT-7.3.23.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.23.2 (REF-MOD-ZERO-LENGTH directive). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

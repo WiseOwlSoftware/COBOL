@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.13.4-2, GR-14.9.30.4-25]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR25 — "For a relative file, if the RELATIVE KEY
       *> clause is specified for file-name-1, the execution of a READ

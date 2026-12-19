@@ -3,7 +3,6 @@
 *> rules: [AR-15.84.3-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> A FUNCTION'S RETURNED VALUE MUST NOT DEPEND ON THE SHAPE OF ITS RECEIVER.
       *> 15.4 puts a returned value in a temporary elementary data item with the FUNCTION's own characteristics -

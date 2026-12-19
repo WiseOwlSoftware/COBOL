@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.28.2]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4305 - The inline PERFORM format takes the
       *>   varying-phrase whole, AFTER phrases included (2002 Annex F.2

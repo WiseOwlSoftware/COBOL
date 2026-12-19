@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB233 - ISO 14.9.4.4 GR3h routes a FAILED ACTIVATION three ways, and the emitted CALL used
       *> to conflate the three facts the routing turns on. This golden pins the clean-running arms; the

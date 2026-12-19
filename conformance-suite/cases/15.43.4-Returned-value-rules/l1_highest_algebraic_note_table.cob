@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-15, A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.43.4 RV2 — HIGHEST-ALGEBRAIC returns "the positive algebraic value of greatest finite
       *> magnitude that may be represented in argument-1", exercised on the SEVEN argument shapes the rule's

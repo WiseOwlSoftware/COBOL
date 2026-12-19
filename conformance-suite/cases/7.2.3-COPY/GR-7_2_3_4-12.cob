@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [LVL1.cpy, LVL2.cpy, LVL3.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.2.3.4 GR12 (COPY statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

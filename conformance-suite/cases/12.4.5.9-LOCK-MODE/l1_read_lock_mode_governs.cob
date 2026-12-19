@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR7 — "Whether record locking is in effect is
       *> determined by the rules specified in 12.4.5.9, LOCK MODE

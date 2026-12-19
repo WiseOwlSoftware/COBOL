@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.2]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.3.7.3 SR2 (SPECIAL-NAMES paragraph). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

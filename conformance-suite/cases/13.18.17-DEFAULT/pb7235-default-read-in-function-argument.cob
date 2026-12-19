@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.17.4 GR1: where stage one establishes a default
       *> for an item invalid on format, "any subsequent reference to that

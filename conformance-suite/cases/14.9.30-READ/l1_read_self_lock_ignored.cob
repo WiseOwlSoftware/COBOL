@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR8 — "If record locking is enabled for the file
       *> connector referenced by file-name-1 and the record identified

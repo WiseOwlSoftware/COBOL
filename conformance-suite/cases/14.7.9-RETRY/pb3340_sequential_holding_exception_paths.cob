@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-31, A.3-32, A.3-34, A.3-35, A.4.3, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3340 - the exception paths of a SEQUENTIAL file under an APPLY COMMIT clause, met by three connectors of the
 *> SAME run unit that no APPLY COMMIT clause names (G, with a USE declarative and a FILE STATUS item; H, with a FILE STATUS

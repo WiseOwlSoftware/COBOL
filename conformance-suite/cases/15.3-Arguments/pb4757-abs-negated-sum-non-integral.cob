@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4757 refused S2 + FUNCTION ABS (- S2), an integer
       *> only by ABS's meaning.

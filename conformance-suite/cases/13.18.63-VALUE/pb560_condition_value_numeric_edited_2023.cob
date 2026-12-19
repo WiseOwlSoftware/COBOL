@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB560 - the NUMERIC-EDITED legs of the ONE level-88 VALUE recipe. IN THE 2023 CORPUS because a
       *> numeric-literal VALUE for a numeric-edited item is itself a COBOL-2023 introduction (Annex E.3.3 item

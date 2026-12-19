@@ -3,7 +3,6 @@
       *> rules: [SR-7.2.4.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.2.4.3 SR3 (REPLACE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

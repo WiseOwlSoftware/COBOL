@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.3-32, A.3-35, A.4.3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.1.16 (Files). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its

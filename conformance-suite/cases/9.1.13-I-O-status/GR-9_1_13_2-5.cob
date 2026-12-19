@@ -3,7 +3,6 @@
       *> rules: [GR-9.1.13.2-5]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:9.1.13.2 GR5 (I-O status). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

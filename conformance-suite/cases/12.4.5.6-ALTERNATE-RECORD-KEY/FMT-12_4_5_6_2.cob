@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-40]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:12.4.5.6.2 (ALTERNATE RECORD KEY clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

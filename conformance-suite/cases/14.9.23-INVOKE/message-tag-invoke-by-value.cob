@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 review R1-5 - 14.9.23.3 SR15: "If identifier-5 or its corresponding formal parameter is specified
       *> with the BY VALUE phrase, identifier-5 shall be of class message-tag, numeric, object or pointer." (cite.py --check

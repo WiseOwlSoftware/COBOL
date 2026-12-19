@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-39, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3830, branch review R1-1: the format selectors COBOL 2002
       *> introduced. ISO 14.5.3.3: "Any phrase encountered is the next

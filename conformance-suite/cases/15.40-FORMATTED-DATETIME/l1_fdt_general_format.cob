@@ -3,7 +3,6 @@
 *> rules: [FMT-15.40.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.40.2 general format - FUNCTION FORMATTED-DATETIME
       *> ( argument-1 argument-2 argument-3 [ argument-4 ] ): the two

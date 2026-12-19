@@ -3,7 +3,6 @@
       *> rules: [FMT-7.3.21.2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.3.21.2 (PROPAGATE directive). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

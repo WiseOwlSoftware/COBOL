@@ -3,7 +3,6 @@
       *> rules: [SR-13.7.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The control of pb5846-sr4-linkage-subscript-not-referenceable
       *> and pb5846-sr4-linkage-refmod-not-referenceable: L2 is an

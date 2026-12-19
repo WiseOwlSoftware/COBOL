@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4796 refused G2 - FUNCTION ABS (G2) over a signed
       *> G2.

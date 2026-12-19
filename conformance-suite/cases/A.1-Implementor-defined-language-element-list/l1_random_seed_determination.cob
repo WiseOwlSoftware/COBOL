@@ -3,7 +3,6 @@
 *> rules: [DOC-A.1-144]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.75.3 AR4 — the RANDOM function's SEED VALUE when the FIRST reference in the run
       *> unit does not specify argument-1 (Annex A.1 item 144; docs/CONFORMANCE.md DOC-A.1-144).

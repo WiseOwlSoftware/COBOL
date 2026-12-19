@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3338 - ISO 12.4.6.3.4 GR2: "If the same file connector is specified in more than one runtime element within
 *> the run unit, then all or none of the runtime elements shall have an associated APPLY COMMIT clause in effect for that

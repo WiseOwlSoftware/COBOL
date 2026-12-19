@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-14, A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1606 - a floating-point data item SENDING into a FLOATING-POINT numeric-edited receiver is read by its
       *> EXACT algebraic value, the manner every float-to-fixed landing uses (docs/CONFORMANCE.md, section 3, kb/Work PB623):

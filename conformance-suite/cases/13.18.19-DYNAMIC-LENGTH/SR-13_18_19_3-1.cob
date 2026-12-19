@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.19.3 SR1 (DYNAMIC LENGTH clause). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

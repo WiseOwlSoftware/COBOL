@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.3 GR2 (Class and category of data items and
       *> literals). An output test: the program must translate and run

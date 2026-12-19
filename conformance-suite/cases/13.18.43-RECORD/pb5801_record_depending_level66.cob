@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.43.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §2023:13.18.43.3 SR6: "Data-name-1 shall describe
       *>   an elementary unsigned integer in the working-storage" (or

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-3, A.3-14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB76 - the SDIDI final transfer's rounding decision for a value FAR BELOW the receiver's precision.
       *> 14.7.4.3 r4 (NEAREST-AWAY-FROM-ZERO, implied by ROUNDED): "the arithmetic value is rounded to the

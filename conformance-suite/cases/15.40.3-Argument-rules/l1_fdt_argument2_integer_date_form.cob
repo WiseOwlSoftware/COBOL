@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.40.3 AR3 - "Argument-2 shall be a value in integer date
       *> form." §2023:15.5.2 IS that form: "A value in integer date form is a

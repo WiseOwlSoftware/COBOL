@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [PB4488RS.cpy, PB4488SH.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 7.3.10.4 GR6 (kb/Work PB4488): "6) A COBOL-WORDS
       *> directive does not affect any Compiler directing statements or

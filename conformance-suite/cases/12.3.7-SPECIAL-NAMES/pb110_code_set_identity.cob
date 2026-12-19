@@ -6,7 +6,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-27]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.13 CODE-SET (kb/Work PB110 - the clause parsed as the '85 one-name form and was read by NOTHING;
       *> the 2002 FOR format was a parse error). GR2: on OPEN the on-medium coded character set is the one referenced

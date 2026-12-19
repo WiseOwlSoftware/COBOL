@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - INITIALIZE of a message-tag data item (ISO 14.9.20). GR4: "If the category of a
       *> receiving-operand is data-pointer, function-pointer, message-tag, object-reference, or program-pointer,

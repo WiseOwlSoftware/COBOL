@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 review R1-2 - 13.18.22.3 SR4: "The EXTERNAL clause shall not be specified for a data item of
       *> class object or pointer." (cite.py --check 13.18.22.3 OK, SR 4.) A message tag is of class message-tag, which

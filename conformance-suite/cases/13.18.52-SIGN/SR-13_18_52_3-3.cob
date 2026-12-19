@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-27]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.52.3 SR3 (SIGN clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

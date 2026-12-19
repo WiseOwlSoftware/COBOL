@@ -3,7 +3,6 @@
 *> rules: [SR-12.4.5.2-12]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> RESERVE IS BARRED ONLY FROM A LINE SEQUENTIAL FILE (kb/Work PB781).
       *> ISO/IEC 1989:2023 §2023:12.4.5.2 SR12: "If the LINE SEQUENTIAL phrase of the

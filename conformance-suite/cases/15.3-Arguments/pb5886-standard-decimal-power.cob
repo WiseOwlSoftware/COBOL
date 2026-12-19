@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-3, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5886 refused the same expression to the power 1
       *> under STANDARD-DECIMAL.

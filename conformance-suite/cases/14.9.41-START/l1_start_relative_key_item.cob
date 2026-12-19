@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.41.4-10]
       *> accept: [2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.41.4 GR10 — "The comparison described in General
       *> rule 9 uses the data item referenced by the RELATIVE KEY

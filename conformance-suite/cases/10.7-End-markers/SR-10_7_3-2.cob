@@ -3,7 +3,6 @@
       *> rules: [SR-10.7.3-2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:10.7.3 SR2 (End markers). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

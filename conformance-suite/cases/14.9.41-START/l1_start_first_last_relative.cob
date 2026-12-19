@@ -4,7 +4,6 @@
       *> accept: [2002, 2023]
       *> constructs: [start-first-last-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.41.4 GR11 and GR12 (RELATIVE FILES).
       *> GR11 — "If FIRST is specified, the file position indicator is

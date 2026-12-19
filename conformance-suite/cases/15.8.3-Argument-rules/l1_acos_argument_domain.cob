@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.8.3 AR2 — ACOS argument-1 VALUE domain: the closed interval [-1, +1] is admitted at
       *> BOTH endpoints, and a value outside it sets the EC-ARGUMENT-FUNCTION exception condition.

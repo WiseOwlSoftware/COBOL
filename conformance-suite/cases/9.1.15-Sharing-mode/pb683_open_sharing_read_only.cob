@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:9.1.15 — "The SHARING phrase on an OPEN statement overrides
       *> the SHARING clause in the file control entry for establishing the
