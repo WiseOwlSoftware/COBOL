@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1548",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "constant-as-receiver",
+      "severity": "error",
+      "title": "A constant-name, a symbolic-character or a data item of a CONSTANT RECORD shall not be specified as a receiving operand — a constant-name substitutes a literal, a symbolic-character is a figurative constant (§2023:12.3.7.4 GR11a), and a structured constant's content cannot be modified.",
+      "rule": "ISO §2023:13.10.3 SR2 / §2023:13.18.15.3 SR2",
+      "rule1985": "§1985:IV.4.2.2.2.3"
+    }
+  ]
+}

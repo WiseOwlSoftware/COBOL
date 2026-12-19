@@ -1,0 +1,14 @@
+{
+  "code": "COBOL0822",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "parametric-polymorphism-declined",
+      "severity": "error",
+      "title": "Parametric polymorphism — two methods of one name in a factory or instance definition, or two method prototypes of one name in an interface, distinguished by their method resolution signatures (§2023:9.3.5.3, method overloading) — is an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 3) whose support WiseOwl COBOL does not claim: the method resolution signature is the method name alone, so a method-name is defined once per definition. See docs/CONFORMANCE.md §5.",
+      "rule": "ISO §2023:4.2.7 / Annex A.4.10 item 3 / §2023:9.3.5.3",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.",
+      "suppressKey": "declined-optional-element"
+    }
+  ]
+}

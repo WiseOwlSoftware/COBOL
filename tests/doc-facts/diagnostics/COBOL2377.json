@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2377",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "use-statement-placement",
+      "severity": "error",
+      "title": "A USE statement appears somewhere other than immediately after a section header in the declaratives portion. ISO §2023:14.9.49.3 SR1: \"A USE statement, when present, shall immediately follow a section header in the declaratives portion of the procedure division and shall appear in a sentence by itself.\" A USE statement is not executable; it describes when its declarative section runs.",
+      "rule": "ISO §2023:14.9.49.3 SR1",
+      "rule1985": "§1985:VII.4.6.3 SR1 / §1985:VIII.4.8.3 SR1 / §1985:IX.4.8.3 SR1 / §1985:XIII.4.9.3 SR1 / §1985:XV.3.2.3 SR1"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1997",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "range-alphabet-undeclared",
+      "severity": "error",
+      "title": "The IN phrase of a THROUGH range (ISO §2023:14.9.13.2's range-expression, and the VALUE clause's condition-name list, §2023:13.18.63.2 formats 3 and 5) names alphabet-name-1: an alphabet declared by an ALPHABET clause in SPECIAL-NAMES (§2023:12.3.7). The word written here declares no alphabet. §2023:14.7.8 GR2 makes that alphabet the collating sequence the range is evaluated in, so an unresolved name has no ordering to give: declare the alphabet, or drop the IN phrase and take the implementor's default sequence.",
+      "rule": "ISO §2023:14.9.13.3 SR3 / §2023:13.18.63.3 SR31 / §2023:12.3.7",
+      "no1985Rule": "The IN alphabet-name phrase of a THROUGH range, in an EVALUATE WHEN phrase or a condition-name's VALUE clause, is not in ANSI X3.23-1985 (§1985:VI.6.13.2, §1985:VI.5.15.2), so there is no 1985 rule to cite (the phrase begins in COBOL-2002, kb/Work PB4950)."
+    }
+  ]
+}

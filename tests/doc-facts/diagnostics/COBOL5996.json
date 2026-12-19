@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5996",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "char-function-argument-not-integer",
+      "severity": "error",
+      "title": "The argument of FUNCTION CHAR is not an integer. §2023:15.15.3 rule 1: \"Argument-1 shall be an integer.\" FUNCTION CHAR-NATIONAL is the national program-collating-sequence form.",
+      "rule": "ISO §2023:15.15.3 rule 1",
+      "no1985Rule": "This refusal fires only for a NATIONAL argument of FUNCTION CHAR, and COBOL-85 has no national class (national literals and data are refused by construct rows national-literal-2002 and national-data-2002); the 1989 rule CHAR's argument obeys, \"Argument-1 must be an integer\" (§1989:A.2.9.3 AR1), is enforced at 85 for its 1985 shapes by COBOL1627."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2605",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "line-sequential-block-record-contains",
+      "severity": "error",
+      "title": "The file description entry of a LINE SEQUENTIAL file specifies a BLOCK CONTAINS clause or a RECORD CONTAINS clause. ISO §2023:13.4.5.3 SR4: \"If the LINE SEQUENTIAL phrase of the ORGANIZATION clause of the sequential format of the 12.4.5, File control entry is specified neither the BLOCK CONTAINS clause nor the RECORD CONTAINS clause shall be specified.\" A line sequential record's length is set by its line delimiter (§2023:9.1.7.2). The variable-length RECORD IS VARYING clause is not a RECORD CONTAINS clause and remains available (§2023:14.9.51.4 GR22 describes a line sequential file whose RECORD clause has the DEPENDING phrase).",
+      "rule": "ISO §2023:13.4.5.3 SR4",
+      "no1985Rule": "Line sequential files (ORGANIZATION LINE SEQUENTIAL) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

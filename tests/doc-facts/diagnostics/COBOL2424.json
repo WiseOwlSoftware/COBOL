@@ -1,0 +1,14 @@
+{
+  "code": "COBOL2424",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "float-decimal-clause-unsupported",
+      "severity": "warning",
+      "title": "The FLOAT-DECIMAL clause of the OPTIONS paragraph (ISO §2023:11.9.9) is a processor-dependent element (§2023:4.2.6; Annex A.3 item 13) that is not supported: it sets the default encoding and endianness of the standard decimal floating-point usages, and FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are not provided (Annex A.3 item 19). The clause is accepted and has no effect, because no data item it could apply to can be declared. See docs/CONFORMANCE.md §2 row 13.",
+      "rule": "ISO §2023:4.2.6 ¶3 / Annex A.3 items 13 and 19 / §2023:11.9.9",
+      "no1985Rule": "Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.",
+      "suppressKey": "recognized-not-implemented"
+    }
+  ]
+}

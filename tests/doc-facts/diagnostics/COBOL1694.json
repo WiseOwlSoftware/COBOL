@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1694",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "operand-class-excluded",
+      "severity": "error",
+      "title": "A statement operand is of a class its syntax rules exclude. The recurring shape (kb/Work PB148): \"Identifier-1 shall not reference a data item of class …\" closes a class list per statement (DISPLAY's §2023:14.9.11.3 SR1 excludes message-tag, object and pointer — where 'class pointer' spans the data-, function- and program-pointer categories), and §2023:13.18.60.3 SR10 closes the reference contexts for an index DATA item. The reusable gate also rejects the word NULL in such slots — NULL is the predefined object reference/address (§2023:8.4.3.7/§2023:8.4.3.10), not a §2023:8.3.3.6.2 figurative constant. The old fall-throughs printed a pointer's CLR carrier text, an object's ToString, an index item's EMPTY zero-digit image, and U+0000 for NULL.",
+      "rule": "ISO §2023:14.9.11.3 / §2023:13.18.60.3",
+      "rule1985": "§1985:VI.5.14.3 SR5"
+    }
+  ]
+}

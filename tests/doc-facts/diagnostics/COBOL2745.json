@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2745",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-column-clause-rule",
+      "severity": "error",
+      "title": "A report line's COLUMN clauses violate an arrangement rule. ISO §2023:13.18.14.3 SR7: \"Within a given report line, any two or more absolute items defined using column numbers that are not in increasing numerical order shall be subject to a different PRESENT WHEN clause.\" SR8: a) overlapping items shall each be subject to a different PRESENT WHEN clause; b) the rightmost column positions of all absolute items shall not exceed the page width; c) a report line that ends in relative items shall not exceed the page width unless each of them is subject to a different PRESENT WHEN clause. SR10: a multiple COLUMN clause (more than one operand) shall not have an OCCURS clause in the same entry (a), and all the occurrences of integer-1 shall be in increasing order of magnitude (b).",
+      "rule": "ISO §2023:13.18.14.3 SR7/SR8/SR10",
+      "rule1985": "§1985:XIII.3.11.3 SR2"
+    }
+  ]
+}

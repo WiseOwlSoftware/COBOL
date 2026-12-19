@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6334",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "debug-target-subscripted",
+      "severity": "error",
+      "title": "The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand [ALL REFERENCES OF] identifier-1 is written without subscripts or indexes and is not reference modified (syntax rule 10: \"If the data description entry of the data item referenced by identifier-1 contains an OCCURS clause or is subordinate to a data description entry that contains an OCCURS clause, identifier-1 must be specified without the subscripting or indexing normally required\"; syntax rule 12: \"Identifier-1 must not be reference modified\"). The section runs for every occurrence, and DEBUG-SUB-1 to DEBUG-SUB-3 tell which one a statement referenced.",
+      "rule": "X3.23-1985 USE FOR DEBUGGING syntax rules 10 and 12 (VCR Table 7 row 7.17)"
+    }
+  ]
+}

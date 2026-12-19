@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1983",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "initialize-replacing-set-category-mismatch",
+      "severity": "error",
+      "title": "§2023:14.9.20.3 SR4: \"For each of the categories data-pointer, function-pointer, message-tag, object-reference, and program-pointer specified in the REPLACING phrase, a SET statement with identifier-2 as the sending operand and an item of the specified category as the receiving operand shall be valid.\" The SET statement's pointer and object-reference formats (§2023:14.9.39) admit only a sending operand of the receiver's own category, so identifier-2 shall be an item of the category the category-name names. ⚠ This is the NECESSARY condition only: whether two object references conform is the §2023:9.3.8.2 question the SET statement itself answers, and it is not restated here.",
+      "rule": "ISO §2023:14.9.20.3 / §2023:14.9.39",
+      "no1985Rule": "The SET-form categories (DATA-POINTER, OBJECT-REFERENCE, PROGRAM-POINTER, then FUNCTION-POINTER and MESSAGE-TAG) are later category-names refused at 85 by initialize-category-2002 / -2014 / -2023 (COBOL0900); the 1985 INITIALIZE prints only ALPHABETIC, ALPHANUMERIC, NUMERIC, ALPHANUMERIC-EDITED and NUMERIC-EDITED, and its sender rule is the MOVE one of §1985:VI.6.17.3 SR2 ('Each category stated in the REPLACING phrase must be a permissible category as a receiving operand in a MOVE statement')."
+    }
+  ]
+}

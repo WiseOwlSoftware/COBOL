@@ -1,0 +1,13 @@
+{
+  "code": "COBOL3803",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "raise-checking-not-enabled",
+      "severity": "warning",
+      "title": "A RAISE EXCEPTION statement names a nonfatal exception condition whose checking is not enabled at that statement, so it raises nothing: ISO §2023:14.6.13.1.1, \"when the general rules for a statement indicate that a specific exception condition exists, it is raised only if checking for that exception condition is enabled\", and §2023:14.6.13.1.4, \"If checking is not enabled, execution continues as if the exception did not occur\". No USE declarative or WHEN phrase runs, and the last exception status and EXCEPTION-OBJECT keep their values. Checking is enabled by a >>TURN directive that precedes the statement in the source text (§2023:7.3.25.4 GR6: a directive at a PERFORM does not reach the paragraphs it performs) or by the WHEN phrase of an exception-checking PERFORM whose imperative-statement-1 contains the RAISE (§2023:14.9.28.4 GR14). Write >>TURN <exception-name> CHECKING ON before the statement if the RAISE is meant to raise.",
+      "rule": "ISO §2023:14.6.13.1.1; §2023:14.6.13.1.4; §2023:14.9.29.4 GR1",
+      "no1985Rule": "Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct."
+    }
+  ]
+}

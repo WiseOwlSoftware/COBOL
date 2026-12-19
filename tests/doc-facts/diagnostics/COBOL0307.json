@@ -1,0 +1,11 @@
+{
+  "code": "COBOL0307",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "COBOL0307",
+      "severity": "error",
+      "title": "A period may be missing at the end of the previous sentence."
+    }
+  ]
+}

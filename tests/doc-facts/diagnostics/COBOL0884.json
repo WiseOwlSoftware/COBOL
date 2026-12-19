@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0884",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "call-returning-2002",
+      "severity": "error",
+      "title": "CALL RETURNING",
+      "rule": "§2002:14.8.4.2 SR7; §2002:14.8.4.2 SR9; §2002:F.1 item 6; §2014:14.9.4.2 SR7; §2023:14.9.4.3 SR7; §2023:14.9.4.4 GR4",
+      "introducedIn": 2002
+    }
+  ]
+}

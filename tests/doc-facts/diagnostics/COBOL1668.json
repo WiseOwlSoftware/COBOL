@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1668",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "set-locale-pointer-category",
+      "severity": "error",
+      "title": "The identifier of SET LOCALE … TO identifier-10 (ISO §2023:14.9.39.3 SR27) or of SET identifier-11 TO LOCALE (SR28) shall reference an elementary data item of category data-pointer (USAGE POINTER) — the saved-locale handle of §2023:14.9.39.4 GR26/GR27 is a pointer value, stored and read only through such an item.",
+      "rule": "ISO §2023:14.9.39.3 SR27 / SR28",
+      "no1985Rule": "Locales (the LOCALE clause of SPECIAL-NAMES, SET LOCALE, locale-based PICTURE editing) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

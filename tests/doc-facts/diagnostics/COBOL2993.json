@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2993",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "separator-operator-spacing",
+      "severity": "error",
+      "title": "An arithmetic operator (+ - * / **), a concatenation operator (&) or an invocation operator (::) is not immediately preceded and followed by a separator space (a unary arithmetic operator may instead touch a left parenthesis).",
+      "rule": "ISO §2023:8.7.1 · §2023:8.7.3 · §2023:8.7.4",
+      "rule1985": "§1985:VI.6.2.2"
+    }
+  ]
+}

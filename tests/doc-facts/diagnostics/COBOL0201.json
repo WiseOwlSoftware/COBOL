@@ -1,0 +1,11 @@
+{
+  "code": "COBOL0201",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "COBOL0201",
+      "severity": "error",
+      "title": "PROGRAM is a reserved word. If this is a paragraph name, it cannot be named PROGRAM."
+    }
+  ]
+}

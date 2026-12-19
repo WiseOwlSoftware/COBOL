@@ -1,0 +1,13 @@
+{
+  "code": "COBOL5999",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "type-name-undefined",
+      "severity": "error",
+      "title": "The type-name of a TYPE clause is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.58).",
+      "rule": "ISO §2023:13.18.57; §2023:13.18.58",
+      "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

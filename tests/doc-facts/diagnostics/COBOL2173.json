@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2173",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "move-corresponding-position",
+      "severity": "error",
+      "title": "A CORRESPONDING phrase follows a MOVE statement's sending operand.",
+      "rule": "ISO §2023:14.9.25.2",
+      "rule1985": "§1985:VI.6.19.2"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "code": "COBOL0879",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "set-last-exception-2002",
+      "severity": "error",
+      "title": "SET LAST EXCEPTION TO OFF",
+      "rule": "ISO §2023:14.9.39 Format 13 (the saved-exception form; the EC model is 2002+); §2023:14.9.39.4 GR28",
+      "introducedIn": 2002
+    },
+    {
+      "source": "construct",
+      "id": "statement-raising-2002",
+      "severity": "error",
+      "title": "the GOBACK / EXIT ... RAISING phrase",
+      "rule": "ISO §2023:14.9.18.2 / §2023:14.9.14.2 Format 2 (exception propagation; the EC model is 2002+)",
+      "introducedIn": 2002
+    }
+  ]
+}

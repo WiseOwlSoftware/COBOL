@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2973",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "sd-record-io-statement",
+      "severity": "error",
+      "title": "An input-output statement (CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE — the statements whose execution sets the I-O status, ISO §2023:9.1.13.1) references a record description entry of a sort-merge (SD) file outside its FROM or INTO phrase. ISO §2023:13.4.6.3 SR4: \"A record description entry associated with file-name-1 shall not be specified in an input-output statement other than following the word FROM or the word INTO.\" The rule starts in COBOL-2002 (§2002:13.3.5.2 SR4, §2014:13.4.5.2 SR4): the 1985 text forbids only input-output statements for the sort or merge file itself (§1985:XI.3.2.3 SR3), so COBOL-85 does not raise it.",
+      "rule": "ISO §2023:13.4.6.3 SR4",
+      "no1985Rule": "The rule on an SD record description in an input-output statement is COBOL-2002's (§2002:13.3.5.2 SR4) and ScreenSortMergeRecordReferences returns below 2002; the 1985 SD entry's rule, §1985:XI.3.2.3 SR3, forbids only input-output statements for the sort or merge file itself ('no input-output statements may be executed for this sort or merge file')."
+    }
+  ]
+}

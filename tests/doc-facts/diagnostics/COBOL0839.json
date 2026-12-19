@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0839",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "final-method-overridden",
+      "severity": "error",
+      "title": "A METHOD-ID specifies OVERRIDE of a superclass method that is defined with the FINAL clause: the method in the superclass shall not be defined with the FINAL clause.",
+      "rule": "ISO §2023:11.7.3 SR3 / §2023:11.7.4 GR3",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

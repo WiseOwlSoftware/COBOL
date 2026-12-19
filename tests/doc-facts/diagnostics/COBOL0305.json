@@ -1,0 +1,11 @@
+{
+  "code": "COBOL0305",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "COBOL0305",
+      "severity": "error",
+      "title": "Unexpected token in SPECIAL-NAMES. Check implementor-name or mnemonic-name syntax."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "code": "COBOL1502",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "intrinsic-function-not-yet-introduced",
+      "severity": "error",
+      "title": "An intrinsic function, or a form of one, is used below the edition that introduced it (ISO §15; Annex E). The edition is raised with --std, and a function the later edition added is not a word of the earlier one.",
+      "rule": "ISO §15; Annex E"
+    }
+  ]
+}

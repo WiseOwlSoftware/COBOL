@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2772",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "report-group-before-01",
+      "severity": "error",
+      "title": "A report group entry appears before any 01-level entry. \"The first entry that follows a report description entry shall be a level 1 entry.\" (§2023:13.15.3 SR4); §2023:13.18.33.4 GR1 says the same of the first entry in each report group.",
+      "rule": "ISO §2023:13.15.3 SR4 / §2023:13.18.33.4 GR1",
+      "rule1985": "§1985:XIII.3.9.3 SR4a"
+    }
+  ]
+}

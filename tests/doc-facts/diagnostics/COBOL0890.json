@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0890",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "currency-sign-literal-rule",
+      "severity": "error",
+      "title": "The literal of a CURRENCY SIGN clause breaks a rule of §2023:12.3.7.3: SR19 a hexadecimal literal needs the PICTURE SYMBOL phrase; SR22 without it the literal is one character that is not a digit, a picture letter or one of the excluded punctuation characters; SR23 \"Literal-7 may have any length\" but shall contain at least one non-space character and none of the digits 0 through 9 or the characters + - , . *.",
+      "rule": "ISO §2023:12.3.7.3 SR19, SR22, SR23",
+      "rule1985": "§1985:VI.4.5.4 GR11"
+    }
+  ]
+}

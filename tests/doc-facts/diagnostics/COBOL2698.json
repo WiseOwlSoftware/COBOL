@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2698",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "display-directive-upon",
+      "severity": "error",
+      "title": "The UPON phrase of a DISPLAY directive names a device this implementation does not make available as compile-time-device-1, or repeats an alternative. ISO §2023:7.3.12.4 GR5: data is transferred to the same device as source listings (LISTING) or to the device the implementor defines for compile-time-device-1 (an output device-name: CONSOLE, SYSOUT or SYSERR); §2023:5.2.6.4 admits each choice-indicator alternative at most once.",
+      "rule": "ISO §2023:7.3.12.2 / §2023:7.3.12.4 GR5",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

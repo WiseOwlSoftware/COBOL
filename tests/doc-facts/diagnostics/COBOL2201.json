@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2201",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "class-condition-boolean-category",
+      "severity": "error",
+      "title": "BOOLEAN is specified in a class condition whose identifier-1 is of category numeric or numeric-edited. ISO §2023:8.8.4.4.3 SR5: \"BOOLEAN shall not be specified if the category of the data item referenced by identifier-1 is numeric or numeric-edited.\"",
+      "rule": "ISO §2023:8.8.4.4.3 SR5",
+      "no1985Rule": "Boolean data (USAGE BIT, boolean literals, the boolean operators and conditions) and bit alignment are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

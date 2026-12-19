@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1565",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "usage-no-sign-phrase-scope",
+      "severity": "error",
+      "title": "ISO §2023:13.18.60.2 general format: the WITH NO SIGN phrase is printed only on the PACKED-DECIMAL line of the figure, `PACKED-DECIMAL [ WITH NO SIGN ]`. §2023:13.18.60.4 general rule 11 gives it its meaning there alone: \"If the WITH NO SIGN phrase is specified the representation of the data item in the storage of the computer reserves no storage for representing any sign value.\"",
+      "rule": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR11",
+      "no1985Rule": "The WITH NO SIGN phrase of the USAGE clause is not in ANSI X3.23-1985, whose USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL with no sign phrase (§1985:VI.5.14.2), so there is no 1985 rule about the usages it may follow (the phrase begins in COBOL-2023, kb/Work PB4950)."
+    }
+  ]
+}

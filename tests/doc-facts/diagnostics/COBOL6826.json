@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6826",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "io-exception-phrase-required",
+      "severity": "error",
+      "title": "§1985:IX.4.5.3 SR7: \"The INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is specified for file-name-1.\" The 1985 module of each organization words the same requirement for READ, WRITE, REWRITE, DELETE and START (the access mode qualifies DELETE and REWRITE: §1985:VIII.4.3.3 SR2, §1985:VIII.4.6.3 SR4). The statement omits the phrase and no USE AFTER STANDARD EXCEPTION procedure of the unit (or a containing program's) names the file or the mode it is opened in. COBOL-2002 and later do not print the requirement.",
+      "rule": "§1985:VII.4.4.3 SR2; §1985:VIII.4.5.3 SR5; §1985:IX.4.5.3 SR7; §1985:VIII.4.9.3 SR3; §1985:IX.4.9.3 SR3; §1985:VIII.4.6.3 SR4; §1985:IX.4.6.3 SR3; §1985:VIII.4.3.3 SR2; §1985:IX.4.3.3 SR2; §1985:VIII.4.7.3 SR3; §1985:IX.4.7.3 SR3"
+    }
+  ]
+}

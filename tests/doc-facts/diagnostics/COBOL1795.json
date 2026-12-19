@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1795",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "externalized-name-contained",
+      "severity": "error",
+      "title": "ISO §2023:11.10.3 syntax rule 2 (PROGRAM-ID, FORMAT 1): \"Literal-1 shall not be specified in a program that is contained within another program.\" §2023:8.3.2.2 externalizes \"program-names of outermost programs\" only, and §2023:8.4.6.3 scopes a contained program-name to its container, so a contained program has no externalized name for the AS phrase to give.",
+      "rule": "ISO §2023:11.10.3 SR2",
+      "no1985Rule": "Externalized names (the AS phrase, EXTERNAL AS literal and ENTRY-CONVENTION) are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

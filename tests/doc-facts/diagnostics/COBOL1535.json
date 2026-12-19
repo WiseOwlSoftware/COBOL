@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1535",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "strong-compare-ordering",
+      "severity": "error",
+      "title": "A strongly-typed group whose elementary items include class boolean, message-tag, object, or pointer may be compared only for equality or inequality — an ordering relation on such a group is a syntax error.",
+      "rule": "ISO §2023:8.8.4.2.3 SR4",
+      "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "code": "COBOL2211",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "open-reversed-open-mode",
+      "severity": "error",
+      "title": "An OPEN statement's REVERSED phrase in an OUTPUT, I-O or EXTEND group. REVERSED is the COBOL-85 tape phrase ISO 2002 deleted (VERSION_CHANGE_REFERENCE row 7.12); COBOL-85's OPEN general format writes it in the INPUT group only, and the phrase's whole effect is a retrieval direction, which the three other modes have no READ to apply it to. The sibling rule for WITH NO REWIND is open-norewind-open-mode (ISO §2023:14.9.27.3 SR6, INPUT or OUTPUT).",
+      "rule": "VCR Table 7 row 7.12 (X3.23-1985 OPEN … REVERSED)"
+    }
+  ]
+}

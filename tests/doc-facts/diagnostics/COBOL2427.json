@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2427",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "integer-operand-beyond-limit",
+      "severity": "error",
+      "title": "An integer-n operand exceeds this implementation's limit of 2,147,483,647 for an integer that sizes, counts or positions something the compiler lays out. ISO §2023:4.5: 'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE names 'the limits of an implementation'. The limit is documented in docs/CONFORMANCE.md §3 'Integer operands and host carriers'.",
+      "rule": "ISO §2023:4.5",
+      "rule1985": "§1985:I.1.7"
+    }
+  ]
+}

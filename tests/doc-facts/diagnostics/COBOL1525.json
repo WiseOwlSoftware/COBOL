@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1525",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "redefines-subject-is-dynamic-table",
+      "severity": "error",
+      "title": "The subject of a REDEFINES clause is itself a dynamic-capacity table. Its capacity \"may vary during execution\" (§2023:8.5.1.9.1), so it has no fixed area for the storage association §2023:13.18.44.4 GR1 requires: \"Storage association for the subject of the entry starts at the first bit of the data item referenced by data-name-2 and continues over an area sufficient to contain the number of bits required by the data item referenced by the subject of the entry.\"",
+      "rule": "ISO §2023:13.18.44.4 GR1; §2023:8.5.1.9.1",
+      "no1985Rule": "Dynamic-length items, dynamic-capacity tables (OCCURS DYNAMIC), ANY LENGTH items and the capacity register are not in ANSI X3.23-1985, whose items and tables have a fixed size or an OCCURS DEPENDING ON range, so the 1985 text has no rule of them."
+    }
+  ]
+}

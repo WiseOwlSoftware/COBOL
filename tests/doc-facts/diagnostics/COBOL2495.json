@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2495",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "floating-comment-not-separated",
+      "severity": "error",
+      "title": "A floating comment indicator *> is written directly after another character. ISO §2023:6.2.3.2 SR2: \"The floating comment indicator of an inline comment shall be preceded by a separator space\". Write a space before the *>.",
+      "rule": "ISO §2023:6.2.3.2 SR2",
+      "no1985Rule": "The floating comment indicator (*>) is not in ANSI X3.23-1985, whose reference format knows only the column-7 comment indicator, so there is no 1985 rule to cite; the facility begins in COBOL-2002 (kb/Work PB4950)."
+    }
+  ]
+}

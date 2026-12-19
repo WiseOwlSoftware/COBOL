@@ -1,0 +1,12 @@
+{
+  "code": "COBOL1571",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "debug-sub-facility-staged",
+      "severity": "error",
+      "title": "The X3.23-1985 USE FOR DEBUGGING ON procedure-name / ALL PROCEDURES, data-name (incl. ALL REFERENCES OF), file-name and cd-name trigger legs + the DEBUG-ITEM special register are modeled at --std 85; an operand that no rule classifies as one of them is rejected loud rather than compiled with a missing trigger.",
+      "rule": "VCR Table 7 row 7.17 (X3.23-1985 debug module)"
+    }
+  ]
+}

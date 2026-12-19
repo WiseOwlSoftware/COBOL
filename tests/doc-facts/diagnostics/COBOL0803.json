@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0803",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "rounded-mode-is-2014",
+      "severity": "error",
+      "title": "ROUNDED MODE IS",
+      "rule": "ISO §2023:14.7.4; §2023:14.7.4.3 GR1",
+      "introducedIn": 2014
+    }
+  ]
+}

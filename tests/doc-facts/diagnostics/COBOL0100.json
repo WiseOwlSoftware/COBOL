@@ -1,0 +1,11 @@
+{
+  "code": "COBOL0100",
+  "entries": [
+    {
+      "source": "parser",
+      "id": "COBOL0100",
+      "severity": "error",
+      "title": "ASCENDING/DESCENDING KEY is out of place: in an OCCURS clause the KEY phrases are written before INDEXED BY (ISO §2023:13.18.38.2)."
+    }
+  ]
+}

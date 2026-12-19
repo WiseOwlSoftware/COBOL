@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1537",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "type-entry-followed-by-subordinate",
+      "severity": "error",
+      "title": "A data description entry that specifies a TYPE clause is followed immediately by a subordinate entry or a level 88 entry. §2023:13.18.57.3 SR2: \"A data description entry in which a TYPE clause is specified shall not be followed immediately by a subordinate data description entry or a level 88 entry.\"",
+      "rule": "ISO §2023:13.18.57.3 SR2",
+      "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

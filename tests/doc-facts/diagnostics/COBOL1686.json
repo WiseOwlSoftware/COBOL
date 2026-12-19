@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1686",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "omitted-condition-operand",
+      "severity": "error",
+      "title": "ISO §2023:8.8.4.8 syntax rule 1: \"Data-name-1 shall be a formal parameter defined in the source element in which this condition is specified.\" The omitted-argument condition asks whether an argument was provided to THIS program, function, or method — an ordinary data item has no such property.",
+      "rule": "ISO §2023:8.8.4.8.3 SR1",
+      "no1985Rule": "BY VALUE and OMITTED arguments, the OPTIONAL phrase of a formal parameter and the RETURNING phrase are not in ANSI X3.23-1985, whose CALL passes its USING operands BY REFERENCE or BY CONTENT, so the 1985 text has no rule of them."
+    }
+  ]
+}

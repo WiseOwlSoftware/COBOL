@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2632",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "separator-period-without-space",
+      "severity": "error",
+      "title": "A period is not followed by a space, so it is not a separator period.",
+      "rule": "ISO §2023:8.3.5 3)",
+      "rule1985": "§1985:IV.4.2.1 SR3"
+    }
+  ]
+}

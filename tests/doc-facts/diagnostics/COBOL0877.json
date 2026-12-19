@@ -1,0 +1,13 @@
+{
+  "code": "COBOL0877",
+  "entries": [
+    {
+      "source": "construct",
+      "id": "use-after-exception-condition-2002",
+      "severity": "error",
+      "title": "USE AFTER EXCEPTION CONDITION",
+      "rule": "ISO §2023:14.9.49.2 Format 3 (the exception-condition declarative; the EC model is 2002+); §2023:14.9.49.4 GR13",
+      "introducedIn": 2002
+    }
+  ]
+}

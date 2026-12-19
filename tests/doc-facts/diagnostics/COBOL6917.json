@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6917",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "class-condition-numeric-alphabetic-or-signed-group-1985",
+      "severity": "error",
+      "title": "At COBOL-85, a NUMERIC class condition is written over an item described as alphabetic, or over a group item that holds an elementary item described with an operational sign. §1985:VI.6.3.1.2: \"The NUMERIC test cannot be used with an item whose data description describes the item as alphabetic or as a group item composed of elementary items whose data description indicates the presence of operational sign(s).\"",
+      "rule": "§1985:VI.6.3.1.2"
+    }
+  ]
+}

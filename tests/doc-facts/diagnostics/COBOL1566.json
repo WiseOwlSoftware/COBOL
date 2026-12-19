@@ -1,0 +1,13 @@
+{
+  "code": "COBOL1566",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "packed-decimal-no-sign-with-signed-picture",
+      "severity": "error",
+      "title": "A PICTURE containing S is specified with PACKED-DECIMAL WITH NO SIGN. §2023:13.18.40.3 SR31: \"The symbol 'S' shall not be specified in character-string-1 when the NO SIGN phrase of the USAGE Clause is specified for the subject of the entry.\"",
+      "rule": "ISO §2023:13.18.40.3 SR31",
+      "no1985Rule": "The NO SIGN phrase of the USAGE clause, and so the rule that a PICTURE with S shall not be specified with it, are not in ANSI X3.23-1985, whose USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL with no sign phrase (§1985:VI.5.14.2): there is no 1985 rule to cite (the phrase begins in COBOL-2023, kb/Work PB4950)."
+    }
+  ]
+}

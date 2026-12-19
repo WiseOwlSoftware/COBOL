@@ -1,0 +1,12 @@
+{
+  "code": "COBOL0900",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "edition-introduction",
+      "severity": "error",
+      "title": "A construct is used below the edition that introduced it (requires a newer --std).",
+      "rule": "ISO §ann. per construct"
+    }
+  ]
+}

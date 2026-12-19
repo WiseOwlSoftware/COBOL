@@ -1,0 +1,12 @@
+{
+  "code": "COBOL6529",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "rerun-file-not-sequential",
+      "severity": "error",
+      "title": "A file of the X3.23-1985 RERUN clause is not a sequentially organized file where the clause requires one. Syntax rule 1: \"File-name-1 must be a sequentially organized file.\" Syntax rule 2: \"The END OF REEL/UNIT phrase may only be used if file-name-2 is a sequentially organized file.\" A relative or indexed file has no reel or unit to end and receives no rerun information; the integer-1 RECORDS phrase alone admits a file-name-2 \"with any organization or access\" (general rule 2d).",
+      "rule": "X3.23-1985 RERUN clause syntax rules 1 and 2 (§1985:VII.2.12.3; VCR Table 7 row 7.15)"
+    }
+  ]
+}

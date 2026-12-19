@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2418",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "figurative-spelling-not-the-keyword",
+      "severity": "error",
+      "title": "A figurative-constant spelling was written where the general format names a different spelling as its keyword.",
+      "rule": "ISO §2023:5.2.2 · §2023:8.3.3.6.2 · §2023:8.9 · §2023:13.18.8.2 · §2023:8.8.4.7.2 · §2023:11.9.10.2",
+      "rule1985": "§1985:IV.4.2.2.2.3 / §1985:IV.2.1.2 / §1985:VI.6.3.1.5"
+    }
+  ]
+}

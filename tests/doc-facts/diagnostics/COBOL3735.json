@@ -1,0 +1,13 @@
+{
+  "code": "COBOL3735",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "program-text-in-area-a",
+      "severity": "error",
+      "title": "COBOL-85 fixed-form reference format reserves area A (character positions 8-11) for division, section and paragraph headers, level indicators, level-numbers, DECLARATIVES, END DECLARATIVES and end markers: a sentence, a statement, and an entry or clause continued on a subsequent line begin in area B (position 12 or later), and area A of a continuation line (a hyphen in column 7) is blank. Indent the text into area B, or target COBOL-2002 or later (ISO §2023:6.3.1, §2023:6.3.5).",
+      "rule": "ANSI X3.23-1985 reference format (area B); ISO §2023:6.3.1, §2023:6.3.5",
+      "rule1985": "§1985:IV.7.3.3 / §1985:IV.7.2.2"
+    }
+  ]
+}
