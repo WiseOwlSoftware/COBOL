@@ -236,13 +236,15 @@ public static class CobolLiteral
     /// decoders return "" for a malformed shape and every caller takes that as the value, so this rule screens it first.
     /// </para>
     /// </remarks>
-    public static string? HexGroupViolation(string raw)
+    /// <param name="dialectLevel">The compile edition, whose own rule the message cites (kb/Work PB7377).</param>
+    public static string? HexGroupViolation(string raw, int dialectLevel)
     {
-        if (SplitLiteral(raw) is not { } lit || RepertoireViolation(raw) is not null) return null;
+        if (SplitLiteral(raw) is not { } lit || RepertoireViolation(raw, dialectLevel) is not null) return null;
+        var edition = EditionInfo.Of(dialectLevel);
         (int per, string clause) = lit.Prefix switch
         {
-            "X" => (2, "§2023:8.3.3.2.3 SR6"),
-            "NX" => (4, "§2023:8.3.3.5.3 SR5"),
+            "X" => (2, edition.Cite("§2023:8.3.3.2.3 SR6", "§2023:8.3.3.2.3 SR6", y2002: "§2002:8.3.1.2.1.2 SR6", y2014: "§2014:8.3.1.2.1.2 SR6")),
+            "NX" => (4, edition.Cite("§2023:8.3.3.5.3 SR5", "§2023:8.3.3.5.3 SR5", y2002: "§2002:8.3.1.2.4.2 SR5", y2014: "§2014:8.3.1.2.4.2 SR5")),
             _ => (0, ""),      // BX has no grouping rule; every other prefix is not hexadecimal at all
         };
         if (per == 0) return null;
@@ -261,8 +263,8 @@ public static class CobolLiteral
     /// from the unit and so never on that tree — and nothing else.
     /// </summary>
     public static (LiteralRule Rule, string Message)? SyntaxViolation(string raw, int dialectLevel) =>
-        RepertoireViolation(raw) is { } repertoire ? (LiteralRule.Repertoire, repertoire)
-        : HexGroupViolation(raw) is { } grouping ? (LiteralRule.HexGrouping, grouping)
+        RepertoireViolation(raw, dialectLevel) is { } repertoire ? (LiteralRule.Repertoire, repertoire)
+        : HexGroupViolation(raw, dialectLevel) is { } grouping ? (LiteralRule.HexGrouping, grouping)
         : LengthViolation(raw, dialectLevel) is { } length ? (LiteralRule.Length, length)
         : null;
 
@@ -289,15 +291,19 @@ public static class CobolLiteral
     /// grouping rule: a non-hexadecimal sequence has no digit count to group, so <see cref="HexGroupViolation"/>
     /// declines such a literal, and every decoder answers "" for it (<see cref="IsInRepertoire"/>).</para>
     /// </remarks>
-    public static string? RepertoireViolation(string raw)
+    /// <param name="dialectLevel">The compile edition, whose own rule the message cites (kb/Work PB7377). The four formats
+    /// begin in COBOL-2002, so a COBOL-85 compilation meets them only beside their introduction gate, and the 2023 rule is cited.</param>
+    public static string? RepertoireViolation(string raw, int dialectLevel)
     {
         if (SplitLiteral(raw) is not { } lit) return null;
+        var edition = EditionInfo.Of(dialectLevel);
+        string Rule(string y2023, string y2002, string y2014) => edition.Cite(y2023, y2023, y2002: y2002, y2014: y2014);
         (bool hex, string clause, string repertoire) = lit.Prefix switch
         {
-            "X" => (true, "§2023:8.3.3.2.3 SR5", "hexadecimal digits"),
-            "NX" => (true, "§2023:8.3.3.5.3 SR4", "hexadecimal digits"),
-            "BX" => (true, "§2023:8.3.3.4.3 SR3", "hexadecimal digits"),
-            "B" => (false, "§2023:8.3.3.4.3 SR2", "the boolean characters '0' and '1'"),
+            "X" => (true, Rule("§2023:8.3.3.2.3 SR5", "§2002:8.3.1.2.1.2 SR5", "§2014:8.3.1.2.1.2 SR5"), "hexadecimal digits"),
+            "NX" => (true, Rule("§2023:8.3.3.5.3 SR4", "§2002:8.3.1.2.4.2 SR4", "§2014:8.3.1.2.4.2 SR4"), "hexadecimal digits"),
+            "BX" => (true, Rule("§2023:8.3.3.4.3 SR3", "§2002:8.3.1.2.3.2 SR3", "§2014:8.3.1.2.3.2 SR3"), "hexadecimal digits"),
+            "B" => (false, Rule("§2023:8.3.3.4.3 SR2", "§2002:8.3.1.2.3.2 SR2", "§2014:8.3.1.2.3.2 SR2"), "the boolean characters '0' and '1'"),
             _ => (false, "", ""),   // Format 1 alphanumeric and national: any character is content
         };
         if (clause.Length == 0) return null;

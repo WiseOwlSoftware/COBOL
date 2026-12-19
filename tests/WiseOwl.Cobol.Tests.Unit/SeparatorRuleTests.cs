@@ -213,7 +213,7 @@ public sealed class SeparatorRuleTests
     [InlineData("B''")]
     [InlineData("\"GG\"")]      // Format 1 alphanumeric: any content
     [InlineData("N\"GG\"")]     // Format 1 national: any content
-    public void InRepertoire_IsNotAViolation(string raw) => Assert.Null(CobolLiteral.RepertoireViolation(raw));
+    public void InRepertoire_IsNotAViolation(string raw) => Assert.Null(CobolLiteral.RepertoireViolation(raw, 2023));
 
     [Theory]
     [InlineData("X\"GG\"", "§2023:8.3.3.2.3 SR5", 'G')]
@@ -225,11 +225,11 @@ public sealed class SeparatorRuleTests
     [InlineData("B'1 0'", "§2023:8.3.3.4.3 SR2", ' ')]
     public void OutsideRepertoire_NamesTheCharacterAndTheRule(string raw, string clause, char bad)
     {
-        string? message = CobolLiteral.RepertoireViolation(raw);
+        string? message = CobolLiteral.RepertoireViolation(raw, 2023);
         Assert.NotNull(message);
         Assert.Contains(clause, message);
         Assert.Contains($"'{bad}'", message);
-        Assert.Null(CobolLiteral.HexGroupViolation(raw));   // the repertoire rule precedes the grouping rule
+        Assert.Null(CobolLiteral.HexGroupViolation(raw, 2023));   // the repertoire rule precedes the grouping rule
         if (!clause.EndsWith("SR2")) Assert.Equal("", CobolLiteral.Decode(raw));   // a hex decoder never throws on it
     }
 
